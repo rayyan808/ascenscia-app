@@ -1,0 +1,61 @@
+import 'package:get/get.dart';
+
+import 'package:elementa/app/modules/eln/bindings/eln_binding.dart';
+import 'package:elementa/app/modules/eln/views/eln_view.dart';
+import 'package:elementa/app/modules/experiment/bindings/experiment_binding.dart';
+import 'package:elementa/app/modules/experiment/views/experiment_view.dart';
+import 'package:elementa/app/modules/help/bindings/help_binding.dart';
+import 'package:elementa/app/modules/help/views/help_view.dart';
+import 'package:elementa/app/modules/home/bindings/home_binding.dart';
+import 'package:elementa/app/modules/home/views/home_view.dart';
+import 'package:elementa/app/modules/login/bindings/login_binding.dart';
+import 'package:elementa/app/modules/login/views/login_view.dart';
+import 'package:elementa/app/modules/note/bindings/note_binding.dart';
+import 'package:elementa/app/modules/note/views/note_view.dart';
+import 'package:elementa/app/modules/splash/bindings/splash_binding.dart';
+import 'package:elementa/app/modules/splash/views/splash_view.dart';
+
+part 'app_routes.dart';
+
+class AppPages {
+  static const INITIAL = Routes.SPLASH;
+
+  static final routes = [
+    GetPage(
+      name: Routes.HOME,
+      page: () => HomeView(),
+      binding: HomeBinding(),
+    ),
+    GetPage(
+      name: Routes.SPLASH,
+      page: () => SplashView(),
+      binding: SplashBinding(),
+    ),
+    GetPage(
+      name: Routes.LOGIN,
+      page: () => LoginView(),
+      binding: LoginBinding(),
+    ),
+    GetPage(
+      name: Routes.ELN,
+      page: () => ElnView(),
+      binding: ElnBinding(),
+    ),
+    GetPage(
+      name: Routes.EXPERIMENT,
+      page: () => ExperimentView(),
+      binding: ExperimentBinding(),
+    ),
+    GetPage(
+        name: Routes.NOTE,
+        page: () => NoteView(),
+        binding: NoteBinding(),
+        transition: Transition.fade,
+        fullscreenDialog: true),
+    GetPage(
+      name: Routes.HELP,
+      page: () => HelpView(),
+      binding: HelpBinding(),
+    ),
+  ];
+}

@@ -1,0 +1,98 @@
+import 'package:elementa/app/ui_constants.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
+import 'package:get/get.dart';
+
+class ConfirmGoBack extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.transparent,
+      body: Padding(
+        padding: const EdgeInsets.all(20.0),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              padding: EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(10),
+                  color: UiConstants.modalBackground),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    "Are you sure?",
+                    style: Theme.of(context)
+                        .textTheme
+                        .headline1
+                        .copyWith(color: Colors.white, fontSize: 24),
+                  ),
+                  SizedBox(
+                    height: 20,
+                  ),
+                  Text(
+                    "You are about to end this experiment. Do you want to save your progress and continue later?",
+                    style: TextStyle(color: Colors.white),
+                  ),
+                  SizedBox(
+                    height: 30,
+                  ),
+                  SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          primary: UiConstants.primaryColor,
+                        ),
+                        onPressed: () {
+                          Get.back(result: true);
+                        },
+                        child: Text(
+                          "Save".toUpperCase(),
+                          style: Theme.of(context).textTheme.button,
+                        ),
+                      )),
+                  SizedBox(
+                    height: 10,
+                  ),
+                  SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          primary: UiConstants.redAccent,
+                        ),
+                        onPressed: () {
+                          Get.back(result: false);
+                        },
+                        child: Text(
+                          "Don't Save".toUpperCase(),
+                          style: Theme.of(context).textTheme.button,
+                        ),
+                      )),
+                  SizedBox(
+                    height: 10,
+                  ),
+                  SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          primary: UiConstants.secondaryColor,
+                        ),
+                        onPressed: () {
+                          Get.back(result: null);
+                        },
+                        child: Text(
+                          "Cancel".toUpperCase(),
+                          style: Theme.of(context).textTheme.button,
+                        ),
+                      ))
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

@@ -1,0 +1,42 @@
+import 'package:elementa/app/data/models/experiment_model.dart';
+
+class ExperimentCollection {
+  int recordCount = 0;
+  int currentPage = 0;
+  int maxRecords = 0;
+  int totalRecords = 0;
+  List<ExperimentModel> data = [];
+
+  ExperimentCollection(
+      {this.recordCount: 0,
+      this.currentPage: 0,
+      this.maxRecords: 0,
+      this.totalRecords: 0,
+      this.data});
+
+  ExperimentCollection.fromJson(Map<String, dynamic> json) {
+    recordCount = json['recordCount'] ?? 0;
+    currentPage = json['currentPage'] ?? 0;
+    maxRecords = json['maxRecords'] ?? 0;
+    totalRecords = json['totalRecords'] ?? 0;
+    if (json['data'] != null) {
+      data = [];
+      json['data'].forEach((v) {
+        data.add(new ExperimentModel.fromJson(v));
+      });
+    } else {
+      data = [];
+    }
+  }
+
+  Map<String, dynamic> toJson() {
+    final Map<String, dynamic> data = new Map<String, dynamic>();
+    data['recordCount'] = this.recordCount;
+    data['currentPage'] = this.currentPage;
+    data['maxRecords'] = this.maxRecords;
+    data['totalRecords'] = this.totalRecords;
+    data['data'] = this.data.map((v) => v.toJson()).toList();
+
+    return data;
+  }
+}

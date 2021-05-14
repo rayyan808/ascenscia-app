@@ -1,0 +1,172 @@
+import 'package:elementa/app/app_enum.dart';
+import 'package:elementa/app/ui_constants.dart';
+import 'package:flutter/material.dart';
+import 'package:lottie/lottie.dart';
+
+class AppStateHandler extends StatelessWidget {
+  final Function onRetry;
+  final Widget child;
+  final LoadingState state;
+  AppStateHandler({this.child, this.state, this.onRetry});
+  @override
+  Widget build(BuildContext context) {
+    if (state == LoadingState.waiting) {
+      return Center(
+        child: LoadingStateWidget(),
+      );
+    }
+    if (state == LoadingState.error) {
+      return ErrorrStateWidget(onRetry: onRetry);
+    }
+    if (state == LoadingState.empty) {
+      return EmptyStateWidget(onRetry: onRetry);
+    }
+    if (state == LoadingState.noInternet) {
+      return NotConnectionStateWidget(onRetry: onRetry);
+    }
+    return child;
+  }
+}
+
+class LoadingStateWidget extends StatelessWidget {
+  LoadingStateWidget();
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      // mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        SizedBox(
+          height: 50,
+        ),
+        Container(
+            height: 100,
+            width: 100,
+            child: Lottie.asset('assets/lottie/loading.json')),
+        SizedBox(
+          height: 30,
+        ),
+        Text(
+          "Loading..",
+          style: Theme.of(context).textTheme.headline1,
+        ),
+      ],
+    );
+  }
+}
+
+class ErrorrStateWidget extends StatelessWidget {
+  final Function() onRetry;
+  ErrorrStateWidget({this.onRetry});
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      // mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        SizedBox(
+          height: 50,
+        ),
+        Container(
+            height: 100,
+            width: 100,
+            child: Lottie.asset('assets/lottie/error.json')),
+        SizedBox(
+          height: 30,
+        ),
+        Text(
+          "Sorry..\n We encounterd an error",
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.headline1,
+        ),
+        SizedBox(
+          height: 30,
+        ),
+        ElevatedButton(
+          style: ElevatedButton.styleFrom(
+            primary: UiConstants.primaryColor,
+          ),
+          onPressed: onRetry,
+          child: Text(
+            "Retry",
+            style: Theme.of(context).textTheme.button,
+          ),
+        )
+      ],
+    );
+  }
+}
+
+class EmptyStateWidget extends StatelessWidget {
+  final Function() onRetry;
+  EmptyStateWidget({this.onRetry});
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      // mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Container(
+            height: 200,
+            width: 200,
+            child: Lottie.asset('assets/lottie/empty.json')),
+        SizedBox(
+          height: 30,
+        ),
+        Text(
+          "Huh..\n It looks quite in here",
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.headline1,
+        ),
+        SizedBox(
+          height: 30,
+        ),
+        ElevatedButton(
+          style: ElevatedButton.styleFrom(
+            primary: UiConstants.primaryColor,
+          ),
+          onPressed: onRetry,
+          child: Text(
+            "Retry",
+            style: Theme.of(context).textTheme.button,
+          ),
+        )
+      ],
+    );
+  }
+}
+
+class NotConnectionStateWidget extends StatelessWidget {
+  final Function() onRetry;
+  NotConnectionStateWidget({this.onRetry});
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      // mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Container(
+            height: 200,
+            width: 200,
+            child: Lottie.asset('assets/lottie/nointernet.json')),
+        SizedBox(
+          height: 30,
+        ),
+        Text(
+          "Huh..\n Check your internet",
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.headline1,
+        ),
+        SizedBox(
+          height: 30,
+        ),
+        ElevatedButton(
+          style: ElevatedButton.styleFrom(
+            primary: UiConstants.primaryColor,
+          ),
+          onPressed: onRetry,
+          child: Text(
+            "Retry",
+            style: Theme.of(context).textTheme.button,
+          ),
+        )
+      ],
+    );
+  }
+}

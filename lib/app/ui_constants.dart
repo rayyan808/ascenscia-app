@@ -1,0 +1,19 @@
+import 'dart:ui';
+
+import 'package:elementa/app/utilities/hex_color.dart';
+import 'package:flutter/material.dart';
+
+class UiConstants {
+  static final Color primaryColor = Color(0xFF665EFF);
+  static final Color primaryColorFaded = Color.fromARGB(34, 102, 94, 255);
+  static final secondaryColor = HexColor("#454F63");
+  static final informationTextColor = HexColor("#78849E");
+  static final mainBackgroundGradient = LinearGradient(
+      begin: Alignment.topCenter,
+      end: Alignment.bottomCenter,
+      colors: [Colors.white, HexColor("#F7F7FA")],
+      stops: [0.01, 1]);
+
+  static final redAccent = HexColor("#FF4F9A");
+  static final modalBackground = HexColor("#2A2E43");
+}

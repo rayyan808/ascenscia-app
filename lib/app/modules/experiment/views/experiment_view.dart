@@ -1,0 +1,104 @@
+import 'package:elementa/app/modules/experiment/views/components/experiment_tab.dart';
+import 'package:elementa/app/modules/experiment/views/components/notes_tab.dart';
+import 'package:elementa/app/routes/app_pages.dart';
+import 'package:elementa/app/ui_constants.dart';
+import 'package:elementa/app/widgets/main_app_bar.dart';
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:elementa/app/modules/experiment/controllers/experiment_controller.dart';
+
+class ExperimentView extends StatelessWidget {
+  final experimentController = Get.find<ExperimentController>();
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: MainAppBAar(
+        title: Text(
+          'Overview',
+          style: Theme.of(context).textTheme.headline1,
+        ),
+        leading: IconButton(
+          icon: Icon(
+            Icons.arrow_back,
+            color: Colors.black,
+          ),
+          onPressed: () async {
+            await experimentController.willExitExperiment();
+          },
+        ),
+        actions: [
+          IconButton(
+            icon: Icon(
+              Icons.help_outline,
+              color: UiConstants.primaryColor,
+            ),
+            onPressed: () async {
+              Get.toNamed(Routes.HELP);
+            },
+          )
+        ],
+      ),
+      body: GetBuilder<ExperimentController>(
+        builder: (_) => Container(
+          padding: EdgeInsets.all(0),
+          width: double.infinity,
+          height: double.infinity,
+          decoration:
+              BoxDecoration(gradient: UiConstants.mainBackgroundGradient),
+          child: SafeArea(
+            child: Column(
+              children: [
+                Divider(),
+                DefaultTabController(
+                    length: 2,
+                    child: TabBar(
+                      indicatorColor: UiConstants.primaryColor,
+                      labelColor: UiConstants.secondaryColor,
+                      labelStyle: Theme.of(context)
+                          .textTheme
+                          .headline1
+                          .copyWith(fontSize: 13),
+                      indicatorWeight: 5,
+                      onTap: (index) {
+                        experimentController.changeTab(index);
+                      },
+                      tabs: [
+                        Tab(
+                          text: "PROTOCOL",
+                        ),
+                        Tab(
+                          text: "NOTES",
+                        )
+                      ],
+                    )),
+                SizedBox(
+                  height: 20,
+                ),
+                Expanded(
+                    child: AnimatedSwitcher(
+                  duration: Duration(milliseconds: 300),
+                  child: _getChild(),
+                ))
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  _getChild() {
+    if (experimentController.selectedIndex == 0)
+      return ExperimentTab(
+          protocols: experimentController.protocols,
+          loadingstate: experimentController.loadingState,
+          getProtocols: experimentController.getProtocols,
+          selectedProtocol: experimentController.selectedProtcol);
+    return NotesTab(
+      notes: experimentController.notes,
+      onTap: experimentController.onNoteTap,
+      onSendToEln: experimentController.sendToEln,
+      sendToElnState: experimentController.sendToElnState,
+    );
+  }
+}

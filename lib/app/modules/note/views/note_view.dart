@@ -1,0 +1,103 @@
+import 'package:elementa/app/app_enum.dart';
+import 'package:elementa/app/modules/experiment/views/components/note_card.dart';
+import 'package:elementa/app/ui_constants.dart';
+import 'package:elementa/app/widgets/main_app_bar.dart';
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:elementa/app/modules/note/controllers/note_controller.dart';
+
+class NoteView extends GetView<NoteController> {
+  @override
+  Widget build(BuildContext context) {
+    return GetBuilder<NoteController>(
+      builder: (noteController) => Scaffold(
+          appBar: MainAppBAar(),
+          body: SafeArea(
+            child: Container(
+              padding: EdgeInsets.all(20),
+              height: double.infinity,
+              width: double.infinity,
+              decoration:
+                  BoxDecoration(gradient: UiConstants.mainBackgroundGradient),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  _getNoteByState(noteController),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          primary: UiConstants.redAccent,
+                        ),
+                        onPressed: () {
+                          controller.deleteNote();
+                        },
+                        child: Text(
+                          "Delete".toUpperCase(),
+                          style: Theme.of(context).textTheme.button,
+                        ),
+                      ),
+                      SizedBox(
+                        width: 40,
+                      ),
+                      OutlinedButton(
+                        onPressed: noteController.playNote,
+                        child: Text(
+                          "Play".toUpperCase(),
+                          style: Theme.of(context)
+                              .textTheme
+                              .button
+                              .copyWith(color: UiConstants.secondaryColor),
+                        ),
+                      ),
+                      SizedBox(
+                        width: 10,
+                      ),
+                      ElevatedButton(
+                        onPressed: noteController.noteState == NoteState.edit
+                            ? noteController.save
+                            : noteController.edit,
+                        child: Text(
+                          noteController.noteState == NoteState.edit
+                              ? "Save".toUpperCase()
+                              : "Edit".toUpperCase(),
+                          style: Theme.of(context).textTheme.button,
+                        ),
+                      ),
+                    ],
+                  )
+                ],
+              ),
+            ),
+          )),
+    );
+  }
+
+  _getNoteByState(NoteController noteController) {
+    if (noteController.noteState == NoteState.edit)
+      return Padding(
+        padding: EdgeInsets.only(bottom: 20),
+        child: Container(
+          width: double.infinity,
+          child: TextFormField(
+            autofocus: true,
+            minLines: 3,
+            maxLines: 10,
+            initialValue: noteController.note.description,
+            onChanged: (value) {
+              noteController.newNoteDescrption = value;
+            },
+          ),
+        ),
+      );
+    else
+      return Container(
+        width: double.infinity,
+        child: NoteCard(
+          note: noteController.note,
+        ),
+      );
+  }
+}
