@@ -6,6 +6,11 @@ import 'package:google_speech/google_speech.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:get/get_state_manager/get_state_manager.dart';
 import 'package:picovoice/picovoice_manager.dart';
+/* =============================== DOCUMENTATION ==================================================================
+Conversion from Text-to-Speech is done via Flutter TTS
+Conversion from Speech Audio File to a list of bytes is done locally
+Conversion from Byte List to Text is done via Google Speech-to-Text Interface
+*/
 
 class VoiceAssistantService extends GetxService {
   PicovoiceManager _picovoiceManager;
@@ -30,26 +35,28 @@ class VoiceAssistantService extends GetxService {
         buffer.asUint8List(data.offsetInBytes, data.lengthInBytes));
     return outputPath;
   }
-
+  /* Extract the Intent Model .rhn file from assets into app local dir
+  Load the extracted model into a data buffer
+  */
   Future<String> _extractDemoContext() async {
     // file to extract
     String platform = Platform.isAndroid ? "android" : "ios";
-    String filePath = "assets/models/intent-$platform.rhn";
+    String inputFilePath = "assets/models/intent-$platform.rhn";
 
     // extraction destination
     String resourceDirectory = (await getApplicationDocumentsDirectory()).path;
-    String outputPath = '$resourceDirectory/$filePath';
+    String outputPath = '$resourceDirectory/$inputFilePath';
     File outputFile = new File(outputPath);
-
-    ByteData data = await rootBundle.load(filePath);
+    /* Load the input file into a data buffer */
+    ByteData data = await rootBundle.load(inputFilePath);
     final buffer = data.buffer;
-
+   /* Write the data buffer to the designated outputFile */
     await outputFile.create(recursive: true);
     await outputFile.writeAsBytes(
         buffer.asUint8List(data.offsetInBytes, data.lengthInBytes));
     return outputPath;
   }
-
+  /* Initialize the Wake Word Model and the Intent Model*/
   Future<void> copyFiles() async {
     wakeWordFile = await _extractDemoContextPN();
     intentFile = await _extractDemoContext();
@@ -66,7 +73,7 @@ class VoiceAssistantService extends GetxService {
   void resetAssistant() {
     _picovoiceManager?.reset();
   }
-
+  /* Replace this with */
   void startAssistant(_wakeWordCallback, _inferenceCallback) async {
     await copyFiles();
     _picovoiceManager = await PicovoiceManager.create(
@@ -76,9 +83,10 @@ class VoiceAssistantService extends GetxService {
     });
     await _picovoiceManager?.start();
 
-    //init sppech to text
+    /* Instantiate Flutter Text-to-Speech Provider */
     flutterTts = FlutterTts();
     flutterTts?.setVoice({"name": "Martha", "locale": "en-GB"});
+    /* According to FlutterTTS docs, this is iOS only async call*/
     await flutterTts
         ?.setIosAudioCategory(IosTextToSpeechAudioCategory.playAndRecord, [
       IosTextToSpeechAudioCategoryOptions.allowBluetooth,
@@ -88,7 +96,7 @@ class VoiceAssistantService extends GetxService {
     ]);
     flutterTts?.awaitSpeakCompletion(true);
     flutterTts?.setSharedInstance(true);
-    if (Platform.isIOS) flutterTts?.setSpeechRate(0.5);
+    if (Platform.isIOS) flutterTts?.setSpeechRate(0.5); //iOS only
     flutterTts?.setVolume(1.0);
   }
 
@@ -96,18 +104,20 @@ class VoiceAssistantService extends GetxService {
     _picovoiceManager?.stop();
     _picovoiceManager?.delete();
   }
-
+  /* Given a string of inputs, vocalize the string via Flutter TTS*/
   Future<void> speak(String s) async {
     await flutterTts?.speak(s);
   }
-
+  /* Convert a given Audio File? into a List of Bytes*/
   Future<List<int>> _getAudioContent(String path) async {
     return File(path).readAsBytesSync().toList();
   }
-
+  /* Convert a provided path to (FLAC) audio file
+  Utilizes Google Speech-to-Text Provider */
   Future<String> speechToText(String path) async {
     final serviceAccount = ServiceAccount.fromString(
         '${(await rootBundle.loadString('assets/elementa-d5d50-bb8f3755618b.json'))}');
+    /* Google Speech-to-Text Interface */
     final speechToText = SpeechToText.viaServiceAccount(serviceAccount);
     final config = RecognitionConfig(
         encoding: AudioEncoding.FLAC,
@@ -115,14 +125,18 @@ class VoiceAssistantService extends GetxService {
         enableAutomaticPunctuation: true,
         sampleRateHertz: 16000,
         languageCode: 'en-US');
+    /* Parse the provided audio file as a list of bytes*/
     final audio = await _getAudioContent(path);
+    /* Parse the result of Google Speech-to-Text into response*/
     final response = await speechToText.recognize(config, audio);
     // response.results.removeLast();
+    /* Map each element of results to the transcript value and seperate with a new line.
+    i.e Print each audio interperted word per line*/
     return response.results
         .map((e) => e.alternatives.first.transcript)
         .join('\n');
   }
-
+  /* Re-ini */
   reInitializeAudioSession() async {
     flutterTts?.setVolume(1.0);
     await flutterTts
