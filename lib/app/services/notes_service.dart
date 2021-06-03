@@ -8,11 +8,15 @@ import 'package:get/get.dart';
 import 'package:get/get_state_manager/get_state_manager.dart';
 
 class NotesService extends GetxService {
+  /* Get an available voiceAssistanceService and assign the instance*/
   VoiceAssistantService voiceAssistantService =
       Get.put(VoiceAssistantService());
+      /* Get the available API instance and assign it*/
   NotesApi notesApi = Get.put(NotesApi());
   List<NoteModel> notes = [];
   bool proccessing = false;
+  /* StreamController with the Note Model allows us to push and remove notes from the Model
+  in a Semaphore fashion*/
   StreamController<NoteModel> controller =
       StreamController<NoteModel>.broadcast();
 
@@ -25,9 +29,11 @@ class NotesService extends GetxService {
     notes.add(noteModel);
     startTransacrition();
   }
-
+  /* Start Transcription*
+  For each note present, transcribe if not done already. */
   Future<void> startTransacrition() async {
     try {
+      /* Prevent Ghost Processes, Linear Execution*/
       if (proccessing == true) return;
 
       proccessing = true;
@@ -35,20 +41,21 @@ class NotesService extends GetxService {
           .where((element) =>
               element.transcriptState != NoteModelTranscriptState.done)
           .toList();
-
+      /* For each untranscribed note, await the conversion of the note via Pico Voice*/
       for (var note in untranscribedNoted) {
         var text = await voiceAssistantService.speechToText(note.audioFile);
+        /* Dump the receieved file into note description + Mark as transcribed*/
         note.description = text;
         note.transcriptState = NoteModelTranscriptState.done;
         controller.add(note);
       }
     } catch (ex) {
-      print(ex);
+      print("Error during startTranscribe " + ex);
     } finally {
       proccessing = false;
     }
   }
-
+  /* For each note, establish API Route with ElabJournal and Push*/
   Future<bool> sendToServer(expirmentId) async {
     try {
       for (var note in notes) {
