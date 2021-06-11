@@ -6,6 +6,8 @@ import 'package:google_speech/google_speech.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:get/get_state_manager/get_state_manager.dart';
 import 'package:picovoice/picovoice_manager.dart';
+import 'package:http_parser/http_parser.dart';
+import 'package:http/http.dart' as http;
 /* =============================== DOCUMENTATION ==================================================================
 Conversion from Text-to-Speech is done via Flutter TTS
 Conversion from Speech Audio File to a list of bytes is done locally
@@ -108,13 +110,38 @@ class VoiceAssistantService extends GetxService {
   Future<void> speak(String s) async {
     await flutterTts?.speak(s);
   }
-  /* Convert a given Audio File? into a List of Bytes*/
+  /* Convert a given Audio File? into a List of Bytes SYNCRHONOUSLY 
+  @TODO: Remove Async property?*/
   Future<List<int>> _getAudioContent(String path) async {
     return File(path).readAsBytesSync().toList();
   }
+  /* Convert a provided path to WAV audio file
+  Utilizes ELEMENTA ASR Library via Heroku-Flask API Call*/
+  Future<String> speechToText(String pathToAudioFile) async {
+    final audioFile = await _getAudioContent(pathToAudioFile);
+    final response;
+    /* Map each element of results to the transcript value and seperate with a new line.
+    i.e Print each audio interperted word per line*/
+    return response.results
+        .map((e) => e.alternatives.first.transcript)
+        .join('\n');
+  }
+  Future<String> sendAudioFile(List byteArray) async {
+    var postUri = Uri.parse("<APIUrl>");
+    var request = new http.MultipartRequest("POST", postUri);
+    request.fields['user'] = 'blah';
+    request.files.add(new http.MultipartFile.fromBytes('file', await byteArray, contentType: new MediaType('audio', 'wav')));
+
+    request.send().then((resultant) async {
+      http.Response.fromStream(resultant).then((response) => {
+      if (response.statusCode == 200) {print("Uploaded!"); }  
+      print(response.body);
+    });
+    }
+  }
   /* Convert a provided path to (FLAC) audio file
   Utilizes Google Speech-to-Text Provider */
-  Future<String> speechToText(String path) async {
+  Future<String> speechToTextOld(String path) async {
     final serviceAccount = ServiceAccount.fromString(
         '${(await rootBundle.loadString('assets/elementa-d5d50-bb8f3755618b.json'))}');
     /* Google Speech-to-Text Interface */

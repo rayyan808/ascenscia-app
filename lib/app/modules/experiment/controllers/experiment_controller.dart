@@ -33,7 +33,7 @@ class ExperimentController extends GetxController {
   bool available = false;
   StreamSubscription<NoteModel> notesServiceStream;
 
-  String fullPath;
+  String targetAudioFilePath;
   List<NoteModel> get notes => notesService.notes;
   List<ProtocolModel> protocols = [];
   ExperimentModel experimentModel;
@@ -221,16 +221,18 @@ class ExperimentController extends GetxController {
   Future<bool> startRecording() async {
     try {
       var path = await getApplicationDocumentsDirectory();
+      /* We initialize a new Audio Session and define the properties */
       await _myRecorder.openAudioSession(
           audioFlags: allowBlueTooth |
               allowBlueToothA2DP |
               iosMixWithOthers |
               outputToSpeaker);
-      fullPath = path.path +
-          '/elemnta-note-${DateTime.now().millisecondsSinceEpoch.toString()}.flac';
+      targetAudioFilePath = path.path +
+          '/elemnta-note-${DateTime.now().millisecondsSinceEpoch.toString()}.wav';
+          /* We can now start recording and assign the target File path and the encoding method (16-bit WAV) */
       await _myRecorder.startRecorder(
-        toFile: fullPath,
-        codec: Codec.flac,
+        toFile: targetAudioFilePath,
+        codec: Codec.pcm16WAV,
       );
       return true;
     } catch (ex) {
@@ -241,16 +243,15 @@ class ExperimentController extends GetxController {
   Future<String> stopRecording() async {
     await _myRecorder.stopRecorder();
     await _myRecorder.closeAudioSession();
-    var info = await _mediaInfo.getMediaInfo(fullPath);
+    var info = await _mediaInfo.getMediaInfo(targetAudioFilePath);
     double newDuration = (int.parse(info['durationMs'].toString()) / 1000) - 1;
-    await _myRecorder.cutRecorder(fullPath, newDuration);
-    return fullPath;
+    await _myRecorder.cutRecorder(targetAudioFilePath, newDuration);
+    return targetAudioFilePath;
   }
-
+  /* Finish recording, Create a new note, Append the Produced Audio File's PATH to the node */
   Future<void> stopRecordingAndAddNote() async {
     var file = await stopRecording();
     await voiceAssistantService.reInitializeAudioSession();
-    await voiceAssistantService.speak("Your note is added.");
     String protocolsDescription;
     if (selectedProtcol > -1) {
       protocolsDescription = protocols[selectedProtcol]?.description;
@@ -260,6 +261,7 @@ class ExperimentController extends GetxController {
         isStepNote: wasStepNote,
         stepNumber: selectedProtcol,
         stepDescription: protocolsDescription));
+    await voiceAssistantService.speak("Your note is added.");
     update();
   }
 

@@ -9,7 +9,7 @@ import 'package:get_storage/get_storage.dart';
 import 'app/routes/app_pages.dart';
 import 'app/services/voice_assistant_service.dart';
 
-//@todo: Make all services go to elenta server then forward the to the corredt intergation
+//@todo: Make all services go to ELEMENTA server then forward the to the correct intergation
 void main() async {
   await GetStorage.init();
   runApp(

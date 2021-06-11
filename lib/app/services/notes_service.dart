@@ -7,6 +7,7 @@ import 'package:elementa/app/services/voice_assistant_service.dart';
 import 'package:get/get.dart';
 import 'package:get/get_state_manager/get_state_manager.dart';
 
+/******* FUNCTIONS: DELETENODE, START-TRANSCRIPTION, SEND TO SERVER  */
 class NotesService extends GetxService {
   /* Get an available voiceAssistanceService and assign the instance*/
   VoiceAssistantService voiceAssistantService =
@@ -19,7 +20,6 @@ class NotesService extends GetxService {
   in a Semaphore fashion*/
   StreamController<NoteModel> controller =
       StreamController<NoteModel>.broadcast();
-
   void deleteNote(note) {
     var index = notes.indexOf(note);
     if (index != -1) notes.removeAt(index);
