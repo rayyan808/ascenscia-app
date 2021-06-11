@@ -119,25 +119,21 @@ class VoiceAssistantService extends GetxService {
   Utilizes ELEMENTA ASR Library via Heroku-Flask API Call*/
   Future<String> speechToText(String pathToAudioFile) async {
     final audioFile = await _getAudioContent(pathToAudioFile);
-    final response;
+    final response = await sendAudioFile(audioFile);
     /* Map each element of results to the transcript value and seperate with a new line.
     i.e Print each audio interperted word per line*/
-    return response.results
-        .map((e) => e.alternatives.first.transcript)
-        .join('\n');
+    return response;
   }
   Future<String> sendAudioFile(List byteArray) async {
-    var postUri = Uri.parse("<APIUrl>");
+    var postUri = Uri.parse("https://elementa-backend-staging.herokuapp.com//wrapper/v1/file");
     var request = new http.MultipartRequest("POST", postUri);
     request.fields['user'] = 'blah';
     request.files.add(new http.MultipartFile.fromBytes('file', await byteArray, contentType: new MediaType('audio', 'wav')));
+    var response = await request.send();
+    final response2 = await response.stream.bytesToString();
+    print(response2);
+    return response2;
 
-    request.send().then((resultant) async {
-      http.Response.fromStream(resultant).then((response) => {
-      if (response.statusCode == 200) {print("Uploaded!"); }  
-      print(response.body);
-    });
-    }
   }
   /* Convert a provided path to (FLAC) audio file
   Utilizes Google Speech-to-Text Provider */
