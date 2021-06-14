@@ -241,11 +241,16 @@ class ExperimentController extends GetxController {
   }
 
   Future<String> stopRecording() async {
-    await _myRecorder.stopRecorder();
+    /* Close the recorder and then the audio session*/
+    targetAudioFilePath = await _myRecorder.stopRecorder();
     await _myRecorder.closeAudioSession();
-    var info = await _mediaInfo.getMediaInfo(targetAudioFilePath);
+    /* Obtain metadeta about the newly ended session*/
+    /*var info = await _mediaInfo.getMediaInfo(targetAudioFilePath);
+    /* Calculate the duration that the session lasted for*/
     double newDuration = (int.parse(info['durationMs'].toString()) / 1000) - 1;
+    /* Write this duration of audio to the targetAudioFilePath */
     await _myRecorder.cutRecorder(targetAudioFilePath, newDuration);
+    _myRecorder.*/
     return targetAudioFilePath;
   }
   /* Finish recording, Create a new note, Append the Produced Audio File's PATH to the node */
