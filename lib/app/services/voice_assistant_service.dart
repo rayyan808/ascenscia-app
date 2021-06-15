@@ -126,7 +126,7 @@ class VoiceAssistantService extends GetxService {
   Future<String> sendAudioFile(List byteArray) async {
     var debug = 'http://127.0.0.1:5000/wrapper/v1/file';
     var production = 'https://elementa-backend-staging.herokuapp.com/wrapper/v1/file';
-    var postUri = Uri.parse(debug);
+    var postUri = Uri.parse(production);
     var request = new http.MultipartRequest("POST", postUri);
     request.fields['user'] = 'blah';
     request.files.add(new http.MultipartFile.fromBytes('file', await byteArray, contentType: new MediaType('audio', 'wav')));
