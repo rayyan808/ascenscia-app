@@ -40,7 +40,7 @@ android {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId "com.elementa.elementa"
         minSdkVersion 23
-        targetSdkVersion 28
+        targetSdkVersion 29
         versionCode flutterVersionCode.toInteger()
         versionName flutterVersionName
     }
@@ -53,10 +53,10 @@ android {
                 keyAlias System.getenv()["FCI_KEY_ALIAS"]
                 keyPassword System.getenv()["FCI_KEY_PASSWORD"]
             } else {
-                storeFile file("/path/to/local/myreleasekey.keystore")
-                storePassword "password"
-                keyAlias "MyReleaseKey"
-                keyPassword "password"
+                storeFile file("upload-keystore.jks")
+                storePassword "elementa"
+                keyAlias "upload"
+                keyPassword "elementa"
             }
         }
     }

@@ -2,7 +2,6 @@ import 'dart:io';
 import 'dart:typed_data';
 import 'package:flutter/services.dart';
 import 'package:flutter_tts/flutter_tts.dart';
-import 'package:google_speech/google_speech.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:get/get_state_manager/get_state_manager.dart';
 import 'package:picovoice/picovoice_manager.dart';
@@ -125,7 +124,9 @@ class VoiceAssistantService extends GetxService {
     return response;
   }
   Future<String> sendAudioFile(List byteArray) async {
-    var postUri = Uri.parse("https://elementa-backend-staging.herokuapp.com//wrapper/v1/file");
+    var debug = 'http://127.0.0.1:5000/wrapper/v1/file';
+    var production = 'https://elementa-backend-staging.herokuapp.com/wrapper/v1/file';
+    var postUri = Uri.parse(debug);
     var request = new http.MultipartRequest("POST", postUri);
     request.fields['user'] = 'blah';
     request.files.add(new http.MultipartFile.fromBytes('file', await byteArray, contentType: new MediaType('audio', 'wav')));
@@ -136,7 +137,7 @@ class VoiceAssistantService extends GetxService {
 
   }
   /* Convert a provided path to (FLAC) audio file
-  Utilizes Google Speech-to-Text Provider */
+  Utilizes Google Speech-to-Text Provider 
   Future<String> speechToTextOld(String path) async {
     final serviceAccount = ServiceAccount.fromString(
         '${(await rootBundle.loadString('assets/elementa-d5d50-bb8f3755618b.json'))}');
@@ -158,7 +159,7 @@ class VoiceAssistantService extends GetxService {
     return response.results
         .map((e) => e.alternatives.first.transcript)
         .join('\n');
-  }
+  }*/
   /* Re-ini */
   reInitializeAudioSession() async {
     flutterTts?.setVolume(1.0);
