@@ -129,8 +129,8 @@ class ExperimentController extends GetxController {
     update();
   }
 
-  _wakeWordCallback(int keywordIndex) async {
-    print(keywordIndex);
+  _wakeWordCallback() async {
+    // print(keywordIndex);
     voiceAssistantService.pauseAssistant();
     if (_myRecorder.isRecording == true) {
       voiceAssistantService.resetAssistant();
@@ -229,7 +229,7 @@ class ExperimentController extends GetxController {
               outputToSpeaker);
       targetAudioFilePath = path.path +
           '/elemnta-note-${DateTime.now().millisecondsSinceEpoch.toString()}.wav';
-          /* We can now start recording and assign the target File path and the encoding method (16-bit WAV) */
+      /* We can now start recording and assign the target File path and the encoding method (16-bit WAV) */
       await _myRecorder.startRecorder(
         toFile: targetAudioFilePath,
         codec: Codec.pcm16WAV,
@@ -253,6 +253,7 @@ class ExperimentController extends GetxController {
     _myRecorder.*/
     return targetAudioFilePath;
   }
+
   /* Finish recording, Create a new note, Append the Produced Audio File's PATH to the node */
   Future<void> stopRecordingAndAddNote() async {
     var file = await stopRecording();
