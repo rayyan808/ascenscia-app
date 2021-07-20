@@ -1,9 +1,9 @@
 PODS:
   - Flutter (1.0.0)
-  - "flutter_sound (7.7.0+1)":
+  - flutter_sound (8.1.4):
     - Flutter
     - mobile-ffmpeg-full (= 4.4.LTS)
-    - "tau_sound_core (= 7.7.0+1)"
+    - tau_core (= 8.1.4)
   - flutter_tts (0.0.1):
     - Flutter
   - flutter_voice_processor (1.0.0):
@@ -13,11 +13,11 @@ PODS:
   - mobile-ffmpeg-full (4.4.LTS)
   - path_provider (0.0.1):
     - Flutter
-  - porcupine (1.9.6):
+  - porcupine (1.9.12):
     - Flutter
-  - rhino (1.6.3):
+  - rhino (1.6.9):
     - Flutter
-  - "tau_sound_core (7.7.0+1)"
+  - tau_core (8.1.4)
 
 DEPENDENCIES:
   - Flutter (from `Flutter`)
@@ -32,7 +32,7 @@ DEPENDENCIES:
 SPEC REPOS:
   trunk:
     - mobile-ffmpeg-full
-    - tau_sound_core
+    - tau_core
 
 EXTERNAL SOURCES:
   Flutter:
@@ -54,15 +54,15 @@ EXTERNAL SOURCES:
 
 SPEC CHECKSUMS:
   Flutter: 434fef37c0980e73bb6479ef766c45957d4b510c
-  flutter_sound: 59e9c51c4c99929802126173ebd2a455e6da4156
+  flutter_sound: b7e3e75915112839e8bb926b6bab1d28121ac6d5
   flutter_tts: 0f492aab6accf87059b72354fcb4ba934304771d
   flutter_voice_processor: f563048750dd0dcdca5aac253fa57e86f83a6e54
-  media_info: 851ffb4907844cf91770c7cbeb134d18787ffa74
+  media_info: 32d75eec667b09571616de41b194abb96670bc22
   mobile-ffmpeg-full: f17c82219b4ff9e4018b5e21f88b78c28a3475db
   path_provider: abfe2b5c733d04e238b0d8691db0cfd63a27a93c
-  porcupine: b3019f4471ce8d19ac0816caddd238c42069b369
-  rhino: 711fb79c3af66044ba74e38f01f284c69c762e92
-  tau_sound_core: 1e9d022afef6dd319e20dfc9de46d0d2c5ea2b80
+  porcupine: 1db970f35ac2d993b0718bf6b15c158e630505f2
+  rhino: 7bb93c8fd1eec8c75369cbc357d836aa536ee4db
+  tau_core: 8e07b9ce46e5e1b1956fb4d5e9ac713206e5c315
 
 PODFILE CHECKSUM: aafe91acc616949ddb318b77800a7f51bffa2a4c
 
