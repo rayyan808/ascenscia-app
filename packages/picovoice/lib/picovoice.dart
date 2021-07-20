@@ -15,36 +15,36 @@ import 'package:porcupine/porcupine_error.dart' as porcupineErr;
 import 'package:rhino/rhino.dart';
 import 'package:rhino/rhino_error.dart' as rhinoErr;
 
-typedef WakeWordCallback(int keywordIndex);
+typedef WakeWordCallback();
 typedef InferenceCallback(Map<String, dynamic> inference);
 typedef ErrorCallback(PvError error);
 
 class Picovoice {
-  Porcupine _porcupine;
+  Porcupine? _porcupine;
   WakeWordCallback _wakeWordCallback;
-  Rhino _rhino;
+  Rhino? _rhino;
   InferenceCallback _inferenceCallback;
   bool _isWakeWordDetected = false;
   bool isPaused = false;
 
   /// The required number of audio samples per frame
-  int get frameLength => _porcupine?.frameLength;
+  static int get frameLength => Porcupine.frameLength;
 
   /// The required audio sample rate
-  int get sampleRate => _porcupine?.sampleRate;
+  static int get sampleRate => Porcupine.sampleRate;
 
   /// Version of Picovoice
-  String get version => "1.1.0";
+  static String get version => "1.1.0";
 
   /// Version of Porcupine
-  String get porcupineVersion => _porcupine?.version;
+  static String get porcupineVersion => Porcupine.version;
 
   /// Version of Rhino
-  String get rhinoVersion => _rhino?.version;
+  static String get rhinoVersion => Rhino.version;
 
   /// Gets the source of the Rhino context in YAML format. Shows the list of intents,
   /// which expressions map to those intents, as well as slots and their possible values.
-  String get contextInfo => _rhino?.contextInfo;
+  String? get contextInfo => _rhino?.contextInfo;
 
   /// Picovoice constructor
   ///
@@ -77,8 +77,8 @@ class Picovoice {
       String contextPath, InferenceCallback inferenceCallback,
       {double porcupineSensitivity = 0.5,
       double rhinoSensitivity = 0.5,
-      String porcupineModelPath,
-      String rhinoModelPath}) async {
+      String? porcupineModelPath,
+      String? rhinoModelPath}) async {
     Porcupine porcupine;
     try {
       porcupine = await Porcupine.fromKeywordPaths([keywordPath],
@@ -95,12 +95,12 @@ class Picovoice {
       throw new PvError("${ex.runtimeType}: ${ex.message}");
     }
 
-    if (porcupine.frameLength != rhino.frameLength) {
+    if (Porcupine.frameLength != Rhino.frameLength) {
       throw new PvArgumentError(
           "Porcupine and Rhino frame lengths are different.");
     }
 
-    if (porcupine.sampleRate != rhino.sampleRate) {
+    if (Porcupine.sampleRate != Rhino.sampleRate) {
       throw new PvArgumentError(
           "Porcupine and Rhino sample rates are different.");
     }
@@ -127,13 +127,13 @@ class Picovoice {
     }
     if (!isPaused) {
       if (!_isWakeWordDetected) {
-        final int keywordIndex = _porcupine.process(frame);
+        final int keywordIndex = _porcupine!.process(frame);
         if (keywordIndex >= 0) {
           _isWakeWordDetected = true;
-          _wakeWordCallback(keywordIndex);
+          _wakeWordCallback();
         }
       } else {
-        Map<String, dynamic> rhinoResult = _rhino.process(frame);
+        Map<String, dynamic> rhinoResult = _rhino!.process(frame);
         if (rhinoResult['isFinalized']) {
           _isWakeWordDetected = false;
           rhinoResult.remove('isFinalized');
@@ -151,11 +151,11 @@ class Picovoice {
   /// Release the resources acquired by Picovoice (via Porcupine and Rhino engines).
   void delete() {
     if (_porcupine != null) {
-      _porcupine.delete();
+      _porcupine!.delete();
       _porcupine = null;
     }
     if (_rhino != null) {
-      _rhino.delete();
+      _rhino!.delete();
       _rhino = null;
     }
   }

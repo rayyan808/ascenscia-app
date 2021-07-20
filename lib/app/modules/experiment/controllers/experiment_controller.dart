@@ -141,7 +141,9 @@ class ExperimentController extends GetxController {
     }
     voiceAssistantService.resumeAssistant();
   }
-
+/* Voice Assisant throws this function when speech has been parsed
+In our case, this method should be called after ASR data is passed back to the device
+and has been run through our own NLU */
   _inferenceCallback(Map<String, dynamic> inference) {
     print(inference);
     if (inference['isUnderstood']) {
