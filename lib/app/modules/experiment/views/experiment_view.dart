@@ -93,7 +93,7 @@ class ExperimentView extends StatelessWidget {
           protocols: experimentController.protocols,
           loadingstate: experimentController.loadingState,
           getProtocols: experimentController.getProtocols,
-          selectedProtocol: experimentController.selectedProtcol);
+          selectedProtocol: experimentController.selected_StepNumber);
     return NotesTab(
       notes: experimentController.notes,
       onTap: experimentController.onNoteTap,
