@@ -1,13 +1,10 @@
 package com.elementa.elementa
 
-/**package com.elementa.elementa
 
-import com.microsoft.cognitiveservices.speech.CancellationReason
-import com.microsoft.cognitiveservices.speech.ProfanityOption
-import com.microsoft.cognitiveservices.speech.ResultReason
-import com.microsoft.cognitiveservices.speech.SpeechRecognitionCanceledEventArgs
-import com.microsoft.cognitiveservices.speech.SpeechRecognitionEventArgs
-import com.microsoft.cognitiveservices.speech.SpeechRecognizer
+/**package com.elementa.elementa*/
+
+import com.microsoft.cognitiveservices.speech.*
+import com.microsoft.cognitiveservices.speech.SpeechConfig.fromSubscription
 import com.microsoft.cognitiveservices.speech.audio.AudioConfig
 import com.microsoft.cognitiveservices.speech.audio.AudioInputStream
 import com.microsoft.cognitiveservices.speech.audio.PushAudioInputStream
@@ -19,6 +16,58 @@ import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
 
+/* microsoft azure speech service recognizer
+*
+*
+*
+* This component implements the speech processor interface using the Azure
+* Speech Service for speech recognition.
+*
+*
+*
+*
+* When the speech context is triggered, the recognizer begins streaming
+* buffered frames to the API for recognition. Once the speech context becomes
+* inactive, the recognizer raises a RECOGNIZE event along with the audio
+* transcript. Unfortunately, the Azure Speech SDK currently doesn't return
+* confidence values alongside transcripts, so confidence is always set to 1.0.
+*
+*
+*
+*
+* Use of the Azure Speech Service implies acceptance of Microsoft's license
+* terms, which can be found
+* [
+* here](https://csspeechstorage.blob.core.windows.net/drop/license201809.html).
+*
+*
+*
+*
+* This pipeline component requires the following configuration properties:
+*
+*
+*  *
+* **sample-rate** (integer): audio sampling rate, in Hz
+*
+*  *
+* **frame-width** (integer): speech frame width, in ms
+*
+*  *
+* **locale** (string): language code for speech recognition
+*
+*  *
+* **azure-api-key** (string): API key for the Azure Speech
+* service
+*
+*  *
+* **azure-region** (string): Azure Speech service region
+*
+*
+*/
+
+
+
+/**
  * microsoft azure speech service recognizer
  *
  *
@@ -66,9 +115,9 @@ import java.nio.ByteOrder
  * **azure-region** (string): Azure Speech service region
  *
  *
- *
+ */
 class AzureSpeechRecognizer(speechConfig: SpeechConfig) : SpeechProcessor {
-    private val msConfig: SpeechConfig
+    private val msConfig: com.microsoft.cognitiveservices.speech.SpeechConfig
     private var recognizer: SpeechRecognizer? = null
     private var audioStream: PushAudioInputStream? = null
     private var audioConfig: AudioConfig? = null
@@ -79,9 +128,8 @@ class AzureSpeechRecognizer(speechConfig: SpeechConfig) : SpeechProcessor {
     // context
     private val buffer: ByteBuffer
     fun createMsConfig(
-            apiKey: String?, region: String?): SpeechConfig {
-        val config: SpeechConfig = com.microsoft.cognitiveservices.speech.SpeechConfig
-                .fromSubscription(apiKey, region)
+            apiKey: String?, region: String?): com.microsoft.cognitiveservices.speech.SpeechConfig {
+        val config = fromSubscription(apiKey, region)
         config.setProfanity(ProfanityOption.Raw)
         return config
     }
@@ -95,11 +143,11 @@ class AzureSpeechRecognizer(speechConfig: SpeechConfig) : SpeechProcessor {
      */
     override fun close() {
         if (audioStream != null) {
-            audioStream.close()
+            audioStream!!.close()
             audioStream = null
         }
         if (recognizer != null) {
-            recognizer.close()
+            recognizer!!.close()
             recognizer = null
         }
     }
@@ -127,7 +175,7 @@ class AzureSpeechRecognizer(speechConfig: SpeechConfig) : SpeechProcessor {
         audioStream = AudioInputStream.createPushStream()
         audioConfig = AudioConfig.fromStreamInput(audioStream)
         recognizer = createRecognizer(speechContext)
-        recognizer.startContinuousRecognitionAsync()
+        recognizer!!.startContinuousRecognitionAsync()
         active = true
 
         // send any existing frames into the stream
@@ -164,17 +212,17 @@ class AzureSpeechRecognizer(speechConfig: SpeechConfig) : SpeechProcessor {
     fun commit() {
         // send the end of audio
         flush()
-        audioStream.close()
-        recognizer.stopContinuousRecognitionAsync().get()
-        recognizer.close()
-        audioConfig.close()
+        audioStream!!.close()
+        recognizer!!.stopContinuousRecognitionAsync().get()
+        recognizer!!.close()
+        audioConfig!!.close()
         active = false
     }
 
     private fun flush() {
         if (buffer.hasArray()) {
             buffer.flip()
-            audioStream.write(buffer.array())
+            audioStream!!.write(buffer.array())
             buffer.clear()
         }
     }
@@ -182,17 +230,22 @@ class AzureSpeechRecognizer(speechConfig: SpeechConfig) : SpeechProcessor {
     /**
      * Listener for Speech SDK recognition events.
      */
-    internal class RecognitionListener(private val speechContext: SpeechContext) : EventHandler<SpeechRecognitionEventArgs?> {
-        fun onEvent(
-                sender: Any?,
+    internal class RecognitionListener(private val speechContext: SpeechContext) : EventHandler<SpeechRecognitionEventArgs> {
+        override fun onEvent(
+                sender: Any,
                 recognitionArgs: SpeechRecognitionEventArgs) {
-            val reason: ResultReason = recognitionArgs.getResult().getReason()
-            val transcript: String = recognitionArgs.getResult().getText()
-            if (reason === ResultReason.RecognizingSpeech) {
-                dispatchResult(transcript,
-                        SpeechContext.Event.PARTIAL_RECOGNIZE)
-            } else if (reason === ResultReason.RecognizedSpeech) {
-                dispatchResult(transcript, SpeechContext.Event.RECOGNIZE)
+            val reason = recognitionArgs.result.reason
+            val transcript = recognitionArgs.result.text
+            val isFinal = reason == ResultReason.RecognizedSpeech
+            if (transcript != "") {
+                if (isFinal) {
+                    dispatchResult(transcript, SpeechContext.Event.RECOGNIZE)
+                } else if (reason == ResultReason.RecognizingSpeech) {
+                    dispatchResult(transcript,
+                            SpeechContext.Event.PARTIAL_RECOGNIZE)
+                }
+            } else if (isFinal) {
+                speechContext.dispatch(SpeechContext.Event.TIMEOUT)
             }
         }
 
@@ -207,16 +260,16 @@ class AzureSpeechRecognizer(speechConfig: SpeechConfig) : SpeechProcessor {
     /**
      * Listener for Speech SDK cancellation events.
      */
-    internal class CancellationListener(private val speechContext: SpeechContext) : EventHandler<SpeechRecognitionCanceledEventArgs?> {
-        fun onEvent(
-                sender: Any?,
+    internal class CancellationListener(private val speechContext: SpeechContext) : EventHandler<SpeechRecognitionCanceledEventArgs> {
+        override fun onEvent(
+                sender: Any,
                 cancellationArgs: SpeechRecognitionCanceledEventArgs) {
-            if (cancellationArgs.getReason()
-                    === CancellationReason.Error) {
-                val message = java.lang.String.format(
+            if (cancellationArgs.reason
+                    == CancellationReason.Error) {
+                val message = String.format(
                         "%s (error code %s)",
-                        cancellationArgs.getErrorDetails(),
-                        cancellationArgs.getErrorCode().name())
+                        cancellationArgs.errorDetails,
+                        cancellationArgs.errorCode.name)
                 speechContext.error = Exception(message)
                 speechContext.dispatch(SpeechContext.Event.ERROR)
             }
@@ -240,4 +293,4 @@ class AzureSpeechRecognizer(speechConfig: SpeechConfig) : SpeechProcessor {
                 .order(ByteOrder.LITTLE_ENDIAN)
         msConfig = createMsConfig(apiKey, region)
     }
-}*/
+}

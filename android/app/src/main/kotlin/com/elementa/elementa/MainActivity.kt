@@ -168,7 +168,7 @@ class MainActivity: FlutterActivity() {
                 .setProperty("spokestack-id", "c1fd452b-ab0c-4054-9799-c8346a585747")
                 .setProperty("spokestack-secret", "5EF470011DD0461B55E73525A0299648B16E65649C7FA20CF433B0E0CDF7AF89")
                 // `applicationContext` is available inside all `Activity`s
-                //.withAndroidContext(applicationContext)
+                .withAndroidContext(applicationContext)
                 // see the next section; `listener` here inherits from `SpokestackAdapter`
                 .addListener(listener)
                 .build()
@@ -403,7 +403,7 @@ class MainActivity: FlutterActivity() {
     * **azure-region** (string): Azure Speech service region
     *
     *
-    */
+
     inner class AzureSpeechRecognizer(speechConfig: SpeechConfig) : SpeechProcessor {
             private val msConfig: com.microsoft.cognitiveservices.speech.SpeechConfig
             private var recognizer: SpeechRecognizer? = null
@@ -583,5 +583,5 @@ class MainActivity: FlutterActivity() {
                 msConfig = createMsConfig(apiKey, region)
             }
         }
-
+*/
     }
