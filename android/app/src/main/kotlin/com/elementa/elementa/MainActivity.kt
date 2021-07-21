@@ -98,7 +98,7 @@ class MainActivity: FlutterActivity() {
                 "encode.tflite",
                 "filter.tflite",
                 "nlu.tflite",
-                "nlu.json",
+                "metadata.json",
                 "vocab.txt"
         ).forEach(::cacheAsset)
     }
