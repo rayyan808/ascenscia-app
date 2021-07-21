@@ -12,7 +12,7 @@ buildscript {
         classpath 'com.google.gms:google-services:4.2.0'
         classpath 'com.android.support:recyclerview-v7:23.1.1'
 
-        classpath 'com.microsoft.cognitiveservices.speech:client-sdk:1.18.0'
+      //  classpath 'com.microsoft.cognitiveservices.speech:client-sdk:1.18.0'
         classpath 'io.spokestack:spokestack-android:11.4.2'
 
         // for TensorFlow Lite-powered wake word detection and/or NLU, add this one too
@@ -24,6 +24,7 @@ allprojects {
     repositories {
         google()
         jcenter()
+        maven { url 'https://csspeechstorage.blob.core.windows.net/maven/' }
     }
 }
 
