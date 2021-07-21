@@ -158,6 +158,7 @@ class MainActivity: FlutterActivity() {
                 .setProperty("wake-detect-path", "$cacheDir/detect.tflite")
                 .setProperty("wake-encode-path", "$cacheDir/encode.tflite")
                 .setProperty("wake-filter-path", "$cacheDir/filter.tflite")
+                .setProperty("nlu-model", "$cacheDir/nlu.tflite")//@TODO: Add NLU and Metadata?
                 .setProperty("spokestack-id", "c1fd452b-ab0c-4054-9799-c8346a585747")
                 .setProperty("spokestack-secret", "5EF470011DD0461B55E73525A0299648B16E65649C7FA20CF433B0E0CDF7AF89")
                 // `applicationContext` is available inside all `Activity`s
