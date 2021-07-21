@@ -13,9 +13,7 @@ import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
-import io.flutter.plugin.common.MessageCodec
 import io.flutter.plugin.common.MethodChannel
-import io.flutter.plugin.common.MethodCodec
 import io.spokestack.spokestack.*
 import io.spokestack.spokestack.nlu.NLUResult
 import io.spokestack.spokestack.tts.SynthesisRequest
@@ -25,8 +23,7 @@ import java.nio.ByteBuffer
 import io.spokestack.spokestack.SpeechConfig;
 import io.spokestack.spokestack.SpeechContext;
 import io.spokestack.spokestack.SpeechInput;
-import okhttp3.internal.notify
-import java.lang.reflect.Method
+import java.util.*
 
 private const val PREF_NAME = "AppPrefs"
 private const val versionKey = "versionCode"
@@ -175,7 +172,7 @@ class MainActivity: FlutterActivity() {
             when (event) {
                 SpeechContext.Event.ACTIVATE -> { println("Pipeline activated"); notifyClient("Pipeline activated"); }
                 SpeechContext.Event.DEACTIVATE -> {println("Pipeline deactivated");  wakewordCallback(context) }
-                SpeechContext.Event.RECOGNIZE -> { println("ASR result: ${context.transcript}"); dataTransfer_ASR(context.transcript); }
+                SpeechContext.Event.RECOGNIZE -> { asrCallback(context); }
                 SpeechContext.Event.TIMEOUT -> println("ASR timeout")
                 SpeechContext.Event.ERROR -> println("ASR Error: ${context.error}")
                 SpeechContext.Event.TRACE -> println("TRACE: ${context.message}")
@@ -184,13 +181,15 @@ class MainActivity: FlutterActivity() {
         }
         private fun wakewordCallback(context: SpeechContext){
             notifyClient("Wakeword Callback activated");
-            context.
         }
         private fun asrCallback(context: SpeechContext){
             notifyClient("ASR Callback activated");
-
+            println("ASR result: ${context.transcript}");
+            dataTransfer_ASR(context.transcript);
+            //@TODO: Add Constraint on when to transfer audio (Buffer is of the type Double-Ended Queue)
+            dataTransfer_Audio(context.getBuffer());
         }
-        private fun dataTransfer_Audio(buffer: ByteBuffer){
+        private fun dataTransfer_Audio(buffer: Deque<ByteBuffer>){
             notifyClient("Transfering Training Audio to Journal");
             bufferChannel.invokeMethod("getNoteAudio", buffer);
         }
@@ -199,7 +198,6 @@ class MainActivity: FlutterActivity() {
             activityChannel.invokeMethod("notifyClient", message);
         }
         private fun dataTransfer_ASR(transcript : String){
-            //@TODO: Implement Callback Handler
             bufferChannel.invokeMethod("getASRData",transcript);
         }
         /* The Intents have been generated */

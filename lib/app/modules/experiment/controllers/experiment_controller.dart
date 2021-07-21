@@ -116,7 +116,8 @@ class ExperimentController extends GetxController {
         break;
       case "getASRData":
         notifyClient("Flutter recieved ASR Data");
-        var buffer = methodCall.arguments("asr");
+        var data = methodCall.arguments("asr") as String;
+        addNote(data);
         break;
       default:
         return "Nothing";
@@ -129,10 +130,12 @@ class ExperimentController extends GetxController {
      try {
       final String result = await activityChannel.invokeMethod('iniSpokestack');
       if(result == "spokestack_built"){
-
+        print("[DEBUG]: Spokestack was built successfuly.");
       await Future.delayed(Duration(seconds: 1));
       notifyClient("Spokestack activated.");
       } else {
+
+        print("[BUILD-ERROR]: Spokestack build response was not successful");
         await Future.delayed(Duration(seconds: 1));
         notifyClient("Invalid spokestack response.");
      // voiceAssistantService.startAssistant(
