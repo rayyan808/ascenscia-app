@@ -3,6 +3,9 @@ package com.elementa.elementa
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
+import android.media.AudioFormat
+import android.media.AudioRecord
+import android.media.MediaRecorder
 import android.os.Bundle
 import android.util.Log
 import androidx.annotation.NonNull
@@ -10,36 +13,50 @@ import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.MessageCodec
 import io.flutter.plugin.common.MethodChannel
-import io.spokestack.spokestack.BuildConfig
-import io.spokestack.spokestack.SpeechContext
-import io.spokestack.spokestack.Spokestack
-import io.spokestack.spokestack.SpokestackAdapter
+import io.flutter.plugin.common.MethodCodec
+import io.spokestack.spokestack.*
 import io.spokestack.spokestack.nlu.NLUResult
 import io.spokestack.spokestack.tts.SynthesisRequest
 import java.io.File
 import java.io.FileOutputStream
+import java.nio.ByteBuffer
+import io.spokestack.spokestack.SpeechConfig;
+import io.spokestack.spokestack.SpeechContext;
+import io.spokestack.spokestack.SpeechInput;
+import okhttp3.internal.notify
+import java.lang.reflect.Method
 
 private const val PREF_NAME = "AppPrefs"
 private const val versionKey = "versionCode"
+private const val ACTIVITY_CHANNEL = "elementa.api/spokestack"
+private const val BUFFER_CHANNEL = "elementa.api/audioBuffer"
 private const val nonexistent = -1
 class MainActivity: FlutterActivity() {
-    private val CHANNEL = "elementa.api/spokestack"
+    /**=========================================== MAIN ACTIVITIY COMPONENT ===================================================*/
     private val logTag = javaClass.simpleName
     private val audioPermission = 1337
     private lateinit var spokestack: Spokestack
+    public  lateinit var activityChannel : MethodChannel
     private val listener: SpokestackAdapter = SpokestackListener()
+    public lateinit var bufferChannel : MethodChannel
     override fun configureFlutterEngine(@NonNull flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL).setMethodCallHandler {
+        activityChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, ACTIVITY_CHANNEL);
+        bufferChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, BUFFER_CHANNEL);
+        activityChannel.setMethodCallHandler {
             // Note: this method is invoked on the main thread.
             call, result ->
             if (call.method == "iniSpokestack") {
                      spokestack = buildSpokestack();
-               spokestack.start();
+                     checkMicPermission();
+                     if (checkMicPermission()) {
+                         spokestack.start()
+                     } else {
+                         result.error("PERMISSION", "Permission wasn't granted", null);
+                     }
                      result.success("spokestack_built")
-                // SUCCESS: result.success(batteryLevel)
-                //SUCCESS: result.error("UNAVAILABLE", "Battery level not available.", null)
             } else {
                 result.notImplemented()
             }
@@ -51,9 +68,9 @@ class MainActivity: FlutterActivity() {
         // Spokestack setup
         spokestack = buildSpokestack()
         checkMicPermission()
-        if (checkMicPermission()) {
+       /*  if (checkMicPermission()) {
             spokestack.start()
-        }
+        }*/
     }
     private fun checkForModels() {
         if (!modelsCached()) {
@@ -153,20 +170,39 @@ class MainActivity: FlutterActivity() {
                 .build()
     }
     inner class SpokestackListener : SpokestackAdapter() {
-
+        val makingNote = false;
         override fun onEvent(event: SpeechContext.Event, context: SpeechContext) {
             when (event) {
-                SpeechContext.Event.ACTIVATE -> println("Pipeline activated")
-                SpeechContext.Event.DEACTIVATE -> println("Pipeline deactivated")
-                SpeechContext.Event.RECOGNIZE -> println("ASR result: ${context.transcript}")
+                SpeechContext.Event.ACTIVATE -> { println("Pipeline activated"); notifyClient("Pipeline activated"); }
+                SpeechContext.Event.DEACTIVATE -> {println("Pipeline deactivated");  wakewordCallback(context) }
+                SpeechContext.Event.RECOGNIZE -> { println("ASR result: ${context.transcript}"); dataTransfer_ASR(context.transcript); }
                 SpeechContext.Event.TIMEOUT -> println("ASR timeout")
                 SpeechContext.Event.ERROR -> println("ASR Error: ${context.error}")
                 SpeechContext.Event.TRACE -> println("TRACE: ${context.message}")
                 SpeechContext.Event.PARTIAL_RECOGNIZE -> println("partial ASR result: ${context.transcript}")
             }
         }
+        private fun wakewordCallback(context: SpeechContext){
+            notifyClient("Wakeword Callback activated");
+            context.
+        }
+        private fun asrCallback(context: SpeechContext){
+            notifyClient("ASR Callback activated");
 
-        // NLU
+        }
+        private fun dataTransfer_Audio(buffer: ByteBuffer){
+            notifyClient("Transfering Training Audio to Journal");
+            bufferChannel.invokeMethod("getNoteAudio", buffer);
+        }
+        /* Passes string value directly to the Flutter notfiyClient function */
+        private fun notifyClient(message : String){
+            activityChannel.invokeMethod("notifyClient", message);
+        }
+        private fun dataTransfer_ASR(transcript : String){
+            //@TODO: Implement Callback Handler
+            bufferChannel.invokeMethod("getASRData",transcript);
+        }
+        /* The Intents have been generated */
         override fun call(result: NLUResult) {
             Log.i(logTag, "NLU classification: ${result.intent}")
             Log.i(logTag, "\tintent: ${result.intent} (confidence: ${result.confidence})")
@@ -174,7 +210,7 @@ class MainActivity: FlutterActivity() {
             result.slots.forEach { slot ->
                 Log.i(logTag, "\t\t${slot.key}: ${slot.value.value}")
             }
-            respond(result.utterance)
+            respond(result.utterance) //Speak the Utterance
         }
         /* A function to synthesize the transcribed text and speak it back to the user.
         * Default TTS: Response is automatically playedback after audio is synthesized */
@@ -211,4 +247,109 @@ class MainActivity: FlutterActivity() {
           }
         } */
     }
+    /*====================================================== CUSTOM PRE-ASR PROCESSING =======================================*/
+    class PreASRMicrophoneInput(config: SpeechConfig) : SpeechInput {
+        private var recorder: AudioRecord? = null
+        private val sampleRate: Int
+        private val bufferSize: Int
+        private var recording = false
+
+        /**
+         * @return the current `AudioRecord` instance. Used for testing.
+         */
+        fun getRecorder(): AudioRecord? {
+            return recorder
+        }
+
+        /**
+         * Releases the resources associated with the microphone.
+         */
+        override fun close() {
+            if (recorder != null) {
+                recorder!!.release()
+                recorder = null
+            }
+        }
+
+        /**
+         * Reads a frame from the microphone if the pipeline is inactive. When the
+         * pipeline is activated, the microphone resource is released, and the
+         * speech context is flagged as being externally managed. The ASR component
+         * is expected to deactivate the pipeline to signal that Spokestack can
+         * recapture the microphone.
+         *
+         * @param context the current speech context
+         * @param frame   the frame buffer to fill
+         */
+        override fun read(context: SpeechContext, frame: ByteBuffer) {
+            if (context.isActive) {
+                /* If we were recording, stop recording so the active component can have access*/
+                stopRecording(context)
+            } else {
+                if (!recording) {
+                    startRecording(context)
+                }
+                //Store the recording into the recorder buffer
+                val ghostVariable: Int? = recorder?.read(frame, frame.capacity());
+            }
+        }
+        /* Send the recorded buffer back to Flutter */
+        private fun stopRecording(context: SpeechContext) {
+            if (recorder != null) {
+                context.buffer
+                recorder!!.release()
+                recorder = null
+            }
+            recording = false
+        }
+
+        private fun startRecording(context: SpeechContext) {
+            recorder = AudioRecord(
+                    MediaRecorder.AudioSource.VOICE_RECOGNITION,
+                    sampleRate,
+                    AudioFormat.CHANNEL_IN_MONO,
+                    AudioFormat.ENCODING_PCM_16BIT,
+                    bufferSize
+            )
+            recorder!!.startRecording()
+            recording = true
+        }
+
+        /**
+         * initializes a new microphone instance and opens the audio recorder.
+         *
+         * @param config speech pipeline configuration
+         */
+        init {
+            sampleRate = config.getInteger("sample-rate")
+            bufferSize = AudioRecord.getMinBufferSize(
+                    sampleRate,
+                    AudioFormat.CHANNEL_IN_MONO,
+                    AudioFormat.ENCODING_PCM_16BIT
+            )
+        }
+    }
+
+    /*============================================ SPEECH PROCESSOR ================================================
+    inner class SpokestackProcessor : SpeechProcessor {
+       // private val request: ApiStreamObserver<StreamingRecognizeRequest>? = null
+
+        override fun close() {
+            TODO("Not yet implemented")
+        }
+
+        @Throws(Exception::class)
+        override fun process(context: SpeechContext, frame: ByteBuffer?) {
+            if (context.isActive && this.request == null) // 1
+                begin(context) else if (!context.isActive && this.request != null) // 2
+                commit() else if (context.isActive) // 3
+                send(frame)
+        }
+
+        override fun reset() {
+            TODO("Not yet implemented")
+        }
+
+    }
+    ============================================= PIPELINE EVENT HANDLER ================================================*/
 }

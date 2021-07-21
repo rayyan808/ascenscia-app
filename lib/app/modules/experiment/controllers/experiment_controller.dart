@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math';
-
+import 'package:flutter/services.dart';
+import 'dart:ui';
 import 'package:elementa/app/app_constants.dart';
 import 'package:elementa/app/app_enum.dart';
 import 'package:elementa/app/data/api/protocol_api.dart';
@@ -28,7 +29,7 @@ class ExperimentController extends GetxController {
   NotesService notesService = Get.find<NotesService>();
   ProtocolApi protocolApi = Get.find<ProtocolApi>();
   int selectedIndex = 0;
-  int selectedProtcol = -1;
+  int selected_StepNumber = -1;
   FlutterSoundRecorder _myRecorder = FlutterSoundRecorder();
   bool available = false;
   StreamSubscription<NoteModel> notesServiceStream;
@@ -41,10 +42,14 @@ class ExperimentController extends GetxController {
   LoadingState sendToElnState = LoadingState.done;
   bool wasStepNote = false;
   final MediaInfo _mediaInfo = MediaInfo();
+   static const activityChannel = const MethodChannel('elementa.api/spokestack');
+   static const bufferChannel = const MethodChannel('elementa.api/audioBuffer');
   @override
   void onReady() async {
     experimentModel = Get.arguments as ExperimentModel;
     getProtocols();
+    activityChannel.setMethodCallHandler(activityMethodCallHandler);
+    bufferChannel.setMethodCallHandler(bufferMethodCallHandler);
     await initVoiceAssistant();
     notesService.reset();
     notesServiceStream = notesService.controller.stream.listen((event) {
@@ -60,6 +65,14 @@ class ExperimentController extends GetxController {
     super.onClose();
   }
 
+  void notifyClient(String s) async
+  {
+    await Future.delayed(Duration(seconds: 1));
+      Get.snackbar("Elmenta info", s,
+          backgroundColor: UiConstants.primaryColor,
+          colorText: Colors.white,
+          snackPosition: SnackPosition.BOTTOM);
+  } 
   void getProtocols() async {
     try {
       protocols = await protocolApi.getAll(experimentModel.experimentID);
@@ -72,22 +85,64 @@ class ExperimentController extends GetxController {
     } finally {
       update();
     }
-  }
+  } 
+  /*================================================= METHOD HANDLERS FOR API ========================================================== */
+  /*This function handles the Callback between Native Code and Dart  */
+  Future<dynamic> activityMethodCallHandler(MethodCall methodCall) async {
+    print('Native call invoked!');
+    switch (methodCall.method) {
+      case "wakeword_detected" :
+        notifyClient("Wakeword detected.");
+        break;
+      case "notifyClient":
+        notifyClient(methodCall.arguments);
+        break;
+      case "getASRData":
 
-  Future<void> initVoiceAssistant() async {
-    try {
-      voiceAssistantService.startAssistant(
-          _wakeWordCallback, _inferenceCallback);
-      await Future.delayed(Duration(seconds: 1));
-      Get.snackbar("Elmenta info", "Your voice assistant is activated",
-          backgroundColor: UiConstants.primaryColor,
-          colorText: Colors.white,
-          snackPosition: SnackPosition.BOTTOM);
-    } on PvError catch (err) {
-      print(err.message);
+        break;
+      default:
+        return "Nothing";
+        break;
     }
   }
+  /*This function handles the Callback between Native Code and Dart  */
+  Future<dynamic> bufferMethodCallHandler(MethodCall methodCall) async {
+    print('Buffer call invoked!');
+    switch (methodCall.method) {
+      case "getNoteAudio" :
+        notifyClient("Flutter recieved Audio");
+        var buffer = methodCall.arguments("audio");
+        addNote(buffer);
+        break;
+      case "getASRData":
+        notifyClient("Flutter recieved ASR Data");
+        var buffer = methodCall.arguments("asr");
+        break;
+      default:
+        return "Nothing";
+        break;
+    }
+  }
+  /*=============================================================================================================================================*/
+  /*  Start up spokestack */
+  Future<void> initVoiceAssistant() async {
+     try {
+      final String result = await activityChannel.invokeMethod('iniSpokestack');
+      if(result == "spokestack_built"){
 
+      await Future.delayed(Duration(seconds: 1));
+      notifyClient("Spokestack activated.");
+      } else {
+        await Future.delayed(Duration(seconds: 1));
+        notifyClient("Invalid spokestack response.");
+     // voiceAssistantService.startAssistant(
+       //   _wakeWordCallback, _inferenceCallback);
+    }
+    } on PlatformException catch (err) {
+      print(err.message);
+      notifyClient(err.message);
+    }
+  }
   void sendToEln() async {
     try {
       sendToElnState = LoadingState.waiting;
@@ -128,7 +183,11 @@ class ExperimentController extends GetxController {
     selectedIndex = index;
     update();
   }
-
+  /* This function contains the ASR output */
+  _asrCallback() async {
+    //@TODO: Implement
+  }
+  /* This funThe wake word has been detected, */
   _wakeWordCallback() async {
     // print(keywordIndex);
     voiceAssistantService.pauseAssistant();
@@ -169,7 +228,7 @@ and has been run through our own NLU */
       startRecording();
     }
     if (action == 'make step') {
-      if (selectedProtcol < 0) {
+      if (selected_StepNumber < 0) {
         await voiceAssistantService
             .speak("You cant make step note until you start the protocol");
         return;
@@ -183,8 +242,8 @@ and has been run through our own NLU */
   void _performProtocolCommand(Map<String, String> slots) async {
     String action = slots['protocol'];
     if (action == 'start') {
-      selectedProtcol = 0;
-      voiceAssistantService.speak(protocols[selectedProtcol].description);
+      selected_StepNumber = 0;
+      voiceAssistantService.speak(protocols[selected_StepNumber].description);
       update();
     }
   }
@@ -192,31 +251,31 @@ and has been run through our own NLU */
   void _performStepsCommand(Map<String, String> slots) {
     String action = slots['step'];
     if (action == 'next') {
-      selectedProtcol++;
-      if (selectedProtcol >= protocols.length) {
-        selectedProtcol = protocols.length - 1;
+      selected_StepNumber++;
+      if (selected_StepNumber >= protocols.length) {
+        selected_StepNumber = protocols.length - 1;
         voiceAssistantService.speak("No more steps.");
         update();
         return;
       }
 
       update();
-      if (protocols[selectedProtcol].description != null)
-        voiceAssistantService.speak(protocols[selectedProtcol].description);
+      if (protocols[selected_StepNumber].description != null)
+        voiceAssistantService.speak(protocols[selected_StepNumber].description);
     }
     if (action == 'previous') {
-      selectedProtcol--;
+      selected_StepNumber--;
       update();
-      if (selectedProtcol < -1)
-        selectedProtcol = -1;
+      if (selected_StepNumber < -1)
+        selected_StepNumber = -1;
       else {
-        if (protocols[selectedProtcol].description != null)
-          voiceAssistantService.speak(protocols[selectedProtcol].description);
+        if (protocols[selected_StepNumber].description != null)
+          voiceAssistantService.speak(protocols[selected_StepNumber].description);
       }
     }
     if (action == 'repeat') {
-      if (protocols[selectedProtcol].description != null)
-        voiceAssistantService.speak(protocols[selectedProtcol].description);
+      if (protocols[selected_StepNumber].description != null)
+        voiceAssistantService.speak(protocols[selected_StepNumber].description);
     }
   }
 
@@ -260,19 +319,30 @@ and has been run through our own NLU */
   Future<void> stopRecordingAndAddNote() async {
     var file = await stopRecording();
     await voiceAssistantService.reInitializeAudioSession();
-    String protocolsDescription;
-    if (selectedProtcol > -1) {
-      protocolsDescription = protocols[selectedProtcol]?.description;
+    String selected_StepDescription;
+    if (selected_StepNumber > -1) {
+      selected_StepDescription = protocols[selected_StepNumber]?.description;
     }
     notesService.addNote(new NoteModel(
         audioFile: file,
         isStepNote: wasStepNote,
-        stepNumber: selectedProtcol,
-        stepDescription: protocolsDescription));
+        stepNumber: selected_StepNumber,
+        stepDescription: selected_StepDescription));
     await voiceAssistantService.speak("Your note is added.");
     update();
   }
-
+  /* Recieves the ASR data from Spokestack and creates a new Note Model, consequently adding it to the Notes Service Provider for Journal Upload*/
+  void addNote(String asrData) async {
+    String selected_StepDescription;
+    if (selected_StepNumber > -1) {
+      selected_StepDescription = protocols[selected_StepNumber]?.description;
+    }
+    notesService.addNote(new NoteModel(
+        audioFile: asrData,
+        isStepNote: wasStepNote,
+        stepNumber: selected_StepNumber,
+        stepDescription: selected_StepDescription));
+  }
   String _getRandomSenctenceForConfrimation() {
     int maxNumber = AppConstants.sentences.length - 1;
     var index = (new Random()).nextInt(maxNumber);
@@ -286,7 +356,7 @@ and has been run through our own NLU */
   }
 
   bool protocolHaveStarted() {
-    if ((notes?.length ?? 0) > 0 || selectedProtcol != -1) {
+    if ((notes?.length ?? 0) > 0 || selected_StepNumber != -1) {
       return true;
     }
     return false;
@@ -299,7 +369,7 @@ and has been run through our own NLU */
     }).toList();
     box.write(
         "${AppConstants.expirementStorage}-${experimentModel.experimentID}",
-        {"selectedProtcol": selectedProtcol, "notes": notesJson});
+        {"selectedProtcol": selected_StepNumber, "notes": notesJson});
   }
 
   void loadExperiment() {
@@ -307,7 +377,7 @@ and has been run through our own NLU */
     Map<String, dynamic> expirement = box.read(
         "${AppConstants.expirementStorage}-${experimentModel.experimentID}");
     if (expirement != null) {
-      selectedProtcol = expirement["selectedProtcol"];
+      selected_StepNumber = expirement["selectedProtcol"];
       notesService.notes = (expirement["notes"] as List)
           .map((e) => NoteModel.fromJson(e))
           .toList();
