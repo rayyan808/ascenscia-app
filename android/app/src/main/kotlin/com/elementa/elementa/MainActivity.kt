@@ -30,7 +30,7 @@ private const val versionKey = "versionCode"
 private const val ACTIVITY_CHANNEL = "elementa.api/spokestack"
 private const val BUFFER_CHANNEL = "elementa.api/audioBuffer"
 private const val nonexistent = -1
-class MainActivity: FlutterActivity() {
+class MainActivity: FlutterActivity(){
     /**=========================================== MAIN ACTIVITIY COMPONENT ===================================================*/
     private val logTag = javaClass.simpleName
     private val audioPermission = 1337
@@ -98,7 +98,7 @@ class MainActivity: FlutterActivity() {
                 "encode.tflite",
                 "filter.tflite",
                 "nlu.tflite",
-                "nlu.json",
+                "metadata.json",
                 "vocab.txt"
         ).forEach(::cacheAsset)
     }
@@ -152,17 +152,17 @@ class MainActivity: FlutterActivity() {
     private fun buildSpokestack(): Spokestack {
         checkForModels()
         return Spokestack.Builder()
-                .withPipelineProfile("TFWakewordAzureASR")
+                .withPipelineProfile("TFWakewordAzure")
                 .setProperty("azure-api-key", "36a5dce9-567e-437c-b2bd-c1c7800f6eee")
                 .setProperty("azure-region", "west europe")
-                .setProperty("wake-detect-path", "$cacheDir/detect.tflite")
-                .setProperty("wake-encode-path", "$cacheDir/encode.tflite")
-                .setProperty("wake-filter-path", "$cacheDir/filter.tflite")
+                .setProperty("wake-detect-path", "detect.tflite")
+                .setProperty("wake-encode-path", "encode.tflite")
+                .setProperty("wake-filter-path", "filter.tflite")
                 .setProperty("nlu-model", "$cacheDir/nlu.tflite")//@TODO: Add NLU and Metadata?
                 .setProperty("spokestack-id", "c1fd452b-ab0c-4054-9799-c8346a585747")
                 .setProperty("spokestack-secret", "5EF470011DD0461B55E73525A0299648B16E65649C7FA20CF433B0E0CDF7AF89")
                 // `applicationContext` is available inside all `Activity`s
-                .withAndroidContext(applicationContext)
+                //.withAndroidContext(applicationContext)
                 // see the next section; `listener` here inherits from `SpokestackAdapter`
                 .addListener(listener)
                 .build()
