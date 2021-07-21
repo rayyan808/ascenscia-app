@@ -1,0 +1,44 @@
+{
+  "domain": "NoteIntent",
+  "intents": [
+    {
+      "name": "MakeNoteIntent",
+      "description": "",
+      "implicit_slots": [],
+      "slots": []
+    },
+    {
+      "name": "AMAZON.StopIntent",
+      "description": "",
+      "implicit_slots": [],
+      "slots": []
+    },
+    {
+      "name": "AMAZON.CancelIntent",
+      "description": "",
+      "implicit_slots": [],
+      "slots": []
+    },
+    {
+      "name": "AMAZON.FallbackIntent",
+      "description": "",
+      "implicit_slots": [],
+      "slots": []
+    },
+    {
+      "name": "AMAZON.StartOverIntent",
+      "description": "",
+      "implicit_slots": [],
+      "slots": []
+    },
+    {
+      "name": "AMAZON.HelpIntent",
+      "description": "",
+      "implicit_slots": [],
+      "slots": []
+    }
+  ],
+  "tags": [
+    "o"
+  ]
+}

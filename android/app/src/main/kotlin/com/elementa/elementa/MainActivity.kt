@@ -22,6 +22,7 @@ import io.flutter.plugin.common.MethodChannel
 import io.spokestack.spokestack.*
 import io.spokestack.spokestack.SpeechConfig
 import io.spokestack.spokestack.nlu.NLUResult
+import io.spokestack.spokestack.profile.TFWakewordAzureASR
 import io.spokestack.spokestack.tts.SynthesisRequest
 import java.io.File
 import java.io.FileOutputStream
@@ -156,7 +157,7 @@ class MainActivity: FlutterActivity() {
     private fun buildSpokestack(): Spokestack {
         checkForModels()
         return Spokestack.Builder()
-                .withPipelineProfile(AzureSpeechRecognizer::class.qualifiedName)
+                .withPipelineProfile(TFWakewordAzureASR::class.qualifiedName)
                 .setProperty("azure-api-key", "36a5dce9-567e-437c-b2bd-c1c7800f6eee")
                 .setProperty("azure-region", "west europe")
                 .setProperty("wake-detect-path", "$cacheDir/detect.tflite")
