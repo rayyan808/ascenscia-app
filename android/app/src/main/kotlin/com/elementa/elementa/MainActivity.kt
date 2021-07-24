@@ -161,7 +161,7 @@ class MainActivity: FlutterActivity() {
                 .withPipelineProfile(TFWakewordAzureASR::class.qualifiedName)
 
            // .setProperty("trace-level", 0)
-                .setProperty("azure-api-key", "36a5dce9-567e-437c-b2bd-c1c7800f6eee")
+                    .setProperty("azure-api-key", "8a490f415de745bd86b0ba8edb8b1e6e")
                 .setProperty("azure-region", "westeurope")
                 .setProperty("locale", "en-US")
                 .setProperty("wake-detect-path", "$cacheDir/detect.tflite")
