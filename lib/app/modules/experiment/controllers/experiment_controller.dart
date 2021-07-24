@@ -224,6 +224,7 @@ and has been run through our own NLU */
     }
   }
 
+  // This is for the make the 
   void _performNotesCommand(Map<String, String> slots) async {
     String action = slots['note'];
     if (action == 'make') {
@@ -242,6 +243,7 @@ and has been run through our own NLU */
     }
   }
 
+  // This is for the invokeProtocol intent (so basically starting the experiment)
   void _performProtocolCommand(Map<String, String> slots) async {
     String action = slots['protocol'];
     if (action == 'start') {
@@ -251,6 +253,7 @@ and has been run through our own NLU */
     }
   }
 
+  // This is  for the steps protocol (navigating through protocol steps)
   void _performStepsCommand(Map<String, String> slots) {
     String action = slots['step'];
     if (action == 'next') {
@@ -282,6 +285,7 @@ and has been run through our own NLU */
     }
   }
 
+  // This is for the making a note intent, because it needs to start the ASR again.
   Future<bool> startRecording() async {
     try {
       var path = await getApplicationDocumentsDirectory();
