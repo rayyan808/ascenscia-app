@@ -172,7 +172,7 @@ class MainActivity: FlutterActivity() {
                 .setProperty("wordpiece-vocab-path", "$cacheDir/vocab.txt")
                 .setProperty("spokestack-id", "c1fd452b-ab0c-4054-9799-c8346a585747")
                 .setProperty("spokestack-secret", "5EF470011DD0461B55E73525A0299648B16E65649C7FA20CF433B0E0CDF7AF89")
-                .setProperty("trace-level", "0")
+                //.setProperty("trace-level", "0")
                 .setProperty("wake-treshold", "0.1f")
                 // `applicationContext` is available inside all `Activity`s
                 .withAndroidContext(applicationContext)
@@ -211,8 +211,8 @@ class MainActivity: FlutterActivity() {
                     //bufferChannel.invokeMethod("getNoteAudio", buffer);
                     }
                 SpeechContext.Event.ERROR -> Log.i(logTag,"ASR Error: ${context.error}")
-                SpeechContext.Event.TRACE -> Log.i(logTag,"TRACE: ${context.message}")
-                SpeechContext.Event.PARTIAL_RECOGNIZE -> Log.i(logTag,"partial ASR result: ${context.transcript}")
+                //SpeechContext.Event.TRACE -> Log.i(logTag,"TRACE: ${context.message}")
+                //SpeechContext.Event.PARTIAL_RECOGNIZE -> Log.i(logTag,"partial ASR result: ${context.transcript}")
             }
         }
         private fun wakewordCallback(context: SpeechContext){
