@@ -224,7 +224,7 @@ and has been run through our own NLU */
     }
   }
 
-  // This is for the make the 
+  // This is for the make the note on a specific step
   void _performNotesCommand(Map<String, String> slots) async {
     String action = slots['note'];
     if (action == 'make') {
