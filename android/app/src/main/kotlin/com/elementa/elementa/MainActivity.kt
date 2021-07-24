@@ -79,7 +79,7 @@ class MainActivity: FlutterActivity() {
         if (!modelsCached()) {
             decompressModels()
         } else {
-            val currentVersionCode = 19421//BuildConfig.VERSION_CODE
+            val currentVersionCode = 19422//BuildConfig.VERSION_CODE
             val prefs = getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
             val savedVersionCode = prefs.getInt(versionKey, nonexistent)
             if (currentVersionCode != savedVersionCode) {
@@ -177,28 +177,29 @@ class MainActivity: FlutterActivity() {
                 // see the next section; `listener` here inherits from `SpokestackAdapter`
                 .addListener(listener)
                 .withoutTts()
-                .withoutNlu()
                 .build()
     }
     inner class SpokestackListener : SpokestackAdapter() {
         val makingNote = false;
-        override fun onEvent(event: SpeechContext.Event, context: SpeechContext) {
+        override fun speechEvent(event: SpeechContext.Event, context: SpeechContext) {
+            super.speechEvent(event, context);
             when (event) {
-                SpeechContext.Event.ACTIVATE -> { println("Pipeline activated"); notifyClient("Pipeline activated"); }
-                SpeechContext.Event.DEACTIVATE -> {println("Pipeline deactivated");  wakewordCallback(context) }
+                SpeechContext.Event.ACTIVATE -> { Log.i(logTag,"Pipeline activated"); notifyClient("Pipeline activated"); }
+                SpeechContext.Event.DEACTIVATE -> {Log.i(logTag,"Pipeline deactivated");  this.wakewordCallback(context)  }
                 SpeechContext.Event.RECOGNIZE -> { asrCallback(context); }
-                SpeechContext.Event.TIMEOUT -> println("ASR timeout")
-                SpeechContext.Event.ERROR -> println("ASR Error: ${context.error}")
-                SpeechContext.Event.TRACE -> println("TRACE: ${context.message}")
-                SpeechContext.Event.PARTIAL_RECOGNIZE -> println("partial ASR result: ${context.transcript}")
+                SpeechContext.Event.TIMEOUT -> { Log.i(logTag,"ASR timeout"); this.asrCallback(context); }
+                SpeechContext.Event.ERROR -> Log.i(logTag,"ASR Error: ${context.error}")
+                SpeechContext.Event.TRACE -> Log.i(logTag,"TRACE: ${context.message}")
+                SpeechContext.Event.PARTIAL_RECOGNIZE -> Log.i(logTag,"partial ASR result: ${context.transcript}")
             }
         }
         private fun wakewordCallback(context: SpeechContext){
             notifyClient("Wakeword Callback activated");
+            Log.i(logTag, "WakewordCallback avtivated.");
         }
         private fun asrCallback(context: SpeechContext){
             notifyClient("ASR Callback activated");
-            println("ASR result: ${context.transcript}");
+            Log.i(logTag,"ASR result: ${context.transcript}");
             dataTransfer_ASR(context.transcript);
             //@TODO: Add Constraint on when to transfer audio (Buffer is of the type Double-Ended Queue)
             dataTransfer_Audio(context.getBuffer());
