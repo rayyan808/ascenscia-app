@@ -79,7 +79,7 @@ class MainActivity: FlutterActivity() {
         if (!modelsCached()) {
             decompressModels()
         } else {
-            val currentVersionCode = 19421//BuildConfig.VERSION_CODE
+            val currentVersionCode = 19422//BuildConfig.VERSION_CODE
             val prefs = getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
             val savedVersionCode = prefs.getInt(versionKey, nonexistent)
             if (currentVersionCode != savedVersionCode) {
@@ -173,7 +173,7 @@ class MainActivity: FlutterActivity() {
                 .setProperty("spokestack-id", "c1fd452b-ab0c-4054-9799-c8346a585747")
                 .setProperty("spokestack-secret", "5EF470011DD0461B55E73525A0299648B16E65649C7FA20CF433B0E0CDF7AF89")
                 .setProperty("trace-level", "0")
-                .setProperty("wake-treshold", "0.3f")
+                .setProperty("wake-treshold", "0.1f")
                 // `applicationContext` is available inside all `Activity`s
                 .withAndroidContext(applicationContext)
                 // see the next section; `listener` here inherits from `SpokestackAdapter`
@@ -183,12 +183,13 @@ class MainActivity: FlutterActivity() {
     }
     inner class SpokestackListener : SpokestackAdapter() {
         val makingNote = false;
-        override fun onEvent(event: SpeechContext.Event, context: SpeechContext) {
+        override fun speechEvent(event: SpeechContext.Event, context: SpeechContext) {
+            super.speechEvent(event, context);
             when (event) {
                 SpeechContext.Event.ACTIVATE -> { println("Pipeline activated"); notifyClient("Pipeline activated"); }
-                SpeechContext.Event.DEACTIVATE -> {println("Pipeline deactivated");  wakewordCallback(context) }
-                SpeechContext.Event.RECOGNIZE -> { asrCallback(context); }
-                SpeechContext.Event.TIMEOUT -> println("ASR timeout")
+                SpeechContext.Event.DEACTIVATE -> {println("Pipeline deactivated");  this.wakewordCallback(context); }
+                SpeechContext.Event.TIMEOUT -> { println("ASR timeout"); this.asrCallback(context); }
+                SpeechContext.Event.RECOGNIZE -> { this.asrCallback(context); }
                 SpeechContext.Event.ERROR -> println("ASR Error: ${context.error}")
                 SpeechContext.Event.TRACE -> println("TRACE: ${context.message}")
                 SpeechContext.Event.PARTIAL_RECOGNIZE -> println("partial ASR result: ${context.transcript}")
