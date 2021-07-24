@@ -186,21 +186,22 @@ class MainActivity: FlutterActivity() {
         override fun speechEvent(event: SpeechContext.Event, context: SpeechContext) {
             super.speechEvent(event, context);
             when (event) {
-                SpeechContext.Event.ACTIVATE -> { println("Pipeline activated"); notifyClient("Pipeline activated"); }
-                SpeechContext.Event.DEACTIVATE -> {println("Pipeline deactivated");  this.wakewordCallback(context); }
-                SpeechContext.Event.TIMEOUT -> { println("ASR timeout"); this.asrCallback(context); }
-                SpeechContext.Event.RECOGNIZE -> { this.asrCallback(context); }
-                SpeechContext.Event.ERROR -> println("ASR Error: ${context.error}")
-                SpeechContext.Event.TRACE -> println("TRACE: ${context.message}")
-                SpeechContext.Event.PARTIAL_RECOGNIZE -> println("partial ASR result: ${context.transcript}")
+                SpeechContext.Event.ACTIVATE -> { Log.i(logTag,"Pipeline activated"); notifyClient("Pipeline activated"); }
+                SpeechContext.Event.DEACTIVATE -> {Log.i(logTag,"Pipeline deactivated");  this.wakewordCallback(context)  }
+                SpeechContext.Event.RECOGNIZE -> { asrCallback(context); }
+                SpeechContext.Event.TIMEOUT -> { Log.i(logTag,"ASR timeout"); this.asrCallback(context); }
+                SpeechContext.Event.ERROR -> Log.i(logTag,"ASR Error: ${context.error}")
+                SpeechContext.Event.TRACE -> Log.i(logTag,"TRACE: ${context.message}")
+                SpeechContext.Event.PARTIAL_RECOGNIZE -> Log.i(logTag,"partial ASR result: ${context.transcript}")
             }
         }
         private fun wakewordCallback(context: SpeechContext){
             notifyClient("Wakeword Callback activated");
+            Log.i(logTag, "WakewordCallback avtivated.");
         }
         private fun asrCallback(context: SpeechContext){
             notifyClient("ASR Callback activated");
-            println("ASR result: ${context.transcript}");
+            Log.i(logTag,"ASR result: ${context.transcript}");
             dataTransfer_ASR(context.transcript);
             //@TODO: Add Constraint on when to transfer audio (Buffer is of the type Double-Ended Queue)
             dataTransfer_Audio(context.getBuffer());
