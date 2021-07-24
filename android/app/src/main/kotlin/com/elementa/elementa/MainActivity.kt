@@ -199,9 +199,9 @@ class MainActivity: FlutterActivity() {
                     Log.i(logTag,"ASR result: ${context.transcript}");
                     notifyClient("ASR Callback activated");
                     Log.i(logTag,"ASR result: ${context.transcript}");
-                    bufferChannel.invokeMethod("getASRData",transcript);
+                    bufferChannel.invokeMethod("getASRData",context.transcript);
                     //@TODO: Add Constraint on when to transfer audio (Buffer is of the type Double-Ended Queue)
-                    bufferChannel.invokeMethod("getNoteAudio", buffer);
+                    bufferChannel.invokeMethod("getNoteAudio", context.buffer);
                  }
                 SpeechContext.Event.TIMEOUT -> { 
                     Log.i(logTag,"ASR Timeout Callback");
