@@ -24,6 +24,7 @@ import io.spokestack.spokestack.SpeechConfig
 import io.spokestack.spokestack.nlu.NLUResult
 import io.spokestack.spokestack.profile.TFWakewordAzureASR
 import io.spokestack.spokestack.tts.SynthesisRequest
+import io.spokestack.spokestack.util.EventTracer
 import java.io.File
 import java.io.FileOutputStream
 import java.nio.ByteBuffer
@@ -158,6 +159,8 @@ class MainActivity: FlutterActivity() {
         checkForModels()
         return Spokestack.Builder()
                 .withPipelineProfile(TFWakewordAzureASR::class.qualifiedName)
+
+           // .setProperty("trace-level", 0)
                 .setProperty("azure-api-key", "36a5dce9-567e-437c-b2bd-c1c7800f6eee")
                 .setProperty("azure-region", "westeurope")
                 .setProperty("locale", "en-US")
@@ -173,6 +176,8 @@ class MainActivity: FlutterActivity() {
                 .withAndroidContext(applicationContext)
                 // see the next section; `listener` here inherits from `SpokestackAdapter`
                 .addListener(listener)
+                .withoutTts()
+                .withoutNlu()
                 .build()
     }
     inner class SpokestackListener : SpokestackAdapter() {

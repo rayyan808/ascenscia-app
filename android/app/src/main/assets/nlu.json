@@ -1,44 +1,52 @@
 {
-  "domain": "NoteIntent",
+  "domain": "elementaModel",
   "intents": [
     {
-      "name": "MakeNoteIntent",
-      "description": "",
+      "name": "makeANote",
+      "description": "Make a note intent.\n",
       "implicit_slots": [],
       "slots": []
     },
     {
-      "name": "AMAZON.StopIntent",
-      "description": "",
+      "name": "invokeProtocol",
+      "description": "Start experiment intent, reads out the first protocol.\n",
+      "implicit_slots": [],
+      "slots": [
+        {
+          "name": "invoke",
+          "capture_name": "invoke",
+          "description": "",
+          "type": "entity",
+          "facets": "{}"
+        }
+      ]
+    },
+    {
+      "name": "makeAStepNote",
+      "description": "Make a note for the current step.\n",
       "implicit_slots": [],
       "slots": []
     },
     {
-      "name": "AMAZON.CancelIntent",
-      "description": "",
+      "name": "steps",
+      "description": "Navigation between steps in a protocol intent.\n",
       "implicit_slots": [],
-      "slots": []
-    },
-    {
-      "name": "AMAZON.FallbackIntent",
-      "description": "",
-      "implicit_slots": [],
-      "slots": []
-    },
-    {
-      "name": "AMAZON.StartOverIntent",
-      "description": "",
-      "implicit_slots": [],
-      "slots": []
-    },
-    {
-      "name": "AMAZON.HelpIntent",
-      "description": "",
-      "implicit_slots": [],
-      "slots": []
+      "slots": [
+        {
+          "name": "navigations",
+          "capture_name": "navigations",
+          "description": "",
+          "type": "entity",
+          "facets": "{}"
+        }
+      ]
     }
   ],
   "tags": [
-    "o"
+    "o",
+    "b_invoke",
+    "b_navigations",
+    "i_invoke",
+    "i_navigations"
   ]
 }
