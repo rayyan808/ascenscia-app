@@ -246,6 +246,12 @@ class MainActivity: FlutterActivity() {
                 Log.i(logTag, "\tslots:")
                 result.slots.forEach { slot ->
                     Log.i(logTag, "\t\t${slot.key}: ${slot.value.value}")
+                    Log.i(logTag, "\tutterance: ${result.utterance} ")
+                }
+                if(result.intent == "makeANote"){
+                    /* Start ASR, send response using getASRData buffer channel */
+                } else if(result.intent == "invokeProtocol"){
+
                 }
         }
             //respond(result.utterance) //Speak the Utterance
