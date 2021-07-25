@@ -195,21 +195,20 @@ class MainActivity: FlutterActivity() {
                      notifyClient("Wakeword Callback activated");
                      Log.i(logTag, "WakewordCallback avtivated.");
                     }
+                /* This event is thrown by the Azure SDK NOTE FROM DOCS:  Unfortunately, the Azure Speech SDK currently doesn't return confidence values alongside transcripts, so confidence is always set to 1.0.*/
                 SpeechContext.Event.RECOGNIZE -> { 
                     notifyClient("ASR Recognized Callback");
                     Log.i(logTag,"ASR result: ${context.transcript}");
-                    notifyClient("ASR Callback activated");
-                    Log.i(logTag,"ASR result: ${context.transcript}");
-                    bufferChannel.invokeMethod("getASRData",context.transcript);
-                    //@TODO: Add Constraint on when to transfer audio (Buffer is of the type Double-Ended Queue)
-                    bufferChannel.invokeMethod("getNoteAudio", context.buffer);
                  }
                 SpeechContext.Event.TIMEOUT -> { 
                     Log.i(logTag,"ASR Timeout Callback");
                     Log.i(logTag,"ASR result: ${context.transcript}");
-                    //bufferChannel.invokeMethod("getASRData",transcript);
-                    //@TODO: Add Constraint on when to transfer audio (Buffer is of the type Double-Ended Queue)
-                    //bufferChannel.invokeMethod("getNoteAudio", buffer);
+                    notifyClient("ASR Callback activated");
+                    if(makingNote) {
+                        bufferChannel.invokeMethod("getASRData", context.transcript);
+                        bufferChannel.invokeMethod("getNoteAudio", context.buffer);
+                        //@TODO: Add Constraint on when to transfer audio (Buffer is of the type Double-Ended Queue)
+                    }
                     }
                 SpeechContext.Event.ERROR -> Log.i(logTag,"ASR Error: ${context.error}")
                 //SpeechContext.Event.TRACE -> Log.i(logTag,"TRACE: ${context.message}")
@@ -250,6 +249,7 @@ class MainActivity: FlutterActivity() {
                 }
                 if(result.intent == "makeANote"){
                     /* Start ASR, send response using getASRData buffer channel */
+
                 } else if(result.intent == "invokeProtocol"){
                     //@TODO: Pass invoke protocol into elementa.api/
                         Log.i(logTag,"[DEBUG] Invoking Protocol through activityChannel")
