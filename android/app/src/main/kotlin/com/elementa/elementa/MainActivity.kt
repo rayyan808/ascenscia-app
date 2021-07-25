@@ -251,7 +251,9 @@ class MainActivity: FlutterActivity() {
                 if(result.intent == "makeANote"){
                     /* Start ASR, send response using getASRData buffer channel */
                 } else if(result.intent == "invokeProtocol"){
-
+                    //@TODO: Pass invoke protocol into elementa.api/
+                        Log.i(logTag,"[DEBUG] Invoking Protocol through activityChannel")
+                    activityChannel.invokeMethod("invokeProtocol", result.slots);
                 }
         }
             //respond(result.utterance) //Speak the Utterance

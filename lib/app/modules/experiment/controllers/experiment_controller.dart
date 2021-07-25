@@ -100,6 +100,10 @@ class ExperimentController extends GetxController {
       case "getASRData":
 
         break;
+      case "invokeProtocol":
+        notifyClient("Protocol: " + methodCall.arguments[0]);
+        _performProtocolCommand(methodCall.arguments[0]);
+        break;
       default:
         return "Nothing";
         break;
@@ -116,7 +120,7 @@ class ExperimentController extends GetxController {
         break;
       case "getASRData":
         notifyClient("Flutter recieved ASR Data");
-        var data = methodCall.arguments("asr") as String;
+        var data = methodCall.arguments[0] as String;
         addNote(data);
         break;
       default:
@@ -244,9 +248,9 @@ and has been run through our own NLU */
   }
 
   // This is for the invokeProtocol intent (so basically starting the experiment)
-  void _performProtocolCommand(Map<String, String> slots) async {
-    String action = slots['protocol'];
-    if (action == 'start') {
+  void _performProtocolCommand(Map<String, dynamic> slots)async {
+    String action = slots['invoke'];
+    if (action == 'Start') {
       selected_StepNumber = 0;
       voiceAssistantService.speak(protocols[selected_StepNumber].description);
       update();
