@@ -97,9 +97,6 @@ class ExperimentController extends GetxController {
       case "notifyClient":
         notifyClient(methodCall.arguments);
         break;
-      case "getASRData":
-
-        break;
       case "invokeProtocol":
         notifyClient("Protocol: " + methodCall.arguments[0]);
         _performProtocolCommand(methodCall.arguments[0]);
@@ -118,7 +115,7 @@ class ExperimentController extends GetxController {
         var buffer = methodCall.arguments("audio");
         addNote(buffer);
         break;
-      case "getASRData":
+      case "getNoteText":
         notifyClient("Flutter recieved ASR Data");
         var data = methodCall.arguments[0] as String;
         addNote(data);

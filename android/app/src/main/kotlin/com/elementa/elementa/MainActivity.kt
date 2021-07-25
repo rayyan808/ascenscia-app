@@ -22,6 +22,7 @@ import io.flutter.plugin.common.MethodChannel
 import io.spokestack.spokestack.*
 import io.spokestack.spokestack.SpeechConfig
 import io.spokestack.spokestack.nlu.NLUResult
+import io.spokestack.spokestack.profile.PushToTalkAzureASR
 import io.spokestack.spokestack.profile.TFWakewordAzureASR
 import io.spokestack.spokestack.tts.SynthesisRequest
 import io.spokestack.spokestack.util.Callback
@@ -42,6 +43,8 @@ class MainActivity: FlutterActivity() {
     private val logTag = javaClass.simpleName
     private val audioPermission = 1337
     private lateinit var spokestack: Spokestack
+    private lateinit var noteRecorder: Spokestack
+    public lateinit var audioLogger: SpeechSampler;
     public  lateinit var activityChannel : MethodChannel
     private val listener: SpokestackAdapter = SpokestackListener()
     public lateinit var bufferChannel : MethodChannel
@@ -71,6 +74,8 @@ class MainActivity: FlutterActivity() {
         super.onCreate(savedInstanceState)
         // Spokestack setup
         spokestack = buildSpokestack()
+        audioLogger = SpeechSampler(spokestack.speechPipeline.config);
+        noteRecorder = buildNoteRecorder()
         checkMicPermission()
        /*  if (checkMicPermission()) {
             spokestack.start()
@@ -156,11 +161,17 @@ class MainActivity: FlutterActivity() {
             }
         }
     }
+    private fun buildNoteRecorder(): Spokestack {
+        return Spokestack.Builder().withPipelineProfile(PushToTalkAzureASR::class.qualifiedName)
+                .setProperty("azure-api-key", "8a490f415de745bd86b0ba8edb8b1e6e")
+                .setProperty("azure-region", "westeurope")
+                .setProperty("locale", "en-US")
+                .build();
+    }
     private fun buildSpokestack(): Spokestack {
         checkForModels()
         return Spokestack.Builder()
                 .withPipelineProfile(TFWakewordAzureASR::class.qualifiedName)
-
            // .setProperty("trace-level", 0)
                 .setProperty("azure-api-key", "8a490f415de745bd86b0ba8edb8b1e6e")
                 .setProperty("azure-region", "westeurope")
@@ -183,63 +194,52 @@ class MainActivity: FlutterActivity() {
                 .build()
     }
     inner class SpokestackListener : SpokestackAdapter() {
-        val makingNote = false;
+        lateinit var audioLogger : SpeechSampler;
+        private var makingNote = false;
         override fun speechEvent(event: SpeechContext.Event, context: SpeechContext) {
             super.speechEvent(event, context);
             when (event) {
-                SpeechContext.Event.ACTIVATE -> { 
-                    Log.i(logTag,"Pipeline activated"); notifyClient("Pipeline activated"); 
-                    }
+                SpeechContext.Event.ACTIVATE -> {
+                    Log.i(logTag, "ASR activated"); notifyClient("ASR activated");
+                }
                 SpeechContext.Event.DEACTIVATE -> {
-                     Log.i(logTag,"Pipeline deactivated");
-                     notifyClient("Wakeword Callback activated");
-                     Log.i(logTag, "WakewordCallback avtivated.");
-                    }
+                    Log.i(logTag, "ASR deactivated");
+                }
                 /* This event is thrown by the Azure SDK NOTE FROM DOCS:  Unfortunately, the Azure Speech SDK currently doesn't return confidence values alongside transcripts, so confidence is always set to 1.0.*/
-                SpeechContext.Event.RECOGNIZE -> { 
+                SpeechContext.Event.RECOGNIZE -> {
                     notifyClient("ASR Recognized Callback");
-                    Log.i(logTag,"ASR result: ${context.transcript}");
-                 }
-                SpeechContext.Event.TIMEOUT -> { 
-                    Log.i(logTag,"ASR Timeout Callback");
-                    Log.i(logTag,"ASR result: ${context.transcript}");
+                    Log.i(logTag, "ASR result: ${context.transcript}");
+                }
+                SpeechContext.Event.TIMEOUT -> {
+                    Log.i(logTag, "ASR Timeout Callback");
+                    Log.i(logTag, "ASR result: ${context.transcript}");
                     notifyClient("ASR Callback activated");
-                    if(makingNote) {
-                        bufferChannel.invokeMethod("getASRData", context.transcript);
+                    if (makingNote) {
+                        bufferChannel.invokeMethod("getNoteText", context.transcript);
                         bufferChannel.invokeMethod("getNoteAudio", context.buffer);
+                        /* We can stop the ASR here with spokestack.deactivate(); We can then run another profile with just Azure ASR and activate it.*/
+                        spokestack.deactivate();
+                        noteRecorder.activate();
                         //@TODO: Add Constraint on when to transfer audio (Buffer is of the type Double-Ended Queue)
+                        makingNote = false;
+                        Log.i(logTag, "Note data sent to Flutter");
+                        notifyClient("Note data sent to Flutter");
                     }
-                    }
-                SpeechContext.Event.ERROR -> Log.i(logTag,"ASR Error: ${context.error}")
+                }
+                SpeechContext.Event.ERROR -> Log.i(logTag, "ASR Error: ${context.error}")
                 //SpeechContext.Event.TRACE -> Log.i(logTag,"TRACE: ${context.message}")
                 //SpeechContext.Event.PARTIAL_RECOGNIZE -> Log.i(logTag,"partial ASR result: ${context.transcript}")
             }
         }
-        private fun wakewordCallback(context: SpeechContext){
-            notifyClient("Wakeword Callback activated");
-            Log.i(logTag, "WakewordCallback avtivated.");
-        }
-        private fun asrCallback(context: SpeechContext){
-            notifyClient("ASR Callback activated");
-            Log.i(logTag,"ASR result: ${context.transcript}");
-            dataTransfer_ASR(context.transcript);
-            //@TODO: Add Constraint on when to transfer audio (Buffer is of the type Double-Ended Queue)
-            dataTransfer_Audio(context.getBuffer());
-        }
-        private fun dataTransfer_Audio(buffer: Deque<ByteBuffer>){
-            notifyClient("Transfering Training Audio to Journal");
-            bufferChannel.invokeMethod("getNoteAudio", buffer);
-        }
+
         /* Passes string value directly to the Flutter notfiyClient function */
-        private fun notifyClient(message : String){
+        private fun notifyClient(message: String) {
             activityChannel.invokeMethod("notifyClient", message);
         }
-        private fun dataTransfer_ASR(transcript : String){
-            bufferChannel.invokeMethod("getASRData",transcript);
-        }
+
         /* The Intents have been generated */
         override fun call(result: NLUResult) {
-            runOnUiThread{
+            runOnUiThread {
                 Log.i(logTag, "NLU classification: ${result.intent}")
                 Log.i(logTag, "\tintent: ${result.intent} (confidence: ${result.confidence})")
                 Log.i(logTag, "\tslots:")
@@ -247,15 +247,19 @@ class MainActivity: FlutterActivity() {
                     Log.i(logTag, "\t\t${slot.key}: ${slot.value.value}")
                     Log.i(logTag, "\tutterance: ${result.utterance} ")
                 }
-                if(result.intent == "makeANote"){
-                    /* Start ASR, send response using getASRData buffer channel */
+                if (result.intent == "makeANote") {
+                    makingNote = true;
+                    /* Start ASR, send response using getNoteText buffer channel */
+                    spokestack.pause();
+                    /* Create a new spoekstack builder using a no wakeword profile direct into azure asr and record?*/
 
-                } else if(result.intent == "invokeProtocol"){
+
+                } else if (result.intent == "invokeProtocol") {
                     //@TODO: Pass invoke protocol into elementa.api/
-                        Log.i(logTag,"[DEBUG] Invoking Protocol through activityChannel")
+                    Log.i(logTag, "[DEBUG] Invoking Protocol through activityChannel")
                     activityChannel.invokeMethod("invokeProtocol", result.slots);
                 }
-        }
+            }
             //respond(result.utterance) //Speak the Utterance
         }
         /* A function to synthesize the transcribed text and speak it back to the user.
@@ -264,6 +268,19 @@ class MainActivity: FlutterActivity() {
             val request = SynthesisRequest.Builder("You just said $utterance").build()
             spokestack.synthesize(request)
         }*/
+    }
+    inner class NoteRecorder : SpokestackAdapter(){
+        override fun speechEvent(event: SpeechContext.Event, context: SpeechContext) {
+            super.speechEvent(event, context);
+            /* User finished speaking, note can be saved. */
+            when(event){
+            SpeechContext.Event.TIMEOUT -> {
+                Log.i(logTag,"[DEBUG] Note Recorded. " + context.transcript);
+                bufferChannel.invokeMethod("getNoteText", context.transcript);
+
+            }
+            }
+        }
     }
     /*====================================================== CUSTOM PRE-ASR PROCESSING =======================================*/
     inner class PreASRMicrophoneInput(config: SpeechConfig) : SpeechInput {

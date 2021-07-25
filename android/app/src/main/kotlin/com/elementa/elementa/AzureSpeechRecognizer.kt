@@ -1,12 +1,9 @@
 package com.elementa.elementa
-/*
+
 import io.spokestack.spokestack.PipelineProfile
 import io.spokestack.spokestack.SpeechPipeline
+import io.spokestack.spokestack.profile.TFWakewordAzureASR
 
-public class TFWakewordAzure : PipelineProfile {
+public class  x : TFWakewordAzureASR() {
 
-    override fun apply(builder: SpeechPipeline.Builder?): SpeechPipeline.Builder {
-        TODO("Not yet implemented")
-    }
-
-}*/
+}
