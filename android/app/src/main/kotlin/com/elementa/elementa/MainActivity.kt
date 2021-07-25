@@ -174,7 +174,7 @@ class MainActivity: FlutterActivity() {
                 .setProperty("spokestack-id", "c1fd452b-ab0c-4054-9799-c8346a585747")
                 .setProperty("spokestack-secret", "5EF470011DD0461B55E73525A0299648B16E65649C7FA20CF433B0E0CDF7AF89")
                 //.setProperty("trace-level", "0")
-                .setProperty("wake-treshold", "0.1f")
+                .setProperty("wake-threshold", "0.1f")
                 // `applicationContext` is available inside all `Activity`s
                 .withAndroidContext(applicationContext)
                 // see the next section; `listener` here inherits from `SpokestackAdapter`
