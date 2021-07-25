@@ -161,6 +161,10 @@ class MainActivity: FlutterActivity() {
             }
         }
     }
+    /* Passes string value directly to the Flutter notfiyClient function */
+    public fun notifyClient(message: String) {
+        activityChannel.invokeMethod("notifyClient", message);
+    }
     private fun buildNoteRecorder(): Spokestack {
         return Spokestack.Builder().withPipelineProfile(PushToTalkAzureASR::class.qualifiedName)
                 .setProperty("azure-api-key", "8a490f415de745bd86b0ba8edb8b1e6e")
@@ -214,17 +218,7 @@ class MainActivity: FlutterActivity() {
                     Log.i(logTag, "ASR Timeout Callback");
                     Log.i(logTag, "ASR result: ${context.transcript}");
                     notifyClient("ASR Callback activated");
-                    if (makingNote) {
-                        bufferChannel.invokeMethod("getNoteText", context.transcript);
-                        bufferChannel.invokeMethod("getNoteAudio", context.buffer);
-                        /* We can stop the ASR here with spokestack.deactivate(); We can then run another profile with just Azure ASR and activate it.*/
-                        spokestack.deactivate();
-                        noteRecorder.activate();
-                        //@TODO: Add Constraint on when to transfer audio (Buffer is of the type Double-Ended Queue)
-                        makingNote = false;
-                        Log.i(logTag, "Note data sent to Flutter");
-                        notifyClient("Note data sent to Flutter");
-                    }
+
                 }
                 SpeechContext.Event.ERROR -> Log.i(logTag, "ASR Error: ${context.error}")
                 //SpeechContext.Event.TRACE -> Log.i(logTag,"TRACE: ${context.message}")
@@ -232,10 +226,7 @@ class MainActivity: FlutterActivity() {
             }
         }
 
-        /* Passes string value directly to the Flutter notfiyClient function */
-        private fun notifyClient(message: String) {
-            activityChannel.invokeMethod("notifyClient", message);
-        }
+
 
         /* The Intents have been generated */
         override fun call(result: NLUResult) {
@@ -252,7 +243,7 @@ class MainActivity: FlutterActivity() {
                     /* Start ASR, send response using getNoteText buffer channel */
                     spokestack.pause();
                     /* Create a new spoekstack builder using a no wakeword profile direct into azure asr and record?*/
-
+                    noteRecorder.activate();
 
                 } else if (result.intent == "invokeProtocol") {
                     //@TODO: Pass invoke protocol into elementa.api/
@@ -274,11 +265,17 @@ class MainActivity: FlutterActivity() {
             super.speechEvent(event, context);
             /* User finished speaking, note can be saved. */
             when(event){
-            SpeechContext.Event.TIMEOUT -> {
-                Log.i(logTag,"[DEBUG] Note Recorded. " + context.transcript);
-                bufferChannel.invokeMethod("getNoteText", context.transcript);
-
-            }
+                SpeechContext.Event.ACTIVATE -> { Log.i(logTag, "[DEBUG] Note Recorder activated. ") }
+                SpeechContext.Event.DEACTIVATE -> { Log.i(logTag, "[DEBUG] Note Recorder deactivated.")}
+                SpeechContext.Event.TIMEOUT -> {
+                    Log.i(logTag,"[DEBUG] Note Recorded. " + context.transcript);
+                    bufferChannel.invokeMethod("getNoteText", context.transcript);
+                    bufferChannel.invokeMethod("getNoteAudio", context.buffer);
+                    spokestack.activate();
+                    noteRecorder.deactivate();
+                    Log.i(logTag, "Note data sent to Flutter");
+                    notifyClient("Note data sent to Flutter");
+                }
             }
         }
     }
