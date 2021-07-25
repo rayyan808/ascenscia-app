@@ -24,6 +24,7 @@ import io.spokestack.spokestack.SpeechConfig
 import io.spokestack.spokestack.nlu.NLUResult
 import io.spokestack.spokestack.profile.TFWakewordAzureASR
 import io.spokestack.spokestack.tts.SynthesisRequest
+import io.spokestack.spokestack.util.Callback
 import io.spokestack.spokestack.util.EventTracer
 import java.io.File
 import java.io.FileOutputStream
@@ -239,51 +240,25 @@ class MainActivity: FlutterActivity() {
         }
         /* The Intents have been generated */
         override fun call(result: NLUResult) {
-            Log.i(logTag, "NLU classification: ${result.intent}")
-            Log.i(logTag, "\tintent: ${result.intent} (confidence: ${result.confidence})")
-            Log.i(logTag, "\tslots:")
-            result.slots.forEach { slot ->
-                Log.i(logTag, "\t\t${slot.key}: ${slot.value.value}")
-            }
-            respond(result.utterance) //Speak the Utterance
+            runOnUiThread{
+                Log.i(logTag, "NLU classification: ${result.intent}")
+                Log.i(logTag, "\tintent: ${result.intent} (confidence: ${result.confidence})")
+                Log.i(logTag, "\tslots:")
+                result.slots.forEach { slot ->
+                    Log.i(logTag, "\t\t${slot.key}: ${slot.value.value}")
+                }
+        }
+            //respond(result.utterance) //Speak the Utterance
         }
         /* A function to synthesize the transcribed text and speak it back to the user.
-        * Default TTS: Response is automatically playedback after audio is synthesized */
+        * Default TTS: Response is automatically playedback after audio is synthesized
         private fun respond(utterance: String) {
             val request = SynthesisRequest.Builder("You just said $utterance").build()
             spokestack.synthesize(request)
-        }
-
-        /*
-        override fun ttsEvent(event: TTSEvent) {
-          when (event.type) {
-            TTSEvent.Type.ERROR -> Log.w(logTag, event.error)
-            // If we want to manage playback ourselves, this is where we should receive the URL of
-            // the synthesized audio
-            TTSEvent.Type.AUDIO_AVAILABLE ->
-              Log.i(logTag, "Audio received: ${event.ttsResponse.audioUri}")
-              /* At this point, the audio is played back to the user. Since we want a recursive pipeline,
-              we should call pipeline?.activate() here and set the grammar syntax variable to the next stage.
-              i.e "Hey Elementa" received -> pipeline?.activate() -> "Grammar Stage: <Command>" -> "Make a Note" -> "Grammar Stage: <>"*/
-            TTSEvent.Type.PLAYBACK_COMPLETE -> Log.i(logTag, "TTS playback complete")
-            else -> {
-              // do nothing
-            }
-          }
-        }
-
-        override fun onTrace(level: EventTracer.Level, message: String) {
-          when (level) {
-            EventTracer.Level.ERROR -> Log.e(logTag, message)
-            EventTracer.Level.DEBUG -> Log.d(logTag, message)
-            EventTracer.Level.INFO -> Log.i(logTag, message)
-            EventTracer.Level.WARN -> Log.w(logTag, message)
-            else -> Log.v(logTag, message)
-          }
-        } */
+        }*/
     }
     /*====================================================== CUSTOM PRE-ASR PROCESSING =======================================*/
-    class PreASRMicrophoneInput(config: SpeechConfig) : SpeechInput {
+    inner class PreASRMicrophoneInput(config: SpeechConfig) : SpeechInput {
         private var recorder: AudioRecord? = null
         private val sampleRate: Int
         private val bufferSize: Int
