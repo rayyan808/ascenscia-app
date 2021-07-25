@@ -32,6 +32,7 @@ import java.io.FileOutputStream
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.util.*
+import kotlin.math.log
 
 private const val PREF_NAME = "AppPrefs"
 private const val versionKey = "versionCode"
@@ -47,6 +48,7 @@ class MainActivity: FlutterActivity() {
     public lateinit var audioLogger: SpeechSampler;
     public  lateinit var activityChannel : MethodChannel
     private val listener: SpokestackAdapter = SpokestackListener()
+    private val noteListener : SpokestackAdapter = NoteRecorder()
     public lateinit var bufferChannel : MethodChannel
     override fun configureFlutterEngine(@NonNull flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -170,6 +172,7 @@ class MainActivity: FlutterActivity() {
                 .setProperty("azure-api-key", "8a490f415de745bd86b0ba8edb8b1e6e")
                 .setProperty("azure-region", "westeurope")
                 .setProperty("locale", "en-US")
+                .addListener(noteListener)
                 .build();
     }
     private fun buildSpokestack(): Spokestack {
@@ -217,8 +220,7 @@ class MainActivity: FlutterActivity() {
                 SpeechContext.Event.TIMEOUT -> {
                     Log.i(logTag, "ASR Timeout Callback");
                     Log.i(logTag, "ASR result: ${context.transcript}");
-                    notifyClient("ASR Callback activated");
-
+                    activityChannel.invokeMethod("notifyClient", "ASR Callback activated");
                 }
                 SpeechContext.Event.ERROR -> Log.i(logTag, "ASR Error: ${context.error}")
                 //SpeechContext.Event.TRACE -> Log.i(logTag,"TRACE: ${context.message}")
@@ -239,7 +241,8 @@ class MainActivity: FlutterActivity() {
                     Log.i(logTag, "\tutterance: ${result.utterance} ")
                 }
                 if (result.intent == "makeANote") {
-                    makingNote = true;
+                    Log.i(logTag,"[DEBUG] Note Record Process active")
+                    activityChannel.invokeMethod("notifyClient", "Note Record Process active");
                     /* Start ASR, send response using getNoteText buffer channel */
                     spokestack.pause();
                     /* Create a new spoekstack builder using a no wakeword profile direct into azure asr and record?*/
@@ -271,10 +274,11 @@ class MainActivity: FlutterActivity() {
                     Log.i(logTag,"[DEBUG] Note Recorded. " + context.transcript);
                     bufferChannel.invokeMethod("getNoteText", context.transcript);
                     bufferChannel.invokeMethod("getNoteAudio", context.buffer);
-                    spokestack.activate();
+
                     noteRecorder.deactivate();
-                    Log.i(logTag, "Note data sent to Flutter");
-                    notifyClient("Note data sent to Flutter");
+                    spokestack.resume();
+                    Log.i(logTag, "Sending Note data to Flutter");
+                    activityChannel.invokeMethod("notifyClient", "Note data sent to Flutter");
                 }
             }
         }
