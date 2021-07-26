@@ -58,15 +58,15 @@ class MainActivity: FlutterActivity() {
             // Note: this method is invoked on the main thread.
             call, result ->
             if (call.method == "iniSpokestack") {
-                     spokestack = buildSpokestack();
+                    spokestack = buildSpokestack();
                     noteRecorder = buildNoteRecorder();
-                     checkMicPermission();
-                     if (checkMicPermission()) {
-                         spokestack.start()
-                     } else {
-                         result.error("PERMISSION", "Permission wasn't granted", null);
-                     }
-                     result.success("spokestack_built")
+                    checkMicPermission();
+                    if (checkMicPermission()) {
+                        spokestack.start()
+                    } else {
+                        result.error("PERMISSION", "Permission wasn't granted", null);
+                    }
+                    result.success("spokestack_built")
             } else {
                 result.notImplemented()
             }
@@ -211,21 +211,32 @@ class MainActivity: FlutterActivity() {
             super.speechEvent(event, context);
             when (event) {
                 SpeechContext.Event.ACTIVATE -> {
-                    Log.i(logTag, "ASR activated"); notifyClient("ASR activated");
+                    Log.i(logTag, "ASR activated");
+                    this@MainActivity.runOnUiThread(java.lang.Runnable {
+                        activityChannel.invokeMethod("notifyClient", "ASR activated!");
+                    })
                 }
                 SpeechContext.Event.DEACTIVATE -> {
                     Log.i(logTag, "ASR deactivated");
+                    this@MainActivity.runOnUiThread(java.lang.Runnable {
+                        activityChannel.invokeMethod("notifyClient", "ASR deactivated");
+                    })
                 }
                 /* This event is thrown by the Azure SDK NOTE FROM DOCS:  Unfortunately, the Azure Speech SDK currently doesn't return confidence values alongside transcripts, so confidence is always set to 1.0.*/
                 SpeechContext.Event.RECOGNIZE -> {
-                    notifyClient("ASR Recognized Callback");
+                    this@MainActivity.runOnUiThread(java.lang.Runnable {
+                        activityChannel.invokeMethod("notifyClient", "Speech Recognized!");
+                    })
                     Log.i(logTag, "ASR result: ${context.transcript}");
                 }
                 SpeechContext.Event.TIMEOUT -> {
                     Log.i(logTag, "ASR Timeout Callback");
                     Log.i(logTag, "ASR result: ${context.transcript}");
-                    activityChannel.invokeMethod("notifyClient", "ASR Callback activated");
+                    this@MainActivity.runOnUiThread(java.lang.Runnable {
+                        activityChannel.invokeMethod("notifyClient", "ASR Timeout");
+                    })
                 }
+
                 SpeechContext.Event.ERROR -> Log.i(logTag, "ASR Error: ${context.error}")
                 //SpeechContext.Event.TRACE -> Log.i(logTag,"TRACE: ${context.message}")
                 //SpeechContext.Event.PARTIAL_RECOGNIZE -> Log.i(logTag,"partial ASR result: ${context.transcript}")
