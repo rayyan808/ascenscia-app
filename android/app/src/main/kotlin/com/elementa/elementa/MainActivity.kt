@@ -45,7 +45,7 @@ class MainActivity: FlutterActivity() {
     private val audioPermission = 1337
     private lateinit var spokestack: Spokestack
     private lateinit var noteRecorder: Spokestack
-    public lateinit var audioLogger: SpeechSampler;
+   // public lateinit var audioLogger: SpeechSampler;
     public  lateinit var activityChannel : MethodChannel
     private val listener: SpokestackAdapter = SpokestackListener()
     private val noteListener : SpokestackAdapter = NoteRecorder()
@@ -76,7 +76,7 @@ class MainActivity: FlutterActivity() {
         super.onCreate(savedInstanceState)
         // Spokestack setup
         spokestack = buildSpokestack()
-        audioLogger = SpeechSampler(spokestack.speechPipeline.config);
+       // audioLogger = SpeechSampler(spokestack.speechPipeline.config);
         noteRecorder = buildNoteRecorder()
         checkMicPermission()
        /*  if (checkMicPermission()) {
@@ -201,7 +201,7 @@ class MainActivity: FlutterActivity() {
                 .build()
     }
     inner class SpokestackListener : SpokestackAdapter() {
-        lateinit var audioLogger : SpeechSampler;
+       // lateinit var audioLogger : SpeechSampler;
         private var makingNote = false;
         override fun speechEvent(event: SpeechContext.Event, context: SpeechContext) {
             super.speechEvent(event, context);
