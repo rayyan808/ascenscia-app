@@ -75,6 +75,7 @@ class VoiceAssistantService extends GetxService {
     _picovoiceManager?.reset();
   }
   /* Replace this with */
+  //@TODO: Replace/Remove startAssistant
   void startAssistant(_wakeWordCallback, _inferenceCallback) async {
     await copyFiles();
     _picovoiceManager = await PicovoiceManager.create(
