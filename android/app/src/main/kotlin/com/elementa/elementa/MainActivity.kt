@@ -174,6 +174,8 @@ class MainActivity: FlutterActivity() {
                 .setProperty("locale", "en-US")
                 .addListener(noteListener)
                 .withAndroidContext(applicationContext)
+                .withoutTts()
+                .withoutNlu()
                 .build();
     }
     private fun buildSpokestack(): Spokestack {
