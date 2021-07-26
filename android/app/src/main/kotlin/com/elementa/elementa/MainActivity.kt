@@ -286,18 +286,25 @@ class MainActivity: FlutterActivity() {
                 SpeechContext.Event.ACTIVATE -> { Log.i(logTag, "[DEBUG] Note Recorder activated. ") }
                 SpeechContext.Event.DEACTIVATE -> { Log.i(logTag, "[DEBUG] Note Recorder deactivated.")}
                 SpeechContext.Event.RECOGNIZE -> {
-                    notifyClient("ASR Recognized Callback");
-                    Log.i(logTag, "ASR result: ${context.transcript}");
+                    this@MainActivity.runOnUiThread(java.lang.Runnable {
+                        activityChannel.invokeMethod("notifyClient", "Note Recognized!");
+                    })
+                    Log.i(logTag, "Note result: ${context.transcript}");
                 }
                 SpeechContext.Event.TIMEOUT -> {
                     Log.i(logTag,"[DEBUG] Note Recorded. " + context.transcript);
+                    this@MainActivity.runOnUiThread(java.lang.Runnable {
+                        activityChannel.invokeMethod("notifyClient", "Note Timeout.");
+                    })
                     bufferChannel.invokeMethod("getNoteText", context.transcript);
                     bufferChannel.invokeMethod("getNoteAudio", context.buffer);
 
                     noteRecorder.deactivate();
                     spokestack.resume();
                     Log.i(logTag, "Sending Note data to Flutter");
-                    activityChannel.invokeMethod("notifyClient", "Note data sent to Flutter");
+                    this@MainActivity.runOnUiThread(java.lang.Runnable {
+                        activityChannel.invokeMethod("notifyClient", "Data sent to Flutter");
+                    })
                 }
             }
         }
