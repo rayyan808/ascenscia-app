@@ -89,7 +89,6 @@ class ExperimentController extends GetxController {
   /*================================================= METHOD HANDLERS FOR API ========================================================== */
   /*This function handles the Callback between Native Code and Dart  */
   Future<dynamic> activityMethodCallHandler(MethodCall methodCall) async {
-    print('Native call invoked!');
     switch (methodCall.method) {
       case "wakeword_detected" :
         notifyClient("Wakeword detected.");
