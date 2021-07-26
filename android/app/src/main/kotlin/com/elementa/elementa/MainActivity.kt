@@ -173,6 +173,7 @@ class MainActivity: FlutterActivity() {
                 .setProperty("azure-region", "westeurope")
                 .setProperty("locale", "en-US")
                 .addListener(noteListener)
+                .withAndroidContext(applicationContext)
                 .build();
     }
     private fun buildSpokestack(): Spokestack {
