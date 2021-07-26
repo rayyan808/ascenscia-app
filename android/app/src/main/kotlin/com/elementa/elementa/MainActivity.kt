@@ -59,6 +59,7 @@ class MainActivity: FlutterActivity() {
             call, result ->
             if (call.method == "iniSpokestack") {
                      spokestack = buildSpokestack();
+                    noteRecorder = buildNoteRecorder();
                      checkMicPermission();
                      if (checkMicPermission()) {
                          spokestack.start()
@@ -273,6 +274,10 @@ class MainActivity: FlutterActivity() {
             when(event){
                 SpeechContext.Event.ACTIVATE -> { Log.i(logTag, "[DEBUG] Note Recorder activated. ") }
                 SpeechContext.Event.DEACTIVATE -> { Log.i(logTag, "[DEBUG] Note Recorder deactivated.")}
+                SpeechContext.Event.RECOGNIZE -> {
+                    notifyClient("ASR Recognized Callback");
+                    Log.i(logTag, "ASR result: ${context.transcript}");
+                }
                 SpeechContext.Event.TIMEOUT -> {
                     Log.i(logTag,"[DEBUG] Note Recorded. " + context.transcript);
                     bufferChannel.invokeMethod("getNoteText", context.transcript);
