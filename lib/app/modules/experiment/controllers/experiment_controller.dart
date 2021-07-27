@@ -100,6 +100,10 @@ class ExperimentController extends GetxController {
         notifyClient("Protocol: " + methodCall.arguments[0]);
         _performProtocolCommand(methodCall.arguments[0]);
         break;
+      case "makeANote":
+        notifyClient("Making Note");
+        startRecording();
+        break;
       default:
         return "Nothing";
         break;
@@ -205,7 +209,7 @@ class ExperimentController extends GetxController {
   }
 /* Voice Assisant throws this function when speech has been parsed
 In our case, this method should be called after ASR data is passed back to the device
-and has been run through our own NLU */
+and has been run through our own NLU
   _inferenceCallback(Map<String, dynamic> inference) {
     print(inference);
     if (inference['isUnderstood']) {
@@ -222,7 +226,7 @@ and has been run through our own NLU */
     } else {
       voiceAssistantService.speak(_getDeniedSencetnce());
     }
-  }
+  }*/
 
   // This is for the make the note on a specific step
   void _performNotesCommand(Map<String, String> slots) async {
@@ -244,12 +248,14 @@ and has been run through our own NLU */
   }
 
   // This is for the invokeProtocol intent (so basically starting the experiment)
-  void _performProtocolCommand(Map<String, dynamic> slots)async {
-    String action = slots['invoke'];
-    if (action == 'Start') {
+  void _performProtocolCommand(String slotValue)async {
+    if (slotValue == 'start') {
       selected_StepNumber = 0;
       voiceAssistantService.speak(protocols[selected_StepNumber].description);
       update();
+    } else if(slotValue == 'end'){
+      notifyClient("Stop Protocol not implemented.");
+      //@TODO: Implement Stop Protocol
     }
   }
 
