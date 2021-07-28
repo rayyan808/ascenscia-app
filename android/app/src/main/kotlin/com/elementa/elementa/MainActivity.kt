@@ -24,6 +24,7 @@ import io.spokestack.spokestack.SpeechConfig
 import io.spokestack.spokestack.nlu.NLUResult
 import io.spokestack.spokestack.profile.PushToTalkAzureASR
 import io.spokestack.spokestack.profile.TFWakewordAzureASR
+import io.spokestack.spokestack.profile.VADTriggerAzureASR
 import io.spokestack.spokestack.tts.SynthesisRequest
 import io.spokestack.spokestack.util.Callback
 import io.spokestack.spokestack.util.EventTracer
@@ -169,12 +170,13 @@ class MainActivity: FlutterActivity() {
         activityChannel.invokeMethod("notifyClient", message);
     }
     private fun buildNoteRecorder(): Spokestack {
-        return Spokestack.Builder().withPipelineProfile(PushToTalkAzureASR::class.qualifiedName)
+        return Spokestack.Builder().withPipelineProfile(VADTriggerAzureASR::class.qualifiedName)
                 .setProperty("azure-api-key", "8a490f415de745bd86b0ba8edb8b1e6e")
                 .setProperty("azure-region", "westeurope")
                 .setProperty("locale", "en-US")
                 .addListener(noteListener)
                 .withAndroidContext(applicationContext)
+                .withoutWakeword()
                 .withoutTts()
                 .withoutNlu()
                 .build();
@@ -182,7 +184,8 @@ class MainActivity: FlutterActivity() {
     private fun buildSpokestack(): Spokestack {
         checkForModels()
         return Spokestack.Builder()
-                .withPipelineProfile(TFWakewordAzureASR::class.qualifiedName)
+                .withPipelineProfile(VADTriggerAzureASR::class.qualifiedName)
+             //   .withPipelineProfile(TFWakewordAzureASR::class.qualifiedName)
            // .setProperty("trace-level", 0)
                 .setProperty("azure-api-key", "8a490f415de745bd86b0ba8edb8b1e6e")
                 .setProperty("azure-region", "westeurope")
@@ -232,6 +235,7 @@ class MainActivity: FlutterActivity() {
                 SpeechContext.Event.TIMEOUT -> {
                     Log.i(logTag, "ASR Timeout Callback");
                     Log.i(logTag, "ASR result: ${context.transcript}");
+
                     this@MainActivity.runOnUiThread(java.lang.Runnable {
                         activityChannel.invokeMethod("notifyClient", "ASR Timeout");
                     })
@@ -256,18 +260,21 @@ class MainActivity: FlutterActivity() {
                     Log.i(logTag, "\tutterance: ${result.utterance} ")
                 }
                 if (result.intent == "makeANote") {
-                    Log.i(logTag,"[DEBUG] Note Record Process active")
-                    activityChannel.invokeMethod("notifyClient", "Note Record Process active");
+                    Log.i(logTag,"[INTENT] Record a Note")
+                    this@MainActivity.runOnUiThread(java.lang.Runnable {
+                        activityChannel.invokeMethod("notifyClient", "Recording Note");
+                    })
                     /* Start ASR, send response using getNoteText buffer channel */
-                    spokestack.pause();
+                    spokestack.stop();
                     /* Create a new spoekstack builder using a no wakeword profile direct into azure asr and record?*/
                     noteRecorder.activate();
 
                 } else if (result.intent == "invokeProtocol") {
                     //@TODO: Pass invoke protocol into elementa.api/
                     Log.i(logTag, "[DEBUG] Invoking Protocol through activityChannel")
-
-                    activityChannel.invokeMethod("invokeProtocol", result.slots["invoke"]?.getValue());
+                    this@MainActivity.runOnUiThread(java.lang.Runnable {
+                        activityChannel.invokeMethod("invokeProtocol", result.slots["invoke"]?.getValue());
+                    })
                 }
             }
             //respond(result.utterance) //Speak the Utterance
@@ -284,8 +291,16 @@ class MainActivity: FlutterActivity() {
             super.speechEvent(event, context);
             /* User finished speaking, note can be saved. */
             when(event){
-                SpeechContext.Event.ACTIVATE -> { Log.i(logTag, "[DEBUG] Note Recorder activated. ") }
-                SpeechContext.Event.DEACTIVATE -> { Log.i(logTag, "[DEBUG] Note Recorder deactivated.")}
+                SpeechContext.Event.ACTIVATE -> {
+                    Log.i(logTag, "[DEBUG] Note Recorder activated. ");
+                    this@MainActivity.runOnUiThread(java.lang.Runnable {
+                        activityChannel.invokeMethod("notifyClient", "Recording note");
+                    }) }
+                SpeechContext.Event.DEACTIVATE -> {
+                    Log.i(logTag, "[DEBUG] Note Recorder deactivated.");
+                    this@MainActivity.runOnUiThread(java.lang.Runnable {
+                        activityChannel.invokeMethod("notifyClient", "Recording note");
+                    }) }
                 SpeechContext.Event.RECOGNIZE -> {
                     this@MainActivity.runOnUiThread(java.lang.Runnable {
                         activityChannel.invokeMethod("notifyClient", "Note Recognized!");
@@ -300,11 +315,18 @@ class MainActivity: FlutterActivity() {
                     bufferChannel.invokeMethod("getNoteText", context.transcript);
                     bufferChannel.invokeMethod("getNoteAudio", context.buffer);
 
-                    noteRecorder.deactivate();
-                    spokestack.resume();
+                    noteRecorder.stop();
+                    spokestack.start();
                     Log.i(logTag, "Sending Note data to Flutter");
                     this@MainActivity.runOnUiThread(java.lang.Runnable {
                         activityChannel.invokeMethod("notifyClient", "Data sent to Flutter");
+                    });
+                }
+
+                SpeechContext.Event.ERROR -> {
+                    Log.i(logTag, "Note Recorder Error: " + context.error);
+                    this@MainActivity.runOnUiThread(java.lang.Runnable {
+                        activityChannel.invokeMethod("notifyClient", "ERROR");
                     })
                 }
             }
