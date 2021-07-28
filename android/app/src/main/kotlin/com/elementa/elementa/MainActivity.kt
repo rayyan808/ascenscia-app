@@ -267,7 +267,7 @@ class MainActivity: FlutterActivity() {
                     /* Start ASR, send response using getNoteText buffer channel */
                     spokestack.stop();
                     /* Create a new spoekstack builder using a no wakeword profile direct into azure asr and record?*/
-                    noteRecorder.activate();
+                    noteRecorder.start();
 
                 } else if (result.intent == "invokeProtocol") {
                     //@TODO: Pass invoke protocol into elementa.api/
