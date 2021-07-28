@@ -97,12 +97,13 @@ class ExperimentController extends GetxController {
         notifyClient(methodCall.arguments);
         break;
       case "invokeProtocol":
-        notifyClient("Protocol: " + methodCall.arguments[0]);
-        _performProtocolCommand(methodCall.arguments[0]);
+        notifyClient("Protocol: " + methodCall.arguments);
+        print("[FLUTTER] invokeProtocol called with argument: " + methodCall.arguments);
+        _performProtocolCommand(methodCall.arguments);
         break;
       case "makeANote":
         notifyClient("Making Note");
-        startRecording();
+        //startRecording();
         break;
       default:
         return "Nothing";
@@ -249,11 +250,11 @@ and has been run through our own NLU
 
   // This is for the invokeProtocol intent (so basically starting the experiment)
   void _performProtocolCommand(String slotValue)async {
-    if (slotValue == 'start') {
+    if (slotValue == 'Start') {
       selected_StepNumber = 0;
       voiceAssistantService.speak(protocols[selected_StepNumber].description);
       update();
-    } else if(slotValue == 'end'){
+    } else if(slotValue == 'Stop'){
       notifyClient("Stop Protocol not implemented.");
       //@TODO: Implement Stop Protocol
     }

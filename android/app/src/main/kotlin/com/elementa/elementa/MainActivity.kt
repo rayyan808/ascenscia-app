@@ -271,9 +271,9 @@ class MainActivity: FlutterActivity() {
 
                 } else if (result.intent == "invokeProtocol") {
                     //@TODO: Pass invoke protocol into elementa.api/
-                    Log.i(logTag, "[DEBUG] Invoking Protocol through activityChannel")
+                    Log.i(logTag, "[DEBUG] Invoking Protocol through activityChannel:" + result.slots["invoke"]?.getValue());
                     this@MainActivity.runOnUiThread(java.lang.Runnable {
-                        activityChannel.invokeMethod("invokeProtocol", result.slots["invoke"]?.getValue());
+                        activityChannel.invokeMethod("invokeProtocol",result.slots["invoke"]?.getValue());
                     })
                 }
             }
