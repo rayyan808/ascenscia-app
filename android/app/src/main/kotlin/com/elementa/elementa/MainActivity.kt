@@ -89,7 +89,7 @@ class MainActivity: FlutterActivity() {
         if (!modelsCached()) {
             decompressModels()
         } else {
-            val currentVersionCode = 19422//BuildConfig.VERSION_CODE
+            val currentVersionCode = 19424//BuildConfig.VERSION_CODE
             val prefs = getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
             val savedVersionCode = prefs.getInt(versionKey, nonexistent)
             if (currentVersionCode != savedVersionCode) {

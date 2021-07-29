@@ -1,9 +1,29 @@
 {
-  "domain": "elementaModel",
+  "domain": "ElementaLatest",
   "intents": [
+    {
+      "name": "jump",
+      "description": "Jump to step intent\n",
+      "implicit_slots": [],
+      "slots": [
+        {
+          "name": "stepNr",
+          "capture_name": "stepNr",
+          "description": "",
+          "type": "integer",
+          "facets": "{\"only_numbers\": true, \"range\": [0, 50]}"
+        }
+      ]
+    },
     {
       "name": "makeANote",
       "description": "Make a note intent.\n",
+      "implicit_slots": [],
+      "slots": []
+    },
+    {
+      "name": "fallback",
+      "description": "Fallback intent\n",
       "implicit_slots": [],
       "slots": []
     },
@@ -46,7 +66,9 @@
     "o",
     "b_invoke",
     "b_navigations",
+    "b_stepNr",
     "i_invoke",
-    "i_navigations"
+    "i_navigations",
+    "i_stepNr"
   ]
 }
