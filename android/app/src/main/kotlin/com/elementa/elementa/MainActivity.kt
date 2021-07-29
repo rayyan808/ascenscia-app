@@ -85,16 +85,14 @@ class MainActivity: FlutterActivity() {
             else if(call.method == "TTS"){
                 var transcript = call.arguments;
                 spokestack.stopPlayback();
-<<<<<<< Updated upstream
-                spokestack.synthesize(SynthesisRequest.Builder(transcript.toString()));
+                spokestack.synthesize(SynthesisRequest.Builder(transcript.toString()).withMode(SynthesisRequest.Mode.TEXT).build());
             }
             else if(call.method == "pauseSpokestack"){
                 spokestack.pause();
             } else if(call.method == "resumeSpokestack"){
+                var transcript = call.arguments;
                 spokestack.resume();
-=======
                 spokestack.synthesize(SynthesisRequest.Builder(transcript.toString()).withMode(SynthesisRequest.Mode.TEXT).build());
->>>>>>> Stashed changes
             }
             else {
                 result.notImplemented()
