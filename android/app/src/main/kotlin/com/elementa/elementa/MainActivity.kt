@@ -73,14 +73,24 @@ class MainActivity: FlutterActivity() {
                     }
                     result.success("spokestack_built")
             }
+            else if(call.method == "startSpokestack"){
+                spokestack.start();
+                //@TODO: Connect to Flutter Note Recording finished function
+            }
             else if(call.method == "closeSpokestack"){
+                //@TODO: Connect to Flutter Note Recording started function
                 spokestack?.close();
                 noteRecorder?.close();
             }
             else if(call.method == "TTS"){
                 var transcript = call.arguments;
                 spokestack.stopPlayback();
-                spokestack.synthesize(SynthesisRequest.Builder(transcript));
+                spokestack.synthesize(SynthesisRequest.Builder(transcript.toString()));
+            }
+            else if(call.method == "pauseSpokestack"){
+                spokestack.pause();
+            } else if(call.method == "resumeSpokestack"){
+                spokestack.resume();
             }
             else {
                 result.notImplemented()
@@ -292,6 +302,12 @@ class MainActivity: FlutterActivity() {
                     this@MainActivity.runOnUiThread(java.lang.Runnable {
                         activityChannel.invokeMethod("invokeProtocol",result.slots["invoke"]?.getValue());
                     })
+                } else if(result.intent == "makeAStepNote"){
+                    //@TODO: Connect Step Note to API
+                } else if(result.intent == "steps"){
+                    //@TODO: Connect steps, add navigation slot handling
+                } else if(result.intent == "jump"){
+                    //@TODO: Implement jump infrastructure, add StepNr slot handling
                 }
             }
             //respond(result.utterance) //Speak the Utterance
