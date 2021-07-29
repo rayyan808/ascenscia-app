@@ -80,7 +80,7 @@ class MainActivity: FlutterActivity() {
             else if(call.method == "TTS"){
                 var transcript = call.arguments;
                 spokestack.stopPlayback();
-                spokestack.synthesize(SynthesisRequest.Builder(transcript));
+                spokestack.synthesize(SynthesisRequest.Builder(transcript.toString()).build());
             }
             else {
                 result.notImplemented()
@@ -220,7 +220,7 @@ class MainActivity: FlutterActivity() {
                 .withAndroidContext(applicationContext)
                 // see the next section; `listener` here inherits from `SpokestackAdapter`
                 .addListener(listener)
-                .withoutTts()
+                //.withoutTts()
                 .build()
     }
     inner class SpokestackListener : SpokestackAdapter() {
