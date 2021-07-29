@@ -103,8 +103,8 @@ class ExperimentController extends GetxController {
         _performProtocolCommand(methodCall.arguments);
         break;
       case "makeANote":
-        notifyClient("Making Note");
-        //startRecording();
+        notifyClient("Recording your Note.");
+        startRecording();
         break;
       case "makeAStepNote":
         //@TODO: Connect makeAStepNote Flutter
