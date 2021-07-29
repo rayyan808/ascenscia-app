@@ -106,6 +106,20 @@ class ExperimentController extends GetxController {
         notifyClient("Making Note");
         //startRecording();
         break;
+      case "makeAStepNote":
+        //@TODO: Connect makeAStepNote Flutter
+        //_performMakeAStepNote();
+        break;
+      case "jump":
+        _performJump(methodCall.arguments);
+        break;
+      case "step":
+        _performNavigateStep(methodCall.arguments);
+        break;
+      case "fallback":
+        //@TODO: Implement fallback Flutter
+        return "Nothing";
+        break;
       default:
         return "Nothing";
         break;
@@ -182,9 +196,11 @@ class ExperimentController extends GetxController {
   }
 
   void onNoteTap(NoteModel note) async {
-    voiceAssistantService.pauseAssistant();
+    //voiceAssistantService.pauseAssistant();
+    activityChannel.invokeMethod("pauseSpokestack");
     await Get.toNamed(Routes.NOTE, arguments: note);
-    voiceAssistantService.resumeAssistant();
+    //voiceAssistantService.resumeAssistant();
+    activityChannel.invokeMethod("startSpokestack");
     update();
   }
 
@@ -210,48 +226,32 @@ class ExperimentController extends GetxController {
     }
     voiceAssistantService.resumeAssistant();
   }
-/* Voice Assisant throws this function when speech has been parsed
-In our case, this method should be called after ASR data is passed back to the device
-and has been run through our own NLU
-  _inferenceCallback(Map<String, dynamic> inference) {
-    print(inference);
-    if (inference['isUnderstood']) {
-      Map<String, String> slots = inference['slots'];
-      if (inference['intent'] == 'steps') {
-        _performStepsCommand(slots);
-      }
-      if (inference['intent'] == 'manageNotes') {
-        _performNotesCommand(slots);
-      }
-      if (inference['intent'] == 'protcol') {
-        _performProtocolCommand(slots);
-      }
-    } else {
-      voiceAssistantService.speak(_getDeniedSencetnce());
-    }
-  }*/
-
-  // This is for the make the note on a specific step
-  void _performNotesCommand(Map<String, String> slots) async {
-    String action = slots['note'];
+  /*========== */
+  void _performNotesCommand(String slotValue) async {
+    String action = slotValue;
     if (action == 'make') {
       //await voiceAssistantService.speak("What is your note?");
       activityChannel.invokeMethod("TTS", "What is your note?");
       startRecording();
     }
-    if (action == 'make step') {
+  }
+  /*============== MAKE A STEP NOTE ================*/
+  void _performMakeAStepNote() {
       if (selected_StepNumber < 0) {
-        //await voiceAssistantService.speak("You cant make step note until you start the protocol");
-        activityChannel.invokeMethod("TTS", "You can't make a step note until you start the protocol.");
+        activityChannel.invokeMethod("TTS",
+            "You can't make a step note until you start the protocol.");
         return;
       }
       wasStepNote = true;
-      //await voiceAssistantService.speak("What is your step note?");
       activityChannel.invokeMethod("TTS", "What is your step note?");
       startRecording();
     }
+  /*================ PERFORM JUMP TO STEP ===================*/
+  void _performJump(int stepValue){
+    //@TODO: Test Jump
+    selected_StepNumber = stepValue;
+    activityChannel.invokeMethod("TTS", "You jumped to Step: " + stepValue.toString());
   }
-
   // This is for the invokeProtocol intent (so basically starting the experiment)
   void _performProtocolCommand(String slotValue) async {
     if (slotValue == 'Start') {
@@ -269,10 +269,9 @@ and has been run through our own NLU
     }
   }
 
-  // This is  for the steps protocol (navigating through protocol steps)
-  void _performStepsCommand(Map<String, String> slots) {
-    String action = slots['step'];
-    if (action == 'next') {
+  /*======= NAVIGATE TO A STEP IN PROTOCOL =============*/
+  void _performNavigateStep(String navigations) {
+    if (navigations == 'next') {
       selected_StepNumber++;
       if (selected_StepNumber >= protocols.length) {
         selected_StepNumber = protocols.length - 1;
@@ -287,18 +286,19 @@ and has been run through our own NLU
         //voiceAssistantService.speak(protocols[selected_StepNumber].description);
       activityChannel.invokeMethod("TTS", protocols[selected_StepNumber].description);
     }
-    if (action == 'previous') {
+    if (navigations == 'previous') {
       selected_StepNumber--;
       update();
-      if (selected_StepNumber < -1)
+      if (selected_StepNumber < -1) {
         selected_StepNumber = -1;
-      else {
+        activityChannel.invokeMethod("TTS", "No protocol selected.");
+      } else {
         if (protocols[selected_StepNumber].description != null)
           //voiceAssistantService.speak(protocols[selected_StepNumber].description);
           activityChannel.invokeMethod("TTS",protocols[selected_StepNumber].description );
       }
     }
-    if (action == 'repeat') {
+    if (navigations == 'repeat') {
       if (protocols[selected_StepNumber].description != null)
         //voiceAssistantService.speak(protocols[selected_StepNumber].description);
         activityChannel.invokeMethod("TTS",protocols[selected_StepNumber].description );
@@ -306,6 +306,7 @@ and has been run through our own NLU
   }
 
   // This is for the making a note intent, because it needs to start the ASR again.
+  //@TODO: Use Flutter Recording mechanics, remove Spokestack Recording Pipeline
   Future<bool> startRecording() async {
     try {
       var path = await getApplicationDocumentsDirectory();
