@@ -25,7 +25,7 @@ import io.spokestack.spokestack.nlu.NLUResult
 import io.spokestack.spokestack.profile.PushToTalkAzureASR
 import io.spokestack.spokestack.profile.TFWakewordAzureASR
 import io.spokestack.spokestack.profile.VADTriggerAzureASR
-import io.spokestack.spokestack.tts.SynthesisRequest
+import io.spokestack.spokestack.tts.*
 import io.spokestack.spokestack.util.Callback
 import io.spokestack.spokestack.util.EventTracer
 import java.io.File
@@ -44,13 +44,16 @@ class MainActivity: FlutterActivity() {
     /**=========================================== MAIN ACTIVITIY COMPONENT ===================================================*/
     private val logTag = javaClass.simpleName
     private val audioPermission = 1337
+    /*================= SPOKESTACK INSTANCES =======================*/
     private lateinit var spokestack: Spokestack
     private lateinit var noteRecorder: Spokestack
-   // public lateinit var audioLogger: SpeechSampler;
+    /*================== FLUTTER API CHANNELS =====================*/
     public  lateinit var activityChannel : MethodChannel
+    public lateinit var bufferChannel : MethodChannel
+    /*================== SPOKESTACK HANDLERS =====================*/
     private val listener: SpokestackAdapter = SpokestackListener()
     private val noteListener : SpokestackAdapter = NoteRecorder()
-    public lateinit var bufferChannel : MethodChannel
+    //public lateinit var ttsManager : TTSManager
     override fun configureFlutterEngine(@NonNull flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         activityChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, ACTIVITY_CHANNEL);
@@ -61,6 +64,7 @@ class MainActivity: FlutterActivity() {
             if (call.method == "iniSpokestack") {
                     spokestack = buildSpokestack();
                     noteRecorder = buildNoteRecorder();
+                    //TTSManager = spokestack.getTts();
                     checkMicPermission();
                     if (checkMicPermission()) {
                         spokestack.start()
@@ -68,7 +72,17 @@ class MainActivity: FlutterActivity() {
                         result.error("PERMISSION", "Permission wasn't granted", null);
                     }
                     result.success("spokestack_built")
-            } else {
+            }
+            else if(call.method == "closeSpokestack"){
+                spokestack?.close();
+                noteRecorder?.close();
+            }
+            else if(call.method == "TTS"){
+                var transcript = call.arguments;
+                spokestack.stopPlayback();
+                spokestack.synthesize(SynthesisRequest.build(transcript));
+            }
+            else {
                 result.notImplemented()
             }
         }
@@ -89,7 +103,7 @@ class MainActivity: FlutterActivity() {
         if (!modelsCached()) {
             decompressModels()
         } else {
-            val currentVersionCode = 19422//BuildConfig.VERSION_CODE
+            val currentVersionCode = 19423//BuildConfig.VERSION_CODE
             val prefs = getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
             val savedVersionCode = prefs.getInt(versionKey, nonexistent)
             if (currentVersionCode != savedVersionCode) {
