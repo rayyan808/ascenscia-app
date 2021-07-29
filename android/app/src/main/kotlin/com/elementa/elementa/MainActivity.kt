@@ -306,8 +306,14 @@ class MainActivity: FlutterActivity() {
                     //@TODO: Connect Step Note to API
                 } else if(result.intent == "steps"){
                     //@TODO: Connect steps, add navigation slot handling
+                    this@MainActivity.runOnUiThread(java.lang.Runnable {
+                        activityChannel.invokeMethod("steps",result.slots["navigations"]?.getValue());
+                    })
                 } else if(result.intent == "jump"){
                     //@TODO: Implement jump infrastructure, add StepNr slot handling
+                    this@MainActivity.runOnUiThread(java.lang.Runnable {
+                        activityChannel.invokeMethod("jump",result.slots["StepNr"]?.getValue());
+                    })
                 }
             }
             //respond(result.utterance) //Speak the Utterance
