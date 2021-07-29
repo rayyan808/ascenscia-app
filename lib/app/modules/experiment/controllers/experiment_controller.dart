@@ -60,6 +60,7 @@ class ExperimentController extends GetxController {
 
   @override
   void onClose() {
+    activityChannel.invokeMethod("closeSpokestack");
     voiceAssistantService.stop();
     notesServiceStream.cancel();
     super.onClose();
@@ -204,7 +205,8 @@ class ExperimentController extends GetxController {
       await stopRecordingAndAddNote();
       wasStepNote = false;
     } else {
-      await voiceAssistantService.speak(_getRandomSenctenceForConfrimation());
+      //await voiceAssistantService.speak(_getRandomSenctenceForConfrimation());
+      activityChannel.invokeMethod("TTS",_getRandomSenctenceForConfrimation());
     }
     voiceAssistantService.resumeAssistant();
   }
@@ -233,27 +235,34 @@ and has been run through our own NLU
   void _performNotesCommand(Map<String, String> slots) async {
     String action = slots['note'];
     if (action == 'make') {
-      await voiceAssistantService.speak("What is your note?");
+      //await voiceAssistantService.speak("What is your note?");
+      activityChannel.invokeMethod("TTS", "What is your note?");
       startRecording();
     }
     if (action == 'make step') {
       if (selected_StepNumber < 0) {
-        await voiceAssistantService
-            .speak("You cant make step note until you start the protocol");
+        //await voiceAssistantService.speak("You cant make step note until you start the protocol");
+        activityChannel.invokeMethod("TTS", "You can't make a step note until you start the protocol.");
         return;
       }
       wasStepNote = true;
-      await voiceAssistantService.speak("What is your step note?");
+      //await voiceAssistantService.speak("What is your step note?");
+      activityChannel.invokeMethod("TTS", "What is your step note?");
       startRecording();
     }
   }
 
   // This is for the invokeProtocol intent (so basically starting the experiment)
-  void _performProtocolCommand(String slotValue)async {
+  void _performProtocolCommand(String slotValue) async {
     if (slotValue == 'Start') {
       selected_StepNumber = 0;
-      voiceAssistantService.speak(protocols[selected_StepNumber].description);
-      update();
+      if(protocols.isNotEmpty) {
+        //voiceAssistantService.speak(protocols[selected_StepNumber].description);
+        activityChannel.invokeMethod("TTS", protocols[selected_StepNumber].description);
+        update();
+      } else {
+        notifyClient("There are no protocols.");
+      }
     } else if(slotValue == 'Stop'){
       notifyClient("Stop Protocol not implemented.");
       //@TODO: Implement Stop Protocol
@@ -267,14 +276,16 @@ and has been run through our own NLU
       selected_StepNumber++;
       if (selected_StepNumber >= protocols.length) {
         selected_StepNumber = protocols.length - 1;
-        voiceAssistantService.speak("No more steps.");
+        //voiceAssistantService.speak("No more steps.");
+        activityChannel.invokeMethod("TTS", "No more steps.");
         update();
         return;
       }
 
       update();
       if (protocols[selected_StepNumber].description != null)
-        voiceAssistantService.speak(protocols[selected_StepNumber].description);
+        //voiceAssistantService.speak(protocols[selected_StepNumber].description);
+      activityChannel.invokeMethod("TTS", protocols[selected_StepNumber].description);
     }
     if (action == 'previous') {
       selected_StepNumber--;
@@ -283,12 +294,14 @@ and has been run through our own NLU
         selected_StepNumber = -1;
       else {
         if (protocols[selected_StepNumber].description != null)
-          voiceAssistantService.speak(protocols[selected_StepNumber].description);
+          //voiceAssistantService.speak(protocols[selected_StepNumber].description);
+          activityChannel.invokeMethod("TTS",protocols[selected_StepNumber].description );
       }
     }
     if (action == 'repeat') {
       if (protocols[selected_StepNumber].description != null)
-        voiceAssistantService.speak(protocols[selected_StepNumber].description);
+        //voiceAssistantService.speak(protocols[selected_StepNumber].description);
+        activityChannel.invokeMethod("TTS",protocols[selected_StepNumber].description );
     }
   }
 
@@ -342,7 +355,8 @@ and has been run through our own NLU
         isStepNote: wasStepNote,
         stepNumber: selected_StepNumber,
         stepDescription: selected_StepDescription));
-    await voiceAssistantService.speak("Your note is added.");
+    //await voiceAssistantService.speak("Your note is added.");
+    activityChannel.invokeMethod("TTS","Your note is added");
     update();
   }
   /* Recieves the ASR data from Spokestack and creates a new Note Model, consequently adding it to the Notes Service Provider for Journal Upload*/
