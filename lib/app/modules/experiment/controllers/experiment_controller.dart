@@ -249,11 +249,15 @@ and has been run through our own NLU
   }
 
   // This is for the invokeProtocol intent (so basically starting the experiment)
-  void _performProtocolCommand(String slotValue)async {
+  void _performProtocolCommand(String slotValue) async {
     if (slotValue == 'Start') {
       selected_StepNumber = 0;
-      voiceAssistantService.speak(protocols[selected_StepNumber].description);
-      update();
+      if(protocols.isNotEmpty) {
+        voiceAssistantService.speak(protocols[selected_StepNumber].description);
+        update();
+      } else {
+        notifyClient("There are no protocols.");
+      }
     } else if(slotValue == 'Stop'){
       notifyClient("Stop Protocol not implemented.");
       //@TODO: Implement Stop Protocol
