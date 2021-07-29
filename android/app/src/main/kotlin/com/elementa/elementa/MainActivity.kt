@@ -176,6 +176,8 @@ class MainActivity: FlutterActivity() {
                 .setProperty("locale", "en-US")
                 .addListener(noteListener)
                 .withAndroidContext(applicationContext)
+                .setProperty("spokestack-id", "c1fd452b-ab0c-4054-9799-c8346a585747")
+                .setProperty("spokestack-secret", "5EF470011DD0461B55E73525A0299648B16E65649C7FA20CF433B0E0CDF7AF89")
                 .withoutWakeword()
                 .withoutTts()
                 .withoutNlu()
@@ -266,11 +268,12 @@ class MainActivity: FlutterActivity() {
                     })
                     /* Start ASR, send response using getNoteText buffer channel */
                     spokestack.stop();
+                    Log.i(logTag, "[SPOKESTACK] Stopping spokestack.");
                     /* Create a new spoekstack builder using a no wakeword profile direct into azure asr and record?*/
                     noteRecorder.start();
+                    Log.i(logTag, "[NOTE RECORDER] Starting Note Recorder");
 
                 } else if (result.intent == "invokeProtocol") {
-                    //@TODO: Pass invoke protocol into elementa.api/
                     Log.i(logTag, "[DEBUG] Invoking Protocol through activityChannel:" + result.slots["invoke"]?.getValue());
                     this@MainActivity.runOnUiThread(java.lang.Runnable {
                         activityChannel.invokeMethod("invokeProtocol",result.slots["invoke"]?.getValue());
@@ -292,12 +295,12 @@ class MainActivity: FlutterActivity() {
             /* User finished speaking, note can be saved. */
             when(event){
                 SpeechContext.Event.ACTIVATE -> {
-                    Log.i(logTag, "[DEBUG] Note Recorder activated. ");
+                    Log.i(logTag, "[NOTE RECORDER] Note Recorder activated. ");
                     this@MainActivity.runOnUiThread(java.lang.Runnable {
                         activityChannel.invokeMethod("notifyClient", "Recording note");
                     }) }
                 SpeechContext.Event.DEACTIVATE -> {
-                    Log.i(logTag, "[DEBUG] Note Recorder deactivated.");
+                    Log.i(logTag, "[NOTE RECORDER] Note Recorder deactivated.");
                     this@MainActivity.runOnUiThread(java.lang.Runnable {
                         activityChannel.invokeMethod("notifyClient", "Recording note");
                     }) }
@@ -305,19 +308,22 @@ class MainActivity: FlutterActivity() {
                     this@MainActivity.runOnUiThread(java.lang.Runnable {
                         activityChannel.invokeMethod("notifyClient", "Note Recognized!");
                     })
-                    Log.i(logTag, "Note result: ${context.transcript}");
+                    Log.i(logTag, "[NOTE RECORDER] result: ${context.transcript}");
                 }
                 SpeechContext.Event.TIMEOUT -> {
-                    Log.i(logTag,"[DEBUG] Note Recorded. " + context.transcript);
+                    Log.i(logTag,"[NOTE RECORDER] Timeout reached. Recorded: " + context.transcript);
                     this@MainActivity.runOnUiThread(java.lang.Runnable {
                         activityChannel.invokeMethod("notifyClient", "Note Timeout.");
                     })
+                    Log.i(logTag, "[NOTE RECORDER] Transferring Data & Metadata to Buffer Channel")
                     bufferChannel.invokeMethod("getNoteText", context.transcript);
                     bufferChannel.invokeMethod("getNoteAudio", context.buffer);
 
+                    Log.i(logTag, "[NOTE RECORDER] Stopping process. ")
                     noteRecorder.stop();
+
+                    Log.i(logTag, "[SPOKESTACK] Starting process. ")
                     spokestack.start();
-                    Log.i(logTag, "Sending Note data to Flutter");
                     this@MainActivity.runOnUiThread(java.lang.Runnable {
                         activityChannel.invokeMethod("notifyClient", "Data sent to Flutter");
                     });
