@@ -104,7 +104,7 @@ class ExperimentController extends GetxController {
         break;
       case "makeANote":
         notifyClient("Recording your Note.");
-        startRecording();
+        //startRecording();
         break;
       case "makeAStepNote":
         //@TODO: Connect makeAStepNote Flutter

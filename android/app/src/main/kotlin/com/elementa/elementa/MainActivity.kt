@@ -293,10 +293,12 @@ class MainActivity: FlutterActivity() {
                     /* Start ASR, send response using getNoteText buffer channel */
                     Log.i(logTag, "[SPOKESTACK] Stopping spokestack.");
                     /* Create a new spoekstack builder using a no wakeword profile direct into azure asr and record?*/
-                   // noteRecorder.start();
+                    spokestack.stop();
+                    Log.i(logTag, "[NOTE RECORDER] Activating Note Recorder.");
+                    noteRecorder.activate();
                     //Log.i(logTag, "[NOTE RECORDER] Starting Note Recorder");
                     this@MainActivity.runOnUiThread(java.lang.Runnable {
-                        activityChannel.invokeMethod("makeANote");
+                        activityChannel.invokeMethod("makeANote", null);
                     })
 
                 } else if (result.intent == "invokeProtocol") {
