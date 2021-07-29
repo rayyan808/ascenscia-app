@@ -80,7 +80,7 @@ class MainActivity: FlutterActivity() {
             else if(call.method == "TTS"){
                 var transcript = call.arguments;
                 spokestack.stopPlayback();
-                spokestack.synthesize(SynthesisRequest.build(transcript));
+                spokestack.synthesize(SynthesisRequest.Builder(transcript));
             }
             else {
                 result.notImplemented()
