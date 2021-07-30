@@ -1,5 +1,8 @@
 package com.elementa.elementa
-
+//import com.elementa.elementa.ElementaPipeline
+//import com.elementa.elementa.NoteProcessor
+//@TODO: Seperate elementaPipeline class
+//@TODO: Seperate NoteProcessor class
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
@@ -21,6 +24,8 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import io.spokestack.spokestack.*
 import io.spokestack.spokestack.SpeechConfig
+import io.spokestack.spokestack.PipelineProfile
+import io.spokestack.spokestack.SpeechPipeline
 import io.spokestack.spokestack.nlu.NLUResult
 import io.spokestack.spokestack.profile.PushToTalkAzureASR
 import io.spokestack.spokestack.profile.TFWakewordAzureASR
@@ -47,6 +52,7 @@ class MainActivity: FlutterActivity() {
     /*================= SPOKESTACK INSTANCES =======================*/
     private lateinit var spokestack: Spokestack
     private lateinit var noteRecorder: Spokestack
+    private lateinit var nluManager : nlu
     /*================== FLUTTER API CHANNELS =====================*/
     public  lateinit var activityChannel : MethodChannel
     public lateinit var bufferChannel : MethodChannel
@@ -64,6 +70,7 @@ class MainActivity: FlutterActivity() {
             if (call.method == "iniSpokestack") {
                     spokestack = buildSpokestack();
                     noteRecorder = buildNoteRecorder();
+                    nluManager = spokestack.getNlu();
                     //TTSManager = spokestack.getTts();
                     checkMicPermission();
                     if (checkMicPermission()) {
@@ -195,24 +202,10 @@ class MainActivity: FlutterActivity() {
     public fun notifyClient(message: String) {
         activityChannel.invokeMethod("notifyClient", message);
     }
-    private fun buildNoteRecorder(): Spokestack {
-        return Spokestack.Builder().withPipelineProfile(VADTriggerAzureASR::class.qualifiedName)
-                .setProperty("azure-api-key", "8a490f415de745bd86b0ba8edb8b1e6e")
-                .setProperty("azure-region", "westeurope")
-                .setProperty("locale", "en-US")
-                .addListener(noteListener)
-                .withAndroidContext(applicationContext)
-                .setProperty("spokestack-id", "c1fd452b-ab0c-4054-9799-c8346a585747")
-                .setProperty("spokestack-secret", "5EF470011DD0461B55E73525A0299648B16E65649C7FA20CF433B0E0CDF7AF89")
-                .withoutWakeword()
-                .withoutTts()
-                .withoutNlu()
-                .build();
-    }
     private fun buildSpokestack(): Spokestack {
         checkForModels()
         return Spokestack.Builder()
-                .withPipelineProfile(VADTriggerAzureASR::class.qualifiedName)
+                .withPipelineProfile(ElementaPipeline::class.qualifiedName)
              //   .withPipelineProfile(TFWakewordAzureASR::class.qualifiedName)
            // .setProperty("trace-level", 0)
                 .setProperty("azure-api-key", "8a490f415de745bd86b0ba8edb8b1e6e")
@@ -232,7 +225,7 @@ class MainActivity: FlutterActivity() {
                 .withAndroidContext(applicationContext)
                 // see the next section; `listener` here inherits from `SpokestackAdapter`
                 .addListener(listener)
-                .withoutTts()
+                .withoutAutoClassification()
                 .build()
     }
     inner class SpokestackListener : SpokestackAdapter() {
@@ -255,10 +248,21 @@ class MainActivity: FlutterActivity() {
                 }
                 /* This event is thrown by the Azure SDK NOTE FROM DOCS:  Unfortunately, the Azure Speech SDK currently doesn't return confidence values alongside transcripts, so confidence is always set to 1.0.*/
                 SpeechContext.Event.RECOGNIZE -> {
+                    //We have text spoken until timeout
                     this@MainActivity.runOnUiThread(java.lang.Runnable {
                         activityChannel.invokeMethod("notifyClient", "Speech Recognized!");
                     })
                     Log.i(logTag, "ASR result: ${context.transcript}");
+                    if(makingNote){
+                            //We were making a note, save this text in Flutter & Convert buffer to Wav
+                            Log.i(logTag, "Sending Note Text & Buffer to Flutter");
+                            bufferChannel.invokeMethod("getNoteAudio",context.buffer);
+                            bufferChannel.invokeMethod("getNoteText", context.transcript.toString());
+                    } else {
+                        //We weren't making a note, send this text to our NLU for intent recognizition
+                        Log.i(logTag, "Sending to NLU");
+                        nluManager.classify(context.utterance);
+                    }
                 }
                 SpeechContext.Event.TIMEOUT -> {
                     Log.i(logTag, "ASR Timeout Callback");
@@ -288,15 +292,8 @@ class MainActivity: FlutterActivity() {
                     Log.i(logTag, "\tutterance: ${result.utterance} ")
                 }
                 if (result.intent == "makeANote") {
-                    spokestack.stop();
+                    makingNote = true;
                     Log.i(logTag,"[INTENT] Record a Note")
-                    /* Start ASR, send response using getNoteText buffer channel */
-                    Log.i(logTag, "[SPOKESTACK] Stopping spokestack.");
-                    /* Create a new spoekstack builder using a no wakeword profile direct into azure asr and record?*/
-                    spokestack.stop();
-                    Log.i(logTag, "[NOTE RECORDER] Activating Note Recorder.");
-                    noteRecorder.activate();
-                    //Log.i(logTag, "[NOTE RECORDER] Starting Note Recorder");
                     this@MainActivity.runOnUiThread(java.lang.Runnable {
                         activityChannel.invokeMethod("makeANote", null);
                     })
@@ -322,6 +319,7 @@ class MainActivity: FlutterActivity() {
             }
             //respond(result.utterance) //Speak the Utterance
         }
+
         /* A function to synthesize the transcribed text and speak it back to the user.
         * Default TTS: Response is automatically playedback after audio is synthesized
         private fun respond(utterance: String) {
@@ -376,6 +374,29 @@ class MainActivity: FlutterActivity() {
                     })
                 }
             }
+        }
+    }
+    inner class ElementaPipeline : PipelineProfile {
+        @Override
+        public fun apply(builder : SpeechPipeline.Builder){
+            val stages = arrayListOf<String>();
+            stages.add("io.spokestack.spokestack.webrtc.AutomaticGainControl");
+            stages.add("io.spokestack.spokestack.webrtc.AcousticNoiseSuppressor");
+            stages.add("io.spokestack.spokestack.webrtc.VoiceActivityDetector");
+            stages.add("io.spokestack.spokestack.wakeword.WakewordTrigger");
+            stages.add("io.spokestack.spokestack.ActivationTimeout");
+            stages.add("com.elementa.elementa.NoteProcessor")
+            stages.add("io.spokestack.spokestack.microsoft.AzureSpeechRecognizer");
+
+            return builder
+                    .setInputClass("io.spokestack.spokestack.android.MicrophoneInput")
+                    .setProperty("ans-policy", "aggressive")
+                    .setProperty("vad-mode", "very-aggressive")
+                    .setProperty("vad-fall-delay", 800)
+                    .setProperty("wake-threshold", 0.9)
+                    .setProperty("pre-emphasis", 0.97)
+                    .setProperty("wake-active-min", 2000)
+                    .setStageClasses(stages);
         }
     }
     /*====================================================== CUSTOM PRE-ASR PROCESSING =======================================*/
@@ -461,28 +482,8 @@ class MainActivity: FlutterActivity() {
         }
     }
 
-    /*============================================ SPEECH PROCESSOR ================================================
-    inner class SpokestackProcessor : SpeechProcessor {
-       // private val request: ApiStreamObserver<StreamingRecognizeRequest>? = null
 
-        override fun close() {
-            TODO("Not yet implemented")
-        }
-
-        @Throws(Exception::class)
-        override fun process(context: SpeechContext, frame: ByteBuffer?) {
-            if (context.isActive && this.request == null) // 1
-                begin(context) else if (!context.isActive && this.request != null) // 2
-                commit() else if (context.isActive) // 3
-                send(frame)
-        }
-
-        override fun reset() {
-            TODO("Not yet implemented")
-        }
-
-    }
-    ============================================= PIPELINE EVENT HANDLER ================================================*/
+    /*============================================= PIPELINE EVENT HANDLER ================================================*/
     /*
     *
     *

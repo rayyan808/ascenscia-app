@@ -131,7 +131,7 @@ class ExperimentController extends GetxController {
     switch (methodCall.method) {
       case "getNoteAudio" :
         notifyClient("Flutter recieved Audio");
-        var buffer = methodCall.arguments("audio");
+        var buffer = methodCall.arguments("audio").readAsBytes();
         addNote(buffer);
         break;
       case "getNoteText":
