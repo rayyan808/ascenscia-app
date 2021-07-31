@@ -13,7 +13,7 @@ import java.nio.ByteOrder
 public class NoteProcessor(speechConfig: SpeechConfig) : SpeechProcessor {
     // private val request: ApiStreamObserver<StreamingRecognizeRequest>? = null
     private val logTag = javaClass.simpleName
-    var totalBuffer = arrayListOf<ByteBuffer>()
+    var totalBuffer = mutableListOf<ByteBuffer>()
     @Throws(Exception::class)
     /*
     * Each time context is updated, extract the byteBuffer
@@ -21,14 +21,16 @@ public class NoteProcessor(speechConfig: SpeechConfig) : SpeechProcessor {
     * */
     override fun process(context: SpeechContext, frame: ByteBuffer?) {
         if(noteState.makingNote) {
-            if (noteState.makingNote && frame != null) {
+            if (frame != null) {
                 totalBuffer.add(frame);
-
-            } else if (noteState.makingNote == true && frame == null) {
+            } else {
                 Log.i(logTag, "[NOTE PROCESSOR] Null Frame entered during Note Record")
             }
         } else if(!totalBuffer.isEmpty()){
-            Log.i(logTag,"[NOTE PROCESSOR] No longer making note")
+            //Not making note but the buffer wasnt emptied
+            Log.i(logTag,"[NOTE PROCESSOR] Saving buffer to noteState");
+            noteState.buffer = convertToOne(totalBuffer);
+            totalBuffer.clear();
         }
     }
     override fun close(){
@@ -39,7 +41,7 @@ public class NoteProcessor(speechConfig: SpeechConfig) : SpeechProcessor {
     * Complexity: O(N^2) //@TODO: Post-Release: Optimize Buffer Concat
     * Input: ArrayList of Bytebuffers
     * Returns: Combined ByteBuffer*/
-    fun convertToOne(src: Array<ByteBuffer>): ByteBuffer? {
+    fun convertToOne(src: MutableList<ByteBuffer>): ByteBuffer {
 
         var bufferSize = 0; var i=0; var j=0;
         while(i < src.size){

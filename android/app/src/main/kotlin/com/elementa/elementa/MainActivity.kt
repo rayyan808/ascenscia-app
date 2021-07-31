@@ -54,6 +54,7 @@ private const val nonexistent = -1
 public object noteState {
     var makingNote = false;
     var callingProcess = "None";
+    var buffer : ByteBuffer = ByteBuffer.allocate(1000);
 }
 class MainActivity: FlutterActivity() {
     /**=========================================== MAIN ACTIVITIY COMPONENT ===================================================*/
@@ -272,7 +273,7 @@ class MainActivity: FlutterActivity() {
                     if (noteState.makingNote) {
                         //We were making a note, save this text in Flutter & Convert buffer to Wav
                         Log.i(logTag, "Sending Note Text & Buffer to Flutter");
-                        bufferChannel.invokeMethod("getNoteAudio", context.buffer);
+                        bufferChannel.invokeMethod("getNoteAudio", noteState.buffer);
                         bufferChannel.invokeMethod("getNoteText", context.transcript.toString());
                         noteState.makingNote = false;
                     } else {
