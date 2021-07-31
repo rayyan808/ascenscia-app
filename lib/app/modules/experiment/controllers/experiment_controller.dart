@@ -41,6 +41,7 @@ class ExperimentController extends GetxController {
   LoadingState loadingState = LoadingState.waiting;
   LoadingState sendToElnState = LoadingState.done;
   bool wasStepNote = false;
+  var noteAudio = null;
   final MediaInfo _mediaInfo = MediaInfo();
    static const activityChannel = const MethodChannel('elementa.api/spokestack');
    static const bufferChannel = const MethodChannel('elementa.api/audioBuffer');
@@ -132,7 +133,7 @@ class ExperimentController extends GetxController {
       case "getNoteAudio" :
         notifyClient("Flutter recieved Audio");
         var buffer = methodCall.arguments("audio").readAsBytes();
-        addNote(buffer);
+        noteAudio = buffer;
         break;
       case "getNoteText":
         notifyClient("Flutter recieved ASR Data");
@@ -345,14 +346,12 @@ class ExperimentController extends GetxController {
 
   /* Finish recording, Create a new note, Append the Produced Audio File's PATH to the node */
   Future<void> stopRecordingAndAddNote() async {
-    var file = await stopRecording();
-    await voiceAssistantService.reInitializeAudioSession();
     String selected_StepDescription;
     if (selected_StepNumber > -1) {
       selected_StepDescription = protocols[selected_StepNumber]?.description;
     }
     notesService.addNote(new NoteModel(
-        audioFile: file,
+        audioFile: noteAudio,
         isStepNote: wasStepNote,
         stepNumber: selected_StepNumber,
         stepDescription: selected_StepDescription));
@@ -367,10 +366,12 @@ class ExperimentController extends GetxController {
       selected_StepDescription = protocols[selected_StepNumber]?.description;
     }
     notesService.addNote(new NoteModel(
-        audioFile: asrData,
+        audioFile: noteAudio,
         isStepNote: wasStepNote,
         stepNumber: selected_StepNumber,
         stepDescription: selected_StepDescription));
+        activityChannel.invokeMethod("TTS","Your note is added");
+        update();
   }
   String _getRandomSenctenceForConfrimation() {
     int maxNumber = AppConstants.sentences.length - 1;

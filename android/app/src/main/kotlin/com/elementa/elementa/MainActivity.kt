@@ -269,30 +269,20 @@ class MainActivity: FlutterActivity() {
                     this@MainActivity.runOnUiThread(java.lang.Runnable {
                         activityChannel.invokeMethod("notifyClient", "Speech Recognized!");
                     })
-                    Log.i(logTag, "ASR result: ${context.transcript}");
-                    if (noteState.makingNote) {
-                        //We were making a note, save this text in Flutter & Convert buffer to Wav
-                        Log.i(logTag, "Sending Note Text & Buffer to Flutter");
-                        bufferChannel.invokeMethod("getNoteAudio", noteState.buffer);
-                        bufferChannel.invokeMethod("getNoteText", context.transcript.toString());
-                        noteState.makingNote = false;
-                    } else {
-                        //We weren't making a note, send this text to our NLU for intent recognizition
-                        Log.i(logTag, "Sending to NLU");
-                        callClassify(context.transcript);
-                    }
                 }
                 SpeechContext.Event.TIMEOUT -> {
                     //We have text spoken until timeout
-                    this@MainActivity.runOnUiThread(java.lang.Runnable {
-                        activityChannel.invokeMethod("notifyClient", "Speech Timeout");
-                    })
                     Log.i(logTag, "ASR result: ${context.transcript}");
                     if (noteState.makingNote) {
-                        //We were making a note, save this text in Flutter & Convert buffer to Wav
-                        Log.i(logTag, "Sending Note Text & Buffer to Flutter");
-                        bufferChannel.invokeMethod("getNoteAudio", context.buffer);
-                        bufferChannel.invokeMethod("getNoteText", context.transcript.toString());
+
+                        this@MainActivity.runOnUiThread(java.lang.Runnable {
+                            activityChannel.invokeMethod("notifyClient", "Note Recorded.");
+                            Log.i(logTag, "Sending Note Text & Buffer to Flutter");
+                            bufferChannel.invokeMethod("getNoteAudio", noteState.buffer);
+                            bufferChannel.invokeMethod("getNoteText", context.transcript.toString());
+
+                        })
+                        noteState.makingNote = false;
                     } else {
                         //We weren't making a note, send this text to our NLU for intent recognizition
                         Log.i(logTag, "Sending to NLU");
