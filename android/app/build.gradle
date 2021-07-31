@@ -79,7 +79,6 @@ dependencies {
 
     implementation 'com.microsoft.cognitiveservices.speech:client-sdk:1.17.0'
     implementation 'io.spokestack:spokestack-android:11.4.2'
-
     // for TensorFlow Lite-powered wake word detection and/or NLU, add this one too
     implementation 'org.tensorflow:tensorflow-lite:2.4.0'
 }
