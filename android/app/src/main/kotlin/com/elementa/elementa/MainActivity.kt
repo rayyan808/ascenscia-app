@@ -73,14 +73,14 @@ class MainActivity: FlutterActivity() {
 
     /*================== FLUTTER API CHANNELS =====================*/
     public lateinit var activityChannel: MethodChannel
-    public lateinit var bufferChannel: MethodChannel
+    public lateinit var bufferChannel: BasicMessageChannel<ByteBuffer>
 
     /*================== SPOKESTACK HANDLERS =====================*/
     private val listener: SpokestackAdapter = SpokestackListener()
     override fun configureFlutterEngine(@NonNull flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         activityChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, ACTIVITY_CHANNEL);
-        bufferChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, BUFFER_CHANNEL);
+        bufferChannel = BasicMessageChannel(flutterEngine.dartExecutor.binaryMessenger, BUFFER_CHANNEL, BinaryCodec.INSTANCE)
         activityChannel.setMethodCallHandler {
             // Note: this method is invoked on the main thread.
             call, result ->
@@ -133,11 +133,12 @@ class MainActivity: FlutterActivity() {
                 //null check prevents call on initial trigger false assignment
             } else if(newValue == false && noteState.buffer != null) {
                 //Buffer is done being read
+                    val temp = noteState.buffer;
                 Log.i(logTag,"[STATE] Note buffer read disarmed");
                 noteState.makingNote = false;
                 Log.i(logTag, "[BUFFER] Sending Note Audio Buffer")
                 this@MainActivity.runOnUiThread(java.lang.Runnable {
-                    bufferChannel.invokeMethod("getNoteAudio", noteState.buffer);
+                    bufferChannel.invokeMethod("getNoteAudio", temp);
                 });
             }
 
@@ -190,8 +191,7 @@ class MainActivity: FlutterActivity() {
             when (event) {
                 SpeechContext.Event.ACTIVATE -> {
                     if(noteState.makingNote && noteIterations == 0){
-
-                        toneGen1.startTone(ToneGenerator.TONE_CDMA_PIP,150);
+                        playEarcon();
                         notifyUser("Note ASR Active", "Recording Note");
                         noteIterations++;
                     } else if(noteState.makingNote){
@@ -235,7 +235,6 @@ class MainActivity: FlutterActivity() {
                 }
                 SpeechContext.Event.TIMEOUT -> {
                     //We have text spoken until timeout
-
                 }
 
                 SpeechContext.Event.ERROR -> { notifyUser("ASR Error: ${context.error}", "ASR Error") }
@@ -298,6 +297,11 @@ class MainActivity: FlutterActivity() {
                     Log.i(logTag, "[ERROR] NLU: " + err);
                 }
             })
+        }
+        fun playEarcon(){
+            this@MainActivity.runOnUiThread(java.lang.Runnable {
+                toneGen1.startTone(ToneGenerator.TONE_CDMA_PIP, 150);
+            });
         }
     }
 
