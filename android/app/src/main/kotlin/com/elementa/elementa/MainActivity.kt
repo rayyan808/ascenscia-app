@@ -4,7 +4,8 @@ package com.elementa.elementa
 //@TODO: Seperate elementaPipeline class
 //@TODO: Seperate NoteProcessor class/
 //import kotlinx.coroutines.*
-
+import io.flutter.plugin.common.BasicMessageChannel
+import io.flutter.plugin.common.BinaryCodec
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
@@ -138,7 +139,7 @@ class MainActivity: FlutterActivity() {
                 noteState.makingNote = false;
                 Log.i(logTag, "[BUFFER] Sending Note Audio Buffer")
                 this@MainActivity.runOnUiThread(java.lang.Runnable {
-                    bufferChannel.invokeMethod("getNoteAudio", temp);
+                    bufferChannel.send("getNoteAudio", temp);
                 });
             }
 
@@ -220,7 +221,7 @@ class MainActivity: FlutterActivity() {
                         notifyUser("ASR Result: ${context.transcript}", "Note Recorded");
                         this@MainActivity.runOnUiThread(java.lang.Runnable {
                             activityChannel.invokeMethod("notifyClient", "Note Recorded.");
-                            bufferChannel.invokeMethod("getNoteText", context.transcript);
+                            activityChannel.invokeMethod("getNoteText", context.transcript);
                         });
 
                         noteState.makingNote = false;
