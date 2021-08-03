@@ -14,6 +14,7 @@ public class NoteProcessor(speechConfig: SpeechConfig) : SpeechProcessor {
     // private val request: ApiStreamObserver<StreamingRecognizeRequest>? = null
     private val logTag = javaClass.simpleName
     var totalBuffer = mutableListOf<ByteBuffer>()
+
     @Throws(Exception::class)
     /*
     * Each time context is updated, extract the byteBuffer
@@ -26,11 +27,18 @@ public class NoteProcessor(speechConfig: SpeechConfig) : SpeechProcessor {
             } else {
                 Log.i(logTag, "[NOTE PROCESSOR] Null Frame entered during Note Record")
             }
-        } else if(!totalBuffer.isEmpty()){
-            //Not making note but the buffer wasnt emptied
-            Log.i(logTag,"[NOTE PROCESSOR] Saving buffer to noteState");
-            noteState.buffer = convertToOne(totalBuffer);
-            totalBuffer.clear();
+        } else {
+            //Not making note
+                // check if not making note was just triggered
+                if(noteState.justTriggered){
+                    //Construct Buffer and assign to noteState
+                    Log.i(logTag, "[NOTE PROCESSOR] Saving buffer to noteState");
+                    noteState.buffer = getByteArrayFromByteBuffer(convertToOne(totalBuffer));
+                    noteState.justTriggered = false;
+                    noteState.active.setValue(false);
+                } else {
+
+                }
         }
     }
     override fun close(){
@@ -42,7 +50,7 @@ public class NoteProcessor(speechConfig: SpeechConfig) : SpeechProcessor {
     * Complexity: O(N^2) //@TODO: Post-Release: Optimize Buffer Concat
     * Input: ArrayList of Bytebuffers
     * Returns: Combined ByteBuffer*/
-    fun convertToOne(src: MutableList<ByteBuffer>): byte[] {
+    fun convertToOne(src: MutableList<ByteBuffer>): ByteBuffer {
 
         var bufferSize = 0; var i=0; var j=0;
         while(i < src.size){
@@ -54,10 +62,14 @@ public class NoteProcessor(speechConfig: SpeechConfig) : SpeechProcessor {
             newBuffer.put(src[i]);
             j++;
         }
+        //@TODO: Confirm if we need rewind on buffer
         newBuffer.rewind();
-        var byte[] array = new byte[newBuffer.remaining()];
-        newBuffer.get(array);
         return newBuffer;
+    }
+    private fun getByteArrayFromByteBuffer(byteBuffer: ByteBuffer): ByteArray? {
+        val bytesArray = ByteArray(byteBuffer.remaining())
+        byteBuffer.get(bytesArray, 0, bytesArray.size)
+        return bytesArray
     }
     override fun reset() {
 

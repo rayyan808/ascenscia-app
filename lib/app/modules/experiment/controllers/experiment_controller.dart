@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:math';
 import 'package:flutter/services.dart';
-import 'dart:ui';
 import 'package:elementa/app/app_constants.dart';
 import 'package:elementa/app/app_enum.dart';
 import 'package:elementa/app/data/api/protocol_api.dart';
@@ -20,8 +19,8 @@ import 'package:elementa/app/data/models/protocol_model.dart';
 import 'package:elementa/app/modules/experiment/views/components/confirm_eln.dart';
 import 'package:elementa/app/modules/experiment/views/components/confirm_go_back.dart';
 import 'package:elementa/app/routes/app_pages.dart';
+import 'package:elementa/app/utilities/audioConvertor.dart';
 import 'package:get/get.dart';
-import 'package:picovoice/picovoice_error.dart';
 
 class ExperimentController extends GetxController {
   VoiceAssistantService voiceAssistantService =
@@ -36,6 +35,7 @@ class ExperimentController extends GetxController {
 
   String targetAudioFilePath;
   List<NoteModel> get notes => notesService.notes;
+  NoteModel currentNote = new NoteModel();
   List<ProtocolModel> protocols = [];
   ExperimentModel experimentModel;
   LoadingState loadingState = LoadingState.waiting;
@@ -131,14 +131,16 @@ class ExperimentController extends GetxController {
     print('Buffer call invoked!');
     switch (methodCall.method) {
       case "getNoteAudio" :
-        notifyClient("Flutter recieved Audio");
-        var buffer = methodCall.arguments("audio").readAsBytes();
-        noteAudio = buffer;
+        notifyClient("Flutter received Audio");
+        var buffer = methodCall.arguments;
+        //@TODO: Verify audio convertor code
+        currentNote.audioFile = await audioConvertor().save(buffer, 44100);
         break;
       case "getNoteText":
-        notifyClient("Flutter recieved ASR Data");
-        var data = methodCall.arguments[0] as String;
-        addNote(data);
+        notifyClient("Flutter received ASR Data");
+        var data = methodCall.arguments as String;
+        print("[FLUTTER] Adding Text to Note: " + data);
+        currentNote.description = data;
         break;
       default:
         return "Nothing";
@@ -209,24 +211,6 @@ class ExperimentController extends GetxController {
     selectedIndex = index;
     update();
   }
-  /* This function contains the ASR output */
-  _asrCallback() async {
-    //@TODO: Implement
-  }
-  /* This funThe wake word has been detected, */
-  _wakeWordCallback() async {
-    // print(keywordIndex);
-    voiceAssistantService.pauseAssistant();
-    if (_myRecorder.isRecording == true) {
-      voiceAssistantService.resetAssistant();
-      await stopRecordingAndAddNote();
-      wasStepNote = false;
-    } else {
-      //await voiceAssistantService.speak(_getRandomSenctenceForConfrimation());
-      activityChannel.invokeMethod("TTS",_getRandomSenctenceForConfrimation());
-    }
-    voiceAssistantService.resumeAssistant();
-  }
   /*========== */
   void _performNotesCommand(String slotValue) async {
     String action = slotValue;
@@ -250,8 +234,13 @@ class ExperimentController extends GetxController {
   /*================ PERFORM JUMP TO STEP ===================*/
   void _performJump(int stepValue){
     //@TODO: Test Jump
-    selected_StepNumber = stepValue;
-    activityChannel.invokeMethod("TTS", "You jumped to Step: " + stepValue.toString());
+    if(stepValue == null){
+      print("[FLUTTER] Recieved UNDEFINED JUMP VALUE");
+    } else {
+      selected_StepNumber = stepValue;
+      activityChannel.invokeMethod(
+          "TTS", "You jumped to Step: " + stepValue.toString());
+    }
   }
   // This is for the invokeProtocol intent (so basically starting the experiment)
   void _performProtocolCommand(String slotValue) async {
@@ -318,7 +307,7 @@ class ExperimentController extends GetxController {
               iosMixWithOthers |
               outputToSpeaker);
       targetAudioFilePath = path.path +
-          '/elemnta-note-${DateTime.now().millisecondsSinceEpoch.toString()}.wav';
+          '/elementa-note-${DateTime.now().millisecondsSinceEpoch.toString()}.wav';
       /* We can now start recording and assign the target File path and the encoding method (16-bit WAV) */
       await _myRecorder.startRecorder(
         toFile: targetAudioFilePath,
@@ -343,35 +332,15 @@ class ExperimentController extends GetxController {
     _myRecorder.*/
     return targetAudioFilePath;
   }
-
-  /* Finish recording, Create a new note, Append the Produced Audio File's PATH to the node */
-  Future<void> stopRecordingAndAddNote() async {
-    String selected_StepDescription;
-    if (selected_StepNumber > -1) {
+  /* Append the current note into list of notes */
+  void addNote() async {
+   /* if (selected_StepNumber > -1) {
       selected_StepDescription = protocols[selected_StepNumber]?.description;
-    }
-    notesService.addNote(new NoteModel(
-        audioFile: noteAudio,
-        isStepNote: wasStepNote,
-        stepNumber: selected_StepNumber,
-        stepDescription: selected_StepDescription));
-    //await voiceAssistantService.speak("Your note is added.");
-    activityChannel.invokeMethod("TTS","Your note is added");
-    update();
-  }
-  /* Recieves the ASR data from Spokestack and creates a new Note Model, consequently adding it to the Notes Service Provider for Journal Upload*/
-  void addNote(String asrData) async {
-    String selected_StepDescription;
-    if (selected_StepNumber > -1) {
-      selected_StepDescription = protocols[selected_StepNumber]?.description;
-    }
-    notesService.addNote(new NoteModel(
-        audioFile: noteAudio,
-        isStepNote: wasStepNote,
-        stepNumber: selected_StepNumber,
-        stepDescription: selected_StepDescription));
-        activityChannel.invokeMethod("TTS","Your note is added");
-        update();
+    }*/
+    currentNote.isStepNote = wasStepNote;
+    currentNote.stepNumber = selected_StepNumber;
+    activityChannel.invokeMethod("TTS", "Your note was added.");
+    notesService.addNote(currentNote);
   }
   String _getRandomSenctenceForConfrimation() {
     int maxNumber = AppConstants.sentences.length - 1;

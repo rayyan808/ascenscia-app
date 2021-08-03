@@ -8,14 +8,18 @@ package com.elementa.elementa
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
+import android.media.ToneGenerator
 import android.media.AudioFormat
 import android.media.AudioRecord
+import android.media.AudioManager
 import android.media.MediaRecorder
 import android.os.Bundle
 import android.util.Log
 import androidx.annotation.NonNull
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.*;
+import androidx.lifecycle.Observer;
 import com.microsoft.cognitiveservices.speech.*
 import com.microsoft.cognitiveservices.speech.audio.AudioConfig
 import com.microsoft.cognitiveservices.speech.audio.AudioInputStream
@@ -51,10 +55,12 @@ private const val versionKey = "versionCode"
 private const val ACTIVITY_CHANNEL = "elementa.api/spokestack"
 private const val BUFFER_CHANNEL = "elementa.api/audioBuffer"
 private const val nonexistent = -1
+
 public object noteState {
     var makingNote = false;
-    var callingProcess = "None";
-    var buffer : byte[];
+    var justTriggered = false;
+    val active : MutableLiveData<Boolean> =  MutableLiveData<Boolean>();
+    var buffer : ByteArray? = null;
 }
 class MainActivity: FlutterActivity() {
     /**=========================================== MAIN ACTIVITIY COMPONENT ===================================================*/
@@ -81,6 +87,7 @@ class MainActivity: FlutterActivity() {
             if (call.method == "iniSpokestack") {
                 spokestack = buildSpokestack();
                 nluManager = spokestack.getNlu();
+                noteState.active.setValue(false);
                 //TTSManager = spokestack.getTts();
                 checkMicPermission();
                 if (checkMicPermission()) {
@@ -118,9 +125,178 @@ class MainActivity: FlutterActivity() {
         // Spokestack setup
         spokestack = buildSpokestack()
         checkMicPermission()
+        noteState.active.observe(this, Observer { newValue ->
+            if(newValue){
+                //Buffer is being read
+                Log.i(logTag,"[STATE] Note buffer read armed");
+                //Buffer is not active and contains voice data
+                //null check prevents call on initial trigger false assignment
+            } else if(newValue == false && noteState.buffer != null) {
+                //Buffer is done being read
+                Log.i(logTag,"[STATE] Note buffer read disarmed");
+                noteState.makingNote = false;
+                Log.i(logTag, "[BUFFER] Sending Note Audio Buffer")
+                bufferChannel.invokeMethod("getNoteAudio", noteState.buffer);
+            }
+
+        })
         /*  if (checkMicPermission()) {
             spokestack.start()
         }*/
+    }
+
+    private fun buildSpokestack(): Spokestack {
+        checkForModels()
+        return Spokestack.Builder()
+                /*============= Wakeword ==============*/
+                .setProperty("wake-detect-path", "$cacheDir/detect.tflite")
+                .setProperty("wake-encode-path", "$cacheDir/encode.tflite")
+                .setProperty("wake-filter-path", "$cacheDir/filter.tflite")
+                /*============= NLU     ================*/
+                .setProperty("nlu-model-path", "$cacheDir/nlu.tflite")
+                .setProperty("nlu-metadata-path", "$cacheDir/nlu.json")
+                .setProperty("wordpiece-vocab-path", "$cacheDir/vocab.txt")
+                /*============= SPOKESTACK =============*/
+                .setProperty("spokestack-id", "c1fd452b-ab0c-4054-9799-c8346a585747")
+                .setProperty("spokestack-secret", "5EF470011DD0461B55E73525A0299648B16E65649C7FA20CF433B0E0CDF7AF89")
+                .setProperty("trace-level", "0")
+                .withAndroidContext(applicationContext)
+                .addListener(listener)
+                .withoutAutoClassification()
+                /*============ AZURE SPEECH ===============*/
+                .setProperty("azure-api-key", "8a490f415de745bd86b0ba8edb8b1e6e")
+                .setProperty("azure-region", "westeurope")
+                .setProperty("locale", "en-US")
+                .setProperty("ans-policy", "aggressive")
+                .setProperty("vad-mode", "very-aggressive")
+                .setProperty("vad-fall-delay", 800)
+                .setProperty("wake-threshold", 0.1)
+                .setProperty("pre-emphasis", 0.97)
+                .setProperty("wake-active-min", 2000)
+                /*============ CUSTOM PIPELINE REF =============*/
+                .withPipelineProfile(ElementaPipeline::class.qualifiedName)
+                .build()
+    }
+
+    inner class SpokestackListener : SpokestackAdapter() {
+        // lateinit var audioLogger : SpeechSampler;
+        var noteIterations = 0;
+        val toneGen1 = ToneGenerator(AudioManager.STREAM_MUSIC, 100);
+        override fun speechEvent(event: SpeechContext.Event, context: SpeechContext) {
+            super.speechEvent(event, context);
+
+            when (event) {
+                SpeechContext.Event.ACTIVATE -> {
+                    if(noteState.makingNote && noteIterations == 0){
+
+                        toneGen1.startTone(ToneGenerator.TONE_CDMA_PIP,150);
+                        notifyUser("Note ASR Active", "Recording Note");
+                        noteIterations++;
+                    } else if(noteState.makingNote){
+                        //Making a note and ASR restarted, this may happen
+                        //whilst waiting for the buffer to save? Do nothing.
+                    } else {
+                        notifyUser("ASR Activated", null);
+                    }
+                }
+                SpeechContext.Event.DEACTIVATE -> {
+                    if(noteState.makingNote && noteIterations == 1){
+                        toneGen1.startTone(ToneGenerator.TONE_CDMA_PIP,150);
+
+                        notifyUser("Note ASR Deactivated", "Recording stopped");
+                        noteIterations = 0;
+                    } else {
+                        notifyUser("ASR deactivated", null);
+                    }
+                }
+                /* This event is thrown by the Azure SDK NOTE FROM DOCS:  Unfortunately, the Azure Speech SDK currently doesn't return confidence values alongside transcripts, so confidence is always set to 1.0.*/
+                SpeechContext.Event.RECOGNIZE -> {
+                    //We have text spoken until timeout
+                    notifyUser("Speech Recognized: " + context.transcript, null);
+
+                    if (noteState.makingNote) {
+                        notifyUser("ASR Result: ${context.transcript}", "Note Recorded");
+                        this@MainActivity.runOnUiThread(java.lang.Runnable {
+                            activityChannel.invokeMethod("notifyClient", "Note Recorded.");
+                            bufferChannel.invokeMethod("getNoteText", context.transcript);
+                        });
+
+                        noteState.makingNote = false;
+                        noteState.justTriggered = true;
+                        //@TODO: Await noteState change to invoke getNoteAudio
+                        //bufferChannel.invokeMethod("getNoteAudio", noteState.buffer);
+                    } else {
+                        //We weren't making a note, send this text to our NLU for intent recognizition
+                        notifyUser("Sending to NLU", null);
+                        callClassify(context.transcript);
+                    }
+                }
+                SpeechContext.Event.TIMEOUT -> {
+                    //We have text spoken until timeout
+
+                }
+
+                SpeechContext.Event.ERROR -> { notifyUser("ASR Error: ${context.error}", "ASR Error") }
+
+                SpeechContext.Event.TRACE -> {  }
+                //SpeechContext.Event.PARTIAL_RECOGNIZE -> Log.i(logTag,"partial ASR result: ${context.transcript}")
+            }
+        }
+        fun notifyUser(log : String?, toast: String?){
+            if(log != null) {
+                Log.i(logTag, log);
+            }; if(toast != null) {
+                this@MainActivity.runOnUiThread(java.lang.Runnable {
+                    activityChannel.invokeMethod("notifyClient", toast);
+                });
+            }
+        }
+        fun callClassify(utterance: String) {
+            val asyncResult = nluManager?.classify(utterance)
+            asyncResult?.registerCallback(object : Callback<NLUResult> {
+                override fun call(nluResult: NLUResult) {
+                    val result = nluResult;
+                    this@MainActivity.runOnUiThread(java.lang.Runnable {
+                        Log.i(logTag, "NLU classification: ${result.intent}")
+                        Log.i(logTag, "\tintent: ${result.intent} (confidence: ${result.confidence})")
+                        Log.i(logTag, "\tslots:")
+                        result.slots.forEach { slot ->
+                            Log.i(logTag, "\t\t${slot.key}: ${slot.value.value}")
+                            Log.i(logTag, "\tutterance: ${result.utterance} ")
+                        }
+                        if (result.intent == "makeANote" && noteState.makingNote == false) {
+                            Log.i(logTag, "[INTENT] Record a Note")
+                            this@MainActivity.runOnUiThread(java.lang.Runnable {
+                                activityChannel.invokeMethod("makeANote", null);
+                            })
+                            noteState.makingNote = true;
+                            spokestack.activate();
+                        } else if (result.intent == "invokeProtocol") {
+                            Log.i(logTag, "[DEBUG] Invoking Protocol through activityChannel:" + result.slots["invoke"]?.getValue());
+                            this@MainActivity.runOnUiThread(java.lang.Runnable {
+                                activityChannel.invokeMethod("invokeProtocol", result.slots["invoke"]?.getValue());
+                            })
+                        } else if (result.intent == "makeAStepNote") {
+                            //@TODO: Connect Step Note to API
+                        } else if (result.intent == "steps") {
+                            //@TODO: Connect steps, add navigation slot handling
+                            this@MainActivity.runOnUiThread(java.lang.Runnable {
+                                activityChannel.invokeMethod("steps", result.slots["navigations"]?.getValue());
+                            })
+                        } else if (result.intent == "jump") {
+                            //@TODO: Implement jump infrastructure, add StepNr slot handling
+                            this@MainActivity.runOnUiThread(java.lang.Runnable {
+                                activityChannel.invokeMethod("jump", result.slots["StepNr"]?.getValue());
+                            })
+                        }
+                    });
+                }
+
+                override fun onError(err: Throwable) {
+                    Log.i(logTag, "[ERROR] NLU: " + err);
+                }
+            })
+        }
     }
 
     private fun checkForModels() {
@@ -212,135 +388,5 @@ class MainActivity: FlutterActivity() {
         activityChannel.invokeMethod("notifyClient", message);
     }
 
-    private fun buildSpokestack(): Spokestack {
-        checkForModels()
-        return Spokestack.Builder()
-                /*============= Wakeword ==============*/
-                .setProperty("wake-detect-path", "$cacheDir/detect.tflite")
-                .setProperty("wake-encode-path", "$cacheDir/encode.tflite")
-                .setProperty("wake-filter-path", "$cacheDir/filter.tflite")
-                /*============= NLU     ================*/
-                .setProperty("nlu-model-path", "$cacheDir/nlu.tflite")
-                .setProperty("nlu-metadata-path", "$cacheDir/nlu.json")
-                .setProperty("wordpiece-vocab-path", "$cacheDir/vocab.txt")
-                /*============= SPOKESTACK =============*/
-                .setProperty("spokestack-id", "c1fd452b-ab0c-4054-9799-c8346a585747")
-                .setProperty("spokestack-secret", "5EF470011DD0461B55E73525A0299648B16E65649C7FA20CF433B0E0CDF7AF89")
-                //.setProperty("trace-level", "0")
-                .withAndroidContext(applicationContext)
-                .addListener(listener)
-                .withoutAutoClassification()
-                /*============ AZURE SPEECH ===============*/
-                .setProperty("azure-api-key", "8a490f415de745bd86b0ba8edb8b1e6e")
-                .setProperty("azure-region", "westeurope")
-                .setProperty("locale", "en-US")
-                .setProperty("ans-policy", "aggressive")
-                .setProperty("vad-mode", "very-aggressive")
-                .setProperty("vad-fall-delay", 800)
-                .setProperty("wake-threshold", 0.1)
-                .setProperty("pre-emphasis", 0.97)
-                .setProperty("wake-active-min", 2000)
-                /*============ CUSTOM PIPELINE REF =============*/
-                .withPipelineProfile(ElementaPipeline::class.qualifiedName)
-                .build()
-    }
-
-    inner class SpokestackListener : SpokestackAdapter() {
-        // lateinit var audioLogger : SpeechSampler;
-        override fun speechEvent(event: SpeechContext.Event, context: SpeechContext) {
-            super.speechEvent(event, context);
-            when (event) {
-                SpeechContext.Event.ACTIVATE -> {
-                    Log.i(logTag, "ASR activated");
-                    this@MainActivity.runOnUiThread(java.lang.Runnable {
-                        activityChannel.invokeMethod("notifyClient", "ASR activated!");
-                    })
-                }
-                SpeechContext.Event.DEACTIVATE -> {
-                    Log.i(logTag, "ASR deactivated");
-                    this@MainActivity.runOnUiThread(java.lang.Runnable {
-                        activityChannel.invokeMethod("notifyClient", "ASR deactivated");
-                    })
-                }
-                /* This event is thrown by the Azure SDK NOTE FROM DOCS:  Unfortunately, the Azure Speech SDK currently doesn't return confidence values alongside transcripts, so confidence is always set to 1.0.*/
-                SpeechContext.Event.RECOGNIZE -> {
-                    //We have text spoken until timeout
-                    this@MainActivity.runOnUiThread(java.lang.Runnable {
-                        activityChannel.invokeMethod("notifyClient", "Speech Recognized!");
-                    })
-                }
-                SpeechContext.Event.TIMEOUT -> {
-                    //We have text spoken until timeout
-                    Log.i(logTag, "ASR result: ${context.transcript}");
-                    if (noteState.makingNote) {
-
-                        this@MainActivity.runOnUiThread(java.lang.Runnable {
-                            activityChannel.invokeMethod("notifyClient", "Note Recorded.");
-                            Log.i(logTag, "Sending Note Text & Buffer to Flutter");
-                            bufferChannel.invokeMethod("getNoteAudio", noteState.buffer);
-                            bufferChannel.invokeMethod("getNoteText", context.transcript.toString());
-
-                        })
-                        noteState.makingNote = false;
-                    } else {
-                        //We weren't making a note, send this text to our NLU for intent recognizition
-                        Log.i(logTag, "Sending to NLU");
-                        callClassify(context.transcript);
-                    }
-                }
-
-                SpeechContext.Event.ERROR -> Log.i(logTag, "ASR Error: ${context.error}")
-                //SpeechContext.Event.TRACE -> Log.i(logTag,"TRACE: ${context.message}")
-                //SpeechContext.Event.PARTIAL_RECOGNIZE -> Log.i(logTag,"partial ASR result: ${context.transcript}")
-            }
-        }
-
-        fun callClassify(utterance: String) {
-            val asyncResult = nluManager?.classify(utterance)
-            asyncResult?.registerCallback(object : Callback<NLUResult> {
-                override fun call(nluResult: NLUResult) {
-                    val result = nluResult;
-                    this@MainActivity.runOnUiThread(java.lang.Runnable {
-                        Log.i(logTag, "NLU classification: ${result.intent}")
-                        Log.i(logTag, "\tintent: ${result.intent} (confidence: ${result.confidence})")
-                        Log.i(logTag, "\tslots:")
-                        result.slots.forEach { slot ->
-                            Log.i(logTag, "\t\t${slot.key}: ${slot.value.value}")
-                            Log.i(logTag, "\tutterance: ${result.utterance} ")
-                        }
-                        if (result.intent == "makeANote") {
-                            noteState.makingNote = true;
-                            Log.i(logTag, "[INTENT] Record a Note")
-                            this@MainActivity.runOnUiThread(java.lang.Runnable {
-                                activityChannel.invokeMethod("makeANote", null);
-                            })
-
-                        } else if (result.intent == "invokeProtocol") {
-                            Log.i(logTag, "[DEBUG] Invoking Protocol through activityChannel:" + result.slots["invoke"]?.getValue());
-                            this@MainActivity.runOnUiThread(java.lang.Runnable {
-                                activityChannel.invokeMethod("invokeProtocol", result.slots["invoke"]?.getValue());
-                            })
-                        } else if (result.intent == "makeAStepNote") {
-                            //@TODO: Connect Step Note to API
-                        } else if (result.intent == "steps") {
-                            //@TODO: Connect steps, add navigation slot handling
-                            this@MainActivity.runOnUiThread(java.lang.Runnable {
-                                activityChannel.invokeMethod("steps", result.slots["navigations"]?.getValue());
-                            })
-                        } else if (result.intent == "jump") {
-                            //@TODO: Implement jump infrastructure, add StepNr slot handling
-                            this@MainActivity.runOnUiThread(java.lang.Runnable {
-                                activityChannel.invokeMethod("jump", result.slots["StepNr"]?.getValue());
-                            })
-                        }
-                    });
-                }
-
-                override fun onError(err: Throwable) {
-                    Log.i(logTag, "[ERROR] NLU: " + err);
-                }
-            })
-        }
-    }
 }
 
