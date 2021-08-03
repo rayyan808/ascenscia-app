@@ -37,11 +37,12 @@ public class NoteProcessor(speechConfig: SpeechConfig) : SpeechProcessor {
 
     }
     /*
-    * Convert to ByteBuffer and use return value for .wav conversion
+    * Convert to ByteBuffer, Stream into Byte Array
+    * Returns NEW value for noteState.buffer
     * Complexity: O(N^2) //@TODO: Post-Release: Optimize Buffer Concat
     * Input: ArrayList of Bytebuffers
     * Returns: Combined ByteBuffer*/
-    fun convertToOne(src: MutableList<ByteBuffer>): ByteBuffer {
+    fun convertToOne(src: MutableList<ByteBuffer>): byte[] {
 
         var bufferSize = 0; var i=0; var j=0;
         while(i < src.size){
@@ -49,12 +50,14 @@ public class NoteProcessor(speechConfig: SpeechConfig) : SpeechProcessor {
             i++;
         }
         var newBuffer : ByteBuffer = ByteBuffer.allocate(bufferSize);
-        while(j < src.size){
+        while(j < src.size) {
             newBuffer.put(src[i]);
             j++;
         }
         newBuffer.rewind();
-        return newBuffer
+        var byte[] array = new byte[newBuffer.remaining()];
+        newBuffer.get(array);
+        return newBuffer;
     }
     override fun reset() {
 
