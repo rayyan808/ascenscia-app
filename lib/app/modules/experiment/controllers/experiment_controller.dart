@@ -132,9 +132,10 @@ class ExperimentController extends GetxController {
     switch (methodCall.method) {
       case "getNoteAudio" :
         notifyClient("Flutter received Audio");
-        var buffer = methodCall.arguments;
+        List<int> recordedData = [];
+        recordedData.addAll(methodCall.arguments);
         //@TODO: Verify audio convertor code
-        currentNote.audioFile = await audioConvertor().save(buffer, 44100);
+        currentNote.audioFile = await audioConvertor().save(recordedData, 44100);
         addNote();
         break;
       case "getNoteText":
