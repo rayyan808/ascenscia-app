@@ -44,13 +44,13 @@ class ExperimentController extends GetxController {
   var noteAudio = null;
   final MediaInfo _mediaInfo = MediaInfo();
    static const activityChannel = const MethodChannel('elementa.api/spokestack');
-   static const bufferChannel = const MethodChannel('elementa.api/audioBuffer');
+   static const bufferChannel = const BasicMessageChannel('elementa.api/audioBuffer', const BinaryCodec());
   @override
   void onReady() async {
     experimentModel = Get.arguments as ExperimentModel;
     getProtocols();
     activityChannel.setMethodCallHandler(activityMethodCallHandler);
-    bufferChannel.setMethodCallHandler(bufferMethodCallHandler);
+    bufferChannel.setMessageHandler(bufferHandler);
     await initVoiceAssistant();
     notesService.reset();
     notesServiceStream = notesService.controller.stream.listen((event) {
@@ -92,8 +92,11 @@ class ExperimentController extends GetxController {
   /*This function handles the Callback between Native Code and Dart  */
   Future<dynamic> activityMethodCallHandler(MethodCall methodCall) async {
     switch (methodCall.method) {
-      case "wakeword_detected" :
-        notifyClient("Wakeword detected.");
+      case "getNoteText":
+        notifyClient("Flutter received ASR Data");
+        var data = methodCall.arguments as String;
+        print("[FLUTTER] Adding Text to Note: " + data);
+        currentNote.description = data;
         break;
       case "notifyClient":
         notifyClient(methodCall.arguments);
@@ -127,27 +130,14 @@ class ExperimentController extends GetxController {
     }
   }
   /*This function handles the Callback between Native Code and Dart  */
-  Future<dynamic> bufferMethodCallHandler(MethodCall methodCall) async {
+
+  Future<ByteData> bufferHandler(ByteData message) async {
     print('Buffer call invoked!');
-    switch (methodCall.method) {
-      case "getNoteAudio" :
-        notifyClient("Flutter received Audio");
-        List<int> recordedData = [];
-        recordedData.addAll(methodCall.arguments);
-        //@TODO: Verify audio convertor code
-        currentNote.audioFile = await audioConvertor().save(recordedData, 44100);
-        addNote();
-        break;
-      case "getNoteText":
-        notifyClient("Flutter received ASR Data");
-        var data = methodCall.arguments as String;
-        print("[FLUTTER] Adding Text to Note: " + data);
-        currentNote.description = data;
-        break;
-      default:
-        return "Nothing";
-        break;
-    }
+    List<int> recordedData = message.buffer.asUint8List();
+    notifyClient("Flutter received Audio");
+    //@TODO: Verify audio convertor code
+    currentNote.audioFile = await audioConvertor().save(recordedData, 44100);
+    addNote();
   }
   /*=============================================================================================================================================*/
   /*  Start up spokestack */
