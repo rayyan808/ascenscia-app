@@ -63,7 +63,7 @@ public class NoteProcessor(speechConfig: SpeechConfig) : SpeechProcessor {
             j++;
         }
         Log.i(logTag, "converttoOne j finished ");
-        //@TODO: Confirm if we need rewind on buffer
+        //Rewind the buffer for re-reading
         newBuffer.rewind();
         Log.i(logTag, "converttoOne rewind finished ");
         return newBuffer;
@@ -77,8 +77,8 @@ public class NoteProcessor(speechConfig: SpeechConfig) : SpeechProcessor {
         return bytesArray
     }
     override fun reset() {
-
-        TODO("Find out if reset() is needed")
+        //Reset the buffer for new voice data input
+        totalBuffer.clear();
     }
 
 }
