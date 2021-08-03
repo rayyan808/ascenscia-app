@@ -54,7 +54,7 @@ private const val nonexistent = -1
 public object noteState {
     var makingNote = false;
     var callingProcess = "None";
-    var buffer : ByteBuffer = ByteBuffer.allocate(1000);
+    var buffer : byte[];
 }
 class MainActivity: FlutterActivity() {
     /**=========================================== MAIN ACTIVITIY COMPONENT ===================================================*/
@@ -215,23 +215,22 @@ class MainActivity: FlutterActivity() {
     private fun buildSpokestack(): Spokestack {
         checkForModels()
         return Spokestack.Builder()
-                //   .withPipelineProfile(TFWakewordAzureASR::class.qualifiedName)
-                // .setProperty("trace-level", 0)
+                /*============= Wakeword ==============*/
                 .setProperty("wake-detect-path", "$cacheDir/detect.tflite")
                 .setProperty("wake-encode-path", "$cacheDir/encode.tflite")
                 .setProperty("wake-filter-path", "$cacheDir/filter.tflite")
+                /*============= NLU     ================*/
                 .setProperty("nlu-model-path", "$cacheDir/nlu.tflite")
                 .setProperty("nlu-metadata-path", "$cacheDir/nlu.json")
                 .setProperty("wordpiece-vocab-path", "$cacheDir/vocab.txt")
+                /*============= SPOKESTACK =============*/
                 .setProperty("spokestack-id", "c1fd452b-ab0c-4054-9799-c8346a585747")
                 .setProperty("spokestack-secret", "5EF470011DD0461B55E73525A0299648B16E65649C7FA20CF433B0E0CDF7AF89")
                 //.setProperty("trace-level", "0")
-                // `applicationContext` is available inside all `Activity`s
                 .withAndroidContext(applicationContext)
-                // see the next section; `listener` here inherits from `SpokestackAdapter`
                 .addListener(listener)
                 .withoutAutoClassification()
-
+                /*============ AZURE SPEECH ===============*/
                 .setProperty("azure-api-key", "8a490f415de745bd86b0ba8edb8b1e6e")
                 .setProperty("azure-region", "westeurope")
                 .setProperty("locale", "en-US")
@@ -241,7 +240,7 @@ class MainActivity: FlutterActivity() {
                 .setProperty("wake-threshold", 0.1)
                 .setProperty("pre-emphasis", 0.97)
                 .setProperty("wake-active-min", 2000)
-
+                /*============ CUSTOM PIPELINE REF =============*/
                 .withPipelineProfile(ElementaPipeline::class.qualifiedName)
                 .build()
     }
