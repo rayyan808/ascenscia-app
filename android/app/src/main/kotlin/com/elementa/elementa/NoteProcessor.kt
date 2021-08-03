@@ -1,5 +1,7 @@
 package com.elementa.elementa;
 
+import androidx.lifecycle.*;
+import androidx.lifecycle.Observer;
 import android.util.Log
 
 import io.spokestack.spokestack.SpeechConfig
@@ -21,26 +23,27 @@ public class NoteProcessor(speechConfig: SpeechConfig) : SpeechProcessor {
     * & add to our increasing totalBuffer
     * */
     override fun process(context: SpeechContext, frame: ByteBuffer?) {
-        if(noteState.makingNote) {
-            if (frame != null) {
-                totalBuffer.add(frame);
+
+            if (noteState.makingNote) {
+                if (frame != null) {
+                    totalBuffer.add(frame);
+                } else {
+                    Log.i(logTag, "[NOTE PROCESSOR] Null Frame entered during Note Record")
+                }
             } else {
-                Log.i(logTag, "[NOTE PROCESSOR] Null Frame entered during Note Record")
-            }
-        } else {
-            //Not making note
+                //Not making note
                 // check if not making note was just triggered
-                if(noteState.justTriggered){
+                if (noteState.justTriggered) {
                     //Construct Buffer and assign to noteState
                     Log.i(logTag, "[NOTE PROCESSOR] Saving buffer to noteState");
-                    noteState.buffer = getByteArrayFromByteBuffer(convertToOne(totalBuffer));
+                    noteState.buffer.postValue(convertToOne(totalBuffer));
+                    Log.i(logTag, "Buffer length: " + noteState.buffer);
                     noteState.justTriggered = false;
-                        noteState.active.postValue(false);
                 } else {
 
                 }
+            }
         }
-    }
     override fun close(){
 
     }
@@ -51,22 +54,23 @@ public class NoteProcessor(speechConfig: SpeechConfig) : SpeechProcessor {
     * Input: ArrayList of Bytebuffers
     * Returns: Combined ByteBuffer*/
     fun convertToOne(src: MutableList<ByteBuffer>): ByteBuffer {
-
+    Log.i(logTag, "Converting List<ByteBuffer> of size: " + src.size);
         var bufferSize = 0; var i=0; var j=0;
         while(i < src.size){
             bufferSize += src[i].limit()
             i++;
         }
-        Log.i(logTag, "converttoOne i finished ");
         var newBuffer : ByteBuffer = ByteBuffer.allocate(bufferSize);
+
+        Log.i(logTag, "Creating new ByteBuffer of size: " + bufferSize);
         while(j < src.size) {
             newBuffer.put(src[j]);
             j++;
         }
-        Log.i(logTag, "converttoOne j finished ");
+        Log.i(logTag, "Merged " + j + "Buffers into one");
         //Rewind the buffer for re-reading
         newBuffer.rewind();
-        Log.i(logTag, "converttoOne rewind finished ");
+        Log.i(logTag, "Rewinding buffer for read (size: " + bufferSize + ")");
         return newBuffer;
     }
     private fun getByteArrayFromByteBuffer(byteBuffer: ByteBuffer): ByteArray? {
@@ -79,6 +83,7 @@ public class NoteProcessor(speechConfig: SpeechConfig) : SpeechProcessor {
     }
     override fun reset() {
         //Reset the buffer for new voice data input
+        Log.i(logTag, "Buffer Reset");
         totalBuffer.clear();
     }
 

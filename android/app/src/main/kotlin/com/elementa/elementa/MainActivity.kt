@@ -60,8 +60,7 @@ private const val nonexistent = -1
 public object noteState {
     var makingNote = false;
     var justTriggered = false;
-    val active : MutableLiveData<Boolean> =  MutableLiveData<Boolean>();
-    var buffer : ByteArray? = null;
+    var buffer : MutableLiveData<ByteBuffer?> = MutableLiveData<ByteBuffer?>();
 }
 class MainActivity: FlutterActivity() {
     /**=========================================== MAIN ACTIVITIY COMPONENT ===================================================*/
@@ -88,7 +87,6 @@ class MainActivity: FlutterActivity() {
             if (call.method == "iniSpokestack") {
                 spokestack = buildSpokestack();
                 nluManager = spokestack.getNlu();
-                noteState.active.setValue(false);
                 //TTSManager = spokestack.getTts();
                 checkMicPermission();
                 if (checkMicPermission()) {
@@ -124,26 +122,19 @@ class MainActivity: FlutterActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // Spokestack setup
+        noteState.buffer.setValue(ByteBuffer.allocate(8092));
         spokestack = buildSpokestack()
         checkMicPermission()
-        noteState.active.observe(this, Observer { newValue ->
-            if(newValue){
-                //Buffer is being read
-                Log.i(logTag,"[STATE] Note buffer read armed");
-                //Buffer is not active and contains voice data
-                //null check prevents call on initial trigger false assignment
-            } else if(newValue == false && noteState.buffer != null) {
-                //Buffer is done being read
-                    val temp = noteState.buffer;
-                Log.i(logTag,"[STATE] Note buffer read disarmed");
-                noteState.makingNote = false;
-                Log.i(logTag, "[BUFFER] Sending Note Audio Buffer")
-                this@MainActivity.runOnUiThread(java.lang.Runnable {
-                    bufferChannel.send("getNoteAudio", temp);
-                });
-            }
+        noteState.buffer.observe(this, Observer { newValue ->
+                    //Buffer has been written to.
+                    Log.i(logTag, "[BUFFER] Sending Note Audio Buffer")
+                    this@MainActivity.runOnUiThread(java.lang.Runnable {
+                        bufferChannel.send(newValue);
+                    });
+                    noteState.makingNote = false;
+        });
 
-        })
+
         /*  if (checkMicPermission()) {
             spokestack.start()
         }*/
@@ -185,7 +176,12 @@ class MainActivity: FlutterActivity() {
     inner class SpokestackListener : SpokestackAdapter() {
         // lateinit var audioLogger : SpeechSampler;
         var noteIterations = 0;
+        /* 0 = Note ASR hasnt started yet,
+        * 1 = Note ASR is done
+        * 2 = Note has been SAVED (Assigned after buffer send)
+        */
         val toneGen1 = ToneGenerator(AudioManager.STREAM_MUSIC, 100);
+        var activated = false;
         override fun speechEvent(event: SpeechContext.Event, context: SpeechContext) {
             super.speechEvent(event, context);
 
@@ -194,10 +190,10 @@ class MainActivity: FlutterActivity() {
                     if(noteState.makingNote && noteIterations == 0){
                         playEarcon();
                         notifyUser("Note ASR Active", "Recording Note");
-                        noteIterations++;
-                    } else if(noteState.makingNote){
-                        //Making a note and ASR restarted, this may happen
-                        //whilst waiting for the buffer to save? Do nothing.
+                        noteIterations = 1;
+                    } else if(noteState.makingNote && noteIterations == 1){
+                        spokestack.pause();
+                        notifyUser("Spokestack paused till Note Recording finishes", null);
                     } else {
                         notifyUser("ASR Activated", null);
                     }
@@ -214,16 +210,16 @@ class MainActivity: FlutterActivity() {
                 }
                 /* This event is thrown by the Azure SDK NOTE FROM DOCS:  Unfortunately, the Azure Speech SDK currently doesn't return confidence values alongside transcripts, so confidence is always set to 1.0.*/
                 SpeechContext.Event.RECOGNIZE -> {
-                    //We have text spoken until timeout
+                    //We have recognized the speech
                     notifyUser("Speech Recognized: " + context.transcript, null);
-
+                    //If we're making a note, save the text to the Note
                     if (noteState.makingNote) {
                         notifyUser("ASR Result: ${context.transcript}", "Note Recorded");
                         this@MainActivity.runOnUiThread(java.lang.Runnable {
                             activityChannel.invokeMethod("notifyClient", "Note Recorded.");
                             activityChannel.invokeMethod("getNoteText", context.transcript);
                         });
-
+                        /* Notify our Note Processor that we need to extract buffer */
                         noteState.makingNote = false;
                         noteState.justTriggered = true;
                         //@TODO: Await noteState change to invoke getNoteAudio
@@ -272,7 +268,7 @@ class MainActivity: FlutterActivity() {
                                 activityChannel.invokeMethod("makeANote", null);
                             })
                             noteState.makingNote = true;
-                            spokestack.activate();
+                          //  spokestack.activate();
                         } else if (result.intent == "invokeProtocol") {
                             Log.i(logTag, "[DEBUG] Invoking Protocol through activityChannel:" + result.slots["invoke"]?.getValue());
                             this@MainActivity.runOnUiThread(java.lang.Runnable {

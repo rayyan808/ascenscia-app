@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math';
+import 'dart:typed_data';
 import 'package:flutter/services.dart';
 import 'package:elementa/app/app_constants.dart';
 import 'package:elementa/app/app_enum.dart';
@@ -131,13 +132,19 @@ class ExperimentController extends GetxController {
   }
   /*This function handles the Callback between Native Code and Dart  */
 
-  Future<ByteData> bufferHandler(ByteData message) async {
-    print('Buffer call invoked!');
-    List<int> recordedData = message.buffer.asUint8List();
-    notifyClient("Flutter received Audio");
-    //@TODO: Verify audio convertor code
-    currentNote.audioFile = await audioConvertor().save(recordedData, 44100);
-    addNote();
+  Future<ByteData> bufferHandler(ByteData data) async {
+    if(data.isBlank) {
+      print("[FLUTTER] Buffer recieved empty data packet");
+      data.
+    } else {
+      final Uint8List bytes = data.buffer.asUint8List(
+          data.offsetInBytes, data.lengthInBytes);
+      notifyClient("Flutter received Audio of length: " +
+          bytes.lengthInBytes.toString());
+      //@TODO: Verify audio convertor code
+      currentNote.audioFile = await audioConvertor().save(bytes, 44100);
+      addNote();
+    }
   }
   /*=============================================================================================================================================*/
   /*  Start up spokestack */
