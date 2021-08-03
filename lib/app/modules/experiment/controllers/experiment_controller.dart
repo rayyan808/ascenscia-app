@@ -135,6 +135,7 @@ class ExperimentController extends GetxController {
         var buffer = methodCall.arguments;
         //@TODO: Verify audio convertor code
         currentNote.audioFile = await audioConvertor().save(buffer, 44100);
+        addNote();
         break;
       case "getNoteText":
         notifyClient("Flutter received ASR Data");
