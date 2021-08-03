@@ -23,7 +23,7 @@ class ElnView extends GetView<ElnController> {
                 height: 20,
               ),
               Text(
-                "Choose ELN",
+                "Choose Connection",
                 style: Theme.of(Get.context).textTheme.headline1,
               ),
               SizedBox(
