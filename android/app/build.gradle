@@ -76,7 +76,6 @@ flutter {
 
 dependencies {
     implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk7:$kotlin_version"
-    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-core:1.5.1'
     implementation 'com.microsoft.cognitiveservices.speech:client-sdk:1.17.0'
     implementation 'io.spokestack:spokestack-android:11.4.2'
     // for TensorFlow Lite-powered wake word detection and/or NLU, add this one too

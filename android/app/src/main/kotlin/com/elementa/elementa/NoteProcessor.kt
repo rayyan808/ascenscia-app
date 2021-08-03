@@ -5,7 +5,6 @@ import io.spokestack.spokestack.SpeechConfig
 import io.spokestack.spokestack.SpeechContext
 import io.spokestack.spokestack.SpeechPipeline
 import io.spokestack.spokestack.SpeechProcessor
-import kotlinx.coroutines.experimental.*
 import java.nio.ByteBuffer
 import java.nio.Buffer;
 import java.nio.ByteOrder
@@ -35,9 +34,7 @@ public class NoteProcessor(speechConfig: SpeechConfig) : SpeechProcessor {
                     Log.i(logTag, "[NOTE PROCESSOR] Saving buffer to noteState");
                     noteState.buffer = getByteArrayFromByteBuffer(convertToOne(totalBuffer));
                     noteState.justTriggered = false;
-                    GlobalScope.launch {
                         noteState.active.postValue(false);
-                    }
                 } else {
 
                 }
