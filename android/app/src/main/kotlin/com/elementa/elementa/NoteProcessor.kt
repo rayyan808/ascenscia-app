@@ -1,4 +1,5 @@
 package com.elementa.elementa;
+
 import android.util.Log
 
 import io.spokestack.spokestack.SpeechConfig
@@ -72,7 +73,7 @@ public class NoteProcessor(speechConfig: SpeechConfig) : SpeechProcessor {
         Log.i(logTag, "getByteArray called.");
         val bytesArray = ByteArray(byteBuffer.remaining())
         Log.i(logTag, "bytesarray assigned");
-        byteBuffer.get(bytesArray, 0, bytesArray.size-1)
+        byteBuffer.get(bytesArray, 0, bytesArray.size)
         Log.i(logTag, "byteBuffer.get called");
         return bytesArray
     }
