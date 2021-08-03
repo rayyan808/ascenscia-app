@@ -138,7 +138,7 @@ class MainActivity: FlutterActivity() {
                 Log.i(logTag, "[BUFFER] Sending Note Audio Buffer")
                 this@MainActivity.runOnUiThread(java.lang.Runnable {
                     bufferChannel.invokeMethod("getNoteAudio", noteState.buffer);
-                }
+                });
             }
 
         })
