@@ -19,7 +19,7 @@ class CarouselCard extends StatelessWidget {
                 child: Center(
                   child: CachedNetworkImage(
                     url:
-                        "https://pbs.twimg.com/profile_images/1101438895022059520/s-IbN53k_400x400.jpg",
+                        "https://www.selectscience.net/images/products/9900_eLabJournal_productimage2021.jpg",//@TODO: Add URL for asset
                     fit: BoxFit.cover,
                     height: double.infinity,
                     width: double.infinity,
