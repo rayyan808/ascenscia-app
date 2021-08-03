@@ -136,7 +136,9 @@ class MainActivity: FlutterActivity() {
                 Log.i(logTag,"[STATE] Note buffer read disarmed");
                 noteState.makingNote = false;
                 Log.i(logTag, "[BUFFER] Sending Note Audio Buffer")
-                bufferChannel.invokeMethod("getNoteAudio", noteState.buffer);
+                this@MainActivity.runOnUiThread(java.lang.Runnable {
+                    bufferChannel.invokeMethod("getNoteAudio", noteState.buffer);
+                }
             }
 
         })
