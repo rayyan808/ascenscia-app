@@ -59,7 +59,7 @@ class NoteCard extends StatelessWidget {
   }
 
   Widget _getBody(BuildContext context) {
-    if (note.transcriptState == NoteModelTranscriptState.done)
+
       return IntrinsicHeight(
         child: Stack(
           children: [
@@ -72,16 +72,7 @@ class NoteCard extends StatelessWidget {
           ],
         ),
       );
-    else
-      return Column(
-        children: [
-          Container(height: 25, width: 25, child: CircularProgressIndicator()),
-          SizedBox(
-            height: 20,
-          ),
-          Text("Applying ASR...")
-        ],
-      );
+
   }
 
   _getOverLay() {

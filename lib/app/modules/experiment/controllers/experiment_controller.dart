@@ -112,6 +112,7 @@ class ExperimentController extends GetxController {
         currentNote.audioFile = methodCall.arguments;
         break;
       case "finishNote":
+        print("Writing Note with text: " + currentNote.description + "and file path: " + currentNote.audioFile);
         addNote();
         //startRecording();
         break;
@@ -145,8 +146,8 @@ class ExperimentController extends GetxController {
       notifyClient("Flutter received Audio of length: " +
           bytes.lengthInBytes.toString());
       //@TODO: Verify audio convertor code
-      currentNote.audioFile = await audioConvertor().save(bytes, 44100);
-      addNote();
+     // currentNote.audioFile = await audioConvertor().save(bytes, 44100);
+     // addNote();
     }
   }
   /*=============================================================================================================================================*/

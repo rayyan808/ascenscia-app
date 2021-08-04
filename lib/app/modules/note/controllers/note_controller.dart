@@ -42,6 +42,7 @@ class NoteController extends GetxController {
           });
       return true;
     } catch (ex) {
+      print("Error during play:" + ex.toString());
       return false;
     }
   }

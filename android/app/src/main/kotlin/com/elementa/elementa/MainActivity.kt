@@ -134,9 +134,9 @@ class MainActivity: FlutterActivity() {
             if(newValue != null) {
                 Log.i(logTag, "[BUFFER] Converting buffer to WAV")
                 Log.i(logTag, "[TEST] Sending direct buffer");
-                this@MainActivity.runOnUiThread(java.lang.Runnable {
+               /* this@MainActivity.runOnUiThread(java.lang.Runnable {
                     bufferChannel.send(newValue);
-                });
+                });*/
                 val wavFile = wavConvertor.launchTask(newValue, noteState.bufferSize);
                 Log.i(logTag,"[BUFFER] WAV GENERATED: " + wavFile.invariantSeparatorsPath);
                 noteState.makingNote = false;
@@ -144,7 +144,7 @@ class MainActivity: FlutterActivity() {
                     activityChannel.invokeMethod("getNoteAudioPath",wavFile.invariantSeparatorsPath);
                 });
                 this@MainActivity.runOnUiThread(java.lang.Runnable {
-                    activityChannel.invokeMethod("finishNote");
+                    activityChannel.invokeMethod("finishNote", null);
                 });
             }
         });
@@ -215,7 +215,7 @@ class MainActivity: FlutterActivity() {
                 }
                 SpeechContext.Event.DEACTIVATE -> {
                     if(noteState.makingNote && noteIterations == 1){
-                        toneGen1.startTone(ToneGenerator.TONE_CDMA_PIP,150);
+                        playEarcon();
 
                         notifyUser("Note ASR Deactivated", "Recording stopped");
                         noteIterations = 0;
@@ -227,12 +227,14 @@ class MainActivity: FlutterActivity() {
                 SpeechContext.Event.RECOGNIZE -> {
                     //We have recognized the speech
                     notifyUser("Speech Recognized: " + context.transcript, null);
+                    playEarcon();
                     //If we're making a note, save the text to the Note
                     if (noteState.makingNote) {
                         notifyUser("ASR Result: ${context.transcript}", "Note Recorded");
                         this@MainActivity.runOnUiThread(java.lang.Runnable {
                             activityChannel.invokeMethod("notifyClient", "Note Recorded.");
                             activityChannel.invokeMethod("getNoteText", context.transcript);
+
                         });
                         /* Notify our Note Processor that we need to extract buffer */
                         noteState.makingNote = false;
@@ -279,11 +281,7 @@ class MainActivity: FlutterActivity() {
                         }
                         if (result.intent == "makeANote" && noteState.makingNote == false) {
                             Log.i(logTag, "[INTENT] Record a Note")
-                            this@MainActivity.runOnUiThread(java.lang.Runnable {
-                                activityChannel.invokeMethod("makeANote", null);
-                            })
                             noteState.makingNote = true;
-                          //  spokestack.activate();
                         } else if (result.intent == "invokeProtocol") {
                             Log.i(logTag, "[DEBUG] Invoking Protocol through activityChannel:" + result.slots["invoke"]?.getValue());
                             this@MainActivity.runOnUiThread(java.lang.Runnable {

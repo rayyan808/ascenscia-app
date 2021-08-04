@@ -12,7 +12,6 @@ class NotesService extends GetxService {
       Get.put(VoiceAssistantService());
   NotesApi notesApi = Get.put(NotesApi());
   List<NoteModel> notes = [];
-  bool proccessing = false;
   StreamController<NoteModel> controller =
       StreamController<NoteModel>.broadcast();
 
@@ -23,30 +22,6 @@ class NotesService extends GetxService {
 
   void addNote(NoteModel noteModel) async {
     notes.add(noteModel);
-    startTransacrition();
-  }
-
-  Future<void> startTransacrition() async {
-    try {
-      if (proccessing == true) return;
-
-      proccessing = true;
-      var untranscribedNoted = notes
-          .where((element) =>
-              element.transcriptState != NoteModelTranscriptState.done)
-          .toList();
-
-      for (var note in untranscribedNoted) {
-        var text = await voiceAssistantService.speechToText(note.audioFile);
-        note.description = text;
-        note.transcriptState = NoteModelTranscriptState.done;
-        controller.add(note);
-      }
-    } catch (ex) {
-      print(ex);
-    } finally {
-      proccessing = false;
-    }
   }
 
   Future<bool> sendToServer(expirmentId) async {

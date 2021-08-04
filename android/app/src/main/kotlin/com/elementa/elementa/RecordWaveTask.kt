@@ -58,7 +58,7 @@ public class RecordWaveTask {
 
 
     public fun launchTask(buffer: ByteBuffer, bufferSize: Int) : File {
-        val wavFile = File(ctx?.getFilesDir(), "recording_" + (System.currentTimeMillis() / 1000).toString() + ".wav")
+        val wavFile = File(ctx?.getExternalFilesDir()?.getAbsolutePath() + "recording_" + (System.currentTimeMillis() / 1000).toString() + ".wav")
         Log.i(logTag, wavFile.getAbsolutePath())
         return convert(wavFile, buffer, bufferSize )
     }
@@ -114,6 +114,7 @@ constructor(ctx: Context){
 
             } catch (e: Throwable) {
                 //if (e::class in Exceptions) catchBlock(e) else throw e
+                Log.i(logTag, e.message.toString());
             } finally {
                 if (wavOut != null) {
                     try {
@@ -129,6 +130,7 @@ constructor(ctx: Context){
                 updateWavHeader(file)
             } catch (ex: Throwable) {
               //  return arrayOf<Object>(ex)
+                Log.i(logTag, ex.message.toString());
             }
             return file;
         }
