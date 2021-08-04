@@ -109,9 +109,10 @@ class ExperimentController extends GetxController {
         break;
       case "getNoteAudioPath":
         print("[FLUTTER] Audio Path given by Native: " + methodCall.arguments);
+        currentNote.audioFile = methodCall.arguments;
         break;
-      case "makeANote":
-        notifyClient("Recording your Note.");
+      case "finishNote":
+        addNote();
         //startRecording();
         break;
       case "makeAStepNote":
@@ -340,7 +341,7 @@ class ExperimentController extends GetxController {
     }*/
     currentNote.isStepNote = wasStepNote;
     currentNote.stepNumber = selected_StepNumber;
-    activityChannel.invokeMethod("TTS", "Your note was added.");
+    //activityChannel.invokeMethod("TTS", "Your note was added.");
     notesService.addNote(currentNote);
   }
   String _getRandomSenctenceForConfrimation() {

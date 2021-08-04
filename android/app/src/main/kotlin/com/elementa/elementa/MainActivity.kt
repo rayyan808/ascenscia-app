@@ -82,6 +82,7 @@ class MainActivity: FlutterActivity() {
     private lateinit var wavConvertor : RecordWaveTask
     override fun configureFlutterEngine(@NonNull flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        wavConvertor = RecordWaveTask(this);
         activityChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, ACTIVITY_CHANNEL);
         bufferChannel = BasicMessageChannel(flutterEngine.dartExecutor.binaryMessenger, BUFFER_CHANNEL, BinaryCodec.INSTANCE)
         activityChannel.setMethodCallHandler {
@@ -90,7 +91,6 @@ class MainActivity: FlutterActivity() {
             if (call.method == "iniSpokestack") {
                 spokestack = buildSpokestack();
                 nluManager = spokestack.getNlu();
-                wavConvertor = RecordWaveTask(this);
                 //TTSManager = spokestack.getTts();
                 checkMicPermission();
                 if (checkMicPermission()) {
@@ -108,8 +108,8 @@ class MainActivity: FlutterActivity() {
                 spokestack?.close();
             } else if (call.method == "TTS") {
                 var transcript = call.arguments;
-                spokestack.stopPlayback();
-                spokestack.synthesize(SynthesisRequest.Builder(transcript.toString()).withMode(SynthesisRequest.Mode.TEXT).build());
+               // spokestack.stopPlayback();
+               // spokestack.synthesize(SynthesisRequest.Builder(transcript.toString()).withMode(SynthesisRequest.Mode.TEXT).build());
             } else if (call.method == "pauseSpokestack") {
                 spokestack.pause();
             } else if (call.method == "resumeSpokestack") {
@@ -141,7 +141,10 @@ class MainActivity: FlutterActivity() {
                 Log.i(logTag,"[BUFFER] WAV GENERATED: " + wavFile.invariantSeparatorsPath);
                 noteState.makingNote = false;
                 this@MainActivity.runOnUiThread(java.lang.Runnable {
-                    activityChannel.invokeMethod("getNoteAudioPath",wavFile);
+                    activityChannel.invokeMethod("getNoteAudioPath",wavFile.invariantSeparatorsPath);
+                });
+                this@MainActivity.runOnUiThread(java.lang.Runnable {
+                    activityChannel.invokeMethod("finishNote");
                 });
             }
         });
