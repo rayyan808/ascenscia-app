@@ -126,18 +126,23 @@ class MainActivity: FlutterActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // Spokestack setup
-        noteState.buffer.setValue(ByteBuffer.allocate(8092));
+        noteState.buffer.setValue(ByteBuffer.allocateDirect(8092));
         spokestack = buildSpokestack()
         checkMicPermission()
         noteState.buffer.observe(this, Observer { newValue ->
                     //Buffer has been written to.
             if(newValue != null) {
                 Log.i(logTag, "[BUFFER] Converting buffer to WAV")
-                wavConvertor.launchTask(newValue, noteState.bufferSize);
+                Log.i(logTag, "[TEST] Sending direct buffer");
                 this@MainActivity.runOnUiThread(java.lang.Runnable {
                     bufferChannel.send(newValue);
                 });
+                val wavFile = wavConvertor.launchTask(newValue, noteState.bufferSize);
+                Log.i(logTag,"[BUFFER] WAV GENERATED: " + wavFile.invariantSeparatorsPath);
                 noteState.makingNote = false;
+                this@MainActivity.runOnUiThread(java.lang.Runnable {
+                    activityChannel.invokeMethod("getNoteAudioPath",wavFile);
+                });
             }
         });
 

@@ -57,10 +57,10 @@ public class RecordWaveTask {
     private val BUFFER_SIZE: Int = 2 * AudioRecord.getMinBufferSize(SAMPLE_RATE, CHANNEL_MASK, ENCODING)
 
 
-    public fun launchTask(buffer: ByteBuffer, bufferSize: Int) {
+    public fun launchTask(buffer: ByteBuffer, bufferSize: Int) : File {
         val wavFile = File(ctx?.getFilesDir(), "recording_" + (System.currentTimeMillis() / 1000).toString() + ".wav")
         Log.i(logTag, wavFile.getAbsolutePath())
-        convert(wavFile, buffer, bufferSize )
+        return convert(wavFile, buffer, bufferSize )
     }
 
 constructor(ctx: Context){
@@ -75,7 +75,7 @@ constructor(ctx: Context){
          * @return Either an Exception (error) or two longs, the filesize, elapsed time in ms (success)
          */
 
-          fun convert(file: File, buffer: ByteBuffer, bufferSize: Int): Array<Long> {
+          fun convert(file: File, buffer: ByteBuffer, bufferSize: Int): File {
             var audioRecord: AudioRecord? = null
             var wavOut: FileOutputStream? = null
             var startTime: Long = 0
@@ -130,7 +130,7 @@ constructor(ctx: Context){
             } catch (ex: Throwable) {
               //  return arrayOf<Object>(ex)
             }
-            return arrayOf(file.length(), endTime - startTime)
+            return file;
         }
             /**
              * Writes the proper 44-byte RIFF/WAVE header to/for the given stream

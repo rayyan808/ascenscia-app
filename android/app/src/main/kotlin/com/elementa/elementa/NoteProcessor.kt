@@ -51,7 +51,7 @@ public class NoteProcessor(speechConfig: SpeechConfig) : SpeechProcessor {
                     Log.i(logTag, "Buffer length: " + noteState.buffer);
                     noteState.justTriggered = false;
                     //Reset file path to avoid collision
-                    //@TODO: Link AudioRecordActivity
+                    //Delegates control back to Main Activity for Buffer Handling
                 } else {
 
                 }
@@ -73,7 +73,7 @@ public class NoteProcessor(speechConfig: SpeechConfig) : SpeechProcessor {
             bufferSize += src[i].limit()
             i++;
         }
-        var newBuffer : ByteBuffer = ByteBuffer.allocate(bufferSize);
+        var newBuffer : ByteBuffer = ByteBuffer.allocateDirect(bufferSize);
 
         Log.i(logTag, "Creating new ByteBuffer of size: " + bufferSize);
         while(j < src.size) {

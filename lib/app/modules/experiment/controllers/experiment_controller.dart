@@ -107,6 +107,9 @@ class ExperimentController extends GetxController {
         print("[FLUTTER] invokeProtocol called with argument: " + methodCall.arguments);
         _performProtocolCommand(methodCall.arguments);
         break;
+      case "getNoteAudioPath":
+        print("[FLUTTER] Audio Path given by Native: " + methodCall.arguments);
+        break;
       case "makeANote":
         notifyClient("Recording your Note.");
         //startRecording();
