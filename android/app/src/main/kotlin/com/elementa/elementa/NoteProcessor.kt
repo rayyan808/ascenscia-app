@@ -1,9 +1,12 @@
 package com.elementa.elementa;
+import com.elementa.elementa.RecordWaveTask
 
+import android.media.AudioFormat;
+import android.media.AudioRecord;
+import android.media.MediaRecorder.AudioSource;
 import androidx.lifecycle.*;
 import androidx.lifecycle.Observer;
 import android.util.Log
-
 import io.spokestack.spokestack.SpeechConfig
 import io.spokestack.spokestack.SpeechContext
 import io.spokestack.spokestack.SpeechPipeline
@@ -11,12 +14,20 @@ import io.spokestack.spokestack.SpeechProcessor
 import java.nio.ByteBuffer
 import java.nio.Buffer;
 import java.nio.ByteOrder
+import java.io.File
 /*================ CUSTOM SPEECH PROCESSOR ===========================*/
 public class NoteProcessor(speechConfig: SpeechConfig) : SpeechProcessor {
     // private val request: ApiStreamObserver<StreamingRecognizeRequest>? = null
     private val logTag = javaClass.simpleName
     var totalBuffer = mutableListOf<ByteBuffer>()
-
+    private val recorder: AudioRecord? = null
+    var rawFilePath: File? = null;
+    val sampleRate: Int = 44100
+    val bufferSize: Int = AudioRecord.getMinBufferSize(
+            sampleRate,
+            AudioFormat.CHANNEL_IN_MONO,
+            AudioFormat.ENCODING_PCM_16BIT
+    )
     @Throws(Exception::class)
     /*
     * Each time context is updated, extract the byteBuffer
@@ -39,6 +50,8 @@ public class NoteProcessor(speechConfig: SpeechConfig) : SpeechProcessor {
                     noteState.buffer.postValue(convertToOne(totalBuffer));
                     Log.i(logTag, "Buffer length: " + noteState.buffer);
                     noteState.justTriggered = false;
+                    //Reset file path to avoid collision
+                    //@TODO: Link AudioRecordActivity
                 } else {
 
                 }
@@ -71,7 +84,12 @@ public class NoteProcessor(speechConfig: SpeechConfig) : SpeechProcessor {
         //Rewind the buffer for re-reading
         newBuffer.rewind();
         Log.i(logTag, "Rewinding buffer for read (size: " + bufferSize + ")");
-        return newBuffer;
+        //Send to NoteRecorder
+       // noteRecorder.setInputBuffer(totalBuffer);
+       // noteRecorder.recordWavStart();
+
+                noteState.bufferSize = bufferSize;
+                return newBuffer;
     }
     private fun getByteArrayFromByteBuffer(byteBuffer: ByteBuffer): ByteArray? {
         Log.i(logTag, "getByteArray called.");

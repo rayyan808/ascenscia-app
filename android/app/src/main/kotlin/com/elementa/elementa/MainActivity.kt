@@ -1,6 +1,6 @@
 package com.elementa.elementa
 //import com.elementa.elementa.ElementaPipeline
-//import com.elementa.elementa.NoteProcessor
+import com.elementa.elementa.RecordWaveTask
 //@TODO: Seperate elementaPipeline class
 //@TODO: Seperate NoteProcessor class/
 //import kotlinx.coroutines.*
@@ -61,6 +61,7 @@ public object noteState {
     var makingNote = false;
     var justTriggered = false;
     var buffer : MutableLiveData<ByteBuffer?> = MutableLiveData<ByteBuffer?>();
+    var bufferSize = 8092;
 }
 class MainActivity: FlutterActivity() {
     /**=========================================== MAIN ACTIVITIY COMPONENT ===================================================*/
@@ -77,6 +78,8 @@ class MainActivity: FlutterActivity() {
 
     /*================== SPOKESTACK HANDLERS =====================*/
     private val listener: SpokestackAdapter = SpokestackListener()
+    /*================== ELEMENTA           ======================*/
+    private lateinit var wavConvertor : RecordWaveTask
     override fun configureFlutterEngine(@NonNull flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         activityChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, ACTIVITY_CHANNEL);
@@ -87,6 +90,7 @@ class MainActivity: FlutterActivity() {
             if (call.method == "iniSpokestack") {
                 spokestack = buildSpokestack();
                 nluManager = spokestack.getNlu();
+                wavConvertor = RecordWaveTask(this);
                 //TTSManager = spokestack.getTts();
                 checkMicPermission();
                 if (checkMicPermission()) {
@@ -127,11 +131,14 @@ class MainActivity: FlutterActivity() {
         checkMicPermission()
         noteState.buffer.observe(this, Observer { newValue ->
                     //Buffer has been written to.
-                    Log.i(logTag, "[BUFFER] Sending Note Audio Buffer")
-                    this@MainActivity.runOnUiThread(java.lang.Runnable {
-                        bufferChannel.send(newValue);
-                    });
-                    noteState.makingNote = false;
+            if(newValue != null) {
+                Log.i(logTag, "[BUFFER] Converting buffer to WAV")
+                wavConvertor.launchTask(newValue, noteState.bufferSize);
+                this@MainActivity.runOnUiThread(java.lang.Runnable {
+                    bufferChannel.send(newValue);
+                });
+                noteState.makingNote = false;
+            }
         });
 
 

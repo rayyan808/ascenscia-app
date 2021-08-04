@@ -135,7 +135,6 @@ class ExperimentController extends GetxController {
   Future<ByteData> bufferHandler(ByteData data) async {
     if(data.isBlank) {
       print("[FLUTTER] Buffer recieved empty data packet");
-      data.
     } else {
       final Uint8List bytes = data.buffer.asUint8List(
           data.offsetInBytes, data.lengthInBytes);
