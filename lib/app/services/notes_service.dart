@@ -4,6 +4,7 @@ import 'package:elementa/app/app_enum.dart';
 import 'package:elementa/app/data/api/notes_api.dart';
 import 'package:elementa/app/data/models/note_model.dart';
 import 'package:elementa/app/services/voice_assistant_service.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:get/get_state_manager/get_state_manager.dart';
 
@@ -37,7 +38,8 @@ class NotesService extends GetxService {
         });
       }
       return true;
-    } catch (ex) {
+    } on PlatformException catch (ex) {
+      print(ex.message);
       return false;
     }
   }

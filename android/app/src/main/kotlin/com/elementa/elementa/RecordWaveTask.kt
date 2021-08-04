@@ -58,7 +58,7 @@ public class RecordWaveTask {
 
 
     public fun launchTask(buffer: ByteBuffer, bufferSize: Int) : File {
-        val wavFile = File(ctx?.getExternalFilesDir()?.getAbsolutePath() + "recording_" + (System.currentTimeMillis() / 1000).toString() + ".wav")
+        val wavFile = File(ctx?.getExternalFilesDir(null)?.getAbsolutePath() + "recording_" + (System.currentTimeMillis() / 1000).toString() + ".wav")
         Log.i(logTag, wavFile.getAbsolutePath())
         return convert(wavFile, buffer, bufferSize )
     }

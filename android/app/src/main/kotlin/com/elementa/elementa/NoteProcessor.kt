@@ -82,7 +82,7 @@ public class NoteProcessor(speechConfig: SpeechConfig) : SpeechProcessor {
         }
         Log.i(logTag, "Merged " + j + "Buffers into one");
         //Rewind the buffer for re-reading
-        newBuffer.rewind();
+        //newBuffer.rewind();
         Log.i(logTag, "Rewinding buffer for read (size: " + bufferSize + ")");
         //Send to NoteRecorder
        // noteRecorder.setInputBuffer(totalBuffer);
