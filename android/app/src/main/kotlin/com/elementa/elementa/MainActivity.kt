@@ -60,6 +60,7 @@ private const val nonexistent = -1
 public object noteState {
     var makingNote = false;
     var justTriggered = false;
+    var audioPath : MutableLiveData<String> = MutableLiveData<String>("");
     var buffer : MutableLiveData<ByteBuffer?> = MutableLiveData<ByteBuffer?>();
     var bufferSize = 8092;
 }
@@ -129,6 +130,11 @@ class MainActivity: FlutterActivity() {
         noteState.buffer.setValue(ByteBuffer.allocateDirect(8092));
         spokestack = buildSpokestack()
         checkMicPermission()
+        /*============== COMMUNICATION OBERVERS ================*/
+        noteState.makingNote.observe(this, Observer { newValue ->
+            Log.i(logTag, "[NOTE OBSERVER] Making Note: " + newValue);
+
+        })
         noteState.buffer.observe(this, Observer { newValue ->
                     //Buffer has been written to.
             if(newValue != null) {
@@ -239,7 +245,6 @@ class MainActivity: FlutterActivity() {
                         });
                         /* Notify our Note Processor that we need to extract buffer */
                         noteState.makingNote = false;
-                        noteState.justTriggered = true;
                         //@TODO: Await noteState change to invoke getNoteAudio
                         //bufferChannel.invokeMethod("getNoteAudio", noteState.buffer);
                     } else {

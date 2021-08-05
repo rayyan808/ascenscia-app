@@ -1,6 +1,8 @@
 package com.elementa.elementa;
 import com.elementa.elementa.RecordWaveTask
 
+import android.content.Context
+import android.os.SystemClock
 import android.media.AudioFormat;
 import android.media.AudioRecord;
 import android.media.MediaRecorder.AudioSource;
@@ -13,59 +15,72 @@ import io.spokestack.spokestack.SpeechPipeline
 import io.spokestack.spokestack.SpeechProcessor
 import java.nio.ByteBuffer
 import java.nio.Buffer;
+import java.io.FileOutputStream
 import java.nio.ByteOrder
 import java.io.File
+import java.io.FileNotFoundException
+import java.io.IOException
 /*================ CUSTOM SPEECH PROCESSOR ===========================*/
 public class NoteProcessor(speechConfig: SpeechConfig) : SpeechProcessor {
     // private val request: ApiStreamObserver<StreamingRecognizeRequest>? = null
-    private val logTag = javaClass.simpleName
+    val logTag = javaClass.simpleName
+    var fileWriter: FileOutputStream? = null;
+    var lastFrame = null;
     var totalBuffer = mutableListOf<ByteBuffer>()
-    val bufferSize: Int = AudioRecord.getMinBufferSize(
-            44100,
-            AudioFormat.CHANNEL_IN_MONO,
-            AudioFormat.ENCODING_PCM_16BIT
-    )
-    private val recorder = AudioRecord(
-    AudioSource.VOICE_RECOGNITION,
-    44100,
-    AudioFormat.CHANNEL_IN_MONO,
-    AudioFormat.ENCODING_PCM_16BIT,
-    bufferSize
-    );
     var rawFilePath: File? = null;
-    val sampleRate: Int = 44100
+    var filepath : String? = null;
+    init {
+    }
+    //@TODO: MainActivity should call this when makingNote starts
+    public fun startRecording(context: Context) {
+        filepath = context.getExternalFilesDir(null)?.getAbsolutePath() + "recording_" + (System.currentTimeMillis() / 1000).toString() + ".pcm";
+        try {
+            fileWriter = FileOutputStream(filepath, true); //true = Append
+        } catch (e: FileNotFoundException) {
+            e.printStackTrace()
+        }
+    }
+    public fun stopRecording(){
+    //    fileWriter?.write(totalBuffer.toByteArray())
+        Log.i(logTag, "[NOTE PROCESSOR] Closing file writer.");
+        try {
+            fileWriter?.close()
+        } catch (e: IOException) {
+            e.printStackTrace()
+        }
+        fileWriter = null;
+        Log.i(logTag, "[NOTE PROCESSOR] Notifying change in audioPath");
+        noteState.audioPath.postValue(filepath);
 
+        //noteState.buffer.postValue(convertToOne(totalBuffer));
+        //Log.i(logTag, "Buffer length: " + noteState.buffer);
+        //noteState.justTriggered = false;
+        //Reset file path to avoid collision
+        //Delegates control back to Main Activity for Buffer Handling
+    }
     @Throws(Exception::class)
     /*
     * Each time context is updated, extract the byteBuffer
     * & add to our increasing totalBuffer
     * */
     override fun process(context: SpeechContext, frame: ByteBuffer?) {
-
-            if (noteState.makingNote) {
-                if (frame != null) {
-                    totalBuffer.add(frame);
-                } else {
-                    Log.i(logTag, "[NOTE PROCESSOR] Null Frame entered during Note Record")
-                }
-            } else {
-                //Not making note
-                // check if not making note was just triggered
-                if (noteState.justTriggered) {
-                    //Construct Buffer and assign to noteState
-                    Log.i(logTag, "[NOTE PROCESSOR] Saving buffer to noteState");
-                    noteState.buffer.postValue(convertToOne(totalBuffer));
-                    Log.i(logTag, "Buffer length: " + noteState.buffer);
-                    noteState.justTriggered = false;
-                    //Reset file path to avoid collision
-                    //Delegates control back to Main Activity for Buffer Handling
-                } else {
-
-                }
-            }
+        //Check if frame is valid and not already written to disk. Compare buffers last to preserve resources
+        if(noteState.makingNote && frame != lastFrame) {
+            Log.i(logTag,"[NOTE PROCESSOR] Direct Buffer: " + frame.isDirect());
+            //Write the buffer from index 0 till its position. pos = number of bytes written
+            Log.i(logTag, "[NOTE PROCESSOR] Writing Buffer. Size in Bytes: " + frame.position());
+            //@TODO: confirm if capacity = sizeinBytes
+            fileWriter?.write(frame.array(), 0, frame.position());
+            lastFrame = frame;
         }
+        update();
+    }
+    fun update(){
+        if(noteState.makingNote == false){
+            stopRecording();
+        }
+    }
     override fun close(){
-
     }
     /*
     * Convert to ByteBuffer, Stream into Byte Array
