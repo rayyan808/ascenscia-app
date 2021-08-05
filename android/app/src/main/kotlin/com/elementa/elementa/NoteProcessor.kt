@@ -20,14 +20,21 @@ public class NoteProcessor(speechConfig: SpeechConfig) : SpeechProcessor {
     // private val request: ApiStreamObserver<StreamingRecognizeRequest>? = null
     private val logTag = javaClass.simpleName
     var totalBuffer = mutableListOf<ByteBuffer>()
-    private val recorder: AudioRecord? = null
-    var rawFilePath: File? = null;
-    val sampleRate: Int = 44100
     val bufferSize: Int = AudioRecord.getMinBufferSize(
-            sampleRate,
+            44100,
             AudioFormat.CHANNEL_IN_MONO,
             AudioFormat.ENCODING_PCM_16BIT
     )
+    private val recorder = AudioRecord(
+    AudioSource.VOICE_RECOGNITION,
+    44100,
+    AudioFormat.CHANNEL_IN_MONO,
+    AudioFormat.ENCODING_PCM_16BIT,
+    bufferSize
+    );
+    var rawFilePath: File? = null;
+    val sampleRate: Int = 44100
+
     @Throws(Exception::class)
     /*
     * Each time context is updated, extract the byteBuffer

@@ -182,6 +182,7 @@ class MainActivity: FlutterActivity() {
                 .setProperty("vad-fall-delay", 800)
                 .setProperty("wake-threshold", 0.1)
                 .setProperty("pre-emphasis", 0.97)
+                .setProperty("sample-rate", 44100)
                 .setProperty("wake-active-min", 2000)
                 /*============ CUSTOM PIPELINE REF =============*/
                 .withPipelineProfile(ElementaPipeline::class.qualifiedName)
