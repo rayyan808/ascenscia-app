@@ -25,7 +25,7 @@ public class NoteProcessor(speechConfig: SpeechConfig) : SpeechProcessor {
     // private val request: ApiStreamObserver<StreamingRecognizeRequest>? = null
     val logTag = javaClass.simpleName
     var fileWriter: FileOutputStream? = null;
-    var lastFrame = null;
+    var lastFrame : ByteBuffer? = null;
     var totalBuffer = mutableListOf<ByteBuffer>()
     var rawFilePath: File? = null;
     var filepath : String? = null;
@@ -41,6 +41,7 @@ public class NoteProcessor(speechConfig: SpeechConfig) : SpeechProcessor {
         }
     }
     public fun stopRecording(){
+        noteState.stopRecording = false;
     //    fileWriter?.write(totalBuffer.toByteArray())
         Log.i(logTag, "[NOTE PROCESSOR] Closing file writer.");
         try {
@@ -51,12 +52,14 @@ public class NoteProcessor(speechConfig: SpeechConfig) : SpeechProcessor {
         fileWriter = null;
         Log.i(logTag, "[NOTE PROCESSOR] Notifying change in audioPath");
         noteState.audioPath.postValue(filepath);
-
         //noteState.buffer.postValue(convertToOne(totalBuffer));
         //Log.i(logTag, "Buffer length: " + noteState.buffer);
         //noteState.justTriggered = false;
         //Reset file path to avoid collision
         //Delegates control back to Main Activity for Buffer Handling
+    }
+    init {
+
     }
     @Throws(Exception::class)
     /*
@@ -64,8 +67,17 @@ public class NoteProcessor(speechConfig: SpeechConfig) : SpeechProcessor {
     * & add to our increasing totalBuffer
     * */
     override fun process(context: SpeechContext, frame: ByteBuffer?) {
+        if(noteState.startRecording == true && context.getAndroidContext() != null){
+            startRecording(context.getAndroidContext()!!);
+            noteState.makingNote = true;
+        }
+        if(noteState.stopRecording == true){
+            stopRecording();
+            noteState.makingNote = false;
+            Log.i(logTag, "[NOTE PROCESSOR] Making Note = false");
+        }
         //Check if frame is valid and not already written to disk. Compare buffers last to preserve resources
-        if(noteState.makingNote && frame != lastFrame) {
+        if(noteState.makingNote && frame != null && frame != lastFrame ) {
             Log.i(logTag,"[NOTE PROCESSOR] Direct Buffer: " + frame.isDirect());
             //Write the buffer from index 0 till its position. pos = number of bytes written
             Log.i(logTag, "[NOTE PROCESSOR] Writing Buffer. Size in Bytes: " + frame.position());

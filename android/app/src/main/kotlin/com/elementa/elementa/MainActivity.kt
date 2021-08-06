@@ -58,9 +58,13 @@ private const val BUFFER_CHANNEL = "elementa.api/audioBuffer"
 private const val nonexistent = -1
 
 public object noteState {
+    //Boolean Triggers for communicating changes from MainActivity to external
     var makingNote = false;
     var justTriggered = false;
-    var audioPath : MutableLiveData<String> = MutableLiveData<String>("");
+    var startRecording = false;
+    var stopRecording = false;
+    //LiveData for communicating changes from external to MainActivity
+    var audioPath : MutableLiveData<String?> = MutableLiveData<String?>();
     var buffer : MutableLiveData<ByteBuffer?> = MutableLiveData<ByteBuffer?>();
     var bufferSize = 8092;
 }
@@ -131,9 +135,15 @@ class MainActivity: FlutterActivity() {
         spokestack = buildSpokestack()
         checkMicPermission()
         /*============== COMMUNICATION OBERVERS ================*/
-        noteState.makingNote.observe(this, Observer { newValue ->
-            Log.i(logTag, "[NOTE OBSERVER] Making Note: " + newValue);
+        noteState.audioPath.observe(this, Observer { newValue ->
+            Log.i(logTag, "[NOTE OBSERVER] Audio file generated at: " + newValue);
 
+            this@MainActivity.runOnUiThread(java.lang.Runnable {
+                activityChannel.invokeMethod("getNoteAudioPath",newValue);
+            });
+            this@MainActivity.runOnUiThread(java.lang.Runnable {
+                activityChannel.invokeMethod("finishNote", null);
+            });
         })
         noteState.buffer.observe(this, Observer { newValue ->
                     //Buffer has been written to.
@@ -146,9 +156,7 @@ class MainActivity: FlutterActivity() {
                 val wavFile = wavConvertor.launchTask(newValue, noteState.bufferSize);
                 Log.i(logTag,"[BUFFER] WAV GENERATED: " + wavFile.invariantSeparatorsPath);
                 noteState.makingNote = false;
-                this@MainActivity.runOnUiThread(java.lang.Runnable {
-                    activityChannel.invokeMethod("getNoteAudioPath",wavFile.invariantSeparatorsPath);
-                });
+
                 this@MainActivity.runOnUiThread(java.lang.Runnable {
                     activityChannel.invokeMethod("finishNote", null);
                 });
@@ -244,7 +252,8 @@ class MainActivity: FlutterActivity() {
 
                         });
                         /* Notify our Note Processor that we need to extract buffer */
-                        noteState.makingNote = false;
+                        noteState.stopRecording = true;
+                        Log.i(logTag,"[Recognize] Making Note = false");
                         //@TODO: Await noteState change to invoke getNoteAudio
                         //bufferChannel.invokeMethod("getNoteAudio", noteState.buffer);
                     } else {
@@ -287,7 +296,7 @@ class MainActivity: FlutterActivity() {
                         }
                         if (result.intent == "makeANote" && noteState.makingNote == false) {
                             Log.i(logTag, "[INTENT] Record a Note")
-                            noteState.makingNote = true;
+                            noteState.startRecording = true;
                         } else if (result.intent == "invokeProtocol") {
                             Log.i(logTag, "[DEBUG] Invoking Protocol through activityChannel:" + result.slots["invoke"]?.getValue());
                             this@MainActivity.runOnUiThread(java.lang.Runnable {
