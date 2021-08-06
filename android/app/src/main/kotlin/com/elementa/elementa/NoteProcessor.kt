@@ -25,6 +25,7 @@ public class NoteProcessor(speechConfig: SpeechConfig) : SpeechProcessor {
     // private val request: ApiStreamObserver<StreamingRecognizeRequest>? = null
     val logTag = javaClass.simpleName
     var fileWriter: FileOutputStream? = null;
+    var frameCount: Int = 0;
     var lastFrame : ByteBuffer? = null;
     var totalBuffer = mutableListOf<ByteBuffer>()
     var rawFilePath: File? = null;
@@ -44,8 +45,9 @@ public class NoteProcessor(speechConfig: SpeechConfig) : SpeechProcessor {
         noteState.startRecording = false;
     }
     public fun stopRecording(){
-        Log.i(logTag,"[NOTE PROCESSOR] Stopped Recording");
+        Log.i(logTag,"[NOTE PROCESSOR] Stopped Recording with: " + frameCount * 20 + "ms of audio");
         noteState.stopRecording = false;
+        frameCount = 0;
         Log.i(logTag, "[NOTE PROCESSOR] Notifying change in audioPath");
         noteState.audioPath.postValue(filepath);
     //    fileWriter?.write(totalBuffer.toByteArray())
@@ -79,8 +81,9 @@ public class NoteProcessor(speechConfig: SpeechConfig) : SpeechProcessor {
             Log.i(logTag, "[NOTE PROCESSOR] Making Note = false");
         }
         //Check if frame is valid and not already written to disk. Compare buffers last to preserve resources
-        if(noteState.makingNote && frame != null && frame != lastFrame ) {
-            Log.i(logTag,"[NOTE PROCESSOR] Direct Buffer: " + frame.isDirect());
+        if(noteState.makingNote && frame != null ) {
+            frameCount++;
+            Log.i(logTag,"[NOTE PROCESSOR] Frame (" + frameCount + ") isDirect:" + frame.isDirect());
             //Write the buffer from index 0 till its position. pos = number of bytes written
             Log.i(logTag, "[NOTE PROCESSOR] Writing Buffer. Size in Bytes: " + frame.array().size);
             //@TODO: confirm if capacity = sizeinBytes
