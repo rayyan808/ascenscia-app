@@ -74,6 +74,7 @@ public class NoteProcessor(speechConfig: SpeechConfig) : SpeechProcessor {
         if(noteState.startRecording == true && context.getAndroidContext() != null){
             startRecording(context.getAndroidContext()!!);
             noteState.makingNote = true;
+            Log.i(logTag, "[NOTE PROCESSOR] Making Note = false");
         }
         if(noteState.stopRecording == true){
             stopRecording();
@@ -81,11 +82,11 @@ public class NoteProcessor(speechConfig: SpeechConfig) : SpeechProcessor {
             Log.i(logTag, "[NOTE PROCESSOR] Making Note = false");
         }
         //Check if frame is valid and not already written to disk. Compare buffers last to preserve resources
-        if(noteState.makingNote && frame != null ) {
+        if(noteState.makingNote && frame != null) {
             frameCount++;
-            Log.i(logTag,"[NOTE PROCESSOR] Frame (" + frameCount + ") isDirect:" + frame.isDirect());
+            //Log.i(logTag,"[NOTE PROCESSOR] Frame (" + frameCount + ") isDirect:" + frame.isDirect());
             //Write the buffer from index 0 till its position. pos = number of bytes written
-            Log.i(logTag, "[NOTE PROCESSOR] Writing Buffer. Size in Bytes: " + frame.array().size);
+            //Log.i(logTag, "[NOTE PROCESSOR] Writing Buffer. Size in Bytes: " + frame.array().size);
             //@TODO: confirm if capacity = sizeinBytes
             fileWriter?.write(frame.array(), 0, frame.array().size);
             lastFrame = frame;

@@ -1,5 +1,5 @@
 package com.elementa.elementa
-//import com.elementa.elementa.ElementaPipeline
+import com.elementa.elementa.ElementaPipeline
 import com.elementa.elementa.RecordWaveTask
 //@TODO: Seperate elementaPipeline class
 //@TODO: Seperate NoteProcessor class/
@@ -297,6 +297,7 @@ class MainActivity: FlutterActivity() {
                         }
                         if (result.intent == "makeANote" && noteState.makingNote == false) {
                             Log.i(logTag, "[INTENT] Record a Note")
+                            noteState.makingNote = true;
                             noteState.startRecording = true;
                         } else if (result.intent == "invokeProtocol") {
                             Log.i(logTag, "[DEBUG] Invoking Protocol through activityChannel:" + result.slots["invoke"]?.getValue());
