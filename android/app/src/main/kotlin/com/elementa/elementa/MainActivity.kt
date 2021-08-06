@@ -196,7 +196,6 @@ class MainActivity: FlutterActivity() {
                 .setProperty("vad-fall-delay", 800)
                 .setProperty("wake-threshold", 0.1)
                 .setProperty("pre-emphasis", 0.97)
-                .setProperty("sample-rate", 44100)
                 .setProperty("wake-active-min", 2000)
                 /*============ CUSTOM PIPELINE REF =============*/
                 .withPipelineProfile(ElementaPipeline::class.qualifiedName)
@@ -252,7 +251,9 @@ class MainActivity: FlutterActivity() {
 
                         });
                         /* Notify our Note Processor that we need to extract buffer */
-                        noteState.stopRecording = true;
+                        //noteState.stopRecording = true;
+
+                        noteState.makingNote = false;
                         Log.i(logTag,"[Recognize] Making Note = false");
                         //@TODO: Await noteState change to invoke getNoteAudio
                         //bufferChannel.invokeMethod("getNoteAudio", noteState.buffer);
