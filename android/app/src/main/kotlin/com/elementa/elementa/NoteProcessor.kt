@@ -16,6 +16,7 @@ import io.spokestack.spokestack.SpeechProcessor
 import java.nio.ByteBuffer
 import java.nio.Buffer;
 import java.io.FileOutputStream
+import java.nio.channels.FileChannel
 import java.nio.ByteOrder
 import java.io.File
 import java.io.FileNotFoundException
@@ -25,6 +26,7 @@ public class NoteProcessor(speechConfig: SpeechConfig) : SpeechProcessor {
     // private val request: ApiStreamObserver<StreamingRecognizeRequest>? = null
     val logTag = javaClass.simpleName
     var fileWriter: FileOutputStream? = null;
+    var fileChannel : FileChannel? = null;
     var frameCount: Int = 0;
     var lastFrame : ByteBuffer? = null;
     var totalBuffer = mutableListOf<ByteBuffer>()
@@ -38,6 +40,7 @@ public class NoteProcessor(speechConfig: SpeechConfig) : SpeechProcessor {
         filepath = context.getExternalFilesDir(null)?.getAbsolutePath() + "recording_" + (System.currentTimeMillis() / 1000).toString() + ".pcm";
         try {
             fileWriter = FileOutputStream(filepath, true); //true = Append
+            fileChannel = fileWriter?.getChannel();
         } catch (e: FileNotFoundException) {
             Log.i(logTag, "[NOTE PROCESSOR] FileNotFound")
             e.printStackTrace()
@@ -53,6 +56,7 @@ public class NoteProcessor(speechConfig: SpeechConfig) : SpeechProcessor {
     //    fileWriter?.write(totalBuffer.toByteArray())
         Log.i(logTag, "[NOTE PROCESSOR] Closing file writer.");
         try {
+            fileChannel?.close();
             fileWriter?.close();
         } catch (e: IOException) {
             e.printStackTrace()
@@ -88,7 +92,9 @@ public class NoteProcessor(speechConfig: SpeechConfig) : SpeechProcessor {
             //Write the buffer from index 0 till its position. pos = number of bytes written
             //Log.i(logTag, "[NOTE PROCESSOR] Writing Buffer. Size in Bytes: " + frame.array().size);
             //@TODO: confirm if capacity = sizeinBytes
-            fileWriter?.write(frame.array(), 0, frame.array().size);
+            frame.rewind();
+            fileChannel?.write(frame);
+           // fileWriter?.write(frame.array(), 0, frame.array().size);
             lastFrame = frame;
         }
     }
