@@ -230,7 +230,7 @@ class MainActivity: FlutterActivity() {
                 SpeechContext.Event.DEACTIVATE -> {
                     if(noteState.makingNote && noteIterations == 1){
                         playEarcon();
-
+                        noteState.stopRecording = true;
                         notifyUser("Note ASR Deactivated", "Recording stopped");
                         noteIterations = 0;
                     } else {

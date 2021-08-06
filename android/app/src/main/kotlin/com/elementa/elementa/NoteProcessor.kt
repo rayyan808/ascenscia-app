@@ -33,33 +33,35 @@ public class NoteProcessor(speechConfig: SpeechConfig) : SpeechProcessor {
     }
     //@TODO: MainActivity should call this when makingNote starts
     public fun startRecording(context: Context) {
+        Log.i(logTag,"[NOTE PROCESSOR] Starting Recording");
         filepath = context.getExternalFilesDir(null)?.getAbsolutePath() + "recording_" + (System.currentTimeMillis() / 1000).toString() + ".pcm";
         try {
             fileWriter = FileOutputStream(filepath, true); //true = Append
         } catch (e: FileNotFoundException) {
+            Log.i(logTag, "[NOTE PROCESSOR] FileNotFound")
             e.printStackTrace()
         }
+        noteState.startRecording = false;
     }
     public fun stopRecording(){
+        Log.i(logTag,"[NOTE PROCESSOR] Stopped Recording");
         noteState.stopRecording = false;
+        Log.i(logTag, "[NOTE PROCESSOR] Notifying change in audioPath");
+        noteState.audioPath.postValue(filepath);
     //    fileWriter?.write(totalBuffer.toByteArray())
         Log.i(logTag, "[NOTE PROCESSOR] Closing file writer.");
         try {
-            fileWriter?.close()
+            fileWriter?.close();
         } catch (e: IOException) {
             e.printStackTrace()
+            Log.i(logTag, "[NOTE PROCESSOR] Error trying to close file writer.");
         }
         fileWriter = null;
-        Log.i(logTag, "[NOTE PROCESSOR] Notifying change in audioPath");
-        noteState.audioPath.postValue(filepath);
         //noteState.buffer.postValue(convertToOne(totalBuffer));
         //Log.i(logTag, "Buffer length: " + noteState.buffer);
         //noteState.justTriggered = false;
         //Reset file path to avoid collision
         //Delegates control back to Main Activity for Buffer Handling
-    }
-    init {
-
     }
     @Throws(Exception::class)
     /*
@@ -80,16 +82,10 @@ public class NoteProcessor(speechConfig: SpeechConfig) : SpeechProcessor {
         if(noteState.makingNote && frame != null && frame != lastFrame ) {
             Log.i(logTag,"[NOTE PROCESSOR] Direct Buffer: " + frame.isDirect());
             //Write the buffer from index 0 till its position. pos = number of bytes written
-            Log.i(logTag, "[NOTE PROCESSOR] Writing Buffer. Size in Bytes: " + frame.position());
+            Log.i(logTag, "[NOTE PROCESSOR] Writing Buffer. Size in Bytes: " + frame.array().size);
             //@TODO: confirm if capacity = sizeinBytes
-            fileWriter?.write(frame.array(), 0, frame.position());
+            fileWriter?.write(frame.array(), 0, frame.array().size);
             lastFrame = frame;
-        }
-        update();
-    }
-    fun update(){
-        if(noteState.makingNote == false){
-            stopRecording();
         }
     }
     override fun close(){
