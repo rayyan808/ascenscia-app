@@ -91,7 +91,7 @@ public class NoteProcessor(speechConfig: SpeechConfig) : SpeechProcessor {
             //Log.i(logTag,"[NOTE PROCESSOR] Frame (" + frameCount + ") isDirect:" + frame.isDirect());
             //Write the buffer from index 0 till its position. pos = number of bytes written
             //Log.i(logTag, "[NOTE PROCESSOR] Writing Buffer. Size in Bytes: " + frame.array().size);
-            //@TODO: confirm if capacity = sizeinBytes
+
             frame.rewind();
             fileChannel?.write(frame);
            // fileWriter?.write(frame.array(), 0, frame.array().size);
