@@ -145,24 +145,6 @@ class MainActivity: FlutterActivity() {
                 activityChannel.invokeMethod("finishNote", null);
             });
         })
-        noteState.buffer.observe(this, Observer { newValue ->
-                    //Buffer has been written to.
-            if(newValue != null) {
-                Log.i(logTag, "[BUFFER] Converting buffer to WAV")
-                Log.i(logTag, "[TEST] Sending direct buffer");
-               /* this@MainActivity.runOnUiThread(java.lang.Runnable {
-                    bufferChannel.send(newValue);
-                });*/
-                val wavFile = wavConvertor.launchTask(newValue, noteState.bufferSize);
-                Log.i(logTag,"[BUFFER] WAV GENERATED: " + wavFile.invariantSeparatorsPath);
-                noteState.makingNote = false;
-
-                this@MainActivity.runOnUiThread(java.lang.Runnable {
-                    activityChannel.invokeMethod("finishNote", null);
-                });
-            }
-        });
-
 
         /*  if (checkMicPermission()) {
             spokestack.start()
@@ -184,6 +166,7 @@ class MainActivity: FlutterActivity() {
                 .setProperty("spokestack-id", "c1fd452b-ab0c-4054-9799-c8346a585747")
                 .setProperty("spokestack-secret", "5EF470011DD0461B55E73525A0299648B16E65649C7FA20CF433B0E0CDF7AF89")
                 .setProperty("trace-level", "0")
+                .setProperty("sample-log-path", this.getExternalFilesDir(null)?.getAbsolutePath())
                 .withAndroidContext(applicationContext)
                 .addListener(listener)
                 .withoutAutoClassification()

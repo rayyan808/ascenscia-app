@@ -21,128 +21,95 @@ import java.nio.ByteOrder
 import java.io.File
 import java.io.FileNotFoundException
 import java.io.IOException
+import java.nio.charset.Charset
 /*================ CUSTOM SPEECH PROCESSOR ===========================*/
-public class NoteProcessor(speechConfig: SpeechConfig) : SpeechProcessor {
+public class NoteProcessor(config: SpeechConfig) : SpeechProcessor {
+    public final var DEFAULT_SAMPLE_MAX = 50; //Max number of notes that can be recorded
     // private val request: ApiStreamObserver<StreamingRecognizeRequest>? = null
     val logTag = javaClass.simpleName
-    var fileWriter: FileOutputStream? = null;
-    var fileChannel : FileChannel? = null;
+    private var sampleMax = 0
+    private var sampleId = 0
+    private lateinit var noteDirectory: String;
+    var stream : FileOutputStream? = null;
     var frameCount: Int = 0;
-    var lastFrame : ByteBuffer? = null;
-    var totalBuffer = mutableListOf<ByteBuffer>()
-    var rawFilePath: File? = null;
     var filepath : String? = null;
+    var fileName : String = "initial";
+    private var header: ByteBuffer? = null
     init {
+        this.noteDirectory = config.getString("sample-log-path")
+        this.sampleMax = config.getInteger(
+                "sample-log-max-files",
+                DEFAULT_SAMPLE_MAX)
+        // create the log path if it doesn't exist
+        File(noteDirectory).mkdirs()
+        // create the wav file header
+        val sampleRate: Int = config.getInteger("sample-rate")
+        this.header = ByteBuffer
+                .allocate(44)
+                .order(ByteOrder.LITTLE_ENDIAN)
+        // riff/wave header
+        val charset = Charsets.US_ASCII
+        this.header!!.put("RIFF".toByteArray(charset))
+        this.header!!.putInt(Integer.MAX_VALUE)
+        this.header!!.put("WAVE".toByteArray(charset))
+        // format chunk
+        // format chunk
+        this.header!!.put("fmt ".toByteArray(charset))
+        this.header!!.putInt(16) // size of format chunk
+        this.header!!.putShort(1.toShort()) // pcm
+        this.header!!.putShort(1.toShort()) // channels
+        this.header!!.putInt(sampleRate) // sample rate
+        this.header!!.putInt(sampleRate * 2) // byte rate
+        this.header!!.putShort(2.toShort()) // block align
+        this.header!!.putShort(16.toShort()) // bits per sample
+        // data chunk
+        this.header!!.put("data".toByteArray(charset))
+        this.header!!.putInt(Integer.MAX_VALUE) // size of data chunk
+
     }
-    //@TODO: MainActivity should call this when makingNote starts
-    public fun startRecording(context: Context) {
-        Log.i(logTag,"[NOTE PROCESSOR] Starting Recording");
-        filepath = context.getExternalFilesDir(null)?.getAbsolutePath() + "recording_" + (System.currentTimeMillis() / 1000).toString() + ".pcm";
-        try {
-            fileWriter = FileOutputStream(filepath, true); //true = Append
-            fileChannel = fileWriter?.getChannel();
-        } catch (e: FileNotFoundException) {
-            Log.i(logTag, "[NOTE PROCESSOR] FileNotFound")
-            e.printStackTrace()
-        }
-        noteState.startRecording = false;
-    }
-    public fun stopRecording(){
-        Log.i(logTag,"[NOTE PROCESSOR] Stopped Recording with: " + frameCount * 20 + "ms of audio");
-        noteState.stopRecording = false;
-        frameCount = 0;
-        Log.i(logTag, "[NOTE PROCESSOR] Notifying change in audioPath");
-        noteState.audioPath.postValue(filepath);
-    //    fileWriter?.write(totalBuffer.toByteArray())
-        Log.i(logTag, "[NOTE PROCESSOR] Closing file writer.");
-        try {
-            fileChannel?.close();
-            fileWriter?.close();
-        } catch (e: IOException) {
-            e.printStackTrace()
-            Log.i(logTag, "[NOTE PROCESSOR] Error trying to close file writer.");
-        }
-        fileWriter = null;
-        //noteState.buffer.postValue(convertToOne(totalBuffer));
-        //Log.i(logTag, "Buffer length: " + noteState.buffer);
-        //noteState.justTriggered = false;
-        //Reset file path to avoid collision
-        //Delegates control back to Main Activity for Buffer Handling
-    }
+
     @Throws(Exception::class)
     /*
     * Each time context is updated, extract the byteBuffer
     * & add to our increasing totalBuffer
     * */
     override fun process(context: SpeechContext, frame: ByteBuffer?) {
-        if(noteState.startRecording == true && context.getAndroidContext() != null){
-            startRecording(context.getAndroidContext()!!);
+        if (context.isSpeech() && this.stream == null && noteState.startRecording) {
+            //First instance of note speech recognized
             noteState.makingNote = true;
-            Log.i(logTag, "[NOTE PROCESSOR] Making Note = false");
-        }
-        if(noteState.stopRecording == true){
-            stopRecording();
+            noteState.startRecording = false;
+            fileName = String.format("%05d.wav", this.sampleId++ % this.sampleMax)
+            val file = File(this.noteDirectory, fileName)
+            this.stream = FileOutputStream(file)
+            this.stream!!.write(header?.array())
+            Log.i(logTag, "[NOTE PROCESSOR] Initial buffer zone setup. ");
+        } else if (!context.isSpeech() && this.stream != null) {
+            /* Stream is null when not making a note.
+            * this.stream != null === noteState.makingNote == true*/
+            // speech falling edge, flush changes and close
+                // Audio is no longer speech and we were in a note process
+            this.stream!!.close()
+            this.stream = null;
+            noteState.audioPath.postValue(this.noteDirectory + "/" + fileName);
+            fileName = "notRecording";
             noteState.makingNote = false;
-            Log.i(logTag, "[NOTE PROCESSOR] Making Note = false");
+            Log.i(logTag, "[NOTE PROCESSOR] Note finished with (" + frameCount * 20 + ") frames");
+            frameCount = 0;
         }
-        //Check if frame is valid and not already written to disk. Compare buffers last to preserve resources
-        if(noteState.makingNote && frame != null) {
+        // write the current audio frame to the wav file if we still have valid speech audio
+        if (this.stream != null && frame != null) {
+            val data = ByteArray(frame.remaining())
+            frame.get(data)
+            this.stream!!.write(data)
             frameCount++;
-            //Log.i(logTag,"[NOTE PROCESSOR] Frame (" + frameCount + ") isDirect:" + frame.isDirect());
-            //Write the buffer from index 0 till its position. pos = number of bytes written
-            //Log.i(logTag, "[NOTE PROCESSOR] Writing Buffer. Size in Bytes: " + frame.array().size);
-
-            frame.rewind();
-            fileChannel?.write(frame);
-           // fileWriter?.write(frame.array(), 0, frame.array().size);
-            lastFrame = frame;
         }
     }
     override fun close(){
-    }
-    /*
-    * Convert to ByteBuffer, Stream into Byte Array
-    * Returns NEW value for noteState.buffer
-    * Complexity: O(N^2) //@TODO: Post-Release: Optimize Buffer Concat
-    * Input: ArrayList of Bytebuffers
-    * Returns: Combined ByteBuffer*/
-    fun convertToOne(src: MutableList<ByteBuffer>): ByteBuffer {
-    Log.i(logTag, "Converting List<ByteBuffer> of size: " + src.size);
-        var bufferSize = 0; var i=0; var j=0;
-        while(i < src.size){
-            bufferSize += src[i].limit()
-            i++;
-        }
-        var newBuffer : ByteBuffer = ByteBuffer.allocateDirect(bufferSize);
-
-        Log.i(logTag, "Creating new ByteBuffer of size: " + bufferSize);
-        while(j < src.size) {
-            newBuffer.put(src[j]);
-            j++;
-        }
-        Log.i(logTag, "Merged " + j + "Buffers into one");
-        //Rewind the buffer for re-reading
-        //newBuffer.rewind();
-        Log.i(logTag, "Rewinding buffer for read (size: " + bufferSize + ")");
-        //Send to NoteRecorder
-       // noteRecorder.setInputBuffer(totalBuffer);
-       // noteRecorder.recordWavStart();
-
-                noteState.bufferSize = bufferSize;
-                return newBuffer;
-    }
-    private fun getByteArrayFromByteBuffer(byteBuffer: ByteBuffer): ByteArray? {
-        Log.i(logTag, "getByteArray called.");
-        val bytesArray = ByteArray(byteBuffer.remaining())
-        Log.i(logTag, "bytesarray assigned");
-        byteBuffer.get(bytesArray, 0, bytesArray.size)
-        Log.i(logTag, "byteBuffer.get called");
-        return bytesArray
+        this.stream!!.close();
     }
     override fun reset() {
         //Reset the buffer for new voice data input
-        Log.i(logTag, "Buffer Reset");
-        totalBuffer.clear();
+        close();
     }
 
 }
