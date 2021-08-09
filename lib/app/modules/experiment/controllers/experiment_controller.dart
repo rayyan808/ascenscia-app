@@ -164,8 +164,6 @@ class ExperimentController extends GetxController {
         print("[BUILD-ERROR]: Spokestack build response was not successful");
         await Future.delayed(Duration(seconds: 1));
         notifyClient("Invalid spokestack response.");
-     // voiceAssistantService.startAssistant(
-       //   _wakeWordCallback, _inferenceCallback);
     }
     } on PlatformException catch (err) {
       print(err.message);
@@ -188,6 +186,8 @@ class ExperimentController extends GetxController {
   }
 
   Future<void> willExitExperiment() async {
+    activityChannel.invokeMethod("closeSpokestack", null);
+    print("Spokestack paused.");
     if (protocolHaveStarted()) {
       var result = await Get.dialog(ConfirmGoBack());
       if (result == true) {
@@ -202,14 +202,11 @@ class ExperimentController extends GetxController {
   }
 
   void onNoteTap(NoteModel note) async {
-    //voiceAssistantService.pauseAssistant();
     activityChannel.invokeMethod("pauseSpokestack");
     await Get.toNamed(Routes.NOTE, arguments: note);
-    //voiceAssistantService.resumeAssistant();
-    activityChannel.invokeMethod("startSpokestack");
     update();
   }
-
+  /* Experiment View toggles the selected experiment*/
   void changeTab(int index) {
     selectedIndex = index;
     update();
@@ -220,7 +217,7 @@ class ExperimentController extends GetxController {
     if (action == 'make') {
       //await voiceAssistantService.speak("What is your note?");
       activityChannel.invokeMethod("TTS", "What is your note?");
-      startRecording();
+      //@TODO: Handle what is your note
     }
   }
   /*============== MAKE A STEP NOTE ================*/
@@ -232,7 +229,7 @@ class ExperimentController extends GetxController {
       }
       wasStepNote = true;
       activityChannel.invokeMethod("TTS", "What is your step note?");
-      startRecording();
+      //@TODO: Handle what is your step note
     }
   /*================ PERFORM JUMP TO STEP ===================*/
   void _performJump(int stepValue){
@@ -298,43 +295,6 @@ class ExperimentController extends GetxController {
     }
   }
 
-  // This is for the making a note intent, because it needs to start the ASR again.
-  //@TODO: Use Flutter Recording mechanics, remove Spokestack Recording Pipeline
-  Future<bool> startRecording() async {
-    try {
-      var path = await getApplicationDocumentsDirectory();
-      /* We initialize a new Audio Session and define the properties */
-      await _myRecorder.openAudioSession(
-          audioFlags: allowBlueTooth |
-              allowBlueToothA2DP |
-              iosMixWithOthers |
-              outputToSpeaker);
-      targetAudioFilePath = path.path +
-          '/elementa-note-${DateTime.now().millisecondsSinceEpoch.toString()}.wav';
-      /* We can now start recording and assign the target File path and the encoding method (16-bit WAV) */
-      await _myRecorder.startRecorder(
-        toFile: targetAudioFilePath,
-        codec: Codec.pcm16WAV,
-      );
-      return true;
-    } catch (ex) {
-      return false;
-    }
-  }
-
-  Future<String> stopRecording() async {
-    /* Close the recorder and then the audio session*/
-    targetAudioFilePath = await _myRecorder.stopRecorder();
-    await _myRecorder.closeAudioSession();
-    /* Obtain metadeta about the newly ended session*/
-    /*var info = await _mediaInfo.getMediaInfo(targetAudioFilePath);
-    /* Calculate the duration that the session lasted for*/
-    double newDuration = (int.parse(info['durationMs'].toString()) / 1000) - 1;
-    /* Write this duration of audio to the targetAudioFilePath */
-    await _myRecorder.cutRecorder(targetAudioFilePath, newDuration);
-    _myRecorder.*/
-    return targetAudioFilePath;
-  }
   /* Append the current note into list of notes */
   void addNote() async {
    /* if (selected_StepNumber > -1) {
