@@ -284,6 +284,7 @@ class ExperimentController extends GetxController {
     currentNote.stepNumber = selected_StepNumber;
     //activityChannel.invokeMethod("TTS", "Your note was added.");
     notesService.addNote(currentNote);
+    currentNote = new NoteModel(audioFile: "initial", description: "initial");
   }
   String _getRandomSenctenceForConfrimation() {
     int maxNumber = AppConstants.sentences.length - 1;

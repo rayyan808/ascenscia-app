@@ -19,7 +19,11 @@ class NotesService extends GetxService {
   }
 
   void addNote(NoteModel noteModel) async {
-    notes.add(noteModel);
+    if(noteModel.description == "initial"){
+      print("[NOTE SERVICE] Note is still initial.");
+    } else {
+      notes.add(noteModel);
+    }
   }
 
   Future<bool> sendToServer(expirmentId) async {
