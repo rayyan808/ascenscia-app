@@ -13,9 +13,9 @@ class NetworkService extends GetxService {
   NetworkService() {
     _dio.interceptors.add(
         InterceptorsWrapper(onRequest: (RequestOptions options, handler) async {
-      if (settingsService.currentUser?.token != null)
+      if (settingsService.currentUser.token != "initial")
         options.headers
-            .addAll({'Authorization': settingsService.currentUser?.token});
+            .addAll({'Authorization': settingsService.currentUser.token});
       handler.next(options);
     }));
   }
