@@ -123,7 +123,8 @@ class ExperimentController extends GetxController {
       case "jump":
         _performJump(methodCall.arguments);
         break;
-      case "step":
+      case "steps":
+        print("[FLUTTER] This function fires the step case");
         _performNavigateStep(methodCall.arguments);
         break;
       case "fallback":
@@ -261,7 +262,8 @@ class ExperimentController extends GetxController {
 
   /*======= NAVIGATE TO A STEP IN PROTOCOL =============*/
   void _performNavigateStep(String navigations) {
-    if (navigations == 'next') {
+    if (navigations == 'Next') {
+      print("[FLUTTER] This function fires the next step");
       selected_StepNumber++;
       if (selected_StepNumber >= protocols.length) {
         selected_StepNumber = protocols.length - 1;
@@ -276,7 +278,7 @@ class ExperimentController extends GetxController {
         //voiceAssistantService.speak(protocols[selected_StepNumber].description);
       activityChannel.invokeMethod("TTS", protocols[selected_StepNumber].description);
     }
-    if (navigations == 'previous') {
+    if (navigations == 'Previous') {
       selected_StepNumber--;
       update();
       if (selected_StepNumber < -1) {
@@ -288,7 +290,7 @@ class ExperimentController extends GetxController {
           activityChannel.invokeMethod("TTS",protocols[selected_StepNumber].description );
       }
     }
-    if (navigations == 'repeat') {
+    if (navigations == 'Repeat') {
       if (protocols[selected_StepNumber].description != null)
         //voiceAssistantService.speak(protocols[selected_StepNumber].description);
         activityChannel.invokeMethod("TTS",protocols[selected_StepNumber].description );
