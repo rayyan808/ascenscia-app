@@ -26,11 +26,9 @@ dependencies:
   flutter_swiper: ^1.1.6
   html: ^0.15.0
   http: ^0.13.3
-  picovoice:
-    path: packages/picovoice
   audio_cutter:
     path: packages/audio_cutter
-  sprintf: ^5.0.0
+  sprintf: ^6.0.0
   flutter_sound: ^8.1.4
   google_speech: ^2.0.1
   flutter_tts: ^3.0.0
