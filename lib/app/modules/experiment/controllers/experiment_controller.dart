@@ -11,7 +11,6 @@ import 'package:elementa/app/services/voice_assistant_service.dart';
 import 'package:elementa/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_sound/flutter_sound.dart';
-import 'package:flutter_sound/public/flutter_sound_recorder.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:media_info/media_info.dart';
 import 'package:path_provider/path_provider.dart';
