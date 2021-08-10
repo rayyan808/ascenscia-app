@@ -242,7 +242,6 @@ class ExperimentController extends GetxController {
   /*======= NAVIGATE TO A STEP IN PROTOCOL =============*/
   void _performNavigateStep(String navigations) {
     if (navigations == 'Next') {
-      print("[FLUTTER] This function fires the next step");
       selected_StepNumber++;
       if (selected_StepNumber >= protocols.length) {
         selected_StepNumber = protocols.length - 1;
