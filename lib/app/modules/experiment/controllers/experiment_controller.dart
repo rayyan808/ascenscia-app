@@ -7,7 +7,6 @@ import 'package:elementa/app/app_enum.dart';
 import 'package:elementa/app/data/api/protocol_api.dart';
 import 'package:elementa/app/data/models/experiment_model.dart';
 import 'package:elementa/app/services/notes_service.dart';
-import 'package:elementa/app/services/voice_assistant_service.dart';
 import 'package:elementa/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_sound/flutter_sound.dart';
@@ -23,25 +22,23 @@ import 'package:elementa/app/utilities/audioConvertor.dart';
 import 'package:get/get.dart';
 
 class ExperimentController extends GetxController {
-  VoiceAssistantService voiceAssistantService =
-      Get.find<VoiceAssistantService>();
   NotesService notesService = Get.find<NotesService>();
   ProtocolApi protocolApi = Get.find<ProtocolApi>();
   int selectedIndex = 0;
   int selected_StepNumber = -1;
   FlutterSoundRecorder _myRecorder = FlutterSoundRecorder();
   bool available = false;
-  StreamSubscription<NoteModel> notesServiceStream;
+  late StreamSubscription<NoteModel> notesServiceStream;
 
-  String targetAudioFilePath;
+  late String targetAudioFilePath;
   List<NoteModel> get notes => notesService.notes;
-  NoteModel currentNote = new NoteModel();
+  late NoteModel currentNote = new NoteModel(audioFile: "initial", description: "initial");
   List<ProtocolModel> protocols = [];
-  ExperimentModel experimentModel;
+  late ExperimentModel experimentModel;
   LoadingState loadingState = LoadingState.waiting;
   LoadingState sendToElnState = LoadingState.done;
   bool wasStepNote = false;
-  var noteAudio = null;
+  var noteAudio;
   final MediaInfo _mediaInfo = MediaInfo();
    static const activityChannel = const MethodChannel('elementa.api/spokestack');
    static const bufferChannel = const BasicMessageChannel('elementa.api/audioBuffer', const BinaryCodec());
@@ -50,7 +47,7 @@ class ExperimentController extends GetxController {
     experimentModel = Get.arguments as ExperimentModel;
     getProtocols();
     activityChannel.setMethodCallHandler(activityMethodCallHandler);
-    bufferChannel.setMessageHandler(bufferHandler);
+   // bufferChannel.setMessageHandler(bufferHandler);
     await initVoiceAssistant();
     notesService.reset();
     notesServiceStream = notesService.controller.stream.listen((event) {
@@ -62,7 +59,6 @@ class ExperimentController extends GetxController {
   @override
   void onClose() {
     activityChannel.invokeMethod("closeSpokestack");
-    voiceAssistantService.stop();
     notesServiceStream.cancel();
     super.onClose();
   }
@@ -70,7 +66,7 @@ class ExperimentController extends GetxController {
   void notifyClient(String s) async
   {
     await Future.delayed(Duration(seconds: 1));
-      Get.snackbar("Elmenta info", s,
+      Get.snackbar("Elementa info", s,
           backgroundColor: UiConstants.primaryColor,
           colorText: Colors.white,
           snackPosition: SnackPosition.BOTTOM);
@@ -134,21 +130,6 @@ class ExperimentController extends GetxController {
         break;
     }
   }
-  /*This function handles the Callback between Native Code and Dart  */
-
-  Future<ByteData> bufferHandler(ByteData data) async {
-    if(data.isBlank) {
-      print("[FLUTTER] Buffer recieved empty data packet");
-    } else {
-      final Uint8List bytes = data.buffer.asUint8List(
-          data.offsetInBytes, data.lengthInBytes);
-      notifyClient("Flutter received Audio of length: " +
-          bytes.lengthInBytes.toString());
-      //@TODO: Verify audio convertor code
-     // currentNote.audioFile = await audioConvertor().save(bytes, 44100);
-     // addNote();
-    }
-  }
   /*=============================================================================================================================================*/
   /*  Start up spokestack */
   Future<void> initVoiceAssistant() async {
@@ -166,7 +147,7 @@ class ExperimentController extends GetxController {
     }
     } on PlatformException catch (err) {
       print(err.message);
-      notifyClient(err.message);
+      notifyClient(err.message!);
     }
   }
   void sendToEln() async {
@@ -214,7 +195,6 @@ class ExperimentController extends GetxController {
   void _performNotesCommand(String slotValue) async {
     String action = slotValue;
     if (action == 'make') {
-      //await voiceAssistantService.speak("What is your note?");
       activityChannel.invokeMethod("TTS", "What is your note?");
       //@TODO: Handle what is your note
     }
