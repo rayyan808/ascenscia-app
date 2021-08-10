@@ -187,7 +187,7 @@ class ExperimentController extends GetxController {
 
   Future<void> willExitExperiment() async {
     activityChannel.invokeMethod("closeSpokestack", null);
-    print("Spokestack paused.");
+    print("Spokestack closed.");
     if (protocolHaveStarted()) {
       var result = await Get.dialog(ConfirmGoBack());
       if (result == true) {
@@ -202,7 +202,7 @@ class ExperimentController extends GetxController {
   }
 
   void onNoteTap(NoteModel note) async {
-    activityChannel.invokeMethod("pauseSpokestack");
+    activityChannel.invokeMethod("closeSpokestack");
     await Get.toNamed(Routes.NOTE, arguments: note);
     update();
   }

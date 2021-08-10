@@ -106,10 +106,10 @@ class MainActivity: FlutterActivity() {
                 result.success("spokestack_built")
                 spokestack.start();
             } else if (call.method == "startSpokestack") {
+                Log.i(logTag, "[MAIN ACTIVITY] Start Spokestack called. ")
                 spokestack.start();
-                //@TODO: Connect to Flutter Note Recording finished function
             } else if (call.method == "closeSpokestack") {
-                //@TODO: Connect to Flutter Note Recording started function
+                Log.i(logTag, "[MAIN ACTIVITY] Close Spokestack called. ")
                 spokestack?.close();
             } else if (call.method == "TTS") {
                 var transcript = call.arguments;
@@ -222,7 +222,9 @@ class MainActivity: FlutterActivity() {
                         notifyUser("ASR deactivated", null);
                     }
                 }
-                /* This event is thrown by the Azure SDK NOTE FROM DOCS:  Unfortunately, the Azure Speech SDK currently doesn't return confidence values alongside transcripts, so confidence is always set to 1.0.*/
+                /* This event is thrown by the Azure SDK NOTE FROM DOCS:
+                * Unfortunately, the Azure Speech SDK currently doesn't return confidence values
+                * alongside transcripts, so confidence is always set to 1.0.*/
                 SpeechContext.Event.RECOGNIZE -> {
                     //We have recognized the speech
                     notifyUser("Speech Recognized: " + context.transcript, null);
