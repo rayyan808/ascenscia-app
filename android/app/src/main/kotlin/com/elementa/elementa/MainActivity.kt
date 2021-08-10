@@ -26,6 +26,12 @@ import com.microsoft.cognitiveservices.speech.audio.AudioConfig
 import com.microsoft.cognitiveservices.speech.audio.AudioInputStream
 import com.microsoft.cognitiveservices.speech.audio.PushAudioInputStream
 import com.microsoft.cognitiveservices.speech.util.EventHandler
+import com.microsoft.cognitiveservices.speech.AudioDataStream;
+import com.microsoft.cognitiveservices.speech.SpeechConfig as azureSpeechConfig;
+import com.microsoft.cognitiveservices.speech.SpeechSynthesizer;
+import com.microsoft.cognitiveservices.speech.SpeechSynthesisOutputFormat;
+import com.microsoft.cognitiveservices.speech.SpeechSynthesisResult;
+import com.microsoft.cognitiveservices.speech.audio.AudioConfig as azureAudioConfig;
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -114,10 +120,18 @@ class MainActivity: FlutterActivity() {
             } else if (call.method == "TTS") {
                 var transcript = call.arguments;
                 this@MainActivity.runOnUiThread(java.lang.Runnable {
-
                     spokestack.stopPlayback();
-                    spokestack.synthesize(SynthesisRequest.Builder(transcript.toString()).withMode(SynthesisRequest.Mode.TEXT).build());
-
+                    val speechConfig: azureSpeechConfig = azureSpeechConfig.fromSubscription(
+                        "8a490f415de745bd86b0ba8edb8b1e6e",
+                        "westeurope"
+                    )
+                    val audioConfig: azureAudioConfig = AudioConfig.fromDefaultSpeakerOutput()
+                    val synthesizer = SpeechSynthesizer(speechConfig, audioConfig)
+                    synthesizer.SpeakText(transcript.toString())
+//                    spokestack.synthesize(
+//                        SynthesisRequest.Builder(transcript.toString())
+//                            .withMode(SynthesisRequest.Mode.TEXT).build()
+//                    );
                 });
             } else if (call.method == "pauseSpokestack") {
                 Log.i(logTag, "[MAIN ACTIVITY] Pause Spokestack called. ")
@@ -188,6 +202,7 @@ class MainActivity: FlutterActivity() {
                 .setProperty("wake-active-min", 2000)
                 /*============ CUSTOM PIPELINE REF =============*/
                 .withPipelineProfile(ElementaPipeline::class.qualifiedName)
+                .withoutTts()
                 .build()
     }
 
