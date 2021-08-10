@@ -26,6 +26,7 @@ dependencies:
   flutter_swiper: ^1.1.6
   html: ^0.15.0
   http: ^0.13.3
+  page_indicator: ^0.4.1
   audio_cutter:
     path: packages/audio_cutter
   sprintf: ^6.0.0
