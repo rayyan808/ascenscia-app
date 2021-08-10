@@ -7,7 +7,6 @@ import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 
 import 'app/routes/app_pages.dart';
-import 'app/services/voice_assistant_service.dart';
 
 //@todo: Make all services go to elenta server then forward the to the corredt intergation
 void main() async {
@@ -25,5 +24,4 @@ void main() async {
 
   Get.lazyPut(() => NetworkService());
   Get.lazyPut(() => SettingsService());
-  Get.lazyPut(() => VoiceAssistantService());
 }

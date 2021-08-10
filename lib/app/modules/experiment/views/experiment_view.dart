@@ -56,7 +56,7 @@ class ExperimentView extends StatelessWidget {
                       labelColor: UiConstants.secondaryColor,
                       labelStyle: Theme.of(context)
                           .textTheme
-                          .headline1
+                          .headline1!
                           .copyWith(fontSize: 13),
                       indicatorWeight: 5,
                       onTap: (index) {

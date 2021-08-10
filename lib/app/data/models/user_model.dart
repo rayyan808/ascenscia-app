@@ -6,11 +6,11 @@ class UserModel {
   String lastName = "";
 
   UserModel({
-    this.userID,
-    this.username,
-    this.email,
-    this.firstName,
-    this.lastName,
+    required this.userID,
+    required this.username,
+    required this.email,
+    required this.firstName,
+    required this.lastName,
   });
 
   UserModel.fromJson(Map<String, dynamic> json) {

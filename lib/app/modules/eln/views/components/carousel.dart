@@ -2,8 +2,7 @@ import 'package:elementa/app/modules/eln/views/components/carousel_card.dart';
 import 'package:elementa/app/ui_constants.dart';
 import 'package:elementa/app/utilities/hex_color.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_swiper/flutter_swiper.dart';
-
+import 'package:flutter_swiper_null_safety/flutter_swiper_null_safety.dart';
 class Carousel extends StatefulWidget {
   @override
   State<StatefulWidget> createState() {

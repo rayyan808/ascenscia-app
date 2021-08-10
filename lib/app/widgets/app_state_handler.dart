@@ -4,10 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
 
 class AppStateHandler extends StatelessWidget {
-  final Function onRetry;
+  final VoidCallback onRetry;
   final Widget child;
   final LoadingState state;
-  AppStateHandler({this.child, this.state, this.onRetry});
+  AppStateHandler({required this.child, required this.state, required this.onRetry});
   @override
   Widget build(BuildContext context) {
     if (state == LoadingState.waiting) {
@@ -56,7 +56,7 @@ class LoadingStateWidget extends StatelessWidget {
 
 class ErrorrStateWidget extends StatelessWidget {
   final Function() onRetry;
-  ErrorrStateWidget({this.onRetry});
+  ErrorrStateWidget({required this.onRetry});
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -97,7 +97,7 @@ class ErrorrStateWidget extends StatelessWidget {
 
 class EmptyStateWidget extends StatelessWidget {
   final Function() onRetry;
-  EmptyStateWidget({this.onRetry});
+  EmptyStateWidget({required this.onRetry});
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -135,7 +135,7 @@ class EmptyStateWidget extends StatelessWidget {
 
 class NotConnectionStateWidget extends StatelessWidget {
   final Function() onRetry;
-  NotConnectionStateWidget({this.onRetry});
+  NotConnectionStateWidget({required this.onRetry});
   @override
   Widget build(BuildContext context) {
     return Column(

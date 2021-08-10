@@ -23,7 +23,7 @@ class HelpView extends GetView<HelpController> {
           onPressed: () async {
             Get.back();
           },
-        ),
+        ), actions: [],
       ),
       body: GetBuilder<HelpController>(
         builder: (_) => Container(

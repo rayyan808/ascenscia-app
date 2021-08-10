@@ -12,10 +12,10 @@ class ExperimentTab extends StatelessWidget {
   final LoadingState loadingstate;
   final Function() getProtocols;
   ExperimentTab(
-      {this.protocols,
-      this.selectedProtocol,
-      this.loadingstate,
-      this.getProtocols});
+      {required this.protocols,
+      required this.selectedProtocol,
+      required this.loadingstate,
+      required this.getProtocols});
   @override
   Widget build(BuildContext context) {
     return Column(

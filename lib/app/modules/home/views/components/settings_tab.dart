@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 
 class SettingsTab extends StatelessWidget {
   final AuthModel user;
-  const SettingsTab({this.user});
+  const SettingsTab({required this.user});
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -26,7 +26,7 @@ class SettingsTab extends StatelessWidget {
                     width: 130,
                     fit: BoxFit.cover,
                     url:
-                        "https://hips.hearstapps.com/hmg-prod.s3.amazonaws.com/images/ja3-longform-lead-1544370437.jpg?crop=0.752xw:1.00xh;0.125xw,0&resize=640:*",
+                        "https://hips.hearstapps.com/hmg-prod.s3.amazonaws.com/images/ja3-longform-lead-1544370437.jpg?crop=0.752xw:1.00xh;0.125xw,0&resize=640:*", errorWidget: ErrorWidget("Error loading pic"), timeout: Duration(seconds: 5),
                   ),
                 ),
                 SizedBox(

@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 class AdvancedTransition extends StatefulWidget {
   const AdvancedTransition({
     this.color = const Color(0xFFFFE306),
-    this.child,
+    required this.child,
   });
 
   final Color color;
@@ -14,8 +14,8 @@ class AdvancedTransition extends StatefulWidget {
 
 class _AdvancedTransitionState extends State<AdvancedTransition>
     with SingleTickerProviderStateMixin {
-  AnimationController _controller;
-  Animation<Offset> _animation;
+  late AnimationController _controller;
+  late Animation<Offset> _animation;
 
   @override
   void initState() {

@@ -24,7 +24,7 @@ class ElnView extends GetView<ElnController> {
               ),
               Text(
                 "Choose Connection",
-                style: Theme.of(Get.context).textTheme.headline1,
+                style: Theme.of(Get.context!).textTheme.headline1,
               ),
               SizedBox(
                 height: 20,
@@ -41,7 +41,7 @@ class ElnView extends GetView<ElnController> {
                   },
                   child: Text(
                     "Choose".toUpperCase(),
-                    style: Theme.of(Get.context).textTheme.button,
+                    style: Theme.of(Get.context!).textTheme.button,
                   ),
                 ),
               )

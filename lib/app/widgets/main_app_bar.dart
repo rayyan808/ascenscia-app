@@ -5,7 +5,7 @@ class MainAppBAar extends StatelessWidget implements PreferredSizeWidget {
   final Widget title;
   final Widget leading;
   final List<Widget> actions;
-  MainAppBAar({this.title, this.leading, this.actions});
+  MainAppBAar({required this.title, required this.leading, required this.actions});
   @override
   Widget build(BuildContext context) {
     return AppBar(

@@ -113,8 +113,12 @@ class MainActivity: FlutterActivity() {
                 spokestack?.close();
             } else if (call.method == "TTS") {
                 var transcript = call.arguments;
-                spokestack.stopPlayback();
-                spokestack.synthesize(SynthesisRequest.Builder(transcript.toString()).withMode(SynthesisRequest.Mode.TEXT).build());
+                this@MainActivity.runOnUiThread(java.lang.Runnable {
+
+                    spokestack.stopPlayback();
+                    spokestack.synthesize(SynthesisRequest.Builder(transcript.toString()).withMode(SynthesisRequest.Mode.TEXT).build());
+
+                });
             } else if (call.method == "pauseSpokestack") {
                 Log.i(logTag, "[MAIN ACTIVITY] Pause Spokestack called. ")
                 spokestack.pause();

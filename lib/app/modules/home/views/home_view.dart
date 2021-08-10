@@ -16,7 +16,7 @@ class HomeView extends GetView<HomeController> {
         title: Text(
           'Home',
           style: Theme.of(context).textTheme.headline1,
-        ),
+        ), leading: Text("leading"), actions: [],
       ),
       body: Container(
         padding: EdgeInsets.all(0),
@@ -36,7 +36,7 @@ class HomeView extends GetView<HomeController> {
                   labelColor: UiConstants.secondaryColor,
                   labelStyle: Theme.of(context)
                       .textTheme
-                      .headline1
+                      .headline1!
                       .copyWith(fontSize: 13),
                   indicatorWeight: 5,
                   tabs: [

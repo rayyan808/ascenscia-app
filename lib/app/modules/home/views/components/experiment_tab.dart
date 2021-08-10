@@ -12,7 +12,7 @@ class ExperimentTab extends StatelessWidget {
   final ExperimentCollection experimentCollection;
   final Function(ExperimentModel) onTap;
   final LoadingState state;
-  const ExperimentTab({this.experimentCollection, this.onTap, this.state});
+  const ExperimentTab({required this.experimentCollection, required this.onTap, required this.state});
 
   @override
   Widget build(BuildContext context) {
@@ -51,6 +51,7 @@ class ExperimentTab extends StatelessWidget {
           Expanded(
               child: AppStateHandler(
             state: state,
+            onRetry: () {  },
             child: ListView.builder(
                 itemCount: experimentCollection?.data?.length ?? 0,
                 itemBuilder: (context, index) {

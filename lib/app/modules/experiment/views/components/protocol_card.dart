@@ -6,7 +6,7 @@ class ProtocolCard extends StatelessWidget {
   final int index;
   final ProtocolModel protocol;
   final bool isActive;
-  ProtocolCard({this.index, this.protocol, this.isActive});
+  ProtocolCard({required this.index, required this.protocol, required this.isActive});
   @override
   Widget build(BuildContext context) {
     return Padding(
@@ -42,7 +42,7 @@ class ProtocolCard extends StatelessWidget {
                 protocol.description ?? "N/A",
                 style: Theme.of(context)
                     .textTheme
-                    .headline1
+                    .headline1!
                     .copyWith(fontSize: 14),
               ),
             )

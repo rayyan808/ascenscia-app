@@ -11,7 +11,7 @@ class HomeController extends GetxController {
   var settingsService = Get.find<SettingsService>();
   var expiermentApi = Get.find<ExpiermentApi>();
   int selectedIndex = 0;
-  ExperimentCollection experimentCollection;
+  late ExperimentCollection experimentCollection;
   LoadingState loadingState = LoadingState.waiting;
   AuthModel currrentUser() => settingsService.currentUser;
   String filter = "";

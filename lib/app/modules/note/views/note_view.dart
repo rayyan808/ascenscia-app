@@ -11,7 +11,7 @@ class NoteView extends GetView<NoteController> {
   Widget build(BuildContext context) {
     return GetBuilder<NoteController>(
       builder: (noteController) => Scaffold(
-          appBar: MainAppBAar(),
+          appBar: MainAppBAar(actions: [], leading: Text("leading"), title: Text("NoteLOL"),),
           body: SafeArea(
             child: Container(
               padding: EdgeInsets.all(20),
@@ -48,7 +48,7 @@ class NoteView extends GetView<NoteController> {
                           "Play".toUpperCase(),
                           style: Theme.of(context)
                               .textTheme
-                              .button
+                              .button!
                               .copyWith(color: UiConstants.secondaryColor),
                         ),
                       ),
@@ -96,7 +96,7 @@ class NoteView extends GetView<NoteController> {
       return Container(
         width: double.infinity,
         child: NoteCard(
-          note: noteController.note,
+          note: noteController.note, onTap: (NoteModel ) { print("note_view: note tap (flutter uypdate)");  },
         ),
       );
   }

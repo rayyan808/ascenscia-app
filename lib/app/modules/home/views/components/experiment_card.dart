@@ -7,12 +7,12 @@ import 'package:flutter/material.dart';
 class ExperimentCard extends StatelessWidget {
   final ExperimentModel experiment;
   final Function(ExperimentModel) onTap;
-  ExperimentCard({this.experiment, this.onTap});
+  ExperimentCard({required this.experiment, required this.onTap});
   @override
   Widget build(BuildContext context) {
     return InkWell(
       onTap: () {
-        onTap?.call(experiment);
+        onTap.call(experiment);
       },
       child: Container(
         padding: EdgeInsets.only(bottom: 20),
@@ -42,7 +42,7 @@ class ExperimentCard extends StatelessWidget {
                       "${experiment.name}",
                       style: Theme.of(context)
                           .textTheme
-                          .headline1
+                          .headline1!
                           .copyWith(fontSize: 16),
                     ),
                     SizedBox(height: 10),
@@ -71,7 +71,7 @@ class ExperimentCard extends StatelessWidget {
                   height: 100,
                   url:
                       "https://icdn2.digitaltrends.com/image/digitaltrends/scientist-in-lab-coat-experiment-academic-university-test-tubes.jpg",
-                  fit: BoxFit.cover,
+                  fit: BoxFit.cover, timeout: Duration(seconds: 5), errorWidget: ErrorWidget("Error loading pic"),
                 ),
               ),
             )

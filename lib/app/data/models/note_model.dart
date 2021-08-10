@@ -1,18 +1,18 @@
 import 'package:elementa/app/app_enum.dart';
 
 class NoteModel {
-  String description;
-  String audioFile;
-  String id;
+  String description = "intial";
+  String audioFile = "initial";
+  String id = "initial";
   bool isSelected = false;
   bool isStepNote = false;
   int stepNumber = 0;
   String stepDescription = "";
-  NoteModelTranscriptState transcriptState;
-  NoteModelServerState serverState;
+  NoteModelTranscriptState transcriptState = NoteModelTranscriptState.done;
+  NoteModelServerState serverState = NoteModelServerState.unsent;
   NoteModel(
-      {this.audioFile,
-      this.description,
+      {required this.audioFile,
+      required this.description,
       this.stepNumber = 0,
       this.isSelected: false,
       this.isStepNote: false,
@@ -29,12 +29,12 @@ class NoteModel {
     isSelected = json['isSelected'];
     isStepNote = json['isStepNote'];
     stepDescription = json['stepDescription'];
-    transcriptState = json['transcriptState'] != null
+    transcriptState = (json['transcriptState'] != null
         ? NoteModelTranscriptState.values.elementAt(json['transcriptState'])
-        : null;
-    serverState = json['serverState'] != null
+        : null)!;
+    serverState = (json['serverState'] != null
         ? NoteModelServerState.values.elementAt(json['serverState'])
-        : null;
+        : null)!;
     id = json['id'];
   }
 
@@ -46,8 +46,8 @@ class NoteModel {
       "isSelected": isSelected,
       "isStepNote": isStepNote,
       "stepDescription": stepDescription,
-      "transcriptState": transcriptState?.index,
-      "serverState": serverState?.index,
+      "transcriptState": transcriptState.index,
+      "serverState": serverState.index,
       "id": id
     };
   }

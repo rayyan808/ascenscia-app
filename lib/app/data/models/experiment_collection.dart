@@ -12,7 +12,7 @@ class ExperimentCollection {
       this.currentPage: 0,
       this.maxRecords: 0,
       this.totalRecords: 0,
-      this.data});
+      required this.data});
 
   ExperimentCollection.fromJson(Map<String, dynamic> json) {
     recordCount = json['recordCount'] ?? 0;

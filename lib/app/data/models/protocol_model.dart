@@ -2,7 +2,7 @@ class ProtocolModel {
   String description = "";
 
   ProtocolModel({
-    this.description,
+    required this.description,
   });
 
   ProtocolModel.fromJson(Map<String, dynamic> json) {

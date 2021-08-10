@@ -26,7 +26,7 @@ class ConfirmDelete extends StatelessWidget {
                     "Are you sure?",
                     style: Theme.of(context)
                         .textTheme
-                        .headline1
+                        .headline1!
                         .copyWith(color: Colors.white, fontSize: 24),
                   ),
                   SizedBox(

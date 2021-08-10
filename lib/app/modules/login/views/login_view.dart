@@ -15,7 +15,7 @@ class LoginView extends GetView<LoginController> {
         title: Text(
           'Login',
           style: Theme.of(context).textTheme.headline1,
-        ),
+        ), leading: Text("leading?"), actions: [],
       ),
       body: Container(
         padding: EdgeInsets.all(20),
@@ -45,7 +45,7 @@ class LoginView extends GetView<LoginController> {
                       url:
                           "https://www.selectscience.net/images/products/9900_eLabJournal_productimage2021.jpg",
                       height: double.infinity,
-                      width: double.infinity,
+                      width: double.infinity, timeout: Duration(seconds: 5), errorWidget: ErrorWidget("Error loading pic"),
                     ),
                   ),
                   SizedBox(
@@ -79,7 +79,7 @@ class LoginView extends GetView<LoginController> {
                   },
                   child: Text(
                     "Login".toUpperCase(),
-                    style: Theme.of(Get.context).textTheme.button,
+                    style: Theme.of(Get.context!).textTheme.button,
                   ),
                 ),
               )

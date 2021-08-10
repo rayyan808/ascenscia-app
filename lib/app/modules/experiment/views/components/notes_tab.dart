@@ -11,7 +11,7 @@ class NotesTab extends StatelessWidget {
   final Function(NoteModel) onTap;
   final Function() onSendToEln;
   final LoadingState sendToElnState;
-  NotesTab({this.notes, this.onTap, this.onSendToEln, this.sendToElnState});
+  NotesTab({required this.notes, required this.onTap, required this.onSendToEln, required this.sendToElnState});
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -84,7 +84,7 @@ class NotesTab extends StatelessWidget {
         },
         child: Text(
           "SEND TO ELN".toUpperCase(),
-          style: Theme.of(Get.context).textTheme.button,
+          style: Theme.of(Get.context!).textTheme.button,
         ),
       );
     return CircularProgressIndicator(

@@ -22,13 +22,13 @@ class CarouselCard extends StatelessWidget {
                         "https://www.selectscience.net/images/products/9900_eLabJournal_productimage2021.jpg",//@TODO: Add URL for asset
                     fit: BoxFit.cover,
                     height: double.infinity,
-                    width: double.infinity,
+                    width: double.infinity, timeout: Duration(seconds: 5), errorWidget: ErrorWidget("Error loading pic"),
                   ),
                 ),
               ),
               Text(
                 "Elabjournal",
-                style: Theme.of(Get.context).textTheme.headline2,
+                style: Theme.of(Get.context!).textTheme.headline2,
               ),
               SizedBox(
                 height: 10,

@@ -8,12 +8,12 @@ class CachedNetworkImage extends StatelessWidget {
   final Widget errorWidget;
   final Duration timeout;
   const CachedNetworkImage(
-      {this.url,
-      this.fit,
-      this.height,
-      this.width,
-      this.errorWidget,
-      this.timeout});
+      {required this.url,
+      required this.fit,
+      required this.height,
+      required this.width,
+      required this.errorWidget,
+      required this.timeout});
 
   @override
   Widget build(BuildContext context) {

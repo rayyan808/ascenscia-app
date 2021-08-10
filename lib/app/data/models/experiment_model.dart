@@ -4,7 +4,7 @@ class ExperimentModel {
   int experimentID = 0;
   String name = "";
 
-  ExperimentModel({this.studyID, this.projectID, this.experimentID, this.name});
+  ExperimentModel({required this.studyID, required this.projectID, required this.experimentID, required this.name});
 
   ExperimentModel.fromJson(Map<String, dynamic> json) {
     studyID = json['studyID'];

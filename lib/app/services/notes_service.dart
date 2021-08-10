@@ -3,14 +3,11 @@ import 'dart:async';
 import 'package:elementa/app/app_enum.dart';
 import 'package:elementa/app/data/api/notes_api.dart';
 import 'package:elementa/app/data/models/note_model.dart';
-import 'package:elementa/app/services/voice_assistant_service.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:get/get_state_manager/get_state_manager.dart';
 
 class NotesService extends GetxService {
-  VoiceAssistantService voiceAssistantService =
-      Get.put(VoiceAssistantService());
   NotesApi notesApi = Get.put(NotesApi());
   List<NoteModel> notes = [];
   StreamController<NoteModel> controller =

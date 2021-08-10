@@ -7,12 +7,12 @@ import 'package:flutter/material.dart';
 class NoteCard extends StatelessWidget {
   final NoteModel note;
   final Function(NoteModel) onTap;
-  NoteCard({this.note, this.onTap});
+  NoteCard({required this.note, required this.onTap});
   @override
   Widget build(BuildContext context) {
     return InkWell(
       onTap: () {
-        onTap?.call(note);
+        onTap.call(note);
       },
       child: Hero(
         tag: "note-card-${note.id}",
@@ -66,7 +66,7 @@ class NoteCard extends StatelessWidget {
             Text(
               note.description ?? "Not transcribed yet.",
               style:
-                  Theme.of(context).textTheme.headline1.copyWith(fontSize: 16),
+                  Theme.of(context).textTheme.headline1!.copyWith(fontSize: 16),
             ),
             _getOverLay()
           ],
