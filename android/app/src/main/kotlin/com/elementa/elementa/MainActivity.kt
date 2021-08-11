@@ -104,7 +104,7 @@ class MainActivity: FlutterActivity() {
             if (call.method == "iniSpokestack") {
                 spokestack = buildSpokestack();
                 nluManager = spokestack.getNlu();
-                azureConvertor = spokestack.getSpeechPipeline().getConfig();
+                azureConvertor = AzureConvertor(spokestack.getSpeechPipeline().getConfig());
                 //TTSManager = spokestack.getTts();
                 checkMicPermission();
                 if (checkMicPermission()) {
@@ -249,7 +249,7 @@ class MainActivity: FlutterActivity() {
                     //We have recognized the speech
                     notifyUser("Speech Recognized: " + context.transcript, null);
                     playEarcon();
-                    //If we're making a note, save the text to the Note
+                    //If we're making a note, IGNORE the transcription and simply record WAV
                     if (noteState.makingNote) {
                         notifyUser("ASR Result: ${context.transcript}", "Note Recorded");
                         this@MainActivity.runOnUiThread(java.lang.Runnable {
