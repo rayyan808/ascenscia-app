@@ -14,6 +14,7 @@ public class ElementaPipeline : PipelineProfile {
         stages.add("io.spokestack.spokestack.webrtc.VoiceActivityTrigger")
        // stages.add("io.spokestack.spokestack.wakeword.WakewordTrigger")
         stages.add("io.spokestack.spokestack.ActivationTimeout")
+        //stages.add("io.spokestack.spokestack.android.AndroidSpeechRecognizer")
         stages.add("io.spokestack.spokestack.microsoft.AzureSpeechRecognizer")
         stages.add("com.elementa.elementa.NoteProcessor")
         return builder
