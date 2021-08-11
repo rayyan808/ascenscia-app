@@ -11,9 +11,8 @@ import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
 public class AzureConvertor(speechConfig: SpeechConfig)  {
-    private var msConfig: com.microsoft.cognitiveservices.speech.SpeechConfig
+    private var msConfig: com.microsoft.cognitiveservices.speech.SpeechConfig? = null
     private var recognizer: SpeechRecognizer? = null
-    private var audioStream: PushAudioInputStream? = null //@TODO: Replace Audio Stream?
     private var audioConfig: AudioConfig? = null
     private var active = false
     private var locale: String? = null
@@ -33,13 +32,17 @@ public class AzureConvertor(speechConfig: SpeechConfig)  {
     }
     //Asynchronous function
     @Throws(InterruptedException::class, ExecutionException::class)
-    public suspend fun fromFile(speechConfig: SpeechConfig?, audioPath: String): String {
-        val audioConfig: AudioConfig = AudioConfig.fromWavFileInput(audioPath)
-        val recognizer = SpeechRecognizer(speechConfig, audioConfig)
-        val task: Future<SpeechRecognitionResult> = recognizer.recognizeOnceAsync()
-        val result: SpeechRecognitionResult = task.get()
-        System.out.println("AZURE RECOGNIZED: " + result.getText())
-        return result.getText();
+    public suspend fun fromFile(audioPath: String?): String {
+        if(audioPath != null) {
+            val audioConfig: AudioConfig = AudioConfig.fromWavFileInput(audioPath)
+            val recognizer = SpeechRecognizer(msConfig, audioConfig)
+            val task: Future<SpeechRecognitionResult> = recognizer.recognizeOnceAsync()
+            val result: SpeechRecognitionResult = task.get()
+            System.out.println("AZURE RECOGNIZED: " + result.getText())
+            return result.getText();
+        } else {
+            return "something null was provided to fromFile";
+        }
     }
     fun createMsConfig(
             apiKey: String?, region: String?): com.microsoft.cognitiveservices.speech.SpeechConfig? {
