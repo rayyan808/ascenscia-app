@@ -17,9 +17,6 @@ public class AzureConvertor() {
     private var active = false
     private var locale: String? = null
 
-    fun AzureConvertor() {
-        msConfig = createMsConfig(apiKey, region)
-    }
     //Asynchronous function
     @Throws(InterruptedException::class, ExecutionException::class)
     public suspend fun fromFile(audioPath: String?): String {
