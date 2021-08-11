@@ -253,9 +253,7 @@ class MainActivity: FlutterActivity() {
                     if (noteState.makingNote) {
                         notifyUser("ASR Result: ${context.transcript}", "Note Recorded");
                         this@MainActivity.runOnUiThread(java.lang.Runnable {
-                            activityChannel.invokeMethod("notifyClient", "Note Recorded.");
-                            activityChannel.invokeMethod("getNoteText", context.transcript);
-
+                            activityChannel.invokeMethod("notifyClient", "Processing Note");
                         });
                         /* Notify our Note Processor that we need to extract buffer */
                         //noteState.stopRecording = true;
