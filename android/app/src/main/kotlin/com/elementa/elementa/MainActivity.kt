@@ -4,7 +4,7 @@ import com.elementa.elementa.ElementaPipeline
 import com.elementa.elementa.RecordWaveTask
 //@TODO: Seperate elementaPipeline class
 //@TODO: Seperate NoteProcessor class/
-//import kotlinx.coroutines.*
+import kotlinx.coroutines.*
 import io.flutter.plugin.common.BasicMessageChannel
 import io.flutter.plugin.common.BinaryCodec
 import android.Manifest
@@ -158,10 +158,17 @@ class MainActivity: FlutterActivity() {
         checkMicPermission()
         /*============== COMMUNICATION OBERVERS ================*/
         noteState.audioPath.observe(this, Observer { newValue ->
-            launch {
-                Log.i(logTag, "[NOTE OBSERVER] Audio file generated at: " + newValue +
-                        "\n Getting Transcript from Azure");
-                var transcript = azureConvertor.fromFile(newValue);
+            notifyClient("Processing..");
+            var transcript : String = "no transcript recieved";
+            runBlocking {
+                //We want the main thread to halt untill we can obtain the audio from Azure
+                val job = launch {
+                    Log.i(logTag, "[NOTE OBSERVER] Audio file generated at: " + newValue +
+                            "\n Getting Transcript from Azure");
+                    transcript = azureConvertor.fromFile(newValue);
+
+                };
+                job.join(); //Join the thread with main
                 this@MainActivity.runOnUiThread(java.lang.Runnable {
                     activityChannel.invokeMethod("getNoteAudioPath", newValue);
                     activityChannel.invokeMethod("getNoteText", transcript);
