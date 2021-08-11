@@ -104,7 +104,7 @@ class MainActivity: FlutterActivity() {
             if (call.method == "iniSpokestack") {
                 spokestack = buildSpokestack();
                 nluManager = spokestack.getNlu();
-                azureConvertor = AzureConvertor(spokestack.getSpeechPipeline().getConfig());
+                azureConvertor = AzureConvertor();
                 //TTSManager = spokestack.getTts();
                 checkMicPermission();
                 if (checkMicPermission()) {
