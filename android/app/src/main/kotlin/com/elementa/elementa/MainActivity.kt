@@ -1,4 +1,5 @@
 package com.elementa.elementa
+import com.elementa.elementa.AzureConvertor
 import com.elementa.elementa.ElementaPipeline
 import com.elementa.elementa.RecordWaveTask
 //@TODO: Seperate elementaPipeline class
@@ -91,6 +92,7 @@ class MainActivity: FlutterActivity() {
     private val listener: SpokestackAdapter = SpokestackListener()
     /*================== ELEMENTA           ======================*/
     private lateinit var wavConvertor : RecordWaveTask
+    private lateinit var azureConvertor : AzureConvertor
     override fun configureFlutterEngine(@NonNull flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         wavConvertor = RecordWaveTask(this);
@@ -102,6 +104,7 @@ class MainActivity: FlutterActivity() {
             if (call.method == "iniSpokestack") {
                 spokestack = buildSpokestack();
                 nluManager = spokestack.getNlu();
+                azureConvertor = spokestack.getSpeechPipeline().getConfig();
                 //TTSManager = spokestack.getTts();
                 checkMicPermission();
                 if (checkMicPermission()) {
@@ -145,7 +148,6 @@ class MainActivity: FlutterActivity() {
                 result.notImplemented()
             }
         }
-        //You should now be able to run the app on Android.If using the Android Emulator, set the battery level in the Extended Controls panel accessible from the … button in the toolbar.
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -156,19 +158,18 @@ class MainActivity: FlutterActivity() {
         checkMicPermission()
         /*============== COMMUNICATION OBERVERS ================*/
         noteState.audioPath.observe(this, Observer { newValue ->
-            Log.i(logTag, "[NOTE OBSERVER] Audio file generated at: " + newValue);
-
-            this@MainActivity.runOnUiThread(java.lang.Runnable {
-                activityChannel.invokeMethod("getNoteAudioPath",newValue);
-            });
-            this@MainActivity.runOnUiThread(java.lang.Runnable {
-                activityChannel.invokeMethod("finishNote", null);
-            });
+            launch {
+                Log.i(logTag, "[NOTE OBSERVER] Audio file generated at: " + newValue +
+                        "\n Getting Transcript from Azure");
+                var transcript = azureConvertor.fromFile(newValue);
+                this@MainActivity.runOnUiThread(java.lang.Runnable {
+                    activityChannel.invokeMethod("getNoteAudioPath", newValue);
+                    activityChannel.invokeMethod("getNoteText", transcript);
+                    activityChannel.invokeMethod("finishNote", null);
+                });
+            }
         })
 
-        /*  if (checkMicPermission()) {
-            spokestack.start()
-        }*/
     }
 
     private fun buildSpokestack(): Spokestack {
@@ -261,8 +262,6 @@ class MainActivity: FlutterActivity() {
 
                         noteState.makingNote = false;
                         Log.i(logTag,"[Recognize] Making Note = false");
-                        //@TODO: Await noteState change to invoke getNoteAudio
-                        //bufferChannel.invokeMethod("getNoteAudio", noteState.buffer);
                     } else {
                         //We weren't making a note, send this text to our NLU for intent recognizition
                         notifyUser("Sending to NLU", null);
