@@ -131,10 +131,6 @@ class MainActivity: FlutterActivity() {
                     val audioConfig: azureAudioConfig = AudioConfig.fromDefaultSpeakerOutput()
                     val synthesizer = SpeechSynthesizer(speechConfig, audioConfig)
                     synthesizer.SpeakText(transcript.toString())
-//                    spokestack.synthesize(
-//                        SynthesisRequest.Builder(transcript.toString())
-//                            .withMode(SynthesisRequest.Mode.TEXT).build()
-//                    );
                 });
             } else if (call.method == "pauseSpokestack") {
                 Log.i(logTag, "[MAIN ACTIVITY] Pause Spokestack called. ")
@@ -202,11 +198,11 @@ class MainActivity: FlutterActivity() {
                 .setProperty("azure-api-key", "8a490f415de745bd86b0ba8edb8b1e6e")
                 .setProperty("azure-region", "westeurope")
                 .setProperty("locale", "en-US")
-                .setProperty("ans-policy", "aggressive")
-                .setProperty("vad-mode", "very-aggressive")
+                .setProperty("ans-policy", "aggresive")
+                .setProperty("vad-mode", "aggressive")
                 .setProperty("vad-fall-delay", 800)
-                .setProperty("wake-threshold", 0.1)
-                .setProperty("pre-emphasis", 0.97)
+                .setProperty("wake-threshold", 0.5)
+                //.setProperty("pre-emphasis", 0.97)
                 .setProperty("wake-active-min", 2000)
                 /*============ CUSTOM PIPELINE REF =============*/
                 .withPipelineProfile(ElementaPipeline::class.qualifiedName)
@@ -346,7 +342,7 @@ class MainActivity: FlutterActivity() {
         if (!modelsCached()) {
             decompressModels()
         } else {
-            val currentVersionCode = 19424//BuildConfig.VERSION_CODE
+            val currentVersionCode = 19426//BuildConfig.VERSION_CODE
             val prefs = getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
             val savedVersionCode = prefs.getInt(versionKey, nonexistent)
             if (currentVersionCode != savedVersionCode) {
