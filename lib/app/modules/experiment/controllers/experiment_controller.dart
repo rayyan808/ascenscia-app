@@ -216,6 +216,8 @@ class ExperimentController extends GetxController {
     //@TODO: Test Jump
     if(stepValue == null){
       print("[FLUTTER] Recieved UNDEFINED JUMP VALUE");
+      activityChannel.invokeMethod(
+          "TTS", "Did not recognize jump value");
     } else {
       selected_StepNumber = stepValue;
       update();
@@ -241,7 +243,7 @@ class ExperimentController extends GetxController {
   }
 
   /*======= NAVIGATE TO A STEP IN PROTOCOL =============*/
-  void _performNavigateStep(String navigations) {
+  void _performNavigateStep(String navigations) async {
     if (navigations == 'Next') {
       selected_StepNumber++;
       if (selected_StepNumber >= protocols.length) {
@@ -283,7 +285,7 @@ class ExperimentController extends GetxController {
     }*/
     currentNote.isStepNote = wasStepNote;
     currentNote.stepNumber = selected_StepNumber;
-    //activityChannel.invokeMethod("TTS", "Your note was added.");
+    activityChannel.invokeMethod("TTS", "Your note was added.");
     notesService.addNote(currentNote);
     currentNote = new NoteModel(audioFile: "initial", description: "initial");
   }

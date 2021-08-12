@@ -92,7 +92,7 @@ class MainActivity: FlutterActivity() {
     private val listener: SpokestackAdapter = SpokestackListener()
     /*================== AZURE HANDLERS     ======================*/
     private var msConfig: com.microsoft.cognitiveservices.speech.SpeechConfig? = null
-    private var audioConfig: AudioConfig? = null
+    private var audioConfig: azureAudioConfig? = null
     private var synthesizer: com.microsoft.cognitiveservices.speech.SpeechSynthesizer? = null
     private var speechConfig: azureSpeechConfig? = null
     /*================== ELEMENTA           ======================*/
@@ -109,6 +109,7 @@ class MainActivity: FlutterActivity() {
             // Note: this method is invoked on the main thread.
             call, result ->
             if (call.method == "iniSpokestack") {
+                Log.i(logTag, "[MAIN ACTIVITY] Start Spokestack called. ")
                 spokestack = buildSpokestack();
                 nluManager = spokestack.getNlu();
                 azureConvertor = AzureConvertor();
@@ -129,8 +130,18 @@ class MainActivity: FlutterActivity() {
                 spokestack?.close();
             } else if (call.method == "TTS") {
                 var transcript = call.arguments;
+                Log.i(logTag,"[MAIN ACTIVITY] TTS Called on: ");
+                Log.i(logTag,"[MAIN ACTIVITY] TTS Called on: " + transcript?.toString());
+                spokestack.close();
+                runBlocking {
+                    launch {
+
+                        synthesizer?.SpeakText(transcript?.toString());
+                    }
+                }
+                spokestack.start();
                 this@MainActivity.runOnUiThread(java.lang.Runnable {
-                    synthesizer?.SpeakTextAsync(transcript.toString());
+                    synthesizer?.SpeakText("HELLO");
                 });
             } else if (call.method == "pauseSpokestack") {
                 Log.i(logTag, "[MAIN ACTIVITY] Pause Spokestack called. ")
@@ -154,9 +165,8 @@ class MainActivity: FlutterActivity() {
                 "westeurope"
         )
         noteState.buffer.setValue(ByteBuffer.allocateDirect(8092));
-        audioConfig = AudioConfig.fromDefaultSpeakerOutput()
-        synthesizer = SpeechSynthesizer(speechConfig, audioConfig)
-        spokestack = buildSpokestack()
+        synthesizer = SpeechSynthesizer(speechConfig)
+        synthesizer?.SpeakText("HELLO");
         checkMicPermission()
         /*============== COMMUNICATION OBERVERS ================*/
         noteState.audioPath.observe(this, Observer { newValue ->
