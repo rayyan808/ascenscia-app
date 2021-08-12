@@ -185,7 +185,7 @@ class ExperimentController extends GetxController {
   void onNoteTap(NoteModel note) async {
     activityChannel.invokeMethod("closeSpokestack");
     await Get.toNamed(Routes.NOTE, arguments: note);
-    update();
+    update(); //@TODO: what does this update function do?
   }
   /* Experiment View toggles the selected experiment*/
   void changeTab(int index) {
@@ -318,11 +318,11 @@ class ExperimentController extends GetxController {
 
   void loadExperiment() {
     GetStorage box = GetStorage();
-    Map<String, dynamic> expirement = box.read(
+    Map<String, dynamic>? experiment = box.read(
         "${AppConstants.expirementStorage}-${experimentModel.experimentID}");
-    if (expirement != null) {
-      selected_StepNumber = expirement["selectedProtcol"];
-      notesService.notes = (expirement["notes"] as List)
+    if (experiment != null) {
+      selected_StepNumber = experiment["selectedProtcol"];
+      notesService.notes = (experiment["notes"] as List)
           .map((e) => NoteModel.fromJson(e))
           .toList();
     }
