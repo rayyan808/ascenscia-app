@@ -212,12 +212,13 @@ class ExperimentController extends GetxController {
       //@TODO: Handle what is your step note
     }
   /*================ PERFORM JUMP TO STEP ===================*/
-  void _performJump(int stepValue){
+  void _performJump(int stepValue) async{
     //@TODO: Test Jump
     if(stepValue == null){
       print("[FLUTTER] Recieved UNDEFINED JUMP VALUE");
     } else {
       selected_StepNumber = stepValue;
+      update();
       activityChannel.invokeMethod(
           "TTS", "You jumped to Step: " + stepValue.toString());
     }
