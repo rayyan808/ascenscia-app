@@ -90,14 +90,21 @@ class MainActivity: FlutterActivity() {
 
     /*================== SPOKESTACK HANDLERS =====================*/
     private val listener: SpokestackAdapter = SpokestackListener()
+    /*================== AZURE HANDLERS     ======================*/
+    private var msConfig: com.microsoft.cognitiveservices.speech.SpeechConfig? = null
+    private var audioConfig: AudioConfig? = null
+    private var synthesizer: com.microsoft.cognitiveservices.speech.SpeechSynthesizer? = null
+    private var speechConfig: azureSpeechConfig? = null
     /*================== ELEMENTA           ======================*/
     private lateinit var wavConvertor : RecordWaveTask
     private lateinit var azureConvertor : AzureConvertor
     override fun configureFlutterEngine(@NonNull flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        /*================= INITIALIZATION ===============*/
         wavConvertor = RecordWaveTask(this);
         activityChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, ACTIVITY_CHANNEL);
         bufferChannel = BasicMessageChannel(flutterEngine.dartExecutor.binaryMessenger, BUFFER_CHANNEL, BinaryCodec.INSTANCE)
+        /*=============== API CHANNELS ===================*/
         activityChannel.setMethodCallHandler {
             // Note: this method is invoked on the main thread.
             call, result ->
@@ -123,14 +130,7 @@ class MainActivity: FlutterActivity() {
             } else if (call.method == "TTS") {
                 var transcript = call.arguments;
                 this@MainActivity.runOnUiThread(java.lang.Runnable {
-                    spokestack.stopPlayback();
-                    val speechConfig: azureSpeechConfig = azureSpeechConfig.fromSubscription(
-                        "8a490f415de745bd86b0ba8edb8b1e6e",
-                        "westeurope"
-                    )
-                    val audioConfig: azureAudioConfig = AudioConfig.fromDefaultSpeakerOutput()
-                    val synthesizer = SpeechSynthesizer(speechConfig, audioConfig)
-                    synthesizer.SpeakText(transcript.toString())
+                    synthesizer?.SpeakTextAsync(transcript.toString());
                 });
             } else if (call.method == "pauseSpokestack") {
                 Log.i(logTag, "[MAIN ACTIVITY] Pause Spokestack called. ")
@@ -148,8 +148,14 @@ class MainActivity: FlutterActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // Spokestack setup
+        /*============ MAIN INITILIAZATION ===============*/
+        speechConfig = azureSpeechConfig.fromSubscription(
+                "8a490f415de745bd86b0ba8edb8b1e6e",
+                "westeurope"
+        )
         noteState.buffer.setValue(ByteBuffer.allocateDirect(8092));
+        audioConfig = AudioConfig.fromDefaultSpeakerOutput()
+        synthesizer = SpeechSynthesizer(speechConfig, audioConfig)
         spokestack = buildSpokestack()
         checkMicPermission()
         /*============== COMMUNICATION OBERVERS ================*/
@@ -198,15 +204,15 @@ class MainActivity: FlutterActivity() {
                 .setProperty("azure-api-key", "8a490f415de745bd86b0ba8edb8b1e6e")
                 .setProperty("azure-region", "westeurope")
                 .setProperty("locale", "en-US")
-                .setProperty("ans-policy", "aggresive")
+                .setProperty("ans-policy", "aggressive")
                 .setProperty("vad-mode", "aggressive")
                 .setProperty("vad-fall-delay", 800)
                 .setProperty("wake-threshold", 0.5)
                 //.setProperty("pre-emphasis", 0.97)
                 .setProperty("wake-active-min", 2000)
+                .withoutTts()
                 /*============ CUSTOM PIPELINE REF =============*/
                 .withPipelineProfile(ElementaPipeline::class.qualifiedName)
-                .withoutTts()
                 .build()
     }
 
