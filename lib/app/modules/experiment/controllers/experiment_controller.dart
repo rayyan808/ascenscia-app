@@ -29,7 +29,7 @@ class ExperimentController extends GetxController {
   FlutterSoundRecorder _myRecorder = FlutterSoundRecorder();
   bool available = false;
   late StreamSubscription<NoteModel> notesServiceStream;
-
+  bool spokestackState = false;
   late String targetAudioFilePath;
   List<NoteModel> get notes => notesService.notes;
   late NoteModel currentNote = new NoteModel(audioFile: "initial", description: "initial");
@@ -59,6 +59,7 @@ class ExperimentController extends GetxController {
   @override
   void onClose() {
     activityChannel.invokeMethod("closeSpokestack");
+    spokestackState = false;
     notesServiceStream.cancel();
     super.onClose();
   }
@@ -138,11 +139,13 @@ class ExperimentController extends GetxController {
       final String result = await activityChannel.invokeMethod('iniSpokestack');
       if(result == "spokestack_built"){
         print("[DEBUG]: Spokestack was built successfuly.");
+        spokestackState = true;
       await Future.delayed(Duration(seconds: 1));
       notifyClient("Spokestack activated.");
       } else {
 
         print("[BUILD-ERROR]: Spokestack build response was not successful");
+        spokestackState = false;
         await Future.delayed(Duration(seconds: 1));
         notifyClient("Invalid spokestack response.");
     }
@@ -183,13 +186,19 @@ class ExperimentController extends GetxController {
   }
 
   void onNoteTap(NoteModel note) async {
-    activityChannel.invokeMethod("closeSpokestack");
     await Get.toNamed(Routes.NOTE, arguments: note);
     update(); //@TODO: what does this update function do?
   }
-  /* Experiment View toggles the selected experiment*/
+  /* Experiment View toggles the selected experiment
+  * Index 0 => Experiment
+  * Index 1 => Notes */
   void changeTab(int index) {
     selectedIndex = index;
+    if(selectedIndex == 0 && spokestackState == false){
+        activityChannel.invokeMethod("startSpokestack", null);
+    } else if(selectedIndex == 1 && spokestackState == true){
+      activityChannel.invokeMethod("closeSpokestack", null);
+    }
     update();
   }
   /*========== */
