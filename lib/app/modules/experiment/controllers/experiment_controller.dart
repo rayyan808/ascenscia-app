@@ -241,54 +241,56 @@ class ExperimentController extends GetxController {
   }
   // This is for the invokeProtocol intent (so basically starting the experiment)
   Future<String> _performProtocolCommand(String slotValue) async {
+    var returnVal = "error in perform protocol";
     if (slotValue == 'start') {
       selected_StepNumber = 0;
       if(protocols.isNotEmpty) {
         update();
-        return protocols[selected_StepNumber].description.toString();
+        returnVal = protocols[selected_StepNumber].description.toString();
       } else {
         notifyClient("There are no protocols.");
-        return "There are no protocols";
+        returnVal =  "There are no protocols";
       }
     } else if(slotValue == 'stop'){
       notifyClient("Stop Protocol not implemented.");
-      return "Stop not implemented";
+      returnVal =  "Stop not implemented";
       //@TODO: Implement Stop Protocol
     }
-    return "error in perform protocol command";
+    return returnVal;
   }
 
   /*======= NAVIGATE TO A STEP IN PROTOCOL =============*/
   Future<String> _performNavigateStep(String navigations) async {
+    var returnVal = "error in navigation step";
     if (navigations == 'Next') {
       selected_StepNumber++;
       if (selected_StepNumber >= protocols.length) {
         selected_StepNumber = protocols.length - 1;
         update();
-        return "No more steps.";
+        returnVal =  "No more steps.";
       }
 
       update();
       if (protocols[selected_StepNumber].description != null)
         //voiceAssistantService.speak(protocols[selected_StepNumber].description);
-      return protocols[selected_StepNumber].description.toString();
+      returnVal =  protocols[selected_StepNumber].description.toString();
     }
     if (navigations == 'Previous') {
       selected_StepNumber--;
       update();
       if (selected_StepNumber < -1) {
         selected_StepNumber = -1;
-        return "No protocol selected.";
+        returnVal =  "No protocol selected.";
       } else {
         if (protocols[selected_StepNumber].description != null)
-          return protocols[selected_StepNumber].description.toString();
+          returnVal = protocols[selected_StepNumber].description.toString();
       }
     }
     if (navigations == 'Repeat') {
       if (protocols[selected_StepNumber].description != null)
-        return protocols[selected_StepNumber].description.toString();
+        returnVal = protocols[selected_StepNumber].description.toString();
     }
-    return "error in perform navigate step";
+    return returnVal;
   }
 
   /* Append the current note into list of notes */
