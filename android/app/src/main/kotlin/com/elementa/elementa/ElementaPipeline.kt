@@ -8,18 +8,17 @@ public class ElementaPipeline : PipelineProfile {
 
     override fun apply(builder: SpeechPipeline.Builder): SpeechPipeline.Builder {
         val stages = arrayListOf<String>()
-        stages.add("io.spokestack.spokestack.webrtc.AutomaticGainControl")
-        stages.add("io.spokestack.spokestack.webrtc.AcousticNoiseSuppressor")
+        //stages.add("io.spokestack.spokestack.webrtc.AutomaticGainControl")
+        //stages.add("io.spokestack.spokestack.webrtc.AcousticNoiseSuppressor")
         stages.add("io.spokestack.spokestack.webrtc.VoiceActivityDetector")
-        stages.add("io.spokestack.spokestack.webrtc.VoiceActivityTrigger")
-        //stages.add("io.spokestack.spokestack.wakeword.WakewordTrigger")
+        //stages.add("io.spokestack.spokestack.webrtc.VoiceActivityTrigger")
+        stages.add("io.spokestack.spokestack.wakeword.WakewordTrigger")
         stages.add("io.spokestack.spokestack.ActivationTimeout")
         stages.add("io.spokestack.spokestack.asr.SpokestackCloudRecognizer")
         //stages.add("io.spokestack.spokestack.microsoft.AzureSpeechRecognizer")
         stages.add("com.elementa.elementa.NoteProcessor")
         return builder
                 .setInputClass("io.spokestack.spokestack.android.MicrophoneInput")
-
                 .setStageClasses(stages)
     }
 }
