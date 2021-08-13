@@ -132,17 +132,18 @@ class MainActivity: FlutterActivity() {
                 var transcript = call.arguments;
                 Log.i(logTag,"[MAIN ACTIVITY] TTS Called on: ");
                 Log.i(logTag,"[MAIN ACTIVITY] TTS Called on: " + transcript?.toString());
-                spokestack.close();
-                runBlocking {
-                    launch {
 
+                runBlocking {
+                    spokestack.close();
+                    Log.i(logTag,"[${Thread.currentThread().name}] Flushing spokestack resources");
+                    val job = launch {
+                        Log.i(logTag,"[${Thread.currentThread().name}] Performing Synthesis ");
                         synthesizer?.SpeakText(transcript?.toString());
-                    }
+                    };
+                    job.join();
+                    Log.i(logTag,"[${Thread.currentThread().name}] Obtaining spokestack resources");
+                    spokestack.start();
                 }
-                spokestack.start();
-                this@MainActivity.runOnUiThread(java.lang.Runnable {
-                    synthesizer?.SpeakText("HELLO");
-                });
             } else if (call.method == "pauseSpokestack") {
                 Log.i(logTag, "[MAIN ACTIVITY] Pause Spokestack called. ")
                 spokestack.pause();
