@@ -196,8 +196,10 @@ class ExperimentController extends GetxController {
     selectedIndex = index;
     if(selectedIndex == 0 && spokestackState == false){
         activityChannel.invokeMethod("startSpokestack", null);
+        spokestackState = true;
     } else if(selectedIndex == 1 && spokestackState == true){
       activityChannel.invokeMethod("closeSpokestack", null);
+      spokestackState = false;
     }
     update();
   }
