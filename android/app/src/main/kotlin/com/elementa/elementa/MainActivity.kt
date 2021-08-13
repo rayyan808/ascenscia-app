@@ -58,6 +58,7 @@ import java.nio.ByteOrder
 import java.util.*
 import kotlin.math.log
 
+
 private const val PREF_NAME = "AppPrefs"
 private const val versionKey = "versionCode"
 private const val ACTIVITY_CHANNEL = "elementa.api/spokestack"
@@ -134,6 +135,7 @@ class MainActivity: FlutterActivity() {
                 Log.i(logTag,"[MAIN ACTIVITY] TTS Called on: " + transcript?.toString());
 
                 runBlocking {
+                    spokestack.deactivate();
                     spokestack.close();
                     Log.i(logTag,"[${Thread.currentThread().name}] Flushing spokestack resources");
                     val job = launch {
@@ -262,9 +264,6 @@ class MainActivity: FlutterActivity() {
                         notifyUser("ASR deactivated", null);
                     }
                 }
-                /* This event is thrown by the Azure SDK NOTE FROM DOCS:
-                * Unfortunately, the Azure Speech SDK currently doesn't return confidence values
-                * alongside transcripts, so confidence is always set to 1.0.*/
                 SpeechContext.Event.RECOGNIZE -> {
                     //We have recognized the speech
                     notifyUser("Speech Recognized: " + context.transcript, null);
@@ -275,9 +274,6 @@ class MainActivity: FlutterActivity() {
                         this@MainActivity.runOnUiThread(java.lang.Runnable {
                             activityChannel.invokeMethod("notifyClient", "Processing Note");
                         });
-                        /* Notify our Note Processor that we need to extract buffer */
-                        //noteState.stopRecording = true;
-
                         noteState.makingNote = false;
                         Log.i(logTag,"[Recognize] Making Note = false");
                     } else {
@@ -290,7 +286,9 @@ class MainActivity: FlutterActivity() {
                     //We have text spoken until timeout
                 }
 
-                SpeechContext.Event.ERROR -> { notifyUser("ASR Error: ${context.error}", "ASR Error") }
+                SpeechContext.Event.ERROR -> {
+                    notifyUser("ASR Error: ${context.error}", null)
+                }
 
                 SpeechContext.Event.TRACE -> {  }
                 //SpeechContext.Event.PARTIAL_RECOGNIZE -> Log.i(logTag,"partial ASR result: ${context.transcript}")
