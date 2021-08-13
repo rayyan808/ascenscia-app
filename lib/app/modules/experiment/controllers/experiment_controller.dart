@@ -224,7 +224,6 @@ class ExperimentController extends GetxController {
     }
   /*================ PERFORM JUMP TO STEP ===================*/
   void _performJump(int stepValue) async{
-    //@TODO: Test Jump
     if(stepValue == null){
       print("[FLUTTER] Recieved UNDEFINED JUMP VALUE");
       activityChannel.invokeMethod(
@@ -241,7 +240,6 @@ class ExperimentController extends GetxController {
     if (slotValue == 'Start') {
       selected_StepNumber = 0;
       if(protocols.isNotEmpty) {
-        //voiceAssistantService.speak(protocols[selected_StepNumber].description);
         activityChannel.invokeMethod("TTS", protocols[selected_StepNumber].description);
         update();
       } else {
@@ -278,13 +276,11 @@ class ExperimentController extends GetxController {
         activityChannel.invokeMethod("TTS", "No protocol selected.");
       } else {
         if (protocols[selected_StepNumber].description != null)
-          //voiceAssistantService.speak(protocols[selected_StepNumber].description);
           activityChannel.invokeMethod("TTS",protocols[selected_StepNumber].description );
       }
     }
     if (navigations == 'Repeat') {
       if (protocols[selected_StepNumber].description != null)
-        //voiceAssistantService.speak(protocols[selected_StepNumber].description);
         activityChannel.invokeMethod("TTS",protocols[selected_StepNumber].description );
     }
   }
@@ -298,20 +294,9 @@ class ExperimentController extends GetxController {
     currentNote.stepNumber = selected_StepNumber;
     activityChannel.invokeMethod("TTS", "Your note was added.");
     notesService.addNote(currentNote);
+    update();
     currentNote = new NoteModel(audioFile: "initial", description: "initial");
   }
-  String _getRandomSenctenceForConfrimation() {
-    int maxNumber = AppConstants.sentences.length - 1;
-    var index = (new Random()).nextInt(maxNumber);
-    return AppConstants.sentences.elementAt(index);
-  }
-
-  String _getDeniedSencetnce() {
-    int maxNumber = AppConstants.didntUnderstnadsentences.length - 1;
-    var index = (new Random()).nextInt(maxNumber);
-    return AppConstants.didntUnderstnadsentences.elementAt(index);
-  }
-
   bool protocolHaveStarted() {
     if ((notes?.length ?? 0) > 0 || selected_StepNumber != -1) {
       return true;
