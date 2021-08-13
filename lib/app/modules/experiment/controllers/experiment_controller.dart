@@ -195,9 +195,11 @@ class ExperimentController extends GetxController {
   void changeTab(int index) {
     selectedIndex = index;
     if(selectedIndex == 0 && spokestackState == false){
+        notifyClient("Entering Speech Region");
         activityChannel.invokeMethod("startSpokestack", null);
         spokestackState = true;
     } else if(selectedIndex == 1 && spokestackState == true){
+      notifyClient("Entering Non-Speech Region");
       activityChannel.invokeMethod("closeSpokestack", null);
       spokestackState = false;
     }
