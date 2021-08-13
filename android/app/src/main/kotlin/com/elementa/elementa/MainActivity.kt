@@ -174,7 +174,7 @@ class MainActivity: FlutterActivity() {
         synthesizer = SpeechSynthesizer(speechConfig)
         synthesizer?.SpeakText("HELLO");
         checkMicPermission()
-        /*============== COMMUNICATION OBERVERS ================*/
+        /*============== COMMUNICATION OBSERVERS ================*/
         noteState.audioPath.observe(this, Observer { newValue ->
             notifyClient("Processing..");
             var transcript : String = "no transcript recieved";
@@ -251,7 +251,7 @@ class MainActivity: FlutterActivity() {
                 .setProperty("azure-api-key", "8a490f415de745bd86b0ba8edb8b1e6e")
                 .setProperty("azure-region", "westeurope")
                 .setProperty("locale", "en-US")
-                .setProperty("ans-policy", "aggressive")
+                //.setProperty("ans-policy", "aggressive")
                 .setProperty("vad-mode", "aggressive")
                 .setProperty("vad-fall-delay", 800)
                 .setProperty("wake-threshold", 0.5)
