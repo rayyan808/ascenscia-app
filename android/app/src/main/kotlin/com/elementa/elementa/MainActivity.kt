@@ -59,6 +59,9 @@ import java.util.*
 import kotlin.math.log
 
 
+
+
+
 private const val PREF_NAME = "AppPrefs"
 private const val versionKey = "versionCode"
 private const val ACTIVITY_CHANNEL = "elementa.api/spokestack"
@@ -132,7 +135,7 @@ class MainActivity: FlutterActivity() {
             } else if (call.method == "TTS") {
                 var transcript = call.arguments;
                 Log.i(logTag,"[MAIN ACTIVITY] TTS Called on: ");
-                Log.i(logTag,"[MAIN ACTIVITY] TTS Called on: " + transcript?.toString());
+                Log.i(logTag,"[MAIN ACTIVITY] TTS Called on: " + transcript.toString());
 
                 runBlocking {
                     spokestack.deactivate();
@@ -187,13 +190,44 @@ class MainActivity: FlutterActivity() {
                 this@MainActivity.runOnUiThread(java.lang.Runnable {
                     activityChannel.invokeMethod("getNoteAudioPath", newValue);
                     activityChannel.invokeMethod("getNoteText", transcript);
-                    activityChannel.invokeMethod("finishNote", null);
+                    activityChannel.invokeMethod("finishNote", null, object : MethodChannel.Result {
+
+                        override fun success(o: Any?) {
+                            if(o is String){
+                                speakTTS(o);
+                            } else {
+                                Log.i(logTag,"[Channel Callback] Return value wasn't a string. ");
+                            }
+                        }
+
+
+                        override fun error(s: String, s1: String?, o2: Any?) {
+                            Log.i(logTag,"[Channel Callback ERROR] " + s);
+                        }
+                        override fun notImplemented() {
+                            Log.i(logTag,"[Channel Callback] Function isn't implemented");
+                        }
+                    });
+
                 });
             }
         })
 
     }
-
+    public fun speakTTS(s : String){
+        runBlocking {
+            spokestack.deactivate();
+            spokestack.close();
+            Log.i(logTag,"[${Thread.currentThread().name}] Flushing spokestack resources");
+            val job = launch {
+                Log.i(logTag,"[${Thread.currentThread().name}] Performing Synthesis ");
+                synthesizer?.SpeakText(s);
+            };
+            job.join();
+            Log.i(logTag,"[${Thread.currentThread().name}] Obtaining spokestack resources");
+            spokestack.start();
+        }
+    }
     private fun buildSpokestack(): Spokestack {
         checkForModels()
         return Spokestack.Builder()
@@ -306,7 +340,9 @@ class MainActivity: FlutterActivity() {
         fun callClassify(utterance: String) {
             val asyncResult = nluManager?.classify(utterance)
             asyncResult?.registerCallback(object : Callback<NLUResult> {
-                override fun call(nluResult: NLUResult) {
+
+
+                    override fun call(nluResult: NLUResult) {
                     val result = nluResult;
                     this@MainActivity.runOnUiThread(java.lang.Runnable {
                         Log.i(logTag, "NLU classification: ${result.intent}")
@@ -322,25 +358,69 @@ class MainActivity: FlutterActivity() {
                             noteState.startRecording = true;
                         } else if (result.intent == "invokeProtocol") {
                             Log.i(logTag, "[DEBUG] Invoking Protocol through activityChannel:" + result.slots["invoke"]?.getValue());
-                            this@MainActivity.runOnUiThread(java.lang.Runnable {
-                                activityChannel.invokeMethod("invokeProtocol", result.slots["invoke"]?.getValue());
-                            })
+                                activityChannel.invokeMethod("invokeProtocol", result.slots["invoke"]?.getValue(), object : MethodChannel.Result {
+
+                                    override fun success(o: Any?) {
+                                        if (o is String) {
+                                            speakTTS(o);
+                                        } else {
+                                            Log.i(logTag, "[Channel Callback] Return value wasn't a string. ");
+                                        }
+                                    }
+
+
+                                    override fun error(s: String, s1: String?, o2: Any?) {
+                                        Log.i(logTag, "[Channel Callback ERROR] " + s);
+                                    }
+
+                                    override fun notImplemented() {
+                                        Log.i(logTag, "[Channel Callback] Function isn't implemented");
+                                    }
+                                });
                         } else if (result.intent == "makeAStepNote") {
                             //@TODO: Connect Step Note to API
                         } else if (result.intent == "steps") {
                             //@TODO: Connect steps, add navigation slot handling
-                            this@MainActivity.runOnUiThread(java.lang.Runnable {
-                                activityChannel.invokeMethod("steps", result.slots["navigations"]?.getValue());
-                            })
-                        } else if (result.intent == "jump") {
-                            //@TODO: Implement jump infrastructure, add StepNr slot handling
-                            this@MainActivity.runOnUiThread(java.lang.Runnable {
-                                activityChannel.invokeMethod("jump", result.slots["StepNr"]?.getValue());
-                            })
-                        }
-                    });
-                }
+                                activityChannel.invokeMethod("steps", result.slots["navigations"]?.getValue(), object : MethodChannel.Result {
 
+                                    override fun success(o: Any?) {
+                                        if (o is String) {
+                                            speakTTS(o);
+                                        } else {
+                                            Log.i(logTag, "[Channel Callback] Return value wasn't a string. ");
+                                        }
+                                    }
+
+
+                                    override fun error(s: String, s1: String?, o2: Any?) {
+                                        Log.i(logTag, "[Channel Callback ERROR] " + s);
+                                    }
+
+                                    override fun notImplemented() {
+                                        Log.i(logTag, "[Channel Callback] Function isn't implemented");
+                                    }
+                                });
+                        } else if (result.intent == "jump") {
+                            activityChannel.invokeMethod("jump", result.slots["StepNr"]?.getValue(), object : MethodChannel.Result {
+
+                                override fun success(o: Any?) {
+                                    if (o is String) {
+                                        speakTTS(o);
+                                    } else {
+                                        Log.i(logTag, "[Channel Callback] Return value wasn't a string. ");
+                                    }
+                                }
+                                override fun error(s: String, s1: String?, o2: Any?) {
+                                    Log.i(logTag, "[Channel Callback ERROR] " + s);
+                                }
+                                override fun notImplemented() {
+                                    Log.i(logTag, "[Channel Callback] Function isn't implemented");
+                                }
+                            });
+
+                        }
+                    }); //End of UI Thread
+                         } //End of Classify
                 override fun onError(err: Throwable) {
                     Log.i(logTag, "[ERROR] NLU: " + err);
                 }

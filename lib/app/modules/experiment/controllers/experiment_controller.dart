@@ -63,7 +63,14 @@ class ExperimentController extends GetxController {
     notesServiceStream.cancel();
     super.onClose();
   }
-
+  void speakTTS(String s) async
+  {
+    try {
+      activityChannel.invokeMethod("TTS", s);
+    } on PlatformException catch (e) {
+      print("[TTS] ERROR INVOKING TTS CHANNEL: "+ e.message.toString());
+    }
+  }
   void notifyClient(String s) async
   {
     await Future.delayed(Duration(seconds: 1));
@@ -96,32 +103,31 @@ class ExperimentController extends GetxController {
         currentNote.description = data;
         break;
       case "notifyClient":
-        notifyClient(methodCall.arguments);
+        notifyClient(methodCall.arguments.toString());
         break;
       case "invokeProtocol":
-        notifyClient("Protocol: " + methodCall.arguments);
+        notifyClient("Protocol: " + methodCall.arguments.toString());
         print("[FLUTTER] invokeProtocol called with argument: " + methodCall.arguments);
-        _performProtocolCommand(methodCall.arguments);
-        break;
+        return _performProtocolCommand(methodCall.arguments.toString()); //@TODO: We return a string for TTS to play on success
+
       case "getNoteAudioPath":
         print("[FLUTTER] Audio Path given by Native: " + methodCall.arguments);
         currentNote.audioFile = methodCall.arguments;
         break;
       case "finishNote":
         print("Writing Note with text: " + currentNote.description + "and file path: " + currentNote.audioFile);
-        addNote();
+        return addNote();
         //startRecording();
-        break;
+
       case "makeAStepNote":
         //@TODO: Connect makeAStepNote Flutter
         //_performMakeAStepNote();
         break;
       case "jump":
-        _performJump(methodCall.arguments);
-        break;
+       return  _performJump(methodCall.arguments);
       case "steps":
         print("[FLUTTER] This function fires the step case");
-        _performNavigateStep(methodCall.arguments);
+        return _performNavigateStep(methodCall.arguments);
         break;
       case "fallback":
         //@TODO: Implement fallback Flutter
@@ -170,7 +176,7 @@ class ExperimentController extends GetxController {
   }
 
   Future<void> willExitExperiment() async {
-    activityChannel.invokeMethod("closeSpokestack", null);
+    await activityChannel.invokeMethod("closeSpokestack", null);
     print("Spokestack closed.");
     if (protocolHaveStarted()) {
       var result = await Get.dialog(ConfirmGoBack());
@@ -209,98 +215,96 @@ class ExperimentController extends GetxController {
   void _performNotesCommand(String slotValue) async {
     String action = slotValue;
     if (action == 'make') {
-      activityChannel.invokeMethod("TTS", "What is your note?");
+      speakTTS("What is your note?");
       //@TODO: Handle what is your note
     }
   }
   /*============== MAKE A STEP NOTE ================*/
   void _performMakeAStepNote() {
       if (selected_StepNumber < 0) {
-        activityChannel.invokeMethod("TTS",
-            "You can't make a step note until you start the protocol.");
+        speakTTS("You can't make a step note until you start the protocol.");
         return;
       }
       wasStepNote = true;
-      activityChannel.invokeMethod("TTS", "What is your step note?");
+      speakTTS("What is your step note?");
       //@TODO: Handle what is your step note
     }
   /*================ PERFORM JUMP TO STEP ===================*/
-  void _performJump(int stepValue) async{
+  Future<String> _performJump(int stepValue) async{
     if(stepValue == null){
       print("[FLUTTER] Recieved UNDEFINED JUMP VALUE");
-      activityChannel.invokeMethod(
-          "TTS", "Did not recognize jump value");
     } else {
       selected_StepNumber = stepValue;
       update();
-      activityChannel.invokeMethod(
-          "TTS", "You jumped to Step: " + stepValue.toString());
     }
+    return "You jumped to " + stepValue.toString();
   }
   // This is for the invokeProtocol intent (so basically starting the experiment)
-  void _performProtocolCommand(String slotValue) async {
-    if (slotValue == 'Start') {
+  Future<String> _performProtocolCommand(String slotValue) async {
+    if (slotValue == 'start') {
       selected_StepNumber = 0;
       if(protocols.isNotEmpty) {
-        activityChannel.invokeMethod("TTS", protocols[selected_StepNumber].description);
         update();
+        return protocols[selected_StepNumber].description.toString();
       } else {
         notifyClient("There are no protocols.");
+        return "There are no protocols";
       }
-    } else if(slotValue == 'Stop'){
+    } else if(slotValue == 'stop'){
       notifyClient("Stop Protocol not implemented.");
+      return "Stop not implemented";
       //@TODO: Implement Stop Protocol
     }
+    return "error in perform protocol command";
   }
 
   /*======= NAVIGATE TO A STEP IN PROTOCOL =============*/
-  void _performNavigateStep(String navigations) async {
+  Future<String> _performNavigateStep(String navigations) async {
     if (navigations == 'Next') {
       selected_StepNumber++;
       if (selected_StepNumber >= protocols.length) {
         selected_StepNumber = protocols.length - 1;
-        //voiceAssistantService.speak("No more steps.");
-        activityChannel.invokeMethod("TTS", "No more steps.");
         update();
-        return;
+        return "No more steps.";
       }
 
       update();
       if (protocols[selected_StepNumber].description != null)
         //voiceAssistantService.speak(protocols[selected_StepNumber].description);
-      activityChannel.invokeMethod("TTS", protocols[selected_StepNumber].description);
+      return protocols[selected_StepNumber].description.toString();
     }
     if (navigations == 'Previous') {
       selected_StepNumber--;
       update();
       if (selected_StepNumber < -1) {
         selected_StepNumber = -1;
-        activityChannel.invokeMethod("TTS", "No protocol selected.");
+        return "No protocol selected.";
       } else {
         if (protocols[selected_StepNumber].description != null)
-          activityChannel.invokeMethod("TTS",protocols[selected_StepNumber].description );
+          return protocols[selected_StepNumber].description.toString();
       }
     }
     if (navigations == 'Repeat') {
       if (protocols[selected_StepNumber].description != null)
-        activityChannel.invokeMethod("TTS",protocols[selected_StepNumber].description );
+        return protocols[selected_StepNumber].description.toString();
     }
+    return "error in perform navigate step";
   }
 
   /* Append the current note into list of notes */
-  void addNote() async {
+  Future<String> addNote() async {
    /* if (selected_StepNumber > -1) {
-      selected_StepDescription = protocols[selected_StepNumber]?.description;
+      descrip = protocols[selected_StepNumber].description;
     }*/
     currentNote.isStepNote = wasStepNote;
     currentNote.stepNumber = selected_StepNumber;
-    activityChannel.invokeMethod("TTS", "Your note was added.");
     notesService.addNote(currentNote);
     update();
     currentNote = new NoteModel(audioFile: "initial", description: "initial");
+    return("Your note was added.");
   }
   bool protocolHaveStarted() {
-    if ((notes?.length ?? 0) > 0 || selected_StepNumber != -1) {
+    if ((notes.length ?? 0) > 0 || selected_StepNumber != -1) {
       return true;
     }
     return false;
