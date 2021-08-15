@@ -285,6 +285,8 @@ class MainActivity: FlutterActivity() {
                         spokestack.pause();
                         notifyUser("Spokestack paused till Note Recording finishes", null);
                     } else {
+                        synthesizer?.SpeakText("what is your command");
+                        playEarcon();
                         notifyUser("ASR Activated", null);
                     }
                 }
