@@ -23,4 +23,7 @@ public class ElementaPipeline : SpeechPipeline {
                 .setInputClass("io.spokestack.spokestack.android.MicrophoneInput")
                 .setStageClasses(stages)
     }
+    public override init(configuration: SpeechConfiguration, listeners: [SpokestackDelegate], stages: [SpeechProcessor], context: SpeechContext) {
+        <#code#>
+    }
 }

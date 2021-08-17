@@ -11,6 +11,7 @@ PODS:
     - Flutter
   - media_info (0.6.1):
     - Flutter
+  - MicrosoftCognitiveServicesSpeech-iOS (1.18.0)
   - mobile-ffmpeg-audio (4.4.LTS)
   - path_provider (0.0.1):
     - Flutter
@@ -32,12 +33,14 @@ DEPENDENCIES:
   - flutter_sound (from `.symlinks/plugins/flutter_sound/ios`)
   - flutter_tts (from `.symlinks/plugins/flutter_tts/ios`)
   - media_info (from `.symlinks/plugins/media_info/ios`)
+  - MicrosoftCognitiveServicesSpeech-iOS (~> 1.18)
   - path_provider (from `.symlinks/plugins/path_provider/ios`)
   - Spokestack-iOS
 
 SPEC REPOS:
   trunk:
     - filter_audio
+    - MicrosoftCognitiveServicesSpeech-iOS
     - mobile-ffmpeg-audio
     - Spokestack-iOS
     - tau_core
@@ -65,6 +68,7 @@ SPEC CHECKSUMS:
   flutter_sound: 91c069f33d811a4c98b9aa7cec9cd1dbfd1786d9
   flutter_tts: 0f492aab6accf87059b72354fcb4ba934304771d
   media_info: 32d75eec667b09571616de41b194abb96670bc22
+  MicrosoftCognitiveServicesSpeech-iOS: bbadeabef1f5182d75942c15e1b7885095a61dc7
   mobile-ffmpeg-audio: 1e0a053f8a6de57114e50ff48b3a85ff1c60f902
   path_provider: abfe2b5c733d04e238b0d8691db0cfd63a27a93c
   Spokestack-iOS: 090ed0e757276f2407beec82fa851ec3e408b5b9
@@ -72,6 +76,6 @@ SPEC CHECKSUMS:
   TensorFlowLiteC: 51f50caf5777f740a70e2c1a5dbdc149e7aeb50b
   TensorFlowLiteSwift: fb152cc1eec36b25b03a23c07f5d58113170af58
 
-PODFILE CHECKSUM: 1f60f2937b09ba1653602f824927078c4ba146f9
+PODFILE CHECKSUM: 373f87330d6111b4f9ca5a0ef6c54d204101b300
 
 COCOAPODS: 1.10.1

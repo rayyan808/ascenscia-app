@@ -17,6 +17,8 @@
 		FF3DA17F26CA808B00DC9B26 /* ElementaPipeline.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF3DA17E26CA808B00DC9B26 /* ElementaPipeline.swift */; };
 		FF3DA18126CA88B100DC9B26 /* File.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF3DA18026CA88B100DC9B26 /* File.swift */; };
 		FF3DA18326CA8F6500DC9B26 /* Controller.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF3DA18226CA8F6500DC9B26 /* Controller.swift */; };
+		FF3DA18526CBB2B700DC9B26 /* NoteProcessor.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF3DA18426CBB2B700DC9B26 /* NoteProcessor.swift */; };
+		FF3DA18726CBC06800DC9B26 /* AzureConvertor.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF3DA18626CBC06800DC9B26 /* AzureConvertor.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -53,6 +55,9 @@
 		FF3DA17E26CA808B00DC9B26 /* ElementaPipeline.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ElementaPipeline.swift; sourceTree = "<group>"; };
 		FF3DA18026CA88B100DC9B26 /* File.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = File.swift; sourceTree = "<group>"; };
 		FF3DA18226CA8F6500DC9B26 /* Controller.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Controller.swift; sourceTree = "<group>"; };
+		FF3DA18426CBB2B700DC9B26 /* NoteProcessor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteProcessor.swift; sourceTree = "<group>"; };
+		FF3DA18626CBC06800DC9B26 /* AzureConvertor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AzureConvertor.swift; sourceTree = "<group>"; };
+		FF3DA18826CBC85300DC9B26 /* MicrosoftCognitiveServicesSpeech-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "MicrosoftCognitiveServicesSpeech-Bridging-Header.h"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -129,6 +134,9 @@
 				FF3DA17E26CA808B00DC9B26 /* ElementaPipeline.swift */,
 				FF3DA18026CA88B100DC9B26 /* File.swift */,
 				FF3DA18226CA8F6500DC9B26 /* Controller.swift */,
+				FF3DA18426CBB2B700DC9B26 /* NoteProcessor.swift */,
+				FF3DA18626CBC06800DC9B26 /* AzureConvertor.swift */,
+				FF3DA18826CBC85300DC9B26 /* MicrosoftCognitiveServicesSpeech-Bridging-Header.h */,
 			);
 			path = Runner;
 			sourceTree = "<group>";
@@ -280,8 +288,10 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				FF3DA18726CBC06800DC9B26 /* AzureConvertor.swift in Sources */,
 				FF3DA18326CA8F6500DC9B26 /* Controller.swift in Sources */,
 				FF3DA17F26CA808B00DC9B26 /* ElementaPipeline.swift in Sources */,
+				FF3DA18526CBB2B700DC9B26 /* NoteProcessor.swift in Sources */,
 				FF3DA18126CA88B100DC9B26 /* File.swift in Sources */,
 				74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */,
 				1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */,

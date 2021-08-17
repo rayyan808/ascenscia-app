@@ -2,6 +2,11 @@ import UIKit
 import Flutter
 import Spokestack
 import AVFoundation
+
+protocol noteObserver {
+    var makingNote = false;
+    var 
+}
 @UIApplicationMain
 @objc class AppDelegate: FlutterAppDelegate {
     public let spokestack = SpokestackBuilder()
@@ -32,7 +37,7 @@ import AVFoundation
                     .setProperty("wake-active-min", 2000)
                     .withoutTts()
                     /*============ CUSTOM PIPELINE REF =============*/
-                    .usePipelineProfile(ElementaPipeline) //iOS docs state 'use' prefix in contrast to 'with' on android
+                    .usePipelineProfile(SpeechPipeline(configuration: <#T##SpeechConfiguration#>, listeners: [SpokestackController], stages: [WebRTCVAD, TFLiteWakewordRecognizer, DispatchTimeoutResult, SpokestackSpeechRecognizer], context: <#T##SpeechContext#>)) //iOS docs state 'use' prefix in contrast to 'with' on android
                     .addDelegate(SpokestackController)
                     .build()
     
@@ -67,7 +72,7 @@ import AVFoundation
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
     func activityHandler(call: FlutterMethodCall, result: @escaping FlutterResult) {
-        switch call {
+        switch call.method {
         case "iniSpokestack":
             print("iniSpokestack not implemented.")
         default:
