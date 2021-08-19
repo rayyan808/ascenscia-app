@@ -9,8 +9,6 @@ import Foundation
 import Combine
 import MicrosoftCognitiveServicesSpeech
 public class AzureConvertor {
-    private var wavPath : NSString;
-    private var outputString: String?;
     private var config : SPXSpeechConfiguration?;
     init() {
         do {
@@ -19,15 +17,19 @@ public class AzureConvertor {
         }catch {
             print("Error during MSConfig key-setup.");
         }
+        NotificationCenter.default.addObserver(self, selector: #selector(observeAudioPath), name: .audioPathNotification, object: nil);
     }
-    /* Called from Spokestack Controller once .WAV is generated. */
+    deinit {
+        NotificationCenter.default.removeObserver(self);
+    }
+    /* Called from Spokestack Controller once .WAV is generated.
     public func getNoteTranscript(audioPath: String) -> String {
         getText(audioPath: audioPath)
         return outputString!;
-    }
-    public func getText(audioPath: String?) -> Void {
+    }*/
+    private func getText(audioPath: String) -> Void {
         
-        let audioConfig = try! SPXAudioConfiguration(wavFileOutput: audioPath!);
+        guard let audioConfig = SPXAudioConfiguration(wavFileInput: audioPath) else { print("Error during getText audioConfig ini"); return };
 
         let recognizer = try! SPXSpeechRecognizer(speechConfiguration: config!, audioConfiguration: audioConfig)
         //var result: Future<SPXSpeechRecognitionResult, NSError>;
@@ -36,11 +38,20 @@ public class AzureConvertor {
     
     }
     private func handleResult(result: SPXSpeechRecognitionResult) -> Void {
-        print("Handling Result callback from Azure: " + result.text!);
-        outputString = result.text!;
+        guard let transcript = result.text else { print("Error during handleResult Azure"); return}
+        print("Handling Result callback from Azure: " + transcript);
+        let response : [String : String] = ["transcript" : transcript]
+        NotificationCenter.default.post(name: .azureTranscriptNotification, object: nil, userInfo: response)
         
     }
-        
+    @objc
+    private func observeAudioPath(_ notification: Notification) -> Void {
+        guard let userInfo = notification.userInfo else {return}
+        if let audioPath = userInfo["audioPath"] as? URL {
+            //Send Audio to Azure for transcription
+            getText(audioPath: audioPath.absoluteString);
+        }
+    }
 }
 
 /* NOTE FROM DOCS:
