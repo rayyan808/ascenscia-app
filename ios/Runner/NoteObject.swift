@@ -6,14 +6,13 @@
 //
 
 import Foundation
-let makingNoteNotification = Notification.Name(rawValue: makingNote)
-let startRecordingNotification = Notification.Name(rawValue: startRecording)
-let ttsTranscriptNotification = Notification.Name(rawValue: ttsTranscript)
-
-let makingNote = "co.elementa.makingNote"
-let audioPath = "co.elementa.audioPath"
-let startRecording = "co.elementa.startRecording"
-let ttsTranscript = "co.elementa.ttsTranscript"
+extension Notification.Name {
+static let makingNoteNotification = Notification.Name("co.elementa.makingNote")
+static let startRecordingNotification = Notification.Name("co.elementa.startRecording")
+static let ttsTranscriptNotification = Notification.Name("co.elementa.ttsTranscript")
+static let audioPathNotification = Notification.Name("co.elementa.audioPath")
+static let azureTranscriptNotification = Notification.Name("co.elementa.azureTranscript")
+}
 var activityChannel: FlutterMethodChannel? = nil;
 class NoteObject: NSObject {
     @objc dynamic var makingNote = false;
