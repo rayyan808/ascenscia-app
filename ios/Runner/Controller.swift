@@ -11,19 +11,28 @@ import Foundation
 import Spokestack
 import Speech
 public class SpokestackController : SpokestackDelegate {
-    private var nluManager : NLUTensorflow;
+    private lazy var nluManager : NLUTensorflow? = nil;
     private var noteIterations: Int;
+    private var makingNote: Bool;
+    private var process: Int; // 0 = nothing, 1 = either audio or transcript, 2 = both
     ///*======================================= INITIALIZATION =================================================*/ / /
     init(){
         noteIterations = 0;
-      //@TODO:  NotificationCenter.addObserver(self);
+        process = 0;
+        makingNote = false;
+        NotificationCenter.default.addObserver(self, selector: #selector(observeNoteChange(_:)),name: .makingNoteNotification, object: nil);
+        NotificationCenter.default.addObserver(self, selector: #selector(observeTranscriptChange(_:)),name: .azureTranscriptNotification, object: nil);        
+        NotificationCenter.default.addObserver(self, selector: #selector(observeAudioPathChange(_:)),name: .audioPathNotification, object: nil);
+    }
+    deinit {
+        NotificationCenter.default.removeObserver(self);
     }
     /* We need a reference to the NLU as we manually perform classification*/
     public func setNLU(nlu: NLUTensorflow){
         self.nluManager = nlu;
     }
     public func getNLU() -> NLUTensorflow {
-        return self.nluManager;
+        return self.nluManager!;
     }
     ///*================================ SPOKESTACK EVENTS ===========================*/ / /
     public func didInit() {
@@ -60,7 +69,7 @@ public class SpokestackController : SpokestackDelegate {
     public func didRecognize(_ result: SpeechContext) {
         print("Speech Recognized");
             //@TODO: Add MakingNote constraints
-        nluManager.classify(utterance: result.transcript);
+        nluManager?.classify(utterance: result.transcript);
     }
 
     public func didTimeout() {
@@ -74,7 +83,7 @@ public class SpokestackController : SpokestackDelegate {
                 activityChannel?.invokeMethod("invokeProtocol", arguments: result.slots?["invoke"]?.value,result: {
                     (result:Any?) -> () in
                     if(result is String){
-                        NotificationCenter.default.post(name:ttsTranscriptNotification, object: result);
+                        NotificationCenter.default.post(name:.ttsTranscriptNotification, object: result);
                     }else {
                         print("[invokeProtocol] Callback value wasn't a string.")
                     }
@@ -90,7 +99,7 @@ public class SpokestackController : SpokestackDelegate {
                 activityChannel?.invokeMethod("steps", arguments: result.slots?["navigations"]?.value,result: {
                     (result:Any?) -> () in
                     if(result is String){
-                        NotificationCenter.default.post(name:ttsTranscriptNotification, object: result);
+                        NotificationCenter.default.post(name:.ttsTranscriptNotification, object: result);
                     }else {
                         print("[Steps] Callback value wasn't a string.")
                     }
@@ -102,7 +111,7 @@ public class SpokestackController : SpokestackDelegate {
                 activityChannel?.invokeMethod("jump", arguments: result.slots?["StepNr"]?.value,result: {
                     (result:Any?) -> () in
                     if(result is String){
-                        NotificationCenter.default.post(name:ttsTranscriptNotification, object: result);
+                        NotificationCenter.default.post(name:.ttsTranscriptNotification, object: result);
                     }else {
                         print("[Jump] Callback value wasn't a string.")
                     }
@@ -111,14 +120,60 @@ public class SpokestackController : SpokestackDelegate {
             break;
         case "makeANote":
             //@TODO: Implement Make a Note
-           
+            makingNote = true;
+            let packResponse : [String: Bool] = ["makingNote": true];
+            let packResponse2 : [String: Bool] = ["startRecording": true]
+            NotificationCenter.default.post(name: .makingNoteNotification,object: nil, userInfo: packResponse)
+            NotificationCenter.default.post(name: .startRecordingNotification,object: nil, userInfo:packResponse2)
             break;
         default:
-            <#code#>
+            print("Intent not recognized.");
+            break;
         }
     }
+    ///*================================ NLU EVENTS ===================================*///
+           
+    ///*================================ ELEMENTA PIPELINE EVENTS ======================*///
+    /* Observe a change in makingNote and reflect that change for ASR manipulation. */
+    @objc func observeNoteChange(_ notification: Notification){
+        guard let userInfo = notification.userInfo else {return}
+        if let newMakingNoteValue = userInfo["makingNote"] as? Bool {
+            self.makingNote = newMakingNoteValue;
+        }
+    }
+    /* Observe a change in AudioPath and reflect that change for Flutter */
+    @objc func observeAudioPathChange(_ notification: Notification) {
+        guard let userInfo = notification.userInfo else {return}
+        if let newAudioPath = userInfo["audioPath"] as? URL {
+            //Notify Flutter of the new URL
+            DispatchQueue.main.async {
+                activityChannel?.invokeMethod("getNoteAudioPath", arguments: newAudioPath.absoluteString);
+                self.process += 1;
+                self.checkProcess();
+            }
+        }
+    }
+    @objc func observeTranscriptChange(_ notification: Notification){
+        guard let userInfo = notification.userInfo else {return}
+        if let transcript = userInfo["transcript"] as? URL {
+            //Notify Flutter of the new URL
+            DispatchQueue.main.async {
+                activityChannel?.invokeMethod("getNoteText", arguments: transcript);
+                self.process+=1;
+                self.checkProcess();
+            }
+        }
+    }
+    /* Check if both assets have been sent to flutter, and call finalization*/
+    func checkProcess() -> Void {
+        if(process == 2){
+            process = 0;
+            DispatchQueue.main.async {
+                activityChannel?.invokeMethod("finishNote", arguments: nil);
+            }
+        }
+    }
+    
 }
 
-///*================================ NLU EVENTS ===================================*///
-       
 
