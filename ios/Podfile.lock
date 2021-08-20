@@ -36,6 +36,7 @@ DEPENDENCIES:
   - MicrosoftCognitiveServicesSpeech-iOS (~> 1.18)
   - path_provider (from `.symlinks/plugins/path_provider/ios`)
   - Spokestack-iOS
+  - TensorFlowLiteSwift
 
 SPEC REPOS:
   trunk:
@@ -76,6 +77,6 @@ SPEC CHECKSUMS:
   TensorFlowLiteC: 51f50caf5777f740a70e2c1a5dbdc149e7aeb50b
   TensorFlowLiteSwift: fb152cc1eec36b25b03a23c07f5d58113170af58
 
-PODFILE CHECKSUM: 373f87330d6111b4f9ca5a0ef6c54d204101b300
+PODFILE CHECKSUM: 5eaf7d41d272b116f77cfdff24698d06252f9ac8
 
 COCOAPODS: 1.10.1
