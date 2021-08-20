@@ -1,9 +1,10 @@
 package com.elementa.elementa
+import com.elementa.elementa.AzureConvertor
 import com.elementa.elementa.ElementaPipeline
 import com.elementa.elementa.RecordWaveTask
 //@TODO: Seperate elementaPipeline class
 //@TODO: Seperate NoteProcessor class/
-//import kotlinx.coroutines.*
+import kotlinx.coroutines.*
 import io.flutter.plugin.common.BasicMessageChannel
 import io.flutter.plugin.common.BinaryCodec
 import android.Manifest
@@ -57,6 +58,10 @@ import java.nio.ByteOrder
 import java.util.*
 import kotlin.math.log
 
+
+
+
+
 private const val PREF_NAME = "AppPrefs"
 private const val versionKey = "versionCode"
 private const val ACTIVITY_CHANNEL = "elementa.api/spokestack"
@@ -89,19 +94,29 @@ class MainActivity: FlutterActivity() {
 
     /*================== SPOKESTACK HANDLERS =====================*/
     private val listener: SpokestackAdapter = SpokestackListener()
+    /*================== AZURE HANDLERS     ======================*/
+    private var msConfig: com.microsoft.cognitiveservices.speech.SpeechConfig? = null
+    private var audioConfig: azureAudioConfig? = null
+    private var synthesizer: com.microsoft.cognitiveservices.speech.SpeechSynthesizer? = null
+    private var speechConfig: azureSpeechConfig? = null
     /*================== ELEMENTA           ======================*/
     private lateinit var wavConvertor : RecordWaveTask
+    private lateinit var azureConvertor : AzureConvertor
     override fun configureFlutterEngine(@NonNull flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        /*================= INITIALIZATION ===============*/
         wavConvertor = RecordWaveTask(this);
         activityChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, ACTIVITY_CHANNEL);
         bufferChannel = BasicMessageChannel(flutterEngine.dartExecutor.binaryMessenger, BUFFER_CHANNEL, BinaryCodec.INSTANCE)
+        /*=============== API CHANNELS ===================*/
         activityChannel.setMethodCallHandler {
             // Note: this method is invoked on the main thread.
             call, result ->
             if (call.method == "iniSpokestack") {
+                Log.i(logTag, "[MAIN ACTIVITY] Start Spokestack called. ")
                 spokestack = buildSpokestack();
                 nluManager = spokestack.getNlu();
+                azureConvertor = AzureConvertor();
                 //TTSManager = spokestack.getTts();
                 checkMicPermission();
                 if (checkMicPermission()) {
@@ -119,20 +134,21 @@ class MainActivity: FlutterActivity() {
                 spokestack?.close();
             } else if (call.method == "TTS") {
                 var transcript = call.arguments;
-                this@MainActivity.runOnUiThread(java.lang.Runnable {
-                    spokestack.stopPlayback();
-                    val speechConfig: azureSpeechConfig = azureSpeechConfig.fromSubscription(
-                        "8a490f415de745bd86b0ba8edb8b1e6e",
-                        "westeurope"
-                    )
-                    val audioConfig: azureAudioConfig = AudioConfig.fromDefaultSpeakerOutput()
-                    val synthesizer = SpeechSynthesizer(speechConfig, audioConfig)
-                    synthesizer.SpeakText(transcript.toString())
-//                    spokestack.synthesize(
-//                        SynthesisRequest.Builder(transcript.toString())
-//                            .withMode(SynthesisRequest.Mode.TEXT).build()
-//                    );
-                });
+                Log.i(logTag,"[MAIN ACTIVITY] TTS Called on: ");
+                Log.i(logTag,"[MAIN ACTIVITY] TTS Called on: " + transcript.toString());
+
+                runBlocking {
+                    spokestack.deactivate();
+                    spokestack.close();
+                    Log.i(logTag,"[${Thread.currentThread().name}] Flushing spokestack resources");
+                    val job = launch {
+                        Log.i(logTag,"[${Thread.currentThread().name}] Performing Synthesis ");
+                        synthesizer?.SpeakText(transcript?.toString());
+                    };
+                    job.join();
+                    Log.i(logTag,"[${Thread.currentThread().name}] Obtaining spokestack resources");
+                    spokestack.start();
+                }
             } else if (call.method == "pauseSpokestack") {
                 Log.i(logTag, "[MAIN ACTIVITY] Pause Spokestack called. ")
                 spokestack.pause();
@@ -145,32 +161,73 @@ class MainActivity: FlutterActivity() {
                 result.notImplemented()
             }
         }
-        //You should now be able to run the app on Android.If using the Android Emulator, set the battery level in the Extended Controls panel accessible from the … button in the toolbar.
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // Spokestack setup
+        /*============ MAIN INITILIAZATION ===============*/
+        speechConfig = azureSpeechConfig.fromSubscription(
+                "8a490f415de745bd86b0ba8edb8b1e6e",
+                "westeurope"
+        )
         noteState.buffer.setValue(ByteBuffer.allocateDirect(8092));
-        spokestack = buildSpokestack()
+        synthesizer = SpeechSynthesizer(speechConfig)
+        synthesizer?.SpeakText("HELLO");
         checkMicPermission()
-        /*============== COMMUNICATION OBERVERS ================*/
+        /*============== COMMUNICATION OBSERVERS ================*/
         noteState.audioPath.observe(this, Observer { newValue ->
-            Log.i(logTag, "[NOTE OBSERVER] Audio file generated at: " + newValue);
+            notifyClient("Processing..");
+            var transcript : String = "no transcript recieved";
+            runBlocking {
+                //We want the main thread to halt untill we can obtain the audio from Azure
+                val job = launch {
+                    Log.i(logTag, "[NOTE OBSERVER] Audio file generated at: " + newValue +
+                            "\n Getting Transcript from Azure");
+                    transcript = azureConvertor.fromFile(newValue);
 
-            this@MainActivity.runOnUiThread(java.lang.Runnable {
-                activityChannel.invokeMethod("getNoteAudioPath",newValue);
-            });
-            this@MainActivity.runOnUiThread(java.lang.Runnable {
-                activityChannel.invokeMethod("finishNote", null);
-            });
+                };
+                job.join(); //Join the thread with main
+                this@MainActivity.runOnUiThread(java.lang.Runnable {
+                    activityChannel.invokeMethod("getNoteAudioPath", newValue);
+                    activityChannel.invokeMethod("getNoteText", transcript);
+                    activityChannel.invokeMethod("finishNote", null, object : MethodChannel.Result {
+
+                        override fun success(o: Any?) {
+                            if(o is String){
+                                speakTTS(o);
+                            } else {
+                                Log.i(logTag,"[Channel Callback] Return value wasn't a string. ");
+                            }
+                        }
+
+
+                        override fun error(s: String, s1: String?, o2: Any?) {
+                            Log.i(logTag,"[Channel Callback ERROR] " + s);
+                        }
+                        override fun notImplemented() {
+                            Log.i(logTag,"[Channel Callback] Function isn't implemented");
+                        }
+                    });
+
+                });
+            }
         })
 
-        /*  if (checkMicPermission()) {
-            spokestack.start()
-        }*/
     }
-
+    public fun speakTTS(s : String){
+        runBlocking {
+            spokestack.deactivate();
+            spokestack.close();
+            Log.i(logTag,"[${Thread.currentThread().name}] Flushing spokestack resources");
+            val job = launch {
+                Log.i(logTag,"[${Thread.currentThread().name}] Performing Synthesis ");
+                synthesizer?.SpeakText(s);
+            };
+            job.join();
+            Log.i(logTag,"[${Thread.currentThread().name}] Obtaining spokestack resources");
+            spokestack.start();
+        }
+    }
     private fun buildSpokestack(): Spokestack {
         checkForModels()
         return Spokestack.Builder()
@@ -194,15 +251,15 @@ class MainActivity: FlutterActivity() {
                 .setProperty("azure-api-key", "8a490f415de745bd86b0ba8edb8b1e6e")
                 .setProperty("azure-region", "westeurope")
                 .setProperty("locale", "en-US")
-                .setProperty("ans-policy", "aggressive")
-                .setProperty("vad-mode", "very-aggressive")
+                //.setProperty("ans-policy", "aggressive")
+                .setProperty("vad-mode", "aggressive")
                 .setProperty("vad-fall-delay", 800)
-                .setProperty("wake-threshold", 0.1)
-                .setProperty("pre-emphasis", 0.97)
+                .setProperty("wake-threshold", 0.5)
+                //.setProperty("pre-emphasis", 0.97)
                 .setProperty("wake-active-min", 2000)
-                /*============ CUSTOM PIPELINE REF =============*/
-                .withPipelineProfile(ElementaPipeline::class.qualifiedName)
                 .withoutTts()
+                /*============ CUSTOM PIPELINE REF =============*/
+                .withPipelineProfile(ElementaPipeline)
                 .build()
     }
 
@@ -228,6 +285,8 @@ class MainActivity: FlutterActivity() {
                         spokestack.pause();
                         notifyUser("Spokestack paused till Note Recording finishes", null);
                     } else {
+                        synthesizer?.SpeakText("what is your command");
+                        playEarcon();
                         notifyUser("ASR Activated", null);
                     }
                 }
@@ -241,28 +300,18 @@ class MainActivity: FlutterActivity() {
                         notifyUser("ASR deactivated", null);
                     }
                 }
-                /* This event is thrown by the Azure SDK NOTE FROM DOCS:
-                * Unfortunately, the Azure Speech SDK currently doesn't return confidence values
-                * alongside transcripts, so confidence is always set to 1.0.*/
                 SpeechContext.Event.RECOGNIZE -> {
                     //We have recognized the speech
                     notifyUser("Speech Recognized: " + context.transcript, null);
                     playEarcon();
-                    //If we're making a note, save the text to the Note
+                    //If we're making a note, IGNORE the transcription and simply record WAV
                     if (noteState.makingNote) {
                         notifyUser("ASR Result: ${context.transcript}", "Note Recorded");
                         this@MainActivity.runOnUiThread(java.lang.Runnable {
-                            activityChannel.invokeMethod("notifyClient", "Note Recorded.");
-                            activityChannel.invokeMethod("getNoteText", context.transcript);
-
+                            activityChannel.invokeMethod("notifyClient", "Processing Note");
                         });
-                        /* Notify our Note Processor that we need to extract buffer */
-                        //noteState.stopRecording = true;
-
                         noteState.makingNote = false;
                         Log.i(logTag,"[Recognize] Making Note = false");
-                        //@TODO: Await noteState change to invoke getNoteAudio
-                        //bufferChannel.invokeMethod("getNoteAudio", noteState.buffer);
                     } else {
                         //We weren't making a note, send this text to our NLU for intent recognizition
                         notifyUser("Sending to NLU", null);
@@ -273,7 +322,9 @@ class MainActivity: FlutterActivity() {
                     //We have text spoken until timeout
                 }
 
-                SpeechContext.Event.ERROR -> { notifyUser("ASR Error: ${context.error}", "ASR Error") }
+                SpeechContext.Event.ERROR -> {
+                    notifyUser("ASR Error: ${context.error}", null)
+                }
 
                 SpeechContext.Event.TRACE -> {  }
                 //SpeechContext.Event.PARTIAL_RECOGNIZE -> Log.i(logTag,"partial ASR result: ${context.transcript}")
@@ -291,7 +342,9 @@ class MainActivity: FlutterActivity() {
         fun callClassify(utterance: String) {
             val asyncResult = nluManager?.classify(utterance)
             asyncResult?.registerCallback(object : Callback<NLUResult> {
-                override fun call(nluResult: NLUResult) {
+
+
+                    override fun call(nluResult: NLUResult) {
                     val result = nluResult;
                     this@MainActivity.runOnUiThread(java.lang.Runnable {
                         Log.i(logTag, "NLU classification: ${result.intent}")
@@ -307,25 +360,69 @@ class MainActivity: FlutterActivity() {
                             noteState.startRecording = true;
                         } else if (result.intent == "invokeProtocol") {
                             Log.i(logTag, "[DEBUG] Invoking Protocol through activityChannel:" + result.slots["invoke"]?.getValue());
-                            this@MainActivity.runOnUiThread(java.lang.Runnable {
-                                activityChannel.invokeMethod("invokeProtocol", result.slots["invoke"]?.getValue());
-                            })
+                                activityChannel.invokeMethod("invokeProtocol", result.slots["invoke"]?.getValue(), object : MethodChannel.Result {
+
+                                    override fun success(o: Any?) {
+                                        if (o is String) {
+                                            speakTTS(o);
+                                        } else {
+                                            Log.i(logTag, "[Channel Callback] Return value wasn't a string. ");
+                                        }
+                                    }
+
+
+                                    override fun error(s: String, s1: String?, o2: Any?) {
+                                        Log.i(logTag, "[Channel Callback ERROR] " + s);
+                                    }
+
+                                    override fun notImplemented() {
+                                        Log.i(logTag, "[Channel Callback] Function isn't implemented");
+                                    }
+                                });
                         } else if (result.intent == "makeAStepNote") {
                             //@TODO: Connect Step Note to API
                         } else if (result.intent == "steps") {
                             //@TODO: Connect steps, add navigation slot handling
-                            this@MainActivity.runOnUiThread(java.lang.Runnable {
-                                activityChannel.invokeMethod("steps", result.slots["navigations"]?.getValue());
-                            })
-                        } else if (result.intent == "jump") {
-                            //@TODO: Implement jump infrastructure, add StepNr slot handling
-                            this@MainActivity.runOnUiThread(java.lang.Runnable {
-                                activityChannel.invokeMethod("jump", result.slots["StepNr"]?.getValue());
-                            })
-                        }
-                    });
-                }
+                                activityChannel.invokeMethod("steps", result.slots["navigations"]?.getValue(), object : MethodChannel.Result {
 
+                                    override fun success(o: Any?) {
+                                        if (o is String) {
+                                            speakTTS(o);
+                                        } else {
+                                            Log.i(logTag, "[Channel Callback] Return value wasn't a string. ");
+                                        }
+                                    }
+
+
+                                    override fun error(s: String, s1: String?, o2: Any?) {
+                                        Log.i(logTag, "[Channel Callback ERROR] " + s);
+                                    }
+
+                                    override fun notImplemented() {
+                                        Log.i(logTag, "[Channel Callback] Function isn't implemented");
+                                    }
+                                });
+                        } else if (result.intent == "jump") {
+                            activityChannel.invokeMethod("jump", result.slots["StepNr"]?.getValue(), object : MethodChannel.Result {
+
+                                override fun success(o: Any?) {
+                                    if (o is String) {
+                                        speakTTS(o);
+                                    } else {
+                                        Log.i(logTag, "[Channel Callback] Return value wasn't a string. ");
+                                    }
+                                }
+                                override fun error(s: String, s1: String?, o2: Any?) {
+                                    Log.i(logTag, "[Channel Callback ERROR] " + s);
+                                }
+                                override fun notImplemented() {
+                                    Log.i(logTag, "[Channel Callback] Function isn't implemented");
+                                }
+                            });
+
+                        }
+                    }); //End of UI Thread
+                         } //End of Classify
                 override fun onError(err: Throwable) {
                     Log.i(logTag, "[ERROR] NLU: " + err);
                 }
@@ -342,7 +439,7 @@ class MainActivity: FlutterActivity() {
         if (!modelsCached()) {
             decompressModels()
         } else {
-            val currentVersionCode = 19424//BuildConfig.VERSION_CODE
+            val currentVersionCode = 19426//BuildConfig.VERSION_CODE
             val prefs = getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
             val savedVersionCode = prefs.getInt(versionKey, nonexistent)
             if (currentVersionCode != savedVersionCode) {

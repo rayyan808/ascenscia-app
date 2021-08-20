@@ -31,7 +31,6 @@ dependencies:
   audio_cutter:
     path: packages/audio_cutter
   sprintf: ^6.0.0
-  flutter_sound: ^8.1.4
   google_speech: ^2.0.1
   flutter_tts: ^3.0.0
   dio: ^4.0.0

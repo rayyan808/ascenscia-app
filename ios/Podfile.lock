@@ -1,69 +1,81 @@
 PODS:
+  - audiofileplayer (0.0.1):
+    - Flutter
+  - filter_audio (0.5.0)
   - Flutter (1.0.0)
-  - flutter_sound (8.1.4):
+  - flutter_sound (8.3.9):
     - Flutter
-    - mobile-ffmpeg-full (= 4.4.LTS)
-    - tau_core (= 8.1.4)
+    - mobile-ffmpeg-audio (= 4.4.LTS)
+    - tau_core (= 8.3.9)
   - flutter_tts (0.0.1):
-    - Flutter
-  - flutter_voice_processor (1.0.0):
     - Flutter
   - media_info (0.6.1):
     - Flutter
-  - mobile-ffmpeg-full (4.4.LTS)
+  - MicrosoftCognitiveServicesSpeech-iOS (1.18.0)
+  - mobile-ffmpeg-audio (4.4.LTS)
   - path_provider (0.0.1):
     - Flutter
-  - porcupine (1.9.12):
-    - Flutter
-  - rhino (1.6.9):
-    - Flutter
-  - tau_core (8.1.4)
+  - Spokestack-iOS (14.1.0):
+    - filter_audio (~> 0.5.0)
+    - TensorFlowLiteSwift (~> 2.3.0)
+  - tau_core (8.3.9)
+  - TensorFlowLiteC (2.3.0):
+    - TensorFlowLiteC/Core (= 2.3.0)
+  - TensorFlowLiteC/Core (2.3.0)
+  - TensorFlowLiteSwift (2.3.0):
+    - TensorFlowLiteSwift/Core (= 2.3.0)
+  - TensorFlowLiteSwift/Core (2.3.0):
+    - TensorFlowLiteC (= 2.3.0)
 
 DEPENDENCIES:
+  - audiofileplayer (from `.symlinks/plugins/audiofileplayer/ios`)
   - Flutter (from `Flutter`)
   - flutter_sound (from `.symlinks/plugins/flutter_sound/ios`)
   - flutter_tts (from `.symlinks/plugins/flutter_tts/ios`)
-  - flutter_voice_processor (from `.symlinks/plugins/flutter_voice_processor/ios`)
   - media_info (from `.symlinks/plugins/media_info/ios`)
+  - MicrosoftCognitiveServicesSpeech-iOS (~> 1.18)
   - path_provider (from `.symlinks/plugins/path_provider/ios`)
-  - porcupine (from `.symlinks/plugins/porcupine/ios`)
-  - rhino (from `.symlinks/plugins/rhino/ios`)
+  - Spokestack-iOS
 
 SPEC REPOS:
   trunk:
-    - mobile-ffmpeg-full
+    - filter_audio
+    - MicrosoftCognitiveServicesSpeech-iOS
+    - mobile-ffmpeg-audio
+    - Spokestack-iOS
     - tau_core
+    - TensorFlowLiteC
+    - TensorFlowLiteSwift
 
 EXTERNAL SOURCES:
+  audiofileplayer:
+    :path: ".symlinks/plugins/audiofileplayer/ios"
   Flutter:
     :path: Flutter
   flutter_sound:
     :path: ".symlinks/plugins/flutter_sound/ios"
   flutter_tts:
     :path: ".symlinks/plugins/flutter_tts/ios"
-  flutter_voice_processor:
-    :path: ".symlinks/plugins/flutter_voice_processor/ios"
   media_info:
     :path: ".symlinks/plugins/media_info/ios"
   path_provider:
     :path: ".symlinks/plugins/path_provider/ios"
-  porcupine:
-    :path: ".symlinks/plugins/porcupine/ios"
-  rhino:
-    :path: ".symlinks/plugins/rhino/ios"
 
 SPEC CHECKSUMS:
+  audiofileplayer: 4aaff759a721ec3a850a682e0d9ec554e5f9e86f
+  filter_audio: 1f071989c5a9ad0e0c9c45d08084513deb30d065
   Flutter: 434fef37c0980e73bb6479ef766c45957d4b510c
-  flutter_sound: b7e3e75915112839e8bb926b6bab1d28121ac6d5
+  flutter_sound: 91c069f33d811a4c98b9aa7cec9cd1dbfd1786d9
   flutter_tts: 0f492aab6accf87059b72354fcb4ba934304771d
-  flutter_voice_processor: f563048750dd0dcdca5aac253fa57e86f83a6e54
   media_info: 32d75eec667b09571616de41b194abb96670bc22
-  mobile-ffmpeg-full: f17c82219b4ff9e4018b5e21f88b78c28a3475db
+  MicrosoftCognitiveServicesSpeech-iOS: bbadeabef1f5182d75942c15e1b7885095a61dc7
+  mobile-ffmpeg-audio: 1e0a053f8a6de57114e50ff48b3a85ff1c60f902
   path_provider: abfe2b5c733d04e238b0d8691db0cfd63a27a93c
-  porcupine: 1db970f35ac2d993b0718bf6b15c158e630505f2
-  rhino: 7bb93c8fd1eec8c75369cbc357d836aa536ee4db
-  tau_core: 8e07b9ce46e5e1b1956fb4d5e9ac713206e5c315
+  Spokestack-iOS: 090ed0e757276f2407beec82fa851ec3e408b5b9
+  tau_core: f7bbd1c6a632f52c2fa7c14feea385ab966b1e45
+  TensorFlowLiteC: 51f50caf5777f740a70e2c1a5dbdc149e7aeb50b
+  TensorFlowLiteSwift: fb152cc1eec36b25b03a23c07f5d58113170af58
 
-PODFILE CHECKSUM: aafe91acc616949ddb318b77800a7f51bffa2a4c
+PODFILE CHECKSUM: 373f87330d6111b4f9ca5a0ef6c54d204101b300
 
 COCOAPODS: 1.10.1
