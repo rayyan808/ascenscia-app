@@ -8,25 +8,27 @@
 import Foundation
 import Combine
 import MicrosoftCognitiveServicesSpeech
-public class AzureConvertor {
+public class AzureManager {
+    /*================= MS COGNITIVE ==================*/
+    private lazy var synthesizer: SPXSpeechSynthesizer? = nil;
     private var config : SPXSpeechConfiguration?;
+    /*====================== INITIALIZATIONS ========================= */
     init() {
+        print("AzureManager init");
         do {
         try  config = SPXSpeechConfiguration.init(subscription: "8a490f415de745bd86b0ba8edb8b1e6e", region: "westeurope");
             config!.speechRecognitionLanguage = "en-US";
         }catch {
             print("Error during MSConfig key-setup.");
         }
+        synthesizer = try! SPXSpeechSynthesizer(config!);
         NotificationCenter.default.addObserver(self, selector: #selector(observeAudioPath), name: .audioPathNotification, object: nil);
     }
     deinit {
         NotificationCenter.default.removeObserver(self);
     }
-    /* Called from Spokestack Controller once .WAV is generated.
-    public func getNoteTranscript(audioPath: String) -> String {
-        getText(audioPath: audioPath)
-        return outputString!;
-    }*/
+    /*===================== AZURE SDK ==============================*/
+    /* Azure ASR Function */
     private func getText(audioPath: String) -> Void {
         
         guard let audioConfig = SPXAudioConfiguration(wavFileInput: audioPath) else { print("Error during getText audioConfig ini"); return };
@@ -35,8 +37,14 @@ public class AzureConvertor {
         //var result: Future<SPXSpeechRecognitionResult, NSError>;
         
         _ = try! recognizer.recognizeOnceAsync(handleResult)
-    
     }
+    /* AppDelegate observes any TTS Notifications and invokes this function MANUALLY. */
+    public func speakText(text: String) -> Void {
+        
+        try! synthesizer?.speakText(text);
+    }
+    /* Callback function for Azure ASR
+     * Notifies all observers of Note Transcript Completion.*/
     private func handleResult(result: SPXSpeechRecognitionResult) -> Void {
         guard let transcript = result.text else { print("Error during handleResult Azure"); return}
         print("Handling Result callback from Azure: " + transcript);
@@ -44,6 +52,8 @@ public class AzureConvertor {
         NotificationCenter.default.post(name: .azureTranscriptNotification, object: nil, userInfo: response)
         
     }
+    /*===================== OBSERVER PATTERN ===========================*/
+    /* Recieve notifications when the audio path has been assigned. */
     @objc
     private func observeAudioPath(_ notification: Notification) -> Void {
         guard let userInfo = notification.userInfo else {return}
@@ -52,6 +62,8 @@ public class AzureConvertor {
             getText(audioPath: audioPath.absoluteString);
         }
     }
+    
+    
 }
 
 /* NOTE FROM DOCS:
