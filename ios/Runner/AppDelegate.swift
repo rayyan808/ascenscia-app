@@ -13,13 +13,13 @@ protocol noteObserver {
     private lazy var spokestackConfig: SpeechConfiguration? = nil;
     private lazy var elementaPipeline: SpeechPipeline? = nil;
     private lazy var nluManager: NLUTensorflow? = nil;
-    /*================= MS COGNITIVE ==================*/
-    private lazy var synthesizer: SPXSpeechSynthesizer? = nil;
     private lazy var msConfig: SPXSpeechConfiguration? = nil;
     /*================= APPLICATION ===================*/
-    //private var ttsThread: Thread;
+    private lazy var azureManager: AzureManager? = nil;
     override init() {
         super.init();
+        azureManager = AzureManager();
+        NotificationCenter.default.addObserver(self, selector: #selector(observePipeline(_:)), name: .pipelineToggleNotification, object: nil);
         /*============= APPLICATION ============*/
         //ttsThread = Thread(target: self, selector: speakTTS, object: nil);
     }
@@ -49,7 +49,6 @@ protocol noteObserver {
         }
     GeneratedPluginRegistrant.register(with: self)
     configureSpokestack();
-    configureMSCognition();
     setupSystem();
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
@@ -57,8 +56,8 @@ protocol noteObserver {
     func activityHandler(call: FlutterMethodCall, result: @escaping FlutterResult) {
         switch call.method {
         case "iniSpokestack":
-            print("iniSpokestack not implemented.");
             elementaPipeline?.start();
+            print("iniSpokestack");
             break;
         case "startSpokestack":
             print("[AppDelegate] Starting Spokestack.");
@@ -75,19 +74,47 @@ protocol noteObserver {
             print("[AppDelegate] Resuming Spokestack not available on iOS.");
             break;
         case "TTS":
-            print("[AppDelegate] TTS not implemented. ");
-            //@TODO: Experiment with Thread, currently using Serial Threading
-            DispatchQueue.init(label: "elementa.TTS").sync {
-                self.elementaPipeline?.deactivate();
-                self.elementaPipeline?.stop();
-                try! self.synthesizer!.speakText(call.arguments as! String);
-                self.elementaPipeline?.start();
-            }
+            print("[AppDelegate] TTS called from Flutter");
+            let response : [String: String] = ["TTS": call.arguments as! String]
+            NotificationCenter.default.post(name: .ttsTranscriptNotification, object: nil, userInfo: response)
             break;
         default:
             print("Method not implemented. ")
         }
         
+    }
+    /*==================== OBSERVER PATTERN   ================================*/
+    /* Recieve notifications when AzureManager wishes to halt pipeline for TTS */
+    @objc
+    private func observePipeline(_ notification: Notification) -> Void {
+        guard let userInfo = notification.userInfo else {return}
+        if let pipelineToggle = userInfo["pipeline"] as? Bool {
+            //Start/Stop Pipeline based on Bool
+            if(pipelineToggle) { elementaPipeline?.start(); } else { elementaPipeline?.stop(); }
+        }
+    }
+    /* Recieve notifications when a TTS String is to be spoken. */
+    @objc
+    private func observeTTS(_ notification: Notification) -> Void {
+        guard let userInfo = notification.userInfo else {return}
+        if let tts = userInfo["TTS"] as? String {
+            DispatchQueue.main.sync {
+                
+                elementaPipeline?.stop();
+                //Send text to TTS for Speaking.
+                azureManager?.speakText(text: tts)
+                elementaPipeline?.start();
+            }
+        }
+    }
+    /* Synthesize the speech and manage the pipeline accordingly*/
+    private func speakTTS(text: String) -> Void {
+    //@TODO: Experiment with Thread, currently using Serial Threading
+        elementaPipeline?.stop();
+    DispatchQueue.init(label: "elementa.TTS").sync {
+        azureManager?.speakText(text: text);
+        NotificationCenter.default.post(name: .pipelineToggleNotification, object: nil, userInfo: ["pipeline":true])
+    }
     }
     /*==================== HELPER INSTANTIATE FUNCTIONS ======================*/
     func configureSpokestack() -> Void {
@@ -100,9 +127,9 @@ protocol noteObserver {
             /*============= Wakeword ==============*/
             if let bundlePath = Bundle.main.path(forResource: "assets", ofType: "bundle") {
                 let bundle = Bundle(path: bundlePath);
-                spokestackConfig?.detectModelPath = bundle!.path(forResource: "detect", ofType: "tflite")!;
-            spokestackConfig?.filterModelPath =  bundle!.path(forResource: "filter", ofType: "tflite")!;
-            spokestackConfig?.encodeModelPath =  bundle!.path(forResource: "encode", ofType: "tflite")!;
+                spokestackConfig?.keywordDetectModelPath = bundle!.path(forResource: "detect", ofType: "tflite")!;
+                spokestackConfig?.keywordFilterModelPath =  bundle!.path(forResource: "filter", ofType: "tflite")!;
+                spokestackConfig?.keywordEncodeModelPath = bundle!.path(forResource: "encode", ofType: "tflite")!;
             /*=============   NLU    ================*/
             spokestackConfig?.nluModelPath =  bundle!.path(forResource: "nlu", ofType: "tflite")!;
             spokestackConfig?.nluModelMetadataPath =  bundle!.path(forResource: "nlu", ofType: "json")!
@@ -117,11 +144,6 @@ protocol noteObserver {
         } else {
             print("[AppDelegate] Spokestack Config failed to setup.")
         }
-    }
-    func configureMSCognition() -> Void {
-        /*============= MS COGNITIVE ===========*/
-        msConfig = try! SPXSpeechConfiguration.init(subscription: "8a490f415de745bd86b0ba8edb8b1e6e", region: "westeurope")
-        synthesizer = try! SPXSpeechSynthesizer(msConfig!);
     }
     func setupSystem() -> Void {
          /*============ PIPELINE SETUP =============*/
