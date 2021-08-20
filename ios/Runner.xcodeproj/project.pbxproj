@@ -17,11 +17,10 @@
 		FF3DA18126CA88B100DC9B26 /* File.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF3DA18026CA88B100DC9B26 /* File.swift */; };
 		FF3DA18326CA8F6500DC9B26 /* Controller.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF3DA18226CA8F6500DC9B26 /* Controller.swift */; };
 		FF3DA18526CBB2B700DC9B26 /* NoteProcessor.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF3DA18426CBB2B700DC9B26 /* NoteProcessor.swift */; };
-		FF3DA18726CBC06800DC9B26 /* AzureConvertor.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF3DA18626CBC06800DC9B26 /* AzureConvertor.swift */; };
-		FF3DA18A26CD017F00DC9B26 /* NoteObject.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF3DA18926CD017F00DC9B26 /* NoteObject.swift */; };
-		FF3DA18C26CD035000DC9B26 /* NoteObserver.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF3DA18B26CD035000DC9B26 /* NoteObserver.swift */; };
+		FF3DA18726CBC06800DC9B26 /* AzureManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF3DA18626CBC06800DC9B26 /* AzureManager.swift */; };
 		FF3DA18E26CE84FD00DC9B26 /* ARFileManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF3DA18D26CE84FD00DC9B26 /* ARFileManager.swift */; };
 		FF3DA19026CEAAB600DC9B26 /* assets.bundle in Resources */ = {isa = PBXBuildFile; fileRef = FF3DA18F26CEAAB600DC9B26 /* assets.bundle */; };
+		FF6B8DA626CFB54100FBB3FA /* Constants.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF6B8DA526CFB54100FBB3FA /* Constants.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -58,12 +57,11 @@
 		FF3DA18026CA88B100DC9B26 /* File.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = File.swift; sourceTree = "<group>"; };
 		FF3DA18226CA8F6500DC9B26 /* Controller.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Controller.swift; sourceTree = "<group>"; };
 		FF3DA18426CBB2B700DC9B26 /* NoteProcessor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteProcessor.swift; sourceTree = "<group>"; };
-		FF3DA18626CBC06800DC9B26 /* AzureConvertor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AzureConvertor.swift; sourceTree = "<group>"; };
+		FF3DA18626CBC06800DC9B26 /* AzureManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AzureManager.swift; sourceTree = "<group>"; };
 		FF3DA18826CBC85300DC9B26 /* MicrosoftCognitiveServicesSpeech-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "MicrosoftCognitiveServicesSpeech-Bridging-Header.h"; sourceTree = "<group>"; };
-		FF3DA18926CD017F00DC9B26 /* NoteObject.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteObject.swift; sourceTree = "<group>"; };
-		FF3DA18B26CD035000DC9B26 /* NoteObserver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteObserver.swift; sourceTree = "<group>"; };
 		FF3DA18D26CE84FD00DC9B26 /* ARFileManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ARFileManager.swift; sourceTree = "<group>"; };
 		FF3DA18F26CEAAB600DC9B26 /* assets.bundle */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.plug-in"; path = assets.bundle; sourceTree = "<group>"; };
+		FF6B8DA526CFB54100FBB3FA /* Constants.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Constants.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -130,6 +128,7 @@
 		97C146F01CF9000F007C117D /* Runner */ = {
 			isa = PBXGroup;
 			children = (
+				FF6B8DA526CFB54100FBB3FA /* Constants.swift */,
 				97C146FA1CF9000F007C117D /* Main.storyboard */,
 				97C146FD1CF9000F007C117D /* Assets.xcassets */,
 				97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */,
@@ -141,10 +140,8 @@
 				FF3DA18026CA88B100DC9B26 /* File.swift */,
 				FF3DA18226CA8F6500DC9B26 /* Controller.swift */,
 				FF3DA18426CBB2B700DC9B26 /* NoteProcessor.swift */,
-				FF3DA18626CBC06800DC9B26 /* AzureConvertor.swift */,
+				FF3DA18626CBC06800DC9B26 /* AzureManager.swift */,
 				FF3DA18826CBC85300DC9B26 /* MicrosoftCognitiveServicesSpeech-Bridging-Header.h */,
-				FF3DA18926CD017F00DC9B26 /* NoteObject.swift */,
-				FF3DA18B26CD035000DC9B26 /* NoteObserver.swift */,
 				FF3DA18D26CE84FD00DC9B26 /* ARFileManager.swift */,
 			);
 			path = Runner;
@@ -299,13 +296,12 @@
 			buildActionMask = 2147483647;
 			files = (
 				FF3DA18E26CE84FD00DC9B26 /* ARFileManager.swift in Sources */,
-				FF3DA18A26CD017F00DC9B26 /* NoteObject.swift in Sources */,
-				FF3DA18726CBC06800DC9B26 /* AzureConvertor.swift in Sources */,
+				FF3DA18726CBC06800DC9B26 /* AzureManager.swift in Sources */,
 				FF3DA18326CA8F6500DC9B26 /* Controller.swift in Sources */,
 				FF3DA18526CBB2B700DC9B26 /* NoteProcessor.swift in Sources */,
+				FF6B8DA626CFB54100FBB3FA /* Constants.swift in Sources */,
 				FF3DA18126CA88B100DC9B26 /* File.swift in Sources */,
 				74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */,
-				FF3DA18C26CD035000DC9B26 /* NoteObserver.swift in Sources */,
 				1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
