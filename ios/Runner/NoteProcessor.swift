@@ -112,10 +112,14 @@ public class NoteProcessor : NSObject {
 }
 /*================== SPOKESTACK PROCESSOR ============================*/
 extension NoteProcessor: SpeechProcessor {
-    @objc
-    public let context: SpeechContext
-    
-    
+    public var context: SpeechContext {
+        get {
+            return self.context
+            }
+        set {
+            self.context = newValue
+            }
+    }
     public func startStreaming() {
         //
     }
