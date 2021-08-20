@@ -60,6 +60,14 @@ public class SpokestackController : SpokestackDelegate {
 
     public func deactivate() {
         print("Pipeline deactivated")
+        if(makingNote && noteIterations == 1){
+            //Stop Recording Note
+            playEarcon();
+            notifyClient(toast: "Note recording stopped");
+            noteIterations = 0;
+        } else {
+            notifyClient(toast: "ASR Deactivated.")
+        }
     }
 
     public func didError(_ error: Error) {
@@ -69,6 +77,17 @@ public class SpokestackController : SpokestackDelegate {
     public func didRecognize(_ result: SpeechContext) {
         print("Speech Recognized");
             //@TODO: Add MakingNote constraints
+        if(makingNote && noteIterations == 0){
+            noteIterations = 1;
+        } else if(makingNote && noteIterations == 1){
+            print("Stopping Pipeline due to bad NoteIteration. ")
+            NotificationCenter.default.post(name: .pipelineToggleNotification, object: nil, userInfo: ["pipeline": false]);
+        } else {
+            let speech = "What is your command?"
+            NotificationCenter.default.post(name: .ttsTranscriptNotification, object: nil, userInfo: ["TTS":speech])
+            //@TODO: Add earcon
+            notifyClient(toast: "ASR Activated")
+        }
         nluManager?.classify(utterance: result.transcript);
     }
 
@@ -131,8 +150,10 @@ public class SpokestackController : SpokestackDelegate {
             break;
         }
     }
-    ///*================================ NLU EVENTS ===================================*///
-           
+    ///*================================ HELPER FUNCTIONS ===================================*///
+    private func playEarcon() -> Void {
+        //@TODO: Add Earcon for iOS
+    }
     ///*================================ ELEMENTA PIPELINE EVENTS ======================*///
     /* Observe a change in makingNote and reflect that change for ASR manipulation. */
     @objc func observeNoteChange(_ notification: Notification){
@@ -173,7 +194,11 @@ public class SpokestackController : SpokestackDelegate {
             }
         }
     }
-    
+    func notifyClient(toast: String) -> Void {
+        DispatchQueue.main.async {
+            activityChannel?.invokeMethod("notifyClient", arguments: toast);
+        }
+    }
 }
 
 
