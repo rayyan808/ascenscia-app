@@ -108,7 +108,7 @@ class ExperimentController extends GetxController {
       case "invokeProtocol":
         notifyClient("Protocol: " + methodCall.arguments.toString());
         print("[FLUTTER] invokeProtocol called with argument: " + methodCall.arguments);
-        return _performProtocolCommand(methodCall.arguments.toString()); //@TODO: We return a string for TTS to play on success
+        return _performProtocolCommand(methodCall.arguments.toString());
 
       case "getNoteAudioPath":
         print("[FLUTTER] Audio Path given by Native: " + methodCall.arguments);
@@ -128,7 +128,6 @@ class ExperimentController extends GetxController {
       case "steps":
         print("[FLUTTER] This function fires the step case");
         return _performNavigateStep(methodCall.arguments);
-        break;
       case "fallback":
         //@TODO: Implement fallback Flutter
         return "Nothing";
