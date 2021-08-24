@@ -1,5 +1,5 @@
 import 'package:elementa/app/app_config.dart';
-
+//@TODO: Abstract constants to allow switching between APIs
 class AppApiUrl {
   static final String login = AppConfig.rootUrl + "auth/user";
   static final String experiments = AppConfig.rootUrl + "experiments";
@@ -9,3 +9,8 @@ class AppApiUrl {
   static final String sectionContent =
       AppConfig.rootUrl + "experiments/sections/%s/content";
 }
+/* //@TODO: Fill out RSpace
+class RSpaceApiURL {
+  static final string
+}
+*/
