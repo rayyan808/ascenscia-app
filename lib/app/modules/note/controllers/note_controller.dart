@@ -35,13 +35,14 @@ class NoteController extends GetxController {
 
   Future<bool> playNote() async {
       var success = false;
-     /* final Directory? directory = Platform.isAndroid
+      final Directory? directory = Platform.isAndroid
           ? await getExternalStorageDirectory()
           : await getApplicationDocumentsDirectory();
-      _documentsPath = directory!.path;*/
-
+      _documentsPath = directory!.path;
+      print("Document Path: " + _documentsPath!);
       print("[NOTE CONTROLLER] Playing file @ " + note.audioFile);
-      Audio.loadFromAbsolutePath(note.audioFile,
+      var filename = note.audioFile.substring(note.audioFile.lastIndexOf(Platform.pathSeparator));
+      Audio.loadFromAbsolutePath(_documentsPath! + Platform.pathSeparator + filename,
           // Called when audio has finished playing.
           onComplete: () => print("[NOTE CONTROLLER] Note finished playing."),
           // Called when audio has loaded and knows its duration.
