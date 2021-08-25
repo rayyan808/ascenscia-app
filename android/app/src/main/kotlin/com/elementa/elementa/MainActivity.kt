@@ -259,7 +259,7 @@ class MainActivity: FlutterActivity() {
                 .setProperty("wake-active-min", 2000)
                 .withoutTts()
                 /*============ CUSTOM PIPELINE REF =============*/
-                .withPipelineProfile(ElementaPipeline)
+                .withPipelineProfile(ElementaPipeline::class.qualifiedName)
                 .build()
     }
 
