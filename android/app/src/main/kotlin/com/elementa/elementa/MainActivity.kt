@@ -379,8 +379,31 @@ class MainActivity: FlutterActivity() {
                                         Log.i(logTag, "[Channel Callback] Function isn't implemented");
                                     }
                                 });
-                        } else if (result.intent == "makeAStepNote") {
-                            //@TODO: Connect Step Note to API
+                        } else if (result.intent == "makeAStepNote" && noteState.makingNote == false) {
+                            //If we're not already in the note making process, begin.
+                            //Notify the front-end we are making a step-note
+                            activityChannel.invokeMethod("makeAStepNote", null, object : MethodChannel.Result {
+                                override fun success(o: Any?) {
+                                    if (o is String) {
+                                        if(o == "You can't make a step note until you start the protocol."){
+                                            speakTTS(o);
+                                        } else if (o == "What is your step note?"){
+                                            speakTTS(o);
+                                            Log.i(logTag, "[INTENT] Record a (Step) Note")
+                                            noteState.makingNote = true;
+                                            noteState.startRecording = true;
+                                        }
+                                    } else  {
+                                        Log.i(logTag, "[Channel Callback] Return value wasn't a string. ");
+                                    }
+                                }
+                                override fun error(s: String, s1: String?, o2: Any?) {
+                                    Log.i(logTag, "[Channel Callback ERROR] " + s);
+                                }
+                                override fun notImplemented() {
+                                    Log.i(logTag, "[Channel Callback] Function isn't implemented");
+                                }
+                            });
                         } else if (result.intent == "steps") {
                             //@TODO: Connect steps, add navigation slot handling
                                 activityChannel.invokeMethod("steps", result.slots["navigations"]?.getValue(), object : MethodChannel.Result {
