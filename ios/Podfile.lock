@@ -15,17 +15,26 @@ PODS:
   - mobile-ffmpeg-audio (4.4.LTS)
   - path_provider (0.0.1):
     - Flutter
-  - Spokestack-iOS (14.1.0):
+  - Spokestack-iOS (14.2.1):
     - filter_audio (~> 0.5.0)
-    - TensorFlowLiteSwift (~> 2.3.0)
+    - TensorFlowLiteSwift (~> 2.6.0)
+  - SPPermissions/Bluetooth (6.6.4):
+    - SPPermissions/Core
+  - SPPermissions/Core (6.6.4)
+  - SPPermissions/Microphone (6.6.4):
+    - SPPermissions/Core
+  - SPPermissions/Music (6.6.4):
+    - SPPermissions/Core
+  - SPPermissions/SpeechRecognizer (6.6.4):
+    - SPPermissions/Core
   - tau_core (8.3.9)
-  - TensorFlowLiteC (2.3.0):
-    - TensorFlowLiteC/Core (= 2.3.0)
-  - TensorFlowLiteC/Core (2.3.0)
-  - TensorFlowLiteSwift (2.3.0):
-    - TensorFlowLiteSwift/Core (= 2.3.0)
-  - TensorFlowLiteSwift/Core (2.3.0):
-    - TensorFlowLiteC (= 2.3.0)
+  - TensorFlowLiteC (2.6.0):
+    - TensorFlowLiteC/Core (= 2.6.0)
+  - TensorFlowLiteC/Core (2.6.0)
+  - TensorFlowLiteSwift (2.6.0):
+    - TensorFlowLiteSwift/Core (= 2.6.0)
+  - TensorFlowLiteSwift/Core (2.6.0):
+    - TensorFlowLiteC (= 2.6.0)
 
 DEPENDENCIES:
   - audiofileplayer (from `.symlinks/plugins/audiofileplayer/ios`)
@@ -36,7 +45,10 @@ DEPENDENCIES:
   - MicrosoftCognitiveServicesSpeech-iOS
   - path_provider (from `.symlinks/plugins/path_provider/ios`)
   - Spokestack-iOS
-  - TensorFlowLiteSwift
+  - SPPermissions/Bluetooth
+  - SPPermissions/Microphone
+  - SPPermissions/Music
+  - SPPermissions/SpeechRecognizer
 
 SPEC REPOS:
   trunk:
@@ -44,6 +56,7 @@ SPEC REPOS:
     - MicrosoftCognitiveServicesSpeech-iOS
     - mobile-ffmpeg-audio
     - Spokestack-iOS
+    - SPPermissions
     - tau_core
     - TensorFlowLiteC
     - TensorFlowLiteSwift
@@ -72,11 +85,12 @@ SPEC CHECKSUMS:
   MicrosoftCognitiveServicesSpeech-iOS: bbadeabef1f5182d75942c15e1b7885095a61dc7
   mobile-ffmpeg-audio: 1e0a053f8a6de57114e50ff48b3a85ff1c60f902
   path_provider: abfe2b5c733d04e238b0d8691db0cfd63a27a93c
-  Spokestack-iOS: 090ed0e757276f2407beec82fa851ec3e408b5b9
+  Spokestack-iOS: 1f324a80269d465cb36cbccde7ad083fed254f54
+  SPPermissions: 0e696595ccf68d9a84af8109a350d9153264f7d9
   tau_core: f7bbd1c6a632f52c2fa7c14feea385ab966b1e45
-  TensorFlowLiteC: 51f50caf5777f740a70e2c1a5dbdc149e7aeb50b
-  TensorFlowLiteSwift: fb152cc1eec36b25b03a23c07f5d58113170af58
+  TensorFlowLiteC: 869f93708210ed939fc40f40c772a120b7f964d1
+  TensorFlowLiteSwift: 78bc548132d2cae55643f3238359a24a6eb92b88
 
-PODFILE CHECKSUM: ffef81d6d01acfee5df6f7cbf1b5e5b59248c29e
+PODFILE CHECKSUM: db9edea9b14f385ea96d1121185a7253124eff12
 
 COCOAPODS: 1.11.0.beta.2

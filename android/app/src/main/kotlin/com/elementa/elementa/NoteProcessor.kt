@@ -51,6 +51,7 @@ public class NoteProcessor(config: SpeechConfig) : SpeechProcessor {
         val charset = Charsets.US_ASCII
         this.header!!.put("RIFF".toByteArray(charset))
         this.header!!.putInt(Integer.MAX_VALUE)
+
         this.header!!.put("WAVE".toByteArray(charset))
         // format chunk
         // format chunk

@@ -32,11 +32,17 @@ public class AzureManager {
     private func getText(audioPath: String) -> Void {
         
         guard let audioConfig = SPXAudioConfiguration(wavFileInput: audioPath) else { print("Error during getText audioConfig ini"); return };
-
-        let recognizer = try! SPXSpeechRecognizer(speechConfiguration: config!, audioConfiguration: audioConfig)
+        do {
+            let recognizer = try SPXSpeechRecognizer(speechConfiguration: config!, audioConfiguration: audioConfig)
+            _ = try! recognizer.recognizeOnceAsync(handleResult)
+        }
+        catch
+        {
+            print("[AzureManager:getText] Runtime Error: " + error.localizedDescription);
+        }
         //var result: Future<SPXSpeechRecognitionResult, NSError>;
         
-        _ = try! recognizer.recognizeOnceAsync(handleResult)
+        
     }
     /* AppDelegate observes any TTS Notifications and invokes this function MANUALLY. */
     public func speakText(text: String) -> Void {

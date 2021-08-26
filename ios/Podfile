@@ -32,7 +32,10 @@ target 'Runner' do
   use_modular_headers!
   pod 'Spokestack-iOS'
   pod 'MicrosoftCognitiveServicesSpeech-iOS'
-  pod 'TensorFlowLiteSwift'
+  pod 'SPPermissions/SpeechRecognizer'
+  pod 'SPPermissions/Music'
+  pod 'SPPermissions/Microphone'
+  pod 'SPPermissions/Bluetooth'
   flutter_install_all_ios_pods File.dirname(File.realpath(__FILE__))
 end
 
