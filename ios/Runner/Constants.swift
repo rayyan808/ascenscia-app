@@ -14,6 +14,13 @@ static let azureTranscriptNotification = Notification.Name("co.elementa.azureTra
 static let pipelineToggleNotification = Notification.Name("co.elementa.pipelineToggle")
 }
 var activityChannel: FlutterMethodChannel? = nil;
+/* Any class should be able to communicate with the user at a given instance. Hence,
+ Global usage. */
+func notifyClient(toast: String) -> Void {
+    DispatchQueue.main.async {
+        activityChannel?.invokeMethod("notifyClient", arguments: toast);
+    }
+}
 public class Constants {
     
 }

@@ -194,11 +194,6 @@ public class SpokestackController : SpokestackDelegate {
             }
         }
     }
-    func notifyClient(toast: String) -> Void {
-        DispatchQueue.main.async {
-            activityChannel?.invokeMethod("notifyClient", arguments: toast);
-        }
-    }
 }
 
 

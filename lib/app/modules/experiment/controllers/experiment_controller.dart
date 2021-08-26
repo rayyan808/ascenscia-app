@@ -120,9 +120,7 @@ class ExperimentController extends GetxController {
         //startRecording();
 
       case "makeAStepNote":
-        //@TODO: Connect makeAStepNote Flutter
-        //_performMakeAStepNote();
-        break;
+        return _performMakeAStepNote();
       case "jump":
        return  _performJump(methodCall.arguments);
       case "steps":
@@ -219,13 +217,12 @@ class ExperimentController extends GetxController {
     }
   }
   /*============== MAKE A STEP NOTE ================*/
-  void _performMakeAStepNote() {
+  Future<String> _performMakeAStepNote() async {
       if (selected_StepNumber < 0) {
-        speakTTS("You can't make a step note until you start the protocol.");
-        return;
+        return("You can't make a step note until you start the protocol.");
       }
       wasStepNote = true;
-      speakTTS("What is your step note?");
+      return "What is your step note?";
       //@TODO: Handle what is your step note
     }
   /*================ PERFORM JUMP TO STEP ===================*/
@@ -302,6 +299,7 @@ class ExperimentController extends GetxController {
     notesService.addNote(currentNote);
     update();
     currentNote = new NoteModel(audioFile: "initial", description: "initial");
+    wasStepNote = false;
     return("Your note was added.");
   }
   bool protocolHaveStarted() {

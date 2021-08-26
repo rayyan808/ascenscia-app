@@ -9,7 +9,9 @@ import Foundation
 import Spokestack
 import FileProvider
 public class NoteProcessor : NSObject {
-    public var configuration: SpeechConfiguration
+    @objc public var configuration: SpeechConfiguration
+    /// Global state for the speech pipeline.
+    @objc public var context: SpeechContext
     private var makingNote: Bool;
     private var startRecording: Bool;
     /*========= FILE HANDLERS =========*/
@@ -18,21 +20,26 @@ public class NoteProcessor : NSObject {
     private lazy var directoryPath: URL? = nil;
     private var fileData: Data;
     private var wavConvertor: ARFileManager;
-    @objc public init(_configuration: SpeechConfiguration) {
-        configuration = _configuration;
-        wavConvertor = ARFileManager.init();
+    @objc public init(_configuration: SpeechConfiguration, _config: SpeechContext) {
+        self.context = _config;
+        self.configuration = _configuration;
+        
         startRecording = false;
         makingNote = false;
+        
+        wavConvertor = ARFileManager.init();
         fileData = Data();
         super.init();
-        NotificationCenter.default.addObserver(self, selector: #selector(observeNoteChange(_:)), name: .makingNoteNotification, object: nil)
-        directoryPath = getDocumentsDirectory();
-        filePath = directoryPath?.appendingPathComponent("initial.wav");
+        addObservers();
     }
     deinit {
         NotificationCenter.default.removeObserver(self)
     }
-   
+    private func addObservers() -> Void {
+        NotificationCenter.default.addObserver(self, selector: #selector(observeNoteChange(_:)), name: .makingNoteNotification, object: nil)
+        directoryPath = getDocumentsDirectory();
+        filePath = directoryPath?.appendingPathComponent("initial.wav");
+    }
     ///*================================ ELEMENTA PIPELINE EVENTS ======================*///
     @objc func observeNoteChange(_ notification: Notification){
         guard let userInfo = notification.userInfo else {return}
@@ -112,14 +119,7 @@ public class NoteProcessor : NSObject {
 }
 /*================== SPOKESTACK PROCESSOR ============================*/
 extension NoteProcessor: SpeechProcessor {
-    public var context: SpeechContext {
-        get {
-            return self.context
-            }
-        set {
-            self.context = newValue
-            }
-    }
+ 
     public func startStreaming() {
         //
     }
@@ -129,6 +129,7 @@ extension NoteProcessor: SpeechProcessor {
     }
     
     public func process(_ frame: Data) {
+        if(makingNote){
         //@TODO: Insert Note Buffering Code
         if(context.isSpeech && startRecording){
             //Reset the Data Object
@@ -157,7 +158,8 @@ extension NoteProcessor: SpeechProcessor {
             //Concat the frame with our total frames.
             fileData.append(frame);
         }
-        //if frame != nill
-      //  dataToPCMBuffer(format: AVAudioFormat.init(standardFormatWithSampleRate: Double(configuration.sampleRate), channels: 1)!, data: frame as NSData)
+            //if frame != nill
+          //  dataToPCMBuffer(format: AVAudioFormat.init(standardFormatWithSampleRate: Double(configuration.sampleRate), channels: 1)!, data: frame as NSData)
+    }
     }
 }

@@ -3,6 +3,7 @@ import Flutter
 import Spokestack
 import AVFoundation
 import MicrosoftCognitiveServicesSpeech
+import SPPermissions
 protocol noteObserver {
     var makingNote : Bool { get set };
     var audioPath: String { get set };
@@ -34,7 +35,9 @@ protocol noteObserver {
     activityChannel = FlutterMethodChannel(name: "elementa.api/spokestack",
                                            binaryMessenger: controller.binaryMessenger);
     activityChannel?.setMethodCallHandler(activityHandler)
-
+    let permissions: [SPPermissions.Permission] = [.bluetooth, .microphone, .speech,.mediaLibrary]
+    let list = SPPermissions.list(permissions)
+    list.present(on: controller)
     let audioSession = AVAudioSession.sharedInstance()
         do {
             if #available(iOS 10.0, *) {
@@ -48,14 +51,15 @@ protocol noteObserver {
             print("Error during AudioSession boot-up: " + error.description)
         }
     GeneratedPluginRegistrant.register(with: self)
-    configureSpokestack();
-    setupSystem();
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
     /*============================== ACTIVITY CHANNEL API ==========================*/
     func activityHandler(call: FlutterMethodCall, result: @escaping FlutterResult) {
         switch call.method {
         case "iniSpokestack":
+            permissionsCheck();
+            configureSpokestack();
+            setupSystem();
             elementaPipeline?.start();
             print("iniSpokestack");
             break;
@@ -125,15 +129,16 @@ protocol noteObserver {
         spokestackConfig?.apiId = "c1fd452b-ab0c-4054-9799-c8346a585747";
         spokestackConfig?.apiSecret = "5EF470011DD0461B55E73525A0299648B16E65649C7FA20CF433B0E0CDF7AF89";
             /*============= Wakeword ==============*/
-            if let bundlePath = Bundle.main.path(forResource: "assets", ofType: "bundle") {
+            if let bundlePath = Bundle.main.path(forResource: "test-assets", ofType: "bundle") {
                 let bundle = Bundle(path: bundlePath);
-                spokestackConfig?.keywordDetectModelPath = bundle!.path(forResource: "detect", ofType: "tflite")!;
-                spokestackConfig?.keywordFilterModelPath =  bundle!.path(forResource: "filter", ofType: "tflite")!;
-                spokestackConfig?.keywordEncodeModelPath = bundle!.path(forResource: "encode", ofType: "tflite")!;
+                
+                spokestackConfig?.detectModelPath = bundle!.path(forResource: "detect", ofType: "tflite")!;
+               spokestackConfig?.filterModelPath =  bundle!.path(forResource: "filter", ofType: "tflite")!;
+               spokestackConfig?.encodeModelPath = bundle!.path(forResource: "encode", ofType: "tflite")!;
             /*=============   NLU    ================*/
             spokestackConfig?.nluModelPath =  bundle!.path(forResource: "nlu", ofType: "tflite")!;
-            spokestackConfig?.nluModelMetadataPath =  bundle!.path(forResource: "nlu", ofType: "json")!
-            spokestackConfig?.nluVocabularyPath =  bundle!.path(forResource: "vocab", ofType: "txt")!;
+            spokestackConfig?.nluModelMetadataPath =  bundle!.path(forResource: "metadata", ofType: "json")!
+           spokestackConfig?.nluVocabularyPath =  bundle!.path(forResource: "vocab", ofType: "txt")!;
             }
             /*=============   LIRRY  ================*/
             spokestackConfig?.vadMode = VADMode.Permissive; //Lirry needs to confirm.
@@ -152,12 +157,32 @@ protocol noteObserver {
          let vad = WebRTCVAD(spokestackConfig!, context: context);
          let tfLiteWakewordRecognizer = TFLiteKeywordRecognizer(spokestackConfig!, context: context)
          let spokeSpeech = SpokestackSpeechRecognizer(spokestackConfig!, context: context)
-         let noteProcessor = NoteProcessor(_configuration: spokestackConfig!)
+        let noteProcessor = NoteProcessor(_configuration: spokestackConfig!, _config: context)
          elementaPipeline = SpeechPipeline.init(configuration: spokestackConfig!,
                                  listeners: [spokestackController],
                                  stages: [vad, tfLiteWakewordRecognizer, spokeSpeech, noteProcessor],
                                  context: SpeechContext(spokestackConfig!));
          nluManager = try! NLUTensorflow([spokestackController], configuration: spokestackConfig!);
          spokestackController.setNLU(nlu: nluManager!);
+    }
+    func permissionsCheck() -> Void {
+        // Request permission to record.
+        AVAudioSession.sharedInstance().requestRecordPermission { granted in
+            if granted {
+                // The user granted access. Present recording interface.
+                return
+            } else {
+                // Present message to user indicating that recording
+                // can't be performed until they change their preference
+                // under Settings -> Privacy -> Microphone
+                notifyClient(toast: "Mic permissions needed.");
+            }
+        }
+        AVCaptureDevice.requestAccess(for: .audio, completionHandler: handleReq)
+    }
+    func handleReq(bool: Bool) -> Void {
+        if(!bool){
+            notifyClient(toast: "Cannot operate without permissions.")
+        }
     }
 }
