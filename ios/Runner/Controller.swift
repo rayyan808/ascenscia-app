@@ -12,6 +12,7 @@ import Spokestack
 import Speech
 public class SpokestackController : SpokestackDelegate {
     private lazy var nluManager : NLUTensorflow? = nil;
+    private lazy var pipeline : SpeechPipeline? = nil;
     private var noteIterations: Int;
     private var makingNote: Bool;
     private var process: Int; // 0 = nothing, 1 = either audio or transcript, 2 = both
@@ -34,6 +35,13 @@ public class SpokestackController : SpokestackDelegate {
     public func getNLU() -> NLUTensorflow {
         return self.nluManager!;
     }
+    /* We need a reference to the Pipeline as we manually perform activations for note making*/
+    public func setPipeline(pipeline: SpeechPipeline){
+        self.pipeline = pipeline;
+    }
+    public func getPipeline() -> SpeechPipeline {
+        return self.pipeline!;
+    }
     ///*================================ SPOKESTACK EVENTS ===========================*/ / /
     public func didInit() {
         print("Pipeline initialized.")
@@ -55,19 +63,23 @@ public class SpokestackController : SpokestackDelegate {
     }
     
     public func activate() {
-        print("Pipeline activated.")
+        if(makingNote){
+            print("RECORDING NOTE STARTED");
+        } else {
+            print("Pipeline activated.")
+        }
     }
 
     public func deactivate() {
         print("Pipeline deactivated")
-        if(makingNote && noteIterations == 1){
+       /* if(makingNote && noteIterations == 1){
             //Stop Recording Note
             playEarcon();
             notifyClient(toast: "Note recording stopped");
             noteIterations = 0;
         } else {
             notifyClient(toast: "ASR Deactivated.")
-        }
+        }*/
     }
 
     public func didError(_ error: Error) {
@@ -75,20 +87,15 @@ public class SpokestackController : SpokestackDelegate {
     }
 
     public func didRecognize(_ result: SpeechContext) {
-        print("Speech Recognized");
-            //@TODO: Add MakingNote constraints
-        if(makingNote && noteIterations == 0){
-            noteIterations = 1;
-        } else if(makingNote && noteIterations == 1){
-            print("Stopping Pipeline due to bad NoteIteration. ")
-            NotificationCenter.default.post(name: .pipelineToggleNotification, object: nil, userInfo: ["pipeline": false]);
+        print("Speech Recognized: " + result.transcript);
+        if(!makingNote){
+            nluManager?.classify(utterance: result.transcript);
         } else {
-            let speech = "What is your command?"
-            NotificationCenter.default.post(name: .ttsTranscriptNotification, object: nil, userInfo: ["TTS":speech])
-            //@TODO: Add earcon
-            notifyClient(toast: "ASR Activated")
+            ///We were making a note, and that note speech has been recognized
+            makingNote = false;
+            let packResponse : [String: Bool] = ["makingNote": false];
+            NotificationCenter.default.post(name: .makingNoteNotification,object: nil, userInfo: packResponse)
         }
-        nluManager?.classify(utterance: result.transcript);
     }
 
     public func didTimeout() {
@@ -140,10 +147,11 @@ public class SpokestackController : SpokestackDelegate {
         case "makeANote":
             //@TODO: Implement Make a Note
             makingNote = true;
+            print("Making Note = true, activating pipeline..")
+            //pipeline!.activate(); ///Re-activate the ASR for Note Recording
+            
             let packResponse : [String: Bool] = ["makingNote": true];
-            let packResponse2 : [String: Bool] = ["startRecording": true]
             NotificationCenter.default.post(name: .makingNoteNotification,object: nil, userInfo: packResponse)
-            NotificationCenter.default.post(name: .startRecordingNotification,object: nil, userInfo:packResponse2)
             break;
         default:
             print("Intent not recognized.");
@@ -159,6 +167,7 @@ public class SpokestackController : SpokestackDelegate {
     @objc func observeNoteChange(_ notification: Notification){
         guard let userInfo = notification.userInfo else {return}
         if let newMakingNoteValue = userInfo["makingNote"] as? Bool {
+            print("[Controller] makingNote = " + newMakingNoteValue.description);
             self.makingNote = newMakingNoteValue;
         }
     }
@@ -189,6 +198,7 @@ public class SpokestackController : SpokestackDelegate {
     func checkProcess() -> Void {
         if(process == 2){
             process = 0;
+            print("Transcript + Audio sent to Flutter, Finalizing note..")
             DispatchQueue.main.async {
                 activityChannel?.invokeMethod("finishNote", arguments: nil);
             }
