@@ -85,10 +85,10 @@ public class SpokestackController : SpokestackDelegate {
     public func didError(_ error: Error) {
         print("ASR Encountered an error: ")
     }
-
+    private var lastTranscript = "";
     public func didRecognize(_ result: SpeechContext) {
         print("Speech Recognized: " + result.transcript);
-        if(!makingNote){
+        if(!makingNote && result.transcript != lastTranscript){
             nluManager?.classify(utterance: result.transcript);
         } else {
             ///We were making a note, and that note speech has been recognized
@@ -96,6 +96,7 @@ public class SpokestackController : SpokestackDelegate {
             let packResponse : [String: Bool] = ["makingNote": false];
             NotificationCenter.default.post(name: .makingNoteNotification,object: nil, userInfo: packResponse)
         }
+        lastTranscript = result.transcript;
     }
 
     public func didTimeout() {
