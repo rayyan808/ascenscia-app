@@ -29,9 +29,9 @@ public class AzureManager {
     }
     /*===================== AZURE SDK ==============================*/
     /* Azure ASR Function */
-    private func getText(audioPath: String) -> Void {
+    private func getText(audioPath: URL) -> Void {
         
-        guard let audioConfig = SPXAudioConfiguration(wavFileInput: audioPath) else { print("Error during getText audioConfig ini"); return };
+        guard let audioConfig = SPXAudioConfiguration(wavFileInput: audioPath.path) else { print("Error during getText audioConfig ini"); return };
         do {
             let recognizer = try SPXSpeechRecognizer(speechConfiguration: config!, audioConfiguration: audioConfig)
             _ = try! recognizer.recognizeOnceAsync(handleResult)
@@ -65,7 +65,7 @@ public class AzureManager {
         guard let userInfo = notification.userInfo else {return}
         if let audioPath = userInfo["audioPath"] as? URL {
             //Send Audio to Azure for transcription
-            getText(audioPath: audioPath.absoluteString);
+            getText(audioPath: audioPath);
         }
     }
     
