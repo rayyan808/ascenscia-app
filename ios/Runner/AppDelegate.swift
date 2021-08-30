@@ -3,7 +3,6 @@ import Flutter
 import Spokestack
 import AVFoundation
 import MicrosoftCognitiveServicesSpeech
-import SPPermissions
 protocol noteObserver {
     var makingNote : Bool { get set };
     var audioPath: String { get set };
@@ -35,9 +34,6 @@ protocol noteObserver {
     activityChannel = FlutterMethodChannel(name: "elementa.api/spokestack",
                                            binaryMessenger: controller.binaryMessenger);
     activityChannel?.setMethodCallHandler(activityHandler)
-    let permissions: [SPPermissions.Permission] = [.bluetooth, .microphone, .speech,.mediaLibrary]
-    let list = SPPermissions.list(permissions)
-    list.present(on: controller)
     let audioSession = AVAudioSession.sharedInstance()
         do {
             if #available(iOS 10.0, *) {
