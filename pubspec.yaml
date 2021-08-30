@@ -15,7 +15,6 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # In iOS, build-name is used as CFBundleShortVersionString while build-number used as CFBundleVersion.
 # Read more about iOS versioning at
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
-#google_speech:path: packages/google_speech
 version: 1.8.0+1
  
 environment:
@@ -24,6 +23,7 @@ environment:
 dependencies:
   get: ^4.1.4
   flutter_swiper: ^1.1.6
+  path_provider: ^2.0.1
   html: ^0.15.0
   http: ^0.13.3
   page_indicator: ^0.4.1
@@ -32,9 +32,8 @@ dependencies:
     path: packages/audio_cutter
   sprintf: ^6.0.0
   google_speech: ^2.0.1
-  flutter_tts: ^3.0.0
   dio: ^4.0.0
-  media_info: ^0.7.0
+  media_info: ^0.8.0
   get_storage: ^2.0.2
   lottie: ^1.1.0	
   flutter:
