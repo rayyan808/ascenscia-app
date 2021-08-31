@@ -3,7 +3,6 @@ import Flutter
 import Spokestack
 import AVFoundation
 import MicrosoftCognitiveServicesSpeech
-import SPPermissions
 protocol noteObserver {
     var makingNote : Bool { get set };
     var audioPath: String { get set };
@@ -35,22 +34,16 @@ protocol noteObserver {
     activityChannel = FlutterMethodChannel(name: "elementa.api/spokestack",
                                            binaryMessenger: controller.binaryMessenger);
     activityChannel?.setMethodCallHandler(activityHandler)
-    let permissions: [SPPermissions.Permission] = [.bluetooth, .microphone, .speech,.mediaLibrary]
-    let list = SPPermissions.list(permissions)
-    list.present(on: controller)
+    
+GeneratedPluginRegistrant.register(with: self)
     let audioSession = AVAudioSession.sharedInstance()
         do {
-            if #available(iOS 10.0, *) {
-                try audioSession.setCategory(AVAudioSession.Category.playAndRecord, mode: AVAudioSession.Mode.default,
-                                             options: [AVAudioSession.CategoryOptions.defaultToSpeaker, AVAudioSession.CategoryOptions.allowBluetooth, AVAudioSession.CategoryOptions.allowAirPlay])
-            } else {
-                print("iOS Version not supported!");
-            }
+            try audioSession.setCategory(AVAudioSession.Category.playAndRecord, mode: AVAudioSession.Mode.default,
+                                         options: [AVAudioSession.CategoryOptions.defaultToSpeaker, AVAudioSession.CategoryOptions.allowBluetooth, AVAudioSession.CategoryOptions.allowAirPlay])
             try audioSession.setActive(true)
         } catch let error as NSError {
-            print("Error during AudioSession boot-up: " + error.description)
+            print("Error during AudioSession setup:" + error.localizedDescription)
         }
-    GeneratedPluginRegistrant.register(with: self)
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
     /*============================== ACTIVITY CHANNEL API ==========================*/
@@ -70,7 +63,7 @@ protocol noteObserver {
         case "closeSpokestack":
             print("[AppDelegate] Closing Spokestack.");
             elementaPipeline?.stop();
-            break;
+            return;
         case "pauseSpokestack":
             print("[AppDelegate] Pausing Spokestack not available on iOS.");
             break;

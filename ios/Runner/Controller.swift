@@ -185,8 +185,8 @@ public class SpokestackController : SpokestackDelegate {
         }
     }
     @objc func observeTranscriptChange(_ notification: Notification){
-        guard let userInfo = notification.userInfo else {return}
-        if let transcript = userInfo["transcript"] as? URL {
+        guard let userInfo = notification.userInfo else { print("[Transcript Observer] Recieved empty userInfo"); return}
+        if let transcript = userInfo["transcript"] as? String {
             //Notify Flutter of the new URL
             DispatchQueue.main.async {
                 activityChannel?.invokeMethod("getNoteText", arguments: transcript);
@@ -201,7 +201,11 @@ public class SpokestackController : SpokestackDelegate {
             process = 0;
             print("Transcript + Audio sent to Flutter, Finalizing note..")
             DispatchQueue.main.async {
-                activityChannel?.invokeMethod("finishNote", arguments: nil);
+                activityChannel?.invokeMethod("finishNote", arguments: nil, result: {(result) -> () in
+                    //@TODO: Handle Speak TTS global scope issue
+                    print("[Controller] FinishNote Callback:");
+                    print(result!);
+                });
             }
         }
     }
