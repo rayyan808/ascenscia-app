@@ -13,6 +13,8 @@ PODS:
   - mobile-ffmpeg-audio (4.4.LTS)
   - path_provider (0.0.1):
     - Flutter
+  - share_plus (0.0.1):
+    - Flutter
   - Spokestack-iOS (14.2.1):
     - filter_audio (~> 0.5.0)
     - TensorFlowLiteSwift (~> 2.6.0)
@@ -24,6 +26,8 @@ PODS:
     - TensorFlowLiteSwift/Core (= 2.6.0)
   - TensorFlowLiteSwift/Core (2.6.0):
     - TensorFlowLiteC (= 2.6.0)
+  - url_launcher (0.0.1):
+    - Flutter
 
 DEPENDENCIES:
   - audiofileplayer (from `.symlinks/plugins/audiofileplayer/ios`)
@@ -32,7 +36,9 @@ DEPENDENCIES:
   - media_info (from `.symlinks/plugins/media_info/ios`)
   - MicrosoftCognitiveServicesSpeech-iOS
   - path_provider (from `.symlinks/plugins/path_provider/ios`)
+  - share_plus (from `.symlinks/plugins/share_plus/ios`)
   - Spokestack-iOS
+  - url_launcher (from `.symlinks/plugins/url_launcher/ios`)
 
 SPEC REPOS:
   trunk:
@@ -55,6 +61,10 @@ EXTERNAL SOURCES:
     :path: ".symlinks/plugins/media_info/ios"
   path_provider:
     :path: ".symlinks/plugins/path_provider/ios"
+  share_plus:
+    :path: ".symlinks/plugins/share_plus/ios"
+  url_launcher:
+    :path: ".symlinks/plugins/url_launcher/ios"
 
 SPEC CHECKSUMS:
   audiofileplayer: 4aaff759a721ec3a850a682e0d9ec554e5f9e86f
@@ -65,10 +75,12 @@ SPEC CHECKSUMS:
   MicrosoftCognitiveServicesSpeech-iOS: bbadeabef1f5182d75942c15e1b7885095a61dc7
   mobile-ffmpeg-audio: 1e0a053f8a6de57114e50ff48b3a85ff1c60f902
   path_provider: abfe2b5c733d04e238b0d8691db0cfd63a27a93c
+  share_plus: 056a1e8ac890df3e33cb503afffaf1e9b4fbae68
   Spokestack-iOS: 1f324a80269d465cb36cbccde7ad083fed254f54
   tau_core: f7bbd1c6a632f52c2fa7c14feea385ab966b1e45
   TensorFlowLiteC: 869f93708210ed939fc40f40c772a120b7f964d1
   TensorFlowLiteSwift: 78bc548132d2cae55643f3238359a24a6eb92b88
+  url_launcher: 6fef411d543ceb26efce54b05a0a40bfd74cbbef
 
 PODFILE CHECKSUM: 442ab45ec56dbe531d2c234f8e0b94feb314b80f
 
