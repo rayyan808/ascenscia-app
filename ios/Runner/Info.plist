@@ -30,6 +30,8 @@
 	<string>Enable Elementa voice experience</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>Speech recognition is used to translate user voice input into text for further processing.</string>
+	<key></key>
+	<string></string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>audio</string>
