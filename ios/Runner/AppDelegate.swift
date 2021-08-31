@@ -145,6 +145,8 @@ protocol noteObserver {
             spokestackConfig?.vadFallDelay = 800; //Lirry
             spokestackConfig?.wakeActiveMin = 2000; //Lirry
             spokestackConfig?.wakeThreshold = 0.5; //Lirry
+            /*============== DEBUG ===================*/
+            spokestackConfig?.tracing = Trace.Level.DEBUG;
             
         } else {
             print("[AppDelegate] Spokestack Config failed to setup.")
@@ -155,14 +157,16 @@ protocol noteObserver {
          let context = SpeechContext(spokestackConfig!);
          let spokestackController = SpokestackController.init();
          let vad = WebRTCVAD(spokestackConfig!, context: context);
+        let vadTrigger = VADTrigger(spokestackConfig!, context: context)
          let tfLiteWakewordRecognizer = TFLiteKeywordRecognizer(spokestackConfig!, context: context)
          let spokeSpeech = SpokestackSpeechRecognizer(spokestackConfig!, context: context)
         let noteProcessor = NoteProcessor(_configuration: spokestackConfig!, _config: context)
          elementaPipeline = SpeechPipeline.init(configuration: spokestackConfig!,
                                  listeners: [spokestackController],
-                                 stages: [vad, tfLiteWakewordRecognizer, spokeSpeech, noteProcessor],
-                                 context: SpeechContext(spokestackConfig!));
+                                 stages: [vad, vadTrigger, /* tfLiteWakewordRecognizer,*/ spokeSpeech, noteProcessor],
+                                 context: context);
          nluManager = try! NLUTensorflow([spokestackController], configuration: spokestackConfig!);
+         spokestackController.setPipeline(pipeline: elementaPipeline!);
          spokestackController.setNLU(nlu: nluManager!);
     }
     func permissionsCheck() -> Void {

@@ -13,6 +13,7 @@ public class NoteProcessor : NSObject {
     /// Global state for the speech pipeline.
     @objc public var context: SpeechContext
     private var makingNote: Bool;
+    private var frameCount = 0;
     private var startRecording: Bool;
     /*========= FILE HANDLERS =========*/
     private var fileHandle: FileHandle? = nil;
@@ -44,13 +45,15 @@ public class NoteProcessor : NSObject {
     @objc func observeNoteChange(_ notification: Notification){
         guard let userInfo = notification.userInfo else {return}
         if let newMakingNoteValue = userInfo["makingNote"] as? Bool {
+            if(newMakingNoteValue == true && makingNote == false){
+                ///Start Recording
+                startRecording = true;
+                fileData = Data();
+                
+                print("Resetting Data Object");
+                print("[Note Processor] Start Recording")
+            }
             self.makingNote = newMakingNoteValue;
-        }
-    }
-    @objc func observeStartRecording(_ notification: Notification){
-        guard let userInfo = notification.userInfo else {return}
-        if let newRecordingValue = userInfo["startRecording"] as? Bool {
-            self.startRecording = newRecordingValue;
         }
     }
     /*============================= APPLE SPECIFIC FUNCS ========================*/
@@ -129,37 +132,28 @@ extension NoteProcessor: SpeechProcessor {
     }
     
     public func process(_ frame: Data) {
+        ///We only care about frames that fall within the makingNote interval
         if(makingNote){
-        //@TODO: Insert Note Buffering Code
-        if(context.isSpeech && startRecording){
-            //Reset the Data Object
+            //Add speech frame if it has speech
+            if(!frame.isEmpty){
+                fileData.append(frame);
+                frameCount += 1;
+            }
+        } else if(!fileData.isEmpty){
+                //Not making a note but fileData is full, dump to .WAV
+                print("frames recorded: " + frameCount.description);
+                frameCount=0;
+                //write fileData as wav
+                let audioPath = try! wavConvertor.createWavFile(using: fileData);
+                //Notify our observers that .wav has been generated.
+                let response : [String: URL] = ["audioPath": audioPath];
+                NotificationCenter.default.post(name: .audioPathNotification, object: nil, userInfo: response);
+                //fileData.write(to: filePath, options)
+                ///Notify Controller we're done with the note making process.
+            makingNote = false;
+                let response2 : [String: Bool] = ["makingNote" : false]
+                NotificationCenter.default.post(name: .makingNoteNotification, object: nil, userInfo: response2)
             fileData = Data();
-            //Manually add this frame due to else-if laws
-            fileData.append(frame);
-            //Set startRecording to false.
-            startRecording = false;
-            ///Open a fileStream to a file
-            ///fileHandle = FileHandle(forUpdatingAtPath: filePath.absoluteString)!
-            ///fileHandle.seekToEndOfFile();
-            //Write WAV Header
-           // fileHandle.write(createWaveHeader() as Data)
-        } else if(!context.isSpeech){
-            //Speech finished, set makingNote to false
-            self.makingNote = false;
-            //write fileData as wav
-            let audioPath = try! wavConvertor.createWavFile(using: fileData);
-            //Notify our observers that .wav has been generated.
-            let response : [String: URL] = ["audioPath": audioPath];
-            NotificationCenter.default.post(name: .audioPathNotification, object: nil, userInfo: response);
-            //fileData.write(to: filePath, options)
-            let response2 : [String: Bool] = ["makingNote" : false]
-            NotificationCenter.default.post(name: .makingNoteNotification, object: nil, userInfo: response2)
-        } else if(makingNote){
-            //Concat the frame with our total frames.
-            fileData.append(frame);
-        }
-            //if frame != nill
-          //  dataToPCMBuffer(format: AVAudioFormat.init(standardFormatWithSampleRate: Double(configuration.sampleRate), channels: 1)!, data: frame as NSData)
-    }
+            }
     }
 }
