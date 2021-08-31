@@ -63,7 +63,7 @@ GeneratedPluginRegistrant.register(with: self)
         case "closeSpokestack":
             print("[AppDelegate] Closing Spokestack.");
             elementaPipeline?.stop();
-            break;
+            return;
         case "pauseSpokestack":
             print("[AppDelegate] Pausing Spokestack not available on iOS.");
             break;
