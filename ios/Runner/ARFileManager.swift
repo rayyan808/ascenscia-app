@@ -102,17 +102,23 @@ class ARFileManager {
 
        func storeMusicFile(data: Data) throws -> URL {
 
-       // let fileName = "elementa-note \(Date().description)"
-        let fileName = "initial.wav";
-             guard documentDirectoryURL != nil else {
-                debugPrint("Error: Failed to fetch documentDirectoryURL")
-                return URL.init(fileURLWithPath: "FailedtoFetchDocumentURL");
-              }
-
-             let filePath = documentDirectoryURL!.appendingPathComponent(fileName)
-              debugPrint("File Path: \(filePath.path)")
-              try data.write(to: filePath)
-
-             return filePath //Save file's path respected to document directory.
+        let fileName = "elementa-note \(Date().description)" + ".wav";
+        //let fileName = "initial.wav";
+        guard documentDirectoryURL != nil else {
+            debugPrint("Error: Failed to fetch documentDirectoryURL")
+            return URL.init(fileURLWithPath: "FailedtoFetchDocumentURL");
+        }
+        do {
+            let filePath = documentDirectoryURL!.appendingPathComponent(fileName)
+            debugPrint("File Path: \(filePath.path)")
+            try data.write(to: filePath)
+            let player = AVPlayer.init(url: filePath);
+            player.play();
+            return filePath //Save file's path respected to document directory.
+        }catch{
+            print("[ARFileManager]" + error.localizedDescription);
+        }
+        notifyClient(toast: "FILE WRITE ERROR");
+        return URL.init(fileURLWithPath: "FailedToWriteFile")
         }
  }
