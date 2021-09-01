@@ -109,13 +109,13 @@ class ARFileManager {
             return URL.init(fileURLWithPath: "FailedtoFetchDocumentURL");
         }
         do {
-            let filePath = documentDirectoryURL!.appendingPathComponent(fileName)
+            let filePath = documentDirectoryURL!.appendingPathComponent(fileName, isDirectory: false);
             debugPrint("File Path: \(filePath.path)")
             try data.write(to: filePath)
             let player = AVPlayer.init(url: filePath);
             player.play();
             return filePath //Save file's path respected to document directory.
-        }catch{
+        }catch let error {
             print("[ARFileManager]" + error.localizedDescription);
         }
         notifyClient(toast: "FILE WRITE ERROR");

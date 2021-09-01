@@ -41,11 +41,11 @@ class NoteController extends GetxController {
         ? await getExternalStorageDirectory()
         : await getApplicationDocumentsDirectory();
     _documentsPath = directory!.path;
-    print("Document Path: " + _documentsPath!);
-    print("[NOTE CONTROLLER] Playing file @ " + note.audioFile);
     var filename = note.audioFile
         .substring(note.audioFile.lastIndexOf(Platform.pathSeparator));
     var absolutePath = _documentsPath! + Platform.pathSeparator + filename;
+
+    print("[NOTE CONTROLLER] Playing file @ " + absolutePath);
     Audio.loadFromAbsolutePath(absolutePath,
         // Called when audio has finished playing.
         onComplete: () => print("[NOTE CONTROLLER] Note finished playing."),
@@ -66,7 +66,7 @@ class NoteController extends GetxController {
             success = false
           }
       );*/
-    Share.shareFiles(['$absolutePath'], text: 'Elementa Note: ' + absolutePath);
+    Share.shareFiles([absolutePath], text: 'Elementa Note: ' + absolutePath);
     return success;
   }
 
