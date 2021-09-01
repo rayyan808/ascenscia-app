@@ -111,20 +111,12 @@ class ARFileManager {
             let doc = documentDirectoryURL!.path;
             let absolutePath = URL(string: doc)?.appendingPathComponent(fileName);
             let filePath2 = URL(fileURLWithPath: absolutePath!.absoluteString);
-            let filePath = documentDirectoryURL!.appendingPathComponent(fileName, isDirectory: false);
             debugPrint("File Path: \(filePath2.path)")
             try data.write(to: filePath2, options: .atomicWrite);
             if(fileManager.fileExists(atPath: filePath2.path)) {
                 print("[ARFileManager] File written successfully.")
             } else {
                 print("[ARFileManager] File does not exist after writing.")
-            }
-            do {
-                
-                let player = try AVAudioPlayer.init(data: data);
-                player.play();
-            } catch let error {
-                print("[ARFileManager] Error during AVAudioPlay: " + error.localizedDescription)
             }
             return filePath2 //Save file's path respected to document directory.
         }catch let error {
