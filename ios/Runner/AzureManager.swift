@@ -54,7 +54,7 @@ public class AzureManager {
     private func handleResult(result: SPXSpeechRecognitionResult) -> Void {
         guard let transcript = result.text else { print("Error during handleResult Azure"); return}
         print("Handling Result callback from Azure: " + transcript.description);
-        let response : [String : String] = ["transcript" : "Hard Coded Transcript in Azure Manager handler"]
+        let response : [String : String] = ["transcript" : transcript]
         NotificationCenter.default.post(name: .azureTranscriptNotification, object: nil, userInfo: response)
         
     }
