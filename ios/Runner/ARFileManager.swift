@@ -8,8 +8,7 @@
 import Foundation
 import AVKit
 class ARFileManager {
-
-      static let shared = ARFileManager()
+      var sampleRate: Int32 = 48000;
       let fileManager = FileManager.default
     
      func audioBufferToNSData(PCMBuffer: AVAudioPCMBuffer) -> NSData {
@@ -33,7 +32,9 @@ class ARFileManager {
       var documentDirectoryURL: URL? {
           return fileManager.urls(for: .documentDirectory, in: .userDomainMask).first
       }
-
+    init(sampleRate: Int){
+        self.sampleRate = Int32(sampleRate);
+    }
       func createWavFile(using rawData: Data) throws -> URL {
            //Prepare Wav file header
            let waveHeaderFormate = createWaveHeader(data: rawData) as Data
@@ -46,13 +47,11 @@ class ARFileManager {
        }
 
        private func createWaveHeader(data: Data) -> NSData {
-
-            let sampleRate:Int32 = 2000
             let chunkSize:Int32 = 36 + Int32(data.count)
             let subChunkSize:Int32 = 16
             let format:Int16 = 1
-            let channels:Int16 = 1
-            let bitsPerSample:Int16 = 8
+            let channels:Int16 = 1 //Always MONO
+            let bitsPerSample:Int16 = 16
             let byteRate:Int32 = sampleRate * Int32(channels * bitsPerSample / 8)
             let blockAlign: Int16 = channels * bitsPerSample / 8
             let dataSize:Int32 = Int32(data.count)
@@ -102,19 +101,32 @@ class ARFileManager {
 
        func storeMusicFile(data: Data) throws -> URL {
 
-        let fileName = "elementa-note \(Date().description)" + ".wav";
+        let fileName = "elementa-note-" + Int.random(in: 1..<1000).description + ".wav";
         //let fileName = "initial.wav";
         guard documentDirectoryURL != nil else {
             debugPrint("Error: Failed to fetch documentDirectoryURL")
             return URL.init(fileURLWithPath: "FailedtoFetchDocumentURL");
         }
         do {
+            let doc = documentDirectoryURL!.path;
+            let absolutePath = URL(string: doc)?.appendingPathComponent(fileName);
+            let filePath2 = URL(fileURLWithPath: absolutePath!.absoluteString);
             let filePath = documentDirectoryURL!.appendingPathComponent(fileName, isDirectory: false);
-            debugPrint("File Path: \(filePath.path)")
-            try data.write(to: filePath)
-            let player = AVPlayer.init(url: filePath);
-            player.play();
-            return filePath //Save file's path respected to document directory.
+            debugPrint("File Path: \(filePath2.path)")
+            try data.write(to: filePath2, options: .atomicWrite);
+            if(fileManager.fileExists(atPath: filePath2.path)) {
+                print("[ARFileManager] File written successfully.")
+            } else {
+                print("[ARFileManager] File does not exist after writing.")
+            }
+            do {
+                
+                let player = try AVAudioPlayer.init(data: data);
+                player.play();
+            } catch let error {
+                print("[ARFileManager] Error during AVAudioPlay: " + error.localizedDescription)
+            }
+            return filePath2 //Save file's path respected to document directory.
         }catch let error {
             print("[ARFileManager]" + error.localizedDescription);
         }
