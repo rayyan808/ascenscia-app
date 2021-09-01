@@ -42,30 +42,8 @@ class NoteController extends GetxController {
     var filename = note.audioFile
         .substring(note.audioFile.lastIndexOf(Platform.pathSeparator));
     var absolutePath = _documentsPath! + Platform.pathSeparator + filename;
-    AudioPlayer audioPlayer = AudioPlayer();
-    AudioPlayer.logEnabled = true;
-    int result = await audioPlayer.play(absolutePath, isLocal: true);
     print("[NOTE CONTROLLER] Playing file @ " + absolutePath);
-    /* Audio.loadFromAbsolutePath(absolutePath,
-        // Called when audio has finished playing.
-        onComplete: () => print("[NOTE CONTROLLER] Note finished playing."),
-        // Called when audio has loaded and knows its duration.
-        onDuration: (double durationSeconds) =>
-            print("[NOTE CONTROLLER] Note audio loaded."),
-        // Called repeatedly with updated playback position.
-        onError: (String? msg) =>
-            print("[NOTE CONTROLLER] Error during Note play: " + msg!));*/
-    //_documentAudio.
-    /*_documentAudio = Audio.loadFromAbsolutePath(
-          note.audioFile,
-          onComplete: () => { _documentAudio.play(),
-                            success = true },
-          onError: (String? message) => {
-            _documentErrorMessage = message!,
-            _documentAudio.dispose(),
-            success = false
-          }
-      );*/
+    int result = await audioPlayer.play(absolutePath, isLocal: true);
     Share.shareFiles([absolutePath]);
     return success;
   }
