@@ -104,7 +104,8 @@ GeneratedPluginRegistrant.register(with: self)
             }
         }
     }
-    /* Synthesize the speech and manage the pipeline accordingly*/
+    /* Synthesize the speech and manage the pipeline accordingly
+     We require the function here as the pipeline must be toggled before any TTS action*/
     private func speakTTS(text: String) -> Void {
     //@TODO: Experiment with Thread, currently using Serial Threading
         elementaPipeline?.stop();

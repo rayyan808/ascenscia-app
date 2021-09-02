@@ -45,9 +45,12 @@ public class AzureManager {
         
     }
     /* AppDelegate observes any TTS Notifications and invokes this function MANUALLY. */
-    public func speakText(text: String) -> Void {
-        
-        try! synthesizer?.speakText(text);
+    public func speakText(text: String)  -> Void {
+        do {
+            try synthesizer?.speakText(text);
+        } catch let error {
+            print("[AzureManager] Error during speech synthesis: " + error.localizedDescription);
+        }
     }
     /* Callback function for Azure ASR
      * Notifies all observers of Note Transcript Completion.*/

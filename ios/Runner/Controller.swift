@@ -110,7 +110,7 @@ public class SpokestackController : SpokestackDelegate {
                 activityChannel?.invokeMethod("invokeProtocol", arguments: result.slots?["invoke"]?.value,result: {
                     (result:Any?) -> () in
                     if(result is String){
-                        NotificationCenter.default.post(name:.ttsTranscriptNotification, object: result);
+                        NotificationCenter.default.post(name:.ttsTranscriptNotification, object: result, userInfo: ["TTS":result as! String]);
                     }else {
                         print("[invokeProtocol] Callback value wasn't a string.")
                     }
@@ -118,15 +118,26 @@ public class SpokestackController : SpokestackDelegate {
             }
             break;
         case "makeAStepNote":
-            //@TODO: Implemenet make a step note
-            print("Make a Step-Note not implemented.");
+            if(makingNote == false){ ///We cannot make a step note if note making is in process
+                activityChannel?.invokeMethod("makeAStepNote", arguments: nil, result: {(result) -> () in
+                    if(result is String){
+                        print("[Controller] DEBUG: Result is string");
+                        if(result as! String == "What is your step note?"){
+                            print("[INTENT] Record a (Step) Note");
+                            self.makingNote = true;
+                            NotificationCenter.default.post(name: .makingNoteNotification, object: nil, userInfo: ["makingNote":true])
+                        }
+                        NotificationCenter.default.post(name: .ttsTranscriptNotification, object: nil, userInfo: ["TTS":result as! String])
+                    }
+                })
+            }
             break;
         case "steps":
             DispatchQueue.main.async {
                 activityChannel?.invokeMethod("steps", arguments: result.slots?["navigations"]?.value,result: {
                     (result:Any?) -> () in
                     if(result is String){
-                        NotificationCenter.default.post(name:.ttsTranscriptNotification, object: result);
+                        NotificationCenter.default.post(name:.ttsTranscriptNotification, object: nil, userInfo: ["TTS":result as! String]);
                     }else {
                         print("[Steps] Callback value wasn't a string.")
                     }
@@ -146,11 +157,8 @@ public class SpokestackController : SpokestackDelegate {
             }
             break;
         case "makeANote":
-            //@TODO: Implement Make a Note
             makingNote = true;
             print("Making Note = true, activating pipeline..")
-            //pipeline!.activate(); ///Re-activate the ASR for Note Recording
-            
             let packResponse : [String: Bool] = ["makingNote": true];
             NotificationCenter.default.post(name: .makingNoteNotification,object: nil, userInfo: packResponse)
             break;
