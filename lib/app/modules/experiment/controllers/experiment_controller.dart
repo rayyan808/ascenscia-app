@@ -217,15 +217,6 @@ class ExperimentController extends GetxController {
     update();
   }
 
-  /*========== */
-  void _performNotesCommand(String slotValue) async {
-    String action = slotValue;
-    if (action == 'make') {
-      speakTTS("What is your note?");
-      //@TODO: Handle what is your note
-    }
-  }
-
   /*============== MAKE A STEP NOTE ================*/
   Future<String> _performMakeAStepNote() async {
     if (selected_StepNumber < 0) {
@@ -249,9 +240,11 @@ class ExperimentController extends GetxController {
   }
 
   // This is for the invokeProtocol intent (so basically starting the experiment)
-  Future<String> _performProtocolCommand(String slotValue) async {
+  Future<String> _performProtocolCommand(String? slotValue) async {
     var returnVal = "error in perform protocol";
-    if (slotValue == 'start') {
+    if (slotValue == null) {
+      return "Protocol was null.";
+    } else if (slotValue == 'start') {
       selected_StepNumber = 0;
       if (protocols.isNotEmpty) {
         update();
@@ -269,9 +262,11 @@ class ExperimentController extends GetxController {
   }
 
   /*======= NAVIGATE TO A STEP IN PROTOCOL =============*/
-  Future<String> _performNavigateStep(String navigations) async {
-    var returnVal = "error in navigation step";
-    if (navigations == 'Next') {
+  Future<String> _performNavigateStep(String? navigations) async {
+    var returnVal = "Navigation step was not valid";
+    if (navigations == null) {
+      return "Navigation step was null.";
+    } else if (navigations == 'Next') {
       selected_StepNumber++;
       if (selected_StepNumber >= protocols.length) {
         selected_StepNumber = protocols.length - 1;
@@ -283,8 +278,7 @@ class ExperimentController extends GetxController {
       if (protocols[selected_StepNumber].description != null)
         //voiceAssistantService.speak(protocols[selected_StepNumber].description);
         returnVal = protocols[selected_StepNumber].description.toString();
-    }
-    if (navigations == 'Previous') {
+    } else if (navigations == 'Previous') {
       selected_StepNumber--;
       update();
       if (selected_StepNumber < -1) {
@@ -294,8 +288,7 @@ class ExperimentController extends GetxController {
         if (protocols[selected_StepNumber].description != null)
           returnVal = protocols[selected_StepNumber].description.toString();
       }
-    }
-    if (navigations == 'Repeat') {
+    } else if (navigations == 'Repeat') {
       if (protocols[selected_StepNumber].description != null)
         returnVal = protocols[selected_StepNumber].description.toString();
     }
