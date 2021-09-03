@@ -19,8 +19,9 @@ class NotesService extends GetxService {
   }
 
   void addNote(NoteModel noteModel) async {
-    if(noteModel.description == "initial"){
-      print("[NOTE SERVICE] Note is still initial.");
+    if (noteModel.description == "initial") {
+      print(
+          "[NOTE SERVICE] Tried to save note with no assigned description (initial).");
     } else {
       notes.add(noteModel);
     }
