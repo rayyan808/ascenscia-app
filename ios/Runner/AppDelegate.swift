@@ -95,24 +95,14 @@ GeneratedPluginRegistrant.register(with: self)
     private func observeTTS(_ notification: Notification) -> Void {
         guard let userInfo = notification.userInfo else {return}
         if let tts = userInfo["TTS"] as? String {
-            DispatchQueue.main.sync {
+            DispatchQueue.main.async {
                 
-                elementaPipeline?.stop();
+                self.elementaPipeline?.stop();
                 //Send text to TTS for Speaking.
-                azureManager?.speakText(text: tts)
-                elementaPipeline?.start();
+                self.azureManager?.speakText(text: tts);
+                NotificationCenter.default.post(name: .pipelineToggleNotification, object: nil, userInfo: ["pipeline":true]);
             }
         }
-    }
-    /* Synthesize the speech and manage the pipeline accordingly
-     We require the function here as the pipeline must be toggled before any TTS action*/
-    private func speakTTS(text: String) -> Void {
-    //@TODO: Experiment with Thread, currently using Serial Threading
-        elementaPipeline?.stop();
-    DispatchQueue.init(label: "elementa.TTS").sync {
-        azureManager?.speakText(text: text);
-        NotificationCenter.default.post(name: .pipelineToggleNotification, object: nil, userInfo: ["pipeline":true])
-    }
     }
     /*==================== HELPER INSTANTIATE FUNCTIONS ======================*/
     func configureSpokestack() -> Void {
