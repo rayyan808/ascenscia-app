@@ -26,7 +26,6 @@ class ExperimentController extends GetxController {
   ProtocolApi protocolApi = Get.find<ProtocolApi>();
   int selectedIndex = 0;
   int selected_StepNumber = -1;
-  FlutterSoundRecorder _myRecorder = FlutterSoundRecorder();
   bool available = false;
   late StreamSubscription<NoteModel> notesServiceStream;
   bool spokestackState = false;
@@ -40,7 +39,6 @@ class ExperimentController extends GetxController {
   LoadingState sendToElnState = LoadingState.done;
   bool wasStepNote = false;
   var noteAudio;
-  final MediaInfo _mediaInfo = MediaInfo();
   static const activityChannel = const MethodChannel('elementa.api/spokestack');
   static const bufferChannel = const BasicMessageChannel(
       'elementa.api/audioBuffer', const BinaryCodec());
@@ -235,13 +233,14 @@ class ExperimentController extends GetxController {
     }
     wasStepNote = true;
     return "What is your step note?";
-    //@TODO: Handle what is your step note
   }
 
   /*================ PERFORM JUMP TO STEP ===================*/
-  Future<String> _performJump(int stepValue) async {
+  Future<String> _performJump(int? stepValue) async {
     if (stepValue == null) {
       print("[FLUTTER] Recieved UNDEFINED JUMP VALUE");
+      notifyClient("Did not recognize your jump value.");
+      speakTTS("Did not recognize your jump value.");
     } else {
       selected_StepNumber = stepValue;
       update();
