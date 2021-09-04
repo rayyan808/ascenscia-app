@@ -19,7 +19,11 @@ protocol noteObserver {
     override init() {
         super.init();
         azureManager = AzureManager();
+        /*============ OBSERVER INI ===========*/
+        ///Pipeline
         NotificationCenter.default.addObserver(self, selector: #selector(observePipeline(_:)), name: .pipelineToggleNotification, object: nil);
+        ///TTS (Toggles pipeline and then delegates speakText to AzureManager)
+        NotificationCenter.default.addObserver(self, selector: #selector(observeTTS(_:)), name: .ttsTranscriptNotification, object: nil);
         /*============= APPLICATION ============*/
         //ttsThread = Thread(target: self, selector: speakTTS, object: nil);
     }
@@ -46,23 +50,25 @@ GeneratedPluginRegistrant.register(with: self)
         }
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
+    
     /*============================== ACTIVITY CHANNEL API ==========================*/
     func activityHandler(call: FlutterMethodCall, result: @escaping FlutterResult) {
         switch call.method {
         case "iniSpokestack":
             permissionsCheck();
             configureSpokestack();
-            setupSystem();
-            elementaPipeline?.start();
+            setupSpokestack();
+            azureManager?.speakText(text: "System setup.");
+            elementaPipeline?.start(); //@TODO: Replace with custom togglePipeline function that maintains State
             print("iniSpokestack");
             break;
         case "startSpokestack":
             print("[AppDelegate] Starting Spokestack.");
-            elementaPipeline?.start();
+            elementaPipeline?.start(); //@TODO: Replace with toggle func
             break;
         case "closeSpokestack":
             print("[AppDelegate] Closing Spokestack.");
-            elementaPipeline?.stop();
+            elementaPipeline?.stop(); //@TODO: Replace with toggle func
             return;
         case "pauseSpokestack":
             print("[AppDelegate] Pausing Spokestack not available on iOS.");
@@ -87,16 +93,27 @@ GeneratedPluginRegistrant.register(with: self)
         guard let userInfo = notification.userInfo else {return}
         if let pipelineToggle = userInfo["pipeline"] as? Bool {
             //Start/Stop Pipeline based on Bool
-            if(pipelineToggle) { elementaPipeline?.start(); } else { elementaPipeline?.stop(); }
+            togglePipeline(pipelineToggle);
+        }
+    }
+    var pipelineState = false;
+    //@TODO: Test this function in the train
+    private func togglePipeline(_ state: Bool) -> Void {
+        if(state != pipelineState){
+            if(pipelineState == false){
+                elementaPipeline?.start();
+            } else {
+                elementaPipeline?.stop();
+            }
         }
     }
     /* Recieve notifications when a TTS String is to be spoken. */
     @objc
     private func observeTTS(_ notification: Notification) -> Void {
-        guard let userInfo = notification.userInfo else {return}
+        guard let userInfo = notification.userInfo else { print("[TTS Observer] Error reading userInfo"); return}
         if let tts = userInfo["TTS"] as? String {
             DispatchQueue.main.async {
-                
+                print("[TTS Observer] Speaking: " + tts);
                 self.elementaPipeline?.stop();
                 //Send text to TTS for Speaking.
                 self.azureManager?.speakText(text: tts);
@@ -136,7 +153,7 @@ GeneratedPluginRegistrant.register(with: self)
             print("[AppDelegate] Spokestack Config failed to setup.")
         }
     }
-    func setupSystem() -> Void {
+    func setupSpokestack() -> Void {
          /*============ PIPELINE SETUP =============*/
          let context = SpeechContext(spokestackConfig!);
          let spokestackController = SpokestackController.init();
