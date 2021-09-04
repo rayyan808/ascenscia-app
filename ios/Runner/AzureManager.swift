@@ -47,6 +47,7 @@ public class AzureManager {
     /* AppDelegate observes any TTS Notifications and invokes this function MANUALLY. */
     public func speakText(text: String)  -> Void {
         do {
+            print("[Azure Manager] Speaking: " + text);
             try synthesizer?.speakText(text);
         } catch let error {
             print("[AzureManager] Error during speech synthesis: " + error.localizedDescription);
