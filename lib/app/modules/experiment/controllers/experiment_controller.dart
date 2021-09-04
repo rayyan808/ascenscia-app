@@ -273,11 +273,8 @@ class ExperimentController extends GetxController {
         update();
         returnVal = "No more steps.";
       }
-
       update();
-      if (protocols[selected_StepNumber].description != null)
-        //voiceAssistantService.speak(protocols[selected_StepNumber].description);
-        returnVal = protocols[selected_StepNumber].description.toString();
+      returnVal = protocols[selected_StepNumber].description.toString();
     } else if (navigations == 'Previous') {
       selected_StepNumber--;
       update();
@@ -285,12 +282,10 @@ class ExperimentController extends GetxController {
         selected_StepNumber = -1;
         returnVal = "No protocol selected.";
       } else {
-        if (protocols[selected_StepNumber].description != null)
-          returnVal = protocols[selected_StepNumber].description.toString();
+        returnVal = protocols[selected_StepNumber].description.toString();
       }
     } else if (navigations == 'Repeat') {
-      if (protocols[selected_StepNumber].description != null)
-        returnVal = protocols[selected_StepNumber].description.toString();
+      returnVal = protocols[selected_StepNumber].description.toString();
     }
     return returnVal;
   }
@@ -304,9 +299,13 @@ class ExperimentController extends GetxController {
     currentNote.stepNumber = selected_StepNumber;
     notesService.addNote(currentNote);
     update();
+    resetNote();
+    return ("Your note was added.");
+  }
+
+  resetNote() {
     currentNote = new NoteModel(audioFile: "initial", description: "initial");
     wasStepNote = false;
-    return ("Your note was added.");
   }
 
   bool protocolHaveStarted() {
