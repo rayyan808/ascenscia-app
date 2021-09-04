@@ -130,6 +130,7 @@ GeneratedPluginRegistrant.register(with: self)
         spokestackConfig?.apiId = "c1fd452b-ab0c-4054-9799-c8346a585747";
         spokestackConfig?.apiSecret = "5EF470011DD0461B55E73525A0299648B16E65649C7FA20CF433B0E0CDF7AF89";
             /*============= Wakeword ==============*/
+            //@TODO: Refactor test-assets once testing is complete 
             if let bundlePath = Bundle.main.path(forResource: "test-assets", ofType: "bundle") {
                 let bundle = Bundle(path: bundlePath);
                 
@@ -159,6 +160,7 @@ GeneratedPluginRegistrant.register(with: self)
          let spokestackController = SpokestackController.init();
          let vad = WebRTCVAD(spokestackConfig!, context: context);
         let vadTrigger = VADTrigger(spokestackConfig!, context: context)
+        //@TODO: Hook Wakeword once testing is complete
          let tfLiteWakewordRecognizer = TFLiteKeywordRecognizer(spokestackConfig!, context: context)
          let spokeSpeech = SpokestackSpeechRecognizer(spokestackConfig!, context: context)
         let noteProcessor = NoteProcessor(_configuration: spokestackConfig!, _config: context)
@@ -166,9 +168,8 @@ GeneratedPluginRegistrant.register(with: self)
                                  listeners: [spokestackController],
                                  stages: [vad, vadTrigger, /* tfLiteWakewordRecognizer,*/ spokeSpeech, noteProcessor],
                                  context: context);
+        //@TODO: [Research] Do we still need to instantiate NLUManager or is it included in SpeechPipeline
          nluManager = try! NLUTensorflow([spokestackController], configuration: spokestackConfig!);
-         spokestackController.setPipeline(pipeline: elementaPipeline!);
-         spokestackController.setNLU(nlu: nluManager!);
     }
     func permissionsCheck() -> Void {
         // Request permission to record.
