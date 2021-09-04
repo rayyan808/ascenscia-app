@@ -59,16 +59,16 @@ GeneratedPluginRegistrant.register(with: self)
             configureSpokestack();
             setupSpokestack();
             azureManager?.speakText(text: "System setup.");
-            elementaPipeline?.start(); //@TODO: Replace with custom togglePipeline function that maintains State
+            togglePipeline(true);
             print("iniSpokestack");
             break;
         case "startSpokestack":
             print("[AppDelegate] Starting Spokestack.");
-            elementaPipeline?.start(); //@TODO: Replace with toggle func
+            togglePipeline(true);
             break;
         case "closeSpokestack":
             print("[AppDelegate] Closing Spokestack.");
-            elementaPipeline?.stop(); //@TODO: Replace with toggle func
+            togglePipeline(false);
             return;
         case "pauseSpokestack":
             print("[AppDelegate] Pausing Spokestack not available on iOS.");
@@ -114,10 +114,10 @@ GeneratedPluginRegistrant.register(with: self)
         if let tts = userInfo["TTS"] as? String {
             DispatchQueue.main.async {
                 print("[TTS Observer] Speaking: " + tts);
-                self.elementaPipeline?.stop();
+                self.togglePipeline(false); //@TODO: Request/Research into a callback result from start/stop commands
                 //Send text to TTS for Speaking.
                 self.azureManager?.speakText(text: tts);
-                NotificationCenter.default.post(name: .pipelineToggleNotification, object: nil, userInfo: ["pipeline":true]);
+                self.togglePipeline(true);
             }
         }
     }
