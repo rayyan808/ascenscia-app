@@ -34,17 +34,18 @@ public class AzureManager {
         guard let audioConfig = SPXAudioConfiguration(wavFileInput: audioPath.path) else { print("Error during getText audioConfig ini"); return };
         do {
             let recognizer = try SPXSpeechRecognizer(speechConfiguration: config!, audioConfiguration: audioConfig)
+            /* NOTE FROM AZURE SDK DOCS:
+             Note: Since recognizeOnceAsync() returns only a single utterance, it is suitable only for single shot recognition like command or query. For long-running multi-utterance recognition, use startContinuousRecognition() instead.*/
             _ = try! recognizer.recognizeOnceAsync(handleResult)
         }
         catch
         {
             print("[AzureManager:getText] Runtime Error: " + error.localizedDescription);
         }
-        //var result: Future<SPXSpeechRecognitionResult, NSError>;
-        
         
     }
-    /* AppDelegate observes any TTS Notifications and invokes this function MANUALLY. */
+    /* Azure TTS Function
+     * AppDelegate observes any TTS Notifications and invokes this function MANUALLY. */
     public func speakText(text: String)  -> Void {
         do {
             print("[Azure Manager] Speaking: " + text);
@@ -75,6 +76,3 @@ public class AzureManager {
     
     
 }
-
-/* NOTE FROM DOCS:
- Note: Since recognizeOnceAsync() returns only a single utterance, it is suitable only for single shot recognition like command or query. For long-running multi-utterance recognition, use startContinuousRecognition() instead.*/
