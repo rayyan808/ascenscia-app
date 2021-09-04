@@ -28,20 +28,6 @@ public class SpokestackController : SpokestackDelegate {
     deinit {
         NotificationCenter.default.removeObserver(self);
     }
-    /* We need a reference to the NLU as we manually perform classification*/
-    public func setNLU(nlu: NLUTensorflow){
-        self.nluManager = nlu;
-    }
-    public func getNLU() -> NLUTensorflow {
-        return self.nluManager!;
-    }
-    /* We need a reference to the Pipeline as we manually perform activations for note making*/
-    public func setPipeline(pipeline: SpeechPipeline){
-        self.pipeline = pipeline;
-    }
-    public func getPipeline() -> SpeechPipeline {
-        return self.pipeline!;
-    }
     ///*================================ SPOKESTACK EVENTS ===========================*/ / /
     public func didInit() {
         print("Pipeline initialized.")
