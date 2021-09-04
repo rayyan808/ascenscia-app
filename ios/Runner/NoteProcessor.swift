@@ -54,13 +54,15 @@ public class NoteProcessor : NSObject {
 }
 /*================== SPOKESTACK PROCESSOR ============================*/
 extension NoteProcessor: SpeechProcessor {
- 
+    //@TODO: Use Debug inserts to figure out if we can use this function to invoke note start and stop
+    //Maybe we will improve note accuracy in terms of duration with this (Note: I've observed empty space
+    //after the note voice has finished so the current process isn't optimal
     public func startStreaming() {
-        //
+        print("[Note Processor] Start Streaming..");
     }
     
     public func stopStreaming() {
-    //
+        print("[Note Processor] ..Stop Streaming");
     }
     
     public func process(_ frame: Data) {
