@@ -19,7 +19,11 @@ protocol noteObserver {
     override init() {
         super.init();
         azureManager = AzureManager();
+        /*============ OBSERVER INI ===========*/
+        ///Pipeline
         NotificationCenter.default.addObserver(self, selector: #selector(observePipeline(_:)), name: .pipelineToggleNotification, object: nil);
+        ///TTS (Toggles pipeline and then delegates speakText to AzureManager)
+        NotificationCenter.default.addObserver(self, selector: #selector(observeTTS(_:)), name: .ttsTranscriptNotification, object: nil);
         /*============= APPLICATION ============*/
         //ttsThread = Thread(target: self, selector: speakTTS, object: nil);
     }
@@ -46,23 +50,25 @@ GeneratedPluginRegistrant.register(with: self)
         }
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
+    
     /*============================== ACTIVITY CHANNEL API ==========================*/
     func activityHandler(call: FlutterMethodCall, result: @escaping FlutterResult) {
         switch call.method {
         case "iniSpokestack":
             permissionsCheck();
             configureSpokestack();
-            setupSystem();
-            elementaPipeline?.start();
+            setupSpokestack();
+            azureManager?.speakText(text: "System setup.");
+            togglePipeline(true);
             print("iniSpokestack");
             break;
         case "startSpokestack":
             print("[AppDelegate] Starting Spokestack.");
-            elementaPipeline?.start();
+            togglePipeline(true);
             break;
         case "closeSpokestack":
             print("[AppDelegate] Closing Spokestack.");
-            elementaPipeline?.stop();
+            togglePipeline(false);
             return;
         case "pauseSpokestack":
             print("[AppDelegate] Pausing Spokestack not available on iOS.");
@@ -87,31 +93,33 @@ GeneratedPluginRegistrant.register(with: self)
         guard let userInfo = notification.userInfo else {return}
         if let pipelineToggle = userInfo["pipeline"] as? Bool {
             //Start/Stop Pipeline based on Bool
-            if(pipelineToggle) { elementaPipeline?.start(); } else { elementaPipeline?.stop(); }
+            togglePipeline(pipelineToggle);
+        }
+    }
+    var pipelineState = false;
+    //@TODO: Test this function in the train
+    private func togglePipeline(_ state: Bool) -> Void {
+        if(state != pipelineState){
+            if(pipelineState == false){
+                elementaPipeline?.start();
+            } else {
+                elementaPipeline?.stop();
+            }
         }
     }
     /* Recieve notifications when a TTS String is to be spoken. */
     @objc
     private func observeTTS(_ notification: Notification) -> Void {
-        guard let userInfo = notification.userInfo else {return}
+        guard let userInfo = notification.userInfo else { print("[TTS Observer] Error reading userInfo"); return}
         if let tts = userInfo["TTS"] as? String {
-            DispatchQueue.main.sync {
-                
-                elementaPipeline?.stop();
+            DispatchQueue.main.async {
+                print("[TTS Observer] Speaking: " + tts);
+                self.togglePipeline(false); //@TODO: Request/Research into a callback result from start/stop commands
                 //Send text to TTS for Speaking.
-                azureManager?.speakText(text: tts)
-                elementaPipeline?.start();
+                self.azureManager?.speakText(text: tts);
+                self.togglePipeline(true);
             }
         }
-    }
-    /* Synthesize the speech and manage the pipeline accordingly*/
-    private func speakTTS(text: String) -> Void {
-    //@TODO: Experiment with Thread, currently using Serial Threading
-        elementaPipeline?.stop();
-    DispatchQueue.init(label: "elementa.TTS").sync {
-        azureManager?.speakText(text: text);
-        NotificationCenter.default.post(name: .pipelineToggleNotification, object: nil, userInfo: ["pipeline":true])
-    }
     }
     /*==================== HELPER INSTANTIATE FUNCTIONS ======================*/
     func configureSpokestack() -> Void {
@@ -122,6 +130,7 @@ GeneratedPluginRegistrant.register(with: self)
         spokestackConfig?.apiId = "c1fd452b-ab0c-4054-9799-c8346a585747";
         spokestackConfig?.apiSecret = "5EF470011DD0461B55E73525A0299648B16E65649C7FA20CF433B0E0CDF7AF89";
             /*============= Wakeword ==============*/
+            //@TODO: Refactor test-assets once testing is complete 
             if let bundlePath = Bundle.main.path(forResource: "test-assets", ofType: "bundle") {
                 let bundle = Bundle(path: bundlePath);
                 
@@ -145,12 +154,13 @@ GeneratedPluginRegistrant.register(with: self)
             print("[AppDelegate] Spokestack Config failed to setup.")
         }
     }
-    func setupSystem() -> Void {
+    func setupSpokestack() -> Void {
          /*============ PIPELINE SETUP =============*/
          let context = SpeechContext(spokestackConfig!);
          let spokestackController = SpokestackController.init();
          let vad = WebRTCVAD(spokestackConfig!, context: context);
         let vadTrigger = VADTrigger(spokestackConfig!, context: context)
+        //@TODO: Hook Wakeword once testing is complete
          let tfLiteWakewordRecognizer = TFLiteKeywordRecognizer(spokestackConfig!, context: context)
          let spokeSpeech = SpokestackSpeechRecognizer(spokestackConfig!, context: context)
         let noteProcessor = NoteProcessor(_configuration: spokestackConfig!, _config: context)
@@ -158,9 +168,8 @@ GeneratedPluginRegistrant.register(with: self)
                                  listeners: [spokestackController],
                                  stages: [vad, vadTrigger, /* tfLiteWakewordRecognizer,*/ spokeSpeech, noteProcessor],
                                  context: context);
+        //@TODO: [Research] Do we still need to instantiate NLUManager or is it included in SpeechPipeline
          nluManager = try! NLUTensorflow([spokestackController], configuration: spokestackConfig!);
-         spokestackController.setPipeline(pipeline: elementaPipeline!);
-         spokestackController.setNLU(nlu: nluManager!);
     }
     func permissionsCheck() -> Void {
         // Request permission to record.

@@ -55,7 +55,7 @@ class NoteController extends GetxController {
   }
 
   void edit() {
-    newNoteDescrption = note.description ?? "";
+    newNoteDescrption = note.description;
     noteState = NoteState.edit;
     update();
   }

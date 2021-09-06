@@ -26,7 +26,6 @@ class ExperimentController extends GetxController {
   ProtocolApi protocolApi = Get.find<ProtocolApi>();
   int selectedIndex = 0;
   int selected_StepNumber = -1;
-  FlutterSoundRecorder _myRecorder = FlutterSoundRecorder();
   bool available = false;
   late StreamSubscription<NoteModel> notesServiceStream;
   bool spokestackState = false;
@@ -40,7 +39,6 @@ class ExperimentController extends GetxController {
   LoadingState sendToElnState = LoadingState.done;
   bool wasStepNote = false;
   var noteAudio;
-  final MediaInfo _mediaInfo = MediaInfo();
   static const activityChannel = const MethodChannel('elementa.api/spokestack');
   static const bufferChannel = const BasicMessageChannel(
       'elementa.api/audioBuffer', const BinaryCodec());
@@ -219,15 +217,6 @@ class ExperimentController extends GetxController {
     update();
   }
 
-  /*========== */
-  void _performNotesCommand(String slotValue) async {
-    String action = slotValue;
-    if (action == 'make') {
-      speakTTS("What is your note?");
-      //@TODO: Handle what is your note
-    }
-  }
-
   /*============== MAKE A STEP NOTE ================*/
   Future<String> _performMakeAStepNote() async {
     if (selected_StepNumber < 0) {
@@ -235,13 +224,14 @@ class ExperimentController extends GetxController {
     }
     wasStepNote = true;
     return "What is your step note?";
-    //@TODO: Handle what is your step note
   }
 
   /*================ PERFORM JUMP TO STEP ===================*/
-  Future<String> _performJump(int stepValue) async {
+  Future<String> _performJump(int? stepValue) async {
     if (stepValue == null) {
       print("[FLUTTER] Recieved UNDEFINED JUMP VALUE");
+      notifyClient("Did not recognize your jump value.");
+      speakTTS("Did not recognize your jump value.");
     } else {
       selected_StepNumber = stepValue;
       update();
@@ -250,9 +240,11 @@ class ExperimentController extends GetxController {
   }
 
   // This is for the invokeProtocol intent (so basically starting the experiment)
-  Future<String> _performProtocolCommand(String slotValue) async {
+  Future<String> _performProtocolCommand(String? slotValue) async {
     var returnVal = "error in perform protocol";
-    if (slotValue == 'start') {
+    if (slotValue == null) {
+      return "Protocol was null.";
+    } else if (slotValue == 'start') {
       selected_StepNumber = 0;
       if (protocols.isNotEmpty) {
         update();
@@ -270,35 +262,30 @@ class ExperimentController extends GetxController {
   }
 
   /*======= NAVIGATE TO A STEP IN PROTOCOL =============*/
-  Future<String> _performNavigateStep(String navigations) async {
-    var returnVal = "error in navigation step";
-    if (navigations == 'Next') {
+  Future<String> _performNavigateStep(String? navigations) async {
+    var returnVal = "Navigation step was not valid";
+    if (navigations == null) {
+      return "Navigation step was null.";
+    } else if (navigations == 'Next') {
       selected_StepNumber++;
       if (selected_StepNumber >= protocols.length) {
         selected_StepNumber = protocols.length - 1;
         update();
         returnVal = "No more steps.";
       }
-
       update();
-      if (protocols[selected_StepNumber].description != null)
-        //voiceAssistantService.speak(protocols[selected_StepNumber].description);
-        returnVal = protocols[selected_StepNumber].description.toString();
-    }
-    if (navigations == 'Previous') {
+      returnVal = protocols[selected_StepNumber].description.toString();
+    } else if (navigations == 'Previous') {
       selected_StepNumber--;
       update();
       if (selected_StepNumber < -1) {
         selected_StepNumber = -1;
         returnVal = "No protocol selected.";
       } else {
-        if (protocols[selected_StepNumber].description != null)
-          returnVal = protocols[selected_StepNumber].description.toString();
-      }
-    }
-    if (navigations == 'Repeat') {
-      if (protocols[selected_StepNumber].description != null)
         returnVal = protocols[selected_StepNumber].description.toString();
+      }
+    } else if (navigations == 'Repeat') {
+      returnVal = protocols[selected_StepNumber].description.toString();
     }
     return returnVal;
   }
@@ -312,9 +299,13 @@ class ExperimentController extends GetxController {
     currentNote.stepNumber = selected_StepNumber;
     notesService.addNote(currentNote);
     update();
+    resetNote();
+    return ("Your note was added.");
+  }
+
+  resetNote() {
     currentNote = new NoteModel(audioFile: "initial", description: "initial");
     wasStepNote = false;
-    return ("Your note was added.");
   }
 
   bool protocolHaveStarted() {

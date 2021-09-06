@@ -28,20 +28,6 @@ public class SpokestackController : SpokestackDelegate {
     deinit {
         NotificationCenter.default.removeObserver(self);
     }
-    /* We need a reference to the NLU as we manually perform classification*/
-    public func setNLU(nlu: NLUTensorflow){
-        self.nluManager = nlu;
-    }
-    public func getNLU() -> NLUTensorflow {
-        return self.nluManager!;
-    }
-    /* We need a reference to the Pipeline as we manually perform activations for note making*/
-    public func setPipeline(pipeline: SpeechPipeline){
-        self.pipeline = pipeline;
-    }
-    public func getPipeline() -> SpeechPipeline {
-        return self.pipeline!;
-    }
     ///*================================ SPOKESTACK EVENTS ===========================*/ / /
     public func didInit() {
         print("Pipeline initialized.")
@@ -105,39 +91,61 @@ public class SpokestackController : SpokestackDelegate {
     public func classification(result: NLUResult) {
         print("NLU recognized: " + result.intent);
         switch result.intent {
+        /*=========== INTENT: START PROTOCOL ===============*/
         case "invokeProtocol":
             DispatchQueue.main.async {
                 activityChannel?.invokeMethod("invokeProtocol", arguments: result.slots?["invoke"]?.value,result: {
                     (result:Any?) -> () in
                     if(result is String){
-                        NotificationCenter.default.post(name:.ttsTranscriptNotification, object: result);
+                        let x = result as! String;
+                        print("[Controller] Callback from invokeProtocol: " + x);
+                        NotificationCenter.default.post(name:.ttsTranscriptNotification, object: nil, userInfo: ["TTS":x]);
                     }else {
-                        print("[invokeProtocol] Callback value wasn't a string.")
+                        NotificationCenter.default.post(name: .ttsTranscriptNotification, object: nil, userInfo: ["TTS":"Value wasn't a string"])
                     }
                 });
             }
             break;
+            /* ============= INTENT: MAKE A (STEP) NOTE ==================*/
         case "makeAStepNote":
-            //@TODO: Implemenet make a step note
-            print("Make a Step-Note not implemented.");
+            if(makingNote == false){ ///We cannot make a step note if note making is in process
+                activityChannel?.invokeMethod("makeAStepNote", arguments: nil, result: {(result) -> () in
+                    if(result is String){
+                        let x = result as! String;
+                        print("[Controller] Callback from MakeAStepNote: " + x);
+                        if(result as! String == "What is your step note?"){
+                            print("[INTENT] Record a (Step) Note");
+                            self.makingNote = true;
+                            NotificationCenter.default.post(name: .makingNoteNotification, object: nil, userInfo: ["makingNote":true])
+                        }
+                        NotificationCenter.default.post(name: .ttsTranscriptNotification, object: nil, userInfo: ["TTS":x])
+                    }
+                })
+            }
             break;
         case "steps":
+            /*======== INTENT: NAVIGATE STEP ===================*/
             DispatchQueue.main.async {
                 activityChannel?.invokeMethod("steps", arguments: result.slots?["navigations"]?.value,result: {
                     (result:Any?) -> () in
                     if(result is String){
-                        NotificationCenter.default.post(name:.ttsTranscriptNotification, object: result);
+                        let x = result as! String;
+                        print("Callback from Jump: " + x);
+                        NotificationCenter.default.post(name:.ttsTranscriptNotification, object: nil, userInfo: ["TTS":x]);
                     }else {
                         print("[Steps] Callback value wasn't a string.")
                     }
                 });
             }
             break;
+            /*============ INTENT: JUMP TO A STEP NUMBER =============*/
         case "jump":
             DispatchQueue.main.async {
                 activityChannel?.invokeMethod("jump", arguments: result.slots?["StepNr"]?.value,result: {
                     (result:Any?) -> () in
                     if(result is String){
+                        let x = result as! String;
+                        print("Callback from Jump: " + x);
                         NotificationCenter.default.post(name:.ttsTranscriptNotification, object: result);
                     }else {
                         print("[Jump] Callback value wasn't a string.")
@@ -145,15 +153,14 @@ public class SpokestackController : SpokestackDelegate {
                 });
             }
             break;
+            /* =============== INENT: MAKE A NOTE ===============*/
         case "makeANote":
-            //@TODO: Implement Make a Note
             makingNote = true;
             print("Making Note = true, activating pipeline..")
-            //pipeline!.activate(); ///Re-activate the ASR for Note Recording
-            
             let packResponse : [String: Bool] = ["makingNote": true];
             NotificationCenter.default.post(name: .makingNoteNotification,object: nil, userInfo: packResponse)
             break;
+            /* ================ BASE CASE INTENT NOT RECOGNIZED =============*/
         default:
             print("Intent not recognized.");
             break;
@@ -184,6 +191,7 @@ public class SpokestackController : SpokestackDelegate {
             }
         }
     }
+    /* Observe a change in Transcript and reflect that change to Flutter */
     @objc func observeTranscriptChange(_ notification: Notification){
         guard let userInfo = notification.userInfo else { print("[Transcript Observer] Recieved empty userInfo"); return}
         if let transcript = userInfo["transcript"] as? String {
@@ -195,7 +203,7 @@ public class SpokestackController : SpokestackDelegate {
             }
         }
     }
-    /* Check if both assets have been sent to flutter, and call finalization*/
+    /* Check if both assets have been sent to flutter, and call finalization "FinishNote" */
     func checkProcess() -> Void {
         if(process == 2){
             process = 0;
