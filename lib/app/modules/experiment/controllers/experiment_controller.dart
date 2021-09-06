@@ -257,7 +257,7 @@ class ExperimentController extends GetxController {
     var returnVal = "Navigation step was not valid";
     if (navigations == null) {
       return "Navigation step was null.";
-    } else if (navigations == 'Next') {
+    } else if (navigations == 'next') {
       selectedStep++;
       if (selectedStep >= protocols.length) {
         selectedStep = protocols.length - 1;
@@ -266,7 +266,7 @@ class ExperimentController extends GetxController {
       }
       update();
       returnVal = protocols[selectedStep].description.toString();
-    } else if (navigations == 'Previous') {
+    } else if (navigations == 'previous') {
       selectedStep--;
       update();
       if (selectedStep < -1) {
@@ -275,7 +275,7 @@ class ExperimentController extends GetxController {
       } else {
         returnVal = protocols[selectedStep].description.toString();
       }
-    } else if (navigations == 'Repeat') {
+    } else if (navigations == 'repeat') {
       returnVal = protocols[selectedStep].description.toString();
     }
     return returnVal;
