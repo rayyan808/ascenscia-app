@@ -278,6 +278,7 @@ class MainActivity: FlutterActivity() {
             when (event) {
                 SpeechContext.Event.ACTIVATE -> {
                     if(noteState.makingNote && noteIterations == 0){
+                        synthesizer?.SpeakText("What is your note?");
                         playEarcon();
                         notifyUser("Note ASR Active", "Recording Note");
                         noteIterations = 1;
@@ -285,7 +286,7 @@ class MainActivity: FlutterActivity() {
                         spokestack.pause();
                         notifyUser("Spokestack paused till Note Recording finishes", null);
                     } else {
-                        synthesizer?.SpeakText("what is your command");
+                        synthesizer?.SpeakText("How can I help?");
                         playEarcon();
                         notifyUser("ASR Activated", null);
                     }
