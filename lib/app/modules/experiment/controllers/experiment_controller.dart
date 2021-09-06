@@ -116,8 +116,6 @@ class ExperimentController extends GetxController {
             "and file path: " +
             currentNote.audioFile);
         return addNote();
-      //startRecording();
-
       case "makeAStepNote":
         return _performMakeAStepNote();
       case "jump":
@@ -219,7 +217,8 @@ class ExperimentController extends GetxController {
   }
 
   /*================ PERFORM JUMP TO STEP ===================*/
-  Future<String> _performJump(int? stepValue) async {
+  Future<String> _performJump(String? inputInt) async {
+    var stepValue = convertStringToInt(inputInt!);
     if (stepValue == null) {
       print("[FLUTTER] Recieved UNDEFINED JUMP VALUE");
       notifyClient("Did not recognize your jump value.");
@@ -230,7 +229,6 @@ class ExperimentController extends GetxController {
     }
     return "You jumped to " + stepValue.toString();
   }
-
   // This is for the invokeProtocol intent (so basically starting the experiment)
   Future<String> _performProtocolCommand(String? slotValue) async {
     var returnVal = "error in perform protocol";
@@ -328,5 +326,22 @@ class ExperimentController extends GetxController {
           .toList();
     }
     update();
+  }
+
+  int convertStringToInt(String str) {
+    var list = [
+      'zero',
+      'one',
+      'two',
+      'three',
+      'four',
+      'five',
+      'six',
+      'seven',
+      'eight',
+      'nine',
+      'ten',
+    ];
+    return list.indexOf(str);
   }
 }
