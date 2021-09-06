@@ -309,7 +309,7 @@ class ExperimentController extends GetxController {
   }
 
   bool protocolHaveStarted() {
-    if ((notes.length ?? 0) > 0 || selected_StepNumber != -1) {
+    if ((notes.length) > 0 || selected_StepNumber != -1) {
       return true;
     }
     return false;

@@ -64,7 +64,7 @@ class NoteCard extends StatelessWidget {
         child: Stack(
           children: [
             Text(
-              note.description ?? "Not transcribed yet.",
+              note.description,
               style:
                   Theme.of(context).textTheme.headline1!.copyWith(fontSize: 16),
             ),

@@ -10,18 +10,9 @@ class MainAppBAar extends StatelessWidget implements PreferredSizeWidget {
   Widget build(BuildContext context) {
     return AppBar(
       centerTitle: true,
-      title: title ?? Container(),
+      title: title,
       actions: this.actions,
-      leading: leading ??
-          IconButton(
-            icon: Icon(
-              Icons.arrow_back,
-              color: Colors.black,
-            ),
-            onPressed: () {
-              Get.back();
-            },
-          ),
+      leading: leading ,
       backgroundColor: Colors.white,
       brightness: Brightness.light,
       flexibleSpace: null,

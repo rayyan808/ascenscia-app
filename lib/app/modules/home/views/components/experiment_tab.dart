@@ -53,7 +53,7 @@ class ExperimentTab extends StatelessWidget {
             state: state,
             onRetry: () {  },
             child: ListView.builder(
-                itemCount: experimentCollection?.data?.length ?? 0,
+                itemCount: experimentCollection.data.length,
                 itemBuilder: (context, index) {
                   return AdvancedTransition(
                       child: ExperimentCard(
