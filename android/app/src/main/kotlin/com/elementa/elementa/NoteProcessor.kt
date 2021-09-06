@@ -91,7 +91,7 @@ public class NoteProcessor(config: SpeechConfig) : SpeechProcessor {
                 // Audio is no longer speech and we were in a note process
             this.stream!!.close()
             this.stream = null;
-            noteState.audioPath.postValue(this.noteDirectory + "/" + fileName);
+            noteState.audioPath.postValue(this.noteDirectory + File.pathSeparator + fileName);
             fileName = "notRecording";
             noteState.makingNote = false;
             Log.i(logTag, "[NOTE PROCESSOR] Note finished with (" + frameCount * 20 + ") frames");
