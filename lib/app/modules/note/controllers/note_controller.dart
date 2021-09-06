@@ -43,7 +43,10 @@ class NoteController extends GetxController {
         .substring(note.audioFile.lastIndexOf(Platform.pathSeparator));
     var absolutePath = _documentsPath! + Platform.pathSeparator + filename;
     print("[NOTE CONTROLLER] Playing file @ " + absolutePath);
-    int result = await audioPlayer.play(absolutePath, isLocal: true);
+    if (Platform.isAndroid) {
+      // result = await audioPlayer.playBytes(absolutePath);
+    }
+    await audioPlayer.play(absolutePath, isLocal: true);
     Share.shareFiles([absolutePath]);
     return success;
   }

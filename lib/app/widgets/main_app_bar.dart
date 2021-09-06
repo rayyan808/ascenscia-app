@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:flutter/services.dart';
 
 class MainAppBAar extends StatelessWidget implements PreferredSizeWidget {
   final Widget title;
@@ -14,7 +14,7 @@ class MainAppBAar extends StatelessWidget implements PreferredSizeWidget {
       actions: this.actions,
       leading: leading ,
       backgroundColor: Colors.white,
-      brightness: Brightness.light,
+      systemOverlayStyle: SystemUiOverlayStyle.light,
       flexibleSpace: null,
       elevation: 0,
     );

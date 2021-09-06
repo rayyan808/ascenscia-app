@@ -6,8 +6,7 @@ var appMainTheme = ThemeData(
     // platform: TargetPlatform.iOS,
     // fontFamily: 'PTSans',
     brightness: Brightness.light,
-    primaryColor: UiConstants.primaryColor,
-    buttonColor: UiConstants.primaryColor,
+    primaryColor: UiConstants.primaryColor, //@TODO: Removed buttonColor due to deprecation, do we need a replacement?
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
         primary: UiConstants.primaryColor,

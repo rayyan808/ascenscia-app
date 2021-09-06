@@ -3,7 +3,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:path_provider/path_provider.dart';
-class audioConvertor {
+class AudioConvertor {
   Future<String> save(List<int> data, int sampleRate) async {
     var path = await getApplicationDocumentsDirectory();
     var filePath = path.path +

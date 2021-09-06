@@ -17,8 +17,8 @@ class HomeController extends GetxController {
   String filter = "";
   @override
   void onReady() {
-    getExperiments();
     super.onReady();
+    getExperiments();
   }
 
   void setSelectedIndex(int index) {
