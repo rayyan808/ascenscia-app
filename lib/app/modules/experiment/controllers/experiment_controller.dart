@@ -219,7 +219,7 @@ class ExperimentController extends GetxController {
   /*================ PERFORM JUMP TO STEP ===================*/
   Future<String> _performJump(String? inputInt) async {
     var stepValue = convertStringToInt(inputInt!);
-    if (stepValue == null) {
+    if (stepValue == -1) {
       print("[FLUTTER] Recieved UNDEFINED JUMP VALUE");
       notifyClient("Did not recognize your jump value.");
       speakTTS("Did not recognize your jump value.");
@@ -329,19 +329,12 @@ class ExperimentController extends GetxController {
   }
 
   int convertStringToInt(String str) {
-    var list = [
-      'zero',
-      'one',
-      'two',
-      'three',
-      'four',
-      'five',
-      'six',
-      'seven',
-      'eight',
-      'nine',
-      'ten',
-    ];
-    return list.indexOf(str);
+    var list = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine','ten'];
+    var result = list.indexOf(str);
+    if(result == -1) {
+      var list2 = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '0'];
+      result = list2.indexOf(str);
+    }
+    return result;
   }
 }
