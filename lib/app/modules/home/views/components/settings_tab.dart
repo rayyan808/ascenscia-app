@@ -33,7 +33,7 @@ class SettingsTab extends StatelessWidget {
                   height: 30,
                 ),
                 Text(
-                  "${user?.user?.firstName} ${user?.user?.lastName}",
+                  "${user.user.firstName} ${user.user.lastName}",
                   style: Theme.of(context).textTheme.headline1,
                 ),
                 SizedBox(
