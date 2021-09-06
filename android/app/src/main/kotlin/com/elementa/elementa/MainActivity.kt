@@ -179,7 +179,7 @@ class MainActivity: FlutterActivity() {
             notifyClient("Processing..");
             var transcript : String = "no transcript recieved";
             runBlocking {
-                //We want the main thread to halt untill we can obtain the audio from Azure
+                //We want the main thread to halt until we can obtain the audio from Azure
                 val job = launch {
                     Log.i(logTag, "[NOTE OBSERVER] Audio file generated at: " + newValue +
                             "\n Getting Transcript from Azure");
