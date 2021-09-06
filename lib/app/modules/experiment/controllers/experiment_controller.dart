@@ -119,7 +119,8 @@ class ExperimentController extends GetxController {
       case "makeAStepNote":
         return _performMakeAStepNote();
       case "jump":
-        return _performJump(methodCall.arguments);
+        print("Flutter receieved: " + methodCall.arguments + "parsing as int: " + methodCall.arguments as int);
+        return _performJump(methodCall.arguments as int);
       case "steps":
         print("[FLUTTER] This function fires the step case");
         return _performNavigateStep(methodCall.arguments);
@@ -217,12 +218,12 @@ class ExperimentController extends GetxController {
   }
 
   /*================ PERFORM JUMP TO STEP ===================*/
-  Future<String> _performJump(String? inputInt) async {
-    var stepValue = convertStringToInt(inputInt!);
+  Future<String> _performJump(int stepValue) async {
+    //var stepValue = convertStringToInt(inputInt!);
     if (stepValue == -1) {
       print("[FLUTTER] Recieved UNDEFINED JUMP VALUE");
       notifyClient("Did not recognize your jump value.");
-      speakTTS("Did not recognize your jump value.");
+      return "Did not recognize your jump value.";
     } else {
       selectedStep = stepValue;
       update();

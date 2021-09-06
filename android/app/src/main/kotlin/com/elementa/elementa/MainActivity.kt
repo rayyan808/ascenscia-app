@@ -427,7 +427,7 @@ class MainActivity: FlutterActivity() {
                                     }
                                 });
                         } else if (result.intent == "jump") {
-                            activityChannel.invokeMethod("jump", result.slots["StepNr"]?.getValue(), object : MethodChannel.Result {
+                            activityChannel.invokeMethod("jump", result.slots["stepNr"]?.getValue(), object : MethodChannel.Result {
 
                                 override fun success(o: Any?) {
                                     if (o is String) {
