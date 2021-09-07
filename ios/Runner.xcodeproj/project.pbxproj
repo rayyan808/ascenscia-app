@@ -22,7 +22,7 @@
 		FF3DA19026CEAAB600DC9B26 /* assets.bundle in Resources */ = {isa = PBXBuildFile; fileRef = FF3DA18F26CEAAB600DC9B26 /* assets.bundle */; };
 		FF6B8DA626CFB54100FBB3FA /* Constants.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF6B8DA526CFB54100FBB3FA /* Constants.swift */; };
 		FF72C17826D6439D004509A7 /* test-assets.bundle in Resources */ = {isa = PBXBuildFile; fileRef = FF72C17726D6439D004509A7 /* test-assets.bundle */; };
-		FF91706426DF88F700122064 /* (null) in Embed Frameworks */ = {isa = PBXBuildFile; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		FF91706426DF88F700122064 /* BuildFile in Embed Frameworks */ = {isa = PBXBuildFile; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -32,7 +32,7 @@
 			dstPath = "";
 			dstSubfolderSpec = 10;
 			files = (
-				FF91706426DF88F700122064 /* (null) in Embed Frameworks */,
+				FF91706426DF88F700122064 /* BuildFile in Embed Frameworks */,
 			);
 			name = "Embed Frameworks";
 			runOnlyForDeploymentPostprocessing = 0;
