@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key></key>
+	<string></string>
 	<key>BGTaskSchedulerPermittedIdentifiers</key>
 	<array>
 		<string>com.elemntalabs.elementa</string>
@@ -30,8 +32,6 @@
 	<string>Enable Elementa voice experience</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>Speech recognition is used to translate user voice input into text for further processing.</string>
-	<key></key>
-	<string></string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>audio</string>
