@@ -12,7 +12,6 @@ import Spokestack
 import Speech
 public class SpokestackController : SpokestackDelegate {
     private lazy var nluManager : NLUTensorflow? = nil;
-    private lazy var pipeline : SpeechPipeline? = nil;
     private var noteIterations: Int;
     private var makingNote: Bool;
     private var process: Int; // 0 = nothing, 1 = either audio or transcript, 2 = both
@@ -40,7 +39,6 @@ public class SpokestackController : SpokestackDelegate {
     public func didStop() {
         print("Pipeline stopped.")
     }
-
     public func setupFailed(_ error: String) {
         print("Pipeline failed to setup: " + error)
     }
@@ -84,7 +82,13 @@ public class SpokestackController : SpokestackDelegate {
         }
         lastTranscript = result.transcript;
     }
-
+    /* We need a reference to the NLU as we manually perform classification*/
+    public func setNLU(nlu: NLUTensorflow){
+           self.nluManager = nlu;
+    }
+    public func getNLU() -> NLUTensorflow {
+           return self.nluManager!;
+    }
     public func didTimeout() {
         print("ASR Timed-out")
     }
@@ -130,7 +134,7 @@ public class SpokestackController : SpokestackDelegate {
                     (result:Any?) -> () in
                     if(result is String){
                         let x = result as! String;
-                        print("Callback from Jump: " + x);
+                        print("Callback from step navigation: " + x);
                         NotificationCenter.default.post(name:.ttsTranscriptNotification, object: nil, userInfo: ["TTS":x]);
                     }else {
                         print("[Steps] Callback value wasn't a string.")

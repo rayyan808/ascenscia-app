@@ -46,10 +46,12 @@ public class AzureManager {
     }
     /* Azure TTS Function
      * AppDelegate observes any TTS Notifications and invokes this function MANUALLY. */
-    public func speakText(text: String)  -> Void {
+    public func speakText(text: String) throws  -> Void {
         do {
-            print("[Azure Manager] Speaking: " + text);
-            try synthesizer?.speakText(text);
+            DispatchQueue.main.async {
+                print("[Azure Manager] Speaking: " + text);
+                try! self.synthesizer?.speakText(text);
+            }
         } catch let error {
             print("[AzureManager] Error during speech synthesis: " + error.localizedDescription);
         }
@@ -58,6 +60,7 @@ public class AzureManager {
      * Notifies all observers of Note Transcript Completion.*/
     private func handleResult(result: SPXSpeechRecognitionResult) -> Void {
         guard let transcript = result.text else { print("Error during handleResult Azure"); return}
+        print("[AzureManager] Result Object from TTS: " + result.debugDescription);
         print("Handling Result callback from Azure: " + transcript.description);
         let response : [String : String] = ["transcript" : transcript]
         NotificationCenter.default.post(name: .azureTranscriptNotification, object: nil, userInfo: response)
