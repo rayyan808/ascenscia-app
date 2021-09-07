@@ -166,7 +166,7 @@ GeneratedPluginRegistrant.register(with: self)
         let noteProcessor = NoteProcessor(_configuration: spokestackConfig!, _config: context)
          elementaPipeline = SpeechPipeline.init(configuration: spokestackConfig!,
                                  listeners: [spokestackController],
-                                 stages: [vad, vadTrigger, /* tfLiteWakewordRecognizer,*/ spokeSpeech, noteProcessor],
+                                 stages: [vad, vadTrigger,  tfLiteWakewordRecognizer, spokeSpeech, noteProcessor],
                                  context: context);
         //@TODO: [Research] Do we still need to instantiate NLUManager or is it included in SpeechPipeline
          nluManager = try! NLUTensorflow([spokestackController], configuration: spokestackConfig!);
