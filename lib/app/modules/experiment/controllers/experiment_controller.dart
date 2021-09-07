@@ -219,16 +219,18 @@ class ExperimentController extends GetxController {
 
   /*================ PERFORM JUMP TO STEP ===================*/
   Future<String> _performJump(String? slotValue) async {
-    var stepValue = convertStringToInt(slotValue!);
-    if (stepValue == -1) {
+    if (slotValue == null) {
       print("[FLUTTER] Recieved UNDEFINED JUMP VALUE");
       notifyClient("Did not recognize your jump value.");
       return "Did not recognize your jump value.";
     } else {
+      print("[Flutter] Recieved jump: " + slotValue);
+      var stepValue = convertStringToInt(slotValue);
+      if(stepValue == -1){ return "Invalid step number"; }
       selectedStep = stepValue;
       update();
+      return "You jumped to " + slotValue;
     }
-    return "You jumped to " + stepValue.toString();
   }
   // This is for the invokeProtocol intent (so basically starting the experiment)
   Future<String> _performProtocolCommand(String? slotValue) async {
@@ -330,12 +332,12 @@ class ExperimentController extends GetxController {
   }
 
   int convertStringToInt(String str) {
-    var list = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine','ten'];
-    var result = list.indexOf(str);
-    if(result == -1) {
+   // var list = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine','ten'];
+   // var result = list.indexOf(str);
+   // if(result == -1) {
       var list2 = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '0'];
-      result = list2.indexOf(str);
-    }
+      var result = list2.indexOf(str);
+   // }
     return result;
   }
 }
