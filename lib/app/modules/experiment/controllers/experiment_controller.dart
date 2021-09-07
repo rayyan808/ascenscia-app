@@ -332,12 +332,12 @@ class ExperimentController extends GetxController {
   }
 
   int convertStringToInt(String str) {
-   // var list = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine','ten'];
-   // var result = list.indexOf(str);
-   // if(result == -1) {
-      var list2 = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '0'];
-      var result = list2.indexOf(str);
-   // }
+    var list2 = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine','ten'];
+    // var result = list.indexOf(str);
+    // if(result == -1) {
+    var list = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '0'];
+    var result = list2.indexOf(str)-1;
+    // }
     return result;
   }
 }

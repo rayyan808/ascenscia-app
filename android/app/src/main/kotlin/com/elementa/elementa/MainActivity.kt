@@ -265,7 +265,7 @@ class MainActivity: FlutterActivity() {
             when (event) {
                 SpeechContext.Event.ACTIVATE -> {
                     if(noteState.makingNote && noteIterations == 0){
-                        speakTTS("What is your note?");
+                        // put in a wav file with "what is your note"
                         playEarcon();
                         notifyUser("Note ASR Active", "Recording Note");
                         noteIterations = 1;
@@ -273,7 +273,7 @@ class MainActivity: FlutterActivity() {
                         spokestack.pause();
                         notifyUser("Spokestack paused till Note Recording finishes", null);
                     } else {
-                        speakTTS("How can I help?");
+                        synthesizer?.SpeakText("How can I help?");
                         playEarcon();
                         notifyUser("ASR Activated", null);
                     }
@@ -414,8 +414,7 @@ class MainActivity: FlutterActivity() {
                                     }
                                 });
                         } else if (result.intent == "jump") {
-                            activityChannel.invokeMethod("jump", result.slots["stepNr"]?.getValue(), object : MethodChannel.Result {
-
+                            activityChannel.invokeMethod("jump", result.slots["stepNr"]?.rawValue, object : MethodChannel.Result {
                                 override fun success(o: Any?) {
                                     if (o is String) {
                                         speakTTS(o);
