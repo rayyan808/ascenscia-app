@@ -141,7 +141,7 @@ public class SpokestackController : SpokestackDelegate {
             /*============ INTENT: JUMP TO A STEP NUMBER =============*/
         case "jump":
             DispatchQueue.main.async {
-                activityChannel?.invokeMethod("jump", arguments: result.slots?["StepNr"]?.value,result: {
+                activityChannel?.invokeMethod("jump", arguments: result.slots?["stepNr"]?.value,result: {
                     (result:Any?) -> () in
                     if(result is String){
                         let x = result as! String;
