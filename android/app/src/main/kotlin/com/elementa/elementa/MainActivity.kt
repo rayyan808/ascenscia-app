@@ -136,19 +136,7 @@ class MainActivity: FlutterActivity() {
                 var transcript = call.arguments;
                 Log.i(logTag,"[MAIN ACTIVITY] TTS Called on: ");
                 Log.i(logTag,"[MAIN ACTIVITY] TTS Called on: " + transcript.toString());
-
-                runBlocking {
-                    spokestack.deactivate();
-                    spokestack.close();
-                    Log.i(logTag,"[${Thread.currentThread().name}] Flushing spokestack resources");
-                    val job = launch {
-                        Log.i(logTag,"[${Thread.currentThread().name}] Performing Synthesis ");
-                        synthesizer?.SpeakText(transcript?.toString());
-                    };
-                    job.join();
-                    Log.i(logTag,"[${Thread.currentThread().name}] Obtaining spokestack resources");
-                    spokestack.start();
-                }
+                speakTTS(transcript);
             } else if (call.method == "pauseSpokestack") {
                 Log.i(logTag, "[MAIN ACTIVITY] Pause Spokestack called. ")
                 spokestack.pause();
@@ -172,7 +160,7 @@ class MainActivity: FlutterActivity() {
         )
         noteState.buffer.setValue(ByteBuffer.allocateDirect(8092));
         synthesizer = SpeechSynthesizer(speechConfig)
-        synthesizer?.SpeakText("HELLO");
+        speakTTS("HELLO");
         checkMicPermission()
         /*============== COMMUNICATION OBSERVERS ================*/
         noteState.audioPath.observe(this, Observer { newValue ->
@@ -278,7 +266,7 @@ class MainActivity: FlutterActivity() {
             when (event) {
                 SpeechContext.Event.ACTIVATE -> {
                     if(noteState.makingNote && noteIterations == 0){
-                        synthesizer?.SpeakText("What is your note?");
+                        speakTTS("What is your note?");
                         playEarcon();
                         notifyUser("Note ASR Active", "Recording Note");
                         noteIterations = 1;
@@ -286,7 +274,7 @@ class MainActivity: FlutterActivity() {
                         spokestack.pause();
                         notifyUser("Spokestack paused till Note Recording finishes", null);
                     } else {
-                        synthesizer?.SpeakText("How can I help?");
+                        speakTTS("How can I help?");
                         playEarcon();
                         notifyUser("ASR Activated", null);
                     }
@@ -437,7 +425,7 @@ class MainActivity: FlutterActivity() {
                                     }
                                 }
                                 override fun error(s: String, s1: String?, o2: Any?) {
-                                    Log.i(logTag, "[Channel Callback ERROR] " + s);
+                                    Log.i(logTag, "[Channel Callback ERROR] " + s + " s1: " + s1 + "o2: " + o2);
                                 }
                                 override fun notImplemented() {
                                     Log.i(logTag, "[Channel Callback] Function isn't implemented");
@@ -547,6 +535,5 @@ class MainActivity: FlutterActivity() {
     public fun notifyClient(message: String) {
         activityChannel.invokeMethod("notifyClient", message);
     }
-
 }
 
