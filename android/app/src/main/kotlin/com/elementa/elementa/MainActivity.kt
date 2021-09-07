@@ -136,7 +136,7 @@ class MainActivity: FlutterActivity() {
                 var transcript = call.arguments;
                 Log.i(logTag,"[MAIN ACTIVITY] TTS Called on: ");
                 Log.i(logTag,"[MAIN ACTIVITY] TTS Called on: " + transcript.toString());
-                speakTTS(transcript);
+                speakTTS(transcript.toString());
             } else if (call.method == "pauseSpokestack") {
                 Log.i(logTag, "[MAIN ACTIVITY] Pause Spokestack called. ")
                 spokestack.pause();
@@ -160,7 +160,6 @@ class MainActivity: FlutterActivity() {
         )
         noteState.buffer.setValue(ByteBuffer.allocateDirect(8092));
         synthesizer = SpeechSynthesizer(speechConfig)
-        speakTTS("HELLO");
         checkMicPermission()
         /*============== COMMUNICATION OBSERVERS ================*/
         noteState.audioPath.observe(this, Observer { newValue ->
