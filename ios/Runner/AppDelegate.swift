@@ -161,7 +161,7 @@ GeneratedPluginRegistrant.register(with: self)
          let vad = WebRTCVAD(spokestackConfig!, context: context);
         let vadTrigger = VADTrigger(spokestackConfig!, context: context)
         //@TODO: Hook Wakeword once testing is complete
-         let tfLiteWakewordRecognizer = TFLiteKeywordRecognizer(spokestackConfig!, context: context)
+         let tfLiteWakewordRecognizer = TFLiteWakewordRecognizer(spokestackConfig!, context: context)
          let spokeSpeech = SpokestackSpeechRecognizer(spokestackConfig!, context: context)
         let noteProcessor = NoteProcessor(_configuration: spokestackConfig!, _config: context)
          elementaPipeline = SpeechPipeline.init(configuration: spokestackConfig!,
