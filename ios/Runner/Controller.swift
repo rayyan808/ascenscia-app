@@ -93,46 +93,37 @@ public class SpokestackController : SpokestackDelegate {
     }
     public func classification(result: NLUResult) {
         print("NLU recognized: " + result.intent);
+        var throwError = false;
         switch result.intent {
         /*=========== INTENT: START PROTOCOL ===============*/
         case "invokeProtocol":
             DispatchQueue.main.async {
-                activityChannel?.invokeMethod("invokeProtocol", arguments: result.slots?["invoke"]?.value, result: {(result:Any?) -> () in
+                activityChannel?.invokeMethod("invokeProtocol", arguments: result.slots?["invoke"]?.value, result: {(result:Any?) throws -> () in
                     if result as? String {
                         print("[Controller] Callback from invokeProtocol: " + x);
                         NotificationCenter.default.post(name:.ttsTranscriptNotification, object: nil, userInfo: ["TTS":x]);
                     } else {
-                        print("[Controller] Callback from invokeProtocol was NOT a string.");
-                        notifyClient(toast: "Error: 600-S");
-                        NotificationCenter.default.post(name:.ttsTranscriptNotification, object: nil, userInfo: ["TTS":"Error: 600 S"]);
-                        throw RuntimeError("Elementa ERROR 600-S: FlutterMethodChannel callback encountered a type mismatch.");
+                        throwError = true;
                     }
                 });
-                /*activityChannel?.invokeMethod("invokeProtocol", arguments: result.slots?["invoke"]?.value,result: {
-                    (result:Any?) -> () in
-                    if(result is String){
-                        let x = result as! String;
-                        print("[Controller] Callback from invokeProtocol: " + x);
-                        NotificationCenter.default.post(name:.ttsTranscriptNotification, object: nil, userInfo: ["TTS":x]);
-                    }else {
-                        NotificationCenter.default.post(name: .ttsTranscriptNotification, object: nil, userInfo: ["TTS":"Value wasn't a string"])
-                    }
-                }); */
             }
             break;
             /* ============= INTENT: MAKE A (STEP) NOTE ==================*/
         case "makeAStepNote":
             if(makingNote == false){ ///We cannot make a step note if note making is in process
-                activityChannel?.invokeMethod("makeAStepNote", arguments: nil, result: {(FlutterResult) -> () in
-                    if(result is String){
+                activityChannel?.invokeMethod("makeAStepNote", arguments: nil, result: {(result:Any?) throws -> () in
+                    if(result as? String){
                         let x = result as! String;
                         print("[Controller] Callback from MakeAStepNote: " + x);
-                        if(result as! String == "What is your step note?"){
+                        if(result == "What is your step note?"){
                             print("[INTENT] Record a (Step) Note");
                             self.makingNote = true;
+                            
+                        NotificationCenter.default.post(name: .ttsTranscriptNotification, object: nil, userInfo: ["TTS":x])
                             NotificationCenter.default.post(name: .makingNoteNotification, object: nil, userInfo: ["makingNote":true])
                         }
-                        NotificationCenter.default.post(name: .ttsTranscriptNotification, object: nil, userInfo: ["TTS":x])
+                    } else {
+                        throwError = true;
                     }
                 })
             }
@@ -141,13 +132,13 @@ public class SpokestackController : SpokestackDelegate {
             /*======== INTENT: NAVIGATE STEP ===================*/
             DispatchQueue.main.async {
                 activityChannel?.invokeMethod("steps", arguments: result.slots?["navigations"]?.value,result: {
-                    (result:Any?) -> () in
-                    if(result is String){
+                    (result:Any?) throws -> () in
+                    if(result as? String){
                         let x = result as! String;
                         print("Callback from step navigation: " + x);
                         NotificationCenter.default.post(name:.ttsTranscriptNotification, object: nil, userInfo: ["TTS":x]);
                     }else {
-                        print("[Steps] Callback value wasn't a string.")
+                        throwError = true;
                     }
                 });
             }
@@ -156,13 +147,13 @@ public class SpokestackController : SpokestackDelegate {
         case "jump":
             DispatchQueue.main.async {
                 activityChannel?.invokeMethod("jump", arguments: result.slots?["stepNr"]?.value,result: {
-                    (result:Any?) -> () in
-                    if(result is String){
+                    (result:Any?) throws ->  () in
+                    if(result as? String){
                         let x = result as! String;
                         print("Callback from Jump: " + x);
                         NotificationCenter.default.post(name:.ttsTranscriptNotification, object: result);
                     }else {
-                        print("[Jump] Callback value wasn't a string.")
+                        throwError = true;
                     }
                 });
             }
@@ -179,6 +170,12 @@ public class SpokestackController : SpokestackDelegate {
         default:
             print("Intent not recognized.");
             break;
+        }
+        if(throwError){
+            print("[Controller] Callback from FlutterMethodChannel was NOT a string.");
+            notifyClient(toast: "Error: 600-S");
+            NotificationCenter.default.post(name:.ttsTranscriptNotification, object: nil, userInfo: ["TTS":"Error: 600 S"]);
+            throw RuntimeError("Elementa ERROR 600-S: FlutterMethodChannel callback encountered a type mismatch. (Was not a String)"); //@TODO: Confirm throw technique
         }
     }
     ///*================================ HELPER FUNCTIONS ===================================*///
