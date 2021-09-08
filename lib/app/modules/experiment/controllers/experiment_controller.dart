@@ -106,7 +106,10 @@ class ExperimentController extends GetxController {
         print("[FLUTTER] invokeProtocol called with argument: " +
             methodCall.arguments);
         return _performProtocolCommand(methodCall.arguments.toString());
-
+      case "makeANote":
+        print("makeanote not implemented");
+        //@TODO: Connect with Lirrys AudioCache-er
+        break;
       case "getNoteAudioPath":
         print("[FLUTTER] Audio Path given by Native: " + methodCall.arguments);
         currentNote.audioFile = methodCall.arguments;
@@ -120,10 +123,7 @@ class ExperimentController extends GetxController {
       case "makeAStepNote":
         return _performMakeAStepNote();
       case "jump":
-        print("Flutter receieved: " +
-            methodCall.arguments +
-            "parsing as int: " +
-            methodCall.arguments as String);
+        print("Flutter JUMP receieved: " + methodCall.arguments as String);
         return _performJump(methodCall.arguments as String);
       case "steps":
         print("[FLUTTER] This function fires the step case");
