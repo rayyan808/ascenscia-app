@@ -99,7 +99,7 @@ public class SpokestackController : SpokestackDelegate {
         case "invokeProtocol":
             DispatchQueue.main.async {
                 activityChannel?.invokeMethod("invokeProtocol", arguments: result.slots?["invoke"]?.value, result: {(result:Any?) -> () in
-                    if result as? String {
+                    if let result as? String = x {
                         print("[Controller] Callback from invokeProtocol: " + x);
                         NotificationCenter.default.post(name:.ttsTranscriptNotification, object: nil, userInfo: ["TTS":x]);
                     } else {
@@ -112,7 +112,7 @@ public class SpokestackController : SpokestackDelegate {
         case "makeAStepNote":
             if(makingNote == false){ ///We cannot make a step note if note making is in process
                 activityChannel?.invokeMethod("makeAStepNote", arguments: nil, result: {(result:Any?) -> () in
-                    if(result as? String){
+                    if let x = result as? String{
                         let x = result as! String;
                         print("[Controller] Callback from MakeAStepNote: " + x);
                         if(result == "What is your step note?"){
@@ -133,7 +133,7 @@ public class SpokestackController : SpokestackDelegate {
             DispatchQueue.main.async {
                 activityChannel?.invokeMethod("steps", arguments: result.slots?["navigations"]?.value,result: {
                     (result:Any?) -> () in
-                    if(result as? String){
+                    if let x = result as? String{
                         let x = result as! String;
                         print("Callback from step navigation: " + x);
                         NotificationCenter.default.post(name:.ttsTranscriptNotification, object: nil, userInfo: ["TTS":x]);
@@ -148,8 +148,7 @@ public class SpokestackController : SpokestackDelegate {
             DispatchQueue.main.async {
                 activityChannel?.invokeMethod("jump", arguments: result.slots?["stepNr"]?.value,result: {
                     (result:Any?) ->  () in
-                    if(result as? String){
-                        let x = result as! String;
+                    if let x = result as? String{
                         print("Callback from Jump: " + x);
                         NotificationCenter.default.post(name:.ttsTranscriptNotification, object: result);
                     }else {
