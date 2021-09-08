@@ -49,21 +49,18 @@ public class SpokestackController : SpokestackDelegate {
     public func activate() {
         if(makingNote){
             print("RECORDING NOTE STARTED");
+            notifyClient(toast: "Recording your Note.");
         } else {
             print("Pipeline activated.")
+            notifyClient(toast: "ASR Activated")
+            playEarcon();
+            NotificationCenter.default.post(name: .ttsTranscriptNotification, object: nil, userInfo: ["TTS":"What is your Command?"]);
         }
     }
 
     public func deactivate() {
         print("Pipeline deactivated")
-       /* if(makingNote && noteIterations == 1){
-            //Stop Recording Note
-            playEarcon();
-            notifyClient(toast: "Note recording stopped");
-            noteIterations = 0;
-        } else {
-            notifyClient(toast: "ASR Deactivated.")
-        }*/
+        notifyClient(toast: "ASR Deactivated");
     }
 
     public func didError(_ error: Error) {
@@ -77,6 +74,8 @@ public class SpokestackController : SpokestackDelegate {
         } else {
             ///We were making a note, and that note speech has been recognized
             makingNote = false;
+            playEarcon();
+            notifyClient(toast: "Processing your Note..");
             let packResponse : [String: Bool] = ["makingNote": false];
             NotificationCenter.default.post(name: .makingNoteNotification,object: nil, userInfo: packResponse)
         }
@@ -98,7 +97,18 @@ public class SpokestackController : SpokestackDelegate {
         /*=========== INTENT: START PROTOCOL ===============*/
         case "invokeProtocol":
             DispatchQueue.main.async {
-                activityChannel?.invokeMethod("invokeProtocol", arguments: result.slots?["invoke"]?.value,result: {
+                activityChannel?.invokeMethod("invokeProtocol", arguments: result.slots?["invoke"]?.value, result: {(result:Any?) -> () in
+                    if result as? String {
+                        print("[Controller] Callback from invokeProtocol: " + x);
+                        NotificationCenter.default.post(name:.ttsTranscriptNotification, object: nil, userInfo: ["TTS":x]);
+                    } else {
+                        print("[Controller] Callback from invokeProtocol was NOT a string.");
+                        notifyClient(toast: "Error: 600-S");
+                        NotificationCenter.default.post(name:.ttsTranscriptNotification, object: nil, userInfo: ["TTS":"Error: 600 S"]);
+                        throw RuntimeError("Elementa ERROR 600-S: FlutterMethodChannel callback encountered a type mismatch.");
+                    }
+                });
+                /*activityChannel?.invokeMethod("invokeProtocol", arguments: result.slots?["invoke"]?.value,result: {
                     (result:Any?) -> () in
                     if(result is String){
                         let x = result as! String;
@@ -107,13 +117,13 @@ public class SpokestackController : SpokestackDelegate {
                     }else {
                         NotificationCenter.default.post(name: .ttsTranscriptNotification, object: nil, userInfo: ["TTS":"Value wasn't a string"])
                     }
-                });
+                }); */
             }
             break;
             /* ============= INTENT: MAKE A (STEP) NOTE ==================*/
         case "makeAStepNote":
             if(makingNote == false){ ///We cannot make a step note if note making is in process
-                activityChannel?.invokeMethod("makeAStepNote", arguments: nil, result: {(result) -> () in
+                activityChannel?.invokeMethod("makeAStepNote", arguments: nil, result: {(FlutterResult) -> () in
                     if(result is String){
                         let x = result as! String;
                         print("[Controller] Callback from MakeAStepNote: " + x);
@@ -160,6 +170,7 @@ public class SpokestackController : SpokestackDelegate {
             /* =============== INENT: MAKE A NOTE ===============*/
         case "makeANote":
             makingNote = true;
+            playEarcon();
             print("Making Note = true, activating pipeline..")
             let packResponse : [String: Bool] = ["makingNote": true];
             NotificationCenter.default.post(name: .makingNoteNotification,object: nil, userInfo: packResponse)
