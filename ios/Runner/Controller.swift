@@ -98,7 +98,7 @@ public class SpokestackController : SpokestackDelegate {
         /*=========== INTENT: START PROTOCOL ===============*/
         case "invokeProtocol":
             DispatchQueue.main.async {
-                activityChannel?.invokeMethod("invokeProtocol", arguments: result.slots?["invoke"]?.value, result: {(result:Any?) throws -> () in
+                activityChannel?.invokeMethod("invokeProtocol", arguments: result.slots?["invoke"]?.value, result: {(result:Any?) -> () in
                     if result as? String {
                         print("[Controller] Callback from invokeProtocol: " + x);
                         NotificationCenter.default.post(name:.ttsTranscriptNotification, object: nil, userInfo: ["TTS":x]);
@@ -111,7 +111,7 @@ public class SpokestackController : SpokestackDelegate {
             /* ============= INTENT: MAKE A (STEP) NOTE ==================*/
         case "makeAStepNote":
             if(makingNote == false){ ///We cannot make a step note if note making is in process
-                activityChannel?.invokeMethod("makeAStepNote", arguments: nil, result: {(result:Any?) throws -> () in
+                activityChannel?.invokeMethod("makeAStepNote", arguments: nil, result: {(result:Any?) -> () in
                     if(result as? String){
                         let x = result as! String;
                         print("[Controller] Callback from MakeAStepNote: " + x);
@@ -132,7 +132,7 @@ public class SpokestackController : SpokestackDelegate {
             /*======== INTENT: NAVIGATE STEP ===================*/
             DispatchQueue.main.async {
                 activityChannel?.invokeMethod("steps", arguments: result.slots?["navigations"]?.value,result: {
-                    (result:Any?) throws -> () in
+                    (result:Any?) -> () in
                     if(result as? String){
                         let x = result as! String;
                         print("Callback from step navigation: " + x);
@@ -147,7 +147,7 @@ public class SpokestackController : SpokestackDelegate {
         case "jump":
             DispatchQueue.main.async {
                 activityChannel?.invokeMethod("jump", arguments: result.slots?["stepNr"]?.value,result: {
-                    (result:Any?) throws ->  () in
+                    (result:Any?) ->  () in
                     if(result as? String){
                         let x = result as! String;
                         print("Callback from Jump: " + x);
