@@ -243,7 +243,7 @@ class ExperimentController extends GetxController {
       }
       selectedStep = stepValue;
       update();
-      return "You jumped to " + slotValue;
+      return protocols[selectedStep].description.toString();
     }
   }
 
