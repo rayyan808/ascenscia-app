@@ -229,7 +229,7 @@ class ExperimentController extends GetxController {
       if(stepValue == -1){ return "Invalid step number"; }
       selectedStep = stepValue;
       update();
-      return "You jumped to " + slotValue;
+      return protocols[selectedStep].description.toString();
     }
   }
   // This is for the invokeProtocol intent (so basically starting the experiment)

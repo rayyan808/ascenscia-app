@@ -241,7 +241,7 @@ class MainActivity: FlutterActivity() {
                 //.setProperty("ans-policy", "aggressive")
                 .setProperty("vad-mode", "aggressive")
                 .setProperty("vad-fall-delay", 800)
-                .setProperty("wake-threshold", 0.5)
+                .setProperty("wake-threshold", 0.9)
                 //.setProperty("pre-emphasis", 0.97)
                 .setProperty("wake-active-min", 2000)
                 .withoutTts()
