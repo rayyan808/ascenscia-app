@@ -14,6 +14,7 @@ import 'package:elementa/app/modules/experiment/views/components/confirm_eln.dar
 import 'package:elementa/app/modules/experiment/views/components/confirm_go_back.dart';
 import 'package:elementa/app/routes/app_pages.dart';
 import 'package:get/get.dart';
+import 'package:sentry_flutter/sentry_flutter.dart';
 
 class ExperimentController extends GetxController {
   NotesService notesService = Get.find<NotesService>();
@@ -119,7 +120,10 @@ class ExperimentController extends GetxController {
       case "makeAStepNote":
         return _performMakeAStepNote();
       case "jump":
-        print("Flutter receieved: " + methodCall.arguments + "parsing as int: " + methodCall.arguments as String);
+        print("Flutter receieved: " +
+            methodCall.arguments +
+            "parsing as int: " +
+            methodCall.arguments as String);
         return _performJump(methodCall.arguments as String);
       case "steps":
         print("[FLUTTER] This function fires the step case");
@@ -194,12 +198,20 @@ class ExperimentController extends GetxController {
   /* Experiment View toggles the selected experiment
   * Index 0 => Experiment
   * Index 1 => Notes */
-  void changeTab(int index) {
+  void changeTab(int index) async {
     selectedIndex = index;
     if (selectedIndex == 0 && spokestackState == false) {
       notifyClient("Entering Speech Region");
       activityChannel.invokeMethod("startSpokestack", null);
       spokestackState = true;
+      try {
+        var x = 0 / 0;
+      } catch (exception, stackTrace) {
+        await Sentry.captureException(
+          exception,
+          stackTrace: stackTrace,
+        );
+      }
     } else if (selectedIndex == 1 && spokestackState == true) {
       notifyClient("Entering Non-Speech Region");
       activityChannel.invokeMethod("closeSpokestack", null);
@@ -226,12 +238,15 @@ class ExperimentController extends GetxController {
     } else {
       print("[Flutter] Recieved jump: " + slotValue);
       var stepValue = convertStringToInt(slotValue);
-      if(stepValue == -1){ return "Invalid step number"; }
+      if (stepValue == -1) {
+        return "Invalid step number";
+      }
       selectedStep = stepValue;
       update();
       return "You jumped to " + slotValue;
     }
   }
+
   // This is for the invokeProtocol intent (so basically starting the experiment)
   Future<String> _performProtocolCommand(String? slotValue) async {
     var returnVal = "error in perform protocol";
@@ -332,11 +347,23 @@ class ExperimentController extends GetxController {
   }
 
   int convertStringToInt(String str) {
-    var list2 = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine','ten'];
+    var list2 = [
+      'zero',
+      'one',
+      'two',
+      'three',
+      'four',
+      'five',
+      'six',
+      'seven',
+      'eight',
+      'nine',
+      'ten'
+    ];
     // var result = list.indexOf(str);
     // if(result == -1) {
     var list = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '0'];
-    var result = list2.indexOf(str)-1;
+    var result = list2.indexOf(str) - 1;
     // }
     return result;
   }
