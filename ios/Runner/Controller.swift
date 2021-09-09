@@ -54,7 +54,7 @@ public class SpokestackController : SpokestackDelegate {
             print("Pipeline activated.")
             notifyClient(toast: "ASR Activated")
             playEarcon();
-            NotificationCenter.default.post(name: .ttsTranscriptNotification, object: nil, userInfo: ["TTS":"What is your Command?"]);
+          //  NotificationCenter.default.post(name: .ttsTranscriptNotification, object: nil, userInfo: ["TTS":"What is your Command?"]);
         }
     }
 
@@ -70,6 +70,7 @@ public class SpokestackController : SpokestackDelegate {
     public func didRecognize(_ result: SpeechContext) {
         print("Speech Recognized: " + result.transcript);
         if(!makingNote && result.transcript != lastTranscript){
+            print("calling NLU..");
             nluManager?.classify(utterance: result.transcript);
         } else {
             ///We were making a note, and that note speech has been recognized
@@ -97,9 +98,12 @@ public class SpokestackController : SpokestackDelegate {
         switch result.intent {
         /*=========== INTENT: START PROTOCOL ===============*/
         case "invokeProtocol":
+            
+                print("invokeProtocl callback");
             DispatchQueue.main.async {
                 activityChannel?.invokeMethod("invokeProtocol", arguments: result.slots?["invoke"]?.value, result: {(result:Any?) -> () in
-                    if let result as? String = x {
+                    print("invokeProtocl callback");
+                    if let x = result as? String{
                         print("[Controller] Callback from invokeProtocol: " + x);
                         NotificationCenter.default.post(name:.ttsTranscriptNotification, object: nil, userInfo: ["TTS":x]);
                     } else {
@@ -111,11 +115,13 @@ public class SpokestackController : SpokestackDelegate {
             /* ============= INTENT: MAKE A (STEP) NOTE ==================*/
         case "makeAStepNote":
             if(makingNote == false){ ///We cannot make a step note if note making is in process
+                
+                    print("makeaStepnote callback");
                 activityChannel?.invokeMethod("makeAStepNote", arguments: nil, result: {(result:Any?) -> () in
+                    print("invokeProtocl callback");
                     if let x = result as? String{
-                        let x = result as! String;
                         print("[Controller] Callback from MakeAStepNote: " + x);
-                        if(result == "What is your step note?"){
+                        if(x == "What is your step note?"){
                             print("[INTENT] Record a (Step) Note");
                             self.makingNote = true;
                             
@@ -129,12 +135,14 @@ public class SpokestackController : SpokestackDelegate {
             }
             break;
         case "steps":
+            
+                print("invokeProtocl callback");
             /*======== INTENT: NAVIGATE STEP ===================*/
             DispatchQueue.main.async {
                 activityChannel?.invokeMethod("steps", arguments: result.slots?["navigations"]?.value,result: {
                     (result:Any?) -> () in
+                    print("invokeProtocl callback");
                     if let x = result as? String{
-                        let x = result as! String;
                         print("Callback from step navigation: " + x);
                         NotificationCenter.default.post(name:.ttsTranscriptNotification, object: nil, userInfo: ["TTS":x]);
                     }else {
@@ -145,9 +153,12 @@ public class SpokestackController : SpokestackDelegate {
             break;
             /*============ INTENT: JUMP TO A STEP NUMBER =============*/
         case "jump":
+            
+            print("jump callback");
             DispatchQueue.main.async {
                 activityChannel?.invokeMethod("jump", arguments: result.slots?["stepNr"]?.value,result: {
                     (result:Any?) ->  () in
+                    print("invokeProtocl callback");
                     if let x = result as? String{
                         print("Callback from Jump: " + x);
                         NotificationCenter.default.post(name:.ttsTranscriptNotification, object: result);
@@ -174,7 +185,7 @@ public class SpokestackController : SpokestackDelegate {
             print("[Controller] Callback from FlutterMethodChannel was NOT a string.");
             notifyClient(toast: "Error: 600-S");
             NotificationCenter.default.post(name:.ttsTranscriptNotification, object: nil, userInfo: ["TTS":"Error: 600 S"]);
-            throw RuntimeError("Elementa ERROR 600-S: FlutterMethodChannel callback encountered a type mismatch. (Was not a String)"); //@TODO: Confirm throw technique
+            //throw RuntimeError("Elementa ERROR 600-S: FlutterMethodChannel callback encountered a type mismatch. (Was not a String)"); //@TODO: Confirm throw technique
         }
     }
     ///*================================ HELPER FUNCTIONS ===================================*///

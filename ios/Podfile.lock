@@ -8,8 +8,17 @@ PODS:
   - media_info (0.6.1):
     - Flutter
   - MicrosoftCognitiveServicesSpeech-iOS (1.18.0)
+  - package_info_plus (0.4.5):
+    - Flutter
   - path_provider (0.0.1):
     - Flutter
+  - Sentry (7.2.8):
+    - Sentry/Core (= 7.2.8)
+  - Sentry/Core (7.2.8)
+  - sentry_flutter (0.0.1):
+    - Flutter
+    - FlutterMacOS
+    - Sentry (~> 7.2.7)
   - share_plus (0.0.1):
     - Flutter
   - Spokestack-iOS (14.2.1):
@@ -31,7 +40,9 @@ DEPENDENCIES:
   - Flutter (from `Flutter`)
   - media_info (from `.symlinks/plugins/media_info/ios`)
   - MicrosoftCognitiveServicesSpeech-iOS
+  - package_info_plus (from `.symlinks/plugins/package_info_plus/ios`)
   - path_provider (from `.symlinks/plugins/path_provider/ios`)
+  - sentry_flutter (from `.symlinks/plugins/sentry_flutter/ios`)
   - share_plus (from `.symlinks/plugins/share_plus/ios`)
   - Spokestack-iOS
   - url_launcher (from `.symlinks/plugins/url_launcher/ios`)
@@ -40,6 +51,7 @@ SPEC REPOS:
   trunk:
     - filter_audio
     - MicrosoftCognitiveServicesSpeech-iOS
+    - Sentry
     - Spokestack-iOS
     - TensorFlowLiteC
     - TensorFlowLiteSwift
@@ -53,8 +65,12 @@ EXTERNAL SOURCES:
     :path: Flutter
   media_info:
     :path: ".symlinks/plugins/media_info/ios"
+  package_info_plus:
+    :path: ".symlinks/plugins/package_info_plus/ios"
   path_provider:
     :path: ".symlinks/plugins/path_provider/ios"
+  sentry_flutter:
+    :path: ".symlinks/plugins/sentry_flutter/ios"
   share_plus:
     :path: ".symlinks/plugins/share_plus/ios"
   url_launcher:
@@ -67,7 +83,10 @@ SPEC CHECKSUMS:
   Flutter: 50d75fe2f02b26cc09d224853bb45737f8b3214a
   media_info: 32d75eec667b09571616de41b194abb96670bc22
   MicrosoftCognitiveServicesSpeech-iOS: bbadeabef1f5182d75942c15e1b7885095a61dc7
+  package_info_plus: 6c92f08e1f853dc01228d6f553146438dafcd14e
   path_provider: abfe2b5c733d04e238b0d8691db0cfd63a27a93c
+  Sentry: f315ca2086f72f825b1b2e0cdebe81b44131cbd2
+  sentry_flutter: 28e1e38fe797d3e5d766c596324834fed599bc0f
   share_plus: 056a1e8ac890df3e33cb503afffaf1e9b4fbae68
   Spokestack-iOS: 1f324a80269d465cb36cbccde7ad083fed254f54
   TensorFlowLiteC: 869f93708210ed939fc40f40c772a120b7f964d1
