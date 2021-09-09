@@ -158,7 +158,7 @@ public class SpokestackController : SpokestackDelegate {
             DispatchQueue.main.async {
                 activityChannel?.invokeMethod("jump", arguments: result.slots?["stepNr"]?.value,result: {
                     (result:Any?) ->  () in
-                    print("invokeProtocl callback");
+                    print("jump callback");
                     if let x = result as? String{
                         print("Callback from Jump: " + x);
                         NotificationCenter.default.post(name:.ttsTranscriptNotification, object: result);
