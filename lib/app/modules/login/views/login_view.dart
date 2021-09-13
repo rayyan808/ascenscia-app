@@ -41,9 +41,9 @@ class LoginView extends GetView<LoginController> {
                     height: 150,
                     width: 150,
                     child: CachedNetworkImage(
-                      fit: BoxFit.cover,
+                      fit: BoxFit.contain,
                       url:
-                          "https://www.selectscience.net/images/products/9900_eLabJournal_productimage2021.jpg",
+                      "https://is5-ssl.mzstatic.com/image/thumb/Purple125/v4/8e/21/68/8e2168d6-f139-4ab3-ba9d-76bb16a81a85/source/512x512bb.jpg",
                       height: double.infinity,
                       width: double.infinity, timeout: Duration(seconds: 5), errorWidget: ErrorWidget("Error loading pic"),
                     ),
