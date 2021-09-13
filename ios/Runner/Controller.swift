@@ -12,6 +12,7 @@ import Spokestack
 import Speech
 public class SpokestackController : SpokestackDelegate {
     private lazy var nluManager : NLUTensorflow? = nil;
+    private var earconManager : EarconDelegate?;
     private var noteIterations: Int;
     private var makingNote: Bool;
     private var process: Int; // 0 = nothing, 1 = either audio or transcript, 2 = both
@@ -53,7 +54,7 @@ public class SpokestackController : SpokestackDelegate {
         } else {
             print("Pipeline activated.")
             notifyClient(toast: "ASR Activated")
-            playEarcon();
+            earconManager?.playEarcon(0);
           //  NotificationCenter.default.post(name: .ttsTranscriptNotification, object: nil, userInfo: ["TTS":"What is your Command?"]);
         }
     }
@@ -61,6 +62,7 @@ public class SpokestackController : SpokestackDelegate {
     public func deactivate() {
         print("Pipeline deactivated")
         notifyClient(toast: "ASR Deactivated");
+        earconManager?.playEarcon(1);
     }
 
     public func didError(_ error: Error) {
@@ -75,7 +77,7 @@ public class SpokestackController : SpokestackDelegate {
         } else {
             ///We were making a note, and that note speech has been recognized
             makingNote = false;
-            playEarcon();
+            earconManager?.playEarcon(1);
             notifyClient(toast: "Processing your Note..");
             let packResponse : [String: Bool] = ["makingNote": false];
             NotificationCenter.default.post(name: .makingNoteNotification,object: nil, userInfo: packResponse)
@@ -171,7 +173,7 @@ public class SpokestackController : SpokestackDelegate {
             /* =============== INENT: MAKE A NOTE ===============*/
         case "makeANote":
             makingNote = true;
-            playEarcon();
+            earconManager?.playEarcon(0);
             print("Making Note = true, activating pipeline..")
             let packResponse : [String: Bool] = ["makingNote": true];
             NotificationCenter.default.post(name: .makingNoteNotification,object: nil, userInfo: packResponse)
@@ -187,10 +189,6 @@ public class SpokestackController : SpokestackDelegate {
             NotificationCenter.default.post(name:.ttsTranscriptNotification, object: nil, userInfo: ["TTS":"Error: 600 S"]);
             //throw RuntimeError("Elementa ERROR 600-S: FlutterMethodChannel callback encountered a type mismatch. (Was not a String)"); //@TODO: Confirm throw technique
         }
-    }
-    ///*================================ HELPER FUNCTIONS ===================================*///
-    private func playEarcon() -> Void {
-        //@TODO: Add Earcon for iOS
     }
     ///*================================ ELEMENTA PIPELINE EVENTS ======================*///
     /* Observe a change in makingNote and reflect that change for ASR manipulation. */

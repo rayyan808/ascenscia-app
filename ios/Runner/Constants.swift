@@ -12,6 +12,11 @@ static let audioPathNotification = Notification.Name("co.elementa.audioPath")
 static let azureTranscriptNotification = Notification.Name("co.elementa.azureTranscript")
 static let pipelineToggleNotification = Notification.Name("co.elementa.pipelineToggle")
 }
+
+protocol EarconDelegate {
+    func playEarcon(_ id: Int) throws
+}
+
 struct RuntimeError: Error {
     let message: String;
     init(_ message: String){

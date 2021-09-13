@@ -2,6 +2,7 @@ package com.elementa.elementa
 import com.elementa.elementa.AzureConvertor
 import com.elementa.elementa.ElementaPipeline
 import com.elementa.elementa.RecordWaveTask
+import com.elementa.elementa.ExoPlayerHandler
 //@TODO: Seperate elementaPipeline class
 //@TODO: Seperate NoteProcessor class/
 import kotlinx.coroutines.*
@@ -61,10 +62,10 @@ import kotlin.math.log
 
 
 
-
 private const val PREF_NAME = "AppPrefs"
 private const val versionKey = "versionCode"
 private const val ACTIVITY_CHANNEL = "elementa.api/spokestack"
+private const val EXOPLAYER_CHANNEL = "elementa.api/exoplayer"
 private const val BUFFER_CHANNEL = "elementa.api/audioBuffer"
 private const val nonexistent = -1
 
@@ -90,6 +91,7 @@ class MainActivity: FlutterActivity() {
 
     /*================== FLUTTER API CHANNELS =====================*/
     public lateinit var activityChannel: MethodChannel
+    public lateinit var exoPlayerChannel: MethodChannel
     public lateinit var bufferChannel: BasicMessageChannel<ByteBuffer>
 
     /*================== SPOKESTACK HANDLERS =====================*/
@@ -102,11 +104,15 @@ class MainActivity: FlutterActivity() {
     /*================== ELEMENTA           ======================*/
     private lateinit var wavConvertor : RecordWaveTask
     private lateinit var azureConvertor : AzureConvertor
+    /*=================== GOOGLE           =======================*/
+    private lateinit var exoPlayerHandler: ExoPlayerHandler;
     override fun configureFlutterEngine(@NonNull flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         /*================= INITIALIZATION ===============*/
         wavConvertor = RecordWaveTask(this);
+        exoPlayerHandler = ExoPlayerHandler(this);
         activityChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, ACTIVITY_CHANNEL);
+        exoPlayerChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, EXOPLAYER_CHANNEL);
         bufferChannel = BasicMessageChannel(flutterEngine.dartExecutor.binaryMessenger, BUFFER_CHANNEL, BinaryCodec.INSTANCE)
         /*=============== API CHANNELS ===================*/
         activityChannel.setMethodCallHandler {
@@ -117,7 +123,6 @@ class MainActivity: FlutterActivity() {
                 spokestack = buildSpokestack();
                 nluManager = spokestack.getNlu();
                 azureConvertor = AzureConvertor();
-                //TTSManager = spokestack.getTts();
                 checkMicPermission();
                 if (checkMicPermission()) {
                     spokestack.start()
@@ -147,6 +152,15 @@ class MainActivity: FlutterActivity() {
                 //spokestack.synthesize(SynthesisRequest.Builder(transcript.toString()).withMode(SynthesisRequest.Mode.TEXT).build());
             } else {
                 result.notImplemented()
+            }
+        }
+        exoPlayerChannel.setMethodCallHandler {
+            call, result ->
+            if(call.method == "playNote"){
+                var uri = call.arguments;
+                //@TODO: Create a Map<String, MediaItem> and load all initially
+                exoPlayerHandler.playFile(call.arguments as String);
+
             }
         }
     }
