@@ -7,20 +7,25 @@ import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 
 import 'app/routes/app_pages.dart';
+import 'package:sentry_flutter/sentry_flutter.dart';
 
 //@todo: Make all services go to elenta server then forward the to the corredt intergation
 void main() async {
   await GetStorage.init();
-  runApp(
-    GetMaterialApp(
-      title: "Application",
-      initialRoute: AppPages.INITIAL,
-      getPages: AppPages.routes,
-      color: UiConstants.primaryColor,
-      themeMode: ThemeMode.light,
-      theme: appMainTheme,
-    ),
-  );
+  await SentryFlutter.init((options) {
+    options.dsn =
+        'https://add58a781ed54197af5982f173011590@o992887.ingest.sentry.io/5950662';
+  },
+      appRunner: () => runApp(
+            GetMaterialApp(
+              title: "Application",
+              initialRoute: AppPages.INITIAL,
+              getPages: AppPages.routes,
+              color: UiConstants.primaryColor,
+              themeMode: ThemeMode.light,
+              theme: appMainTheme,
+            ),
+          ));
 
   Get.lazyPut(() => NetworkService());
   Get.lazyPut(() => SettingsService());

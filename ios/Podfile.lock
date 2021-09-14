@@ -5,22 +5,25 @@ PODS:
     - Flutter
   - filter_audio (0.5.0)
   - Flutter (1.0.0)
-  - flutter_sound (8.3.9):
-    - Flutter
-    - mobile-ffmpeg-audio (= 4.4.LTS)
-    - tau_core (= 8.3.9)
   - media_info (0.6.1):
     - Flutter
   - MicrosoftCognitiveServicesSpeech-iOS (1.18.0)
-  - mobile-ffmpeg-audio (4.4.LTS)
+  - package_info_plus (0.4.5):
+    - Flutter
   - path_provider (0.0.1):
     - Flutter
+  - Sentry (7.2.8):
+    - Sentry/Core (= 7.2.8)
+  - Sentry/Core (7.2.8)
+  - sentry_flutter (0.0.1):
+    - Flutter
+    - FlutterMacOS
+    - Sentry (~> 7.2.7)
   - share_plus (0.0.1):
     - Flutter
   - Spokestack-iOS (14.2.1):
     - filter_audio (~> 0.5.0)
     - TensorFlowLiteSwift (~> 2.6.0)
-  - tau_core (8.3.9)
   - TensorFlowLiteC (2.6.0):
     - TensorFlowLiteC/Core (= 2.6.0)
   - TensorFlowLiteC/Core (2.6.0)
@@ -35,10 +38,11 @@ DEPENDENCIES:
   - audiofileplayer (from `.symlinks/plugins/audiofileplayer/ios`)
   - audioplayers (from `.symlinks/plugins/audioplayers/ios`)
   - Flutter (from `Flutter`)
-  - flutter_sound (from `.symlinks/plugins/flutter_sound/ios`)
   - media_info (from `.symlinks/plugins/media_info/ios`)
   - MicrosoftCognitiveServicesSpeech-iOS
+  - package_info_plus (from `.symlinks/plugins/package_info_plus/ios`)
   - path_provider (from `.symlinks/plugins/path_provider/ios`)
+  - sentry_flutter (from `.symlinks/plugins/sentry_flutter/ios`)
   - share_plus (from `.symlinks/plugins/share_plus/ios`)
   - Spokestack-iOS
   - url_launcher (from `.symlinks/plugins/url_launcher/ios`)
@@ -47,9 +51,8 @@ SPEC REPOS:
   trunk:
     - filter_audio
     - MicrosoftCognitiveServicesSpeech-iOS
-    - mobile-ffmpeg-audio
+    - Sentry
     - Spokestack-iOS
-    - tau_core
     - TensorFlowLiteC
     - TensorFlowLiteSwift
 
@@ -60,12 +63,14 @@ EXTERNAL SOURCES:
     :path: ".symlinks/plugins/audioplayers/ios"
   Flutter:
     :path: Flutter
-  flutter_sound:
-    :path: ".symlinks/plugins/flutter_sound/ios"
   media_info:
     :path: ".symlinks/plugins/media_info/ios"
+  package_info_plus:
+    :path: ".symlinks/plugins/package_info_plus/ios"
   path_provider:
     :path: ".symlinks/plugins/path_provider/ios"
+  sentry_flutter:
+    :path: ".symlinks/plugins/sentry_flutter/ios"
   share_plus:
     :path: ".symlinks/plugins/share_plus/ios"
   url_launcher:
@@ -76,14 +81,14 @@ SPEC CHECKSUMS:
   audioplayers: 455322b54050b30ea4b1af7cd9e9d105f74efa8c
   filter_audio: 1f071989c5a9ad0e0c9c45d08084513deb30d065
   Flutter: 50d75fe2f02b26cc09d224853bb45737f8b3214a
-  flutter_sound: 91c069f33d811a4c98b9aa7cec9cd1dbfd1786d9
   media_info: 32d75eec667b09571616de41b194abb96670bc22
   MicrosoftCognitiveServicesSpeech-iOS: bbadeabef1f5182d75942c15e1b7885095a61dc7
-  mobile-ffmpeg-audio: 1e0a053f8a6de57114e50ff48b3a85ff1c60f902
+  package_info_plus: 6c92f08e1f853dc01228d6f553146438dafcd14e
   path_provider: abfe2b5c733d04e238b0d8691db0cfd63a27a93c
+  Sentry: f315ca2086f72f825b1b2e0cdebe81b44131cbd2
+  sentry_flutter: 28e1e38fe797d3e5d766c596324834fed599bc0f
   share_plus: 056a1e8ac890df3e33cb503afffaf1e9b4fbae68
   Spokestack-iOS: 1f324a80269d465cb36cbccde7ad083fed254f54
-  tau_core: f7bbd1c6a632f52c2fa7c14feea385ab966b1e45
   TensorFlowLiteC: 869f93708210ed939fc40f40c772a120b7f964d1
   TensorFlowLiteSwift: 78bc548132d2cae55643f3238359a24a6eb92b88
   url_launcher: 6fef411d543ceb26efce54b05a0a40bfd74cbbef

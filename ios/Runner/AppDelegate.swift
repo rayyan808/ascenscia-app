@@ -24,8 +24,6 @@ protocol noteObserver {
         NotificationCenter.default.addObserver(self, selector: #selector(observePipeline(_:)), name: .pipelineToggleNotification, object: nil);
         ///TTS (Toggles pipeline and then delegates speakText to AzureManager)
         NotificationCenter.default.addObserver(self, selector: #selector(observeTTS(_:)), name: .ttsTranscriptNotification, object: nil);
-        /*============= APPLICATION ============*/
-        //ttsThread = Thread(target: self, selector: speakTTS, object: nil);
     }
     
     /* ON CREATION */
@@ -58,7 +56,7 @@ GeneratedPluginRegistrant.register(with: self)
             permissionsCheck();
             configureSpokestack();
             setupSpokestack();
-            azureManager?.speakText(text: "System setup.");
+            try! azureManager?.speakText(text: "System setup.");
             togglePipeline(true);
             print("iniSpokestack");
             break;
@@ -116,7 +114,7 @@ GeneratedPluginRegistrant.register(with: self)
                 print("[TTS Observer] Speaking: " + tts);
                 self.togglePipeline(false); //@TODO: Request/Research into a callback result from start/stop commands
                 //Send text to TTS for Speaking.
-                self.azureManager?.speakText(text: tts);
+                try! self.azureManager?.speakText(text: tts);
                 self.togglePipeline(true);
             }
         }
@@ -127,20 +125,21 @@ GeneratedPluginRegistrant.register(with: self)
         if(spokestackConfig != nil){
             /*============= SPOKESTACK =============*/
             spokestackConfig!.automaticallyClassifyTranscript = false;
-        spokestackConfig?.apiId = "c1fd452b-ab0c-4054-9799-c8346a585747";
-        spokestackConfig?.apiSecret = "5EF470011DD0461B55E73525A0299648B16E65649C7FA20CF433B0E0CDF7AF89";
+            spokestackConfig?.apiId = "c1fd452b-ab0c-4054-9799-c8346a585747";
+            spokestackConfig?.apiSecret = "5EF470011DD0461B55E73525A0299648B16E65649C7FA20CF433B0E0CDF7AF89";
             /*============= Wakeword ==============*/
             //@TODO: Refactor test-assets once testing is complete 
-            if let bundlePath = Bundle.main.path(forResource: "test-assets", ofType: "bundle") {
+            if let bundlePath = Bundle.main.path(forResource: "assets", ofType: "bundle") {
                 let bundle = Bundle(path: bundlePath);
                 
-                spokestackConfig?.detectModelPath = bundle!.path(forResource: "detect", ofType: "tflite")!;
-               spokestackConfig?.filterModelPath =  bundle!.path(forResource: "filter", ofType: "tflite")!;
-               spokestackConfig?.encodeModelPath = bundle!.path(forResource: "encode", ofType: "tflite")!;
+                spokestackConfig?.keywordDetectModelPath = bundle!.path(forResource: "detect", ofType: "tflite")!;
+               spokestackConfig?.keywordFilterModelPath =  bundle!.path(forResource: "filter", ofType: "tflite")!;
+               spokestackConfig?.keywordEncodeModelPath = bundle!.path(forResource: "encode", ofType: "tflite")!;
+                spokestackConfig?.keywordMetadataPath = bundle!.path(forResource: "metadata", ofType: "json")!;
             /*=============   NLU    ================*/
             spokestackConfig?.nluModelPath =  bundle!.path(forResource: "nlu", ofType: "tflite")!;
-            spokestackConfig?.nluModelMetadataPath =  bundle!.path(forResource: "metadata", ofType: "json")!
-           spokestackConfig?.nluVocabularyPath =  bundle!.path(forResource: "vocab", ofType: "txt")!;
+            spokestackConfig?.nluModelMetadataPath =  bundle!.path(forResource: "nlu", ofType: "json")!
+            spokestackConfig?.nluVocabularyPath =  bundle!.path(forResource: "vocab", ofType: "txt")!;
             }
             /*=============   LIRRY  ================*/
             spokestackConfig?.vadMode = VADMode.Permissive; //Lirry needs to confirm.
@@ -166,10 +165,11 @@ GeneratedPluginRegistrant.register(with: self)
         let noteProcessor = NoteProcessor(_configuration: spokestackConfig!, _config: context)
          elementaPipeline = SpeechPipeline.init(configuration: spokestackConfig!,
                                  listeners: [spokestackController],
-                                 stages: [vad, vadTrigger, /* tfLiteWakewordRecognizer,*/ spokeSpeech, noteProcessor],
+                                 stages: [vad, vadTrigger,  /*tfLiteWakewordRecognizer,*/ spokeSpeech, noteProcessor],
                                  context: context);
         //@TODO: [Research] Do we still need to instantiate NLUManager or is it included in SpeechPipeline
          nluManager = try! NLUTensorflow([spokestackController], configuration: spokestackConfig!);
+        spokestackController.setNLU(nlu: nluManager!);
     }
     func permissionsCheck() -> Void {
         // Request permission to record.

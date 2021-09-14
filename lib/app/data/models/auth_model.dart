@@ -4,9 +4,7 @@ class AuthModel {
   String token = "initial";
   UserModel user = new UserModel(userID: 0, username: "", email: "", firstName: "", lastName: "");
 
-  AuthModel({required this.token, required this.user}){
-
-  }
+  AuthModel({required this.token, required this.user});
 
    AuthModel.fromJson(Map<String, dynamic> json) {
     this.token = json['token'];
@@ -17,9 +15,7 @@ class AuthModel {
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();
     data['token'] = this.token;
-    if (this.user != null) {
-      data['user'] = this.user.toJson();
-    }
+    data['user'] = this.user.toJson();
     return data;
   }
 }

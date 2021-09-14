@@ -17,8 +17,8 @@ class HomeController extends GetxController {
   String filter = "";
   @override
   void onReady() {
-    getExperiments();
     super.onReady();
+    getExperiments();
   }
 
   void setSelectedIndex(int index) {
@@ -29,7 +29,7 @@ class HomeController extends GetxController {
   void getExperiments() async {
     try {
       experimentCollection = await expiermentApi.getAll();
-      if ((experimentCollection?.data?.length ?? 0) > 0)
+      if ((experimentCollection.data.length) > 0)
         loadingState = LoadingState.done;
       else
         loadingState = LoadingState.empty;

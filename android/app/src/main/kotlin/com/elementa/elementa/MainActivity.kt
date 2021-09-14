@@ -2,6 +2,7 @@ package com.elementa.elementa
 import com.elementa.elementa.AzureConvertor
 import com.elementa.elementa.ElementaPipeline
 import com.elementa.elementa.RecordWaveTask
+import com.elementa.elementa.ExoPlayerHandler
 //@TODO: Seperate elementaPipeline class
 //@TODO: Seperate NoteProcessor class/
 import kotlinx.coroutines.*
@@ -61,10 +62,10 @@ import kotlin.math.log
 
 
 
-
 private const val PREF_NAME = "AppPrefs"
 private const val versionKey = "versionCode"
 private const val ACTIVITY_CHANNEL = "elementa.api/spokestack"
+private const val EXOPLAYER_CHANNEL = "elementa.api/exoplayer"
 private const val BUFFER_CHANNEL = "elementa.api/audioBuffer"
 private const val nonexistent = -1
 
@@ -90,6 +91,7 @@ class MainActivity: FlutterActivity() {
 
     /*================== FLUTTER API CHANNELS =====================*/
     public lateinit var activityChannel: MethodChannel
+    public lateinit var exoPlayerChannel: MethodChannel
     public lateinit var bufferChannel: BasicMessageChannel<ByteBuffer>
 
     /*================== SPOKESTACK HANDLERS =====================*/
@@ -102,11 +104,15 @@ class MainActivity: FlutterActivity() {
     /*================== ELEMENTA           ======================*/
     private lateinit var wavConvertor : RecordWaveTask
     private lateinit var azureConvertor : AzureConvertor
+    /*=================== GOOGLE           =======================*/
+    private lateinit var exoPlayerHandler: ExoPlayerHandler;
     override fun configureFlutterEngine(@NonNull flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         /*================= INITIALIZATION ===============*/
         wavConvertor = RecordWaveTask(this);
+        exoPlayerHandler = ExoPlayerHandler(this);
         activityChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, ACTIVITY_CHANNEL);
+        exoPlayerChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, EXOPLAYER_CHANNEL);
         bufferChannel = BasicMessageChannel(flutterEngine.dartExecutor.binaryMessenger, BUFFER_CHANNEL, BinaryCodec.INSTANCE)
         /*=============== API CHANNELS ===================*/
         activityChannel.setMethodCallHandler {
@@ -117,7 +123,6 @@ class MainActivity: FlutterActivity() {
                 spokestack = buildSpokestack();
                 nluManager = spokestack.getNlu();
                 azureConvertor = AzureConvertor();
-                //TTSManager = spokestack.getTts();
                 checkMicPermission();
                 if (checkMicPermission()) {
                     spokestack.start()
@@ -136,19 +141,7 @@ class MainActivity: FlutterActivity() {
                 var transcript = call.arguments;
                 Log.i(logTag,"[MAIN ACTIVITY] TTS Called on: ");
                 Log.i(logTag,"[MAIN ACTIVITY] TTS Called on: " + transcript.toString());
-
-                runBlocking {
-                    spokestack.deactivate();
-                    spokestack.close();
-                    Log.i(logTag,"[${Thread.currentThread().name}] Flushing spokestack resources");
-                    val job = launch {
-                        Log.i(logTag,"[${Thread.currentThread().name}] Performing Synthesis ");
-                        synthesizer?.SpeakText(transcript?.toString());
-                    };
-                    job.join();
-                    Log.i(logTag,"[${Thread.currentThread().name}] Obtaining spokestack resources");
-                    spokestack.start();
-                }
+                speakTTS(transcript.toString());
             } else if (call.method == "pauseSpokestack") {
                 Log.i(logTag, "[MAIN ACTIVITY] Pause Spokestack called. ")
                 spokestack.pause();
@@ -159,6 +152,15 @@ class MainActivity: FlutterActivity() {
                 //spokestack.synthesize(SynthesisRequest.Builder(transcript.toString()).withMode(SynthesisRequest.Mode.TEXT).build());
             } else {
                 result.notImplemented()
+            }
+        }
+        exoPlayerChannel.setMethodCallHandler {
+            call, result ->
+            if(call.method == "playNote"){
+                var uri = call.arguments;
+                //@TODO: Create a Map<String, MediaItem> and load all initially
+                exoPlayerHandler.playFile(call.arguments as String);
+
             }
         }
     }
@@ -172,14 +174,13 @@ class MainActivity: FlutterActivity() {
         )
         noteState.buffer.setValue(ByteBuffer.allocateDirect(8092));
         synthesizer = SpeechSynthesizer(speechConfig)
-        synthesizer?.SpeakText("HELLO");
         checkMicPermission()
         /*============== COMMUNICATION OBSERVERS ================*/
         noteState.audioPath.observe(this, Observer { newValue ->
             notifyClient("Processing..");
             var transcript : String = "no transcript recieved";
             runBlocking {
-                //We want the main thread to halt untill we can obtain the audio from Azure
+                //We want the main thread to halt until we can obtain the audio from Azure
                 val job = launch {
                     Log.i(logTag, "[NOTE OBSERVER] Audio file generated at: " + newValue +
                             "\n Getting Transcript from Azure");
@@ -254,7 +255,7 @@ class MainActivity: FlutterActivity() {
                 //.setProperty("ans-policy", "aggressive")
                 .setProperty("vad-mode", "aggressive")
                 .setProperty("vad-fall-delay", 800)
-                .setProperty("wake-threshold", 0.5)
+                .setProperty("wake-threshold", 0.9)
                 //.setProperty("pre-emphasis", 0.97)
                 .setProperty("wake-active-min", 2000)
                 .withoutTts()
@@ -278,6 +279,7 @@ class MainActivity: FlutterActivity() {
             when (event) {
                 SpeechContext.Event.ACTIVATE -> {
                     if(noteState.makingNote && noteIterations == 0){
+                        // put in a wav file with "what is your note"
                         playEarcon();
                         notifyUser("Note ASR Active", "Recording Note");
                         noteIterations = 1;
@@ -285,7 +287,7 @@ class MainActivity: FlutterActivity() {
                         spokestack.pause();
                         notifyUser("Spokestack paused till Note Recording finishes", null);
                     } else {
-                        synthesizer?.SpeakText("what is your command");
+                        synthesizer?.SpeakText("How can I help?");
                         playEarcon();
                         notifyUser("ASR Activated", null);
                     }
@@ -426,8 +428,7 @@ class MainActivity: FlutterActivity() {
                                     }
                                 });
                         } else if (result.intent == "jump") {
-                            activityChannel.invokeMethod("jump", result.slots["StepNr"]?.getValue(), object : MethodChannel.Result {
-
+                            activityChannel.invokeMethod("jump", result.slots["stepNr"]?.rawValue, object : MethodChannel.Result {
                                 override fun success(o: Any?) {
                                     if (o is String) {
                                         speakTTS(o);
@@ -436,7 +437,7 @@ class MainActivity: FlutterActivity() {
                                     }
                                 }
                                 override fun error(s: String, s1: String?, o2: Any?) {
-                                    Log.i(logTag, "[Channel Callback ERROR] " + s);
+                                    Log.i(logTag, "[Channel Callback ERROR] " + s + " s1: " + s1 + "o2: " + o2);
                                 }
                                 override fun notImplemented() {
                                     Log.i(logTag, "[Channel Callback] Function isn't implemented");
@@ -462,7 +463,7 @@ class MainActivity: FlutterActivity() {
         if (!modelsCached()) {
             decompressModels()
         } else {
-            val currentVersionCode = 19426//BuildConfig.VERSION_CODE
+            val currentVersionCode = 19436//BuildConfig.VERSION_CODE
             val prefs = getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
             val savedVersionCode = prefs.getInt(versionKey, nonexistent)
             if (currentVersionCode != savedVersionCode) {
@@ -546,6 +547,5 @@ class MainActivity: FlutterActivity() {
     public fun notifyClient(message: String) {
         activityChannel.invokeMethod("notifyClient", message);
     }
-
 }
 

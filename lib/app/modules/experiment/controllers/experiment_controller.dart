@@ -1,6 +1,4 @@
 import 'dart:async';
-import 'dart:math';
-import 'dart:typed_data';
 import 'package:flutter/services.dart';
 import 'package:elementa/app/app_constants.dart';
 import 'package:elementa/app/app_enum.dart';
@@ -9,23 +7,20 @@ import 'package:elementa/app/data/models/experiment_model.dart';
 import 'package:elementa/app/services/notes_service.dart';
 import 'package:elementa/app/ui_constants.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_sound/flutter_sound.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:media_info/media_info.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:elementa/app/data/models/note_model.dart';
 import 'package:elementa/app/data/models/protocol_model.dart';
 import 'package:elementa/app/modules/experiment/views/components/confirm_eln.dart';
 import 'package:elementa/app/modules/experiment/views/components/confirm_go_back.dart';
 import 'package:elementa/app/routes/app_pages.dart';
-import 'package:elementa/app/utilities/audioConvertor.dart';
 import 'package:get/get.dart';
+import 'package:sentry_flutter/sentry_flutter.dart';
 
 class ExperimentController extends GetxController {
   NotesService notesService = Get.find<NotesService>();
   ProtocolApi protocolApi = Get.find<ProtocolApi>();
   int selectedIndex = 0;
-  int selected_StepNumber = -1;
+  int selectedStep = -1;
   bool available = false;
   late StreamSubscription<NoteModel> notesServiceStream;
   bool spokestackState = false;
@@ -111,7 +106,10 @@ class ExperimentController extends GetxController {
         print("[FLUTTER] invokeProtocol called with argument: " +
             methodCall.arguments);
         return _performProtocolCommand(methodCall.arguments.toString());
-
+      case "makeANote":
+        print("makeanote not implemented");
+        //@TODO: Connect with Lirrys AudioCache-er
+        break;
       case "getNoteAudioPath":
         print("[FLUTTER] Audio Path given by Native: " + methodCall.arguments);
         currentNote.audioFile = methodCall.arguments;
@@ -122,22 +120,19 @@ class ExperimentController extends GetxController {
             "and file path: " +
             currentNote.audioFile);
         return addNote();
-      //startRecording();
-
       case "makeAStepNote":
         return _performMakeAStepNote();
       case "jump":
-        return _performJump(methodCall.arguments);
+        print("Flutter JUMP receieved: " + methodCall.arguments as String);
+        return _performJump(methodCall.arguments as String);
       case "steps":
         print("[FLUTTER] This function fires the step case");
         return _performNavigateStep(methodCall.arguments);
       case "fallback":
         //@TODO: Implement fallback Flutter
         return "Nothing";
-        break;
       default:
         return "Nothing";
-        break;
     }
   }
 
@@ -203,12 +198,20 @@ class ExperimentController extends GetxController {
   /* Experiment View toggles the selected experiment
   * Index 0 => Experiment
   * Index 1 => Notes */
-  void changeTab(int index) {
+  void changeTab(int index) async {
     selectedIndex = index;
     if (selectedIndex == 0 && spokestackState == false) {
       notifyClient("Entering Speech Region");
       activityChannel.invokeMethod("startSpokestack", null);
       spokestackState = true;
+      try {
+        var x = 0 / 0;
+      } catch (exception, stackTrace) {
+        await Sentry.captureException(
+          exception,
+          stackTrace: stackTrace,
+        );
+      }
     } else if (selectedIndex == 1 && spokestackState == true) {
       notifyClient("Entering Non-Speech Region");
       activityChannel.invokeMethod("closeSpokestack", null);
@@ -219,7 +222,7 @@ class ExperimentController extends GetxController {
 
   /*============== MAKE A STEP NOTE ================*/
   Future<String> _performMakeAStepNote() async {
-    if (selected_StepNumber < 0) {
+    if (selectedStep < 0) {
       return ("You can't make a step note until you start the protocol.");
     }
     wasStepNote = true;
@@ -227,16 +230,21 @@ class ExperimentController extends GetxController {
   }
 
   /*================ PERFORM JUMP TO STEP ===================*/
-  Future<String> _performJump(int? stepValue) async {
-    if (stepValue == null) {
+  Future<String> _performJump(String? slotValue) async {
+    if (slotValue == null) {
       print("[FLUTTER] Recieved UNDEFINED JUMP VALUE");
       notifyClient("Did not recognize your jump value.");
-      speakTTS("Did not recognize your jump value.");
+      return "Did not recognize your jump value.";
     } else {
-      selected_StepNumber = stepValue;
+      print("[Flutter] Recieved jump: " + slotValue);
+      var stepValue = convertStringToInt(slotValue);
+      if (stepValue == -1) {
+        return "Invalid step number";
+      }
+      selectedStep = stepValue;
       update();
+      return protocols[selectedStep].description.toString();
     }
-    return "You jumped to " + stepValue.toString();
   }
 
   // This is for the invokeProtocol intent (so basically starting the experiment)
@@ -245,10 +253,10 @@ class ExperimentController extends GetxController {
     if (slotValue == null) {
       return "Protocol was null.";
     } else if (slotValue == 'start') {
-      selected_StepNumber = 0;
+      selectedStep = 0;
       if (protocols.isNotEmpty) {
         update();
-        returnVal = protocols[selected_StepNumber].description.toString();
+        returnVal = protocols[selectedStep].description.toString();
       } else {
         notifyClient("There are no protocols.");
         returnVal = "There are no protocols";
@@ -266,26 +274,26 @@ class ExperimentController extends GetxController {
     var returnVal = "Navigation step was not valid";
     if (navigations == null) {
       return "Navigation step was null.";
-    } else if (navigations == 'Next') {
-      selected_StepNumber++;
-      if (selected_StepNumber >= protocols.length) {
-        selected_StepNumber = protocols.length - 1;
+    } else if (navigations == 'next') {
+      selectedStep++;
+      if (selectedStep >= protocols.length) {
+        selectedStep = protocols.length - 1;
         update();
         returnVal = "No more steps.";
       }
       update();
-      returnVal = protocols[selected_StepNumber].description.toString();
-    } else if (navigations == 'Previous') {
-      selected_StepNumber--;
+      returnVal = protocols[selectedStep].description.toString();
+    } else if (navigations == 'previous') {
+      selectedStep--;
       update();
-      if (selected_StepNumber < -1) {
-        selected_StepNumber = -1;
+      if (selectedStep < -1) {
+        selectedStep = -1;
         returnVal = "No protocol selected.";
       } else {
-        returnVal = protocols[selected_StepNumber].description.toString();
+        returnVal = protocols[selectedStep].description.toString();
       }
-    } else if (navigations == 'Repeat') {
-      returnVal = protocols[selected_StepNumber].description.toString();
+    } else if (navigations == 'repeat') {
+      returnVal = protocols[selectedStep].description.toString();
     }
     return returnVal;
   }
@@ -296,7 +304,7 @@ class ExperimentController extends GetxController {
       descrip = protocols[selected_StepNumber].description;
     }*/
     currentNote.isStepNote = wasStepNote;
-    currentNote.stepNumber = selected_StepNumber;
+    currentNote.stepNumber = selectedStep;
     notesService.addNote(currentNote);
     update();
     resetNote();
@@ -309,7 +317,7 @@ class ExperimentController extends GetxController {
   }
 
   bool protocolHaveStarted() {
-    if ((notes.length ?? 0) > 0 || selected_StepNumber != -1) {
+    if ((notes.length) > 0 || selectedStep != -1) {
       return true;
     }
     return false;
@@ -322,7 +330,7 @@ class ExperimentController extends GetxController {
     }).toList();
     box.write(
         "${AppConstants.expirementStorage}-${experimentModel.experimentID}",
-        {"selectedProtcol": selected_StepNumber, "notes": notesJson});
+        {"selectedProtcol": selectedStep, "notes": notesJson});
   }
 
   void loadExperiment() {
@@ -330,11 +338,33 @@ class ExperimentController extends GetxController {
     Map<String, dynamic>? experiment = box.read(
         "${AppConstants.expirementStorage}-${experimentModel.experimentID}");
     if (experiment != null) {
-      selected_StepNumber = experiment["selectedProtcol"];
+      selectedStep = experiment["selectedProtcol"];
       notesService.notes = (experiment["notes"] as List)
           .map((e) => NoteModel.fromJson(e))
           .toList();
     }
     update();
+  }
+
+  int convertStringToInt(String str) {
+    var list2 = [
+      'zero',
+      'one',
+      'two',
+      'three',
+      'four',
+      'five',
+      'six',
+      'seven',
+      'eight',
+      'nine',
+      'ten'
+    ];
+    // var result = list.indexOf(str);
+    // if(result == -1) {
+    var list = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '0'];
+    var result = list2.indexOf(str) - 1;
+    // }
+    return result;
   }
 }
