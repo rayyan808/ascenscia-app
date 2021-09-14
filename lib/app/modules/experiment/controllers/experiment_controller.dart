@@ -93,43 +93,34 @@ class ExperimentController extends GetxController {
   Future<dynamic> activityMethodCallHandler(MethodCall methodCall) async {
     switch (methodCall.method) {
       case "getNoteText":
-        notifyClient("Flutter received ASR Data");
         var data = methodCall.arguments as String;
-        print("[FLUTTER] Adding Text to Note: " + data);
         currentNote.description = data;
         break;
       case "notifyClient":
         notifyClient(methodCall.arguments.toString());
         break;
       case "invokeProtocol":
-        notifyClient("Protocol: " + methodCall.arguments.toString());
-        print("[FLUTTER] invokeProtocol called with argument: " +
-            methodCall.arguments);
-        return _performProtocolCommand(methodCall.arguments.toString());
-      case "makeANote":
-        print("makeanote not implemented");
-        //@TODO: Connect with Lirrys AudioCache-er
-        break;
+        return _performProtocolCommand();
       case "getNoteAudioPath":
-        print("[FLUTTER] Audio Path given by Native: " + methodCall.arguments);
         currentNote.audioFile = methodCall.arguments;
         break;
       case "finishNote":
-        print("Writing Note with text: " +
-            currentNote.description +
-            "and file path: " +
-            currentNote.audioFile);
         return addNote();
+      case "makeANote":
+        return _performMakeANote();
       case "makeAStepNote":
         return _performMakeAStepNote();
       case "jump":
-        print("Flutter JUMP receieved: " + methodCall.arguments as String);
-        return _performJump(methodCall.arguments as String);
+        return _performJump(methodCall.arguments as int);
+      case "next":
+        return _performNextStep();
+      case "previous":
+        return _performPreviousStep();
+      case "repeat":
+        return _performRepeatStep();
       case "steps":
-        print("[FLUTTER] This function fires the step case");
         return _performNavigateStep(methodCall.arguments);
       case "fallback":
-        //@TODO: Implement fallback Flutter
         return "Nothing";
       default:
         return "Nothing";
@@ -220,6 +211,11 @@ class ExperimentController extends GetxController {
     update();
   }
 
+  /*============== MAKE A NOTE ================*/
+  Future<String> _performMakeANote() async {
+    return "What is your note?";
+  }
+
   /*============== MAKE A STEP NOTE ================*/
   Future<String> _performMakeAStepNote() async {
     if (selectedStep < 0) {
@@ -230,71 +226,69 @@ class ExperimentController extends GetxController {
   }
 
   /*================ PERFORM JUMP TO STEP ===================*/
-  Future<String> _performJump(String? slotValue) async {
+  Future<String> _performJump(int? slotValue) async {
     if (slotValue == null) {
+      //@TODO Link to sentry
       print("[FLUTTER] Recieved UNDEFINED JUMP VALUE");
       notifyClient("Did not recognize your jump value.");
       return "Did not recognize your jump value.";
     } else {
-      print("[Flutter] Recieved jump: " + slotValue);
-      var stepValue = convertStringToInt(slotValue);
-      if (stepValue == -1) {
+      if (slotValue > protocols.length) {
         return "Invalid step number";
       }
-      selectedStep = stepValue;
+      selectedStep = slotValue;
       update();
       return protocols[selectedStep].description.toString();
     }
   }
 
   // This is for the invokeProtocol intent (so basically starting the experiment)
-  Future<String> _performProtocolCommand(String? slotValue) async {
+  Future<String> _performProtocolCommand() async {
     var returnVal = "error in perform protocol";
-    if (slotValue == null) {
-      return "Protocol was null.";
-    } else if (slotValue == 'start') {
       selectedStep = 0;
       if (protocols.isNotEmpty) {
         update();
         returnVal = protocols[selectedStep].description.toString();
       } else {
-        notifyClient("There are no protocols.");
-        returnVal = "There are no protocols";
+        notifyClient("This protocol is empty");
+        returnVal = "This protocol is empty";
       }
-    } else if (slotValue == 'stop') {
-      notifyClient("Stop Protocol not implemented.");
-      returnVal = "Stop not implemented";
-      //@TODO: Implement Stop Protocol
+    return returnVal;
+  }
+
+  /*======= NAVIGATE TO NEXT STEP IN PROTOCOL =============*/
+  Future<String> _performNextStep() async {
+      var returnVal = "Navigation step was not valid";
+      selectedStep++;
+      update();
+      if (selectedStep >= protocols.length) {
+        selectedStep = protocols.length - 1;
+        returnVal = "No more steps.";
+      } else {
+        returnVal = protocols[selectedStep].description.toString();
+      }
+    return returnVal;
+  }
+
+
+  /*======= NAVIGATE TO PREVIOUS STEP IN PROTOCOL =============*/
+  Future<String> _performPreviousStep() async {
+    var returnVal = "Navigation step was not valid";
+    selectedStep--;
+    update();
+    if (selectedStep < -1) {
+      selectedStep = -1;
+      returnVal = "No protocol selected.";
+    } else {
+      returnVal = protocols[selectedStep].description.toString();
     }
     return returnVal;
   }
 
-  /*======= NAVIGATE TO A STEP IN PROTOCOL =============*/
-  Future<String> _performNavigateStep(String? navigations) async {
+  /*======= REPEAT STEP IN PROTOCOL =============*/
+  Future<String> _performRepeatStep() async {
     var returnVal = "Navigation step was not valid";
-    if (navigations == null) {
-      return "Navigation step was null.";
-    } else if (navigations == 'next') {
-      selectedStep++;
-      if (selectedStep >= protocols.length) {
-        selectedStep = protocols.length - 1;
-        update();
-        returnVal = "No more steps.";
-      }
-      update();
-      returnVal = protocols[selectedStep].description.toString();
-    } else if (navigations == 'previous') {
-      selectedStep--;
-      update();
-      if (selectedStep < -1) {
-        selectedStep = -1;
-        returnVal = "No protocol selected.";
-      } else {
-        returnVal = protocols[selectedStep].description.toString();
-      }
-    } else if (navigations == 'repeat') {
-      returnVal = protocols[selectedStep].description.toString();
-    }
+    returnVal = protocols[selectedStep].description.toString();
     return returnVal;
   }
 
@@ -344,27 +338,5 @@ class ExperimentController extends GetxController {
           .toList();
     }
     update();
-  }
-
-  int convertStringToInt(String str) {
-    var list2 = [
-      'zero',
-      'one',
-      'two',
-      'three',
-      'four',
-      'five',
-      'six',
-      'seven',
-      'eight',
-      'nine',
-      'ten'
-    ];
-    // var result = list.indexOf(str);
-    // if(result == -1) {
-    var list = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '0'];
-    var result = list2.indexOf(str) - 1;
-    // }
-    return result;
   }
 }
