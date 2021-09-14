@@ -11,7 +11,10 @@ class SplashView extends GetView<SplashController> {
       backgroundColor: UiConstants.primaryColor,
       body: Container(
           padding: EdgeInsets.all(20),
-          child: Center(child: Image.asset("assets/images/logo.png"))),
+          child: Center(
+              child: Image.asset("assets/images/logo.png")
+          )
+      ),
     );
   }
 }
