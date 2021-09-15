@@ -11,7 +11,22 @@ class NoteView extends GetView<NoteController> {
   Widget build(BuildContext context) {
     return GetBuilder<NoteController>(
       builder: (noteController) => Scaffold(
-          appBar: MainAppBAar(actions: [], leading: Text("leading"), title: Text("NoteLOL"),),
+          appBar: MainAppBAar(
+            title: Text(
+              'Note Details',
+              style: Theme.of(context).textTheme.headline1,
+            ),
+            leading: IconButton(
+              icon: Icon(
+                Icons.arrow_back,
+                color: Colors.black,
+              ), //BACK BUTTON
+              onPressed: () async {
+                Get.back();
+              },
+            ),
+            actions: [],
+          ),
           body: SafeArea(
             child: Container(
               padding: EdgeInsets.all(20),
