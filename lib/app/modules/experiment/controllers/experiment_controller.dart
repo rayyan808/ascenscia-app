@@ -165,12 +165,12 @@ class ExperimentController extends GetxController {
     print("Spokestack closed.");
     if (protocolHaveStarted()) {
       //@TODO: Refactor this shit
-      var result = await Get.dialog(ConfirmGoBack());
+      var result = await Get.dialog(ConfirmGoBack()); //Confirm Return value syntax of getm.dialog
       print("value of result: " + result.toString());
       if (result == true) {
-        saveExperiment();
+        await saveExperiment();
         //@TODO: Code smell: Replace this with an await saveExperiment
-        await Future.delayed(Duration(milliseconds: 300));
+        //await Future.delayed(Duration(milliseconds: 300)); //Remove this after testing
         Get.back();
       } else if (result == false) {
         Get.back();
@@ -189,24 +189,18 @@ class ExperimentController extends GetxController {
   * Index 1 => Notes */
   void changeTab(int index) async {
     selectedIndex = index;
+    update();
     if (selectedIndex == 0 && spokestackState == false) {
       notifyClient("Entering Speech Region");
       activityChannel.invokeMethod("startSpokestack", null);
+      //@TODO: Add callback/result.succcess callbacks for confirmation + Throw
       spokestackState = true;
-      try {
-        var x = 0 / 0;
-      } catch (exception, stackTrace) {
-        await Sentry.captureException(
-          exception,
-          stackTrace: stackTrace,
-        );
-      }
     } else if (selectedIndex == 1 && spokestackState == true) {
       notifyClient("Entering Non-Speech Region");
       activityChannel.invokeMethod("closeSpokestack", null);
+      //@TODO: Add callback/result.succcess callbacks for confirmation + Throw
       spokestackState = false;
     }
-    update();
   }
 
   /*============== MAKE A NOTE ================*/
@@ -315,12 +309,12 @@ class ExperimentController extends GetxController {
     return false;
   }
 
-  void saveExperiment() {
+  Future<void> saveExperiment() async {
     GetStorage box = GetStorage();
     var notesJson = notes.map((e) {
       return e.toJson();
     }).toList();
-    box.write(
+    await box.write(
         "${AppConstants.expirementStorage}-${experimentModel.experimentID}",
         {"selectedProtcol": selectedStep, "notes": notesJson});
   }
