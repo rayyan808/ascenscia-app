@@ -10,11 +10,10 @@ class SplashView extends GetView<SplashController> {
     return Scaffold(
       backgroundColor: UiConstants.primaryColor,
       body: Container(
-          padding: EdgeInsets.all(20),
           child: Center(
-              child: Image.asset("assets/images/logo.png")
+              child: viewcontroleller.gif
+              ),
           )
-      ),
-    );
+      );
   }
 }

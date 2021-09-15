@@ -75,10 +75,7 @@ flutter:
     - assets/lottie/error.json
     - assets/lottie/empty.json
     - assets/lottie/nointernet.json
-    - assets/models/wakeword-ios.ppn
-    - assets/models/wakeword-android.ppn
-    - assets/models/intent-android.rhn
-    - assets/models/intent-ios.rhn
+    - assets/images/splashpretty.gif
     - assets/elementa-d5d50-bb8f3755618b.json
 
   # An image asset can refer to one or more resolution-specific "variants", see
