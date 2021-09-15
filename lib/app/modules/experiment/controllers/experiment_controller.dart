@@ -118,8 +118,6 @@ class ExperimentController extends GetxController {
         return _performPreviousStep();
       case "repeat":
         return _performRepeatStep();
-      case "steps":
-        return _performNavigateStep(methodCall.arguments);
       case "fallback":
         return "Nothing";
       default:
