@@ -25,7 +25,7 @@ class ExperimentView extends StatelessWidget {
           onPressed: () async {
             print("[Experiment View] Exiting Experiment");
             await experimentController.willExitExperiment();
-            Get.toNamed(Routes.HOME); //@TOOD: Verify result param
+            //Get.toNamed(Routes.HOME); //@TOOD: Verify result param
           },
         ),
         actions: [
