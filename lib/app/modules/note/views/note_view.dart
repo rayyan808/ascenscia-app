@@ -42,7 +42,8 @@ class NoteView extends GetView<NoteController> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      ElevatedButton(
+                      // Only show delete when edit is not active
+                      if (noteController.noteState == NoteState.normal) ElevatedButton(
                         style: ElevatedButton.styleFrom(
                           primary: UiConstants.redAccent,
                         ),
