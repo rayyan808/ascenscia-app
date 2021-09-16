@@ -12,10 +12,12 @@ import Spokestack
 import Speech
 public class SpokestackController : SpokestackDelegate {
     private lazy var nluManager : NLUTensorflow? = nil;
-    private var earconManager : EarconDelegate?;
+    private lazy var elementaPipeline : SpeechPipeline? = nil;
+    private var earconPlayer : EarconPlayer? = nil;
     private var noteIterations: Int;
     private var makingNote: Bool;
     private var process: Int; // 0 = nothing, 1 = either audio or transcript, 2 = both
+    private var awaitingCommand: Bool = false;
     ///*======================================= INITIALIZATION =================================================*/ / /
     init(){
         noteIterations = 0;
@@ -47,22 +49,23 @@ public class SpokestackController : SpokestackDelegate {
         print("Pipeline failure due to: " + error.localizedDescription)
     }
     
-    public func activate() {
+    public func didActivate() {
         if(makingNote){
-            print("RECORDING NOTE STARTED");
+            print("[Controller] Recording Note...");
             notifyClient(toast: "Recording your Note.");
-        } else {
+        } else if(!awaitingCommand) {
             print("Pipeline activated.")
-            notifyClient(toast: "ASR Activated")
-            earconManager?.playEarcon(0);
-          //  NotificationCenter.default.post(name: .ttsTranscriptNotification, object: nil, userInfo: ["TTS":"What is your Command?"]);
+            NotificationCenter.default.post(name: .ttsTranscriptNotification, object: nil, userInfo: ["TTS":"How can I help?"]);
+            awaitingCommand = true;
+            try! earconPlayer?.playEarcon(0);
+           // self.elementaPipeline?.deactivate();
         }
     }
 
-    public func deactivate() {
+    public func didDeactivate() {
         print("Pipeline deactivated")
         notifyClient(toast: "ASR Deactivated");
-        earconManager?.playEarcon(1);
+        try! earconPlayer?.playEarcon(1);
     }
 
     public func didError(_ error: Error) {
@@ -70,14 +73,14 @@ public class SpokestackController : SpokestackDelegate {
     }
     private var lastTranscript = "";
     public func didRecognize(_ result: SpeechContext) {
-        print("Speech Recognized: " + result.transcript);
         if(!makingNote && result.transcript != lastTranscript){
+            awaitingCommand = false;
             print("calling NLU..");
             nluManager?.classify(utterance: result.transcript);
         } else {
             ///We were making a note, and that note speech has been recognized
             makingNote = false;
-            earconManager?.playEarcon(1);
+            try! earconPlayer?.playEarcon(1);
             notifyClient(toast: "Processing your Note..");
             let packResponse : [String: Bool] = ["makingNote": false];
             NotificationCenter.default.post(name: .makingNoteNotification,object: nil, userInfo: packResponse)
@@ -90,6 +93,13 @@ public class SpokestackController : SpokestackDelegate {
     }
     public func getNLU() -> NLUTensorflow {
            return self.nluManager!;
+    }
+    /* We need a reference to the NLU as we manually perform classification*/
+    public func setPipeline(pipe: SpeechPipeline){
+           self.elementaPipeline = pipe;
+    }
+    public func getPipeline(pipe: SpeechPipeline){
+           self.elementaPipeline = pipe;
     }
     public func didTimeout() {
         print("ASR Timed-out")
@@ -120,14 +130,12 @@ public class SpokestackController : SpokestackDelegate {
                 
                     print("makeaStepnote callback");
                 activityChannel?.invokeMethod("makeAStepNote", arguments: nil, result: {(result:Any?) -> () in
-                    print("invokeProtocl callback");
                     if let x = result as? String{
                         print("[Controller] Callback from MakeAStepNote: " + x);
+                        NotificationCenter.default.post(name: .ttsTranscriptNotification, object: nil, userInfo: ["TTS":x])
                         if(x == "What is your step note?"){
                             print("[INTENT] Record a (Step) Note");
                             self.makingNote = true;
-                            
-                        NotificationCenter.default.post(name: .ttsTranscriptNotification, object: nil, userInfo: ["TTS":x])
                             NotificationCenter.default.post(name: .makingNoteNotification, object: nil, userInfo: ["makingNote":true])
                         }
                     } else {
@@ -136,16 +144,44 @@ public class SpokestackController : SpokestackDelegate {
                 })
             }
             break;
-        case "steps":
+        case "next":
             
-                print("invokeProtocl callback");
+            /*======== INTENT: NEXT STEP ===================*/
+            DispatchQueue.main.async {
+                activityChannel?.invokeMethod("next", arguments: nil,result: {
+                    (result:Any?) -> () in
+                    if let x = result as? String{
+                        print("Callback from next navigation: " + x);
+                        NotificationCenter.default.post(name:.ttsTranscriptNotification, object: nil, userInfo: ["TTS":x]);
+                    }else {
+                        throwError = true;
+                    }
+                });
+            }
+            break;
+        case "previous":
+            
+            /*======== INTENT: PREVIOUS STEP ===================*/
+            DispatchQueue.main.async {
+                activityChannel?.invokeMethod("previous", arguments: nil,result: {
+                    (result:Any?) -> () in
+                    if let x = result as? String{
+                        print("Callback from previous navigation: " + x);
+                        NotificationCenter.default.post(name:.ttsTranscriptNotification, object: nil, userInfo: ["TTS":x]);
+                    }else {
+                        throwError = true;
+                    }
+                });
+            }
+            break;
+        case "repeat":
+            
             /*======== INTENT: NAVIGATE STEP ===================*/
             DispatchQueue.main.async {
-                activityChannel?.invokeMethod("steps", arguments: result.slots?["navigations"]?.value,result: {
+                activityChannel?.invokeMethod("repeat", arguments: nil,result: {
                     (result:Any?) -> () in
-                    print("invokeProtocl callback");
                     if let x = result as? String{
-                        print("Callback from step navigation: " + x);
+                        print("Callback from repeat navigation: " + x);
                         NotificationCenter.default.post(name:.ttsTranscriptNotification, object: nil, userInfo: ["TTS":x]);
                     }else {
                         throwError = true;
@@ -163,7 +199,7 @@ public class SpokestackController : SpokestackDelegate {
                     print("jump callback");
                     if let x = result as? String{
                         print("Callback from Jump: " + x);
-                        NotificationCenter.default.post(name:.ttsTranscriptNotification, object: result);
+                        NotificationCenter.default.post(name:.ttsTranscriptNotification, object: result, userInfo: ["TTS":x]);
                     }else {
                         throwError = true;
                     }
@@ -173,14 +209,25 @@ public class SpokestackController : SpokestackDelegate {
             /* =============== INENT: MAKE A NOTE ===============*/
         case "makeANote":
             makingNote = true;
-            earconManager?.playEarcon(0);
-            print("Making Note = true, activating pipeline..")
-            let packResponse : [String: Bool] = ["makingNote": true];
-            NotificationCenter.default.post(name: .makingNoteNotification,object: nil, userInfo: packResponse)
+            try! earconPlayer?.playEarcon(0);
+            print("[INTENT] Make a Note");
+            activityChannel?.invokeMethod("makeANote", arguments: nil,result: {
+                (result:Any?) ->  () in
+                if let x = result as? String{
+                    print("Callback from MakeANote: " + x);
+                    NotificationCenter.default.post(name:.ttsTranscriptNotification, object: result, userInfo: ["TTS":x]);
+            
+                    let packResponse : [String: Bool] = ["makingNote": true];
+                    NotificationCenter.default.post(name: .makingNoteNotification,object: nil, userInfo: packResponse)
+                } else {
+                    throwError = true;
+                }
+            });
             break;
             /* ================ BASE CASE INTENT NOT RECOGNIZED =============*/
         default:
             print("Intent not recognized.");
+            
             break;
         }
         if(throwError){
@@ -195,7 +242,9 @@ public class SpokestackController : SpokestackDelegate {
     @objc func observeNoteChange(_ notification: Notification){
         guard let userInfo = notification.userInfo else {return}
         if let newMakingNoteValue = userInfo["makingNote"] as? Bool {
-            print("[Controller] makingNote = " + newMakingNoteValue.description);
+            if(newMakingNoteValue != makingNote){
+                print("[Controller] makingNote = " + newMakingNoteValue.description);
+            }
             self.makingNote = newMakingNoteValue;
         }
     }
@@ -230,9 +279,10 @@ public class SpokestackController : SpokestackDelegate {
             print("Transcript + Audio sent to Flutter, Finalizing note..")
             DispatchQueue.main.async {
                 activityChannel?.invokeMethod("finishNote", arguments: nil, result: {(result) -> () in
-                    //@TODO: Handle Speak TTS global scope issue
+                   
                     print("[Controller] FinishNote Callback:");
                     print(result!);
+                    NotificationCenter.default.post(name: .ttsTranscriptNotification, object: nil, userInfo: ["TTS":result!]);
                 });
             }
         }
