@@ -137,6 +137,10 @@ class MainActivity: FlutterActivity() {
             } else if (call.method == "closeSpokestack") {
                 Log.i(logTag, "[MAIN ACTIVITY] Close Spokestack called. ")
                 spokestack?.close();
+            } else if(call.method == "shutdownSpokestack") {
+                Log.i(logTag, "[MAIN ACTIVITY] Shutdown Spokestack called.")
+                spokestack?.close();
+            }
             } else if (call.method == "TTS") {
                 var transcript = call.arguments;
                 Log.i(logTag,"[MAIN ACTIVITY] TTS Called on: ");
@@ -412,10 +416,9 @@ class MainActivity: FlutterActivity() {
                             activityChannel.invokeMethod("makeAStepNote", null, object : MethodChannel.Result {
                                 override fun success(o: Any?) {
                                     if (o is String) {
+                                        speakTTS(o);
                                         if(o == "You can't make a step note until you start the protocol."){
-                                            speakTTS(o);
                                         } else if (o == "What is your step note?"){
-                                            speakTTS(o);
                                             Log.i(logTag, "[INTENT] Record a (Step) Note")
                                             noteState.makingNote = true;
                                             noteState.startRecording = true;
