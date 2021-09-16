@@ -76,6 +76,7 @@ flutter:
     - assets/lottie/empty.json
     - assets/lottie/nointernet.json
     - assets/images/splashpretty.gif
+    - assets/images/ElementaAvatar.png
     - assets/elementa-d5d50-bb8f3755618b.json
 
   # An image asset can refer to one or more resolution-specific "variants", see
