@@ -141,7 +141,7 @@ class MainActivity: FlutterActivity() {
                 Log.i(logTag, "[MAIN ACTIVITY] Shutdown Spokestack called.")
                 spokestack?.close();
             }
-            } else if (call.method == "TTS") {
+            else if (call.method == "TTS") {
                 var transcript = call.arguments;
                 Log.i(logTag,"[MAIN ACTIVITY] TTS Called on: ");
                 Log.i(logTag,"[MAIN ACTIVITY] TTS Called on: " + transcript.toString());

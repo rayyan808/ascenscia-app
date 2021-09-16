@@ -229,7 +229,7 @@ class ExperimentController extends GetxController {
       if (slotValue > protocols.length) {
         return "Invalid step number";
       }
-      selectedStep = slotValue;
+      selectedStep = slotValue -1;
       print(selectedStep);
       print(slotValue);
       update();
