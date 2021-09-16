@@ -1,10 +1,10 @@
+import 'package:elementa/app/app_enum.dart';
 import 'package:elementa/app/modules/home/views/components/settings_tab.dart';
 import 'package:elementa/app/ui_constants.dart';
 import 'package:elementa/app/widgets/main_app_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:elementa/app/modules/home/controllers/home_controller.dart';
-
 import 'components/experiment_tab.dart';
 
 class HomeView extends GetView<HomeController> {
@@ -54,8 +54,8 @@ class HomeView extends GetView<HomeController> {
                   duration: Duration(milliseconds: 300),
                   child: _getChild(),
                 ),
+                ),
               ),
-            )
           ],
         ),
       ),
@@ -63,12 +63,13 @@ class HomeView extends GetView<HomeController> {
   }
 
   _getChild() {
-    if (homeController.selectedIndex == 0)
+    if (homeController.selectedIndex == 0 && controller.loadingState == LoadingState.done)
       return ExperimentTab(
         experimentCollection: controller.experimentCollection,
         onTap: controller.onExpermentTap,
         state: controller.loadingState,
       );
+    if (controller.loadingState == LoadingState.done)
     return SettingsTab(
       user: controller.currrentUser(),
     );

@@ -309,6 +309,15 @@ class ExperimentController extends GetxController {
     return false;
   }
 
+
+  // IF INDEX OF NOTES IS INCREASED, OR PROTOCOL STEPS HAVE CHANGED IN COMPARISON TO THE START SET TO TRUE
+  // bool didModifyExperiment(){
+  //   if (){
+  //     return true;
+  //   }
+  //   return false;
+  // }
+
   Future<void> saveExperiment() async {
     GetStorage box = GetStorage();
     var notesJson = notes.map((e) {
