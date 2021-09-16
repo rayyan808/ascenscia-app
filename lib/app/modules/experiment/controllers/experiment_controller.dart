@@ -52,7 +52,7 @@ class ExperimentController extends GetxController {
 
   @override
   void onClose() {
-    activityChannel.invokeMethod("closeSpokestack");
+    activityChannel.invokeMethod("shutdownSpokestack");
     spokestackState = false;
     notesServiceStream.cancel();
     super.onClose();
@@ -165,7 +165,8 @@ class ExperimentController extends GetxController {
     print("Spokestack closed.");
     if (protocolHaveStarted()) {
       //@TODO: Refactor this shit
-      var result = await Get.dialog(ConfirmGoBack()); //Confirm Return value syntax of getm.dialog
+      var result = await Get.dialog(
+          ConfirmGoBack()); //Confirm Return value syntax of getm.dialog
       print("value of result: " + result.toString());
       if (result == true) {
         await saveExperiment();
@@ -237,31 +238,30 @@ class ExperimentController extends GetxController {
   // This is for the invokeProtocol intent (so basically starting the experiment)
   Future<String> _performProtocolCommand() async {
     var returnVal = "error in perform protocol";
-      selectedStep = 0;
-      if (protocols.isNotEmpty) {
-        update();
-        returnVal = protocols[selectedStep].description.toString();
-      } else {
-        notifyClient("This protocol is empty");
-        returnVal = "This protocol is empty";
-      }
+    selectedStep = 0;
+    if (protocols.isNotEmpty) {
+      update();
+      returnVal = protocols[selectedStep].description.toString();
+    } else {
+      notifyClient("This protocol is empty");
+      returnVal = "This protocol is empty";
+    }
     return returnVal;
   }
 
   /*======= NAVIGATE TO NEXT STEP IN PROTOCOL =============*/
   Future<String> _performNextStep() async {
-      var returnVal = "Navigation step was not valid";
-      selectedStep++;
-      update();
-      if (selectedStep >= protocols.length) {
-        selectedStep = protocols.length - 1;
-        returnVal = "No more steps.";
-      } else {
-        returnVal = protocols[selectedStep].description.toString();
-      }
+    var returnVal = "Navigation step was not valid";
+    selectedStep++;
+    update();
+    if (selectedStep >= protocols.length) {
+      selectedStep = protocols.length - 1;
+      returnVal = "No more steps.";
+    } else {
+      returnVal = protocols[selectedStep].description.toString();
+    }
     return returnVal;
   }
-
 
   /*======= NAVIGATE TO PREVIOUS STEP IN PROTOCOL =============*/
   Future<String> _performPreviousStep() async {
