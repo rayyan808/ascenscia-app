@@ -220,15 +220,17 @@ class ExperimentController extends GetxController {
   /*================ PERFORM JUMP TO STEP ===================*/
   Future<String> _performJump(int? slotValue) async {
     if (slotValue == null) {
-      //@TODO Link to sentry
-      print("[FLUTTER] Recieved UNDEFINED JUMP VALUE");
-      notifyClient("Did not recognize your jump value.");
+      // //@TODO Link to sentry
+      // print("[FLUTTER] Recieved UNDEFINED JUMP VALUE");
+      // notifyClient("Did not recognize your jump value.");
       return "Did not recognize your jump value.";
     } else {
       if (slotValue > protocols.length) {
         return "Invalid step number";
       }
       selectedStep = slotValue;
+      print(selectedStep);
+      print(slotValue);
       update();
       return protocols[selectedStep].description.toString();
     }
