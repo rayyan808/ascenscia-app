@@ -1,3 +1,4 @@
+
 import 'package:elementa/app/app_enum.dart';
 import 'package:elementa/app/data/models/note_model.dart';
 import 'package:elementa/app/modules/experiment/views/components/note_card.dart';
@@ -23,7 +24,14 @@ class NotesTab extends StatelessWidget {
           ),
         ),
         SizedBox(height: 10),
+        Row (
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
         _getSendToElnButton(),
+        SizedBox(width: 10),
+        _getShareButton(),
+        ]
+        ),
         SizedBox(
           height: 20,
         )
@@ -85,6 +93,26 @@ class NotesTab extends StatelessWidget {
         child: Text(
           "SEND TO ELN".toUpperCase(),
           style: Theme.of(Get.context!).textTheme.button,
+        ),
+      );
+    return CircularProgressIndicator(
+      backgroundColor: UiConstants.primaryColor,
+    );
+  }
+  _getShareButton() {
+    if (notes.length == 0) return Container();
+    if (sendToElnState == LoadingState.done)
+      return OutlinedButton(
+        onPressed: () {
+          print("this sends it to where you want");
+          //@TODO: MAKE LOGIC FOR MULTIPLE NOTE SENDING (TEXT AND AUDIO)
+        },
+        child: Text(
+          "SHARE NOTES".toUpperCase(),
+            style: Theme.of(Get.context!)
+              .textTheme
+              .button!
+              .copyWith(color: UiConstants.secondaryColor),
         ),
       );
     return CircularProgressIndicator(
