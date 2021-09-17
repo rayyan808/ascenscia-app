@@ -40,7 +40,7 @@ class NoteView extends GetView<NoteController> {
                 children: [
                   _getNoteByState(noteController),
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       // Only show delete when edit is not active
                       if (noteController.noteState == NoteState.normal) ElevatedButton(
@@ -56,7 +56,7 @@ class NoteView extends GetView<NoteController> {
                         ),
                       ),
                       SizedBox(
-                        width: 40,
+                        width: 50,
                       ),
                       OutlinedButton(
                         onPressed: noteController.playNote,
@@ -68,9 +68,6 @@ class NoteView extends GetView<NoteController> {
                               .copyWith(color: UiConstants.secondaryColor),
                         ),
                       ),
-                      SizedBox(
-                        width: 10,
-                      ),
                       ElevatedButton(
                         onPressed: noteController.noteState == NoteState.edit
                             ? noteController.save
@@ -81,6 +78,19 @@ class NoteView extends GetView<NoteController> {
                               : "Edit".toUpperCase(),
                           style: Theme.of(context).textTheme.button,
                         ),
+                      ),
+                    ],
+                  ),
+                  SizedBox(
+                    height: 10,
+                  ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      ElevatedButton.icon(
+                        icon: Text('SHARE', style: Theme.of(context).textTheme.button ),
+                        label: Icon(Icons.share, size: 16),
+                        onPressed: () => { },
                       ),
                     ],
                   )
