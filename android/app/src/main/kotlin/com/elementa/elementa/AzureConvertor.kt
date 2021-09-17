@@ -9,6 +9,14 @@ import io.spokestack.spokestack.SpeechContext
 import io.spokestack.spokestack.SpeechProcessor
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
+import com.microsoft.cognitiveservices.speech.PropertyId
+import com.microsoft.cognitiveservices.speech.PropertyCollection
+
+
+
+
+
+
 
 public class AzureConvertor() {
     private var msConfig: com.microsoft.cognitiveservices.speech.SpeechConfig? = null
@@ -23,12 +31,18 @@ public class AzureConvertor() {
         val config: com.microsoft.cognitiveservices.speech.SpeechConfig = com.microsoft.cognitiveservices.speech.SpeechConfig
                 .fromSubscription("8a490f415de745bd86b0ba8edb8b1e6e", "westeurope");
         config.setSpeechRecognitionLanguage("en-US");
+        config.setServiceProperty("format", "detailed", ServicePropertyChannel.UriQueryParameter);
         if(audioPath != null) {
             val audioConfig: AudioConfig = AudioConfig.fromWavFileInput(audioPath)
             val recognizer = SpeechRecognizer(config, audioConfig)
             val task: Future<SpeechRecognitionResult> = recognizer.recognizeOnceAsync()
             val result: SpeechRecognitionResult = task.get()
             System.out.println("AZURE RECOGNIZED: " + result.getText())
+
+            // GETTING THE CONFIDENCE SCORES OF THE NOTE
+            val notePropertiesConfidence = result.properties.getProperty(PropertyId.SpeechServiceResponse_JsonResult)
+            System.out.println("AZURE PROPERTY JSON " + notePropertiesConfidence)
+
             return result.getText();
         } else {
             return "something null was provided to fromFile";
