@@ -57,10 +57,25 @@ class NoteController extends GetxController {
     if (Platform.isAndroid) {
       // result = await audioPlayer.playBytes(absolutePath);
     }
-    //@TODO: Make a Share button + add Transcript
-    Share.shareFiles([absolutePath]);
+
     return success;
   }
+
+ void shareNote() async{
+   final Directory? directory = Platform.isAndroid
+       ? await getExternalStorageDirectory()
+       : await getApplicationDocumentsDirectory();
+
+   _documentsPath = directory!.path;
+   var filename = note.audioFile
+       .substring(note.audioFile.lastIndexOf(Platform.pathSeparator));
+   var absolutePath = _documentsPath! + Platform.pathSeparator + filename;
+
+    //@TODO: SHARE WAV AND TRANSCRIPT
+   Share.shareFiles([absolutePath]);
+  }
+
+
 
   void save() {
     noteState = NoteState.normal;

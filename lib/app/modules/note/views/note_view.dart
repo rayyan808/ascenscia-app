@@ -43,57 +43,40 @@ class NoteView extends GetView<NoteController> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       // Only show delete when edit is not active
-                      if (noteController.noteState == NoteState.normal) ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          primary: UiConstants.redAccent,
-                        ),
-                        onPressed: () {
-                          controller.deleteNote();
-                        },
-                        child: Text(
-                          "Delete".toUpperCase(),
-                          style: Theme.of(context).textTheme.button,
-                        ),
+                      if (noteController.noteState == NoteState.normal) FloatingActionButton(
+                        onPressed: (noteController.deleteNote),
+                        tooltip: 'delete',
+                        backgroundColor: UiConstants.redAccent,
+                        mini: true,
+                        child: Icon(Icons.delete),
                       ),
-                      SizedBox(
-                        width: 50,
+                      FloatingActionButton(
+                        onPressed: (noteController.playNote),
+                        tooltip: 'play',
+                        mini: true,
+                        backgroundColor: UiConstants.primaryColor,
+                        child: Icon(Icons.play_arrow),
                       ),
-                      OutlinedButton(
-                        onPressed: noteController.playNote,
-                        child: Text(
-                          "Play".toUpperCase(),
-                          style: Theme.of(context)
-                              .textTheme
-                              .button!
-                              .copyWith(color: UiConstants.secondaryColor),
-                        ),
-                      ),
-                      ElevatedButton(
-                        onPressed: noteController.noteState == NoteState.edit
+                      FloatingActionButton(
+                        onPressed: (noteController.noteState == NoteState.edit
                             ? noteController.save
-                            : noteController.edit,
-                        child: Text(
-                          noteController.noteState == NoteState.edit
-                              ? "Save".toUpperCase()
-                              : "Edit".toUpperCase(),
-                          style: Theme.of(context).textTheme.button,
+                            : noteController.edit),
+                        tooltip: 'edit',
+                        mini: true,
+                        backgroundColor: UiConstants.primaryColor,
+                        child: noteController.noteState == NoteState.edit
+                            ? Icon(Icons.save)
+                            : Icon(Icons.edit)
                         ),
+                      FloatingActionButton(
+                        onPressed: (noteController.shareNote),
+                        tooltip: 'share',
+                        mini: true,
+                        backgroundColor: UiConstants.primaryColor,
+                        child: Icon(Icons.share),
                       ),
                     ],
                   ),
-                  SizedBox(
-                    height: 10,
-                  ),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      ElevatedButton.icon(
-                        icon: Text('SHARE', style: Theme.of(context).textTheme.button ),
-                        label: Icon(Icons.share, size: 16),
-                        onPressed: () => { },
-                      ),
-                    ],
-                  )
                 ],
               ),
             ),
