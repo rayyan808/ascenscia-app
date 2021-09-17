@@ -57,7 +57,6 @@ class NoteController extends GetxController {
     if (Platform.isAndroid) {
       // result = await audioPlayer.playBytes(absolutePath);
     }
-
     return success;
   }
 
@@ -71,8 +70,7 @@ class NoteController extends GetxController {
        .substring(note.audioFile.lastIndexOf(Platform.pathSeparator));
    var absolutePath = _documentsPath! + Platform.pathSeparator + filename;
 
-    //@TODO: SHARE WAV AND TRANSCRIPT
-   Share.shareFiles([absolutePath]);
+   Share.shareFiles([absolutePath], text: note.description);
   }
 
 

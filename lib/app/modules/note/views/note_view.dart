@@ -13,7 +13,7 @@ class NoteView extends GetView<NoteController> {
       builder: (noteController) => Scaffold(
           appBar: MainAppBAar(
             title: Text(
-              'Note Details',
+              'Note details',
               style: Theme.of(context).textTheme.headline1,
             ),
             leading: IconButton(
