@@ -68,7 +68,7 @@ class NoteView extends GetView<NoteController> {
                             ? Icon(Icons.save)
                             : Icon(Icons.edit)
                         ),
-                      FloatingActionButton(
+                      if (noteController.noteState == NoteState.normal) FloatingActionButton(
                         onPressed: (noteController.shareNote),
                         tooltip: 'share',
                         mini: true,
