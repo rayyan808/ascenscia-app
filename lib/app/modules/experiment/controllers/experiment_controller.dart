@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:convert' as JSON;
+import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:elementa/app/app_constants.dart';
 import 'package:elementa/app/app_enum.dart';
@@ -15,6 +17,7 @@ import 'package:elementa/app/modules/experiment/views/components/confirm_go_back
 import 'package:elementa/app/routes/app_pages.dart';
 import 'package:get/get.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
+
 
 class ExperimentController extends GetxController {
   NotesService notesService = Get.find<NotesService>();
@@ -106,6 +109,8 @@ class ExperimentController extends GetxController {
         break;
       case "finishNote":
         return addNote();
+      case "getConf":
+        return getNoteConfidence(methodCall.arguments.toString());
       case "makeANote":
         return _performMakeANote();
       case "makeAStepNote":
@@ -311,6 +316,19 @@ class ExperimentController extends GetxController {
     return false;
   }
 
+ getNoteConfidence(String? rawString) {
+    Map<String, dynamic> jsonConf = JSON.jsonDecode(rawString!);
+    var conf1 = jsonConf['NBest'][0]['Confidence'];
+    var conf2 = jsonConf['NBest'][1]['Confidence'];
+    var conf3 = jsonConf['NBest'][2]['Confidence'];
+    var conf4 = jsonConf['NBest'][3]['Confidence'];
+    var conf5 = jsonConf['NBest'][4]['Confidence'];
+    print("this is the conf ${jsonConf['NBest']}");
+    var conf = ((conf1 + conf2 + conf3 + conf4 + conf5) / 5 );
+    print (conf);
+    currentNote.confidence = conf;
+  }
+
 
   // IF INDEX OF NOTES IS INCREASED, OR PROTOCOL STEPS HAVE CHANGED IN COMPARISON TO THE START SET TO TRUE
   // bool didModifyExperiment(){
@@ -343,3 +361,5 @@ class ExperimentController extends GetxController {
     update();
   }
 }
+
+

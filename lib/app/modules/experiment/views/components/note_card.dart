@@ -49,6 +49,24 @@ class NoteCard extends StatelessWidget {
                             )),
                       )
                     : Container(),
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: Container(
+                      height: 30,
+                      // padding: EdgeInsets.all(5),
+                      decoration: BoxDecoration(
+                          color: UiConstants.informationTextColor,
+                          borderRadius: BorderRadius.circular(5)),
+                      child: Center(
+                        child: Text(
+                          "Confidence:" + note.confidence,
+                          style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold),
+                        ),
+                      )),
+                ),
                 _getBody(context),
               ],
             ),

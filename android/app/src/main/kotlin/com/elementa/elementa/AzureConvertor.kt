@@ -24,6 +24,7 @@ public class AzureConvertor() {
     private var audioConfig: AudioConfig? = null
     private var active = false
     private var locale: String? = null
+    public var conf: String? = null
 
     //Asynchronous function
     @Throws(InterruptedException::class, ExecutionException::class)
@@ -42,6 +43,10 @@ public class AzureConvertor() {
             // GETTING THE CONFIDENCE SCORES OF THE NOTE
             val notePropertiesConfidence = result.properties.getProperty(PropertyId.SpeechServiceResponse_JsonResult)
             System.out.println("AZURE PROPERTY JSON " + notePropertiesConfidence)
+
+            conf = notePropertiesConfidence;
+
+
 
             return result.getText();
         } else {

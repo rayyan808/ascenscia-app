@@ -99,6 +99,7 @@ class NotesTab extends StatelessWidget {
       backgroundColor: UiConstants.primaryColor,
     );
   }
+
   _getShareButton() {
     if (notes.length == 0) return Container();
     if (sendToElnState == LoadingState.done)
