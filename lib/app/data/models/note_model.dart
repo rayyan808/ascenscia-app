@@ -3,7 +3,7 @@ import 'package:elementa/app/app_enum.dart';
 class NoteModel {
   String description = "intial";
   String audioFile = "initial";
-  String confidence = "initial";
+  double confidence = 0;
   String id = "initial";
   bool isSelected = false;
   bool isStepNote = false;
@@ -14,7 +14,7 @@ class NoteModel {
   NoteModel(
       {required this.audioFile,
       required this.description,
-        this.confidence: "",
+      required this.confidence,
       this.stepNumber = 0,
       this.isSelected: false,
       this.isStepNote: false,

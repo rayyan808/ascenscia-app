@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert' as JSON;
 import 'dart:io';
+import 'dart:math';
 import 'package:flutter/services.dart';
 import 'package:elementa/app/app_constants.dart';
 import 'package:elementa/app/app_enum.dart';
@@ -24,13 +25,14 @@ class ExperimentController extends GetxController {
   ProtocolApi protocolApi = Get.find<ProtocolApi>();
   int selectedIndex = 0;
   int selectedStep = -1;
+  double confidence = 0;
   bool available = false;
   late StreamSubscription<NoteModel> notesServiceStream;
   bool spokestackState = false;
   late String targetAudioFilePath;
   List<NoteModel> get notes => notesService.notes;
   late NoteModel currentNote =
-      new NoteModel(audioFile: "initial", description: "initial");
+      new NoteModel(audioFile: "initial", description: "initial", confidence: 0);
   List<ProtocolModel> protocols = [];
   late ExperimentModel experimentModel;
   LoadingState loadingState = LoadingState.waiting;
@@ -110,7 +112,10 @@ class ExperimentController extends GetxController {
       case "finishNote":
         return addNote();
       case "getConf":
-        return getNoteConfidence(methodCall.arguments.toString());
+        getNoteConfidence(methodCall.arguments.toString());
+        currentNote.confidence = confidence;
+        print("in the get Conf" + currentNote.confidence.toString());
+        break;
       case "makeANote":
         return _performMakeANote();
       case "makeAStepNote":
@@ -296,6 +301,7 @@ class ExperimentController extends GetxController {
     /* if (selected_StepNumber > -1) {
       descrip = protocols[selected_StepNumber].description;
     }*/
+    print("in the add note statement the confidence was" + currentNote.confidence.toString());
     currentNote.isStepNote = wasStepNote;
     currentNote.stepNumber = selectedStep;
     notesService.addNote(currentNote);
@@ -305,7 +311,7 @@ class ExperimentController extends GetxController {
   }
 
   resetNote() {
-    currentNote = new NoteModel(audioFile: "initial", description: "initial");
+    currentNote = new NoteModel(audioFile: "initial", description: "initial", confidence: 0);
     wasStepNote = false;
   }
 
@@ -316,7 +322,7 @@ class ExperimentController extends GetxController {
     return false;
   }
 
- getNoteConfidence(String? rawString) {
+ getNoteConfidence(String? rawString){
     Map<String, dynamic> jsonConf = JSON.jsonDecode(rawString!);
     var conf1 = jsonConf['NBest'][0]['Confidence'];
     var conf2 = jsonConf['NBest'][1]['Confidence'];
@@ -324,9 +330,20 @@ class ExperimentController extends GetxController {
     var conf4 = jsonConf['NBest'][3]['Confidence'];
     var conf5 = jsonConf['NBest'][4]['Confidence'];
     print("this is the conf ${jsonConf['NBest']}");
-    var conf = ((conf1 + conf2 + conf3 + conf4 + conf5) / 5 );
+    var conf = roundDouble(((conf1 + conf2 + conf3 + conf4 + conf5) / 5 ), 3);
     print (conf);
-    currentNote.confidence = conf;
+    print (conf.runtimeType);
+    confidence = conf;
+    print(confidence);
+    print("in the note confidence,the value of confidence is" + confidence.toString());
+    update();
+    return conf;
+  }
+
+  // Used to keep the decimals to 3 max in the confidence levels
+  double roundDouble(double value, int places){
+    num mod = pow(10.0, places);
+    return ((value * mod).round().toDouble() / mod);
   }
 
 

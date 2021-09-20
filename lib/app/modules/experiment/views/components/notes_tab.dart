@@ -29,7 +29,6 @@ class NotesTab extends StatelessWidget {
         children: [
         _getSendToElnButton(),
         SizedBox(width: 10),
-        _getShareButton(),
         ]
         ),
         SizedBox(
@@ -93,27 +92,6 @@ class NotesTab extends StatelessWidget {
         child: Text(
           "SEND TO ELN".toUpperCase(),
           style: Theme.of(Get.context!).textTheme.button,
-        ),
-      );
-    return CircularProgressIndicator(
-      backgroundColor: UiConstants.primaryColor,
-    );
-  }
-
-  _getShareButton() {
-    if (notes.length == 0) return Container();
-    if (sendToElnState == LoadingState.done)
-      return OutlinedButton(
-        onPressed: () {
-          print("this sends it to where you want");
-          //@TODO: MAKE LOGIC FOR MULTIPLE NOTE SENDING (TEXT AND AUDIO)
-        },
-        child: Text(
-          "SHARE NOTES".toUpperCase(),
-            style: Theme.of(Get.context!)
-              .textTheme
-              .button!
-              .copyWith(color: UiConstants.secondaryColor),
         ),
       );
     return CircularProgressIndicator(
