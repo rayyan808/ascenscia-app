@@ -54,9 +54,7 @@ public class NoteProcessor : NSObject {
 }
 /*================== SPOKESTACK PROCESSOR ============================*/
 extension NoteProcessor: SpeechProcessor {
-    //@TODO: Use Debug inserts to figure out if we can use this function to invoke note start and stop
-    //Maybe we will improve note accuracy in terms of duration with this (Note: I've observed empty space
-    //after the note voice has finished so the current process isn't optimal
+    /* Launched only once at iniSpokestack*/
     public func startStreaming() {
         print("[Note Processor] Start Streaming..");
     }
@@ -79,6 +77,7 @@ extension NoteProcessor: SpeechProcessor {
                 frameCount=0;
                 //write fileData as wav
                 let audioPath = try! wavConvertor.createWavFile(using: fileData);
+            print("[NoteProcessor] Created wavFile at URL: " + audioPath.absoluteString);
                 //Notify our observers that .wav has been generated.
                 let response : [String: URL] = ["audioPath": audioPath];
                 NotificationCenter.default.post(name: .audioPathNotification, object: nil, userInfo: response);

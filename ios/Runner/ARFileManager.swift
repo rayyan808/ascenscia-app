@@ -10,7 +10,7 @@ import AVKit
 class ARFileManager {
       var sampleRate: Int32 = 48000;
       let fileManager = FileManager.default
-    
+    var filePath2: URL? = URL.init(fileURLWithPath: "FailedToGetURL");
      func audioBufferToNSData(PCMBuffer: AVAudioPCMBuffer) -> NSData {
          let channelCount = 1  // given PCMBuffer channel count is 1
          let channels = UnsafeBufferPointer(start: PCMBuffer.floatChannelData, count: channelCount)
@@ -36,14 +36,23 @@ class ARFileManager {
         self.sampleRate = Int32(sampleRate);
     }
       func createWavFile(using rawData: Data) throws -> URL {
-           //Prepare Wav file header
-           let waveHeaderFormate = createWaveHeader(data: rawData) as Data
-
-           //Prepare Final Wav File Data
-           let waveFileData = waveHeaderFormate + rawData
-
-           //Store Wav file in document directory.
-           return try storeMusicFile(data: waveFileData)
+        var x : URL? = nil;
+        do {
+            //Prepare Wav file header
+            let waveHeaderFormate = self.createWaveHeader(data: rawData) as Data
+            //Prepare Final Wav File Data
+            let waveFileData = waveHeaderFormate + rawData
+            //Store Wav file in document directory.
+            let url = try storeMusicFile(data: waveFileData);
+            x = url;
+            print("[ARFileManager] createWavFile generated: " + url.absoluteString);    
+            } catch let error {
+                throw RuntimeError("[ARFileManager] Failed to return a storedMusicFile: " + error.localizedDescription);
+            }
+        if(x == nil){
+            throw RuntimeError("[ARFileManager] Created WAV file URL was nil. ");
+        }
+        return x!;
        }
 
        private func createWaveHeader(data: Data) -> NSData {
@@ -105,24 +114,35 @@ class ARFileManager {
         //let fileName = "initial.wav";
         guard documentDirectoryURL != nil else {
             debugPrint("Error: Failed to fetch documentDirectoryURL")
-            return URL.init(fileURLWithPath: "FailedtoFetchDocumentURL");
+            throw RuntimeError("[ARFileManager] FailedtoFetchDocumentURL");
         }
         do {
-            let doc = documentDirectoryURL!.path;
+            
+            let doc = self.documentDirectoryURL!.path;
             let absolutePath = URL(string: doc)?.appendingPathComponent(fileName);
-            let filePath2 = URL(fileURLWithPath: absolutePath!.absoluteString);
-            debugPrint("File Path: \(filePath2.path)")
-            try data.write(to: filePath2, options: .atomicWrite);
-            if(fileManager.fileExists(atPath: filePath2.path)) {
-                print("[ARFileManager] File written successfully.")
-            } else {
-                print("[ARFileManager] File does not exist after writing.")
+            let filePath3 = URL(fileURLWithPath: absolutePath!.absoluteString);
+            let group = DispatchGroup();
+            group.enter();
+            DispatchQueue.global(qos: .background).sync { //change to sync?
+                debugPrint("[Thread: " + Thread.current.debugDescription + "Writing Buffer to File Path: \(filePath3.path)")
+                try! data.write(to: filePath3, options: .atomicWrite);
+                if(self.fileManager.fileExists(atPath: filePath3.path)) {
+                    print("[ARFileManager] File written successfully.")
+                } else {
+                    print("[ARFileManager] File does not exist after writing.")
+                }
+                group.leave();
             }
-            return filePath2 //Save file's path respected to document directory.
-        }catch let error {
+            group.wait();
+            self.filePath2 = filePath3;
+            print("[ARFileManager]  notify: " + self.filePath2!.absoluteString);
+            return filePath2!
+            
+        } catch let error {
             print("[ARFileManager]" + error.localizedDescription);
-        }
-        notifyClient(toast: "FILE WRITE ERROR");
-        return URL.init(fileURLWithPath: "FailedToWriteFile")
-        }
+            notifyClient(toast: "FILE WRITE ERROR");
+            throw RuntimeError("[ARFileManager] Error whilst saving audio: " + error.localizedDescription);
+        } //Save file's path respected to document directory
+        
+    }
  }

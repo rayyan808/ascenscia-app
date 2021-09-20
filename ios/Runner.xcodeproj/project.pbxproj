@@ -24,6 +24,7 @@
 		FF87E3F926EA327F007CC389 /* EarconPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF87E3F826EA327F007CC389 /* EarconPlayer.swift */; };
 		FF91706426DF88F700122064 /* (null) in Embed Frameworks */ = {isa = PBXBuildFile; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		FF91706626E7AF4000122064 /* assets.bundle in Resources */ = {isa = PBXBuildFile; fileRef = FF91706526E7AF4000122064 /* assets.bundle */; };
+		FFC0A4D326F382CF0097E754 /* spokestack.bundle in Resources */ = {isa = PBXBuildFile; fileRef = FFC0A4D226F382CF0097E754 /* spokestack.bundle */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -68,6 +69,7 @@
 		FF87E3F426EA2C4F007CC389 /* earcon.bundle */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.plug-in"; path = earcon.bundle; sourceTree = "<group>"; };
 		FF87E3F826EA327F007CC389 /* EarconPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EarconPlayer.swift; sourceTree = "<group>"; };
 		FF91706526E7AF4000122064 /* assets.bundle */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.plug-in"; path = assets.bundle; sourceTree = "<group>"; };
+		FFC0A4D226F382CF0097E754 /* spokestack.bundle */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.plug-in"; path = spokestack.bundle; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -114,6 +116,7 @@
 		97C146E51CF9000F007C117D = {
 			isa = PBXGroup;
 			children = (
+				FFC0A4D226F382CF0097E754 /* spokestack.bundle */,
 				FF87E3F426EA2C4F007CC389 /* earcon.bundle */,
 				FF91706526E7AF4000122064 /* assets.bundle */,
 				9740EEB11CF90186004384FC /* Flutter */,
@@ -221,6 +224,7 @@
 				97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */,
 				FF91706626E7AF4000122064 /* assets.bundle in Resources */,
 				3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */,
+				FFC0A4D326F382CF0097E754 /* spokestack.bundle in Resources */,
 				FF87E3F526EA2C4F007CC389 /* earcon.bundle in Resources */,
 				97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */,
 				97C146FC1CF9000F007C117D /* Main.storyboard in Resources */,
