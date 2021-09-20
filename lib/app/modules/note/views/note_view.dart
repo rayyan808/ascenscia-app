@@ -13,7 +13,7 @@ class NoteView extends GetView<NoteController> {
       builder: (noteController) => Scaffold(
           appBar: MainAppBAar(
             title: Text(
-              'Note Details',
+              'Note details',
               style: Theme.of(context).textTheme.headline1,
             ),
             leading: IconButton(
@@ -40,50 +40,43 @@ class NoteView extends GetView<NoteController> {
                 children: [
                   _getNoteByState(noteController),
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       // Only show delete when edit is not active
-                      if (noteController.noteState == NoteState.normal) ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          primary: UiConstants.redAccent,
-                        ),
-                        onPressed: () {
-                          controller.deleteNote();
-                        },
-                        child: Text(
-                          "Delete".toUpperCase(),
-                          style: Theme.of(context).textTheme.button,
-                        ),
+                      if (noteController.noteState == NoteState.normal) FloatingActionButton(
+                        onPressed: (noteController.deleteNote),
+                        tooltip: 'delete',
+                        backgroundColor: UiConstants.redAccent,
+                        mini: true,
+                        child: Icon(Icons.delete),
                       ),
-                      SizedBox(
-                        width: 40,
+                      FloatingActionButton(
+                        onPressed: (noteController.playNote),
+                        tooltip: 'play',
+                        mini: true,
+                        backgroundColor: UiConstants.primaryColor,
+                        child: Icon(Icons.play_arrow),
                       ),
-                      OutlinedButton(
-                        onPressed: noteController.playNote,
-                        child: Text(
-                          "Play".toUpperCase(),
-                          style: Theme.of(context)
-                              .textTheme
-                              .button!
-                              .copyWith(color: UiConstants.secondaryColor),
-                        ),
-                      ),
-                      SizedBox(
-                        width: 10,
-                      ),
-                      ElevatedButton(
-                        onPressed: noteController.noteState == NoteState.edit
+                      FloatingActionButton(
+                        onPressed: (noteController.noteState == NoteState.edit
                             ? noteController.save
-                            : noteController.edit,
-                        child: Text(
-                          noteController.noteState == NoteState.edit
-                              ? "Save".toUpperCase()
-                              : "Edit".toUpperCase(),
-                          style: Theme.of(context).textTheme.button,
+                            : noteController.edit),
+                        tooltip: 'edit',
+                        mini: true,
+                        backgroundColor: UiConstants.primaryColor,
+                        child: noteController.noteState == NoteState.edit
+                            ? Icon(Icons.save)
+                            : Icon(Icons.edit)
                         ),
+                      if (noteController.noteState == NoteState.normal) FloatingActionButton(
+                        onPressed: (noteController.shareNote),
+                        tooltip: 'share',
+                        mini: true,
+                        backgroundColor: UiConstants.primaryColor,
+                        child: Icon(Icons.share),
                       ),
                     ],
-                  )
+                  ),
                 ],
               ),
             ),
@@ -112,7 +105,7 @@ class NoteView extends GetView<NoteController> {
       return Container(
         width: double.infinity,
         child: NoteCard(
-          note: noteController.note, onTap: (NoteModel ) { print("note_view: note tap (flutter uypdate)");  },
+          note: noteController.note, onTap: (NoteModel ) { print("note_view: note tap (flutter update)");  },
         ),
       );
   }

@@ -188,7 +188,7 @@ class MainActivity: FlutterActivity() {
                 val job = launch {
                     Log.i(logTag, "[NOTE OBSERVER] Audio file generated at: " + newValue +
                             "\n Getting Transcript from Azure");
-                    transcript = azureConvertor.fromFile(newValue);
+                    transcript = azureConvertor.fromFile(newValue)
 
                 };
                 job.join(); //Join the thread with main
@@ -199,6 +199,7 @@ class MainActivity: FlutterActivity() {
 
                         override fun success(o: Any?) {
                             if(o is String){
+                                activityChannel.invokeMethod("getConf", azureConvertor.conf);
                                 speakTTS(o);
                             } else {
                                 Log.i(logTag,"[Channel Callback] Return value wasn't a string. ");
