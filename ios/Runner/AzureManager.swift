@@ -22,8 +22,6 @@ public class AzureManager {
             config!.speechRecognitionLanguage = "en-US";
             synthesizer = try! SPXSpeechSynthesizer(config!);
             synthesizer?.addSynthesisCompletedEventHandler(speechEventHandler);
-            recognizer = try SPXSpeechRecognizer(speechConfiguration: config!, audioConfiguration: audioConfig);
-            recognizer?.addRecognizedEventHandler(handleResult)
         }catch {
             print("Error during MSConfig key-setup.");
         }
@@ -41,8 +39,11 @@ public class AzureManager {
             
         guard let audioConfig = SPXAudioConfiguration(wavFileInput: audioPath.path) else { print("Error during getText audioConfig ini"); return };
         do {
-            /* NOTE FROM AZURE SDK DOCS:
-             Note: Since recognizeOnceAsync() returns only a single utterance, it is suitable only for single shot recognition like command or query. For long-running multi-utterance recognition, use startContinuousRecognition() instead.*/
+            
+            recognizer = try SPXSpeechRecognizer(speechConfiguration: config!, audioConfiguration: audioConfig);
+            /*
+             Note:  recognizeOnceAsync() returns after detecting silence OR 15 seconds of playback. Maximum note value on iOS is therefore 15 seconds. startContinuousRecognition() may be implemented
+             to increase the capacity..*/
             _ = try! recognizer?.recognizeOnceAsync(handleResult)
         }
         catch
@@ -70,8 +71,12 @@ public class AzureManager {
     /* Callback function for Azure TTS Synthesis
      * Used for invoking activation of pipeline and thread management */
     private func speechEventHandler(synth: SPXSpeechSynthesizer, eventArgs: SPXSpeechSynthesisEventArgs){
-        print("[AzureManager (Thread: " + Thread.current.description + "] Synthesis Result Handler got: " + eventArgs.result.properties?.getPropertyBy(SPXPropertyId.speechServiceResponseJsonResult));
-        print("[AzureManager (Thread: " + Thread.current.description + "] Synthesis Result Handler again got: " + eventArgs.result.properties?.getPropertyBy(SPXPropertyId.pronunciationAssessment_Json));
+    var a : String? = eventArgs.result.properties?.getPropertyBy(SPXPropertyId.speechServiceResponseJsonResult);
+    var b : String? =
+        eventArgs.result.properties?.getPropertyBy(SPXPropertyId.pronunciationAssessment_Json);
+       
+    print("[AzureManager (Thread: " + Thread.current.description + "] Synthesis Result Handler got: " + a!);
+        print("[AzureManager (Thread: " + Thread.current.description + "] Synthesis Result Handler again got: " + b!);
         
         print("[AzureManager (Thread: " + Thread.current.description + "] Exiting TTS Thread..");
         //*=========== EXIT POINT OF TTS OBJECT ===========*/

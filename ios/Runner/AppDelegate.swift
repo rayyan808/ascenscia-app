@@ -108,7 +108,7 @@ GeneratedPluginRegistrant.register(with: self)
         guard let userInfo = notification.userInfo else { print("[TTS Observer] Error reading userInfo"); return}
         if let tts = userInfo["TTS"] as? String {
             var noteQuery = false;
-            if(tts == "What is your note?" || "What is your step note?") { noteQuery = true; }
+            if(tts == "What is your note?" || tts == "What is your step note?") { noteQuery = true; }
             //*============== ENTRY POINT TTS ============*//
             Thread_Group_TTS.enter();
             print("[AppDelegate (Thread: " + Thread.current.description + "] Entering TTS Thread..");
@@ -142,15 +142,14 @@ GeneratedPluginRegistrant.register(with: self)
         }
     }
     /*==================== HELPER INSTANTIATE FUNCTIONS ======================*/
-    func configureSpokestack() -> Void {
+    func configureSpokestack() throws -> Void {
         spokestackConfig = SpeechConfiguration();
         if(spokestackConfig != nil){
             /*============= SPOKESTACK =============*/
             spokestackConfig!.automaticallyClassifyTranscript = false;
             spokestackConfig?.apiId = "c1fd452b-ab0c-4054-9799-c8346a585747";
             spokestackConfig?.apiSecret = "5EF470011DD0461B55E73525A0299648B16E65649C7FA20CF433B0E0CDF7AF89";
-            /*============= Wakeword ==============*/
-            //@TODO: Refactor test-assets once testing is complete
+            /*============= Wakeword ==============*/=
            // do {
                 if let bundlePath = Bundle.main.path(forResource: "spokestack", ofType: "bundle") {
                 let bundle = Bundle(path: bundlePath);
@@ -175,10 +174,10 @@ GeneratedPluginRegistrant.register(with: self)
                 /*============== DEBUG ===================*/
                 spokestackConfig?.tracing = Trace.Level.DEBUG;
                 } else {
-           // throw RuntimeError("[AppDelegate] Could not load Asset Bundle.")
+                    throw RuntimeError("[AppDelegate] Could not load Asset Bundle.")
                 }
         } else {
-            //throw RuntimeError("[AppDelegate] SpokestackConfig was nil at setup");
+            throw RuntimeError("[AppDelegate] SpokestackConfig was nil at setup");
         }
     }
     func setupSpokestack() -> Void {
