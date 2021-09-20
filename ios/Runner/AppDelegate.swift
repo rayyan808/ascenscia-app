@@ -56,7 +56,6 @@ GeneratedPluginRegistrant.register(with: self)
             permissionsCheck();
             try! configureSpokestack();
             setupSpokestack();
-            try! azureManager?.speakText(text: "System setup.");
             togglePipeline(true);
             print("iniSpokestack");
             break;
@@ -95,6 +94,7 @@ GeneratedPluginRegistrant.register(with: self)
     //@TODO: Test this function in the train
     private func togglePipeline(_ state: Bool) -> Void {
         if(state != pipelineState){
+            print("Toggling Pipeline..");
             if(pipelineState == false){
                 elementaPipeline?.start();
             } else {
@@ -107,13 +107,38 @@ GeneratedPluginRegistrant.register(with: self)
     private func observeTTS(_ notification: Notification) -> Void {
         guard let userInfo = notification.userInfo else { print("[TTS Observer] Error reading userInfo"); return}
         if let tts = userInfo["TTS"] as? String {
-            DispatchQueue.main.async {
-                print("[TTS Observer] Speaking: " + tts);
-                self.togglePipeline(false); //@TODO: Request/Research into a callback result from start/stop commands
-                //Send text to TTS for Speaking.
-                try! self.azureManager?.speakText(text: tts);
-                self.togglePipeline(true);
+            var noteQuery = false;
+            if(tts == "What is your note?" || "What is your step note?") { noteQuery = true; }
+            //*============== ENTRY POINT TTS ============*//
+            Thread_Group_TTS.enter();
+            print("[AppDelegate (Thread: " + Thread.current.description + "] Entering TTS Thread..");
+            DispatchQueue.global(qos: .background).async {
+                print("[AzureManager (Thread: " + Thread.current.description + "] Deactivating Pipeline..");
+                self.elementaPipeline?.deactivate();
             }
+            DispatchQueue.global(qos: .userInteractive).sync {
+                
+                print("[AppDelegate (Thread: " + Thread.current.description + "] Calling SpeakTTS from interactive dispatch queue..");
+                // Do work asyncly and call group.leave() after you are done
+                let x = try! self.azureManager?.speakText(text: tts);
+               
+                Thread_Group_TTS.leave();
+            }
+            Thread_Group_TTS.notify(queue: DispatchQueue.global(qos:.background), execute: {
+                print("[AppDelegate (Thread: " + Thread.current.description + "] Speak TTS finished. TTS Thread..");
+                /*============ MAKE A NOTE EXECUTION FLOW ===============*/
+                /* Manually activate note making system once TTS has spoken. */
+                if(noteQuery){
+                    noteQuery = false;
+                    let packResponse : [String: Bool] = ["makingNote": true];
+                    NotificationCenter.default.post(name: .makingNoteNotification,object: nil, userInfo: packResponse);
+                    // Start inputting the
+                    self.elementaPipeline?.activate();
+                } else {
+                    /* */
+                }
+            });
+            
         }
     }
     /*==================== HELPER INSTANTIATE FUNCTIONS ======================*/
@@ -127,7 +152,7 @@ GeneratedPluginRegistrant.register(with: self)
             /*============= Wakeword ==============*/
             //@TODO: Refactor test-assets once testing is complete
            // do {
-                if let bundlePath = Bundle.main.path(forResource: "assets", ofType: "bundle") {
+                if let bundlePath = Bundle.main.path(forResource: "spokestack", ofType: "bundle") {
                 let bundle = Bundle(path: bundlePath);
                 
                     spokestackConfig?.detectModelPath = bundle!.path(forResource: "detect", ofType: "tflite")!;
@@ -139,13 +164,14 @@ GeneratedPluginRegistrant.register(with: self)
                     spokestackConfig?.nluModelMetadataPath =  bundle!.path(forResource: "nlu", ofType: "json")!
                     spokestackConfig?.nluVocabularyPath =  bundle!.path(forResource: "vocab", ofType: "txt")!;
               //  }
-                /*=============   LIRRY  ================*/
+                /*=============   LIRRY  ================
                     spokestackConfig?.vadMode = VADMode.Restrictive; //Lirry needs to confirm.
                 spokestackConfig?.vadFallDelay = 800; //Lirry
-                spokestackConfig?.wakeActiveMin = 0; //Lirry
+                spokestackConfig?.wakeActiveMin = 2000; //Lirry
                 spokestackConfig?.wakeActiveMax = 7000;
                 spokestackConfig?.wakeThreshold = 0.9; //Lirry
                 spokestackConfig?.preEmphasis = 0.97;
+                    spokestackConfig?.wakewordRequestTimeout = 5000;*/
                 /*============== DEBUG ===================*/
                 spokestackConfig?.tracing = Trace.Level.DEBUG;
                 } else {
@@ -167,7 +193,7 @@ GeneratedPluginRegistrant.register(with: self)
         let noteProcessor = NoteProcessor(_configuration: spokestackConfig!, _config: context)
          elementaPipeline = SpeechPipeline.init(configuration: spokestackConfig!,
                                  listeners: [spokestackController],
-                                 stages: [vad, vadTrigger,  tfLiteWakewordRecognizer, spokeSpeech, noteProcessor],
+                                 stages: [vad,  tfLiteWakewordRecognizer, spokeSpeech, noteProcessor],
                                  context: context);
         //@TODO: [Research] Do we still need to instantiate NLUManager or is it included in SpeechPipeline
          nluManager = try! NLUTensorflow([spokestackController], configuration: spokestackConfig!);
