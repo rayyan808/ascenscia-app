@@ -132,10 +132,11 @@ GeneratedPluginRegistrant.register(with: self)
                     noteQuery = false;
                     let packResponse : [String: Bool] = ["makingNote": true];
                     NotificationCenter.default.post(name: .makingNoteNotification,object: nil, userInfo: packResponse);
-                    // Start inputting the
+                    // Start inputting the note audio
                     self.elementaPipeline?.activate();
                 } else {
-                    /* */
+                    /* For all other cases, we have just spoken the result of a command and go back to
+                     awaiting a new pipeline activation. This comment is here for clarity. */
                 }
             });
             
@@ -149,7 +150,7 @@ GeneratedPluginRegistrant.register(with: self)
             spokestackConfig!.automaticallyClassifyTranscript = false;
             spokestackConfig?.apiId = "c1fd452b-ab0c-4054-9799-c8346a585747";
             spokestackConfig?.apiSecret = "5EF470011DD0461B55E73525A0299648B16E65649C7FA20CF433B0E0CDF7AF89";
-            /*============= Wakeword ==============*/=
+            /*============= Wakeword ==============*/
            // do {
                 if let bundlePath = Bundle.main.path(forResource: "spokestack", ofType: "bundle") {
                 let bundle = Bundle(path: bundlePath);
@@ -186,7 +187,6 @@ GeneratedPluginRegistrant.register(with: self)
          let spokestackController = SpokestackController.init();
          let vad = WebRTCVAD(spokestackConfig!, context: context);
         let vadTrigger = VADTrigger(spokestackConfig!, context: context)
-        //@TODO: Hook Wakeword once testing is complete
          let tfLiteWakewordRecognizer = TFLiteWakewordRecognizer(spokestackConfig!, context: context)
          let spokeSpeech = SpokestackSpeechRecognizer(spokestackConfig!, context: context)
         let noteProcessor = NoteProcessor(_configuration: spokestackConfig!, _config: context)
@@ -194,7 +194,6 @@ GeneratedPluginRegistrant.register(with: self)
                                  listeners: [spokestackController],
                                  stages: [vad,  tfLiteWakewordRecognizer, spokeSpeech, noteProcessor],
                                  context: context);
-        //@TODO: [Research] Do we still need to instantiate NLUManager or is it included in SpeechPipeline
          nluManager = try! NLUTensorflow([spokestackController], configuration: spokestackConfig!);
         spokestackController.setNLU(nlu: nluManager!);
         spokestackController.setPipeline(pipe: elementaPipeline!);
