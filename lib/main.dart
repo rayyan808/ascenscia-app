@@ -3,13 +3,14 @@ import 'package:elementa/app/services/network_service.dart';
 import 'package:elementa/app/services/settings_service.dart';
 import 'package:elementa/app/ui_constants.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 
 import 'app/routes/app_pages.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 
-//@todo: Make all services go to elenta server then forward the to the corredt intergation
+//@todo: Make all services go to elenta server then forward the to the correct intergation
 void main() async {
   await GetStorage.init();
   await SentryFlutter.init((options) {
@@ -18,6 +19,7 @@ void main() async {
   },
       appRunner: () => runApp(
             GetMaterialApp(
+              debugShowCheckedModeBanner: false,
               title: "Application",
               initialRoute: AppPages.INITIAL,
               getPages: AppPages.routes,
@@ -25,6 +27,7 @@ void main() async {
               themeMode: ThemeMode.light,
               theme: appMainTheme,
             ),
+
           ));
 
   Get.lazyPut(() => NetworkService());

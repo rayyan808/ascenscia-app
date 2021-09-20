@@ -43,7 +43,6 @@ public class AzureConvertor() {
             // GETTING THE CONFIDENCE SCORES OF THE NOTE
             val notePropertiesConfidence = result.properties.getProperty(PropertyId.SpeechServiceResponse_JsonResult)
             System.out.println("AZURE PROPERTY JSON " + notePropertiesConfidence)
-
             conf = notePropertiesConfidence;
 
 
