@@ -10,7 +10,7 @@ class SplashController extends GetxController {
   void onInit() async {
     gif = Image.asset('assets/images/splashpretty.gif');
     await Future.delayed(Duration(seconds: 8));
-    Get.offAllNamed(Routes.ELN);
+    Get.offAllNamed(Routes.SURVEY);
     super.onInit();
   }
 }

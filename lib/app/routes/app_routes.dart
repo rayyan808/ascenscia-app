@@ -9,4 +9,5 @@ abstract class Routes {
   static const EXPERIMENT = '/experiment';
   static const NOTE = '/note';
   static const HELP = '/help';
+  static const SURVEY = '/survey';
 }

@@ -1,3 +1,5 @@
+import 'package:elementa/app/modules/survey/bindings/survey_binding.dart';
+import 'package:elementa/app/modules/survey/views/survey_view.dart';
 import 'package:get/get.dart';
 
 import 'package:elementa/app/modules/eln/bindings/eln_binding.dart';
@@ -30,6 +32,11 @@ class AppPages {
       name: Routes.SPLASH,
       page: () => SplashView(),
       binding: SplashBinding(),
+    ),
+    GetPage(
+      name: Routes.SURVEY,
+      page: () => surveyApp(),
+      binding: SurveyBinding(),
     ),
     GetPage(
       name: Routes.LOGIN,

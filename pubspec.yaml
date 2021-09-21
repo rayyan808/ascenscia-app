@@ -21,6 +21,7 @@ environment:
   sdk: ">=2.12.0 <3.0.0"
 
 dependencies:
+  survey_kit: ^0.0.12
   sentry_flutter: ^6.0.0
   get: ^4.1.4
   flutter_swiper: ^1.1.6
