@@ -21,7 +21,20 @@
 		FF3DA18E26CE84FD00DC9B26 /* ARFileManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF3DA18D26CE84FD00DC9B26 /* ARFileManager.swift */; };
 		FF6B8DA626CFB54100FBB3FA /* Constants.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF6B8DA526CFB54100FBB3FA /* Constants.swift */; };
 		FF87E3F526EA2C4F007CC389 /* earcon.bundle in Resources */ = {isa = PBXBuildFile; fileRef = FF87E3F426EA2C4F007CC389 /* earcon.bundle */; };
-		FF87E3F926EA327F007CC389 /* EarconPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF87E3F826EA327F007CC389 /* EarconPlayer.swift */; };
+		FF8CE80A26F9E09500B934A6 /* how-can-i-help.wav in Resources */ = {isa = PBXBuildFile; fileRef = FF8CE80926F9E09500B934A6 /* how-can-i-help.wav */; };
+		FF8CE80C26F9E0A600B934A6 /* your-note-was-added.wav in Resources */ = {isa = PBXBuildFile; fileRef = FF8CE80B26F9E0A600B934A6 /* your-note-was-added.wav */; };
+		FF8CE80E26F9E0BC00B934A6 /* sorry-i-didnt-get-that.wav in Resources */ = {isa = PBXBuildFile; fileRef = FF8CE80D26F9E0BC00B934A6 /* sorry-i-didnt-get-that.wav */; };
+		FF8CE81026F9E39600B934A6 /* AudioManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF8CE80F26F9E39600B934A6 /* AudioManager.swift */; };
+		FF8CE81226F9E4AC00B934A6 /* what-is-your-note-for-this-step.wav in Resources */ = {isa = PBXBuildFile; fileRef = FF8CE81126F9E4AC00B934A6 /* what-is-your-note-for-this-step.wav */; };
+		FF8CE81626F9E4C700B934A6 /* what-is-your-note.wav in Resources */ = {isa = PBXBuildFile; fileRef = FF8CE81526F9E4C700B934A6 /* what-is-your-note.wav */; };
+		FF8CE81826F9E6AB00B934A6 /* positive-beep.wav in Resources */ = {isa = PBXBuildFile; fileRef = FF8CE81726F9E6AB00B934A6 /* positive-beep.wav */; };
+		FF8CE81A26F9E6BA00B934A6 /* negative-beep.wav in Resources */ = {isa = PBXBuildFile; fileRef = FF8CE81926F9E6BA00B934A6 /* negative-beep.wav */; };
+		FF8CE81C26FA13EC00B934A6 /* you-cant-make-a-step-note-before-you-start-the-protocol.wav in Resources */ = {isa = PBXBuildFile; fileRef = FF8CE81B26FA13EC00B934A6 /* you-cant-make-a-step-note-before-you-start-the-protocol.wav */; };
+		FF8CE81E26FA13F700B934A6 /* i-cant-find-a-step-with-this-number.wav in Resources */ = {isa = PBXBuildFile; fileRef = FF8CE81D26FA13F700B934A6 /* i-cant-find-a-step-with-this-number.wav */; };
+		FF8CE82026FA13FF00B934A6 /* i-cant-recognize-this-number.wav in Resources */ = {isa = PBXBuildFile; fileRef = FF8CE81F26FA13FF00B934A6 /* i-cant-recognize-this-number.wav */; };
+		FF8CE82226FA197000B934A6 /* there-are-no-steps-after-this-one.wav in Resources */ = {isa = PBXBuildFile; fileRef = FF8CE82126FA197000B934A6 /* there-are-no-steps-after-this-one.wav */; };
+		FF8CE82426FA199100B934A6 /* this-experiment-doesnt-have-a-protocol.wav in Resources */ = {isa = PBXBuildFile; fileRef = FF8CE82326FA199100B934A6 /* this-experiment-doesnt-have-a-protocol.wav */; };
+		FF8CE82626FA1D5200B934A6 /* there-are-no-steps-before-this-one.wav in Resources */ = {isa = PBXBuildFile; fileRef = FF8CE82526FA1D5200B934A6 /* there-are-no-steps-before-this-one.wav */; };
 		FF91706426DF88F700122064 /* (null) in Embed Frameworks */ = {isa = PBXBuildFile; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		FF91706626E7AF4000122064 /* assets.bundle in Resources */ = {isa = PBXBuildFile; fileRef = FF91706526E7AF4000122064 /* assets.bundle */; };
 		FFC0A4D326F382CF0097E754 /* spokestack.bundle in Resources */ = {isa = PBXBuildFile; fileRef = FFC0A4D226F382CF0097E754 /* spokestack.bundle */; };
@@ -67,7 +80,20 @@
 		FF3DA18D26CE84FD00DC9B26 /* ARFileManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ARFileManager.swift; sourceTree = "<group>"; };
 		FF6B8DA526CFB54100FBB3FA /* Constants.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Constants.swift; sourceTree = "<group>"; };
 		FF87E3F426EA2C4F007CC389 /* earcon.bundle */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.plug-in"; path = earcon.bundle; sourceTree = "<group>"; };
-		FF87E3F826EA327F007CC389 /* EarconPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EarconPlayer.swift; sourceTree = "<group>"; };
+		FF8CE80926F9E09500B934A6 /* how-can-i-help.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "how-can-i-help.wav"; sourceTree = "<group>"; };
+		FF8CE80B26F9E0A600B934A6 /* your-note-was-added.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "your-note-was-added.wav"; sourceTree = "<group>"; };
+		FF8CE80D26F9E0BC00B934A6 /* sorry-i-didnt-get-that.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "sorry-i-didnt-get-that.wav"; sourceTree = "<group>"; };
+		FF8CE80F26F9E39600B934A6 /* AudioManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioManager.swift; sourceTree = "<group>"; };
+		FF8CE81126F9E4AC00B934A6 /* what-is-your-note-for-this-step.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "what-is-your-note-for-this-step.wav"; sourceTree = "<group>"; };
+		FF8CE81526F9E4C700B934A6 /* what-is-your-note.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "what-is-your-note.wav"; sourceTree = "<group>"; };
+		FF8CE81726F9E6AB00B934A6 /* positive-beep.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; name = "positive-beep.wav"; path = "earcon.bundle/positive-beep.wav"; sourceTree = "<group>"; };
+		FF8CE81926F9E6BA00B934A6 /* negative-beep.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; name = "negative-beep.wav"; path = "earcon.bundle/negative-beep.wav"; sourceTree = "<group>"; };
+		FF8CE81B26FA13EC00B934A6 /* you-cant-make-a-step-note-before-you-start-the-protocol.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "you-cant-make-a-step-note-before-you-start-the-protocol.wav"; sourceTree = "<group>"; };
+		FF8CE81D26FA13F700B934A6 /* i-cant-find-a-step-with-this-number.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "i-cant-find-a-step-with-this-number.wav"; sourceTree = "<group>"; };
+		FF8CE81F26FA13FF00B934A6 /* i-cant-recognize-this-number.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "i-cant-recognize-this-number.wav"; sourceTree = "<group>"; };
+		FF8CE82126FA197000B934A6 /* there-are-no-steps-after-this-one.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "there-are-no-steps-after-this-one.wav"; sourceTree = "<group>"; };
+		FF8CE82326FA199100B934A6 /* this-experiment-doesnt-have-a-protocol.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "this-experiment-doesnt-have-a-protocol.wav"; sourceTree = "<group>"; };
+		FF8CE82526FA1D5200B934A6 /* there-are-no-steps-before-this-one.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "there-are-no-steps-before-this-one.wav"; sourceTree = "<group>"; };
 		FF91706526E7AF4000122064 /* assets.bundle */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.plug-in"; path = assets.bundle; sourceTree = "<group>"; };
 		FFC0A4D226F382CF0097E754 /* spokestack.bundle */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.plug-in"; path = spokestack.bundle; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -116,6 +142,19 @@
 		97C146E51CF9000F007C117D = {
 			isa = PBXGroup;
 			children = (
+				FF8CE81726F9E6AB00B934A6 /* positive-beep.wav */,
+				FF8CE81926F9E6BA00B934A6 /* negative-beep.wav */,
+				FF8CE82126FA197000B934A6 /* there-are-no-steps-after-this-one.wav */,
+				FF8CE81D26FA13F700B934A6 /* i-cant-find-a-step-with-this-number.wav */,
+				FF8CE80D26F9E0BC00B934A6 /* sorry-i-didnt-get-that.wav */,
+				FF8CE82326FA199100B934A6 /* this-experiment-doesnt-have-a-protocol.wav */,
+				FF8CE82526FA1D5200B934A6 /* there-are-no-steps-before-this-one.wav */,
+				FF8CE81F26FA13FF00B934A6 /* i-cant-recognize-this-number.wav */,
+				FF8CE81B26FA13EC00B934A6 /* you-cant-make-a-step-note-before-you-start-the-protocol.wav */,
+				FF8CE80B26F9E0A600B934A6 /* your-note-was-added.wav */,
+				FF8CE81526F9E4C700B934A6 /* what-is-your-note.wav */,
+				FF8CE81126F9E4AC00B934A6 /* what-is-your-note-for-this-step.wav */,
+				FF8CE80926F9E09500B934A6 /* how-can-i-help.wav */,
 				FFC0A4D226F382CF0097E754 /* spokestack.bundle */,
 				FF87E3F426EA2C4F007CC389 /* earcon.bundle */,
 				FF91706526E7AF4000122064 /* assets.bundle */,
@@ -153,7 +192,7 @@
 				FF3DA18626CBC06800DC9B26 /* AzureManager.swift */,
 				FF3DA18826CBC85300DC9B26 /* MicrosoftCognitiveServicesSpeech-Bridging-Header.h */,
 				FF3DA18D26CE84FD00DC9B26 /* ARFileManager.swift */,
-				FF87E3F826EA327F007CC389 /* EarconPlayer.swift */,
+				FF8CE80F26F9E39600B934A6 /* AudioManager.swift */,
 			);
 			path = Runner;
 			sourceTree = "<group>";
@@ -221,13 +260,26 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				FF8CE80E26F9E0BC00B934A6 /* sorry-i-didnt-get-that.wav in Resources */,
 				97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */,
 				FF91706626E7AF4000122064 /* assets.bundle in Resources */,
 				3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */,
 				FFC0A4D326F382CF0097E754 /* spokestack.bundle in Resources */,
+				FF8CE82626FA1D5200B934A6 /* there-are-no-steps-before-this-one.wav in Resources */,
+				FF8CE81626F9E4C700B934A6 /* what-is-your-note.wav in Resources */,
 				FF87E3F526EA2C4F007CC389 /* earcon.bundle in Resources */,
 				97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */,
+				FF8CE82026FA13FF00B934A6 /* i-cant-recognize-this-number.wav in Resources */,
+				FF8CE82426FA199100B934A6 /* this-experiment-doesnt-have-a-protocol.wav in Resources */,
+				FF8CE81E26FA13F700B934A6 /* i-cant-find-a-step-with-this-number.wav in Resources */,
+				FF8CE81C26FA13EC00B934A6 /* you-cant-make-a-step-note-before-you-start-the-protocol.wav in Resources */,
 				97C146FC1CF9000F007C117D /* Main.storyboard in Resources */,
+				FF8CE81826F9E6AB00B934A6 /* positive-beep.wav in Resources */,
+				FF8CE80A26F9E09500B934A6 /* how-can-i-help.wav in Resources */,
+				FF8CE81A26F9E6BA00B934A6 /* negative-beep.wav in Resources */,
+				FF8CE80C26F9E0A600B934A6 /* your-note-was-added.wav in Resources */,
+				FF8CE81226F9E4AC00B934A6 /* what-is-your-note-for-this-step.wav in Resources */,
+				FF8CE82226FA197000B934A6 /* there-are-no-steps-after-this-one.wav in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -312,8 +364,8 @@
 				FF3DA18726CBC06800DC9B26 /* AzureManager.swift in Sources */,
 				FF3DA18326CA8F6500DC9B26 /* Controller.swift in Sources */,
 				FF3DA18526CBB2B700DC9B26 /* NoteProcessor.swift in Sources */,
-				FF87E3F926EA327F007CC389 /* EarconPlayer.swift in Sources */,
 				FF6B8DA626CFB54100FBB3FA /* Constants.swift in Sources */,
+				FF8CE81026F9E39600B934A6 /* AudioManager.swift in Sources */,
 				FF3DA18126CA88B100DC9B26 /* File.swift in Sources */,
 				74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */,
 				1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */,

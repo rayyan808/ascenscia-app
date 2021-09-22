@@ -24,6 +24,7 @@ PODS:
   - Spokestack-iOS (14.2.1):
     - filter_audio (~> 0.5.0)
     - TensorFlowLiteSwift (~> 2.6.0)
+  - SwiftySound (1.2.0)
   - TensorFlowLiteC (2.6.0):
     - TensorFlowLiteC/Core (= 2.6.0)
   - TensorFlowLiteC/Core (2.6.0)
@@ -45,6 +46,7 @@ DEPENDENCIES:
   - sentry_flutter (from `.symlinks/plugins/sentry_flutter/ios`)
   - share_plus (from `.symlinks/plugins/share_plus/ios`)
   - Spokestack-iOS
+  - SwiftySound
   - url_launcher (from `.symlinks/plugins/url_launcher/ios`)
 
 SPEC REPOS:
@@ -53,6 +55,7 @@ SPEC REPOS:
     - MicrosoftCognitiveServicesSpeech-iOS
     - Sentry
     - Spokestack-iOS
+    - SwiftySound
     - TensorFlowLiteC
     - TensorFlowLiteSwift
 
@@ -89,10 +92,11 @@ SPEC CHECKSUMS:
   sentry_flutter: 28e1e38fe797d3e5d766c596324834fed599bc0f
   share_plus: 056a1e8ac890df3e33cb503afffaf1e9b4fbae68
   Spokestack-iOS: 1f324a80269d465cb36cbccde7ad083fed254f54
+  SwiftySound: 9eb28bb14edb601b40027e44319e0ef8383f88bf
   TensorFlowLiteC: 869f93708210ed939fc40f40c772a120b7f964d1
   TensorFlowLiteSwift: 78bc548132d2cae55643f3238359a24a6eb92b88
   url_launcher: 6fef411d543ceb26efce54b05a0a40bfd74cbbef
 
-PODFILE CHECKSUM: 442ab45ec56dbe531d2c234f8e0b94feb314b80f
+PODFILE CHECKSUM: f9e4be572009671356a433cf0619294136f51c1e
 
 COCOAPODS: 1.10.2
