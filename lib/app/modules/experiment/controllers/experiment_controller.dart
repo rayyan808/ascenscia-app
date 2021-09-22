@@ -19,7 +19,6 @@ import 'package:elementa/app/routes/app_pages.dart';
 import 'package:get/get.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 
-
 class ExperimentController extends GetxController {
   NotesService notesService = Get.find<NotesService>();
   ProtocolApi protocolApi = Get.find<ProtocolApi>();
@@ -31,8 +30,8 @@ class ExperimentController extends GetxController {
   bool spokestackState = false;
   late String targetAudioFilePath;
   List<NoteModel> get notes => notesService.notes;
-  late NoteModel currentNote =
-      new NoteModel(audioFile: "initial", description: "initial", confidence: 0);
+  late NoteModel currentNote = new NoteModel(
+      audioFile: "initial", description: "initial", confidence: 0);
   List<ProtocolModel> protocols = [];
   late ExperimentModel experimentModel;
   LoadingState loadingState = LoadingState.waiting;
@@ -231,15 +230,12 @@ class ExperimentController extends GetxController {
   /*================ PERFORM JUMP TO STEP ===================*/
   Future<String> _performJump(int? slotValue) async {
     if (slotValue == null) {
-      // //@TODO Link to sentry
-      // print("[FLUTTER] Recieved UNDEFINED JUMP VALUE");
-      // notifyClient("Did not recognize your jump value.");
-      return "Did not recognize your jump value.";
+      return "I can't recognize this number.";
     } else {
       if (slotValue > protocols.length) {
-        return "Invalid step number";
+        return "I can't find a step with this number";
       }
-      selectedStep = slotValue -1;
+      selectedStep = slotValue - 1;
       print(selectedStep);
       print(slotValue);
       update();
@@ -249,40 +245,36 @@ class ExperimentController extends GetxController {
 
   // This is for the invokeProtocol intent (so basically starting the experiment)
   Future<String> _performProtocolCommand() async {
-    var returnVal = "error in perform protocol";
     selectedStep = 0;
     if (protocols.isNotEmpty) {
       update();
-      returnVal = protocols[selectedStep].description.toString();
+      return protocols[selectedStep].description.toString();
     } else {
-      notifyClient("This protocol is empty");
-      returnVal = "This protocol is empty";
+      notifyClient("This experiment doesn't have a protocol");
+      return "This experiment doesn't have a protocol";
     }
-    return returnVal;
   }
 
   /*======= NAVIGATE TO NEXT STEP IN PROTOCOL =============*/
   Future<String> _performNextStep() async {
-    var returnVal = "Navigation step was not valid";
     selectedStep++;
     update();
     if (selectedStep >= protocols.length) {
       selectedStep = protocols.length - 1;
-      returnVal = "No more steps.";
+      return "There are no steps after this one.";
     } else {
-      returnVal = protocols[selectedStep].description.toString();
+      return protocols[selectedStep].description.toString();
     }
-    return returnVal;
   }
 
   /*======= NAVIGATE TO PREVIOUS STEP IN PROTOCOL =============*/
   Future<String> _performPreviousStep() async {
-    var returnVal = "Navigation step was not valid";
+    var returnVal = "";
     selectedStep--;
     update();
     if (selectedStep < -1) {
       selectedStep = -1;
-      returnVal = "No protocol selected.";
+      returnVal = "There are no steps before this one.";
     } else {
       returnVal = protocols[selectedStep].description.toString();
     }
@@ -291,9 +283,7 @@ class ExperimentController extends GetxController {
 
   /*======= REPEAT STEP IN PROTOCOL =============*/
   Future<String> _performRepeatStep() async {
-    var returnVal = "Navigation step was not valid";
-    returnVal = protocols[selectedStep].description.toString();
-    return returnVal;
+    return protocols[selectedStep].description.toString();
   }
 
   /* Append the current note into list of notes */
@@ -301,7 +291,8 @@ class ExperimentController extends GetxController {
     /* if (selected_StepNumber > -1) {
       descrip = protocols[selected_StepNumber].description;
     }*/
-    print("in the add note statement the confidence was" + currentNote.confidence.toString());
+    print("in the add note statement the confidence was" +
+        currentNote.confidence.toString());
     currentNote.isStepNote = wasStepNote;
     currentNote.stepNumber = selectedStep;
     notesService.addNote(currentNote);
@@ -311,7 +302,8 @@ class ExperimentController extends GetxController {
   }
 
   resetNote() {
-    currentNote = new NoteModel(audioFile: "initial", description: "initial", confidence: 0);
+    currentNote = new NoteModel(
+        audioFile: "initial", description: "initial", confidence: 0);
     wasStepNote = false;
   }
 
@@ -322,7 +314,7 @@ class ExperimentController extends GetxController {
     return false;
   }
 
- getNoteConfidence(String? rawString){
+  getNoteConfidence(String? rawString) {
     Map<String, dynamic> jsonConf = JSON.jsonDecode(rawString!);
     var conf1 = jsonConf['NBest'][0]['Confidence'];
     var conf2 = jsonConf['NBest'][1]['Confidence'];
@@ -330,22 +322,22 @@ class ExperimentController extends GetxController {
     var conf4 = jsonConf['NBest'][3]['Confidence'];
     var conf5 = jsonConf['NBest'][4]['Confidence'];
     print("this is the conf ${jsonConf['NBest']}");
-    var conf = roundDouble(((conf1 + conf2 + conf3 + conf4 + conf5) / 5 ), 3);
-    print (conf);
-    print (conf.runtimeType);
+    var conf = roundDouble(((conf1 + conf2 + conf3 + conf4 + conf5) / 5), 3);
+    print(conf);
+    print(conf.runtimeType);
     confidence = conf;
     print(confidence);
-    print("in the note confidence,the value of confidence is" + confidence.toString());
+    print("in the note confidence,the value of confidence is" +
+        confidence.toString());
     update();
     return conf;
   }
 
   // Used to keep the decimals to 3 max in the confidence levels
-  double roundDouble(double value, int places){
+  double roundDouble(double value, int places) {
     num mod = pow(10.0, places);
     return ((value * mod).round().toDouble() / mod);
   }
-
 
   // IF INDEX OF NOTES IS INCREASED, OR PROTOCOL STEPS HAVE CHANGED IN COMPARISON TO THE START SET TO TRUE
   // bool didModifyExperiment(){
@@ -378,5 +370,3 @@ class ExperimentController extends GetxController {
     update();
   }
 }
-
-
