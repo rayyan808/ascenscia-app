@@ -3,6 +3,7 @@ import Flutter
 import Spokestack
 import AVFoundation
 import MicrosoftCognitiveServicesSpeech
+
 protocol noteObserver {
     var makingNote : Bool { get set };
     var audioPath: String { get set };
@@ -14,8 +15,10 @@ protocol noteObserver {
     private lazy var elementaPipeline: SpeechPipeline? = nil;
     private lazy var nluManager: NLUTensorflow? = nil;
     private lazy var msConfig: SPXSpeechConfiguration? = nil;
-    /*================= APPLICATION ===================*/
+    /*================= MANAGERS ===================*/
     private lazy var azureManager: AzureManager? = nil;
+    private lazy var audioManager: AudioManager? = nil;
+    
     override init() {
         super.init();
         azureManager = AzureManager();
@@ -43,6 +46,7 @@ GeneratedPluginRegistrant.register(with: self)
             try audioSession.setCategory(AVAudioSession.Category.playAndRecord, mode: AVAudioSession.Mode.default,
                                          options: [AVAudioSession.CategoryOptions.defaultToSpeaker, AVAudioSession.CategoryOptions.allowBluetooth, AVAudioSession.CategoryOptions.allowAirPlay])
             try audioSession.setActive(true)
+            
         } catch let error as NSError {
             print("Error during AudioSession setup:" + error.localizedDescription)
         }
@@ -71,8 +75,12 @@ GeneratedPluginRegistrant.register(with: self)
             break;
         case "TTS":
             print("[AppDelegate] TTS called from Flutter");
-            let response : [String: String] = ["TTS": call.arguments as! String]
-            NotificationCenter.default.post(name: .ttsTranscriptNotification, object: nil, userInfo: response)
+            ///Try to play audio for given string (if exists), else forward to TTS as last resort
+            let x = call.arguments as! String;
+            if(!audioManager!.parseAudioTTS(x)){
+                let response : [String: String] = ["TTS": x]
+                NotificationCenter.default.post(name: .ttsTranscriptNotification, object: nil, userInfo: response)
+            }
             break;
         default:
             print("Method not implemented. ")
@@ -85,9 +93,12 @@ GeneratedPluginRegistrant.register(with: self)
     private func observePipeline(_ notification: Notification) -> Void {
         guard let userInfo = notification.userInfo else {return}
         if let pipelineToggle = userInfo["pipeline"] as? Bool {
-            //Start/Stop Pipeline based on Bool
-            //togglePipeline(pipelineToggle);
-            //@TODO: Removed TogglePipeline due to AudioSession I/O Errors. Possibly what Noel was talking about when I feature requested a Start/Resume method for the pipeline.
+            print("[AppDelegate (Thread: " + Thread.current.description + "] Pipeline Notification: " + pipelineToggle.description);
+            if(pipelineToggle){
+                elementaPipeline?.activate();
+            } else {
+                elementaPipeline?.deactivate();
+            }
         }
     }
     var pipelineState = false;
@@ -102,44 +113,16 @@ GeneratedPluginRegistrant.register(with: self)
             }
         }
     }
+    
     /* Recieve notifications when a TTS String is to be spoken. */
     @objc
     private func observeTTS(_ notification: Notification) -> Void {
         guard let userInfo = notification.userInfo else { print("[TTS Observer] Error reading userInfo"); return}
         if let tts = userInfo["TTS"] as? String {
-            var noteQuery = false;
-            if(tts == "What is your note?" || tts == "What is your step note?") { noteQuery = true; }
             //*============== ENTRY POINT TTS ============*//
-            Thread_Group_TTS.enter();
-            print("[AppDelegate (Thread: " + Thread.current.description + "] Entering TTS Thread..");
-            DispatchQueue.global(qos: .background).async {
-                print("[AzureManager (Thread: " + Thread.current.description + "] Deactivating Pipeline..");
-                self.elementaPipeline?.deactivate();
-            }
-            DispatchQueue.global(qos: .userInteractive).sync {
-                
-                print("[AppDelegate (Thread: " + Thread.current.description + "] Calling SpeakTTS from interactive dispatch queue..");
-                // Do work asyncly and call group.leave() after you are done
-                let x = try! self.azureManager?.speakText(text: tts);
-               
-                Thread_Group_TTS.leave();
-            }
-            Thread_Group_TTS.notify(queue: DispatchQueue.global(qos:.background), execute: {
-                print("[AppDelegate (Thread: " + Thread.current.description + "] Speak TTS finished. TTS Thread..");
-                /*============ MAKE A NOTE EXECUTION FLOW ===============*/
-                /* Manually activate note making system once TTS has spoken. */
-                if(noteQuery){
-                    noteQuery = false;
-                    let packResponse : [String: Bool] = ["makingNote": true];
-                    NotificationCenter.default.post(name: .makingNoteNotification,object: nil, userInfo: packResponse);
-                    // Start inputting the note audio
-                    self.elementaPipeline?.activate();
-                } else {
-                    /* For all other cases, we have just spoken the result of a command and go back to
-                     awaiting a new pipeline activation. This comment is here for clarity. */
-                }
-            });
-            
+            // Do work asyncly and call group.leave() after you are done
+            let _ = try! self.azureManager?.speakText(text: tts);
+            //@TODO: Dispatch notify here?
         }
     }
     /*==================== HELPER INSTANTIATE FUNCTIONS ======================*/
@@ -154,7 +137,8 @@ GeneratedPluginRegistrant.register(with: self)
            // do {
                 if let bundlePath = Bundle.main.path(forResource: "spokestack", ofType: "bundle") {
                 let bundle = Bundle(path: bundlePath);
-                
+                   
+                    
                     spokestackConfig?.detectModelPath = bundle!.path(forResource: "detect", ofType: "tflite")!;
                     spokestackConfig?.filterModelPath =  bundle!.path(forResource: "filter", ofType: "tflite")!;
                     spokestackConfig?.encodeModelPath = bundle!.path(forResource: "encode", ofType: "tflite")!;
@@ -186,7 +170,7 @@ GeneratedPluginRegistrant.register(with: self)
          let context = SpeechContext(spokestackConfig!);
          let spokestackController = SpokestackController.init();
          let vad = WebRTCVAD(spokestackConfig!, context: context);
-        let vadTrigger = VADTrigger(spokestackConfig!, context: context)
+        //let vadTrigger = VADTrigger(spokestackConfig!, context: context)
          let tfLiteWakewordRecognizer = TFLiteWakewordRecognizer(spokestackConfig!, context: context)
          let spokeSpeech = SpokestackSpeechRecognizer(spokestackConfig!, context: context)
         let noteProcessor = NoteProcessor(_configuration: spokestackConfig!, _config: context)
@@ -195,6 +179,8 @@ GeneratedPluginRegistrant.register(with: self)
                                  stages: [vad,  tfLiteWakewordRecognizer, spokeSpeech, noteProcessor],
                                  context: context);
          nluManager = try! NLUTensorflow([spokestackController], configuration: spokestackConfig!);
+        audioManager = AudioManager();
+        spokestackController.setAudioManager(manager: audioManager!);
         spokestackController.setNLU(nlu: nluManager!);
         spokestackController.setPipeline(pipe: elementaPipeline!);
     }
