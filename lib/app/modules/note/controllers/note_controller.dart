@@ -8,7 +8,6 @@ import 'package:get/get.dart';
 import 'package:audioplayers/audioplayers.dart' as AudioPlayer;
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
-
 class NoteController extends GetxController {
   static const exoPlayerChannel = const MethodChannel('elementa.api/exoplayer');
   NotesService notesService = Get.find<NotesService>();
@@ -30,9 +29,15 @@ class NoteController extends GetxController {
     super.onInit();
     playerErrorHandler();
   }
-/*============================== HELPER FUNCTIONS ================================*/
 
-  Future<String> getAudioURL() async {
+  void deleteNote() async {
+    await Get.dialog(ConfirmDelete());
+    notesService.deleteNote(note);
+    Get.back();
+  }
+
+  Future<bool> playNote() async {
+    var success = false;
     final Directory? directory = Platform.isAndroid
         ? await getExternalStorageDirectory()
         : await getApplicationDocumentsDirectory();
@@ -41,34 +46,34 @@ class NoteController extends GetxController {
     var filename = note.audioFile
         .substring(note.audioFile.lastIndexOf(Platform.pathSeparator));
     var absolutePath = _documentsPath! + Platform.pathSeparator + filename;
-    return absolutePath;
-  }
 
-  void playerErrorHandler() {
-    audioPlayer.onPlayerError.listen((event) {
-      print("[Audio Player Error] " + event);
-    });
-  }
-
-  /*============================ BUTTON FUNCTIONS ============================*/
-  void deleteNote() async {
-    await Get.dialog(ConfirmDelete());
-    notesService.deleteNote(note);
-    Get.back();
-  }
-
-  Future<void> playNote() async {
-    var absolutePath = getAudioURL().toString();
-    if (Platform.isAndroid) {
+    print("[NOTE CONTROLLER] Playing file @ " + absolutePath);
+    if(Platform.isAndroid){
+      print("[DEBUG] Playing on ExoPlayer");
       exoPlayerChannel.invokeMethod("playNote", absolutePath);
     } else {
       audioPlayer.play(absolutePath, isLocal: true);
     }
+    if (Platform.isAndroid) {
+      // result = await audioPlayer.playBytes(absolutePath);
+    }
+    return success;
   }
 
-  void shareNote() async {
-    Share.shareFiles([getAudioURL().toString()], text: note.description);
+ void shareNote() async{
+   final Directory? directory = Platform.isAndroid
+       ? await getExternalStorageDirectory()
+       : await getApplicationDocumentsDirectory();
+
+   _documentsPath = directory!.path;
+   var filename = note.audioFile
+       .substring(note.audioFile.lastIndexOf(Platform.pathSeparator));
+   var absolutePath = _documentsPath! + Platform.pathSeparator + filename;
+
+   Share.shareFiles([absolutePath], text: note.description);
   }
+
+
 
   void save() {
     noteState = NoteState.normal;
@@ -80,5 +85,11 @@ class NoteController extends GetxController {
     newNoteDescrption = note.description;
     noteState = NoteState.edit;
     update();
+  }
+
+  void playerErrorHandler() {
+    audioPlayer.onPlayerError.listen((event) {
+      print("[Audio Player Error] " + event);
+    });
   }
 }
