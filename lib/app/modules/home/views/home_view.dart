@@ -11,7 +11,9 @@ class HomeView extends GetView<HomeController> {
   final homeController = Get.find<HomeController>();
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return GestureDetector(
+        onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+      child: Scaffold(
       appBar: MainAppBAar(
         title: Text(
           'Home',
@@ -59,6 +61,7 @@ class HomeView extends GetView<HomeController> {
           ],
         ),
       ),
+    )
     );
   }
 
