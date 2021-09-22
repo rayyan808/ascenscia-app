@@ -57,30 +57,27 @@ public class AzureManager {
     /* Azure TTS Function
      * AppDelegate observes any TTS Notifications and invokes this function MANUALLY. */
     public func speakText(text: String)  throws  -> Void {
-        //*============= ENTRY POINT OF TTS OBJECT =============*/
-        Thread_Group_TTS.enter();
-        print("[AzureManager (Thread: " + Thread.current.description + "] Entering TTS Thread..");
-        print("[AzureManager (Thread: " + Thread.current.description + "] Speaking: " + text);
-                do {
-                    ///Speak the Text and wait for result
-                    let result = try! self.synthesizer?.startSpeakingText(text);
-                } catch let error {
-                    throw RuntimeError("[AzureManager (Thread: " + Thread.current.description + "] Error during Speech Synthesis. : " + error.localizedDescription);
-                }
+    //*============= ENTRY POINT OF TTS OBJECT =============*/
+        
+    print("[AzureManager (Thread: " + Thread.current.description + "] Speaking: " + text);
+    do {
+        DispatchQueue.global(qos: .background).async {
+            ///Speak the Text and wait for result
+            let result = try! self.synthesizer?.speakText(text);
+        }
+    } catch let error {
+        throw RuntimeError("[AzureManager (Thread: " + Thread.current.description + "] Error during Speech Synthesis. : " + error.localizedDescription);
+        }
     }
     /* Callback function for Azure TTS Synthesis
      * Used for invoking activation of pipeline and thread management */
     private func speechEventHandler(synth: SPXSpeechSynthesizer, eventArgs: SPXSpeechSynthesisEventArgs){
-    var a : String? = eventArgs.result.properties?.getPropertyBy(SPXPropertyId.speechServiceResponseJsonResult);
-    var b : String? =
-        eventArgs.result.properties?.getPropertyBy(SPXPropertyId.pronunciationAssessment_Json);
+        var a : String? = eventArgs.result.properties?.getPropertyBy(SPXPropertyId.speechServiceResponseJsonResult);
+        var b : String? =
+            eventArgs.result.properties?.getPropertyBy(SPXPropertyId.pronunciationAssessment_Json);
        
-    print("[AzureManager (Thread: " + Thread.current.description + "] Synthesis Result Handler got: " + a!);
-        print("[AzureManager (Thread: " + Thread.current.description + "] Synthesis Result Handler again got: " + b!);
-        
-        print("[AzureManager (Thread: " + Thread.current.description + "] Exiting TTS Thread..");
-        //*=========== EXIT POINT OF TTS OBJECT ===========*/
-        Thread_Group_TTS.leave();
+        print("[AzureManager (Thread: " + Thread.current.description + "] Synthesis Result Handler got: " + a!.description);
+        print("[AzureManager (Thread: " + Thread.current.description + "] Synthesis Result Handler again got: " + b!.description);
         
     }
     /* Callback function for Azure ASR
