@@ -1,4 +1,7 @@
 import 'dart:async';
+import 'dart:convert' as JSON;
+import 'dart:io';
+import 'dart:math';
 import 'package:flutter/services.dart';
 import 'package:elementa/app/app_constants.dart';
 import 'package:elementa/app/app_enum.dart';
@@ -21,13 +24,14 @@ class ExperimentController extends GetxController {
   ProtocolApi protocolApi = Get.find<ProtocolApi>();
   int selectedIndex = 0;
   int selectedStep = -1;
+  double confidence = 0;
   bool available = false;
   late StreamSubscription<NoteModel> notesServiceStream;
   bool spokestackState = false;
   late String targetAudioFilePath;
   List<NoteModel> get notes => notesService.notes;
-  late NoteModel currentNote =
-      new NoteModel(audioFile: "initial", description: "initial");
+  late NoteModel currentNote = new NoteModel(
+      audioFile: "initial", description: "initial", confidence: 0);
   List<ProtocolModel> protocols = [];
   late ExperimentModel experimentModel;
   LoadingState loadingState = LoadingState.waiting;
@@ -52,7 +56,7 @@ class ExperimentController extends GetxController {
 
   @override
   void onClose() {
-    activityChannel.invokeMethod("closeSpokestack");
+    activityChannel.invokeMethod("shutdownSpokestack");
     spokestackState = false;
     notesServiceStream.cancel();
     super.onClose();
@@ -93,43 +97,37 @@ class ExperimentController extends GetxController {
   Future<dynamic> activityMethodCallHandler(MethodCall methodCall) async {
     switch (methodCall.method) {
       case "getNoteText":
-        notifyClient("Flutter received ASR Data");
         var data = methodCall.arguments as String;
-        print("[FLUTTER] Adding Text to Note: " + data);
         currentNote.description = data;
         break;
       case "notifyClient":
         notifyClient(methodCall.arguments.toString());
         break;
       case "invokeProtocol":
-        notifyClient("Protocol: " + methodCall.arguments.toString());
-        print("[FLUTTER] invokeProtocol called with argument: " +
-            methodCall.arguments);
-        return _performProtocolCommand(methodCall.arguments.toString());
-      case "makeANote":
-        print("makeanote not implemented");
-        //@TODO: Connect with Lirrys AudioCache-er
-        break;
+        return _performProtocolCommand();
       case "getNoteAudioPath":
-        print("[FLUTTER] Audio Path given by Native: " + methodCall.arguments);
         currentNote.audioFile = methodCall.arguments;
         break;
       case "finishNote":
-        print("Writing Note with text: " +
-            currentNote.description +
-            "and file path: " +
-            currentNote.audioFile);
         return addNote();
+      case "getConf":
+        getNoteConfidence(methodCall.arguments.toString());
+        currentNote.confidence = confidence;
+        print("in the get Conf" + currentNote.confidence.toString());
+        break;
+      case "makeANote":
+        return _performMakeANote();
       case "makeAStepNote":
         return _performMakeAStepNote();
       case "jump":
-        print("Flutter JUMP receieved: " + methodCall.arguments as String);
-        return _performJump(methodCall.arguments as String);
-      case "steps":
-        print("[FLUTTER] This function fires the step case");
-        return _performNavigateStep(methodCall.arguments);
+        return _performJump(methodCall.arguments as int);
+      case "next":
+        return _performNextStep();
+      case "previous":
+        return _performPreviousStep();
+      case "repeat":
+        return _performRepeatStep();
       case "fallback":
-        //@TODO: Implement fallback Flutter
         return "Nothing";
       default:
         return "Nothing";
@@ -176,12 +174,13 @@ class ExperimentController extends GetxController {
     print("Spokestack closed.");
     if (protocolHaveStarted()) {
       //@TODO: Refactor this shit
-      var result = await Get.dialog(ConfirmGoBack());
+      var result = await Get.dialog(
+          ConfirmGoBack()); //Confirm Return value syntax of getm.dialog
       print("value of result: " + result.toString());
       if (result == true) {
-        saveExperiment();
+        await saveExperiment();
         //@TODO: Code smell: Replace this with an await saveExperiment
-        await Future.delayed(Duration(milliseconds: 300));
+        //await Future.delayed(Duration(milliseconds: 300)); //Remove this after testing
         Get.back();
       } else if (result == false) {
         Get.back();
@@ -200,24 +199,23 @@ class ExperimentController extends GetxController {
   * Index 1 => Notes */
   void changeTab(int index) async {
     selectedIndex = index;
+    update();
     if (selectedIndex == 0 && spokestackState == false) {
       notifyClient("Entering Speech Region");
       activityChannel.invokeMethod("startSpokestack", null);
+      //@TODO: Add callback/result.succcess callbacks for confirmation + Throw
       spokestackState = true;
-      try {
-        var x = 0 / 0;
-      } catch (exception, stackTrace) {
-        await Sentry.captureException(
-          exception,
-          stackTrace: stackTrace,
-        );
-      }
     } else if (selectedIndex == 1 && spokestackState == true) {
       notifyClient("Entering Non-Speech Region");
       activityChannel.invokeMethod("closeSpokestack", null);
+      //@TODO: Add callback/result.succcess callbacks for confirmation + Throw
       spokestackState = false;
     }
-    update();
+  }
+
+  /*============== MAKE A NOTE ================*/
+  Future<String> _performMakeANote() async {
+    return "What is your note?";
   }
 
   /*============== MAKE A STEP NOTE ================*/
@@ -230,72 +228,62 @@ class ExperimentController extends GetxController {
   }
 
   /*================ PERFORM JUMP TO STEP ===================*/
-  Future<String> _performJump(String? slotValue) async {
+  Future<String> _performJump(int? slotValue) async {
     if (slotValue == null) {
-      print("[FLUTTER] Recieved UNDEFINED JUMP VALUE");
-      notifyClient("Did not recognize your jump value.");
-      return "Did not recognize your jump value.";
+      return "I can't recognize this number.";
     } else {
-      print("[Flutter] Recieved jump: " + slotValue);
-      var stepValue = convertStringToInt(slotValue);
-      if (stepValue == -1) {
-        return "Invalid step number";
+      if (slotValue > protocols.length) {
+        return "I can't find a step with this number";
       }
-      selectedStep = stepValue;
+      selectedStep = slotValue - 1;
+      print(selectedStep);
+      print(slotValue);
       update();
       return protocols[selectedStep].description.toString();
     }
   }
 
   // This is for the invokeProtocol intent (so basically starting the experiment)
-  Future<String> _performProtocolCommand(String? slotValue) async {
-    var returnVal = "error in perform protocol";
-    if (slotValue == null) {
-      return "Protocol was null.";
-    } else if (slotValue == 'start') {
-      selectedStep = 0;
-      if (protocols.isNotEmpty) {
-        update();
-        returnVal = protocols[selectedStep].description.toString();
-      } else {
-        notifyClient("There are no protocols.");
-        returnVal = "There are no protocols";
-      }
-    } else if (slotValue == 'stop') {
-      notifyClient("Stop Protocol not implemented.");
-      returnVal = "Stop not implemented";
-      //@TODO: Implement Stop Protocol
+  Future<String> _performProtocolCommand() async {
+    selectedStep = 0;
+    if (protocols.isNotEmpty) {
+      update();
+      return protocols[selectedStep].description.toString();
+    } else {
+      notifyClient("This experiment doesn't have a protocol");
+      return "This experiment doesn't have a protocol";
+    }
+  }
+
+  /*======= NAVIGATE TO NEXT STEP IN PROTOCOL =============*/
+  Future<String> _performNextStep() async {
+    selectedStep++;
+    update();
+    if (selectedStep >= protocols.length) {
+      selectedStep = protocols.length - 1;
+      return "There are no steps after this one.";
+    } else {
+      return protocols[selectedStep].description.toString();
+    }
+  }
+
+  /*======= NAVIGATE TO PREVIOUS STEP IN PROTOCOL =============*/
+  Future<String> _performPreviousStep() async {
+    var returnVal = "";
+    selectedStep--;
+    update();
+    if (selectedStep < -1) {
+      selectedStep = -1;
+      returnVal = "There are no steps before this one.";
+    } else {
+      returnVal = protocols[selectedStep].description.toString();
     }
     return returnVal;
   }
 
-  /*======= NAVIGATE TO A STEP IN PROTOCOL =============*/
-  Future<String> _performNavigateStep(String? navigations) async {
-    var returnVal = "Navigation step was not valid";
-    if (navigations == null) {
-      return "Navigation step was null.";
-    } else if (navigations == 'next') {
-      selectedStep++;
-      if (selectedStep >= protocols.length) {
-        selectedStep = protocols.length - 1;
-        update();
-        returnVal = "No more steps.";
-      }
-      update();
-      returnVal = protocols[selectedStep].description.toString();
-    } else if (navigations == 'previous') {
-      selectedStep--;
-      update();
-      if (selectedStep < -1) {
-        selectedStep = -1;
-        returnVal = "No protocol selected.";
-      } else {
-        returnVal = protocols[selectedStep].description.toString();
-      }
-    } else if (navigations == 'repeat') {
-      returnVal = protocols[selectedStep].description.toString();
-    }
-    return returnVal;
+  /*======= REPEAT STEP IN PROTOCOL =============*/
+  Future<String> _performRepeatStep() async {
+    return protocols[selectedStep].description.toString();
   }
 
   /* Append the current note into list of notes */
@@ -303,6 +291,8 @@ class ExperimentController extends GetxController {
     /* if (selected_StepNumber > -1) {
       descrip = protocols[selected_StepNumber].description;
     }*/
+    print("in the add note statement the confidence was" +
+        currentNote.confidence.toString());
     currentNote.isStepNote = wasStepNote;
     currentNote.stepNumber = selectedStep;
     notesService.addNote(currentNote);
@@ -312,7 +302,8 @@ class ExperimentController extends GetxController {
   }
 
   resetNote() {
-    currentNote = new NoteModel(audioFile: "initial", description: "initial");
+    currentNote = new NoteModel(
+        audioFile: "initial", description: "initial", confidence: 0);
     wasStepNote = false;
   }
 
@@ -323,12 +314,45 @@ class ExperimentController extends GetxController {
     return false;
   }
 
-  void saveExperiment() {
+  getNoteConfidence(String? rawString) {
+    Map<String, dynamic> jsonConf = JSON.jsonDecode(rawString!);
+    var conf1 = jsonConf['NBest'][0]['Confidence'];
+    var conf2 = jsonConf['NBest'][1]['Confidence'];
+    var conf3 = jsonConf['NBest'][2]['Confidence'];
+    var conf4 = jsonConf['NBest'][3]['Confidence'];
+    var conf5 = jsonConf['NBest'][4]['Confidence'];
+    print("this is the conf ${jsonConf['NBest']}");
+    var conf = roundDouble(((conf1 + conf2 + conf3 + conf4 + conf5) / 5), 3);
+    print(conf);
+    print(conf.runtimeType);
+    confidence = conf;
+    print(confidence);
+    print("in the note confidence,the value of confidence is" +
+        confidence.toString());
+    update();
+    return conf;
+  }
+
+  // Used to keep the decimals to 3 max in the confidence levels
+  double roundDouble(double value, int places) {
+    num mod = pow(10.0, places);
+    return ((value * mod).round().toDouble() / mod);
+  }
+
+  // IF INDEX OF NOTES IS INCREASED, OR PROTOCOL STEPS HAVE CHANGED IN COMPARISON TO THE START SET TO TRUE
+  // bool didModifyExperiment(){
+  //   if (){
+  //     return true;
+  //   }
+  //   return false;
+  // }
+
+  Future<void> saveExperiment() async {
     GetStorage box = GetStorage();
     var notesJson = notes.map((e) {
       return e.toJson();
     }).toList();
-    box.write(
+    await box.write(
         "${AppConstants.expirementStorage}-${experimentModel.experimentID}",
         {"selectedProtcol": selectedStep, "notes": notesJson});
   }
@@ -344,27 +368,5 @@ class ExperimentController extends GetxController {
           .toList();
     }
     update();
-  }
-
-  int convertStringToInt(String str) {
-    var list2 = [
-      'zero',
-      'one',
-      'two',
-      'three',
-      'four',
-      'five',
-      'six',
-      'seven',
-      'eight',
-      'nine',
-      'ten'
-    ];
-    // var result = list.indexOf(str);
-    // if(result == -1) {
-    var list = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '0'];
-    var result = list2.indexOf(str) - 1;
-    // }
-    return result;
   }
 }

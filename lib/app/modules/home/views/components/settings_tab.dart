@@ -21,13 +21,11 @@ class SettingsTab extends StatelessWidget {
                 ),
                 ClipRRect(
                   borderRadius: BorderRadius.circular(20),
-                  child: CachedNetworkImage(
+                  child: Image.asset("assets/images/ElementaAvatar.png",
+                  width: 130,
                     height: 130,
-                    width: 130,
                     fit: BoxFit.cover,
-                    url:
-                        "https://hips.hearstapps.com/hmg-prod.s3.amazonaws.com/images/ja3-longform-lead-1544370437.jpg?crop=0.752xw:1.00xh;0.125xw,0&resize=640:*", errorWidget: ErrorWidget("Error loading pic"), timeout: Duration(seconds: 5),
-                  ),
+                  )
                 ),
                 SizedBox(
                   height: 30,

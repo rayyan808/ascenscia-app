@@ -3,6 +3,7 @@ import Flutter
 import Spokestack
 import AVFoundation
 import MicrosoftCognitiveServicesSpeech
+
 protocol noteObserver {
     var makingNote : Bool { get set };
     var audioPath: String { get set };
@@ -14,8 +15,10 @@ protocol noteObserver {
     private lazy var elementaPipeline: SpeechPipeline? = nil;
     private lazy var nluManager: NLUTensorflow? = nil;
     private lazy var msConfig: SPXSpeechConfiguration? = nil;
-    /*================= APPLICATION ===================*/
+    /*================= MANAGERS ===================*/
     private lazy var azureManager: AzureManager? = nil;
+    private lazy var audioManager: AudioManager? = nil;
+    
     override init() {
         super.init();
         azureManager = AzureManager();
@@ -43,6 +46,7 @@ GeneratedPluginRegistrant.register(with: self)
             try audioSession.setCategory(AVAudioSession.Category.playAndRecord, mode: AVAudioSession.Mode.default,
                                          options: [AVAudioSession.CategoryOptions.defaultToSpeaker, AVAudioSession.CategoryOptions.allowBluetooth, AVAudioSession.CategoryOptions.allowAirPlay])
             try audioSession.setActive(true)
+            
         } catch let error as NSError {
             print("Error during AudioSession setup:" + error.localizedDescription)
         }
@@ -54,30 +58,29 @@ GeneratedPluginRegistrant.register(with: self)
         switch call.method {
         case "iniSpokestack":
             permissionsCheck();
-            configureSpokestack();
+            try! configureSpokestack();
             setupSpokestack();
-            try! azureManager?.speakText(text: "System setup.");
             togglePipeline(true);
             print("iniSpokestack");
             break;
-        case "startSpokestack":
-            print("[AppDelegate] Starting Spokestack.");
-            togglePipeline(true);
-            break;
-        case "closeSpokestack":
+        case "shutdownSpokestack":
             print("[AppDelegate] Closing Spokestack.");
             togglePipeline(false);
             return;
-        case "pauseSpokestack":
+        case "startSpokestack":
             print("[AppDelegate] Pausing Spokestack not available on iOS.");
             break;
-        case "resumeSpokestack":
+        case "closeSpokestack":
             print("[AppDelegate] Resuming Spokestack not available on iOS.");
             break;
         case "TTS":
             print("[AppDelegate] TTS called from Flutter");
-            let response : [String: String] = ["TTS": call.arguments as! String]
-            NotificationCenter.default.post(name: .ttsTranscriptNotification, object: nil, userInfo: response)
+            ///Try to play audio for given string (if exists), else forward to TTS as last resort
+            let x = call.arguments as! String;
+            if(!audioManager!.parseAudioTTS(x)){
+                let response : [String: String] = ["TTS": x]
+                NotificationCenter.default.post(name: .ttsTranscriptNotification, object: nil, userInfo: response)
+            }
             break;
         default:
             print("Method not implemented. ")
@@ -90,14 +93,19 @@ GeneratedPluginRegistrant.register(with: self)
     private func observePipeline(_ notification: Notification) -> Void {
         guard let userInfo = notification.userInfo else {return}
         if let pipelineToggle = userInfo["pipeline"] as? Bool {
-            //Start/Stop Pipeline based on Bool
-            togglePipeline(pipelineToggle);
+            print("[AppDelegate (Thread: " + Thread.current.description + "] Pipeline Notification: " + pipelineToggle.description);
+            if(pipelineToggle){
+                elementaPipeline?.activate();
+            } else {
+                elementaPipeline?.deactivate();
+            }
         }
     }
     var pipelineState = false;
     //@TODO: Test this function in the train
     private func togglePipeline(_ state: Bool) -> Void {
         if(state != pipelineState){
+            print("Toggling Pipeline..");
             if(pipelineState == false){
                 elementaPipeline?.start();
             } else {
@@ -105,22 +113,20 @@ GeneratedPluginRegistrant.register(with: self)
             }
         }
     }
+    
     /* Recieve notifications when a TTS String is to be spoken. */
     @objc
     private func observeTTS(_ notification: Notification) -> Void {
         guard let userInfo = notification.userInfo else { print("[TTS Observer] Error reading userInfo"); return}
         if let tts = userInfo["TTS"] as? String {
-            DispatchQueue.main.async {
-                print("[TTS Observer] Speaking: " + tts);
-                self.togglePipeline(false); //@TODO: Request/Research into a callback result from start/stop commands
-                //Send text to TTS for Speaking.
-                try! self.azureManager?.speakText(text: tts);
-                self.togglePipeline(true);
-            }
+            //*============== ENTRY POINT TTS ============*//
+            // Do work asyncly and call group.leave() after you are done
+            let _ = try! self.azureManager?.speakText(text: tts);
+            //@TODO: Dispatch notify here?
         }
     }
     /*==================== HELPER INSTANTIATE FUNCTIONS ======================*/
-    func configureSpokestack() -> Void {
+    func configureSpokestack() throws -> Void {
         spokestackConfig = SpeechConfiguration();
         if(spokestackConfig != nil){
             /*============= SPOKESTACK =============*/
@@ -128,29 +134,35 @@ GeneratedPluginRegistrant.register(with: self)
             spokestackConfig?.apiId = "c1fd452b-ab0c-4054-9799-c8346a585747";
             spokestackConfig?.apiSecret = "5EF470011DD0461B55E73525A0299648B16E65649C7FA20CF433B0E0CDF7AF89";
             /*============= Wakeword ==============*/
-            //@TODO: Refactor test-assets once testing is complete 
-            if let bundlePath = Bundle.main.path(forResource: "assets", ofType: "bundle") {
+           // do {
+                if let bundlePath = Bundle.main.path(forResource: "spokestack", ofType: "bundle") {
                 let bundle = Bundle(path: bundlePath);
-                
-                spokestackConfig?.keywordDetectModelPath = bundle!.path(forResource: "detect", ofType: "tflite")!;
-               spokestackConfig?.keywordFilterModelPath =  bundle!.path(forResource: "filter", ofType: "tflite")!;
-               spokestackConfig?.keywordEncodeModelPath = bundle!.path(forResource: "encode", ofType: "tflite")!;
-                spokestackConfig?.keywordMetadataPath = bundle!.path(forResource: "metadata", ofType: "json")!;
-            /*=============   NLU    ================*/
-            spokestackConfig?.nluModelPath =  bundle!.path(forResource: "nlu", ofType: "tflite")!;
-            spokestackConfig?.nluModelMetadataPath =  bundle!.path(forResource: "nlu", ofType: "json")!
-            spokestackConfig?.nluVocabularyPath =  bundle!.path(forResource: "vocab", ofType: "txt")!;
-            }
-            /*=============   LIRRY  ================*/
-            spokestackConfig?.vadMode = VADMode.Permissive; //Lirry needs to confirm.
-            spokestackConfig?.vadFallDelay = 800; //Lirry
-            spokestackConfig?.wakeActiveMin = 2000; //Lirry
-            spokestackConfig?.wakeThreshold = 0.5; //Lirry
-            /*============== DEBUG ===================*/
-            spokestackConfig?.tracing = Trace.Level.DEBUG;
-            
+                   
+                    
+                    spokestackConfig?.detectModelPath = bundle!.path(forResource: "detect", ofType: "tflite")!;
+                    spokestackConfig?.filterModelPath =  bundle!.path(forResource: "filter", ofType: "tflite")!;
+                    spokestackConfig?.encodeModelPath = bundle!.path(forResource: "encode", ofType: "tflite")!;
+                    //spokestackConfig?.metadataPath = bundle!.path(forResource: "metadata", ofType: "json")!;
+                    /*=============   NLU    ================*/
+                    spokestackConfig?.nluModelPath =  bundle!.path(forResource: "nlu", ofType: "tflite")!;
+                    spokestackConfig?.nluModelMetadataPath =  bundle!.path(forResource: "nlu", ofType: "json")!
+                    spokestackConfig?.nluVocabularyPath =  bundle!.path(forResource: "vocab", ofType: "txt")!;
+              //  }
+                /*=============   LIRRY  ================
+                    spokestackConfig?.vadMode = VADMode.Restrictive; //Lirry needs to confirm.
+                spokestackConfig?.vadFallDelay = 800; //Lirry
+                spokestackConfig?.wakeActiveMin = 2000; //Lirry
+                spokestackConfig?.wakeActiveMax = 7000;
+                spokestackConfig?.wakeThreshold = 0.9; //Lirry
+                spokestackConfig?.preEmphasis = 0.97;
+                    spokestackConfig?.wakewordRequestTimeout = 5000;*/
+                /*============== DEBUG ===================*/
+                spokestackConfig?.tracing = Trace.Level.DEBUG;
+                } else {
+                    throw RuntimeError("[AppDelegate] Could not load Asset Bundle.")
+                }
         } else {
-            print("[AppDelegate] Spokestack Config failed to setup.")
+            throw RuntimeError("[AppDelegate] SpokestackConfig was nil at setup");
         }
     }
     func setupSpokestack() -> Void {
@@ -158,18 +170,19 @@ GeneratedPluginRegistrant.register(with: self)
          let context = SpeechContext(spokestackConfig!);
          let spokestackController = SpokestackController.init();
          let vad = WebRTCVAD(spokestackConfig!, context: context);
-        let vadTrigger = VADTrigger(spokestackConfig!, context: context)
-        //@TODO: Hook Wakeword once testing is complete
-         let tfLiteWakewordRecognizer = TFLiteKeywordRecognizer(spokestackConfig!, context: context)
+        //let vadTrigger = VADTrigger(spokestackConfig!, context: context)
+         let tfLiteWakewordRecognizer = TFLiteWakewordRecognizer(spokestackConfig!, context: context)
          let spokeSpeech = SpokestackSpeechRecognizer(spokestackConfig!, context: context)
         let noteProcessor = NoteProcessor(_configuration: spokestackConfig!, _config: context)
          elementaPipeline = SpeechPipeline.init(configuration: spokestackConfig!,
                                  listeners: [spokestackController],
-                                 stages: [vad, vadTrigger,  /*tfLiteWakewordRecognizer,*/ spokeSpeech, noteProcessor],
+                                 stages: [vad,  tfLiteWakewordRecognizer, spokeSpeech, noteProcessor],
                                  context: context);
-        //@TODO: [Research] Do we still need to instantiate NLUManager or is it included in SpeechPipeline
          nluManager = try! NLUTensorflow([spokestackController], configuration: spokestackConfig!);
+        audioManager = AudioManager();
+        spokestackController.setAudioManager(manager: audioManager!);
         spokestackController.setNLU(nlu: nluManager!);
+        spokestackController.setPipeline(pipe: elementaPipeline!);
     }
     func permissionsCheck() -> Void {
         // Request permission to record.

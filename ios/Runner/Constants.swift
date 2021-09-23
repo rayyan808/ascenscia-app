@@ -12,6 +12,10 @@ static let audioPathNotification = Notification.Name("co.elementa.audioPath")
 static let azureTranscriptNotification = Notification.Name("co.elementa.azureTranscript")
 static let pipelineToggleNotification = Notification.Name("co.elementa.pipelineToggle")
 }
+let Thread_Group_TTS = DispatchGroup();
+let Thread_Group_Command = DispatchGroup();
+let Thread_Group_Note = DispatchGroup();
+
 
 protocol EarconDelegate {
     func playEarcon(_ id: Int) throws

@@ -1,3 +1,4 @@
+
 import 'package:elementa/app/app_enum.dart';
 import 'package:elementa/app/data/models/note_model.dart';
 import 'package:elementa/app/modules/experiment/views/components/note_card.dart';
@@ -23,7 +24,13 @@ class NotesTab extends StatelessWidget {
           ),
         ),
         SizedBox(height: 10),
+        Row (
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
         _getSendToElnButton(),
+        SizedBox(width: 10),
+        ]
+        ),
         SizedBox(
           height: 20,
         )

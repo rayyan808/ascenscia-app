@@ -11,17 +11,21 @@ import MicrosoftCognitiveServicesSpeech
 public class AzureManager {
     /*================= MS COGNITIVE ==================*/
     private lazy var synthesizer: SPXSpeechSynthesizer? = nil;
+    private lazy var recognizer: SPXSpeechRecognizer? = nil;
     private var config : SPXSpeechConfiguration?;
+    private var noteQuery = false;
     /*====================== INITIALIZATIONS ========================= */
     init() {
         print("AzureManager init");
         do {
         try  config = SPXSpeechConfiguration.init(subscription: "8a490f415de745bd86b0ba8edb8b1e6e", region: "westeurope");
             config!.speechRecognitionLanguage = "en-US";
+            synthesizer = try! SPXSpeechSynthesizer(config!);
+            synthesizer?.addSynthesisCompletedEventHandler(speechEventHandler);
         }catch {
             print("Error during MSConfig key-setup.");
         }
-        synthesizer = try! SPXSpeechSynthesizer(config!);
+    
         NotificationCenter.default.addObserver(self, selector: #selector(observeAudioPath), name: .audioPathNotification, object: nil);
     }
     deinit {
@@ -30,41 +34,64 @@ public class AzureManager {
     /*===================== AZURE SDK ==============================*/
     /* Azure ASR Function */
     private func getText(audioPath: URL) -> Void {
-        
+        /*Thread_Group_Note.enter();
+        Thread_Group_Note.notify(queue: , execute: {*/
+            
         guard let audioConfig = SPXAudioConfiguration(wavFileInput: audioPath.path) else { print("Error during getText audioConfig ini"); return };
         do {
-            let recognizer = try SPXSpeechRecognizer(speechConfiguration: config!, audioConfiguration: audioConfig)
-            /* NOTE FROM AZURE SDK DOCS:
-             Note: Since recognizeOnceAsync() returns only a single utterance, it is suitable only for single shot recognition like command or query. For long-running multi-utterance recognition, use startContinuousRecognition() instead.*/
-            _ = try! recognizer.recognizeOnceAsync(handleResult)
+            
+            recognizer = try SPXSpeechRecognizer(speechConfiguration: config!, audioConfiguration: audioConfig);
+            /*
+             Note:  recognizeOnceAsync() returns after detecting silence OR 15 seconds of playback. Maximum note value on iOS is therefore 15 seconds. startContinuousRecognition() may be implemented
+             to increase the capacity..*/
+            _ = try! recognizer?.recognizeOnceAsync(handleResult)
         }
         catch
         {
             print("[AzureManager:getText] Runtime Error: " + error.localizedDescription);
         }
-        
+            
+        //Thread_Group_Note.leave
+        //});
     }
     /* Azure TTS Function
      * AppDelegate observes any TTS Notifications and invokes this function MANUALLY. */
-    public func speakText(text: String) throws  -> Void {
-        do {
-            DispatchQueue.main.async {
-                print("[Azure Manager] Speaking: " + text);
-                try! self.synthesizer?.speakText(text);
-            }
-        } catch let error {
-            print("[AzureManager] Error during speech synthesis: " + error.localizedDescription);
+    public func speakText(text: String)  throws  -> Void {
+    //*============= ENTRY POINT OF TTS OBJECT =============*/
+        
+    print("[AzureManager (Thread: " + Thread.current.description + "] Speaking: " + text);
+    do {
+        DispatchQueue.global(qos: .background).async {
+            ///Speak the Text and wait for result
+            let result = try! self.synthesizer?.speakText(text);
         }
+    } catch let error {
+        throw RuntimeError("[AzureManager (Thread: " + Thread.current.description + "] Error during Speech Synthesis. : " + error.localizedDescription);
+        }
+    }
+    /* Callback function for Azure TTS Synthesis
+     * Used for invoking activation of pipeline and thread management */
+    private func speechEventHandler(synth: SPXSpeechSynthesizer, eventArgs: SPXSpeechSynthesisEventArgs){
+        var a : String? = eventArgs.result.properties?.getPropertyBy(SPXPropertyId.speechServiceResponseJsonResult);
+        var b : String? =
+            eventArgs.result.properties?.getPropertyBy(SPXPropertyId.pronunciationAssessment_Json);
+       
+        print("[AzureManager (Thread: " + Thread.current.description + "] Synthesis Result Handler got: " + a!.description);
+        print("[AzureManager (Thread: " + Thread.current.description + "] Synthesis Result Handler again got: " + b!.description);
+        
     }
     /* Callback function for Azure ASR
      * Notifies all observers of Note Transcript Completion.*/
     private func handleResult(result: SPXSpeechRecognitionResult) -> Void {
         guard let transcript = result.text else { print("Error during handleResult Azure"); return}
-        print("[AzureManager] Result Object from TTS: " + result.properties.debugDescription);
-        print("Handling Result callback from Azure: " + transcript.description);
+        print("[AzureManager (Thread: " + Thread.current.description + "] Handling Result callback from Azure Cloud: " + transcript.description);
         let response : [String : String] = ["transcript" : transcript]
         NotificationCenter.default.post(name: .azureTranscriptNotification, object: nil, userInfo: response)
         
+    }
+    /* Dedicated observer for Speech Recognition Results*/
+    private func speechRecognitionHandler(result: SPXSpeechRecognizer, eventArgs: SPXSpeechRecognitionEventArgs){
+        //@TODO: Do we need this function?
     }
     /*===================== OBSERVER PATTERN ===========================*/
     /* Recieve notifications when the audio path has been assigned. */

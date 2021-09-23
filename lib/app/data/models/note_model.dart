@@ -3,6 +3,7 @@ import 'package:elementa/app/app_enum.dart';
 class NoteModel {
   String description = "intial";
   String audioFile = "initial";
+  double confidence = 0;
   String id = "initial";
   bool isSelected = false;
   bool isStepNote = false;
@@ -13,6 +14,7 @@ class NoteModel {
   NoteModel(
       {required this.audioFile,
       required this.description,
+      required this.confidence,
       this.stepNumber = 0,
       this.isSelected: false,
       this.isStepNote: false,
@@ -25,6 +27,7 @@ class NoteModel {
   NoteModel.fromJson(Map<String, dynamic> json) {
     audioFile = json['audioFile'];
     description = json['description'];
+    confidence = json['confidence'];
     stepNumber = json['stepNumber'];
     isSelected = json['isSelected'];
     isStepNote = json['isStepNote'];
@@ -42,6 +45,7 @@ class NoteModel {
     return {
       "audioFile": this.audioFile,
       "description": description,
+      "confidence": confidence,
       "stepNumber": stepNumber,
       "isSelected": isSelected,
       "isStepNote": isStepNote,

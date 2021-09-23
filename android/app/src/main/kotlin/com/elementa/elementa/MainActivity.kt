@@ -137,7 +137,11 @@ class MainActivity: FlutterActivity() {
             } else if (call.method == "closeSpokestack") {
                 Log.i(logTag, "[MAIN ACTIVITY] Close Spokestack called. ")
                 spokestack?.close();
-            } else if (call.method == "TTS") {
+            } else if(call.method == "shutdownSpokestack") {
+                Log.i(logTag, "[MAIN ACTIVITY] Shutdown Spokestack called.")
+                spokestack?.close();
+            }
+            else if (call.method == "TTS") {
                 var transcript = call.arguments;
                 Log.i(logTag,"[MAIN ACTIVITY] TTS Called on: ");
                 Log.i(logTag,"[MAIN ACTIVITY] TTS Called on: " + transcript.toString());
@@ -184,7 +188,7 @@ class MainActivity: FlutterActivity() {
                 val job = launch {
                     Log.i(logTag, "[NOTE OBSERVER] Audio file generated at: " + newValue +
                             "\n Getting Transcript from Azure");
-                    transcript = azureConvertor.fromFile(newValue);
+                    transcript = azureConvertor.fromFile(newValue)
 
                 };
                 job.join(); //Join the thread with main
@@ -195,6 +199,7 @@ class MainActivity: FlutterActivity() {
 
                         override fun success(o: Any?) {
                             if(o is String){
+                                activityChannel.invokeMethod("getConf", azureConvertor.conf);
                                 speakTTS(o);
                             } else {
                                 Log.i(logTag,"[Channel Callback] Return value wasn't a string. ");
@@ -252,11 +257,11 @@ class MainActivity: FlutterActivity() {
                 .setProperty("azure-api-key", "8a490f415de745bd86b0ba8edb8b1e6e")
                 .setProperty("azure-region", "westeurope")
                 .setProperty("locale", "en-US")
-                //.setProperty("ans-policy", "aggressive")
+                .setProperty("ans-policy", "aggressive")
                 .setProperty("vad-mode", "aggressive")
                 .setProperty("vad-fall-delay", 800)
                 .setProperty("wake-threshold", 0.9)
-                //.setProperty("pre-emphasis", 0.97)
+                .setProperty("pre-emphasis", 0.97)
                 .setProperty("wake-active-min", 2000)
                 .withoutTts()
                 /*============ CUSTOM PIPELINE REF =============*/
@@ -347,7 +352,7 @@ class MainActivity: FlutterActivity() {
 
 
                     override fun call(nluResult: NLUResult) {
-                    val result = nluResult;
+                    var result = nluResult;
                     this@MainActivity.runOnUiThread(java.lang.Runnable {
                         Log.i(logTag, "NLU classification: ${result.intent}")
                         Log.i(logTag, "\tintent: ${result.intent} (confidence: ${result.confidence})")
@@ -356,13 +361,38 @@ class MainActivity: FlutterActivity() {
                             Log.i(logTag, "\t\t${slot.key}: ${slot.value.value}")
                             Log.i(logTag, "\tutterance: ${result.utterance} ")
                         }
-                        if (result.intent == "makeANote" && noteState.makingNote == false) {
-                            Log.i(logTag, "[INTENT] Record a Note")
-                            noteState.makingNote = true;
-                            noteState.startRecording = true;
+                        if (result.confidence <= 0.98) {
+                            speakTTS("Sorry, I didn't get that");
+                        }
+                        else if (result.intent == "makeANote" && noteState.makingNote == false) {
+                            activityChannel.invokeMethod("makeANote", null, object : MethodChannel.Result {
+                                override fun success(o: Any?) {
+                                    if (o is String) {
+                                        if (o == "What is your note?") {
+                                            speakTTS(o);
+                                            Log.i(logTag, "[INTENT] Record a Note")
+                                            noteState.makingNote = true;
+                                            noteState.startRecording = true;
+                                        }
+                                    } else {
+                                        Log.i(
+                                            logTag,
+                                            "[Channel Callback] Return value wasn't a string. "
+                                        );
+                                    }
+                                }
+
+                                override fun error(s: String, s1: String?, o2: Any?) {
+                                    Log.i(logTag, "[Channel Callback ERROR] " + s);
+                                }
+
+                                override fun notImplemented() {
+                                    Log.i(logTag, "[Channel Callback] Function isn't implemented");
+                                }
+                            });
                         } else if (result.intent == "invokeProtocol") {
-                            Log.i(logTag, "[DEBUG] Invoking Protocol through activityChannel:" + result.slots["invoke"]?.getValue());
-                                activityChannel.invokeMethod("invokeProtocol", result.slots["invoke"]?.getValue(), object : MethodChannel.Result {
+                            Log.i(logTag, "[DEBUG] Invoking Protocol through activityChannel:");
+                                activityChannel.invokeMethod("invokeProtocol", null, object : MethodChannel.Result {
 
                                     override fun success(o: Any?) {
                                         if (o is String) {
@@ -374,7 +404,7 @@ class MainActivity: FlutterActivity() {
 
 
                                     override fun error(s: String, s1: String?, o2: Any?) {
-                                        Log.i(logTag, "[Channel Callback ERROR] " + s);
+                                        Log.i(logTag, "[Channel Callback ERROR] " + s + " s1: " + s1 + "o2: " + o2);
                                     }
 
                                     override fun notImplemented() {
@@ -387,10 +417,9 @@ class MainActivity: FlutterActivity() {
                             activityChannel.invokeMethod("makeAStepNote", null, object : MethodChannel.Result {
                                 override fun success(o: Any?) {
                                     if (o is String) {
+                                        speakTTS(o);
                                         if(o == "You can't make a step note until you start the protocol."){
-                                            speakTTS(o);
                                         } else if (o == "What is your step note?"){
-                                            speakTTS(o);
                                             Log.i(logTag, "[INTENT] Record a (Step) Note")
                                             noteState.makingNote = true;
                                             noteState.startRecording = true;
@@ -406,9 +435,8 @@ class MainActivity: FlutterActivity() {
                                     Log.i(logTag, "[Channel Callback] Function isn't implemented");
                                 }
                             });
-                        } else if (result.intent == "steps") {
-                            //@TODO: Connect steps, add navigation slot handling
-                                activityChannel.invokeMethod("steps", result.slots["navigations"]?.getValue(), object : MethodChannel.Result {
+                        } else if (result.intent == "next") {
+                                activityChannel.invokeMethod("next", null, object : MethodChannel.Result {
 
                                     override fun success(o: Any?) {
                                         if (o is String) {
@@ -417,8 +445,6 @@ class MainActivity: FlutterActivity() {
                                             Log.i(logTag, "[Channel Callback] Return value wasn't a string. ");
                                         }
                                     }
-
-
                                     override fun error(s: String, s1: String?, o2: Any?) {
                                         Log.i(logTag, "[Channel Callback ERROR] " + s);
                                     }
@@ -427,8 +453,46 @@ class MainActivity: FlutterActivity() {
                                         Log.i(logTag, "[Channel Callback] Function isn't implemented");
                                     }
                                 });
+                        } else if (result.intent == "previous") {
+                            activityChannel.invokeMethod("previous", null, object : MethodChannel.Result {
+
+                                override fun success(o: Any?) {
+                                    if (o is String) {
+                                        speakTTS(o);
+                                    } else {
+                                        Log.i(logTag, "[Channel Callback] Return value wasn't a string. ");
+                                    }
+                                }
+
+
+                                override fun error(s: String, s1: String?, o2: Any?) {
+                                    Log.i(logTag, "[Channel Callback ERROR] " + s);
+                                }
+
+                                override fun notImplemented() {
+                                    Log.i(logTag, "[Channel Callback] Function isn't implemented");
+                                }
+                            });
+                        } else if (result.intent == "repeat") {
+                            activityChannel.invokeMethod("repeat", null, object : MethodChannel.Result {
+                                override fun success(o: Any?) {
+                                    if (o is String) {
+                                        speakTTS(o);
+                                    } else {
+                                        Log.i(logTag, "[Channel Callback] Return value wasn't a string. ");
+                                    }
+                                }
+
+                                override fun error(s: String, s1: String?, o2: Any?) {
+                                    Log.i(logTag, "[Channel Callback ERROR] " + s);
+                                }
+
+                                override fun notImplemented() {
+                                    Log.i(logTag, "[Channel Callback] Function isn't implemented");
+                                }
+                            });
                         } else if (result.intent == "jump") {
-                            activityChannel.invokeMethod("jump", result.slots["stepNr"]?.rawValue, object : MethodChannel.Result {
+                            activityChannel.invokeMethod("jump", result.slots["stepNr"]?.value, object : MethodChannel.Result {
                                 override fun success(o: Any?) {
                                     if (o is String) {
                                         speakTTS(o);
@@ -463,7 +527,7 @@ class MainActivity: FlutterActivity() {
         if (!modelsCached()) {
             decompressModels()
         } else {
-            val currentVersionCode = 19436//BuildConfig.VERSION_CODE
+            val currentVersionCode = 19556//BuildConfig.VERSION_CODE
             val prefs = getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
             val savedVersionCode = prefs.getInt(versionKey, nonexistent)
             if (currentVersionCode != savedVersionCode) {

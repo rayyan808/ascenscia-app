@@ -80,7 +80,7 @@ class ConfirmGoBack extends StatelessWidget {
                           primary: UiConstants.secondaryColor,
                         ),
                         onPressed: () {
-                          Get.back(result: null);
+                          Get.back();
                         },
                         child: Text(
                           "Cancel".toUpperCase(),
