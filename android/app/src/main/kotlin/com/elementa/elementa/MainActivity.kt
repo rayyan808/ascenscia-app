@@ -166,11 +166,11 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks {
                 this@MainActivity.runOnUiThread(java.lang.Runnable {
                     activityChannel.invokeMethod("getNoteAudioPath", newValue);
                     activityChannel.invokeMethod("getNoteText", transcript);
+                    activityChannel.invokeMethod("getConf", azureConvertor.conf);
                     activityChannel.invokeMethod("finishNote", null, object : MethodChannel.Result {
 
                         override fun success(o: Any?) {
                             if(o is String){
-                                activityChannel.invokeMethod("getConf", azureConvertor.conf);
                                 speakTTS(o);
                             } else {
                                 Log.i(logTag,"[Channel Callback] Return value wasn't a string. ");
