@@ -124,7 +124,8 @@ class MainActivity: FlutterActivity() {
                 nluManager = spokestack.getNlu();
                 azureConvertor = AzureConvertor();
                 checkMicPermission();
-                if (checkMicPermission()) {
+                checkStoragePermission();
+                if (checkMicPermission() && checkStoragePermission()) {
                     spokestack.start()
                 } else {
                     result.error("PERMISSION", "Permission wasn't granted", null);
@@ -582,7 +583,22 @@ class MainActivity: FlutterActivity() {
         ActivityCompat.requestPermissions(this, arrayOf(recordPerm), audioPermission)
         return false
     }
-
+    private fun checkStoragePermission(): Boolean {
+        // On API levels >= 23, users can revoke permissions at any time, and API levels >= 26
+        // require the RECORD_AUDIO permission to be requested at runtime, so we'll need
+        // to verify it on launch
+        val recordPerm = [Manifest.permission.READ_EXTERNAL_STORAGE,Manifest.permission.WRITE_EXTERNAL_STORAGE, Manifest.permission.MANAGE_EXTERNAL_STORAGE]
+        val granted = PackageManager.PERMISSION_GRANTED
+        var y = 0;
+        for (perm in recordPerm){
+            if (ContextCompat.checkSelfPermission(this, perm) == granted) {
+                y++;
+            }
+        }
+        if(y == 3){ return true}
+        ActivityCompat.requestPermissions(this, arrayOf(recordPerm), audioPermission)
+        return false
+    }
     override fun onRequestPermissionsResult(
             requestCode: Int,
             permissions: Array<out String>,
