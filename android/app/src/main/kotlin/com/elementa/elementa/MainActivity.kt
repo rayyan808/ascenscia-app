@@ -1,65 +1,36 @@
 package com.elementa.elementa
-import com.elementa.elementa.AzureConvertor
-import com.elementa.elementa.ElementaPipeline
-import com.elementa.elementa.RecordWaveTask
-import com.elementa.elementa.ExoPlayerHandler
 //@TODO: Seperate elementaPipeline class
 //@TODO: Seperate NoteProcessor class/
-import kotlinx.coroutines.*
-import io.flutter.plugin.common.BasicMessageChannel
-import io.flutter.plugin.common.BinaryCodec
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
-import android.media.ToneGenerator
-import android.media.AudioFormat
-import android.media.AudioRecord
 import android.media.AudioManager
-import android.media.MediaRecorder
+import android.media.ToneGenerator
 import android.os.Bundle
 import android.util.Log
 import androidx.annotation.NonNull
-import androidx.core.app.ActivityCompat
-import androidx.core.content.ContextCompat
-import androidx.lifecycle.*;
-import androidx.lifecycle.Observer;
+import androidx.lifecycle.*
+import androidx.lifecycle.Observer
 import com.microsoft.cognitiveservices.speech.*
-import com.microsoft.cognitiveservices.speech.audio.AudioConfig
-import com.microsoft.cognitiveservices.speech.audio.AudioInputStream
-import com.microsoft.cognitiveservices.speech.audio.PushAudioInputStream
-import com.microsoft.cognitiveservices.speech.util.EventHandler
-import com.microsoft.cognitiveservices.speech.AudioDataStream;
-import com.microsoft.cognitiveservices.speech.SpeechConfig as azureSpeechConfig;
-import com.microsoft.cognitiveservices.speech.SpeechSynthesizer;
-import com.microsoft.cognitiveservices.speech.SpeechSynthesisOutputFormat;
-import com.microsoft.cognitiveservices.speech.SpeechSynthesisResult;
-import com.microsoft.cognitiveservices.speech.audio.AudioConfig as azureAudioConfig;
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.BasicMessageChannel
+import io.flutter.plugin.common.BinaryCodec
 import io.flutter.plugin.common.MethodChannel
 import io.spokestack.spokestack.*
-import io.spokestack.spokestack.SpeechConfig
-import io.spokestack.spokestack.PipelineProfile
-import io.spokestack.spokestack.SpeechPipeline
-import io.spokestack.spokestack.nlu.NLUResult
 import io.spokestack.spokestack.nlu.NLUManager
-import io.spokestack.spokestack.SpeechProcessor
-import io.spokestack.spokestack.SpeechContext
-import io.spokestack.spokestack.profile.PushToTalkAzureASR
-import io.spokestack.spokestack.profile.TFWakewordAzureASR
-import io.spokestack.spokestack.profile.VADTriggerAzureASR
+import io.spokestack.spokestack.nlu.NLUResult
 import io.spokestack.spokestack.tts.*
 import io.spokestack.spokestack.util.Callback
-import io.spokestack.spokestack.util.EventTracer
+import kotlinx.coroutines.*
+import pub.devrel.easypermissions.EasyPermissions
+import pub.devrel.easypermissions.PermissionRequest
 import java.io.File
 import java.io.FileOutputStream
 import java.nio.ByteBuffer
-import java.nio.Buffer;
-import java.nio.ByteOrder
 import java.util.*
-import kotlin.math.log
-
-
+import com.microsoft.cognitiveservices.speech.SpeechConfig as azureSpeechConfig
+import com.microsoft.cognitiveservices.speech.audio.AudioConfig as azureAudioConfig
 
 
 private const val PREF_NAME = "AppPrefs"
@@ -80,7 +51,7 @@ public object noteState {
     var buffer : MutableLiveData<ByteBuffer?> = MutableLiveData<ByteBuffer?>();
     var bufferSize = 8092;
 }
-class MainActivity: FlutterActivity() {
+class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks {
     /**=========================================== MAIN ACTIVITIY COMPONENT ===================================================*/
     private val logTag = javaClass.simpleName
     private val audioPermission = 1337
@@ -123,14 +94,13 @@ class MainActivity: FlutterActivity() {
                 spokestack = buildSpokestack();
                 nluManager = spokestack.getNlu();
                 azureConvertor = AzureConvertor();
-                checkMicPermission();
-                checkStoragePermission();
-                if (checkMicPermission() && checkStoragePermission()) {
+
+                if (checkAllPermissions()) {
                     spokestack.start()
+                    result.success("spokestack_built")
                 } else {
                     result.error("PERMISSION", "Permission wasn't granted", null);
                 }
-                result.success("spokestack_built")
                 spokestack.start();
             } else if (call.method == "startSpokestack") {
                 Log.i(logTag, "[MAIN ACTIVITY] Start Spokestack called. ")
@@ -179,7 +149,7 @@ class MainActivity: FlutterActivity() {
         )
         noteState.buffer.setValue(ByteBuffer.allocateDirect(8092));
         synthesizer = SpeechSynthesizer(speechConfig)
-        checkMicPermission()
+        checkAllPermissions();
         /*============== COMMUNICATION OBSERVERS ================*/
         noteState.audioPath.observe(this, Observer { newValue ->
             notifyClient("Processing..");
@@ -571,61 +541,38 @@ class MainActivity: FlutterActivity() {
         fos.close()
     }
 
-    private fun checkMicPermission(): Boolean {
-        // On API levels >= 23, users can revoke permissions at any time, and API levels >= 26
-        // require the RECORD_AUDIO permission to be requested at runtime, so we'll need
-        // to verify it on launch
-        val recordPerm = Manifest.permission.RECORD_AUDIO
-        val granted = PackageManager.PERMISSION_GRANTED
-        if (ContextCompat.checkSelfPermission(this, recordPerm) == granted) {
-            return true
-        }
-        ActivityCompat.requestPermissions(this, arrayOf(recordPerm), audioPermission)
-        return false
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        EasyPermissions.onRequestPermissionsResult(requestCode, permissions, grantResults);
     }
-    private fun checkStoragePermission(): Boolean {
-        // On API levels >= 23, users can revoke permissions at any time, and API levels >= 26
-        // require the RECORD_AUDIO permission to be requested at runtime, so we'll need
-        // to verify it on launch
-        val recordPerm = [Manifest.permission.READ_EXTERNAL_STORAGE,Manifest.permission.WRITE_EXTERNAL_STORAGE, Manifest.permission.MANAGE_EXTERNAL_STORAGE]
-        val granted = PackageManager.PERMISSION_GRANTED
-        var y = 0;
-        for (perm in recordPerm){
-            if (ContextCompat.checkSelfPermission(this, perm) == granted) {
-                y++;
-            }
-        }
-        if(y == 3){ return true}
-        ActivityCompat.requestPermissions(this, arrayOf(recordPerm), audioPermission)
-        return false
+
+    override fun onPermissionsGranted(requestCode: Int, perms: MutableList<String>) {
+        print("All permissions granted by user. Code: $requestCode");
+        print("Attempting to start spokestack once more..");
+        spokestack.start()
     }
-    override fun onRequestPermissionsResult(
-            requestCode: Int,
-            permissions: Array<out String>,
-            grantResults: IntArray
-    ) {
-        val granted = PackageManager.PERMISSION_GRANTED
-        // respond to the permission request's asynchronous result
-        when (requestCode) {
-            audioPermission -> {
-                if (grantResults.isNotEmpty() && grantResults[0] == granted) {
-                    // if you request permissions when, e.g., a microphone button is tapped, you
-                    // may wish to call `activate()` here instead of `start()`
-                    spokestack.start()
-                } else {
-                    Log.w(logTag, "ELEMENTA: Record permission not granted; voice control disabled!")
-                }
-                return
-            }
-            else -> {
-                // do nothing
-            }
-        }
+
+    override fun onPermissionsDenied(requestCode: Int, perms: MutableList<String>) {
+        print("All permissions denied by user. Code: $requestCode");
+        //@TODO: Display Error Dialogue
     }
 
     /* Passes string value directly to the Flutter notfiyClient function */
-    public fun notifyClient(message: String) {
+    fun notifyClient(message: String) {
         activityChannel.invokeMethod("notifyClient", message);
+    }
+    private fun checkAllPermissions() : Boolean {
+        val perms =
+            arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE,Manifest.permission.WRITE_EXTERNAL_STORAGE , Manifest.permission.MANAGE_EXTERNAL_STORAGE, Manifest.permission.ACCESS_WIFI_STATE, Manifest.permission.RECORD_AUDIO);
+        if (EasyPermissions.hasPermissions(this, *perms)) {
+            notifyClient("Permissions exist!");
+            return true;
+        } else {
+            notifyClient("Requesting permissions");
+            val req : PermissionRequest = PermissionRequest.Builder(this, 69, *perms).build();
+            EasyPermissions.requestPermissions(req);
+            return false;
+        }
     }
 }
 
