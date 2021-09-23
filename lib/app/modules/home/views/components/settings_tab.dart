@@ -51,7 +51,7 @@ class SettingsTab extends StatelessWidget {
                   primary: UiConstants.redAccent,
                 ),
                 onPressed: () {
-                  // Get.back(result: true);
+                  //Get.back(result: true);
                 },
                 child: Text(
                   "Log out".toUpperCase(),
