@@ -3,10 +3,7 @@ import android.content.Context
 import android.net.Uri
 import android.os.Bundle
 import android.util.Log
-import com.google.android.exoplayer2.ExoPlayer
-import com.google.android.exoplayer2.Player
-import com.google.android.exoplayer2.SimpleExoPlayer
-import com.google.android.exoplayer2.ExoPlaybackException
+import com.google.android.exoplayer2.*
 import com.google.android.exoplayer2.source.MediaSource
 import com.google.android.exoplayer2.source.ProgressiveMediaSource
 import com.google.android.exoplayer2.upstream.DefaultDataSourceFactory
@@ -22,6 +19,7 @@ public class ExoPlayerHandler(context: Context) : Player.EventListener {
         this.context = context;
         initializeExoPlayer();
     }
+
     private fun initializeExoPlayer() {
         exoPlayer = SimpleExoPlayer.Builder(this.context).build()
         exoPlayer?.let {
@@ -31,6 +29,7 @@ public class ExoPlayerHandler(context: Context) : Player.EventListener {
         }
     }
     private fun releasePlayer() {
+        //@TODO: Add resource flush
         exoPlayer?.let {
             it.removeListener(this)
             it.release()
@@ -43,7 +42,7 @@ public class ExoPlayerHandler(context: Context) : Player.EventListener {
             it.stop()
             it.seekTo(0L)
         }
-        var mediaSource = buildMediaSource(url);
+        val mediaSource = buildMediaSource(url);
         exoPlayer?.let {
             it.prepare(mediaSource, false, false)
         }
@@ -55,10 +54,12 @@ public class ExoPlayerHandler(context: Context) : Player.EventListener {
         ).createMediaSource(Uri.parse(url))
     }
     /*========================= LISTENER ===========================*/
-    override fun onPlayerError(error: ExoPlaybackException){
-        print("[EXOPLAYER] Error during Playback : " + error);
+    override fun onPlayerError(error: PlaybackException) {
+        super.onPlayerError(error);
+        print("[EXOPLAYER] Error during Playback : $error");
     }
     override fun onPlayerStateChanged(playWhenReady: Boolean, playbackState: Int){
+
         when(playbackState) {
             Player.STATE_READY -> print("[EXOPLAYER] Ready for Playback. ");
             Player.STATE_ENDED -> print("[EXOPLAYER] Playback ended.");
