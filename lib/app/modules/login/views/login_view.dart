@@ -9,7 +9,11 @@ import 'package:elementa/app/modules/login/controllers/login_controller.dart';
 class LoginView extends GetView<LoginController> {
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return GestureDetector(
+        onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+    child: Scaffold(
+      extendBodyBehindAppBar: true,
+      resizeToAvoidBottomInset: false,
       appBar: MainAppBAar(
         title: Text(
           'Login',
@@ -85,7 +89,8 @@ class LoginView extends GetView<LoginController> {
             ],
           ),
         ),
-      ),
+      )
+    ),
     );
   }
 }
