@@ -22,6 +22,7 @@ protocol noteObserver {
     override init() {
         super.init();
         azureManager = AzureManager();
+        audioManager = AudioManager();
         /*============ OBSERVER INI ===========*/
         ///Pipeline
         NotificationCenter.default.addObserver(self, selector: #selector(observePipeline(_:)), name: .pipelineToggleNotification, object: nil);
@@ -43,7 +44,7 @@ protocol noteObserver {
 GeneratedPluginRegistrant.register(with: self)
     let audioSession = AVAudioSession.sharedInstance()
         do {
-            try audioSession.setCategory(AVAudioSession.Category.playAndRecord, mode: AVAudioSession.Mode.default,
+            try audioSession.setCategory(AVAudioSession.Category.playAndRecord, mode: AVAudioSession.Mode.voicePrompt,
                                          options: [AVAudioSession.CategoryOptions.defaultToSpeaker, AVAudioSession.CategoryOptions.allowBluetooth, AVAudioSession.CategoryOptions.allowAirPlay])
             try audioSession.setActive(true)
             
@@ -93,11 +94,13 @@ GeneratedPluginRegistrant.register(with: self)
     private func observePipeline(_ notification: Notification) -> Void {
         guard let userInfo = notification.userInfo else {return}
         if let pipelineToggle = userInfo["pipeline"] as? Bool {
-            print("[AppDelegate (Thread: " + Thread.current.description + "] Pipeline Notification: " + pipelineToggle.description);
-            if(pipelineToggle){
-                elementaPipeline?.activate();
-            } else {
-                elementaPipeline?.deactivate();
+            DispatchQueue.global(qos: .background).async {
+                print("[AppDelegate (Thread: " + Thread.current.description + "] Pipeline Notification: " + pipelineToggle.description);
+                if(pipelineToggle){
+                    self.elementaPipeline?.activate();
+                } else {
+                    self.elementaPipeline?.deactivate();
+                }
             }
         }
     }
@@ -179,7 +182,7 @@ GeneratedPluginRegistrant.register(with: self)
                                  stages: [vad,  tfLiteWakewordRecognizer, spokeSpeech, noteProcessor],
                                  context: context);
          nluManager = try! NLUTensorflow([spokestackController], configuration: spokestackConfig!);
-        audioManager = AudioManager();
+        
         spokestackController.setAudioManager(manager: audioManager!);
         spokestackController.setNLU(nlu: nluManager!);
         spokestackController.setPipeline(pipe: elementaPipeline!);

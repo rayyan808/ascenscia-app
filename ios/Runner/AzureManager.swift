@@ -61,10 +61,8 @@ public class AzureManager {
         
     print("[AzureManager (Thread: " + Thread.current.description + "] Speaking: " + text);
     do {
-        DispatchQueue.global(qos: .background).async {
             ///Speak the Text and wait for result
             let result = try! self.synthesizer?.speakText(text);
-        }
     } catch let error {
         throw RuntimeError("[AzureManager (Thread: " + Thread.current.description + "] Error during Speech Synthesis. : " + error.localizedDescription);
         }

@@ -118,7 +118,7 @@ public class SpokestackController : SpokestackDelegate {
         /*=========== INTENT: START PROTOCOL ===============*/
         case "invokeProtocol":
             self.awaitingCommand = false;
-            DispatchQueue.main.sync {
+            DispatchQueue.main.async {
                 activityChannel?.invokeMethod("invokeProtocol", arguments: result.slots?["invoke"]?.value, result: {(result:Any?) -> () in
                     if let x = result as? String{
                         let y = self.audioManager!.parseErrorMessages(x);
@@ -137,7 +137,7 @@ public class SpokestackController : SpokestackDelegate {
             self.awaitingCommand = false;
             if(self.makingNote == false){ ///We cannot make a step note if note making is in process
                 
-                DispatchQueue.main.sync {
+                DispatchQueue.main.async {
                 activityChannel?.invokeMethod("makeAStepNote", arguments: nil, result: {(result:Any?) -> () in
                     if let x = result as? String{
                         let y = self.audioManager!.parseErrorMessages(x);
@@ -154,7 +154,7 @@ public class SpokestackController : SpokestackDelegate {
         case "next":
             self.awaitingCommand = false;
             /*======== INTENT: NEXT STEP ===================*/
-            DispatchQueue.main.sync {
+            DispatchQueue.main.async {
                 activityChannel?.invokeMethod("next", arguments: nil,result: {
                     (result:Any?) -> () in
                     if let x = result as? String{
@@ -172,7 +172,7 @@ public class SpokestackController : SpokestackDelegate {
         case "previous":
             self.awaitingCommand = false;
             /*======== INTENT: PREVIOUS STEP ===================*/
-            DispatchQueue.main.sync {
+            DispatchQueue.main.async {
                 activityChannel?.invokeMethod("previous", arguments: nil,result: {
                     (result:Any?) -> () in
                     if let x = result as? String{
@@ -189,7 +189,7 @@ public class SpokestackController : SpokestackDelegate {
             break;
         case "repeat":
             self.awaitingCommand = false;
-            DispatchQueue.main.sync {
+            DispatchQueue.main.async {
             /*======== INTENT: NAVIGATE STEP ===================*/
                 activityChannel?.invokeMethod("repeat", arguments: nil,result: {
                     (result:Any?) -> () in
@@ -204,7 +204,7 @@ public class SpokestackController : SpokestackDelegate {
             break;
             /*============ INTENT: JUMP TO A STEP NUMBER =============*/
         case "jump":
-            DispatchQueue.main.sync {
+            DispatchQueue.main.async {
             self.awaitingCommand = false;
                 activityChannel?.invokeMethod("jump", arguments: result.slots?["stepNr"]?.value,result: {
                     (result:Any?) ->  () in
