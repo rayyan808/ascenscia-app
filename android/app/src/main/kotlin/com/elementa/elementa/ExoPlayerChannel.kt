@@ -39,6 +39,10 @@ public class ExoPlayerHandler(context: Context) : Player.EventListener {
     }
     /*==================== PLAYBACK FUNCTIONS ===================*/
     public fun playFile(url: String){
+        exoPlayer?.let {
+            it.stop()
+            it.seekTo(0L)
+        }
         var mediaSource = buildMediaSource(url);
         exoPlayer?.let {
             it.prepare(mediaSource, false, false)

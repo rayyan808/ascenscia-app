@@ -54,9 +54,6 @@ class NoteController extends GetxController {
     } else {
       audioPlayer.play(absolutePath, isLocal: true);
     }
-    if (Platform.isAndroid) {
-      // result = await audioPlayer.playBytes(absolutePath);
-    }
     return success;
   }
 

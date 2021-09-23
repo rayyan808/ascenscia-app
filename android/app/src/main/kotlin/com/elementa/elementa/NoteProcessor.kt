@@ -79,7 +79,7 @@ public class NoteProcessor(config: SpeechConfig) : SpeechProcessor {
             //First instance of note speech recognized
             noteState.makingNote = true;
             noteState.startRecording = false;
-            fileName = String.format("%05d.wav", this.sampleId++ % this.sampleMax)
+            fileName = String.format("recording_" + (System.currentTimeMillis() / 1000).toString() + ".wav", this.sampleId++ % this.sampleMax)
             val file = File(this.noteDirectory, fileName)
             this.stream = FileOutputStream(file)
             this.stream!!.write(header?.array())
