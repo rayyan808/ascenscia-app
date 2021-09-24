@@ -164,7 +164,7 @@ GeneratedPluginRegistrant.register(with: self)
     private func handleNoteASRResult(result: SPXSpeechRecognitionResult) -> Void {
         guard let transcript = result.text else { print("Error during Note Transcription."); return}
         print("[AppDelegate (Thread: " + Thread.current.description + "] Note Transcription recieved: " + transcript.description);
-        print("Debug for confidence: transcript.propertyListFromStringsFileFormat().description";
+        //print("Debug for confidence: transcript.propertyListFromStringsFileFormat().description";
         DispatchQueue.main.async {
             activityChannel?.invokeMethod("getNoteText", arguments: transcript.description);
             self.process+=1;
