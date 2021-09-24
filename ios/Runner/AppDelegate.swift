@@ -1,33 +1,77 @@
 import UIKit
 import Flutter
-import Spokestack
 import AVFoundation
 import MicrosoftCognitiveServicesSpeech
 
-protocol noteObserver {
-    var makingNote : Bool { get set };
-    var audioPath: String { get set };
-}
+
 @UIApplicationMain
-@objc class AppDelegate: FlutterAppDelegate {
-    /*================= SPOKESTACK ====================*/
-    private lazy var spokestackConfig: SpeechConfiguration? = nil;
-    private lazy var elementaPipeline: SpeechPipeline? = nil;
-    private lazy var nluManager: NLUTensorflow? = nil;
-    private lazy var msConfig: SPXSpeechConfiguration? = nil;
-    /*================= MANAGERS ===================*/
-    private lazy var azureManager: AzureManager? = nil;
-    private lazy var audioManager: AudioManager? = nil;
+@objc class AppDelegate: FlutterAppDelegate, AVAudioPlayerDelegate {
+    /*==============     APPLE     ==================*/
+    /*================= AZURE SDK ====================*/
+    private var synthesizer: SPXSpeechSynthesizer? = nil;
+    private var noteRecognizer: SPXSpeechRecognizer? = nil;
+    private var intentRecognizer: SPXIntentRecognizer? = nil;
+    private var asrRecognizer: SPXSpeechRecognizer? = nil;
+    private var wakewordRecognizer: SPXKeywordRecognizer? = nil;
+    private var speechConfig : SPXSpeechConfiguration?;
+    private var audioConfiguration: SPXAudioConfiguration? = nil;
+    private var wakewordModel: SPXKeywordRecognitionModel? = nil;
+    /*=============== ELEMENTA =======================*/
+    private var noteManager: NoteManager? = nil;
+    private var noteQuery = false;
+    private var makingNote = false;
+    private var process = 0;
+    private var errorMessages = ["Sorry I didn't get that", "You can't make a step note until you start the protocol.","I can't recognize this number.","I can't find a step with this number","This experiment doesn't have a protocol","There are no steps before this one.","There are no steps after this one.",
+                                 "Sorry I didn't get that"];
+    private var positivePhrases = ["How can I help?","What is your note?","What is your step note?"];
+    private var negativePhrases = ["Sorry I didn't get that","Your note was added"];
+    private var lastSpoken = "";
+    /*=============== EARCON SOUNDS   ======================*/
+    private lazy var positiveBeep: AVAudioPlayer? = nil;
+    private lazy var negativeBeep: AVAudioPlayer? = nil;
     
     override init() {
         super.init();
-        azureManager = AzureManager();
-        audioManager = AudioManager();
+        do {
+            let pos = URL(fileURLWithPath:Bundle.main.path(forResource: "positive-beep", ofType: "wav")!);
+            let neg = URL(fileURLWithPath:Bundle.main.path(forResource: "negative-beep", ofType: "wav")!);
+            positiveBeep = try AVAudioPlayer(contentsOf: pos);
+            positiveBeep?.delegate = self;
+            negativeBeep = try AVAudioPlayer(contentsOf: neg);
+            negativeBeep?.delegate = self;
+            positiveBeep?.prepareToPlay();
+            negativeBeep?.prepareToPlay();
+            noteManager = NoteManager();
+            let model = try URL(fileURLWithPath:Bundle.main.path(forResource: "keyword", ofType: "table")!);
+            wakewordModel = try SPXKeywordRecognitionModel(fromFile: model.path);
+            try  speechConfig = try SPXSpeechConfiguration.init(subscription: "8a490f415de745bd86b0ba8edb8b1e6e", region: "westeurope");
+            //speechConfig?.enableAudioLogging();
+            //speechConfig?.endpointId = "abfa373528fe4205aaf3e60e8b1f8d16";
+            speechConfig!.speechRecognitionLanguage = "en-US";
+            audioConfiguration = try SPXAudioConfiguration(microphone: nil);
+            ///TTS
+            ///ASR
+            asrRecognizer = try SPXSpeechRecognizer(speechConfig!);
+            //@TODO: We may not need ASR recognizer as IntentRecognizer returns text
+            ///Wakeword
+            wakewordRecognizer = try SPXKeywordRecognizer(audioConfiguration!);
+            ///NLU
+            intentRecognizer = try SPXIntentRecognizer(speechConfiguration: speechConfig!, audioConfiguration: audioConfiguration!);
+            let intentModel = try! SPXLanguageUnderstandingModel.init(appId: "abfa373528fe4205aaf3e60e8b1f8d16");
+            intentRecognizer!.addIntent("invokeProtocol", from: intentModel!);
+            intentRecognizer!.addIntent(fromPhrase: "Make a note", mappingToId: "MakeANote");
+            intentRecognizer!.addIntent(fromPhrase: "Make a step note", mappingToId: "MakeAStepNote");
+            intentRecognizer!.addIntent(fromPhrase: "Start Protocol", mappingToId: "invokeProtocol");
+            intentRecognizer!.addIntent(fromPhrase: "Next", mappingToId: "next");
+            intentRecognizer!.addIntent(fromPhrase: "Previous", mappingToId: "previous");
+            intentRecognizer!.addIntent(fromPhrase: "Jump", mappingToId: "jump");
+        }catch {
+            print("Error during MSConfig key-setup.");
+        }
+        
+        NotificationCenter.default.addObserver(self, selector: #selector(observeNoteAudio(_:)), name: .audioPathNotification, object: nil);
         /*============ OBSERVER INI ===========*/
-        ///Pipeline
-        NotificationCenter.default.addObserver(self, selector: #selector(observePipeline(_:)), name: .pipelineToggleNotification, object: nil);
-        ///TTS (Toggles pipeline and then delegates speakText to AzureManager)
-        NotificationCenter.default.addObserver(self, selector: #selector(observeTTS(_:)), name: .ttsTranscriptNotification, object: nil);
+        
     }
     
     /* ON CREATION */
@@ -44,7 +88,7 @@ protocol noteObserver {
 GeneratedPluginRegistrant.register(with: self)
     let audioSession = AVAudioSession.sharedInstance()
         do {
-            try audioSession.setCategory(AVAudioSession.Category.playAndRecord, mode: AVAudioSession.Mode.voicePrompt,
+            try audioSession.setCategory(AVAudioSession.Category.playAndRecord, mode: AVAudioSession.Mode.default,
                                          options: [AVAudioSession.CategoryOptions.defaultToSpeaker, AVAudioSession.CategoryOptions.allowBluetooth, AVAudioSession.CategoryOptions.allowAirPlay])
             try audioSession.setActive(true)
             
@@ -58,9 +102,6 @@ GeneratedPluginRegistrant.register(with: self)
     func activityHandler(call: FlutterMethodCall, result: @escaping FlutterResult) {
         switch call.method {
         case "iniSpokestack":
-            permissionsCheck();
-            try! configureSpokestack();
-            setupSpokestack();
             togglePipeline(true);
             print("iniSpokestack");
             break;
@@ -78,114 +119,243 @@ GeneratedPluginRegistrant.register(with: self)
             print("[AppDelegate] TTS called from Flutter");
             ///Try to play audio for given string (if exists), else forward to TTS as last resort
             let x = call.arguments as! String;
-            if(!audioManager!.parseAudioTTS(x)){
-                let response : [String: String] = ["TTS": x]
-                NotificationCenter.default.post(name: .ttsTranscriptNotification, object: nil, userInfo: response)
-            }
+            speakText(inputText: x);
             break;
         default:
             print("Method not implemented. ")
         }
         
     }
-    /*==================== OBSERVER PATTERN   ================================*/
-    /* Recieve notifications when AzureManager wishes to halt pipeline for TTS */
-    @objc
-    private func observePipeline(_ notification: Notification) -> Void {
-        guard let userInfo = notification.userInfo else {return}
-        if let pipelineToggle = userInfo["pipeline"] as? Bool {
-            DispatchQueue.global(qos: .background).async {
-                print("[AppDelegate (Thread: " + Thread.current.description + "] Pipeline Notification: " + pipelineToggle.description);
-                if(pipelineToggle){
-                    self.elementaPipeline?.activate();
-                } else {
-                    self.elementaPipeline?.deactivate();
-                }
-            }
+    /*==================== WAKEWORD HANDLER   ================================*/
+    private func wakewordActivated(wakewordResult: SPXKeywordRecognitionResult) -> Void {
+        print("Wakeword Activated.");
+        speakText(inputText: "How can I help?");
+    }
+    private func startWakeword() throws -> Void {
+        do {
+            print("Listening for Wakeword..");
+            try wakewordRecognizer!.recognizeOnceAsync(wakewordActivated, keywordModel: wakewordModel!)
+        } catch let error {
+            throw RuntimeError(error.localizedDescription);
         }
     }
-    var pipelineState = false;
-    //@TODO: Test this function in the train
-    private func togglePipeline(_ state: Bool) -> Void {
-        if(state != pipelineState){
-            print("Toggling Pipeline..");
-            if(pipelineState == false){
-                elementaPipeline?.start();
-            } else {
-                elementaPipeline?.stop();
-            }
+    /*============================== WAV-TO-TEXT ============================*/
+    /* Azure ASR Function */
+    private func getTextFromWav(audioPath: URL) -> Void {
+        guard let audioConfig = SPXAudioConfiguration(wavFileInput: audioPath.path) else { print("Error during getText audioConfig ini"); return };
+        do {
+            print("Transcribing Note Audio File..");
+            noteRecognizer = try SPXSpeechRecognizer(speechConfiguration: speechConfig!, audioConfiguration: audioConfig);
+            /*
+             Note:  recognizeOnceAsync() returns after detecting silence OR 15 seconds of playback. Maximum note value on iOS is therefore 15 seconds. startContinuousRecognition() may be implemented
+             to increase the capacity..*/
+            _ = try noteRecognizer?.recognizeOnceAsync(handleNoteASRResult)
+        }
+        catch
+        {
+            print("[AzureManager:getText] Runtime Error: " + error.localizedDescription);
+        }
+            
+        //Thread_Group_Note.leave
+        //});
+    }
+    /* Callback function from WAV Azure ASR
+     * Notifies all observers of Note Transcript Completion.*/
+    private func handleNoteASRResult(result: SPXSpeechRecognitionResult) -> Void {
+        guard let transcript = result.text else { print("Error during Note Transcription."); return}
+        print("[AppDelegate (Thread: " + Thread.current.description + "] Note Transcription recieved: " + transcript.description);
+        print("Debug for confidence: transcript.propertyListFromStringsFileFormat().description";
+        DispatchQueue.main.async {
+            activityChannel?.invokeMethod("getNoteText", arguments: transcript.description);
+            self.process+=1;
+            self.checkProcess();
         }
     }
-    
-    /* Recieve notifications when a TTS String is to be spoken. */
-    @objc
-    private func observeTTS(_ notification: Notification) -> Void {
-        guard let userInfo = notification.userInfo else { print("[TTS Observer] Error reading userInfo"); return}
-        if let tts = userInfo["TTS"] as? String {
-            //*============== ENTRY POINT TTS ============*//
-            // Do work asyncly and call group.leave() after you are done
-            let _ = try! self.azureManager?.speakText(text: tts);
-            //@TODO: Dispatch notify here?
-        }
-    }
-    /*==================== HELPER INSTANTIATE FUNCTIONS ======================*/
-    func configureSpokestack() throws -> Void {
-        spokestackConfig = SpeechConfiguration();
-        if(spokestackConfig != nil){
-            /*============= SPOKESTACK =============*/
-            spokestackConfig!.automaticallyClassifyTranscript = false;
-            spokestackConfig?.apiId = "c1fd452b-ab0c-4054-9799-c8346a585747";
-            spokestackConfig?.apiSecret = "5EF470011DD0461B55E73525A0299648B16E65649C7FA20CF433B0E0CDF7AF89";
-            /*============= Wakeword ==============*/
-           // do {
-                if let bundlePath = Bundle.main.path(forResource: "spokestack", ofType: "bundle") {
-                let bundle = Bundle(path: bundlePath);
-                   
-                    
-                    spokestackConfig?.detectModelPath = bundle!.path(forResource: "detect", ofType: "tflite")!;
-                    spokestackConfig?.filterModelPath =  bundle!.path(forResource: "filter", ofType: "tflite")!;
-                    spokestackConfig?.encodeModelPath = bundle!.path(forResource: "encode", ofType: "tflite")!;
-                    //spokestackConfig?.metadataPath = bundle!.path(forResource: "metadata", ofType: "json")!;
-                    /*=============   NLU    ================*/
-                    spokestackConfig?.nluModelPath =  bundle!.path(forResource: "nlu", ofType: "tflite")!;
-                    spokestackConfig?.nluModelMetadataPath =  bundle!.path(forResource: "nlu", ofType: "json")!
-                    spokestackConfig?.nluVocabularyPath =  bundle!.path(forResource: "vocab", ofType: "txt")!;
-              //  }
-                /*=============   LIRRY  ================
-                    spokestackConfig?.vadMode = VADMode.Restrictive; //Lirry needs to confirm.
-                spokestackConfig?.vadFallDelay = 800; //Lirry
-                spokestackConfig?.wakeActiveMin = 2000; //Lirry
-                spokestackConfig?.wakeActiveMax = 7000;
-                spokestackConfig?.wakeThreshold = 0.9; //Lirry
-                spokestackConfig?.preEmphasis = 0.97;
-                    spokestackConfig?.wakewordRequestTimeout = 5000;*/
-                /*============== DEBUG ===================*/
-                spokestackConfig?.tracing = Trace.Level.DEBUG;
-                } else {
-                    throw RuntimeError("[AppDelegate] Could not load Asset Bundle.")
-                }
-        } else {
-            throw RuntimeError("[AppDelegate] SpokestackConfig was nil at setup");
-        }
-    }
-    func setupSpokestack() -> Void {
-         /*============ PIPELINE SETUP =============*/
-         let context = SpeechContext(spokestackConfig!);
-         let spokestackController = SpokestackController.init();
-         let vad = WebRTCVAD(spokestackConfig!, context: context);
-        //let vadTrigger = VADTrigger(spokestackConfig!, context: context)
-         let tfLiteWakewordRecognizer = TFLiteWakewordRecognizer(spokestackConfig!, context: context)
-         let spokeSpeech = SpokestackSpeechRecognizer(spokestackConfig!, context: context)
-        let noteProcessor = NoteProcessor(_configuration: spokestackConfig!, _config: context)
-         elementaPipeline = SpeechPipeline.init(configuration: spokestackConfig!,
-                                 listeners: [spokestackController],
-                                 stages: [vad,  tfLiteWakewordRecognizer, spokeSpeech, noteProcessor],
-                                 context: context);
-         nluManager = try! NLUTensorflow([spokestackController], configuration: spokestackConfig!);
+    /*====================== MICROPHONE-TO-TEXT ========================*/
+    /* Directly recognize text from user (Useful for data mining and custom keyword/intent generation) */
+    private func getTextFromMicrophone() -> Void {
         
-        spokestackController.setAudioManager(manager: audioManager!);
-        spokestackController.setNLU(nlu: nluManager!);
-        spokestackController.setPipeline(pipe: elementaPipeline!);
+        do {
+            _ = try asrRecognizer?.recognizeOnceAsync(handleASRResult)
+        }
+        catch
+        {
+            print("[AzureManager:getText] Runtime Error: " + error.localizedDescription);
+        }
+    }
+    /* Callback function for Azure MICROPHONE ASR
+     * Notifies all observers of Note Transcript Completion.*/
+    private func handleASRResult(result: SPXSpeechRecognitionResult) -> Void {
+        guard let transcript = result.text else { print("Error during Microphone ASR Result handling"); return}
+        print("[AppDelegate (Thread: " + Thread.current.description + "] Handling Note Text from Azure ASR: " + transcript.description);
+    }
+    /*============================== TEXT-TO-SPEECH ===========================*/
+    func speakText(inputText: String) {
+        lastSpoken = inputText;
+        print("Speaking: " + inputText);
+        
+            synthesizer = try! SPXSpeechSynthesizer(speechConfig!);
+            synthesizer?.addSynthesisCompletedEventHandler(synthesisCompletedEventHandler);
+        
+            let result = try! self.synthesizer?.speakText(inputText)
+            if result!.reason == SPXResultReason.canceled
+            {
+                let cancellationDetails = try! SPXSpeechSynthesisCancellationDetails(fromCanceledSynthesisResult: result!)
+                print("cancelled, detail: \(cancellationDetails.errorDetails!) ")
+            }
+    }
+    var playBleep = 0;
+    func synthesisCompletedEventHandler(recognizer: SPXSpeechSynthesizer, results: SPXSpeechSynthesisEventArgs){
+        print("TTS Finished speaking.");
+        
+            try! synthesizer?.stopSpeaking();
+        if(positivePhrases.contains(lastSpoken)){
+            playBleep = 1;
+            lastSpoken = "";
+            print("Playing Positive Beep..");
+            playAudio(positiveBeep!);
+            return;
+        }
+        else if(negativePhrases.contains(lastSpoken)){
+            playBleep = -1;
+            print("Playing Negative Beep..");
+            playAudio(negativeBeep!);
+            lastSpoken = "";
+            return;
+        } else {
+            try! startWakeword();
+        }
+        
+    }
+    /*==================== INTENT RECOGNITION ===============================*/
+    func handleIntentRecognized(result: SPXIntentRecognitionResult){
+        var intentID : String? = result.intentId;
+        print("Intent Recognized: " + intentID! + "total text: " + result.text!);
+        switch intentID! {
+        case "invokeProtocol":
+            DispatchQueue.main.async {
+                activityChannel?.invokeMethod("invokeProtocol", arguments: nil, result: {(result:Any?) -> () in
+                    if let x = result as? String{
+                        self.speakText(inputText: x);
+                    }
+                });
+            }
+            break;
+        /* ============= INTENT: MAKE A (STEP) NOTE ==================*/
+        case "makeAStepNote":
+            DispatchQueue.main.async {
+            activityChannel?.invokeMethod("makeAStepNote", arguments: nil, result: {(result:Any?) -> () in
+                if let x = result as? String{
+                    self.speakText(inputText: x);
+                }
+            });
+        }
+        break;
+    case "next":
+        /*======== INTENT: NEXT STEP ===================*/
+        DispatchQueue.main.async {
+            activityChannel?.invokeMethod("next", arguments: nil,result: {
+                (result:Any?) -> () in
+                if let x = result as? String{
+                    self.speakText(inputText: x);
+                    
+                }
+            });
+        }
+        break;
+    case "previous":
+        /*======== INTENT: PREVIOUS STEP ===================*/
+        DispatchQueue.main.async {
+            activityChannel?.invokeMethod("previous", arguments: nil,result: {
+                (result:Any?) -> () in
+                if let x = result as? String{
+                    self.speakText(inputText: x);
+                }
+            });
+        }
+        break;
+    case "repeat":
+        DispatchQueue.main.async {
+        /*======== INTENT: NAVIGATE STEP ===================*/
+            activityChannel?.invokeMethod("repeat", arguments: nil,result: {
+                (result:Any?) -> () in
+                if let x = result as? String{
+                    self.speakText(inputText: x);
+                    
+                }
+            });
+        }
+        break;
+        /*============ INTENT: JUMP TO A STEP NUMBER =============*/
+    case "jump":
+        DispatchQueue.main.async {
+            //@TODO: Hard-coded value for jump, remove intent from total text and try to convert that to int
+            activityChannel?.invokeMethod("jump", arguments: 2,result: {
+                (result:Any?) ->  () in
+                if let x = result as? String{
+                    self.speakText(inputText: x);
+                }
+            });
+        }
+        break;
+        /* =============== INENT: MAKE A NOTE ===============*/
+    case "MakeANote":
+        print("[INTENT] Make a Note");
+        makingNote = true;
+        speakText(inputText: "What is your note?");
+        break;
+        /* ================ BASE CASE INTENT NOT RECOGNIZED =============*/
+    case "None":
+        speakText(inputText: "Sorry I didn't get that");
+    default:
+        speakText(inputText: "Sorry I didn't get that");
+        break;
+        }
+    }
+    /*==================== OBSERVER PATTERN   ================================*/
+    /* Recieve notifications when system wishes to pause*/
+    @objc
+    private func togglePipeline(_ pipelineToggle: Bool) -> Void {
+        if(pipelineToggle){
+            print("Starting Wakeword Recognizer");
+            try! wakewordRecognizer?.recognizeOnceAsync(wakewordActivated, keywordModel: wakewordModel!);
+        } else {
+            print("FLOW ERROR: Tried to Toggle False on pipeline...");
+        }
+    }
+    /*===================== OBSERVER PATTERNS ===========================*/
+    
+    /* Recieve notifications when the audio path has been assigned. */
+    @objc
+    private func observeNoteAudio(_ notification: Notification) -> Void {
+        guard let userInfo = notification.userInfo else {return}
+        if let audioPath = userInfo["audioPath"] as? URL {
+            makingNote = false; ///We can continue the system and async wait for the transcript text to come and checkProcess calls finishNote to finalize TODO: Add Confidence Interval to the checkProcess
+            print("Sending Audio to Flutter..");
+            //Notify Flutter of the new URL
+            DispatchQueue.main.async {
+                activityChannel?.invokeMethod("getNoteAudioPath", arguments: audioPath.absoluteString);
+                self.process += 1;
+                self.checkProcess();
+            }
+            getTextFromWav(audioPath: audioPath);
+        }
+    }
+    /* Check if both assets have been sent to flutter, and call finalization "FinishNote" */
+    func checkProcess() -> Void {
+        if(process == 2){
+            process = 0;
+            print("Transcript + Audio sent to Flutter, Finalizing note..")
+            DispatchQueue.main.async {
+                activityChannel?.invokeMethod("finishNote", arguments: nil, result: {(result) -> () in
+                    if let x = result as? String {
+                    print("[Controller] FinishNote Callback:");
+                    print(x);
+                    self.speakText(inputText: x);
+                    }
+                });
+            }
+        }
     }
     func permissionsCheck() -> Void {
         // Request permission to record.
@@ -201,6 +371,30 @@ GeneratedPluginRegistrant.register(with: self)
             }
         }
         AVCaptureDevice.requestAccess(for: .audio, completionHandler: handleReq)
+    }
+    private func playAudio(_ audioPlayer: AVAudioPlayer){
+        audioPlayer.play();
+        print("[AudioManager (Thread: " + Thread.current.description + "] Playing Beep.. ");
+        
+    }
+    func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
+        print("Beep finished.");
+        if(playBleep == -1) {
+                playBleep = 0;
+                try! startWakeword();
+        } else if(playBleep == 1) {
+                playBleep = 0;
+                if(makingNote){
+                    print("Recording your note..");
+                    noteManager?.recordNote();
+                } else {
+                    print("Listening for Intents..");
+                    try! intentRecognizer!.recognizeOnceAsync(handleIntentRecognized);
+                }
+        }
+    }
+    public func audioPlayerDecodeErrorDidOccur(_ player: AVAudioPlayer, error: Error?) {
+        print("[AudioManager] Encountered error during decoding: " + error!.localizedDescription);
     }
     func handleReq(bool: Bool) -> Void {
         if(!bool){

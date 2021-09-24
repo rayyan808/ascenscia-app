@@ -3,7 +3,6 @@ PODS:
     - Flutter
   - audioplayers (0.0.1):
     - Flutter
-  - filter_audio (0.5.0)
   - Flutter (1.0.0)
   - media_info (0.6.1):
     - Flutter
@@ -21,17 +20,6 @@ PODS:
     - Sentry (~> 7.2.7)
   - share_plus (0.0.1):
     - Flutter
-  - Spokestack-iOS (14.2.1):
-    - filter_audio (~> 0.5.0)
-    - TensorFlowLiteSwift (~> 2.6.0)
-  - SwiftySound (1.2.0)
-  - TensorFlowLiteC (2.6.0):
-    - TensorFlowLiteC/Core (= 2.6.0)
-  - TensorFlowLiteC/Core (2.6.0)
-  - TensorFlowLiteSwift (2.6.0):
-    - TensorFlowLiteSwift/Core (= 2.6.0)
-  - TensorFlowLiteSwift/Core (2.6.0):
-    - TensorFlowLiteC (= 2.6.0)
   - url_launcher (0.0.1):
     - Flutter
 
@@ -45,19 +33,12 @@ DEPENDENCIES:
   - path_provider (from `.symlinks/plugins/path_provider/ios`)
   - sentry_flutter (from `.symlinks/plugins/sentry_flutter/ios`)
   - share_plus (from `.symlinks/plugins/share_plus/ios`)
-  - Spokestack-iOS
-  - SwiftySound
   - url_launcher (from `.symlinks/plugins/url_launcher/ios`)
 
 SPEC REPOS:
   trunk:
-    - filter_audio
     - MicrosoftCognitiveServicesSpeech-iOS
     - Sentry
-    - Spokestack-iOS
-    - SwiftySound
-    - TensorFlowLiteC
-    - TensorFlowLiteSwift
 
 EXTERNAL SOURCES:
   audiofileplayer:
@@ -82,7 +63,6 @@ EXTERNAL SOURCES:
 SPEC CHECKSUMS:
   audiofileplayer: 4aaff759a721ec3a850a682e0d9ec554e5f9e86f
   audioplayers: 455322b54050b30ea4b1af7cd9e9d105f74efa8c
-  filter_audio: 1f071989c5a9ad0e0c9c45d08084513deb30d065
   Flutter: 50d75fe2f02b26cc09d224853bb45737f8b3214a
   media_info: 32d75eec667b09571616de41b194abb96670bc22
   MicrosoftCognitiveServicesSpeech-iOS: bbadeabef1f5182d75942c15e1b7885095a61dc7
@@ -91,12 +71,8 @@ SPEC CHECKSUMS:
   Sentry: f315ca2086f72f825b1b2e0cdebe81b44131cbd2
   sentry_flutter: 28e1e38fe797d3e5d766c596324834fed599bc0f
   share_plus: 056a1e8ac890df3e33cb503afffaf1e9b4fbae68
-  Spokestack-iOS: 1f324a80269d465cb36cbccde7ad083fed254f54
-  SwiftySound: 9eb28bb14edb601b40027e44319e0ef8383f88bf
-  TensorFlowLiteC: 869f93708210ed939fc40f40c772a120b7f964d1
-  TensorFlowLiteSwift: 78bc548132d2cae55643f3238359a24a6eb92b88
   url_launcher: 6fef411d543ceb26efce54b05a0a40bfd74cbbef
 
-PODFILE CHECKSUM: f9e4be572009671356a433cf0619294136f51c1e
+PODFILE CHECKSUM: fb3532b29c3adb0d69e682a2455be4086bb8a578
 
 COCOAPODS: 1.10.2

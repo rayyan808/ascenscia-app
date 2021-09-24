@@ -17,9 +17,6 @@ let Thread_Group_Command = DispatchGroup();
 let Thread_Group_Note = DispatchGroup();
 
 
-protocol EarconDelegate {
-    func playEarcon(_ id: Int) throws
-}
 
 struct RuntimeError: Error {
     let message: String;

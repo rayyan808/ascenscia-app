@@ -250,8 +250,8 @@ class ExperimentController extends GetxController {
       update();
       return protocols[selectedStep].description.toString();
     } else {
-      notifyClient("This experiment doesn't have a protocol");
-      return "This experiment doesn't have a protocol";
+      notifyClient("This experiment doesn't have a protocol.");
+      return "This experiment doesn't have a protocol.";
     }
   }
 

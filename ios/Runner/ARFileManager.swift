@@ -7,10 +7,13 @@
 
 import Foundation
 import AVKit
-class ARFileManager {
-      var sampleRate: Int32 = 48000;
-      let fileManager = FileManager.default
+class NoteManager : NSObject, AVAudioRecorderDelegate {
+    var sampleRate: Int32 = 16000;
+    var schedule = Timer();
+    let fileManager = FileManager.default
     var filePath2: URL? = URL.init(fileURLWithPath: "FailedToGetURL");
+    
+    
      func audioBufferToNSData(PCMBuffer: AVAudioPCMBuffer) -> NSData {
          let channelCount = 1  // given PCMBuffer channel count is 1
          let channels = UnsafeBufferPointer(start: PCMBuffer.floatChannelData, count: channelCount)
@@ -29,13 +32,16 @@ class ARFileManager {
          data.getBytes(UnsafeMutableRawPointer(channels[0]) , length: data.length)
          return audioBuffer!
      }
-      var documentDirectoryURL: URL? {
-          return fileManager.urls(for: .documentDirectory, in: .userDomainMask).first
-      }
-    init(sampleRate: Int){
-        self.sampleRate = Int32(sampleRate);
+    
+    var documentDirectoryURL: URL? {
+        return fileManager.urls(for: .documentDirectory, in: .userDomainMask).first
     }
-      func createWavFile(using rawData: Data) throws -> URL {
+    
+    override init(){
+        super.init();
+    }
+    
+    func createWavFile(using rawData: Data) throws -> URL {
         var x : URL? = nil;
         do {
             //Prepare Wav file header
@@ -43,7 +49,7 @@ class ARFileManager {
             //Prepare Final Wav File Data
             let waveFileData = waveHeaderFormate + rawData
             //Store Wav file in document directory.
-            let url = try storeMusicFile(data: waveFileData);
+            let url = try storeMusicFile(data: waveFileData); //@TODO: Sending raw data without header
             x = url;
             print("[ARFileManager] createWavFile generated: " + url.absoluteString);    
             } catch let error {
@@ -53,9 +59,10 @@ class ARFileManager {
             throw RuntimeError("[ARFileManager] Created WAV file URL was nil. ");
         }
         return x!;
-       }
+    }
 
-       private func createWaveHeader(data: Data) -> NSData {
+    private func createWaveHeader(data: Data) -> NSData {
+        print("Appending headers to Raw Data..");
             let chunkSize:Int32 = 36 + Int32(data.count)
             let subChunkSize:Int32 = 16
             let format:Int16 = 1
@@ -88,9 +95,9 @@ class ARFileManager {
             header.append(intToByteArray(dataSize), length: 4)
 
             return header
-       }
+    }
 
-      private func intToByteArray(_ i: Int32) -> [UInt8] {
+    private func intToByteArray(_ i: Int32) -> [UInt8] {
             return [
               //little endian
               UInt8(truncatingIfNeeded: (i      ) & 0xff),
@@ -98,17 +105,17 @@ class ARFileManager {
               UInt8(truncatingIfNeeded: (i >> 16) & 0xff),
               UInt8(truncatingIfNeeded: (i >> 24) & 0xff)
              ]
-       }
+    }
 
-       private func shortToByteArray(_ i: Int16) -> [UInt8] {
+    private func shortToByteArray(_ i: Int16) -> [UInt8] {
               return [
                   //little endian
                   UInt8(truncatingIfNeeded: (i      ) & 0xff),
                   UInt8(truncatingIfNeeded: (i >>  8) & 0xff)
               ]
-        }
+    }
 
-       func storeMusicFile(data: Data) throws -> URL {
+    func storeMusicFile(data: Data) throws -> URL {
 
         let fileName = "elementa-note-" + Int.random(in: 1..<1000).description + ".wav";
         //let fileName = "initial.wav";
@@ -116,7 +123,7 @@ class ARFileManager {
             debugPrint("Error: Failed to fetch documentDirectoryURL")
             throw RuntimeError("[ARFileManager] FailedtoFetchDocumentURL");
         }
-        do {
+    do {
             
             let doc = self.documentDirectoryURL!.path;
             let absolutePath = URL(string: doc)?.appendingPathComponent(fileName);
@@ -124,7 +131,7 @@ class ARFileManager {
             let group = DispatchGroup();
             group.enter();
             DispatchQueue.global(qos: .background).sync { //change to sync?
-                debugPrint("[Thread: " + Thread.current.debugDescription + "Writing Buffer to File Path: \(filePath3.path)")
+                debugPrint("[Thread: " + Thread.current.debugDescription + "Writing Raw Data to: \(filePath3.path)")
                 try! data.write(to: filePath3, options: .atomicWrite);
                 if(self.fileManager.fileExists(atPath: filePath3.path)) {
                     print("[ARFileManager] File written successfully.")
@@ -138,11 +145,92 @@ class ARFileManager {
             print("[ARFileManager]  notify: " + self.filePath2!.absoluteString);
             return filePath2!
             
-        } catch let error {
+    } catch let error {
             print("[ARFileManager]" + error.localizedDescription);
             notifyClient(toast: "FILE WRITE ERROR");
             throw RuntimeError("[ARFileManager] Error whilst saving audio: " + error.localizedDescription);
         } //Save file's path respected to document directory
         
     }
+    func audioRecorderDidFinishRecording(_ recorder: AVAudioRecorder, successfully flag: Bool) {
+        print("Reading Raw Data that was recorded..");
+        var rawData : Data = try! Data(contentsOf: recorder.url);
+        
+        var newURL : URL = try! storeMusicFile(data: rawData);
+        NotificationCenter.default.post(name: .audioPathNotification, object: nil, userInfo: ["audioPath":newURL]);
+        //print("Deleting Raw Data..");
+       // DispatchQueue.global(qos: .background).async {
+       //     try! self.cleanUp(recorder);
+      //  }
+    }
+    private func cleanUp(_ recorder: AVAudioRecorder) throws -> Void {
+        do {
+        try fileManager.removeItem(at: recorder.url);
+        } catch let error {
+            throw RuntimeError(error.localizedDescription);
+        }
+    }
+    func audioRecorderEncodeErrorDidOccur(_ recorder: AVAudioRecorder, error: Error?) {
+        print("Error during Note Recording: " + error!.localizedDescription);
+    }
+    public func recordNote(){
+
+            let AudioFileName = documentDirectoryURL!.appendingPathComponent("rawData.wav");
+            var silenceWindow = Float();
+            var lowPassResults: Double = 0.0;
+            //Recorder Settings used
+            let settings: [String: Any] = [
+                AVFormatIDKey: Int(kAudioFormatLinearPCM),
+                AVSampleRateKey: 16000,
+                AVNumberOfChannelsKey: 1,
+                AVLinearPCMBitDepthKey: 16,
+                AVEncoderAudioQualityKey: AVAudioQuality.high.rawValue,
+                AVLinearPCMIsBigEndianKey: false,
+                AVLinearPCMIsFloatKey: false,
+            ];
+            do {
+                //Start Recording With Audio File name
+                let recorder = try AVAudioRecorder(url: AudioFileName, settings: settings)
+                recorder.delegate = self
+                recorder.prepareToRecord()
+                recorder.record()
+
+                //Tracking Metering values here only
+                schedule = Timer.scheduledTimer(withTimeInterval: 0.10, repeats: true, block: { (timer: Timer) in
+                    recorder.updateMeters()
+                    var recorderApc0 = recorder.averagePower(forChannel: 0);
+                    var recorderPeak0 = recorder.peakPower(forChannel: 0);
+                    let ALPHA: Double = 0.05
+                    
+                    let peakPowerForChannel = pow(Double(10), 0.05 * Double(recorderPeak0))
+
+    //                    static var lowPassResults: Double = 0.0
+                        lowPassResults = ALPHA * peakPowerForChannel + (1.0 - ALPHA) * lowPassResults
+
+                    if(lowPassResults > 0.1){
+                            print("Mic activity detected")
+                            //Do what you wanted to do here
+                            //if blow is detected update silence value as zero
+                            silenceWindow = 0.0
+                        }
+                        else
+                        {
+                            silenceWindow += 0.1
+                            if silenceWindow > 5.0 {
+                                silenceWindow = 0.0
+                                print("Silence detected. Stop Recording..");
+                                //Stop Audio recording
+                                recorder.stop()
+                                self.schedule.invalidate();
+                                self.schedule = Timer();
+                            }
+                        }
+                })
+
+            } catch {
+                //Finish Recording with a Error
+                print("Error during Recording: \(error.localizedDescription)")
+            }
+
+        }
  }
