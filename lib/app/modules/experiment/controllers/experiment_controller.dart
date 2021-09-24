@@ -221,7 +221,7 @@ class ExperimentController extends GetxController {
   /*============== MAKE A STEP NOTE ================*/
   Future<String> _performMakeAStepNote() async {
     if (selectedStep < 0) {
-      return ("You can't make a step note until you start the protocol.");
+      return "You can't make a step note until you start the protocol.";
     }
     wasStepNote = true;
     return "What is your step note?";
@@ -270,12 +270,11 @@ class ExperimentController extends GetxController {
   /*======= NAVIGATE TO PREVIOUS STEP IN PROTOCOL =============*/
   Future<String> _performPreviousStep() async {
     var returnVal = "";
-    selectedStep--;
-    update();
-    if (selectedStep < -1) {
-      selectedStep = -1;
+    if (selectedStep <= 0) {
       returnVal = "There are no steps before this one.";
     } else {
+      selectedStep--;
+      update();
       returnVal = protocols[selectedStep].description.toString();
     }
     return returnVal;
