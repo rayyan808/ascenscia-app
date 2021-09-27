@@ -110,10 +110,9 @@ GeneratedPluginRegistrant.register(with: self)
             togglePipeline(false);
             return;
         case "startSpokestack":
-            print("[AppDelegate] Pausing Spokestack not available on iOS.");
+            wakewordRecognizer?.recognizeOnceAsync(wakewordActivated, keywordModel: wakewordModel);
             break;
         case "closeSpokestack":
-            print("[AppDelegate] Resuming Spokestack not available on iOS.");
             break;
         case "TTS":
             print("[AppDelegate] TTS called from Flutter");
@@ -126,11 +125,13 @@ GeneratedPluginRegistrant.register(with: self)
         }
         
     }
+    
     /*==================== WAKEWORD HANDLER   ================================*/
     private func wakewordActivated(wakewordResult: SPXKeywordRecognitionResult) -> Void {
         print("Wakeword Activated.");
         speakText(inputText: "How can I help?");
     }
+    
     private func startWakeword() throws -> Void {
         do {
             print("Listening for Wakeword..");
@@ -139,6 +140,7 @@ GeneratedPluginRegistrant.register(with: self)
             throw RuntimeError(error.localizedDescription);
         }
     }
+    
     /*============================== WAV-TO-TEXT ============================*/
     /* Azure ASR Function */
     private func getTextFromWav(audioPath: URL) -> Void {
@@ -155,16 +157,13 @@ GeneratedPluginRegistrant.register(with: self)
         {
             print("[AzureManager:getText] Runtime Error: " + error.localizedDescription);
         }
-            
-        //Thread_Group_Note.leave
-        //});
     }
     /* Callback function from WAV Azure ASR
      * Notifies all observers of Note Transcript Completion.*/
     private func handleNoteASRResult(result: SPXSpeechRecognitionResult) -> Void {
         guard let transcript = result.text else { print("Error during Note Transcription."); return}
         print("[AppDelegate (Thread: " + Thread.current.description + "] Note Transcription recieved: " + transcript.description);
-        print("Debug for confidence: transcript.propertyListFromStringsFileFormat().description";
+        print("Debug for confidence:" + transcript.propertyListFromStringsFileFormat().description);
         DispatchQueue.main.async {
             activityChannel?.invokeMethod("getNoteText", arguments: transcript.description);
             self.process+=1;
@@ -341,6 +340,7 @@ GeneratedPluginRegistrant.register(with: self)
             getTextFromWav(audioPath: audioPath);
         }
     }
+    
     /* Check if both assets have been sent to flutter, and call finalization "FinishNote" */
     func checkProcess() -> Void {
         if(process == 2){
@@ -357,6 +357,7 @@ GeneratedPluginRegistrant.register(with: self)
             }
         }
     }
+    
     func permissionsCheck() -> Void {
         // Request permission to record.
         AVAudioSession.sharedInstance().requestRecordPermission { granted in
@@ -372,11 +373,13 @@ GeneratedPluginRegistrant.register(with: self)
         }
         AVCaptureDevice.requestAccess(for: .audio, completionHandler: handleReq)
     }
+    
     private func playAudio(_ audioPlayer: AVAudioPlayer){
         audioPlayer.play();
         print("[AudioManager (Thread: " + Thread.current.description + "] Playing Beep.. ");
         
     }
+    
     func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
         print("Beep finished.");
         if(playBleep == -1) {
@@ -393,9 +396,11 @@ GeneratedPluginRegistrant.register(with: self)
                 }
         }
     }
+    
     public func audioPlayerDecodeErrorDidOccur(_ player: AVAudioPlayer, error: Error?) {
         print("[AudioManager] Encountered error during decoding: " + error!.localizedDescription);
     }
+    
     func handleReq(bool: Bool) -> Void {
         if(!bool){
             notifyClient(toast: "Cannot operate without permissions.")
