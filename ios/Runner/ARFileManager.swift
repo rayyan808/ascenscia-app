@@ -118,50 +118,43 @@ class NoteManager : NSObject, AVAudioRecorderDelegate {
     func storeMusicFile(data: Data) throws -> URL {
 
         let fileName = "elementa-note-" + Int.random(in: 1..<1000).description + ".wav";
-        //let fileName = "initial.wav";
         guard documentDirectoryURL != nil else {
             debugPrint("Error: Failed to fetch documentDirectoryURL")
             throw RuntimeError("[ARFileManager] FailedtoFetchDocumentURL");
         }
-    do {
             
-            let doc = self.documentDirectoryURL!.path;
-            let absolutePath = URL(string: doc)?.appendingPathComponent(fileName);
-            let filePath3 = URL(fileURLWithPath: absolutePath!.absoluteString);
-            let group = DispatchGroup();
-            group.enter();
-            DispatchQueue.global(qos: .background).sync { //change to sync?
-                debugPrint("[Thread: " + Thread.current.debugDescription + "Writing Raw Data to: \(filePath3.path)")
-                try! data.write(to: filePath3, options: .atomicWrite);
-                if(self.fileManager.fileExists(atPath: filePath3.path)) {
-                    print("[ARFileManager] File written successfully.")
-                } else {
-                    print("[ARFileManager] File does not exist after writing.")
-                }
-                group.leave();
+        let doc = self.documentDirectoryURL!.path;
+        let absolutePath = URL(string: doc)?.appendingPathComponent(fileName);
+        let filePath3 = URL(fileURLWithPath: absolutePath!.absoluteString);
+        let group = DispatchGroup();
+        group.enter();
+        DispatchQueue.global(qos: .background).sync { //change to sync?
+            debugPrint("[Thread: " + Thread.current.debugDescription + "Writing Raw Data to: \(filePath3.path)")
+            try! data.write(to: filePath3, options: .atomicWrite);
+            if(self.fileManager.fileExists(atPath: filePath3.path)) {
+                print("[ARFileManager] File written successfully.")
+            } else {
+                print("[ARFileManager] File does not exist after writing.")
             }
-            group.wait();
-            self.filePath2 = filePath3;
-            print("[ARFileManager]  notify: " + self.filePath2!.absoluteString);
-            return filePath2!
-            
-    } catch let error {
-            print("[ARFileManager]" + error.localizedDescription);
-            notifyClient(toast: "FILE WRITE ERROR");
-            throw RuntimeError("[ARFileManager] Error whilst saving audio: " + error.localizedDescription);
-        } //Save file's path respected to document directory
+            group.leave();
+        }
+        group.wait();
+        self.filePath2 = filePath3;
+        print("[ARFileManager]  notify: " + self.filePath2!.absoluteString);
+        return filePath2!
         
     }
+    
     func audioRecorderDidFinishRecording(_ recorder: AVAudioRecorder, successfully flag: Bool) {
         print("Reading Raw Data that was recorded..");
-        var rawData : Data = try! Data(contentsOf: recorder.url);
+        let rawData : Data = try! Data(contentsOf: recorder.url);
         
-        var newURL : URL = try! storeMusicFile(data: rawData);
+        let newURL : URL = try! storeMusicFile(data: rawData);
         NotificationCenter.default.post(name: .audioPathNotification, object: nil, userInfo: ["audioPath":newURL]);
-        //print("Deleting Raw Data..");
-       // DispatchQueue.global(qos: .background).async {
-       //     try! self.cleanUp(recorder);
-      //  }
+        /*print("Deleting Raw Data..");
+         DispatchQueue.global(qos: .background).async {
+            try! self.cleanUp(recorder);
+         }*/
     }
     private func cleanUp(_ recorder: AVAudioRecorder) throws -> Void {
         do {
@@ -191,6 +184,7 @@ class NoteManager : NSObject, AVAudioRecorderDelegate {
             do {
                 //Start Recording With Audio File name
                 let recorder = try AVAudioRecorder(url: AudioFileName, settings: settings)
+                recorder.isMeteringEnabled = true;
                 recorder.delegate = self
                 recorder.prepareToRecord()
                 recorder.record()
@@ -198,8 +192,8 @@ class NoteManager : NSObject, AVAudioRecorderDelegate {
                 //Tracking Metering values here only
                 schedule = Timer.scheduledTimer(withTimeInterval: 0.10, repeats: true, block: { (timer: Timer) in
                     recorder.updateMeters()
-                    var recorderApc0 = recorder.averagePower(forChannel: 0);
-                    var recorderPeak0 = recorder.peakPower(forChannel: 0);
+                    //let recorderApc0 = recorder.averagePower(forChannel: 0);
+                    let recorderPeak0 = recorder.peakPower(forChannel: 0);
                     let ALPHA: Double = 0.05
                     
                     let peakPowerForChannel = pow(Double(10), 0.05 * Double(recorderPeak0))
