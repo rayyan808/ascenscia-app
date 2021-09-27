@@ -11,7 +11,6 @@ import MicrosoftCognitiveServicesSpeech
     private var synthesizer: SPXSpeechSynthesizer? = nil;
     private var noteRecognizer: SPXSpeechRecognizer? = nil;
     private var intentRecognizer: SPXIntentRecognizer? = nil;
-    private var asrRecognizer: SPXSpeechRecognizer? = nil;
     private var wakewordRecognizer: SPXKeywordRecognizer? = nil;
     private var speechConfig : SPXSpeechConfiguration?;
     private var audioConfiguration: SPXAudioConfiguration? = nil;
@@ -37,27 +36,27 @@ import MicrosoftCognitiveServicesSpeech
             let neg = URL(fileURLWithPath:Bundle.main.path(forResource: "negative-beep", ofType: "wav")!);
             positiveBeep = try AVAudioPlayer(contentsOf: pos);
             positiveBeep?.delegate = self;
+            positiveBeep?.enableRate = true;
+            positiveBeep?.rate = 2.0;
+            positiveBeep?.prepareToPlay();
             negativeBeep = try AVAudioPlayer(contentsOf: neg);
             negativeBeep?.delegate = self;
-            positiveBeep?.prepareToPlay();
+            negativeBeep?.enableRate = true;
+            negativeBeep?.rate = 2.0;
             negativeBeep?.prepareToPlay();
             noteManager = NoteManager();
-            let model = try URL(fileURLWithPath:Bundle.main.path(forResource: "keyword", ofType: "table")!);
+            let model = URL(fileURLWithPath:Bundle.main.path(forResource: "keyword", ofType: "table")!);
             wakewordModel = try SPXKeywordRecognitionModel(fromFile: model.path);
-            try  speechConfig = try SPXSpeechConfiguration.init(subscription: "8a490f415de745bd86b0ba8edb8b1e6e", region: "westeurope");
+            speechConfig = try SPXSpeechConfiguration.init(subscription: "8a490f415de745bd86b0ba8edb8b1e6e", region: "westeurope");
             //speechConfig?.enableAudioLogging();
             //speechConfig?.endpointId = "abfa373528fe4205aaf3e60e8b1f8d16";
             speechConfig!.speechRecognitionLanguage = "en-US";
-            audioConfiguration = try SPXAudioConfiguration(microphone: nil);
-            ///TTS
-            ///ASR
-            asrRecognizer = try SPXSpeechRecognizer(speechConfig!);
-            //@TODO: We may not need ASR recognizer as IntentRecognizer returns text
+            audioConfiguration = SPXAudioConfiguration(microphone: nil);
             ///Wakeword
             wakewordRecognizer = try SPXKeywordRecognizer(audioConfiguration!);
             ///NLU
             intentRecognizer = try SPXIntentRecognizer(speechConfiguration: speechConfig!, audioConfiguration: audioConfiguration!);
-            let intentModel = try! SPXLanguageUnderstandingModel.init(appId: "abfa373528fe4205aaf3e60e8b1f8d16");
+            let intentModel = SPXLanguageUnderstandingModel.init(appId: "abfa373528fe4205aaf3e60e8b1f8d16");
             intentRecognizer!.addIntent("invokeProtocol", from: intentModel!);
             intentRecognizer!.addIntent(fromPhrase: "Make a note", mappingToId: "MakeANote");
             intentRecognizer!.addIntent(fromPhrase: "Make a step note", mappingToId: "MakeAStepNote");
@@ -72,6 +71,18 @@ import MicrosoftCognitiveServicesSpeech
         NotificationCenter.default.addObserver(self, selector: #selector(observeNoteAudio(_:)), name: .audioPathNotification, object: nil);
         /*============ OBSERVER INI ===========*/
         
+    }
+    private func releaseAzure() throws -> Void {
+        do {
+            try wakewordRecognizer?.stopRecognitionAsync( {(bool: Bool,err: Error?) -> Void in
+                if(!bool){
+                    print("Error during release of Wakeword Recognizer: " + err!.localizedDescription);
+                }
+            });
+        try intentRecognizer?.stopContinuousRecognition();
+        } catch let error {
+            throw RuntimeError("Error during release of Azure resources..: " + error.localizedDescription);
+        }
     }
     
     /* ON CREATION */
@@ -103,16 +114,12 @@ GeneratedPluginRegistrant.register(with: self)
         switch call.method {
         case "iniSpokestack":
             togglePipeline(true);
-            print("iniSpokestack");
             break;
-        case "shutdownSpokestack":
-            print("[AppDelegate] Closing Spokestack.");
-            togglePipeline(false);
-            return;
         case "startSpokestack":
-            wakewordRecognizer?.recognizeOnceAsync(wakewordActivated, keywordModel: wakewordModel);
+            togglePipeline(true);
             break;
         case "closeSpokestack":
+            try! releaseAzure();
             break;
         case "TTS":
             print("[AppDelegate] TTS called from Flutter");
@@ -161,32 +168,45 @@ GeneratedPluginRegistrant.register(with: self)
     /* Callback function from WAV Azure ASR
      * Notifies all observers of Note Transcript Completion.*/
     private func handleNoteASRResult(result: SPXSpeechRecognitionResult) -> Void {
-        guard let transcript = result.text else { print("Error during Note Transcription."); return}
-        print("[AppDelegate (Thread: " + Thread.current.description + "] Note Transcription recieved: " + transcript.description);
-        print("Debug for confidence:" + transcript.propertyListFromStringsFileFormat().description);
-        DispatchQueue.main.async {
-            activityChannel?.invokeMethod("getNoteText", arguments: transcript.description);
-            self.process+=1;
-            self.checkProcess();
+        if result.reason == SPXResultReason.canceled
+        {
+            let cancellationDetails = try! SPXCancellationDetails.init(fromCanceledRecognitionResult: result);
+            print("Note ASR cancelled, details: \(cancellationDetails.errorDetails!) ");
+            return;
+        }
+        if let x = result.text as? String{
+            print("[AppDelegate (Thread: " + Thread.current.description + "] Note Transcription recieved: " + x);
+            //let obj = result.text?.propertyListFromStringsFileFormat();
+            //print("Debug for confidence: \n");
+            //print(String(data: try! JSONSerialization.data(withJSONObject: obj, options: .prettyPrinted), encoding: .utf8 )!);
+            DispatchQueue.main.async {
+                activityChannel?.invokeMethod("getNoteText", arguments: x);
+                self.process+=1;
+                self.checkProcess();
+            }
+        } else {
+            notifyClient(toast: "Error during transcription.");
+            print("Error during Note Transcription: Recieved nil text from Azure ASR Services.");
         }
     }
     /*====================== MICROPHONE-TO-TEXT ========================*/
-    /* Directly recognize text from user (Useful for data mining and custom keyword/intent generation) */
+    /* Directly recognize text from user (Useful for data mining and custom keyword/intent generation)
     private func getTextFromMicrophone() -> Void {
         
         do {
-            _ = try asrRecognizer?.recognizeOnceAsync(handleASRResult)
+            //@TODO: Seperate to another recognizer if we ever need to use this func
+            _ = try intentRecognizer?.recognizeOnceAsync(handleASRResult)
         }
         catch
         {
             print("[AzureManager:getText] Runtime Error: " + error.localizedDescription);
         }
-    }
+    }*/
     /* Callback function for Azure MICROPHONE ASR
      * Notifies all observers of Note Transcript Completion.*/
     private func handleASRResult(result: SPXSpeechRecognitionResult) -> Void {
         guard let transcript = result.text else { print("Error during Microphone ASR Result handling"); return}
-        print("[AppDelegate (Thread: " + Thread.current.description + "] Handling Note Text from Azure ASR: " + transcript.description);
+        print("[AppDelegate (Thread: " + Thread.current.description + "] Recieved Microphone text from ASR Recognizer: " + transcript.description);
     }
     /*============================== TEXT-TO-SPEECH ===========================*/
     func speakText(inputText: String) {
@@ -228,7 +248,7 @@ GeneratedPluginRegistrant.register(with: self)
     }
     /*==================== INTENT RECOGNITION ===============================*/
     func handleIntentRecognized(result: SPXIntentRecognitionResult){
-        var intentID : String? = result.intentId;
+        let intentID : String? = result.intentId;
         print("Intent Recognized: " + intentID! + "total text: " + result.text!);
         switch intentID! {
         case "invokeProtocol":
@@ -316,7 +336,7 @@ GeneratedPluginRegistrant.register(with: self)
     @objc
     private func togglePipeline(_ pipelineToggle: Bool) -> Void {
         if(pipelineToggle){
-            print("Starting Wakeword Recognizer");
+            print("Listening Wakeword Recognizer");
             try! wakewordRecognizer?.recognizeOnceAsync(wakewordActivated, keywordModel: wakewordModel!);
         } else {
             print("FLOW ERROR: Tried to Toggle False on pipeline...");
@@ -375,6 +395,7 @@ GeneratedPluginRegistrant.register(with: self)
     }
     
     private func playAudio(_ audioPlayer: AVAudioPlayer){
+        
         audioPlayer.play();
         print("[AudioManager (Thread: " + Thread.current.description + "] Playing Beep.. ");
         
