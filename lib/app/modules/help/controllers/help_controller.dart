@@ -1,3 +1,5 @@
+
+import 'package:elementa/app/modules/help/views/components/feedback_dialog.dart';
 import 'package:get/get.dart';
 
 class HelpController extends GetxController {
@@ -11,6 +13,12 @@ class HelpController extends GetxController {
   void onReady() {
     super.onReady();
   }
+
+  Future<void> getFeedback() async {
+    await Get.dialog(FeedbackDialog());
+    Get.back();
+  }
+
 
   @override
   void onClose() {}
