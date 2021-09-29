@@ -23,6 +23,7 @@
  * http://soundfile.sapp.org/doc/WaveFormat/
  */
 package com.elementa.elementa
+/*
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
@@ -61,6 +62,7 @@ public class RecordWaveTask {
         val wavFile = File(ctx?.getExternalFilesDir(null)?.getAbsolutePath() + "recording_" + (System.currentTimeMillis() / 1000).toString() + ".wav")
         Log.i(logTag, wavFile.getAbsolutePath())
         return convert(wavFile, buffer, bufferSize )
+
     }
 
 constructor(ctx: Context){
@@ -249,3 +251,4 @@ constructor(ctx: Context){
             }
         }
 
+*/
