@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../controllers/help_controller.dart';
+import 'components/feedback_dialog.dart';
 
 class HelpView extends GetView<HelpController> {
   @override
@@ -26,7 +27,7 @@ class HelpView extends GetView<HelpController> {
         ), actions: [],
       ),
       body: GetBuilder<HelpController>(
-        builder: (_) => Container(
+        builder: (helpController) => Container(
           padding: EdgeInsets.fromLTRB(40, 0, 40, 0),
           width: double.infinity,
           height: double.infinity,
@@ -161,7 +162,20 @@ class HelpView extends GetView<HelpController> {
                           style: TextStyle(
                               color: UiConstants.informationTextColor,
                               fontSize: 18)),
-                    ]))
+                    ])),
+                SizedBox(
+                  height: 120,
+                ),
+                ElevatedButton(
+                  onPressed: () => {helpController.getFeedback()},
+                  style: ElevatedButton.styleFrom(
+                    primary: UiConstants.primaryColor,
+                  ),
+                  child: Text(
+                    "Feedback".toUpperCase(),
+                    style: Theme.of(context).textTheme.button,
+                  ),
+                ),
               ],
             ),
           ),
