@@ -120,45 +120,54 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         /*============ MAIN INITILIAZATION ===============*/
+        print("Configuring Azure Subcription..");
         speechConfig = SpeechConfig.fromSubscription("8a490f415de745bd86b0ba8edb8b1e6e", "westeurope")
-
+        print("Configuring Audio Configuration..");
         audioConfiguration = AudioConfig.fromDefaultMicrophoneInput();
-
+        print("Loading Assets..");
         positiveBeep = copyAssetToCacheAndGetFilePath("positive-beep.wav");
         negativeBeep = copyAssetToCacheAndGetFilePath("negative-beep.wav");
+        print("Setting up ExoPlayer Handler..");
         exoPlayerHandler = ExoPlayerHandler(this)
-
+        print("Copying Wakeword Table to Cache Dir..");
         wakewordModel = KeywordRecognitionModel.fromFile(copyAssetToCacheAndGetFilePath("keyword.table"));
+        print("Initializing the wWakeword Recognizer..");
         wakewordRecognizer = KeywordRecognizer(audioConfiguration);
+        print("Attaching Recognition Event Listener to Wakeword Recognizer..");
+
         wakewordRecognizer!!.recognized.addEventListener { s, e -> this.wakewordActivated(); }
+        print("Initializing the Speech Synthesizer..");
         synthesizer = SpeechSynthesizer(speechConfig)
+        print("Attaching Completion Event Listener to Synthesizer..");
         synthesizer!!.SynthesisCompleted.addEventListener { s, e -> synthesisCompletedEventHandler(s,e); }
+        print("Initializing Intent Recognizer..");
         intentRecognizer = IntentRecognizer(speechConfig, audioConfiguration);
+        print("Attaching Recognition Event Listener to Intent Recognizer..");
         intentRecognizer!!.recognized.addEventListener { s, e -> handleIntentRecognized(s, e) }
-        /*  intentRecognizer!!.addIntent("Begin Protocol", "invokeProtocol");
+        intentRecognizer!!.addIntent("Begin Protocol", "invokeProtocol");
           intentRecognizer!!.addIntent("Make a note","MakeANote");
           intentRecognizer!!.addIntent("Make a step note", "MakeAStepNote");
           intentRecognizer!!.addIntent("Start Protocol",  "invokeProtocol");
           intentRecognizer!!.addIntent("Next",  "next");
           intentRecognizer!!.addIntent("Previous",  "previous");
-          intentRecognizer!!.addIntent("Jump", "jump");*/
+          intentRecognizer!!.addIntent("Jump", "jump");
         print("Loading Language Understanding Model...");
         val intentModel = LanguageUnderstandingModel.fromAppId("abfa373528fe4205aaf3e60e8b1f8d16");
         print("Rebasing Intents..");
-        intentRecognizer!!.addAllIntents(intentModel) //@OTOD: Which intent model to use? AppID or model table?
+        //intentRecognizer!!.addAllIntents(intentModel) //@OTOD: Which intent model to use? AppID or model table?
         checkAllPermissions()
         startObservers()
     }
 
     /*==================================  WAKEWORD HANDLER   ======================================*/
     private fun releaseAzure() {
-        try {
+    /*    try {
             // wakewordRecognizer?.canceled?.addEventListener(wakewordActivated)
             wakewordRecognizer?.stopRecognitionAsync()
             intentRecognizer?.stopContinuousRecognitionAsync();
         } catch (error: Error) {
             Log.i(logTag, "Error during release of Azure resources..: " + error.localizedMessage!!)
-        }
+        }*/
     }
     /*==================== WAKEWORD HANDLER   ================================*/
 
@@ -171,7 +180,7 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks {
             print("Listening for Wakeword..")
             wakewordRecognizer!!.recognizeOnceAsync(wakewordModel!!);
         } catch (error: Error) {
-            Log.i(logTag, error.message!!);
+            Log.i(logTag, "Error during startWakeword: ${error.localizedMessage}");
         }
     }
 
@@ -412,15 +421,17 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks {
             }
         }); //End of UI Thread
     } //End of Classify
-
+    var pipelineState = false;
     /*==================== OBSERVER PATTERN   ================================*/
     /* Recieve notifications when system wishes to pause*/
     private fun togglePipeline(pipelineToggle: Boolean) {
-        if (pipelineToggle) {
-            print("Listening Wakeword Recognizer");
-            startWakeword();
-        } else {
-            print("FLOW ERROR: Tried to Toggle False on pipeline...");
+        if(pipelineToggle != pipelineState ) {
+            if (pipelineToggle) {
+                print("Listening Wakeword Recognizer");
+                startWakeword();
+            } else {
+                print("FLOW ERROR: Tried to Toggle False on pipeline...");
+            }
         }
     }
     /*===================== OBSERVER PATTERNS ===========================*/
