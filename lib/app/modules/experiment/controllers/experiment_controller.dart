@@ -56,7 +56,6 @@ class ExperimentController extends GetxController {
 
   @override
   void onClose() {
-    activityChannel.invokeMethod("shutdownSpokestack");
     spokestackState = false;
     notesServiceStream.cancel();
     super.onClose();
@@ -171,6 +170,7 @@ class ExperimentController extends GetxController {
 
   Future<void> willExitExperiment() async {
     activityChannel.invokeMethod("closeSpokestack", null);
+    //@TODO: Replace closeSpokestack with releaseAzure
     print("Spokestack closed.");
     if (protocolHaveStarted()) {
       //@TODO: Refactor this shit
