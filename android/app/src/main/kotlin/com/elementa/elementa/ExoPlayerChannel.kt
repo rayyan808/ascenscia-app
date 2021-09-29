@@ -3,20 +3,18 @@ import android.content.Context
 import android.net.Uri
 import android.os.Bundle
 import android.util.Log
+import androidx.lifecycle.MutableLiveData
 import com.google.android.exoplayer2.*
 import com.google.android.exoplayer2.source.MediaSource
 import com.google.android.exoplayer2.source.ProgressiveMediaSource
 import com.google.android.exoplayer2.upstream.DefaultDataSourceFactory
 import com.google.android.exoplayer2.util.Util
-public class ExoPlayerHandler(context: Context) : Player.EventListener {
+import com.microsoft.cognitiveservices.speech.intent.IntentRecognizer
+class ExoPlayerHandler(private var context: Context) : Player.EventListener {
     private var exoPlayer: SimpleExoPlayer? = null;
-    private lateinit var context: Context;
-    private var currentWindow = 0
     private var playbackPosition: Long = 0
-
     /*===============  INI AND DE-INI =========================*/
     init {
-        this.context = context;
         initializeExoPlayer();
     }
 
@@ -37,7 +35,7 @@ public class ExoPlayerHandler(context: Context) : Player.EventListener {
         }
     }
     /*==================== PLAYBACK FUNCTIONS ===================*/
-    public fun playFile(url: String){
+    fun playFile(url: String){
         exoPlayer?.let {
             it.stop()
             it.seekTo(0L)
@@ -62,8 +60,10 @@ public class ExoPlayerHandler(context: Context) : Player.EventListener {
 
         when(playbackState) {
             Player.STATE_READY -> print("[EXOPLAYER] Ready for Playback. ");
-            Player.STATE_ENDED -> print("[EXOPLAYER] Playback ended.");
-            Player.STATE_BUFFERING -> print("[EXOPLAYER] Buffering... ");
+            Player.STATE_ENDED -> { print("[EXOPLAYER] Playback finished."); }
+            Player.STATE_BUFFERING -> { print("[EXOPLAYER] Buffering... "); }
         }
+        exoPlayer_PlaybackState.postValue(playbackState);
     }
+
 }
