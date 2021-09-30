@@ -74,15 +74,18 @@ import MicrosoftCognitiveServicesSpeech
         
     }
     private func releaseAzure() throws -> Void {
-        do {
-            try wakewordRecognizer?.stopRecognitionAsync( {(bool: Bool,err: Error?) -> Void in
-                if(!bool){
-                    print("Error during release of Wakeword Recognizer: " + err!.localizedDescription);
-                }
-            });
-        try intentRecognizer?.stopContinuousRecognition();
-        } catch let error {
-            throw RuntimeError("Error during release of Azure resources..: " + error.localizedDescription);
+        if(listeningForWakeword == true){
+            do {
+                try wakewordRecognizer?.stopRecognitionAsync( {(bool: Bool,err: Error?) -> Void in
+                    if(!bool){
+                        print("Error during release of Wakeword Recognizer: " + err!.localizedDescription);
+                    } else {
+                        self.listeningForWakeword = false;
+                    }
+                });
+            } catch let error {
+                throw RuntimeError("Error during release of Azure resources..: " + error.localizedDescription);
+            }
         }
     }
     
