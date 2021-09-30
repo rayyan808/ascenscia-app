@@ -17,6 +17,7 @@ import MicrosoftCognitiveServicesSpeech
     private var wakewordModel: SPXKeywordRecognitionModel? = nil;
     /*=============== ELEMENTA =======================*/
     private var noteManager: NoteManager? = nil;
+    private var listeningForWakeword = false;
     private var noteQuery = false;
     private var makingNote = false;
     private var process = 0;
@@ -136,15 +137,21 @@ GeneratedPluginRegistrant.register(with: self)
     /*==================== WAKEWORD HANDLER   ================================*/
     private func wakewordActivated(wakewordResult: SPXKeywordRecognitionResult) -> Void {
         print("Wakeword Activated.");
+        listeningForWakeword = false;
         speakText(inputText: "How can I help?");
     }
     
     private func startWakeword() throws -> Void {
-        do {
-            print("Listening for Wakeword..");
-            try wakewordRecognizer!.recognizeOnceAsync(wakewordActivated, keywordModel: wakewordModel!)
-        } catch let error {
-            throw RuntimeError(error.localizedDescription);
+        if(listeningForWakeword == false){
+            do {
+                print("Listening for Wakeword..");
+                listeningForWakeword = true;
+                try wakewordRecognizer!.recognizeOnceAsync(wakewordActivated, keywordModel: wakewordModel!)
+            } catch let error {
+                throw RuntimeError(error.localizedDescription);
+            }
+        } else {
+            print("Error: Tried to activate wakeword when already listening..");
         }
     }
     
@@ -336,8 +343,8 @@ GeneratedPluginRegistrant.register(with: self)
     @objc
     private func togglePipeline(_ pipelineToggle: Bool) -> Void {
         if(pipelineToggle){
-            print("Listening Wakeword Recognizer");
-            try! wakewordRecognizer?.recognizeOnceAsync(wakewordActivated, keywordModel: wakewordModel!);
+            print("Pipeline Toggled: turning on Wakeword Recognizer. currently listening: " + listeningForWakeword.description);
+            try! startWakeword();
         } else {
             print("FLOW ERROR: Tried to Toggle False on pipeline...");
         }
