@@ -57,13 +57,13 @@ import MicrosoftCognitiveServicesSpeech
             ///NLU
             intentRecognizer = try SPXIntentRecognizer(speechConfiguration: speechConfig!, audioConfiguration: audioConfiguration!);
             let intentModel = SPXLanguageUnderstandingModel.init(appId: "abfa373528fe4205aaf3e60e8b1f8d16");
-            intentRecognizer!.addIntent("invokeProtocol", from: intentModel!);
+            intentRecognizer!.addIntent(fromPhrase: "Introduce yourself", mappingToId: "invokeProtocol");
             intentRecognizer!.addIntent(fromPhrase: "Make a note", mappingToId: "MakeANote");
-            intentRecognizer!.addIntent(fromPhrase: "Make a step note", mappingToId: "MakeAStepNote");
-            intentRecognizer!.addIntent(fromPhrase: "Start Protocol", mappingToId: "invokeProtocol");
-            intentRecognizer!.addIntent(fromPhrase: "Next", mappingToId: "next");
-            intentRecognizer!.addIntent(fromPhrase: "Previous", mappingToId: "previous");
-            intentRecognizer!.addIntent(fromPhrase: "Jump", mappingToId: "jump");
+           // intentRecognizer!.addIntent(fromPhrase: "Make a step note", mappingToId: "MakeAStepNote");
+           // intentRecognizer!.addIntent(fromPhrase: "Start Protocol", mappingToId: "invokeProtocol");
+            //intentRecognizer!.addIntent(fromPhrase: "Next", mappingToId: "next");
+           // intentRecognizer!.addIntent(fromPhrase: "Previous", mappingToId: "previous");
+           // intentRecognizer!.addIntent(fromPhrase: "Jump", mappingToId: "jump");
         }catch {
             print("Error during MSConfig key-setup.");
         }
