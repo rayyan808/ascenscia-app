@@ -197,17 +197,20 @@ class ExperimentController extends GetxController {
   /* Experiment View toggles the selected experiment
   * Index 0 => Experiment
   * Index 1 => Notes */
-  void changeTab(int index) async {
+  Future<void> changeTab(int index) async {
     selectedIndex = index;
     update();
-    if (selectedIndex == 0 && spokestackState == false) {
-      notifyClient("Entering Speech Region");
+    print("Changetab called, selectedIndex: " + selectedIndex.toString());
+    if (selectedIndex == 0) {
+      print("Starting Protocol Tab System..");
       activityChannel.invokeMethod("startSpokestack", null);
+      notifyClient("Entering Speech Region");
       //@TODO: Add callback/result.succcess callbacks for confirmation + Throw
       spokestackState = true;
-    } else if (selectedIndex == 1 && spokestackState == true) {
-      notifyClient("Entering Non-Speech Region");
+    } else if (selectedIndex == 1) {
+      print("Ending Protocol Tab System..");
       activityChannel.invokeMethod("closeSpokestack", null);
+      notifyClient("Entering Non-Speech Region");
       //@TODO: Add callback/result.succcess callbacks for confirmation + Throw
       spokestackState = false;
     }
