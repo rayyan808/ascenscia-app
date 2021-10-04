@@ -22,7 +22,6 @@ environment:
 
 dependencies:
   sentry_flutter: ^6.0.0
-  audioplayers: ^0.19.1
   get: ^4.1.4
   flutter_swiper: ^1.1.6
   path_provider: ^2.0.1
