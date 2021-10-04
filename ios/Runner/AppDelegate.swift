@@ -251,11 +251,10 @@ GeneratedPluginRegistrant.register(with: self)
         }
         if let x = result.text as? String{
             print("[AppDelegate (Thread: " + Thread.current.description + "] Note Transcription recieved: " + x);
-            //let obj = result.text?.propertyListFromStringsFileFormat();
-            //print("Debug for confidence: \n");
-            //print(String(data: try! JSONSerialization.data(withJSONObject: obj, options: .prettyPrinted), encoding: .utf8 )!);
+            
             DispatchQueue.main.async {
                 activityChannel?.invokeMethod("getNoteText", arguments: x);
+                activityChannel?.invokeMethod("getConf", arguments: "iOS");
                 self.process+=1;
                 self.checkProcess();
             }
