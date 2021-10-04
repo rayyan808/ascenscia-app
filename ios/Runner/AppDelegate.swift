@@ -20,6 +20,7 @@ import MicrosoftCognitiveServicesSpeech
     private var listeningForWakeword = false;
     private var noteQuery = false;
     private var makingNote = false;
+    private var playingNote = false;
     private var process = 0;
     private var errorMessages = ["Sorry I didn't get that", "You can't make a step note until you start the protocol.","I can't recognize this number.","I can't find a step with this number","This experiment doesn't have a protocol","There are no steps before this one.","There are no steps after this one.",
                                  "Sorry I didn't get that"];
@@ -29,7 +30,7 @@ import MicrosoftCognitiveServicesSpeech
     /*=============== EARCON SOUNDS   ======================*/
     private lazy var positiveBeep: AVAudioPlayer? = nil;
     private lazy var negativeBeep: AVAudioPlayer? = nil;
-    
+    private lazy var notePlayer: AVAudioPlayer? = nil;
     override init() {
         super.init();
         do {
@@ -55,6 +56,7 @@ import MicrosoftCognitiveServicesSpeech
             audioConfiguration = SPXAudioConfiguration(microphone: nil);
             ///Wakeword
             wakewordRecognizer = try SPXKeywordRecognizer(audioConfiguration!);
+            wakewordRecognizer?.addCanceledEventHandler(wakewordCancelled)
             ///NLU
             intentRecognizer = try SPXIntentRecognizer(speechConfiguration: speechConfig!, audioConfiguration: audioConfiguration!);
             let intentModel = SPXLanguageUnderstandingModel.init(appId: "abfa373528fe4205aaf3e60e8b1f8d16");
@@ -75,12 +77,15 @@ import MicrosoftCognitiveServicesSpeech
     }
     private func releaseAzure() throws -> Void {
         if(listeningForWakeword == true){
+            listeningForWakeword = false;
+            print("Stopping Wakeword Recognizer..");
             do {
                 try wakewordRecognizer?.stopRecognitionAsync( {(bool: Bool,err: Error?) -> Void in
                     if(!bool){
                         print("Error during release of Wakeword Recognizer: " + err!.localizedDescription);
                     } else {
                         self.listeningForWakeword = false;
+                        print("Stopped listening to WakeWord Recognizer.");
                     }
                 });
             } catch let error {
@@ -99,7 +104,9 @@ import MicrosoftCognitiveServicesSpeech
     activityChannel = FlutterMethodChannel(name: "elementa.api/spokestack",
                                            binaryMessenger: controller.binaryMessenger);
     activityChannel?.setMethodCallHandler(activityHandler)
-    
+    playbackChannel = FlutterMethodChannel(name: "elementa.api/exoplayer",
+                                           binaryMessenger: controller.binaryMessenger);
+    playbackChannel?.setMethodCallHandler(playbackChannelHandler)
 GeneratedPluginRegistrant.register(with: self)
     let audioSession = AVAudioSession.sharedInstance()
         do {
@@ -123,7 +130,8 @@ GeneratedPluginRegistrant.register(with: self)
             togglePipeline(true);
             break;
         case "closeSpokestack":
-            try! releaseAzure();
+            print("Close Spokestack called..")
+            togglePipeline(false);
             break;
         case "TTS":
             print("[AppDelegate] TTS called from Flutter");
@@ -136,28 +144,85 @@ GeneratedPluginRegistrant.register(with: self)
         }
         
     }
-    
-    /*==================== WAKEWORD HANDLER   ================================*/
-    private func wakewordActivated(wakewordResult: SPXKeywordRecognitionResult) -> Void {
-        print("Wakeword Activated.");
-        listeningForWakeword = false;
-        speakText(inputText: "How can I help?");
-    }
-    
-    private func startWakeword() throws -> Void {
-        if(listeningForWakeword == false){
+    /*========================= PLAYBACK CHANNEL API =========================*/
+    func playbackChannelHandler(call: FlutterMethodCall, result: @escaping FlutterResult) {
+        switch call.method {
+        case "playNote":
+            let x = call.arguments as! String;
+            playingNote = true;
             do {
-                print("Listening for Wakeword..");
-                listeningForWakeword = true;
-                try wakewordRecognizer!.recognizeOnceAsync(wakewordActivated, keywordModel: wakewordModel!)
+                print("Parsing URL from Flutter: " + x);
+                let url : URL = URL(fileURLWithPath: x, isDirectory: false);
+                print("Setting up AVPlayer with url: " + url.absoluteString)
+                notePlayer = try AVAudioPlayer.init(contentsOf: url);
+                notePlayer?.delegate = self;
+                notePlayer?.prepareToPlay();
+                playAudio(notePlayer!);
             } catch let error {
-                throw RuntimeError(error.localizedDescription);
+                print("Error during Play Note: " + error.localizedDescription);
             }
-        } else {
-            print("Error: Tried to activate wakeword when already listening..");
+            break;
+        default:
+            print("Received invalid Call Method through Playback Channel")
+            break;
         }
     }
-    
+    /*==================== WAKEWORD HANDLER   ================================*/
+    private func wakewordActivated(wakewordResult: SPXKeywordRecognitionResult) -> Void {
+        switch wakewordResult.reason {
+        case SPXResultReason.canceled:
+            print("Wakeword was cancelled..");
+            break;
+        case SPXResultReason.recognizedKeyword:
+            if(listeningForWakeword == true){
+               print("Wakeword Activated.");
+               listeningForWakeword = false;
+               speakText(inputText: "How can I help?");
+            }
+            break;
+        default:
+            print("Wakeword Recognizer recieved uncaught SPXResultReason.");
+        }
+    }
+    @objc
+    private func startWakeword() throws -> Void {
+        if(playingNote == true){
+            ///We cannot activate recognizer during playback. Re-try in a bit
+            perform(#selector(startWakeword), with: nil, afterDelay: 5)
+            notifyClient(toast: "Please wait for Note Audio to finish playback.")
+        } else {
+            if(listeningForWakeword == false){
+                listeningForWakeword = true;
+                do {
+                    print("Listening for Wakeword..");
+                    try! self.wakewordRecognizer!.recognizeOnceAsync(self.wakewordActivated, keywordModel: self.wakewordModel!)
+                    
+                } catch let error {
+                    throw RuntimeError(error.localizedDescription);
+                }
+            } else {
+            print("Error: Tried to activate wakeword when already listening..");
+            }
+        }
+    }
+    private func wakewordCancelled(recog: SPXKeywordRecognizer, eventArg: SPXKeywordRecognitionCanceledEventArgs){
+        switch eventArg.reason {
+        case SPXCancellationReason.error:
+            print("Error during Wakeword Listen: " + eventArg.errorDetails!);
+            listeningForWakeword = false;
+            try! startWakeword();
+            break;
+        case SPXCancellationReason.cancelledByUser:
+            print("Wakeword Recognizer ended by User.");
+            break;
+        case SPXCancellationReason.endOfStream:
+            print("Wakeword Recognizer read endOfStream.");
+            break;
+        default:
+            print("wakewordCancelled received invalid SPXCancellationReason");
+            break;
+        }
+    }
     /*============================== WAV-TO-TEXT ============================*/
     /* Azure ASR Function */
     private func getTextFromWav(audioPath: URL) -> Void {
@@ -346,10 +411,12 @@ GeneratedPluginRegistrant.register(with: self)
     @objc
     private func togglePipeline(_ pipelineToggle: Bool) -> Void {
         if(pipelineToggle){
-            print("Pipeline Toggled: turning on Wakeword Recognizer. currently listening: " + listeningForWakeword.description);
+            print("Turning on Wakeword, current val:" + listeningForWakeword.description);
             try! startWakeword();
         } else {
-            print("FLOW ERROR: Tried to Toggle False on pipeline...");
+            
+                print("Turning off Wakeword, current val: " + listeningForWakeword.description);
+            try! releaseAzure();
         }
     }
     /*===================== OBSERVER PATTERNS ===========================*/
@@ -407,12 +474,22 @@ GeneratedPluginRegistrant.register(with: self)
     private func playAudio(_ audioPlayer: AVAudioPlayer){
         
         audioPlayer.play();
-        print("[AudioManager (Thread: " + Thread.current.description + "] Playing Beep.. ");
+        if(playingNote){
+            print("[AudioManager (Thread: " + Thread.current.description + "] Playing Note.. ");
+        } else {
+            print("[AudioManager (Thread: " + Thread.current.description + "] Playing Bleep.. ");
+        }
         
     }
     
     func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
-        print("Beep finished.");
+        if(playingNote){
+            print("Note finished playing.");
+            playingNote = false;
+            return;
+        } else {
+            print("Beep finished.");
+        }
         if(playBleep == -1) {
                 playBleep = 0;
                 try! startWakeword();
@@ -437,4 +514,5 @@ GeneratedPluginRegistrant.register(with: self)
             notifyClient(toast: "Cannot operate without permissions.")
         }
     }
+    
 }
