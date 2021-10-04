@@ -110,9 +110,13 @@ class ExperimentController extends GetxController {
       case "finishNote":
         return addNote();
       case "getConf":
-        getNoteConfidence(methodCall.arguments.toString());
-        currentNote.confidence = confidence;
-        print("in the get Conf" + currentNote.confidence.toString());
+        if (methodCall.arguments.toString() != "iOS") {
+          getNoteConfidence(methodCall.arguments.toString());
+          currentNote.confidence = confidence;
+          print("in the get Conf" + currentNote.confidence.toString());
+        } else {
+          currentNote.confidence = 0.8;
+        }
         break;
       case "makeANote":
         return _performMakeANote();
