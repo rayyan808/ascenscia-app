@@ -28,6 +28,7 @@ struct RuntimeError: Error {
     }
 }
 var activityChannel: FlutterMethodChannel? = nil;
+var playbackChannel: FlutterMethodChannel? = nil;
 /* Any class should be able to communicate with the user at a given instance. Hence,
  Global usage. */
 func notifyClient(toast: String) -> Void {
