@@ -193,6 +193,10 @@ class ExperimentController extends GetxController {
       Get.back();
   }
 
+  void onMicTap() async {
+    activityChannel.invokeMethod("overrideWakeword", null);
+  }
+
   void onNoteTap(NoteModel note) async {
     await Get.toNamed(Routes.NOTE, arguments: note);
     update(); //@TODO: what does this update function do?

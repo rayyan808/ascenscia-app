@@ -108,6 +108,9 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
                 }
             } else if (call.method == "startSpokestack") {
                 togglePipeline(true);
+            }
+               else if (call.method == "overrideWakeword") {
+                    wakewordActivated();
             } else if (call.method == "closeSpokestack") {
                 releaseAzure();
             } else if (call.method == "TTS") {
@@ -240,6 +243,7 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
             Log.i(logTag,"Error during Note Transcription: Recieved nil text from Azure ASR Services.");
         }
     }
+    
 
     /*====================== MICROPHONE-TO-TEXT ========================*/
     /* Directly recognize text from user (Useful for data mining and custom keyword/intent generation)
