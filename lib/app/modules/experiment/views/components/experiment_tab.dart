@@ -1,6 +1,7 @@
 import 'package:elementa/app/app_enum.dart';
 import 'package:elementa/app/data/models/protocol_model.dart';
 import 'package:elementa/app/modules/experiment/views/components/protocol_card.dart';
+import 'package:elementa/app/ui_constants.dart';
 import 'package:elementa/app/utilities/hex_color.dart';
 import 'package:elementa/app/widgets/advanced_transition.dart';
 import 'package:elementa/app/widgets/app_state_handler.dart';
@@ -11,11 +12,13 @@ class ExperimentTab extends StatelessWidget {
   final int selectedProtocol;
   final LoadingState loadingstate;
   final Function() getProtocols;
+  final Function() overrideWakeword;
   ExperimentTab(
       {required this.protocols,
       required this.selectedProtocol,
       required this.loadingstate,
-      required this.getProtocols});
+      required this.getProtocols,
+      required this.overrideWakeword});
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -50,24 +53,21 @@ class ExperimentTab extends StatelessWidget {
                                   index: index));
                         }),
                   ),
-                ))
+                )),
+                SizedBox(
+                  height: 10,
+                ),
+                FloatingActionButton(
+                onPressed: overrideWakeword,
+                tooltip: 'mic',
+                backgroundColor: UiConstants.primaryColor,
+                child: Icon(Icons.mic),
+                ),
               ],
             ),
           ),
+
         ),
-        // SizedBox(height: 10),
-        // RawMaterialButton(
-        //   onPressed: () {},
-        //   elevation: 2.0,
-        //   fillColor: UiConstants.primaryColor,
-        //   child: Icon(
-        //     Icons.mic,
-        //     size: 35.0,
-        //     color: Colors.white,
-        //   ),
-        //   padding: EdgeInsets.all(15.0),
-        //   shape: CircleBorder(),
-        // )
       ],
     );
   }
