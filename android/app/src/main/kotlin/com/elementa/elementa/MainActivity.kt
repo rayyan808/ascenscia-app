@@ -137,14 +137,18 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
         Log.i(logTag,"Configuring Audio Configuration..");
         audioConfiguration = AudioConfig.fromDefaultMicrophoneInput();
         Log.i(logTag,"Loading Assets..");
-        positiveBeep = MediaItem.Builder().setUri(copyAssetToCacheAndGetFilePath("positive-beep.wav")!!).setMediaId("positive-beep").build()
-        Log.i(logTag,"Asset loaded:  ${positiveBeep!!}");
-        negativeBeep = MediaItem.Builder().setUri(copyAssetToCacheAndGetFilePath("negative-beep.wav")!!).setMediaId("negative-beep").build()
-        Log.i(logTag,"Asset loaded:  ${negativeBeep!!}");
+        val first = Uri.parse("asset:///positive-beep.wav")
+        val second = Uri.parse("asset:///negative-beep.wav")
+        positiveBeep = MediaItem.fromUri(first)
+        Log.i(logTag,"Asset loaded:  ${positiveBeep!!.playbackProperties!!.uri.toString()}");
+        negativeBeep = MediaItem.fromUri(second)
+        Log.i(logTag,"Asset loaded:  ${negativeBeep!!.playbackProperties!!.uri.toString()}");
         Log.i(logTag,"Instantiating ExoPlayer");
         exoPlayer = SimpleExoPlayer.Builder(this).build();
         Log.i(logTag,"Attaching Listener to ExoPlayer..");
         exoPlayer!!.addListener(this)
+        exoPlayer!!.addMediaItem(positiveBeep!!);
+        exoPlayer!!.addMediaItem(negativeBeep!!);
         exoPlayer!!.prepare()
         Log.i(logTag,"Copying Wakeword Table to Cache Dir..");
         wakewordModel = KeywordRecognitionModel.fromFile(copyAssetToCacheAndGetFilePath("keyword.table")!!.path);
