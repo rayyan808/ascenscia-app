@@ -133,6 +133,10 @@ GeneratedPluginRegistrant.register(with: self)
             print("Close Spokestack called..")
             togglePipeline(false);
             break;
+        case "overrideWakeword":
+            print("Manually overriding wakeword..");
+            wakewordActivated(wakewordResult: SPXKeywordRecognitionResult.init());
+            break;
         case "TTS":
             print("[AppDelegate] TTS called from Flutter");
             ///Try to play audio for given string (if exists), else forward to TTS as last resort
