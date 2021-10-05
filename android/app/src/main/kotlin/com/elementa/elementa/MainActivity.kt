@@ -554,6 +554,7 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
             }
         }
         Log.i(logTag,"Loaded asset ${cacheFile.toURI()}")
+        Log.i(logTag,"Uri.fromFile asset ${Uri.fromFile(cacheFile)}")
         return Uri.fromFile(cacheFile)
     }
     /*==================== PLAYBACK FUNCTIONS ===================*/
