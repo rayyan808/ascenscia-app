@@ -7,6 +7,7 @@ import android.media.ToneGenerator
 import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
+import android.os.HandlerThread
 import android.os.Looper
 import android.util.Log
 import androidx.annotation.NonNull
@@ -52,6 +53,7 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
      lateinit var activityChannel: MethodChannel
      lateinit var exoPlayerChannel: MethodChannel
      lateinit var bufferChannel: BasicMessageChannel<ByteBuffer>
+     val beepThread = HandlerThread("background-thread")
      var positiveTone: ToneGenerator = ToneGenerator(AudioManager.STREAM_ALARM, 50)
      var negativeTone: ToneGenerator = ToneGenerator(AudioManager.STREAM_NOTIFICATION, 50)
     /*=================== GOOGLE           =======================*/
@@ -296,8 +298,11 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
                 lastSpoken = "";
                 Log.i(logTag,"Playing Positive Beep..");
                 positiveTone.startTone(ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD, 200); // 200 is duration in ms
-                Handler().postDelayed({
+                beepThread.start()
+                val handler = Handler(beepThread.getLooper())
+                handler.postDelayed({
                     this.onIsPlayingChanged(false); //Notify the end of Beep manually
+                    beepThread.quitSafely();
                 }, 250)
                 //playAudio(positiveBeep!!);
                 return;
@@ -307,8 +312,11 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
                 Log.i(logTag,"Playing Negative Beep..");
                 negativeTone.startTone(ToneGenerator.TONE_CDMA_ALERT_INCALL_LITE, 200); // 200 is duration in ms
                 //playAudio(negativeBeep!!);
-                Handler().postDelayed({
+                beepThread.start()
+                val handler = Handler(beepThread.getLooper())
+                handler.postDelayed({
                     this.onIsPlayingChanged(false); //Notify the end of Beep manually
+                    beepThread.quitSafely();
                 }, 250)
                 lastSpoken = "";
                 return;
