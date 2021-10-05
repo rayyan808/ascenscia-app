@@ -2,11 +2,21 @@ package com.elementa.elementa
 
 
 import android.Manifest
+import android.net.Uri
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
 import androidx.annotation.NonNull
 import androidx.lifecycle.Observer
+import com.google.android.exoplayer2.MediaItem
+import com.google.android.exoplayer2.MediaItem.fromUri
+import com.google.android.exoplayer2.PlaybackException
 import com.google.android.exoplayer2.Player
+import com.google.android.exoplayer2.SimpleExoPlayer
+import com.google.android.exoplayer2.source.MediaSource
+import com.google.android.exoplayer2.source.ProgressiveMediaSource
+import com.google.android.exoplayer2.upstream.DefaultDataSourceFactory
 import com.microsoft.cognitiveservices.speech.*
 import com.microsoft.cognitiveservices.speech.audio.AudioConfig
 import com.microsoft.cognitiveservices.speech.intent.IntentRecognitionEventArgs
@@ -19,6 +29,7 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.BasicMessageChannel
 import io.flutter.plugin.common.BinaryCodec
 import io.flutter.plugin.common.MethodChannel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import pub.devrel.easypermissions.EasyPermissions
@@ -26,6 +37,7 @@ import pub.devrel.easypermissions.PermissionRequest
 import java.io.File
 import java.io.FileOutputStream
 import java.io.InputStream
+import java.net.URI
 import java.nio.ByteBuffer
 
 
@@ -33,15 +45,15 @@ private const val ACTIVITY_CHANNEL = "elementa.api/spokestack"
 private const val EXOPLAYER_CHANNEL = "elementa.api/exoplayer"
 private const val BUFFER_CHANNEL = "elementa.api/audioBuffer"
 
-class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks {
+class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Player.Listener {
     /*================== FLUTTER API CHANNELS =====================*/
      lateinit var activityChannel: MethodChannel
      lateinit var exoPlayerChannel: MethodChannel
      lateinit var bufferChannel: BasicMessageChannel<ByteBuffer>
 
     /*=================== GOOGLE           =======================*/
-    private lateinit var exoPlayerHandler: ExoPlayerHandler
-
+     private var exoPlayer: SimpleExoPlayer? = null;
+    private var playbackPosition: Long = 0
     /*================= AZURE SDK ====================*/
     private var synthesizer: SpeechSynthesizer? = null
     private var noteRecognizer: SpeechRecognizer? = null
@@ -63,8 +75,8 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks {
     private var negativePhrases : Set<String> = setOf("Sorry I didn't get that", "Your note was added")
     private var lastSpoken = ""
     private val logTag = javaClass.simpleName
-    private var positiveBeep: String? = null
-    private var negativeBeep: String? = null
+    private var positiveBeep: MediaItem? = null
+    private var negativeBeep: MediaItem? = null
 
     override fun configureFlutterEngine(@NonNull flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -107,11 +119,11 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks {
         }
 
         /*============================== EXOPLAYER  API ==========================*/
+
         exoPlayerChannel.setMethodCallHandler { call, result ->
             if (call.method == "playNote") {
-                val uri = call.arguments as String;
-                //@TODO: Create a Map<String, MediaItem> and load all initially
-                exoPlayerHandler.playFile(uri);
+                val noteItem = MediaItem.fromUri(call.arguments as String);
+                playAudio(noteItem);
 
             }
         }
@@ -120,29 +132,31 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         /*============ MAIN INITILIAZATION ===============*/
-        print("Configuring Azure Subcription..");
+        Log.i(logTag,"Configuring Azure Subcription..");
         speechConfig = SpeechConfig.fromSubscription("8a490f415de745bd86b0ba8edb8b1e6e", "westeurope")
-        print("Configuring Audio Configuration..");
+        Log.i(logTag,"Configuring Audio Configuration..");
         audioConfiguration = AudioConfig.fromDefaultMicrophoneInput();
-        print("Loading Assets..");
-        positiveBeep = copyAssetToCacheAndGetFilePath("positive-beep.wav");
-        negativeBeep = copyAssetToCacheAndGetFilePath("negative-beep.wav");
-        print("Setting up ExoPlayer Handler..");
-        exoPlayerHandler = ExoPlayerHandler(this)
-        print("Copying Wakeword Table to Cache Dir..");
-        wakewordModel = KeywordRecognitionModel.fromFile(copyAssetToCacheAndGetFilePath("keyword.table"));
-        print("Initializing the wWakeword Recognizer..");
+        Log.i(logTag,"Loading Assets..");
+        positiveBeep = MediaItem.Builder().setUri(copyAssetToCacheAndGetFilePath("positive-beep.wav")!!).setMediaId("positive-beep").build()
+        Log.i(logTag,"Asset loaded:  ${positiveBeep!!}");
+        negativeBeep = MediaItem.Builder().setUri(copyAssetToCacheAndGetFilePath("negative-beep.wav")!!).setMediaId("negative-beep").build()
+        Log.i(logTag,"Asset loaded:  ${negativeBeep!!}");
+        Log.i(logTag,"Instantiating ExoPlayer");
+        exoPlayer = SimpleExoPlayer.Builder(this).build();
+        Log.i(logTag,"Attaching Listener to ExoPlayer..");
+        exoPlayer!!.addListener(this)
+        exoPlayer!!.prepare()
+        Log.i(logTag,"Copying Wakeword Table to Cache Dir..");
+        wakewordModel = KeywordRecognitionModel.fromFile(copyAssetToCacheAndGetFilePath("keyword.table")!!.path);
+        Log.i(logTag,"Initializing the wWakeword Recognizer..");
         wakewordRecognizer = KeywordRecognizer(audioConfiguration);
-        print("Attaching Recognition Event Listener to Wakeword Recognizer..");
+        Log.i(logTag,"Attaching Recognition Event Listener to Wakeword Recognizer..");
 
         wakewordRecognizer!!.recognized.addEventListener { s, e -> this.wakewordActivated(); }
-        print("Initializing the Speech Synthesizer..");
-        synthesizer = SpeechSynthesizer(speechConfig)
-        print("Attaching Completion Event Listener to Synthesizer..");
-        synthesizer!!.SynthesisCompleted.addEventListener { s, e -> synthesisCompletedEventHandler(s,e); }
-        print("Initializing Intent Recognizer..");
+
+        Log.i(logTag,"Initializing Intent Recognizer..");
         intentRecognizer = IntentRecognizer(speechConfig, audioConfiguration);
-        print("Attaching Recognition Event Listener to Intent Recognizer..");
+        Log.i(logTag,"Attaching Recognition Event Listener to Intent Recognizer..");
         intentRecognizer!!.recognized.addEventListener { s, e -> handleIntentRecognized(s, e) }
         intentRecognizer!!.addIntent("Begin Protocol", "invokeProtocol");
           intentRecognizer!!.addIntent("Make a note","MakeANote");
@@ -151,9 +165,9 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks {
           intentRecognizer!!.addIntent("Next",  "next");
           intentRecognizer!!.addIntent("Previous",  "previous");
           intentRecognizer!!.addIntent("Jump", "jump");
-        print("Loading Language Understanding Model...");
+        Log.i(logTag,"Loading Language Understanding Model...");
         val intentModel = LanguageUnderstandingModel.fromAppId("abfa373528fe4205aaf3e60e8b1f8d16");
-        print("Rebasing Intents..");
+        Log.i(logTag,"Rebasing Intents..");
         //intentRecognizer!!.addAllIntents(intentModel) //@OTOD: Which intent model to use? AppID or model table?
         checkAllPermissions()
         startObservers()
@@ -172,12 +186,12 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks {
     /*==================== WAKEWORD HANDLER   ================================*/
 
     fun wakewordActivated() {
-        print("Wakeword activated..");
+        Log.i(logTag,"Wakeword activated..");
         speakText("How can I help?");
     }
     private fun startWakeword() {
         try {
-            print("Listening for Wakeword..")
+            Log.i(logTag,"Listening for Wakeword..")
             wakewordRecognizer!!.recognizeOnceAsync(wakewordModel!!);
         } catch (error: Error) {
             Log.i(logTag, "Error during startWakeword: ${error.localizedMessage}");
@@ -189,12 +203,12 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks {
     private fun getTextFromWav(audioPath: String) {
         val audioConfig: AudioConfig = AudioConfig.fromWavFileInput(audioPath);
         try {
-            print("Transcribing Note Audio File..");
+            Log.i(logTag,"Transcribing Note Audio File..");
             noteRecognizer = SpeechRecognizer(speechConfig!!, audioConfig);
             noteRecognizer!!.recognized.addEventListener(EventHandler(::handleNoteASRResult));
             noteRecognizer!!.recognizeOnceAsync();
         } catch(error: Error) {
-            print("[AzureManager:getText] Runtime Error: " + error.localizedMessage);
+            Log.i(logTag,"[AzureManager:getText] Runtime Error: " + error.localizedMessage);
         }
     }
 
@@ -204,14 +218,14 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks {
         val result = e.result;
         if (result.reason == ResultReason.Canceled) {
             val cancelDetails = CancellationDetails.fromResult(result);
-            print("Note ASR cancelled, details: ${cancelDetails.errorDetails} ");
+            Log.i(logTag,"Note ASR cancelled, details: ${cancelDetails.errorDetails} ");
             return;
         }
         if (result.text is String) {
-            print("[AppDelegate (Thread: " + Thread.currentThread().name + "] Note Transcription recieved: " + result.text);
+            Log.i(logTag,"[AppDelegate (Thread: " + Thread.currentThread().name + "] Note Transcription recieved: " + result.text);
             //let obj = result.text?.propertyListFromStringsFileFormat();
-            //print("Debug for confidence: \n");
-            //print(String(data: try! JSONSerialization.data(withJSONObject: obj, options: .prettyPrinted), encoding: .utf8 )!);
+            //Log.i(logTag,"Debug for confidence: \n");
+            //Log.i(logTag,String(data: try! JSONSerialization.data(withJSONObject: obj, options: .prettyPrinted), encoding: .utf8 )!);
             this@MainActivity.runOnUiThread(java.lang.Runnable {
                 activityChannel.invokeMethod("getNoteText", result.text!!);
                 process++;
@@ -219,7 +233,7 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks {
             });
         } else {
             notifyClient("Error during transcription.");
-            print("Error during Note Transcription: Recieved nil text from Azure ASR Services.");
+            Log.i(logTag,"Error during Note Transcription: Recieved nil text from Azure ASR Services.");
         }
     }
 
@@ -233,50 +247,50 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks {
         }
         catch
         {
-            print("[AzureManager:getText] Runtime Error: " + error.localizedDescription);
+            Log.i(logTag,"[AzureManager:getText] Runtime Error: " + error.localizedDescription);
         }
     }*/
     /* Callback function for Azure MICROPHONE ASR
      * Notifies all observers of Note Transcript Completion.*/
     private fun handleASRResult(result: SpeechRecognitionResult) {
         if (result.text is String) {
-            print("[AppDelegate (Thread: " + Thread.currentThread().name + "] Recieved Microphone text from ASR Recognizer: " + result.text);
+            Log.i(logTag,"[AppDelegate (Thread: " + Thread.currentThread().name + "] Recieved Microphone text from ASR Recognizer: " + result.text);
         } else {
-            print("Error during Microphone ASR Result handling"); return
+            Log.i(logTag,"Error during Microphone ASR Result handling"); return
         }
     }
 
     /*============================== TEXT-TO-SPEECH ===========================*/
     fun speakText(s: String) {
-        runBlocking {
-            Log.i(logTag, "[${Thread.currentThread().name}] Flushing spokestack resources");
-            val job = launch {
-                Log.i(logTag, "[${Thread.currentThread().name}] Performing Synthesis ");
-                synthesizer?.SpeakText(s);
-            };
+        currentSpeech = s;
+        Log.i(logTag,"Initializing the Speech Synthesizer..");
+        synthesizer = SpeechSynthesizer(speechConfig)
+        Log.i(logTag,"Attaching Completion Event Listener to Synthesizer..");
+        synthesizer!!.SynthesisCompleted.addEventListener { s, e -> synthesisCompletedEventHandler(s,e); }
 
-            job.join();
-            Log.i(logTag, "[${Thread.currentThread().name}] Obtaining spokestack resources");
-        }
+        Log.i(logTag, "[${Thread.currentThread().name}] Speaking: $s")
+        synthesizer?.SpeakText(s);
     }
 
     var playBleep = 0;
+    var currentSpeech = "";
     private fun synthesisCompletedEventHandler(sender: Any, results: SpeechSynthesisEventArgs) {
-        print("TTS Finished speaking.");
-
-        synthesizer?.StopSpeakingAsync();
+        Log.i(logTag,"TTS Finished speaking: $currentSpeech.");
+        lastSpoken = currentSpeech;
+        //synthesizer?.StopSpeakingAsync();
         when {
+
             positivePhrases.contains(lastSpoken) -> {
                 playBleep = 1;
                 lastSpoken = "";
-                print("Playing Positive Beep..");
-                exoPlayerHandler.playFile(positiveBeep!!);
+                Log.i(logTag,"Playing Positive Beep..");
+                playAudio(positiveBeep!!);
                 return;
             }
             negativePhrases.contains(lastSpoken) -> {
                 playBleep = -1;
-                print("Playing Negative Beep..");
-                exoPlayerHandler.playFile(negativeBeep!!);
+                Log.i(logTag,"Playing Negative Beep..");
+                playAudio(negativeBeep!!);
                 lastSpoken = "";
                 return;
             }
@@ -290,9 +304,10 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks {
     /*==================== INTENT RECOGNITION ===============================*/
     fun handleIntentRecognized(sender: Any, e: IntentRecognitionEventArgs) {
         val result: IntentRecognitionResult = e.result;
+        Log.i(logTag, "Intent Recognition received: ${e.result.intentId}")
         this@MainActivity.runOnUiThread(java.lang.Runnable {
             if (result.intentId!! == "makeANote") {
-                print("[INTENT] Make a Note");
+                Log.i(logTag,"[INTENT] Make a Note");
                 makingNote = true;
                 speakText("What is your note?");
             } else if (result.intentId!! == "invokeProtocol") {
@@ -427,10 +442,10 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks {
     private fun togglePipeline(pipelineToggle: Boolean) {
         if(pipelineToggle != pipelineState ) {
             if (pipelineToggle) {
-                print("Listening Wakeword Recognizer");
-                startWakeword();
+                Log.i(logTag,"Listening Wakeword Recognizer")
+                startWakeword()
             } else {
-                print("FLOW ERROR: Tried to Toggle False on pipeline...");
+                Log.i(logTag,"FLOW ERROR: Tried to Toggle False on pipeline...")
             }
         }
     }
@@ -444,45 +459,20 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks {
                 this@MainActivity.runOnUiThread(Runnable {
                     activityChannel.invokeMethod("getNoteAudioPath", newAudioPath);
                     process++;
-                    checkProcess();
-                });
-                getTextFromWav(newAudioPath);
+                    checkProcess()
+                })
+                getTextFromWav(newAudioPath)
             } else {
                 Log.i(logTag, "Note Observer received non-string value");
             }
-        });
-        exoPlayer_PlaybackState.observe(this, Observer { newState ->
-            when(newState) {
-                Player.STATE_ENDED -> {
-                    if(this.playBleep == -1) {
-                        print("Negative Beep finished.");
-                        this.playBleep = 0;
-                        startWakeword();
-                    } else if(this.playBleep == 1) {
-                        print("Positive Beep finished.");
-                        this.playBleep = 0;
-                        if(noteState.makingNote){
-                            noteManager.recordToWav(File(context.getExternalFilesDir(null)?.absolutePath + "recording_" + (System.currentTimeMillis() / 1000).toString() + ".wav"))
-                        } else {
-                            print("Listening for Intents..");
-                            intentRecognizer!!.recognizeOnceAsync();
-                        }
-                    } else if(this.playBleep == 69){
-                        //PLAYING NOTE DO NOTHING
-                        print("Note finished playing.");
-                        this.playBleep = 0;
-                    }
-                }
-                Player.STATE_BUFFERING -> { print("[EXOPLAYER] Buffering... "); }
-            }
-        });
+        })
     }
 
     /* Check if both assets have been sent to flutter, and call finalization "FinishNote" */
     fun checkProcess() {
         if (process == 2) {
             process = 0;
-            print("Transcript + Audio sent to Flutter, Finalizing note..")
+            Log.i(logTag,"Transcript + Audio sent to Flutter, Finalizing note..")
             this@MainActivity.runOnUiThread(java.lang.Runnable {
                 activityChannel.invokeMethod("finishNote", null, object : MethodChannel.Result {
 
@@ -539,18 +529,19 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks {
     }
 
     override fun onPermissionsGranted(requestCode: Int, perms: MutableList<String>) {
-        print("All permissions granted by user. Code: $requestCode");
+        Log.i(logTag,"All permissions granted by user. Code: $requestCode");
     }
 
     override fun onPermissionsDenied(requestCode: Int, perms: MutableList<String>) {
-        print("All permissions denied by user. Code: $requestCode");
+        Log.i(logTag,"All permissions denied by user. Code: $requestCode");
         //@TODO: Display Error Dialogue
     }
-    private fun copyAssetToCacheAndGetFilePath(filename: String): String? {
+    private fun copyAssetToCacheAndGetFilePath(filename: String): Uri? {
+
         val cacheFile = File("$cacheDir/$filename")
         if (!cacheFile.exists()) {
             try {
-                val iss: InputStream = assets.open(filename)
+                val iss: InputStream = this.assets.open(filename)
                 val size: Int = iss.available()
                 val buffer = ByteArray(size)
                 iss.read(buffer)
@@ -562,6 +553,74 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks {
                 throw RuntimeException(e)
             }
         }
-        return cacheFile.path
+        Log.i(logTag,"Loaded asset ${cacheFile.toURI()}")
+        return Uri.fromFile(cacheFile)
+    }
+    /*==================== PLAYBACK FUNCTIONS ===================*/
+    private fun playAudio(item: MediaItem){
+     //   runBlocking {
+  //          val job = launch {
+                Log.i(
+                    this.javaClass.canonicalName,
+                    "[${Thread.currentThread().name}] Playing Audio..: ${item.mediaId} ${item.mediaMetadata.description}"
+                )
+                exoPlayer!!.setMediaItem(item);
+                exoPlayer!!.prepare()
+                exoPlayer!!.play()
+       //     }
+     //       job.join()
+         //   job.
+     //   }
+    }
+    /*========================= LISTENER ===========================*/
+    override fun onPlayerError(error: PlaybackException) {
+        print("[EXOPLAYER] Error during Playback : $error");
+    }
+
+    override fun onPlayerStateChanged(playWhenReady: Boolean, playbackState: Int) {
+        Log.i(logTag, "Playback State changed:..")
+        when(playbackState) {
+            Player.STATE_IDLE -> { Log.i(logTag, "[${Thread.currentThread().name}] Playback finished.") }
+            Player.STATE_READY -> { Log.i(logTag, "[${Thread.currentThread().name}] Ready for Playback"); }
+            Player.STATE_ENDED -> { Log.i(logTag, "[${Thread.currentThread().name}] Finished playing all media."); }
+            Player.STATE_BUFFERING -> { Log.i(logTag, "[${Thread.currentThread().name}] Buffering.."); }
+        }
+    }
+
+    override fun onIsPlayingChanged(isPlaying: Boolean) {
+        if(isPlaying){
+            Log.i(logTag, "Audio is Currently Playing..")
+        } else {
+            exoPlayer!!.stop();
+            Log.i(logTag, "Audio has stopped playing, releasing resources..")
+            if(this.playBleep == -1) {
+                Log.i(logTag,"Negative Beep finished.");
+                this.playBleep = 0;
+                startWakeword();
+            } else if(this.playBleep == 1) {
+                Log.i(logTag,"Positive Beep finished.");
+                this.playBleep = 0;
+                if(noteState.makingNote){
+                    noteManager.recordToWav(File(context.getExternalFilesDir(null)?.absolutePath + "recording_" + (System.currentTimeMillis() / 1000).toString() + ".wav"))
+                } else {
+                    Log.i(logTag,"Listening for Intents..");
+                    intentRecognizer!!.recognizeOnceAsync();
+                }
+            } else if(this.playBleep == 69){
+                //PLAYING NOTE DO NOTHING
+                Log.i(logTag,"Note finished playing.");
+                this.playBleep = 0;
+            }
+        }
+    }
+   override fun onPlaybackStateChanged(playbackState: Int) {
+        Log.i(logTag, "Playback State changed:..")
+        when(playbackState) {
+            Player.STATE_IDLE -> { Log.i(logTag, "[${Thread.currentThread().name}] Playback finished.") }
+            Player.STATE_READY -> { Log.i(logTag, "[${Thread.currentThread().name}] Ready for Playback"); }
+            Player.STATE_ENDED -> { Log.i(logTag, "[${Thread.currentThread().name}] Finished playing all media."); }
+            Player.STATE_BUFFERING -> { Log.i(logTag, "[${Thread.currentThread().name}] Buffering.."); }
+        }
     }
 }
+
