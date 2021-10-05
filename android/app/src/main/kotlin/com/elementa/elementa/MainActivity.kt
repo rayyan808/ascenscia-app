@@ -2,6 +2,8 @@ package com.elementa.elementa
 
 
 import android.Manifest
+import android.media.AudioManager
+import android.media.ToneGenerator
 import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
@@ -50,7 +52,8 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
      lateinit var activityChannel: MethodChannel
      lateinit var exoPlayerChannel: MethodChannel
      lateinit var bufferChannel: BasicMessageChannel<ByteBuffer>
-
+     var positiveTone: ToneGenerator = ToneGenerator(AudioManager.STREAM_ALARM, 50)
+     var negativeTone: ToneGenerator = ToneGenerator(AudioManager.STREAM_NOTIFICATION, 50)
     /*=================== GOOGLE           =======================*/
      private var exoPlayer: SimpleExoPlayer? = null;
     private var playbackPosition: Long = 0
@@ -292,13 +295,21 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
                 playBleep = 1;
                 lastSpoken = "";
                 Log.i(logTag,"Playing Positive Beep..");
-                playAudio(positiveBeep!!);
+                positiveTone.startTone(ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD, 200); // 200 is duration in ms
+                Handler().postDelayed({
+                    this.onIsPlayingChanged(false); //Notify the end of Beep manually
+                }, 250)
+                //playAudio(positiveBeep!!);
                 return;
             }
             negativePhrases.contains(lastSpoken) -> {
                 playBleep = -1;
                 Log.i(logTag,"Playing Negative Beep..");
-                playAudio(negativeBeep!!);
+                negativeTone.startTone(ToneGenerator.TONE_CDMA_ALERT_INCALL_LITE, 200); // 200 is duration in ms
+                //playAudio(negativeBeep!!);
+                Handler().postDelayed({
+                    this.onIsPlayingChanged(false); //Notify the end of Beep manually
+                }, 250)
                 lastSpoken = "";
                 return;
             }
