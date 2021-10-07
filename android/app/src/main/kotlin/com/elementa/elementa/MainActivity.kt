@@ -172,7 +172,7 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
         Log.i(logTag,"Attaching Recognition Event Listener to Intent Recognizer..");
         intentRecognizer!!.recognized.addEventListener { s, e -> handleIntentRecognized(s, e) }
         intentRecognizer!!.addIntent("Begin Protocol", "invokeProtocol");
-          intentRecognizer!!.addIntent("Make a note","MakeANote");
+          intentRecognizer!!.addIntent("Make a note","makeANote");
           intentRecognizer!!.addIntent("Make a step note", "MakeAStepNote");
           intentRecognizer!!.addIntent("Start Protocol",  "invokeProtocol");
           intentRecognizer!!.addIntent("Next",  "next");
