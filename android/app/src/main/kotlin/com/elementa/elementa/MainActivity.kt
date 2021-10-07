@@ -184,6 +184,7 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
         //intentRecognizer!!.addAllIntents(intentModel) //@OTOD: Which intent model to use? AppID or model table?
         checkAllPermissions()
         startObservers()
+        noteState.makingNote.postValue(false)
     }
 
     /*==================================  WAKEWORD HANDLER   ======================================*/
@@ -499,6 +500,10 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
             } else {
                 Log.i(logTag, "Note Observer received non-string value");
             }
+        })
+        noteState.makingNote.observe(this, { new ->
+            Log.i(logTag, "Making Note: ${new}")
+            makingNote = new;
         })
     }
 
