@@ -42,6 +42,7 @@ import java.io.FileOutputStream
 import java.io.InputStream
 import java.net.URI
 import java.nio.ByteBuffer
+import kotlinx.coroutines.*
 
 
 private const val ACTIVITY_CHANNEL = "elementa.api/spokestack"
@@ -55,7 +56,7 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
      lateinit var bufferChannel: BasicMessageChannel<ByteBuffer>
      val beepThread = HandlerThread("background-thread")
      var positiveTone: ToneGenerator = ToneGenerator(AudioManager.STREAM_ALARM, 50)
-     var negativeTone: ToneGenerator = ToneGenerator(AudioManager.STREAM_NOTIFICATION, 50)
+     var negativeTone: ToneGenerator = ToneGenerator(AudioManager.STREAM_ALARM, 50)
     /*=================== GOOGLE           =======================*/
      private var exoPlayer: SimpleExoPlayer? = null;
     private var playbackPosition: Long = 0
@@ -299,26 +300,25 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
                 lastSpoken = "";
                 Log.i(logTag,"Playing Positive Beep..");
                 positiveTone.startTone(ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD, 200); // 200 is duration in ms
-                beepThread.start()
-                val handler = Handler(this.mainLooper)
-                handler.postDelayed({
-                    this.onIsBeepFinished(false); //Notify the end of Beep manually
-                    beepThread.quitSafely();
-                }, 250)
-                //playAudio(positiveBeep!!);
+                runBlocking {
+                    val job = launch {
+                        delay(250);
+                        onIsBeepFinished(false)
+                    }
+                }
+                lastSpoken = "";
                 return;
             }
             negativePhrases.contains(lastSpoken) -> {
                 this.playBleep = -1;
                 Log.i(logTag,"Playing Negative Beep..");
-                negativeTone.startTone(ToneGenerator.TONE_CDMA_ALERT_INCALL_LITE, 200); // 200 is duration in ms
-                //playAudio(negativeBeep!!);
-                beepThread.start()
-                val handler = Handler(beepThread.getLooper())
-                handler.postDelayed({
-                    this.onIsBeepFinished(false); //Notify the end of Beep manually
-                    beepThread.quitSafely();
-                }, 250)
+                negativeTone.startTone(ToneGenerator.TONE_CDMA_NETWORK_BUSY_ONE_SHOT, 200); // 200 is duration in ms
+                runBlocking {
+                    val job = launch {
+                        delay(250);
+                        onIsBeepFinished(false);
+                    }
+                }
                 lastSpoken = "";
                 return;
             }
@@ -461,6 +461,8 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
                     }
                 });
 
+            } else {
+                speakText("Sorry I didn't get that");
             }
         }); //End of UI Thread
     } //End of Classify
