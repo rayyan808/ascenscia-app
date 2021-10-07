@@ -514,7 +514,7 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
             Log.i(logTag,"Transcript + Audio sent to Flutter, Finalizing note..")
             this@MainActivity.runOnUiThread(java.lang.Runnable {
                 activityChannel.invokeMethod("finishNote", null, object : MethodChannel.Result {
-
+                    //@TODO: Your note was added is playing after a new command cycle
                     override fun success(o: Any?) {
                         if (o is String) {
                             speakText(o);
