@@ -673,7 +673,7 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
                 if(noteState.makingNote.value!!){
                     val randomName = (System.currentTimeMillis() / 1000).toString();
                     Log.i(logTag,"Spooling NoteManager for Recording to filename: $randomName");
-                    noteManager.recordToWav(File("${context.getExternalFilesDir(null)?.absolutePath}recording_${randomName}.wav"))
+                    noteManager.recordToWav(File("${context.getExternalFilesDir(null)?.absolutePath}${File.separator}recording_${randomName}.wav"))
                 } else {
                     Log.i(logTag,"Listening for Intents..");
                     intentRecognizer!!.recognizeOnceAsync();
