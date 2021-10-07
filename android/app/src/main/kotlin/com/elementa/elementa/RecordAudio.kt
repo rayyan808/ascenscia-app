@@ -38,11 +38,13 @@ class RecordAudio  {
             var lastLevel : Double = 0.0;
             audioRecord.startRecording();
             Log.i(logTag,"Recording your Note..");
+            started = true;
             while (started) {
                 val bufferReadResult = audioRecord.read(buffer, 0, bufferSize)
                 if (AudioRecord.ERROR_INVALID_OPERATION != bufferReadResult) {
                     //check signal
                     //put a threshold
+                        ///* *///
                     var sumLevel = 0.0
                     for (i in 0 until bufferReadResult) {
                         sumLevel += buffer[i]
