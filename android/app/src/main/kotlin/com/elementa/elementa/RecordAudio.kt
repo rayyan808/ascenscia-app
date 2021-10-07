@@ -23,9 +23,9 @@ class RecordAudio  {
 
         try {
             try {
-                Log.w(logTag, "Opening Buffer Stream..")
+                Log.i(logTag, "Opening Buffer Stream..")
                 os = FileOutputStream(wavFile)
-                Log.w(logTag, "Writing WAV Byte Headers..")
+                Log.i(logTag, "Writing WAV Byte Headers..")
                 // Write out the wav file header
                 writeWavHeader(os, AudioFormat.CHANNEL_IN_MONO, 44100, AudioFormat.ENCODING_PCM_16BIT)
             } catch (e: FileNotFoundException) {
@@ -37,7 +37,7 @@ class RecordAudio  {
 
             var lastLevel : Double = 0.0;
             audioRecord.startRecording();
-            print("Recording your Note..");
+            Log.i(logTag,"Recording your Note..");
             while (started) {
                 val bufferReadResult = audioRecord.read(buffer, 0, bufferSize)
                 if (AudioRecord.ERROR_INVALID_OPERATION != bufferReadResult) {
@@ -55,30 +55,32 @@ class RecordAudio  {
                             e.printStackTrace()
                         }
                     } else {
-                        print("Silence detected @ $lastLevel..");
+                        Log.i(logTag,"Silence detected @ $lastLevel..");
                         started= false;
                     }
                 }
             }
             audioRecord.stop()
             try {
-                print("Closing Buffer Streams..");
+                Log.i(logTag,"Closing Buffer Streams..");
                 os!!.close()
             } catch (e: IOException) {
                 e.printStackTrace()
             }
             try {
-                print("Updating WAV Chunk headers..")
+                Log.i(logTag,"Updating WAV Chunk headers..")
                 updateWavHeader(wavFile);
             } catch (ex: Throwable){
-                Log.w(logTag, "Error during WAV Chunk Update")
+                Log.i(logTag, "Error during WAV Chunk Update")
             }
         } catch (t: Throwable) {
             t.printStackTrace()
             Log.e("AudioRecord", "Recording Failed")
         } finally {
-            print("Notifying Audio-Path change to Observer..")
+            Log.i(logTag,"Notifying Audio-Path change to Observer..")
             noteState.audioPath.postValue(wavFile.absolutePath)
+            Log.i(logTag,"Notifying Note State change to Observer..")
+            noteState.makingNote
         }
     }
 
