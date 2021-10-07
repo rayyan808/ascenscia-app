@@ -294,28 +294,29 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
         when {
 
             positivePhrases.contains(lastSpoken) -> {
-                playBleep = 1;
+                this.playBleep = 1;
+                Log.i(logTag, "${this.playBleep}");
                 lastSpoken = "";
                 Log.i(logTag,"Playing Positive Beep..");
                 positiveTone.startTone(ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD, 200); // 200 is duration in ms
                 beepThread.start()
-                val handler = Handler(beepThread.getLooper())
+                val handler = Handler(this.mainLooper)
                 handler.postDelayed({
-                    this.onIsPlayingChanged(false); //Notify the end of Beep manually
+                    this.onIsBeepFinished(false); //Notify the end of Beep manually
                     beepThread.quitSafely();
                 }, 250)
                 //playAudio(positiveBeep!!);
                 return;
             }
             negativePhrases.contains(lastSpoken) -> {
-                playBleep = -1;
+                this.playBleep = -1;
                 Log.i(logTag,"Playing Negative Beep..");
                 negativeTone.startTone(ToneGenerator.TONE_CDMA_ALERT_INCALL_LITE, 200); // 200 is duration in ms
                 //playAudio(negativeBeep!!);
                 beepThread.start()
                 val handler = Handler(beepThread.getLooper())
                 handler.postDelayed({
-                    this.onIsPlayingChanged(false); //Notify the end of Beep manually
+                    this.onIsBeepFinished(false); //Notify the end of Beep manually
                     beepThread.quitSafely();
                 }, 250)
                 lastSpoken = "";
@@ -619,11 +620,12 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
         if(isPlaying){
             Log.i(logTag, "Audio is Currently Playing..")
         } else {
-            exoPlayer!!.stop();
+            //exoPlayer!!.stop();
             Log.i(logTag, "Audio has stopped playing, releasing resources..")
             if(this.playBleep == -1) {
                 Log.i(logTag,"Negative Beep finished.");
                 this.playBleep = 0;
+                Log.i(logTag, "${this.playBleep}");
                 startWakeword();
             } else if(this.playBleep == 1) {
                 Log.i(logTag,"Positive Beep finished.");
@@ -641,6 +643,38 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
             }
         }
     }
+
+    fun onIsBeepFinished(isPlaying: Boolean) {
+        if(isPlaying){
+            Log.i(logTag, "Audio is Currently Playing..")
+        } else {
+            //exoPlayer!!.stop();
+            Log.i(logTag, "Audio has stopped playing, releasing resources..")
+            if(this.playBleep == -1) {
+                Log.i(logTag,"Negative Beep finished.");
+                this.playBleep = 0;
+                Log.i(logTag, "${this.playBleep}");
+                startWakeword();
+            } else if(this.playBleep == 1) {
+                Log.i(logTag,"Positive Beep finished.");
+                this.playBleep = 0;
+                Log.i(logTag, "${this.playBleep}");
+                if(noteState.makingNote){
+                    noteManager.recordToWav(File(context.getExternalFilesDir(null)?.absolutePath + "recording_" + (System.currentTimeMillis() / 1000).toString() + ".wav"))
+                } else {
+                    Log.i(logTag,"Listening for Intents..");
+                    intentRecognizer!!.recognizeOnceAsync();
+                }
+            } else if(this.playBleep == 69){
+                //PLAYING NOTE DO NOTHING
+                Log.i(logTag,"Note finished playing.");
+                this.playBleep = 0;
+                Log.i(logTag, "${this.playBleep}");
+            }
+        }
+    }
+
+
    override fun onPlaybackStateChanged(playbackState: Int) {
         Log.i(logTag, "Playback State changed:..")
         when(playbackState) {
