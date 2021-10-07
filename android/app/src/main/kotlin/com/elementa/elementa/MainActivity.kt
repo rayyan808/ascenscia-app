@@ -336,7 +336,7 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
         this@MainActivity.runOnUiThread(java.lang.Runnable {
             if (result.intentId!! == "makeANote") {
                 Log.i(logTag,"[INTENT] Make a Note");
-                makingNote = true;
+                noteState.makingNote.postValue(true);
                 speakText("What is your note?");
             } else if (result.intentId!! == "invokeProtocol") {
                 Log.i(logTag, "[DEBUG] Invoking Protocol through activityChannel:");
@@ -368,7 +368,7 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
                             speakText(o);
                             if (o == "What is your step note?") {
                                 Log.i(logTag, "[INTENT] Record a (Step) Note")
-                                noteState.makingNote = true;
+                                noteState.makingNote.postValue(true)
                                 noteState.startRecording = true;
                             }
                         } else {
@@ -482,11 +482,15 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
     /*===================== OBSERVER PATTERNS ===========================*/
 
     private fun startObservers() {
+        Log.i(logTag, "Starting Observers..");
         /*============== COMMUNICATION OBSERVERS ================*/
         /*============== NOTE AUDIO SAVED ===============*/
         noteState.audioPath.observe(this, Observer { newAudioPath ->
+            Log.i(logTag,"Audio Path given by NoteManager.");
             if (newAudioPath is String) {
+
                 this@MainActivity.runOnUiThread(Runnable {
+                    Log.i(logTag,"Sending to Flutter..");
                     activityChannel.invokeMethod("getNoteAudioPath", newAudioPath);
                     process++;
                     checkProcess()
@@ -632,7 +636,7 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
             } else if(this.playBleep == 1) {
                 Log.i(logTag,"Positive Beep finished.");
                 this.playBleep = 0;
-                if(noteState.makingNote){
+                if(noteState.makingNote.value!!){
                     noteManager.recordToWav(File(context.getExternalFilesDir(null)?.absolutePath + "recording_" + (System.currentTimeMillis() / 1000).toString() + ".wav"))
                 } else {
                     Log.i(logTag,"Listening for Intents..");
@@ -661,8 +665,10 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
                 Log.i(logTag,"Positive Beep finished.");
                 this.playBleep = 0;
                 Log.i(logTag, "${this.playBleep}");
-                if(noteState.makingNote){
-                    noteManager.recordToWav(File(context.getExternalFilesDir(null)?.absolutePath + "recording_" + (System.currentTimeMillis() / 1000).toString() + ".wav"))
+                if(noteState.makingNote.value!!){
+                    val randomName = (System.currentTimeMillis() / 1000).toString();
+                    Log.i(logTag,"Spooling NoteManager for Recording to filename: $randomName");
+                    noteManager.recordToWav(File("${context.getExternalFilesDir(null)?.absolutePath}recording_${randomName}.wav"))
                 } else {
                     Log.i(logTag,"Listening for Intents..");
                     intentRecognizer!!.recognizeOnceAsync();
