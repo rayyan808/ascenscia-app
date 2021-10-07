@@ -13,7 +13,7 @@ class RecordAudio  {
     private val logTag = javaClass.simpleName
     var bufferSize = 0
     var frequency = 44100 //8000;
-    var USER_THRESHOLD : Double = -6.0;
+    val USER_THRESHOLD : Double = -6.0;
     var channelConfiguration = AudioFormat.CHANNEL_IN_MONO
     var audioEncoding = AudioFormat.ENCODING_PCM_16BIT
     var started = false
@@ -50,6 +50,7 @@ class RecordAudio  {
                     lastLevel = Math.abs(sumLevel / bufferReadResult)
                     if (lastLevel > USER_THRESHOLD) {
                         try {
+                            Log.i(logTag, "Current Level: $lastLevel");
                             os!!.write(buffer)
                         } catch (e: IOException) {
                             e.printStackTrace()
