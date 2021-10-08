@@ -1,173 +1,235 @@
 package com.elementa.elementa
 
+
 import android.media.AudioFormat
 import android.media.AudioRecord
 import android.media.MediaRecorder
+import android.os.Environment
 import android.util.Log
+import com.konovalov.vad.*;
 import java.io.*
-import java.nio.ByteBuffer
-import java.nio.ByteOrder
 
-class RecordAudio  {
-    var os: FileOutputStream? = null
-    private val logTag = javaClass.simpleName
-    var bufferSize = 0
-    var frequency = 44100 //8000;
-    val USER_THRESHOLD : Double = -6.0;
-    var channelConfiguration = AudioFormat.CHANNEL_IN_MONO
-    var audioEncoding = AudioFormat.ENCODING_PCM_16BIT
-    var started = false
+/**
+ *@author :
+ *@date : 2020/1/17
+ *@description :Audio only class
+ */
+class RecordAudio(){
+    //1. Set recording related parameters, audio acquisition source, sampling rate, channel and data format
+    //2. Calculate the minimum recording buffer size
+    //3. Create audioRecord object
+    //4. Start recording
+    //5. Create files to save PCM files
+    //6. Close recording and release related resources after recording
+    //7. Convert pcm file to WAV file
 
+    companion object{
+        private const val TAG:String = "RecordAudio"
+        private const val AudioSource = MediaRecorder.AudioSource.MIC//Student source
+        private const val SampleRate = 16000//sampling rate
+        private const val Channel = AudioFormat.CHANNEL_IN_MONO//Mono channel
+        private const val EncodingType = AudioFormat.ENCODING_PCM_16BIT//data format
 
-    public fun recordToWav(wavFile: File) {
+        private var PCMPath = Environment.getExternalStorageDirectory().path.toString()+"/raw_initial.pcm"
+        public var WAVPath = Environment.getExternalStorageDirectory().path.toString()+"/initial.wav"
+        //Single example of double check
+        val instance:RecordAudio by lazy (mode = LazyThreadSafetyMode.SYNCHRONIZED){
+            RecordAudio()
+        }
+    }
+    private var vad : Vad? = null;
+    private var bufferSizeInByte:Int = 0//Minimum recording buffer
+    private var audioRecorder:AudioRecord? = null//Recording object
+    private var isRecord = false
+    private fun initRecorder() {//Initializing the audioRecord object
 
-        try {
-            try {
-                Log.i(logTag, "Opening Buffer Stream..")
-                os = FileOutputStream(wavFile)
-                Log.i(logTag, "Writing WAV Byte Headers..")
-                // Write out the wav file header
-                writeWavHeader(os, AudioFormat.CHANNEL_IN_MONO, 44100, AudioFormat.ENCODING_PCM_16BIT)
-            } catch (e: FileNotFoundException) {
-                e.printStackTrace()
-            }
-            bufferSize = AudioRecord.getMinBufferSize(frequency, channelConfiguration, audioEncoding)
-            val audioRecord = AudioRecord(MediaRecorder.AudioSource.MIC, frequency, channelConfiguration, audioEncoding, bufferSize)
-            val buffer = ByteArray(bufferSize)
+        bufferSizeInByte = AudioRecord.getMinBufferSize(SampleRate, Channel, EncodingType)
+        audioRecorder = AudioRecord(AudioSource, SampleRate, Channel,
+            EncodingType, bufferSizeInByte)
+    }
 
-            var lastLevel : Double = 0.0;
-            audioRecord.startRecording();
-            Log.i(logTag,"Recording your Note..");
-            started = true;
-            while (started) {
-                val bufferReadResult = audioRecord.read(buffer, 0, bufferSize)
-                if (AudioRecord.ERROR_INVALID_OPERATION != bufferReadResult) {
-                    //check signal
-                    //put a threshold
-                        ///* *///
-                    var sumLevel = 0.0
-                    for (i in 0 until bufferReadResult) {
-                        sumLevel += buffer[i]
-                    }
-                    lastLevel = Math.abs(sumLevel / bufferReadResult)
-                    if (lastLevel > USER_THRESHOLD) {
-                        try {
-                            Log.i(logTag, "Current Level: $lastLevel");
-                            os!!.write(buffer)
-                        } catch (e: IOException) {
-                            e.printStackTrace()
-                        }
-                    } else {
-                        Log.i(logTag,"Silence detected @ $lastLevel..");
-                        started= false;
-                    }
+    fun start(name : String):Int {
+        WAVPath = "$name.wav"
+        PCMPath = "$name.pcm"
+        val config = VadConfig.newBuilder()
+            .setSampleRate(VadConfig.SampleRate.SAMPLE_RATE_16K)
+            .setFrameSize(VadConfig.FrameSize.FRAME_SIZE_160)
+            .setMode(VadConfig.Mode.VERY_AGGRESSIVE)
+            .setSilenceDurationMillis(500)
+            .setVoiceDurationMillis(500)
+            .build()
+        vad = Vad(config)
+        if (isRecord) {
+            return -1
+        } else{
+
+            audioRecorder?: initRecorder()
+            audioRecorder?.startRecording()
+            isRecord = true
+
+            AudioRecordToFile().start()
+            return 0
+        }
+    }
+
+    fun stop() {
+
+        audioRecorder?.stop()
+        audioRecorder?.release()
+        vad!!.stop();
+        isRecord = false
+        audioRecorder = null
+    }
+
+    private fun writeDateTOFile() {
+
+        var audioData = ByteArray(bufferSizeInByte)
+        val file = File(PCMPath)
+        if (!file.parentFile.exists()) {
+
+            file.parentFile.mkdirs()
+        }
+        if (file.exists()) {
+            file.delete()
+        }
+        file.createNewFile()
+        val out = FileOutputStream(file)
+        var length = 0
+        var shortArr : ShortArray? = null;
+        Log.i(this.javaClass.canonicalName, "Starting Voice Activity Detection..")
+        vad!!.start();
+        var lastLevel = 10.0;
+        while (isRecord && audioRecorder!=null) {
+            length = audioRecorder!!.read(audioData, 0, bufferSizeInByte)//Get audio data
+            if (AudioRecord.ERROR_INVALID_OPERATION != length) {
+                var sumLevel = 0.0
+                for (i in 0 until length) {
+                    sumLevel += audioData[i]
                 }
-            }
-            audioRecord.stop()
-            try {
-                Log.i(logTag,"Closing Buffer Streams..");
-                os!!.close()
-            } catch (e: IOException) {
-                e.printStackTrace()
-            }
-            try {
-                Log.i(logTag,"Updating WAV Chunk headers..")
-                updateWavHeader(wavFile);
-            } catch (ex: Throwable){
-                Log.i(logTag, "Error during WAV Chunk Update")
-            }
-        } catch (t: Throwable) {
-            t.printStackTrace()
-            Log.e("AudioRecord", "Recording Failed")
-        } finally {
-            Log.i(logTag,"Notifying Audio-Path change to Observer..")
-            noteState.audioPath.postValue(wavFile.absolutePath)
-            Log.i(logTag,"Notifying Note State change to Observer..")
-            noteState.makingNote
-        }
-    }
-
-    private fun writeWavHeader(out: OutputStream?, channels: Short, sampleRate: Int, bitDepth: Short) {
-        // Convert the multi-byte integers to raw bytes in little endian format as required by the spec
-        val littleBytes: ByteArray = ByteBuffer
-            .allocate(14)
-            .order(ByteOrder.LITTLE_ENDIAN)
-            .putShort(channels)
-            .putInt(sampleRate)
-            .putInt(sampleRate * channels * (bitDepth / 8))
-            .putShort((channels * (bitDepth / 8)).toShort())
-            .putShort(bitDepth)
-            .array()
-
-        // Not necessarily the best, but it's very easy to visualize this way
-        out!!.write(byteArrayOf( // RIFF header
-            'R'.code.toByte(), 'I'.code.toByte(), 'F'.code.toByte(), 'F'.code.toByte(),  // ChunkID
-            0, 0, 0, 0,  // ChunkSize (must be updated later)
-            'W'.toByte(), 'A'.toByte(), 'V'.toByte(), 'E'.code.toByte(),  // Format
-            // fmt subchunk
-            'f'.toByte(), 'm'.code.toByte(), 't'.code.toByte(), ' '.code.toByte(),  // Subchunk1ID
-            16, 0, 0, 0,  // Subchunk1Size
-            1, 0,  // AudioFormat
-            littleBytes[0], littleBytes[1],  // NumChannels
-            littleBytes[2], littleBytes[3], littleBytes[4], littleBytes[5],  // SampleRate
-            littleBytes[6], littleBytes[7], littleBytes[8], littleBytes[9],  // ByteRate
-            littleBytes[10], littleBytes[11],  // BlockAlign
-            littleBytes[12], littleBytes[13],  // BitsPerSample
-            // data subchunk
-            'd'.code.toByte(), 'a'.code.toByte(), 't'.code.toByte(), 'a'.code.toByte(),  // Subchunk2ID
-            0, 0, 0, 0))
-    }
-    private fun writeWavHeader(out: OutputStream?, channelMask: Int, sampleRate: Int, encoding: Int) {
-        val channels: Short
-        channels = when (channelMask) {
-            AudioFormat.CHANNEL_IN_MONO -> 1
-            AudioFormat.CHANNEL_IN_STEREO -> 2
-            else -> throw IllegalArgumentException("Unacceptable channel mask")
-        }
-        val bitDepth: Short
-        bitDepth = when (encoding) {
-            AudioFormat.ENCODING_PCM_8BIT -> 8
-            AudioFormat.ENCODING_PCM_16BIT -> 16
-            AudioFormat.ENCODING_PCM_FLOAT -> 32
-            else -> throw IllegalArgumentException("Unacceptable encoding")
-        }
-        if(out != null) {
-            writeWavHeader(out, channels, sampleRate, bitDepth)
-            //@TODO: add else throw
-        }
-    }
-    private fun updateWavHeader(wav: File) {
-        val sizes: ByteArray = ByteBuffer
-            .allocate(8)
-            .order(ByteOrder.LITTLE_ENDIAN) // There are probably a bunch of different/better ways to calculate
-            // these two given your circumstances. Cast should be safe since if the WAV is
-            // > 4 GB we've already made a terrible mistake.
-            .putInt((wav.length() - 8).toInt()) // ChunkSize
-            .putInt((wav.length() - 44).toInt()) // Subchunk2Size
-            .array()
-        var accessWave: RandomAccessFile? = null
-        try {
-            accessWave = RandomAccessFile(wav, "rw")
-            // ChunkSize
-            accessWave.seek(4)
-            accessWave.write(sizes, 0, 4)
-
-            // Subchunk2Size
-            accessWave.seek(40)
-            accessWave.write(sizes, 4, 4)
-        } catch (ex: IOException) {
-            // Rethrow but we still close accessWave in our finally
-            throw ex
-        } finally {
-            if (accessWave != null) {
-                try {
-                    accessWave.close()
-                } catch (ex: IOException) {
-                    //
+                lastLevel = Math.abs(sumLevel / length)
+                if (lastLevel > 0.0) {
+                    try {
+                        Log.i(this.javaClass.name, "Current Level: $lastLevel");
+                        out.write(audioData)
+                    } catch (e: IOException) {
+                        e.printStackTrace()
+                    }
+                } else {
+                    Log.i(this.javaClass.name,"Silence detected @ $lastLevel..");
+                    isRecord= false;
+                    stop();
                 }
+                out.write(audioData, 0, length)//write file
+                val shortArray = ShortArray(audioData.size / 2) { (audioData[it * 2].toUByte().toInt() + (audioData[(it * 2) + 1].toInt() shl 8)).toShort()
+                }
+                detectSpeech(shortArray);
+                out.flush()
+
             }
+        }
+        out.close()
+        //vad!!.stop();
+    }
+    var counter = 0;
+    private fun detectSpeech(buffer: ShortArray) {
+        vad!!.addContinuousSpeechListener(buffer, object : VadListener {
+            override fun onSpeechDetected() {
+                Log.i(this.javaClass.canonicalName, "Speech detected.")
+            }
+
+            override fun onNoiseDetected() {
+                Log.i(this.javaClass.canonicalName, "Noise detected...")
+                counter++;
+                if(counter > 100){
+                    Log.i(this.javaClass.canonicalName, "Noise x100 reached. Ending..");
+                    counter = 0;
+                    stop();
+
+                }
+
+            }
+        })
+    }
+    //Converting pcm files to WAV files
+    private fun copyWaveFile(pcmPath: String, wavPath: String) {
+
+        var fileIn = FileInputStream(pcmPath)
+        var fileOut = FileOutputStream(wavPath)
+        val data = ByteArray(bufferSizeInByte)
+        val totalAudioLen = fileIn.channel.size()
+        val totalDataLen = totalAudioLen + 36
+        writeWaveFileHeader(fileOut, totalAudioLen, totalDataLen)
+        var count = fileIn.read(data, 0, bufferSizeInByte)
+        while (count != -1) {
+            fileOut.write(data, 0, count)
+            fileOut.flush()
+            count = fileIn.read(data, 0, bufferSizeInByte)
+        }
+        fileIn.close()
+        fileOut.close()
+    }
+
+    //Add file header in WAV format
+    private fun writeWaveFileHeader(out:FileOutputStream , totalAudioLen:Long,
+                                    totalDataLen:Long){
+
+        val channels = 1
+        val byteRate = 16 * SampleRate * channels / 8
+        val header = ByteArray(44)
+        header[0] = 'R'.code.toByte()
+        header[1] = 'I'.code.toByte()
+        header[2] = 'F'.code.toByte()
+        header[3] = 'F'.code.toByte()
+        header[4] = (totalDataLen and 0xff).toByte()
+        header[5] = (totalDataLen shr 8 and 0xff).toByte()
+        header[6] = (totalDataLen shr 16 and 0xff).toByte()
+        header[7] = (totalDataLen shr 24 and 0xff).toByte()
+        header[8] = 'W'.code.toByte()
+        header[9] = 'A'.code.toByte()
+        header[10] = 'V'.code.toByte()
+        header[11] = 'E'.code.toByte()
+        header[12] = 'f'.code.toByte() // 'fmt ' chunk
+        header[13] = 'm'.code.toByte()
+        header[14] = 't'.code.toByte()
+        header[15] = ' '.code.toByte()
+        header[16] = 16 // 4 bytes: size of 'fmt ' chunk
+        header[17] = 0
+        header[18] = 0
+        header[19] = 0
+        header[20] = 1 // format = 1
+        header[21] = 0
+        header[22] = channels.toByte()
+        header[23] = 0
+        header[24] = (SampleRate and 0xff).toByte()
+        header[25] = (SampleRate shr 8 and 0xff).toByte()
+        header[26] = (SampleRate shr 16 and 0xff).toByte()
+        header[27] = (SampleRate shr 24 and 0xff).toByte()
+        header[28] = (byteRate and 0xff).toByte()
+        header[29] = (byteRate shr 8 and 0xff).toByte()
+        header[30] = (byteRate shr 16 and 0xff).toByte()
+        header[31] = (byteRate shr 24 and 0xff).toByte()
+        header[32] = (2 * 16 / 8).toByte() // block align
+        header[33] = 0
+        header[34] = 16 // bits per sample
+        header[35] = 0
+        header[36] = 'd'.code.toByte()
+        header[37] = 'a'.code.toByte()
+        header[38] = 't'.code.toByte()
+        header[39] = 'a'.code.toByte()
+        header[40] = (totalAudioLen and 0xff).toByte()
+        header[41] = (totalAudioLen shr 8 and 0xff).toByte()
+        header[42] = (totalAudioLen shr 16 and 0xff).toByte()
+        header[43] = (totalAudioLen shr 24 and 0xff).toByte()
+        out.write(header, 0, 44)
+    }
+
+    private inner class AudioRecordToFile : Thread() {
+
+        override fun run() {
+            super.run()
+
+            writeDateTOFile()
+            copyWaveFile(PCMPath, WAVPath)
         }
     }
 }
-
-
