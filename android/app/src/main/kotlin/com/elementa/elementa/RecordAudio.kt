@@ -82,7 +82,7 @@ class RecordAudio(){
     }
 
     private fun writeDateTOFile() {
-
+        Log.i(this.javaClass.canonicalName, "Buffer Size: $bufferSizeInByte")
         var audioData = ByteArray(bufferSizeInByte)
         val file = File(PCMPath)
         if (!file.parentFile.exists()) {
