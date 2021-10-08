@@ -28,7 +28,7 @@ class RecordAudio(){
     companion object{
         private const val TAG:String = "RecordAudio"
         private const val AudioSource = MediaRecorder.AudioSource.MIC//Student source
-        private const val sampleRate = 16000//sampling rate
+        private const val sampleRate = 48000//sampling rate
         private const val Channel = AudioFormat.CHANNEL_IN_MONO//Mono channel
         private const val EncodingType = AudioFormat.ENCODING_PCM_16BIT//data format
 
@@ -46,7 +46,7 @@ class RecordAudio(){
     private fun initRecorder() {//Initializing the audioRecord object
 
         bufferSizeInByte = AudioRecord.getMinBufferSize(sampleRate, Channel, EncodingType)
-
+        bufferSizeInByte = 512 //@TODO: hard-coded
         audioRecorder = AudioRecord(AudioSource, sampleRate, Channel,
             EncodingType, bufferSizeInByte)
     }
@@ -55,7 +55,7 @@ class RecordAudio(){
         WAVPath = "$name.wav"
         PCMPath = "$name.pcm"
         val config = VadConfig.newBuilder()
-            .setSampleRate(VadConfig.SampleRate.SAMPLE_RATE_16K)
+            .setSampleRate(VadConfig.SampleRate.SAMPLE_RATE_48K)
             .setFrameSize(VadConfig.FrameSize.FRAME_SIZE_480)
             .setMode(VadConfig.Mode.VERY_AGGRESSIVE)
             .setSilenceDurationMillis(500)
@@ -83,11 +83,11 @@ class RecordAudio(){
         isRecord = false
         audioRecorder = null
     }
-
+    var total: Long = 0
     private fun writeDateTOFile() {
         Log.i(this.javaClass.canonicalName, "Buffer Size: $bufferSizeInByte")
         var audioData = ByteArray(bufferSizeInByte)
-        val file = File(PCMPath)
+        val file = File(WAVPath)
         if (!file.parentFile.exists()) {
 
             file.parentFile.mkdirs()
@@ -97,6 +97,7 @@ class RecordAudio(){
         }
         file.createNewFile()
         val out = FileOutputStream(file)
+        writeWavFileHeader(out)
         var length = 0
         Log.i(this.javaClass.canonicalName, "Starting Voice Activity Detection..")
         vad!!.start();
@@ -104,12 +105,14 @@ class RecordAudio(){
             length = audioRecorder!!.read(audioData, 0, bufferSizeInByte)//Get audio data
             if (AudioRecord.ERROR_INVALID_OPERATION != length) {
                 out.write(audioData, 0, length)//write file
+                total += length.toLong()
             }
             val shortArray = ShortArray(audioData.size / 2) { (audioData[it * 2].toUByte().toInt() + (audioData[(it * 2) + 1].toInt() shl 8)).toShort() }
             detectSpeech(shortArray);
             out.flush()
         }
         out.close()
+        updateWavHeader(file)
         //vad!!.stop();
     }
     var counter = 0;
@@ -149,11 +152,10 @@ class RecordAudio(){
         }
         fileIn.close()
         fileOut.close()
-        noteState.audioPath.postValue(File(WAVPath).absolutePath)
     }
     fun writeWavFileHeader(out: OutputStream) {
         // Convert the multi-byte integers to raw bytes in little endian format as required by the spec
-        val bitDepth = 16; val channels = 1;
+        val bitDepth : Short = 16; val channels : Short = 1;
         val littleBytes: ByteArray = ByteBuffer
             .allocate(14)
             .order(ByteOrder.LITTLE_ENDIAN)
@@ -161,7 +163,7 @@ class RecordAudio(){
             .putInt(sampleRate)
             .putInt(sampleRate * channels * (bitDepth / 8))
             .putShort((channels * (bitDepth / 8)).toShort())
-            .putShort(16) //bit-depth
+            .putShort(bitDepth) //bit-depth
             .array()
 
         // Not necessarily the best, but it's very easy to visualize this way
@@ -182,13 +184,45 @@ class RecordAudio(){
             'd'.toByte(), 'a'.toByte(), 't'.toByte(), 'a'.toByte(),  // Subchunk2ID
             0, 0, 0, 0))
     }
+    fun updateWavHeader(wav: File) {
+        val sizes: ByteArray = ByteBuffer
+            .allocate(8)
+            .order(ByteOrder.LITTLE_ENDIAN) // There are probably a bunch of different/better ways to calculate
+            // these two given your circumstances. Cast should be safe since if the WAV is
+            // > 4 GB we've already made a terrible mistake.
+            .putInt((wav.length() - 8).toInt()) // ChunkSize
+            .putInt((wav.length() - 44).toInt()) // Subchunk2Size
+            .array()
+        var accessWave: RandomAccessFile? = null
+        try {
+            accessWave = RandomAccessFile(wav, "rw")
+            // ChunkSize
+            accessWave.seek(4)
+            accessWave.write(sizes, 0, 4)
+
+            // Subchunk2Size
+            accessWave.seek(40)
+            accessWave.write(sizes, 4, 4)
+        } catch (ex: IOException) {
+            // Rethrow but we still close accessWave in our finally
+            throw ex
+        } finally {
+            if (accessWave != null) {
+                try {
+                    accessWave.close()
+                } catch (ex: IOException) {
+                    //
+                }
+            }
+        }
+    }
     private inner class AudioRecordToFile : Thread() {
 
         override fun run() {
             super.run()
 
             writeDateTOFile()
-            copyWaveFile(PCMPath, WAVPath)
+            noteState.audioPath.postValue(File(WAVPath).absolutePath)
         }
     }
 }
