@@ -3,6 +3,7 @@ package com.elementa.elementa
 
 import android.Manifest
 import android.media.AudioManager
+import android.media.MediaPlayer
 import android.media.ToneGenerator
 import android.net.Uri
 import android.os.Bundle
@@ -69,7 +70,7 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
      var positiveTone: ToneGenerator = ToneGenerator(AudioManager.STREAM_ALARM, 50)
      var negativeTone: ToneGenerator = ToneGenerator(AudioManager.STREAM_ALARM, 50)
     /*=================== GOOGLE           =======================*/
-     private var exoPlayer: SimpleExoPlayer? = null;
+     private var exoPlayer: SimpleExoPlayer? = null
     private var playbackPosition: Long = 0
     /*================= AZURE SDK ====================*/
     private var synthesizer: SpeechSynthesizer? = null
@@ -121,18 +122,18 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
                 } else {
 
                     togglePipeline(true)
-                    result.error("PERMISSION", "Permission wasn't granted", null);
+                    result.error("PERMISSION", "Permission wasn't granted", null)
                 }
             } else if (call.method == "startSpokestack") {
-                togglePipeline(true);
+                togglePipeline(true)
             }
                else if (call.method == "overrideWakeword") {
-                    wakewordActivated();
+                    wakewordActivated()
             } else if (call.method == "closeSpokestack") {
-                releaseAzure();
+                releaseAzure()
             } else if (call.method == "TTS") {
-                val transcript = call.arguments;
-                speakText(transcript.toString());
+                val transcript = call.arguments
+                speakText(transcript.toString())
             } else {
                 result.notImplemented()
             }
@@ -143,9 +144,8 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
         exoPlayerChannel.setMethodCallHandler { call, result ->
             if (call.method == "playNote") {
                 val uri = Uri.parse(call.arguments as String)
-                val noteItem : MediaItem = MediaItem.fromUri(uri);
-                playAudio(noteItem);
-
+                playAudio(uri)
+                result.success(null)
             }
         }
     }
@@ -153,46 +153,51 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         /*============ MAIN INITILIAZATION ===============*/
-        Log.i(logTag,"Configuring Azure Subcription..");
+        Log.i(logTag,"Configuring Azure Subcription..")
         speechConfig = SpeechConfig.fromSubscription("8a490f415de745bd86b0ba8edb8b1e6e", "westeurope")
-        Log.i(logTag,"Configuring Audio Configuration..");
-        audioConfiguration = AudioConfig.fromDefaultMicrophoneInput();
-        Log.i(logTag,"Loading Assets..");
+        Log.i(logTag,"Configuring Audio Configuration..")
+        audioConfiguration = AudioConfig.fromDefaultMicrophoneInput()
+        Log.i(logTag,"Loading Assets..")
         val first = Uri.parse("asset:///positive-beep.wav")
         val second = Uri.parse("asset:///negative-beep.wav")
         positiveBeep = MediaItem.fromUri(first)
-        Log.i(logTag,"Asset loaded:  ${positiveBeep!!.playbackProperties!!.uri.toString()}");
+        Log.i(logTag,"Asset loaded:  ${positiveBeep!!.playbackProperties!!.uri.toString()}")
         negativeBeep = MediaItem.fromUri(second)
-        Log.i(logTag,"Asset loaded:  ${negativeBeep!!.playbackProperties!!.uri.toString()}");
-        Log.i(logTag,"Instantiating ExoPlayer");
-        exoPlayer = SimpleExoPlayer.Builder(this).build();
-        Log.i(logTag,"Attaching Listener to ExoPlayer..");
-        exoPlayer!!.addListener(this)
-        exoPlayer!!.addMediaItem(positiveBeep!!);
-        exoPlayer!!.addMediaItem(negativeBeep!!);
-        exoPlayer!!.prepare()
-        Log.i(logTag,"Copying Wakeword Table to Cache Dir..");
-        wakewordModel = KeywordRecognitionModel.fromFile(copyAssetToCacheAndGetFilePath("keyword.table")!!.path);
-        Log.i(logTag,"Initializing the wWakeword Recognizer..");
-        wakewordRecognizer = KeywordRecognizer(audioConfiguration);
-        Log.i(logTag,"Attaching Recognition Event Listener to Wakeword Recognizer..");
+        Log.i(logTag,"Asset loaded:  ${negativeBeep!!.playbackProperties!!.uri.toString()}")
 
-        wakewordRecognizer!!.recognized.addEventListener { s, e -> this.wakewordActivated(); }
+        Log.i(logTag,"Instantiating Media Player Listeners")
+        mediaPlayer?.setOnPreparedListener {
+            Log.i(logTag, "Ready for playback..")
+            mediaPlayer?.start()
+            Log.i(logTag, "Playing Audio...")
+        }
+        mediaPlayer?.setOnCompletionListener {
+            Log.i(logTag, "Audio playback finished.")
+            Log.i(logTag, "Resetting player.")
+            mediaPlayer?.reset()
+            }
+        Log.i(logTag,"Copying Wakeword Table to Cache Dir..")
+        wakewordModel = KeywordRecognitionModel.fromFile(copyAssetToCacheAndGetFilePath("keyword.table")!!.path)
+        Log.i(logTag,"Initializing the wWakeword Recognizer..")
+        wakewordRecognizer = KeywordRecognizer(audioConfiguration)
+        Log.i(logTag,"Attaching Recognition Event Listener to Wakeword Recognizer..")
 
-        Log.i(logTag,"Initializing Intent Recognizer..");
-        intentRecognizer = IntentRecognizer(speechConfig, audioConfiguration);
-        Log.i(logTag,"Attaching Recognition Event Listener to Intent Recognizer..");
+        wakewordRecognizer!!.recognized.addEventListener { s, e -> this.wakewordActivated() }
+
+        Log.i(logTag,"Initializing Intent Recognizer..")
+        intentRecognizer = IntentRecognizer(speechConfig, audioConfiguration)
+        Log.i(logTag,"Attaching Recognition Event Listener to Intent Recognizer..")
         intentRecognizer!!.recognized.addEventListener { s, e -> handleIntentRecognized(s, e) }
-        intentRecognizer!!.addIntent("Begin Protocol", "invokeProtocol");
-          intentRecognizer!!.addIntent("Make a note","makeANote");
-          intentRecognizer!!.addIntent("Make a step note", "MakeAStepNote");
-          intentRecognizer!!.addIntent("Start Protocol",  "invokeProtocol");
-          intentRecognizer!!.addIntent("Next",  "next");
-          intentRecognizer!!.addIntent("Previous",  "previous");
-          intentRecognizer!!.addIntent("Jump", "jump");
-        Log.i(logTag,"Loading Language Understanding Model...");
-        val intentModel = LanguageUnderstandingModel.fromAppId("abfa373528fe4205aaf3e60e8b1f8d16");
-        Log.i(logTag,"Rebasing Intents..");
+        intentRecognizer!!.addIntent("Begin Protocol", "invokeProtocol")
+          intentRecognizer!!.addIntent("Make a note","makeANote")
+          intentRecognizer!!.addIntent("Make a step note", "MakeAStepNote")
+          intentRecognizer!!.addIntent("Start Protocol",  "invokeProtocol")
+          intentRecognizer!!.addIntent("Next",  "next")
+          intentRecognizer!!.addIntent("Previous",  "previous")
+          intentRecognizer!!.addIntent("Jump", "jump")
+        Log.i(logTag,"Loading Language Understanding Model...")
+        val intentModel = LanguageUnderstandingModel.fromAppId("abfa373528fe4205aaf3e60e8b1f8d16")
+        Log.i(logTag,"Rebasing Intents..")
         Log.i(logTag, "Loading Voice Recorder..")
 
 
@@ -210,7 +215,7 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
     /*    try {
             // wakewordRecognizer?.canceled?.addEventListener(wakewordActivated)
             wakewordRecognizer?.stopRecognitionAsync()
-            intentRecognizer?.stopContinuousRecognitionAsync();
+            intentRecognizer?.stopContinuousRecognitionAsync()
         } catch (error: Error) {
             Log.i(logTag, "Error during release of Azure resources..: " + error.localizedMessage!!)
         }*/
@@ -218,31 +223,31 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
     /*==================== WAKEWORD HANDLER   ================================*/
 
     fun wakewordActivated() {
-        Log.i(logTag,"Wakeword activated..");
-        speakText("How can I help?");
+        Log.i(logTag,"Wakeword activated..")
+        speakText("How can I help?")
     }
     private fun startWakeword() {
         try {
             Log.i(logTag,"Listening for Wakeword..")
-            wakewordRecognizer!!.recognizeOnceAsync(wakewordModel!!);
+            wakewordRecognizer!!.recognizeOnceAsync(wakewordModel!!)
         } catch (error: Error) {
-            Log.i(logTag, "Error during startWakeword: ${error.localizedMessage}");
+            Log.i(logTag, "Error during startWakeword: ${error.localizedMessage}")
         }
     }
 
     /*============================== WAV-TO-TEXT ============================*/
     /* Azure ASR Function */
     private fun getTextFromWav(audioPath: String) {
-        val audioConfig: AudioConfig = AudioConfig.fromWavFileInput(audioPath);
+        val audioConfig: AudioConfig = AudioConfig.fromWavFileInput(audioPath)
         try {
-            Log.i(logTag,"Transcribing Note Audio File @ $audioPath..");
-            Log.i(logTag,"Transcribing Note Audio File @ $audioPath..");
-            noteRecognizer = SpeechRecognizer(speechConfig!!, audioConfig);
-            noteRecognizer!!.recognized.addEventListener{ s, e -> handleNoteASRResult(s,e); }
+            Log.i(logTag,"Transcribing Note Audio File @ $audioPath..")
+            Log.i(logTag,"Transcribing Note Audio File @ $audioPath..")
+            noteRecognizer = SpeechRecognizer(speechConfig!!, audioConfig)
+            noteRecognizer!!.recognized.addEventListener{ s, e -> handleNoteASRResult(s,e) }
 
-            val task: Future<SpeechRecognitionResult>  = noteRecognizer!!.recognizeOnceAsync();
-            assert(task != null);
-            val noteText = task.get();
+            val task: Future<SpeechRecognitionResult>  = noteRecognizer!!.recognizeOnceAsync()
+            assert(task != null)
+            val noteText = task.get()
             if (noteText.reason == ResultReason.RecognizedSpeech) {
                 Log.i(logTag, "Response from Azure:.. ${noteText.text}")
             }
@@ -263,37 +268,37 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
                 else -> {   Log.i(logTag,"WHAT THE FUCK?!?")}
             }
         } catch(error: Error) {
-            Log.i(logTag,"[AzureManager:getText] Runtime Error: " + error.localizedMessage);
+            Log.i(logTag,"[AzureManager:getText] Runtime Error: " + error.localizedMessage)
         }
     }
 
     /* Callback function from WAV Azure ASR
      * Notifies all observers of Note Transcript Completion.*/
     private fun handleNoteASRResult(sender: Any, e: SpeechRecognitionEventArgs) {
-        val result = e.result;
-        Log.i(logTag, "Handling result from Azure Services..");
+        val result = e.result
+        Log.i(logTag, "Handling result from Azure Services..")
         if (result.reason == ResultReason.Canceled) {
-            val cancelDetails = CancellationDetails.fromResult(result);
-            Log.i(logTag,"Note ASR cancelled, details: ${cancelDetails.errorDetails} ");
-            return;
+            val cancelDetails = CancellationDetails.fromResult(result)
+            Log.i(logTag,"Note ASR cancelled, details: ${cancelDetails.errorDetails} ")
+            return
         } else if(result.reason == ResultReason.NoMatch){
-            val details = NoMatchDetails.fromResult(result);
-            Log.i(logTag,"Note ASR had NO MATCH.., details: $details ");
-            return;
+            val details = NoMatchDetails.fromResult(result)
+            Log.i(logTag,"Note ASR had NO MATCH.., details: $details ")
+            return
         }
         if (result.text is String) {
-            Log.i(logTag,"[AppDelegate (Thread: " + Thread.currentThread().name + "] Note Transcription recieved: " + result.text);
-            //let obj = result.text?.propertyListFromStringsFileFormat();
-            //Log.i(logTag,"Debug for confidence: \n");
-            //Log.i(logTag,String(data: try! JSONSerialization.data(withJSONObject: obj, options: .prettyPrinted), encoding: .utf8 )!);
+            Log.i(logTag,"[AppDelegate (Thread: " + Thread.currentThread().name + "] Note Transcription recieved: " + result.text)
+            //let obj = result.text?.propertyListFromStringsFileFormat()
+            //Log.i(logTag,"Debug for confidence: \n")
+            //Log.i(logTag,String(data: try! JSONSerialization.data(withJSONObject: obj, options: .prettyPrinted), encoding: .utf8 )!)
             this@MainActivity.runOnUiThread(java.lang.Runnable {
-                activityChannel.invokeMethod("getNoteText", result.text!!);
-                process++;
-                checkProcess();
-            });
+                activityChannel.invokeMethod("getNoteText", result.text!!)
+                process++
+                checkProcess()
+            })
         } else {
-            notifyClient("Error during transcription.");
-            Log.i(logTag,"Error during Note Transcription: Recieved nil text from Azure ASR Services.");
+            notifyClient("Error during transcription.")
+            Log.i(logTag,"Error during Note Transcription: Recieved nil text from Azure ASR Services.")
         }
     }
     
@@ -308,212 +313,213 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
         }
         catch
         {
-            Log.i(logTag,"[AzureManager:getText] Runtime Error: " + error.localizedDescription);
+            Log.i(logTag,"[AzureManager:getText] Runtime Error: " + error.localizedDescription)
         }
     }*/
     /* Callback function for Azure MICROPHONE ASR
      * Notifies all observers of Note Transcript Completion.*/
     private fun handleASRResult(result: SpeechRecognitionResult) {
         if (result.text is String) {
-            Log.i(logTag,"[AppDelegate (Thread: " + Thread.currentThread().name + "] Recieved Microphone text from ASR Recognizer: " + result.text);
+            Log.i(logTag,"[AppDelegate (Thread: " + Thread.currentThread().name + "] Recieved Microphone text from ASR Recognizer: " + result.text)
         } else {
-            Log.i(logTag,"Error during Microphone ASR Result handling"); return
+            Log.i(logTag,"Error during Microphone ASR Result handling")
+            return
         }
     }
 
     /*============================== TEXT-TO-SPEECH ===========================*/
     fun speakText(s: String) {
-        currentSpeech = s;
-        Log.i(logTag,"Initializing the Speech Synthesizer..");
+        currentSpeech = s
+        Log.i(logTag,"Initializing the Speech Synthesizer..")
         synthesizer = SpeechSynthesizer(speechConfig)
-        Log.i(logTag,"Attaching Completion Event Listener to Synthesizer..");
-        synthesizer!!.SynthesisCompleted.addEventListener { s, e -> synthesisCompletedEventHandler(s,e); }
+        Log.i(logTag,"Attaching Completion Event Listener to Synthesizer..")
+        synthesizer!!.SynthesisCompleted.addEventListener { s, e -> synthesisCompletedEventHandler(s,e) }
 
         Log.i(logTag, "[${Thread.currentThread().name}] Speaking: $s")
-        synthesizer?.SpeakText(s);
+        synthesizer?.SpeakText(s)
     }
 
-    var playBleep = 0;
-    var currentSpeech = "";
+    var playBleep = 0
+    var currentSpeech = ""
     private fun synthesisCompletedEventHandler(sender: Any, results: SpeechSynthesisEventArgs) {
-        Log.i(logTag,"TTS Finished speaking: $currentSpeech.");
-        lastSpoken = currentSpeech;
-        //synthesizer?.StopSpeakingAsync();
+        Log.i(logTag,"TTS Finished speaking: $currentSpeech.")
+        lastSpoken = currentSpeech
+        //synthesizer?.StopSpeakingAsync()
         when {
 
             positivePhrases.contains(lastSpoken) -> {
-                this.playBleep = 1;
-                Log.i(logTag, "${this.playBleep}");
-                lastSpoken = "";
-                Log.i(logTag,"Playing Positive Beep..");
-                positiveTone.startTone(ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD, 200); // 200 is duration in ms
+                this.playBleep = 1
+                Log.i(logTag, "${this.playBleep}")
+                lastSpoken = ""
+                Log.i(logTag,"Playing Positive Beep..")
+                positiveTone.startTone(ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD, 200) // 200 is duration in ms
                 runBlocking {
                     val job = launch {
-                        delay(250);
+                        delay(250)
                         onIsBeepFinished(false)
                     }
                 }
-                lastSpoken = "";
-                return;
+                lastSpoken = ""
+                return
             }
             negativePhrases.contains(lastSpoken) -> {
-                this.playBleep = -1;
-                Log.i(logTag,"Playing Negative Beep..");
-                negativeTone.startTone(ToneGenerator.TONE_CDMA_NETWORK_BUSY_ONE_SHOT, 200); // 200 is duration in ms
+                this.playBleep = -1
+                Log.i(logTag,"Playing Negative Beep..")
+                negativeTone.startTone(ToneGenerator.TONE_CDMA_NETWORK_BUSY_ONE_SHOT, 200) // 200 is duration in ms
                 runBlocking {
                     val job = launch {
-                        delay(250);
-                        onIsBeepFinished(false);
+                        delay(250)
+                        onIsBeepFinished(false)
                     }
                 }
-                lastSpoken = "";
-                return;
+                lastSpoken = ""
+                return
             }
             else -> {
-                startWakeword();
+                startWakeword()
             }
         }
 
     }
     /*==================== INTENT RECOGNITION ===============================*/
     fun handleIntentRecognized(sender: Any, e: IntentRecognitionEventArgs) {
-        val result: IntentRecognitionResult = e.result;
+        val result: IntentRecognitionResult = e.result
         Log.i(logTag, "Intent Recognition received: ${e.result.intentId}")
         this@MainActivity.runOnUiThread(java.lang.Runnable {
             if (result.intentId!! == "makeANote") {
-                Log.i(logTag,"[INTENT] Make a Note");
-                noteState.makingNote.postValue(true);
-                speakText("What is your note?");
+                Log.i(logTag,"[INTENT] Make a Note")
+                noteState.makingNote.postValue(true)
+                speakText("What is your note?")
             } else if (result.intentId!! == "invokeProtocol") {
-                Log.i(logTag, "[DEBUG] Invoking Protocol through activityChannel:");
+                Log.i(logTag, "[DEBUG] Invoking Protocol through activityChannel:")
                 activityChannel.invokeMethod("invokeProtocol", null, object : MethodChannel.Result {
 
                     override fun success(o: Any?) {
                         if (o is String) {
-                            speakText(o);
+                            speakText(o)
                         } else {
-                            Log.i(logTag, "[Channel Callback] Return value wasn't a string. ");
+                            Log.i(logTag, "[Channel Callback] Return value wasn't a string. ")
                         }
                     }
 
 
                     override fun error(s: String, s1: String?, o2: Any?) {
-                        Log.i(logTag, "[Channel Callback ERROR] " + s + " s1: " + s1 + "o2: " + o2);
+                        Log.i(logTag, "[Channel Callback ERROR] " + s + " s1: " + s1 + "o2: " + o2)
                     }
 
                     override fun notImplemented() {
-                        Log.i(logTag, "[Channel Callback] Function isn't implemented");
+                        Log.i(logTag, "[Channel Callback] Function isn't implemented")
                     }
-                });
+                })
             } else if (result.intentId!! == "makeAStepNote") {
                 //If we're not already in the note making process, begin.
                 //Notify the front-end we are making a step-note
                 activityChannel.invokeMethod("makeAStepNote", null, object : MethodChannel.Result {
                     override fun success(o: Any?) {
                         if (o is String) {
-                            speakText(o);
+                            speakText(o)
                             if (o == "What is your step note?") {
                                 Log.i(logTag, "[INTENT] Record a (Step) Note")
                                 noteState.makingNote.postValue(true)
-                                noteState.startRecording = true;
+                                noteState.startRecording = true
                             }
                         } else {
-                            Log.i(logTag, "[Channel Callback] Return value wasn't a string. ");
+                            Log.i(logTag, "[Channel Callback] Return value wasn't a string. ")
                         }
                     }
 
                     override fun error(s: String, s1: String?, o2: Any?) {
-                        Log.i(logTag, "[Channel Callback ERROR] " + s);
+                        Log.i(logTag, "[Channel Callback ERROR] " + s)
                     }
 
                     override fun notImplemented() {
-                        Log.i(logTag, "[Channel Callback] Function isn't implemented");
+                        Log.i(logTag, "[Channel Callback] Function isn't implemented")
                     }
-                });
+                })
             } else if (result.intentId!! == "next") {
                 activityChannel.invokeMethod("next", null, object : MethodChannel.Result {
 
                     override fun success(o: Any?) {
                         if (o is String) {
-                            speakText(o);
+                            speakText(o)
                         } else {
-                            Log.i(logTag, "[Channel Callback] Return value wasn't a string. ");
+                            Log.i(logTag, "[Channel Callback] Return value wasn't a string. ")
                         }
                     }
 
                     override fun error(s: String, s1: String?, o2: Any?) {
-                        Log.i(logTag, "[Channel Callback ERROR] " + s);
+                        Log.i(logTag, "[Channel Callback ERROR] " + s)
                     }
 
                     override fun notImplemented() {
-                        Log.i(logTag, "[Channel Callback] Function isn't implemented");
+                        Log.i(logTag, "[Channel Callback] Function isn't implemented")
                     }
-                });
+                })
             } else if (result.intentId!! == "previous") {
                 activityChannel.invokeMethod("previous", null, object : MethodChannel.Result {
 
                     override fun success(o: Any?) {
                         if (o is String) {
-                            speakText(o);
+                            speakText(o)
                         } else {
-                            Log.i(logTag, "[Channel Callback] Return value wasn't a string. ");
+                            Log.i(logTag, "[Channel Callback] Return value wasn't a string. ")
                         }
                     }
 
 
                     override fun error(s: String, s1: String?, o2: Any?) {
-                        Log.i(logTag, "[Channel Callback ERROR] " + s);
+                        Log.i(logTag, "[Channel Callback ERROR] " + s)
                     }
 
                     override fun notImplemented() {
-                        Log.i(logTag, "[Channel Callback] Function isn't implemented");
+                        Log.i(logTag, "[Channel Callback] Function isn't implemented")
                     }
-                });
+                })
             } else if (result.intentId!! == "repeat") {
                 activityChannel.invokeMethod("repeat", null, object : MethodChannel.Result {
                     override fun success(o: Any?) {
                         if (o is String) {
-                            speakText(o);
+                            speakText(o)
                         } else {
-                            Log.i(logTag, "[Channel Callback] Return value wasn't a string. ");
+                            Log.i(logTag, "[Channel Callback] Return value wasn't a string. ")
                         }
                     }
 
                     override fun error(s: String, s1: String?, o2: Any?) {
-                        Log.i(logTag, "[Channel Callback ERROR] " + s);
+                        Log.i(logTag, "[Channel Callback ERROR] " + s)
                     }
 
                     override fun notImplemented() {
-                        Log.i(logTag, "[Channel Callback] Function isn't implemented");
+                        Log.i(logTag, "[Channel Callback] Function isn't implemented")
                     }
-                });
+                })
             } else if (result.intentId!! == "jump") {
                 //@TODO: Hardcoded jump values due to no slots in NLU
                 activityChannel.invokeMethod("jump", 0, object : MethodChannel.Result {
                     override fun success(o: Any?) {
                         if (o is String) {
-                            speakText(o);
+                            speakText(o)
                         } else {
-                            Log.i(logTag, "[Channel Callback] Return value wasn't a string. ");
+                            Log.i(logTag, "[Channel Callback] Return value wasn't a string. ")
                         }
                     }
 
                     override fun error(s: String, s1: String?, o2: Any?) {
-                        Log.i(logTag, "[Channel Callback ERROR] " + s + " s1: " + s1 + "o2: " + o2);
+                        Log.i(logTag, "[Channel Callback ERROR] " + s + " s1: " + s1 + "o2: " + o2)
                     }
 
                     override fun notImplemented() {
-                        Log.i(logTag, "[Channel Callback] Function isn't implemented");
+                        Log.i(logTag, "[Channel Callback] Function isn't implemented")
                     }
-                });
+                })
 
             } else {
-                speakText("Sorry I didn't get that");
-                //speakText("What is your note?");
+                speakText("Sorry I didn't get that")
+                //speakText("What is your note?")
             }
-        }); //End of UI Thread
+        }) //End of UI Thread
     } //End of Classify
-    var pipelineState = false;
+    var pipelineState = false
     /*==================== OBSERVER PATTERN   ================================*/
     /* Recieve notifications when system wishes to pause*/
     private fun togglePipeline(pipelineToggle: Boolean) {
@@ -529,56 +535,56 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
     /*===================== OBSERVER PATTERNS ===========================*/
 
     private fun startObservers() {
-        Log.i(logTag, "Starting Observers..");
+        Log.i(logTag, "Starting Observers..")
         /*============== COMMUNICATION OBSERVERS ================*/
         /*============== NOTE AUDIO SAVED ===============*/
         noteState.audioPath.observe(this, Observer { newAudioPath ->
-            Log.i(logTag,"Audio Path given by NoteManager.");
+            Log.i(logTag,"Audio Path given by NoteManager.")
             if (newAudioPath is String) {
 
                 this@MainActivity.runOnUiThread(Runnable {
-                    Log.i(logTag,"Sending to Flutter..");
-                    activityChannel.invokeMethod("getNoteAudioPath", newAudioPath);
-                    process++;
+                    Log.i(logTag,"Sending to Flutter..")
+                    activityChannel.invokeMethod("getNoteAudioPath", newAudioPath)
+                    process++
                     checkProcess()
                 })
                 getTextFromWav(newAudioPath)
             } else {
-                Log.i(logTag, "Note Observer received non-string value");
+                Log.i(logTag, "Note Observer received non-string value")
             }
         })
         noteState.makingNote.observe(this, { new ->
             Log.i(logTag, "Making Note: ${new}")
-            makingNote = new;
+            makingNote = new
         })
     }
 
     /* Check if both assets have been sent to flutter, and call finalization "FinishNote" */
     fun checkProcess() {
         if (process == 2) {
-            process = 0;
+            process = 0
             Log.i(logTag,"Transcript + Audio sent to Flutter, Finalizing note..")
             this@MainActivity.runOnUiThread(java.lang.Runnable {
                 activityChannel.invokeMethod("finishNote", null, object : MethodChannel.Result {
                     //@TODO: Your note was added is playing after a new command cycle
                     override fun success(o: Any?) {
                         if (o is String) {
-                            speakText(o);
+                            speakText(o)
                         } else {
-                            Log.i(logTag, "[Channel Callback] Return value wasn't a string. ");
+                            Log.i(logTag, "[Channel Callback] Return value wasn't a string. ")
                         }
                     }
 
 
                     override fun error(s: String, s1: String?, o2: Any?) {
-                        Log.i(logTag, "[Channel Callback ERROR] " + s);
+                        Log.i(logTag, "[Channel Callback ERROR] " + s)
                     }
 
                     override fun notImplemented() {
-                        Log.i(logTag, "[Channel Callback] Function isn't implemented");
+                        Log.i(logTag, "[Channel Callback] Function isn't implemented")
                     }
-                });
-            });
+                })
+            })
         }
 
     }
@@ -591,34 +597,34 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
                 Manifest.permission.MANAGE_EXTERNAL_STORAGE,
                 Manifest.permission.ACCESS_WIFI_STATE,
                 Manifest.permission.RECORD_AUDIO
-            );
+            )
         if (EasyPermissions.hasPermissions(this, *perms)) {
-            notifyClient("Permissions exist!");
-            return true;
+            notifyClient("Permissions exist!")
+            return true
         } else {
-            notifyClient("Requesting permissions");
-            val req: PermissionRequest = PermissionRequest.Builder(this, 69, *perms).build();
-            EasyPermissions.requestPermissions(req);
-            return false;
+            notifyClient("Requesting permissions")
+            val req: PermissionRequest = PermissionRequest.Builder(this, 69, *perms).build()
+            EasyPermissions.requestPermissions(req)
+            return false
         }
     }
 
     /* Passes string value directly to the Flutter notfiyClient function */
     fun notifyClient(message: String) {
         this@MainActivity.runOnUiThread(java.lang.Runnable {
-            activityChannel.invokeMethod("notifyClient", message);
-        });
+            activityChannel.invokeMethod("notifyClient", message)
+        })
     }
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
-        EasyPermissions.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        EasyPermissions.onRequestPermissionsResult(requestCode, permissions, grantResults)
     }
 
     override fun onPermissionsGranted(requestCode: Int, perms: MutableList<String>) {
-        Log.i(logTag,"All permissions granted by user. Code: $requestCode");
+        Log.i(logTag,"All permissions granted by user. Code: $requestCode")
     }
 
     override fun onPermissionsDenied(requestCode: Int, perms: MutableList<String>) {
-        Log.i(logTag,"All permissions denied by user. Code: $requestCode");
+        Log.i(logTag,"All permissions denied by user. Code: $requestCode")
         //@TODO: Display Error Dialogue
     }
     private fun copyAssetToCacheAndGetFilePath(filename: String): Uri? {
@@ -643,34 +649,24 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
         return Uri.fromFile(cacheFile)
     }
     /*==================== PLAYBACK FUNCTIONS ===================*/
-    private fun playAudio(item: MediaItem){
-        runBlocking {
-            val job = launch {
-                exoPlayer!!.addMediaItem(item)
-                Log.i(
-                    this.javaClass.canonicalName,
-                    "[${Thread.currentThread().name}] Playing Audio..: ${item.mediaId} ${item.mediaMetadata.description}"
-                )
-                exoPlayer!!.setMediaItem(item)
-                exoPlayer!!.prepare()
-                exoPlayer!!.play()
-            }
-            job.join()
-            Log.i(logTag, "Playback Thread joined..")
-        }
+    private var mediaPlayer: MediaPlayer? = MediaPlayer()
+    private fun playAudio(uri: Uri){
+        mediaPlayer?.setDataSource(uri.path)
+
+        mediaPlayer?.prepare()
     }
     /*========================= LISTENER ===========================*/
     override fun onPlayerError(error: PlaybackException) {
-        print("[EXOPLAYER] Error during Playback : $error");
+        print("[EXOPLAYER] Error during Playback : $error")
     }
 
     override fun onPlayerStateChanged(playWhenReady: Boolean, playbackState: Int) {
         Log.i(logTag, "Playback State changed:..")
         when(playbackState) {
             Player.STATE_IDLE -> { Log.i(logTag, "[${Thread.currentThread().name}] Playback finished.") }
-            Player.STATE_READY -> { Log.i(logTag, "[${Thread.currentThread().name}] Ready for Playback"); }
-            Player.STATE_ENDED -> { Log.i(logTag, "[${Thread.currentThread().name}] Finished playing all media."); }
-            Player.STATE_BUFFERING -> { Log.i(logTag, "[${Thread.currentThread().name}] Buffering.."); }
+            Player.STATE_READY -> { Log.i(logTag, "[${Thread.currentThread().name}] Ready for Playback") }
+            Player.STATE_ENDED -> { Log.i(logTag, "[${Thread.currentThread().name}] Finished playing all media.") }
+            Player.STATE_BUFFERING -> { Log.i(logTag, "[${Thread.currentThread().name}] Buffering..") }
         }
     }
 
@@ -678,27 +674,27 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
         if(isPlaying){
             Log.i(logTag, "Audio is Currently Playing..")
         } else {
-            //exoPlayer!!.stop();
+            //exoPlayer!!.stop()
             Log.i(logTag, "Audio has stopped playing, releasing resources..")
             if(this.playBleep == -1) {
-                Log.i(logTag,"Negative Beep finished.");
-                this.playBleep = 0;
-                Log.i(logTag, "${this.playBleep}");
-                startWakeword();
+                Log.i(logTag,"Negative Beep finished.")
+                this.playBleep = 0
+                Log.i(logTag, "${this.playBleep}")
+                startWakeword()
             } else if(this.playBleep == 1) {
-                Log.i(logTag,"Positive Beep finished.");
-                this.playBleep = 0;
+                Log.i(logTag,"Positive Beep finished.")
+                this.playBleep = 0
                 if(noteState.makingNote.value!!){
                     ///PCM
                     noteManager?.start(context.getExternalFilesDir(null)?.absolutePath + "recording_" + (System.currentTimeMillis() / 1000).toString())
                 } else {
-                    Log.i(logTag,"Listening for Intents..");
-                    intentRecognizer!!.recognizeOnceAsync();
+                    Log.i(logTag,"Listening for Intents..")
+                    intentRecognizer!!.recognizeOnceAsync()
                 }
             } else if(this.playBleep == 69){
                 //PLAYING NOTE DO NOTHING
-                Log.i(logTag,"Note finished playing.");
-                this.playBleep = 0;
+                Log.i(logTag,"Note finished playing.")
+                this.playBleep = 0
             }
         }
     }
@@ -707,30 +703,30 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
         if(isPlaying){
             Log.i(logTag, "Audio is Currently Playing..")
         } else {
-            //exoPlayer!!.stop();
+            //exoPlayer!!.stop()
             Log.i(logTag, "Audio has stopped playing, releasing resources..")
             if(this.playBleep == -1) {
-                Log.i(logTag,"Negative Beep finished.");
-                this.playBleep = 0;
-                Log.i(logTag, "${this.playBleep}");
-                startWakeword();
+                Log.i(logTag,"Negative Beep finished.")
+                this.playBleep = 0
+                Log.i(logTag, "${this.playBleep}")
+                startWakeword()
             } else if(this.playBleep == 1) {
-                Log.i(logTag,"Positive Beep finished.");
-                this.playBleep = 0;
-                Log.i(logTag, "${this.playBleep}");
+                Log.i(logTag,"Positive Beep finished.")
+                this.playBleep = 0
+                Log.i(logTag, "${this.playBleep}")
                 if(noteState.makingNote.value!!){
-                    val randomName = (System.currentTimeMillis() / 1000).toString();
-                    Log.i(logTag,"Spooling NoteManager for Recording to filename: $randomName");
+                    val randomName = (System.currentTimeMillis() / 1000).toString()
+                    Log.i(logTag,"Spooling NoteManager for Recording to filename: $randomName")
                     noteManager!!.start("${context.getExternalFilesDir(null)?.absolutePath}${File.separator}recording_${randomName}")
                 } else {
-                    Log.i(logTag,"Listening for Intents..");
-                    intentRecognizer!!.recognizeOnceAsync();
+                    Log.i(logTag,"Listening for Intents..")
+                    intentRecognizer!!.recognizeOnceAsync()
                 }
             } else if(this.playBleep == 69){
                 //PLAYING NOTE DO NOTHING
-                Log.i(logTag,"Note finished playing.");
-                this.playBleep = 0;
-                Log.i(logTag, "${this.playBleep}");
+                Log.i(logTag,"Note finished playing.")
+                this.playBleep = 0
+                Log.i(logTag, "${this.playBleep}")
             }
         }
     }
@@ -740,9 +736,9 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
         Log.i(logTag, "Playback State changed:..")
         when(playbackState) {
             Player.STATE_IDLE -> { Log.i(logTag, "[${Thread.currentThread().name}] Playback finished.") }
-            Player.STATE_READY -> { Log.i(logTag, "[${Thread.currentThread().name}] Ready for Playback"); }
-            Player.STATE_ENDED -> { Log.i(logTag, "[${Thread.currentThread().name}] Finished playing all media."); }
-            Player.STATE_BUFFERING -> { Log.i(logTag, "[${Thread.currentThread().name}] Buffering.."); }
+            Player.STATE_READY -> { Log.i(logTag, "[${Thread.currentThread().name}] Ready for Playback") }
+            Player.STATE_ENDED -> { Log.i(logTag, "[${Thread.currentThread().name}] Finished playing all media.") }
+            Player.STATE_BUFFERING -> { Log.i(logTag, "[${Thread.currentThread().name}] Buffering..") }
         }
     }
 
@@ -752,7 +748,7 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
 
     override fun onNoiseDetected() {
         Log.i(logTag,"Noise detected! Stopping..")
-        noteManager?.stop();
+        noteManager?.stop()
     }
 }
 
