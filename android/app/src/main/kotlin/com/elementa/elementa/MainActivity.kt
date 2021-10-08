@@ -229,8 +229,9 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
         val audioConfig: AudioConfig = AudioConfig.fromWavFileInput(audioPath);
         try {
             Log.i(logTag,"Transcribing Note Audio File..");
+            Log.i(logTag,"Transcribing Note Audio File @ $audioPath..");
             noteRecognizer = SpeechRecognizer(speechConfig!!, audioConfig);
-            noteRecognizer!!.recognized.addEventListener(EventHandler(::handleNoteASRResult));
+            noteRecognizer!!.recognized.addEventListener{ s, e -> handleNoteASRResult(s,e); }
             noteRecognizer!!.recognizeOnceAsync();
         } catch(error: Error) {
             Log.i(logTag,"[AzureManager:getText] Runtime Error: " + error.localizedMessage);
