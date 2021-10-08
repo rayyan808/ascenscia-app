@@ -20,6 +20,7 @@ import com.google.android.exoplayer2.SimpleExoPlayer
 import com.google.android.exoplayer2.source.MediaSource
 import com.google.android.exoplayer2.source.ProgressiveMediaSource
 import com.google.android.exoplayer2.upstream.DefaultDataSourceFactory
+import com.konovalov.vad.VadListener
 import com.microsoft.cognitiveservices.speech.*
 import com.microsoft.cognitiveservices.speech.audio.AudioConfig
 import com.microsoft.cognitiveservices.speech.intent.IntentRecognitionEventArgs
@@ -40,16 +41,20 @@ import pub.devrel.easypermissions.PermissionRequest
 import java.io.File
 import java.io.FileOutputStream
 import java.io.InputStream
-import java.net.URI
 import java.nio.ByteBuffer
 import kotlinx.coroutines.*
+
+import com.konovalov.vad.VadConfig
+
+
+
 
 
 private const val ACTIVITY_CHANNEL = "elementa.api/spokestack"
 private const val EXOPLAYER_CHANNEL = "elementa.api/exoplayer"
 private const val BUFFER_CHANNEL = "elementa.api/audioBuffer"
 
-class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Player.Listener {
+class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Player.Listener, VoiceRecorder.Listener {
     /*================== FLUTTER API CHANNELS =====================*/
      lateinit var activityChannel: MethodChannel
      lateinit var exoPlayerChannel: MethodChannel
@@ -70,7 +75,7 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
     private var wakewordModel: KeywordRecognitionModel? = null
 
     /*=============== ELEMENTA =======================*/
-    private var noteManager: RecordAudio = RecordAudio()
+    private var noteManager : RecordAudio? = null
     private var noteQuery = false
     private var makingNote = false
     private var process = 0
@@ -181,6 +186,12 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
         Log.i(logTag,"Loading Language Understanding Model...");
         val intentModel = LanguageUnderstandingModel.fromAppId("abfa373528fe4205aaf3e60e8b1f8d16");
         Log.i(logTag,"Rebasing Intents..");
+        Log.i(logTag, "Loading Voice Recorder..")
+
+
+
+       // noteManager = VoiceRecorder(this, config)
+        noteManager = RecordAudio.instance
         //intentRecognizer!!.addAllIntents(intentModel) //@OTOD: Which intent model to use? AppID or model table?
         checkAllPermissions()
         startObservers()
@@ -230,6 +241,7 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
      * Notifies all observers of Note Transcript Completion.*/
     private fun handleNoteASRResult(sender: Any, e: SpeechRecognitionEventArgs) {
         val result = e.result;
+
         if (result.reason == ResultReason.Canceled) {
             val cancelDetails = CancellationDetails.fromResult(result);
             Log.i(logTag,"Note ASR cancelled, details: ${cancelDetails.errorDetails} ");
@@ -329,7 +341,6 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
         }
 
     }
-
     /*==================== INTENT RECOGNITION ===============================*/
     fun handleIntentRecognized(sender: Any, e: IntentRecognitionEventArgs) {
         val result: IntentRecognitionResult = e.result;
@@ -463,7 +474,9 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
                 });
 
             } else {
+                //@TODO: REPLACED DURING TESTING BECAUSE EMU NEVER HEARS ANY INTENT
                 speakText("Sorry I didn't get that");
+                //speakText("What is your note?");
             }
         }); //End of UI Thread
     } //End of Classify
@@ -642,7 +655,8 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
                 Log.i(logTag,"Positive Beep finished.");
                 this.playBleep = 0;
                 if(noteState.makingNote.value!!){
-                    noteManager.recordToWav(File(context.getExternalFilesDir(null)?.absolutePath + "recording_" + (System.currentTimeMillis() / 1000).toString() + ".wav"))
+                    ///PCM
+                    noteManager?.start(context.getExternalFilesDir(null)?.absolutePath + "recording_" + (System.currentTimeMillis() / 1000).toString())
                 } else {
                     Log.i(logTag,"Listening for Intents..");
                     intentRecognizer!!.recognizeOnceAsync();
@@ -673,7 +687,7 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
                 if(noteState.makingNote.value!!){
                     val randomName = (System.currentTimeMillis() / 1000).toString();
                     Log.i(logTag,"Spooling NoteManager for Recording to filename: $randomName");
-                    noteManager.recordToWav(File("${context.getExternalFilesDir(null)?.absolutePath}${File.separator}recording_${randomName}.wav"))
+                    noteManager!!.start("${context.getExternalFilesDir(null)?.absolutePath}${File.separator}recording_${randomName}")
                 } else {
                     Log.i(logTag,"Listening for Intents..");
                     intentRecognizer!!.recognizeOnceAsync();
@@ -696,6 +710,15 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
             Player.STATE_ENDED -> { Log.i(logTag, "[${Thread.currentThread().name}] Finished playing all media."); }
             Player.STATE_BUFFERING -> { Log.i(logTag, "[${Thread.currentThread().name}] Buffering.."); }
         }
+    }
+
+    override fun onSpeechDetected() {
+        Log.i(logTag,"Speech detected!")
+    }
+
+    override fun onNoiseDetected() {
+        Log.i(logTag,"Noise detected! Stopping..")
+        noteManager?.stop();
     }
 }
 
