@@ -45,6 +45,12 @@ import java.nio.ByteBuffer
 import kotlinx.coroutines.*
 
 import com.konovalov.vad.VadConfig
+import java.util.concurrent.Future
+import com.microsoft.cognitiveservices.speech.CancellationReason
+
+import com.microsoft.cognitiveservices.speech.CancellationDetails
+
+import com.microsoft.cognitiveservices.speech.ResultReason
 
 
 
@@ -136,7 +142,8 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
 
         exoPlayerChannel.setMethodCallHandler { call, result ->
             if (call.method == "playNote") {
-                val noteItem = MediaItem.fromUri(call.arguments as String);
+                val uri = Uri.parse(call.arguments as String)
+                val noteItem : MediaItem = MediaItem.fromUri(uri);
                 playAudio(noteItem);
 
             }
@@ -228,11 +235,33 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
     private fun getTextFromWav(audioPath: String) {
         val audioConfig: AudioConfig = AudioConfig.fromWavFileInput(audioPath);
         try {
-            Log.i(logTag,"Transcribing Note Audio File..");
+            Log.i(logTag,"Transcribing Note Audio File @ $audioPath..");
             Log.i(logTag,"Transcribing Note Audio File @ $audioPath..");
             noteRecognizer = SpeechRecognizer(speechConfig!!, audioConfig);
             noteRecognizer!!.recognized.addEventListener{ s, e -> handleNoteASRResult(s,e); }
-            noteRecognizer!!.recognizeOnceAsync();
+
+            val task: Future<SpeechRecognitionResult>  = noteRecognizer!!.recognizeOnceAsync();
+            assert(task != null);
+            val noteText = task.get();
+            if (noteText.reason == ResultReason.RecognizedSpeech) {
+                Log.i(logTag, "Response from Azure:.. ${noteText.text}")
+            }
+            when (noteText.reason) {
+                ResultReason.RecognizedSpeech -> {
+                    Log.i(logTag,"We recognized: " + noteText.text)
+                }
+                ResultReason.NoMatch -> Log.i(logTag,"NOMATCH: Speech could not be recognized.")
+                ResultReason.Canceled -> {
+                    val cancellation = CancellationDetails.fromResult(noteText)
+                    Log.i(logTag,"CANCELED: Reason=" + cancellation.reason)
+                    if (cancellation.reason == CancellationReason.Error) {
+                        Log.i(logTag,"CANCELED: ErrorCode=" + cancellation.errorCode)
+                        Log.i(logTag,"CANCELED: ErrorDetails=" + cancellation.errorDetails)
+                        Log.i(logTag,"CANCELED: Did you update the subscription info?")
+                    }
+                }
+                else -> {   Log.i(logTag,"WHAT THE FUCK?!?")}
+            }
         } catch(error: Error) {
             Log.i(logTag,"[AzureManager:getText] Runtime Error: " + error.localizedMessage);
         }
@@ -615,19 +644,20 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
     }
     /*==================== PLAYBACK FUNCTIONS ===================*/
     private fun playAudio(item: MediaItem){
-     //   runBlocking {
-  //          val job = launch {
+        runBlocking {
+            val job = launch {
+                exoPlayer!!.addMediaItem(item)
                 Log.i(
                     this.javaClass.canonicalName,
                     "[${Thread.currentThread().name}] Playing Audio..: ${item.mediaId} ${item.mediaMetadata.description}"
                 )
-                exoPlayer!!.setMediaItem(item);
+                exoPlayer!!.setMediaItem(item)
                 exoPlayer!!.prepare()
                 exoPlayer!!.play()
-       //     }
-     //       job.join()
-         //   job.
-     //   }
+            }
+            job.join()
+            Log.i(logTag, "Playback Thread joined..")
+        }
     }
     /*========================= LISTENER ===========================*/
     override fun onPlayerError(error: PlaybackException) {

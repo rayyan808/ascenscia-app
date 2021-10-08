@@ -8,6 +8,8 @@ import android.os.Environment
 import android.util.Log
 import com.konovalov.vad.*;
 import java.io.*
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
 
 /**
  *@author :
@@ -26,7 +28,7 @@ class RecordAudio(){
     companion object{
         private const val TAG:String = "RecordAudio"
         private const val AudioSource = MediaRecorder.AudioSource.MIC//Student source
-        private const val SampleRate = 16000//sampling rate
+        private const val sampleRate = 16000//sampling rate
         private const val Channel = AudioFormat.CHANNEL_IN_MONO//Mono channel
         private const val EncodingType = AudioFormat.ENCODING_PCM_16BIT//data format
 
@@ -43,9 +45,9 @@ class RecordAudio(){
     private var isRecord = false
     private fun initRecorder() {//Initializing the audioRecord object
 
-        bufferSizeInByte = AudioRecord.getMinBufferSize(SampleRate, Channel, EncodingType)
+        bufferSizeInByte = AudioRecord.getMinBufferSize(sampleRate, Channel, EncodingType)
 
-        audioRecorder = AudioRecord(AudioSource, SampleRate, Channel,
+        audioRecorder = AudioRecord(AudioSource, sampleRate, Channel,
             EncodingType, bufferSizeInByte)
     }
 
@@ -138,7 +140,7 @@ class RecordAudio(){
         val data = ByteArray(bufferSizeInByte)
         val totalAudioLen = fileIn.channel.size()
         val totalDataLen = totalAudioLen + 36
-        writeWaveFileHeader(fileOut, totalAudioLen, totalDataLen)
+        writeWavFileHeader(fileOut)
         var count = fileIn.read(data, 0, bufferSizeInByte)
         while (count != -1) {
             fileOut.write(data, 0, count)
@@ -149,61 +151,37 @@ class RecordAudio(){
         fileOut.close()
         noteState.audioPath.postValue(File(WAVPath).absolutePath)
     }
+    fun writeWavFileHeader(out: OutputStream) {
+        // Convert the multi-byte integers to raw bytes in little endian format as required by the spec
+        val bitDepth = 16; val channels = 1;
+        val littleBytes: ByteArray = ByteBuffer
+            .allocate(14)
+            .order(ByteOrder.LITTLE_ENDIAN)
+            .putShort(1) //channels
+            .putInt(sampleRate)
+            .putInt(sampleRate * channels * (bitDepth / 8))
+            .putShort((channels * (bitDepth / 8)).toShort())
+            .putShort(16) //bit-depth
+            .array()
 
-    //Add file header in WAV format
-    private fun writeWaveFileHeader(out:FileOutputStream , totalAudioLen:Long,
-                                    totalDataLen:Long){
-
-        val channels = 1
-        val byteRate = 16 * SampleRate * channels / 8
-        val header = ByteArray(44)
-        header[0] = 'R'.code.toByte()
-        header[1] = 'I'.code.toByte()
-        header[2] = 'F'.code.toByte()
-        header[3] = 'F'.code.toByte()
-        header[4] = (totalDataLen and 0xff).toByte()
-        header[5] = (totalDataLen shr 8 and 0xff).toByte()
-        header[6] = (totalDataLen shr 16 and 0xff).toByte()
-        header[7] = (totalDataLen shr 24 and 0xff).toByte()
-        header[8] = 'W'.code.toByte()
-        header[9] = 'A'.code.toByte()
-        header[10] = 'V'.code.toByte()
-        header[11] = 'E'.code.toByte()
-        header[12] = 'f'.code.toByte() // 'fmt ' chunk
-        header[13] = 'm'.code.toByte()
-        header[14] = 't'.code.toByte()
-        header[15] = ' '.code.toByte()
-        header[16] = 16 // 4 bytes: size of 'fmt ' chunk
-        header[17] = 0
-        header[18] = 0
-        header[19] = 0
-        header[20] = 1 // format = 1
-        header[21] = 0
-        header[22] = channels.toByte()
-        header[23] = 0
-        header[24] = (SampleRate and 0xff).toByte()
-        header[25] = (SampleRate shr 8 and 0xff).toByte()
-        header[26] = (SampleRate shr 16 and 0xff).toByte()
-        header[27] = (SampleRate shr 24 and 0xff).toByte()
-        header[28] = (byteRate and 0xff).toByte()
-        header[29] = (byteRate shr 8 and 0xff).toByte()
-        header[30] = (byteRate shr 16 and 0xff).toByte()
-        header[31] = (byteRate shr 24 and 0xff).toByte()
-        header[32] = (2 * 16 / 8).toByte() // block align
-        header[33] = 0
-        header[34] = 16 // bits per sample
-        header[35] = 0
-        header[36] = 'd'.code.toByte()
-        header[37] = 'a'.code.toByte()
-        header[38] = 't'.code.toByte()
-        header[39] = 'a'.code.toByte()
-        header[40] = (totalAudioLen and 0xff).toByte()
-        header[41] = (totalAudioLen shr 8 and 0xff).toByte()
-        header[42] = (totalAudioLen shr 16 and 0xff).toByte()
-        header[43] = (totalAudioLen shr 24 and 0xff).toByte()
-        out.write(header, 0, 44)
+        // Not necessarily the best, but it's very easy to visualize this way
+        out.write(byteArrayOf( // RIFF header
+            'R'.toByte(), 'I'.toByte(), 'F'.toByte(), 'F'.toByte(),  // ChunkID
+            0, 0, 0, 0,  // ChunkSize (must be updated later)
+            'W'.toByte(), 'A'.toByte(), 'V'.toByte(), 'E'.toByte(),  // Format
+            // fmt subchunk
+            'f'.toByte(), 'm'.toByte(), 't'.toByte(), ' '.toByte(),  // Subchunk1ID
+            16, 0, 0, 0,  // Subchunk1Size
+            1, 0,  // AudioFormat
+            littleBytes[0], littleBytes[1],  // NumChannels
+            littleBytes[2], littleBytes[3], littleBytes[4], littleBytes[5],  // SampleRate
+            littleBytes[6], littleBytes[7], littleBytes[8], littleBytes[9],  // ByteRate
+            littleBytes[10], littleBytes[11],  // BlockAlign
+            littleBytes[12], littleBytes[13],  // BitsPerSample
+            // data subchunk
+            'd'.toByte(), 'a'.toByte(), 't'.toByte(), 'a'.toByte(),  // Subchunk2ID
+            0, 0, 0, 0))
     }
-
     private inner class AudioRecordToFile : Thread() {
 
         override fun run() {
