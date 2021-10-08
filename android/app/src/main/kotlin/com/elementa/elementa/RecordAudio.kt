@@ -53,7 +53,7 @@ class RecordAudio(){
         PCMPath = "$name.pcm"
         val config = VadConfig.newBuilder()
             .setSampleRate(VadConfig.SampleRate.SAMPLE_RATE_48K)
-            .setFrameSize(VadConfig.FrameSize.FRAME_SIZE_160)
+            .setFrameSize(VadConfig.FrameSize.FRAME_SIZE_480)
             .setMode(VadConfig.Mode.VERY_AGGRESSIVE)
             .setSilenceDurationMillis(500)
             .setVoiceDurationMillis(500)
