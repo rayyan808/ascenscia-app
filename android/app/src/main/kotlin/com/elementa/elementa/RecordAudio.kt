@@ -26,7 +26,7 @@ class RecordAudio(){
     companion object{
         private const val TAG:String = "RecordAudio"
         private const val AudioSource = MediaRecorder.AudioSource.MIC//Student source
-        private const val SampleRate = 16000//sampling rate
+        private const val SampleRate = 48000//sampling rate
         private const val Channel = AudioFormat.CHANNEL_IN_MONO//Mono channel
         private const val EncodingType = AudioFormat.ENCODING_PCM_16BIT//data format
 
@@ -52,7 +52,7 @@ class RecordAudio(){
         WAVPath = "$name.wav"
         PCMPath = "$name.pcm"
         val config = VadConfig.newBuilder()
-            .setSampleRate(VadConfig.SampleRate.SAMPLE_RATE_16K)
+            .setSampleRate(VadConfig.SampleRate.SAMPLE_RATE_48K)
             .setFrameSize(VadConfig.FrameSize.FRAME_SIZE_160)
             .setMode(VadConfig.Mode.VERY_AGGRESSIVE)
             .setSilenceDurationMillis(500)
