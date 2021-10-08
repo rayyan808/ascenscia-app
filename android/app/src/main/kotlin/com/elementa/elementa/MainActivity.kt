@@ -241,10 +241,14 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
      * Notifies all observers of Note Transcript Completion.*/
     private fun handleNoteASRResult(sender: Any, e: SpeechRecognitionEventArgs) {
         val result = e.result;
-
+        Log.i(logTag, "Handling result from Azure Services..");
         if (result.reason == ResultReason.Canceled) {
             val cancelDetails = CancellationDetails.fromResult(result);
             Log.i(logTag,"Note ASR cancelled, details: ${cancelDetails.errorDetails} ");
+            return;
+        } else if(result.reason == ResultReason.NoMatch){
+            val details = NoMatchDetails.fromResult(result);
+            Log.i(logTag,"Note ASR had NO MATCH.., details: $details ");
             return;
         }
         if (result.text is String) {
@@ -474,7 +478,6 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
                 });
 
             } else {
-                //@TODO: REPLACED DURING TESTING BECAUSE EMU NEVER HEARS ANY INTENT
                 speakText("Sorry I didn't get that");
                 //speakText("What is your note?");
             }
