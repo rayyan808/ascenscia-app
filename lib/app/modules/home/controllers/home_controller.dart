@@ -40,7 +40,7 @@ class HomeController extends GetxController {
     }
   }
 
-  onExpermentTap(ExperimentModel experimentModel) {
+  onExperimentTap(ExperimentModel experimentModel) {
     Get.toNamed(Routes.EXPERIMENT, arguments: experimentModel);
   }
 }

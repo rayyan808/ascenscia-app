@@ -69,7 +69,7 @@ class HomeView extends GetView<HomeController> {
     if (homeController.selectedIndex == 0 && controller.loadingState == LoadingState.done)
       return ExperimentTab(
         experimentCollection: controller.experimentCollection,
-        onTap: controller.onExpermentTap,
+        onTap: controller.onExperimentTap,
         state: controller.loadingState,
       );
     if (controller.loadingState == LoadingState.done)
