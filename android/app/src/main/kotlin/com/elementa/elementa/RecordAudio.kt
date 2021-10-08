@@ -44,6 +44,7 @@ class RecordAudio(){
     private fun initRecorder() {//Initializing the audioRecord object
 
         bufferSizeInByte = AudioRecord.getMinBufferSize(SampleRate, Channel, EncodingType)
+
         audioRecorder = AudioRecord(AudioSource, SampleRate, Channel,
             EncodingType, bufferSizeInByte)
     }
@@ -79,6 +80,7 @@ class RecordAudio(){
         vad!!.stop();
         isRecord = false
         audioRecorder = null
+        noteState.audioPath.postValue(WAVPath)
     }
 
     private fun writeDateTOFile() {
@@ -95,37 +97,16 @@ class RecordAudio(){
         file.createNewFile()
         val out = FileOutputStream(file)
         var length = 0
-        var shortArr : ShortArray? = null;
         Log.i(this.javaClass.canonicalName, "Starting Voice Activity Detection..")
         vad!!.start();
-        var lastLevel = 10.0;
         while (isRecord && audioRecorder!=null) {
             length = audioRecorder!!.read(audioData, 0, bufferSizeInByte)//Get audio data
             if (AudioRecord.ERROR_INVALID_OPERATION != length) {
-                var sumLevel = 0.0
-                for (i in 0 until length) {
-                    sumLevel += audioData[i]
-                }
-                lastLevel = Math.abs(sumLevel / length)
-                if (lastLevel > 0.0) {
-                    try {
-                        Log.i(this.javaClass.name, "Current Level: $lastLevel");
-                        out.write(audioData)
-                    } catch (e: IOException) {
-                        e.printStackTrace()
-                    }
-                } else {
-                    Log.i(this.javaClass.name,"Silence detected @ $lastLevel..");
-                    isRecord= false;
-                    stop();
-                }
                 out.write(audioData, 0, length)//write file
-                val shortArray = ShortArray(audioData.size / 2) { (audioData[it * 2].toUByte().toInt() + (audioData[(it * 2) + 1].toInt() shl 8)).toShort()
-                }
-                detectSpeech(shortArray);
-                out.flush()
-
             }
+            val shortArray = ShortArray(audioData.size / 2) { (audioData[it * 2].toUByte().toInt() + (audioData[(it * 2) + 1].toInt() shl 8)).toShort() }
+            detectSpeech(shortArray);
+            out.flush()
         }
         out.close()
         //vad!!.stop();
