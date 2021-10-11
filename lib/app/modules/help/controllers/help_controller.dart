@@ -27,7 +27,7 @@ class HelpController extends GetxController {
         eventId: value,
         comments: newText,
         email: 'logs@elementalabs.com',
-        name: 'Anonymous', //@TODO: If user email needed, pull from ELN
+        name: 'Anonymous',
       );
       print("Capturing User Feedback Form");
       Sentry.captureUserFeedback(feedback);
