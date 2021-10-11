@@ -19,18 +19,19 @@ class HelpController extends GetxController {
     Get.back();
   }
 
-  Future<SentryId> captureSentrySnapshot(String newText) async {
-    Future<SentryId> sentryId = Sentry.captureMessage("Feedback_Dialog");
-    print("Capturing Snapshot..");
-    final feedback = SentryUserFeedback(
-      eventId: sentryId as SentryId,
-      comments: newText,
-      email: 'logs@elementalabs.com',
-      name: 'Anonymous', //@TODO: If user email needed, pull from ELN
-    );
-    print("Capturing User Feedback Form");
-    await Sentry.captureUserFeedback(feedback);
-    return sentryId;
+  Future<void> captureSentrySnapshot(String newText) async {
+    Future<SentryId> sentryId = Sentry.captureMessage(newText);
+    sentryId.then((value) {
+      print("Capturing Snapshot..");
+      final feedback = SentryUserFeedback(
+        eventId: value,
+        comments: newText,
+        email: 'logs@elementalabs.com',
+        name: 'Anonymous', //@TODO: If user email needed, pull from ELN
+      );
+      print("Capturing User Feedback Form");
+      Sentry.captureUserFeedback(feedback);
+    });
   }
 
   @override
