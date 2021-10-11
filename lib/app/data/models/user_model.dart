@@ -4,14 +4,14 @@ class UserModel {
   String email = "";
   String firstName = "";
   String lastName = "";
-
-  UserModel({
-    required this.userID,
-    required this.username,
-    required this.email,
-    required this.firstName,
-    required this.lastName,
-  });
+  bool surveyVirgin = true;
+  UserModel(
+      {required this.userID,
+      required this.username,
+      required this.email,
+      required this.firstName,
+      required this.lastName,
+      required this.surveyVirgin});
 
   UserModel.fromJson(Map<String, dynamic> json) {
     userID = json['userID'];
@@ -19,6 +19,7 @@ class UserModel {
     email = json['email'];
     firstName = json['firstName'];
     lastName = json['lastName'];
+    surveyVirgin = json['surveyVirgin'];
   }
 
   Map<String, dynamic> toJson() {
@@ -28,6 +29,7 @@ class UserModel {
     data['email'] = this.email;
     data['firstName'] = this.firstName;
     data['lastName'] = this.lastName;
+    data['surveyVirgin'] = this.surveyVirgin;
     return data;
   }
 }
