@@ -1,8 +1,10 @@
 import 'dart:convert';
 
+import 'package:elementa/app/routes/app_pages.dart';
 import 'package:elementa/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:get/get.dart';
 import 'package:survey_kit/survey_kit.dart';
 import '../controllers/survey_controller.dart' as SV;
 
@@ -35,9 +37,11 @@ class _MySurveyAppState extends State<surveyApp> {
                   final task = snapshot.data!;
                   return SurveyKit(
                     onResult: (SurveyResult result) {
+                      print(result.results.toString());
                       print("Sending Survey to ELEMENTA ");
                       surveyController.captureSentrySnapshot(
-                          result.finishReason.toString());
+                          result.results.toString());
+                      Get.offAllNamed(Routes.ELN);
                     },
                     task: task,
                     themeData: Theme.of(context).copyWith(
