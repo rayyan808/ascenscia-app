@@ -27,9 +27,8 @@ void main() async {
               themeMode: ThemeMode.light,
               theme: appMainTheme,
             ),
-
           ));
-
+  /* Won't be loaded into memory until called upon */
   Get.lazyPut(() => NetworkService());
   Get.lazyPut(() => SettingsService());
 }

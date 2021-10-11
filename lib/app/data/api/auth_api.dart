@@ -7,7 +7,9 @@ import 'package:get/get_state_manager/get_state_manager.dart';
 
 class AuthApi extends GetxService {
   var networkService = Get.put(NetworkService());
+  //@TOOD: Where is this networking coming from?
   Future<AuthModel> login(String username, String password) async {
+    //@TODO: Intepret json  HEADER
     var response = await networkService.post(AppApiUrl.login,
         body: {"username": username, "password": password});
     return AuthModel.fromJson(response.data);
