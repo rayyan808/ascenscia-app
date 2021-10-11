@@ -37,10 +37,19 @@ class _MySurveyAppState extends State<surveyApp> {
                   final task = snapshot.data!;
                   return SurveyKit(
                     onResult: (SurveyResult result) {
-                      print(result.results.toString());
+                      List<String?> resultList = [];
+                      // Getting all the results of the questions
+                      for (var stepResult in result.results) {
+                        for (var questionResult in stepResult.results) {
+                            print(questionResult.valueIdentifier);
+                            resultList.add(questionResult.valueIdentifier.toString!());
+                        }
+                      }
+                      // @TODO SEND ALL THE RESULTS
                       print("Sending Survey to ELEMENTA ");
                       surveyController.captureSentrySnapshot(
-                          result.results.toString());
+                          resultList.toString()
+                      );
                       Get.offAllNamed(Routes.ELN);
                     },
                     task: task,
