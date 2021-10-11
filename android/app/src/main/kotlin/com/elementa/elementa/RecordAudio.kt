@@ -46,7 +46,7 @@ class RecordAudio(){
     private fun initRecorder() {//Initializing the audioRecord object
 
         bufferSizeInByte = AudioRecord.getMinBufferSize(sampleRate, Channel, EncodingType)
-        bufferSizeInByte = 512 //@TODO: hard-coded
+       // bufferSizeInByte = 512 //@TODO: hard-coded
         audioRecorder = AudioRecord(AudioSource, sampleRate, Channel,
             EncodingType, bufferSizeInByte)
     }
