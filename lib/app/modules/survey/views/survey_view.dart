@@ -4,6 +4,7 @@ import 'package:elementa/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:survey_kit/survey_kit.dart';
+import '../controllers/survey_controller.dart' as SV;
 
 void main() {
   runApp(surveyApp());
@@ -15,6 +16,7 @@ class surveyApp extends StatefulWidget {
 }
 
 class _MySurveyAppState extends State<surveyApp> {
+  SV.SurveyController surveyController = SV.SurveyController();
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
@@ -33,7 +35,9 @@ class _MySurveyAppState extends State<surveyApp> {
                   final task = snapshot.data!;
                   return SurveyKit(
                     onResult: (SurveyResult result) {
-                      print(result.finishReason);
+                      print("Sending Survey to ELEMENTA ");
+                      surveyController.captureSentrySnapshot(
+                          result.finishReason.toString());
                     },
                     task: task,
                     themeData: Theme.of(context).copyWith(
@@ -64,7 +68,7 @@ class _MySurveyAppState extends State<surveyApp> {
                             Size(150.0, 60.0),
                           ),
                           side: MaterialStateProperty.resolveWith(
-                                (Set<MaterialState> state) {
+                            (Set<MaterialState> state) {
                               if (state.contains(MaterialState.disabled)) {
                                 return BorderSide(
                                   color: Colors.grey,
@@ -81,21 +85,21 @@ class _MySurveyAppState extends State<surveyApp> {
                             ),
                           ),
                           textStyle: MaterialStateProperty.resolveWith(
-                                (Set<MaterialState> state) {
+                            (Set<MaterialState> state) {
                               if (state.contains(MaterialState.disabled)) {
                                 return Theme.of(context)
                                     .textTheme
                                     .button
                                     ?.copyWith(
-                                  color: Colors.grey,
-                                );
+                                      color: Colors.grey,
+                                    );
                               }
                               return Theme.of(context)
                                   .textTheme
                                   .button
                                   ?.copyWith(
-                                color: UiConstants.primaryColor,
-                              );
+                                    color: UiConstants.primaryColor,
+                                  );
                             },
                           ),
                         ),
@@ -104,8 +108,8 @@ class _MySurveyAppState extends State<surveyApp> {
                         style: ButtonStyle(
                           textStyle: MaterialStateProperty.all(
                             Theme.of(context).textTheme.button?.copyWith(
-                              color: UiConstants.primaryColor,
-                            ),
+                                  color: UiConstants.primaryColor,
+                                ),
                           ),
                         ),
                       ),
@@ -127,7 +131,8 @@ class _MySurveyAppState extends State<surveyApp> {
       steps: [
         InstructionStep(
           title: 'Thanks for testing ELEMENTA :)',
-          text: 'Before you start, we would like you to answer some short questions so that we can improve our app!',
+          text:
+              'Before you start, we would like you to answer some short questions so that we can improve our app!',
           buttonText: 'Let\'s go!',
         ),
         QuestionStep(
@@ -174,7 +179,7 @@ class _MySurveyAppState extends State<surveyApp> {
         QuestionStep(
           title: 'Noise in the lab',
           text:
-          'Is your lab noisy? If yes could you decribe the sounds that are common?',
+              'Is your lab noisy? If yes could you decribe the sounds that are common?',
           answerFormat: TextAnswerFormat(
             maxLines: 5,
             validationRegEx: "^(?!\s*\$).+",
@@ -191,7 +196,8 @@ class _MySurveyAppState extends State<surveyApp> {
         ),
         QuestionStep(
           title: 'Do you use wireless headphones or earplugs in the lab?',
-          text: 'Note: This app was made for people that use headphones or earplugs. For the best experience we recommend using one',
+          text:
+              'Note: This app was made for people that use headphones or earplugs. For the best experience we recommend using one',
           answerFormat: SingleChoiceAnswerFormat(
             textChoices: [
               TextChoice(text: 'Yes', value: 'Yes'),
@@ -199,10 +205,11 @@ class _MySurveyAppState extends State<surveyApp> {
             ],
           ),
         ),
-    //@TODO: ADD CUSTOM STEPS FOR SOUND RECORDING
+        //@TODO: ADD CUSTOM STEPS FOR SOUND RECORDING
         CompletionStep(
           stepIdentifier: StepIdentifier(id: '321'),
-          text: 'Thanks :) A short tutorial will now show you how to use our beta.',
+          text:
+              'Thanks :) A short tutorial will now show you how to use our beta.',
           title: 'Done!',
           buttonText: 'Start ELEMENTA',
         ),
@@ -213,11 +220,10 @@ class _MySurveyAppState extends State<surveyApp> {
       navigationRule: ConditionalNavigationRule(
         resultToStepIdentifierMapper: (input) {
           print(input.runtimeType);
-          if (input!.contains("Other")){
+          if (input!.contains("Other")) {
             return task.steps[3].stepIdentifier;
-          }
-          else{
-              return task.steps[4].stepIdentifier;
+          } else {
+            return task.steps[4].stepIdentifier;
           }
         },
       ),
