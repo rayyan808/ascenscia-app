@@ -9,7 +9,7 @@ class AuthModel {
       email: "",
       firstName: "",
       lastName: "",
-      surveyVirgin: false);
+      surveyVirgin: true);
 
   AuthModel({required this.token, required this.user});
 
