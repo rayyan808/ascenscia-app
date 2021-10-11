@@ -563,6 +563,7 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
     fun checkProcess() {
         if (process == 2) {
             process = 0
+            noteState.makingNote.postValue(false);
             Log.i(logTag,"Transcript + Audio sent to Flutter, Finalizing note..")
             this@MainActivity.runOnUiThread(java.lang.Runnable {
                 activityChannel.invokeMethod("finishNote", null, object : MethodChannel.Result {
