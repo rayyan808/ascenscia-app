@@ -1,7 +1,9 @@
+import 'package:elementa/app/services/settings_service.dart';
 import 'package:get/get.dart';
 import 'package:sentry/sentry.dart';
 
 class SurveyController extends GetxController {
+  SettingsService settingsService = Get.put(SettingsService());
   @override
   void onInit() {
     super.onInit();
@@ -27,6 +29,10 @@ class SurveyController extends GetxController {
       );
       print("Capturing User Feedback Form");
       Sentry.captureUserFeedback(feedback);
-    });
+    }).whenComplete(() => {
+          print("User is no longer a survey virgin."),
+          settingsService.currentSettings.surveyVirgin = false,
+          settingsService.saveSettings()
+        });
   }
 }

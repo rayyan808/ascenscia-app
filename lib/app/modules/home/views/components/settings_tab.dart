@@ -11,8 +11,6 @@ class SettingsTab extends StatelessWidget {
   final AuthModel user;
   const SettingsTab({required this.user});
 
-
-
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -27,13 +25,13 @@ class SettingsTab extends StatelessWidget {
                   height: 50,
                 ),
                 ClipRRect(
-                  borderRadius: BorderRadius.circular(20),
-                  child: Image.asset("assets/images/ElementaAvatar.png",
-                  width: 130,
-                    height: 130,
-                    fit: BoxFit.cover,
-                  )
-                ),
+                    borderRadius: BorderRadius.circular(20),
+                    child: Image.asset(
+                      "assets/images/ElementaAvatar.png",
+                      width: 130,
+                      height: 130,
+                      fit: BoxFit.cover,
+                    )),
                 SizedBox(
                   height: 30,
                 ),
@@ -58,6 +56,7 @@ class SettingsTab extends StatelessWidget {
                   primary: UiConstants.redAccent,
                 ),
                 onPressed: () => {
+                  //@TODO: Reset User Model?
                   Get.offAll(ElnView())
                 },
                 child: Text(
