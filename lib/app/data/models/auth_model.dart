@@ -4,12 +4,7 @@ class AuthModel {
   String token = "initial";
   bool surveyVirgin = true;
   UserModel user = new UserModel(
-      userID: 0,
-      username: "",
-      email: "",
-      firstName: "",
-      lastName: "",
-      surveyVirgin: true);
+      userID: 0, username: "", email: "", firstName: "", lastName: "");
 
   AuthModel({required this.token, required this.user});
 
@@ -25,7 +20,6 @@ class AuthModel {
     final Map<String, dynamic> data = new Map<String, dynamic>();
     data['token'] = this.token;
     data['user'] = this.user.toJson();
-    data['surveyVirgin'] = this.surveyVirgin;
     return data;
   }
 }
