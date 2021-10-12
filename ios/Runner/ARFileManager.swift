@@ -49,7 +49,7 @@ class NoteManager : NSObject, AVAudioRecorderDelegate {
             //Prepare Final Wav File Data
             let waveFileData = waveHeaderFormate + rawData
             //Store Wav file in document directory.
-            let url = try storeMusicFile(data: waveFileData); //@TODO: Sending raw data without header
+            let url = try storeMusicFile(data: waveFileData ); //@TODO: Sending raw data without header
             x = url;
             print("[ARFileManager] createWavFile generated: " + url.absoluteString);    
             } catch let error {
