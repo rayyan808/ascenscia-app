@@ -4,7 +4,6 @@ class UserModel {
   String email = "";
   String firstName = "";
   String lastName = "";
-  bool surveyVirgin = true;
   UserModel(
       {required this.userID,
       required this.username,
