@@ -210,7 +210,7 @@ class NoteManager : NSObject, AVAudioRecorderDelegate {
                         else
                         {
                             silenceWindow += 0.1
-                            if silenceWindow > 5.0 {
+                            if silenceWindow > 2.5 {
                                 silenceWindow = 0.0
                                 print("Silence detected. Stop Recording..");
                                 //Stop Audio recording
