@@ -347,6 +347,7 @@ GeneratedPluginRegistrant.register(with: self)
             DispatchQueue.main.async {
             activityChannel?.invokeMethod("makeAStepNote", arguments: nil, result: {(result:Any?) -> () in
                 if let x = result as? String{
+                    makingNote = true;
                     self.speakText(inputText: x);
                 }
             });
