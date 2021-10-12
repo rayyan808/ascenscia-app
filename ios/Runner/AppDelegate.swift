@@ -61,8 +61,8 @@ import MicrosoftCognitiveServicesSpeech
             intentRecognizer = try SPXIntentRecognizer(speechConfiguration: speechConfig!, audioConfiguration: audioConfiguration!);
             let intentModel = SPXLanguageUnderstandingModel.init(appId: "abfa373528fe4205aaf3e60e8b1f8d16");
             intentRecognizer!.addIntent(fromPhrase: "Start protocol", mappingToId: "invokeProtocol");
-            intentRecognizer!.addIntent(fromPhrase: "Make a note", mappingToId: "MakeANote");
-            intentRecognizer!.addIntent(fromPhrase: "Make a step note", mappingToId: "MakeAStepNote");
+            intentRecognizer!.addIntent(fromPhrase: "Make a note", mappingToId: "makeANote");
+            intentRecognizer!.addIntent(fromPhrase: "Make a step note", mappingToId: "makeAStepNote");
             intentRecognizer!.addIntent(fromPhrase: "Start Protocol", mappingToId: "invokeProtocol");
             intentRecognizer!.addIntent(fromPhrase: "Next", mappingToId: "next");
             intentRecognizer!.addIntent(fromPhrase: "Previous", mappingToId: "previous");
@@ -401,7 +401,7 @@ GeneratedPluginRegistrant.register(with: self)
         }
         break;
         /* =============== INENT: MAKE A NOTE ===============*/
-    case "MakeANote":
+    case "makeANote":
         print("[INTENT] Make a Note");
         makingNote = true;
         speakText(inputText: "What is your note?");
