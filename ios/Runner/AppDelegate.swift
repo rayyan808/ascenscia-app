@@ -215,28 +215,26 @@ GeneratedPluginRegistrant.register(with: self)
         }
     }
     private func wakewordCancelled(recog: SPXKeywordRecognizer, eventArg: SPXKeywordRecognitionCanceledEventArgs) {
+        
+        listeningForWakeword = false;
         switch eventArg.reason {
         case SPXCancellationReason.error:
             print("Error during Wakeword Listen: " + eventArg.errorDetails!);
             try! throwableFunction(str: "SPXCancellation: Defined error recieved: " + eventArg.errorDetails!);
-            listeningForWakeword = false;
             try! startWakeword();
             break;
         case SPXCancellationReason.cancelledByUser:
             print("Wakeword Recognizer ended by User.");
-            listeningForWakeword = false;
             try! startWakeword();
             break;
         case SPXCancellationReason.endOfStream:
             print("Wakeword Recognizer read endOfStream.");
             try! throwableFunction(str: "SPXCancellation: EOF Error on Wakeword Recognizer Stream");
-            listeningForWakeword = false;
             try! startWakeword();
             break;
         default:
             print("wakewordCancelled received invalid SPXCancellationReason");
             try! throwableFunction(str: "SPXCancellation: Unrecognized variant of SPXCancellation thrown on wakewordCancelled");
-            listeningForWakeword = false;
             try! startWakeword();
             break;
         }
