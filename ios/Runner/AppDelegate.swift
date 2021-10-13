@@ -521,6 +521,8 @@ GeneratedPluginRegistrant.register(with: self)
                     noteManager?.recordNote();
                 } else {
                     print("Listening for Intents..");
+                    ///Assure that wakeword is not activated during our intent recog
+                    listeningForWakeword = false;
                     try! intentRecognizer!.recognizeOnceAsync(handleIntentRecognized);
                 }
         }
