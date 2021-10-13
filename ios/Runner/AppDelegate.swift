@@ -67,6 +67,7 @@ import MicrosoftCognitiveServicesSpeech
             intentRecognizer!.addIntent(fromPhrase: "Next", mappingToId: "next");
             intentRecognizer!.addIntent(fromPhrase: "Previous", mappingToId: "previous");
             intentRecognizer!.addIntent(fromPhrase: "Jump", mappingToId: "jump");
+            intentRecognizer!.addIntent(fromPhrase: "Repeat", mappingToId: "repeat");
         }catch {
             print("Error during MSConfig key-setup.");
         }
