@@ -190,7 +190,7 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
         intentRecognizer!!.recognized.addEventListener { s, e -> handleIntentRecognized(s, e) }
         intentRecognizer!!.addIntent("Begin Protocol", "invokeProtocol")
           intentRecognizer!!.addIntent("Make a note","makeANote")
-          intentRecognizer!!.addIntent("Make a step note", "MakeAStepNote")
+          intentRecognizer!!.addIntent("Make a step note", "makeAStepNote")
           intentRecognizer!!.addIntent("Start Protocol",  "invokeProtocol")
           intentRecognizer!!.addIntent("Next",  "next")
           intentRecognizer!!.addIntent("Previous",  "previous")
@@ -265,7 +265,7 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
                         Log.i(logTag,"CANCELED: Did you update the subscription info?")
                     }
                 }
-                else -> {   Log.i(logTag,"WHAT THE FUCK?!?")}
+                else -> {   Log.i(logTag,"?")}
             }
         } catch(error: Error) {
             Log.i(logTag,"[AzureManager:getText] Runtime Error: " + error.localizedMessage)
