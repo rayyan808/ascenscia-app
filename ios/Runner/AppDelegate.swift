@@ -2,7 +2,7 @@ import UIKit
 import Flutter
 import AVFoundation
 import MicrosoftCognitiveServicesSpeech
-
+import Firebase ///Not sure if native implementation needed?
 
 @UIApplicationMain
 @objc class AppDelegate: FlutterAppDelegate, AVAudioPlayerDelegate {
@@ -100,6 +100,7 @@ import MicrosoftCognitiveServicesSpeech
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
+    FirebaseApp.configure()
     /*=============================== API CHANNELS ==================================*/
     let controller : FlutterViewController = window?.rootViewController as! FlutterViewController
     activityChannel = FlutterMethodChannel(name: "elementa.api/spokestack",
