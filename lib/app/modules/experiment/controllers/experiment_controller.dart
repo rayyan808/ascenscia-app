@@ -17,7 +17,6 @@ import 'package:elementa/app/modules/experiment/views/components/confirm_eln.dar
 import 'package:elementa/app/modules/experiment/views/components/confirm_go_back.dart';
 import 'package:elementa/app/routes/app_pages.dart';
 import 'package:get/get.dart';
-import 'package:sentry_flutter/sentry_flutter.dart';
 
 class ExperimentController extends GetxController {
   NotesService notesService = Get.find<NotesService>();
@@ -37,6 +36,7 @@ class ExperimentController extends GetxController {
   LoadingState loadingState = LoadingState.waiting;
   LoadingState sendToElnState = LoadingState.done;
   bool wasStepNote = false;
+  bool didModifyExperiment = false;
   var noteAudio;
   static const activityChannel = const MethodChannel('elementa.api/spokestack');
   static const bufferChannel = const BasicMessageChannel(
@@ -89,6 +89,10 @@ class ExperimentController extends GetxController {
     } finally {
       update();
     }
+  }
+
+  void saveableQueryExecuted(bool value) {
+    this.didModifyExperiment = true;
   }
 
   /*================================================= METHOD HANDLERS FOR API ========================================================== */
@@ -176,15 +180,13 @@ class ExperimentController extends GetxController {
     activityChannel.invokeMethod("closeSpokestack", null);
     //@TODO: Replace closeSpokestack with releaseAzure
     print("Spokestack closed.");
-    if (protocolHaveStarted()) {
+    if (didModifyExperiment) {
       //@TODO: Refactor this shit
       var result = await Get.dialog(
           ConfirmGoBack()); //Confirm Return value syntax of getm.dialog
       print("value of result: " + result.toString());
       if (result == true) {
         await saveExperiment();
-        //@TODO: Code smell: Replace this with an await saveExperiment
-        //await Future.delayed(Duration(milliseconds: 300)); //Remove this after testing
         Get.back();
       } else if (result == false) {
         Get.back();
@@ -301,6 +303,7 @@ class ExperimentController extends GetxController {
     /* if (selected_StepNumber > -1) {
       descrip = protocols[selected_StepNumber].description;
     }*/
+    saveableQueryExecuted(true);
     print("in the add note statement the confidence was" +
         currentNote.confidence.toString());
     currentNote.isStepNote = wasStepNote;
@@ -315,13 +318,6 @@ class ExperimentController extends GetxController {
     currentNote = new NoteModel(
         audioFile: "initial", description: "initial", confidence: 0);
     wasStepNote = false;
-  }
-
-  bool protocolHaveStarted() {
-    if ((notes.length) > 0 || selectedStep != -1) {
-      return true;
-    }
-    return false;
   }
 
   getNoteConfidence(String? rawString) {
