@@ -36,6 +36,7 @@ dependencies:
   media_info: ^0.8.0
   get_storage: ^2.0.2
   lottie: ^1.1.0	
+  firebase_core: ^0.7.0
   flutter:
     sdk: flutter
  
