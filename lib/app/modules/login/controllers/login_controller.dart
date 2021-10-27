@@ -39,7 +39,7 @@ class LoginController extends GetxController {
       //@TODO: Create elementaLogin function that returns 'auth'. Determine what auth value is, name?
       var auth = await authApi.elementaLogin(username, password);
       settingsService.currentUser = auth;
-      Get.toNamed(Routes.HOME); //@TODO: Where to route after elementa login?
+      Get.toNamed(Routes.ELN);
     } catch (ex) {
       Get.snackbar("Error", "Check your email and password",
           backgroundColor: UiConstants.redAccent, colorText: Colors.white);
