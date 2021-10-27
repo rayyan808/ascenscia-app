@@ -1,16 +1,15 @@
 import 'package:elementa/app/data/models/auth_model.dart';
+import 'package:elementa/app/data/models/settings_model.dart';
 import 'package:elementa/app/modules/eln/views/eln_view.dart';
-import 'package:elementa/app/modules/home/controllers/home_controller.dart';
-import 'package:elementa/app/routes/app_pages.dart';
 import 'package:elementa/app/ui_constants.dart';
-import 'package:elementa/app/widgets/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:elementa/app/routes/app_pages.dart';
 
 class SettingsTab extends StatelessWidget {
   final AuthModel user;
-  const SettingsTab({required this.user});
-
+  final SettingsModel currentSettings;
+  const SettingsTab({required this.user, required this.currentSettings});
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -56,8 +55,9 @@ class SettingsTab extends StatelessWidget {
                   primary: UiConstants.redAccent,
                 ),
                 onPressed: () => {
-                  //@TODO: Reset User Model?
-                  Get.offAll(ElnView())
+                  currentSettings.accessToken = "empty",
+                  currentSettings.rootURL = "empty",
+                  Get.offAll(Routes.ELEMENTALOGIN)
                 },
                 child: Text(
                   "Log out".toUpperCase(),
