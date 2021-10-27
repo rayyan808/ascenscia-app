@@ -43,6 +43,7 @@ class LoginController extends GetxController {
       String accessToken = rawString.substring(midPoint + 1, rawString.length);
       print(
           "Parsed root: " + rootURL + " | Parsed Access Token: " + accessToken);
+      rootURL = "https://" + rootURL + "/"; //Clean-up
       if (securityCheck(accessToken)) {
         print("User credentials verified, storing session..");
         Get.snackbar("Success", "Credentials verified",
@@ -67,7 +68,7 @@ class LoginController extends GetxController {
   bool securityCheck(String accessToken) {
     //primitive length check security
     int len = accessToken.length;
-    if (len == 31) {
+    if (len == 32) {
       return true;
     } else {
       print("Access Token Length: " + len.toString());
