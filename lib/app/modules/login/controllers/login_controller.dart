@@ -43,7 +43,7 @@ class LoginController extends GetxController {
       String accessToken = rawString.substring(midPoint + 1, rawString.length);
       print(
           "Parsed root: " + rootURL + " | Parsed Access Token: " + accessToken);
-      rootURL = "https://" + rootURL + "/"; //Clean-up
+      rootURL = "https://" + rootURL + "/api/v1/"; //Clean-up
       if (securityCheck(accessToken)) {
         print("User credentials verified, storing session..");
         Get.snackbar("Success", "Credentials verified",
