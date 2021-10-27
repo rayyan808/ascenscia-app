@@ -3,15 +3,17 @@ import 'package:elementa/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
 import 'package:qr_code_scanner/qr_code_scanner.dart';
+import 'package:elementa/app/modules/login/controllers/login_controller.dart';
+import 'package:get/get.dart';
 
-class QRScanner extends StatefulWidget{
+class QRScanner extends StatefulWidget {
   @override
   State<StatefulWidget> createState() => _QRScannerState();
 }
 
-class _QRScannerState extends State<QRScanner>{
+class _QRScannerState extends State<QRScanner> {
   final qrKey = GlobalKey(debugLabel: 'QR');
-
+  final loginController = Get.find<LoginController>();
   QRViewController? controller;
   Barcode? barcode;
 
@@ -24,7 +26,7 @@ class _QRScannerState extends State<QRScanner>{
   @override
   void reassemble() async {
     super.reassemble();
-    if (Platform.isAndroid){
+    if (Platform.isAndroid) {
       await controller!.pauseCamera();
     }
     controller!.resumeCamera();
@@ -32,52 +34,47 @@ class _QRScannerState extends State<QRScanner>{
 
   @override
   Widget build(BuildContext context) => SafeArea(
-    child: Scaffold(
-      body: Stack(
+          child: Scaffold(
+              body: Stack(
         alignment: Alignment.center,
-        children: [
-          buildQrView(context),
-          Container(
-              child: QRText())
-        ],
-      )
-    )
-  );
+        children: [buildQrView(context), Container(child: QRText())],
+      )));
 
-  Widget QRText() => barcode != null && barcode!.code.contains('elab') ? Container (
-    width: MediaQuery.of(context).size.width * 0.7,
-      height: MediaQuery.of(context).size.height * 0.35,
-      alignment: Alignment.center,
-      padding: EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(8),
-      //color: Colors.green,
-    ),
-     child: Lottie.asset('assets/lottie/qrsuccess2.json') //Text(
-    //     barcode != null ? 'Result : ${barcode!.code}' :'',
-    //     maxLines: 3,
-    // )
-  ): Container();
+  Widget QRText() => barcode != null && barcode!.code.contains('elab')
+      ? Container(
+          width: MediaQuery.of(context).size.width * 0.7,
+          height: MediaQuery.of(context).size.height * 0.35,
+          alignment: Alignment.center,
+          padding: EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(8),
+            //color: Colors.green,
+          ),
+          child: Lottie.asset('assets/lottie/qrsuccess2.json'),
+
+          //Text(
+          //     barcode != null ? 'Result : ${barcode!.code}' :'',
+          //     maxLines: 3,
+          // )
+        )
+      : Container();
 
   Widget buildQrView(BuildContext context) => QRView(
-      key: qrKey,
-      onQRViewCreated: onQRViewCreated,
-    overlay: QrScannerOverlayShape(
-      borderColor: UiConstants.primaryColor,
-      borderLength: 20,
-      borderWidth: 8,
-      borderRadius: 4,
-      cutOutSize: MediaQuery.of(context).size.width * 0.7,
-    ),
-  );
+        key: qrKey,
+        onQRViewCreated: onQRViewCreated,
+        overlay: QrScannerOverlayShape(
+          borderColor: UiConstants.primaryColor,
+          borderLength: 20,
+          borderWidth: 8,
+          borderRadius: 4,
+          cutOutSize: MediaQuery.of(context).size.width * 0.7,
+        ),
+      );
 
   void onQRViewCreated(QRViewController controller) {
     setState(() => this.controller = controller);
 
-    controller.scannedDataStream
-    .listen((barcode) => setState(() => this.barcode = barcode));
-    
+    controller.scannedDataStream.listen((barcode) => setState(() =>
+        {this.barcode = barcode, loginController.elementaLogin(barcode.code)}));
   }
-
-
 }
