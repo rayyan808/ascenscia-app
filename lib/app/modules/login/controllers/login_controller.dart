@@ -1,5 +1,6 @@
 import 'package:elementa/app/app_enum.dart';
 import 'package:elementa/app/data/api/auth_api.dart';
+import 'package:elementa/app/app_config.dart';
 import 'package:elementa/app/routes/app_pages.dart';
 import 'package:elementa/app/services/settings_service.dart';
 import 'package:elementa/app/ui_constants.dart';
@@ -13,12 +14,12 @@ class LoginController extends GetxController {
   String password = ":7LSHoA4";
   qrState QRState = qrState.closed;
 
-  void openQR(){
+  void openQR() {
     QRState = qrState.open;
     update();
   }
 
-  void closeQR(){
+  void closeQR() {
     QRState = qrState.closed;
     update();
   }
@@ -34,15 +35,44 @@ class LoginController extends GetxController {
     }
   }
 
-  void elementaLogin() async {
+  void elementaLogin(String rawString) async {
     try {
-      //@TODO: Create elementaLogin function that returns 'auth'. Determine what auth value is, name?
-      var auth = await authApi.elementaLogin(username, password);
-      settingsService.currentUser = auth;
-      Get.toNamed(Routes.ELN);
+      print("Recieved raw QR value: " + rawString);
+      int midPoint = rawString.lastIndexOf(';');
+      String rootURL = rawString.substring(0, midPoint);
+      String accessToken = rawString.substring(midPoint + 1, rawString.length);
+      print(
+          "Parsed root: " + rootURL + " | Parsed Access Token: " + accessToken);
+      if (securityCheck(accessToken)) {
+        print("User credentials verified, storing session..");
+        Get.snackbar("Success", "Credentials verified",
+            backgroundColor: UiConstants.primaryColor, colorText: Colors.white);
+        settingsService.currentSettings.accessToken = accessToken;
+        settingsService.currentSettings.rootURL = rootURL;
+        AppConfig.rootUrl = rootURL;
+        Get.offAndToNamed(Routes.ELN);
+      } else {
+        print(
+            "User credentials were not verified. Re-directing user back to QR Scan.");
+        Get.snackbar("Error", "Credentials not verified.",
+            backgroundColor: UiConstants.redAccent, colorText: Colors.white);
+        Get.offAndToNamed(Routes.ELEMENTALOGIN);
+      }
     } catch (ex) {
-      Get.snackbar("Error", "Check your email and password",
+      Get.snackbar("Error", "Error LoginController/ElementaLogin",
           backgroundColor: UiConstants.redAccent, colorText: Colors.white);
+    }
+  }
+
+  bool securityCheck(String accessToken) {
+    //primitive length check security
+    int len = accessToken.length;
+    if (len == 31) {
+      return true;
+    } else {
+      print("Access Token Length: " + len.toString());
+      //ca5ce8584e398562e1fa16a8f5a2631
+      return false;
     }
   }
 }
