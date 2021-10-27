@@ -42,7 +42,7 @@ class _MySurveyAppState extends State<surveyApp> {
                       for (var stepResult in result.results) {
                         for (var questionResult in stepResult.results) {
                             print(questionResult.valueIdentifier);
-                            resultList.add(questionResult.valueIdentifier.toString!());
+                            resultList.add(questionResult.valueIdentifier.toString());
                         }
                       }
                       // @TODO SEND ALL THE RESULTS
