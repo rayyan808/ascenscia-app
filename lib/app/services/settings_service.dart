@@ -14,7 +14,8 @@ class SettingsService extends GetxService {
       token: "initial",
       user: UserModel(
           userID: 0, username: "", email: "", firstName: "", lastName: ""));
-  SettingsModel currentSettings = new SettingsModel(surveyVirgin: true);
+  SettingsModel currentSettings = new SettingsModel(
+      surveyVirgin: true, accessToken: "empty", rootURL: "empty");
   late File currentFile;
   loadSettings() async {
     final directory = await getApplicationDocumentsDirectory();
