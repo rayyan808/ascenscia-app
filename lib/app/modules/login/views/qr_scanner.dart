@@ -82,6 +82,7 @@ class _QRScannerState extends State<QRScanner> {
                     controller.pauseCamera(),
                     loggedIn =
                         await loginController.elementaLogin(barcode.code),
+                    if (loggedIn) {dispose()}
                   })
             }
         });
