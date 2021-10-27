@@ -1,3 +1,4 @@
+import 'package:elementa/app/app_enum.dart';
 import 'package:elementa/app/data/api/auth_api.dart';
 import 'package:elementa/app/routes/app_pages.dart';
 import 'package:elementa/app/services/settings_service.dart';
@@ -10,6 +11,18 @@ class LoginController extends GetxController {
   var settingsService = Get.find<SettingsService>();
   String username = "dev@elementalabs.com";
   String password = ":7LSHoA4";
+  qrState QRState = qrState.closed;
+
+  void openQR(){
+    QRState = qrState.open;
+    update();
+  }
+
+  void closeQR(){
+    QRState = qrState.closed;
+    update();
+  }
+
   void login() async {
     try {
       var auth = await authApi.login(username, password);
