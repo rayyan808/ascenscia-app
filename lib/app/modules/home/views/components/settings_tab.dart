@@ -5,6 +5,7 @@ import 'package:elementa/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:elementa/app/routes/app_pages.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 class SettingsTab extends StatelessWidget {
   final AuthModel user;
@@ -54,9 +55,10 @@ class SettingsTab extends StatelessWidget {
                 style: ElevatedButton.styleFrom(
                   primary: UiConstants.redAccent,
                 ),
-                onPressed: () => {
+                onPressed: () async => {
                   currentSettings.accessToken = "empty",
                   currentSettings.rootURL = "empty",
+                  await FirebaseAuth.instance.signOut(),
                   Get.offAll(Routes.ELEMENTALOGIN)
                 },
                 child: Text(
