@@ -39,23 +39,20 @@ class ElementaLoginView extends GetView<ElementaLoginController> {
                         height: 40,
                       ),
                       Container(
-                        padding: EdgeInsets.all(20),
+                        //padding: EdgeInsets.all(20),
                         decoration: BoxDecoration(
                             border: Border.all(
                                 width: 1.0, color: HexColor("#E1E1E1")),
                             borderRadius: BorderRadius.circular(10)),
                         height: 150,
                         width: 150,
-                        child: CachedNetworkImage(
-                          fit: BoxFit.contain,
-                          url:
-                              "https://is5-ssl.mzstatic.com/image/thumb/Purple125/v4/8e/21/68/8e2168d6-f139-4ab3-ba9d-76bb16a81a85/source/512x512bb.jpg",
+                        child:
+                        Image.asset(
+                          "assets/images/elementa-icon.png",
+                          fit: BoxFit.cover,
                           height: double.infinity,
                           width: double.infinity,
-                          timeout: Duration(seconds: 5),
-                          errorWidget: ErrorWidget("Error loading pic"),
-                        ),
-                      ),
+                        )),
                       SizedBox(
                         height: 20,
                       ),
