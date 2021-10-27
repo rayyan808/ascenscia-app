@@ -35,7 +35,7 @@ class LoginController extends GetxController {
     }
   }
 
-  void elementaLogin(String rawString) async {
+  Future<bool> elementaLogin(String rawString) async {
     try {
       print("Recieved raw QR value: " + rawString);
       int midPoint = rawString.lastIndexOf(';');
@@ -52,6 +52,7 @@ class LoginController extends GetxController {
         settingsService.currentSettings.rootURL = rootURL;
         AppConfig.rootUrl = rootURL;
         Get.offAndToNamed(Routes.ELN);
+        return true;
       } else {
         print(
             "User credentials were not verified. Re-directing user back to QR Scan.");
@@ -63,6 +64,7 @@ class LoginController extends GetxController {
       Get.snackbar("Error", "Error LoginController/ElementaLogin",
           backgroundColor: UiConstants.redAccent, colorText: Colors.white);
     }
+    return false;
   }
 
   bool securityCheck(String accessToken) {

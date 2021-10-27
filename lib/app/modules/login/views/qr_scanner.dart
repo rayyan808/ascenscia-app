@@ -16,7 +16,7 @@ class _QRScannerState extends State<QRScanner> {
   final loginController = Get.find<LoginController>();
   QRViewController? controller;
   Barcode? barcode;
-
+  bool loggedIn = false;
   @override
   void dispose() {
     controller?.dispose();
@@ -74,7 +74,17 @@ class _QRScannerState extends State<QRScanner> {
   void onQRViewCreated(QRViewController controller) {
     setState(() => this.controller = controller);
 
-    controller.scannedDataStream.listen((barcode) => setState(() =>
-        {this.barcode = barcode, loginController.elementaLogin(barcode.code)}));
+    controller.scannedDataStream.listen((barcode) => {
+          if (!loggedIn)
+            {
+              setState(() async => {
+                    this.barcode = barcode,
+                    controller.pauseCamera(),
+                    loggedIn =
+                        await loginController.elementaLogin(barcode.code),
+                    if (loggedIn) {dispose()}
+                  })
+            }
+        });
   }
 }
