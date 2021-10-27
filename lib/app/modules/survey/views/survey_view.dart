@@ -50,7 +50,7 @@ class _MySurveyAppState extends State<surveyApp> {
                       surveyController.captureSentrySnapshot(
                           resultList.toString()
                       );
-                      Get.offAllNamed(Routes.ELN);
+                      Get.offAllNamed(Routes.ELEMENTALOGIN);
                     },
                     task: task,
                     themeData: Theme.of(context).copyWith(

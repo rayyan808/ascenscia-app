@@ -1,3 +1,5 @@
+import 'package:elementa/app/modules/elementalogin/bindings/elementa_login_binding.dart';
+import 'package:elementa/app/modules/elementalogin/views/elementa_login_view.dart';
 import 'package:elementa/app/modules/survey/bindings/survey_binding.dart';
 import 'package:elementa/app/modules/survey/views/survey_view.dart';
 import 'package:get/get.dart';
@@ -37,6 +39,11 @@ class AppPages {
       name: Routes.SURVEY,
       page: () => surveyApp(),
       binding: SurveyBinding(),
+    ),
+    GetPage(
+      name: Routes.ELEMENTALOGIN,
+      page: () => ElementaLoginView(),
+      binding: ElementaLoginBinding(),
     ),
     GetPage(
       name: Routes.LOGIN,

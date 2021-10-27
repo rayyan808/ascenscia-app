@@ -79,7 +79,7 @@ class ElementaLoginView extends GetView<ElementaLoginController> {
                 width: double.infinity,
                 child: ElevatedButton(
                   onPressed: () {
-                    controller.elementaLogin();
+                    //controller.elementaLogin();
                     },
                   child: Text(
                     "Login".toUpperCase(),
