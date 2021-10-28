@@ -2,7 +2,6 @@ import 'package:elementa/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
-import 'package:sentry/sentry.dart';
 import '../../controllers/help_controller.dart';
 
 class FeedbackDialog extends StatelessWidget {

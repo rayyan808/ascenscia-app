@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:elementa/app/data/models/auth_model.dart';
 import 'package:elementa/app/data/models/settings_model.dart';
 import 'package:elementa/app/data/models/user_model.dart';
-import 'package:flutter/services.dart';
 import 'package:get/get_state_manager/get_state_manager.dart';
 import 'dart:convert';
 
