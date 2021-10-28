@@ -16,13 +16,26 @@ class SettingsService extends GetxService {
           userID: 0, username: "", email: "", firstName: "", lastName: ""));
   SettingsModel currentSettings = new SettingsModel(surveyVirgin: true);
   late File currentFile;
+
   loadSettings() async {
     final directory = await getApplicationDocumentsDirectory();
-    this.currentFile = File('${directory.path}/config.json');
+    var pathToSettings = '${directory.path}/config.json';
+    if(!File(pathToSettings).existsSync()){ 
+      print("Config file non-existant. Creating now..");
+      new File(pathToSettings).create(recursive: true).then((File file) {
+        file.writeAsStringSync(json.encode(currentSettings.toJson()));
+        this.currentFile = file;
+      });
+    } else {
+      print("Config file exists. Reading..");
+      this.currentFile =  File(pathToSettings);
+    }
+  }
+  Future<void> decodeSettings() async {
+    print("Decoding Config File..");
     this.currentSettings = SettingsModel.fromJson(
         json.decode(await this.currentFile.readAsString()));
   }
-
   Future<void> saveSettings() async {
     this.currentFile.writeAsString(json.encode(currentSettings.toJson()));
   }
