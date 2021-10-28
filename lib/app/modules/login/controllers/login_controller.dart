@@ -45,13 +45,13 @@ class LoginController extends GetxController {
           "Parsed root: " + rootURL + " | Parsed Access Token: " + accessToken);
       rootURL = "https://" + rootURL + "/api/v1/"; //Clean-up
       if (securityCheck(accessToken)) {
+        await Future.delayed(Duration(seconds: 2));
         print("User credentials verified, storing session..");
         Get.snackbar("Success", "Credentials verified",
             backgroundColor: UiConstants.primaryColor, colorText: Colors.white);
         settingsService.currentSettings.accessToken = accessToken;
         settingsService.currentSettings.rootURL = rootURL;
         AppConfig.rootUrl = rootURL;
-        Get.offAndToNamed(Routes.ELN);
         return true;
       } else {
         print(

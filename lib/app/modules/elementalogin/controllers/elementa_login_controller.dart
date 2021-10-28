@@ -11,8 +11,8 @@ import 'package:elementa/app/routes/app_pages.dart';
 class ElementaLoginController extends GetxController {
   var authApi = Get.find<AuthApi>();
   var settingsService = Get.find<SettingsService>();
-  String username = "TestLogin";
-  String password = "0000000000";
+  String username = "";
+  String password = "";
   bool qrOpen = false;
 
   flip() {
@@ -23,6 +23,8 @@ class ElementaLoginController extends GetxController {
     //@TODO: Intepret json  HEADER
     try {
       FirebaseAuth auth = FirebaseAuth.instance;
+      UserCredential _ = await FirebaseAuth.instance
+          .signInWithEmailAndPassword(email: username, password: password);
       auth.authStateChanges().listen((User? user) {
         if (user == null) {
           notifyClient('You are logged out.');
@@ -31,8 +33,6 @@ class ElementaLoginController extends GetxController {
           Get.offAndToNamed(Routes.ELN);
         }
       });
-      UserCredential _ = await FirebaseAuth.instance
-          .signInWithEmailAndPassword(email: username, password: password);
     } on FirebaseAuthException catch (e) {
       if (e.code == 'user-not-found') {
         notifyClient('No user found for that email.');
