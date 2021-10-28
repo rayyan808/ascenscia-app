@@ -51,6 +51,7 @@ class LoginController extends GetxController {
             backgroundColor: UiConstants.primaryColor, colorText: Colors.white);
         settingsService.currentSettings.accessToken = accessToken;
         settingsService.currentSettings.rootURL = rootURL;
+        settingsService.saveSettings();
         AppConfig.rootUrl = rootURL;
         return true;
       } else {
