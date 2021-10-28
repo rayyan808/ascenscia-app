@@ -52,7 +52,6 @@ class LoginController extends GetxController {
         settingsService.currentSettings.accessToken = accessToken;
         settingsService.currentSettings.rootURL = rootURL;
         AppConfig.rootUrl = rootURL;
-        Get.offAndToNamed(Routes.HOME);
         return true;
       } else {
         print(

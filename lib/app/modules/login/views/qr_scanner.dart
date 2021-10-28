@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:elementa/app/routes/app_pages.dart';
 import 'package:elementa/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
@@ -17,6 +18,7 @@ class _QRScannerState extends State<QRScanner> {
   QRViewController? controller;
   Barcode? barcode;
   bool loggedIn = false;
+  bool loadingQR = false;
   @override
   void dispose() {
     controller?.dispose();
@@ -40,7 +42,7 @@ class _QRScannerState extends State<QRScanner> {
         children: [buildQrView(context), Container(child: QRText())],
       )));
 
-  Widget QRText() => barcode != null && barcode!.code.contains('elab')
+  Widget QRText() => barcode != null && loadingQR
       ? Container(
           width: MediaQuery.of(context).size.width * 0.7,
           height: MediaQuery.of(context).size.height * 0.35,
@@ -50,7 +52,7 @@ class _QRScannerState extends State<QRScanner> {
             borderRadius: BorderRadius.circular(8),
             //color: Colors.green,
           ),
-          child: Lottie.asset('assets/lottie/qrsuccess2.json'),
+          child: Lottie.asset('assets/lottie/loading.json'),
 
           //Text(
           //     barcode != null ? 'Result : ${barcode!.code}' :'',
@@ -78,11 +80,17 @@ class _QRScannerState extends State<QRScanner> {
           if (!loggedIn)
             {
               setState(() async => {
+                  if(barcode.code.contains('elab')){
                     this.barcode = barcode,
                     controller.pauseCamera(),
+                    this.loadingQR = true,
                     loggedIn =
                         await loginController.elementaLogin(barcode.code),
-                    if (loggedIn) {dispose()}
+                    if (loggedIn) {
+                        controller.stopCamera(),
+                        Get.offAndToNamed(Routes.HOME),
+                        dispose()
+                    }}
                   })
             }
         });
