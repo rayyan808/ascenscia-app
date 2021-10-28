@@ -2,7 +2,7 @@ import UIKit
 import Flutter
 import AVFoundation
 import MicrosoftCognitiveServicesSpeech
-
+import Firebase ///Not sure if native implementation needed?
 
 @UIApplicationMain
 @objc class AppDelegate: FlutterAppDelegate, AVAudioPlayerDelegate {
@@ -100,6 +100,7 @@ import MicrosoftCognitiveServicesSpeech
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
+    FirebaseApp.configure()
     /*=============================== API CHANNELS ==================================*/
     let controller : FlutterViewController = window?.rootViewController as! FlutterViewController
     activityChannel = FlutterMethodChannel(name: "elementa.api/spokestack",
@@ -215,28 +216,26 @@ GeneratedPluginRegistrant.register(with: self)
         }
     }
     private func wakewordCancelled(recog: SPXKeywordRecognizer, eventArg: SPXKeywordRecognitionCanceledEventArgs) {
+        
+        listeningForWakeword = false;
         switch eventArg.reason {
         case SPXCancellationReason.error:
             print("Error during Wakeword Listen: " + eventArg.errorDetails!);
             try! throwableFunction(str: "SPXCancellation: Defined error recieved: " + eventArg.errorDetails!);
-            listeningForWakeword = false;
             try! startWakeword();
             break;
         case SPXCancellationReason.cancelledByUser:
             print("Wakeword Recognizer ended by User.");
-            listeningForWakeword = false;
             try! startWakeword();
             break;
         case SPXCancellationReason.endOfStream:
             print("Wakeword Recognizer read endOfStream.");
             try! throwableFunction(str: "SPXCancellation: EOF Error on Wakeword Recognizer Stream");
-            listeningForWakeword = false;
             try! startWakeword();
             break;
         default:
             print("wakewordCancelled received invalid SPXCancellationReason");
             try! throwableFunction(str: "SPXCancellation: Unrecognized variant of SPXCancellation thrown on wakewordCancelled");
-            listeningForWakeword = false;
             try! startWakeword();
             break;
         }
@@ -521,6 +520,8 @@ GeneratedPluginRegistrant.register(with: self)
                     noteManager?.recordNote();
                 } else {
                     print("Listening for Intents..");
+                    ///Assure that wakeword is not activated during our intent recog
+                    listeningForWakeword = false;
                     try! intentRecognizer!.recognizeOnceAsync(handleIntentRecognized);
                 }
         }

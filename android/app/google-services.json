@@ -1,0 +1,46 @@
+{
+  "project_info": {
+    "project_number": "488833235166",
+    "project_id": "elementaapp",
+    "storage_bucket": "elementaapp.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:488833235166:android:e4907947d71e9d44c32a4f",
+        "android_client_info": {
+          "package_name": "com.elementa.elementa"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "488833235166-1bgd2abu70kcqmcdu80olaqbj2rh2ekt.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC1v-7IF-oZsNekT0hxEdwoxXMn_G8ltaA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "488833235166-1bgd2abu70kcqmcdu80olaqbj2rh2ekt.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "488833235166-qrqenk00pqn4gpkrdlnnr1iebhqikd0v.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.elementalabs.elementa"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

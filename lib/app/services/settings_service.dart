@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:elementa/app/data/models/auth_model.dart';
 import 'package:elementa/app/data/models/settings_model.dart';
 import 'package:elementa/app/data/models/user_model.dart';
-import 'package:flutter/services.dart';
 import 'package:get/get_state_manager/get_state_manager.dart';
 import 'dart:convert';
 
@@ -14,7 +13,10 @@ class SettingsService extends GetxService {
       token: "initial",
       user: UserModel(
           userID: 0, username: "", email: "", firstName: "", lastName: ""));
-  SettingsModel currentSettings = new SettingsModel(surveyVirgin: true);
+
+  late SettingsModel currentSettings = new SettingsModel(
+      surveyVirgin: true, accessToken: "empty", rootURL: "empty");
+
   late File currentFile;
 
   loadSettings() async {
@@ -34,9 +36,10 @@ class SettingsService extends GetxService {
   Future<void> decodeSettings() async {
     print("Decoding Config File..");
     this.currentSettings = SettingsModel.fromJson(
-        json.decode(await this.currentFile.readAsString()));
+        jsonDecode(await this.currentFile.readAsString()));
   }
   Future<void> saveSettings() async {
-    this.currentFile.writeAsString(json.encode(currentSettings.toJson()));
+    await this.currentFile.writeAsString(jsonEncode(currentSettings.toJson()));
+    print("Hello bitches");
   }
 }

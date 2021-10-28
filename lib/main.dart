@@ -3,16 +3,17 @@ import 'package:elementa/app/services/network_service.dart';
 import 'package:elementa/app/services/settings_service.dart';
 import 'package:elementa/app/ui_constants.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
-
 import 'app/routes/app_pages.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
+import 'package:firebase_core/firebase_core.dart';
 
 //@todo: Make all services go to elenta server then forward the to the correct intergation
 void main() async {
   await GetStorage.init();
+  final Future<FirebaseApp> _initialization = Firebase.initializeApp();
+
   await SentryFlutter.init((options) {
     options.dsn =
         'https://add58a781ed54197af5982f173011590@o992887.ingest.sentry.io/5950662';
@@ -31,4 +32,14 @@ void main() async {
   /* Won't be loaded into memory until called upon */
   Get.lazyPut(() => NetworkService());
   Get.lazyPut(() => SettingsService());
+}
+
+void initializeFlutterFire() async {
+  try {
+    // Wait for Firebase to initialize and set `_initialized` state to true
+    await Firebase.initializeApp();
+  } catch (e) {
+    print("Error during firebase_core setup: " + e.toString());
+    // Set `_error` state to true if Firebase initialization fails
+  }
 }
