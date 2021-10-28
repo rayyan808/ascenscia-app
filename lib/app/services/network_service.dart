@@ -1,10 +1,16 @@
+import 'dart:io';
+
 import 'package:dio/dio.dart';
 import 'package:elementa/app/app_config.dart';
 import 'package:elementa/app/services/settings_service.dart';
 import 'package:get/get.dart' hide Response;
+import 'package:firebase_storage/firebase_storage.dart' as firebase_storage;
+import 'package:google_speech/generated/google/protobuf/timestamp.pb.dart';
 
 class NetworkService extends GetxService {
   var settingsService = Get.put(SettingsService());
+  firebase_storage.FirebaseStorage storage =
+      firebase_storage.FirebaseStorage.instance;
   Dio _dio = Dio(BaseOptions(
     baseUrl: AppConfig.rootUrl,
   ));
@@ -17,6 +23,17 @@ class NetworkService extends GetxService {
             {'Authorization': settingsService.currentSettings.accessToken});
       handler.next(options);
     }));
+  }
+  Future<void> uploadFile(String filePath) async {
+    File file = File(filePath);
+    String filename = Timestamp.create().toString();
+    try {
+      await firebase_storage.FirebaseStorage.instance
+          .ref('audioLogs/' + filename)
+          .putFile(file);
+    } on firebase_storage.FirebaseException catch (e) {
+      print(e.toString());
+    }
   }
 
   Future<Response> post(url, {body, headers, query}) async {
