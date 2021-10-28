@@ -241,6 +241,7 @@ class ExperimentController extends GetxController {
 
   /*================ PERFORM JUMP TO STEP ===================*/
   Future<String> _performJump(int? slotValue) async {
+    saveableQueryExecuted(true);
     if (slotValue == null) {
       return "I can't recognize this number.";
     } else {
@@ -257,6 +258,7 @@ class ExperimentController extends GetxController {
 
   // This is for the invokeProtocol intent (so basically starting the experiment)
   Future<String> _performProtocolCommand() async {
+    saveableQueryExecuted(true);
     selectedStep = 0;
     if (protocols.isNotEmpty) {
       update();
@@ -269,6 +271,7 @@ class ExperimentController extends GetxController {
 
   /*======= NAVIGATE TO NEXT STEP IN PROTOCOL =============*/
   Future<String> _performNextStep() async {
+    saveableQueryExecuted(true);
     selectedStep++;
     update();
     if (selectedStep >= protocols.length) {
@@ -281,6 +284,7 @@ class ExperimentController extends GetxController {
 
   /*======= NAVIGATE TO PREVIOUS STEP IN PROTOCOL =============*/
   Future<String> _performPreviousStep() async {
+    saveableQueryExecuted(true);
     var returnVal = "";
     if (selectedStep <= 0) {
       returnVal = "There are no steps before this one.";
