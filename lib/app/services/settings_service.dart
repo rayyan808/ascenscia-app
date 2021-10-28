@@ -20,10 +20,10 @@ class SettingsService extends GetxService {
     final directory = await getApplicationDocumentsDirectory();
     this.currentFile = File('${directory.path}/config.json');
     this.currentSettings = SettingsModel.fromJson(
-        json.decode(await this.currentFile.readAsString()));
+        jsonDecode(await this.currentFile.readAsString()));
   }
 
   Future<void> saveSettings() async {
-    this.currentFile.writeAsString(json.encode(currentSettings.toJson()));
+    this.currentFile.writeAsString(jsonEncode(currentSettings.toJson()));
   }
 }
