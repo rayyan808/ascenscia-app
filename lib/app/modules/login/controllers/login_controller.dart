@@ -10,7 +10,7 @@ import 'package:get/get.dart';
 
 class LoginController extends GetxController {
   var authApi = Get.find<AuthApi>();
-  var settingsService = Get.find<SettingsService>();
+  SettingsService settingsService = Get.find<SettingsService>();
   String username = "dev@elementalabs.com";
   String password = ":7LSHoA4";
   qrState QRState = qrState.closed;
