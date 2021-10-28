@@ -59,7 +59,7 @@ class SettingsTab extends StatelessWidget {
                   currentSettings.accessToken = "empty",
                   currentSettings.rootURL = "empty",
                   await FirebaseAuth.instance.signOut(),
-                  Get.offAll(Routes.ELEMENTALOGIN)
+                  Get.offAndToNamed(Routes.ELEMENTALOGIN)
                 },
                 child: Text(
                   "Log out".toUpperCase(),
