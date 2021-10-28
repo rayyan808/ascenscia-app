@@ -95,7 +95,7 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
     private val logTag = javaClass.simpleName
     private var positiveBeep: MediaItem? = null
     private var negativeBeep: MediaItem? = null
-
+    private var isWakewordActive: Boolean = false;
     override fun configureFlutterEngine(@NonNull flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         /*================= INITIALIZATION ===============*/
@@ -183,6 +183,8 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
         Log.i(logTag,"Attaching Recognition Event Listener to Wakeword Recognizer..")
 
         wakewordRecognizer!!.recognized.addEventListener { s, e -> this.wakewordActivated() }
+        wakewordRecognizer!!.cancelled.addEventListener { s, e -> this.wakewordCancelled() }
+
 
         Log.i(logTag,"Initializing Intent Recognizer..")
         intentRecognizer = IntentRecognizer(speechConfig, audioConfiguration)
@@ -212,26 +214,37 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
 
     /*==================================  WAKEWORD HANDLER   ======================================*/
     private fun releaseAzure() {
-    /*    try {
-            // wakewordRecognizer?.canceled?.addEventListener(wakewordActivated)
+        Log.i(logTag, "User exiting experiment")
+        try {
+            Log.i(logTag, "Stopping wakeword resources.")
             wakewordRecognizer?.stopRecognitionAsync()
+            Log.i(logTag, "Releasing Azure Resources..")
             intentRecognizer?.stopContinuousRecognitionAsync()
         } catch (error: Error) {
             Log.i(logTag, "Error during release of Azure resources..: " + error.localizedMessage!!)
-        }*/
+        }
     }
     /*==================== WAKEWORD HANDLER   ================================*/
 
     fun wakewordActivated() {
         Log.i(logTag,"Wakeword activated..")
+        isWakewordActive = false;
         speakText("How can I help?")
     }
+    fun wakewordCancelled() {
+            Log.i(logTag, "Wakeword was cancelled.")
+            notifyClient("Wakeword cancelled.")
+            isWakewordActive = false;
+    }
     private fun startWakeword() {
-        try {
-            Log.i(logTag,"Listening for Wakeword..")
-            wakewordRecognizer!!.recognizeOnceAsync(wakewordModel!!)
-        } catch (error: Error) {
-            Log.i(logTag, "Error during startWakeword: ${error.localizedMessage}")
+        if(!isWakewordActive){
+            isWakewordActive = true;
+            try {
+                Log.i(logTag,"Listening for Wakeword..")
+                wakewordRecognizer!!.recognizeOnceAsync(wakewordModel!!)
+            } catch (error: Error) {
+                Log.i(logTag, "Error during startWakeword: ${error.localizedMessage}")
+            }
         }
     }
 
