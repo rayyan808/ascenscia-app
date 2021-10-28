@@ -13,9 +13,12 @@ class SettingsService extends GetxService {
       token: "initial",
       user: UserModel(
           userID: 0, username: "", email: "", firstName: "", lastName: ""));
-  SettingsModel currentSettings = new SettingsModel(
+
+  late SettingsModel currentSettings = new SettingsModel(
       surveyVirgin: true, accessToken: "empty", rootURL: "empty");
+
   late File currentFile;
+
   loadSettings() async {
     final directory = await getApplicationDocumentsDirectory();
     this.currentFile = File('${directory.path}/config.json');
@@ -24,6 +27,7 @@ class SettingsService extends GetxService {
   }
 
   Future<void> saveSettings() async {
-    this.currentFile.writeAsString(jsonEncode(currentSettings.toJson()));
+    await this.currentFile.writeAsString(jsonEncode(currentSettings.toJson()));
+    print("Hello bitches");
   }
 }
