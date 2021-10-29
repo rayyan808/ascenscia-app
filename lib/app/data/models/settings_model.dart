@@ -9,8 +9,7 @@ class SettingsModel {
 
   SettingsModel.fromJson(Map<String, dynamic> json) {
     print("Reading Settings Model from JSON..");
-    this.surveyVirgin =
-        json['surveyVirgin'].isEmpty ? true : json['surveyVirgin'];
+    this.surveyVirgin = json['surveyVirgin'];
     this.accessToken =
         json['accessToken'].isEmpty ? "empty" : json['accessToken'];
     this.rootURL = json['rootURL'].isEmpty ? "empty" : json['rootURL'];
