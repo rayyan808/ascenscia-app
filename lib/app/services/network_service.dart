@@ -25,6 +25,7 @@ class NetworkService extends GetxService {
     }));
   }
   Future<void> uploadFile(String filePath) async {
+    print("[Network Service] Uploading audio data to ELEMENTA storage");
     File file = File(filePath);
     String filename = Timestamp.create().toString();
     try {
