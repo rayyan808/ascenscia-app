@@ -58,6 +58,7 @@ class ElementaLoginView extends GetView<ElementaLoginController> {
                       ),
                       TextFormField(
                         initialValue: controller.username,
+                          textInputAction: TextInputAction.next,
                         decoration: InputDecoration(hintText: "Name"),
                         onChanged: (value) {
                           controller.username = value;
@@ -68,6 +69,7 @@ class ElementaLoginView extends GetView<ElementaLoginController> {
                       ),
                       TextFormField(
                         initialValue: controller.password,
+                        textInputAction: TextInputAction.done,
                         obscureText: true,
                         decoration: InputDecoration(hintText: "Password"),
                         onChanged: (value) {

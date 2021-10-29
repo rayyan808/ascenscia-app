@@ -6,7 +6,7 @@ import 'package:get/get.dart';
 
 class SplashController extends GetxController {
   Image? gif;
-  SettingsService settingsService = Get.put(SettingsService());
+  SettingsService settingsService = Get.find<SettingsService>();
   @override
   void onInit() async {
     settingsService.loadSettings();

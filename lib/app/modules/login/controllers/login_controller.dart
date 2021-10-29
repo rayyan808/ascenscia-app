@@ -1,6 +1,7 @@
 import 'package:elementa/app/app_enum.dart';
 import 'package:elementa/app/data/api/auth_api.dart';
 import 'package:elementa/app/app_config.dart';
+import 'package:elementa/app/data/models/settings_model.dart';
 import 'package:elementa/app/routes/app_pages.dart';
 import 'package:elementa/app/services/settings_service.dart';
 import 'package:elementa/app/ui_constants.dart';
@@ -9,10 +10,28 @@ import 'package:get/get.dart';
 
 class LoginController extends GetxController {
   var authApi = Get.find<AuthApi>();
-  var settingsService = Get.find<SettingsService>();
+  SettingsService settingsService = Get.find<SettingsService>();
   String username = "dev@elementalabs.com";
   String password = ":7LSHoA4";
   qrState QRState = qrState.closed;
+
+  @override
+  void onInit() async {
+    SettingsModel currentSettings = settingsService.currentSettings;
+     if (currentSettings.accessToken == "empty" ||
+        currentSettings.rootURL == "empty") {
+      print("User hasn't used QR yet [" +
+          currentSettings.accessToken +
+          " | " +
+          currentSettings.rootURL +
+          "], re-direct to main login.");
+    } else {
+      print(
+          "User credentials verified from previous session...Automatically logging in");
+          Get.offAllNamed(Routes.HOME);
+    }
+
+  }
 
   void openQR() {
     QRState = qrState.open;

@@ -183,7 +183,7 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
         Log.i(logTag,"Attaching Recognition Event Listener to Wakeword Recognizer..")
 
         wakewordRecognizer!!.recognized.addEventListener { s, e -> this.wakewordActivated() }
-        wakewordRecognizer!!.cancelled.addEventListener { s, e -> this.wakewordCancelled() }
+        wakewordRecognizer!!.canceled.addEventListener { s, e -> this.wakewordCancelled() }
 
 
         Log.i(logTag,"Initializing Intent Recognizer..")
