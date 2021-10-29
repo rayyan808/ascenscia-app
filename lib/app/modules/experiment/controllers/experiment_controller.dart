@@ -314,7 +314,7 @@ class ExperimentController extends GetxController {
     currentNote.isStepNote = wasStepNote;
     currentNote.stepNumber = selectedStep;
     notesService.addNote(currentNote);
-    networkService.uploadFile(currentNote.audioFile);
+    networkService.uploadFile(currentNote.audioFile, currentNote.description);
     update();
     resetNote();
     return ("Your note was added.");

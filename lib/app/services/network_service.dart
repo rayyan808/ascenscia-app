@@ -24,14 +24,23 @@ class NetworkService extends GetxService {
       handler.next(options);
     }));
   }
-  Future<void> uploadFile(String filePath) async {
+  Future<void> uploadFile(String filePath, String transcript) async {
     print("[Network Service] Uploading audio data to ELEMENTA storage");
     File file = File(filePath);
     String filename = Timestamp.create().toString();
+    // Create your custom metadata.
+    firebase_storage.SettableMetadata metadata =
+        firebase_storage.SettableMetadata(
+      cacheControl: 'max-age=60',
+      customMetadata: <String, String>{
+        'transcript': transcript,
+      },
+    );
+
     try {
       await firebase_storage.FirebaseStorage.instance
           .ref('audioLogs/' + filename)
-          .putFile(file);
+          .putFile(file, metadata);
     } on firebase_storage.FirebaseException catch (e) {
       print(e.toString());
     }
