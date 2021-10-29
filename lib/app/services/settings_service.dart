@@ -22,24 +22,24 @@ class SettingsService extends GetxService {
   loadSettings() async {
     final directory = await getApplicationDocumentsDirectory();
     var pathToSettings = '${directory.path}/config.json';
-    if(!File(pathToSettings).existsSync()){ 
+    if (!File(pathToSettings).existsSync()) {
       print("Config file non-existant. Creating now..");
       new File(pathToSettings).create(recursive: true).then((File file) {
-        file.writeAsStringSync(json.encode(currentSettings.toJson()));
+        file.writeAsStringSync(jsonEncode(currentSettings));
         this.currentFile = file;
       });
     } else {
       print("Config file exists. Reading..");
-      this.currentFile =  File(pathToSettings);
+      this.currentFile = File(pathToSettings);
+      print("Mapping config file to Dynamic Set");
+      Map<String, dynamic> settingsMap =
+          jsonDecode(this.currentFile.readAsStringSync());
+      this.currentSettings = SettingsModel.fromJson(settingsMap);
     }
   }
-  Future<void> decodeSettings() async {
-    print("Decoding Config File..");
-    this.currentSettings = SettingsModel.fromJson(
-        jsonDecode(await this.currentFile.readAsString()));
-  }
+
   Future<void> saveSettings() async {
-    await this.currentFile.writeAsString(jsonEncode(currentSettings.toJson()));
+    await this.currentFile.writeAsString(jsonEncode(currentSettings));
     print("Hello bitches");
   }
 }
