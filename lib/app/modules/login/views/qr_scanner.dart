@@ -74,24 +74,26 @@ class _QRScannerState extends State<QRScanner> {
       );
 
   void onQRViewCreated(QRViewController controller) {
+    
     setState(() => this.controller = controller);
 
-    controller.scannedDataStream.listen((barcode) => {
-          if (!loggedIn)
-            {
-              setState(() async => {
-                  if(barcode.code.contains('elab')){
+    controller.scannedDataStream.listen((barcode) async => {
+          if (!loggedIn && barcode.code.contains('elab'))
+            { 
                     this.barcode = barcode,
                     controller.pauseCamera(),
                     this.loadingQR = true,
-                    loggedIn =
-                        await loginController.elementaLogin(barcode.code),
-                    if (loggedIn) {
+                    await loginController.elementaLogin(barcode.code).then((value) => 
+                    {
+                      loggedIn = value,
+                      if (loggedIn) {
+                        this.loadingQR= false,
                         controller.stopCamera(),
                         Get.offAndToNamed(Routes.HOME),
                         dispose()
-                    }}
-                  })
+                      }
+                    }),
+                    
             }
         });
   }
