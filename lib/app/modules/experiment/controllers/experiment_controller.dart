@@ -16,9 +16,11 @@ import 'package:elementa/app/modules/experiment/views/components/confirm_eln.dar
 import 'package:elementa/app/modules/experiment/views/components/confirm_go_back.dart';
 import 'package:elementa/app/routes/app_pages.dart';
 import 'package:get/get.dart';
+import 'package:elementa/app/services/network_service.dart';
 
 class ExperimentController extends GetxController {
   NotesService notesService = Get.find<NotesService>();
+  NetworkService networkService = Get.find<NetworkService>();
   ProtocolApi protocolApi = Get.find<ProtocolApi>();
   int selectedIndex = 0;
   int selectedStep = -1;
@@ -180,7 +182,6 @@ class ExperimentController extends GetxController {
     //@TODO: Replace closeSpokestack with releaseAzure
     print("Spokestack closed.");
     if (didModifyExperiment) {
-      //@TODO: Refactor this shit
       var result = await Get.dialog(
           ConfirmGoBack()); //Confirm Return value syntax of getm.dialog
       print("value of result: " + result.toString());
@@ -190,8 +191,9 @@ class ExperimentController extends GetxController {
       } else if (result == false) {
         Get.back();
       }
-    } else
+    } else {
       Get.back();
+    }
   }
 
   void onMicTap() async {
@@ -312,6 +314,7 @@ class ExperimentController extends GetxController {
     currentNote.isStepNote = wasStepNote;
     currentNote.stepNumber = selectedStep;
     notesService.addNote(currentNote);
+    networkService.uploadFile(currentNote.audioFile, currentNote.description);
     update();
     resetNote();
     return ("Your note was added.");
