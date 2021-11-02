@@ -31,7 +31,8 @@ void main() async {
           ));
   /* Won't be loaded into memory until called upon */
   Get.lazyPut(() => NetworkService());
-  Get.lazyPut(() => SettingsService());
+  //Instantiate an instance of SettingsService and permanently assign to state management
+  Get.put<SettingsService>(SettingsService(), permanent: true);
 }
 
 void initializeFlutterFire() async {
