@@ -11,6 +11,7 @@ class SplashController extends GetxController {
     //Find the same service instant
     SettingsService settingsService = Get.find();
     settingsService.loadSettings();
+    Get.put(settingsService);
     gif = Image.asset('assets/images/splashpretty.gif');
     //@TODO: Load All ELN Assets here so there isn't lag post-splash
     await Future.delayed(Duration(seconds: 8));
@@ -18,17 +19,9 @@ class SplashController extends GetxController {
     if (currentSettings.surveyVirgin) {
       print("User is a survey virgin. Displaying Survey..");
       Get.offAllNamed(Routes.SURVEY);
-    } else if (currentSettings.accessToken == "empty" ||
-        currentSettings.rootURL == "empty") {
-      print("Invalid ElEMENTA credentials [" +
-          currentSettings.accessToken +
-          " | " +
-          currentSettings.rootURL +
-          "], re-direct to main login.");
-      Get.offAllNamed(Routes.ELEMENTALOGIN);
     } else {
-      print(
-          "User credentials verified from previous session...Automatically logging in");
+      print("User is not a survey virgin. Going straight to Elementa log in");
+      Get.offAllNamed(Routes.ELEMENTALOGIN);
     }
     super.onInit();
   }
