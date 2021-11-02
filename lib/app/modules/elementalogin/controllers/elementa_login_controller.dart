@@ -10,7 +10,7 @@ import 'package:elementa/app/routes/app_pages.dart';
 
 class ElementaLoginController extends GetxController {
   var authApi = Get.find<AuthApi>();
-  var settingsService = Get.find<SettingsService>();
+  SettingsService settingsService = Get.find();
   String username = "";
   String password = "";
   bool qrOpen = false;
