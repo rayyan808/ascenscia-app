@@ -35,7 +35,7 @@ class SettingsService extends GetxService {
           jsonDecode(currentFile.readAsStringSync());
       this.currentSettings = SettingsModel.fromJson(settingsMap);
       settingsMap.forEach((key, value) {
-        print("key: " + key + "| value: " + value);
+        print("key: " + key + "| value: " + value.toString());
       });
     }
   }
@@ -56,7 +56,7 @@ class SettingsService extends GetxService {
     Map<String, dynamic> settingsMap =
         jsonDecode(currentFile.readAsStringSync());
     settingsMap.forEach((key, value) {
-      print("key: " + key + "| value: " + value);
+      print("key: " + key + "| value: " + value.toString());
     });
   }
 }
