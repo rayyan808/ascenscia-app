@@ -30,8 +30,8 @@ class SettingsService extends GetxService {
       });
     } else {
       print("Config file exists. Reading..");
-      print(
-          "currentFile created state: " + this.currentFile.exists().toString());
+      print("currentFile created state: " +
+          this.currentFile.existsSync().toString());
       print("Mapping config file to Dynamic Set");
       Map<String, dynamic> settingsMap =
           jsonDecode(this.currentFile.readAsStringSync());
@@ -49,6 +49,13 @@ class SettingsService extends GetxService {
         this.currentSettings.surveyVirgin.toString() +
         " | " +
         this.currentSettings.rootURL);
+    print("Writing file..");
     await this.currentFile.writeAsString(jsonEncode(this.currentSettings));
+    print("Reading from the same file...:");
+    Map<String, dynamic> settingsMap =
+        jsonDecode(this.currentFile.readAsStringSync());
+    settingsMap.forEach((key, value) {
+      print("key: " + key + "| value: " + value);
+    });
   }
 }
