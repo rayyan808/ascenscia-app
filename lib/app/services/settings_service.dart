@@ -17,24 +17,22 @@ class SettingsService extends GetxService {
   late SettingsModel currentSettings = new SettingsModel(
       surveyVirgin: true, accessToken: "empty", rootURL: "empty");
 
-  late File currentFile;
-
   loadSettings() async {
     final directory = await getApplicationDocumentsDirectory();
     var pathToSettings = '${directory.path}/config.json';
-    this.currentFile = File(pathToSettings);
-    if (!this.currentFile.existsSync()) {
+    File currentFile = File(pathToSettings);
+    if (!currentFile.existsSync()) {
       print("Config file non-existant. Creating now..");
-      this.currentFile.create(recursive: true).then((File file) {
+      currentFile.create(recursive: true).then((File file) {
         file.writeAsStringSync(jsonEncode(this.currentSettings));
       });
     } else {
       print("Config file exists. Reading..");
-      print("currentFile created state: " +
-          this.currentFile.existsSync().toString());
+      print(
+          "currentFile created state: " + currentFile.existsSync().toString());
       print("Mapping config file to Dynamic Set");
       Map<String, dynamic> settingsMap =
-          jsonDecode(this.currentFile.readAsStringSync());
+          jsonDecode(currentFile.readAsStringSync());
       this.currentSettings = SettingsModel.fromJson(settingsMap);
       settingsMap.forEach((key, value) {
         print("key: " + key + "| value: " + value);
@@ -50,10 +48,13 @@ class SettingsService extends GetxService {
         " | " +
         this.currentSettings.rootURL);
     print("Writing file..");
-    await this.currentFile.writeAsString(jsonEncode(this.currentSettings));
+    final directory = await getApplicationDocumentsDirectory();
+    var pathToSettings = '${directory.path}/config.json';
+    File currentFile = File(pathToSettings);
+    currentFile.writeAsStringSync(jsonEncode(this.currentSettings));
     print("Reading from the same file...:");
     Map<String, dynamic> settingsMap =
-        jsonDecode(this.currentFile.readAsStringSync());
+        jsonDecode(currentFile.readAsStringSync());
     settingsMap.forEach((key, value) {
       print("key: " + key + "| value: " + value);
     });
