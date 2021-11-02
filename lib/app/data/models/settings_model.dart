@@ -11,8 +11,8 @@ class SettingsModel {
     print("Reading Settings Model from JSON..");
     this.surveyVirgin = json['surveyVirgin'];
     this.accessToken =
-        json['accessToken'].isEmpty ? "empty" : json['accessToken'];
-    this.rootURL = json['rootURL'].isEmpty ? "empty" : json['rootURL'];
+        json['accessToken'];
+    this.rootURL = json['rootURL'];
     return;
   }
 
