@@ -37,7 +37,7 @@ class ElnView extends GetView<ElnController> {
                 width: double.infinity,
                 child: ElevatedButton(
                   onPressed: () {
-                    Get.toNamed(Routes.LOGIN);
+                    controller.choose();
                   },
                   child: Text(
                     "Choose".toUpperCase(),
