@@ -8,7 +8,7 @@ import 'package:elementa/app/services/settings_service.dart';
 import 'package:get/get.dart';
 
 class HomeController extends GetxController {
-  var settingsService = Get.find<SettingsService>();
+  SettingsService settingsService = Get.find();
   var expiermentApi = Get.find<ExpiermentApi>();
   int selectedIndex = 0;
   late ExperimentCollection experimentCollection;

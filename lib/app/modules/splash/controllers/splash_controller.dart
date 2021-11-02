@@ -6,9 +6,10 @@ import 'package:get/get.dart';
 
 class SplashController extends GetxController {
   Image? gif;
-  SettingsService settingsService = Get.find<SettingsService>();
   @override
   void onInit() async {
+    //Find the same service instant
+    SettingsService settingsService = Get.find();
     settingsService.loadSettings();
     gif = Image.asset('assets/images/splashpretty.gif');
     //@TODO: Load All ELN Assets here so there isn't lag post-splash
