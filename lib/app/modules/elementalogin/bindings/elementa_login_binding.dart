@@ -12,8 +12,5 @@ class ElementaLoginBinding extends Bindings {
     Get.lazyPut<AuthApi>(
       () => AuthApi(),
     );
-    Get.lazyPut<SettingsService>(
-      () => SettingsService(),
-    );
   }
 }
