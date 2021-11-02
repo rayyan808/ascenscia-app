@@ -17,20 +17,6 @@ class LoginController extends GetxController {
 
   @override
   void onInit() async {
-    SettingsModel currentSettings = settingsService.currentSettings;
-     if (currentSettings.accessToken == "empty" ||
-        currentSettings.rootURL == "empty") {
-      print("User hasn't used QR yet [" +
-          currentSettings.accessToken +
-          " | " +
-          currentSettings.rootURL +
-          "], re-direct to main login.");
-    } else {
-      print(
-          "User credentials verified from previous session...Automatically logging in");
-          Get.offAllNamed(Routes.HOME);
-    }
-
   }
 
   void openQR() {
