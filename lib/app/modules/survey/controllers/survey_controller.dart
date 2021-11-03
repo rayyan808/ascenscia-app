@@ -3,7 +3,7 @@ import 'package:get/get.dart';
 import 'package:sentry/sentry.dart';
 
 class SurveyController extends GetxController {
-  SettingsService settingsService = Get.find<SettingsService>();
+  SettingsService settingsService = Get.find();
   @override
   void onInit() {
     super.onInit();

@@ -11,6 +11,7 @@ static let ttsTranscriptNotification = Notification.Name("co.elementa.ttsTranscr
 static let audioPathNotification = Notification.Name("co.elementa.audioPath")
 static let azureTranscriptNotification = Notification.Name("co.elementa.azureTranscript")
 static let pipelineToggleNotification = Notification.Name("co.elementa.pipelineToggle")
+static let voiceActivityNotification = Notification.Name("co.elemeneta.voiceActivity")
 }
 let Thread_Group_TTS = DispatchGroup();
 let Thread_Group_Command = DispatchGroup();

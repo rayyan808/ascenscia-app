@@ -9,9 +9,6 @@ class HomeBinding extends Bindings {
     Get.lazyPut<HomeController>(
       () => HomeController(),
     );
-    Get.lazyPut<SettingsService>(
-      () => SettingsService(),
-    );
     Get.lazyPut<ExpiermentApi>(
       () => ExpiermentApi(),
     );

@@ -10,15 +10,15 @@ import 'package:get/get.dart';
 
 class LoginController extends GetxController {
   var authApi = Get.find<AuthApi>();
-  SettingsService settingsService = Get.find<SettingsService>();
+  SettingsService settingsService = Get.find();
   String username = "dev@elementalabs.com";
   String password = ":7LSHoA4";
   qrState QRState = qrState.closed;
 
   @override
   void onInit() async {
-    SettingsModel currentSettings = settingsService.currentSettings;
-     if (currentSettings.accessToken == "empty" ||
+    SettingsModel currentSettings = settingsService.loadSettings();
+    if (currentSettings.accessToken == "empty" ||
         currentSettings.rootURL == "empty") {
       print("User hasn't used QR yet [" +
           currentSettings.accessToken +
@@ -28,9 +28,8 @@ class LoginController extends GetxController {
     } else {
       print(
           "User credentials verified from previous session...Automatically logging in");
-          Get.offAllNamed(Routes.HOME);
+      Get.offAllNamed(Routes.HOME);
     }
-
   }
 
   void openQR() {

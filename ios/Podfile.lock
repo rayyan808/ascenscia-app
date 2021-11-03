@@ -116,6 +116,7 @@ PODS:
   - GoogleUtilities/UserDefaults (7.6.0):
     - GoogleUtilities/Logger
   - GTMSessionFetcher/Core (1.7.0)
+  - libfvad (0.1.0)
   - media_info (0.6.1):
     - Flutter
   - MicrosoftCognitiveServicesSpeech-iOS (1.18.0)
@@ -148,6 +149,8 @@ PODS:
     - Flutter
   - video_player (0.0.1):
     - Flutter
+  - VoiceActivityDetector (0.2.0):
+    - libfvad (~> 0.1.0)
   - wakelock (0.0.1):
     - Flutter
 
@@ -168,6 +171,7 @@ DEPENDENCIES:
   - survey_kit (from `.symlinks/plugins/survey_kit/ios`)
   - url_launcher (from `.symlinks/plugins/url_launcher/ios`)
   - video_player (from `.symlinks/plugins/video_player/ios`)
+  - VoiceActivityDetector (~> 0.2)
   - wakelock (from `.symlinks/plugins/wakelock/ios`)
 
 SPEC REPOS:
@@ -183,11 +187,13 @@ SPEC REPOS:
     - GoogleDataTransport
     - GoogleUtilities
     - GTMSessionFetcher
+    - libfvad
     - MicrosoftCognitiveServicesSpeech-iOS
     - MTBBarcodeScanner
     - nanopb
     - PromisesObjC
     - Sentry
+    - VoiceActivityDetector
 
 EXTERNAL SOURCES:
   firebase_auth:
@@ -244,6 +250,7 @@ SPEC CHECKSUMS:
   GoogleDataTransport: 629c20a4d363167143f30ea78320d5a7eb8bd940
   GoogleUtilities: 684ee790a24f73ebb2d1d966e9711c203f2a4237
   GTMSessionFetcher: 43748f93435c2aa068b1cbe39655aaf600652e91
+  libfvad: e746a80f89355df888c454284141bbb41adfdc95
   media_info: 32d75eec667b09571616de41b194abb96670bc22
   MicrosoftCognitiveServicesSpeech-iOS: bbadeabef1f5182d75942c15e1b7885095a61dc7
   MTBBarcodeScanner: f453b33c4b7dfe545d8c6484ed744d55671788cb
@@ -258,8 +265,9 @@ SPEC CHECKSUMS:
   survey_kit: fabd7496d806f0b9679e5a448414da27d8b1a731
   url_launcher: 6fef411d543ceb26efce54b05a0a40bfd74cbbef
   video_player: ecd305f42e9044793efd34846e1ce64c31ea6fcb
+  VoiceActivityDetector: 588a9da851134913093bbdd05061e17394648672
   wakelock: d0fc7c864128eac40eba1617cb5264d9c940b46f
 
-PODFILE CHECKSUM: ddbd5410d0da9e414aafad7ac926c14f109da821
+PODFILE CHECKSUM: 1a162d442d0abfe8f7eeba39df8c94ea8a6be055
 
 COCOAPODS: 1.10.2

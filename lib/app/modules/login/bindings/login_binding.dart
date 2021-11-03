@@ -12,8 +12,5 @@ class LoginBinding extends Bindings {
     Get.lazyPut<AuthApi>(
       () => AuthApi(),
     );
-    Get.lazyPut<SettingsService>(
-      () => SettingsService(),
-    );
   }
 }

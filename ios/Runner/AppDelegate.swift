@@ -16,7 +16,8 @@ import Firebase ///Not sure if native implementation needed?
     private var audioConfiguration: SPXAudioConfiguration? = nil;
     private var wakewordModel: SPXKeywordRecognitionModel? = nil;
     /*=============== ELEMENTA =======================*/
-    private var noteManager: NoteManager? = nil;
+   // private var noteManager: NoteManager? = nil;
+    private var audioQueueRecorder: AudioQueueRecorder? = nil;
     private var listeningForWakeword = false;
     private var noteQuery = false;
     private var makingNote = false;
@@ -46,7 +47,11 @@ import Firebase ///Not sure if native implementation needed?
             negativeBeep?.enableRate = true;
             negativeBeep?.rate = 2.0;
             negativeBeep?.prepareToPlay();
-            noteManager = NoteManager();
+          //  noteManager = NoteManager();
+            audioQueueRecorder = AudioQueueRecorder();
+            try audioQueueRecorder?.prepare()
+            audioQueueRecorder?.prepareQueue()
+            audioQueueRecorder?.setupBuffer()
             let model = URL(fileURLWithPath:Bundle.main.path(forResource: "keyword", ofType: "table")!);
             wakewordModel = try SPXKeywordRecognitionModel(fromFile: model.path);
             speechConfig = try SPXSpeechConfiguration.init(subscription: "8a490f415de745bd86b0ba8edb8b1e6e", region: "westeurope");
@@ -59,15 +64,16 @@ import Firebase ///Not sure if native implementation needed?
             wakewordRecognizer?.addCanceledEventHandler(wakewordCancelled)
             ///NLU
             intentRecognizer = try SPXIntentRecognizer(speechConfiguration: speechConfig!, audioConfiguration: audioConfiguration!);
-            let intentModel = SPXLanguageUnderstandingModel.init(appId: "abfa373528fe4205aaf3e60e8b1f8d16");
-            intentRecognizer!.addIntent(fromPhrase: "Start protocol", mappingToId: "invokeProtocol");
+            let intentModel = SPXLanguageUnderstandingModel.init(appId: "e76c5d71-abeb-4968-ac13-f92471a2a127");
+            intentRecognizer!.addAllIntents(from: intentModel!)
+            /*intentRecognizer!.addIntent(fromPhrase: "Start protocol", mappingToId: "invokeProtocol");
             intentRecognizer!.addIntent(fromPhrase: "Make a note", mappingToId: "makeANote");
             intentRecognizer!.addIntent(fromPhrase: "Make a step note", mappingToId: "makeAStepNote");
             intentRecognizer!.addIntent(fromPhrase: "Start Protocol", mappingToId: "invokeProtocol");
             intentRecognizer!.addIntent(fromPhrase: "Next", mappingToId: "next");
             intentRecognizer!.addIntent(fromPhrase: "Previous", mappingToId: "previous");
             intentRecognizer!.addIntent(fromPhrase: "Jump", mappingToId: "jump");
-            intentRecognizer!.addIntent(fromPhrase: "Repeat", mappingToId: "repeat");
+            intentRecognizer!.addIntent(fromPhrase: "Repeat", mappingToId: "repeat");*/
         }catch {
             print("Error during MSConfig key-setup.");
         }
@@ -516,8 +522,9 @@ GeneratedPluginRegistrant.register(with: self)
         } else if(playBleep == 1) {
                 playBleep = 0;
                 if(makingNote){
-                    print("Recording your note..");
-                    noteManager?.recordNote();
+                    print("Recording your note using the new VAD system..");
+                    audioQueueRecorder?.startRecord()
+                    //noteManager?.recordNote();
                 } else {
                     print("Listening for Intents..");
                     ///Assure that wakeword is not activated during our intent recog

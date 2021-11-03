@@ -1,0 +1,306 @@
+//
+//  AudioQueueRecorder.swift
+//  Runner
+//
+//  Created by Rayyan Jafri on 01/11/2021.
+//
+
+import Foundation
+import AudioToolbox
+import VoiceActivityDetector
+class AudioQueueRecorder : NSObject {
+    
+    private var dataFormat: AudioStreamBasicDescription!
+
+    private var audioQueue: AudioQueueRef!
+
+    private var buffers: [AudioQueueBufferRef]
+
+    private var audioFile: AudioFileID? = nil
+    
+    private var bufferByteSize: UInt32
+
+    private var currentPacket: Int64
+
+    private var isRunning: Bool
+    
+    //private var vadTrigger: VAD
+    let fileManager = FileManager.default
+    private var audioFilePathURLGlobal : URL? = nil
+    
+    let voiceActivityDetectDuration = 30 // ms
+    let voiceActivityDetector = VoiceActivityDetector(agressiveness: .quality)!
+    var isMicrophoneActive = false
+    var audioBuffers = [AudioQueueBufferRef]()
+    var silenceCount = 0;
+    override init(){
+        //vadTrigger = VAD()
+        buffers = []
+        bufferByteSize = 0
+        currentPacket = 0
+        isRunning = false
+        
+        
+            super.init()
+        NotificationCenter.default.addObserver(self, selector: #selector(voiceActivityObserver(_:)), name: .voiceActivityNotification, object: nil);
+    }
+    /*=================== PARAMETERS ==================*/
+    var voiceActivity: VoiceActivityDetector.VoiceActivity? {
+       didSet {
+         guard oldValue != voiceActivity else { return }
+
+         if let voiceActivity = voiceActivity {
+           switch voiceActivity {
+           case .activeVoice:
+             print("Voice Detected")
+           case .inActiveVoice:
+            print("Voice not detected")
+            silenceCount = silenceCount + 1
+            if(silenceCount == 5){
+                print("VAD signalled AudioQueueRecorder to stop recording")
+            }
+            NotificationCenter.default.post(name: .voiceActivityNotification, object: nil, userInfo: ["vadResponse":silenceCount]);
+           }
+         } else {
+           print("Processing..")
+         }
+       }
+     }
+    var currentMusicDataFormat = AudioStreamBasicDescription(
+       mSampleRate: 16000,
+       mFormatID: kAudioFormatLinearPCM,
+       mFormatFlags: kAudioFormatFlagIsSignedInteger,
+       mBytesPerPacket: 2,
+       mFramesPerPacket: 1,
+       mBytesPerFrame: 2,
+       mChannelsPerFrame: 1,
+       mBitsPerChannel: 16,
+       mReserved: 0)
+
+    let myAudioCallback: AudioQueueInputCallback = { (
+        inUserData:Optional<UnsafeMutableRawPointer>,
+        inAQ:AudioQueueRef,
+        inBuffer:UnsafeMutablePointer<AudioQueueBuffer>,
+        inStartTime:UnsafePointer<AudioTimeStamp>,
+        inNumPackets:UInt32,
+        inPacketDesc:Optional<UnsafePointer<AudioStreamPacketDescription>>) -> ()  in
+        
+        guard let userData = inUserData else{
+            assert(false, "no user data...")
+            return
+        }
+        
+        let unManagedUserData = Unmanaged<AudioQueueRecorder>.fromOpaque(userData)
+        let receivedUserData = unManagedUserData.takeUnretainedValue()
+        /* Check if the buffer is voice data */
+        
+        print("VAD detect() returned: ")
+        receivedUserData.writeToFile(
+            buffer: inBuffer,
+            numberOfPackets: inNumPackets,
+            inPacketDesc: inPacketDesc)
+        
+        if !(receivedUserData.isRunning) {
+            return
+        }
+        
+        AudioQueueEnqueueBuffer(inAQ, inBuffer, 0, nil)
+        
+    }
+    
+    func prepare() throws {
+        
+        dataFormat = currentMusicDataFormat
+        
+        var aAudioFileID: AudioFileID?
+        let fileName = "elementa-note-" + Int.random(in: 1..<1000).description + ".wav";
+                guard documentDirectoryURL != nil else {
+                    debugPrint("Error: Failed to fetch documentDirectoryURL")
+                    throw RuntimeError("[ARFileManager] FailedtoFetchDocumentURL");
+                }
+                    
+                let doc = self.documentDirectoryURL!.path;
+                let absolutePath = URL(string: doc)?.appendingPathComponent(fileName);
+                let audioFilePathURL = URL(fileURLWithPath: absolutePath!.absoluteString);
+        print("AudioFilePathURL: " + audioFilePathURL.absoluteString)
+        
+        AudioFileCreateWithURL(audioFilePathURL as CFURL,
+                               kAudioFileWAVEType,
+                               &currentMusicDataFormat,
+                               AudioFileFlags.eraseFile,
+                               &aAudioFileID)
+        print("AudioFileID: " + aAudioFileID!.debugDescription)
+        audioFile = aAudioFileID!
+        audioFilePathURLGlobal = audioFilePathURL
+    }
+    var documentDirectoryURL: URL? {
+            return fileManager.urls(for: .documentDirectory, in: .userDomainMask).first
+        }
+    func prepareQueue(){
+                
+        var aQueue: AudioQueueRef!
+                        
+        AudioQueueNewInput(
+            &currentMusicDataFormat,
+            myAudioCallback,
+            unsafeBitCast(self, to: UnsafeMutableRawPointer.self),
+            .none,
+            CFRunLoopMode.commonModes.rawValue,
+            0,
+            &aQueue)
+        
+        if let aQueue = aQueue{
+            audioQueue = aQueue
+        }
+        
+    }
+    
+    func startRecord(){
+        
+        currentPacket = 0
+        isRunning = true
+        
+        AudioQueueStart(audioQueue, nil)
+        
+    }
+    
+    func stopRecord(){
+        
+        isRunning = false
+        
+        AudioQueueStop(audioQueue, true)
+        AudioQueueDispose(audioQueue, true)
+        
+        closeFile()
+        
+        NotificationCenter.default.post(name: .audioPathNotification, object: nil, userInfo: ["audioPath":audioFilePathURLGlobal!]);
+    }
+    
+    func writeToFile(buffer: UnsafeMutablePointer<AudioQueueBuffer>,numberOfPackets:UInt32,inPacketDesc:Optional<UnsafePointer<AudioStreamPacketDescription>>){
+        
+        guard let audioFile = audioFile else{
+            assert(false, "no audio data...")
+            return
+        }
+        
+        var newNumPackets: UInt32 = numberOfPackets
+        if (numberOfPackets == 0 && dataFormat.mBytesPerPacket != 0){
+            newNumPackets = buffer.pointee.mAudioDataByteSize / dataFormat.mBytesPerPacket
+        }
+        
+        let inNumPointer = UnsafeMutablePointer<UInt32>.allocate(capacity: 1)
+        inNumPointer.initialize(from: &newNumPackets, count: 1)
+        
+        let writeResult = AudioFileWritePackets(audioFile,
+                              false,
+                              buffer.pointee.mAudioDataByteSize,
+                              inPacketDesc,
+                              currentPacket,
+                              inNumPointer,
+                              buffer.pointee.mAudioData)
+        
+        currentPacket += Int64(numberOfPackets)
+        
+        if writeResult != noErr{
+            // handle error
+            print("Error during writeToFile")
+        }
+        
+    }
+    
+    func closeFile(){
+        
+        if let audioFile = audioFile{
+            AudioFileClose(audioFile)
+        }
+    }
+    
+    func setupBuffer(){
+        
+        // typically 3
+        let kNumberBuffers: Int = 3
+
+        // typically 0.5
+        bufferByteSize = deriveBufferSize(audioQueue: audioQueue, audioDataFormat: currentMusicDataFormat, seconds: 0.5)
+
+        for i in 0..<kNumberBuffers{
+            
+            var newBuffer: AudioQueueBufferRef? = nil
+            
+            AudioQueueAllocateBuffer(
+                audioQueue,
+                bufferByteSize,
+                &newBuffer)
+            
+            if let newBuffer = newBuffer{
+                buffers.append(newBuffer)
+            }
+            
+            AudioQueueEnqueueBuffer(
+                audioQueue,
+                buffers[i],
+                0,
+                nil)
+            
+        }
+    }
+    func analyzeAudioBuffer(buffer: UnsafeMutablePointer<AudioQueueBuffer>) {
+    
+        let frames = buffer.pointee.mAudioData.assumingMemoryBound(to: Int16.self)
+        var count = Int(buffer.pointee.mAudioDataByteSize) / MemoryLayout<Int16>.size
+    let detectorFrameUnit = Int(currentMusicDataFormat.mSampleRate) * VoiceActivityDetector.Duration.msec10.rawValue / 1000
+    count = count - (count % detectorFrameUnit)
+    guard 0 < count else { return }
+    
+    let voiceActivity = voiceActivityDetector.detect(frames: frames, count: count)
+    //@TODO: Async call, will audioRecorder recieve it in time? Check side-effects
+    DispatchQueue.main.async {
+      self.voiceActivity = voiceActivity
+    }
+  }
+    func deriveBufferSize(audioQueue: AudioQueueRef, audioDataFormat: AudioStreamBasicDescription, seconds: Float64) -> UInt32{
+        
+        let maxBufferSize:UInt32 = 0x50000
+        var maxPacketSize:UInt32 = audioDataFormat.mBytesPerPacket
+        
+        if (maxPacketSize == 0) {
+            
+            var maxVBRPacketSize = UInt32(MemoryLayout<UInt32>.size)
+            AudioQueueGetProperty(audioQueue, kAudioQueueProperty_MaximumOutputPacketSize, &maxPacketSize, &maxVBRPacketSize)
+            
+        }
+        
+        let numBytesForTime = UInt32(Float64(audioDataFormat.mSampleRate) * Float64(maxPacketSize) * Float64(seconds))
+        let outBufferSize = UInt32(numBytesForTime < maxBufferSize ? numBytesForTime : maxBufferSize)
+        
+        return outBufferSize
+    }
+    /*===================== OBSERVER PATTERNS ===========================*/
+    
+    /* Recieve notifications when the VAD does not detect voice */
+    @objc
+    func voiceActivityObserver(_ notification: Notification) -> Void {
+        guard let userInfo = notification.userInfo else {return}
+        if let vadResponse = userInfo["vadResult"] as? Int {
+            print("[voiceActivityObserver] VAD Response: " + vadResponse.description);
+            if(vadResponse == 5){ //@TODO: Determine an appropiate value
+                stopRecord()
+            }
+        }
+    }
+}
+extension VoiceActivityDetector.DetectionAggressiveness {
+  var description: String {
+    switch self {
+    case .quality:
+      return "quality"
+    case .lowBitRate:
+      return "lowBitRate"
+    case .aggressive:
+      return "aggressive"
+    case .veryAggressive:
+      return "veryAggressive"
+    }
+  }
+}
+    

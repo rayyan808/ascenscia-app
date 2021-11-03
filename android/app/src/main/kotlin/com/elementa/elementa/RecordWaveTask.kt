@@ -23,7 +23,7 @@
  * http://soundfile.sapp.org/doc/WaveFormat/
  */
 package com.elementa.elementa
-/*
+
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
@@ -71,7 +71,7 @@ constructor(ctx: Context){
 
         /**
          * Opens up the given file, writes the header, and keeps filling it with raw PCM bytes from
-         * AudioRecord until it reaches 4GB or is stopped by the user. It then goes back and updates
+         * AudioRecord until it reaches 4GB or is stop ped by the user. It then goes back and updates
          * the WAV header to include the proper final chunk sizes.
          *
          * @param files Index 0 should be the file to write to
@@ -84,7 +84,7 @@ constructor(ctx: Context){
             var startTime: Long = 0
             var endTime: Long = 0
             try {
-                //@TODO:
+
                 wavOut = FileOutputStream(file)
 
                 // Write out the wav file header
@@ -96,9 +96,9 @@ constructor(ctx: Context){
 
                 // Let's go
                 startTime = SystemClock.elapsedRealtime()
-                    //@TODO: read = number of bytes in the array
+                    // read = number of bytes in the array
                     //read = audioRecord.read(buffer, 0, BUFFER_SIZE)
-                    //@TODO: replace read with bufferSize calculated in Note Processor
+                    //replace read with bufferSize calculated in Note Processor
                     // WAVs cannot be > 4 GB due to the use of 32 bit unsigned integers.
                   /*  if (total + read > 4294967295L) {
                         // Write as many bytes as we can before hitting the max size
@@ -164,7 +164,7 @@ constructor(ctx: Context){
                 }
                 if(out != null) {
                     writeWavHeader(out, channels, sampleRate, bitDepth)
-                    //@TODO: add else throw
+                    // add else throw
                 }
             }
 
@@ -223,8 +223,8 @@ constructor(ctx: Context){
                         .order(ByteOrder.LITTLE_ENDIAN) // There are probably a bunch of different/better ways to calculate
                         // these two given your circumstances. Cast should be safe since if the WAV is
                         // > 4 GB we've already made a terrible mistake.
-                        .putInt((wav.length() - 8) as Int) // ChunkSize
-                        .putInt((wav.length() - 44) as Int) // Subchunk2Size
+                        .putInt((wav.length() - 8).toInt()) // ChunkSize
+                        .putInt((wav.length() - 44).toInt()) // Subchunk2Size
                         .array()
                 var accessWave: RandomAccessFile? = null
                 try {
@@ -251,4 +251,3 @@ constructor(ctx: Context){
             }
         }
 
-*/

@@ -5,10 +5,11 @@ import 'package:elementa/app/data/models/settings_model.dart';
 import 'package:elementa/app/data/models/user_model.dart';
 import 'package:get/get_state_manager/get_state_manager.dart';
 import 'dart:convert';
-
 import 'package:path_provider/path_provider.dart';
+import 'package:get_storage/get_storage.dart';
 
 class SettingsService extends GetxService {
+  final box = GetStorage();
   late AuthModel currentUser = new AuthModel(
       token: "initial",
       user: UserModel(
@@ -17,29 +18,33 @@ class SettingsService extends GetxService {
   late SettingsModel currentSettings = new SettingsModel(
       surveyVirgin: true, accessToken: "empty", rootURL: "empty");
 
-  late File currentFile;
+  SettingsModel loadSettings() {
+    this.currentSettings.accessToken =
+        box.read('accessToken') != null ? box.read('accessToken') : "empty";
 
-  loadSettings() async {
-    final directory = await getApplicationDocumentsDirectory();
-    var pathToSettings = '${directory.path}/config.json';
-    if (!File(pathToSettings).existsSync()) {
-      print("Config file non-existant. Creating now..");
-      new File(pathToSettings).create(recursive: true).then((File file) {
-        file.writeAsStringSync(jsonEncode(currentSettings));
-        this.currentFile = file;
-      });
-    } else {
-      print("Config file exists. Reading..");
-      this.currentFile = File(pathToSettings);
-      print("Mapping config file to Dynamic Set");
-      Map<String, dynamic> settingsMap =
-          jsonDecode(this.currentFile.readAsStringSync());
-      this.currentSettings = SettingsModel.fromJson(settingsMap);
-    }
+    this.currentSettings.rootURL =
+        box.read('rootURL') != null ? box.read('rootURL') : "empty";
+    this.currentSettings.surveyVirgin = box.read('surveyVirgin') ?? true;
+
+    print("Loaded: " +
+        this.currentSettings.accessToken +
+        "| " +
+        this.currentSettings.surveyVirgin.toString() +
+        " | " +
+        this.currentSettings.rootURL);
+    return this.currentSettings;
   }
 
   Future<void> saveSettings() async {
-    await this.currentFile.writeAsString(jsonEncode(currentSettings));
-    print("Hello bitches");
+    print("Saving: " +
+        this.currentSettings.accessToken +
+        "| " +
+        this.currentSettings.surveyVirgin.toString() +
+        " | " +
+        this.currentSettings.rootURL);
+    print("Writing file..");
+    box.write('accessToken', this.currentSettings.accessToken);
+    box.write('rootURL', this.currentSettings.rootURL);
+    box.write('surveyVirgin', this.currentSettings.surveyVirgin);
   }
 }
