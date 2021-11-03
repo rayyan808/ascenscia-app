@@ -14,7 +14,7 @@ class SplashController extends GetxController {
     gif = Image.asset('assets/images/splashpretty.gif');
     //@TODO: Load All ELN Assets here so there isn't lag post-splash
     await Future.delayed(Duration(seconds: 8));
-    SettingsModel currentSettings = settingsService.currentSettings;
+    SettingsModel currentSettings = settingsService.loadSettings();
     if (currentSettings.surveyVirgin) {
       print("User is a survey virgin. Displaying Survey..");
       Get.offAllNamed(Routes.SURVEY);

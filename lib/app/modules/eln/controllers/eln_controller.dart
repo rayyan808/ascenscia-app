@@ -1,29 +1,34 @@
 import 'package:elementa/app/data/models/settings_model.dart';
+import 'package:elementa/app/routes/app_pages.dart';
 import 'package:elementa/app/services/settings_service.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
 
 class ElnController extends GetxController {
   SettingsService settingsService = Get.find();
   final count = 0.obs;
-
+  final box = GetStorage();
   @override
   void onInit() {
     super.onInit();
   }
 
   void choose() {
+    SettingsModel currentSettings = settingsService.loadSettings();
     print("OnInit in the ELN controller..");
-    print("straight from the model yo" +
-        settingsService.currentSettings.accessToken);
-    print(settingsService.currentSettings.rootURL);
-    if (settingsService.currentSettings.accessToken == "empty" ||
-        settingsService.currentSettings.rootURL == "empty") {
+    if (currentSettings.accessToken == "empty" ||
+        currentSettings.rootURL == "empty") {
       print("Invalid QR credentials [" +
-          settingsService.currentSettings.accessToken +
+          currentSettings.accessToken +
           " | " +
-          settingsService.currentSettings.rootURL +
+          currentSettings.rootURL +
           "], user must use QR");
+      Get.offAndToNamed(Routes.LOGIN);
     } else {
+      print("ELN-Controller: " +
+          currentSettings.accessToken +
+          " | " +
+          currentSettings.rootURL);
       print(
           "User credentials verified from previous session...Automatically logging in");
     }

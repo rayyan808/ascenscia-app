@@ -17,7 +17,7 @@ class LoginController extends GetxController {
 
   @override
   void onInit() async {
-    SettingsModel currentSettings = settingsService.currentSettings;
+    SettingsModel currentSettings = settingsService.loadSettings();
     if (currentSettings.accessToken == "empty" ||
         currentSettings.rootURL == "empty") {
       print("User hasn't used QR yet [" +
