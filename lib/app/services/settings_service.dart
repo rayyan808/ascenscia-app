@@ -24,8 +24,7 @@ class SettingsService extends GetxService {
 
     this.currentSettings.rootURL =
         box.read('rootURL') != null ? box.read('rootURL') : "empty";
-    this.currentSettings.surveyVirgin =
-        box.read('surveyVirgin') != null ? box.read('accessToken') : true;
+    this.currentSettings.surveyVirgin = box.read('accessToken') ?? true;
 
     print("Loaded: " +
         this.currentSettings.accessToken +
