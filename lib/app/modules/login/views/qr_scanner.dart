@@ -92,7 +92,6 @@ class _QRScannerState extends State<QRScanner> {
                         this.loadingQR= false,
                         controller.stopCamera(),
                         Get.offAndToNamed(Routes.HOME),
-                        dispose()
                       }
                     }),
                     
