@@ -6,6 +6,8 @@ import 'package:elementa/app/services/network_service.dart';
 import 'package:get/get.dart';
 import 'package:get/get_state_manager/get_state_manager.dart';
 
+
+// WE DONT USE THIS NOW, USED FOR LOG IN WITH USERNAME + PASS
 class AuthApi extends GetxService {
   var networkService = Get.put(NetworkService());
   //@TOOD: Where is this networking coming from?

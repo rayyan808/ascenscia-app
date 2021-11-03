@@ -8,7 +8,7 @@ import 'package:firebase_storage/firebase_storage.dart' as firebase_storage;
 import 'package:google_speech/generated/google/protobuf/timestamp.pb.dart';
 
 class NetworkService extends GetxService {
-  var settingsService = Get.find();
+  SettingsService settingsService = Get.find();
   firebase_storage.FirebaseStorage storage =
       firebase_storage.FirebaseStorage.instance;
   Dio _dio = Dio(BaseOptions(

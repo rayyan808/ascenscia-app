@@ -15,7 +15,6 @@ class ElnController extends GetxController {
 
   void choose() {
     SettingsModel currentSettings = settingsService.loadSettings();
-    print("OnInit in the ELN controller..");
     if (currentSettings.accessToken == "empty" ||
         currentSettings.rootURL == "empty") {
       print("Invalid QR credentials [" +
@@ -31,12 +30,12 @@ class ElnController extends GetxController {
           currentSettings.rootURL);
       print(
           "User credentials verified from previous session...Automatically logging in");
-    }
+      Get.offAndToNamed(Routes.HOME);
+;    }
   }
 
   @override
   void onReady() {
-    print("OnReady in the ELN controller..");
   }
 
   @override
