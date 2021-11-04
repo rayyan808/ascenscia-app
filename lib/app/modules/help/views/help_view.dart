@@ -49,7 +49,7 @@ class HelpView extends GetView<HelpController> {
                               color: UiConstants.informationTextColor,
                               fontSize: 18)),
                       TextSpan(
-                          text: "Hey Elementa",
+                          text: "Elementa",
                           style: TextStyle(
                               fontWeight: FontWeight.bold,
                               color: UiConstants.informationTextColor,
@@ -72,7 +72,7 @@ class HelpView extends GetView<HelpController> {
                               color: UiConstants.informationTextColor,
                               fontSize: 18)),
                       TextSpan(
-                          text: "Start protocol",
+                          text: "Begin protocol",
                           style: TextStyle(
                               fontWeight: FontWeight.bold,
                               color: UiConstants.informationTextColor,
@@ -95,7 +95,7 @@ class HelpView extends GetView<HelpController> {
                               color: UiConstants.informationTextColor,
                               fontSize: 18)),
                       TextSpan(
-                          text: "Next Step",
+                          text: "Next",
                           style: TextStyle(
                               fontWeight: FontWeight.bold,
                               color: UiConstants.informationTextColor,
@@ -106,7 +106,7 @@ class HelpView extends GetView<HelpController> {
                               color: UiConstants.informationTextColor,
                               fontSize: 15)),
                       TextSpan(
-                          text: "Previous Step",
+                          text: "Previous",
                           style: TextStyle(
                               fontWeight: FontWeight.bold,
                               color: UiConstants.informationTextColor,
@@ -117,7 +117,7 @@ class HelpView extends GetView<HelpController> {
                               color: UiConstants.informationTextColor,
                               fontSize: 18)),
                       TextSpan(
-                          text: "Repeat Step",
+                          text: "Repeat",
                           style: TextStyle(
                               fontWeight: FontWeight.bold,
                               color: UiConstants.informationTextColor,

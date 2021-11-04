@@ -2,9 +2,7 @@ package com.elementa.elementa
 
 
 import android.Manifest
-import android.media.AudioManager
-import android.media.MediaPlayer
-import android.media.ToneGenerator
+import android.media.*
 import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
@@ -190,7 +188,7 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
         intentRecognizer = IntentRecognizer(speechConfig, audioConfiguration)
         Log.i(logTag,"Attaching Recognition Event Listener to Intent Recognizer..")
         intentRecognizer!!.recognized.addEventListener { s, e -> handleIntentRecognized(s, e) }
-         intentRecognizer!!.addIntent("Begin Protocol", "invokeProtocol")
+       intentRecognizer!!.addIntent("Begin protocol", "invokeProtocol")
           intentRecognizer!!.addIntent("Make a note","makeANote")
           intentRecognizer!!.addIntent("Make a step note", "makeAStepNote")
           intentRecognizer!!.addIntent("Start Protocol",  "invokeProtocol")

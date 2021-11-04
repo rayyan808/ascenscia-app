@@ -125,8 +125,8 @@ class RecordAudio(){
             override fun onNoiseDetected() {
                 Log.i(this.javaClass.canonicalName, "Noise detected...")
                 counter++;
-                if(counter > 100){
-                    Log.i(this.javaClass.canonicalName, "Noise x100 reached. Ending..");
+                if(counter > 50){
+                    Log.i(this.javaClass.canonicalName, "Noise x40 reached. Ending..");
                     counter = 0;
                     stop();
 
