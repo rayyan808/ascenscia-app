@@ -196,8 +196,8 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
           intentRecognizer!!.addIntent("Previous",  "previous")
           intentRecognizer!!.addIntent("Jump", "jump")
         Log.i(logTag,"Loading Language Understanding Model...")
-        //val intentModel = LanguageUnderstandingModel.fromAppId("e76c5d71-abeb-4968-ac13-f92471a2a127")
-        //intentRecognizer!!.addAllIntents(intentModel)
+//        val intentModel = LanguageUnderstandingModel.fromAppId("e76c5d71-abeb-4968-ac13-f92471a2a127")
+//        intentRecognizer!!.addAllIntents(intentModel)
         Log.i(logTag,"Rebasing Intents..")
         Log.i(logTag, "Loading Voice Recorder..")
 

@@ -49,7 +49,7 @@ import Firebase ///Not sure if native implementation needed?
             negativeBeep?.prepareToPlay();
           //  noteManager = NoteManager();
             audioQueueRecorder = AudioQueueRecorder();
-            audioQueueRecorder?.prepare()
+            try audioQueueRecorder?.prepare()
             audioQueueRecorder?.prepareQueue()
             audioQueueRecorder?.setupBuffer()
             let model = URL(fileURLWithPath:Bundle.main.path(forResource: "keyword", ofType: "table")!);

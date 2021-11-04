@@ -29,7 +29,9 @@ class _QRScannerState extends State<QRScanner> {
   void reassemble() async {
     super.reassemble();
     if (Platform.isAndroid) {
-      await controller!.pauseCamera();
+      controller!.pauseCamera();
+    } else if (Platform.isIOS) {
+      controller!.resumeCamera();
     }
     controller!.resumeCamera();
   }
@@ -75,7 +77,7 @@ class _QRScannerState extends State<QRScanner> {
 
   void onQRViewCreated(QRViewController controller) {
     
-    setState(() => this.controller = controller);
+    this.controller = controller;
 
     controller.scannedDataStream.listen((barcode) async => {
           if (!loggedIn && barcode.code.contains('elab'))
@@ -90,7 +92,6 @@ class _QRScannerState extends State<QRScanner> {
                         this.loadingQR= false,
                         controller.stopCamera(),
                         Get.offAndToNamed(Routes.HOME),
-                        dispose()
                       }
                     }),
                     
