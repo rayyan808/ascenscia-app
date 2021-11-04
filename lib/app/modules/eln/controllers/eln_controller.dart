@@ -22,7 +22,23 @@ class ElnController extends GetxController {
           " | " +
           currentSettings.rootURL +
           "], user must use QR");
-      Get.offAndToNamed(Routes.LOGIN);
+      //re-direct to QR Scan
+      //@TODO: Refactor Routes.login to QRScanner
+      if (!currentSettings.admin) {
+        Get.offAndToNamed(Routes.LOGIN);
+      } else {
+        currentSettings.accessToken = "22a05179479a60fc99a1b4f893f8871d";
+        currentSettings.rootURL = "https://sandbox.elabjournal.com/";
+        settingsService.saveSettings();
+        print("Admin override. Default credentials injected.");
+        print("ELN-Controller: " +
+            currentSettings.accessToken +
+            " | " +
+            currentSettings.rootURL);
+        print(
+            "User credentials verified from previous session...Automatically logging in");
+        Get.offAndToNamed(Routes.HOME);
+      }
     } else {
       print("ELN-Controller: " +
           currentSettings.accessToken +
@@ -31,12 +47,11 @@ class ElnController extends GetxController {
       print(
           "User credentials verified from previous session...Automatically logging in");
       Get.offAndToNamed(Routes.HOME);
-;    }
+    }
   }
 
   @override
-  void onReady() {
-  }
+  void onReady() {}
 
   @override
   void onClose() {}
