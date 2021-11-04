@@ -160,7 +160,7 @@ class AudioQueueRecorder : NSObject {
     }
     
     func startRecord(){
-        
+        print("Recording started")
         currentPacket = 0
         isRunning = true
         
@@ -174,14 +174,14 @@ class AudioQueueRecorder : NSObject {
         
         AudioQueueStop(audioQueue, true)
         AudioQueueDispose(audioQueue, true)
-        
+        print("Recording stopped.")
         try! closeFile()
-        
+        print("Notifying AppDelegate")
         NotificationCenter.default.post(name: .audioPathNotification, object: nil, userInfo: ["audioPath":audioFilePathURLGlobal!]);
     }
     
     func writeToFile(buffer: UnsafeMutablePointer<AudioQueueBuffer>,numberOfPackets:UInt32,inPacketDesc:Optional<UnsafePointer<AudioStreamPacketDescription>>){
-        
+        print("Writing to file..")
         guard let audioFile = audioFile else{
             assert(false, "no audio data...")
             return
@@ -213,7 +213,7 @@ class AudioQueueRecorder : NSObject {
     }
     
     func closeFile() throws {
-        
+        print("closing file..")
         if let audioFile = audioFile{
             AudioFileClose(audioFile)
         } else {
@@ -291,7 +291,8 @@ class AudioQueueRecorder : NSObject {
         guard let userInfo = notification.userInfo else {return}
         if let vadResponse = userInfo["vadResult"] as? Int {
             print("[voiceActivityObserver] VAD Response: " + vadResponse.description);
-            if(vadResponse == 5){ //@TODO: Determine an appropiate value
+            if(vadResponse == 100){ //@TODO: Determine an appropiate value
+                print("100 VAD responses recieved, stopping record...")
                 stopRecord()
             }
         }
