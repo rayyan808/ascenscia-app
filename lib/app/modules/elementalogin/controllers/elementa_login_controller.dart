@@ -10,6 +10,7 @@ import 'package:elementa/app/routes/app_pages.dart';
 
 class ElementaLoginController extends GetxController {
   var authApi = Get.find<AuthApi>();
+  var settingsService = Get.find<SettingsService>();
   String username = "";
   String password = "";
   bool qrOpen = false;
@@ -43,6 +44,7 @@ class ElementaLoginController extends GetxController {
         }
       }
     } else {
+      settingsService.makeAdmin();
       notifyClient('Success', 'Hey big daddy.', Colors.green);
       Get.offAndToNamed(Routes.ELN);
     }
