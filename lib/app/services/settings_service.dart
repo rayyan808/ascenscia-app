@@ -35,16 +35,23 @@ class SettingsService extends GetxService {
     return this.currentSettings;
   }
 
+  void makeAdmin() {
+    this.currentSettings.admin = true;
+  }
+
   Future<void> saveSettings() async {
     print("Saving: " +
         this.currentSettings.accessToken +
         "| " +
         this.currentSettings.surveyVirgin.toString() +
         " | " +
-        this.currentSettings.rootURL);
+        this.currentSettings.rootURL +
+        " | " +
+        this.currentSettings.admin.toString());
     print("Writing file..");
     box.write('accessToken', this.currentSettings.accessToken);
     box.write('rootURL', this.currentSettings.rootURL);
     box.write('surveyVirgin', this.currentSettings.surveyVirgin);
+    box.write('admin', this.currentSettings.admin);
   }
 }
