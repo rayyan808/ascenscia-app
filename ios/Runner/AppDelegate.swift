@@ -16,7 +16,7 @@ import Firebase ///Not sure if native implementation needed?
     private var audioConfiguration: SPXAudioConfiguration? = nil;
     private var wakewordModel: SPXKeywordRecognitionModel? = nil;
     /*=============== ELEMENTA =======================*/
-   // private var noteManager: NoteManager? = nil;
+    private var noteManager: NoteManager? = nil;
     private var audioQueueRecorder: AudioQueueRecorder? = nil;
     private var listeningForWakeword = false;
     private var noteQuery = false;
@@ -35,9 +35,9 @@ import Firebase ///Not sure if native implementation needed?
     override init() {
         super.init();
         try! loadElementaAssets()
-        //  noteManager = NoteManager();
+          noteManager = NoteManager();
         print("Loading AudioQueueRecorder")
-        try! loadRecorderResources()
+        //try! loadRecorderResources()
         try! loadAzureResources()
         //speechConfig?.enableAudioLogging();
         //speechConfig?.endpointId = "abfa373528fe4205aaf3e60e8b1f8d16";
@@ -63,8 +63,8 @@ private func loadElementaAssets() throws -> Void {
         negativeBeep?.enableRate = true;
         negativeBeep?.rate = 2.0;
         negativeBeep?.prepareToPlay();
-    } catch {
-        throw RuntimeError("Elementa Beep assets failed to load from bundle.")
+    } catch let error {
+        throw RuntimeError("Elementa Beep assets failed to load from bundle: " + error.localizedDescription)
     }
 }
     private func loadRecorderResources() throws -> Void {
@@ -73,8 +73,8 @@ private func loadElementaAssets() throws -> Void {
         try audioQueueRecorder?.prepare()
         try audioQueueRecorder?.prepareQueue()
         try audioQueueRecorder?.setupBuffer()
-        } catch {
-            throw RuntimeError("Error during prepartion of AudioQueueRecorder")
+        } catch let error {
+            throw RuntimeError("Error during prepartion of AudioQueueRecorder: " + error.localizedDescription)
         }
     }
     private func loadAzureResources() throws -> Void {
@@ -82,16 +82,16 @@ private func loadElementaAssets() throws -> Void {
             let model = URL(fileURLWithPath:Bundle.main.path(forResource: "keyword", ofType: "table")!);
             wakewordModel = try SPXKeywordRecognitionModel(fromFile: model.path);
             speechConfig = try SPXSpeechConfiguration.init(subscription: "8a490f415de745bd86b0ba8edb8b1e6e", region: "westeurope");
-        } catch {
-            throw RuntimeError("Error during Azure Model and Configuration loading")
+        } catch let error {
+            throw RuntimeError("Error during Azure Model and Configuration loading: " + error.localizedDescription)
         }
     }
     private func loadWakeword() throws -> Void {
         do {
             wakewordRecognizer = try SPXKeywordRecognizer(audioConfiguration!);
             wakewordRecognizer?.addCanceledEventHandler(wakewordCancelled)
-        } catch {
-            throw RuntimeError("Error during Wakeword Load")
+        } catch let error{
+            throw RuntimeError("Error during Wakeword Load: " + error.localizedDescription)
         }
     }
     private func loadIntentRecognizer() throws -> Void {
@@ -107,10 +107,11 @@ private func loadElementaAssets() throws -> Void {
         intentRecognizer!.addIntent(fromPhrase: "Previous", mappingToId: "previous");
         intentRecognizer!.addIntent(fromPhrase: "Jump", mappingToId: "jump");
         intentRecognizer!.addIntent(fromPhrase: "Repeat", mappingToId: "repeat");
-        } catch {
-            throw RuntimeError("Error during Intent Recognizer setup")
+        } catch let error {
+            throw RuntimeError("Error during Intent Recognizer setup: " + error.localizedDescription)
         }
     }
+    private var healthyCancel = true
     private func releaseAzure() throws -> Void {
         if(listeningForWakeword == true){
             listeningForWakeword = false;
@@ -121,6 +122,7 @@ private func loadElementaAssets() throws -> Void {
                         print("Error during release of Wakeword Recognizer: " + err!.localizedDescription);
                     } else {
                         self.listeningForWakeword = false;
+                        self.healthyCancel = true;
                         print("Stopped listening to WakeWord Recognizer.");
                     }
                 });
@@ -265,8 +267,12 @@ GeneratedPluginRegistrant.register(with: self)
             break;
         case SPXCancellationReason.endOfStream:
             print("Wakeword Recognizer read endOfStream.");
-            try! throwableFunction(str: "SPXCancellation: EOF Error on Wakeword Recognizer Stream");
-            try! startWakeword();
+            if(!healthyCancel) {
+                try! throwableFunction(str: "SPXCancellation (Unhealthy Cancellation): EOF Error on Wakeword Recognizer Stream");
+                notifyClient(toast: "Error: Restarting Wakeword Engine..")
+                try! startWakeword();
+                healthyCancel = true;
+            }
             break;
         default:
             print("wakewordCancelled received invalid SPXCancellationReason");
@@ -552,8 +558,8 @@ GeneratedPluginRegistrant.register(with: self)
                 playBleep = 0;
                 if(makingNote){
                     print("Recording your note using the new VAD system..");
-                    audioQueueRecorder?.startRecord()
-                    //noteManager?.recordNote();
+                    //audioQueueRecorder?.startRecord()
+                    noteManager?.recordNote();
                 } else {
                     print("Listening for Intents..");
                     ///Assure that wakeword is not activated during our intent recog
