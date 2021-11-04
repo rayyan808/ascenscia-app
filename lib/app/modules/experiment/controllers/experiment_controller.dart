@@ -247,12 +247,14 @@ class ExperimentController extends GetxController {
     if (slotValue == null) {
       return "I can't recognize this number.";
     } else {
-      if (slotValue > protocols.length) {
+      if (slotValue > protocols.length || slotValue - 1 < 0) {
         return "I can't find a step with this number";
+      } else if (selectedStep < 0) {
+        return "You did not start the protocol yet.";
       }
       selectedStep = slotValue - 1;
-      print(selectedStep);
-      print(slotValue);
+      print("Selected step: " + selectedStep.toString());
+      print("Slot value: " + slotValue.toString());
       update();
       return protocols[selectedStep].description.toString();
     }
@@ -273,6 +275,9 @@ class ExperimentController extends GetxController {
 
   /*======= NAVIGATE TO NEXT STEP IN PROTOCOL =============*/
   Future<String> _performNextStep() async {
+    if (selectedStep < 0) {
+      return "You did not start the protocol yet.";
+    }
     saveableQueryExecuted(true);
     selectedStep++;
     update();
@@ -286,9 +291,12 @@ class ExperimentController extends GetxController {
 
   /*======= NAVIGATE TO PREVIOUS STEP IN PROTOCOL =============*/
   Future<String> _performPreviousStep() async {
+    if (selectedStep < 0) {
+      return "You did not start the protocol yet.";
+    }
     saveableQueryExecuted(true);
     var returnVal = "";
-    if (selectedStep <= 0) {
+    if (selectedStep == 0) {
       returnVal = "There are no steps before this one.";
     } else {
       selectedStep--;
@@ -300,6 +308,9 @@ class ExperimentController extends GetxController {
 
   /*======= REPEAT STEP IN PROTOCOL =============*/
   Future<String> _performRepeatStep() async {
+    if (selectedStep < 0) {
+      return "You did not start the protocol yet.";
+    }
     return protocols[selectedStep].description.toString();
   }
 
