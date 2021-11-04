@@ -2,9 +2,7 @@ package com.elementa.elementa
 
 
 import android.Manifest
-import android.media.AudioManager
-import android.media.MediaPlayer
-import android.media.ToneGenerator
+import android.media.*
 import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
@@ -178,7 +176,7 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
             }
         Log.i(logTag,"Copying Wakeword Table to Cache Dir..")
         wakewordModel = KeywordRecognitionModel.fromFile(copyAssetToCacheAndGetFilePath("keyword.table")!!.path)
-        Log.i(logTag,"Initializing the wWakeword Recognizer..")
+        Log.i(logTag,"Initializing the Wakeword Recognizer..")
         wakewordRecognizer = KeywordRecognizer(audioConfiguration)
         Log.i(logTag,"Attaching Recognition Event Listener to Wakeword Recognizer..")
 
@@ -190,16 +188,17 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
         intentRecognizer = IntentRecognizer(speechConfig, audioConfiguration)
         Log.i(logTag,"Attaching Recognition Event Listener to Intent Recognizer..")
         intentRecognizer!!.recognized.addEventListener { s, e -> handleIntentRecognized(s, e) }
-       /* intentRecognizer!!.addIntent("Begin Protocol", "invokeProtocol")
+       intentRecognizer!!.addIntent("Begin protocol", "invokeProtocol")
           intentRecognizer!!.addIntent("Make a note","makeANote")
           intentRecognizer!!.addIntent("Make a step note", "makeAStepNote")
           intentRecognizer!!.addIntent("Start Protocol",  "invokeProtocol")
           intentRecognizer!!.addIntent("Next",  "next")
           intentRecognizer!!.addIntent("Previous",  "previous")
-          intentRecognizer!!.addIntent("Jump", "jump")*/
+          intentRecognizer!!.addIntent("Jump", "jump")
+          intentRecognizer!!.addIntent("Repeat", "repeat")
         Log.i(logTag,"Loading Language Understanding Model...")
-        val intentModel = LanguageUnderstandingModel.fromAppId("e76c5d71-abeb-4968-ac13-f92471a2a127")
-        intentRecognizer!!.addAllIntents(intentModel)
+//        val intentModel = LanguageUnderstandingModel.fromAppId("e76c5d71-abeb-4968-ac13-f92471a2a127")
+//        intentRecognizer!!.addAllIntents(intentModel)
         Log.i(logTag,"Rebasing Intents..")
         Log.i(logTag, "Loading Voice Recorder..")
 
@@ -358,6 +357,7 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
     private fun synthesisCompletedEventHandler(sender: Any, results: SpeechSynthesisEventArgs) {
         Log.i(logTag,"TTS Finished speaking: $currentSpeech.")
         lastSpoken = currentSpeech
+        synthesizer?.close()
         //synthesizer?.StopSpeakingAsync()
         when {
 

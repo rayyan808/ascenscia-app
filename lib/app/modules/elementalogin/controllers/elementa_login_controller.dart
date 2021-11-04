@@ -26,26 +26,30 @@ class ElementaLoginController extends GetxController {
           .signInWithEmailAndPassword(email: username, password: password);
       auth.authStateChanges().listen((User? user) {
         if (user == null) {
-          notifyClient('You are logged out.');
+          notifyClient('Success','You are logged out.', Colors.green);
         } else {
-          notifyClient('You are logged in.');
+          notifyClient('Success','You are logged in.', Colors.green);
           Get.offAndToNamed(Routes.ELN);
         }
       });
     } on FirebaseAuthException catch (e) {
       if (e.code == 'user-not-found') {
-        notifyClient('No user found for that email.');
+        notifyClient('Error','No user found for that email.', Colors.redAccent);
       } else if (e.code == 'wrong-password') {
-        notifyClient('Wrong password provided for that user.');
+        notifyClient('Error','Wrong password provided for that user.', Colors.redAccent);
       }
     }
   }
 
-  void notifyClient(String s) async {
+  void notifyClient(String category, String message, Color c) async {
     await Future.delayed(Duration(seconds: 1));
-    Get.snackbar("Elementa info", s,
-        backgroundColor: UiConstants.primaryColor,
-        colorText: UiConstants.redAccent,
-        snackPosition: SnackPosition.BOTTOM);
+    Get.snackbar(category, message,
+        backgroundColor: c,
+        colorText: Colors.white,
+        snackPosition: SnackPosition.TOP,
+    shouldIconPulse: true,
+    duration: (Duration(seconds: 2)),
+    //animationDuration: (Duration(seconds: 1))
+    );
   }
 }
