@@ -4,7 +4,7 @@
 //
 //  Created by Rayyan Jafri on 01/11/2021.
 //
-
+/*
 import Foundation
 import AudioToolbox
 import VoiceActivityDetector
@@ -29,7 +29,6 @@ class AudioQueueRecorder : NSObject {
     private var audioFilePathURLGlobal : URL? = nil
     
     let voiceActivityDetectDuration = 30 // ms
-    let voiceActivityDetector = VoiceActivityDetector(agressiveness: .quality)!
     var isMicrophoneActive = false
     var audioBuffers = [AudioQueueBufferRef]()
     var silenceCount = 0;
@@ -86,14 +85,29 @@ class AudioQueueRecorder : NSObject {
         inPacketDesc:Optional<UnsafePointer<AudioStreamPacketDescription>>) -> ()  in
         
         guard let userData = inUserData else{
-            assert(false, "no user data...")
+            //assert(false, "no user data...")
+            print("no audio data this time")
             return
         }
         
         let unManagedUserData = Unmanaged<AudioQueueRecorder>.fromOpaque(userData)
         let receivedUserData = unManagedUserData.takeUnretainedValue()
         /* Check if the buffer is voice data */
+        //*================= VOICE ACTIVITY DETECTION ======================*//
+        let frames = inBuffer.pointee.mAudioData.assumingMemoryBound(to: Int16.self)
+        var count = Int(inBuffer.pointee.mAudioDataByteSize) / MemoryLayout<Int16>.size
+        print(count.description)
+        let detectorFrameUnit = Int(16000) * VoiceActivityDetector.Duration.msec10.rawValue / 1000
+        print(detectorFrameUnit.description)
+        count = count - (count % detectorFrameUnit)
+        guard 0 < count else { return }
         
+        let voiceActivityDetector = VoiceActivityDetector(agressiveness: .quality)!
+        //@TODO: Async call, will audioRecorder recieve it in time? Check side-effects
+        DispatchQueue.main.async {
+            let voiceActivity = voiceActivityDetector.detect(frames: frames, count: detectorFrameUnit)
+        }
+        //*================= VOICE ACTIVITY DETECTION    ======================*//
         print("VAD detect() returned: ")
         receivedUserData.writeToFile(
             buffer: inBuffer,
@@ -111,7 +125,7 @@ class AudioQueueRecorder : NSObject {
     func prepare() throws {
         print("Preparing AudioQueueRecorder..")
         dataFormat = currentMusicDataFormat
-        
+        var err: OSStatus = noErr
         var aAudioFileID: AudioFileID?
         var fileName : String = "elementa-note-" + Int.random(in: 1..<1000).description + ".wav"
         guard documentDirectoryURL != nil else {
@@ -123,12 +137,13 @@ class AudioQueueRecorder : NSObject {
         if let absolutePath = URL(string: doc)?.appendingPathComponent(fileName) {
                 let audioFilePathURL = URL(fileURLWithPath: absolutePath.absoluteString)
                 print("AudioFilePathURL: " + audioFilePathURL.absoluteString)
-        
-                AudioFileCreateWithURL(audioFilePathURL as CFURL,
+            //AudioFileOpenURL(audioFilePathURL as CFURL, .readWritePermission, kAudioFileWAVEType, &aAudioFileID)
+                err = AudioFileCreateWithURL(audioFilePathURL as CFURL,
                                kAudioFileWAVEType,
                                &currentMusicDataFormat,
                                AudioFileFlags.eraseFile,
                                &aAudioFileID)
+            if err != noErr { throw RuntimeError("Error during AudioFileCreateURL: " + err.description) }
                 print("AudioFileID: " + aAudioFileID.debugDescription)
             audioFile = aAudioFileID
                 audioFilePathURLGlobal = audioFilePathURL
@@ -182,10 +197,11 @@ class AudioQueueRecorder : NSObject {
     
     func writeToFile(buffer: UnsafeMutablePointer<AudioQueueBuffer>,numberOfPackets:UInt32,inPacketDesc:Optional<UnsafePointer<AudioStreamPacketDescription>>){
         print("Writing to file..")
-        guard let audioFile = audioFile else{
-            assert(false, "no audio data...")
+        print(audioFile?.debugDescription)
+        /*guard let audioFile = audioFile else{
+            print("Will not write empty buffer to file. Returning for next..")
             return
-        }
+        }*/
         
         var newNumPackets: UInt32 = numberOfPackets
         if (numberOfPackets == 0 && dataFormat.mBytesPerPacket != 0){
@@ -195,7 +211,7 @@ class AudioQueueRecorder : NSObject {
         let inNumPointer = UnsafeMutablePointer<UInt32>.allocate(capacity: 1)
         inNumPointer.initialize(from: &newNumPackets, count: 1)
         
-        let writeResult = AudioFileWritePackets(audioFile,
+        let writeResult = AudioFileWritePackets(audioFile!,
                               false,
                               buffer.pointee.mAudioDataByteSize,
                               inPacketDesc,
@@ -252,7 +268,7 @@ class AudioQueueRecorder : NSObject {
             
         }
     }
-    func analyzeAudioBuffer(buffer: UnsafeMutablePointer<AudioQueueBuffer>) {
+   /* func analyzeAudioBuffer(buffer: UnsafeMutablePointer<AudioQueueBuffer>) {
     
         let frames = buffer.pointee.mAudioData.assumingMemoryBound(to: Int16.self)
         var count = Int(buffer.pointee.mAudioDataByteSize) / MemoryLayout<Int16>.size
@@ -265,7 +281,7 @@ class AudioQueueRecorder : NSObject {
     DispatchQueue.main.async {
       self.voiceActivity = voiceActivity
     }
-  }
+  }*/
     func deriveBufferSize(audioQueue: AudioQueueRef, audioDataFormat: AudioStreamBasicDescription, seconds: Float64) -> UInt32{
         
         let maxBufferSize:UInt32 = 0x50000
@@ -313,3 +329,4 @@ extension VoiceActivityDetector.DetectionAggressiveness {
   }
 }
     
+*/
