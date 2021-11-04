@@ -44,6 +44,7 @@ class NoteView extends GetView<NoteController> {
                     children: [
                       // Only show delete when edit is not active
                       if (noteController.noteState == NoteState.normal) FloatingActionButton(
+                        heroTag: 'delete',
                         onPressed: (noteController.deleteNote),
                         tooltip: 'delete',
                         backgroundColor: UiConstants.redAccent,
@@ -51,6 +52,7 @@ class NoteView extends GetView<NoteController> {
                         child: Icon(Icons.delete),
                       ),
                       FloatingActionButton(
+                        heroTag: 'play',
                         onPressed: (noteController.playNote),
                         tooltip: 'play',
                         mini: true,
@@ -58,6 +60,7 @@ class NoteView extends GetView<NoteController> {
                         child: Icon(Icons.play_arrow),
                       ),
                       FloatingActionButton(
+                          heroTag: 'edit',
                         onPressed: (noteController.noteState == NoteState.edit
                             ? noteController.save
                             : noteController.edit),
@@ -69,6 +72,7 @@ class NoteView extends GetView<NoteController> {
                             : Icon(Icons.edit)
                         ),
                       if (noteController.noteState == NoteState.normal) FloatingActionButton(
+                        heroTag: 'share',
                         onPressed: (noteController.shareNote),
                         tooltip: 'share',
                         mini: true,
