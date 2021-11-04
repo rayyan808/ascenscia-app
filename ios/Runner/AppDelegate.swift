@@ -17,14 +17,13 @@ import Firebase ///Not sure if native implementation needed?
     private var wakewordModel: SPXKeywordRecognitionModel? = nil;
     /*=============== ELEMENTA =======================*/
     private var noteManager: NoteManager? = nil;
-    private var audioQueueRecorder: AudioQueueRecorder? = nil;
     private var listeningForWakeword = false;
     private var noteQuery = false;
     private var makingNote = false;
     private var playingNote = false;
     private var process = 0;
     private var errorMessages = ["Sorry I didn't get that", "You can't make a step note until you start the protocol.","I can't recognize this number.","I can't find a step with this number","This experiment doesn't have a protocol","There are no steps before this one.","There are no steps after this one.",
-                                 "Sorry I didn't get that"];
+                                 "Sorry I didn't get that", "You did not start the protocol yet."];
     private var positivePhrases = ["How can I help?","What is your note?","What is your step note?"];
     private var negativePhrases = ["Sorry I didn't get that","Your note was added"];
     private var lastSpoken = "";
