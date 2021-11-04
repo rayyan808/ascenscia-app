@@ -25,8 +25,8 @@ class AudioQueueRecorder : NSObject {
     private var isRunning: Bool
     
     //private var vadTrigger: VAD
-    
-    private var audioFilePathURL : URL
+    let fileManager = FileManager.default
+    private var audioFilePathURLGlobal : URL? = nil
     
     let voiceActivityDetectDuration = 30 // ms
     let voiceActivityDetector = VoiceActivityDetector(agressiveness: .quality)!
@@ -39,7 +39,6 @@ class AudioQueueRecorder : NSObject {
         bufferByteSize = 0
         currentPacket = 0
         isRunning = false
-        audioFilePathURL = URL(fileURLWithPath: "initial.wav")
         
         
             super.init()
@@ -109,29 +108,34 @@ class AudioQueueRecorder : NSObject {
         
     }
     
-    func prepare(){
+    func prepare() throws {
         
         dataFormat = currentMusicDataFormat
         
         var aAudioFileID: AudioFileID?
-        
-        let documentDirectories = FileManager.default.urls(
-            for: FileManager.SearchPathDirectory.documentDirectory,
-            in: FileManager.SearchPathDomainMask.userDomainMask)
-        let docDirectory = (documentDirectories.first)!
-        
-        audioFilePathURL = docDirectory.appendingPathComponent("elementa-note-" + Int.random(in: 1..<10000).description)
-        audioFilePathURL.appendPathExtension("wav")
+        let fileName = "elementa-note-" + Int.random(in: 1..<1000).description + ".wav";
+                guard documentDirectoryURL != nil else {
+                    debugPrint("Error: Failed to fetch documentDirectoryURL")
+                    throw RuntimeError("[ARFileManager] FailedtoFetchDocumentURL");
+                }
+                    
+                let doc = self.documentDirectoryURL!.path;
+                let absolutePath = URL(string: doc)?.appendingPathComponent(fileName);
+                let audioFilePathURL = URL(fileURLWithPath: absolutePath!.absoluteString);
+        print("AudioFilePathURL: " + audioFilePathURL.absoluteString)
         
         AudioFileCreateWithURL(audioFilePathURL as CFURL,
                                kAudioFileWAVEType,
                                &currentMusicDataFormat,
                                AudioFileFlags.eraseFile,
                                &aAudioFileID)
-
+        print("AudioFileID: " + aAudioFileID!.debugDescription)
         audioFile = aAudioFileID!
+        audioFilePathURLGlobal = audioFilePathURL
     }
-    
+    var documentDirectoryURL: URL? {
+            return fileManager.urls(for: .documentDirectory, in: .userDomainMask).first
+        }
     func prepareQueue(){
                 
         var aQueue: AudioQueueRef!
@@ -169,7 +173,7 @@ class AudioQueueRecorder : NSObject {
         
         closeFile()
         
-        NotificationCenter.default.post(name: .audioPathNotification, object: nil, userInfo: ["audioPath":audioFilePathURL]);
+        NotificationCenter.default.post(name: .audioPathNotification, object: nil, userInfo: ["audioPath":audioFilePathURLGlobal!]);
     }
     
     func writeToFile(buffer: UnsafeMutablePointer<AudioQueueBuffer>,numberOfPackets:UInt32,inPacketDesc:Optional<UnsafePointer<AudioStreamPacketDescription>>){
