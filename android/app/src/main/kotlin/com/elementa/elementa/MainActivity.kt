@@ -356,6 +356,7 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
     private fun synthesisCompletedEventHandler(sender: Any, results: SpeechSynthesisEventArgs) {
         Log.i(logTag,"TTS Finished speaking: $currentSpeech.")
         lastSpoken = currentSpeech
+        synthesizer.close()
         //synthesizer?.StopSpeakingAsync()
         when {
 
