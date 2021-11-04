@@ -2,6 +2,7 @@ class SettingsModel {
   bool surveyVirgin = true;
   String accessToken = "empty";
   String rootURL = "empty";
+  bool admin = false;
   SettingsModel(
       {required this.surveyVirgin,
       required this.accessToken,
@@ -10,8 +11,7 @@ class SettingsModel {
   SettingsModel.fromJson(Map<String, dynamic> json) {
     print("Reading Settings Model from JSON..");
     this.surveyVirgin = json['surveyVirgin'];
-    this.accessToken =
-        json['accessToken'];
+    this.accessToken = json['accessToken'];
     this.rootURL = json['rootURL'];
     return;
   }
