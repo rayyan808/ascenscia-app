@@ -1,3 +1,4 @@
+import 'package:elementa/app/app_config.dart';
 import 'package:elementa/app/data/models/settings_model.dart';
 import 'package:elementa/app/routes/app_pages.dart';
 import 'package:elementa/app/services/settings_service.dart';
@@ -28,7 +29,8 @@ class ElnController extends GetxController {
         Get.offAndToNamed(Routes.LOGIN);
       } else {
         currentSettings.accessToken = "22a05179479a60fc99a1b4f893f8871d";
-        currentSettings.rootURL = "https://sandbox.elabjournal.com/";
+        currentSettings.rootURL = "https://sandbox.elabjournal.com/api/v1/";
+        AppConfig.rootUrl = currentSettings.rootURL;
         settingsService.saveSettings();
         print("Admin override. Default credentials injected.");
         print("ELN-Controller: " +
