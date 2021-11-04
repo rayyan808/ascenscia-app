@@ -66,16 +66,6 @@ private func loadElementaAssets() throws -> Void {
         throw RuntimeError("Elementa Beep assets failed to load from bundle: " + error.localizedDescription)
     }
 }
-    private func loadRecorderResources() throws -> Void {
-        do {
-        audioQueueRecorder = AudioQueueRecorder();
-        try audioQueueRecorder?.prepare()
-        try audioQueueRecorder?.prepareQueue()
-        try audioQueueRecorder?.setupBuffer()
-        } catch let error {
-            throw RuntimeError("Error during prepartion of AudioQueueRecorder: " + error.localizedDescription)
-        }
-    }
     private func loadAzureResources() throws -> Void {
         do {
             let model = URL(fileURLWithPath:Bundle.main.path(forResource: "keyword", ofType: "table")!);
@@ -266,7 +256,7 @@ GeneratedPluginRegistrant.register(with: self)
             break;
         case SPXCancellationReason.endOfStream:
             print("Wakeword Recognizer read endOfStream.");
-            if(!healthyCancel) {
+            if(!self.healthyCancel) {
                 try! throwableFunction(str: "SPXCancellation (Unhealthy Cancellation): EOF Error on Wakeword Recognizer Stream");
                 notifyClient(toast: "Error: Restarting Wakeword Engine..")
                 try! startWakeword();
