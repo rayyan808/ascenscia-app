@@ -48,10 +48,11 @@ import Firebase ///Not sure if native implementation needed?
             negativeBeep?.rate = 2.0;
             negativeBeep?.prepareToPlay();
           //  noteManager = NoteManager();
+            print("Loading AudioQueueRecorder")
             audioQueueRecorder = AudioQueueRecorder();
             try audioQueueRecorder?.prepare()
-            audioQueueRecorder?.prepareQueue()
-            audioQueueRecorder?.setupBuffer()
+            //try audioQueueRecorder?.prepareQueue()
+           // try audioQueueRecorder?.setupBuffer()
             let model = URL(fileURLWithPath:Bundle.main.path(forResource: "keyword", ofType: "table")!);
             wakewordModel = try SPXKeywordRecognitionModel(fromFile: model.path);
             speechConfig = try SPXSpeechConfiguration.init(subscription: "8a490f415de745bd86b0ba8edb8b1e6e", region: "westeurope");
@@ -523,7 +524,7 @@ GeneratedPluginRegistrant.register(with: self)
                 playBleep = 0;
                 if(makingNote){
                     print("Recording your note using the new VAD system..");
-                    audioQueueRecorder?.startRecord()
+                  //  audioQueueRecorder?.startRecord()
                     //noteManager?.recordNote();
                 } else {
                     print("Listening for Intents..");

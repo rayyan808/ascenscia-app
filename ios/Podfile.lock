@@ -171,7 +171,7 @@ DEPENDENCIES:
   - survey_kit (from `.symlinks/plugins/survey_kit/ios`)
   - url_launcher (from `.symlinks/plugins/url_launcher/ios`)
   - video_player (from `.symlinks/plugins/video_player/ios`)
-  - VoiceActivityDetector (~> 0.2)
+  - VoiceActivityDetector
   - wakelock (from `.symlinks/plugins/wakelock/ios`)
 
 SPEC REPOS:
@@ -268,6 +268,6 @@ SPEC CHECKSUMS:
   VoiceActivityDetector: 588a9da851134913093bbdd05061e17394648672
   wakelock: d0fc7c864128eac40eba1617cb5264d9c940b46f
 
-PODFILE CHECKSUM: 1a162d442d0abfe8f7eeba39df8c94ea8a6be055
+PODFILE CHECKSUM: 8ecf84756d8774d9cc136048bd6846b643122658
 
 COCOAPODS: 1.10.2

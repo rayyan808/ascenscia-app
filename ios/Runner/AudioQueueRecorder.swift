@@ -109,37 +109,39 @@ class AudioQueueRecorder : NSObject {
     }
     
     func prepare() throws {
-        
+        print("Preparing AudioQueueRecorder..")
         dataFormat = currentMusicDataFormat
         
         var aAudioFileID: AudioFileID?
-        let fileName = "elementa-note-" + Int.random(in: 1..<1000).description + ".wav";
-                guard documentDirectoryURL != nil else {
+        var fileName : String = "elementa-note-" + Int.random(in: 1..<1000).description + ".wav"
+        guard documentDirectoryURL != nil else {
                     debugPrint("Error: Failed to fetch documentDirectoryURL")
                     throw RuntimeError("[ARFileManager] FailedtoFetchDocumentURL");
-                }
-                    
-                let doc = self.documentDirectoryURL!.path;
-                let absolutePath = URL(string: doc)?.appendingPathComponent(fileName);
-                let audioFilePathURL = URL(fileURLWithPath: absolutePath!.absoluteString);
-        print("AudioFilePathURL: " + audioFilePathURL.absoluteString)
+        }
+        var doc : String = self.documentDirectoryURL!.path
+        var absolutePath: URL
+        if let absolutePath = URL(string: doc)?.appendingPathComponent(fileName) {
+                let audioFilePathURL = URL(fileURLWithPath: absolutePath.absoluteString)
+                print("AudioFilePathURL: " + audioFilePathURL.absoluteString)
         
-        AudioFileCreateWithURL(audioFilePathURL as CFURL,
+                AudioFileCreateWithURL(audioFilePathURL as CFURL,
                                kAudioFileWAVEType,
                                &currentMusicDataFormat,
                                AudioFileFlags.eraseFile,
                                &aAudioFileID)
-        print("AudioFileID: " + aAudioFileID!.debugDescription)
-        audioFile = aAudioFileID!
-        audioFilePathURLGlobal = audioFilePathURL
+                print("AudioFileID: " + aAudioFileID.debugDescription)
+            audioFile = aAudioFileID
+                audioFilePathURLGlobal = audioFilePathURL
+        } else {
+                throw RuntimeError("AudioFilePathURL was nil at prepare.")
+        }
     }
     var documentDirectoryURL: URL? {
             return fileManager.urls(for: .documentDirectory, in: .userDomainMask).first
         }
-    func prepareQueue(){
-                
+    func prepareQueue() throws {
+        print("Preparing a Buffer Queue for AudioQueueRecorder..")
         var aQueue: AudioQueueRef!
-                        
         AudioQueueNewInput(
             &currentMusicDataFormat,
             myAudioCallback,
@@ -151,6 +153,8 @@ class AudioQueueRecorder : NSObject {
         
         if let aQueue = aQueue{
             audioQueue = aQueue
+        } else {
+            throw RuntimeError("AudioQueue assignment failure during prepareQueue()")
         }
         
     }
@@ -171,7 +175,7 @@ class AudioQueueRecorder : NSObject {
         AudioQueueStop(audioQueue, true)
         AudioQueueDispose(audioQueue, true)
         
-        closeFile()
+        try! closeFile()
         
         NotificationCenter.default.post(name: .audioPathNotification, object: nil, userInfo: ["audioPath":audioFilePathURLGlobal!]);
     }
@@ -208,15 +212,17 @@ class AudioQueueRecorder : NSObject {
         
     }
     
-    func closeFile(){
+    func closeFile() throws {
         
         if let audioFile = audioFile{
             AudioFileClose(audioFile)
+        } else {
+            throw RuntimeError("Error during audioFile assignment in closeFile()")
         }
     }
     
-    func setupBuffer(){
-        
+    func setupBuffer() throws {
+        print("Setting up isolated buffer pointer in AudioQueueRecorder..")
         // typically 3
         let kNumberBuffers: Int = 3
 
@@ -234,6 +240,8 @@ class AudioQueueRecorder : NSObject {
             
             if let newBuffer = newBuffer{
                 buffers.append(newBuffer)
+            } else {
+                throw RuntimeError("Error during buffer append in setupBuffer()")
             }
             
             AudioQueueEnqueueBuffer(
