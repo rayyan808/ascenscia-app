@@ -26,6 +26,7 @@ class _SettingsTabWithState extends State<SettingsTab>{
   SettingsService settingsService = Get.find();
   var _isSelected = false;
   var _isDisabled = false;
+  var _nightMode = false;
 
   @override
   Widget build(BuildContext context) {
@@ -66,6 +67,16 @@ class _SettingsTabWithState extends State<SettingsTab>{
                   },
                   title: Text('Use Bluetooth Microphone'),
                   secondary: const Icon(Icons.bluetooth_audio_outlined),
+                ),
+                SwitchListTile(
+                  value: _nightMode,
+                  onChanged: (bool newValue) {
+                    setState(() {
+                      _nightMode = newValue;
+                    });
+                  },
+                  title: Text('Night mode'),
+                  secondary: const Icon(Icons.nightlight_round_outlined),
                 ),
               ],
             ),
