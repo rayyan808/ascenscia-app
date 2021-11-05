@@ -107,7 +107,7 @@ class ExperimentController extends GetxController {
       case "notifyClient":
         notifyClient(methodCall.arguments.toString());
         break;
-      case "invokeProtocol":
+      case "startProtocol":
         return _performProtocolCommand();
       case "getNoteAudioPath":
         currentNote.audioFile = methodCall.arguments;
@@ -260,7 +260,7 @@ class ExperimentController extends GetxController {
     }
   }
 
-  // This is for the invokeProtocol intent (so basically starting the experiment)
+  // This is for the startProtocol intent (so basically starting the experiment)
   Future<String> _performProtocolCommand() async {
     saveableQueryExecuted(true);
     selectedStep = 0;

@@ -76,6 +76,7 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
     private var intentRecognizer: IntentRecognizer? = null
     private var wakewordRecognizer: KeywordRecognizer? = null
     private var speechConfig: SpeechConfig? = null
+    private var speechConfigNLU: SpeechConfig? = null
     private var audioConfiguration: AudioConfig? = null
     private var wakewordModel: KeywordRecognitionModel? = null
 
@@ -153,6 +154,7 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
         /*============ MAIN INITILIAZATION ===============*/
         Log.i(logTag,"Configuring Azure Subcription..")
         speechConfig = SpeechConfig.fromSubscription("8a490f415de745bd86b0ba8edb8b1e6e", "westeurope")
+        speechConfigNLU = SpeechConfig.fromSubscription("580ca395d1d84ed09b6a2ea92b942bf3", "westeurope")
         Log.i(logTag,"Configuring Audio Configuration..")
         audioConfiguration = AudioConfig.fromDefaultMicrophoneInput()
         Log.i(logTag,"Loading Assets..")
@@ -185,20 +187,19 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
 
 
         Log.i(logTag,"Initializing Intent Recognizer..")
-        intentRecognizer = IntentRecognizer(speechConfig, audioConfiguration)
+        intentRecognizer = IntentRecognizer(speechConfigNLU, audioConfiguration)
         Log.i(logTag,"Attaching Recognition Event Listener to Intent Recognizer..")
         intentRecognizer!!.recognized.addEventListener { s, e -> handleIntentRecognized(s, e) }
-       intentRecognizer!!.addIntent("Begin protocol", "invokeProtocol")
-          intentRecognizer!!.addIntent("Make a note","makeANote")
-          intentRecognizer!!.addIntent("Make a step note", "makeAStepNote")
-          intentRecognizer!!.addIntent("Start Protocol",  "invokeProtocol")
-          intentRecognizer!!.addIntent("Next",  "next")
-          intentRecognizer!!.addIntent("Previous",  "previous")
-          intentRecognizer!!.addIntent("Jump", "jump")
-          intentRecognizer!!.addIntent("Repeat", "repeat")
+        val intentModel = LanguageUnderstandingModel.fromAppId("e76c5d71-abeb-4968-ac13-f92471a2a127")
+          intentRecognizer!!.addIntent(intentModel,"makeANote","makeANote")
+          intentRecognizer!!.addIntent(intentModel,"makeAStepNote", "makeAStepNote")
+          intentRecognizer!!.addIntent(intentModel,"startProtocol",  "startProtocol")
+          intentRecognizer!!.addIntent(intentModel,"next",  "next")
+          intentRecognizer!!.addIntent(intentModel,"previous",  "previous")
+          intentRecognizer!!.addIntent(intentModel,"jump", "jump")
+          intentRecognizer!!.addIntent(intentModel, "repeat", "repeat")
         Log.i(logTag,"Loading Language Understanding Model...")
-//        val intentModel = LanguageUnderstandingModel.fromAppId("e76c5d71-abeb-4968-ac13-f92471a2a127")
-//        intentRecognizer!!.addAllIntents(intentModel)
+
         Log.i(logTag,"Rebasing Intents..")
         Log.i(logTag, "Loading Voice Recorder..")
 
@@ -404,9 +405,9 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
                 Log.i(logTag,"[INTENT] Make a Note")
                 noteState.makingNote.postValue(true)
                 speakText("What is your note?")
-            } else if (result.intentId!! == "invokeProtocol") {
+            } else if (result.intentId!! == "startProtocol") {
                 Log.i(logTag, "[DEBUG] Invoking Protocol through activityChannel:")
-                activityChannel.invokeMethod("invokeProtocol", null, object : MethodChannel.Result {
+                activityChannel.invokeMethod("startProtocol", null, object : MethodChannel.Result {
 
                     override fun success(o: Any?) {
                         if (o is String) {
