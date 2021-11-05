@@ -399,6 +399,7 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
     /*==================== INTENT RECOGNITION ===============================*/
     fun handleIntentRecognized(sender: Any, e: IntentRecognitionEventArgs) {
         val result: IntentRecognitionResult = e.result
+        var jsonResult = e.result.getProperties().getProperty(PropertyId.LanguageUnderstandingServiceResponse_JsonResult);
         Log.i(logTag, "Intent Recognition received: ${e.result.intentId}")
         this@MainActivity.runOnUiThread(java.lang.Runnable {
             if (result.intentId!! == "makeANote") {
@@ -510,7 +511,7 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
                 })
             } else if (result.intentId!! == "jump") {
                 //@TODO: Hardcoded jump values due to no slots in NLU
-                activityChannel.invokeMethod("jump", 0, object : MethodChannel.Result {
+                activityChannel.invokeMethod("jump", jsonResult, object : MethodChannel.Result {
                     override fun success(o: Any?) {
                         if (o is String) {
                             speakText(o)

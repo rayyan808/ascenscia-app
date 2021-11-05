@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert' as JSON;
+import 'dart:convert';
 import 'dart:math';
 import 'package:flutter/services.dart';
 import 'package:elementa/app/app_constants.dart';
@@ -128,7 +129,7 @@ class ExperimentController extends GetxController {
       case "makeAStepNote":
         return _performMakeAStepNote();
       case "jump":
-        return _performJump(methodCall.arguments as int);
+        return _performJump(extractJumpValue(methodCall.arguments as String));
       case "next":
         return _performNextStep();
       case "previous":
@@ -392,4 +393,15 @@ class ExperimentController extends GetxController {
     }
     update();
   }
+}
+
+// TAKES THE JSON AND FINDS AND CONVERTS THE STEP NR TO AN INT //
+
+int? extractJumpValue(argument) {
+  final body = json.decode(argument);
+  print( "the value is: " + body['entities'][0]['resolution']['value'].toString());
+  var stepNrString = body['entities'][0]['resolution']['value'].toString();
+  var stepNr = int.parse(stepNrString);
+
+    return stepNr;
 }
