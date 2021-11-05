@@ -1,16 +1,32 @@
+import 'dart:ui';
+
 import 'package:elementa/app/data/models/auth_model.dart';
 import 'package:elementa/app/data/models/settings_model.dart';
 import 'package:elementa/app/modules/eln/views/eln_view.dart';
+import 'package:elementa/app/services/settings_service.dart';
 import 'package:elementa/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:elementa/app/routes/app_pages.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
-class SettingsTab extends StatelessWidget {
-  final AuthModel user;
-  final SettingsModel currentSettings;
-  const SettingsTab({required this.user, required this.currentSettings});
+class SettingsTab extends StatefulWidget {
+  // final AuthModel user;
+  // final SettingsModel currentSettings;
+  // const SettingsTab({required this.user, required this.currentSettings});
+
+
+  @override
+  State<StatefulWidget> createState() {
+    return _SettingsTabWithState();
+  }
+}
+
+class _SettingsTabWithState extends State<SettingsTab>{
+  SettingsService settingsService = Get.find();
+  var _isSelected = false;
+  var _isDisabled = false;
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -35,16 +51,21 @@ class SettingsTab extends StatelessWidget {
                 SizedBox(
                   height: 30,
                 ),
-                Text(
-                  "${user.user.firstName} ${user.user.lastName}",
-                  style: Theme.of(context).textTheme.headline1,
+                SizedBox(
+                  height: 20,
                 ),
                 SizedBox(
                   height: 10,
                 ),
-                Text(
-                  "Elabjournal",
-                  style: Theme.of(context).textTheme.bodyText1,
+                SwitchListTile(
+                  value: _isSelected,
+                  onChanged: _isDisabled ? null : (bool newValue) {
+                    setState(() {
+                      _isSelected = newValue;
+                    });
+                  },
+                  title: Text('Use Bluetooth Microphone'),
+                  secondary: const Icon(Icons.bluetooth_audio_outlined),
                 ),
               ],
             ),
@@ -56,8 +77,8 @@ class SettingsTab extends StatelessWidget {
                   primary: UiConstants.redAccent,
                 ),
                 onPressed: () async => {
-                  currentSettings.accessToken = "empty",
-                  currentSettings.rootURL = "empty",
+                  settingsService.currentSettings.accessToken = "empty",
+                  settingsService.currentSettings.rootURL = "empty",
                   await FirebaseAuth.instance.signOut(),
                   Get.offAndToNamed(Routes.ELEMENTALOGIN)
                 },

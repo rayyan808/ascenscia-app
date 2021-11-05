@@ -76,8 +76,6 @@ class HomeView extends GetView<HomeController> {
         state: controller.loadingState,
       );
     if (controller.loadingState == LoadingState.done)
-      return SettingsTab(
-          user: controller.currrentUser(),
-          currentSettings: controller.settingsService.currentSettings);
+      return SettingsTab();
   }
 }
