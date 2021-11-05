@@ -198,6 +198,7 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
           intentRecognizer!!.addIntent(intentModel,"previous",  "previous")
           intentRecognizer!!.addIntent(intentModel,"jump", "jump")
           intentRecognizer!!.addIntent(intentModel, "repeat", "repeat")
+          intentRecognizer!!.addIntent(intentModel, "help", "help")
         Log.i(logTag,"Loading Language Understanding Model...")
 
         Log.i(logTag,"Rebasing Intents..")
@@ -493,6 +494,24 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
                 })
             } else if (result.intentId!! == "repeat") {
                 activityChannel.invokeMethod("repeat", null, object : MethodChannel.Result {
+                    override fun success(o: Any?) {
+                        if (o is String) {
+                            speakText(o)
+                        } else {
+                            Log.i(logTag, "[Channel Callback] Return value wasn't a string. ")
+                        }
+                    }
+
+                    override fun error(s: String, s1: String?, o2: Any?) {
+                        Log.i(logTag, "[Channel Callback ERROR] " + s)
+                    }
+
+                    override fun notImplemented() {
+                        Log.i(logTag, "[Channel Callback] Function isn't implemented")
+                    }
+                })
+            } else if (result.intentId!! == "help") {
+                activityChannel.invokeMethod("help", null, object : MethodChannel.Result {
                     override fun success(o: Any?) {
                         if (o is String) {
                             speakText(o)
