@@ -1,4 +1,5 @@
 import 'package:elementa/app/data/api/auth_api.dart';
+import 'package:elementa/app/data/models/settings_model.dart';
 import 'package:elementa/app/routes/app_pages.dart';
 import 'package:elementa/app/services/settings_service.dart';
 import 'package:elementa/app/ui_constants.dart';
@@ -10,13 +11,26 @@ import 'package:elementa/app/routes/app_pages.dart';
 
 class ElementaLoginController extends GetxController {
   var authApi = Get.find<AuthApi>();
-  var settingsService = Get.find<SettingsService>();
+  SettingsService settingsService = Get.find();
   String username = "";
   String password = "";
-  bool qrOpen = false;
+  bool checkBox = false;
+
+  @override
+  void onInit(){
+    SettingsModel currentSettings = settingsService.loadSettings();
+    if (currentSettings.elementaUsername != "empty"){
+      username = currentSettings.elementaUsername;
+    }
+
+    super.onInit();
+  }
+
+
 
   flip() {
-    qrOpen = !qrOpen;
+    checkBox = !checkBox;
+    print(checkBox);
   }
 
   Future<void> login() async {
@@ -30,8 +44,18 @@ class ElementaLoginController extends GetxController {
           if (user == null) {
             notifyClient('Success', 'You are logged out.', Colors.green);
           } else {
-            notifyClient('Success', 'You are logged in.', Colors.green);
-            Get.offAndToNamed(Routes.ELN);
+            // SAVE USERNAME IF CHECKBOX IS TRUE
+            if (checkBox) {
+              settingsService.currentSettings.elementaUsername = username;
+              settingsService.saveSettings();
+              print("Checkbox was checked, saving settings");
+              notifyClient('Success', 'You are logged in.', Colors.green);
+              Get.offAndToNamed(Routes.ELN);
+            }
+            else{
+              notifyClient('Success', 'You are logged in.', Colors.green);
+              Get.offAndToNamed(Routes.ELN);
+            }
           }
         });
       } on FirebaseAuthException catch (e) {

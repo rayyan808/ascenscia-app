@@ -6,7 +6,18 @@ import 'package:elementa/app/widgets/main_app_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-class ElementaLoginView extends GetView<ElementaLoginController> {
+class ElementaLoginView extends StatefulWidget {
+
+  @override
+  State<StatefulWidget> createState() {
+    return _ElementaLoginViewWithState();
+  }
+}
+
+class _ElementaLoginViewWithState extends State<ElementaLoginView> {
+  ElementaLoginController controller = Get.find();
+  bool _valueCheck = false;
+
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
@@ -74,6 +85,19 @@ class ElementaLoginView extends GetView<ElementaLoginController> {
                         decoration: InputDecoration(hintText: "Password"),
                         onChanged: (value) {
                           controller.password = value;
+                        },
+                      ),
+                      CheckboxListTile(
+                        title: const Text(
+                            'Remember username',
+                        textScaleFactor: 0.9,
+                        textAlign: TextAlign.right),
+                        value: _valueCheck,
+                        onChanged: (bool? value) {
+                          controller.flip();
+                          setState(() {
+                            _valueCheck = value!;
+                          });
                         },
                       ),
                     ],
