@@ -111,13 +111,9 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
             // Note: this method is invoked on the main thread.
             call, result ->
             if (call.method == "activateBluetooth") {
-                //@TODO: Link this with UI
-                if(noteManager?.activateBluetoothSco() == true){
-                    result.success("bluetooth_connected")
-                } else {
-                    result.error("CONNECTION", "Could not establish BT connection", null)
-                }
+                result.success(noteManager?.activateBluetoothSco())
             } else {
+                Log.i(logTag, "Method not implemented")
                 result.notImplemented()
             }
         }
@@ -220,6 +216,8 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
 
        // noteManager = VoiceRecorder(this, config)
         noteManager = RecordAudio.instance
+        noteManager!!.onCreate(this.context)
+        Log.i(logTag, "Note Manager has been instantiated!")
         //intentRecognizer!!.addAllIntents(intentModel) //@OTOD: Which intent model to use? AppID or model table?
         checkAllPermissions()
         startObservers()
@@ -230,6 +228,7 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
     private fun releaseAzure() {
         Log.i(logTag, "User exiting experiment")
         try {
+            Log.i(logTag, "Stopping wakeword resources.")
             Log.i(logTag, "Stopping wakeword resources.")
             wakewordRecognizer?.stopRecognitionAsync()
             Log.i(logTag, "Releasing Azure Resources..")
@@ -412,12 +411,12 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
 
     override fun onResume() {
         super.onResume()
-        noteManager?.onResume(this.context)
+        noteManager!!.onResume(this.context)
     }
 
     override fun onPause() {
         super.onPause()
-        noteManager?.onPause(this.context)
+        noteManager!!.onPause(this.context)
     }
     /*==================== INTENT RECOGNITION ===============================*/
     fun handleIntentRecognized(sender: Any, e: IntentRecognitionEventArgs) {
@@ -611,8 +610,14 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
             }
         })
         noteState.makingNote.observe(this, { new ->
-            Log.i(logTag, "Making Note: ${new}")
+            Log.i(logTag, "Making Note: $new")
             makingNote = new
+        })
+        bluetoothStateObject.bluetoothStatus.observe(this, { new ->
+            run {
+                Log.i(logTag, "BluetoothState Change: ${new}");
+                bluetoothChannel.invokeMethod("status", new)
+            }
         })
     }
 
