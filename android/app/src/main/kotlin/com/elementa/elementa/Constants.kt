@@ -9,11 +9,11 @@ object noteState {
     //LiveData for communicating changes from external to MainActivity
     var audioPath : MutableLiveData<String?> = MutableLiveData<String?>();
 }
-/*
-object bluetoothState {
-    var bluetoothConnected: MutableLiveData<Bluetooth>
-}*/
+
+object bluetoothStateObject {
+    var bluetoothStatus: MutableLiveData<String?> = MutableLiveData<String?>();
+}
 var exoPlayer_PlaybackState : MutableLiveData<Int> = MutableLiveData<Int>();
 internal enum class BluetoothState {
-    AVAILABLE, UNAVAILABLE
+    CONNECTED, UNSUPPORTED, DISCONNECTED, CONNECTING, ERROR, NOT_DISCOVERED
 }
