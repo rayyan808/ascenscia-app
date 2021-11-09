@@ -89,8 +89,8 @@ private func loadElementaAssets() throws -> Void {
         do {
         intentRecognizer = try SPXIntentRecognizer(speechConfiguration: speechConfig!, audioConfiguration: audioConfiguration!);
         let intentModel = SPXLanguageUnderstandingModel.init(appId: "e76c5d71-abeb-4968-ac13-f92471a2a127");
-        //intentRecognizer!.addAllIntents(from: intentModel!)
-        intentRecognizer!.addIntent("startProtocol", fromModel: intentModel!, mappingToId: "startProtocol");
+        intentRecognizer!.addAllIntents(from: intentModel!)
+        intentRecognizer!.addIntent("startProtocol", mappingToId: "startProtocol");
         intentRecognizer!.addIntent(fromPhrase: "Make a note", mappingToId: "makeANote");
         intentRecognizer!.addIntent(fromPhrase: "Make a step note", mappingToId: "makeAStepNote");
         //intentRecognizer!.addIntent(fromPhrase: "Start Protocol", mappingToId: "invokeProtocol");
