@@ -62,8 +62,8 @@ private const val BUFFER_CHANNEL = "elementa.api/audioBuffer"
 class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Player.Listener, VoiceRecorder.Listener {
     /*================== FLUTTER API CHANNELS =====================*/
      lateinit var activityChannel: MethodChannel
+     lateinit var bluetoothChannel : MethodChannel
      lateinit var exoPlayerChannel: MethodChannel
-     lateinit var bufferChannel: BasicMessageChannel<ByteBuffer>
      val beepThread = HandlerThread("background-thread")
      var positiveTone: ToneGenerator = ToneGenerator(AudioManager.STREAM_ALARM, 50)
      var negativeTone: ToneGenerator = ToneGenerator(AudioManager.STREAM_ALARM, 50)
@@ -100,15 +100,27 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
         /*================= INITIALIZATION ===============*/
         activityChannel =
             MethodChannel(flutterEngine.dartExecutor.binaryMessenger, ACTIVITY_CHANNEL)
+        bluetoothChannel =
+                MethodChannel(flutterEngine.dartExecutor.binaryMessenger, BLUETOOTH_CHANNEL)
         exoPlayerChannel =
             MethodChannel(flutterEngine.dartExecutor.binaryMessenger, EXOPLAYER_CHANNEL)
-        bufferChannel = BasicMessageChannel(
-            flutterEngine.dartExecutor.binaryMessenger,
-            BUFFER_CHANNEL,
-            BinaryCodec.INSTANCE
-        )
-        /*=============== API CHANNELS ===================*/
 
+        /*=============== API CHANNELS ===================*/
+        /*============================== BLUETOOTH CHANNEL API ================================*/
+        bluetoothChannel.setMethodCallHandler {
+            // Note: this method is invoked on the main thread.
+            call, result ->
+            if (call.method == "activateBluetooth") {
+                //@TODO: Link this with UI
+                if(noteManager?.activateBluetoothSco() == true){
+                    result.success("bluetooth_connected")
+                } else {
+                    result.error("CONNECTION", "Could not establish BT connection", null)
+                }
+            } else {
+                result.notImplemented()
+            }
+        }
         /*============================== ACTIVITY CHANNEL API ==========================*/
         activityChannel.setMethodCallHandler {
             // Note: this method is invoked on the main thread.
@@ -133,14 +145,6 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
             } else if (call.method == "TTS") {
                 val transcript = call.arguments
                 speakText(transcript.toString())
-            }
-            else if(call.method == "activateBluetooth") {
-                //@TODO: Link this with UI
-                if(noteManager?.activateBluetoothSco() == true){
-                    result.success("bluetooth_connected")
-                } else {
-                    result.error("CONNECTION", "Could not establish BT connection", null)
-                }
             }else {
                 result.notImplemented()
             }
