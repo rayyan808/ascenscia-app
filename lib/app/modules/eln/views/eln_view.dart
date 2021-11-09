@@ -1,5 +1,4 @@
 import 'package:elementa/app/modules/eln/views/components/carousel.dart';
-import 'package:elementa/app/routes/app_pages.dart';
 import 'package:elementa/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';

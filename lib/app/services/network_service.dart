@@ -7,7 +7,6 @@ import 'package:elementa/app/app_config.dart';
 import 'package:elementa/app/services/settings_service.dart';
 import 'package:get/get.dart' hide Response;
 import 'package:firebase_storage/firebase_storage.dart' as firebase_storage;
-import 'package:google_speech/generated/google/protobuf/timestamp.pb.dart';
 import 'package:path_provider/path_provider.dart';
 
 class NetworkService extends GetxService {

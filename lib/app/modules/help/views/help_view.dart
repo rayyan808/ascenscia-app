@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../controllers/help_controller.dart';
-import 'components/feedback_dialog.dart';
 
 class HelpView extends GetView<HelpController> {
   @override

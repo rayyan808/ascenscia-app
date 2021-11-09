@@ -1,7 +1,6 @@
 import 'package:elementa/app/modules/elementalogin/controllers/elementa_login_controller.dart';
 import 'package:elementa/app/ui_constants.dart';
 import 'package:elementa/app/utilities/hex_color.dart';
-import 'package:elementa/app/widgets/cached_network_image.dart';
 import 'package:elementa/app/widgets/main_app_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';

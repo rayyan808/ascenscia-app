@@ -2,12 +2,9 @@ import 'package:elementa/app/data/api/auth_api.dart';
 import 'package:elementa/app/data/models/settings_model.dart';
 import 'package:elementa/app/routes/app_pages.dart';
 import 'package:elementa/app/services/settings_service.dart';
-import 'package:elementa/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:elementa/app/ui_constants.dart';
-import 'package:elementa/app/routes/app_pages.dart';
 
 class ElementaLoginController extends GetxController {
   var authApi = Get.find<AuthApi>();
