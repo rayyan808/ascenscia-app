@@ -1,9 +1,5 @@
-import 'dart:ui';
-
-import 'package:elementa/app/data/models/auth_model.dart';
-import 'package:elementa/app/data/models/settings_model.dart';
-import 'package:elementa/app/modules/eln/views/eln_view.dart';
 import 'package:elementa/app/services/bluetooth_service.dart';
+import 'package:elementa/app/services/notification_service.dart';
 import 'package:elementa/app/services/settings_service.dart';
 import 'package:elementa/app/ui_constants.dart';
 import 'package:flutter/material.dart';
@@ -26,10 +22,11 @@ class SettingsTab extends StatefulWidget {
 class _SettingsTabWithState extends State<SettingsTab>{
   SettingsService settingsService = Get.find();
   BluetoothService bluetoothService = Get.find();
+  NotificationService notificationService = Get.find();
   var _isSelected = false;
   var _isDisabled = false;
   var _nightMode = false;
-
+  
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -63,12 +60,19 @@ class _SettingsTabWithState extends State<SettingsTab>{
                 SwitchListTile(
                   value: _isSelected,
                   onChanged: _isDisabled ? null : (bool newValue) async {
-                    setState(() {
-                      _isSelected = newValue;
+                    var result = await bluetoothService.attemptSwitch();
+                    if(result == null){
+                      setState(() {
+                        _isDisabled = true;
                     });
-                  _isDisabled = await bluetoothService.attemptSwitch();
+                    } else {
+                      setState(() {
+                        _isSelected = result;
+                      });
+                    }
+                  //@TODO: Settings Tab will need a controller, too much back-end logic for a Stateful Widget
                   },
-                  title: Text('Use Bluetooth Microphone'),
+                  title: _isDisabled ? Text('Unsupported device'): Text('Use Bluetooth Microphone'),
                   secondary: const Icon(Icons.bluetooth_audio_outlined),
                 ),
                 SwitchListTile(
