@@ -1,5 +1,6 @@
 import 'package:elementa/app/app_theme.dart';
 import 'package:elementa/app/services/network_service.dart';
+import 'package:elementa/app/services/notification_service.dart';
 import 'package:elementa/app/services/settings_service.dart';
 import 'package:elementa/app/ui_constants.dart';
 import 'package:flutter/material.dart';
@@ -33,6 +34,8 @@ void main() async {
   Get.lazyPut(() => NetworkService());
   //Instantiate an instance of SettingsService and permanently assign to state management
   Get.put<SettingsService>(SettingsService(), permanent: true);
+  //Initialize the Notification Service and permanently assign to state management
+  Get.put<NotificationService>(NotificationService(), permanent: true);
 }
 
 void initializeFlutterFire() async {
