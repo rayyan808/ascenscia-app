@@ -10,6 +10,8 @@ import 'app/routes/app_pages.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:firebase_core/firebase_core.dart';
 
+import 'app/services/bluetooth_service.dart';
+
 //@todo: Make all services go to elenta server then forward the to the correct intergation
 void main() async {
   await GetStorage.init();
@@ -36,6 +38,7 @@ void main() async {
   Get.put<SettingsService>(SettingsService(), permanent: true);
   //Initialize the Notification Service and permanently assign to state management
   Get.put<NotificationService>(NotificationService(), permanent: true);
+  Get.lazyPut(() => BluetoothService());
 }
 
 void initializeFlutterFire() async {
