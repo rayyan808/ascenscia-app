@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:elementa/app/data/models/auth_model.dart';
 import 'package:elementa/app/data/models/settings_model.dart';
 import 'package:elementa/app/modules/eln/views/eln_view.dart';
+import 'package:elementa/app/services/bluetooth_service.dart';
 import 'package:elementa/app/services/settings_service.dart';
 import 'package:elementa/app/ui_constants.dart';
 import 'package:flutter/material.dart';
@@ -24,6 +25,7 @@ class SettingsTab extends StatefulWidget {
 
 class _SettingsTabWithState extends State<SettingsTab>{
   SettingsService settingsService = Get.find();
+  BluetoothService bluetoothService = Get.find();
   var _isSelected = false;
   var _isDisabled = false;
   var _nightMode = false;
@@ -60,10 +62,11 @@ class _SettingsTabWithState extends State<SettingsTab>{
                 ),
                 SwitchListTile(
                   value: _isSelected,
-                  onChanged: _isDisabled ? null : (bool newValue) {
+                  onChanged: _isDisabled ? null : (bool newValue) async {
                     setState(() {
                       _isSelected = newValue;
                     });
+                  _isDisabled = await bluetoothService.attemptSwitch();
                   },
                   title: Text('Use Bluetooth Microphone'),
                   secondary: const Icon(Icons.bluetooth_audio_outlined),
