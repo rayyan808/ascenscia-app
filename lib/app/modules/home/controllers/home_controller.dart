@@ -4,11 +4,13 @@ import 'package:elementa/app/data/models/auth_model.dart';
 import 'package:elementa/app/data/models/experiment_collection.dart';
 import 'package:elementa/app/data/models/experiment_model.dart';
 import 'package:elementa/app/routes/app_pages.dart';
+import 'package:elementa/app/services/bluetooth_service.dart';
 import 'package:elementa/app/services/settings_service.dart';
 import 'package:get/get.dart';
 
 class HomeController extends GetxController {
   SettingsService settingsService = Get.find();
+  BluetoothService bluetoothService = Get.find();
   var expiermentApi = Get.find<ExpiermentApi>();
   int selectedIndex = 0;
   late ExperimentCollection experimentCollection;
@@ -19,6 +21,7 @@ class HomeController extends GetxController {
   void onReady() {
     super.onReady();
     getExperiments();
+    bluetoothService.init();
   }
 
   void setSelectedIndex(int index) {
