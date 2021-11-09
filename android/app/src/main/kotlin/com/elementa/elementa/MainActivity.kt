@@ -57,7 +57,7 @@ import com.microsoft.cognitiveservices.speech.ResultReason
 
 private const val ACTIVITY_CHANNEL = "elementa.api/spokestack"
 private const val EXOPLAYER_CHANNEL = "elementa.api/exoplayer"
-private const val BUFFER_CHANNEL = "elementa.api/audioBuffer"
+private const val BLUETOOTH_CHANNEL = "elementa.api/bluetooth"
 
 class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Player.Listener, VoiceRecorder.Listener {
     /*================== FLUTTER API CHANNELS =====================*/
