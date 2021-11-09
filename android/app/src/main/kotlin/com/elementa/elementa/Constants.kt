@@ -15,5 +15,5 @@ object bluetoothStateObject {
 }
 var exoPlayer_PlaybackState : MutableLiveData<Int> = MutableLiveData<Int>();
 internal enum class BluetoothState {
-    CONNECTED, UNSUPPORTED, DISCONNECTED, CONNECTING, ERROR, NOT_DISCOVERED
+    CONNECTED, UNSUPPORTED, DISCONNECTED, CONNECTING, ERROR
 }
