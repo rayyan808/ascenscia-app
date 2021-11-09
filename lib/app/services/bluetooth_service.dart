@@ -7,6 +7,7 @@ import 'package:get/get_state_manager/get_state_manager.dart';
 class BluetoothService extends GetxService { 
   static const bluetoothChannel = const MethodChannel('elementa.api/bluetooth');
   NotificationService notificationService = Get.find();
+  bool deviceSupported = true;
    /*================================================= METHOD HANDLERS FOR API ========================================================== */
   void init() async {
      bluetoothChannel.setMethodCallHandler(bluetoothMethodCallHandler);
@@ -22,11 +23,29 @@ class BluetoothService extends GetxService {
         break;
     }
   }
-  Future<bool> attemptSwitch() async {
+  /* Sets the Bluetooth Toggle boolean value according to native response
+  Disables the Toggle Switch if the device does not support Bluetooth Recording */
+  Future<bool?> attemptSwitch() async {
     try {
       final String result = await bluetoothChannel.invokeMethod('activateBluetooth'); 
-      print('Bluetooth System response: $result %');
-      return true;
+      print("Native returned: $result");
+      switch(result){
+        case "UNSUPPORTED":
+        notificationService.notifyClientError("Your OS does not support BT Recording");
+        deviceSupported = false;
+        return null;
+        case "CONNECTED":
+        notificationService.notifyClientSuccess("BT Headset connected!");
+        return true;
+        case "CONNECTING":
+        notificationService.notifyClient("Connecting to BT Headset..");
+        return null;
+        case "DISCONNECTED":
+        notificationService.notifyClientNegative("BT Headset not connected");
+        return false;
+        default:
+        return false;
+      }
     } on PlatformException catch (e) {
       print(e.message);
       return false;
@@ -44,7 +63,7 @@ class BluetoothService extends GetxService {
       notificationService.notifyClient("BT Connecting..");
       break;
       case "ERROR":
-      notificationService.notifyClientError("BT disconnected");
+      notificationService.notifyClientError("BT ERROR");
       break;
       case "UNSUPPORTED":
       notificationService.notifyClientError("Your OS does not support BT Recording");
