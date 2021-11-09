@@ -85,12 +85,9 @@ class RecordAudio {
     fun activateBluetoothSco(): String {
         Log.i(logTag, "Activating BT-SCO...")
         val isAvailable = audioManager?.isBluetoothScoAvailableOffCall
-        return if(isAvailable == null){
+        return if(isAvailable == null || !isAvailable){
              "UNSUPPORTED"
-
-        } else if (!isAvailable) {
-             "NOT_DISCOVERED"
-        } else
+        }  else
         return if (audioManager!!.isBluetoothScoOn) {
             audioManager!!.startBluetoothSco()
             "CONNECTING"
