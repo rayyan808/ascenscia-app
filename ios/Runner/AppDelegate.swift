@@ -13,18 +13,18 @@ import Firebase ///Not sure if native implementation needed?
     private var intentRecognizer: SPXIntentRecognizer? = nil;
     private var wakewordRecognizer: SPXKeywordRecognizer? = nil;
     private var speechConfig : SPXSpeechConfiguration?;
+    private var speechConfigNLU : SPXSpeechConfiguration?;
     private var audioConfiguration: SPXAudioConfiguration? = nil;
     private var wakewordModel: SPXKeywordRecognitionModel? = nil;
     /*=============== ELEMENTA =======================*/
-   // private var noteManager: NoteManager? = nil;
-    private var audioQueueRecorder: AudioQueueRecorder? = nil;
+    private var noteManager: NoteManager? = nil;
     private var listeningForWakeword = false;
     private var noteQuery = false;
     private var makingNote = false;
     private var playingNote = false;
     private var process = 0;
     private var errorMessages = ["Sorry I didn't get that", "You can't make a step note until you start the protocol.","I can't recognize this number.","I can't find a step with this number","This experiment doesn't have a protocol","There are no steps before this one.","There are no steps after this one.",
-                                 "Sorry I didn't get that"];
+                                 "Sorry I didn't get that", "You did not start the protocol yet."];
     private var positivePhrases = ["How can I help?","What is your note?","What is your step note?"];
     private var negativePhrases = ["Sorry I didn't get that","Your note was added"];
     private var lastSpoken = "";
@@ -34,54 +34,75 @@ import Firebase ///Not sure if native implementation needed?
     private lazy var notePlayer: AVAudioPlayer? = nil;
     override init() {
         super.init();
+        try! loadElementaAssets()
+          noteManager = NoteManager();
+        print("Loading AudioQueueRecorder")
+        //try! loadRecorderResources()
+        try! loadAzureResources()
+        //speechConfig?.enableAudioLogging();
+        //speechConfig?.endpointId = "abfa373528fe4205aaf3e60e8b1f8d16";
+        speechConfig!.speechRecognitionLanguage = "en-US";
+        audioConfiguration = SPXAudioConfiguration(microphone: nil);
+        try! loadWakeword()
+        try! loadIntentRecognizer()
+        /*============ OBSERVER INI ===========*/
+        NotificationCenter.default.addObserver(self, selector: #selector(observeNoteAudio(_:)), name: .audioPathNotification, object: nil);
+        
+    }
+private func loadElementaAssets() throws -> Void {
+    do {
+        let pos = URL(fileURLWithPath:Bundle.main.path(forResource: "positive-beep", ofType: "wav")!);
+        let neg = URL(fileURLWithPath:Bundle.main.path(forResource: "negative-beep", ofType: "wav")!);
+        positiveBeep = try AVAudioPlayer(contentsOf: pos);
+        positiveBeep?.delegate = self;
+        positiveBeep?.enableRate = true;
+        positiveBeep?.rate = 2.0;
+        positiveBeep?.prepareToPlay();
+        negativeBeep = try AVAudioPlayer(contentsOf: neg);
+        negativeBeep?.delegate = self;
+        negativeBeep?.enableRate = true;
+        negativeBeep?.rate = 2.0;
+        negativeBeep?.prepareToPlay();
+    } catch let error {
+        throw RuntimeError("Elementa Beep assets failed to load from bundle: " + error.localizedDescription)
+    }
+}
+    private func loadAzureResources() throws -> Void {
         do {
-            let pos = URL(fileURLWithPath:Bundle.main.path(forResource: "positive-beep", ofType: "wav")!);
-            let neg = URL(fileURLWithPath:Bundle.main.path(forResource: "negative-beep", ofType: "wav")!);
-            positiveBeep = try AVAudioPlayer(contentsOf: pos);
-            positiveBeep?.delegate = self;
-            positiveBeep?.enableRate = true;
-            positiveBeep?.rate = 2.0;
-            positiveBeep?.prepareToPlay();
-            negativeBeep = try AVAudioPlayer(contentsOf: neg);
-            negativeBeep?.delegate = self;
-            negativeBeep?.enableRate = true;
-            negativeBeep?.rate = 2.0;
-            negativeBeep?.prepareToPlay();
-          //  noteManager = NoteManager();
-            audioQueueRecorder = AudioQueueRecorder();
-            try audioQueueRecorder?.prepare()
-            audioQueueRecorder?.prepareQueue()
-            audioQueueRecorder?.setupBuffer()
             let model = URL(fileURLWithPath:Bundle.main.path(forResource: "keyword", ofType: "table")!);
             wakewordModel = try SPXKeywordRecognitionModel(fromFile: model.path);
             speechConfig = try SPXSpeechConfiguration.init(subscription: "8a490f415de745bd86b0ba8edb8b1e6e", region: "westeurope");
-            //speechConfig?.enableAudioLogging();
-            //speechConfig?.endpointId = "abfa373528fe4205aaf3e60e8b1f8d16";
-            speechConfig!.speechRecognitionLanguage = "en-US";
-            audioConfiguration = SPXAudioConfiguration(microphone: nil);
-            ///Wakeword
+            speechConfigNLU = try SPXSpeechConfiguration.init(subscription: "580ca395d1d84ed09b6a2ea92b942bf3", region: "westeurope");
+        } catch let error {
+            throw RuntimeError("Error during Azure Model and Configuration loading: " + error.localizedDescription)
+        }
+    }
+    private func loadWakeword() throws -> Void {
+        do {
             wakewordRecognizer = try SPXKeywordRecognizer(audioConfiguration!);
             wakewordRecognizer?.addCanceledEventHandler(wakewordCancelled)
-            ///NLU
-            intentRecognizer = try SPXIntentRecognizer(speechConfiguration: speechConfig!, audioConfiguration: audioConfiguration!);
-            let intentModel = SPXLanguageUnderstandingModel.init(appId: "e76c5d71-abeb-4968-ac13-f92471a2a127");
-            intentRecognizer!.addAllIntents(from: intentModel!)
-            /*intentRecognizer!.addIntent(fromPhrase: "Start protocol", mappingToId: "invokeProtocol");
-            intentRecognizer!.addIntent(fromPhrase: "Make a note", mappingToId: "makeANote");
-            intentRecognizer!.addIntent(fromPhrase: "Make a step note", mappingToId: "makeAStepNote");
-            intentRecognizer!.addIntent(fromPhrase: "Start Protocol", mappingToId: "invokeProtocol");
-            intentRecognizer!.addIntent(fromPhrase: "Next", mappingToId: "next");
-            intentRecognizer!.addIntent(fromPhrase: "Previous", mappingToId: "previous");
-            intentRecognizer!.addIntent(fromPhrase: "Jump", mappingToId: "jump");
-            intentRecognizer!.addIntent(fromPhrase: "Repeat", mappingToId: "repeat");*/
-        }catch {
-            print("Error during MSConfig key-setup.");
+        } catch let error{
+            throw RuntimeError("Error during Wakeword Load: " + error.localizedDescription)
         }
-        
-        NotificationCenter.default.addObserver(self, selector: #selector(observeNoteAudio(_:)), name: .audioPathNotification, object: nil);
-        /*============ OBSERVER INI ===========*/
-        
     }
+    private func loadIntentRecognizer() throws -> Void {
+        do {
+        intentRecognizer = try SPXIntentRecognizer(speechConfiguration: speechConfig!, audioConfiguration: audioConfiguration!);
+        let intentModel = SPXLanguageUnderstandingModel.init(appId: "e76c5d71-abeb-4968-ac13-f92471a2a127");
+        //intentRecognizer!.addAllIntents(from: intentModel!)
+        intentRecognizer!.addIntent("startProtocol", fromModel: intentModel!, mappingToId: "startProtocol");
+        intentRecognizer!.addIntent(fromPhrase: "Make a note", mappingToId: "makeANote");
+        intentRecognizer!.addIntent(fromPhrase: "Make a step note", mappingToId: "makeAStepNote");
+        //intentRecognizer!.addIntent(fromPhrase: "Start Protocol", mappingToId: "invokeProtocol");
+        intentRecognizer!.addIntent(fromPhrase: "Next", mappingToId: "next");
+        intentRecognizer!.addIntent(fromPhrase: "Previous", mappingToId: "previous");
+        intentRecognizer!.addIntent(fromPhrase: "Jump", mappingToId: "jump");
+        intentRecognizer!.addIntent(fromPhrase: "Repeat", mappingToId: "repeat");
+        } catch let error {
+            throw RuntimeError("Error during Intent Recognizer setup: " + error.localizedDescription)
+        }
+    }
+    private var healthyCancel = true
     private func releaseAzure() throws -> Void {
         if(listeningForWakeword == true){
             listeningForWakeword = false;
@@ -92,6 +113,7 @@ import Firebase ///Not sure if native implementation needed?
                         print("Error during release of Wakeword Recognizer: " + err!.localizedDescription);
                     } else {
                         self.listeningForWakeword = false;
+                        self.healthyCancel = true;
                         print("Stopped listening to WakeWord Recognizer.");
                     }
                 });
@@ -211,7 +233,7 @@ GeneratedPluginRegistrant.register(with: self)
                 listeningForWakeword = true;
                 do {
                     print("Listening for Wakeword..");
-                    try! self.wakewordRecognizer!.recognizeOnceAsync(self.wakewordActivated, keywordModel: self.wakewordModel!)
+                    try self.wakewordRecognizer?.recognizeOnceAsync(self.wakewordActivated, keywordModel: self.wakewordModel!)
                     
                 } catch let error {
                     throw RuntimeError(error.localizedDescription);
@@ -236,8 +258,12 @@ GeneratedPluginRegistrant.register(with: self)
             break;
         case SPXCancellationReason.endOfStream:
             print("Wakeword Recognizer read endOfStream.");
-            try! throwableFunction(str: "SPXCancellation: EOF Error on Wakeword Recognizer Stream");
-            try! startWakeword();
+            if(!self.healthyCancel) {
+                try! throwableFunction(str: "SPXCancellation (Unhealthy Cancellation): EOF Error on Wakeword Recognizer Stream");
+                notifyClient(toast: "Error: Restarting Wakeword Engine..")
+                try! startWakeword();
+                healthyCancel = true;
+            }
             break;
         default:
             print("wakewordCancelled received invalid SPXCancellationReason");
@@ -523,8 +549,8 @@ GeneratedPluginRegistrant.register(with: self)
                 playBleep = 0;
                 if(makingNote){
                     print("Recording your note using the new VAD system..");
-                    audioQueueRecorder?.startRecord()
-                    //noteManager?.recordNote();
+                    //audioQueueRecorder?.startRecord()
+                    noteManager?.recordNote();
                 } else {
                     print("Listening for Intents..");
                     ///Assure that wakeword is not activated during our intent recog

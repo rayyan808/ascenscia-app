@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert' as JSON;
+import 'dart:convert';
 import 'dart:math';
 import 'package:flutter/services.dart';
 import 'package:elementa/app/app_constants.dart';
@@ -107,7 +108,7 @@ class ExperimentController extends GetxController {
       case "notifyClient":
         notifyClient(methodCall.arguments.toString());
         break;
-      case "invokeProtocol":
+      case "startProtocol":
         return _performProtocolCommand();
       case "getNoteAudioPath":
         currentNote.audioFile = methodCall.arguments;
@@ -128,9 +129,11 @@ class ExperimentController extends GetxController {
       case "makeAStepNote":
         return _performMakeAStepNote();
       case "jump":
-        return _performJump(methodCall.arguments as int);
+        return _performJump(extractJumpValue(methodCall.arguments as String));
       case "next":
         return _performNextStep();
+      case "help":
+         return _performHelp();
       case "previous":
         return _performPreviousStep();
       case "repeat":
@@ -247,18 +250,20 @@ class ExperimentController extends GetxController {
     if (slotValue == null) {
       return "I can't recognize this number.";
     } else {
-      if (slotValue > protocols.length) {
+      if (slotValue > protocols.length || slotValue - 1 < 0) {
         return "I can't find a step with this number";
+      } else if (selectedStep < 0) {
+        return "You did not start the protocol yet.";
       }
       selectedStep = slotValue - 1;
-      print(selectedStep);
-      print(slotValue);
+      print("Selected step: " + selectedStep.toString());
+      print("Slot value: " + slotValue.toString());
       update();
       return protocols[selectedStep].description.toString();
     }
   }
 
-  // This is for the invokeProtocol intent (so basically starting the experiment)
+  // This is for the startProtocol intent (so basically starting the experiment)
   Future<String> _performProtocolCommand() async {
     saveableQueryExecuted(true);
     selectedStep = 0;
@@ -273,6 +278,9 @@ class ExperimentController extends GetxController {
 
   /*======= NAVIGATE TO NEXT STEP IN PROTOCOL =============*/
   Future<String> _performNextStep() async {
+    if (selectedStep < 0) {
+      return "You did not start the protocol yet.";
+    }
     saveableQueryExecuted(true);
     selectedStep++;
     update();
@@ -286,9 +294,12 @@ class ExperimentController extends GetxController {
 
   /*======= NAVIGATE TO PREVIOUS STEP IN PROTOCOL =============*/
   Future<String> _performPreviousStep() async {
+    if (selectedStep < 0) {
+      return "You did not start the protocol yet.";
+    }
     saveableQueryExecuted(true);
     var returnVal = "";
-    if (selectedStep <= 0) {
+    if (selectedStep == 0) {
       returnVal = "There are no steps before this one.";
     } else {
       selectedStep--;
@@ -300,7 +311,20 @@ class ExperimentController extends GetxController {
 
   /*======= REPEAT STEP IN PROTOCOL =============*/
   Future<String> _performRepeatStep() async {
+    if (selectedStep < 0) {
+      return "You did not start the protocol yet.";
+    }
     return protocols[selectedStep].description.toString();
+  }
+
+  /*======= HELP COMMAND =============*/
+  Future<String> _performHelp() async {
+    return "I can help you in a lot of ways.. First you have to start your experiment by saying Start Protocol"
+        "Navigate your protocol with the commands Next Previous and Repeat..."
+    "You can also jump to a step by saying Jump to.. followed by the step you want to navigate to"
+        " Make notes by saying Make a note... or Make a note on a certain step by saying"
+        "Make a step note.. You can always check the help section, which is on the top right of this screen."
+        "I hope you have a wonderful experiment!";
   }
 
   /* Append the current note into list of notes */
@@ -381,4 +405,15 @@ class ExperimentController extends GetxController {
     }
     update();
   }
+}
+
+// TAKES THE JSON AND FINDS AND CONVERTS THE STEP NR TO AN INT //
+
+int? extractJumpValue(argument) {
+  final body = json.decode(argument);
+  print( "the value is: " + body['entities'][0]['resolution']['value'].toString());
+  var stepNrString = body['entities'][0]['resolution']['value'].toString();
+  var stepNr = int.parse(stepNrString);
+
+    return stepNr;
 }

@@ -76,6 +76,7 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
     private var intentRecognizer: IntentRecognizer? = null
     private var wakewordRecognizer: KeywordRecognizer? = null
     private var speechConfig: SpeechConfig? = null
+    private var speechConfigNLU: SpeechConfig? = null
     private var audioConfiguration: AudioConfig? = null
     private var wakewordModel: KeywordRecognitionModel? = null
 
@@ -161,6 +162,7 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
         /*============ MAIN INITILIAZATION ===============*/
         Log.i(logTag,"Configuring Azure Subcription..")
         speechConfig = SpeechConfig.fromSubscription("8a490f415de745bd86b0ba8edb8b1e6e", "westeurope")
+        speechConfigNLU = SpeechConfig.fromSubscription("580ca395d1d84ed09b6a2ea92b942bf3", "westeurope")
         Log.i(logTag,"Configuring Audio Configuration..")
         audioConfiguration = AudioConfig.fromDefaultMicrophoneInput()
         Log.i(logTag,"Loading Assets..")
@@ -184,7 +186,7 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
             }
         Log.i(logTag,"Copying Wakeword Table to Cache Dir..")
         wakewordModel = KeywordRecognitionModel.fromFile(copyAssetToCacheAndGetFilePath("keyword.table")!!.path)
-        Log.i(logTag,"Initializing the wWakeword Recognizer..")
+        Log.i(logTag,"Initializing the Wakeword Recognizer..")
         wakewordRecognizer = KeywordRecognizer(audioConfiguration)
         Log.i(logTag,"Attaching Recognition Event Listener to Wakeword Recognizer..")
 
@@ -193,19 +195,20 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
 
 
         Log.i(logTag,"Initializing Intent Recognizer..")
-        intentRecognizer = IntentRecognizer(speechConfig, audioConfiguration)
+        intentRecognizer = IntentRecognizer(speechConfigNLU, audioConfiguration)
         Log.i(logTag,"Attaching Recognition Event Listener to Intent Recognizer..")
         intentRecognizer!!.recognized.addEventListener { s, e -> handleIntentRecognized(s, e) }
-       intentRecognizer!!.addIntent("Begin protocol", "invokeProtocol")
-          intentRecognizer!!.addIntent("Make a note","makeANote")
-          intentRecognizer!!.addIntent("Make a step note", "makeAStepNote")
-          intentRecognizer!!.addIntent("Start Protocol",  "invokeProtocol")
-          intentRecognizer!!.addIntent("Next",  "next")
-          intentRecognizer!!.addIntent("Previous",  "previous")
-          intentRecognizer!!.addIntent("Jump", "jump")
+        val intentModel = LanguageUnderstandingModel.fromAppId("e76c5d71-abeb-4968-ac13-f92471a2a127")
+          intentRecognizer!!.addIntent(intentModel,"makeANote","makeANote")
+          intentRecognizer!!.addIntent(intentModel,"makeAStepNote", "makeAStepNote")
+          intentRecognizer!!.addIntent(intentModel,"startProtocol",  "startProtocol")
+          intentRecognizer!!.addIntent(intentModel,"next",  "next")
+          intentRecognizer!!.addIntent(intentModel,"previous",  "previous")
+          intentRecognizer!!.addIntent(intentModel,"jump", "jump")
+          intentRecognizer!!.addIntent(intentModel, "repeat", "repeat")
+          intentRecognizer!!.addIntent(intentModel, "help", "help")
         Log.i(logTag,"Loading Language Understanding Model...")
-//        val intentModel = LanguageUnderstandingModel.fromAppId("e76c5d71-abeb-4968-ac13-f92471a2a127")
-//        intentRecognizer!!.addAllIntents(intentModel)
+
         Log.i(logTag,"Rebasing Intents..")
         Log.i(logTag, "Loading Voice Recorder..")
 
@@ -415,15 +418,16 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
     /*==================== INTENT RECOGNITION ===============================*/
     fun handleIntentRecognized(sender: Any, e: IntentRecognitionEventArgs) {
         val result: IntentRecognitionResult = e.result
+        var jsonResult = e.result.getProperties().getProperty(PropertyId.LanguageUnderstandingServiceResponse_JsonResult);
         Log.i(logTag, "Intent Recognition received: ${e.result.intentId}")
         this@MainActivity.runOnUiThread(java.lang.Runnable {
             if (result.intentId!! == "makeANote") {
                 Log.i(logTag,"[INTENT] Make a Note")
                 noteState.makingNote.postValue(true)
                 speakText("What is your note?")
-            } else if (result.intentId!! == "invokeProtocol") {
+            } else if (result.intentId!! == "startProtocol") {
                 Log.i(logTag, "[DEBUG] Invoking Protocol through activityChannel:")
-                activityChannel.invokeMethod("invokeProtocol", null, object : MethodChannel.Result {
+                activityChannel.invokeMethod("startProtocol", null, object : MethodChannel.Result {
 
                     override fun success(o: Any?) {
                         if (o is String) {
@@ -524,9 +528,27 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
                         Log.i(logTag, "[Channel Callback] Function isn't implemented")
                     }
                 })
+            } else if (result.intentId!! == "help") {
+                activityChannel.invokeMethod("help", null, object : MethodChannel.Result {
+                    override fun success(o: Any?) {
+                        if (o is String) {
+                            speakText(o)
+                        } else {
+                            Log.i(logTag, "[Channel Callback] Return value wasn't a string. ")
+                        }
+                    }
+
+                    override fun error(s: String, s1: String?, o2: Any?) {
+                        Log.i(logTag, "[Channel Callback ERROR] " + s)
+                    }
+
+                    override fun notImplemented() {
+                        Log.i(logTag, "[Channel Callback] Function isn't implemented")
+                    }
+                })
             } else if (result.intentId!! == "jump") {
                 //@TODO: Hardcoded jump values due to no slots in NLU
-                activityChannel.invokeMethod("jump", 0, object : MethodChannel.Result {
+                activityChannel.invokeMethod("jump", jsonResult, object : MethodChannel.Result {
                     override fun success(o: Any?) {
                         if (o is String) {
                             speakText(o)

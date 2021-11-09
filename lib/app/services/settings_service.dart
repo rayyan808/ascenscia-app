@@ -16,17 +16,20 @@ class SettingsService extends GetxService {
           userID: 0, username: "", email: "", firstName: "", lastName: ""));
 
   late SettingsModel currentSettings = new SettingsModel(
-      surveyVirgin: true, accessToken: "empty", rootURL: "empty");
+      surveyVirgin: true, elementaUsername: "empty", accessToken: "empty", rootURL: "empty");
 
   SettingsModel loadSettings() {
     this.currentSettings.accessToken =
         box.read('accessToken') != null ? box.read('accessToken') : "empty";
-
+    this.currentSettings.elementaUsername =
+        box.read('elementaUsername') != null ? box.read('elementaUsername') : "empty";
     this.currentSettings.rootURL =
         box.read('rootURL') != null ? box.read('rootURL') : "empty";
     this.currentSettings.surveyVirgin = box.read('surveyVirgin') ?? true;
 
     print("Loaded: " +
+        this.currentSettings.elementaUsername +
+        "| " +
         this.currentSettings.accessToken +
         "| " +
         this.currentSettings.surveyVirgin.toString() +
@@ -35,16 +38,24 @@ class SettingsService extends GetxService {
     return this.currentSettings;
   }
 
+  void makeAdmin() {
+    this.currentSettings.admin = true;
+  }
+
   Future<void> saveSettings() async {
     print("Saving: " +
         this.currentSettings.accessToken +
         "| " +
         this.currentSettings.surveyVirgin.toString() +
         " | " +
-        this.currentSettings.rootURL);
+        this.currentSettings.rootURL +
+        " | " +
+        this.currentSettings.admin.toString());
     print("Writing file..");
     box.write('accessToken', this.currentSettings.accessToken);
+    box.write('elementaUsername', this.currentSettings.elementaUsername);
     box.write('rootURL', this.currentSettings.rootURL);
     box.write('surveyVirgin', this.currentSettings.surveyVirgin);
+    box.write('admin', this.currentSettings.admin);
   }
 }

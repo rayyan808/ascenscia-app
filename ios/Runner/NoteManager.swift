@@ -200,8 +200,8 @@ class NoteManager : NSObject, AVAudioRecorderDelegate {
 
     //                    static var lowPassResults: Double = 0.0
                         lowPassResults = ALPHA * peakPowerForChannel + (1.0 - ALPHA) * lowPassResults
-
-                    if(lowPassResults > 0.1){
+                    print("lowPassResult: " + lowPassResults.description)
+                    if(lowPassResults > 0.05){
                             print("Mic activity detected")
                             //Do what you wanted to do here
                             //if blow is detected update silence value as zero
@@ -210,7 +210,7 @@ class NoteManager : NSObject, AVAudioRecorderDelegate {
                         else
                         {
                             silenceWindow += 0.1
-                            if silenceWindow > 2.5 {
+                            if silenceWindow > 2 {
                                 silenceWindow = 0.0
                                 print("Silence detected. Stop Recording..");
                                 //Stop Audio recording
