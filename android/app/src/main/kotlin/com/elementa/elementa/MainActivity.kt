@@ -132,7 +132,15 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
             } else if (call.method == "TTS") {
                 val transcript = call.arguments
                 speakText(transcript.toString())
-            } else {
+            }
+            else if(call.method == "activateBluetooth") {
+                //@TODO: Link this with UI
+                if(noteManager?.activateBluetoothSco() == true){
+                    result.success("bluetooth_connected")
+                } else {
+                    result.error("CONNECTION", "Could not establish BT connection", null)
+                }
+            }else {
                 result.notImplemented()
             }
         }
@@ -356,7 +364,7 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
     private fun synthesisCompletedEventHandler(sender: Any, results: SpeechSynthesisEventArgs) {
         Log.i(logTag,"TTS Finished speaking: $currentSpeech.")
         lastSpoken = currentSpeech
-        synthesizer.close()
+        synthesizer?.close()
         //synthesizer?.StopSpeakingAsync()
         when {
 
@@ -393,6 +401,16 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
             }
         }
 
+    }
+
+    override fun onResume() {
+        super.onResume()
+        noteManager?.onResume(this.context)
+    }
+
+    override fun onPause() {
+        super.onPause()
+        noteManager?.onPause(this.context)
     }
     /*==================== INTENT RECOGNITION ===============================*/
     fun handleIntentRecognized(sender: Any, e: IntentRecognitionEventArgs) {
