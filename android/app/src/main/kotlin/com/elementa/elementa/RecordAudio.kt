@@ -4,6 +4,11 @@ package com.elementa.elementa
 import android.media.AudioFormat
 import android.media.AudioRecord
 import android.media.MediaRecorder
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.media.AudioManager;
 import android.os.Environment
 import android.util.Log
 import com.konovalov.vad.*;
@@ -13,8 +18,8 @@ import java.nio.ByteOrder
 
 /**
  *@author :
- *@date : 2020/1/17
- *@description :Audio only class
+ *@date :
+ *@description :
  */
 class RecordAudio(){
     //1. Set recording related parameters, audio acquisition source, sampling rate, channel and data format
@@ -24,10 +29,10 @@ class RecordAudio(){
     //5. Create files to save PCM files
     //6. Close recording and release related resources after recording
     //7. Convert pcm file to WAV file
-
+    private val logTag = javaClass.simpleName
     companion object{
         private const val TAG:String = "RecordAudio"
-        private const val AudioSource = MediaRecorder.AudioSource.MIC//Student source
+        private const val AudioSource = MediaRecorder.AudioSource.DEFAULT//Student source
         private const val sampleRate = 48000//sampling rate
         private const val Channel = AudioFormat.CHANNEL_IN_MONO//Mono channel
         private const val EncodingType = AudioFormat.ENCODING_PCM_16BIT//data format
@@ -39,14 +44,74 @@ class RecordAudio(){
             RecordAudio()
         }
     }
+    /*============================== BLUETOOTH OBJECT ===================================*/
+    private val bluetoothStateReceiver: BroadcastReceiver = object : BroadcastReceiver() {
+        private var bluetoothState = BluetoothState.UNAVAILABLE
+        override fun onReceive(context: Context, intent: Intent) {
+            val state = intent.getIntExtra(AudioManager.EXTRA_SCO_AUDIO_STATE, -1)
+            when (state) {
+                AudioManager.SCO_AUDIO_STATE_CONNECTED -> {
+                    Log.i(logTag, "Bluetooth HFP Headset is connected")
+                    handleBluetoothStateChange(BluetoothState.AVAILABLE)
+                }
+                AudioManager.SCO_AUDIO_STATE_CONNECTING -> {
+                    Log.i(logTag, "Bluetooth HFP Headset is connecting")
+                    handleBluetoothStateChange(BluetoothState.UNAVAILABLE)
+                }
+                AudioManager.SCO_AUDIO_STATE_DISCONNECTED -> {
+                    Log.i(logTag, "Bluetooth HFP Headset is disconnected")
+                    handleBluetoothStateChange(BluetoothState.UNAVAILABLE)
+                }
+                AudioManager.SCO_AUDIO_STATE_ERROR -> {
+                    Log.i(logTag, "Bluetooth HFP Headset is in error state")
+                    handleBluetoothStateChange(BluetoothState.UNAVAILABLE)
+                }
+            }
+        }
+
+        private fun handleBluetoothStateChange(state: BluetoothState) {
+            if (bluetoothState == state) {
+                return
+            }
+            bluetoothState = state
+            bluetoothStateChanged(state)
+        }
+    }
+    /*=========================================== BLUETOOTH MANAGEMENT ===========================================*/
+    public fun onResume(ctx: Context) {
+        ctx.registerReceiver(bluetoothStateReceiver, IntentFilter(
+                AudioManager.ACTION_SCO_AUDIO_STATE_UPDATED))
+    }
+    public fun onPause(ctx: Context) {
+        ctx.unregisterReceiver(bluetoothStateReceiver)
+    }
+    public fun activateBluetoothSco(): Boolean {
+        if (!audioManager!!.isBluetoothScoAvailableOffCall) {
+            Log.e(logTag, "SCO not available, recording isn't possible via BT")
+            return false
+        }
+        if (!audioManager!!.isBluetoothScoOn) {
+            Log.i(logTag, "SCO not available, recording isn't possible via BT")
+            audioManager!!.startBluetoothSco()
+            return true
+        }
+        return false
+    }
+
+    private fun bluetoothStateChanged(state: BluetoothState) {
+        Log.i(logTag, "Bluetooth state changed to:$state")
+        if (BluetoothState.UNAVAILABLE == state && isRecord) {
+            throw Error("Recording ended abruptly: Bluetooth State changed during recording.")
+            stop()
+        }
+    }
     private var vad : Vad? = null;
     private var bufferSizeInByte:Int = 0//Minimum recording buffer
     private var audioRecorder:AudioRecord? = null//Recording object
+    private val audioManager: AudioManager? = null //Microphone manager
     private var isRecord = false
     private fun initRecorder() {//Initializing the audioRecord object
-
         bufferSizeInByte = AudioRecord.getMinBufferSize(sampleRate, Channel, EncodingType)
-       // bufferSizeInByte = 512 //@TODO: hard-coded
         audioRecorder = AudioRecord(AudioSource, sampleRate, Channel,
             EncodingType, bufferSizeInByte)
     }
@@ -62,7 +127,7 @@ class RecordAudio(){
             .setVoiceDurationMillis(500)
             .build()
         vad = Vad(config)
-        if (isRecord) {
+        if(isRecord) {
             return -1
         } else{
 
