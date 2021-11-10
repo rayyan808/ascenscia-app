@@ -14,9 +14,9 @@ class SplashController extends GetxController {
     //@TODO: Load All ELN Assets here so there isn't lag post-splash
     await Future.delayed(Duration(seconds: 8));
     SettingsModel currentSettings = settingsService.loadSettings();
-    if (currentSettings.surveyVirgin) {
-      print("User is a survey virgin. Displaying Survey..");
-      Get.offAllNamed(Routes.SURVEY);
+    if (currentSettings.surveyVirgin){
+      print("User agreed and did the survey");
+      Get.offAllNamed(Routes.AGREEMENT);
     } else {
       print("User is not a survey virgin. Going straight to Elementa log in");
       Get.offAllNamed(Routes.ELEMENTALOGIN);

@@ -1,3 +1,5 @@
+import 'package:elementa/app/modules/agreement/bindings/agreement_binding.dart';
+import 'package:elementa/app/modules/agreement/views/agreement_view.dart';
 import 'package:elementa/app/modules/elementalogin/bindings/elementa_login_binding.dart';
 import 'package:elementa/app/modules/elementalogin/views/elementa_login_view.dart';
 import 'package:elementa/app/modules/survey/bindings/survey_binding.dart';
@@ -25,6 +27,11 @@ class AppPages {
   static const INITIAL = Routes.SPLASH;
 
   static final routes = [
+    GetPage(
+      name: Routes.AGREEMENT,
+      page: () => AgreementView(),
+      binding: AgreementBinding(),
+    ),
     GetPage(
       name: Routes.HOME,
       page: () => HomeView(),
