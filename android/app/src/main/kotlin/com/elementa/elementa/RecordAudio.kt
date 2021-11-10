@@ -1,17 +1,22 @@
 package com.elementa.elementa
 
 
+import android.bluetooth.BluetoothAdapter
+import android.bluetooth.BluetoothDevice
+import android.bluetooth.BluetoothHeadset
+import android.bluetooth.BluetoothProfile
+import android.companion.AssociationRequest
+import android.companion.BluetoothDeviceFilter
+import android.companion.CompanionDeviceManager
+import android.content.*
 import android.media.AudioFormat
 import android.media.AudioRecord
 import android.media.MediaRecorder
-import android.content.BroadcastReceiver
-import android.content.Context
 import android.content.Context.AUDIO_SERVICE
-import android.content.Intent
-import android.content.IntentFilter
 import android.media.AudioManager
 import android.os.Environment
 import android.util.Log
+import androidx.core.app.ActivityCompat.startIntentSenderForResult
 import com.konovalov.vad.*
 import java.io.*
 import java.nio.ByteBuffer
@@ -21,6 +26,7 @@ import java.nio.ByteOrder
 
 class RecordAudio {
     private val logTag = javaClass.simpleName
+    private lateinit var context : Context
     companion object{
         private const val AudioSource = MediaRecorder.AudioSource.DEFAULT//Student source
         private const val sampleRate = 48000//sampling rate
@@ -36,22 +42,80 @@ class RecordAudio {
     }
     /*============================== LIFE CYCLE MANAGEMENT =============================*/
     fun onCreate(ctx: Context){
+        context = ctx;
         audioManager = ctx.getSystemService(AUDIO_SERVICE) as AudioManager?
+        //Establish connection to the proxy.
+        bluetoothAdapter?.getProfileProxy(ctx, profileListener, BluetoothProfile.HEADSET)
     }
     fun onResume(ctx: Context) {
-        ctx.registerReceiver(bluetoothStateReceiver, IntentFilter(
-                AudioManager.ACTION_SCO_AUDIO_STATE_UPDATED))
+        //ctx.registerReceiver(bluetoothStateReceiver, IntentFilter(
+                //AudioManager.ACTION_SCO_AUDIO_STATE_UPDATED))
     }
     fun onPause(ctx: Context) {
-        ctx.unregisterReceiver(bluetoothStateReceiver)
+        //ctx.unregisterReceiver(bluetoothStateReceiver)
+    }
+    fun onStop(){
+        bluetoothAdapter?.closeProfileProxy(BluetoothProfile.HEADSET, bluetoothHeadset)
     }
     /*============================== BLUETOOTH OBJECT ===================================*/
-    private val bluetoothStateReceiver: BroadcastReceiver = object : BroadcastReceiver() {
+    var bluetoothHeadset: BluetoothHeadset? = null
+
+    // Get the default adapter
+    private val bluetoothAdapter: BluetoothAdapter? = BluetoothAdapter.getDefaultAdapter()
+    var currentDevice: BluetoothDevice? = null
+    private val profileListener = object : BluetoothProfile.ServiceListener {
+        private var bluetoothState = BluetoothState.DISCONNECTED
+        override fun onServiceConnected(profile: Int, proxy: BluetoothProfile) {
+            if (profile == BluetoothProfile.HEADSET) {
+                bluetoothHeadset = proxy as BluetoothHeadset
+                if(bluetoothHeadset != null) { //Get the first headset, since only 1 headset at a time can be connected anyway
+                        Log.i(logTag, "BT Device list: \n")
+                        bluetoothHeadset!!.connectedDevices.onEach { bt -> Log.i(logTag, bt.name)  }
+                        currentDevice = bluetoothHeadset!!.connectedDevices[0]
+                        Log.i(logTag, "CONNECTED TO: Bluetooth HFP Headset = [${currentDevice!!.name}] | Audio State = [${bluetoothHeadset!!.isAudioConnected(currentDevice)}] is connected")
+                        //context.unregisterReceiver(profileListener);
+                        // audioManager?.mode = AudioManager.MODE_IN_COMMUNICATION
+                        //Log.i(logTag, "Assigning audio mode to: ${audioManager?.mode}")
+                        handleBluetoothStateChange(BluetoothState.CONNECTED)
+                } else {
+                    Log.e(logTag, "ERROR during onServiceConnected: BluetoothHeadset was null.")
+                }
+            } else {
+                Log.i(logTag, "Service connected but it was not BT. Profile [$profile] \n")
+                Log.i(logTag, "Device list: \n")
+                proxy.connectedDevices.onEach { bt -> Log.i(logTag, bt.name)  }
+            }
+        }
+
+        override fun onServiceDisconnected(profile: Int) {
+            if (profile == BluetoothProfile.HEADSET) {
+                bluetoothHeadset = null
+                Log.i(logTag, "Bluetooth HFP Headset is disconnected")
+                //audioManager?.mode = AudioManager.ROUTE_BLUETOOTH_A2DP
+                //Log.i(logTag, "Assigning audio mode to: ${audioManager?.mode}")
+                handleBluetoothStateChange(BluetoothState.DISCONNECTED)
+            }
+        }
+        private fun handleBluetoothStateChange(state: BluetoothState) {
+            Log.i(logTag, "posting value: $state")
+            bluetoothStateObject.bluetoothStatus.postValue(state.toString())
+            if (bluetoothState == state) {
+                return
+            }
+            bluetoothState = state
+            bluetoothStateChanged(state)
+        }
+    }
+
+    /*private val bluetoothStateReceiver: BroadcastReceiver = object : BroadcastReceiver() {
         private var bluetoothState = BluetoothState.DISCONNECTED
         override fun onReceive(context: Context, intent: Intent) {
             when (intent.getIntExtra(AudioManager.EXTRA_SCO_AUDIO_STATE, -1)) {
                 AudioManager.SCO_AUDIO_STATE_CONNECTED -> {
                     Log.i(logTag, "Bluetooth HFP Headset is connected")
+                    context.unregisterReceiver(this);
+                    audioManager?.mode = AudioManager.MODE_IN_COMMUNICATION
+                    Log.i(logTag, "Assigning audio mode to: ${audioManager?.mode}")
                     handleBluetoothStateChange(BluetoothState.CONNECTED)
                 }
                 AudioManager.SCO_AUDIO_STATE_CONNECTING -> {
@@ -60,6 +124,8 @@ class RecordAudio {
                 }
                 AudioManager.SCO_AUDIO_STATE_DISCONNECTED -> {
                     Log.i(logTag, "Bluetooth HFP Headset is disconnected")
+                    audioManager?.mode = AudioManager.ROUTE_BLUETOOTH_A2DP
+                    Log.i(logTag, "Assigning audio mode to: ${audioManager?.mode}")
                     handleBluetoothStateChange(BluetoothState.DISCONNECTED)
                 }
                 AudioManager.SCO_AUDIO_STATE_ERROR -> {
@@ -78,7 +144,7 @@ class RecordAudio {
             bluetoothState = state
             bluetoothStateChanged(state)
         }
-    }
+    }*/
     /*=========================================== BLUETOOTH MANAGEMENT ===========================================*/
 
     /* Check if Platform supports SCO connection and establish if that's the case */
@@ -89,6 +155,7 @@ class RecordAudio {
              "UNSUPPORTED"
         }  else
         return if (audioManager!!.isBluetoothScoOn) {
+            Log.i(logTag, "Device is already connected.")
             audioManager!!.startBluetoothSco()
             "CONNECTING"
         } else {
