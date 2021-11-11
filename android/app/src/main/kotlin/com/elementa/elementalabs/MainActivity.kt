@@ -1,38 +1,27 @@
-package com.elementa.elementa
+package com.elementa.elementalabs
 
 
 import android.Manifest
 import android.media.*
 import android.net.Uri
 import android.os.Bundle
-import android.os.Handler
 import android.os.HandlerThread
-import android.os.Looper
 import android.util.Log
 import androidx.annotation.NonNull
 import androidx.lifecycle.Observer
 import com.google.android.exoplayer2.MediaItem
-import com.google.android.exoplayer2.MediaItem.fromUri
 import com.google.android.exoplayer2.PlaybackException
 import com.google.android.exoplayer2.Player
 import com.google.android.exoplayer2.SimpleExoPlayer
-import com.google.android.exoplayer2.source.MediaSource
-import com.google.android.exoplayer2.source.ProgressiveMediaSource
-import com.google.android.exoplayer2.upstream.DefaultDataSourceFactory
-import com.konovalov.vad.VadListener
 import com.microsoft.cognitiveservices.speech.*
 import com.microsoft.cognitiveservices.speech.audio.AudioConfig
 import com.microsoft.cognitiveservices.speech.intent.IntentRecognitionEventArgs
 import com.microsoft.cognitiveservices.speech.intent.IntentRecognitionResult
 import com.microsoft.cognitiveservices.speech.intent.IntentRecognizer
 import com.microsoft.cognitiveservices.speech.intent.LanguageUnderstandingModel
-import com.microsoft.cognitiveservices.speech.util.EventHandler
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
-import io.flutter.plugin.common.BasicMessageChannel
-import io.flutter.plugin.common.BinaryCodec
 import io.flutter.plugin.common.MethodChannel
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import pub.devrel.easypermissions.EasyPermissions
@@ -40,10 +29,8 @@ import pub.devrel.easypermissions.PermissionRequest
 import java.io.File
 import java.io.FileOutputStream
 import java.io.InputStream
-import java.nio.ByteBuffer
 import kotlinx.coroutines.*
 
-import com.konovalov.vad.VadConfig
 import java.util.concurrent.Future
 import com.microsoft.cognitiveservices.speech.CancellationReason
 

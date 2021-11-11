@@ -39,7 +39,7 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId "com.elementa.elementa"
+        applicationId "com.elementa.elementalabs"
         minSdkVersion 27
         targetSdkVersion 30
         versionCode flutterVersionCode.toInteger()

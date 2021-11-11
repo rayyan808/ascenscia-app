@@ -1,4 +1,4 @@
-package com.elementa.elementa
+package com.elementa.elementalabs
 
 
 import android.bluetooth.BluetoothAdapter

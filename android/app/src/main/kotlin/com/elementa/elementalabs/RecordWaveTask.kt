@@ -22,22 +22,13 @@
  * Many thanks to Craig Stuart Sapp for his invaluable WAV specification:
  * http://soundfile.sapp.org/doc/WaveFormat/
  */
-package com.elementa.elementa
+package com.elementa.elementalabs
 
-import android.Manifest
 import android.content.Context
-import android.content.pm.PackageManager
 import android.media.AudioFormat
 import android.media.AudioRecord
-import android.media.MediaRecorder
-import android.os.AsyncTask
-import android.os.Bundle
 import android.os.SystemClock
-import androidx.core.app.ActivityCompat
-import androidx.core.content.ContextCompat
 import android.util.Log
-import android.view.View
-import android.widget.Toast
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
@@ -45,7 +36,7 @@ import java.io.OutputStream
 import java.io.RandomAccessFile
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
-import java.util.Locale
+
 public class RecordWaveTask {
     private val logTag = javaClass.simpleName
     private val SAMPLE_RATE = 44100 // Hz

@@ -1,4 +1,4 @@
-package com.elementa.elementa
+package com.elementa.elementalabs
 
 import android.media.AudioFormat
 import android.media.AudioRecord
