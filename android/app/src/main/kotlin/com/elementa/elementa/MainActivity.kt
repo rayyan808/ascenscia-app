@@ -571,6 +571,7 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
                 })
 
             } else if (result.intentId!! == "setTimer") {
+                speakText("starting timer")
                 //@TODO: Hardcoded jump values due to no slots in NLU
                 activityChannel.invokeMethod("setTimer", jsonResult, object : MethodChannel.Result {
                     override fun success(o: Any?) {
