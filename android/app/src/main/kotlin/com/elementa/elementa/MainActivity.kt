@@ -206,6 +206,7 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
           intentRecognizer!!.addIntent(intentModel,"previous",  "previous")
           intentRecognizer!!.addIntent(intentModel,"jump", "jump")
           intentRecognizer!!.addIntent(intentModel, "repeat", "repeat")
+          intentRecognizer!!.addIntent(intentModel, "setTimer", "setTimer")
           intentRecognizer!!.addIntent(intentModel, "help", "help")
         Log.i(logTag,"Loading Language Understanding Model...")
 
@@ -552,6 +553,26 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
             } else if (result.intentId!! == "jump") {
                 //@TODO: Hardcoded jump values due to no slots in NLU
                 activityChannel.invokeMethod("jump", jsonResult, object : MethodChannel.Result {
+                    override fun success(o: Any?) {
+                        if (o is String) {
+                            speakText(o)
+                        } else {
+                            Log.i(logTag, "[Channel Callback] Return value wasn't a string. ")
+                        }
+                    }
+
+                    override fun error(s: String, s1: String?, o2: Any?) {
+                        Log.i(logTag, "[Channel Callback ERROR] " + s + " s1: " + s1 + "o2: " + o2)
+                    }
+
+                    override fun notImplemented() {
+                        Log.i(logTag, "[Channel Callback] Function isn't implemented")
+                    }
+                })
+
+            } else if (result.intentId!! == "setTimer") {
+                //@TODO: Hardcoded jump values due to no slots in NLU
+                activityChannel.invokeMethod("setTimer", jsonResult, object : MethodChannel.Result {
                     override fun success(o: Any?) {
                         if (o is String) {
                             speakText(o)

@@ -138,6 +138,8 @@ class ExperimentController extends GetxController {
         return _performPreviousStep();
       case "repeat":
         return _performRepeatStep();
+      case "setTimer":
+        return _performSetTimer(extractJumpValue(methodCall.arguments as String));
       case "fallback":
         return "Nothing";
       default:
@@ -262,6 +264,24 @@ class ExperimentController extends GetxController {
       return protocols[selectedStep].description.toString();
     }
   }
+
+  /*================ PERFORM SET TIMER  ===================*/
+  Future<String> _performSetTimer(int? slotValue) async {
+    if (slotValue == null) {
+      return "I can't recognize this number.";
+    } else {
+      var alarm = await countDown(slotValue);
+     return alarm;
+    }
+  }
+
+  Future<String> countDown(int timerSeconds) {
+    // Imagine that this function is more complex and slow.
+    return Future.delayed(
+         Duration(minutes: timerSeconds)
+        , () => 'Your timer has finished');
+  }
+
 
   // This is for the startProtocol intent (so basically starting the experiment)
   Future<String> _performProtocolCommand() async {
