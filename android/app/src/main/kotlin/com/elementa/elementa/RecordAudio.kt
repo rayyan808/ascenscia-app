@@ -73,7 +73,12 @@ class RecordAudio {
                         bluetoothHeadset!!.connectedDevices.onEach { bt -> Log.i(logTag, bt.name)  }
                         currentDevice = bluetoothHeadset!!.connectedDevices[0]
                         Log.i(logTag, "CONNECTED TO: Bluetooth HFP Headset = [${currentDevice!!.name}] | Audio State = [${bluetoothHeadset!!.isAudioConnected(currentDevice)}] is connected")
-                        //context.unregisterReceiver(profileListener);
+                        var bond = currentDevice!!.createBond()
+                        Log.i(logTag, "Creating bond state: $bond")
+                                bluetoothHeadset!!.startVoiceRecognition(currentDevice)
+
+                        Log.i(logTag, "Bond state: ${currentDevice!!.bondState}");
+                    //context.unregisterReceiver(profileListener);
                         // audioManager?.mode = AudioManager.MODE_IN_COMMUNICATION
                         //Log.i(logTag, "Assigning audio mode to: ${audioManager?.mode}")
                         handleBluetoothStateChange(BluetoothState.CONNECTED)
