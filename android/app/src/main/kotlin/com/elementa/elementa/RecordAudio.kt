@@ -68,7 +68,7 @@ class RecordAudio {
         override fun onServiceConnected(profile: Int, proxy: BluetoothProfile) {
             if (profile == BluetoothProfile.HEADSET) {
                 bluetoothHeadset = proxy as BluetoothHeadset
-                if(bluetoothHeadset != null) { //Get the first headset, since only 1 headset at a time can be connected anyway
+                if(bluetoothHeadset != null && bluetoothHeadset!!.connectedDevices.size != 0) { //Get the first headset, since only 1 headset at a time can be connected anyway
                         Log.i(logTag, "BT Device list: \n")
                         bluetoothHeadset!!.connectedDevices.onEach { bt -> Log.i(logTag, bt.name)  }
                         currentDevice = bluetoothHeadset!!.connectedDevices[0]
