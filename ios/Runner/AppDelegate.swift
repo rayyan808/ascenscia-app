@@ -90,14 +90,14 @@ private func loadElementaAssets() throws -> Void {
         intentRecognizer = try SPXIntentRecognizer(speechConfiguration: speechConfig!, audioConfiguration: audioConfiguration!);
         let intentModel = SPXLanguageUnderstandingModel.init(appId: "e76c5d71-abeb-4968-ac13-f92471a2a127");
         intentRecognizer!.addAllIntents(from: intentModel!)
-        intentRecognizer!.addIntent("startProtocol", mappingToId: "startProtocol");
+        /*intentRecognizer!.addIntent("startProtocol", mappingToId: "startProtocol");
         intentRecognizer!.addIntent(fromPhrase: "Make a note", mappingToId: "makeANote");
         intentRecognizer!.addIntent(fromPhrase: "Make a step note", mappingToId: "makeAStepNote");
         //intentRecognizer!.addIntent(fromPhrase: "Start Protocol", mappingToId: "invokeProtocol");
         intentRecognizer!.addIntent(fromPhrase: "Next", mappingToId: "next");
         intentRecognizer!.addIntent(fromPhrase: "Previous", mappingToId: "previous");
         intentRecognizer!.addIntent(fromPhrase: "Jump", mappingToId: "jump");
-        intentRecognizer!.addIntent(fromPhrase: "Repeat", mappingToId: "repeat");
+        intentRecognizer!.addIntent(fromPhrase: "Repeat", mappingToId: "repeat");*/
         } catch let error {
             throw RuntimeError("Error during Intent Recognizer setup: " + error.localizedDescription)
         }
