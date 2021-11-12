@@ -15,7 +15,7 @@ class SplashController extends GetxController {
     await Future.delayed(Duration(seconds: 8));
     SettingsModel currentSettings = settingsService.loadSettings();
     if (currentSettings.surveyVirgin){
-      print("User agreed and did the survey");
+      print("User needs to agree and do the survey");
       Get.offAllNamed(Routes.AGREEMENT);
     } else {
       print("User is not a survey virgin. Going straight to Elementa log in");
