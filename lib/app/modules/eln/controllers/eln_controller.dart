@@ -42,6 +42,7 @@ class ElnController extends GetxController {
         Get.offAndToNamed(Routes.HOME);
       }
     } else {
+      AppConfig.rootUrl = currentSettings.rootURL;
       print("ELN-Controller: " +
           currentSettings.accessToken +
           " | " +
