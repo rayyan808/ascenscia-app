@@ -47,6 +47,7 @@ private const val EXOPLAYER_CHANNEL = "elementa.api/exoplayer"
 private const val BLUETOOTH_CHANNEL = "elementa.api/bluetooth"
 
 class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Player.Listener, VoiceRecorder.Listener {
+    protected var mWakeLock: PowerManager.WakeLock? = null
     /*================== FLUTTER API CHANNELS =====================*/
      lateinit var activityChannel: MethodChannel
      lateinit var bluetoothChannel : MethodChannel
@@ -143,9 +144,21 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
             }
         }
     }
-
+    override fun onDestroy() {
+        super.onDestroy()
+        //@TODO: When is activity destroyed?
+        this.mWakeLock.release()
+        this.wifiLock.release()
+    }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val pm : PowerManager = getSystemService(Context.POWER_SERVICE) as PowerManager;
+        this.mWakeLock = pm.newWakeLock(PowerManager.SCREEN_DIM_WAKE_LOCK, "elementa-wakelock");
+        this.mWakeLock.acquire();
+        wifiLock = (getSystemService(Context.WIFI_SERVICE) as WifiManager)
+                .createWifiLock(WifiManager.WIFI_MODE_FULL, "elementa-wifilock")
+
+        wifiLock.acquire()
         /*============ MAIN INITILIAZATION ===============*/
         Log.i(logTag,"Configuring Azure Subcription..")
         speechConfig = SpeechConfig.fromSubscription("8a490f415de745bd86b0ba8edb8b1e6e", "westeurope")
