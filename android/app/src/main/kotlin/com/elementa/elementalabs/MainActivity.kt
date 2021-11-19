@@ -24,6 +24,10 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import android.os.PowerManager.WakeLock;
+import android.os.PowerManager;
+import android.content.Context;
+import android.net.wifi.WifiManager;
 import pub.devrel.easypermissions.EasyPermissions
 import pub.devrel.easypermissions.PermissionRequest
 import java.io.File
@@ -48,6 +52,7 @@ private const val BLUETOOTH_CHANNEL = "elementa.api/bluetooth"
 
 class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Player.Listener, VoiceRecorder.Listener {
     protected var mWakeLock: PowerManager.WakeLock? = null
+    protected var wifiLock: WifiManager.WifiLock? = null
     /*================== FLUTTER API CHANNELS =====================*/
      lateinit var activityChannel: MethodChannel
      lateinit var bluetoothChannel : MethodChannel
@@ -147,18 +152,18 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
     override fun onDestroy() {
         super.onDestroy()
         //@TODO: When is activity destroyed?
-        this.mWakeLock.release()
-        this.wifiLock.release()
+        //this.mWakeLock?.release()
+        //this.wifiLock?.release()
     }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val pm : PowerManager = getSystemService(Context.POWER_SERVICE) as PowerManager;
-        this.mWakeLock = pm.newWakeLock(PowerManager.SCREEN_DIM_WAKE_LOCK, "elementa-wakelock");
-        this.mWakeLock.acquire();
+        this.mWakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "elementa:wakelock");
+        this.mWakeLock?.acquire();
         wifiLock = (getSystemService(Context.WIFI_SERVICE) as WifiManager)
-                .createWifiLock(WifiManager.WIFI_MODE_FULL, "elementa-wifilock")
+                .createWifiLock(WifiManager.WIFI_MODE_FULL, "elementa:wifilock")
 
-        wifiLock.acquire()
+        wifiLock?.acquire()
         /*============ MAIN INITILIAZATION ===============*/
         Log.i(logTag,"Configuring Azure Subcription..")
         speechConfig = SpeechConfig.fromSubscription("8a490f415de745bd86b0ba8edb8b1e6e", "westeurope")
@@ -223,8 +228,11 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
         checkAllPermissions()
         startObservers()
         noteState.makingNote.postValue(false)
-    }
 
+    }
+    private fun firebaseTesT(){
+        throw RuntimeException("Yo")
+    }
     /*==================================  WAKEWORD HANDLER   ======================================*/
     private fun releaseAzure() {
         Log.i(logTag, "User exiting experiment")
