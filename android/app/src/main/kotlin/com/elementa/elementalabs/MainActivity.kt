@@ -87,7 +87,7 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
     private val logTag = javaClass.simpleName
     private var positiveBeep: MediaItem? = null
     private var negativeBeep: MediaItem? = null
-    private var isWakewordActive: Boolean = false;
+    private var wakewordLifecycleEnded: Boolean = true;
     override fun configureFlutterEngine(@NonNull flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         /*================= INITIALIZATION ===============*/
@@ -159,10 +159,9 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
         super.onCreate(savedInstanceState)
         val pm : PowerManager = getSystemService(Context.POWER_SERVICE) as PowerManager;
         this.mWakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "elementa:wakelock");
-        this.mWakeLock?.acquire();
+        this.mWakeLock?.acquire(6*60*1000L /*6 hours minutes*/);
         wifiLock = (getSystemService(Context.WIFI_SERVICE) as WifiManager)
-                .createWifiLock(WifiManager.WIFI_MODE_FULL, "elementa:wifilock")
-
+                .createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "elementa:wifilock")
         wifiLock?.acquire()
         /*============ MAIN INITILIAZATION ===============*/
         Log.i(logTag,"Configuring Azure Subcription..")
@@ -228,6 +227,7 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
         checkAllPermissions()
         startObservers()
         noteState.makingNote.postValue(false)
+        lifecycleState.wakewordLifecycleEnded.postValue(true) //Start off the lifecycle as ended so it's ready to startWakeword
 
     }
     private fun firebaseTesT(){
@@ -247,20 +247,24 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
         }
     }
     /*==================== WAKEWORD HANDLER   ================================*/
-
+    /* Callback assigned to wakewordRecognizer */
     fun wakewordActivated() {
+       //@TODO: Fix
+        // if(isWakewordActive){  throw RuntimeException("")}
         Log.i(logTag,"Wakeword activated..")
-        isWakewordActive = false;
         speakText("How can I help?")
+
     }
+    /* Callback assigned to wakewordRecognizer*/
     fun wakewordCancelled() {
             Log.i(logTag, "Wakeword was cancelled.")
             notifyClient("Wakeword cancelled.")
-            isWakewordActive = false;
+            lifecycleState.wakewordLifecycleEnded.postValue(true);
     }
+    /* Begin listening for a wakeword */
     private fun startWakeword() {
-        if(!isWakewordActive){
-            isWakewordActive = true;
+        if(lifecycleState.wakewordLifecycleEnded.value == true){
+            lifecycleState.wakewordLifecycleEnded.postValue(false)
             try {
                 Log.i(logTag,"Listening for Wakeword..")
                 wakewordRecognizer!!.recognizeOnceAsync(wakewordModel!!)
@@ -371,7 +375,15 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
         synthesizer!!.SynthesisCompleted.addEventListener { s, e -> synthesisCompletedEventHandler(s,e) }
 
         Log.i(logTag, "[${Thread.currentThread().name}] Speaking: $s")
-        synthesizer?.SpeakText(s)
+        runOnUiThread {
+            try {
+            synthesizer?.SpeakText(s)
+            } catch (err: Error){
+                throw RuntimeException("Error during speakText: ${err.localizedMessage}")
+            } catch (a: Throwable){
+                throw RuntimeException("Throwable thrown: ${a.localizedMessage}")
+            }
+        }
     }
 
     var playBleep = 0
@@ -380,7 +392,7 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
         Log.i(logTag,"TTS Finished speaking: $currentSpeech.")
         lastSpoken = currentSpeech
         synthesizer?.close()
-        //synthesizer?.StopSpeakingAsync()
+        synthesizer?.StopSpeakingAsync()
         when {
 
             positivePhrases.contains(lastSpoken) -> {
@@ -407,6 +419,8 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
                         delay(250)
                         onIsBeepFinished(false)
                     }
+                    job.join()
+                    lifecycleState.wakewordLifecycleEnded.postValue(true)
                 }
                 lastSpoken = ""
                 return
@@ -643,6 +657,10 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
             Log.i(logTag, "Making Note: $new")
             makingNote = new
         })
+        lifecycleState.wakewordLifecycleEnded.observe(this, { new ->
+            Log.i(logTag, "Wakeword Lifecycle Ended: $new")
+            activityChannel.invokeMethod("wakewordLifecycleEnded", new)
+        })
         bluetoothStateObject.bluetoothStatus.observe(this, { new ->
             run {
                 Log.i(logTag, "BluetoothState Change: ${new}");
@@ -782,7 +800,8 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
                     noteManager?.start(context.getExternalFilesDir(null)?.absolutePath + "recording_" + (System.currentTimeMillis() / 1000).toString())
                 } else {
                     Log.i(logTag,"Listening for Intents..")
-                    intentRecognizer!!.recognizeOnceAsync()
+                    runOnUiThread { intentRecognizer!!.recognizeOnceAsync() }
+
                 }
             } else if(this.playBleep == 69){
                 //PLAYING NOTE DO NOTHING

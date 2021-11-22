@@ -10,6 +10,9 @@ object noteState {
     var audioPath : MutableLiveData<String?> = MutableLiveData<String?>();
 }
 
+object lifecycleState {
+    var wakewordLifecycleEnded : MutableLiveData<Boolean> = MutableLiveData<Boolean>();
+}
 object bluetoothStateObject {
     var bluetoothStatus: MutableLiveData<String?> = MutableLiveData<String?>();
 }
