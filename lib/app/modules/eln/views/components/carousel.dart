@@ -5,6 +5,7 @@ import 'package:elementa/app/ui_constants.dart';
 import 'package:elementa/app/widgets/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:elementa/app/app_constants.dart';
+import 'package:get/get.dart';
 
 
 class Carousel extends StatefulWidget {
@@ -15,6 +16,7 @@ class Carousel extends StatefulWidget {
 }
 
 class _CarouselWithIndicatorState extends State<Carousel> {
+  ElnController controller = Get.find<ElnController>();
   int activeIndex = 0;
 
   @override
@@ -31,8 +33,9 @@ class _CarouselWithIndicatorState extends State<Carousel> {
                 enableInfiniteScroll: false,
                 onPageChanged: (index, reason) =>
                 {(
-                    setState(() =>
-                    activeIndex = index)
+                    setState(() => {
+                    activeIndex = index,
+                    controller.setIndex(index)} )
                 ),
                 }),
             itemCount: AppConstants.elnTitles.length,
