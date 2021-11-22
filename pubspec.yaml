@@ -30,6 +30,7 @@ dependencies:
   http: ^0.13.3
   page_indicator: ^0.4.1
   transformer_page_view:
+  carousel_slider: ^4.0.0
   sprintf: ^6.0.0
   google_speech: ^2.0.1
   dio: ^4.0.0
