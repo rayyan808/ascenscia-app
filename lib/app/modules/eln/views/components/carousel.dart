@@ -34,7 +34,6 @@ class _CarouselWithIndicatorState extends State<Carousel> {
                     setState(() =>
                     activeIndex = index)
                 ),
-                  print(ChosenEln.values[index])
                 }),
             itemCount: AppConstants.elnTitles.length,
             itemBuilder: (BuildContext context, int index, int realIndex) {
