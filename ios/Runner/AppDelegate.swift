@@ -90,10 +90,9 @@ private func loadElementaAssets() throws -> Void {
         intentRecognizer = try SPXIntentRecognizer(speechConfiguration: speechConfig!, audioConfiguration: audioConfiguration!);
         let intentModel = SPXLanguageUnderstandingModel.init(appId: "e76c5d71-abeb-4968-ac13-f92471a2a127");
 
-        intentRecognizer!.addIntent(fromPhrase: "start protocol", mappingToId: "startProtocol");
         intentRecognizer!.addIntent(fromPhrase: "Make a note", mappingToId: "makeANote");
         intentRecognizer!.addIntent(fromPhrase: "Make a step note", mappingToId: "makeAStepNote");
-        intentRecognizer!.addIntent(fromPhrase: "Start Protocol", mappingToId: "invokeProtocol");
+        intentRecognizer!.addIntent(fromPhrase: "start protocol", mappingToId: "invokeProtocol");
         intentRecognizer!.addIntent(fromPhrase: "Next", mappingToId: "next");
         intentRecognizer!.addIntent(fromPhrase: "Previous", mappingToId: "previous");
         intentRecognizer!.addIntent(fromPhrase: "Jump", mappingToId: "jump");
@@ -379,7 +378,7 @@ GeneratedPluginRegistrant.register(with: self)
         switch intentID! {
         case "invokeProtocol":
             DispatchQueue.main.async {
-                activityChannel?.invokeMethod("invokeProtocol", arguments: nil, result: {(result:Any?) -> () in
+                activityChannel?.invokeMethod("startProtocol", arguments: nil, result: {(result:Any?) -> () in
                     if let x = result as? String{
                         self.speakText(inputText: x);
                     }
