@@ -41,6 +41,10 @@ import com.microsoft.cognitiveservices.speech.CancellationReason
 import com.microsoft.cognitiveservices.speech.CancellationDetails
 
 import com.microsoft.cognitiveservices.speech.ResultReason
+import com.microsoft.cognitiveservices.speech.PropertyId
+
+
+
 
 
 
@@ -167,6 +171,7 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
         Log.i(logTag,"Configuring Azure Subcription..")
         speechConfig = SpeechConfig.fromSubscription("8a490f415de745bd86b0ba8edb8b1e6e", "westeurope")
         speechConfigNLU = SpeechConfig.fromSubscription("580ca395d1d84ed09b6a2ea92b942bf3", "westeurope")
+
         Log.i(logTag,"Configuring Audio Configuration..")
         audioConfiguration = AudioConfig.fromDefaultMicrophoneInput()
         Log.i(logTag,"Loading Assets..")
@@ -218,6 +223,14 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
         Log.i(logTag, "Loading Voice Recorder..")
 
 
+        val dir = context.filesDir
+        Log.i(logTag, "directory_context: ${dir.absolutePath}")
+        val logFile = File(dir, "logfile_speech.txt")
+        speechConfig?.enableAudioLogging()
+        speechConfig?.setProperty(PropertyId.Speech_LogFilename, logFile.absolutePath)
+        val logFile2 = File(dir, "logfile_audio.txt")
+        audioConfiguration?.setProperty(PropertyId.Speech_LogFilename, logFile2.absolutePath)
+        audioConfiguration?.setProperty(PropertyId.SpeechServiceConnection_EnableAudioLogging, "true")
 
        // noteManager = VoiceRecorder(this, config)
         noteManager = RecordAudio.instance
