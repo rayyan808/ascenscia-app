@@ -7,11 +7,16 @@ import 'package:get_storage/get_storage.dart';
 
 class ElnController extends GetxController {
   SettingsService settingsService = Get.find();
+  int index = 0;
   final count = 0.obs;
   final box = GetStorage();
   @override
   void onInit() {
     super.onInit();
+  }
+
+  void setIndex(int chosenIndex){
+    index = chosenIndex;
   }
 
   void choose() {
