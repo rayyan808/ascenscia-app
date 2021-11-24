@@ -414,6 +414,9 @@ class ExperimentController extends GetxController {
   }
 
   void loadExperiment() {
+    loadExperiment_ElabJournal();
+  }
+  void loadExperiment_ElabJournal(){
     GetStorage box = GetStorage();
     Map<String, dynamic>? experiment = box.read(
         "${AppConstants.expirementStorage}-${experimentModel.experimentID}");
