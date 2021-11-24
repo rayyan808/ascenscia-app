@@ -1,11 +1,14 @@
 class ExperimentModel {
   int studyID = 0;
-  int projectID = 0;
-  int experimentID = 0;
+  int? projectID = 0;
+  int? experimentID = 0;
   String name = "";
-
-  ExperimentModel({required this.studyID, required this.projectID, required this.experimentID, required this.name});
-
+  /*Abstract constructor to allow different model types*/
+  ExperimentModel({required this.studyID, this.projectID, this.experimentID, required this.name});
+  ExperimentModel.fromXML(String googleDriveName, int id){
+    name = googleDriveName;
+    studyID = id;
+  }
   ExperimentModel.fromJson(Map<String, dynamic> json) {
     studyID = json['studyID'];
     projectID = json['projectID'];
@@ -15,9 +18,10 @@ class ExperimentModel {
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();
-    data['studyID'] = this.studyID;
-    data['projectID'] = this.projectID;
-    data['experimentID'] = this.experimentID;
+    /* Add a safe value injection */
+    data['studyID'] = this.studyID == null ? -1: this.studyID;
+    data['projectID'] = this.projectID == null ? -1: this.projectID;
+    data['experimentID'] = this.experimentID == null ? -1: this.experimentID;
     data['name'] = this.name;
     return data;
   }
