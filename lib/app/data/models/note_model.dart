@@ -23,7 +23,7 @@ class NoteModel {
       this.serverState: NoteModelServerState.unsent}) {
     id = DateTime.now().millisecondsSinceEpoch.toString();
   }
-
+  NoteModel.fromXML(String description, bool isStep, int number, String? stepDescription);
   NoteModel.fromJson(Map<String, dynamic> json) {
     audioFile = json['audioFile'];
     description = json['description'];
