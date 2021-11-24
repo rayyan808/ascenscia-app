@@ -1,12 +1,14 @@
 import 'package:elementa/app/app_config.dart';
 import 'package:elementa/app/data/models/settings_model.dart';
 import 'package:elementa/app/routes/app_pages.dart';
+import 'package:elementa/app/services/google_service.dart';
 import 'package:elementa/app/services/settings_service.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
-
+import 'package:google_sign_in/google_sign_in.dart';
 class ElnController extends GetxController {
   SettingsService settingsService = Get.find();
+  GoogleService googleService = Get.find();
   int index = 0;
   final count = 0.obs;
   final box = GetStorage();
@@ -14,12 +16,18 @@ class ElnController extends GetxController {
   void onInit() {
     super.onInit();
   }
-
-  void setIndex(int chosenIndex){
+    void setIndex(int chosenIndex){
     index = chosenIndex;
   }
-
+  Future<void> googleSignIn() async {
+    try {
+      await googleService.signInWithGoogle();
+    } catch (error) {
+      print(error);
+    }
+  }
   void choose() {
+    //@TODO: Add Parameter index, refactor each API auth to its own method
     SettingsModel currentSettings = settingsService.loadSettings();
     if (currentSettings.accessToken == "empty" ||
         currentSettings.rootURL == "empty") {
