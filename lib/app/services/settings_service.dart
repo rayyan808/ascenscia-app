@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:elementa/app/app_config.dart';
 import 'package:elementa/app/data/models/auth_model.dart';
 import 'package:elementa/app/data/models/settings_model.dart';
 import 'package:elementa/app/data/models/user_model.dart';
@@ -58,4 +59,29 @@ class SettingsService extends GetxService {
     box.write('surveyVirgin', this.currentSettings.surveyVirgin);
     box.write('admin', this.currentSettings.admin);
   }
+
+  bool hasValidElabJournalQR(){
+    if (currentSettings.accessToken == "empty" ||
+        currentSettings.rootURL == "empty") {
+          return false;
+    } else {
+      return true;
+    }
+  }
+  void setCredentials(String accessTok, String rtURL){
+    this.currentSettings.accessToken = accessTok;
+    this.currentSettings.rootURL = rtURL;
+    AppConfig.rootUrl = rtURL;
+  }
+  List<String> getCredentials(){
+    return [this.currentSettings.accessToken, this.currentSettings.rootURL];
+  }
+  void printCredentials(){
+    print("Credentials: [" +
+          currentSettings.accessToken +
+          " | " +
+          currentSettings.rootURL +
+          "], user must use QR");
+  }
 }
+
