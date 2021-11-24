@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:elementa/app/app_api_url.dart';
 import 'package:elementa/app/services/network_service.dart';
 import 'package:elementa/app/services/settings_service.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -16,14 +17,18 @@ NetworkService networkService = Get.find<NetworkService>();
 SettingsService settingsService = Get.find();
 GoogleSignInAccount? user;
                         /*========================== Google Authentication ===============================*/
- Future<void> signInWithGoogle() async {
+ Future<bool> signInWithGoogle() async {
     GoogleSignInAccount? googleUser = await GoogleSignIn().signIn();
     GoogleSignInAuthentication? googleAuth = await googleUser?.authentication;
     if(googleAuth?.accessToken != null){
       settingsService.currentSettings.accessToken = googleAuth?.accessToken as String;
+      settingsService.setCredentials(googleAuth?.accessToken as String, GoogleApi.rootUrl);
       settingsService.saveSettings();
+      print("Google Sign-In success! Credentials {userName: ${googleUser?.displayName} accessToken: ${googleAuth?.accessToken}");
+      return true;
     } else {
       print("Error during Google Sign-In, credentials {userName: ${googleUser?.displayName} accessToken: ${googleAuth?.accessToken}");
+      return false;
     }
 
   }
