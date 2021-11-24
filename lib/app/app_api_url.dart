@@ -10,7 +10,15 @@ class AppApiUrl {
   static final String sectionContent =
       AppConfig.rootUrl + "experiments/sections/%s/content";
 }
-
+class GoogleApi {
+  static final String rootUrl = "https://www.googleapis.com/auth/drive/";
+  static final String experiments = rootUrl + "experiments";
+  static final String protocols = AppConfig.rootUrl + "protocols";
+  static final String notes = AppConfig.rootUrl + "notes";
+  static final String sections = AppConfig.rootUrl + "experiments/%s/sections";
+  static final String sectionContent =
+      AppConfig.rootUrl + "experiments/sections/%s/content";
+}
 class ElemetaApiUrl {
   static final String login = AppConfig.elementaRootUrl + "auth/user";
   static final String audioSocket = AppConfig.elementaRootUrl + "audio/";
