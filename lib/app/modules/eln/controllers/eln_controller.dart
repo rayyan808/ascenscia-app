@@ -21,51 +21,53 @@ class ElnController extends GetxController {
   }
   Future<void> googleSignIn() async {
     try {
-      await googleService.signInWithGoogle();
+      bool result = await googleService.signInWithGoogle();
+      if(result){
+        
+      }
     } catch (error) {
       print(error);
     }
   }
   void choose() {
-    //@TODO: Add Parameter index, refactor each API auth to its own method
+    switch (index) {
+      case 0://ElabJournal
+        elabJournalQR();
+        break;
+      case 1://Google Drive
+        googleSignIn();
+        break;
+      case 2:
+        break;
+      default:
+        print("Default switch case was invoked in ELN controller!");
+        return;
+    }
+    //@TODO:refactor each API auth to its own method
+    
+  }
+  void elabJournalQR(){
     SettingsModel currentSettings = settingsService.loadSettings();
-    if (currentSettings.accessToken == "empty" ||
-        currentSettings.rootURL == "empty") {
-      print("Invalid QR credentials [" +
-          currentSettings.accessToken +
-          " | " +
-          currentSettings.rootURL +
-          "], user must use QR");
-      //re-direct to QR Scan
+    if (!settingsService.hasValidElabJournalQR()) {
       //@TODO: Refactor Routes.login to QRScanner
       if (!currentSettings.admin) {
+        print("Invalid QR credentials, re-directing to QR Scanner");
         Get.offAndToNamed(Routes.LOGIN);
       } else {
-        currentSettings.accessToken = "22a05179479a60fc99a1b4f893f8871d";
-        currentSettings.rootURL = "https://sandbox.elabjournal.com/api/v1/";
-        AppConfig.rootUrl = currentSettings.rootURL;
+        print("Admin override. Injecting default credentials.");
+        settingsService.setCredentials("22a05179479a60fc99a1b4f893f8871d","https://elabjournal.com/api/v1/");
         settingsService.saveSettings();
-        print("Admin override. Default credentials injected.");
-        print("ELN-Controller: " +
-            currentSettings.accessToken +
-            " | " +
-            currentSettings.rootURL);
-        print(
-            "User credentials verified from previous session...Automatically logging in");
+        print("User credentials injected manually via admin override...Logging in");
         Get.offAndToNamed(Routes.HOME);
       }
+      settingsService.printCredentials();
     } else {
       AppConfig.rootUrl = currentSettings.rootURL;
-      print("ELN-Controller: " +
-          currentSettings.accessToken +
-          " | " +
-          currentSettings.rootURL);
-      print(
-          "User credentials verified from previous session...Automatically logging in");
+      print("User credentials verified from previous session...Automatically logging in");
+      settingsService.printCredentials();
       Get.offAndToNamed(Routes.HOME);
     }
   }
-
   @override
   void onReady() {}
 
