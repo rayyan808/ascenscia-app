@@ -14,6 +14,10 @@ class ExperimentCollection {
       this.totalRecords: 0,
       required this.data});
 
+  ExperimentCollection.fromExperimentList(List<ExperimentModel> experiments){
+    experiments.map((e) => data.add(e));
+  }
+
   ExperimentCollection.fromJson(Map<String, dynamic> json) {
     recordCount = json['recordCount'] ?? 0;
     currentPage = json['currentPage'] ?? 0;
