@@ -36,7 +36,7 @@ class ElnController extends GetxController {
       case 0://ElabJournal
         elabJournalQR();
         break;
-      case 1://Google Drive
+      case 2://Google Drive
         googleSignIn();
         break;
       case 2:
