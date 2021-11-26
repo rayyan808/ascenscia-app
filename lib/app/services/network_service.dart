@@ -21,6 +21,7 @@ class NetworkService extends GetxService {
     _dio.interceptors.add(
         InterceptorsWrapper(onRequest: (RequestOptions options, handler) async {
       if (settingsService.currentSettings.accessToken != "empty")
+        print("[NETWORK SERVICE] Requesting with accessToken ${settingsService.currentSettings.accessToken}");
         options.headers.addAll(
             {'Authorization': settingsService.currentSettings.accessToken});
       handler.next(options);
@@ -79,6 +80,8 @@ class NetworkService extends GetxService {
   }
 
   Future<Response> get(url, {headers, query}) async {
+    print("[NETWORK SERVICE] Requesting $url with headers: [$headers] and query: [$query]");
+  
     return await _dio.get(url,
         queryParameters: query, options: Options(headers: headers));
   }

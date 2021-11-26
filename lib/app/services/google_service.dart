@@ -15,8 +15,7 @@ class GoogleService extends GetxService {
 
 NotificationService notificationService = Get.find<NotificationService>();
 GoogleSignIn _googleSignIn = GoogleSignIn(clientId: '800223213229-qtpp6t5gbr5poidhv8iud90330i0e608.apps.googleusercontent.com', scopes: <String>[DriveApi.driveFileScope],);
-NetworkService networkService = Get.find<NetworkService>(); 
-SettingsService settingsService = Get.find();
+SettingsService settingsService = Get.find<SettingsService>();
 DriveApi? googleDrive;
 Drive elementaDrive = Drive(id: "1337", name: "elementa-experiments");
 GoogleSignInAccount? userAccount;

@@ -7,8 +7,6 @@ import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 class ElnController extends GetxController {
-  SettingsService settingsService = Get.find<SettingsService>();
-  GoogleService googleService = Get.find<GoogleService>();
   int index = 0;
   final count = 0.obs;
   final box = GetStorage();
@@ -21,6 +19,8 @@ class ElnController extends GetxController {
   }
   Future<void> googleSignIn() async {
     try {
+
+      GoogleService googleService = Get.find<GoogleService>();
       bool result = await googleService.signInWithGoogle();
       if(result){
         print("[ELN Controller] Login Successful.");
@@ -49,6 +49,8 @@ class ElnController extends GetxController {
     
   }
   void elabJournalQR(){
+
+    SettingsService settingsService = Get.find<SettingsService>();
     SettingsModel currentSettings = settingsService.loadSettings();
     if (!settingsService.hasValidElabJournalQR()) {
       //@TODO: Refactor Routes.login to QRScanner
