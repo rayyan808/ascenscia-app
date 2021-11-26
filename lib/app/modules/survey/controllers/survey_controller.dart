@@ -16,7 +16,7 @@ class SurveyController extends GetxController {
 
   @override
   void onClose() {}
-
+  //@TODO: Switch feedback data to google drive
   Future<void> captureSentrySnapshot(String surveyResult) async {
     Future<SentryId> sentryId = Sentry.captureMessage(surveyResult);
     sentryId.then((value) {
