@@ -83,7 +83,10 @@ class XMLParser {
     print("[XML PARSER] Experiment name found: $experimentName");
     return experimentName;
   }
-
+  Future<bool> createNote(NoteModel note, String experimentName) async {
+    //@TODO: Make Custom XML Constructor and save to file manually
+    return false;
+  }
   void pushNoteData(List<NoteModel> notes){
     notes.map((e) => notesService.notes.add(e)); 
   }
