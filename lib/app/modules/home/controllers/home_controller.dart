@@ -11,7 +11,7 @@ import 'package:get/get.dart';
 class HomeController extends GetxController {
   SettingsService settingsService = Get.find();
   BluetoothService bluetoothService = Get.find();
-  var expiermentApi = Get.find<ExpiermentApi>();
+  ExpiermentApi expiermentApi = Get.find<ExpiermentApi>();
   int selectedIndex = 0;
   late ExperimentCollection experimentCollection;
   LoadingState loadingState = LoadingState.waiting;
