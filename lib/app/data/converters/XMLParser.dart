@@ -83,10 +83,26 @@ class XMLParser {
     print("[XML PARSER] Experiment name found: $experimentName");
     return experimentName;
   }
+  /* Called by Notes Service when a User wishes to save a note. */
   Future<bool> createNote(NoteModel note, String experimentName) async {
-    //@TODO: Make Custom XML Constructor and save to file manually
-    return false;
+    final document = XmlDocument.parse(await dartIO.File(experimentName).readAsString());
+    document.children.first.children.first.children.add(buildNoteXML(note));
+    print("[XML PARSER] New Note Added:-");
+    print("[XML PARSER] ${document.toXmlString(pretty: true)}");
+    return true; //@TODO: Find a better way to recurse a confirmation
   }
+
+  /* Internal helper function */
+  XmlNode buildNoteXML(NoteModel note) {
+    String type = note.isStepNote ? "step-note" : "note";
+    final builder = new XmlBuilder();
+    builder.element(type, nest: () {
+      builder.text(note.description);
+      builder.attribute("id", note.id);
+    });
+    return builder.build();
+  }
+
   void pushNoteData(List<NoteModel> notes){
     notes.map((e) => notesService.notes.add(e)); 
   }
