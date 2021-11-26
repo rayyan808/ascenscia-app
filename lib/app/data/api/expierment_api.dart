@@ -5,6 +5,7 @@ import 'package:elementa/app/services/google_service.dart';
 import 'package:elementa/app/services/network_service.dart';
 import 'package:elementa/app/services/settings_service.dart';
 import 'package:get/get.dart';
+import 'package:googleapis/appengine/v1.dart';
 /*=========================== EXPERIMENT API SWITCH ROUTER ================= */
 /* Serves an abstract API request from HomeController for a collection of available user Experiments
  ExperimentCollection(
@@ -15,9 +16,7 @@ import 'package:get/get.dart';
       required this.data});
 */
 class ExpiermentApi extends GetxService {
-  NetworkService networkService = Get.find<NetworkService>();
   SettingsService settingsService = Get.find<SettingsService>();
-  GoogleService googleService = Get.find<GoogleService>();
 
   /* Serves as an API Switch Router for Experiment Collections requests from Home Controller */
   Future<ExperimentCollection> getAll() async {
@@ -33,6 +32,8 @@ class ExpiermentApi extends GetxService {
   }
   /* Called by Home Controller when ElabJorunal API is active */
   Future<ExperimentCollection> getExperimentsElabJournal() async {
+
+    NetworkService networkService = Get.find<NetworkService>();
     print("[Experiment API] Routing discovery call through ElabJournal Network Service [${AppApiUrl.experiments}]..");
     var response = await networkService.get(AppApiUrl.experiments);
     print("[Experiment API] Recieved response: $response");
@@ -41,6 +42,7 @@ class ExpiermentApi extends GetxService {
 
   /* Called by Home Controller when Google Drive API is active */
   Future<ExperimentCollection> getExperimentsGoogleDrive() async {
+    GoogleService googleService = Get.find<GoogleService>();
     print("[Experiment API] Routing discovery call through Google Services..");
     return ExperimentCollection.fromExperimentList(await googleService.getExperiments());
   }

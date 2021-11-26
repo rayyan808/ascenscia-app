@@ -36,9 +36,6 @@ void main() async {
             ),
           ));
   /* Won't be loaded into memory until called upon */
-  Get.lazyPut(() => GoogleService());
-  Get.lazyPut(() => NotesApi());
-  Get.lazyPut(() => NotesService());
   Get.lazyPut(() => NetworkService());
   //Instantiate an instance of SettingsService and permanently assign to state management
   Get.put<SettingsService>(SettingsService(), permanent: true);

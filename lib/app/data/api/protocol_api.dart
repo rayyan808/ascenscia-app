@@ -6,6 +6,7 @@ import 'package:elementa/app/services/google_service.dart';
 import 'package:elementa/app/services/network_service.dart';
 import 'package:elementa/app/services/settings_service.dart';
 import 'package:get/get.dart';
+import 'package:googleapis/appengine/v1.dart';
 import 'package:googleapis/calendar/v3.dart';
 import 'package:sprintf/sprintf.dart';
 /*============================================ PROTOCOL API SWITCH ROUTER ==========================================================*/
@@ -13,13 +14,11 @@ import 'package:sprintf/sprintf.dart';
 ElabJournal ==> NetworkService => API GET 
 GoogleDrive ==> GoogleService =>  */
 class ProtocolApi extends GetxService {
-  var networkService = Get.put(NetworkService());
-  var googleService = Get.find<GoogleService>();
-  SettingsService settingsService = Get.find<SettingsService>();
   XMLParser xmlParser = XMLParser();
 
   /* Called by Experiment Controller to retrieve */
   Future<List<ProtocolModel>> getAll(experimentID) async {
+   SettingsService settingsService = Get.find<SettingsService>();
     switch (settingsService.getAPI()) {
       case "ElabJournal":
         return getProtocols_ElabJournal(experimentID);
@@ -30,8 +29,10 @@ class ProtocolApi extends GetxService {
         return [];
     }
   }
-
+  /* //@TODO: Verify hash checksum */
   Future<List<ProtocolModel>> getProtocols_ElabJournal(experimentID) async {
+
+    NetworkService networkService = Get.find<NetworkService>();
     print("[PROTOCOL API] Getting all protocols for experiment $experimentID");
     var response =
         await networkService.get(sprintf(AppApiUrl.sections, [experimentID]));
@@ -54,6 +55,7 @@ class ProtocolApi extends GetxService {
   Input: Experiment tag name
   Process: Retrieve Protocol list from XML Parser */
   Future<List<ProtocolModel>> getProtocols_GoogleDrive(String experimentID) async {
+    GoogleService googleService = Get.find<GoogleService>();
     List<ProtocolModel> protocols = [];
      googleService.getProtocol(experimentID).then((value) => xmlParser.getProtocols(value).then((value) => protocols = value));
     return protocols;
