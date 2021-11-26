@@ -253,8 +253,10 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
             Log.i(logTag, "Stopping wakeword resources.")
             Log.i(logTag, "Stopping wakeword resources.")
             wakewordRecognizer?.stopRecognitionAsync()
+            wakewordRecognizer?.close()
             Log.i(logTag, "Releasing Azure Resources..")
             intentRecognizer?.stopContinuousRecognitionAsync()
+            intentRecognizer?.close()
         } catch (error: Error) {
             Log.i(logTag, "Error during release of Azure resources..: " + error.localizedMessage!!)
         }
@@ -262,8 +264,6 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
     /*==================== WAKEWORD HANDLER   ================================*/
     /* Callback assigned to wakewordRecognizer */
     fun wakewordActivated() {
-       //@TODO: Fix
-        // if(isWakewordActive){  throw RuntimeException("")}
         Log.i(logTag,"Wakeword activated..")
         speakText("How can I help?")
 
@@ -439,6 +439,7 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
                 return
             }
             else -> {
+                lifecycleState.wakewordLifecycleEnded.postValue(true)
                 startWakeword()
             }
         }
