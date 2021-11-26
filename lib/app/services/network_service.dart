@@ -10,7 +10,7 @@ import 'package:firebase_storage/firebase_storage.dart' as firebase_storage;
 import 'package:path_provider/path_provider.dart';
 
 class NetworkService extends GetxService {
-  SettingsService settingsService = Get.find();
+  SettingsService settingsService = Get.find<SettingsService>();
   firebase_storage.FirebaseStorage storage =
       firebase_storage.FirebaseStorage.instance;
   Dio _dio = Dio(BaseOptions(
