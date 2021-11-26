@@ -23,7 +23,9 @@ class ElnController extends GetxController {
     try {
       bool result = await googleService.signInWithGoogle();
       if(result){
-        
+        print("[ELN Controller] Login Successful.");
+      } else {
+        print("[ELN Controller] Google Login Error.");
       }
     } catch (error) {
       print(error);
