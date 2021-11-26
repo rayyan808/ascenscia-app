@@ -4,6 +4,7 @@ class SettingsModel {
   String rootURL = "empty";
   String elementaUsername = "empty";
   bool admin = false;
+  String currentAPI = "empty";
   SettingsModel(
       {required this.surveyVirgin,
         required this.elementaUsername,
@@ -18,7 +19,7 @@ class SettingsModel {
     this.rootURL = json['rootURL'];
     return;
   }
-
+  
   Map<String, dynamic> toJson() {
     print("Converting Settings Model to JSON..");
     final Map<String, dynamic> data = new Map<String, dynamic>();
