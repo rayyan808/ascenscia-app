@@ -60,6 +60,7 @@ class ElnController extends GetxController {
         settingsService.setCredentials("22a05179479a60fc99a1b4f893f8871d","https://elabjournal.com/api/v1/");
         settingsService.setAPI("ElabJournal");
         settingsService.saveSettings();
+        AppConfig.rootUrl = currentSettings.rootURL;
         print("User credentials injected manually via admin override...Logging in");
         Get.offAndToNamed(Routes.HOME);
       }
