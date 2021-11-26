@@ -8,7 +8,7 @@ import 'package:get/get.dart';
 import 'package:get/get_state_manager/get_state_manager.dart';
 
 class NotesService extends GetxService {
-  NotesApi notesApi = Get.put(NotesApi());
+  NotesApi notesApi = Get.find<NotesApi>();
   List<NoteModel> notes = [];
   StreamController<NoteModel> controller =
       StreamController<NoteModel>.broadcast();

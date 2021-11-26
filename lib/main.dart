@@ -1,6 +1,8 @@
 import 'package:elementa/app/app_theme.dart';
+import 'package:elementa/app/data/api/notes_api.dart';
 import 'package:elementa/app/services/google_service.dart';
 import 'package:elementa/app/services/network_service.dart';
+import 'package:elementa/app/services/notes_service.dart';
 import 'package:elementa/app/services/notification_service.dart';
 import 'package:elementa/app/services/settings_service.dart';
 import 'package:elementa/app/ui_constants.dart';
@@ -35,6 +37,8 @@ void main() async {
           ));
   /* Won't be loaded into memory until called upon */
   Get.lazyPut(() => GoogleService());
+  Get.lazyPut(() => NotesApi());
+  Get.lazyPut(() => NotesService());
   Get.lazyPut(() => NetworkService());
   //Instantiate an instance of SettingsService and permanently assign to state management
   Get.put<SettingsService>(SettingsService(), permanent: true);

@@ -6,7 +6,7 @@ import 'package:elementa/app/services/notes_service.dart';
 import 'package:get/get.dart';
 import 'package:xml/xml.dart';
 class XMLParser {
-  NotesService notesService = Get.find<NotesService>();
+  //NotesService notesService = Get.find<NotesService>();
 
 
   /* Called by Google Service onc3 */
@@ -103,7 +103,7 @@ class XMLParser {
     return builder.build();
   }
 
-  void pushNoteData(List<NoteModel> notes){
-    notes.map((e) => notesService.notes.add(e)); 
-  }
+  // void pushNoteData(List<NoteModel> notes){
+  //   notes.map((e) => notesService.notes.add(e));
+  // }
 }

@@ -7,8 +7,8 @@ import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 class ElnController extends GetxController {
-  SettingsService settingsService = Get.find();
-  GoogleService googleService = Get.find();
+  SettingsService settingsService = Get.find<SettingsService>();
+  GoogleService googleService = Get.find<GoogleService>();
   int index = 0;
   final count = 0.obs;
   final box = GetStorage();

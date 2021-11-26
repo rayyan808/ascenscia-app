@@ -8,7 +8,7 @@ import 'package:get/get.dart';
 import 'package:sprintf/sprintf.dart';
 
 class NotesApi extends GetxService {
-  var networkService = Get.put(NetworkService());
+  NetworkService networkService = Get.find<NetworkService>();
   GoogleService googleService = Get.find<GoogleService>();
   SettingsService settingsService = Get.find<SettingsService>();
   XMLParser xmlParser = XMLParser();
