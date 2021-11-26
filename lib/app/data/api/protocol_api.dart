@@ -1,16 +1,39 @@
 import 'package:elementa/app/app_api_url.dart';
+import 'package:elementa/app/data/converters/XMLParser.dart';
 import 'package:elementa/app/data/converters/protocol_html_to_list_converter.dart';
 import 'package:elementa/app/data/models/protocol_model.dart';
+import 'package:elementa/app/services/google_service.dart';
 import 'package:elementa/app/services/network_service.dart';
+import 'package:elementa/app/services/settings_service.dart';
 import 'package:get/get.dart';
+import 'package:googleapis/calendar/v3.dart';
 import 'package:sprintf/sprintf.dart';
-
+/*============================================ PROTOCOL API SWITCH ROUTER ==========================================================*/
+/* This router serves Experiment Controllers request to retrieve an Experiment protocol list. The active API determines where the ProtocolModel list is retrieved from.
+ElabJournal ==> NetworkService => API GET 
+GoogleDrive ==> GoogleService =>  */
 class ProtocolApi extends GetxService {
   var networkService = Get.put(NetworkService());
+  var googleService = Get.find<GoogleService>();
+  SettingsService settingsService = Get.find<SettingsService>();
+  XMLParser xmlParser = XMLParser();
 
-  Future<List<ProtocolModel>> getAll(expirmentId) async {
+  /* Called by Experiment Controller to retrieve */
+  Future<List<ProtocolModel>> getAll(experimentID) async {
+    switch (settingsService.getAPI()) {
+      case "ElabJournal":
+        return getProtocols_ElabJournal(experimentID);
+      case "Google":
+        return getProtocols_GoogleDrive(experimentID);
+      default:
+        print("[PROTOCOL API] [ERROR] No valid API selected.");
+        return [];
+    }
+  }
+
+  Future<List<ProtocolModel>> getProtocols_ElabJournal(experimentID) async {
     var response =
-        await networkService.get(sprintf(AppApiUrl.sections, [expirmentId]));
+        await networkService.get(sprintf(AppApiUrl.sections, [experimentID]));
     var sections = response.data["data"] as List;
     var section = sections.firstWhere(
         (element) => element["sectionType"] == "PROCEDURE",
@@ -25,5 +48,13 @@ class ProtocolApi extends GetxService {
       return protocols;
     }
     return [];
+  }
+  /* Called by Experiment Controller when Google Drive API is active. 
+  Input: Experiment tag name
+  Process: Retrieve Protocol list from XML Parser */
+  Future<List<ProtocolModel>> getProtocols_GoogleDrive(String experimentID) async {
+    List<ProtocolModel> protocols = [];
+     googleService.getProtocol(experimentID).then((value) => xmlParser.getProtocols(value).then((value) => protocols = value));
+    return protocols;
   }
 }
