@@ -32,6 +32,7 @@ class ProtocolApi extends GetxService {
   }
 
   Future<List<ProtocolModel>> getProtocols_ElabJournal(experimentID) async {
+    print("[PROTOCOL API] Getting all protocols for experiment $experimentID");
     var response =
         await networkService.get(sprintf(AppApiUrl.sections, [experimentID]));
     var sections = response.data["data"] as List;
