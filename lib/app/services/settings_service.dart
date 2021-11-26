@@ -42,7 +42,13 @@ class SettingsService extends GetxService {
   void makeAdmin() {
     this.currentSettings.admin = true;
   }
-
+  void setAPI(String apiName){
+    this.currentSettings.currentAPI = "apiName";
+    box.write('currentAPI', apiName);
+  }
+  String getAPI(){
+    return box.read('currentAPI');
+  }
   Future<void> saveSettings() async {
     print("Saving: " +
         this.currentSettings.accessToken +
