@@ -1,13 +1,46 @@
 import 'package:elementa/app/app_api_url.dart';
 import 'package:elementa/app/data/models/experiment_collection.dart';
+import 'package:elementa/app/data/models/experiment_model.dart';
+import 'package:elementa/app/services/google_service.dart';
 import 'package:elementa/app/services/network_service.dart';
+import 'package:elementa/app/services/settings_service.dart';
 import 'package:get/get.dart';
-
+/*=========================== EXPERIMENT API SWITCH ROUTER ================= */
+/* Serves an abstract API request from HomeController for a collection of available user Experiments
+ ExperimentCollection(
+      {this.recordCount: 0,
+      this.currentPage: 0,
+      this.maxRecords: 0,
+      this.totalRecords: 0,
+      required this.data});
+*/
 class ExpiermentApi extends GetxService {
   var networkService = Get.put(NetworkService());
+  SettingsService settingsService = Get.find<SettingsService>();
+  GoogleService googleService = Get.find<GoogleService>();
 
+  /* Serves as an API Switch Router for Experiment Collections requests from Home Controller */
   Future<ExperimentCollection> getAll() async {
+    switch (settingsService.getAPI()) {
+      case "ElabJournal":
+        return getExperiments_ElabJournal();
+      case "Google":
+        return getExperiments_GoogleDrive();
+      default:
+        print("[EXPERIMENT API] [ERROR] No matching API was found.");
+        return ExperimentCollection(data: []);
+    }
+  }
+  /* Called by Home Controller when ElabJorunal API is active */
+  Future<ExperimentCollection> getExperiments_ElabJournal() async {
+    print("[Experiment API] Routing discovery call through ElabJournal Network Service..");
     var response = await networkService.get(AppApiUrl.experiments);
     return ExperimentCollection.fromJson(response.data);
+  }
+
+  /* Called by Home Controller when Google Drive API is active */
+  Future<ExperimentCollection> getExperiments_GoogleDrive() async {
+    print("[Experiment API] Routing discovery call through Google Services..");
+    return ExperimentCollection.fromExperimentList(await googleService.getExperiments());
   }
 }
