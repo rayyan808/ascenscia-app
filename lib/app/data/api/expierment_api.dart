@@ -33,7 +33,7 @@ class ExpiermentApi extends GetxService {
   /* Called by Home Controller when ElabJorunal API is active */
   Future<ExperimentCollection> getExperimentsElabJournal() async {
 
-    NetworkService networkService = Get.find<NetworkService>();
+    var networkService = Get.put(NetworkService());
     print("[Experiment API] Routing discovery call through ElabJournal Network Service [${AppApiUrl.experiments}]..");
     var response = await networkService.get(AppApiUrl.experiments);
     print("[Experiment API] Recieved response: $response");

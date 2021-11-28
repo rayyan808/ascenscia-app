@@ -20,7 +20,7 @@ class ElnController extends GetxController {
   Future<void> googleSignIn() async {
     try {
 
-      GoogleService googleService = Get.find<GoogleService>();
+      var googleService = Get.put(GoogleService());
       bool result = await googleService.signInWithGoogle();
       if(result){
         print("[ELN Controller] Login Successful.");
