@@ -25,7 +25,8 @@ class HomeController extends GetxController {
   }
 
   void setSelectedIndex(int index) {
-    selectedIndex = index;
+    print("[HOME CONTROLLER] Selected index: $index");
+    this.selectedIndex = index;
     update();
   }
 
@@ -33,11 +34,15 @@ class HomeController extends GetxController {
     try {
       print("[HOME CONTROLLER] Getting experiments from Experiment API");
       experimentCollection = await expiermentApi.getAll();
-      if ((experimentCollection.data.length) > 0)
+      if ((experimentCollection.data.length) > 0) {
+        print("[HOME CONTROLLER] Experiment API returned data object with length > 0");
         loadingState = LoadingState.done;
-      else
+      }else{
+        print("[HOME CONTROLLER] Experiment API returned no data object.");
         loadingState = LoadingState.empty;
+      }
     } catch (ex) {
+      print("[HOME CONTROLLER] [ERROR] Experiment API returned an error in loadingState");
       loadingState = LoadingState.error;
     } finally {
       update();

@@ -19,6 +19,7 @@ class ExperimentCollection {
   }
 
   ExperimentCollection.fromJson(Map<String, dynamic> json) {
+    print("[HOME CONTROLLER] Experiment Collection is formulating a model from JSON input..");
     recordCount = json['recordCount'] ?? 0;
     currentPage = json['currentPage'] ?? 0;
     maxRecords = json['maxRecords'] ?? 0;
@@ -34,6 +35,7 @@ class ExperimentCollection {
   }
 
   Map<String, dynamic> toJson() {
+    print("[HOME CONTROLLER] Experiment Collection is formulating a model to JSON output..");
     final Map<String, dynamic> data = new Map<String, dynamic>();
     data['recordCount'] = this.recordCount;
     data['currentPage'] = this.currentPage;

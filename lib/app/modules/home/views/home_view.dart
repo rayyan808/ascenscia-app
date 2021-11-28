@@ -68,6 +68,7 @@ class HomeView extends GetView<HomeController> {
   }
 
   _getChild() {
+     print("[HOME VIEW] Getting child..");
     if (homeController.selectedIndex == 0 &&
         controller.loadingState == LoadingState.done)
       return ExperimentTab(
@@ -75,7 +76,7 @@ class HomeView extends GetView<HomeController> {
         onTap: controller.onExperimentTap,
         state: controller.loadingState,
       );
-    if (controller.loadingState == LoadingState.done)
+    if(homeController.selectedIndex == 1)
       return SettingsTab();
   }
 }

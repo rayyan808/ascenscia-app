@@ -20,9 +20,9 @@ class ExperimentModel {
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();
     /* Add a safe value injection */
-    data['studyID'] = this.studyID == null ? "-1": this.studyID;
+    data['studyID'] = this.studyID;
     data['projectID'] = this.projectID == null ? -1: this.projectID;
-    data['experimentID'] = this.experimentID == null ? -1: this.experimentID;
+    data['experimentID'] =this.experimentID == null ? -1: this.experimentID;
     data['name'] = this.name;
     return data;
   }
