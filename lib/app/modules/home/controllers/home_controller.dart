@@ -34,6 +34,7 @@ class HomeController extends GetxController {
     try {
       print("[HOME CONTROLLER] Getting experiments from Experiment API");
       experimentCollection = await expiermentApi.getAll();
+      print("[HOME CONTROLLER] Experiment API returned no data object.");
       if ((experimentCollection.data.length) > 0) {
         print("[HOME CONTROLLER] Experiment API returned data object with length > 0");
         loadingState = LoadingState.done;
