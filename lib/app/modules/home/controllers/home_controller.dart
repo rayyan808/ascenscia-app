@@ -34,6 +34,7 @@ class HomeController extends GetxController {
       print("[HOME CONTROLLER] Getting experiments from Experiment API");
 
   Future<ExperimentCollection> experimentCollection = expiermentApi.getAll();
+  try{
       experimentCollection.then((collection) => {
         finalExperimentCollection = collection,
         if ((collection.data.length) > 0) {
@@ -46,6 +47,10 @@ class HomeController extends GetxController {
       }).then((_) => {
         update()
       });
+  } catch (e){
+    print("Error during Experiment Collection retrieval. $e");
+    loadingState = LoadingState.error;
+  }
   }
 
   onExperimentTap(ExperimentModel experimentModel) {
