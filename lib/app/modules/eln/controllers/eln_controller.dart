@@ -81,6 +81,7 @@ class ElnController extends GetxController {
     SettingsModel currentSettings = settingsService.loadSettings();
     if(!currentSettings.admin){
       print("NOT IMPLEMENTED YET");
+      Get.offAndToNamed(Routes.RSPACELOGIN);
     } else {
       print("Admin override. Injecting default RSPACE credentials.");
       settingsService.setCredentials("6fyJ9o47mIbuyryVSMB8EKsGVnsL08G4","https://community.researchspace.com/api/v1/");

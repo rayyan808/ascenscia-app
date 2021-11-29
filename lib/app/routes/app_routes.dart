@@ -12,4 +12,5 @@ abstract class Routes {
   static const HELP = '/help';
   static const SURVEY = '/survey';
   static const AGREEMENT = '/agreement';
+  static const RSPACELOGIN = '/rspacelogin';
 }
