@@ -31,14 +31,29 @@ class ExperimentCollection {
 
       print("[EXPERIMENT COLLECTION] Formulating model..");
         data.add(new ExperimentModel.fromJson(v));
-        
+
       });
     } else {
       data = [];
     }
     print("[EXPERIMENT COLLECTION] Experiment Collection length: ${data.length}");
   }
+  ExperimentCollection.fromRSpaceJson(Map<String, dynamic> json){
+     print("[Experiment API] Experiment Collection is formulating an RSpace model to JSON output $json");
+     totalRecords = json['totalHits'] ?? 0;
+    if (json['documents'] != null) {
+      data = [];
+      json['documents'].forEach((v) {
 
+      print("[EXPERIMENT COLLECTION] Formulating model..");
+        data.add(new ExperimentModel.fromRSpaceJson(v));
+        
+      });
+    } else {
+       print("[Experiment API] RSpace response data was empty.");
+      data = [];
+    }
+  }
   Map<String, dynamic> toJson() {
     print("[HOME CONTROLLER] Experiment Collection is formulating a model to JSON output..");
     final Map<String, dynamic> data = new Map<String, dynamic>();

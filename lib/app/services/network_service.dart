@@ -21,8 +21,13 @@ class NetworkService extends GetxService {
     _dio.interceptors.add(
         InterceptorsWrapper(onRequest: (RequestOptions options, handler) async {
       if (settingsService.currentSettings.accessToken != "empty"){ 
-        print("[NETWORK SERVICE] Requesting with accessToken ${settingsService.currentSettings.accessToken}");
-        options.headers.addAll({'Authorization': settingsService.currentSettings.accessToken}); }
+        if(await settingsService.getAPI() == "RSpace"){ 
+          options.headers.addAll({'apiKey': settingsService.currentSettings.accessToken}); 
+        } else {
+          print("[NETWORK SERVICE] Requesting with accessToken ${settingsService.currentSettings.accessToken}");
+          options.headers.addAll({'Authorization': settingsService.currentSettings.accessToken});
+        } 
+      }
       handler.next(options);
     }));
   }

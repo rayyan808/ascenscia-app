@@ -23,16 +23,18 @@ class ProtocolApi extends GetxService {
     print("[PROTOCOL API] Switch Router operating on $api");
     switch (api) {
       case "ElabJournal":
-        return getProtocols_ElabJournal(experimentID);
+        return getProtocolsElabJournal(experimentID);
       case "Google":
-        return getProtocols_GoogleDrive(experimentID);
+        return getProtocolsGoogleDrive(experimentID);
+      case "RSpace":
+        return getProtocolsRSpace(experimentID);
       default:
         print("[PROTOCOL API] [ERROR] No valid API selected.");
         return [];
     }
   }
   /* //@TODO: Verify hash checksum */
-  Future<List<ProtocolModel>> getProtocols_ElabJournal(experimentID) async {
+  Future<List<ProtocolModel>> getProtocolsElabJournal(experimentID) async {
 
     NetworkService networkService = Get.find<NetworkService>();
     print("[PROTOCOL API] Getting all protocols for experiment $experimentID");
@@ -56,11 +58,25 @@ class ProtocolApi extends GetxService {
   /* Called by Experiment Controller when Google Drive API is active. 
   Input: Experiment tag name
   Process: Retrieve Protocol list from XML Parser */
-  Future<List<ProtocolModel>> getProtocols_GoogleDrive(String experimentID) async {
+  Future<List<ProtocolModel>> getProtocolsGoogleDrive(String experimentID) async {
      print("[PROTOCOL API] Querying Google Services ");
     GoogleService googleService = Get.find<GoogleService>();
     List<ProtocolModel> protocols = [];
      googleService.getProtocol(experimentID).then((value) => xmlParser.getProtocols(value).then((value) => protocols = value));
+    return protocols;
+  }
+
+  //RSPACE
+  //Only documents with a 'method' field are loaded as protocols
+   Future<List<ProtocolModel>> getProtocolsRSpace(experimentID) async {
+    NetworkService networkService = Get.find<NetworkService>();
+    print("[PROTOCOL API] Getting all RSpace protocols/methods/contents for experiment");
+    List<ProtocolModel> protocols = [];
+    var x = await networkService.get(sprintf(RSpaceApi.protocols, [experimentID]));
+    print("[PROTOCOL API] Found Protocol in RSpace, mapping each field as Protocol Description.");
+        x.data['fields'].forEach((val) => {
+          protocols.add(new ProtocolModel.fromRawtext(val['content']))
+        }); 
     return protocols;
   }
 }

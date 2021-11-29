@@ -10,6 +10,7 @@ class ElnController extends GetxController {
   int index = 0;
   final count = 0.obs;
   final box = GetStorage();
+  SettingsService settingsService = Get.find<SettingsService>();
   @override
   void onInit() {
     super.onInit();
@@ -36,10 +37,11 @@ class ElnController extends GetxController {
       case 0://ElabJournal
         elabJournalQR();
         break;
+      case 1://RSpace
+        loginRSpace();
+        break;
       case 2://Google Drive
         googleSignIn();
-        break;
-      case 2:
         break;
       default:
         print("Default switch case was invoked in ELN controller!");
@@ -50,7 +52,6 @@ class ElnController extends GetxController {
   }
   void elabJournalQR(){
 
-    SettingsService settingsService = Get.find<SettingsService>();
     SettingsModel currentSettings = settingsService.loadSettings();
     if (!settingsService.hasValidElabJournalQR()) {
       //@TODO: Refactor Routes.login to QRScanner
@@ -58,7 +59,7 @@ class ElnController extends GetxController {
         print("Invalid QR credentials, re-directing to QR Scanner");
         Get.offAndToNamed(Routes.LOGIN);
       } else {  
-        print("Admin override. Injecting default credentials.");
+        print("Admin override. Injecting default ELABJOURNAL credentials.");
                                        
         settingsService.setCredentials("67b65d98be02ce1827b4b0301438ac98","https://elabjournal.com/api/v1/");
         settingsService.setAPI("ElabJournal");
@@ -73,6 +74,19 @@ class ElnController extends GetxController {
       settingsService.setAPI("ElabJournal");
       print("User credentials verified from previous session...Automatically logging in");
       settingsService.printCredentials();
+      Get.offAndToNamed(Routes.HOME);
+    }
+  }
+  void loginRSpace(){
+    SettingsModel currentSettings = settingsService.loadSettings();
+    if(!currentSettings.admin){
+      print("NOT IMPLEMENTED YET");
+    } else {
+      print("Admin override. Injecting default RSPACE credentials.");
+      settingsService.setCredentials("6fyJ9o47mIbuyryVSMB8EKsGVnsL08G4","https://community.researchspace.com/api/v1/");
+      settingsService.setAPI("RSpace");
+      settingsService.saveSettings();
+      AppConfig.rootUrl = currentSettings.rootURL;
       Get.offAndToNamed(Routes.HOME);
     }
   }

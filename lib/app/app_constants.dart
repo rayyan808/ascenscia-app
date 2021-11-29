@@ -29,7 +29,7 @@ class AppConstants {
 
   static List<String> elnDescriptions = [
     "by Bio-ITech",
-    "Coming soon",
+    "by Research Space",
     "by Google",
   ];
 

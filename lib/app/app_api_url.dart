@@ -23,8 +23,8 @@ class ElemetaApiUrl {
   static final String login = AppConfig.elementaRootUrl + "auth/user";
   static final String audioSocket = AppConfig.elementaRootUrl + "audio/";
 }
-/* //@TODO: Fill out RSpace
-class RSpaceApiURL {
-  static final string
+
+class RSpaceApi{
+  static final String experiments = AppConfig.rootUrl + "documents"; //@TODO: All RSpace users should add 'elementa' in their 'tags' of each desired document. 
+  static final String protocols = AppConfig.rootUrl + "documents/%s";
 }
-*/

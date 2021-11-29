@@ -31,6 +31,9 @@ class ExpiermentApi extends GetxService {
       case "Google":
        print("[EXPERIMENT API] Selecting $api");
         return getExperimentsGoogleDrive();
+      case "RSpace":
+        print("[EXPERIMENT API] Selecting $api");
+        return getExperimentsRSpace();
       default:
         print("[EXPERIMENT API] [ERROR] No matching API was found.");
         return ExperimentCollection(data: []);
@@ -52,5 +55,11 @@ class ExpiermentApi extends GetxService {
     GoogleService googleService = Get.find<GoogleService>();
     print("[Experiment API] Routing discovery call through Google Services..");
     return ExperimentCollection.fromExperimentList(await googleService.getExperiments());
+  }
+  Future<ExperimentCollection> getExperimentsRSpace() async {
+    print("[Experiment API] Routing discovery call through Network Services..");
+    var networkService = Get.put(NetworkService());
+    var response = await networkService.get(sprintf(RSpaceApi.experiments,[]));
+    return ExperimentCollection.fromRSpaceJson(response.data);
   }
 }
