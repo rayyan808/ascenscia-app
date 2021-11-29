@@ -14,8 +14,8 @@ import 'package:elementa/app/modules/help/bindings/help_binding.dart';
 import 'package:elementa/app/modules/help/views/help_view.dart';
 import 'package:elementa/app/modules/home/bindings/home_binding.dart';
 import 'package:elementa/app/modules/home/views/home_view.dart';
-import 'package:elementa/app/modules/login/bindings/login_binding.dart';
-import 'package:elementa/app/modules/login/views/login_view.dart';
+import 'package:elementa/app/modules/qr/bindings/login_binding.dart';
+import 'package:elementa/app/modules/qr/views/login_view.dart';
 import 'package:elementa/app/modules/note/bindings/note_binding.dart';
 import 'package:elementa/app/modules/note/views/note_view.dart';
 import 'package:elementa/app/modules/splash/bindings/splash_binding.dart';
@@ -53,9 +53,9 @@ class AppPages {
       binding: ElementaLoginBinding(),
     ),
     GetPage(
-      name: Routes.LOGIN,
-      page: () => LoginView(),
-      binding: LoginBinding(),
+      name: Routes.QRLOGIN,
+      page: () => QRLoginView(),
+      binding: QRLoginBinding(),
     ),
     GetPage(
       name: Routes.ELN,

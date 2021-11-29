@@ -8,7 +8,7 @@ import 'package:elementa/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-class LoginController extends GetxController {
+class QRLoginController extends GetxController {
   var authApi = Get.find<AuthApi>();
   SettingsService settingsService = Get.find();
   String username = "dev@elementalabs.com";
@@ -24,7 +24,7 @@ class LoginController extends GetxController {
           currentSettings.accessToken +
           " | " +
           currentSettings.rootURL +
-          "], re-direct to main login.");
+          "], re-direct to main qr.");
     } else {
       print(
           "User credentials verified from previous session...Automatically logging in");

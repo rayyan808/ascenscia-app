@@ -1,12 +1,12 @@
 import 'package:elementa/app/data/api/auth_api.dart';
 import 'package:get/get.dart';
-import 'package:elementa/app/modules/login/controllers/login_controller.dart';
+import 'package:elementa/app/modules/qr/controllers/qr_controller.dart';
 
-class LoginBinding extends Bindings {
+class QRLoginBinding extends Bindings {
   @override
   void dependencies() {
-    Get.lazyPut<LoginController>(
-      () => LoginController(),
+    Get.lazyPut<QRLoginController>(
+      () => QRLoginController(),
     );
     Get.lazyPut<AuthApi>(
       () => AuthApi(),
