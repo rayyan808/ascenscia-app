@@ -251,11 +251,8 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks, Play
         Log.i(logTag, "User exiting experiment")
         try {
             Log.i(logTag, "Stopping wakeword resources.")
-            Log.i(logTag, "Stopping wakeword resources.")
-            wakewordRecognizer?.stopRecognitionAsync()
             wakewordRecognizer?.close()
             Log.i(logTag, "Releasing Azure Resources..")
-            intentRecognizer?.stopContinuousRecognitionAsync()
             intentRecognizer?.close()
         } catch (error: Error) {
             Log.i(logTag, "Error during release of Azure resources..: " + error.localizedMessage!!)
