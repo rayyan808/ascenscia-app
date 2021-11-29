@@ -5,7 +5,6 @@ import 'package:elementa/app/services/google_service.dart';
 import 'package:elementa/app/services/settings_service.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:google_sign_in/google_sign_in.dart';
 class ElnController extends GetxController {
   int index = 0;
   final count = 0.obs;
@@ -50,10 +49,11 @@ class ElnController extends GetxController {
     //@TODO:refactor each API auth to its own method
     
   }
-  void elabJournalQR(){
+  void elabJournalQR() async {
 
     SettingsModel currentSettings = settingsService.loadSettings();
-    if (!settingsService.hasValidElabJournalQR()) {
+    var prevApi = await settingsService.getAPI();
+    if (!settingsService.hasValidElabJournalQR() && prevApi == "ElabJournal") {
       //@TODO: Refactor Routes.login to QRScanner
       if (!currentSettings.admin) {
         print("Invalid QR credentials, re-directing to QR Scanner");
