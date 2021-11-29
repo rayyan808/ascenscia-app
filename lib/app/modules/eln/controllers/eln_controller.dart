@@ -57,9 +57,10 @@ class ElnController extends GetxController {
       if (!currentSettings.admin) {
         print("Invalid QR credentials, re-directing to QR Scanner");
         Get.offAndToNamed(Routes.LOGIN);
-      } else {
+      } else {  
         print("Admin override. Injecting default credentials.");
-        settingsService.setCredentials("22a05179479a60fc99a1b4f893f8871d","https://elabjournal.com/api/v1/");
+                                       
+        settingsService.setCredentials("67b65d98be02ce1827b4b0301438ac98","https://elabjournal.com/api/v1/");
         settingsService.setAPI("ElabJournal");
         settingsService.saveSettings();
         AppConfig.rootUrl = currentSettings.rootURL;
@@ -69,6 +70,7 @@ class ElnController extends GetxController {
       settingsService.printCredentials();
     } else {
       AppConfig.rootUrl = currentSettings.rootURL;
+      settingsService.setAPI("ElabJournal");
       print("User credentials verified from previous session...Automatically logging in");
       settingsService.printCredentials();
       Get.offAndToNamed(Routes.HOME);

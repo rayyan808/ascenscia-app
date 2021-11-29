@@ -56,7 +56,7 @@ class HomeView extends GetView<HomeController> {
                 GetBuilder<HomeController>(
                   builder: (_) => Expanded(
                     child: AnimatedSwitcher(
-                      duration: Duration(milliseconds: 300),
+                      duration: Duration(milliseconds: 500),
                       child: _getChild(),
                     ),
                   ),
@@ -68,15 +68,18 @@ class HomeView extends GetView<HomeController> {
   }
 
   _getChild() {
+    //@TODO: Add lottie waiting symbol
      print("[HOME VIEW] Getting child..");
-    if (homeController.selectedIndex == 0 &&
-        controller.loadingState == LoadingState.done)
+    if (homeController.selectedIndex == 0 && controller.loadingState == LoadingState.done) {
+    print("[HOME VIEW] displaying Experiments Tab");
       return ExperimentTab(
-        experimentCollection: controller.experimentCollection,
+        experimentCollection: controller.finalExperimentCollection,
         onTap: controller.onExperimentTap,
         state: controller.loadingState,
       );
-    if(homeController.selectedIndex == 1)
+    } else if(homeController.selectedIndex == 1){
+      print("[HOME VIEW] displaying Experiments Tab");
       return SettingsTab();
+    }
   }
 }

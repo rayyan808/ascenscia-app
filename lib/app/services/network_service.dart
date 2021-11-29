@@ -23,8 +23,6 @@ class NetworkService extends GetxService {
       if (settingsService.currentSettings.accessToken != "empty"){ 
         print("[NETWORK SERVICE] Requesting with accessToken ${settingsService.currentSettings.accessToken}");
         options.headers.addAll({'Authorization': settingsService.currentSettings.accessToken}); }
-        print("[NETWORK SERVICE] Attaching Header >>  'Content-Type' : 'application/json; charset=utf-8' << ");
-        options.headers.addAll({'Content-Type' : 'application/json; charset=utf-8'});
       handler.next(options);
     }));
   }

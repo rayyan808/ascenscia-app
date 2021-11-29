@@ -44,10 +44,12 @@ class SettingsService extends GetxService {
   }
   void setAPI(String apiName){
     this.currentSettings.currentAPI = "apiName";
-    box.write('currentAPI', apiName);
+    box.write('currentAPI', apiName).then((_) => {
+      print("New API value saved: $apiName")
+    });
   }
-  String getAPI(){
-    return box.read('currentAPI');
+  Future<String> getAPI() async {
+    return box.read('currentAPI') as String;
   }
   Future<void> saveSettings() async {
     print("Saving: " +

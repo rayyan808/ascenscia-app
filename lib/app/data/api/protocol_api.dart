@@ -19,7 +19,9 @@ class ProtocolApi extends GetxService {
   /* Called by Experiment Controller to retrieve */
   Future<List<ProtocolModel>> getAll(experimentID) async {
    SettingsService settingsService = Get.find<SettingsService>();
-    switch (settingsService.getAPI()) {
+   var api = await settingsService.getAPI();
+    print("[PROTOCOL API] Switch Router operating on $api");
+    switch (api) {
       case "ElabJournal":
         return getProtocols_ElabJournal(experimentID);
       case "Google":
@@ -55,6 +57,7 @@ class ProtocolApi extends GetxService {
   Input: Experiment tag name
   Process: Retrieve Protocol list from XML Parser */
   Future<List<ProtocolModel>> getProtocols_GoogleDrive(String experimentID) async {
+     print("[PROTOCOL API] Querying Google Services ");
     GoogleService googleService = Get.find<GoogleService>();
     List<ProtocolModel> protocols = [];
      googleService.getProtocol(experimentID).then((value) => xmlParser.getProtocols(value).then((value) => protocols = value));

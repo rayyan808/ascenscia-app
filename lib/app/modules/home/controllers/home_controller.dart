@@ -11,9 +11,9 @@ import 'package:get/get.dart';
 class HomeController extends GetxController {
   SettingsService settingsService = Get.find();
   BluetoothService bluetoothService = Get.find();
-  ExpiermentApi expiermentApi = Get.find<ExpiermentApi>();
+  ExpiermentApi expiermentApi = Get.put(ExpiermentApi());
+  late ExperimentCollection finalExperimentCollection; 
   int selectedIndex = 0;
-  late ExperimentCollection experimentCollection;
   LoadingState loadingState = LoadingState.waiting;
   AuthModel currrentUser() => settingsService.currentUser;
   String filter = "";
@@ -31,23 +31,21 @@ class HomeController extends GetxController {
   }
 
   void getExperiments() async {
-    try {
       print("[HOME CONTROLLER] Getting experiments from Experiment API");
-      experimentCollection = await expiermentApi.getAll();
-      print("[HOME CONTROLLER] Experiment API returned no data object.");
-      if ((experimentCollection.data.length) > 0) {
-        print("[HOME CONTROLLER] Experiment API returned data object with length > 0");
-        loadingState = LoadingState.done;
-      }else{
-        print("[HOME CONTROLLER] Experiment API returned no data object.");
-        loadingState = LoadingState.empty;
-      }
-    } catch (ex) {
-      print("[HOME CONTROLLER] [ERROR] Experiment API returned an error in loadingState");
-      loadingState = LoadingState.error;
-    } finally {
-      update();
-    }
+
+  Future<ExperimentCollection> experimentCollection = expiermentApi.getAll();
+      experimentCollection.then((collection) => {
+        finalExperimentCollection = collection,
+        if ((collection.data.length) > 0) {
+          print("[HOME CONTROLLER] Experiment API has formulated ${collection.totalRecords} experiments Loading State: done"),
+          loadingState = LoadingState.done
+        }else{
+        print("[HOME CONTROLLER] Experiment API returned no data object. Loading State: empty"),
+          loadingState = LoadingState.empty
+        }
+      }).then((_) => {
+        update()
+      });
   }
 
   onExperimentTap(ExperimentModel experimentModel) {

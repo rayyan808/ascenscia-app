@@ -19,7 +19,8 @@ class ExperimentCollection {
   }
 
   ExperimentCollection.fromJson(Map<String, dynamic> json) {
-    print("[HOME CONTROLLER] Experiment Collection is formulating a model from JSON input..");
+    print("[EXPERIMENT COLLECTION] Experiment Collection is formulating a model from JSON input..");
+    print(json.toString());
     recordCount = json['recordCount'] ?? 0;
     currentPage = json['currentPage'] ?? 0;
     maxRecords = json['maxRecords'] ?? 0;
@@ -27,11 +28,15 @@ class ExperimentCollection {
     if (json['data'] != null) {
       data = [];
       json['data'].forEach((v) {
+
+      print("[EXPERIMENT COLLECTION] Formulating model..");
         data.add(new ExperimentModel.fromJson(v));
+        
       });
     } else {
       data = [];
     }
+    print("[EXPERIMENT COLLECTION] Experiment Collection length: ${data.length}");
   }
 
   Map<String, dynamic> toJson() {
