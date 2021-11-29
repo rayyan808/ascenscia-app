@@ -22,7 +22,7 @@ import 'package:elementa/app/services/network_service.dart';
 class ExperimentController extends GetxController {
   NotesService notesService = Get.find<NotesService>();
   NetworkService networkService = Get.find<NetworkService>();
-  ProtocolApi protocolApi = Get.find<ProtocolApi>();
+  ProtocolApi protocolApi = Get.put(ProtocolApi());
   int selectedIndex = 0;
   int selectedStep = -1;
   double confidence = 0;
