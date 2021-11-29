@@ -4,7 +4,7 @@ import 'package:elementa/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
 import 'package:qr_code_scanner/qr_code_scanner.dart';
-import 'package:elementa/app/modules/login/controllers/login_controller.dart';
+import 'package:elementa/app/modules/qr/controllers/qr_controller.dart';
 import 'package:get/get.dart';
 
 class QRScanner extends StatefulWidget {
@@ -14,7 +14,7 @@ class QRScanner extends StatefulWidget {
 
 class _QRScannerState extends State<QRScanner> {
   final qrKey = GlobalKey(debugLabel: 'QR');
-  final loginController = Get.find<LoginController>();
+  final loginController = Get.find<QRLoginController>();
   QRViewController? controller;
   Barcode? barcode;
   bool loggedIn = false;

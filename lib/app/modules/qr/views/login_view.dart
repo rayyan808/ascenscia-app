@@ -1,15 +1,15 @@
-import 'package:elementa/app/modules/login/views/qr_scanner.dart';
+import 'package:elementa/app/modules/qr/views/qr_scanner.dart';
 import 'package:elementa/app/ui_constants.dart';
 import 'package:elementa/app/widgets/main_app_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:get/get.dart';
-import 'package:elementa/app/modules/login/controllers/login_controller.dart';
+import 'package:elementa/app/modules/qr/controllers/qr_controller.dart';
 
-class LoginView extends GetView<LoginController> {
+class QRLoginView extends GetView<QRLoginController> {
   @override
   Widget build(BuildContext context) {
-    return GetBuilder<LoginController>(
+    return GetBuilder<QRLoginController>(
         builder: (loginController) => Scaffold(
               extendBodyBehindAppBar: true,
               resizeToAvoidBottomInset: false,

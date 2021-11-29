@@ -57,7 +57,7 @@ class ElnController extends GetxController {
       //@TODO: Refactor Routes.login to QRScanner
       if (!currentSettings.admin) {
         print("Invalid QR credentials, re-directing to QR Scanner");
-        Get.offAndToNamed(Routes.LOGIN);
+        Get.offAndToNamed(Routes.QRLOGIN);
       } else {  
         print("Admin override. Injecting default ELABJOURNAL credentials.");
                                        
