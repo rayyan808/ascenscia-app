@@ -4,7 +4,7 @@ class SettingsModel {
   String rootURL = "empty";
   String elementaUsername = "empty";
   bool admin = false;
-  String currentAPI = "empty";
+  String currentAPI = "invalid";
   SettingsModel(
       {required this.surveyVirgin,
         required this.elementaUsername,
@@ -17,6 +17,7 @@ class SettingsModel {
     this.elementaUsername = json['elementaUsername'];
     this.accessToken = json['accessToken'];
     this.rootURL = json['rootURL'];
+    this.currentAPI = json['API'];
     return;
   }
   
@@ -27,6 +28,7 @@ class SettingsModel {
     data['surveyVirgin'] = this.surveyVirgin;
     data['accessToken'] = this.accessToken;
     data['rootURL'] = this.rootURL;
+    data['API'] = this.currentAPI;
     return data;
   }
 }
