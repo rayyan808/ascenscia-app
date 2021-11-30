@@ -29,7 +29,7 @@ class RecordAudio {
     private lateinit var context : Context
     companion object{
         private const val AudioSource = MediaRecorder.AudioSource.DEFAULT//Student source
-        private const val sampleRate = 48000//sampling rate
+        private const val sampleRate = 16000//sampling rate
         private const val Channel = AudioFormat.CHANNEL_IN_MONO//Mono channel
         private const val EncodingType = AudioFormat.ENCODING_PCM_16BIT//data format
 
@@ -41,18 +41,18 @@ class RecordAudio {
         }
     }
     /*============================== LIFE CYCLE MANAGEMENT =============================*/
-    fun onCreate(ctx: Context){
+    fun onCreate(ctx: Context, stream: MicrophoneStream){
         context = ctx;
         audioManager = ctx.getSystemService(AUDIO_SERVICE) as AudioManager?
+        bufferSizeInByte = AudioRecord.getMinBufferSize(sampleRate, Channel, EncodingType)
+        this.microphoneStream = stream;
+        bufferSizeInByte = stream.getBufferSize();
         //Establish connection to the proxy.
         bluetoothAdapter?.getProfileProxy(ctx, profileListener, BluetoothProfile.HEADSET)
+        Log.i(logTag, "[NOTE MANAGER] Created with buffer size $bufferSizeInByte")
     }
-    fun onResume(ctx: Context) {
-        //ctx.registerReceiver(bluetoothStateReceiver, IntentFilter(
-                //AudioManager.ACTION_SCO_AUDIO_STATE_UPDATED))
-    }
-    fun onPause(ctx: Context) {
-        //ctx.unregisterReceiver(bluetoothStateReceiver)
+    fun setMicrophoneStream(stream : MicrophoneStream){
+        this.microphoneStream = stream
     }
     fun onStop(){
         bluetoothAdapter?.closeProfileProxy(BluetoothProfile.HEADSET, bluetoothHeadset)
@@ -111,45 +111,6 @@ class RecordAudio {
             bluetoothStateChanged(state)
         }
     }
-
-    /*private val bluetoothStateReceiver: BroadcastReceiver = object : BroadcastReceiver() {
-        private var bluetoothState = BluetoothState.DISCONNECTED
-        override fun onReceive(context: Context, intent: Intent) {
-            when (intent.getIntExtra(AudioManager.EXTRA_SCO_AUDIO_STATE, -1)) {
-                AudioManager.SCO_AUDIO_STATE_CONNECTED -> {
-                    Log.i(logTag, "Bluetooth HFP Headset is connected")
-                    context.unregisterReceiver(this);
-                    audioManager?.mode = AudioManager.MODE_IN_COMMUNICATION
-                    Log.i(logTag, "Assigning audio mode to: ${audioManager?.mode}")
-                    handleBluetoothStateChange(BluetoothState.CONNECTED)
-                }
-                AudioManager.SCO_AUDIO_STATE_CONNECTING -> {
-                    Log.i(logTag, "Bluetooth HFP Headset is connecting")
-                    handleBluetoothStateChange(BluetoothState.CONNECTING)
-                }
-                AudioManager.SCO_AUDIO_STATE_DISCONNECTED -> {
-                    Log.i(logTag, "Bluetooth HFP Headset is disconnected")
-                    audioManager?.mode = AudioManager.ROUTE_BLUETOOTH_A2DP
-                    Log.i(logTag, "Assigning audio mode to: ${audioManager?.mode}")
-                    handleBluetoothStateChange(BluetoothState.DISCONNECTED)
-                }
-                AudioManager.SCO_AUDIO_STATE_ERROR -> {
-                    Log.i(logTag, "Bluetooth HFP Headset is in error state")
-                    handleBluetoothStateChange(BluetoothState.ERROR)
-                }
-            }
-        }
-
-        private fun handleBluetoothStateChange(state: BluetoothState) {
-            Log.i(logTag, "posting value: $state")
-            bluetoothStateObject.bluetoothStatus.postValue(state.toString())
-            if (bluetoothState == state) {
-                return
-            }
-            bluetoothState = state
-            bluetoothStateChanged(state)
-        }
-    }*/
     /*=========================================== BLUETOOTH MANAGEMENT ===========================================*/
 
     /* Check if Platform supports SCO connection and establish if that's the case */
@@ -177,20 +138,16 @@ class RecordAudio {
     }
     private var vad : Vad? = null
     private var bufferSizeInByte:Int = 0//Minimum recording buffer
-    private var audioRecorder:AudioRecord? = null//Recording object
+  // private var audioRecorder:AudioRecord? = null//Recording object
     private var audioManager: AudioManager? = null //Microphone manager
     private var isRecord = false
-    private fun initRecorder() {//Initializing the audioRecord object
-        bufferSizeInByte = AudioRecord.getMinBufferSize(sampleRate, Channel, EncodingType)
-        audioRecorder = AudioRecord(AudioSource, sampleRate, Channel,
-            EncodingType, bufferSizeInByte)
-    }
+    private var microphoneStream : MicrophoneStream? = null
 
     fun start(name : String):Int {
         WAVPath = "$name.wav"
         PCMPath = "$name.pcm"
         val config = VadConfig.newBuilder()
-            .setSampleRate(VadConfig.SampleRate.SAMPLE_RATE_48K)
+            .setSampleRate(VadConfig.SampleRate.SAMPLE_RATE_16K)
             .setFrameSize(VadConfig.FrameSize.FRAME_SIZE_480)
             .setMode(VadConfig.Mode.VERY_AGGRESSIVE)
             .setSilenceDurationMillis(500)
@@ -201,8 +158,8 @@ class RecordAudio {
             -1
         } else{
 
-            audioRecorder?: initRecorder()
-            audioRecorder?.startRecording()
+            //audioRecorder?: initRecorder()
+           // audioRecorder?.startRecording()
             isRecord = true
 
             AudioRecordToFile().start()
@@ -211,12 +168,11 @@ class RecordAudio {
     }
 
     fun stop() {
-
-        audioRecorder?.stop()
-        audioRecorder?.release()
+        //audioRecorder?.stop()
+        //audioRecorder?.release()
         vad!!.stop()
         isRecord = false
-        audioRecorder = null
+        //audioRecorder = null
     }
     var total: Long = 0
     private fun writeDateTOFile() {
@@ -236,8 +192,8 @@ class RecordAudio {
         var length = 0
         Log.i(this.javaClass.canonicalName, "Starting Voice Activity Detection..")
         vad!!.start()
-        while (isRecord && audioRecorder!=null) {
-            length = audioRecorder!!.read(audioData, 0, bufferSizeInByte)//Get audio data
+        while (isRecord) {
+            length = this.microphoneStream!!.read(audioData)//Get audio data
             if (AudioRecord.ERROR_INVALID_OPERATION != length) {
                 out.write(audioData, 0, length)//write file
                 total += length.toLong()

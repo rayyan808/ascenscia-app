@@ -1,0 +1,101 @@
+package com.elementa.elementalabs
+
+import android.media.*
+import android.media.AudioRecord.*
+import android.os.Build
+import android.os.Handler
+import android.os.Looper
+import android.util.Log
+import androidx.annotation.RequiresApi
+import com.microsoft.cognitiveservices.speech.audio.AudioStreamFormat
+import com.microsoft.cognitiveservices.speech.audio.PullAudioInputStreamCallback
+
+//
+// Copyright (c) Microsoft. All rights reserved.
+// Licensed under the MIT license. See LICENSE.md file in the project root for full license information.
+//
+
+
+/**
+ * MicrophoneStream exposes the Android Microphone as an PullAudioInputStreamCallback
+ * to be consumed by the Speech SDK.
+ * It configures the microphone with 16 kHz sample rate, 16 bit samples, mono (single-channel).
+ */
+class MicrophoneStream : PullAudioInputStreamCallback {
+    var format: AudioStreamFormat
+    inner class RecordingCallback : AudioManager.AudioRecordingCallback() {
+
+        @RequiresApi(Build.VERSION_CODES.Q)
+        override fun onRecordingConfigChanged(configs: List<AudioRecordingConfiguration>){
+            configs.map { config -> {
+                Log.i(logTag, "[AudioRecord(callback)] Audio device: ${config.audioDevice.productName}")
+                Log.i(logTag, "[AudioRecord(callback)] Service silenced: ${config.isClientSilenced}")
+            } }
+        }
+    }
+    private val logTag = javaClass.simpleName
+    private var recorder: AudioRecord? = null
+    override fun read(bytes: ByteArray): Int {
+        val ret = recorder!!.read(bytes, 0, bytes.size).toLong()
+        Log.i(logTag, "READ return val ${ret.toInt()} ")
+        val r = ret.toInt()
+        if(r == ERROR_BAD_VALUE || r == ERROR_DEAD_OBJECT || r == ERROR_INVALID_OPERATION){
+            Log.i(logTag, "READ RETURNED BAD VALUE ERROR $r")
+            //microphoneReady.postValue(false)
+        }
+        return ret.toInt()
+    }
+    override fun close() {
+        Log.i(logTag, "MICROPHONE STREAM CLOSE() CALLED")
+        microphoneReady.postValue(false)
+        recorder?.release()
+        recorder = null
+    }
+    @RequiresApi(Build.VERSION_CODES.R)
+    fun initMic() {
+
+        //Speech SDK support 16 kHz sample rate, 16 bit samples, mono (single-channel) only.
+        //runOnUiThread {
+            val af = AudioFormat.Builder()
+                .setSampleRate(SAMPLE_RATE)
+                .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                .setChannelMask(AudioFormat.CHANNEL_IN_MONO)
+                .build()
+            Log.i(logTag, "Creating the AudioRecord")
+
+            //recorder = new AudioRecord(MediaRecorder.AudioSource.MIC, RECORDING_RATE, CHANNEL, FORMAT, BUFFER_SIZE * 10);
+            //recorder = new AudioRecord(MediaRecorder.AudioSource.MIC, RECORDING_RATE, CHANNEL, FORMAT, BUFFER_SIZE * 10);
+            recorder = AudioRecord.Builder()
+                .setAudioSource(MediaRecorder.AudioSource.VOICE_COMMUNICATION)
+                .setAudioFormat(af)
+                .setPrivacySensitive(true)
+                .build()
+            recorder?.registerAudioRecordingCallback({
+                Log.i(logTag, "RECORD STATE ${recorder?.recordingState}")
+                when (recorder?.recordingState) {
+                    RECORDSTATE_RECORDING -> Log.i(logTag, "RECORDER STATE ==> STARTED")
+                    RECORDSTATE_STOPPED -> Log.i(logTag, "RECORDER STATE ==> STOPPED ")
+                }
+                if(recorder?.activeRecordingConfiguration?.isClientSilenced == true) {
+                    Log.i(logTag, "AUDIO DEVICE SILENCED")
+                }}, RecordingCallback())
+            Log.i(logTag, "[MICROPHONE STREAM] Recording audio..")
+            recorder?.startRecording()
+            microphoneReady.postValue(true)
+       // }
+    }
+
+    companion object {
+        private const val SAMPLE_RATE = 16000
+    }
+
+    fun getBufferSize(): Int{
+        return AudioRecord.getMinBufferSize(SAMPLE_RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
+    }
+    constructor() {
+        format = AudioStreamFormat.getWaveFormatPCM(
+            SAMPLE_RATE.toLong(),
+            16.toShort(), 1.toShort()
+        )
+    }
+}
