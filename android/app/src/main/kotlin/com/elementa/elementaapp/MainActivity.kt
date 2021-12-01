@@ -1,4 +1,4 @@
-package com.elementa.elementalabs
+package com.elementa.elementaapp
 
 
 import android.Manifest

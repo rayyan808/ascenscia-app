@@ -1,4 +1,4 @@
-package com.elementa.elementalabs
+package com.elementa.elementaapp
 
 import android.app.*
 import android.content.Intent
@@ -267,7 +267,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle("Elementa Voice Service")
             .setContentText("Interact with your experiments")
-            .setSmallIcon(R.drawable.ic_launcher_foreground)
+            .setSmallIcon(R.mipmap.ic_launcher)
             .setContentIntent(pendingIntent)
             .build()
     }

@@ -1,4 +1,4 @@
-package com.elementa.elementalabs
+package com.elementa.elementaapp
 
 import androidx.lifecycle.MutableLiveData
 import io.flutter.plugin.common.MethodChannel
