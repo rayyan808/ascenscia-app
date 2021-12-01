@@ -1,85 +1,42 @@
 {
   "project_info": {
-    "project_number": "488833235166",
-    "project_id": "elementaapp",
-    "storage_bucket": "elementaapp.appspot.com"
+    "project_number": "605504237595",
+    "project_id": "elementadrive",
+    "storage_bucket": "elementadrive.appspot.com"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:488833235166:android:e4907947d71e9d44c32a4f",
+        "mobilesdk_app_id": "1:605504237595:android:cc4fe054a86c870e53c8be",
         "android_client_info": {
-          "package_name": "com.elementa.elementa"
+          "package_name": "com.elementa.elementaapp"
         }
       },
       "oauth_client": [
         {
-          "client_id": "488833235166-1voqs8dfm8bc4khdrodmqot6bs2ci9fh.apps.googleusercontent.com",
+          "client_id": "605504237595-olr5mehm9dado00o71ovb0edl05ij9og.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
-            "package_name": "com.elementa.elementa",
+            "package_name": "com.elementa.elementaapp",
             "certificate_hash": "29c9eb1e4c0fe06d2d3f8978c293241254facdc5"
           }
         },
         {
-          "client_id": "488833235166-1bgd2abu70kcqmcdu80olaqbj2rh2ekt.apps.googleusercontent.com",
+          "client_id": "605504237595-ovqb517agk6sogb756d5sgu9oenuhmld.apps.googleusercontent.com",
           "client_type": 3
         }
       ],
       "api_key": [
         {
-          "current_key": "AIzaSyC1v-7IF-oZsNekT0hxEdwoxXMn_G8ltaA"
+          "current_key": "AIzaSyBzmD1f1NU44bgKcqE7Gryl93oTvAYtEmU"
         }
       ],
       "services": {
         "appinvite_service": {
           "other_platform_oauth_client": [
             {
-              "client_id": "488833235166-1bgd2abu70kcqmcdu80olaqbj2rh2ekt.apps.googleusercontent.com",
+              "client_id": "605504237595-ovqb517agk6sogb756d5sgu9oenuhmld.apps.googleusercontent.com",
               "client_type": 3
-            },
-            {
-              "client_id": "488833235166-qrqenk00pqn4gpkrdlnnr1iebhqikd0v.apps.googleusercontent.com",
-              "client_type": 2,
-              "ios_info": {
-                "bundle_id": "com.elementalabs.elementa"
-              }
-            }
-          ]
-        }
-      }
-    },
-    {
-      "client_info": {
-        "mobilesdk_app_id": "1:488833235166:android:7e7f6144560bdeb4c32a4f",
-        "android_client_info": {
-          "package_name": "com.elementa.elementalabs"
-        }
-      },
-      "oauth_client": [
-        {
-          "client_id": "488833235166-1bgd2abu70kcqmcdu80olaqbj2rh2ekt.apps.googleusercontent.com",
-          "client_type": 3
-        }
-      ],
-      "api_key": [
-        {
-          "current_key": "AIzaSyC1v-7IF-oZsNekT0hxEdwoxXMn_G8ltaA"
-        }
-      ],
-      "services": {
-        "appinvite_service": {
-          "other_platform_oauth_client": [
-            {
-              "client_id": "488833235166-1bgd2abu70kcqmcdu80olaqbj2rh2ekt.apps.googleusercontent.com",
-              "client_type": 3
-            },
-            {
-              "client_id": "488833235166-qrqenk00pqn4gpkrdlnnr1iebhqikd0v.apps.googleusercontent.com",
-              "client_type": 2,
-              "ios_info": {
-                "bundle_id": "com.elementalabs.elementa"
-              }
             }
           ]
         }

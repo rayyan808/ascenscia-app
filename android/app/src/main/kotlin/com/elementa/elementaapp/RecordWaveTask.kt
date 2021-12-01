@@ -22,7 +22,7 @@
  * Many thanks to Craig Stuart Sapp for his invaluable WAV specification:
  * http://soundfile.sapp.org/doc/WaveFormat/
  */
-package com.elementa.elementalabs
+package com.elementa.elementaapp
 
 import android.content.Context
 import android.media.AudioFormat
