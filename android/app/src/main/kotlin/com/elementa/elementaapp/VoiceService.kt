@@ -36,7 +36,7 @@ import com.microsoft.cognitiveservices.speech.PropertyId
 import android.accessibilityservice.AccessibilityService
 import android.service.voice.VoiceInteractionService
 import android.view.accessibility.AccessibilityEvent
-import com.elementa.elementalabs.experimentObject
+import com.elementa.elementaapp.experimentObject
 
 
 class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.Listener {
