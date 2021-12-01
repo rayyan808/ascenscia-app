@@ -151,22 +151,22 @@ class ExperimentController extends GetxController {
   /*  Start up spokestack */
   Future<void> initVoiceAssistant() async {
     try {
-      final String result = await activityChannel.invokeMethod('iniSpokestack');
-      if (result == "spokestack_built") {
-        print("[DEBUG]: Spokestack was built successfuly.");
-        spokestackState = true;
-        notifyClient("Spokestack activated.");
-      } else {
-        print("[BUILD-ERROR]: Spokestack build response was not successful");
-        spokestackState = false;
-        notifyClient("Invalid spokestack response.");
-      }
+      await activityChannel.invokeMethod('startVoiceAssistant');
     } on PlatformException catch (err) {
       print(err.message);
       notifyClient(err.message!);
     }
   }
-
+  /* Pass around the dynamic state model
+  Future<void> sendStateToNative() async {
+    var experimentState = Map.f
+     try {
+      await activityChannel..invokeMethod("loadProtocols", {"totalCount":protocols.length,""});
+    } on PlatformException catch (err) {
+      print(err.message);
+      notifyClient(err.message!);
+    }
+  } */
   void sendToEln() async {
     try {
       sendToElnState = LoadingState.waiting;
@@ -183,9 +183,7 @@ class ExperimentController extends GetxController {
   }
 
   Future<void> willExitExperiment() async {
-    activityChannel.invokeMethod("closeSpokestack", null);
-    //@TODO: Replace closeSpokestack with releaseAzure
-    print("Spokestack closed.");
+    activityChannel.invokeMethod("stopVoiceAssistant", null);
     if (didModifyExperiment) {
       var result = await Get.dialog(
           ConfirmGoBack()); //Confirm Return value syntax of getm.dialog
@@ -207,7 +205,7 @@ class ExperimentController extends GetxController {
 
   void onNoteTap(NoteModel note) async {
     await Get.toNamed(Routes.NOTE, arguments: note);
-    update(); //@TODO: what does this update function do?
+    update(); 
   }
 
   /* Experiment View toggles the selected experiment
@@ -219,13 +217,13 @@ class ExperimentController extends GetxController {
     print("Changetab called, selectedIndex: " + selectedIndex.toString());
     if (selectedIndex == 0) {
       print("Starting Protocol Tab System..");
-      activityChannel.invokeMethod("startSpokestack", null);
+      activityChannel.invokeMethod("startVoiceAssistant", null);
       notifyClient("Entering Speech Region");
       //@TODO: Add callback/result.succcess callbacks for confirmation + Throw
       spokestackState = true;
     } else if (selectedIndex == 1) {
       print("Ending Protocol Tab System..");
-      activityChannel.invokeMethod("closeSpokestack", null);
+      activityChannel.invokeMethod("closeVoiceAssistant", null);
       notifyClient("Entering Non-Speech Region");
       //@TODO: Add callback/result.succcess callbacks for confirmation + Throw
       spokestackState = false;
@@ -281,8 +279,13 @@ class ExperimentController extends GetxController {
          Duration(minutes: timerSeconds)
         , () => 'Your timer has finished');
   }
-
-
+  /* //@TODO: Create Expeirment State Object, create toJSON and fromJSON functions, dynamically pass around 
+  Future<Map<String, dynamic>> getStateJSON(){
+    Map<String, Map<String, int>> noteList = {};
+    notesService.notes.forEach((element) { noteList.addAll({element.: {"" : 0}}); });
+    protocols.map((e) => json.addAll(other))
+  }
+ */
   // This is for the startProtocol intent (so basically starting the experiment)
   Future<String> _performProtocolCommand() async {
     saveableQueryExecuted(true);
