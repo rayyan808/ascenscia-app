@@ -36,6 +36,7 @@ import com.microsoft.cognitiveservices.speech.PropertyId
 import android.accessibilityservice.AccessibilityService
 import android.service.voice.VoiceInteractionService
 import android.view.accessibility.AccessibilityEvent
+import com.elementa.elementalabs.experimentObject
 
 
 class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.Listener {
@@ -100,27 +101,6 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
         Log.i(logTag, "SERVICE DESTROYED..")
     }
 
-    /**
-     * Return the communication channel to the service.  May return null if
-     * clients can not bind to the service.  The returned
-     * [android.os.IBinder] is usually for a complex interface
-     * that has been [described using
- * aidl]({@docRoot}guide/components/aidl.html).
-     *
-     *
-     * *Note that unlike other application components, calls on to the
-     * IBinder interface returned here may not happen on the main thread
-     * of the process*.  More information about the main thread can be found in
-     * [Processes and
- * Threads]({@docRoot}guide/topics/fundamentals/processes-and-threads.html).
-     *
-     * @param intent The Intent that was used to bind to this service,
-     * as given to [ Context.bindService][android.content.Context.bindService].  Note that any extras that were included with
-     * the Intent at that point will *not* be seen here.
-     *
-     * @return Return an IBinder through which clients can call on to the
-     * service.
-     */
     override fun onBind(intent: Intent?): IBinder? {
         return null
     }
@@ -202,20 +182,26 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
         activityChannel.setMethodCallHandler {
             // Note: this method is invoked on the main thread.
                 call, result ->
-            if (call.method == "iniSpokestack") {
+            if (call.method == "loadExperiments") {
                 Log.i(logTag, "[MAIN ACTIVITY] Voice Interaction Lifecycle start invocation")
                 togglePipeline(true)
-            } else if (call.method == "startSpokestack") {
+                experimentObject.protocols = call.argument("protocolList")!!
+                experimentObject.selectedIndex = call.argument("selectedIndex")!!
+                experimentObject.noteList = call.argument("noteList")!!
+                Log.i(logTag, "index: $experimentObject.selectedIndex protocols = $experimentObject.protocols notes = $experimentObject.noteList")
+            } else if (call.method == "startVoiceAssistant") {
+                Log.i(logTag, "[MAIN ACTIVITY] Voice Interaction Lifecycle start invocation")
                 togglePipeline(true)
             }
             else if (call.method == "overrideWakeword") {
                 wakewordActivated()
-            } else if (call.method == "closeSpokestack") {
+            } else if (call.method == "stopVoiceAssistant") {
+                Log.i(logTag, "[MAIN ACTIVITY] Voice Interaction Lifecycle end invocation")
                 togglePipeline(false)
             } else if (call.method == "TTS") {
                 val transcript = call.arguments
                 speakText(transcript.toString())
-            }else {
+            } else {
                 result.notImplemented()
             }
         }
