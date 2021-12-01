@@ -44,7 +44,7 @@ android {
         minSdkVersion 27
         targetSdkVersion 30
         versionCode 3
-        versionName "2.1"
+        versionName "2.4"
         multiDexEnabled true
     }
 
@@ -69,6 +69,9 @@ android {
             // TODO: Add your own signing config for the release build.
             // Signing with the debug keys for now, so `flutter run --release` works.
             signingConfig signingConfigs.release
+        }
+        debug {
+            debuggable true
         }
     }
 }
