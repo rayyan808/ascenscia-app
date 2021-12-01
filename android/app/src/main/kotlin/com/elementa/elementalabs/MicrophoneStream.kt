@@ -68,7 +68,7 @@ class MicrophoneStream : PullAudioInputStreamCallback {
             recorder = AudioRecord.Builder()
                 .setAudioSource(MediaRecorder.AudioSource.VOICE_COMMUNICATION)
                 .setAudioFormat(af)
-                .setPrivacySensitive(true)
+                //.setPrivacySensitive(true)
                 .build()
             recorder?.registerAudioRecordingCallback({
                 Log.i(logTag, "RECORD STATE ${recorder?.recordingState}")
