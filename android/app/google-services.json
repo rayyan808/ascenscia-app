@@ -14,7 +14,15 @@
       },
       "oauth_client": [
         {
-          "client_id": "605504237595-olr5mehm9dado00o71ovb0edl05ij9og.apps.googleusercontent.com",
+          "client_id": "605504237595-bvgecbp05bh4ni5lhddal0tlj2emtna0.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.elementa.elementaapp",
+            "certificate_hash": "949176f3223265096926b37bd343203bd2a89f5a"
+          }
+        },
+        {
+          "client_id": "605504237595-du0m7emk1l41r6ormfgp0c0rise3k8h6.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
             "package_name": "com.elementa.elementaapp",
