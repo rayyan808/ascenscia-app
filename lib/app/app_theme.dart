@@ -1,10 +1,11 @@
 import 'package:elementa/app/ui_constants.dart';
 import 'package:elementa/app/utilities/hex_color.dart';
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 var appMainTheme = ThemeData(
     // platform: TargetPlatform.iOS,
-    // fontFamily: 'PTSans',
+    fontFamily: 'Rubik',
     brightness: Brightness.light,
     primaryColor: UiConstants.primaryColor, //@TODO: Removed buttonColor due to deprecation, do we need a replacement?
     elevatedButtonTheme: ElevatedButtonThemeData(
@@ -18,16 +19,17 @@ var appMainTheme = ThemeData(
         shape: RoundedRectangleBorder(
             borderRadius: new BorderRadius.circular(10.0))),
     textTheme: TextTheme(
-        button: TextStyle(
-            color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold),
-        headline1: TextStyle(
+        button: GoogleFonts.karla(
+            color: Colors.white, fontSize: 15, fontWeight: FontWeight.w600),
+        headline1: GoogleFonts.karla(
             color: UiConstants.secondaryColor,
             fontSize: 24,
-            fontWeight: FontWeight.bold),
-        headline2: TextStyle(
+            fontWeight: FontWeight.w600
+            ),
+        headline2: GoogleFonts.karla(
             color: UiConstants.secondaryColor,
             fontSize: 40,
-            fontWeight: FontWeight.bold)),
+            fontWeight: FontWeight.w600)),
     inputDecorationTheme: InputDecorationTheme(
         enabledBorder: const OutlineInputBorder(
           borderSide: const BorderSide(
