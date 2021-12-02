@@ -14,7 +14,7 @@ import 'package:path_provider/path_provider.dart';
 class GoogleService extends GetxService {
 
 NotificationService notificationService = Get.find<NotificationService>();
-GoogleSignIn _googleSignIn = GoogleSignIn(clientId: '605504237595-bvgecbp05bh4ni5lhddal0tlj2emtna0.apps.googleusercontent.com', scopes: <String>[DriveApi.driveFileScope],);
+GoogleSignIn _googleSignIn = GoogleSignIn(scopes: <String>[DriveApi.driveFileScope],);
 SettingsService settingsService = Get.find<SettingsService>();
 DriveApi? googleDrive;
 Drive elementaDrive = Drive(id: "1337", name: "elementa-experiments");
