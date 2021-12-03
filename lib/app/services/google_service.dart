@@ -1,25 +1,30 @@
 import 'dart:io' as dartIO;
-
+import 'package:elementa/app/data/converters/XMLParser.dart';
+import 'package:elementa/app/routes/app_pages.dart';
+import 'package:elementa/app/services/network_service.dart';
 import 'package:elementa/app/app_api_url.dart';
 import 'package:elementa/app/data/converters/XMLParser.dart';
-import 'package:elementa/app/services/network_service.dart';
+import 'package:elementa/app/services/google_auth_client.dart';
 import 'package:elementa/app/services/notification_service.dart';
 import 'package:elementa/app/services/settings_service.dart';
 import 'package:get/get.dart';
+import 'package:http/http.dart' as http;
 import 'package:google_sign_in/google_sign_in.dart';
-import 'package:extension_google_sign_in_as_googleapis_auth/extension_google_sign_in_as_googleapis_auth.dart';
-import 'package:googleapis/drive/v3.dart';
+import 'package:googleapis/drive/v3.dart' as drive;
+import 'package:google_sign_in/google_sign_in.dart' as signIn;
 import 'package:elementa/app/data/models/experiment_model.dart';
+import 'package:googleapis/drive/v3.dart';
+import 'package:http/io_client.dart';
 import 'package:path_provider/path_provider.dart';
 class GoogleService extends GetxService {
-
+String driveID = "1337";
 NotificationService notificationService = Get.find<NotificationService>();
-GoogleSignIn _googleSignIn = GoogleSignIn(scopes: <String>['email',DriveApi.driveFileScope]);
 SettingsService settingsService = Get.find<SettingsService>();
 DriveApi? googleDrive;
 Drive elementaDrive = Drive(id: "1337", name: "elementa-experiments");
 GoogleSignInAccount? userAccount;
 XMLParser xmlParser = XMLParser();
+List<drive.File> experimentFiles = [];
 FilesResource? fileManager;
 String experimentsPath = "/";
 
@@ -29,33 +34,26 @@ String experimentsPath = "/";
    var dir = await getApplicationDocumentsDirectory();
    experimentsPath = dir.path;
    print("[GOOGLE SERVICE] Triggering Google Sign-In..");
-    _googleSignIn.signIn().then((googleUser){
 
-  
-    print(googleUser?.authHeaders.toString());
-    _googleSignIn.onCurrentUserChanged.listen((GoogleSignInAccount? account) async {
-      print("[GOOGLE SERVICE] Current User changed..Attempting login!");
-        userAccount = account;
-        if(account != null){
-          var httpClient = (await _googleSignIn.authenticatedClient())!;
-          googleDrive = DriveApi(httpClient);
-          print("[GOOGLE SERVICE] Authenticating client..");
-          GoogleSignInAuthentication googleAuth = await account.authentication;
-          if(googleAuth.accessToken != null){
-            print("[GOOGLE SERVICE] Switching Router to 'Google', Storing Access Token and assigning rootURL..");
-            settingsService.currentSettings.accessToken = googleAuth.accessToken as String;
-            settingsService.setCredentials(googleAuth.accessToken as String, GoogleApi.rootUrl);
-            settingsService.setAPI("Google");
-            settingsService.saveSettings();
-            print("[GOOGLE SERVICE] Google Sign-In success! Credentials {userName: ${googleUser?.displayName} accessToken: ${googleAuth.accessToken}");
-          
-          } else {
-            print("[GOOGLE SERVICE] [ERROR] Google Sign-In FAILURE, credentials {userName: ${googleUser?.displayName} accessToken: ${googleAuth.accessToken}");
-        
-          }
-        }
-     });
-       });
+    signIn.GoogleSignIn _googleSignIn = signIn.GoogleSignIn.standard(scopes: <String>['email',drive.DriveApi.driveFileScope]);
+    var googleSignIn = signIn.GoogleSignIn.standard(scopes: [drive.DriveApi.driveScope]);
+    signIn.GoogleSignInAccount? account = await googleSignIn.signIn();
+    if(account != null){
+      print("User account $account");
+      Map<String,String>? authHeaders = await account.authHeaders;
+      var authenticateClient = GoogleAuthClient(authHeaders);
+      googleDrive = drive.DriveApi(authenticateClient);
+      print("[GOOGLE SERVICE] Switching Router to 'Google', Storing Access Token and assigning rootURL..");
+      settingsService.currentSettings.accessToken = account.serverAuthCode as String;
+      settingsService.setCredentials(account.serverAuthCode as String, GoogleApi.rootUrl);
+      settingsService.setAPI("Google");
+      settingsService.saveSettings();
+      print("[GOOGLE SERVICE] Google Sign-In success! Credentials {userName: ${account.displayName} accessToken: ${settingsService.currentSettings.accessToken}");
+      Get.offAndToNamed(Routes.HOME);
+    } else {
+      print("[GOOGLE SERVICE] User credentials not verified.");
+      notificationService.notifyClientError("Login failed");
+    }
   }
                                             /*========================== Google Drive Experiment Request ===============================*/
 
@@ -63,11 +61,24 @@ String experimentsPath = "/";
 Future<List<ExperimentModel>> getExperiments() async {
   Map<String, String> experimentRegister = {};
     //@TODO: Hook API call to get 'elementa' folder, Download all xml files, arrange into a Map<String, dynamic> (FileName, XMLData), Send to XMLParserToModels
-  if(await doesDriveExist()){
-      googleDrive?.files.list(driveId: "1337", orderBy: 'recency').then((v) => { v.files?.map((e) => experimentRegister.addIf(e.fileExtension?.contains('xml'), e.originalFilename!, e.id!))} , onError: (e) => throwAPIError(e));
-  } else {
-    return [];
-  }
+    var pageToken = null;
+   do {
+      var fileList = await googleDrive?.files.list(
+          q: "contains 'xml'",
+          pageSize: 20,
+          pageToken: null,
+          supportsAllDrives: false,
+          spaces: "drive",
+          $fields: "nextPageToken, files(id, name, mimeType, thumbnailLink)");
+      pageToken = fileList?.nextPageToken;
+      fileList?.files?.map((e) => experimentFiles.add(e));
+   }while (pageToken != null);
+   //@TODO: Parse ExperimentFiles by sorting as <fileName, driveID> ..????
+   experimentFiles.forEach((potentialExperiment) => {
+    experimentRegister.addAll({potentialExperiment.originalFilename!:potentialExperiment.id!}),
+    print("[GOOGLE SERVICE] Experiment Register +1")
+   });
+
   return loadExperimentNames(experimentRegister);
 }
 
@@ -79,16 +90,14 @@ Future<String> getProtocol(String experimentID){
 /* Verifies existence of elementa folder, creates and throws error if non-existent. */
 Future<bool> doesDriveExist() async {
   bool val = false;
-  googleDrive?.drives.create(elementaDrive, "elementa-create-experiments-folder").then((drive) => {
-      notificationService.notifyClient("Your 'elementa-experiments' folder is empty.")
-    },onError: (e) => {
-      if(e is ApiRequestError){
+  googleDrive?.drives.get(driveID).then((value) => {
+      val = true
+  }, onError: (e) => {
         throwAPIError(e), //401 ERROR means folder exists
-        val = true,
-        print("[GOOGLE SERVICE] Reading experiments from Google Drive.."),
-        notificationService.notifyClient("Reading experiments from Google Drive...")
-      }
-    }
+        googleDrive?.drives.create(elementaDrive, "elementa-create-experiments-folder").then((drive) => {
+        notificationService.notifyClient("Your 'elementa-experiments' folder did not exit. Created for you.")
+    })
+  }
   );
   return val;
 }
@@ -126,6 +135,28 @@ Future<List<ExperimentModel>> loadExperimentNames(Map<String, String> experiment
 void throwAPIError(ApiRequestError error){
   print("[GOOGLE SERVICE] [ERROR] Error during API Request ${error.message}!");
 }
-
+/*
+Future<void> _downloadGoogleDriveFile(String fName, String gdID) async {  
+       var client = GoogleA(await googleSignInAccount.authHeaders);  
+       drive.Media file = await googleDrive.files  
+           .get(gdID, downloadOptions: ga.DownloadOptions.FullMedia);  
+       print(file.stream);  
+       
+       final directory = await getExternalStorageDirectory();  
+       print(directory.path);  
+       final saveFile = File('${directory.path}/${new DateTime.now().millisecondsSinceEpoch}$fName');  
+       List<int> dataStore = [];  
+       file.stream.listen((data) {  
+         print("DataReceived: ${data.length}");  
+         dataStore.insertAll(dataStore.length, data);  
+       }, onDone: () {  
+         print("Task Done");  
+         saveFile.writeAsBytes(dataStore);  
+         print("File saved at ${saveFile.path}");  
+       }, onError: (error) {  
+         print("Some Error");  
+       });  
+     }  
+*/
 
 }

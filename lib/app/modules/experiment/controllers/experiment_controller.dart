@@ -45,6 +45,7 @@ class ExperimentController extends GetxController {
       'elementa.api/audioBuffer', const BinaryCodec());
   @override
   void onReady() async {
+    currentState = StateModel(selectedStep: -1, didModifyExperiment: false, protocols: []);
     activityChannel.setMethodCallHandler(activityMethodCallHandler);
     experimentModel = Get.arguments as ExperimentModel;
     loadExperiment();
