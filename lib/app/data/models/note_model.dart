@@ -1,6 +1,7 @@
 import 'package:elementa/app/app_enum.dart';
 
 class NoteModel {
+  //@TODO: Refactor attributes, Rami has alot of useless bullshit/repetition in here
   String description = "intial";
   String audioFile = "initial";
   double confidence = 0;
@@ -40,7 +41,23 @@ class NoteModel {
         : null)!;
     id = json['id'];
   }
-
+  /* {"audioFile":"/storage/emulated/0/Android/data/com.elementa.elementaapp/files/recording_1638490941.wav","confidence":0.8,"description":"Just a normal note, nothing special.","id":-1,"isStep":false},*/
+  NoteModel.fromNativeJson(Map<String, dynamic> json) {
+    audioFile = json['audioFile'];
+    description = json['description'];
+    confidence = json['confidence'];
+    stepNumber = json['stepNumber'];
+    isSelected = json['isSelected'];
+    isStepNote = json['isStepNote'];
+    stepDescription = json['stepDescription'];
+    transcriptState = (json['transcriptState'] != null
+        ? NoteModelTranscriptState.values.elementAt(json['transcriptState'])
+        : null)!;
+    serverState = (json['serverState'] != null
+        ? NoteModelServerState.values.elementAt(json['serverState'])
+        : null)!;
+    id = json['id'];
+  }
   Map<String, dynamic> toJson() {
     return {
       "audioFile": this.audioFile,
@@ -55,7 +72,17 @@ class NoteModel {
       "id": id
     };
   }
-
+  Map<String, dynamic> toNativeJson() {
+     return {
+      "audioFile": this.audioFile,
+      "description": description,
+      "confidence": confidence,
+      "stepNumber": stepNumber,
+      "isSelected": isSelected,
+      "isStepNote": isStepNote,
+      "id": id
+    };
+  }
   toServer() {
     String noteDescription = "";
     if (isStepNote) {
