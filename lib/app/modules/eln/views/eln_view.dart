@@ -28,7 +28,7 @@ class ElnView extends GetView<ElnController> {
               SizedBox(
                 height: 20,
               ),
-              Expanded(child: Carousel()),
+              Carousel(),
               SizedBox(
                 height: 20,
               ),

@@ -5,6 +5,7 @@ import 'package:elementa/app/widgets/main_app_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:elementa/app/modules/home/controllers/home_controller.dart';
+import 'package:lottie/lottie.dart';
 import 'components/experiment_tab.dart';
 
 class HomeView extends GetView<HomeController> {
@@ -70,14 +71,19 @@ class HomeView extends GetView<HomeController> {
   _getChild() {
     //@TODO: Add lottie waiting symbol
      print("[HOME VIEW] Getting child..");
-    if (homeController.selectedIndex == 0 && controller.loadingState == LoadingState.done) {
-    print("[HOME VIEW] displaying Experiments Tab");
-      return ExperimentTab(
+    if (homeController.selectedIndex == 0) {
+      if (controller.loadingState == LoadingState.done) {
+        print("[HOME VIEW] displaying Experiments Tab");
+        return ExperimentTab(
         experimentCollection: controller.finalExperimentCollection,
         onTap: controller.onExperimentTap,
         state: controller.loadingState,
-      );
-    } else if(homeController.selectedIndex == 1){
+        );
+      }
+      else {
+        return Lottie.asset('assets/lottie/loading.json');}
+    }
+    else if(homeController.selectedIndex == 1){
       print("[HOME VIEW] displaying Experiments Tab");
       return SettingsTab();
     }

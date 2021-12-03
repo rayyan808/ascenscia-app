@@ -73,10 +73,8 @@ Widget buildImage(String connectionTitle, String connectionDescription, String c
           ),
           Text(
               connectionTitle,
-              style: TextStyle(
-                  color: UiConstants.secondaryColor,
-                  fontSize: 40,
-                  fontWeight: FontWeight.bold)),
+              style: Theme.of(Get.context!).textTheme.headline1
+          ),
           SizedBox(
             height: 10,
           ),
