@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:convert' as JSON;
 import 'dart:convert';
 import 'dart:math';
+import 'package:elementa/app/data/models/protocol_model.dart';
+import 'package:elementa/app/data/models/state_model.dart';
 import 'package:flutter/services.dart';
 import 'package:elementa/app/app_constants.dart';
 import 'package:elementa/app/app_enum.dart';
@@ -12,7 +14,6 @@ import 'package:elementa/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:elementa/app/data/models/note_model.dart';
-import 'package:elementa/app/data/models/protocol_model.dart';
 import 'package:elementa/app/modules/experiment/views/components/confirm_eln.dart';
 import 'package:elementa/app/modules/experiment/views/components/confirm_go_back.dart';
 import 'package:elementa/app/routes/app_pages.dart';
@@ -28,12 +29,11 @@ class ExperimentController extends GetxController {
   double confidence = 0;
   bool available = false;
   late StreamSubscription<NoteModel> notesServiceStream;
-  bool spokestackState = false;
   late String targetAudioFilePath;
   List<NoteModel> get notes => notesService.notes;
   late NoteModel currentNote = new NoteModel(
       audioFile: "initial", description: "initial", confidence: 0);
-  List<ProtocolModel> protocols = [];
+  late StateModel currentState;
   late ExperimentModel experimentModel;
   LoadingState loadingState = LoadingState.waiting;
   LoadingState sendToElnState = LoadingState.done;
@@ -45,20 +45,18 @@ class ExperimentController extends GetxController {
       'elementa.api/audioBuffer', const BinaryCodec());
   @override
   void onReady() async {
-    experimentModel = Get.arguments as ExperimentModel;
-    getProtocols();
     activityChannel.setMethodCallHandler(activityMethodCallHandler);
-    await initVoiceAssistant();
+    experimentModel = Get.arguments as ExperimentModel;
+    loadExperiment();
+    getProtocols();
     notesService.reset();
     notesServiceStream = notesService.controller.stream.listen((event) {
       update();
     });
-    loadExperiment();
   }
 
   @override
   void onClose() {
-    spokestackState = false;
     notesServiceStream.cancel();
     super.onClose();
   }
@@ -80,23 +78,27 @@ class ExperimentController extends GetxController {
   }
 
   void getProtocols() async {
-    try {
-      protocols = await protocolApi.getAll(experimentModel.experimentID);
-      if (protocols.length > 0)
-        loadingState = LoadingState.done;
-      else
-        loadingState = LoadingState.empty;
-    } catch (ex) {
-      loadingState = LoadingState.error;
-    } finally {
-      update();
-    }
+   protocolApi.getAll(experimentModel.experimentID).then((value) => {
+          if (value.length > 0) {
+            loadingState = LoadingState.done,
+            print("PROTOCOLS LOADED..STARTING VOICE ASSISTANT"),
+            initVoiceAssistant(value)
+          } else {
+            loadingState = LoadingState.empty
+          }
+      }).onError((error, stackTrace) => {}).whenComplete(() => update());
   }
 
   void saveableQueryExecuted(bool value) {
     this.didModifyExperiment = true;
   }
-
+  void updateState(state){
+    var decode = jsonDecode(state);
+    currentState = StateModel.fromJSON(decode);
+    print("DECODED JSON ${decode}");
+    print("${currentState.selectedStep} ${currentState.pendingNotes}");
+    update();
+  }
   /*================================================= METHOD HANDLERS FOR API ========================================================== */
   /*This function handles the Callback between Native Code and Dart  */
   Future<dynamic> activityMethodCallHandler(MethodCall methodCall) async {
@@ -107,6 +109,13 @@ class ExperimentController extends GetxController {
         break;
       case "notifyClient":
         notifyClient(methodCall.arguments.toString());
+        break;
+      case "selectedStep":
+        selectedIndex = methodCall.arguments;
+        break;
+      case "updateState":
+        print("FLUTTER RECIEVED JSON: ${methodCall.arguments}");
+        updateState(methodCall.arguments);
         break;
       case "startProtocol":
         return _performProtocolCommand();
@@ -148,9 +157,13 @@ class ExperimentController extends GetxController {
   }
 
   /*=============================================================================================================================================*/
-  /*  Start up spokestack */
-  Future<void> initVoiceAssistant() async {
+  /*  Start up assisant */
+  Future<void> initVoiceAssistant(List<ProtocolModel> protocols) async {
     try {
+      currentState = StateModel(didModifyExperiment: false,protocols: protocols, selectedStep: -1);
+      var json = currentState.toJson();
+      print("JSON STATE MODEL: \n $json");
+      await activityChannel.invokeMethod("loadState",jsonEncode(json));
       await activityChannel.invokeMethod('startVoiceAssistant');
     } on PlatformException catch (err) {
       print(err.message);
@@ -220,13 +233,11 @@ class ExperimentController extends GetxController {
       activityChannel.invokeMethod("startVoiceAssistant", null);
       notifyClient("Entering Speech Region");
       //@TODO: Add callback/result.succcess callbacks for confirmation + Throw
-      spokestackState = true;
     } else if (selectedIndex == 1) {
       print("Ending Protocol Tab System..");
-      activityChannel.invokeMethod("closeVoiceAssistant", null);
+      activityChannel.invokeMethod("stopVoiceAssistant", null);
       notifyClient("Entering Non-Speech Region");
       //@TODO: Add callback/result.succcess callbacks for confirmation + Throw
-      spokestackState = false;
     }
   }
 
@@ -250,7 +261,7 @@ class ExperimentController extends GetxController {
     if (slotValue == null) {
       return "I can't recognize this number.";
     } else {
-      if (slotValue > protocols.length || slotValue - 1 < 0) {
+      if (slotValue > currentState.protocols.length || slotValue - 1 < 0) {
         return "I can't find a step with this number";
       } else if (selectedStep < 0) {
         return "You did not start the protocol yet.";
@@ -259,7 +270,7 @@ class ExperimentController extends GetxController {
       print("Selected step: " + selectedStep.toString());
       print("Slot value: " + slotValue.toString());
       update();
-      return protocols[selectedStep].description.toString();
+      return currentState.protocols[selectedStep].description.toString();
     }
   }
 
@@ -283,16 +294,16 @@ class ExperimentController extends GetxController {
   Future<Map<String, dynamic>> getStateJSON(){
     Map<String, Map<String, int>> noteList = {};
     notesService.notes.forEach((element) { noteList.addAll({element.: {"" : 0}}); });
-    protocols.map((e) => json.addAll(other))
+    currentState.protocols.map((e) => json.addAll(other))
   }
  */
   // This is for the startProtocol intent (so basically starting the experiment)
   Future<String> _performProtocolCommand() async {
     saveableQueryExecuted(true);
     selectedStep = 0;
-    if (protocols.isNotEmpty) {
+    if (currentState.protocols.isNotEmpty) {
       update();
-      return protocols[selectedStep].description.toString();
+      return currentState.protocols[selectedStep].description.toString();
     } else {
       notifyClient("This experiment doesn't have a protocol.");
       return "This experiment doesn't have a protocol.";
@@ -307,11 +318,11 @@ class ExperimentController extends GetxController {
     saveableQueryExecuted(true);
     selectedStep++;
     update();
-    if (selectedStep >= protocols.length) {
-      selectedStep = protocols.length - 1;
+    if (selectedStep >= currentState.protocols.length) {
+      selectedStep = currentState.protocols.length - 1;
       return "There are no steps after this one.";
     } else {
-      return protocols[selectedStep].description.toString();
+      return currentState.protocols[selectedStep].description.toString();
     }
   }
 
@@ -325,19 +336,19 @@ class ExperimentController extends GetxController {
     if (selectedStep == 0) {
       returnVal = "There are no steps before this one.";
     } else {
-      selectedStep--;
+      currentState.selectedStep--;
       update();
-      returnVal = protocols[selectedStep].description.toString();
+      returnVal = currentState.protocols[currentState.selectedStep].description.toString();
     }
     return returnVal;
   }
 
   /*======= REPEAT STEP IN PROTOCOL =============*/
   Future<String> _performRepeatStep() async {
-    if (selectedStep < 0) {
+    if (currentState.selectedStep < 0) {
       return "You did not start the protocol yet.";
     }
-    return protocols[selectedStep].description.toString();
+    return currentState.protocols[currentState.selectedStep].description.toString();
   }
 
   /*======= HELP COMMAND =============*/
@@ -353,13 +364,13 @@ class ExperimentController extends GetxController {
   /* Append the current note into list of notes */
   Future<String> addNote() async {
     /* if (selected_StepNumber > -1) {
-      descrip = protocols[selected_StepNumber].description;
+      descrip = currentState.protocols[selected_StepNumber].description;
     }*/
     saveableQueryExecuted(true);
     print("in the add note statement the confidence was" +
         currentNote.confidence.toString());
     currentNote.isStepNote = wasStepNote;
-    currentNote.stepNumber = selectedStep;
+    currentNote.stepNumber = currentState.selectedStep;
     notesService.addNote(currentNote);
     networkService.uploadFile(currentNote.audioFile, currentNote.description);
     update();
@@ -413,7 +424,7 @@ class ExperimentController extends GetxController {
     }).toList();
     await box.write(
         "${AppConstants.expirementStorage}-${experimentModel.experimentID}",
-        {"selectedProtcol": selectedStep, "notes": notesJson});
+        {"selectedProtcol": currentState.selectedStep, "notes": notesJson});
   }
 
   void loadExperiment() {
@@ -424,7 +435,7 @@ class ExperimentController extends GetxController {
     Map<String, dynamic>? experiment = box.read(
         "${AppConstants.expirementStorage}-${experimentModel.experimentID}");
     if (experiment != null) {
-      selectedStep = experiment["selectedProtcol"];
+      currentState.selectedStep = experiment["selectedProtcol"];
       notesService.notes = (experiment["notes"] as List)
           .map((e) => NoteModel.fromJson(e))
           .toList();

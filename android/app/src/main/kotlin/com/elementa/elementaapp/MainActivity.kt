@@ -102,7 +102,7 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks {
     private val serviceConnection = object : ServiceConnection {
         override fun onServiceConnected(className: ComponentName, iBinder: IBinder) {
             Log.i(logTag, "ServiceConnection: connected to service.")
-            // We've bound to MyService, cast the IBinder and get MyBinder instance
+            // We've bound to VoiceService, cast the IBinder and get MyBinder instance
             val binder = iBinder as VoiceService.MyBinder
             voiceService = binder.service
             voiceServiceBound = true
@@ -129,6 +129,7 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks {
         val serviceIntent = Intent(applicationContext, VoiceService::class.java)
         serviceIntent.putExtra("inputExtra", "A message to Voice Service")
         applicationContext.startForegroundService(serviceIntent)
+
     }
 
     private fun stopService(){
@@ -140,20 +141,31 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks {
 
     override fun onResume() {
         super.onResume()
-        Log.i(logTag, "[MAIN ACTIVITY] onResume() called")
+       if(voiceService?.didModifyExperiment() == true) {
+           Log.i(logTag, "[MAIN ACTIVITY] onResume() called: UPDATING UI STATE")
+           voiceService?.updateState()
+       } else {
+           Log.i(logTag, "[MAIN ACTIVITY] onResume() called")
+       }
         //bindService()
        // noteManager!!.onResume(this.context)
     }
 
     override fun onPause() {
         super.onPause()
-        Log.i(logTag, "[MAIN ACTIVITY] onPause() called")
+        if(!voiceServiceBound) {
+            Log.i(logTag, "[MAIN ACTIVITY] onPause() called: Binding Service..")
+            bindService()
+        } else {
+            Log.i(logTag, "[MAIN ACTIVITY] onPause() called")
+        }
         //noteManager!!.onPause(this.context)
     }
     override fun onDestroy() {
         super.onDestroy()
-        Log.i(logTag, "[MAIN ACTIVITY] onDestroy() called")
+        Log.i(logTag, "[MAIN ACTIVITY] onDestroy() called. Stopping and Unbinding service..")
         stopService()
+        unbindService()
         //stopService()
     }
     override fun onCreate(savedInstanceState: Bundle?) {

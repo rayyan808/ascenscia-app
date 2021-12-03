@@ -14,7 +14,7 @@ import 'package:path_provider/path_provider.dart';
 class GoogleService extends GetxService {
 
 NotificationService notificationService = Get.find<NotificationService>();
-GoogleSignIn _googleSignIn = GoogleSignIn(scopes: <String>[DriveApi.driveFileScope],);
+GoogleSignIn _googleSignIn = GoogleSignIn(scopes: <String>['email',DriveApi.driveFileScope]);
 SettingsService settingsService = Get.find<SettingsService>();
 DriveApi? googleDrive;
 Drive elementaDrive = Drive(id: "1337", name: "elementa-experiments");
@@ -24,13 +24,15 @@ FilesResource? fileManager;
 String experimentsPath = "/";
 
                         /*========================== Google Authentication ===============================*/
- Future<bool> signInWithGoogle() async {
+ Future<void> signInWithGoogle() async {
 
    var dir = await getApplicationDocumentsDirectory();
    experimentsPath = dir.path;
-   bool result = false;
    print("[GOOGLE SERVICE] Triggering Google Sign-In..");
-    GoogleSignInAccount? googleUser = await _googleSignIn.signIn();
+    _googleSignIn.signIn().then((googleUser){
+
+  
+    print(googleUser?.authHeaders.toString());
     _googleSignIn.onCurrentUserChanged.listen((GoogleSignInAccount? account) async {
       print("[GOOGLE SERVICE] Current User changed..Attempting login!");
         userAccount = account;
@@ -46,14 +48,14 @@ String experimentsPath = "/";
             settingsService.setAPI("Google");
             settingsService.saveSettings();
             print("[GOOGLE SERVICE] Google Sign-In success! Credentials {userName: ${googleUser?.displayName} accessToken: ${googleAuth.accessToken}");
-            result = true;
+          
           } else {
             print("[GOOGLE SERVICE] [ERROR] Google Sign-In FAILURE, credentials {userName: ${googleUser?.displayName} accessToken: ${googleAuth.accessToken}");
-            result =  false;
+        
           }
         }
      });
-     return result;
+       });
   }
                                             /*========================== Google Drive Experiment Request ===============================*/
 

@@ -9,7 +9,7 @@ import android.net.Uri
 import android.os.*
 import android.util.Log
 import androidx.core.app.NotificationCompat
-import io.flutter.plugin.common.MethodChannel
+import com.google.gson.Gson
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -33,10 +33,11 @@ import android.os.PowerManager;
 import android.content.Context;
 import android.net.wifi.WifiManager;
 import com.microsoft.cognitiveservices.speech.PropertyId
-import android.accessibilityservice.AccessibilityService
 import android.service.voice.VoiceInteractionService
-import android.view.accessibility.AccessibilityEvent
-import com.elementa.elementaapp.experimentObject
+import io.flutter.plugin.common.JSONUtil
+import io.sentry.GsonSerializer
+import org.json.JSONObject
+import org.json.JSONTokener
 
 
 class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.Listener {
@@ -45,7 +46,10 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
         val service: VoiceService
             get() = this@VoiceService
     }
-
+    private var pendingNotes: Array<NoteObject> = emptyArray()
+    private var currentNote: NoteObject = NoteObject()
+    private var experimentObject: ExperimentObject = ExperimentObject()
+    private var jsonTokenizer: JSONTokener? = null
     protected var mWakeLock: PowerManager.WakeLock? = null
     protected var wifiLock: WifiManager.WifiLock? = null
     private var microphoneStream : MicrophoneStream? = null
@@ -93,16 +97,13 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
         super.onRebind(intent)
         Log.i(logTag, "SERVICE REBIND")
     }
-
-
-
     override fun onDestroy() {
         super.onDestroy()
         Log.i(logTag, "SERVICE DESTROYED..")
     }
 
     override fun onBind(intent: Intent?): IBinder? {
-        return null
+        return MyBinder()
     }
 
     private fun createMicrophoneStream() : MicrophoneStream? {
@@ -182,13 +183,23 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
         activityChannel.setMethodCallHandler {
             // Note: this method is invoked on the main thread.
                 call, result ->
-            if (call.method == "loadExperiments") {
-                Log.i(logTag, "[MAIN ACTIVITY] Voice Interaction Lifecycle start invocation")
+            if (call.method == "loadState") {
+                Log.i(logTag, "[MAIN ACTIVITY] LOADING STATE MODEL...")
+                Log.i(logTag, "JSON RECEIVED: ${call.arguments!!}")
                 togglePipeline(true)
-                experimentObject.protocols = call.argument("protocolList")!!
-                experimentObject.selectedIndex = call.argument("selectedIndex")!!
-                experimentObject.noteList = call.argument("noteList")!!
-                Log.i(logTag, "index: $experimentObject.selectedIndex protocols = $experimentObject.protocols notes = $experimentObject.noteList")
+                jsonTokenizer = JSONTokener(call.arguments as String?)
+                experimentJSON = jsonTokenizer?.nextValue() as JSONObject
+                experimentObject.selectedStep = experimentJSON!!.getInt("selectedStep")
+                experimentObject.didModifyExperiment = experimentJSON!!.getBoolean("didModifyExperiment")
+                val protocolArray = experimentJSON!!.getJSONArray("protocols")
+                var str = ""
+                experimentObject.protocolCount = protocolArray.length()
+                for (i in 0 until protocolArray.length()) {
+                    str = protocolArray.getJSONObject(i).getString("description")
+                    Log.i(logTag, "[LOAD EXPERIMENT] Protocol found: $str")
+                    experimentObject.protocols = experimentObject.protocols.plusElement(str)
+                }
+                Log.i(logTag, "index: ${experimentObject.selectedStep} protocols = ${experimentObject.protocols} notes = ${experimentObject.protocolCount}")
             } else if (call.method == "startVoiceAssistant") {
                 Log.i(logTag, "[MAIN ACTIVITY] Voice Interaction Lifecycle start invocation")
                 togglePipeline(true)
@@ -216,6 +227,12 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
             }
         }
         startObservers()
+    }
+    fun updateState(){
+        activityChannel.invokeMethod("updateState", Gson().toJson(experimentObject))
+    }
+    fun didModifyExperiment() : Boolean {
+        return experimentObject.didModifyExperiment
     }
     //@TODO: Future memory management improvement ==> Remove wakeword recognizer and use intent recognizer to retrieve keyword functions
     private fun refreshAudioSetup(){
@@ -333,13 +350,9 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
         val audioPath_Observer = Observer<String?> { newAudioPath ->
             Log.i(logTag,"Audio Path given by NoteManager.")
             if (newAudioPath is String) {
-
-                runOnUiThread({
-                    Log.i(logTag, "Sending to Flutter..")
-                    activityChannel.invokeMethod("getNoteAudioPath", newAudioPath)
-                    process++
-                    checkProcess()
-                })
+                currentNote.audioFile = newAudioPath
+                process++
+                checkProcess()
                 getTextFromWav(newAudioPath)
             } else {
                 Log.i(logTag, "Note Observer received non-string value")
@@ -365,30 +378,11 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
         if (process == 2) {
             process = 0
             noteState.makingNote.postValue(false);
-            Log.i(logTag,"Transcript + Audio sent to Flutter, Finalizing note..")
-            runOnUiThread(java.lang.Runnable {
-                activityChannel.invokeMethod("finishNote", null, object : MethodChannel.Result {
-                    //@TODO: Your note was added is playing after a new command cycle
-                    override fun success(o: Any?) {
-                        if (o is String) {
-                            speakText(o)
-                        } else {
-                            Log.i(logTag, "[Channel Callback] Return value wasn't a string. ")
-                        }
-                    }
-
-
-                    override fun error(s: String, s1: String?, o2: Any?) {
-                        Log.i(logTag, "[Channel Callback ERROR] " + s)
-                    }
-
-                    override fun notImplemented() {
-                        Log.i(logTag, "[Channel Callback] Function isn't implemented")
-                    }
-                })
-            })
+            Log.i(logTag,"Transcript + Audio assigned to currentNote, appending currentNote to pendingNotes")
+            experimentObject.pendingNotes = experimentObject.pendingNotes.plus(currentNote)
+            speakText("Your note was added.")
+            experimentObject.didModifyExperiment = true
         }
-
     }
 
     /*==================================  WAKEWORD HANDLER   ======================================*/
@@ -443,14 +437,11 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
             Log.i(logTag,"Transcribing Note Audio File @ $audioPath..")
             Log.i(logTag,"Transcribing Note Audio File @ $audioPath..")
             noteRecognizer = SpeechRecognizer(speechConfig!!, audioConfig)
-            noteRecognizer!!.recognized.addEventListener{ s, e -> handleNoteASRResult(s,e) }
+            noteRecognizer!!.recognized.addEventListener{ s, e -> handleNoteASRResult(e) }
 
             val task: Future<SpeechRecognitionResult> = noteRecognizer!!.recognizeOnceAsync()
             assert(task != null)
             val noteText = task.get()
-            if (noteText.reason == ResultReason.RecognizedSpeech) {
-                Log.i(logTag, "Response from Azure:.. ${noteText.text}")
-            }
             when (noteText.reason) {
                 ResultReason.RecognizedSpeech -> {
                     Log.i(logTag,"We recognized: " + noteText.text)
@@ -465,7 +456,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
                         Log.i(logTag,"CANCELED: Did you update the subscription info?")
                     }
                 }
-                else -> {   Log.i(logTag,"?")}
+                else -> {   Log.i(logTag,"?????????????????")}
             }
         } catch(error: Error) {
             Log.i(logTag,"[AzureManager:getText] Runtime Error: " + error.localizedMessage)
@@ -474,7 +465,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
 
     /* Callback function from WAV Azure ASR
      * Notifies all observers of Note Transcript Completion.*/
-    private fun handleNoteASRResult(sender: Any, e: SpeechRecognitionEventArgs) {
+    private fun handleNoteASRResult(e: SpeechRecognitionEventArgs) {
         val result = e.result
         Log.i(logTag, "Handling result from Azure Services..")
         if (result.reason == ResultReason.Canceled) {
@@ -491,11 +482,11 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
             //let obj = result.text?.propertyListFromStringsFileFormat()
             //Log.i(logTag,"Debug for confidence: \n")
             //Log.i(logTag,String(data: try! JSONSerialization.data(withJSONObject: obj, options: .prettyPrinted), encoding: .utf8 )!)
-            runOnUiThread(java.lang.Runnable {
-                activityChannel.invokeMethod("getNoteText", result.text!!)
-                process++
-                checkProcess()
-            })
+            Log.i(logTag, "[NOTE OBJECT] Appending new transcript to description..")
+            currentNote.description = result.text
+            currentNote.confidence = 0.8
+            process++
+            checkProcess()
         } else {
             notifyClient("Error during transcription.")
             Log.i(logTag,"Error during Note Transcription: Recieved nil text from Azure ASR Services.")
@@ -516,6 +507,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
             Log.i(logTag,"[AzureManager:getText] Runtime Error: " + error.localizedDescription)
         }
     }*/
+
     /* Callback function for Azure MICROPHONE ASR
      * Notifies all observers of Note Transcript Completion.*/
     private fun handleASRResult(result: SpeechRecognitionResult) {
@@ -530,9 +522,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
     /*============================== TEXT-TO-SPEECH ===========================*/
     fun speakText(s: String) {
         currentSpeech = s
-
         Log.i(logTag,"Initializing the Speech Synthesizer..")
-       // runOnUiThread({
             synthesizer = SpeechSynthesizer(speechConfig)
             Log.i(logTag, "Attaching Completion Event Listener to Synthesizer..")
             synthesizer!!.SynthesisCompleted.addEventListener { s, e ->
@@ -541,7 +531,6 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
             //android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_AUDIO);
             Log.i(logTag, "[${Thread.currentThread().name}] Speaking: $s")
             synthesizer?.SpeakText(s)
-       // })
 
     }
 
@@ -603,174 +592,80 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
             } else if (result.intentId!! == "makeANote") {
                 Log.i(logTag,"[INTENT] Make a Note")
                 noteState.makingNote.postValue(true)
+                currentNote = NoteObject()
                 speakText("What is your note?")
             } else if (result.intentId!! == "startProtocol") {
-                Log.i(logTag, "[DEBUG] Invoking Protocol through activityChannel:")
-                activityChannel.invokeMethod("startProtocol", null, object : MethodChannel.Result {
-
-                    override fun success(o: Any?) {
-                        if (o is String) {
-                            speakText(o)
-                        } else {
-                            Log.i(logTag, "[Channel Callback] Return value wasn't a string. ")
-                        }
-                    }
-
-
-                    override fun error(s: String, s1: String?, o2: Any?) {
-                        Log.i(logTag, "[Channel Callback ERROR] " + s + " s1: " + s1 + "o2: " + o2)
-                    }
-
-                    override fun notImplemented() {
-                        Log.i(logTag, "[Channel Callback] Function isn't implemented")
-                    }
-                })
+                if(experimentObject.protocolCount > 0) {
+                    Log.i(logTag, "[DEBUG] Invoking Start Protocol (index =0, modified=true, speak=protocols[0]")
+                    experimentObject.selectedStep = 0
+                    experimentObject.didModifyExperiment = true
+                    speakText(experimentObject.protocols[0])
+                } else {
+                    Log.i(logTag, "[DEBUG] Invoking Start Protocol (no protocols found)")
+                    speakText("This experiment doesn't have a protocol.")
+                }
             } else if (result.intentId!! == "makeAStepNote") {
-                //If we're not already in the note making process, begin.
-                //Notify the front-end we are making a step-note
-                activityChannel.invokeMethod("makeAStepNote", null, object : MethodChannel.Result {
-                    override fun success(o: Any?) {
-                        if (o is String) {
-                            speakText(o)
-                            if (o == "What is your step note?") {
-                                Log.i(logTag, "[INTENT] Record a (Step) Note")
-                                noteState.makingNote.postValue(true)
-                                noteState.startRecording = true
-                            }
-                        } else {
-                            Log.i(logTag, "[Channel Callback] Return value wasn't a string. ")
-                        }
-                    }
-
-                    override fun error(s: String, s1: String?, o2: Any?) {
-                        Log.i(logTag, "[Channel Callback ERROR] " + s)
-                    }
-
-                    override fun notImplemented() {
-                        Log.i(logTag, "[Channel Callback] Function isn't implemented")
-                    }
-                })
+                if(experimentObject.selectedStep <0){
+                    speakText("You can't make a step note until you start the protocol.")
+                } else {
+                    currentNote = NoteObject()
+                    currentNote.isStep = true
+                    speakText("What is your step note?")
+                    Log.i(logTag, "[INTENT] Record a (Step) Note")
+                    noteState.makingNote.postValue(true)
+                    noteState.startRecording = true
+                }
             } else if (result.intentId!! == "next") {
-                activityChannel.invokeMethod("next", null, object : MethodChannel.Result {
-
-                    override fun success(o: Any?) {
-                        if (o is String) {
-                            speakText(o)
-                        } else {
-                            Log.i(logTag, "[Channel Callback] Return value wasn't a string. ")
-                        }
-                    }
-
-                    override fun error(s: String, s1: String?, o2: Any?) {
-                        Log.i(logTag, "[Channel Callback ERROR] " + s)
-                    }
-
-                    override fun notImplemented() {
-                        Log.i(logTag, "[Channel Callback] Function isn't implemented")
-                    }
-                })
+                if(experimentObject.selectedStep < 0){
+                    speakText("You did not start the protocol yet.")
+                }else if(experimentObject.selectedStep < experimentObject.protocolCount){
+                    speakText("There are no steps after this one.")
+                } else {
+                    Log.i(logTag, "[INTENT] Performing next intent..")
+                    experimentObject.didModifyExperiment = true
+                    experimentObject.selectedStep++;
+                    speakText(experimentObject.protocols[experimentObject.selectedStep])
+                    //activityChannel.invokeMethod("selectedIndex", experimentObject.selectedStep) //Update UI
+                }
             } else if (result.intentId!! == "previous") {
-                activityChannel.invokeMethod("previous", null, object : MethodChannel.Result {
-
-                    override fun success(o: Any?) {
-                        if (o is String) {
-                            speakText(o)
-                        } else {
-                            Log.i(logTag, "[Channel Callback] Return value wasn't a string. ")
-                        }
-                    }
-
-
-                    override fun error(s: String, s1: String?, o2: Any?) {
-                        Log.i(logTag, "[Channel Callback ERROR] " + s)
-                    }
-
-                    override fun notImplemented() {
-                        Log.i(logTag, "[Channel Callback] Function isn't implemented")
-                    }
-                })
+                if(experimentObject.selectedStep < 0){
+                    speakText("You did not start the protocol yet.")
+                }else if(experimentObject.selectedStep == 0){
+                    speakText("There are no steps before this one.")
+                } else {
+                    experimentObject.didModifyExperiment = true
+                    experimentObject.selectedStep--;
+                    speakText(experimentObject.protocols[experimentObject.selectedStep])
+                    activityChannel.invokeMethod("selectedIndex", experimentObject.selectedStep) //Update UI
+                }
             } else if (result.intentId!! == "repeat") {
-                activityChannel.invokeMethod("repeat", null, object : MethodChannel.Result {
-                    override fun success(o: Any?) {
-                        if (o is String) {
-                            speakText(o)
-                        } else {
-                            Log.i(logTag, "[Channel Callback] Return value wasn't a string. ")
-                        }
-                    }
-
-                    override fun error(s: String, s1: String?, o2: Any?) {
-                        Log.i(logTag, "[Channel Callback ERROR] " + s)
-                    }
-
-                    override fun notImplemented() {
-                        Log.i(logTag, "[Channel Callback] Function isn't implemented")
-                    }
-                })
+                if(experimentObject.selectedStep < 0){
+                    speakText("You did not start the protocol yet.")
+                } else {
+                    speakText(experimentObject.protocols[experimentObject.selectedStep])
+                }
             } else if (result.intentId!! == "help") {
-                activityChannel.invokeMethod("help", null, object : MethodChannel.Result {
-                    override fun success(o: Any?) {
-                        if (o is String) {
-                            speakText(o)
-                        } else {
-                            Log.i(logTag, "[Channel Callback] Return value wasn't a string. ")
-                        }
-                    }
-
-                    override fun error(s: String, s1: String?, o2: Any?) {
-                        Log.i(logTag, "[Channel Callback ERROR] " + s)
-                    }
-
-                    override fun notImplemented() {
-                        Log.i(logTag, "[Channel Callback] Function isn't implemented")
-                    }
-                })
+                speakText("I can help you in a lot of ways.. First you have to start your experiment by saying Start Protocol" +
+                    "Navigate your protocol with the commands Next Previous and Repeat..." +
+                    "You can also jump to a step by saying Jump to.. followed by the step you want to navigate to" +
+                    " Make notes by saying Make a note... or Make a note on a certain step by saying" +
+                    "Make a step note.. You can always check the help section, which is on the top right of this screen." +
+                    "I hope you have a wonderful experiment!")
             } else if (result.intentId!! == "jump") {
-                //@TODO: Hardcoded jump values due to no slots in NLU
-                activityChannel.invokeMethod("jump", jsonResult, object : MethodChannel.Result {
-                    override fun success(o: Any?) {
-                        if (o is String) {
-                            speakText(o)
-                        } else {
-                            Log.i(logTag, "[Channel Callback] Return value wasn't a string. ")
-                        }
-                    }
-
-                    override fun error(s: String, s1: String?, o2: Any?) {
-                        Log.i(logTag, "[Channel Callback ERROR] " + s + " s1: " + s1 + "o2: " + o2)
-                    }
-
-                    override fun notImplemented() {
-                        Log.i(logTag, "[Channel Callback] Function isn't implemented")
-                    }
-                })
+                experimentObject.didModifyExperiment = true
+                //@TODO: Create Android equivilent json extractor
+                //experimentObject.selectedStep = extractJumpValue(jsonResult)
+                speakText(experimentObject.protocols[experimentObject.selectedStep])
 
             } else if (result.intentId!! == "setTimer") {
                 speakText("starting timer")
-                activityChannel.invokeMethod("setTimer", jsonResult, object : MethodChannel.Result {
-                    override fun success(o: Any?) {
-                        if (o is String) {
-                            speakText(o)
-                        } else {
-                            Log.i(logTag, "[Channel Callback] Return value wasn't a string. ")
-                        }
-                    }
-
-                    override fun error(s: String, s1: String?, o2: Any?) {
-                        Log.i(logTag, "[Channel Callback ERROR] " + s + " s1: " + s1 + "o2: " + o2)
-                    }
-
-                    override fun notImplemented() {
-                        Log.i(logTag, "[Channel Callback] Function isn't implemented")
-                    }
-                })
+                //@TODO: Create Android equivilent timer function
+                //startTimer(extractJumpValue(jsonResult))
 
             } else {
                 speakText("Sorry I didn't get that")
-                //speakText("What is your note?")
             }
         //}) //End of UI Thread
-       // intentRecognizer!!.close()
     } //End of Classify
     /*==================== PLAYBACK FUNCTIONS ===================*/
     private var mediaPlayer: MediaPlayer? = MediaPlayer()

@@ -93,9 +93,9 @@ class ExperimentView extends StatelessWidget {
     if (experimentController.selectedIndex == 0)
       return ExperimentTab(
           overrideWakeword : experimentController.onMicTap,
-          protocols: experimentController.protocols,
+          protocols: experimentController.currentState.protocols,
           loadingstate: experimentController.loadingState,
-          getProtocols: experimentController.getProtocols,
+          getProtocols: experimentController.getProtocols, //@TODO: confirm application still works after moving to state model
           selectedProtocol: experimentController.selectedStep);
     return NotesTab(
       notes: experimentController.notes,

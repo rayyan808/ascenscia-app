@@ -37,7 +37,7 @@ class MicrophoneStream : PullAudioInputStreamCallback {
     private var recorder: AudioRecord? = null
     override fun read(bytes: ByteArray): Int {
         val ret = recorder!!.read(bytes, 0, bytes.size).toLong()
-        Log.i(logTag, "READ return val ${ret.toInt()} ")
+       // Log.i(logTag, "READ return val ${ret.toInt()} ")
         val r = ret.toInt()
         if(r == ERROR_BAD_VALUE || r == ERROR_DEAD_OBJECT || r == ERROR_INVALID_OPERATION){
             Log.i(logTag, "READ RETURNED BAD VALUE ERROR $r")

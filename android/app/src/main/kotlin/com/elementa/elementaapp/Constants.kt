@@ -2,6 +2,7 @@ package com.elementa.elementaapp
 
 import androidx.lifecycle.MutableLiveData
 import io.flutter.plugin.common.MethodChannel
+import org.json.JSONObject
 
 /*================== FLUTTER API CHANNELS =====================*/
 lateinit var activityChannel: MethodChannel
@@ -11,13 +12,22 @@ const val ACTIVITY_CHANNEL = "elementa.api/spokestack"
 const val EXOPLAYER_CHANNEL = "elementa.api/exoplayer"
 const val BLUETOOTH_CHANNEL = "elementa.api/bluetooth"
 /*============================================================*/
-object experimentObject {
-    var protocolCount = 0
-    var protocols = arrayOf<String>()
-    var selectedIndex = 0
-    var experimentStarted = false
-    var noteList = emptyMap<String,Map<String,Int>>() //<AudioFile, <Transcript, Confidence>
-}
+var experimentJSON : JSONObject? = null
+data class ExperimentObject (
+    var didModifyExperiment: Boolean = false,
+    var protocolCount: Int = 0,
+    var protocols: Array<String> = arrayOf(),
+    var selectedStep: Int = 0,
+    var experimentStarted: Boolean = false,
+    var pendingNotes : Array<NoteObject> = arrayOf()
+)
+data class NoteObject(
+    var description : String = "initial",
+    var isStep : Boolean = false,
+    var id : Int = -1,
+    var audioFile: String = "initial",
+    var confidence: Double = 0.8
+)
 object noteState {
     //Boolean Triggers for communicating changes from MainActivity to external
     var makingNote : MutableLiveData<Boolean> = MutableLiveData<Boolean>()
