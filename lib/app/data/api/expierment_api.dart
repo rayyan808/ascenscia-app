@@ -33,7 +33,7 @@ class ExpiermentApi extends GetxService {
         return getExperimentsGoogleDrive();
       case "RSpace":
         print("[EXPERIMENT API] Selecting $api");
-        return getExperimentsRSpace();
+        return getExperimentsRSpace(); //@TODO: SAVE RSPACE NOTES INTO FIELDS.RESULTS
       default:
         print("[EXPERIMENT API] [ERROR] No matching API was found.");
         return ExperimentCollection(data: []);

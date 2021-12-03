@@ -35,7 +35,7 @@ String experimentsPath = "/";
    experimentsPath = dir.path;
    print("[GOOGLE SERVICE] Triggering Google Sign-In..");
 
-    signIn.GoogleSignIn _googleSignIn = signIn.GoogleSignIn.standard(scopes: <String>['email',drive.DriveApi.driveFileScope]);
+    signIn.GoogleSignIn _googleSignIn = signIn.GoogleSignIn.standard(scopes: <String>['email',drive.DriveApi.driveScope]);
     var googleSignIn = signIn.GoogleSignIn.standard(scopes: [drive.DriveApi.driveScope]);
     signIn.GoogleSignInAccount? account = await googleSignIn.signIn();
     if(account != null){
@@ -61,23 +61,20 @@ String experimentsPath = "/";
 Future<List<ExperimentModel>> getExperiments() async {
   Map<String, String> experimentRegister = {};
     //@TODO: Hook API call to get 'elementa' folder, Download all xml files, arrange into a Map<String, dynamic> (FileName, XMLData), Send to XMLParserToModels
-    var pageToken = null;
+    var pageToken;
    do {
-      var fileList = await googleDrive?.files.list(
-          q: "contains 'xml'",
-          pageSize: 20,
-          pageToken: null,
-          supportsAllDrives: false,
-          spaces: "drive",
-          $fields: "nextPageToken, files(id, name, mimeType, thumbnailLink)");
-      pageToken = fileList?.nextPageToken;
-      fileList?.files?.map((e) => experimentFiles.add(e));
+      print("[GOOGLE SERVICE] Getting page filelist");
+      var fileList = await googleDrive?.files.list(q: "name contains 'xml'").then((value) => {
+        print("[GOOGLE SERVICE] FileList recieved : ${value.toJson()} length: ${value.files!.length}"),
+        value.files!.forEach((e) => {
+        print("[GOOGLE SERVICE] Added file: ${e.toJson()} "),
+          experimentRegister.addAll({e.name!:e.id!})
+        }),
+        pageToken = value.nextPageToken,
+      });
    }while (pageToken != null);
+   print("[GOOGLE SERVICE] Experiment Register ${experimentRegister.length}");
    //@TODO: Parse ExperimentFiles by sorting as <fileName, driveID> ..????
-   experimentFiles.forEach((potentialExperiment) => {
-    experimentRegister.addAll({potentialExperiment.originalFilename!:potentialExperiment.id!}),
-    print("[GOOGLE SERVICE] Experiment Register +1")
-   });
 
   return loadExperimentNames(experimentRegister);
 }
@@ -117,24 +114,29 @@ Future<List<ExperimentModel>> loadExperimentNames(Map<String, String> experiment
 
     dartIO.File dump = dartIO.File(filename);
     print("[GOOGLE SERVICE] Writing experiment $filename to XML file...");
-
-    var response = googleDrive?.files.get(id, downloadOptions: DownloadOptions.fullMedia) as Media;
-    response.stream.listen((data) {
-      dataStore.insertAll(dataStore.length, data);
-    }, onDone: () async {
+    var media = googleDrive?.files.export(id, "application/vnd.google-apps.document").then((value) => {
+      value?.stream.listen((intList) {
+        print("[GOOGLE SERVICE] Getting int List Stream..");
+        dataStore.insertAll(intList.length, intList);
+      }, onDone: () async {
         await dump.writeAsBytes(dataStore);
         print("[GOOGLE SERVICE] Successfully saved XML.");
         print("[GOOGLE SERVICE] Extracting Experiment name via XMLParser...");
         experimentList.add(ExperimentModel.fromGoogleDrive(id, await xmlParser.getExperimentName(dump)));
         print("[GOOGLE SERVICE] Experiment added.");
-    } );
-  });
+    })
+  } , 
+  onError: (error) {  
+     print("[GOOGLE SERVICE] Error during XML Download ${error.toString()}");
+   } );
+    });
   return experimentList;
 }
 
 void throwAPIError(ApiRequestError error){
   print("[GOOGLE SERVICE] [ERROR] Error during API Request ${error.message}!");
 }
+
 /*
 Future<void> _downloadGoogleDriveFile(String fName, String gdID) async {  
        var client = GoogleA(await googleSignInAccount.authHeaders);  
