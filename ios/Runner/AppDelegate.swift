@@ -89,14 +89,16 @@ private func loadElementaAssets() throws -> Void {
         do {
         intentRecognizer = try SPXIntentRecognizer(speechConfiguration: speechConfig!, audioConfiguration: audioConfiguration!);
         let intentModel = SPXLanguageUnderstandingModel.init(appId: "e76c5d71-abeb-4968-ac13-f92471a2a127");
-
-        intentRecognizer!.addIntent(fromPhrase: "Make a note", mappingToId: "makeANote");
-        intentRecognizer!.addIntent(fromPhrase: "Make a step note", mappingToId: "makeAStepNote");
-        intentRecognizer!.addIntent(fromPhrase: "start protocol", mappingToId: "invokeProtocol");
-        intentRecognizer!.addIntent(fromPhrase: "Next", mappingToId: "next");
-        intentRecognizer!.addIntent(fromPhrase: "Previous", mappingToId: "previous");
-        intentRecognizer!.addIntent(fromPhrase: "Jump", mappingToId: "jump");
-        intentRecognizer!.addIntent(fromPhrase: "Repeat", mappingToId: "repeat");
+	intentRecognizer!.addIntent(intentName: "makeANote", fromModel: intentModel, mappingToId: "makeANote")
+	intentRecognizer!.addIntent(intentName: "help", fromModel: intentModel, mappingToId: "help")
+	intentRecognizer!.addIntent(intentName: "makeAStepNote", fromModel: intentModel, mappingToId: "makeAStepNote")
+	intentRecognizer!.addIntent(intentName: "jump", fromModel: intentModel, mappingToId: "jump")
+	intentRecognizer!.addIntent(intentName: "next", fromModel: intentModel, mappingToId: "next")
+	intentRecognizer!.addIntent(intentName: "previous", fromModel: intentModel, mappingToId: "previous")
+	intentRecognizer!.addIntent(intentName: "repeat", fromModel: intentModel, mappingToId: "repeat")
+	intentRecognizer!.addIntent(intentName: "setTimer", fromModel: intentModel, mappingToId: "setTimer")
+	intentRecognizer!.addIntent(intentName: "startProtocol", fromModel: intentModel, mappingToId: "invokeProtocol")
+	
         } catch let error {
             throw RuntimeError("Error during Intent Recognizer setup: " + error.localizedDescription)
         }
