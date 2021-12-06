@@ -154,14 +154,11 @@ GeneratedPluginRegistrant.register(with: self)
     /*============================== ACTIVITY CHANNEL API ==========================*/
     func activityHandler(call: FlutterMethodCall, result: @escaping FlutterResult) {
         switch call.method {
-        case "iniSpokestack":
+        case "startVoiceAssistant":
             togglePipeline(true);
             break;
-        case "startSpokestack":
-            togglePipeline(true);
-            break;
-        case "closeSpokestack":
-            print("Close Spokestack called..")
+        case "stopVoiceAssistant":
+            print("Stop voice assistant  called..")
             togglePipeline(false);
             break;
         case "overrideWakeword":
