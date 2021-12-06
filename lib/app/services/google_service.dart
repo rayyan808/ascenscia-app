@@ -73,7 +73,6 @@ Future<List<ExperimentModel>> getExperiments() async {
         print("[GOOGLE SERVICE] MEtadata for file: ${e.toJson()} "),
         print("[GOOGLE SERVICE] Experiment JSON file is NEW. Downloading and parsing.."),
           await _downloadGoogleDriveFile(e.name!, e.id!).then((newName) => {
-          print("EXPERIMENT NAME = $newName"),
           experimentList.add(ExperimentModel.fromGoogleDrive(e.id!, newName)),
           print("[GOOGLE SERVICE] EXPERIMENT ADDED. ")
          })
@@ -112,20 +111,6 @@ Future<bool> doesDriveExist() async {
    otherwise the filename has previously been parsed and assigned the experiment name. */
 Future<List<ExperimentModel>> loadExperimentNames(Map<String, String> experimentRegister) async {
   List<ExperimentModel> experimentList = [];
-
-  experimentRegister.forEach((originalFilename, id) async { 
-
-    List<int> dataStore = [];
-    String filename = "$experimentsPath/$originalFilename";
-
-         print("[GOOGLE SERVICE] Experiment JSON file is NEW. Downloading and parsing..");
-         await  _downloadGoogleDriveFile(originalFilename, id).then((newName) => {
-          print("EXPERIMENT NAME = $newName"),
-          experimentList.add(ExperimentModel.fromGoogleDrive(id, newName)),
-          print("[GOOGLE SERVICE] EXPERIMENT ADDED. ")
-         });
-  });
-  print("[GOOGLE SERVICE] Ttoal new Experiments found: ${experimentList.length}");
   return experimentList;
 }
 
@@ -141,16 +126,15 @@ Future<String> _downloadGoogleDriveFile(String fName, String gdID) async {
     var tempnAME = "";
     dartIO.File saveFile = dartIO.File('${directory.path}/$fName');
     String dir = "initialValue";
-    await googleDrive?.files.get(gdID, downloadOptions: drive.DownloadOptions.fullMedia).then((value) async => {
+    Future<ExperimentModel> experimentModel;
 
+    await googleDrive?.files.get(gdID, downloadOptions: drive.DownloadOptions.fullMedia).then((value) async => {
           file = (value as drive.Media),
           print(file.stream),
           print(directory.path),
-          dir = "started",
           file.stream.listen((data) {  
             print("DataReceived: ${data.length}");  
             dataStore.insertAll(dataStore.length, data);  
-            dir = "inserting";
           }, onDone: () async {  
             
             print("Task Done");  
@@ -160,7 +144,9 @@ Future<String> _downloadGoogleDriveFile(String fName, String gdID) async {
               tempnAME = (jsonDecode(saveFile.readAsStringSync())['experiment-name']),
               print("[DEBUG GOOGLE SERVICE] EXPERIMENT NAME PARSED AS $tempnAME"),
               await changeFileNameOnly(saveFile, tempnAME),
-              dir = tempnAME
+              print("EXPERIMENT NAME = $tempnAME"),
+              experimentModel = ExperimentModel.fromGoogleDrive(gdID, tempnAME) as Future<ExperimentModel>,
+              print("[GOOGLE SERVICE] EXPERIMENT ADDED. ")
             });  
 
           }, onError: (error) {  
@@ -171,8 +157,21 @@ Future<String> _downloadGoogleDriveFile(String fName, String gdID) async {
         print("[GOOGLE SERVICE] [ERROR] Error during API Request ${error} ${stackTrace}!"),
         dir = "Error"
     });
-    return dir;
+    return await dir;
 }  
+/* RETURNS DATA STORE 
+List<int> getFileObject(String fName, String gdID) async {  
+    List<int> dataStore = [];
+    drive.Media file = await googleDrive?.files.get(gdID, downloadOptions: drive.DownloadOptions.fullMedia) as drive.Media;
+    print(file.stream);
+    file.stream.listen((data) {  
+        print("DataReceived: ${data.length}");  
+        dataStore.insertAll(dataStore.length, data);  
+    }, onDone: () async {  
+      print("Task Done");  
+      return dataStore;
+    });
+}  */
 Future<dartIO.File> changeFileNameOnly(dartIO.File file, String newFileName) {
   var path = file.path;
   var lastSeparator = path.lastIndexOf(Platform.pathSeparator);
