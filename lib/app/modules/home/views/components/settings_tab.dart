@@ -1,3 +1,4 @@
+import 'package:elementa/app/modules/home/controllers/home_controller.dart';
 import 'package:elementa/app/services/bluetooth_service.dart';
 import 'package:elementa/app/services/notification_service.dart';
 import 'package:elementa/app/services/settings_service.dart';
@@ -23,6 +24,7 @@ class _SettingsTabWithState extends State<SettingsTab>{
   SettingsService settingsService = Get.find();
   BluetoothService bluetoothService = Get.find();
   NotificationService notificationService = Get.find();
+  HomeController controller = Get.find();
   var _isSelected = false;
   var _isDisabled = false;
   var _nightMode = false;
@@ -94,11 +96,8 @@ class _SettingsTabWithState extends State<SettingsTab>{
                 style: ElevatedButton.styleFrom(
                   primary: UiConstants.redAccent,
                 ),
-                onPressed: () async => {
-                  settingsService.currentSettings.accessToken = "empty",
-                  settingsService.currentSettings.rootURL = "empty",
-                  await FirebaseAuth.instance.signOut(),
-                  Get.offAndToNamed(Routes.ELEMENTALOGIN)
+                onPressed: () => {
+                  controller.logOut()
                 },
                 child: Text(
                   "Log out".toUpperCase(),

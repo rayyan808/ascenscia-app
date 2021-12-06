@@ -89,15 +89,15 @@ private func loadElementaAssets() throws -> Void {
         do {
         intentRecognizer = try SPXIntentRecognizer(speechConfiguration: speechConfig!, audioConfiguration: audioConfiguration!);
         let intentModel = SPXLanguageUnderstandingModel.init(appId: "e76c5d71-abeb-4968-ac13-f92471a2a127");
-	intentRecognizer!.addIntent(intentName: "makeANote", fromModel: intentModel, mappingToId: "makeANote")
-	intentRecognizer!.addIntent(intentName: "help", fromModel: intentModel, mappingToId: "help")
-	intentRecognizer!.addIntent(intentName: "makeAStepNote", fromModel: intentModel, mappingToId: "makeAStepNote")
-	intentRecognizer!.addIntent(intentName: "jump", fromModel: intentModel, mappingToId: "jump")
-	intentRecognizer!.addIntent(intentName: "next", fromModel: intentModel, mappingToId: "next")
-	intentRecognizer!.addIntent(intentName: "previous", fromModel: intentModel, mappingToId: "previous")
-	intentRecognizer!.addIntent(intentName: "repeat", fromModel: intentModel, mappingToId: "repeat")
-	intentRecognizer!.addIntent(intentName: "setTimer", fromModel: intentModel, mappingToId: "setTimer")
-	intentRecognizer!.addIntent(intentName: "startProtocol", fromModel: intentModel, mappingToId: "invokeProtocol")
+            intentRecognizer!.addIntent("makeANote", from: intentModel!, mappingToId: "makeANote")
+            intentRecognizer!.addIntent("help", from: intentModel!, mappingToId: "help")
+            intentRecognizer!.addIntent("makeAStepNote", from: intentModel!, mappingToId: "makeAStepNote")
+            intentRecognizer!.addIntent("jump", from: intentModel!, mappingToId: "jump")
+            intentRecognizer!.addIntent("next", from: intentModel!, mappingToId: "next")
+            intentRecognizer!.addIntent("previous", from: intentModel!, mappingToId: "previous")
+            intentRecognizer!.addIntent("repeat", from: intentModel!, mappingToId: "repeat")
+            intentRecognizer!.addIntent("setTimer", from: intentModel!, mappingToId: "setTimer")
+            intentRecognizer!.addIntent("startProtocol", from: intentModel!, mappingToId: "invokeProtocol")
 	
         } catch let error {
             throw RuntimeError("Error during Intent Recognizer setup: " + error.localizedDescription)
@@ -154,14 +154,11 @@ GeneratedPluginRegistrant.register(with: self)
     /*============================== ACTIVITY CHANNEL API ==========================*/
     func activityHandler(call: FlutterMethodCall, result: @escaping FlutterResult) {
         switch call.method {
-        case "iniSpokestack":
+        case "startVoiceAssistant":
             togglePipeline(true);
             break;
-        case "startSpokestack":
-            togglePipeline(true);
-            break;
-        case "closeSpokestack":
-            print("Close Spokestack called..")
+        case "stopVoiceAssistant":
+            print("Stop voice assistant  called..")
             togglePipeline(false);
             break;
         case "overrideWakeword":

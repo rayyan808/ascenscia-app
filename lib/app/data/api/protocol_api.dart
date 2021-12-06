@@ -80,7 +80,7 @@ class ProtocolApi extends GetxService {
     x.data['fields'][2]['content'].toString().split("||").forEach( (value) => {
       print(value),
         if(value != " "){
-      protocols.add(new ProtocolModel.fromRawtext(value.replaceAll(RegExp(r'<[^>]*>|&[^;]+;'), ' ')))
+      protocols.add(new ProtocolModel.fromRawtext(value.replaceAll(RegExp(r'<[^>]*>|&[^;]+;'), '')))
     }}
         );
     return protocols;
