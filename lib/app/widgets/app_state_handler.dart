@@ -111,7 +111,7 @@ class EmptyStateWidget extends StatelessWidget {
           height: 30,
         ),
         Text(
-          "Huh..\n It looks quite in here",
+          "Huh..\n It looks quiet in here",
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.headline1,
         ),
