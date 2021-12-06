@@ -54,7 +54,7 @@ class ExpiermentApi extends GetxService {
   Future<ExperimentCollection> getExperimentsGoogleDrive() async {
     GoogleService googleService = Get.find<GoogleService>();
     print("[Experiment API] Routing discovery call through Google Services..");
-    return ExperimentCollection.fromExperimentList(await googleService.getExperiments());
+    return await ExperimentCollection.fromExperimentList(await googleService.getExperiments());
   }
   Future<ExperimentCollection> getExperimentsRSpace() async {
     print("[Experiment API] Routing discovery call through Network Services..");
