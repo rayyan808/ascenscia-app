@@ -74,13 +74,13 @@ class ProtocolApi extends GetxService {
     List<ProtocolModel> protocols = [];
     var x = await networkService.get(sprintf(RSpaceApi.protocols, [experimentID]));
     print("[PROTOCOL API] Found Protocol in RSpace, mapping each field as Protocol Description.");
-    print(x.data['fields'][2]['content'].toString().split("||"))
+    print(x.data['fields'][2]['content'].toString().split("||"));
     // Go to "method" section in protocol, split steps by delimiter and put in to protocol steps for Elementa
 
     x.data['fields'][2]['content'].toString().split("||").forEach( (value) => {
       print(value),
         if(value != " "){
-      protocols.add(new ProtocolModel.fromRawtext(value.replaceAll(RegExp(r'<[^>]*>|&[^;]+;'), ' ')))
+      protocols.add(new ProtocolModel.fromRawtext(value.replaceAll(RegExp(r'<[^>]*>|&[^;]+;'), '')))
     }}
         );
     return protocols;
