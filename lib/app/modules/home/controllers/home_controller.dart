@@ -6,6 +6,7 @@ import 'package:elementa/app/data/models/experiment_model.dart';
 import 'package:elementa/app/routes/app_pages.dart';
 import 'package:elementa/app/services/bluetooth_service.dart';
 import 'package:elementa/app/services/settings_service.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get/get.dart';
 
 class HomeController extends GetxController {
@@ -55,5 +56,12 @@ class HomeController extends GetxController {
 
   onExperimentTap(ExperimentModel experimentModel) {
     Get.toNamed(Routes.EXPERIMENT, arguments: experimentModel);
+  }
+
+  logOut() async{
+    settingsService.setCredentials("empty", "empty");
+    settingsService.setAPI("empty");
+    await FirebaseAuth.instance.signOut();
+    Get.offAndToNamed(Routes.ELEMENTALOGIN);
   }
 }
