@@ -87,7 +87,7 @@ private func loadElementaAssets() throws -> Void {
     }
     private func loadIntentRecognizer() throws -> Void {
         do {
-        intentRecognizer = try SPXIntentRecognizer(speechConfiguration: speechConfig!, audioConfiguration: audioConfiguration!);
+        intentRecognizer = try SPXIntentRecognizer(speechConfiguration: speechConfigNLU!, audioConfiguration: audioConfiguration!);
         let intentModel = SPXLanguageUnderstandingModel.init(appId: "e76c5d71-abeb-4968-ac13-f92471a2a127");
             intentRecognizer!.addIntent("makeANote", from: intentModel!, mappingToId: "makeANote")
             intentRecognizer!.addIntent("help", from: intentModel!, mappingToId: "help")
