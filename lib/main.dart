@@ -23,7 +23,8 @@ void main() async {
   await SentryFlutter.init((options) {
     options.dsn =
         'https://add58a781ed54197af5982f173011590@o992887.ingest.sentry.io/5950662';
-  },
+        options.diagnosticLevel = SentryLevel.fatal;
+  }, 
       appRunner: () => runApp(
             GetMaterialApp(
               debugShowCheckedModeBanner: false,
