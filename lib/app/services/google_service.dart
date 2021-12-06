@@ -18,6 +18,12 @@ import 'package:elementa/app/data/models/experiment_model.dart';
 import 'package:googleapis/drive/v3.dart';
 import 'package:http/io_client.dart';
 import 'package:path_provider/path_provider.dart';
+
+
+
+/*============================================ HOW IT WORKS //@TODO: Lirry start here ========================================*/
+/* tHE EXPERIMENT API class invokes Google Services when Google is the current API. The entry point is getExperiments.
+ISSUE: The sequence of async operations isn't always correct which breaks some shit*/
 class GoogleService extends GetxService {
 String driveID = "1337";
 NotificationService notificationService = Get.find<NotificationService>();
@@ -59,7 +65,7 @@ String experimentsPath = "/";
   }
                                             /*========================== Google Drive Experiment Request ===============================*/
 
-  /* Serves XML Parser (via Experiment API) with a constructed list of Experiment Models with filePath attached. Dumps XML files into 'Experiments Folder Path [$experimentsPath]' */
+  /* */
 Future<List<ExperimentModel>> getExperiments() async {
   Map<String, String> experimentRegister = {};
   List<ExperimentModel> experimentList = [];
@@ -67,12 +73,15 @@ Future<List<ExperimentModel>> getExperiments() async {
     var pageToken;
    do {
       print("[GOOGLE SERVICE] Getting page filelist");
+      //Get the list of files from Google data, this is a FileList resource. We use this metadata to get the name and id of each text file that has been returned. (Query will be refined later)
       var fileList = await googleDrive?.files.list(q: "mimeType = 'text/plain'", includeItemsFromAllDrives: true, supportsAllDrives: true).then((value) => {
         print("[GOOGLE SERVICE] FileList recieved : ${value.toJson()} length: ${value.files!.length}"),
         value.files!.forEach((e) async => {
+          //For each file found in the FileList, download the actual file contents by providing the id and name
         print("[GOOGLE SERVICE] MEtadata for file: ${e.toJson()} "),
         print("[GOOGLE SERVICE] Experiment JSON file is NEW. Downloading and parsing.."),
           await _downloadGoogleDriveFile(e.name!, e.id!).then((newName) => {
+            //The result of the downloadGoogleDrivefile function is a STRING, with the new name of the experiment. 
           experimentList.add(ExperimentModel.fromGoogleDrive(e.id!, newName)),
           print("[GOOGLE SERVICE] EXPERIMENT ADDED. ")
          })
@@ -82,6 +91,7 @@ Future<List<ExperimentModel>> getExperiments() async {
         print("[GOOGLE SERVICE] Error during File List Retrieval: $error $stackTrace")
       });
    }while (pageToken != null);
+   //Experiment register is currently unusued, ignore.
    print("[GOOGLE SERVICE] Experiment Register ${experimentRegister.length}");
    //@TODO: Parse ExperimentFiles by sorting as <fileName, driveID> ..????
     return await experimentList;
@@ -106,7 +116,7 @@ Future<bool> doesDriveExist() async {
   );
   return val;
 }
-                              /*========================== SYNC ELEMENTA WITH GOOGLE ===============================*/
+                              /*========================== not used ===============================*/
 /* Matches the registery file list against current directory file names. Only reads files when it is new, 
    otherwise the filename has previously been parsed and assigned the experiment name. */
 Future<List<ExperimentModel>> loadExperimentNames(Map<String, String> experimentRegister) async {
@@ -127,24 +137,28 @@ Future<String> _downloadGoogleDriveFile(String fName, String gdID) async {
     dartIO.File saveFile = dartIO.File('${directory.path}/$fName');
     String dir = "initialValue";
     Future<ExperimentModel> experimentModel;
-
+    //Get files content
     await googleDrive?.files.get(gdID, downloadOptions: drive.DownloadOptions.fullMedia).then((value) async => {
           file = (value as drive.Media),
           print(file.stream),
           print(directory.path),
-          file.stream.listen((data) {  
+          file.stream.listen((data) {   //Recieve the content as a STREAM of binary data
             print("DataReceived: ${data.length}");  
             dataStore.insertAll(dataStore.length, data);  
           }, onDone: () async {  
             
             print("Task Done");  
+            //Write the raw bytes to file.
             await saveFile.writeAsBytes(dataStore).then((v) async => {
               dir = '${directory.path}/$fName',
               print("File saved at ${saveFile.path}"),
+              //Once the file has been written, we can read it, convert to JSON, and get the experiments real name. (We shouldn't assume the experiment name is the same as the file nname)
               tempnAME = (jsonDecode(saveFile.readAsStringSync())['experiment-name']),
               print("[DEBUG GOOGLE SERVICE] EXPERIMENT NAME PARSED AS $tempnAME"),
+              //Once the filename has been changed, we can move forward
               await changeFileNameOnly(saveFile, tempnAME),
               print("EXPERIMENT NAME = $tempnAME"),
+              //Create an experiment model, this is experimental, not actually used rn
               experimentModel = ExperimentModel.fromGoogleDrive(gdID, tempnAME) as Future<ExperimentModel>,
               print("[GOOGLE SERVICE] EXPERIMENT ADDED. ")
             });  
