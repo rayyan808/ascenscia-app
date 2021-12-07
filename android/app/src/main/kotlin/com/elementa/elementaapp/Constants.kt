@@ -19,7 +19,8 @@ data class ExperimentObject (
     var protocols: Array<String> = arrayOf(),
     var selectedStep: Int = 0,
     var experimentStarted: Boolean = false,
-    var pendingNotes : Array<NoteObject> = arrayOf()
+    var pendingNotes : Array<NoteObject> = arrayOf(),
+    var pendingNoteCount : Int = 0
 )
 data class NoteObject(
     var description : String = "initial",

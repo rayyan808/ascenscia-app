@@ -95,7 +95,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
     }
     override fun onRebind(intent: Intent?) {
         super.onRebind(intent)
-        Log.i(logTag, "SERVICE REBIND")
+        Log.i(logTag, "[VOICE SERVICE] Voice Service is now RE-BINDED to MainActivity")
     }
     override fun onDestroy() {
         super.onDestroy()
@@ -103,6 +103,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
     }
 
     override fun onBind(intent: Intent?): IBinder? {
+        Log.i(logTag, "[VOICE SERVICE] Voice service is now BOUND to MainActivity")
         return MyBinder()
     }
 
@@ -485,6 +486,9 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
             Log.i(logTag, "[NOTE OBJECT] Appending new transcript to description..")
             currentNote.description = result.text
             currentNote.confidence = 0.8
+            if(currentNote.isStep) {
+                currentNote.id = experimentObject.selectedStep
+            }
             process++
             checkProcess()
         } else {
@@ -593,12 +597,14 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
                 Log.i(logTag,"[INTENT] Make a Note")
                 noteState.makingNote.postValue(true)
                 currentNote = NoteObject()
+                experimentObject.pendingNoteCount++
                 speakText("What is your note?")
             } else if (result.intentId!! == "startProtocol") {
                 if(experimentObject.protocolCount > 0) {
                     Log.i(logTag, "[DEBUG] Invoking Start Protocol (index =0, modified=true, speak=protocols[0]")
                     experimentObject.selectedStep = 0
                     experimentObject.didModifyExperiment = true
+                    experimentObject.experimentStarted = true
                     speakText(experimentObject.protocols[0])
                 } else {
                     Log.i(logTag, "[DEBUG] Invoking Start Protocol (no protocols found)")
@@ -618,7 +624,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
             } else if (result.intentId!! == "next") {
                 if(experimentObject.selectedStep < 0){
                     speakText("You did not start the protocol yet.")
-                }else if(experimentObject.selectedStep < experimentObject.protocolCount){
+                }else if(experimentObject.selectedStep > experimentObject.protocolCount-1){
                     speakText("There are no steps after this one.")
                 } else {
                     Log.i(logTag, "[INTENT] Performing next intent..")

@@ -157,6 +157,7 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks {
             Log.i(logTag, "[MAIN ACTIVITY] onPause() called: Binding Service..")
             bindService()
         } else {
+
             Log.i(logTag, "[MAIN ACTIVITY] onPause() called")
         }
         //noteManager!!.onPause(this.context)
@@ -177,6 +178,7 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks {
        // startObservers()
         noteState.makingNote.postValue(false)
         startService()
+        bindService()
     }
 
 }

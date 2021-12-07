@@ -93,12 +93,38 @@ class ExperimentController extends GetxController {
   void saveableQueryExecuted(bool value) {
     this.didModifyExperiment = true;
   }
+  void resetBackend() async {
+      currentState.selectedStep = selectedStep; 
+      currentState.pendingNotes = [];
+      currentState.didModifyExperiment = didModifyExperiment;
+      await activityChannel.invokeMethod("loadState",jsonEncode(currentState.toJson()));
+  }
   void updateState(state){
+    //@TODO: Should update the step position, should update the notes via notesService, should update the didModifyExperiment variable, should call update at the end.
     var decode = jsonDecode(state);
+    didModifyExperiment = decode['didModifyExperiment']; 
+    selectedStep = decode['selectedStep']; 
+    update();
+    print("FLUTTER UPDATED VALUES. SELECTED STEP $selectedStep DIDMODIFYEXPERIMENT $didModifyExperiment");
+    var len = decode['pendingNoteCount'];
+    var pendingNotes = decode['pendingNotes'];
+    print("PENDINGNOTES: $pendingNotes");
+    for( var i = 0 ; i < len; i++ ) { 
+      print("ADDING PENDING NOTE...");
+      var x = decode['pendingNotes'][i];
+      print('$x');
+      notesService.addNote(NoteModel.fromNativeJson(x));
+    }
+     List<dynamic> pendingNotes2 = decode != null ? List.from(decode['pendingNotes']) : [];
+     pendingNotes2.map((e) => notesService.addNote(NoteModel.fromNativeJson(e)));
+     pendingNotes2.forEach((element) {print("PENDING NOTE FOUND: $element");
+      notesService.addNote(NoteModel.fromNativeJson(element));
+      });
     currentState = StateModel.fromJSON(decode);
     print("DECODED JSON ${decode}");
     print("${currentState.selectedStep} ${currentState.pendingNotes}");
     update();
+    resetBackend();
   }
   /*================================================= METHOD HANDLERS FOR API ========================================================== */
   /*This function handles the Callback between Native Code and Dart  */
@@ -164,6 +190,7 @@ class ExperimentController extends GetxController {
       currentState = StateModel(didModifyExperiment: false,protocols: protocols, selectedStep: -1);
       var json = currentState.toJson();
       print("JSON STATE MODEL: \n $json");
+      print("[EXPERIMENT CONTROLLER] INVOKING LOAD STATE");
       await activityChannel.invokeMethod("loadState",jsonEncode(json));
       await activityChannel.invokeMethod('startVoiceAssistant');
     } on PlatformException catch (err) {

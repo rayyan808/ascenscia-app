@@ -78,7 +78,7 @@ class ElnController extends GetxController {
       Get.offAndToNamed(Routes.RSPACELOGIN);
     } else {
       print("Admin override. Injecting default RSPACE credentials.");
-      settingsService.setCredentials("6fyJ9o47mIbuyryVSMB8EKsGVnsL08G4","https://community.researchspace.com/api/v1/");
+      settingsService.setCredentials("eBimq6tgtiqginYmya5hvIYQWexfjw3V","https://community.researchspace.com/api/v1/");
       settingsService.setAPI("RSpace");
       settingsService.saveSettings();
       AppConfig.rootUrl = currentSettings.rootURL;
