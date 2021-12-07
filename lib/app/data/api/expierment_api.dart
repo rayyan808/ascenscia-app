@@ -30,7 +30,7 @@ class ExpiermentApi extends GetxService {
         return getExperimentsElabJournal();
       case "Google":
        print("[EXPERIMENT API] Selecting $api");
-        return getExperimentsGoogleDrive();
+        return await getExperimentsGoogleDrive();
       case "RSpace":
         print("[EXPERIMENT API] Selecting $api");
         return getExperimentsRSpace(); //@TODO: SAVE RSPACE NOTES INTO FIELDS.RESULTS
@@ -54,7 +54,7 @@ class ExpiermentApi extends GetxService {
   Future<ExperimentCollection> getExperimentsGoogleDrive() async {
     GoogleService googleService = Get.find<GoogleService>();
     print("[Experiment API] Routing discovery call through Google Services..");
-    return await ExperimentCollection.fromExperimentList(await googleService.getExperiments());
+    return ExperimentCollection.fromExperimentList(await googleService.getExperiments());
   }
   Future<ExperimentCollection> getExperimentsRSpace() async {
     print("[Experiment API] Routing discovery call through Network Services..");

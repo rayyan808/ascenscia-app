@@ -1,6 +1,9 @@
+import 'dart:convert';
+
 import 'package:elementa/app/app_api_url.dart';
 import 'package:elementa/app/data/converters/XMLParser.dart';
 import 'package:elementa/app/data/converters/protocol_html_to_list_converter.dart';
+import 'package:elementa/app/data/models/experiment_model.dart';
 import 'package:elementa/app/data/models/protocol_model.dart';
 import 'package:elementa/app/services/google_service.dart';
 import 'package:elementa/app/services/network_service.dart';
@@ -17,17 +20,17 @@ class ProtocolApi extends GetxService {
   XMLParser xmlParser = XMLParser();
 
   /* Called by Experiment Controller to retrieve */
-  Future<List<ProtocolModel>> getAll(experimentID) async {
+  Future<List<ProtocolModel>> getAll(ExperimentModel experimentModel) async {
    SettingsService settingsService = Get.find<SettingsService>();
    var api = await settingsService.getAPI();
     print("[PROTOCOL API] Switch Router operating on $api");
     switch (api) {
       case "ElabJournal":
-        return getProtocolsElabJournal(experimentID);
+        return getProtocolsElabJournal(experimentModel.experimentID);
       case "Google":
-        return getProtocolsGoogleDrive(experimentID);
+        return getProtocolsGoogleDrive(experimentModel);
       case "RSpace":
-        return getProtocolsRSpace(experimentID);
+        return getProtocolsRSpace(experimentModel.experimentID);
       default:
         print("[PROTOCOL API] [ERROR] No valid API selected.");
         return [];
@@ -58,11 +61,20 @@ class ProtocolApi extends GetxService {
   /* Called by Experiment Controller when Google Drive API is active. 
   Input: Experiment tag name
   Process: Retrieve Protocol list from XML Parser */
-  Future<List<ProtocolModel>> getProtocolsGoogleDrive(String experimentID) async {
+  Future<List<ProtocolModel>> getProtocolsGoogleDrive(ExperimentModel model) async {
      print("[PROTOCOL API] Querying Google Services ");
     GoogleService googleService = Get.find<GoogleService>();
     List<ProtocolModel> protocols = [];
-     googleService.getProtocol(experimentID).then((value) => xmlParser.getProtocols(value).then((value) => protocols = value));
+    var text = await googleService.getProtocols(model);
+    print("PROTOCL TEXT RECIEVBED: $text");
+    var json = jsonDecode(text);
+    print(json.toString());
+        print(json);
+    List<String> descriptions = json != null ? List.from(json['Protocols']) : [];
+    descriptions.forEach((e) => {
+      protocols.add(ProtocolModel(description: e))
+    });
+    print("TOTOAL PROTOCOL LENGTH ${protocols.length}");
     return protocols;
   }
 

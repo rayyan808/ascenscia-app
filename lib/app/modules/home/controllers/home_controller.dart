@@ -37,6 +37,7 @@ class HomeController extends GetxController {
   Future<ExperimentCollection> experimentCollection = expiermentApi.getAll();
   try{
       experimentCollection.then((collection) => {
+        print("[HOME CONTROLLER] Experiment API created collection: ${experimentCollection}"),
         finalExperimentCollection = collection,
         if ((collection.data.length) > 0) {
           print("[HOME CONTROLLER] Experiment API has formulated ${collection.totalRecords} experiments Loading State: done"),

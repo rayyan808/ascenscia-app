@@ -79,7 +79,7 @@ class ExperimentController extends GetxController {
   }
 
   void getProtocols() async {
-   protocolApi.getAll(experimentModel.experimentID).then((value) => {
+   protocolApi.getAll(experimentModel).then((value) => {
           if (value.length > 0) {
             loadingState = LoadingState.done,
             print("PROTOCOLS LOADED..STARTING VOICE ASSISTANT"),

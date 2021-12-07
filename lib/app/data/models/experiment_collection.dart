@@ -15,7 +15,7 @@ class ExperimentCollection {
       required this.data});
 
   ExperimentCollection.fromExperimentList(List<ExperimentModel> experiments){
-    experiments.map((e) => data.add(e));
+    experiments.forEach((e) => data.add(e));
   }
 
   ExperimentCollection.fromJson(Map<String, dynamic> json) {

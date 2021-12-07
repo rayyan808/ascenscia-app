@@ -11,6 +11,7 @@ class ExperimentModel {
     studyID = id;
     projectID = -1; 
     experimentID = -1;
+    printDetails();
   }
   ExperimentModel.fromJson(Map<String, dynamic> json) {
     studyID = json['studyID'];
