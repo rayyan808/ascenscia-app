@@ -27,4 +27,5 @@ class ElemetaApiUrl {
 class RSpaceApi{
   static final String experiments = AppConfig.rootUrl + "documents"; //@TODO: All RSpace users should add 'elementa' in their 'tags' of each desired document. 
   static final String protocols = AppConfig.rootUrl + "documents/%s";
+  static final String experiment = AppConfig.rootUrl + "document";
 }
