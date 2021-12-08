@@ -28,9 +28,35 @@ class NotesService extends GetxService {
   }
 
   Future<bool> sendToServer(expirmentId) async {
+    //ONLY FOR RSPACE, IGNORE NOTEDESCRIPTIONS
+    List noteDescriptions = [];
     try {
       for (var note in notes) {
-        await notesApi.createNote(note, expirmentId).then((value) {
+        await notesApi.createNote(note, expirmentId, noteDescriptions).then((value) {
+          note.serverState = NoteModelServerState.sent;
+          controller.add(note);
+        }).catchError((onError) {
+          note.serverState = NoteModelServerState.failed;
+          controller.add(note);
+          throw new Exception();
+        });
+      }
+      return true;
+    } on PlatformException catch (ex) {
+      print(ex.message);
+      return false;
+    }
+  }
+
+  Future<bool> sendToServerRSpace(expirmentId) async {
+    print('not in the send to server rspace');
+    List noteDescriptions = [];
+    try {
+      for (var note in notes) {
+        noteDescriptions.add(note.description);
+        print(noteDescriptions);
+        // Add all the note descriptions together
+        await notesApi.createNote(note, expirmentId, noteDescriptions).then((value) {
           note.serverState = NoteModelServerState.sent;
           controller.add(note);
         }).catchError((onError) {

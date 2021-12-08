@@ -10,7 +10,7 @@ class NotesApi extends GetxService {
   NetworkService networkService = Get.find<NetworkService>();
   SettingsService settingsService = Get.find<SettingsService>();
   XMLParser xmlParser = XMLParser();
-  Future<bool> createNote(NoteModel note, experimentID) async {
+  Future<bool> createNote(NoteModel note, experimentID, noteDescriptions) async {
      var api = await settingsService.getAPI();
     switch (api) {
       case "ElabJournal":
@@ -18,7 +18,7 @@ class NotesApi extends GetxService {
       case "Google":
         return createNote_XML(note, experimentID);
       case "RSpace":
-        return  createNote_RSPace(note, experimentID);
+        return  createNote_RSPace(note, experimentID, noteDescriptions);
       default:
         print("[NOTE API] [ERROR] No valid API found in User Settings.");
         return false;
@@ -37,22 +37,27 @@ class NotesApi extends GetxService {
   }
 
   /* Called when RSpace API is active */
-  Future<bool> createNote_RSPace(NoteModel note, experimentID) async {
+  Future<bool> createNote_RSPace(NoteModel note, experimentID, noteDescriptions) async {
     // GET DOCUMENT FOR THE RESULTS ID
-    var response = await networkService.get(sprintf(RSpaceApi.experiment, [experimentID]));
+    print(noteDescriptions);
+    // TODO DONT DO THIS API CALL FOR EVERY NOTE
+    var response = await networkService.get(sprintf(RSpaceApi.protocols, [experimentID]));
+    print("Response gotten:");
+    print("response gotten: $response");
     // SAVE ID
-    var resultsID = response.data['fields'][3]['id'];
+    var resultsID = response.data['fields'][3]['id'] as int;
     print(resultsID);
-
+    print('going to put commmand now');
     // USE RESULTS ID FOR PUT
-    response = await networkService.put(
-        sprintf(RSpaceApi.experiment, [experimentID]),
+    var response2 = await networkService.put(
+        sprintf(RSpaceApi.protocols, [experimentID]),
         body:  {"fields": [
           {
             "id": resultsID,
-            "content": note.toServer(),
+            "content": note.toServerRSpace(noteDescriptions),
           }
         ]});
+    print(response2);
     return true;
   }
 
