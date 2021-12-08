@@ -39,6 +39,7 @@ class NotesApi extends GetxService {
   /* Called when RSpace API is active */
   Future<bool> createNote_RSPace(NoteModel note, experimentID, noteDescriptions, resultsID) async {
     // GET DOCUMENT FOR THE RESULTS ID
+    // TODO CREATE NOTE COLLECTION SO ONLY ONE API CALL IS NEEDED
     print(noteDescriptions);
     print('going to put commmand now');
     // USE RESULTS ID FOR PUT
