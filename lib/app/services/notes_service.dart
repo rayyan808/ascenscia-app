@@ -28,11 +28,12 @@ class NotesService extends GetxService {
   }
 
   Future<bool> sendToServer(expirmentId) async {
-    //ONLY FOR RSPACE, IGNORE NOTEDESCRIPTIONS
+    //ONLY FOR RSPACE, IGNORE NOTEDESCRIPTIONS and Results ID
     List noteDescriptions = [];
+    int resultsID = 0;
     try {
       for (var note in notes) {
-        await notesApi.createNote(note, expirmentId, noteDescriptions).then((value) {
+        await notesApi.createNote(note, expirmentId, noteDescriptions, resultsID).then((value) {
           note.serverState = NoteModelServerState.sent;
           controller.add(note);
         }).catchError((onError) {
@@ -50,13 +51,14 @@ class NotesService extends GetxService {
 
   Future<bool> sendToServerRSpace(expirmentId) async {
     print('not in the send to server rspace');
+    int resultsID =  await notesApi.getRSpaceResultsID(expirmentId);
     List noteDescriptions = [];
     try {
       for (var note in notes) {
         noteDescriptions.add(note.description);
         print(noteDescriptions);
         // Add all the note descriptions together
-        await notesApi.createNote(note, expirmentId, noteDescriptions).then((value) {
+        await notesApi.createNote(note, expirmentId, noteDescriptions, resultsID).then((value) {
           note.serverState = NoteModelServerState.sent;
           controller.add(note);
         }).catchError((onError) {

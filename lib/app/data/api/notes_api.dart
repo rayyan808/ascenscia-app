@@ -10,7 +10,7 @@ class NotesApi extends GetxService {
   NetworkService networkService = Get.find<NetworkService>();
   SettingsService settingsService = Get.find<SettingsService>();
   XMLParser xmlParser = XMLParser();
-  Future<bool> createNote(NoteModel note, experimentID, noteDescriptions) async {
+  Future<bool> createNote(NoteModel note, experimentID, noteDescriptions, resultsID) async {
      var api = await settingsService.getAPI();
     switch (api) {
       case "ElabJournal":
@@ -18,7 +18,7 @@ class NotesApi extends GetxService {
       case "Google":
         return createNote_XML(note, experimentID);
       case "RSpace":
-        return  createNote_RSPace(note, experimentID, noteDescriptions);
+        return  createNote_RSPace(note, experimentID, noteDescriptions, resultsID);
       default:
         print("[NOTE API] [ERROR] No valid API found in User Settings.");
         return false;
@@ -37,16 +37,9 @@ class NotesApi extends GetxService {
   }
 
   /* Called when RSpace API is active */
-  Future<bool> createNote_RSPace(NoteModel note, experimentID, noteDescriptions) async {
+  Future<bool> createNote_RSPace(NoteModel note, experimentID, noteDescriptions, resultsID) async {
     // GET DOCUMENT FOR THE RESULTS ID
     print(noteDescriptions);
-    // TODO DONT DO THIS API CALL FOR EVERY NOTE
-    var response = await networkService.get(sprintf(RSpaceApi.protocols, [experimentID]));
-    print("Response gotten:");
-    print("response gotten: $response");
-    // SAVE ID
-    var resultsID = response.data['fields'][3]['id'] as int;
-    print(resultsID);
     print('going to put commmand now');
     // USE RESULTS ID FOR PUT
     var response2 = await networkService.put(
@@ -60,6 +53,16 @@ class NotesApi extends GetxService {
     print(response2);
     return true;
   }
+
+  Future<int>getRSpaceResultsID(experimentID) async{
+    // TODO DONT DO THIS API CALL FOR EVERY NOTE
+    var response = await networkService.get(sprintf(RSpaceApi.protocols, [experimentID]));
+    print("response gotten: $response");
+    // SAVE ID
+    var resultsID = response.data['fields'][3]['id'] as int;
+    print("the resultsID = $resultsID");
+    return resultsID;
+}
 
   Future<bool> createNote_XML(NoteModel note, String experimentID) async {
     return await xmlParser.createNote(note, experimentID);
