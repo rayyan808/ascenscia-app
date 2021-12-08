@@ -486,7 +486,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
             Log.i(logTag, "[NOTE OBJECT] Appending new transcript to description..")
             currentNote.description = result.text
             currentNote.confidence = 0.8
-            if(currentNote.isStep) {
+            if(currentNote.isStepNote) {
                 currentNote.id = experimentObject.selectedStep
             }
             process++
@@ -603,6 +603,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
                 if(experimentObject.protocolCount > 0) {
                     Log.i(logTag, "[DEBUG] Invoking Start Protocol (index =0, modified=true, speak=protocols[0]")
                     experimentObject.selectedStep = 0
+                    //activityChannel.invokeMethod("selectedIndex", experimentObject.selectedStep) //Update UI
                     experimentObject.didModifyExperiment = true
                     experimentObject.experimentStarted = true
                     speakText(experimentObject.protocols[0])
@@ -615,7 +616,9 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
                     speakText("You can't make a step note until you start the protocol.")
                 } else {
                     currentNote = NoteObject()
-                    currentNote.isStep = true
+                    currentNote.isStepNote = true
+                    currentNote.stepNumber = experimentObject.selectedStep
+                    experimentObject.pendingNoteCount++
                     speakText("What is your step note?")
                     Log.i(logTag, "[INTENT] Record a (Step) Note")
                     noteState.makingNote.postValue(true)
@@ -642,7 +645,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
                     experimentObject.didModifyExperiment = true
                     experimentObject.selectedStep--;
                     speakText(experimentObject.protocols[experimentObject.selectedStep])
-                    activityChannel.invokeMethod("selectedIndex", experimentObject.selectedStep) //Update UI
+                    //activityChannel.invokeMethod("selectedIndex", experimentObject.selectedStep) //Update UI //@TODO: Create updateUI function that is toggled when UI active ONLY
                 }
             } else if (result.intentId!! == "repeat") {
                 if(experimentObject.selectedStep < 0){

@@ -5,7 +5,7 @@ class NoteModel {
   String description = "intial";
   String audioFile = "initial";
   double confidence = 0;
-  String id = "initial";
+  dynamic id = "initial";
   bool isSelected = false;
   bool isStepNote = false;
   int stepNumber = 0;
@@ -46,19 +46,15 @@ class NoteModel {
     //TODO: Lirry check this out, everything is fine uptil here. It wont read this json properly
     print("[NOTE MODEL] GOT: $json");
     audioFile = json['audioFile'];
-    description = json['description'];
-    confidence = json['confidence'];
-    stepNumber = json['stepNumber'];
-    isSelected = json['isSelected'];
-    isStepNote = json['isStepNote'];
-    stepDescription = json['stepDescription'];
-    transcriptState = (json['transcriptState'] != null
-        ? NoteModelTranscriptState.values.elementAt(json['transcriptState'])
-        : null)!;
-    serverState = (json['serverState'] != null
-        ? NoteModelServerState.values.elementAt(json['serverState'])
-        : null)!;
-    id = json['id'];
+    print("$audioFile");
+    description = json['description']; print("$description");
+    confidence = json['confidence']; print("$confidence");
+    stepNumber = json['stepNumber']; print("$stepNumber");
+    isSelected = false; print("$isSelected"); //@TODO: add isSelected to native object
+    isStepNote = json['isStepNote']; print("$isStepNote");
+    stepDescription = description;
+    id = json['id']; print(id);
+    print("$audioFile + $description + $confidence");
   }
   Map<String, dynamic> toJson() {
     return {

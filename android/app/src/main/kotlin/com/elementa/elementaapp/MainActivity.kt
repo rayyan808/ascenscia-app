@@ -163,10 +163,11 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks {
         //noteManager!!.onPause(this.context)
     }
     override fun onDestroy() {
-        super.onDestroy()
-        Log.i(logTag, "[MAIN ACTIVITY] onDestroy() called. Stopping and Unbinding service..")
         stopService()
         unbindService()
+        super.onDestroy()
+        Log.i(logTag, "[MAIN ACTIVITY] onDestroy() called. Stopping and Unbinding service..")
+
         //stopService()
     }
     override fun onCreate(savedInstanceState: Bundle?) {

@@ -24,7 +24,8 @@ data class ExperimentObject (
 )
 data class NoteObject(
     var description : String = "initial",
-    var isStep : Boolean = false,
+    var isStepNote : Boolean = false,
+    var stepNumber: Int = -1,
     var id : Int = -1,
     var audioFile: String = "initial",
     var confidence: Double = 0.8

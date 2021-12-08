@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert' as JSON;
 import 'dart:convert';
+import 'dart:io';
 import 'dart:math';
 import 'package:elementa/app/data/models/protocol_model.dart';
 import 'package:elementa/app/data/models/state_model.dart';
@@ -52,6 +53,7 @@ class ExperimentController extends GetxController {
     getProtocols();
     notesService.reset();
     notesServiceStream = notesService.controller.stream.listen((event) {
+      print("[NOTE SERVICE] Updating stream..");
       update();
     });
   }
@@ -106,23 +108,19 @@ class ExperimentController extends GetxController {
     selectedStep = decode['selectedStep']; 
     update();
     print("FLUTTER UPDATED VALUES. SELECTED STEP $selectedStep DIDMODIFYEXPERIMENT $didModifyExperiment");
-    var len = decode['pendingNoteCount'];
-    var pendingNotes = decode['pendingNotes'];
-    print("PENDINGNOTES: $pendingNotes");
+    var len = decode['pendingNoteCount'] as int;
+    List<dynamic> pendingNotes = decode['pendingNotes'];
+    print("NOTES FOUND: $len PENDINGNOTES: $pendingNotes");
     for( var i = 0 ; i < len; i++ ) { 
       print("ADDING PENDING NOTE...");
       var x = decode['pendingNotes'][i];
       print('$x');
-      notesService.addNote(NoteModel.fromNativeJson(x));
+      NoteModel newNote = NoteModel.fromNativeJson(x);
+      print("ADDING NEW NOTE :- \n");
+      print("$newNote");
+      notesService.addNote(newNote);
+      update();
     }
-     List<dynamic> pendingNotes2 = decode != null ? List.from(decode['pendingNotes']) : [];
-     pendingNotes2.map((e) => notesService.addNote(NoteModel.fromNativeJson(e)));
-     pendingNotes2.forEach((element) {print("PENDING NOTE FOUND: $element");
-      notesService.addNote(NoteModel.fromNativeJson(element));
-      });
-    currentState = StateModel.fromJSON(decode);
-    print("DECODED JSON ${decode}");
-    print("${currentState.selectedStep} ${currentState.pendingNotes}");
     update();
     resetBackend();
   }
@@ -191,7 +189,9 @@ class ExperimentController extends GetxController {
       var json = currentState.toJson();
       print("JSON STATE MODEL: \n $json");
       print("[EXPERIMENT CONTROLLER] INVOKING LOAD STATE");
-      await activityChannel.invokeMethod("loadState",jsonEncode(json));
+      if(Platform.isAndroid){
+        await activityChannel.invokeMethod("loadState",jsonEncode(json));
+      }
       await activityChannel.invokeMethod('startVoiceAssistant');
     } on PlatformException catch (err) {
       print(err.message);
