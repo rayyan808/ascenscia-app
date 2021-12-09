@@ -60,8 +60,11 @@ class HomeController extends GetxController {
   }
 
   logOut() async{
+    print("logging out..");
     settingsService.setCredentials("empty", "empty");
     settingsService.setAPI("empty");
+    settingsService.saveSettings();
+    print("the root url is now gone: ${settingsService.currentSettings.rootURL}");
     await FirebaseAuth.instance.signOut();
     Get.offAndToNamed(Routes.ELEMENTALOGIN);
   }

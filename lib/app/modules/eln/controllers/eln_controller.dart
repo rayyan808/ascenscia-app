@@ -17,42 +17,47 @@ class ElnController extends GetxController {
     void setIndex(int chosenIndex){
     index = chosenIndex;
   }
-  Future<void> googleSignIn() async {
-    try {
-      var googleService = Get.put(GoogleService());
-      googleService.signInWithGoogle();
-    } catch (error) {
-      print(error);
-    }
-  }
+
   void choose() {
+    SettingsModel currentSettings = settingsService.loadSettings();
     switch (index) {
       case 0://ElabJournal
-        elabJournalQR();
+        settingsService.setAPI("ElabJournal");
+        loginElab(currentSettings);
         break;
       case 1://RSpace
-        loginRSpace();
+        settingsService.setAPI("RSpace");
+        loginRSpace(currentSettings);
         break;
       case 2://Google Drive
+        settingsService.setAPI("Google");
         googleSignIn();
         break;
       default:
         print("Default switch case was invoked in ELN controller!");
         return;
     }
-    //@TODO:refactor each API auth to its own method
-    
   }
-  void elabJournalQR() async {
 
-    SettingsModel currentSettings = settingsService.loadSettings();
-    var prevApi = await settingsService.getAPI();
-    if (!settingsService.hasValidElabJournalQR() && prevApi == "ElabJournal") {
-      //@TODO: Refactor Routes.login to QRScanner
+
+  //// LOG IN ELABJOURNAL ////
+  void loginElab(SettingsModel currentSettings) async {
       if (!currentSettings.admin) {
-        print("Invalid QR credentials, re-directing to QR Scanner");
-        Get.offAndToNamed(Routes.QRLOGIN);
-      } else {  
+        print("The last log in was elab");
+        print(currentSettings.rootURL.contains('elab'));
+        bool rootContainsElab = currentSettings.rootURL.contains('elab');
+        // If the accesstoken is not empty AND the rootURL contains elab (we should make it better later), use credentials
+
+        if(rootContainsElab && currentSettings.accessToken != "empty"){
+          settingsService.printCredentials();
+          print("User credentials verified from previous session...Automatically logging in");
+          AppConfig.rootUrl = currentSettings.rootURL;
+          Get.offAndToNamed(Routes.HOME);
+        }
+        else{
+          Get.offAndToNamed(Routes.QRLOGIN);
+        }
+      } else {
         print("Admin override. Injecting default ELABJOURNAL credentials.");
                                        
         settingsService.setCredentials("67b65d98be02ce1827b4b0301438ac98","https://elabjournal.com/api/v1/");
@@ -62,29 +67,41 @@ class ElnController extends GetxController {
         print("User credentials injected manually via admin override...Logging in");
         Get.offAndToNamed(Routes.HOME);
       }
-      settingsService.printCredentials();
-    } else {
-      AppConfig.rootUrl = currentSettings.rootURL;
-      settingsService.setAPI("ElabJournal");
-      print("User credentials verified from previous session...Automatically logging in");
-      settingsService.printCredentials();
-      Get.offAndToNamed(Routes.HOME);
     }
-  }
-  void loginRSpace(){
-    SettingsModel currentSettings = settingsService.loadSettings();
+
+  //// LOG IN RSPACE ////
+  void loginRSpace(SettingsModel currentSettings){
+    // if in currentsettings, the API is RSPace, the token is not empty and the rooturl is correct, go straight to home
     if(!currentSettings.admin){
-      print("NOT IMPLEMENTED YET");
-      Get.offAndToNamed(Routes.RSPACELOGIN);
+      // If user was logged in before
+      if(currentSettings.rootURL == "https://community.researchspace.com/api/v1/" && currentSettings.accessToken != "empty"){
+        AppConfig.rootUrl = currentSettings.rootURL;
+        Get.offAndToNamed(Routes.HOME);
+      }
+      else{
+        Get.offAndToNamed(Routes.RSPACELOGIN);
+      }
     } else {
-      print("Admin override. Injecting default RSPACE credentials.");
-      settingsService.setCredentials("eBimq6tgtiqginYmya5hvIYQWexfjw3V","https://community.researchspace.com/api/v1/");
-      settingsService.setAPI("RSpace");
-      settingsService.saveSettings();
-      AppConfig.rootUrl = currentSettings.rootURL;
-      Get.offAndToNamed(Routes.HOME);
+          print("Admin override. Injecting default RSPACE credentials.");
+          settingsService.setCredentials("eBimq6tgtiqginYmya5hvIYQWexfjw3V","https://community.researchspace.com/api/v1/");
+          settingsService.setAPI("RSpace");
+          settingsService.saveSettings();
+          AppConfig.rootUrl = currentSettings.rootURL;
+          Get.offAndToNamed(Routes.HOME);
     }
   }
+
+  //// LOG IN GOOGLE ////
+  Future<void> googleSignIn() async {
+    try {
+      var googleService = Get.put(GoogleService());
+      googleService.signInWithGoogle();
+    } catch (error) {
+      print(error);
+    }
+  }
+
+
   @override
   void onReady() {}
 
