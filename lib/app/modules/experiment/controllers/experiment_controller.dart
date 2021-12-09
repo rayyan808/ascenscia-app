@@ -138,7 +138,9 @@ class ExperimentController extends GetxController {
         notifyClient(methodCall.arguments.toString());
         break;
       case "selectedStep":
-        selectedIndex = methodCall.arguments;
+        selectedStep = methodCall.arguments;
+        print("[EXPERIMENT CONTROLLER] UI Update for Selected Step:- $selectedStep");
+        update();
         break;
       case "updateState":
         print("FLUTTER RECIEVED JSON: ${methodCall.arguments}");
@@ -375,7 +377,7 @@ class ExperimentController extends GetxController {
     } else {
       selectedStep--;
       update();
-      returnVal = currentState.protocols[currentState.selectedStep].description.toString();
+      returnVal = currentState.protocols[selectedStep].description.toString();
     }
     return returnVal;
   }
