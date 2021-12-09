@@ -36,6 +36,7 @@ import com.microsoft.cognitiveservices.speech.PropertyId
 import android.service.voice.VoiceInteractionService
 import io.flutter.plugin.common.JSONUtil
 import io.sentry.GsonSerializer
+import org.json.JSONArray
 import org.json.JSONObject
 import org.json.JSONTokener
 
@@ -77,7 +78,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
         "Sorry I didn't get that")
     private var positivePhrases : Set<String> =
         setOf("How can I help?", "What is your note?", "What is your step note?")
-    private var negativePhrases : Set<String> = setOf("Sorry I didn't get that", "Your note was added")
+    private var negativePhrases : Set<String> = setOf("Sorry I didn't get that", "Your note was added", "Starting timer","Your timer has ended")
     private var lastSpoken = ""
     private val logTag = javaClass.simpleName
     private var positiveBeep: MediaItem? = null
@@ -589,6 +590,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
         val result: IntentRecognitionResult = e.result
         var jsonResult = e.result.getProperties().getProperty(PropertyId.LanguageUnderstandingServiceResponse_JsonResult);
         Log.i(logTag, "Intent Recognition received: ${e.result.intentId}")
+        print(jsonResult)
         //runOnUiThread(java.lang.Runnable {
             if(result.intentId!! == "test"){
                 Log.i(logTag,"[INTENT] Test")
@@ -661,21 +663,63 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
                     "Make a step note.. You can always check the help section, which is on the top right of this screen." +
                     "I hope you have a wonderful experiment!")
             } else if (result.intentId!! == "jump") {
-                experimentObject.didModifyExperiment = true
-                //@TODO: Create Android equivilent json extractor
-                //experimentObject.selectedStep = extractJumpValue(jsonResult)
-                speakText(experimentObject.protocols[experimentObject.selectedStep])
+                if(experimentObject.selectedStep == -1){
+                    speakText("You did not start the protocol yet.")
+                } else {
+                    experimentObject.didModifyExperiment = true
+                    experimentObject.selectedStep = extractIntentResultValue(jsonResult) - 1
+                    speakText(experimentObject.protocols[experimentObject.selectedStep])
+                }
 
             } else if (result.intentId!! == "setTimer") {
-                speakText("starting timer")
-                //@TODO: Create Android equivilent timer function
-                //startTimer(extractJumpValue(jsonResult))
+                speakText("Starting timer")
+                val timeInMinutes = extractIntentResultValue(jsonResult)
+                val timer = object: CountDownTimer((timeInMinutes*60*1000).toLong(), 1000) {
+                    override fun onTick(millisUntilFinished: Long) {
+
+                    }
+
+                    override fun onFinish() {
+                        speakText("Your timer has ended")
+                    }
+                }
+                timer.start()
 
             } else {
                 speakText("Sorry I didn't get that")
             }
         //}) //End of UI Thread
     } //End of Classify
+   /*
+    73): Intent Recognition received: jump
+I/System.out(25373): }{
+I/System.out(25373):   "query": "jump to three",
+I/System.out(25373):   "topScoringIntent": {
+I/System.out(25373):     "intent": "jump",
+I/System.out(25373):     "score": 0.5863088
+I/System.out(25373):   },
+I/System.out(25373):   "entities": [ //jsonarray
+I/System.out(25373):     {
+I/System.out(25373):       "entity": "three",
+I/System.out(25373):       "type": "builtin.number",
+I/System.out(25373):       "startIndex": 8,
+I/System.out(25373):       "endIndex": 12,
+I/System.out(25373):       "resolution": {
+I/System.out(25373):         "subtype": "integer",
+I/System.out(25373):         "value": "3"
+I/System.out(25373):       }
+I/System.out(25373):     }
+I/System.out(25373):   ]
+*/
+    private fun extractIntentResultValue(x: String) : Int {
+        val jsonTokenizer = JSONTokener(x)
+        var jsonObject : JSONObject = jsonTokenizer.nextValue() as JSONObject
+        val entity = jsonObject.getJSONArray("entities")[0] as JSONObject
+        val resStr = entity.getJSONObject("resolution").get("value") as String
+        val res = resStr.toInt()
+        Log.i(logTag, "[INTENT RESULT EXTRACTOR] Found resolution value [$res]")
+        return res
+    }
     /*==================== PLAYBACK FUNCTIONS ===================*/
     private var mediaPlayer: MediaPlayer? = MediaPlayer()
     private fun playAudio(uri: Uri){
