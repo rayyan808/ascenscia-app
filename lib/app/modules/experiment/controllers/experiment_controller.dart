@@ -364,7 +364,7 @@ class ExperimentController extends GetxController {
     if (selectedStep == 0) {
       returnVal = "There are no steps before this one.";
     } else {
-      currentState.selectedStep--;
+      selectedStep--;
       update();
       returnVal = currentState.protocols[currentState.selectedStep].description.toString();
     }
@@ -373,10 +373,10 @@ class ExperimentController extends GetxController {
 
   /*======= REPEAT STEP IN PROTOCOL =============*/
   Future<String> _performRepeatStep() async {
-    if (currentState.selectedStep < 0) {
+    if (selectedStep < 0) {
       return "You did not start the protocol yet.";
     }
-    return currentState.protocols[currentState.selectedStep].description.toString();
+    return currentState.protocols[selectedStep].description.toString();
   }
 
   /*======= HELP COMMAND =============*/
