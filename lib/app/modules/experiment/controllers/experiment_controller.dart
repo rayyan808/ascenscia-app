@@ -5,6 +5,7 @@ import 'dart:io';
 import 'dart:math';
 import 'package:elementa/app/data/models/protocol_model.dart';
 import 'package:elementa/app/data/models/state_model.dart';
+import 'package:elementa/app/services/settings_service.dart';
 import 'package:flutter/services.dart';
 import 'package:elementa/app/app_constants.dart';
 import 'package:elementa/app/app_enum.dart';
@@ -24,6 +25,7 @@ import 'package:elementa/app/services/network_service.dart';
 class ExperimentController extends GetxController {
   NotesService notesService = Get.find<NotesService>();
   NetworkService networkService = Get.find<NetworkService>();
+  SettingsService settingsService = Get.find<SettingsService>();
   ProtocolApi protocolApi = Get.put(ProtocolApi());
   int selectedIndex = 0;
   int selectedStep = -1;
@@ -212,9 +214,15 @@ class ExperimentController extends GetxController {
     try {
       sendToElnState = LoadingState.waiting;
       update();
-      bool result =
-          await notesService.sendToServer(experimentModel.experimentID);
-      if (result == true) Get.dialog(ConfirmEln());
+      String API = await settingsService.getAPI();
+      if (API == "RSpace"){
+        bool jobDone = await notesService.sendToServerRSpace(experimentModel.experimentID);
+        if (jobDone == true) Get.dialog(ConfirmEln());
+      }
+      else{
+        bool jobDone = await notesService.sendToServer(experimentModel.experimentID);
+        if (jobDone == true) Get.dialog(ConfirmEln());
+      }
     } catch (ex) {
       print(ex);
     } finally {
@@ -222,6 +230,7 @@ class ExperimentController extends GetxController {
       update();
     }
   }
+
 
   Future<void> willExitExperiment() async {
     activityChannel.invokeMethod("stopVoiceAssistant", null);

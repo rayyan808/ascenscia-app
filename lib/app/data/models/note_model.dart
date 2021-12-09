@@ -93,5 +93,26 @@ class NoteModel {
     return {"contents": noteDescription};
   }
 
+  toServerRSpace(List descriptions) {
+    String rspaceResult = "";
+    for( var i = 0 ; i < descriptions.length; i++ ) {
+      print(descriptions[i]);
+      // TODO Step note for RSpace
+      // String noteDescription = "";
+      // if (isStepNote) {
+      //   noteDescription += "Original step ${stepNumber + 1}\n";
+      //   noteDescription += "$stepDescription\n\n";
+      // }
+      var noteNr = (i + 1).toString();
+      rspaceResult += "<p> Elementa Note ";
+      rspaceResult += noteNr;
+      rspaceResult += " : ";
+      rspaceResult += descriptions[i];
+      rspaceResult += " ||</p> ";
+    }
+
+    return rspaceResult;
+  }
+
   
 }
