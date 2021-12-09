@@ -34,6 +34,7 @@ import android.content.Context;
 import android.net.wifi.WifiManager;
 import com.microsoft.cognitiveservices.speech.PropertyId
 import android.service.voice.VoiceInteractionService
+import io.flutter.plugin.common.FlutterException
 import io.flutter.plugin.common.JSONUtil
 import io.sentry.GsonSerializer
 import org.json.JSONArray
@@ -609,6 +610,8 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
                     experimentObject.didModifyExperiment = true
                     experimentObject.experimentStarted = true
                     speakText(experimentObject.protocols[0])
+
+                    updateUI()
                 } else {
                     Log.i(logTag, "[DEBUG] Invoking Start Protocol (no protocols found)")
                     speakText("This experiment doesn't have a protocol.")
@@ -635,6 +638,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
                     Log.i(logTag, "[INTENT] Performing next intent..")
                     experimentObject.didModifyExperiment = true
                     experimentObject.selectedStep++;
+                    updateUI()
                     speakText(experimentObject.protocols[experimentObject.selectedStep])
                     //activityChannel.invokeMethod("selectedIndex", experimentObject.selectedStep) //Update UI
                 }
@@ -646,6 +650,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
                 } else {
                     experimentObject.didModifyExperiment = true
                     experimentObject.selectedStep--;
+                    updateUI()
                     speakText(experimentObject.protocols[experimentObject.selectedStep])
                     //activityChannel.invokeMethod("selectedIndex", experimentObject.selectedStep) //Update UI //@TODO: Create updateUI function that is toggled when UI active ONLY
                 }
@@ -653,6 +658,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
                 if(experimentObject.selectedStep < 0){
                     speakText("You did not start the protocol yet.")
                 } else {
+                    updateUI()
                     speakText(experimentObject.protocols[experimentObject.selectedStep])
                 }
             } else if (result.intentId!! == "help") {
@@ -668,18 +674,22 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
                 } else {
                     experimentObject.didModifyExperiment = true
                     experimentObject.selectedStep = extractIntentResultValue(jsonResult) - 1
+                    updateUI()
                     speakText(experimentObject.protocols[experimentObject.selectedStep])
                 }
 
             } else if (result.intentId!! == "setTimer") {
                 speakText("Starting timer")
                 val timeInMinutes = extractIntentResultValue(jsonResult)
-                val timer = object: CountDownTimer((timeInMinutes*60*1000).toLong(), 1000) {
+                val timeInMs = timeInMinutes*60*1000
+                Log.i(logTag, "[Set Timer Intent] Setting timer for $timeInMs (ms)")
+                val timer = object: CountDownTimer(timeInMs.toLong(), 1000) {
                     override fun onTick(millisUntilFinished: Long) {
-
+                        Log.i(logTag, "[Set Timer Intent] Time left: $millisUntilFinished (ms)")
                     }
 
                     override fun onFinish() {
+                        Log.i(logTag, "[Set Timer Intent] Time ended.")
                         speakText("Your timer has ended")
                     }
                 }
@@ -690,27 +700,6 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
             }
         //}) //End of UI Thread
     } //End of Classify
-   /*
-    73): Intent Recognition received: jump
-I/System.out(25373): }{
-I/System.out(25373):   "query": "jump to three",
-I/System.out(25373):   "topScoringIntent": {
-I/System.out(25373):     "intent": "jump",
-I/System.out(25373):     "score": 0.5863088
-I/System.out(25373):   },
-I/System.out(25373):   "entities": [ //jsonarray
-I/System.out(25373):     {
-I/System.out(25373):       "entity": "three",
-I/System.out(25373):       "type": "builtin.number",
-I/System.out(25373):       "startIndex": 8,
-I/System.out(25373):       "endIndex": 12,
-I/System.out(25373):       "resolution": {
-I/System.out(25373):         "subtype": "integer",
-I/System.out(25373):         "value": "3"
-I/System.out(25373):       }
-I/System.out(25373):     }
-I/System.out(25373):   ]
-*/
     private fun extractIntentResultValue(x: String) : Int {
         val jsonTokenizer = JSONTokener(x)
         var jsonObject : JSONObject = jsonTokenizer.nextValue() as JSONObject
@@ -719,6 +708,13 @@ I/System.out(25373):   ]
         val res = resStr.toInt()
         Log.i(logTag, "[INTENT RESULT EXTRACTOR] Found resolution value [$res]")
         return res
+    }
+    private fun updateUI() {
+        try {
+            activityChannel.invokeMethod("selectedStep", experimentObject.selectedStep)
+        } catch (e : FlutterException){
+            Log.e(logTag, e.localizedMessage)
+        }
     }
     /*==================== PLAYBACK FUNCTIONS ===================*/
     private var mediaPlayer: MediaPlayer? = MediaPlayer()
