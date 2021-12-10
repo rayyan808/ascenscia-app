@@ -36,7 +36,7 @@ class ExperimentController extends GetxController {
   List<NoteModel> get notes => notesService.notes;
   late NoteModel currentNote = new NoteModel(
       audioFile: "initial", description: "initial", confidence: 0);
-  late StateModel currentState;
+  late StateModel currentState = new StateModel(selectedStep: -1, didModifyExperiment: false, protocols: []);
   late ExperimentModel experimentModel;
   LoadingState loadingState = LoadingState.waiting;
   LoadingState sendToElnState = LoadingState.done;
