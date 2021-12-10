@@ -141,6 +141,7 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks {
 
     override fun onResume() {
         super.onResume()
+        voiceService?.toggleUIAttachement(true)
        if(voiceService?.didModifyExperiment() == true) {
            Log.i(logTag, "[MAIN ACTIVITY] onResume() called: UPDATING UI STATE")
            voiceService?.updateState()
@@ -153,6 +154,7 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks {
 
     override fun onPause() {
         super.onPause()
+        voiceService?.toggleUIAttachement(false)
         if(!voiceServiceBound) {
             Log.i(logTag, "[MAIN ACTIVITY] onPause() called: Binding Service..")
             bindService()
