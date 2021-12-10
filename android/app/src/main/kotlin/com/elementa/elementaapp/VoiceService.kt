@@ -231,6 +231,9 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
         }
         startObservers()
     }
+    fun toggleUIAttachement(bool : Boolean){
+        attachedToUI = bool
+    }
     fun updateState(){
         activityChannel.invokeMethod("updateState", Gson().toJson(experimentObject))
     }
@@ -710,10 +713,20 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
         return res
     }
     private fun updateUI() {
-        try {
-            activityChannel.invokeMethod("selectedStep", experimentObject.selectedStep)
-        } catch (e : FlutterException){
-            Log.e(logTag, e.localizedMessage)
+        if(attachedToUI) {
+            Log.i(logTag, "[VOICE SERVICE] Updating UI..")
+            try {
+                runOnUiThread {
+                    activityChannel.invokeMethod(
+                        "selectedStep",
+                        experimentObject.selectedStep
+                    )
+                }
+            } catch (e: FlutterException) {
+                Log.e(logTag, e.localizedMessage)
+            }
+        } else {
+            Log.i(logTag, "[VOICE SERVICE] Running in assistant mode.")
         }
     }
     /*==================== PLAYBACK FUNCTIONS ===================*/

@@ -13,6 +13,7 @@ const val EXOPLAYER_CHANNEL = "elementa.api/exoplayer"
 const val BLUETOOTH_CHANNEL = "elementa.api/bluetooth"
 /*============================================================*/
 var experimentJSON : JSONObject? = null
+var attachedToUI : Boolean = true
 data class ExperimentObject (
     var didModifyExperiment: Boolean = false,
     var protocolCount: Int = 0,
