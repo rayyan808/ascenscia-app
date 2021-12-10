@@ -635,7 +635,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
             } else if (result.intentId!! == "next") {
                 if(experimentObject.selectedStep < 0){
                     speakText("You did not start the protocol yet.")
-                }else if(experimentObject.selectedStep > experimentObject.protocolCount-1){
+                }else if(experimentObject.selectedStep > experimentObject.protocolCount){
                     speakText("There are no steps after this one.")
                 } else {
                     Log.i(logTag, "[INTENT] Performing next intent..")
