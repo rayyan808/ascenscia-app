@@ -18,6 +18,36 @@ class ElnController extends GetxController {
     index = chosenIndex;
   }
 
+  bool prevApi(){
+    SettingsModel currentSettings = settingsService.loadSettings();
+    String API = currentSettings.currentAPI;
+    print(API);
+    if(API != "empty"){
+      return true;
+    }
+    else{
+      return false;
+    }
+  }
+
+  int getIndexPrevAPI() {
+    SettingsModel currentSettings = settingsService.loadSettings();
+    String API = currentSettings.currentAPI;
+    if(API == "ElabJournal"){
+      index = 0;
+      return 0;
+    }
+    else if (API == "RSpace"){
+      index = 1;
+      return 1;
+    }
+    else{
+      index = 2;
+      return 2;
+    }
+  }
+
+
   void choose() {
     SettingsModel currentSettings = settingsService.loadSettings();
     switch (index) {
