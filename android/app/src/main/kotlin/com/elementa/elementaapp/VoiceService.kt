@@ -36,6 +36,7 @@ import com.microsoft.cognitiveservices.speech.PropertyId
 import android.service.voice.VoiceInteractionService
 import io.flutter.plugin.common.FlutterException
 import io.flutter.plugin.common.JSONUtil
+import io.flutter.plugin.common.MethodChannel
 import io.sentry.GsonSerializer
 import org.json.JSONArray
 import org.json.JSONObject
@@ -235,7 +236,26 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
         attachedToUI = bool
     }
     fun updateState(){
-        activityChannel.invokeMethod("updateState", Gson().toJson(experimentObject))
+        activityChannel.invokeMethod("updateState", Gson().toJson(experimentObject),  object : MethodChannel.Result {
+            override fun success(o: Any?) {
+                if (o is Boolean && o == true) {
+                    Log.i(logTag, "[Channel Callback] State Updated successfully. Clearing experiment object sendables..")
+                    experimentObject.pendingNoteCount = 0
+                    experimentObject.pendingNotes = arrayOf()
+                } else {
+                    Log.i(logTag, "[Channel Callback] Return value wasn't a string. ")
+                }
+            }
+
+            override fun error(s: String, s1: String?, o2: Any?) {
+                Log.i(logTag, "[Channel Callback ERROR] $s")
+                throw RuntimeException("Update state callback returned an error. $s $s1 $o2")
+            }
+
+            override fun notImplemented() {
+                Log.i(logTag, "[Channel Callback] Function isn't implemented")
+            }
+        });
     }
     fun didModifyExperiment() : Boolean {
         return experimentObject.didModifyExperiment
@@ -381,13 +401,17 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
 
     /* Check if both assets have been sent to flutter, and call finalization "FinishNote" */
     fun checkProcess() {
-        if (process == 2) {
+        if(process == 2 && attachedToUI){
+            updateNotesUI()
+        }
+        else if (process == 2) {
             process = 0
             noteState.makingNote.postValue(false);
             Log.i(logTag,"Transcript + Audio assigned to currentNote, appending currentNote to pendingNotes")
             experimentObject.pendingNotes = experimentObject.pendingNotes.plus(currentNote)
             speakText("Your note was added.")
             experimentObject.didModifyExperiment = true
+            //@TODO: Check if resetting currentNote values is necessary
         }
     }
 
@@ -605,7 +629,6 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
                 currentNote = NoteObject()
                 experimentObject.pendingNoteCount++
                 speakText("What is your note?")
-                updateNotesUI()
             } else if (result.intentId!! == "startProtocol") {
                 if(experimentObject.protocolCount > 0) {
                     Log.i(logTag, "[DEBUG] Invoking Start Protocol (index =0, modified=true, speak=protocols[0]")
@@ -623,7 +646,6 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
             } else if (result.intentId!! == "makeAStepNote") {
                 if(experimentObject.selectedStep <0){
                     speakText("You can't make a step note until you start the protocol.")
-                    updateNotesUI()
                 } else {
                     currentNote = NoteObject()
                     currentNote.isStepNote = true
@@ -733,14 +755,17 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
         }
     }
     private fun updateNotesUI() {
-
-        try {
-            //send note transcript and audio
-                Log.i(logTag, "[VOICE SERVICE] Updating Notes UI Tab..")
-            activityChannel.invokeMethod("getNoteText", currentNote.description)
-            activityChannel.invokeMethod("getNoteAudio", currentNote.audioFile)
-        } catch (e : FlutterException){
-            Log.e(logTag, e.localizedMessage)
+        if(attachedToUI) {
+            Log.i(logTag, "[VOICE SERVICE] Updating Notes UI Tab..")
+            try {
+                //send note transcript and audio
+                    runOnUiThread {
+                        activityChannel.invokeMethod("getNoteText", currentNote.description)
+                        activityChannel.invokeMethod("getNoteAudio", currentNote.audioFile)
+                    }
+            } catch (e: FlutterException) {
+                Log.e(logTag, e.localizedMessage)
+            }
         }
     }
     /*==================== PLAYBACK FUNCTIONS ===================*/
