@@ -401,17 +401,20 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
 
     /* Check if both assets have been sent to flutter, and call finalization "FinishNote" */
     fun checkProcess() {
-        if(process == 2 && attachedToUI){
-            updateNotesUI()
-        }
-        else if (process == 2) {
+        if (process == 2) {
             process = 0
             noteState.makingNote.postValue(false);
-            Log.i(logTag,"Transcript + Audio assigned to currentNote, appending currentNote to pendingNotes")
-            experimentObject.pendingNotes = experimentObject.pendingNotes.plus(currentNote)
-            speakText("Your note was added.")
             experimentObject.didModifyExperiment = true
+            if(attachedToUI){ updateNotesUI() } else {
+                Log.i(
+                    logTag,
+                    "Transcript + Audio assigned to currentNote, appending currentNote to pendingNotes"
+                )
+                experimentObject.pendingNotes = experimentObject.pendingNotes.plus(currentNote)
+            }
+            speakText("Your note was added.")
             //@TODO: Check if resetting currentNote values is necessary
+
         }
     }
 
@@ -710,7 +713,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
                 val timeInMinutes = extractIntentResultValue(jsonResult)
                 val timeInMs = timeInMinutes*60*1000
                 Log.i(logTag, "[Set Timer Intent] Setting timer for $timeInMs (ms)")
-                val timer = object: CountDownTimer(timeInMs.toLong(), 1000) {
+                object: CountDownTimer(timeInMs.toLong(), 1000) {
                     override fun onTick(millisUntilFinished: Long) {
                         Log.i(logTag, "[Set Timer Intent] Time left: $millisUntilFinished (ms)")
                     }
@@ -719,8 +722,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
                         Log.i(logTag, "[Set Timer Intent] Time ended.")
                         speakText("Your timer has ended")
                     }
-                }
-                timer.start()
+                }.start()
 
             } else {
                 speakText("Sorry I didn't get that")
@@ -762,6 +764,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
                     runOnUiThread {
                         activityChannel.invokeMethod("getNoteText", currentNote.description)
                         activityChannel.invokeMethod("getNoteAudio", currentNote.audioFile)
+                        activityChannel.invokeMethod("finishNote", null)
                     }
             } catch (e: FlutterException) {
                 Log.e(logTag, e.localizedMessage)
