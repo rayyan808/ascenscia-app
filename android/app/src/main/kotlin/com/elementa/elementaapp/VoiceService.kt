@@ -203,6 +203,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
                     Log.i(logTag, "[LOAD EXPERIMENT] Protocol found: $str")
                     experimentObject.protocols = experimentObject.protocols.plusElement(str)
                 }
+                experimentObject.pendingNotes = arrayOf()
                 Log.i(logTag, "index: ${experimentObject.selectedStep} protocols = ${experimentObject.protocols} notes = ${experimentObject.protocolCount}")
             } else if (call.method == "startVoiceAssistant") {
                 Log.i(logTag, "[MAIN ACTIVITY] Voice Interaction Lifecycle start invocation")
@@ -236,26 +237,9 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
         attachedToUI = bool
     }
     fun updateState(){
-        activityChannel.invokeMethod("updateState", Gson().toJson(experimentObject),  object : MethodChannel.Result {
-            override fun success(o: Any?) {
-                if (o is Boolean && o == true) {
-                    Log.i(logTag, "[Channel Callback] State Updated successfully. Clearing experiment object sendables..")
-                    experimentObject.pendingNoteCount = 0
-                    experimentObject.pendingNotes = arrayOf()
-                } else {
-                    Log.i(logTag, "[Channel Callback] Return value wasn't a string. ")
-                }
-            }
-
-            override fun error(s: String, s1: String?, o2: Any?) {
-                Log.i(logTag, "[Channel Callback ERROR] $s")
-                throw RuntimeException("Update state callback returned an error. $s $s1 $o2")
-            }
-
-            override fun notImplemented() {
-                Log.i(logTag, "[Channel Callback] Function isn't implemented")
-            }
-        });
+        activityChannel.invokeMethod("updateState", Gson().toJson(experimentObject))
+        experimentObject.pendingNoteCount = 0
+        experimentObject.pendingNotes = arrayOf()
     }
     fun didModifyExperiment() : Boolean {
         return experimentObject.didModifyExperiment
@@ -441,9 +425,9 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
         speakText("How can I help?")
     }
     fun wakewordCancelled() {
-        Log.i(logTag, "Wakeword was cancelled.")
+        Log.i(logTag, "Wakeword was cancelled. Re-starting..")
         notifyClient("Wakeword cancelled.")
-        isWakewordActive = false;
+        isWakewordActive = false; wakewordWaiting = true
     }
     private fun startWakeword() {
         if(!isWakewordActive){
