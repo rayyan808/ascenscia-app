@@ -602,6 +602,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
                 currentNote = NoteObject()
                 experimentObject.pendingNoteCount++
                 speakText("What is your note?")
+                updateNotesUI()
             } else if (result.intentId!! == "startProtocol") {
                 if(experimentObject.protocolCount > 0) {
                     Log.i(logTag, "[DEBUG] Invoking Start Protocol (index =0, modified=true, speak=protocols[0]")
@@ -619,6 +620,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
             } else if (result.intentId!! == "makeAStepNote") {
                 if(experimentObject.selectedStep <0){
                     speakText("You can't make a step note until you start the protocol.")
+                    updateNotesUI()
                 } else {
                     currentNote = NoteObject()
                     currentNote.isStepNote = true
@@ -709,9 +711,21 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
         Log.i(logTag, "[INTENT RESULT EXTRACTOR] Found resolution value [$res]")
         return res
     }
+    /*======================== ACTIVITY-SERVICE UI COMMUNICATION =========================*/
     private fun updateUI() {
         try {
             activityChannel.invokeMethod("selectedStep", experimentObject.selectedStep)
+        } catch (e : FlutterException){
+            Log.e(logTag, e.localizedMessage)
+        }
+    }
+    private fun updateNotesUI() {
+
+        try {
+            //send note transcript and audio
+                Log.i(logTag, "[VOICE SERVICE] Updating Notes UI Tab..")
+            activityChannel.invokeMethod("getNoteText", currentNote.description)
+            activityChannel.invokeMethod("getNoteAudio", currentNote.audioFile)
         } catch (e : FlutterException){
             Log.e(logTag, e.localizedMessage)
         }
