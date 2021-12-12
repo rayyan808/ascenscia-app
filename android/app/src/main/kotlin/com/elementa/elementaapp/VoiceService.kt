@@ -231,6 +231,9 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
         }
         startObservers()
     }
+    fun toggleUIAttachement(bool : Boolean){
+        attachedToUI = bool
+    }
     fun updateState(){
         activityChannel.invokeMethod("updateState", Gson().toJson(experimentObject))
     }
@@ -634,7 +637,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
             } else if (result.intentId!! == "next") {
                 if(experimentObject.selectedStep < 0){
                     speakText("You did not start the protocol yet.")
-                }else if(experimentObject.selectedStep > experimentObject.protocolCount-1){
+                }else if(experimentObject.selectedStep > experimentObject.protocolCount){
                     speakText("There are no steps after this one.")
                 } else {
                     Log.i(logTag, "[INTENT] Performing next intent..")
@@ -713,10 +716,20 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
     }
     /*======================== ACTIVITY-SERVICE UI COMMUNICATION =========================*/
     private fun updateUI() {
-        try {
-            activityChannel.invokeMethod("selectedStep", experimentObject.selectedStep)
-        } catch (e : FlutterException){
-            Log.e(logTag, e.localizedMessage)
+        if(attachedToUI) {
+            Log.i(logTag, "[VOICE SERVICE] Updating UI..")
+            try {
+                runOnUiThread {
+                    activityChannel.invokeMethod(
+                        "selectedStep",
+                        experimentObject.selectedStep
+                    )
+                }
+            } catch (e: FlutterException) {
+                Log.e(logTag, e.localizedMessage)
+            }
+        } else {
+            Log.i(logTag, "[VOICE SERVICE] Running in assistant mode.")
         }
     }
     private fun updateNotesUI() {

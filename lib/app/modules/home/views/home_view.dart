@@ -84,7 +84,7 @@ class HomeView extends GetView<HomeController> {
         return Lottie.asset('assets/lottie/loading.json');}
     }
     else if(homeController.selectedIndex == 1){
-      print("[HOME VIEW] displaying Experiments Tab");
+      print("[HOME VIEW] displaying Settings Tab");
       return SettingsTab();
     }
   }

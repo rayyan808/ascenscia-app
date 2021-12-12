@@ -25,7 +25,7 @@ class _CarouselWithIndicatorState extends State<Carousel> {
       child: Container(
         // padding: EdgeInsets.fromLTRB(40, 0, 40, 0),
           width: double.infinity,
-          child: CarouselSlider.builder(
+          child: !controller.prevApi()? CarouselSlider.builder(
             options: CarouselOptions(
                 height: 400,
                 enlargeCenterPage: true,
@@ -43,6 +43,26 @@ class _CarouselWithIndicatorState extends State<Carousel> {
               final connectionTitle = AppConstants.elnTitles[index];
               final connectionDescription = AppConstants.elnDescriptions[index];
               final connectionImage = AppConstants.elnImages[index];
+              return buildImage(connectionTitle, connectionDescription, connectionImage, index);
+            },
+          ) : CarouselSlider.builder(
+            options: CarouselOptions(
+                height: 400,
+                enlargeCenterPage: true,
+                enlargeStrategy: CenterPageEnlargeStrategy.height,
+                enableInfiniteScroll: false,
+                onPageChanged: (index, reason) =>
+                {(
+                    setState(() => {
+                      activeIndex = index,
+                      controller.setIndex(index)} )
+                ),
+                }),
+            itemCount: 1,
+            itemBuilder: (BuildContext context, int index, int realIndex) {
+              final connectionTitle = AppConstants.elnTitles[controller.getIndexPrevAPI()];
+              final connectionDescription = AppConstants.elnDescriptions[controller.getIndexPrevAPI()];
+              final connectionImage = AppConstants.elnImages[controller.getIndexPrevAPI()];
               return buildImage(connectionTitle, connectionDescription, connectionImage, index);
             },
           )

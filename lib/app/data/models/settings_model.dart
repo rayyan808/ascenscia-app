@@ -4,7 +4,7 @@ class SettingsModel {
   String rootURL = "empty";
   String elementaUsername = "empty";
   bool admin = false;
-  String currentAPI = "invalid";
+  String currentAPI = "empty";
   SettingsModel(
       {required this.surveyVirgin,
         required this.elementaUsername,
