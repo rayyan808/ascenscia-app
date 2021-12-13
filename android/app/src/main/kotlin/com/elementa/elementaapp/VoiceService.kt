@@ -190,7 +190,6 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
             if (call.method == "loadState") {
                 Log.i(logTag, "[MAIN ACTIVITY] LOADING STATE MODEL...")
                 Log.i(logTag, "JSON RECEIVED: ${call.arguments!!}")
-                togglePipeline(true)
                 jsonTokenizer = JSONTokener(call.arguments as String?)
                 experimentJSON = jsonTokenizer?.nextValue() as JSONObject
                 experimentObject.selectedStep = experimentJSON!!.getInt("selectedStep")
