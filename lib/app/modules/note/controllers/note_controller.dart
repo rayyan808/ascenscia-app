@@ -41,10 +41,10 @@ class NoteController extends GetxController {
         : await getApplicationDocumentsDirectory();
 
     _documentsPath = directory!.path;
-    var filename = note.audioFile
+    print("PLAYING NOTE @ ${note.audioFile}");
+   var filename = note.audioFile
         .substring(note.audioFile.lastIndexOf(Platform.pathSeparator));
     var absolutePath = _documentsPath! + Platform.pathSeparator + filename;
-
     print("[NOTE CONTROLLER] Playing file @ " + absolutePath);
     if (Platform.isAndroid) {
       print("Platform: Android, Sending to ExoPlayer..");

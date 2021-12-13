@@ -87,6 +87,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
     private var negativeBeep: MediaItem? = null
     private var isWakewordActive: Boolean = false
     private var wakewordWaiting : Boolean = false
+    private var isIntentActive : Boolean = false
     /*===================== BEEP TONES ==================*/
     var positiveTone: ToneGenerator = ToneGenerator(AudioManager.STREAM_ALARM, 50)
     var negativeTone: ToneGenerator = ToneGenerator(AudioManager.STREAM_ALARM, 50)
@@ -204,7 +205,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
                 }
                 experimentObject.pendingNotes = arrayOf()
                 Log.i(logTag, "index: ${experimentObject.selectedStep} protocols = ${experimentObject.protocols} notes = ${experimentObject.protocolCount}")
-                
+
             } else if (call.method == "startVoiceAssistant") {
                 Log.i(logTag, "[MAIN ACTIVITY] Voice Interaction Lifecycle start invocation")
                 togglePipeline(true)
