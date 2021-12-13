@@ -59,13 +59,15 @@ class QRLoginController extends GetxController {
         print("User credentials verified, storing session..");
         Get.snackbar("Success", "Credentials verified",
             backgroundColor: UiConstants.primaryColor, colorText: Colors.white);
+        settingsService.setCredentials(accessToken, rootURL);
+        print("In the qr scanner, this was saved ${settingsService.currentSettings.rootURL}" );
+        settingsService.saveSettings();
+        AppConfig.rootUrl = rootURL;
+        print("In the app config, this was saved ${AppConfig.rootUrl}" );
         // GET USER ID WITH ACCESSTOKEN
         userID = await getUserID(accessToken);
         print(userID);
-        settingsService.currentSettings.accessToken = accessToken;
-        settingsService.currentSettings.rootURL = rootURL;
-        settingsService.saveSettings();
-        AppConfig.rootUrl = rootURL;
+
         return true;
       } else {
         print(
