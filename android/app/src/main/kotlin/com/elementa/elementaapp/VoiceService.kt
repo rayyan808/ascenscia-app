@@ -204,6 +204,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
                 }
                 experimentObject.pendingNotes = arrayOf()
                 Log.i(logTag, "index: ${experimentObject.selectedStep} protocols = ${experimentObject.protocols} notes = ${experimentObject.protocolCount}")
+                
             } else if (call.method == "startVoiceAssistant") {
                 Log.i(logTag, "[MAIN ACTIVITY] Voice Interaction Lifecycle start invocation")
                 togglePipeline(true)
@@ -745,7 +746,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
                 //send note transcript and audio
                     runOnUiThread {
                         activityChannel.invokeMethod("getNoteText", currentNote.description)
-                        activityChannel.invokeMethod("getNoteAudio", currentNote.audioFile)
+                        activityChannel.invokeMethod("getNoteAudioPath", currentNote.audioFile)
                         activityChannel.invokeMethod("finishNote", null)
                     }
             } catch (e: FlutterException) {
