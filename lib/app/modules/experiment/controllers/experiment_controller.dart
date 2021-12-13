@@ -150,6 +150,7 @@ class ExperimentController extends GetxController {
         return _performProtocolCommand();
       case "getNoteAudioPath":
         currentNote.audioFile = methodCall.arguments;
+        print("[Experiment Controller] Flutter got audiofile: ${currentNote.audioFile}");
         break;
       case "finishNote":
         return addNote();
@@ -194,9 +195,9 @@ class ExperimentController extends GetxController {
       print("JSON STATE MODEL: \n $json");
       print("[EXPERIMENT CONTROLLER] INVOKING LOAD STATE");
       if(Platform.isAndroid){
-        await activityChannel.invokeMethod("loadState",jsonEncode(json));
+         activityChannel.invokeMethod("loadState",jsonEncode(json));
       }
-      await activityChannel.invokeMethod('startVoiceAssistant');
+       activityChannel.invokeMethod("startVoiceAssistant");
     } on PlatformException catch (err) {
       print(err.message);
       notifyClient(err.message!);
