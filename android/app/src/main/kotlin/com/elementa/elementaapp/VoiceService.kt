@@ -451,7 +451,6 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
         val audioConfig: AudioConfig = AudioConfig.fromWavFileInput(audioPath)
         try {
             Log.i(logTag,"Transcribing Note Audio File @ $audioPath..")
-            Log.i(logTag,"Transcribing Note Audio File @ $audioPath..")
             noteRecognizer = SpeechRecognizer(speechConfig!!, audioConfig)
             noteRecognizer!!.recognized.addEventListener{ s, e -> handleNoteASRResult(e) }
 
