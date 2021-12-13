@@ -28,7 +28,6 @@ class NotesService extends GetxService {
   }
 
   Future<bool> sendToServer(expirmentId) async {
-    //ONLY FOR RSPACE, IGNORE NOTEDESCRIPTIONS and Results ID
     List noteDescriptions = [];
     int resultsID = 0;
     try {
@@ -72,6 +71,9 @@ class NotesService extends GetxService {
       print(ex.message);
       return false;
     }
+  }
+  Future<bool> sendToServerGoogleDrive(experimentName) async {
+      return await notesApi.createNote_Google(notes, experimentName);
   }
 
   void reset() {

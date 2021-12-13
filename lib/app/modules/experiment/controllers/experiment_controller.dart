@@ -216,14 +216,20 @@ class ExperimentController extends GetxController {
     try {
       sendToElnState = LoadingState.waiting;
       update();
-      String API = await settingsService.getAPI();
-      if (API == "RSpace"){
-        bool jobDone = await notesService.sendToServerRSpace(experimentModel.experimentID);
-        if (jobDone == true) Get.dialog(ConfirmEln());
-      }
-      else{
-        bool jobDone = await notesService.sendToServer(experimentModel.experimentID);
-        if (jobDone == true) Get.dialog(ConfirmEln());
+      switch (await settingsService.getAPI()) {
+        case "RSpace":
+          bool jobDone = await notesService.sendToServerRSpace(experimentModel.experimentID);
+          if (jobDone == true) Get.dialog(ConfirmEln());
+          break;
+        case "ElabJournal":
+          bool jobDone = await notesService.sendToServer(experimentModel.experimentID);
+          if (jobDone == true) Get.dialog(ConfirmEln());
+          break;
+        case "Google":
+          bool jobDone = await notesService.sendToServerGoogleDrive(experimentModel.name);
+          if (jobDone == true) Get.dialog(ConfirmEln());
+          break;
+        default:
       }
     } catch (ex) {
       print(ex);

@@ -43,7 +43,6 @@ class NoteModel {
   }
   /* {"audioFile":"/storage/emulated/0/Android/data/com.elementa.elementaapp/files/recording_1638490941.wav","confidence":0.8,"description":"Just a normal note, nothing special.","id":-1,"isStep":false},*/
   NoteModel.fromNativeJson(Map<String, dynamic> json) {
-    //TODO: Lirry check this out, everything is fine uptil here. It wont read this json properly
     print("[NOTE MODEL] GOT: $json");
     audioFile = json['audioFile'];
     print("$audioFile");
