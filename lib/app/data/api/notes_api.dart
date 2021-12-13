@@ -9,7 +9,6 @@ import 'package:sprintf/sprintf.dart';
 class NotesApi extends GetxService {
   NetworkService networkService = Get.find<NetworkService>();
   SettingsService settingsService = Get.find<SettingsService>();
-  GoogleService googleService = Get.find<GoogleService>();
   Future<bool> createNote(NoteModel note, experimentID, noteDescriptions, resultsID) async {
      var api = await settingsService.getAPI();
     switch (api) {
@@ -64,6 +63,7 @@ class NotesApi extends GetxService {
 }
 
   Future<bool> createNote_Google(List<NoteModel> notes, String experimentName) async {
+    GoogleService googleService = Get.find<GoogleService>();
     return await googleService.saveNotes(notes, experimentName);
   }
 }
