@@ -370,10 +370,28 @@ GeneratedPluginRegistrant.register(with: self)
         }
         
     }
+    func extractIntentValue(result: SPXIntentRecognitionResult) -> Int? {
+        let final : Int? = nil
+        let x = result.properties?.getPropertyBy(SPXPropertyId.languageUnderstandingServiceResponseJsonResult);
+        print(x!);
+        if let json = (try? JSONSerialization.jsonObject(with: Data(x!.utf8), options: JSONSerialization.ReadingOptions.mutableContainers)) as? [String:Any] {
+            if let entities = json["entities"] as? [[String:Any]] {
+                print(entities);
+                let res = entities[0]
+                if let val = res["value"] as? String {
+                    print(val);
+                    return Int(val)
+                }
+            }
+        }
+        return final
+    }
     /*==================== INTENT RECOGNITION ===============================*/
     func handleIntentRecognized(result: SPXIntentRecognitionResult){
         let intentID : String? = result.intentId;
         print("Intent Recognized: " + intentID! + "total text: " + result.text!);
+        let x = result.properties?.getPropertyBy(SPXPropertyId.languageUnderstandingServiceResponseJsonResult);
+        
         switch intentID! {
         case "invokeProtocol":
             DispatchQueue.main.async {
@@ -443,7 +461,7 @@ GeneratedPluginRegistrant.register(with: self)
     case "jump":
         DispatchQueue.main.async {
             //@TODO: Hard-coded value for jump, remove intent from total text and try to convert that to int
-            activityChannel?.invokeMethod("jump", arguments: 2,result: {
+            activityChannel?.invokeMethod("jump", arguments: result.properties?.getPropertyBy(SPXPropertyId.languageUnderstandingServiceResponseJsonResult),result: {
                 (result:Any?) ->  () in
                 if let x = result as? String{
                     self.speakText(inputText: x);
