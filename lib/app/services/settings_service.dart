@@ -13,7 +13,7 @@ class SettingsService extends GetxService {
           userID: 0, username: "", email: "", firstName: "", lastName: ""));
 
   late SettingsModel currentSettings = new SettingsModel(
-      surveyVirgin: true, elementaUsername: "empty", accessToken: "empty", rootURL: "empty");
+      surveyVirgin: true, elementaUsername: "empty", accessToken: "empty", rootURL: "empty", currentAPI: "empty");
 
   SettingsModel loadSettings() {
     this.currentSettings.accessToken =
@@ -24,12 +24,14 @@ class SettingsService extends GetxService {
         box.read('rootURL') != null ? box.read('rootURL') : "empty";
     this.currentSettings.surveyVirgin = box.read('surveyVirgin') ?? true;
     this.currentSettings.currentAPI =
-        box.read('API') != null ? box.read('API') : "invalid";
+        box.read('API') != null ? box.read('API') : "empty";
 
     print("Loaded: " +
         this.currentSettings.elementaUsername +
         "| " +
         this.currentSettings.accessToken +
+        "| " +
+        this.currentSettings.currentAPI +
         "| " +
         this.currentSettings.surveyVirgin.toString() +
         " | " +
@@ -47,11 +49,13 @@ class SettingsService extends GetxService {
   }
 
   Future<String> getAPI() async {
-    return this.currentSettings.currentAPI == "invalid" ? box.read('API') : this.currentSettings.currentAPI;
+    return this.currentSettings.currentAPI == "empty" ? box.read('API') : this.currentSettings.currentAPI;
   }
 
   Future<void> saveSettings() async {
     print("Saving: " +
+        this.currentSettings.currentAPI +
+        "| " +
         this.currentSettings.accessToken +
         "| " +
         this.currentSettings.surveyVirgin.toString() +

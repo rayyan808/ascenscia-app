@@ -21,11 +21,14 @@ class ElnController extends GetxController {
   bool prevApi(){
     SettingsModel currentSettings = settingsService.loadSettings();
     String API = currentSettings.currentAPI;
+    print(currentSettings.currentAPI);
     print(API);
     if(API != "empty"){
+      print('Return True was called for the previous API');
       return true;
     }
     else{
+      print('return false was called for the previous API');
       return false;
     }
   }
