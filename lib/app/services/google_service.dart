@@ -55,8 +55,9 @@ var dir;
       var authenticateClient = GoogleAuthClient(authHeaders);
       googleDrive = drive.DriveApi(authenticateClient);
       print("[GOOGLE SERVICE] Switching Router to 'Google', Storing Access Token and assigning rootURL..");
-      settingsService.currentSettings.accessToken = account.serverAuthCode as String;
-      settingsService.setCredentials(account.serverAuthCode as String, GoogleApi.rootUrl);
+      var accessToken = "none";
+      if(account.serverAuthCode != null) { accessToken = account.serverAuthCode as String; } else { print("[GOOGLE SERVICE] Server AuthCode was null, assigning 'none'.."); }
+      settingsService.setCredentials(accessToken, GoogleApi.rootUrl);
       settingsService.setAPI("Google");
       settingsService.saveSettings();
       print("[GOOGLE SERVICE] Google Sign-In success! Credentials {userName: ${account.displayName} accessToken: ${settingsService.currentSettings.accessToken}");

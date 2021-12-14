@@ -9,7 +9,8 @@ class SettingsModel {
       {required this.surveyVirgin,
         required this.elementaUsername,
       required this.accessToken,
-      required this.rootURL});
+      required this.rootURL,
+      required this.currentAPI});
 
   SettingsModel.fromJson(Map<String, dynamic> json) {
     print("Reading Settings Model from JSON..");
