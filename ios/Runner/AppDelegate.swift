@@ -283,12 +283,34 @@ GeneratedPluginRegistrant.register(with: self)
             /*
              Note:  recognizeOnceAsync() returns after detecting silence OR 15 seconds of playback. Maximum note value on iOS is therefore 15 seconds. startContinuousRecognition() may be implemented
              to increase the capacity..*/
-            _ = try noteRecognizer?.recognizeOnceAsync(handleNoteASRResult)
+            //_ = try noteRecognizer?.recognizeOnceAsync(handleNoteASRResult)
+            currentNoteTranscriptConcat = ""; //reset note concat string
+            _ = try noteRecognizer?.startContinuousRecognition()
+            noteRecognizer?.addRecognizedEventHandler(handleRecognized)
+            noteRecognizer?.addSpeechEndDetectedEventHandler(handleSpeechEnd)
+            noteRecognizer?.addSpeechStartDetectedEventHandler(handleSpeechStart)
         }
         catch
         {
             print("[AzureManager:getText] Runtime Error: " + error.localizedDescription);
         }
+    }
+    var currentNoteTranscriptConcat = "";
+    private func handleSpeechStart(recognizer: SPXRecognizer, eventArgs: SPXRecognitionEventArgs){
+        print("Speech start detected.")
+    }
+    private func handleSpeechEnd(recognizer: SPXRecognizer, eventArgs: SPXRecognitionEventArgs){
+        print("Speech end detected. Total String accumulated: \(currentNoteTranscriptConcat)")
+        DispatchQueue.main.async {
+            activityChannel?.invokeMethod("getNoteText", arguments: self.currentNoteTranscriptConcat);
+            activityChannel?.invokeMethod("getConf", arguments: "iOS");
+            self.process+=1;
+            self.checkProcess();
+        }
+    }
+    private func handleRecognized(recognizer: SPXSpeechRecognizer, eventArgs: SPXSpeechRecognitionEventArgs){
+        print("Recognized utterance: \(eventArgs.result.text)")
+        currentNoteTranscriptConcat += (eventArgs.result.text as? String)!;
     }
     /* Callback function from WAV Azure ASR
      * Notifies all observers of Note Transcript Completion.*/
@@ -411,12 +433,24 @@ GeneratedPluginRegistrant.register(with: self)
                                 "Make a step note.. You can always check the help section, which is on the top right of this screen." +
                         "I hope you have a wonderful experiment!");
             break;
+        case "setTimer":
+            DispatchQueue.main.async {
+                activityChannel?.invokeMethod("setTimer", arguments: result.properties?.getPropertyBy(SPXPropertyId.languageUnderstandingServiceResponseJsonResult), result: {(result:Any?) -> () in
+                if let x = result as? String{
+                    self.makingNote = true;
+                    self.speakText(inputText: x);
+                }
+                    });
+            }
+            break;
         /* ============= INTENT: MAKE A (STEP) NOTE ==================*/
         case "makeAStepNote":
             DispatchQueue.main.async {
             activityChannel?.invokeMethod("makeAStepNote", arguments: nil, result: {(result:Any?) -> () in
                 if let x = result as? String{
-                    self.makingNote = true;
+                    if(x == "What is your step note?"){
+                        self.makingNote = true;
+                    }
                     self.speakText(inputText: x);
                 }
             });
