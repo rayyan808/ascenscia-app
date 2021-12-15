@@ -28,9 +28,12 @@ class _SettingsTabWithState extends State<SettingsTab>{
   var _isSelected = false;
   var _isDisabled = false;
   var _nightMode = false;
+  var _lowPassSlider = 5.0;
+  var _silenceWindowSlider = 1.0;
   
   @override
   Widget build(BuildContext context) {
+
     return Container(
       padding: EdgeInsets.all(20),
       child: Column(
@@ -53,8 +56,30 @@ class _SettingsTabWithState extends State<SettingsTab>{
                 SizedBox(
                   height: 30,
                 ),
+                Slider(
+                  value: _silenceWindowSlider,
+                  max: 100,
+                  divisions: 20,
+                  label: "SW ${_silenceWindowSlider.round().toString()}",
+                  onChanged: (double value) {
+                    setState(() {
+                      _silenceWindowSlider = value;
+                    });
+                  },
+                ),
                 SizedBox(
                   height: 20,
+                ),
+                Slider(
+                  value: _lowPassSlider,
+                  max: 100,
+                  divisions: 20,
+                  label: "LP ${_lowPassSlider.round().toString()}",
+                  onChanged: (double value) {
+                    setState(() {
+                      _lowPassSlider = value;
+                    });
+                  },
                 ),
                 SizedBox(
                   height: 10,
