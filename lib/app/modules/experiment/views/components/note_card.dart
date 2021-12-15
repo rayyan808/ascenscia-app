@@ -31,16 +31,17 @@ class NoteCard extends StatelessWidget {
               children: [
                 note.isStepNote == true
                     ? Padding(
-                        padding: const EdgeInsets.only(bottom: 10),
+                        padding: const EdgeInsets.only(bottom: 20),
                         child: Container(
                             height: 30,
                             // padding: EdgeInsets.all(5),
                             decoration: BoxDecoration(
-                                color: UiConstants.informationTextColor,
+                                color: Colors.black,
                                 borderRadius: BorderRadius.circular(5)),
                             child: Center(
+                              widthFactor: 1.5,
                               child: Text(
-                                "Protocol note",
+                                "Note for step ${note.stepNumber + 1}",
                                 style: TextStyle(
                                     color: Colors.white,
                                     fontSize: 12,
@@ -49,29 +50,29 @@ class NoteCard extends StatelessWidget {
                             )),
                       )
                     : Container(),
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 20),
-                  child: Container(
-                      height: 30,
-                      // padding: EdgeInsets.all(5),
-                      decoration: BoxDecoration(
-                          //color: note.confidence < 0.7 ? UiConstants.redAccent : Colors.green,
-                          color:
-                          note.confidence < 0.6 ? Colors.redAccent.withOpacity(0.8)
-                              : note.confidence < 0.9 ? Colors.amber.withOpacity(0.7)
-                              : Colors.green.withOpacity(0.8),
-                          borderRadius: BorderRadius.circular(5)),
-                      child: Center(
-                        widthFactor: 1.5,
-                        child: Text(
-                          "Confidence: " + note.confidence.toString(),
-                          style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 12,
-                              fontWeight: FontWeight.bold),
-                        ),
-                      )),
-                ),
+                // Padding(
+                //   padding: const EdgeInsets.only(bottom: 20),
+                //   child: Container(
+                //       height: 30,
+                //       // padding: EdgeInsets.all(5),
+                //       decoration: BoxDecoration(
+                //           //color: note.confidence < 0.7 ? UiConstants.redAccent : Colors.green,
+                //           color:
+                //           note.confidence < 0.6 ? Colors.redAccent.withOpacity(0.8)
+                //               : note.confidence < 0.9 ? Colors.amber.withOpacity(0.7)
+                //               : Colors.green.withOpacity(0.8),
+                //           borderRadius: BorderRadius.circular(5)),
+                //       child: Center(
+                //         widthFactor: 1.5,
+                //         child: Text(
+                //           "Confidence: " + note.confidence.toString(),
+                //           style: TextStyle(
+                //               color: Colors.white,
+                //               fontSize: 12,
+                //               fontWeight: FontWeight.bold),
+                //         ),
+                //       )),
+                // ),
                 _getBody(context),
               ],
             ),

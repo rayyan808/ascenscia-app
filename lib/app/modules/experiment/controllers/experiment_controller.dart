@@ -415,6 +415,7 @@ class ExperimentController extends GetxController {
     saveableQueryExecuted(true);
     print("in the add note statement the confidence was" +
         currentNote.confidence.toString());
+    print("the note that was added is a stepnote" + currentNote.isStepNote.toString());
     currentNote.isStepNote = wasStepNote;
     currentNote.stepNumber = currentState.selectedStep;
     notesService.addNote(currentNote);

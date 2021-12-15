@@ -69,6 +69,7 @@ class ExperimentView extends StatelessWidget {
                           text: "PROTOCOL",
                         ),
                         Tab(
+                          // WHILE NOTES ARE BEING TRANSCRIBED, SHOW SPINNER
                           text: "NOTES",
                         )
                       ],
