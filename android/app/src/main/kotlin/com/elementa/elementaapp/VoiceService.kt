@@ -215,6 +215,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
             } else if (call.method == "stopVoiceAssistant") {
                 Log.i(logTag, "[MAIN ACTIVITY] Voice Interaction Lifecycle end invocation")
                 togglePipeline(false)
+                // SHOULD WE ADD RELEASE AZURE HERE?
             } else if (call.method == "TTS") {
                 val transcript = call.arguments
                 speakText(transcript.toString())
