@@ -153,7 +153,7 @@ class ExperimentController extends GetxController {
         print("[Experiment Controller] Flutter got audiofile: ${currentNote.audioFile}");
         break;
       case "finishNote":
-        return addNote();
+        return addNote(methodCall.arguments);
       case "getConf":
         if (methodCall.arguments.toString() != "iOS") {
           getNoteConfidence(methodCall.arguments.toString());
@@ -408,16 +408,25 @@ class ExperimentController extends GetxController {
   }
 
   /* Append the current note into list of notes */
-  Future<String> addNote() async {
+  Future<String> addNote([arguments]) async {
     /* if (selected_StepNumber > -1) {
       descrip = currentState.protocols[selected_StepNumber].description;
     }*/
+    if(arguments["isStepNote"] != null){
+      //For android updateNotesUI()
+      currentNote.isStepNote = arguments["isStepNote"];
+      if(arguments["isStepNote"] == true){
+        currentNote.stepNumber = arguments["stepNumber"];
+      }
+    } else {
+      //For iOS
+      currentNote.stepNumber = selectedStep;
+      currentNote.isStepNote = wasStepNote;
+    }
     saveableQueryExecuted(true);
     print("in the add note statement the confidence was" +
         currentNote.confidence.toString());
-    print("the note that was added is a stepnote" + currentNote.isStepNote.toString());
-    currentNote.isStepNote = wasStepNote;
-    currentNote.stepNumber = currentState.selectedStep;
+    //currentNote.stepNumber = currentState.selectedStep;
     notesService.addNote(currentNote);
     networkService.uploadFile(currentNote.audioFile, currentNote.description);
     update();
