@@ -760,7 +760,14 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
                     runOnUiThread {
                         activityChannel.invokeMethod("getNoteText", currentNote.description)
                         activityChannel.invokeMethod("getNoteAudioPath", currentNote.audioFile)
-                        activityChannel.invokeMethod("finishNote", null)
+                        if(currentNote.isStepNote) {
+                            val arguments: HashMap<String, Any> = HashMap()
+                            arguments["isStepNote"] = currentNote.isStepNote
+                            arguments["stepNumber"] = currentNote.stepNumber
+                            activityChannel.invokeMethod("finishNote", arguments)
+                        } else {
+                            activityChannel.invokeMethod("finishNote", null)
+                        }
                     }
             } catch (e: FlutterException) {
                 Log.e(logTag, e.localizedMessage)
