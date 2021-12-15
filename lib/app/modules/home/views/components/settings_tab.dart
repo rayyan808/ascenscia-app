@@ -59,7 +59,7 @@ class _SettingsTabWithState extends State<SettingsTab>{
                 Slider(
                   value: _silenceWindowSlider,
                   max: 100,
-                  divisions: 5,
+                  divisions: 20,
                   label: "SW ${_silenceWindowSlider.round().toString()}",
                   onChanged: (double value) {
                     setState(() {
@@ -73,7 +73,7 @@ class _SettingsTabWithState extends State<SettingsTab>{
                 Slider(
                   value: _lowPassSlider,
                   max: 100,
-                  divisions: 5,
+                  divisions: 20,
                   label: "LP ${_lowPassSlider.round().toString()}",
                   onChanged: (double value) {
                     setState(() {
