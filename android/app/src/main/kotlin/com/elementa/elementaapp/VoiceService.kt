@@ -699,7 +699,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
             } else if (result.intentId!! == "setTimer") {
                 val timeInMinutes = extractIntentResultValue(jsonResult)
                 if(timeInMinutes != null) {
-                    speakText("Starting timer")
+                    speakText("Starting timer for $timeInMinutes minutes")
                     val timeInMs = timeInMinutes * 60 * 1000
                     Log.i(logTag, "[Set Timer Intent] Setting timer for ${timeInMs.toLong()} (ms)")
                     runOnUiThread {
