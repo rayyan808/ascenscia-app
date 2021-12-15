@@ -499,6 +499,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
             Log.i(logTag, "[NOTE OBJECT] Appending new transcript to description..")
             currentNote.description = currentNoteTranscriptConcat
             currentNote.confidence = 0.8
+            currentNoteTranscriptConcat = ""
             if(currentNote.isStepNote) {
                 currentNote.id = experimentObject.selectedStep
             }
