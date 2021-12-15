@@ -215,6 +215,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
             } else if (call.method == "stopVoiceAssistant") {
                 Log.i(logTag, "[MAIN ACTIVITY] Voice Interaction Lifecycle end invocation")
                 togglePipeline(false)
+                // SHOULD WE ADD RELEASE AZURE HERE?
             } else if (call.method == "TTS") {
                 val transcript = call.arguments
                 speakText(transcript.toString())
@@ -698,7 +699,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
             } else if (result.intentId!! == "setTimer") {
                 val timeInMinutes = extractIntentResultValue(jsonResult)
                 if(timeInMinutes != null) {
-                    speakText("Starting timer")
+                    speakText("Starting timer for $timeInMinutes minutes")
                     val timeInMs = timeInMinutes * 60 * 1000
                     Log.i(logTag, "[Set Timer Intent] Setting timer for ${timeInMs.toLong()} (ms)")
                     runOnUiThread {
