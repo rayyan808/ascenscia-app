@@ -446,7 +446,15 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
             }
         }
     }
+    var currentNoteTranscriptConcat : String = ""
+    private fun handleSpeechStart(eventArgs: RecognitionEventArgs){
+        Log.i(logTag, "[Voice Service] Speech started. ")
+    }
+    private fun handleRecognized(eventArgs: SpeechRecognitionEventArgs){
+        currentNoteTranscriptConcat += eventArgs.result.text
+        Log.i(logTag, "[Voice Service] [NOTE TRANSCRIPT] Detected: ${eventArgs.result.text}")
 
+    }
     /*============================== WAV-TO-TEXT ============================*/
     /* Azure ASR Function */
     private fun getTextFromWav(audioPath: String) {
@@ -454,10 +462,11 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
         try {
             Log.i(logTag,"Transcribing Note Audio File @ $audioPath..")
             noteRecognizer = SpeechRecognizer(speechConfig!!, audioConfig)
-            noteRecognizer!!.recognized.addEventListener{ s, e -> handleNoteASRResult(e) }
-
-            val task: Future<SpeechRecognitionResult> = noteRecognizer!!.recognizeOnceAsync()
-            assert(task != null)
+            noteRecognizer!!.recognized.addEventListener { _, e ->  handleRecognized(e)}
+            noteRecognizer!!.speechEndDetected.addEventListener { _, e ->  handleNoteASRResult(e) }
+            noteRecognizer!!.speechStartDetected.addEventListener { _, e ->  handleSpeechStart(e) }
+            noteRecognizer!!.startContinuousRecognitionAsync()
+           /* assert(task != null)
             val noteText = task.get()
             when (noteText.reason) {
                 ResultReason.RecognizedSpeech -> {
@@ -474,7 +483,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
                     }
                 }
                 else -> {   Log.i(logTag,"?????????????????")}
-            }
+            }*/
         } catch(error: Error) {
             Log.i(logTag,"[AzureManager:getText] Runtime Error: " + error.localizedMessage)
         }
@@ -482,35 +491,19 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
 
     /* Callback function from WAV Azure ASR
      * Notifies all observers of Note Transcript Completion.*/
-    private fun handleNoteASRResult(e: SpeechRecognitionEventArgs) {
-        val result = e.result
-        Log.i(logTag, "Handling result from Azure Services..")
-        if (result.reason == ResultReason.Canceled) {
-            val cancelDetails = CancellationDetails.fromResult(result)
-            Log.i(logTag,"Note ASR cancelled, details: ${cancelDetails.errorDetails} ")
-            return
-        } else if(result.reason == ResultReason.NoMatch){
-            val details = NoMatchDetails.fromResult(result)
-            Log.i(logTag,"Note ASR had NO MATCH.., details: $details ")
-            return
-        }
-        if (result.text is String) {
-            Log.i(logTag,"[AppDelegate (Thread: " + Thread.currentThread().name + "] Note Transcription recieved: " + result.text)
+    private fun handleNoteASRResult(e: RecognitionEventArgs) {
+            Log.i(logTag, "Speech end has been detected. Total concat: $currentNoteTranscriptConcat")
             //let obj = result.text?.propertyListFromStringsFileFormat()
             //Log.i(logTag,"Debug for confidence: \n")
             //Log.i(logTag,String(data: try! JSONSerialization.data(withJSONObject: obj, options: .prettyPrinted), encoding: .utf8 )!)
             Log.i(logTag, "[NOTE OBJECT] Appending new transcript to description..")
-            currentNote.description = result.text
+            currentNote.description = currentNoteTranscriptConcat
             currentNote.confidence = 0.8
             if(currentNote.isStepNote) {
                 currentNote.id = experimentObject.selectedStep
             }
             process++
             checkProcess()
-        } else {
-            notifyClient("Error during transcription.")
-            Log.i(logTag,"Error during Note Transcription: Recieved nil text from Azure ASR Services.")
-        }
     }
 
 
