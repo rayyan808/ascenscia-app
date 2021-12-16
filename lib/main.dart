@@ -7,6 +7,7 @@ import 'package:elementa/app/services/notification_service.dart';
 import 'package:elementa/app/services/settings_service.dart';
 import 'package:elementa/app/ui_constants.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'app/routes/app_pages.dart';
@@ -19,7 +20,7 @@ import 'app/services/bluetooth_service.dart';
 void main() async {
   await GetStorage.init();
   final Future<FirebaseApp> _initialization = Firebase.initializeApp();
-
+  SystemChrome.setEnabledSystemUIMode(SystemUiMode.manual, overlays: []);
   await SentryFlutter.init((options) {
     options.dsn =
         'https://add58a781ed54197af5982f173011590@o992887.ingest.sentry.io/5950662';

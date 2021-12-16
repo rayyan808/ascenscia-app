@@ -82,7 +82,7 @@ Future<List<ExperimentModel>> getExperiments() async {
      List<ExperimentModel> temp = [];
       print("[GOOGLE SERVICE] Getting page filelist");
       //Get the list of files from Google data, this is a FileList resource. We use this metadata to get the name and id of each text file that has been returned. (Query will be refined later)
-      var fileList = await googleDrive?.files.list(q: "mimeType = 'text/plain'", includeItemsFromAllDrives: true, supportsAllDrives: true);
+      var fileList = await googleDrive?.files.list(q: "mimeType='application/vnd.google-apps.folder' and name='Elementa Experiments'", includeItemsFromAllDrives: true, supportsAllDrives: true);
         print("[GOOGLE SERVICE] FileList recieved : ${fileList?.toJson()} length: ${fileList?.files!.length}");
         fileList?.files!.forEach((e) =>  {
           //For each file found in the FileList, download the actual file contents by providing the id and name
@@ -151,6 +151,7 @@ Future<List<int>> _downloadGoogleDriveFile(String fName, String gdID) async {
     //Get files content
     await googleDrive?.files.get(gdID, downloadOptions: drive.DownloadOptions.fullMedia).then((value) async => {
           file = (value as drive.Media),
+          
           print(file.stream),
           file.stream.listen((data) {   //Recieve the content as a STREAM of binary data
             print("DataReceived: ${data.length}");  
@@ -176,7 +177,7 @@ Future<dartIO.File> changeFileNameOnly(dartIO.File file, String newFileName) {
 }
 Future<bool> saveNotes(List<NoteModel> notes, String experimentFileName) async {
   String experimentName = experimentFileName.substring(0, experimentFileName.indexOf('.'));
-  print("[Google Service] Saving notes to filename: ${experimentName}_Notes.txt");
+  print("[Google Service] Saving notes to filename: ${experimentName}_Notes_${DateTime.now().day}-${DateTime.now().month}-${DateTime.now().hour}-${DateTime.now().minute}.txt");
      var absPath = '${dir?.path}/${experimentName}';
       dartIO.File experiment_NotesFile = dartIO.File(absPath);
   //Check if a dirty copy still remains on disk, remove if so

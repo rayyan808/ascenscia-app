@@ -5,13 +5,16 @@ import 'package:elementa/app/data/models/experiment_collection.dart';
 import 'package:elementa/app/data/models/experiment_model.dart';
 import 'package:elementa/app/routes/app_pages.dart';
 import 'package:elementa/app/services/bluetooth_service.dart';
+import 'package:elementa/app/services/platform_service.dart';
 import 'package:elementa/app/services/settings_service.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get/get.dart';
+import 'package:googleapis/versionhistory/v1.dart';
 
 class HomeController extends GetxController {
   SettingsService settingsService = Get.find();
   BluetoothService bluetoothService = Get.find();
+  PlatformService platformService = Get.put(PlatformService());
   ExpiermentApi expiermentApi = Get.put(ExpiermentApi());
   late ExperimentCollection finalExperimentCollection; 
   int selectedIndex = 0;
@@ -30,7 +33,12 @@ class HomeController extends GetxController {
     this.selectedIndex = index;
     update();
   }
-
+  void setSilenceWindow(double val){
+    platformService.setSilenceWindow(val * 0.01);
+  }
+  void setLowPass(double val){
+     platformService.setSilenceWindow(val as double);
+  }
   void getExperiments() async {
       print("[HOME CONTROLLER] Getting experiments from Experiment API");
 

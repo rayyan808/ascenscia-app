@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:convert' as JSON;
 import 'dart:convert';
-import 'dart:io';
+import 'dart:io' as io;
 import 'dart:math';
 import 'package:elementa/app/data/models/protocol_model.dart';
 import 'package:elementa/app/data/models/state_model.dart';
@@ -21,6 +21,7 @@ import 'package:elementa/app/modules/experiment/views/components/confirm_go_back
 import 'package:elementa/app/routes/app_pages.dart';
 import 'package:get/get.dart';
 import 'package:elementa/app/services/network_service.dart';
+import 'package:googleapis/versionhistory/v1.dart';
 
 class ExperimentController extends GetxController {
   NotesService notesService = Get.find<NotesService>();
@@ -50,6 +51,7 @@ class ExperimentController extends GetxController {
   void onReady() async {
     currentState = StateModel(selectedStep: -1, didModifyExperiment: false, protocols: []);
     activityChannel.setMethodCallHandler(activityMethodCallHandler);
+    activityChannel.invokeMethod("startVAD");
     experimentModel = Get.arguments as ExperimentModel;
     loadExperiment();
     getProtocols();
@@ -153,7 +155,7 @@ class ExperimentController extends GetxController {
         print("[Experiment Controller] Flutter got audiofile: ${currentNote.audioFile}");
         break;
       case "finishNote":
-        return addNote();
+        return addNote(methodCall.arguments);
       case "getConf":
         if (methodCall.arguments.toString() != "iOS") {
           getNoteConfidence(methodCall.arguments.toString());
@@ -194,7 +196,7 @@ class ExperimentController extends GetxController {
       var json = currentState.toJson();
       print("JSON STATE MODEL: \n $json");
       print("[EXPERIMENT CONTROLLER] INVOKING LOAD STATE");
-      if(Platform.isAndroid){
+      if(io.Platform.isAndroid){
          activityChannel.invokeMethod("loadState",jsonEncode(json));
       }
        activityChannel.invokeMethod("startVoiceAssistant");
@@ -243,6 +245,8 @@ class ExperimentController extends GetxController {
 
   Future<void> willExitExperiment() async {
     activityChannel.invokeMethod("stopVoiceAssistant", null);
+    if(io.Platform.isAndroid){  activityChannel.invokeMethod("releaseAzure", null); } else {  activityChannel.invokeMethod("releaseResources", null); }
+   
     if (didModifyExperiment) {
       var result = await Get.dialog(
           ConfirmGoBack()); //Confirm Return value syntax of getm.dialog
@@ -408,15 +412,25 @@ class ExperimentController extends GetxController {
   }
 
   /* Append the current note into list of notes */
-  Future<String> addNote() async {
+  Future<String> addNote([arguments]) async {
     /* if (selected_StepNumber > -1) {
       descrip = currentState.protocols[selected_StepNumber].description;
     }*/
+    if(arguments["isStepNote"] != null){
+      //For android updateNotesUI()
+      currentNote.isStepNote = arguments["isStepNote"];
+      if(arguments["isStepNote"] == true){
+        currentNote.stepNumber = arguments["stepNumber"];
+      }
+    } else {
+      //For iOS
+      currentNote.stepNumber = selectedStep;
+      currentNote.isStepNote = wasStepNote;
+    }
     saveableQueryExecuted(true);
     print("in the add note statement the confidence was" +
         currentNote.confidence.toString());
-    currentNote.isStepNote = wasStepNote;
-    currentNote.stepNumber = currentState.selectedStep;
+    //currentNote.stepNumber = currentState.selectedStep;
     notesService.addNote(currentNote);
     networkService.uploadFile(currentNote.audioFile, currentNote.description);
     update();

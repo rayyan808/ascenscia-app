@@ -215,6 +215,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
             } else if (call.method == "stopVoiceAssistant") {
                 Log.i(logTag, "[MAIN ACTIVITY] Voice Interaction Lifecycle end invocation")
                 togglePipeline(false)
+                // SHOULD WE ADD RELEASE AZURE HERE?
             } else if (call.method == "TTS") {
                 val transcript = call.arguments
                 speakText(transcript.toString())
@@ -499,6 +500,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
             Log.i(logTag, "[NOTE OBJECT] Appending new transcript to description..")
             currentNote.description = currentNoteTranscriptConcat
             currentNote.confidence = 0.8
+            currentNoteTranscriptConcat = ""
             if(currentNote.isStepNote) {
                 currentNote.id = experimentObject.selectedStep
             }
@@ -639,7 +641,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
             } else if (result.intentId!! == "next") {
                 if(experimentObject.selectedStep < 0){
                     speakText("You did not start the protocol yet.")
-                }else if(experimentObject.selectedStep > experimentObject.protocolCount){
+                }else if(experimentObject.selectedStep > experimentObject.protocolCount-1){
                     speakText("There are no steps after this one.")
                 } else {
                     Log.i(logTag, "[INTENT] Performing next intent..")
@@ -679,39 +681,57 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
                 if(experimentObject.selectedStep == -1){
                     speakText("You did not start the protocol yet.")
                 } else {
-                    experimentObject.didModifyExperiment = true
-                    experimentObject.selectedStep = extractIntentResultValue(jsonResult) - 1
-                    updateUI()
-                    speakText(experimentObject.protocols[experimentObject.selectedStep])
+                    val x = extractIntentResultValue(jsonResult)?.minus(1)
+                    if (x != null) {
+                        if(x > -1 && x < experimentObject.protocolCount) {
+                            experimentObject.selectedStep
+                            experimentObject.didModifyExperiment = true
+                            updateUI()
+                            speakText(experimentObject.protocols[experimentObject.selectedStep])
+                        } else {
+                            speakText("Invalid step number")
+                        }
+                    } else {
+                        speakText("Sorry I didn't catch the step number")
+                    }
                 }
 
             } else if (result.intentId!! == "setTimer") {
-                speakText("Starting timer")
                 val timeInMinutes = extractIntentResultValue(jsonResult)
-                val timeInMs = timeInMinutes*60*1000
-                Log.i(logTag, "[Set Timer Intent] Setting timer for $timeInMs (ms)")
-                object: CountDownTimer(timeInMs.toLong(), 1000) {
-                    override fun onTick(millisUntilFinished: Long) {
-                        Log.i(logTag, "[Set Timer Intent] Time left: $millisUntilFinished (ms)")
-                    }
+                if(timeInMinutes != null) {
+                    speakText("Starting timer for $timeInMinutes minutes")
+                    val timeInMs = timeInMinutes * 60 * 1000
+                    Log.i(logTag, "[Set Timer Intent] Setting timer for ${timeInMs.toLong()} (ms)")
+                    runOnUiThread {
+                        object : CountDownTimer(timeInMs.toLong(), 1000) {
 
-                    override fun onFinish() {
-                        Log.i(logTag, "[Set Timer Intent] Time ended.")
-                        speakText("Your timer has ended")
-                    }
-                }.start()
+                            override fun onTick(millisUntilFinished: Long) {
+                                Log.i(
+                                    logTag,
+                                    "[Set Timer Intent] Time left: $millisUntilFinished (ms)"
+                                )
+                            }
 
+                            override fun onFinish() {
+                                Log.i(logTag, "[Set Timer Intent] Time ended.")
+                                speakText("Your timer has ended")
+                            }
+                        }.start()
+                    }
+                } else {
+                    speakText("Sorry I didn't catch the number of minutes")
+                }
             } else {
                 speakText("Sorry I didn't get that")
             }
         //}) //End of UI Thread
     } //End of Classify
-    private fun extractIntentResultValue(x: String) : Int {
+    private fun extractIntentResultValue(x: String) : Int? {
         val jsonTokenizer = JSONTokener(x)
-        var jsonObject : JSONObject = jsonTokenizer.nextValue() as JSONObject
+        val jsonObject : JSONObject = jsonTokenizer.nextValue() as JSONObject
         val entity = jsonObject.getJSONArray("entities")[0] as JSONObject
-        val resStr = entity.getJSONObject("resolution").get("value") as String
-        val res = resStr.toInt()
+        val resStr = entity.getJSONObject("resolution").get("value") as String?
+        val res : Int? = resStr?.toInt()
         Log.i(logTag, "[INTENT RESULT EXTRACTOR] Found resolution value [$res]")
         return res
     }
@@ -741,7 +761,14 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
                     runOnUiThread {
                         activityChannel.invokeMethod("getNoteText", currentNote.description)
                         activityChannel.invokeMethod("getNoteAudioPath", currentNote.audioFile)
-                        activityChannel.invokeMethod("finishNote", null)
+                        if(currentNote.isStepNote) {
+                            val arguments: HashMap<String, Any> = HashMap()
+                            arguments["isStepNote"] = currentNote.isStepNote
+                            arguments["stepNumber"] = currentNote.stepNumber
+                            activityChannel.invokeMethod("finishNote", arguments)
+                        } else {
+                            activityChannel.invokeMethod("finishNote", null)
+                        }
                     }
             } catch (e: FlutterException) {
                 Log.e(logTag, e.localizedMessage)
