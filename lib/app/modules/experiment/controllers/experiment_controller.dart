@@ -155,7 +155,7 @@ class ExperimentController extends GetxController {
         print("[Experiment Controller] Flutter got audiofile: ${currentNote.audioFile}");
         break;
       case "finishNote":
-        return addNote(methodCall.arguments);
+        return addNote();
       case "getConf":
         if (methodCall.arguments.toString() != "iOS") {
           getNoteConfidence(methodCall.arguments.toString());
