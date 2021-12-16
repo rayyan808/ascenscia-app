@@ -608,9 +608,12 @@ GeneratedPluginRegistrant.register(with: self)
     func checkProcess() -> Void {
         if(process == 2){
             process = 0;
-            print("Transcript + Audio sent to Flutter, Finalizing note..")
+            
+            print("Sending Transcript + Audio to Flutter...")
             DispatchQueue.main.async {
                 activityChannel?.invokeMethod("finishNote", arguments: nil, result: {(result) -> () in
+                    
+                    print("Transcript + Audio sent to Flutter, Finalizing note..")
                     if let x = result as? String {
                     print("[Controller] FinishNote Callback:");
                     print(x);
