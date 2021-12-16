@@ -81,7 +81,8 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
         "Sorry I didn't get that")
     private var positivePhrases : Set<String> =
         setOf("How can I help?", "What is your note?", "What is your step note?")
-    private var negativePhrases : Set<String> = setOf("Sorry I didn't get that", "Your note was added", "Starting timer","Your timer has ended")
+    private var negativePhrases : Set<String> = setOf("Sorry I didn't get that", "Starting timer", "Processing your note")
+    private var nuetralPhrases: Set<String> = setOf("Your note was added","Your timer has ended")
     private var lastSpoken = ""
     private val logTag = javaClass.simpleName
     private var positiveBeep: MediaItem? = null
@@ -235,6 +236,9 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
                     togglePipeline(true)
                 }
             }
+            else if(call.method == "releaseAzure"){
+                releaseAzure()
+            }
             else if (call.method == "overrideWakeword") {
                 wakewordActivated()
             } else if (call.method == "stopVoiceAssistant") {
@@ -383,6 +387,15 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
             }
         }
         microphoneReady.observeForever(microphoneObserver)
+        /*============== NOTE RECORDED TO BUFFER ===========*/
+        val noteRecorded_Observer = Observer<Boolean> { noteRecorded ->
+            Log.i(logTag,"Note recorded to BUFFER..Processing Note..")
+            if (noteRecorded == true) {
+                speakText("Processing your note")
+                noteState.recorded.postValue(false)
+            }
+        }
+        noteState.recorded.observeForever(noteRecorded_Observer)
         /*============== NOTE AUDIO SAVED ===============*/
         val audioPath_Observer = Observer<String?> { newAudioPath ->
             Log.i(logTag,"Audio Path given by NoteManager.")
@@ -609,6 +622,11 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
                         onIsBeepFinished(false)
                     }
                 }
+                lastSpoken = ""
+                return
+            }
+            nuetralPhrases.contains(lastSpoken) -> {
+                Log.i(logTag,"Nuetral phrase was spoken. Lifecycle unaffected")
                 lastSpoken = ""
                 return
             }

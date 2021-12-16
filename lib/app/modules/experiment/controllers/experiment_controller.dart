@@ -412,24 +412,12 @@ class ExperimentController extends GetxController {
   }
 
   /* Append the current note into list of notes */
-  Future<String> addNote([arguments]) async {
-    /* if (selected_StepNumber > -1) {
-      descrip = currentState.protocols[selected_StepNumber].description;
-    }*/
-    if(arguments["isStepNote"] != null){
-      //For android updateNotesUI()
-      currentNote.isStepNote = arguments["isStepNote"];
-      if(arguments["isStepNote"] == true){
-        currentNote.stepNumber = arguments["stepNumber"];
-      }
-    } else {
-      //For iOS
-      currentNote.stepNumber = selectedStep;
-      currentNote.isStepNote = wasStepNote;
-    }
+  Future<String> addNote() async {
+    
     saveableQueryExecuted(true);
     print("in the add note statement the confidence was" +
         currentNote.confidence.toString());
+        currentNote.isStepNote = wasStepNote;
     //currentNote.stepNumber = currentState.selectedStep;
     notesService.addNote(currentNote);
     networkService.uploadFile(currentNote.audioFile, currentNote.description);

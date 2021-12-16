@@ -218,7 +218,8 @@ class RecordAudio {
                 counter++
                 if(counter > 40){
                     Log.i(this.javaClass.canonicalName, "Noise x40 reached. Ending..")
-                    // @TODO Add speak text that indicates that the note is processing.
+                    noteState.recorded.postValue(true)
+
                     counter = 0
                     stop()
                 }

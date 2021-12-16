@@ -34,6 +34,7 @@ data class NoteObject(
     var confidence: Double = 0.8
 )
 object noteState {
+    var recorded: MutableLiveData<Boolean> = MutableLiveData<Boolean>()
     //Boolean Triggers for communicating changes from MainActivity to external
     var makingNote : MutableLiveData<Boolean> = MutableLiveData<Boolean>()
     var startRecording = false;
