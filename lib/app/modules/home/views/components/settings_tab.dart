@@ -63,7 +63,7 @@ class _SettingsTabWithState extends State<SettingsTab>{
                   label: "SW ${_silenceWindowSlider.round().toString()}",
                   onChanged: (double value) {
                     setState(() {
-                      _silenceWindowSlider = value;
+                      controller.setSilenceWindow(value);
                     });
                   },
                 ),
@@ -77,7 +77,7 @@ class _SettingsTabWithState extends State<SettingsTab>{
                   label: "LP ${_lowPassSlider.round().toString()}",
                   onChanged: (double value) {
                     setState(() {
-                      _lowPassSlider = value;
+                      controller.setLowPass(value);
                     });
                   },
                 ),
