@@ -235,6 +235,9 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
                     togglePipeline(true)
                 }
             }
+            else if(call.method == "releaseAzure"){
+                releaseAzure()
+            }
             else if (call.method == "overrideWakeword") {
                 wakewordActivated()
             } else if (call.method == "stopVoiceAssistant") {
