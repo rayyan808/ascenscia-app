@@ -215,7 +215,7 @@ GeneratedPluginRegistrant.register(with: self)
     func platformHandler(call: FlutterMethodCall, result: @escaping FlutterResult) {
         switch call.method {
         case "setSilenceWindow":
-            let x = call.arguments as! Float;
+            let x = call.arguments as! Double;
             silenceWindowLimit = x;
             break;
         case "setLowPass":
