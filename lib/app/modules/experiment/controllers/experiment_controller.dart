@@ -37,7 +37,8 @@ class ExperimentController extends GetxController {
   List<NoteModel> get notes => notesService.notes;
   late NoteModel currentNote = new NoteModel(
       audioFile: "initial", description: "initial", confidence: 0);
-  late StateModel currentState = new StateModel(selectedStep: -1, didModifyExperiment: false, protocols: []);
+  late StateModel currentState = new StateModel(
+      selectedStep: -1, didModifyExperiment: false, protocols: []);
   late ExperimentModel experimentModel;
   LoadingState loadingState = LoadingState.waiting;
   LoadingState sendToElnState = LoadingState.done;
@@ -49,7 +50,8 @@ class ExperimentController extends GetxController {
       'elementa.api/audioBuffer', const BinaryCodec());
   @override
   void onReady() async {
-    currentState = StateModel(selectedStep: -1, didModifyExperiment: false, protocols: []);
+    currentState =
+        StateModel(selectedStep: -1, didModifyExperiment: false, protocols: []);
     activityChannel.setMethodCallHandler(activityMethodCallHandler);
     activityChannel.invokeMethod("startVAD");
     experimentModel = Get.arguments as ExperimentModel;
@@ -85,37 +87,46 @@ class ExperimentController extends GetxController {
   }
 
   void getProtocols() async {
-   protocolApi.getAll(experimentModel).then((value) => {
-          if (value.length > 0) {
-            loadingState = LoadingState.done,
-            print("PROTOCOLS LOADED..STARTING VOICE ASSISTANT"),
-            initVoiceAssistant(value)
-          } else {
-            loadingState = LoadingState.empty
-          }
-      }).onError((error, stackTrace) => {}).whenComplete(() => update());
+    protocolApi
+        .getAll(experimentModel)
+        .then((value) => {
+              if (value.length > 0)
+                {
+                  loadingState = LoadingState.done,
+                  print("PROTOCOLS LOADED..STARTING VOICE ASSISTANT"),
+                  initVoiceAssistant(value)
+                }
+              else
+                {loadingState = LoadingState.empty}
+            })
+        .onError((error, stackTrace) => {})
+        .whenComplete(() => update());
   }
 
   void saveableQueryExecuted(bool value) {
     this.didModifyExperiment = true;
   }
+
   void resetBackend() async {
-      currentState.selectedStep = selectedStep; 
-      currentState.pendingNotes = [];
-      currentState.didModifyExperiment = didModifyExperiment;
-      await activityChannel.invokeMethod("loadState",jsonEncode(currentState.toJson()));
+    currentState.selectedStep = selectedStep;
+    currentState.pendingNotes = [];
+    currentState.didModifyExperiment = didModifyExperiment;
+    await activityChannel.invokeMethod(
+        "loadState", jsonEncode(currentState.toJson()));
   }
-  void updateState(state){
+
+  void updateState(state) {
     //@TODO: Should update the step position, should update the notes via notesService, should update the didModifyExperiment variable, should call update at the end.
     var decode = jsonDecode(state);
-    didModifyExperiment = decode['didModifyExperiment']; 
-    selectedStep = decode['selectedStep']; 
+    didModifyExperiment = decode['didModifyExperiment'];
+    selectedStep = decode['selectedStep'];
     update();
-    print("FLUTTER UPDATED VALUES. SELECTED STEP $selectedStep DIDMODIFYEXPERIMENT $didModifyExperiment");
+    print(
+        "FLUTTER UPDATED VALUES. SELECTED STEP $selectedStep DIDMODIFYEXPERIMENT $didModifyExperiment");
     var len = decode['pendingNoteCount'] as int;
     List<dynamic> pendingNotes = decode['pendingNotes'];
     print("NOTES FOUND: $len PENDINGNOTES: $pendingNotes");
-    for( var i = 0 ; i < len; i++ ) { 
+    for (var i = 0; i < len; i++) {
       print("ADDING PENDING NOTE...");
       var x = decode['pendingNotes'][i];
       print('$x');
@@ -128,6 +139,7 @@ class ExperimentController extends GetxController {
     update();
     resetBackend();
   }
+
   /*================================================= METHOD HANDLERS FOR API ========================================================== */
   /*This function handles the Callback between Native Code and Dart  */
   Future<dynamic> activityMethodCallHandler(MethodCall methodCall) async {
@@ -141,7 +153,8 @@ class ExperimentController extends GetxController {
         break;
       case "selectedStep":
         selectedStep = methodCall.arguments;
-        print("[EXPERIMENT CONTROLLER] UI Update for Selected Step:- $selectedStep");
+        print(
+            "[EXPERIMENT CONTROLLER] UI Update for Selected Step:- $selectedStep");
         update();
         break;
       case "updateState":
@@ -152,10 +165,11 @@ class ExperimentController extends GetxController {
         return _performProtocolCommand();
       case "getNoteAudioPath":
         currentNote.audioFile = methodCall.arguments;
-        print("[Experiment Controller] Flutter got audiofile: ${currentNote.audioFile}");
+        print(
+            "[Experiment Controller] Flutter got audiofile: ${currentNote.audioFile}");
         break;
       case "finishNote":
-        return addNote(methodCall.arguments);
+        return addNote();
       case "getConf":
         if (methodCall.arguments.toString() != "iOS") {
           getNoteConfidence(methodCall.arguments.toString());
@@ -174,13 +188,14 @@ class ExperimentController extends GetxController {
       case "next":
         return _performNextStep();
       case "help":
-         return _performHelp();
+        return _performHelp();
       case "previous":
         return _performPreviousStep();
       case "repeat":
         return _performRepeatStep();
       case "setTimer":
-        return _performSetTimer(extractJumpValue(methodCall.arguments as String));
+        return _performSetTimer(
+            extractJumpValue(methodCall.arguments as String));
       case "fallback":
         return "Nothing";
       default:
@@ -192,19 +207,21 @@ class ExperimentController extends GetxController {
   /*  Start up assisant */
   Future<void> initVoiceAssistant(List<ProtocolModel> protocols) async {
     try {
-      currentState = StateModel(didModifyExperiment: false,protocols: protocols, selectedStep: -1);
+      currentState = StateModel(
+          didModifyExperiment: false, protocols: protocols, selectedStep: -1);
       var json = currentState.toJson();
       print("JSON STATE MODEL: \n $json");
       print("[EXPERIMENT CONTROLLER] INVOKING LOAD STATE");
-      if(io.Platform.isAndroid){
-         activityChannel.invokeMethod("loadState",jsonEncode(json));
+      if (io.Platform.isAndroid) {
+        activityChannel.invokeMethod("loadState", jsonEncode(json));
       }
-       activityChannel.invokeMethod("startVoiceAssistant");
+      activityChannel.invokeMethod("startVoiceAssistant");
     } on PlatformException catch (err) {
       print(err.message);
       notifyClient(err.message!);
     }
   }
+
   /* Pass around the dynamic state model
   Future<void> sendStateToNative() async {
     var experimentState = Map.f
@@ -221,15 +238,18 @@ class ExperimentController extends GetxController {
       update();
       switch (await settingsService.getAPI()) {
         case "RSpace":
-          bool jobDone = await notesService.sendToServerRSpace(experimentModel.experimentID);
+          bool jobDone = await notesService
+              .sendToServerRSpace(experimentModel.experimentID);
           if (jobDone == true) Get.dialog(ConfirmEln());
           break;
         case "ElabJournal":
-          bool jobDone = await notesService.sendToServer(experimentModel.experimentID);
+          bool jobDone =
+              await notesService.sendToServer(experimentModel.experimentID);
           if (jobDone == true) Get.dialog(ConfirmEln());
           break;
         case "Google":
-          bool jobDone = await notesService.sendToServerGoogleDrive(experimentModel.name);
+          bool jobDone =
+              await notesService.sendToServerGoogleDrive(experimentModel.name);
           if (jobDone == true) Get.dialog(ConfirmEln());
           break;
         default:
@@ -242,11 +262,14 @@ class ExperimentController extends GetxController {
     }
   }
 
-
   Future<void> willExitExperiment() async {
     activityChannel.invokeMethod("stopVoiceAssistant", null);
-    if(io.Platform.isAndroid){  activityChannel.invokeMethod("releaseAzure", null); } else {  activityChannel.invokeMethod("releaseResources", null); }
-   
+    if (io.Platform.isAndroid) {
+      activityChannel.invokeMethod("releaseAzure", null);
+    } else {
+      activityChannel.invokeMethod("releaseResources", null);
+    }
+
     if (didModifyExperiment) {
       var result = await Get.dialog(
           ConfirmGoBack()); //Confirm Return value syntax of getm.dialog
@@ -268,7 +291,7 @@ class ExperimentController extends GetxController {
 
   void onNoteTap(NoteModel note) async {
     await Get.toNamed(Routes.NOTE, arguments: note);
-    update(); 
+    update();
   }
 
   /* Experiment View toggles the selected experiment
@@ -330,16 +353,16 @@ class ExperimentController extends GetxController {
       return "I can't recognize this number.";
     } else {
       var alarm = await countDown(slotValue);
-     return alarm;
+      return alarm;
     }
   }
 
   Future<String> countDown(int timerSeconds) {
     // Imagine that this function is more complex and slow.
     return Future.delayed(
-         Duration(minutes: timerSeconds)
-        , () => 'Your timer has finished');
+        Duration(minutes: timerSeconds), () => 'Your timer has finished');
   }
+
   /* //@TODO: Create Expeirment State Object, create toJSON and fromJSON functions, dynamically pass around 
   Future<Map<String, dynamic>> getStateJSON(){
     Map<String, Map<String, int>> noteList = {};
@@ -405,7 +428,7 @@ class ExperimentController extends GetxController {
   Future<String> _performHelp() async {
     return "I can help you in a lot of ways.. First you have to start your experiment by saying Start Protocol"
         "Navigate your protocol with the commands Next Previous and Repeat..."
-    "You can also jump to a step by saying Jump to.. followed by the step you want to navigate to"
+        "You can also jump to a step by saying Jump to.. followed by the step you want to navigate to"
         " Make notes by saying Make a note... or Make a note on a certain step by saying"
         "Make a step note.. You can always check the help section, which is on the top right of this screen."
         "I hope you have a wonderful experiment!";
@@ -413,11 +436,10 @@ class ExperimentController extends GetxController {
 
   /* Append the current note into list of notes */
   Future<String> addNote() async {
-    
     saveableQueryExecuted(true);
     print("in the add note statement the confidence was" +
         currentNote.confidence.toString());
-        currentNote.isStepNote = wasStepNote;
+    currentNote.isStepNote = wasStepNote;
     //currentNote.stepNumber = currentState.selectedStep;
     notesService.addNote(currentNote);
     networkService.uploadFile(currentNote.audioFile, currentNote.description);
@@ -478,7 +500,8 @@ class ExperimentController extends GetxController {
   void loadExperiment() {
     loadExperiment_ElabJournal();
   }
-  void loadExperiment_ElabJournal(){
+
+  void loadExperiment_ElabJournal() {
     GetStorage box = GetStorage();
     Map<String, dynamic>? experiment = box.read(
         "${AppConstants.expirementStorage}-${experimentModel.experimentID}");
@@ -496,9 +519,10 @@ class ExperimentController extends GetxController {
 
 int? extractJumpValue(argument) {
   final body = json.decode(argument);
-  print( "the value is: " + body['entities'][0]['resolution']['value'].toString());
+  print(
+      "the value is: " + body['entities'][0]['resolution']['value'].toString());
   var stepNrString = body['entities'][0]['resolution']['value'].toString();
   var stepNr = int.parse(stepNrString);
 
-    return stepNr;
+  return stepNr;
 }

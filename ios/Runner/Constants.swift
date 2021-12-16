@@ -9,6 +9,7 @@ extension Notification.Name {
 static let makingNoteNotification = Notification.Name("co.elementa.makingNote")
 static let ttsTranscriptNotification = Notification.Name("co.elementa.ttsTranscript")
 static let audioPathNotification = Notification.Name("co.elementa.audioPath")
+static let audioRecordedNotification = Notification.Name("co.elementa.recorded")
 static let azureTranscriptNotification = Notification.Name("co.elementa.azureTranscript")
 static let pipelineToggleNotification = Notification.Name("co.elementa.pipelineToggle")
 static let voiceActivityNotification = Notification.Name("co.elemeneta.voiceActivity")

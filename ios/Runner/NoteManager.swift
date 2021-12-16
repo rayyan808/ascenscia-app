@@ -219,6 +219,8 @@ class NoteManager : NSObject, AVAudioRecorderDelegate {
                                 recorder.stop()
                                 self.schedule.invalidate();
                                 self.schedule = Timer();
+                                //Notify User of Processing
+                                NotificationCenter.default.post(name: .audioRecordedNotification, object: nil, userInfo: ["recorded":true]);
                             }
                         }
                 })

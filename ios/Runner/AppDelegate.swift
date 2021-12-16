@@ -30,7 +30,8 @@ import Network
     private var errorMessages = ["Sorry I didn't get that", "You can't make a step note until you start the protocol.","I can't recognize this number.","I can't find a step with this number","This experiment doesn't have a protocol","There are no steps before this one.","There are no steps after this one.",
                                  "Sorry I didn't get that", "You did not start the protocol yet."];
     private var positivePhrases = ["How can I help?","What is your note?","What is your step note?"];
-    private var negativePhrases = ["Sorry I didn't get that","Your note was added", "Your timer has finished"];
+    private var negativePhrases = ["Sorry I didn't get that","Your note was added"];
+    private var nuetralPhrases = ["Processing your Note", "Your timer has finished"]
     private var lastSpoken = "";
     /*=============== EARCON SOUNDS   ======================*/
     private lazy var positiveBeep: AVAudioPlayer? = nil;
@@ -51,7 +52,7 @@ import Network
         try! loadIntentRecognizer()
         /*============ OBSERVER INI ===========*/
         NotificationCenter.default.addObserver(self, selector: #selector(observeNoteAudio(_:)), name: .audioPathNotification, object: nil);
-        
+        NotificationCenter.default.addObserver(self, selector: #selector(observeNoteRecorded(_:)), name: .audioRecordedNotification, object: nil);
     }
     private func observeWiFi(){
         monitor.pathUpdateHandler = { pathUpdateHandler in
@@ -441,7 +442,9 @@ GeneratedPluginRegistrant.register(with: self)
             playAudio(negativeBeep!);
             lastSpoken = "";
             return;
-        } else {
+        } else if(nuetralPhrases.contains(lastSpoken)){
+            return
+        }else {
             try! startWakeword();
         }
         
@@ -586,7 +589,15 @@ GeneratedPluginRegistrant.register(with: self)
         }
     }
     /*===================== OBSERVER PATTERNS ===========================*/
-    
+    /* Recieve notifications when the audio path has been assigned. */
+    @objc
+    private func observeNoteRecorded(_ notification: Notification) -> Void {
+        guard let userInfo = notification.userInfo else {return}
+        if let audioPath = userInfo["recorded"] as? Bool {
+            print("Processing your Note..");
+            speakText(inputText: "Processing your Note")
+        }
+    }
     /* Recieve notifications when the audio path has been assigned. */
     @objc
     private func observeNoteAudio(_ notification: Notification) -> Void {
