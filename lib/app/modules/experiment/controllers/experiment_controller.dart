@@ -50,6 +50,7 @@ class ExperimentController extends GetxController {
   void onReady() async {
     currentState = StateModel(selectedStep: -1, didModifyExperiment: false, protocols: []);
     activityChannel.setMethodCallHandler(activityMethodCallHandler);
+    activityChannel.invokeMethod("startVAD");
     experimentModel = Get.arguments as ExperimentModel;
     loadExperiment();
     getProtocols();
