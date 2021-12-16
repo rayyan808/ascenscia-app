@@ -8,7 +8,7 @@ import Network
 @objc class AppDelegate: FlutterAppDelegate, AVAudioPlayerDelegate {
     /*==============     PLATFORM CONFIGURATIONS     ==================*/
     private var silenceWindowLimit : Float = 2.0;
-    private var lowPassThreshold : Double = 2.0;
+    private var lowPassThreshold : Double = 0.05;
     let monitor = NWPathMonitor()
     private var connectionStatus: Bool = true
     /*================= AZURE SDK ====================*/
@@ -175,12 +175,13 @@ GeneratedPluginRegistrant.register(with: self)
         case "startVAD":
             print("[VAD] Launching Note Manager with Silence Window Limit \(silenceWindowLimit) & Low Pass Threshold \(lowPassThreshold)")
             noteManager = NoteManager(sW: silenceWindowLimit, lP: lowPassThreshold)
+            print("Initializing Synthesizer and Intent")
+            listeningForWakeword = false
             break;
         case "releaseResources":
             print("Releasing VAD, NoteManager & stopping Wakeword, Intent, Synthesizer..")
-            try! intentRecognizer?.stopContinuousRecognition()
             noteManager = nil
-            try! synthesizer?.stopSpeaking()
+            //try! synthesizer?.stopSpeaking()
             break;
         case "startVoiceAssistant":
             togglePipeline(true);
@@ -194,6 +195,7 @@ GeneratedPluginRegistrant.register(with: self)
             if(listeningForWakeword == true){
                print("Stopping wakeword...");
                listeningForWakeword = false;
+               self.healthyCancel = true
                try! wakewordRecognizer?.stopRecognitionAsync({(bool: Bool,err: Error?) -> Void in print(err?.localizedDescription)})
                speakText(inputText: "How can I help?")
             } else {
@@ -216,12 +218,12 @@ GeneratedPluginRegistrant.register(with: self)
         switch call.method {
         case "setSilenceWindow":
             let x = call.arguments as! Double;
-            print("Setting Silence Window to: \(x)")
+            //print("Setting Silence Window to: \(x)")
             silenceWindowLimit = Float(x);
             break;
         case "setLowPass":
             let x = call.arguments as! Double;
-            print("Setting Low Pass Threshold to: \(x)")
+           // print("Setting Low Pass Threshold to: \(x)")
             lowPassThreshold = x;
             break;
         case "isInternetAvailable":
@@ -352,6 +354,7 @@ GeneratedPluginRegistrant.register(with: self)
     }
     private func handleSpeechEnd(recognizer: SPXRecognizer, eventArgs: SPXRecognitionEventArgs){
         print("Speech end detected. Total String accumulated: \(currentNoteTranscriptConcat)")
+        try! noteRecognizer?.stopContinuousRecognition()
         DispatchQueue.main.async {
             activityChannel?.invokeMethod("getNoteText", arguments: self.currentNoteTranscriptConcat);
             activityChannel?.invokeMethod("getConf", arguments: "iOS");
