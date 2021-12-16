@@ -2,7 +2,8 @@ class ExperimentModel {
   dynamic studyID = "0"; //ElabJournal: Study-ID, Google-Drive: FileID
   int projectID = 0;
   int experimentID = 0;
-  String name = ""; 
+  String name = "";
+  bool visible = true;
   
   /*Abstract constructor to allow different model types*/
   ExperimentModel({required this.studyID, required this.projectID, required this.experimentID, required this.name});

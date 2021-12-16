@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:elementa/app/app_enum.dart';
 import 'package:elementa/app/data/api/expierment_api.dart';
 import 'package:elementa/app/data/models/auth_model.dart';
@@ -17,6 +19,7 @@ class HomeController extends GetxController {
   PlatformService platformService = Get.put(PlatformService());
   ExpiermentApi expiermentApi = Get.put(ExpiermentApi());
   late ExperimentCollection finalExperimentCollection;
+  late ExperimentCollection filteredCollection;
   int selectedIndex = 0;
   LoadingState loadingState = LoadingState.waiting;
   AuthModel currrentUser() => settingsService.currentUser;
@@ -48,6 +51,7 @@ class HomeController extends GetxController {
     print("[HOME CONTROLLER] Getting experiments from Experiment API");
 
     Future<ExperimentCollection> experimentCollection = expiermentApi.getAll();
+    filteredCollection = await experimentCollection;
     try {
       experimentCollection
           .then((collection) => {
@@ -72,6 +76,24 @@ class HomeController extends GetxController {
       print("Error during Experiment Collection retrieval. $e");
       loadingState = LoadingState.error;
     }
+  }
+
+  void filterExperiments() async {
+    // If the user types in 3 characters, start filtering
+    print(filter);
+    //if(filter.length > 2){
+      // Go over each experiment and compare the name with the filter. If its a match add it to the list
+      finalExperimentCollection.data.forEach((experimentModel) {
+        //print(value['name']);
+        if(!experimentModel.name.toLowerCase().contains(filter)){
+          experimentModel.visible = false;
+        }
+          else{
+            experimentModel.visible = true;
+        }
+      });
+    update();
+    //}
   }
 
   onExperimentTap(ExperimentModel experimentModel) {
