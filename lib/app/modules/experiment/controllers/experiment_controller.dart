@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:convert' as JSON;
 import 'dart:convert';
-import 'dart:io';
+import 'dart:io' as io;
 import 'dart:math';
 import 'package:elementa/app/data/models/protocol_model.dart';
 import 'package:elementa/app/data/models/state_model.dart';
@@ -21,6 +21,7 @@ import 'package:elementa/app/modules/experiment/views/components/confirm_go_back
 import 'package:elementa/app/routes/app_pages.dart';
 import 'package:get/get.dart';
 import 'package:elementa/app/services/network_service.dart';
+import 'package:googleapis/versionhistory/v1.dart';
 
 class ExperimentController extends GetxController {
   NotesService notesService = Get.find<NotesService>();
@@ -195,7 +196,7 @@ class ExperimentController extends GetxController {
       var json = currentState.toJson();
       print("JSON STATE MODEL: \n $json");
       print("[EXPERIMENT CONTROLLER] INVOKING LOAD STATE");
-      if(Platform.isAndroid){
+      if(io.Platform.isAndroid){
          activityChannel.invokeMethod("loadState",jsonEncode(json));
       }
        activityChannel.invokeMethod("startVoiceAssistant");
@@ -244,6 +245,8 @@ class ExperimentController extends GetxController {
 
   Future<void> willExitExperiment() async {
     activityChannel.invokeMethod("stopVoiceAssistant", null);
+    if(io.Platform.isAndroid){  activityChannel.invokeMethod("releaseAzure", null); } else {  activityChannel.invokeMethod("releaseResources", null); }
+   
     if (didModifyExperiment) {
       var result = await Get.dialog(
           ConfirmGoBack()); //Confirm Return value syntax of getm.dialog
