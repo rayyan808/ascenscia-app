@@ -1,3 +1,5 @@
+import 'dart:ffi';
+
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 
@@ -12,6 +14,10 @@ class PlatformService extends GetxService {
         var data = methodCall.arguments as int;
         
         break;
+      case "connectStatus":
+        var data = methodCall.arguments as bool;
+        
+        break;
       default: 
         break;
     }
@@ -22,5 +28,11 @@ class PlatformService extends GetxService {
   }
   void setLowPass(double val){
     platformChannel.invokeMethod("setLowPass", val);
+  }
+  Future<bool> isInternetAvailable(){
+    return platformChannel.invokeMethod("isInternetAvailable") as Future<bool>;
+  }
+  Future<double> getAverageVoiceVolume(){
+    return platformChannel.invokeMethod("getAverageVoiceVolume") as Future<double>;
   }
 }

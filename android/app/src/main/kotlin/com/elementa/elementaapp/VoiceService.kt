@@ -41,6 +41,7 @@ import io.sentry.GsonSerializer
 import org.json.JSONArray
 import org.json.JSONObject
 import org.json.JSONTokener
+import java.net.InetAddress
 
 
 class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.Listener {
@@ -120,6 +121,17 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
         microphoneStream!!.initMic()
         return microphoneStream
     }
+
+    fun isInternetAvailable(): Boolean {
+        return try {
+            val ipAddr: InetAddress = InetAddress.getByName("google.com")
+            !ipAddr.equals("")
+        } catch (e: java.lang.Exception) {
+            //playAudio() //@TODO: Lirry needs to add .WAV with speech "Network not connected"
+            negativeTone.startTone(ToneGenerator.TONE_CDMA_NETWORK_BUSY_ONE_SHOT, 500) // 200 is duration in ms
+            false
+        }
+    }
     var dir: File? = null
     override fun onCreate() {
         super.onCreate()
@@ -184,6 +196,17 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
                 result.notImplemented()
             }
         }
+        /*=============================== PLATFORM CHANNEL API ========================*/
+        platformChannel.setMethodCallHandler {
+            // Note: this method is invoked on the main thread.
+                call, result ->
+            if (call.method == "isInternetAvailable") {
+                result.success(isInternetAvailable())
+            } else {
+                Log.i(logTag, "Method not implemented")
+                result.notImplemented()
+            }
+        }
         /*============================== ACTIVITY CHANNEL API ==========================*/
         activityChannel.setMethodCallHandler {
             // Note: this method is invoked on the main thread.
@@ -208,7 +231,9 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
 
             } else if (call.method == "startVoiceAssistant") {
                 Log.i(logTag, "[MAIN ACTIVITY] Voice Interaction Lifecycle start invocation")
-                togglePipeline(true)
+                if(isInternetAvailable()) {
+                    togglePipeline(true)
+                }
             }
             else if (call.method == "overrideWakeword") {
                 wakewordActivated()
