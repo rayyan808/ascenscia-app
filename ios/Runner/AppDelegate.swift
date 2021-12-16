@@ -3,10 +3,14 @@ import Flutter
 import AVFoundation
 import MicrosoftCognitiveServicesSpeech
 import Firebase ///Not sure if native implementation needed?
-
+import Network
 @UIApplicationMain
 @objc class AppDelegate: FlutterAppDelegate, AVAudioPlayerDelegate {
-    /*==============     APPLE     ==================*/
+    /*==============     PLATFORM CONFIGURATIONS     ==================*/
+    private var silenceWindowLimit : Float = 2.0;
+    private var lowPassThreshold : Double = 2.0;
+    let monitor = NWPathMonitor()
+    private var connectionStatus: Bool = true
     /*================= AZURE SDK ====================*/
     private var synthesizer: SPXSpeechSynthesizer? = nil;
     private var noteRecognizer: SPXSpeechRecognizer? = nil;
@@ -26,7 +30,7 @@ import Firebase ///Not sure if native implementation needed?
     private var errorMessages = ["Sorry I didn't get that", "You can't make a step note until you start the protocol.","I can't recognize this number.","I can't find a step with this number","This experiment doesn't have a protocol","There are no steps before this one.","There are no steps after this one.",
                                  "Sorry I didn't get that", "You did not start the protocol yet."];
     private var positivePhrases = ["How can I help?","What is your note?","What is your step note?"];
-    private var negativePhrases = ["Sorry I didn't get that","Your note was added"];
+    private var negativePhrases = ["Sorry I didn't get that","Your note was added", "Your timer has finished"];
     private var lastSpoken = "";
     /*=============== EARCON SOUNDS   ======================*/
     private lazy var positiveBeep: AVAudioPlayer? = nil;
@@ -34,8 +38,8 @@ import Firebase ///Not sure if native implementation needed?
     private lazy var notePlayer: AVAudioPlayer? = nil;
     override init() {
         super.init();
+        observeWiFi()
         try! loadElementaAssets()
-          noteManager = NoteManager();
         print("Loading AudioQueueRecorder")
         //try! loadRecorderResources()
         try! loadAzureResources()
@@ -48,6 +52,17 @@ import Firebase ///Not sure if native implementation needed?
         /*============ OBSERVER INI ===========*/
         NotificationCenter.default.addObserver(self, selector: #selector(observeNoteAudio(_:)), name: .audioPathNotification, object: nil);
         
+    }
+    private func observeWiFi(){
+        monitor.pathUpdateHandler = { pathUpdateHandler in
+            if pathUpdateHandler.status == .satisfied {
+                self.connectionStatus = true
+                platformChannel?.invokeMethod("connectionStatus", arguments: true)
+            } else {
+                self.connectionStatus = false
+                platformChannel?.invokeMethod("connectionStatus", arguments: false)
+            }
+        }
     }
 private func loadElementaAssets() throws -> Void {
     do {
@@ -135,6 +150,9 @@ private func loadElementaAssets() throws -> Void {
     activityChannel = FlutterMethodChannel(name: "elementa.api/spokestack",
                                            binaryMessenger: controller.binaryMessenger);
     activityChannel?.setMethodCallHandler(activityHandler)
+    platformChannel = FlutterMethodChannel(name: "elementa.api/platform",
+                                           binaryMessenger: controller.binaryMessenger);
+    platformChannel?.setMethodCallHandler(platformHandler)
     playbackChannel = FlutterMethodChannel(name: "elementa.api/exoplayer",
                                            binaryMessenger: controller.binaryMessenger);
     playbackChannel?.setMethodCallHandler(playbackChannelHandler)
@@ -154,19 +172,33 @@ GeneratedPluginRegistrant.register(with: self)
     /*============================== ACTIVITY CHANNEL API ==========================*/
     func activityHandler(call: FlutterMethodCall, result: @escaping FlutterResult) {
         switch call.method {
+        case "startVAD":
+            print("[VAD] Launching Note Manager with Silence Window Limit \(silenceWindowLimit) & Low Pass Threshold \(lowPassThreshold)")
+            noteManager = NoteManager(sW: silenceWindowLimit, lP: lowPassThreshold)
+            break;
+        case "releaseResources":
+            print("Releasing VAD, NoteManager & stopping Wakeword, Intent, Synthesizer..")
+            try! intentRecognizer?.stopContinuousRecognition()
+            noteManager = nil
+            try! synthesizer?.stopSpeaking()
+            break;
         case "startVoiceAssistant":
             togglePipeline(true);
             break;
         case "stopVoiceAssistant":
-            print("Stop voice assistant  called..")
+            print("Stop voice assistant called..")
             togglePipeline(false);
             break;
         case "overrideWakeword":
             print("Manually overriding wakeword..");
             if(listeningForWakeword == true){
-               print("Wakeword Activated.");
+               print("Stopping wakeword...");
                listeningForWakeword = false;
-               speakText(inputText: "How can I help?");
+               try! wakewordRecognizer?.stopRecognitionAsync({(bool: Bool,err: Error?) -> Void in print(err?.localizedDescription)})
+               speakText(inputText: "How can I help?")
+            } else {
+                
+                speakText(inputText: "How can I help?")
             }
             break;
         case "TTS":
@@ -180,6 +212,25 @@ GeneratedPluginRegistrant.register(with: self)
         }
         
     }
+    func platformHandler(call: FlutterMethodCall, result: @escaping FlutterResult) {
+        switch call.method {
+        case "setSilenceWindow":
+            let x = call.arguments as! Double;
+            print("Setting Silence Window to: \(x)")
+            silenceWindowLimit = Float(x);
+            break;
+        case "setLowPass":
+            let x = call.arguments as! Double;
+            print("Setting Low Pass Threshold to: \(x)")
+            lowPassThreshold = x;
+            break;
+        case "isInternetAvailable":
+            result(connectionStatus)
+        default:
+            break;
+        }
+    }
+    
     /*========================= PLAYBACK CHANNEL API =========================*/
     func playbackChannelHandler(call: FlutterMethodCall, result: @escaping FlutterResult) {
         switch call.method {
@@ -212,7 +263,7 @@ GeneratedPluginRegistrant.register(with: self)
         case SPXResultReason.recognizedKeyword:
             if(listeningForWakeword == true){
                print("Wakeword Activated.");
-               listeningForWakeword = false;
+                listeningForWakeword = false;
                speakText(inputText: "How can I help?");
             }
             break;
@@ -399,10 +450,15 @@ GeneratedPluginRegistrant.register(with: self)
         if let json = (try? JSONSerialization.jsonObject(with: Data(x!.utf8), options: JSONSerialization.ReadingOptions.mutableContainers)) as? [String:Any] {
             if let entities = json["entities"] as? [[String:Any]] {
                 print(entities);
-                let res = entities[0]
-                if let val = res["value"] as? String {
-                    print(val);
-                    return Int(val)
+                if let res = entities[0]["resolution"] as? [String:Any] {
+                    if let val = res["value"] as? String {
+                        print(val);
+                        return Int(val)
+                    }
+                    if let val = res["value"] as? Int {
+                        print(val)
+                        return val
+                    }
                 }
             }
         }
@@ -434,13 +490,9 @@ GeneratedPluginRegistrant.register(with: self)
                         "I hope you have a wonderful experiment!");
             break;
         case "setTimer":
-            DispatchQueue.main.async {
-                activityChannel?.invokeMethod("setTimer", arguments: result.properties?.getPropertyBy(SPXPropertyId.languageUnderstandingServiceResponseJsonResult), result: {(result:Any?) -> () in
-                if let x = result as? String{
-                    self.makingNote = true;
-                    self.speakText(inputText: x);
-                }
-                    });
+            let res = extractIntentValue(result:result)
+            let timer = Timer.scheduledTimer(withTimeInterval: Double(60*res!), repeats: false) { timer in
+                self.speakText(inputText: "Your timer has finished")
             }
             break;
         /* ============= INTENT: MAKE A (STEP) NOTE ==================*/

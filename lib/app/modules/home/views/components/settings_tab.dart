@@ -13,14 +13,13 @@ class SettingsTab extends StatefulWidget {
   // final SettingsModel currentSettings;
   // const SettingsTab({required this.user, required this.currentSettings});
 
-
   @override
   State<StatefulWidget> createState() {
     return _SettingsTabWithState();
   }
 }
 
-class _SettingsTabWithState extends State<SettingsTab>{
+class _SettingsTabWithState extends State<SettingsTab> {
   SettingsService settingsService = Get.find();
   BluetoothService bluetoothService = Get.find();
   NotificationService notificationService = Get.find();
@@ -30,10 +29,9 @@ class _SettingsTabWithState extends State<SettingsTab>{
   var _nightMode = false;
   var _lowPassSlider = 5.0;
   var _silenceWindowSlider = 1.0;
-  
+
   @override
   Widget build(BuildContext context) {
-
     return Container(
       padding: EdgeInsets.all(20),
       child: Column(
@@ -64,6 +62,7 @@ class _SettingsTabWithState extends State<SettingsTab>{
                   onChanged: (double value) {
                     setState(() {
                       controller.setSilenceWindow(value);
+                      _silenceWindowSlider = value;
                     });
                   },
                 ),
@@ -78,6 +77,7 @@ class _SettingsTabWithState extends State<SettingsTab>{
                   onChanged: (double value) {
                     setState(() {
                       controller.setLowPass(value);
+                      _lowPassSlider = value;
                     });
                   },
                 ),
@@ -86,20 +86,24 @@ class _SettingsTabWithState extends State<SettingsTab>{
                 ),
                 SwitchListTile(
                   value: _isSelected,
-                  onChanged: _isDisabled ? null : (bool newValue) async {
-                    var result = await bluetoothService.attemptSwitch();
-                    if(result == null){
-                      setState(() {
-                        _isDisabled = true;
-                    });
-                    } else {
-                      setState(() {
-                        _isSelected = result;
-                      });
-                    }
-                  //@TODO: Settings Tab will need a controller, too much back-end logic for a Stateful Widget
-                  },
-                  title: _isDisabled ? Text('Unsupported device'): Text('Use Bluetooth Microphone'),
+                  onChanged: _isDisabled
+                      ? null
+                      : (bool newValue) async {
+                          var result = await bluetoothService.attemptSwitch();
+                          if (result == null) {
+                            setState(() {
+                              _isDisabled = true;
+                            });
+                          } else {
+                            setState(() {
+                              _isSelected = result;
+                            });
+                          }
+                          //@TODO: Settings Tab will need a controller, too much back-end logic for a Stateful Widget
+                        },
+                  title: _isDisabled
+                      ? Text('Unsupported device')
+                      : Text('Use Bluetooth Microphone'),
                   secondary: const Icon(Icons.bluetooth_audio_outlined),
                 ),
                 SwitchListTile(
@@ -121,9 +125,7 @@ class _SettingsTabWithState extends State<SettingsTab>{
                 style: ElevatedButton.styleFrom(
                   primary: UiConstants.redAccent,
                 ),
-                onPressed: () => {
-                  controller.logOut()
-                },
+                onPressed: () => {controller.logOut()},
                 child: Text(
                   "Log out".toUpperCase(),
                   style: Theme.of(context).textTheme.button,

@@ -12,7 +12,8 @@ class NoteManager : NSObject, AVAudioRecorderDelegate {
     var schedule = Timer();
     let fileManager = FileManager.default
     var filePath2: URL? = URL.init(fileURLWithPath: "FailedToGetURL");
-    
+    var silenceWindowLimit : Float = 2.0
+    var lowPassThreshold : Double = 0.05
     
      func audioBufferToNSData(PCMBuffer: AVAudioPCMBuffer) -> NSData {
          let channelCount = 1  // given PCMBuffer channel count is 1
@@ -37,8 +38,9 @@ class NoteManager : NSObject, AVAudioRecorderDelegate {
         return fileManager.urls(for: .documentDirectory, in: .userDomainMask).first
     }
     
-    override init(){
-        super.init();
+    init(sW: Float, lP: Double){
+        self.silenceWindowLimit = sW;
+        self.lowPassThreshold = lP;
     }
     
     func createWavFile(using rawData: Data) throws -> URL {
@@ -210,7 +212,7 @@ class NoteManager : NSObject, AVAudioRecorderDelegate {
                         else
                         {
                             silenceWindow += 0.1
-                            if silenceWindow > 2 {
+                            if silenceWindow > self.silenceWindowLimit {
                                 silenceWindow = 0.0
                                 print("Silence detected. Stop Recording..");
                                 //Stop Audio recording
