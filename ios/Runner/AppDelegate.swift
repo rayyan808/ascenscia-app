@@ -216,10 +216,12 @@ GeneratedPluginRegistrant.register(with: self)
         switch call.method {
         case "setSilenceWindow":
             let x = call.arguments as! Double;
-            silenceWindowLimit = x;
+            print("Setting Silence Window to: \(x)")
+            silenceWindowLimit = Float(x);
             break;
         case "setLowPass":
             let x = call.arguments as! Double;
+            print("Setting Low Pass Threshold to: \(x)")
             lowPassThreshold = x;
             break;
         case "isInternetAvailable":

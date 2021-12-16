@@ -16,7 +16,7 @@ class HomeController extends GetxController {
   BluetoothService bluetoothService = Get.find();
   PlatformService platformService = Get.put(PlatformService());
   ExpiermentApi expiermentApi = Get.put(ExpiermentApi());
-  late ExperimentCollection finalExperimentCollection; 
+  late ExperimentCollection finalExperimentCollection;
   int selectedIndex = 0;
   LoadingState loadingState = LoadingState.waiting;
   AuthModel currrentUser() => settingsService.currentUser;
@@ -33,46 +33,58 @@ class HomeController extends GetxController {
     this.selectedIndex = index;
     update();
   }
-  void setSilenceWindow(double val){
-    platformService.setSilenceWindow(val * 0.01);
-  }
-  void setLowPass(double val){
-     platformService.setSilenceWindow(val as double);
-  }
-  void getExperiments() async {
-      print("[HOME CONTROLLER] Getting experiments from Experiment API");
 
-  Future<ExperimentCollection> experimentCollection = expiermentApi.getAll();
-  try{
-      experimentCollection.then((collection) => {
-        print("[HOME CONTROLLER] Experiment API created collection: ${experimentCollection}"),
-        finalExperimentCollection = collection,
-        if ((collection.data.length) > 0) {
-          print("[HOME CONTROLLER] Experiment API has formulated ${collection.totalRecords} experiments Loading State: done"),
-          loadingState = LoadingState.done
-        }else{
-        print("[HOME CONTROLLER] Experiment API returned no data object. Loading State: empty"),
-          loadingState = LoadingState.empty
-        }
-      }).then((_) => {
-        update()
-      });
-  } catch (e){
-    print("Error during Experiment Collection retrieval. $e");
-    loadingState = LoadingState.error;
+  void setSilenceWindow(double val) {
+    print("[Flutter] Silence Slider $val");
+    platformService.setSilenceWindow(val);
   }
+
+  void setLowPass(double val) {
+    print("[Flutter] Low Pass $val");
+    platformService.setLowPass(val * 0.01);
+  }
+
+  void getExperiments() async {
+    print("[HOME CONTROLLER] Getting experiments from Experiment API");
+
+    Future<ExperimentCollection> experimentCollection = expiermentApi.getAll();
+    try {
+      experimentCollection
+          .then((collection) => {
+                print(
+                    "[HOME CONTROLLER] Experiment API created collection: ${experimentCollection}"),
+                finalExperimentCollection = collection,
+                if ((collection.data.length) > 0)
+                  {
+                    print(
+                        "[HOME CONTROLLER] Experiment API has formulated ${collection.totalRecords} experiments Loading State: done"),
+                    loadingState = LoadingState.done
+                  }
+                else
+                  {
+                    print(
+                        "[HOME CONTROLLER] Experiment API returned no data object. Loading State: empty"),
+                    loadingState = LoadingState.empty
+                  }
+              })
+          .then((_) => {update()});
+    } catch (e) {
+      print("Error during Experiment Collection retrieval. $e");
+      loadingState = LoadingState.error;
+    }
   }
 
   onExperimentTap(ExperimentModel experimentModel) {
     Get.toNamed(Routes.EXPERIMENT, arguments: experimentModel);
   }
 
-  logOut() async{
+  logOut() async {
     print("logging out..");
     settingsService.setCredentials("empty", "empty");
     settingsService.setAPI("empty");
     settingsService.saveSettings();
-    print("the root url is now gone: ${settingsService.currentSettings.rootURL}");
+    print(
+        "the root url is now gone: ${settingsService.currentSettings.rootURL}");
     await FirebaseAuth.instance.signOut();
     Get.offAndToNamed(Routes.ELEMENTALOGIN);
   }
