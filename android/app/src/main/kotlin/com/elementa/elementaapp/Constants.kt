@@ -8,9 +8,11 @@ import org.json.JSONObject
 lateinit var activityChannel: MethodChannel
 lateinit var bluetoothChannel : MethodChannel
 lateinit var exoPlayerChannel: MethodChannel
+lateinit var platformChannel: MethodChannel
 const val ACTIVITY_CHANNEL = "elementa.api/spokestack"
 const val EXOPLAYER_CHANNEL = "elementa.api/exoplayer"
 const val BLUETOOTH_CHANNEL = "elementa.api/bluetooth"
+const val PLATFORM_CHANNEL = "elementa.api/platform"
 /*============================================================*/
 var experimentJSON : JSONObject? = null
 var attachedToUI : Boolean = true

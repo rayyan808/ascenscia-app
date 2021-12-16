@@ -18,6 +18,10 @@ class ExperimentCollection {
     experiments.forEach((e) => data.add(e));
   }
 
+  List<ExperimentModel> toExperimentList()  {
+    return data;
+  }
+
   ExperimentCollection.fromJson(Map<String, dynamic> json) {
     print("[EXPERIMENT COLLECTION] Experiment Collection is formulating a model from JSON input..");
     print(json.toString());
