@@ -232,9 +232,9 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
 
             } else if (call.method == "startVoiceAssistant") {
                 Log.i(logTag, "[MAIN ACTIVITY] Voice Interaction Lifecycle start invocation")
-                if(isInternetAvailable()) {
+               /// if(isInternetAvailable()) {
                     togglePipeline(true)
-                }
+             //   }
             }
             else if(call.method == "releaseAzure"){
                 releaseAzure()
