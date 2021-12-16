@@ -119,6 +119,8 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks {
         /*================= INITIALIZATION ===============*/
         activityChannel =
             MethodChannel(flutterEngine.dartExecutor.binaryMessenger, ACTIVITY_CHANNEL)
+        platformChannel =
+            MethodChannel(flutterEngine.dartExecutor.binaryMessenger, EXOPLAYER_CHANNEL)
         bluetoothChannel =
             MethodChannel(flutterEngine.dartExecutor.binaryMessenger, BLUETOOTH_CHANNEL)
         exoPlayerChannel =
