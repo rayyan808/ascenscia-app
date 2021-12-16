@@ -3,12 +3,14 @@ import Flutter
 import AVFoundation
 import MicrosoftCognitiveServicesSpeech
 import Firebase ///Not sure if native implementation needed?
-
+import Network
 @UIApplicationMain
 @objc class AppDelegate: FlutterAppDelegate, AVAudioPlayerDelegate {
     /*==============     PLATFORM CONFIGURATIONS     ==================*/
-    private var silenceWindowLimit : Double = 2.0;
+    private var silenceWindowLimit : Float = 2.0;
     private var lowPassThreshold : Double = 2.0;
+    let monitor = NWPathMonitor()
+    private var connectionStatus: Bool = true
     /*================= AZURE SDK ====================*/
     private var synthesizer: SPXSpeechSynthesizer? = nil;
     private var noteRecognizer: SPXSpeechRecognizer? = nil;
@@ -36,6 +38,7 @@ import Firebase ///Not sure if native implementation needed?
     private lazy var notePlayer: AVAudioPlayer? = nil;
     override init() {
         super.init();
+        observeWiFi()
         try! loadElementaAssets()
         print("Loading AudioQueueRecorder")
         //try! loadRecorderResources()
@@ -49,6 +52,17 @@ import Firebase ///Not sure if native implementation needed?
         /*============ OBSERVER INI ===========*/
         NotificationCenter.default.addObserver(self, selector: #selector(observeNoteAudio(_:)), name: .audioPathNotification, object: nil);
         
+    }
+    private func observeWiFi(){
+        monitor.pathUpdateHandler = { pathUpdateHandler in
+            if pathUpdateHandler.status == .satisfied {
+                self.connectionStatus = true
+                platformChannel?.invokeMethod("connectionStatus", arguments: true)
+            } else {
+                self.connectionStatus = false
+                platformChannel?.invokeMethod("connectionStatus", arguments: false)
+            }
+        }
     }
 private func loadElementaAssets() throws -> Void {
     do {
@@ -160,14 +174,13 @@ GeneratedPluginRegistrant.register(with: self)
         switch call.method {
         case "startVAD":
             print("[VAD] Launching Note Manager with Silence Window Limit \(silenceWindowLimit) & Low Pass Threshold \(lowPassThreshold)")
-            noteManager = NoteManager(silenceWindowLimit, lowPassThreshold)
+            noteManager = NoteManager(sW: silenceWindowLimit, lP: lowPassThreshold)
             break;
         case "releaseResources":
             print("Releasing VAD, NoteManager & stopping Wakeword, Intent, Synthesizer..")
-            wakewordRecognizer?.stopRecognitionAsync({})
-            intentRecognizer?.stopContinuousRecognition()
+            try! intentRecognizer?.stopContinuousRecognition()
             noteManager = nil
-            synthesizer?.stopSpeaking()
+            try! synthesizer?.stopSpeaking()
             break;
         case "startVoiceAssistant":
             togglePipeline(true);
@@ -181,7 +194,7 @@ GeneratedPluginRegistrant.register(with: self)
             if(listeningForWakeword == true){
                print("Stopping wakeword...");
                listeningForWakeword = false;
-                wakewordRecognizer?.stopRecognitionAsync({})
+               try! wakewordRecognizer?.stopRecognitionAsync({(bool: Bool,err: Error?) -> Void in print(err?.localizedDescription)})
                speakText(inputText: "How can I help?")
             } else {
                 
@@ -202,12 +215,16 @@ GeneratedPluginRegistrant.register(with: self)
     func platformHandler(call: FlutterMethodCall, result: @escaping FlutterResult) {
         switch call.method {
         case "setSilenceWindow":
-            let x = call.arguments as! Double;
+            let x = call.arguments as! Float;
             silenceWindowLimit = x;
             break;
         case "setLowPass":
             let x = call.arguments as! Double;
             lowPassThreshold = x;
+            break;
+        case "isInternetAvailable":
+            result(connectionStatus)
+        default:
             break;
         }
     }
