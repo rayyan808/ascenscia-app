@@ -6,7 +6,9 @@ import Firebase ///Not sure if native implementation needed?
 
 @UIApplicationMain
 @objc class AppDelegate: FlutterAppDelegate, AVAudioPlayerDelegate {
-    /*==============     APPLE     ==================*/
+    /*==============     PLATFORM CONFIGURATIONS     ==================*/
+    private var silenceWindowLimit : Double = 2.0;
+    private var lowPassThreshold : Double = 2.0;
     /*================= AZURE SDK ====================*/
     private var synthesizer: SPXSpeechSynthesizer? = nil;
     private var noteRecognizer: SPXSpeechRecognizer? = nil;
@@ -26,7 +28,7 @@ import Firebase ///Not sure if native implementation needed?
     private var errorMessages = ["Sorry I didn't get that", "You can't make a step note until you start the protocol.","I can't recognize this number.","I can't find a step with this number","This experiment doesn't have a protocol","There are no steps before this one.","There are no steps after this one.",
                                  "Sorry I didn't get that", "You did not start the protocol yet."];
     private var positivePhrases = ["How can I help?","What is your note?","What is your step note?"];
-    private var negativePhrases = ["Sorry I didn't get that","Your note was added"];
+    private var negativePhrases = ["Sorry I didn't get that","Your note was added", "Your timer has finished"];
     private var lastSpoken = "";
     /*=============== EARCON SOUNDS   ======================*/
     private lazy var positiveBeep: AVAudioPlayer? = nil;
@@ -35,7 +37,6 @@ import Firebase ///Not sure if native implementation needed?
     override init() {
         super.init();
         try! loadElementaAssets()
-          noteManager = NoteManager();
         print("Loading AudioQueueRecorder")
         //try! loadRecorderResources()
         try! loadAzureResources()
@@ -135,6 +136,9 @@ private func loadElementaAssets() throws -> Void {
     activityChannel = FlutterMethodChannel(name: "elementa.api/spokestack",
                                            binaryMessenger: controller.binaryMessenger);
     activityChannel?.setMethodCallHandler(activityHandler)
+    platformChannel = FlutterMethodChannel(name: "elementa.api/platform",
+                                           binaryMessenger: controller.binaryMessenger);
+    platformChannel?.setMethodCallHandler(platformHandler)
     playbackChannel = FlutterMethodChannel(name: "elementa.api/exoplayer",
                                            binaryMessenger: controller.binaryMessenger);
     playbackChannel?.setMethodCallHandler(playbackChannelHandler)
@@ -154,19 +158,34 @@ GeneratedPluginRegistrant.register(with: self)
     /*============================== ACTIVITY CHANNEL API ==========================*/
     func activityHandler(call: FlutterMethodCall, result: @escaping FlutterResult) {
         switch call.method {
+        case "startVAD":
+            print("[VAD] Launching Note Manager with Silence Window Limit \(silenceWindowLimit) & Low Pass Threshold \(lowPassThreshold)")
+            noteManager = NoteManager(silenceWindowLimit, lowPassThreshold)
+            break;
+        case "releaseResources":
+            print("Releasing VAD, NoteManager & stopping Wakeword, Intent, Synthesizer..")
+            wakewordRecognizer?.stopRecognitionAsync({})
+            intentRecognizer?.stopContinuousRecognition()
+            noteManager = nil
+            synthesizer?.stopSpeaking()
+            break;
         case "startVoiceAssistant":
             togglePipeline(true);
             break;
         case "stopVoiceAssistant":
-            print("Stop voice assistant  called..")
+            print("Stop voice assistant called..")
             togglePipeline(false);
             break;
         case "overrideWakeword":
             print("Manually overriding wakeword..");
             if(listeningForWakeword == true){
-               print("Wakeword Activated.");
+               print("Stopping wakeword...");
                listeningForWakeword = false;
-               speakText(inputText: "How can I help?");
+                wakewordRecognizer?.stopRecognitionAsync({})
+               speakText(inputText: "How can I help?")
+            } else {
+                
+                speakText(inputText: "How can I help?")
             }
             break;
         case "TTS":
@@ -180,6 +199,19 @@ GeneratedPluginRegistrant.register(with: self)
         }
         
     }
+    func platformHandler(call: FlutterMethodCall, result: @escaping FlutterResult) {
+        switch call.method {
+        case "setSilenceWindow":
+            let x = call.arguments as! Double;
+            silenceWindowLimit = x;
+            break;
+        case "setLowPass":
+            let x = call.arguments as! Double;
+            lowPassThreshold = x;
+            break;
+        }
+    }
+    
     /*========================= PLAYBACK CHANNEL API =========================*/
     func playbackChannelHandler(call: FlutterMethodCall, result: @escaping FlutterResult) {
         switch call.method {
@@ -212,7 +244,7 @@ GeneratedPluginRegistrant.register(with: self)
         case SPXResultReason.recognizedKeyword:
             if(listeningForWakeword == true){
                print("Wakeword Activated.");
-               listeningForWakeword = false;
+                listeningForWakeword = false;
                speakText(inputText: "How can I help?");
             }
             break;
@@ -399,10 +431,15 @@ GeneratedPluginRegistrant.register(with: self)
         if let json = (try? JSONSerialization.jsonObject(with: Data(x!.utf8), options: JSONSerialization.ReadingOptions.mutableContainers)) as? [String:Any] {
             if let entities = json["entities"] as? [[String:Any]] {
                 print(entities);
-                let res = entities[0]
-                if let val = res["value"] as? String {
-                    print(val);
-                    return Int(val)
+                if let res = entities[0]["resolution"] as? [String:Any] {
+                    if let val = res["value"] as? String {
+                        print(val);
+                        return Int(val)
+                    }
+                    if let val = res["value"] as? Int {
+                        print(val)
+                        return val
+                    }
                 }
             }
         }
@@ -434,13 +471,9 @@ GeneratedPluginRegistrant.register(with: self)
                         "I hope you have a wonderful experiment!");
             break;
         case "setTimer":
-            DispatchQueue.main.async {
-                activityChannel?.invokeMethod("setTimer", arguments: result.properties?.getPropertyBy(SPXPropertyId.languageUnderstandingServiceResponseJsonResult), result: {(result:Any?) -> () in
-                if let x = result as? String{
-                    self.makingNote = true;
-                    self.speakText(inputText: x);
-                }
-                    });
+            let res = extractIntentValue(result:result)
+            let timer = Timer.scheduledTimer(withTimeInterval: Double(60*res!), repeats: false) { timer in
+                self.speakText(inputText: "Your timer has finished")
             }
             break;
         /* ============= INTENT: MAKE A (STEP) NOTE ==================*/
