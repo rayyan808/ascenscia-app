@@ -21,6 +21,7 @@ import 'package:elementa/app/modules/experiment/views/components/confirm_go_back
 import 'package:elementa/app/routes/app_pages.dart';
 import 'package:get/get.dart';
 import 'package:elementa/app/services/network_service.dart';
+import 'package:googleapis/keep/v1.dart';
 import 'package:googleapis/versionhistory/v1.dart';
 
 class ExperimentController extends GetxController {
@@ -156,6 +157,23 @@ class ExperimentController extends GetxController {
         print(
             "[EXPERIMENT CONTROLLER] UI Update for Selected Step:- $selectedStep");
         update();
+        break;
+      case "makeNoteWithAudioPath":
+        currentNote.audioFile = methodCall.arguments as String;
+        currentNote.description = "";
+        currentNote.isStepNote = wasStepNote;
+        currentNote.stepNumber = selectedStep;
+        currentNote.transcriptState = NoteModelTranscriptState.waiting;
+        notesService.addNote(currentNote);
+        resetNote();
+        break;
+      case "updateTranscript":
+        var x = methodCall.arguments[0] as String;
+        var path = methodCall.arguments[0] as String;
+        print("Updating transcript of $path with $x");
+        NoteModel y = notesService.notes.firstWhere((element) => element.audioFile == path);
+        y.transcriptState = NoteModelTranscriptState.done;
+        print(y.toJson());
         break;
       case "updateState":
         print("FLUTTER RECIEVED JSON: ${methodCall.arguments}");
