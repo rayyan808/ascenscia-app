@@ -130,7 +130,7 @@ class NoteManager : NSObject, AVAudioRecorderDelegate {
         let filePath3 = URL(fileURLWithPath: absolutePath!.absoluteString);
         let group = DispatchGroup();
         group.enter();
-        DispatchQueue.global(qos: .background).sync { //change to sync?
+        DispatchQueue.global(qos: .background).async { //@TODO: Changed from sync
             debugPrint("[Thread: " + Thread.current.debugDescription + "Writing Raw Data to: \(filePath3.path)")
             try! data.write(to: filePath3, options: .atomicWrite);
             if(self.fileManager.fileExists(atPath: filePath3.path)) {
