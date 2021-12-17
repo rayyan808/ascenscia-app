@@ -16,6 +16,7 @@ class ElementaLoginView extends StatefulWidget {
 class _ElementaLoginViewWithState extends State<ElementaLoginView> {
   ElementaLoginController controller = Get.find();
   bool _valueCheck = false;
+  bool _loadingState = false;
 
   @override
   Widget build(BuildContext context) {
@@ -24,14 +25,6 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
       child: Scaffold(
           extendBodyBehindAppBar: true,
           resizeToAvoidBottomInset: false,
-          appBar: MainAppBAar(
-            title: Text(
-              'Login',
-              style: Theme.of(context).textTheme.headline1,
-            ),
-            leading: Text("leading?"),
-            actions: [],
-          ),
           body: Container(
             padding: EdgeInsets.all(20),
             width: double.infinity,
@@ -41,6 +34,13 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
             child: SafeArea(
               child: Column(
                 children: [
+                  SizedBox(
+                    height: 20,
+                  ),
+                  Text(
+                    'Log in',
+                    style: Theme.of(context).textTheme.headline1,
+                  ),
                   Expanded(
                       child: Column(
                     crossAxisAlignment: CrossAxisAlignment.center,
@@ -102,17 +102,32 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                     ],
                   )),
                   SizedBox(
-                    width: double.infinity,
+                    height: 45,
+                    width: MediaQuery.of(context).size.width * 0.7,
                     child: ElevatedButton(
-                      onPressed: () {
-                        controller.login();
+                      style: ElevatedButton.styleFrom(shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12))),
+                      onPressed: () async {
+                        if (_loadingState) return;
+                        setState(() {
+                            _loadingState = true;
+                        });
+                        await controller.login();
+                        if(controller.spinnerStop = true) {
+                          setState(() {
+                            _loadingState = false;
+                          });
+                        }
                       },
-                      child: Text(
+                      child: _loadingState ? CircularProgressIndicator(color: Colors.white) : Text(
                         "Login".toUpperCase(),
                         style: Theme.of(Get.context!).textTheme.button,
                       ),
                     ),
-                  )
+                  ),
+                  SizedBox(
+                    height: 20,
+                  ),
                 ],
               ),
             ),
