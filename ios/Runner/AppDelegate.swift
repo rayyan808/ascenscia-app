@@ -53,6 +53,7 @@ import Network
         /*============ OBSERVER INI ===========*/
         NotificationCenter.default.addObserver(self, selector: #selector(observeNoteAudio(_:)), name: .audioPathNotification, object: nil);
         NotificationCenter.default.addObserver(self, selector: #selector(observeNoteRecorded(_:)), name: .audioRecordedNotification, object: nil);
+        NotificationCenter.default.addObserver(self, selector: #selector(observeNoteTranscribe(_:)), name: .audioRecordedNotification, object: nil);
     }
     private func observeWiFi(){
         monitor.pathUpdateHandler = { pathUpdateHandler in
@@ -229,6 +230,12 @@ GeneratedPluginRegistrant.register(with: self)
             break;
         case "isInternetAvailable":
             result(connectionStatus)
+        case "transcribeNote":
+            let str = call.arguments as! String
+            print("Transcribing Note @ \(str)")
+            let audioPath = URL(fileURLWithPath: str)
+            transcribeNote(audioPath: audioPath)
+            break;
         default:
             break;
         }
@@ -334,14 +341,35 @@ GeneratedPluginRegistrant.register(with: self)
         do {
             print("Transcribing Note Audio File..");
             noteRecognizer = try SPXSpeechRecognizer(speechConfiguration: speechConfig!, audioConfiguration: audioConfig);
-            /*
-             Note:  recognizeOnceAsync() returns after detecting silence OR 15 seconds of playback. Maximum note value on iOS is therefore 15 seconds. startContinuousRecognition() may be implemented
-             to increase the capacity..*/
-            //_ = try noteRecognizer?.recognizeOnceAsync(handleNoteASRResult)
             currentNoteTranscriptConcat = ""; //reset note concat string
             noteRecognizer?.addRecognizedEventHandler(handleRecognized)
             noteRecognizer?.addSpeechEndDetectedEventHandler(handleSpeechEnd)
             noteRecognizer?.addSpeechStartDetectedEventHandler(handleSpeechStart)
+            DispatchQueue.global(qos: .background).async {
+                _ = try! self.noteRecognizer?.startContinuousRecognition()
+            }
+        }
+        catch
+        {
+            print("[AzureManager:getText] Runtime Error: " + error.localizedDescription);
+        }
+    }
+    var transcribeNote: String = ""
+    private func transcribeNote(audioPath: URL) -> Void {
+        guard let audioConfig = SPXAudioConfiguration(wavFileInput: audioPath.path) else { print("Error during getText audioConfig ini"); return "Error during getText audioConfig ini"};
+        do {
+            print("Transcribing Note Audio File..");
+            noteRecognizer = try SPXSpeechRecognizer(speechConfiguration: speechConfig!, audioConfiguration: audioConfig);
+            transcribeNote = "" //reset note concat string
+            noteRecognizer?.addRecognizedEventHandler({(_,eventArgs) -> () in
+                transcribeNote += eventArgs.result.text!
+            })
+            noteRecognizer?.addSpeechEndDetectedEventHandler({(_,eventArgs) -> () in
+                print("Speech end detected. Total String accumulated: \(transcribeNote)")
+                DispatchQueue.main.async {
+                    activityChannel?.invokeMethod("updateTranscript", arguments: self.transcribeNote);
+                }
+            })
           //  DispatchQueue.global(qos: .background).async {
                 _ = try noteRecognizer?.startContinuousRecognition()
           //  }
@@ -357,6 +385,7 @@ GeneratedPluginRegistrant.register(with: self)
     }
     private func handleSpeechEnd(recognizer: SPXRecognizer, eventArgs: SPXRecognitionEventArgs){
         print("Speech end detected. Total String accumulated: \(currentNoteTranscriptConcat)")
+
        // try! noteRecognizer?.stopContinuousRecognition()
         DispatchQueue.main.async {
             activityChannel?.invokeMethod("getNoteText", arguments: self.currentNoteTranscriptConcat);
@@ -498,8 +527,7 @@ GeneratedPluginRegistrant.register(with: self)
             break;
         case "setTimer":
             let res = extractIntentValue(result:result)
-            var test = String(res)
-            speakText("Setting a time for \(test) minutes")
+            speakText(inputText: "Setting a time for \(res) minutes")
             let timer = Timer.scheduledTimer(withTimeInterval: Double(60*res!), repeats: false) { timer in
                 
                 self.speakText(inputText: "Your timer has finished")
@@ -593,6 +621,17 @@ GeneratedPluginRegistrant.register(with: self)
         }
     }
     /*===================== OBSERVER PATTERNS ===========================*/
+    /* Recieve notifications when the audio path has been assigned. */
+    @objc
+    private func observeNoteTranscribe(_ notification: Notification) -> Void {
+        guard let userInfo = notification.userInfo else {return}
+        if let transcribe = userInfo["transcribe"] as? String {
+            print("Processing your Note..");
+            DispatchQueue.main.async {
+                activityChannel?.invokeMethod("getNoteTranscript", arguments: transcribe);
+            }
+        }
+    }
     /* Recieve notifications when the audio path has been assigned. */
     @objc
     private func observeNoteRecorded(_ notification: Notification) -> Void {
