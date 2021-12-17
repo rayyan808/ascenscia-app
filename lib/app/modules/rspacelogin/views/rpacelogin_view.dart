@@ -58,13 +58,16 @@ class _RSpaceLoginViewWithState extends State<RSpaceLoginView> {
                               height: 150,
                               width: 150,
                               child:
-                              CachedNetworkImage(
-                                url:
-                                "https://store-images.s-microsoft.com/image/apps.27424.9f613b82-c06d-4945-b485-c937d1143fe1.06557e50-7d0d-41e9-a5b7-a9cd600985a2.20461b29-72e5-4386-a343-bc325e561076.png",
-                                fit: BoxFit.contain,
-                                height: double.infinity,
-                                width: double.infinity, timeout: Duration(seconds: 5), errorWidget: ErrorWidget("Error loading pic"),
-                              ),
+                                  Container(
+                                    padding: EdgeInsets.all(5),
+                                    child: CachedNetworkImage(
+                                      url:
+                                      "https://store-images.s-microsoft.com/image/apps.27424.9f613b82-c06d-4945-b485-c937d1143fe1.06557e50-7d0d-41e9-a5b7-a9cd600985a2.20461b29-72e5-4386-a343-bc325e561076.png",
+                                      fit: BoxFit.contain,
+                                      height: double.infinity,
+                                      width: double.infinity, timeout: Duration(seconds: 5), errorWidget: ErrorWidget("Error loading pic"),
+                                    ),
+                                  )
                               ),
                           SizedBox(
                             height: 20,
@@ -83,8 +86,11 @@ class _RSpaceLoginViewWithState extends State<RSpaceLoginView> {
                         ],
                       )),
                   SizedBox(
-                    width: double.infinity,
+                    height: 45,
+                    width: MediaQuery.of(context).size.width * 0.7,
                     child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12))),
                       onPressed: () {
                         controller.login();
                       },
@@ -93,7 +99,10 @@ class _RSpaceLoginViewWithState extends State<RSpaceLoginView> {
                         style: Theme.of(Get.context!).textTheme.button,
                       ),
                     ),
-                  )
+                  ),
+                  SizedBox(
+                    height: 20,
+                  ),
                 ],
               ),
             ),

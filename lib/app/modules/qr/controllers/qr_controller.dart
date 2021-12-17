@@ -34,6 +34,7 @@ class QRLoginController extends GetxController {
     update();
   }
 
+
   void login() async {
     try {
       var auth = await authApi.login(username, password);

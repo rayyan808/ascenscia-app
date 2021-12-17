@@ -12,6 +12,7 @@ class ElementaLoginController extends GetxController {
   String username = "";
   String password = "";
   bool checkBox = false;
+  bool spinnerStop = false;
 
   @override
   void onInit(){
@@ -46,11 +47,13 @@ class ElementaLoginController extends GetxController {
               settingsService.currentSettings.elementaUsername = username;
               settingsService.saveSettings();
               print("Checkbox was checked, saving settings");
+              spinnerStop = true;
               notifyClient('Success', 'You are logged in.', Colors.green);
               Get.offAndToNamed(Routes.ELN);
             }
             else{
               notifyClient('Success', 'You are logged in.', Colors.green);
+              spinnerStop = true;
               Get.offAndToNamed(Routes.ELN);
             }
           }
@@ -59,14 +62,17 @@ class ElementaLoginController extends GetxController {
         if (e.code == 'user-not-found') {
           notifyClient(
               'Error', 'No user found for that email.', Colors.redAccent);
+          spinnerStop = true;
         } else if (e.code == 'wrong-password') {
           notifyClient('Error', 'Wrong password provided for that user.',
               Colors.redAccent);
+          spinnerStop = true;
         }
       }
     } else {
       settingsService.makeAdmin();
       notifyClient('Success', 'Hey big daddy.', Colors.green);
+      spinnerStop = true;
       Get.offAndToNamed(Routes.ELN);
     }
   }

@@ -498,6 +498,8 @@ GeneratedPluginRegistrant.register(with: self)
             break;
         case "setTimer":
             let res = extractIntentValue(result:result)
+            var test = String(res)
+            speakText("Setting a time for \(test) minutes")
             let timer = Timer.scheduledTimer(withTimeInterval: Double(60*res!), repeats: false) { timer in
                 
                 self.speakText(inputText: "Your timer has finished")

@@ -314,6 +314,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
         intentRecognizer!!.addIntent(intentModel, "repeat", "repeat")
         intentRecognizer!!.addIntent(intentModel, "setTimer", "setTimer")
         intentRecognizer!!.addIntent(intentModel, "help", "help")
+        intentRecognizer!!.addIntent(intentModel, "secretSalsa", "secretSalsa")
     }
     private fun notificationToDisplayServiceInfor(): Notification {
         createNotificationChannel()
@@ -645,9 +646,13 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
         Log.i(logTag, "Intent Recognition received: ${e.result.intentId}")
         print(jsonResult)
         //runOnUiThread(java.lang.Runnable {
-            if(result.intentId!! == "test"){
+            if(result.intentId!!  == "secretSalsa"){
+                Log.i(logTag,"[INTENT] Easter egg")
+                speakText("Everybody say way hoe. way hoe")
+            }
+            else if(result.intentId!!  == "test"){
                 Log.i(logTag,"[INTENT] Test")
-                speakText("This is a test, it is supposed to be relatively long to catch any buffer overflows or limits in transcription. The speech service should be able to interact with the phone on sleep as we have acquired a wake lock. This should be enough for now I guess, I'm not sure how long that ladies speech was. I think it was almost as long as I've been talking by now. So I'll stop talking. I love dicks.")
+                speakText("This is a test, it is supposed to be relatively long to catch any buffer overflows or limits in transcription. The speech service should be able to interact with the phone on sleep as we have acquired a wake lock. This should be enough for now I guess, I'm not sure how long that ladies speech was. I think it was almost as long as I've been talking by now. So I'll stop talking.")
             } else if (result.intentId!! == "makeANote") {
                 Log.i(logTag,"[INTENT] Make a Note")
                 noteState.makingNote.postValue(true)
