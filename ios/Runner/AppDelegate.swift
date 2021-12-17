@@ -650,7 +650,7 @@ GeneratedPluginRegistrant.register(with: self)
         if let audioPath = userInfo["audioPath"] as? URL {
             makingNote = false; ///We can continue the system and async wait for the transcript text to come and checkProcess calls finishNote to finalize TODO: Add Confidence Interval to the checkProcess
             print("Sending Audio to Flutter..");
-            DispathcQueue.main.async {
+            DispatchQueue.main.async {
                 activityChannel?.invokeMethod("makeNoteWithAudioPath", arguments: audioPath.absoluteString);
             }
            /* //Notify Flutter of the new URL
