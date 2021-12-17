@@ -367,7 +367,7 @@ GeneratedPluginRegistrant.register(with: self)
             noteRecognizer?.addSpeechEndDetectedEventHandler({(_,eventArgs) -> () in
                 print("Speech end detected. Total String accumulated: \(transcribeNote)")
                 DispatchQueue.main.async {
-                    activityChannel?.invokeMethod("updateTranscript", arguments: self.transcribeNote);
+                    activityChannel?.invokeMethod("updateTranscript", arguments: self.transcribeNote, audioPath.absoluteString);
                 }
             })
           //  DispatchQueue.global(qos: .background).async {
@@ -650,13 +650,16 @@ GeneratedPluginRegistrant.register(with: self)
         if let audioPath = userInfo["audioPath"] as? URL {
             makingNote = false; ///We can continue the system and async wait for the transcript text to come and checkProcess calls finishNote to finalize TODO: Add Confidence Interval to the checkProcess
             print("Sending Audio to Flutter..");
-            //Notify Flutter of the new URL
+            DispathcQueue.main.async {
+                activityChannel?.invokeMethod("makeNoteWithAudioPath", arguments: audioPath.absoluteString);
+            }
+           /* //Notify Flutter of the new URL
             DispatchQueue.main.async {
                 activityChannel?.invokeMethod("getNoteAudioPath", arguments: audioPath.absoluteString);
                 self.process += 1;
                 self.checkProcess();
             }
-            getTextFromWav(audioPath: audioPath);
+            getTextFromWav(audioPath: audioPath);*/
         }
     }
     
