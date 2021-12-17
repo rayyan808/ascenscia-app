@@ -1,8 +1,10 @@
 import 'package:elementa/app/app_enum.dart';
 import 'package:elementa/app/data/models/note_model.dart';
+import 'package:elementa/app/modules/experiment/controllers/experiment_controller.dart';
 import 'package:elementa/app/ui_constants.dart';
 import 'package:elementa/app/utilities/hex_color.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 class NoteCard extends StatelessWidget {
   final NoteModel note;
@@ -83,20 +85,46 @@ class NoteCard extends StatelessWidget {
   }
 
   Widget _getBody(BuildContext context) {
+    ExperimentController controller = Get.find<ExperimentController>();
+    if (note.transcriptState == NoteModelTranscriptState.waiting) {
+      return SizedBox(
+          width: double.infinity,
+          child: ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              primary: UiConstants.primaryColor,
+            ),
+            onPressed: () {
+              print("DOWNLOAD THIS BITCH");
+              controller.getNoteTranscript(note);
+            },
+            child: (note.transcriptState == NoteModelTranscriptState.loading) ? LinearProgressIndicator(color: Colors.white)
+                : Text(
+              "get transcription".toUpperCase(),
+              style: Theme
+                  .of(context)
+                  .textTheme
+                  .button,
+            ),
+          ));
+    }
       return IntrinsicHeight(
         child: Stack(
           children: [
             Text(
               note.description,
               style:
-                  Theme.of(context).textTheme.headline1!.copyWith(fontSize: 16),
+              Theme
+                  .of(context)
+                  .textTheme
+                  .headline1!
+                  .copyWith(fontSize: 16),
             ),
             _getOverLay()
           ],
         ),
       );
+    }
 
-  }
 
   _getOverLay() {
     if (note.serverState == NoteModelServerState.sent)
