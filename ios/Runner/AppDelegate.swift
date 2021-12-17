@@ -192,6 +192,12 @@ GeneratedPluginRegistrant.register(with: self)
             print("Stop voice assistant called..")
             togglePipeline(false);
             break;
+        case "transcribeNote":
+            let str = call.arguments as! String
+            print("Transcribing Note @ \(str)")
+            let audioPath = URL(fileURLWithPath: str)
+            transcribeNote(audioPath: audioPath)
+            break;
         case "overrideWakeword":
             print("Manually overriding wakeword..");
             if(listeningForWakeword == true){
@@ -230,12 +236,6 @@ GeneratedPluginRegistrant.register(with: self)
             break;
         case "isInternetAvailable":
             result(connectionStatus)
-        case "transcribeNote":
-            let str = call.arguments as! String
-            print("Transcribing Note @ \(str)")
-            let audioPath = URL(fileURLWithPath: str)
-            transcribeNote(audioPath: audioPath)
-            break;
         default:
             break;
         }
@@ -356,18 +356,18 @@ GeneratedPluginRegistrant.register(with: self)
     }
     var transcribeNote: String = ""
     private func transcribeNote(audioPath: URL) -> Void {
-        guard let audioConfig = SPXAudioConfiguration(wavFileInput: audioPath.path) else { print("Error during getText audioConfig ini"); return "Error during getText audioConfig ini"};
+        guard let audioConfig = SPXAudioConfiguration(wavFileInput: audioPath.path) else { print("Error during getText audioConfig ini"); return};
         do {
             print("Transcribing Note Audio File..");
             noteRecognizer = try SPXSpeechRecognizer(speechConfiguration: speechConfig!, audioConfiguration: audioConfig);
             transcribeNote = "" //reset note concat string
             noteRecognizer?.addRecognizedEventHandler({(_,eventArgs) -> () in
-                transcribeNote += eventArgs.result.text!
+                self.transcribeNote += eventArgs.result.text!
             })
             noteRecognizer?.addSpeechEndDetectedEventHandler({(_,eventArgs) -> () in
-                print("Speech end detected. Total String accumulated: \(transcribeNote)")
+                print("Speech end detected. Total String accumulated: \(self.transcribeNote)")
                 DispatchQueue.main.async {
-                    activityChannel?.invokeMethod("updateTranscript", arguments: self.transcribeNote, audioPath.absoluteString);
+                    activityChannel?.invokeMethod("updateTranscript", arguments: [self.transcribeNote,audioPath.absoluteString]);
                 }
             })
           //  DispatchQueue.global(qos: .background).async {
