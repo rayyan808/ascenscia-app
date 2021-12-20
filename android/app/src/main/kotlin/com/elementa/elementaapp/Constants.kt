@@ -26,7 +26,7 @@ data class ExperimentObject (
     var pendingNoteCount : Int = 0
 )
 data class NoteObject(
-    var description : String = "initial",
+    var description : String = "",
     var isStepNote : Boolean = false,
     var stepNumber: Int = -1,
     var id : Int = -1,
