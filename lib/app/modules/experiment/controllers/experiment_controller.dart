@@ -160,13 +160,17 @@ class ExperimentController extends GetxController {
         break;
       case "makeNoteWithAudioPath":
         currentNote.audioFile = methodCall.arguments["audioFile"] as String;
+        if(io.Platform.isAndroid) {
+          //If user has an android device, the values are passed from the backend state object
         bool? isStepVal = methodCall.arguments["isStepNote"];
         if(isStepVal != null && isStepVal == true){
-          print("Native passed step note value as $isStepVal");
+          print("Android passed step note value as $isStepVal");
           wasStepNote = isStepVal;
           currentNote.stepNumber = methodCall.arguments["stepNumber"];
         }
-       print("Making a untranscribed note with audioPath: ${currentNote.audioFile}");
+        }
+        print("Making a untranscribed note with audioPath: ${currentNote.audioFile}");
+        currentNote.stepNumber = selectedStep;
         currentNote.description = "";
         currentNote.isStepNote = wasStepNote;
         print("STEP NOTE: ${currentNote.isStepNote}");

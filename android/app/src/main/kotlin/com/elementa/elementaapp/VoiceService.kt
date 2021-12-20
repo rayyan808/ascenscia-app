@@ -492,25 +492,33 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
             }
         }
     }
-    var currentNoteTranscriptConcat : String = ""
-    private fun handleSpeechStart(eventArgs: RecognitionEventArgs){
-        Log.i(logTag, "[Voice Service] Speech started. ")
-    }
-    private fun handleRecognized(eventArgs: SpeechRecognitionEventArgs){
-        currentNoteTranscriptConcat += eventArgs.result.text
-        Log.i(logTag, "[Voice Service] [NOTE TRANSCRIPT] Detected: ${eventArgs.result.text}")
 
-    }
     /*============================== WAV-TO-TEXT ============================*/
     /* Azure ASR Function */
     private fun getTextFromWav(audioPath: String) {
+        var currentNoteTranscriptConcat : String = ""
         val audioConfig: AudioConfig = AudioConfig.fromWavFileInput(audioPath)
         try {
             Log.i(logTag,"Transcribing Note Audio File @ $audioPath..")
             noteRecognizer = SpeechRecognizer(speechConfig!!, audioConfig)
-            noteRecognizer!!.recognized.addEventListener { _, e ->  handleRecognized(e)}
-            noteRecognizer!!.speechEndDetected.addEventListener { _, e ->  handleNoteASRResult(e) }
-            noteRecognizer!!.speechStartDetected.addEventListener { _, e ->  handleSpeechStart(e) }
+            noteRecognizer!!.recognized.addEventListener { _, e ->
+                currentNoteTranscriptConcat += e.result.text
+                Log.i(logTag, "[Voice Service] [NOTE TRANSCRIPT] Detected: ${e.result.text}")
+            }
+            noteRecognizer!!.speechEndDetected.addEventListener { _, _ ->
+                Log.i(logTag, "Speech end has been detected. Total concat: $currentNoteTranscriptConcat")
+                Log.i(logTag, "[NOTE OBJECT] Appending new transcript to description..")
+                currentNote.description = currentNoteTranscriptConcat
+                currentNoteTranscriptConcat = ""
+                Log.i(logTag, "[NOTE OBJECT] Calling Update Transcript...")
+                val arguments: HashMap<String, Any> = HashMap()
+                arguments["description"] = currentNoteTranscriptConcat
+                arguments["audioFile"] = audioPath
+                runOnUiThread {
+                    activityChannel.invokeMethod("updateTranscript", arguments)
+                }
+             }
+            noteRecognizer!!.speechStartDetected.addEventListener { _, _ ->  Log.i(logTag, "[Voice Service] Speech started. ") }
             noteRecognizer!!.startContinuousRecognitionAsync()
            /* assert(task != null)
             val noteText = task.get()
@@ -538,20 +546,11 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
     /* Callback function from WAV Azure ASR
      * Notifies all observers of Note Transcript Completion.*/
     private fun handleNoteASRResult(e: RecognitionEventArgs) {
-            Log.i(logTag, "Speech end has been detected. Total concat: $currentNoteTranscriptConcat")
+
             //let obj = result.text?.propertyListFromStringsFileFormat()
             //Log.i(logTag,"Debug for confidence: \n")
             //Log.i(logTag,String(data: try! JSONSerialization.data(withJSONObject: obj, options: .prettyPrinted), encoding: .utf8 )!)
-            Log.i(logTag, "[NOTE OBJECT] Appending new transcript to description..")
-            currentNote.description = currentNoteTranscriptConcat
-            currentNoteTranscriptConcat = ""
-            Log.i(logTag, "[NOTE OBJECT] Calling Update Transcript...")
-            val arguments: HashMap<String, Any> = HashMap()
-            arguments["description"] = currentNote.description
-            arguments["audioFile"] = currentNote.audioFile
-            runOnUiThread {
-                activityChannel.invokeMethod("updateTranscript", arguments)
-            }
+
     }
 
 
