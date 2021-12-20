@@ -69,7 +69,7 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                       TextFormField(
                         initialValue: controller.username,
                           textInputAction: TextInputAction.next,
-                        decoration: InputDecoration(hintText: "Name"),
+                        decoration: InputDecoration(hintText: "Username"),
                         onChanged: (value) {
                           controller.username = value;
                         },
@@ -88,7 +88,7 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                       ),
                       CheckboxListTile(
                         title: const Text(
-                            'Remember username',
+                            'Remember credentials',
                         textScaleFactor: 0.9,
                         textAlign: TextAlign.right),
                         value: _valueCheck,
