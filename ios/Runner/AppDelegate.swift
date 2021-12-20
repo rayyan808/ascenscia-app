@@ -30,8 +30,8 @@ import Network
     private var errorMessages = ["Sorry I didn't get that", "You can't make a step note until you start the protocol.","I can't recognize this number.","I can't find a step with this number","This experiment doesn't have a protocol","There are no steps before this one.","There are no steps after this one.",
                                  "Sorry I didn't get that", "You did not start the protocol yet."];
     private var positivePhrases = ["How can I help?","What is your note?","What is your step note?"];
-    private var negativePhrases = ["Sorry I didn't get that","Your note was added"];
-    private var nuetralPhrases = ["Processing your Note", "Your timer has finished"]
+    private var negativePhrases = ["Sorry I didn't get that","Processing your Note"];
+    private var nuetralPhrases = ["Your note was added", "Your timer has finished"]
     private var lastSpoken = "";
     /*=============== EARCON SOUNDS   ======================*/
     private lazy var positiveBeep: AVAudioPlayer? = nil;
@@ -121,6 +121,7 @@ private func loadElementaAssets() throws -> Void {
         }
     }
     private var healthyCancel = true
+    private var listeningForIntent = false
     private func releaseAzure() throws -> Void {
         if(listeningForWakeword == true){
             listeningForWakeword = false;
@@ -135,6 +136,10 @@ private func loadElementaAssets() throws -> Void {
                         print("Stopped listening to WakeWord Recognizer.");
                     }
                 });
+                if(listeningForIntent){
+                    try! intentRecognizer?.stopContinuousRecognition()
+                    listeningForIntent = false
+                }
             } catch let error {
                 throw RuntimeError("Error during release of Azure resources..: " + error.localizedDescription);
             }
@@ -608,16 +613,20 @@ GeneratedPluginRegistrant.register(with: self)
         }
     }
     /*==================== OBSERVER PATTERN   ================================*/
+    var pipelineState: Bool = false
     /* Recieve notifications when system wishes to pause*/
     @objc
     private func togglePipeline(_ pipelineToggle: Bool) -> Void {
-        if(pipelineToggle){
-            print("Turning on Wakeword, current val:" + listeningForWakeword.description);
-            try! startWakeword();
-        } else {
+        if(pipelineToggle != pipelineState){
+            pipelineState = pipelineToggle
+            if(pipelineToggle){
+                print("Turning on Wakeword, current val:" + listeningForWakeword.description);
+                try! startWakeword();
+            } else {
             
                 print("Turning off Wakeword, current val: " + listeningForWakeword.description);
-            try! releaseAzure();
+                try! releaseAzure();
+            }
         }
     }
     /*===================== OBSERVER PATTERNS ===========================*/
@@ -725,7 +734,8 @@ GeneratedPluginRegistrant.register(with: self)
                 } else {
                     print("Listening for Intents..");
                     ///Assure that wakeword is not activated during our intent recog
-                    listeningForWakeword = false;
+                    listeningForWakeword = false
+                    listeningForIntent = true
                     try! intentRecognizer!.recognizeOnceAsync(handleIntentRecognized);
                 }
         }
