@@ -172,6 +172,7 @@ class ExperimentController extends GetxController {
         var path = methodCall.arguments[0] as String;
         print("Updating transcript of $path with $x");
         NoteModel y = notesService.notes.firstWhere((element) => element.audioFile == path);
+        y.description = x;
         y.transcriptState = NoteModelTranscriptState.done;
         print(y.toJson());
         break;
