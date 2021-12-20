@@ -329,7 +329,7 @@ class ExperimentController extends GetxController {
       audioPath = audioPath.substring(1);
     }
 
-    activityChannel.invokeMethod("transcribeNote", audioPath.substring(1));
+    activityChannel.invokeMethod("transcribeNote", audioPath);
   }
 
   void onMicTap() async {
