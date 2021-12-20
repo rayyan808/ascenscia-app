@@ -328,7 +328,7 @@ class ExperimentController extends GetxController {
       audioPath = directory!.path + io.Platform.pathSeparator + filename;
     }
 
-    activityChannel.invokeMethod("transcribeNote", audioPath);
+    activityChannel.invokeMethod("transcribeNote", audioPath.substring(1));
   }
 
   void onMicTap() async {
