@@ -117,18 +117,6 @@ class _NoteCardWithState extends State<NoteCard> {
                   .button,
             ),
           ));
-    } else if (_loadingState == true) {
-      return SizedBox(
-          width: double.infinity,
-          child: ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              primary: UiConstants.primaryColor,
-            ),
-            onPressed: () {
-              print(widget.note.transcriptState);
-            },
-            child: LinearProgressIndicator(color: Colors.white)
-          ));
     } else if(widget.note.transcriptState == NoteModelTranscriptState.done){
       return IntrinsicHeight(
         child: Stack(
@@ -147,7 +135,20 @@ class _NoteCardWithState extends State<NoteCard> {
         ),
       );
     }
-    return Container();
+    else if (_loadingState == true) {
+      return SizedBox(
+          width: double.infinity,
+          child: ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              primary: UiConstants.primaryColor,
+            ),
+            onPressed: () {
+              print(widget.note.transcriptState);
+            },
+            child: LinearProgressIndicator(color: Colors.white)
+          ));
+    }
+      return Container();
     }
 
 
