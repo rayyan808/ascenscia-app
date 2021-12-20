@@ -450,12 +450,7 @@ class ExperimentController extends GetxController {
 
   /*======= HELP COMMAND =============*/
   Future<String> _performHelp() async {
-    return "I can help you in a lot of ways.. First you have to start your experiment by saying Start Protocol"
-        "Navigate your protocol with the commands Next Previous and Repeat..."
-        "You can also jump to a step by saying Jump to.. followed by the step you want to navigate to"
-        " Make notes by saying Make a note... or Make a note on a certain step by saying"
-        "Make a step note.. You can always check the help section, which is on the top right of this screen."
-        "I hope you have a wonderful experiment!";
+    return "I can help you in a lot of ways.. First you have to start your experiment by saying Start Protocol.. Navigate your protocol with the commands Next Previous and Repeat.. You can also jump to a step by saying Jump to.. followed by the step you want to navigate to.. Make notes by saying Make a note... or Make a note on a certain step by saying make a step note..   You can always check the help section, which is on the top right of this screen. I hope you have a wonderful experiment!";
   }
 
   /* Append the current note into list of notes */
