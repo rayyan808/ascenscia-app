@@ -447,9 +447,11 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
     private fun releaseAzure() {
         Log.i(logTag, "User exiting experiment")
         try {
-            Log.i(logTag, "Stopping wakeword resources.")
+            Log.i(logTag, "Stopping and Closing Azure Wakeword resources.")
+            wakewordRecognizer?.stopRecognitionAsync()
             wakewordRecognizer?.close()
-            Log.i(logTag, "Releasing Azure Resources..")
+            Log.i(logTag, "Stopping and Closing Azure Intent Resources..")
+
             intentRecognizer?.close()
 
         } catch (error: Error) {
