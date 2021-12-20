@@ -10,7 +10,7 @@ class NoteModel {
   bool isStepNote = false;
   int stepNumber = 0;
   String stepDescription = "";
-  NoteModelTranscriptState transcriptState = NoteModelTranscriptState.done;
+  NoteModelTranscriptState transcriptState = NoteModelTranscriptState.waiting;
   NoteModelServerState serverState = NoteModelServerState.unsent;
   NoteModel(
       {required this.audioFile,
