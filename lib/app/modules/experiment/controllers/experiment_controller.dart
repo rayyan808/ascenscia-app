@@ -159,22 +159,30 @@ class ExperimentController extends GetxController {
         update();
         break;
       case "makeNoteWithAudioPath":
-        currentNote.audioFile = methodCall.arguments as String;
+        currentNote.audioFile = methodCall.arguments["audioFile"] as String;
+        bool? isStepVal = methodCall.arguments["isStepNote"];
+        if(isStepVal != null && isStepVal == true){
+          print("Native passed step note value as $isStepVal");
+          wasStepNote = isStepVal;
+          currentNote.stepNumber = methodCall.arguments["stepNumber"];
+        }
+       print("Making a untranscribed note with audioPath: ${currentNote.audioFile}");
         currentNote.description = "";
         currentNote.isStepNote = wasStepNote;
-        currentNote.stepNumber = selectedStep;
+        print("STEP NOTE: ${currentNote.isStepNote}");
         currentNote.transcriptState = NoteModelTranscriptState.waiting;
         notesService.addNote(currentNote);
         resetNote();
         break;
       case "updateTranscript":
-        var x = methodCall.arguments[0] as String;
-        var path = methodCall.arguments[0] as String;
+        var x = methodCall.arguments["description"] as String;
+        var path = methodCall.arguments["audioFile"] as String;
         print("Updating transcript of $path with $x");
         NoteModel y = notesService.notes.firstWhere((element) => element.audioFile == path);
         y.description = x;
         y.transcriptState = NoteModelTranscriptState.done;
         print(y.toJson());
+        update();
         break;
       case "updateState":
         print("FLUTTER RECIEVED JSON: ${methodCall.arguments}");
@@ -306,8 +314,8 @@ class ExperimentController extends GetxController {
 
   void getNoteTranscript(NoteModel noteModel) async {
     noteModel.transcriptState = NoteModelTranscriptState.loading;
-    await activityChannel.invokeMethod("transcribeNote", noteModel.audioFile);
     update();
+    activityChannel.invokeMethod("transcribeNote", noteModel.audioFile);
   }
 
   void onMicTap() async {

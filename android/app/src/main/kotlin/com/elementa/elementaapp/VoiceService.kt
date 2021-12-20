@@ -236,6 +236,11 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
                     togglePipeline(true)
              //   }
             }
+            else if(call.method == "transcribeNote"){
+                val str = call.arguments as String
+                Log.i(logTag,"[Voice Service] Transcribing Note: $str")
+                getTextFromWav(str)
+            }
             else if(call.method == "releaseAzure"){
                 releaseAzure()
             }
@@ -402,9 +407,8 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
             Log.i(logTag,"Audio Path given by NoteManager.")
             if (newAudioPath is String) {
                 currentNote.audioFile = newAudioPath
-                process++
-                checkProcess()
-                getTextFromWav(newAudioPath)
+                addNote()
+               // getTextFromWav(newAudioPath)
             } else {
                 Log.i(logTag, "Note Observer received non-string value")
             }
@@ -424,23 +428,23 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
         bluetoothStateObject.bluetoothStatus.observeForever(bluetooth_Observer)
     }
 
-    /* Check if both assets have been sent to flutter, and call finalization "FinishNote" */
-    fun checkProcess() {
-        if (process == 2) {
-            process = 0
+    /* Once the note object has been constructed with audio file path, it can be added to the notes stream (UI or Background Object) */
+    fun addNote() {
             noteState.makingNote.postValue(false);
             experimentObject.didModifyExperiment = true
-            if(attachedToUI){ updateNotesUI() } else {
-                Log.i(
-                    logTag,
-                    "Transcript + Audio assigned to currentNote, appending currentNote to pendingNotes"
-                )
+
+        if(currentNote.isStepNote) {
+            currentNote.id = experimentObject.selectedStep
+            currentNote.stepNumber = experimentObject.selectedStep
+        }
+            if(attachedToUI){
+                updateNotesUI()
+                //@TODO: Get a confirmation from UI, if no confirmation then add to experimentObject for later pushing.
+            } else {
+                Log.i(logTag, "Transcript + Audio assigned to currentNote, appending currentNote to pendingNotes")
                 experimentObject.pendingNotes = experimentObject.pendingNotes.plus(currentNote)
             }
-            speakText("Your note was added.")
             //@TODO: Check if resetting currentNote values is necessary
-
-        }
     }
 
     /*==================================  WAKEWORD HANDLER   ======================================*/
@@ -540,13 +544,14 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
             //Log.i(logTag,String(data: try! JSONSerialization.data(withJSONObject: obj, options: .prettyPrinted), encoding: .utf8 )!)
             Log.i(logTag, "[NOTE OBJECT] Appending new transcript to description..")
             currentNote.description = currentNoteTranscriptConcat
-            currentNote.confidence = 0.8
             currentNoteTranscriptConcat = ""
-            if(currentNote.isStepNote) {
-                currentNote.id = experimentObject.selectedStep
+            Log.i(logTag, "[NOTE OBJECT] Calling Update Transcript...")
+            val arguments: HashMap<String, Any> = HashMap()
+            arguments["description"] = currentNote.description
+            arguments["audioFile"] = currentNote.audioFile
+            runOnUiThread {
+                activityChannel.invokeMethod("updateTranscript", arguments)
             }
-            process++
-            checkProcess()
     }
 
 
@@ -803,25 +808,22 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
             Log.i(logTag, "[VOICE SERVICE] Running in assistant mode.")
         }
     }
+    /* If user is currently attached to the UI, we simply push all data through the activity channel*/
     private fun updateNotesUI() {
         if(attachedToUI) {
             Log.i(logTag, "[VOICE SERVICE] Updating Notes UI Tab..")
             try {
                 //send note transcript and audio
+                    val x : String = if(currentNote.isStepNote) {  "true" } else  {"false"}
+                    val arguments: HashMap<String, Any> = HashMap()
+                    arguments["isStepNote"] = currentNote.isStepNote
+                    arguments["stepNumber"] = currentNote.stepNumber
+                    arguments["audioFile"] = currentNote.audioFile
                     runOnUiThread {
-                        activityChannel.invokeMethod("getNoteText", currentNote.description)
-                        activityChannel.invokeMethod("getNoteAudioPath", currentNote.audioFile)
-                        if(currentNote.isStepNote) {
-                            val arguments: HashMap<String, Any> = HashMap()
-                            arguments["isStepNote"] = currentNote.isStepNote
-                            arguments["stepNumber"] = currentNote.stepNumber
-                            activityChannel.invokeMethod("finishNote", arguments)
-                        } else {
-                            activityChannel.invokeMethod("finishNote", null)
-                        }
+                        activityChannel.invokeMethod("makeNoteWithAudioPath", arguments)
                     }
             } catch (e: FlutterException) {
-                Log.e(logTag, e.localizedMessage)
+                Log.e(logTag, "${e.localizedMessage}")
             }
         }
     }
