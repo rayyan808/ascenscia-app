@@ -6,18 +6,28 @@ import 'package:elementa/app/utilities/hex_color.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-class NoteCard extends StatelessWidget {
-  final NoteModel note;
-  final Function(NoteModel) onTap;
+class NoteCard extends StatefulWidget {
+  late final NoteModel note;
+  late final Function(NoteModel) onTap;
   NoteCard({required this.note, required this.onTap});
+
+  @override
+  State<StatefulWidget> createState() {
+    return _NoteCardWithState();
+  }
+}
+
+class _NoteCardWithState extends State<NoteCard> {
+  bool _loadingState = false;
+
   @override
   Widget build(BuildContext context) {
     return InkWell(
       onTap: () {
-        onTap.call(note);
+        widget.onTap.call(widget.note);
       },
       child: Hero(
-        tag: "note-card-${note.id}",
+        tag: "note-card-${widget.note.id}",
         child: Padding(
           padding:
               const EdgeInsets.only(bottom: 20.0, left: 2, right: 2, top: 2),
@@ -31,7 +41,7 @@ class NoteCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                note.isStepNote == true
+                widget.note.isStepNote == true
                     ? Padding(
                         padding: const EdgeInsets.only(bottom: 20),
                         child: Container(
@@ -43,7 +53,7 @@ class NoteCard extends StatelessWidget {
                             child: Center(
                               widthFactor: 1.5,
                               child: Text(
-                                "Note for step ${note.stepNumber + 1}",
+                                "Note for step ${widget.note.stepNumber + 1}",
                                 style: TextStyle(
                                     color: Colors.white,
                                     fontSize: 12,
@@ -86,7 +96,7 @@ class NoteCard extends StatelessWidget {
 
   Widget _getBody(BuildContext context) {
     ExperimentController controller = Get.find<ExperimentController>();
-    if (note.transcriptState == NoteModelTranscriptState.waiting) {
+    if (widget.note.transcriptState == NoteModelTranscriptState.waiting) {
       return SizedBox(
           width: double.infinity,
           child: ElevatedButton(
@@ -94,11 +104,12 @@ class NoteCard extends StatelessWidget {
               primary: UiConstants.primaryColor,
             ),
             onPressed: () {
-              print("DOWNLOAD THIS BITCH");
-              controller.getNoteTranscript(note);
+              controller.getNoteTranscript(widget.note);
+              setState(() {
+                _loadingState = true;
+              });
             },
-            child: (note.transcriptState == NoteModelTranscriptState.loading) ? LinearProgressIndicator(color: Colors.white)
-                : Text(
+            child: Text(
               "get transcription".toUpperCase(),
               style: Theme
                   .of(context)
@@ -106,12 +117,24 @@ class NoteCard extends StatelessWidget {
                   .button,
             ),
           ));
-    }
+    } else if (_loadingState == true) {
+      return SizedBox(
+          width: double.infinity,
+          child: ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              primary: UiConstants.primaryColor,
+            ),
+            onPressed: () {
+              print(widget.note.transcriptState);
+            },
+            child: LinearProgressIndicator(color: Colors.white)
+          ));
+    } else if(widget.note.transcriptState == NoteModelTranscriptState.done){
       return IntrinsicHeight(
         child: Stack(
           children: [
             Text(
-              note.description,
+              widget.note.description,
               style:
               Theme
                   .of(context)
@@ -124,10 +147,12 @@ class NoteCard extends StatelessWidget {
         ),
       );
     }
+    return Container();
+    }
 
 
   _getOverLay() {
-    if (note.serverState == NoteModelServerState.sent)
+    if (widget.note.serverState == NoteModelServerState.sent)
       return Container(
         color: Colors.white70,
         width: double.infinity,
@@ -139,7 +164,7 @@ class NoteCard extends StatelessWidget {
           color: Colors.green,
         )),
       );
-    if (note.serverState == NoteModelServerState.failed)
+    if (widget.note.serverState == NoteModelServerState.failed)
       return Container(
         color: Colors.white70,
         width: double.infinity,
