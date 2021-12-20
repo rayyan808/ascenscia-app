@@ -56,7 +56,9 @@ class ExperimentController extends GetxController {
     currentState =
         StateModel(selectedStep: -1, didModifyExperiment: false, protocols: []);
     activityChannel.setMethodCallHandler(activityMethodCallHandler);
-    activityChannel.invokeMethod("startVAD");
+    if(io.Platform.isIOS){
+      activityChannel.invokeMethod("startVAD");
+    }
     experimentModel = Get.arguments as ExperimentModel;
     loadExperiment();
     getProtocols();
