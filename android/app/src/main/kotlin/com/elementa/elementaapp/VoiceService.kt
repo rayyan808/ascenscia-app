@@ -500,16 +500,14 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
         val audioConfig: AudioConfig = AudioConfig.fromWavFileInput(audioPath)
         try {
             Log.i(logTag,"Transcribing Note Audio File @ $audioPath..")
-            noteRecognizer = SpeechRecognizer(speechConfig!!, audioConfig)
-            noteRecognizer!!.recognized.addEventListener { _, e ->
+            val noteRecognizer = SpeechRecognizer(speechConfig!!, audioConfig)
+            noteRecognizer.recognized.addEventListener { _, e ->
                 currentNoteTranscriptConcat += e.result.text
                 Log.i(logTag, "[Voice Service] [NOTE TRANSCRIPT] Detected: ${e.result.text}")
             }
-            noteRecognizer!!.speechEndDetected.addEventListener { _, _ ->
+            noteRecognizer.speechEndDetected.addEventListener { _, _ ->
                 Log.i(logTag, "Speech end has been detected. Total concat: $currentNoteTranscriptConcat")
                 Log.i(logTag, "[NOTE OBJECT] Appending new transcript to description..")
-                currentNote.description = currentNoteTranscriptConcat
-                currentNoteTranscriptConcat = ""
                 Log.i(logTag, "[NOTE OBJECT] Calling Update Transcript...")
                 val arguments: HashMap<String, Any> = HashMap()
                 arguments["description"] = currentNoteTranscriptConcat
@@ -518,8 +516,8 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
                     activityChannel.invokeMethod("updateTranscript", arguments)
                 }
              }
-            noteRecognizer!!.speechStartDetected.addEventListener { _, _ ->  Log.i(logTag, "[Voice Service] Speech started. ") }
-            noteRecognizer!!.startContinuousRecognitionAsync()
+            noteRecognizer.speechStartDetected.addEventListener { _, _ ->  Log.i(logTag, "[Voice Service] Speech started. ") }
+            noteRecognizer.startContinuousRecognitionAsync()
            /* assert(task != null)
             val noteText = task.get()
             when (noteText.reason) {
