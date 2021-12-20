@@ -17,8 +17,9 @@ class ElementaLoginController extends GetxController {
   @override
   void onInit(){
     SettingsModel currentSettings = settingsService.loadSettings();
-    if (currentSettings.elementaUsername != "empty"){
+    if (currentSettings.elementaUsername != "empty" && currentSettings.elementaPassword != "empty"){
       username = currentSettings.elementaUsername;
+      password = currentSettings.elementaPassword;
     }
 
     super.onInit();
@@ -45,6 +46,7 @@ class ElementaLoginController extends GetxController {
             // SAVE USERNAME IF CHECKBOX IS TRUE
             if (checkBox) {
               settingsService.currentSettings.elementaUsername = username;
+              settingsService.currentSettings.elementaPassword = password;
               settingsService.saveSettings();
               print("Checkbox was checked, saving settings");
               spinnerStop = true;

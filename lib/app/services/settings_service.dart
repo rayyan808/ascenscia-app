@@ -13,13 +13,15 @@ class SettingsService extends GetxService {
           userID: 0, username: "", email: "", firstName: "", lastName: ""));
 
   late SettingsModel currentSettings = new SettingsModel(
-      surveyVirgin: true, elementaUsername: "empty", accessToken: "empty", rootURL: "empty", currentAPI: "empty");
+      surveyVirgin: true, elementaUsername: "empty", elementaPassword: "empty", accessToken: "empty", rootURL: "empty", currentAPI: "empty");
 
   SettingsModel loadSettings() {
     this.currentSettings.accessToken =
         box.read('accessToken') != null ? box.read('accessToken') : "empty";
     this.currentSettings.elementaUsername =
         box.read('elementaUsername') != null ? box.read('elementaUsername') : "empty";
+    this.currentSettings.elementaPassword =
+      box.read('elementaPassword') != null ? box.read('elementaPassword') : "empty";
     this.currentSettings.rootURL =
         box.read('rootURL') != null ? box.read('rootURL') : "empty";
     this.currentSettings.surveyVirgin = box.read('surveyVirgin') ?? true;
@@ -66,6 +68,7 @@ class SettingsService extends GetxService {
     print("Writing file..");
     box.write('accessToken', this.currentSettings.accessToken);
     box.write('elementaUsername', this.currentSettings.elementaUsername);
+    box.write('elementaPassword', this.currentSettings.elementaPassword);
     box.write('rootURL', this.currentSettings.rootURL);
     box.write('surveyVirgin', this.currentSettings.surveyVirgin);
     box.write('admin', this.currentSettings.admin);

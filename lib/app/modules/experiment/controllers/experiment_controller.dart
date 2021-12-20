@@ -304,6 +304,12 @@ class ExperimentController extends GetxController {
     }
   }
 
+  void getNoteTranscript(NoteModel noteModel) async {
+    noteModel.transcriptState = NoteModelTranscriptState.loading;
+    await activityChannel.invokeMethod("transcribeNote", noteModel.audioFile);
+    update();
+  }
+
   void onMicTap() async {
     activityChannel.invokeMethod("overrideWakeword", null);
   }
@@ -545,3 +551,5 @@ int? extractJumpValue(argument) {
 
   return stepNr;
 }
+
+
