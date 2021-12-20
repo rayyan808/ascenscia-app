@@ -607,6 +607,7 @@ GeneratedPluginRegistrant.register(with: self)
         /* ================ BASE CASE INTENT NOT RECOGNIZED =============*/
     case "None":
         speakText(inputText: "Sorry I didn't get that");
+        break;
     default:
         speakText(inputText: "Sorry I didn't get that");
         break;
@@ -622,6 +623,7 @@ GeneratedPluginRegistrant.register(with: self)
             if(pipelineToggle){
                 print("Turning on Wakeword, current val:" + listeningForWakeword.description);
                 try! startWakeword();
+                try! loadIntentRecognizer()
             } else {
             
                 print("Turning off Wakeword, current val: " + listeningForWakeword.description);
@@ -736,8 +738,15 @@ GeneratedPluginRegistrant.register(with: self)
                     ///Assure that wakeword is not activated during our intent recog
                     listeningForWakeword = false
                     listeningForIntent = true
-                    try! intentRecognizer!.recognizeOnceAsync(handleIntentRecognized);
+                    try! startIntentRecognizer()
                 }
+        }
+    }
+    private func startIntentRecognizer() throws {
+        do {
+            try intentRecognizer!.recognizeOnceAsync(handleIntentRecognized);
+        } catch let error {
+            throw RuntimeError(error.localizedDescription)
         }
     }
     
