@@ -3,11 +3,13 @@ class SettingsModel {
   String accessToken = "empty";
   String rootURL = "empty";
   String elementaUsername = "empty";
+  String elementaPassword = "empty";
   bool admin = false;
   String currentAPI = "empty";
   SettingsModel(
       {required this.surveyVirgin,
         required this.elementaUsername,
+        required this.elementaPassword,
       required this.accessToken,
       required this.rootURL,
       required this.currentAPI});
@@ -19,6 +21,7 @@ class SettingsModel {
     this.accessToken = json['accessToken'];
     this.rootURL = json['rootURL'];
     this.currentAPI = json['API'];
+    this.elementaPassword = json['elementaPassword'];
     return;
   }
   
@@ -30,6 +33,7 @@ class SettingsModel {
     data['accessToken'] = this.accessToken;
     data['rootURL'] = this.rootURL;
     data['API'] = this.currentAPI;
+    data['elementaPassword'] = this.elementaPassword;
     return data;
   }
 }
