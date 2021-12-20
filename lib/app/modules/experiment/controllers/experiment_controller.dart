@@ -6,6 +6,7 @@ import 'dart:math';
 import 'package:elementa/app/data/models/protocol_model.dart';
 import 'package:elementa/app/data/models/state_model.dart';
 import 'package:elementa/app/services/settings_service.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/services.dart';
 import 'package:elementa/app/app_constants.dart';
 import 'package:elementa/app/app_enum.dart';
@@ -327,10 +328,10 @@ class ExperimentController extends GetxController {
         .substring(noteModel.audioFile.lastIndexOf(io.Platform.pathSeparator));
       audioPath = directory!.path + io.Platform.pathSeparator + filename;
       audioPath = audioPath.substring(1);
-      noteModel.audioFile = audioPath;
+
     }
   
-    activityChannel.invokeMethod("transcribeNote", noteModel.audioFile);
+    activityChannel.invokeMethod("transcribeNote", audioPath);
   }
 
   void onMicTap() async {
