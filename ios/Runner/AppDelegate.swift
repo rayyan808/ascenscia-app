@@ -200,7 +200,7 @@ GeneratedPluginRegistrant.register(with: self)
         case "transcribeNote":
             let str = call.arguments as! String
             print("Transcribing Note @ \(str)")
-            let audioPath = URL(fileURLWithPath: str)
+            let audioPath = URL(fileURLWithPath: str, isDirectory: false)
             transcribeNote(audioPath: audioPath)
             break;
         case "overrideWakeword":
@@ -660,9 +660,11 @@ GeneratedPluginRegistrant.register(with: self)
         guard let userInfo = notification.userInfo else {return}
         if let audioPath = userInfo["audioPath"] as? URL {
             makingNote = false; ///We can continue the system and async wait for the transcript text to come and checkProcess calls finishNote to finalize TODO: Add Confidence Interval to the checkProcess
-            print("Sending Audio to Flutter..");
+            print("Sending Untranscribed Note to Flutter..")
+            var arguments : [String : Any] = [:]
+            arguments["audioFile"] = audioPath.absoluteString
             DispatchQueue.main.async {
-                activityChannel?.invokeMethod("makeNoteWithAudioPath", arguments: audioPath.absoluteString);
+                activityChannel?.invokeMethod("makeNoteWithAudioPath", arguments: arguments);
             }
            /* //Notify Flutter of the new URL
             DispatchQueue.main.async {
