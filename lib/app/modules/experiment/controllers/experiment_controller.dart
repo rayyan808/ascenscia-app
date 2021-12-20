@@ -23,6 +23,7 @@ import 'package:get/get.dart';
 import 'package:elementa/app/services/network_service.dart';
 import 'package:googleapis/keep/v1.dart';
 import 'package:googleapis/versionhistory/v1.dart';
+import 'package:path_provider/path_provider.dart';
 
 class ExperimentController extends GetxController {
   NotesService notesService = Get.find<NotesService>();
@@ -319,7 +320,15 @@ class ExperimentController extends GetxController {
   void getNoteTranscript(NoteModel noteModel) async {
     noteModel.transcriptState = NoteModelTranscriptState.loading;
     update();
-    activityChannel.invokeMethod("transcribeNote", noteModel.audioFile);
+    var audioPath = noteModel.audioFile;
+    if(io.Platform.isIOS){
+      final io.Directory? directory = await getApplicationDocumentsDirectory();
+           var filename = noteModel.audioFile
+        .substring(noteModel.audioFile.lastIndexOf(io.Platform.pathSeparator));
+      audioPath = directory!.path + io.Platform.pathSeparator + filename;
+    }
+
+    activityChannel.invokeMethod("transcribeNote", audioPath);
   }
 
   void onMicTap() async {
