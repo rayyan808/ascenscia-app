@@ -395,6 +395,7 @@ class ExperimentController extends GetxController {
         return "You did not start the protocol yet.";
       }
       selectedStep = slotValue - 1;
+      userStatsService.addProtocolStepCount();
       print("Selected step: " + selectedStep.toString());
       print("Slot value: " + slotValue.toString());
       update();
@@ -445,6 +446,7 @@ class ExperimentController extends GetxController {
     }
     saveableQueryExecuted(true);
     selectedStep++;
+    userStatsService.addProtocolStepCount();
     update();
     if (selectedStep >= currentState.protocols.length) {
       selectedStep = currentState.protocols.length - 1;
@@ -465,6 +467,7 @@ class ExperimentController extends GetxController {
       returnVal = "There are no steps before this one.";
     } else {
       selectedStep--;
+      userStatsService.addProtocolStepCount();
       update();
       returnVal = currentState.protocols[selectedStep].description.toString();
     }
