@@ -104,10 +104,10 @@ class _NoteCardWithState extends State<NoteCard> {
               primary: UiConstants.primaryColor,
             ),
             onPressed: () {
-              controller.getNoteTranscript(widget.note);
               setState(() {
                 _loadingState = true;
               });
+              controller.getNoteTranscript(widget.note);
             },
             child: Text(
               "get transcription".toUpperCase(),

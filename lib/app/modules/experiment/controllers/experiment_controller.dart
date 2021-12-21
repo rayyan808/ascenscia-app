@@ -330,7 +330,6 @@ class ExperimentController extends GetxController {
         .substring(noteModel.audioFile.lastIndexOf(io.Platform.pathSeparator));
       audioPath = directory!.path + io.Platform.pathSeparator + filename;
       audioPath = audioPath.substring(1);
-
     }
   
     activityChannel.invokeMethod("transcribeNote", audioPath);
