@@ -3,12 +3,15 @@ import 'dart:async';
 import 'package:elementa/app/app_enum.dart';
 import 'package:elementa/app/data/api/notes_api.dart';
 import 'package:elementa/app/data/models/note_model.dart';
+import 'package:elementa/app/services/user_stats_service.dart';
+import 'package:elementa/app/user_stats.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:get/get_state_manager/get_state_manager.dart';
 
 class NotesService extends GetxService {
   NotesApi notesApi = Get.find<NotesApi>();
+  UserStatsService userStatsService = Get.find<UserStatsService>();
   List<NoteModel> notes = [];
   StreamController<NoteModel> controller =
       StreamController<NoteModel>.broadcast();
@@ -22,7 +25,9 @@ class NotesService extends GetxService {
     if (noteModel.description == "initial") {
       print(
           "[NOTE SERVICE] Saving untranscribed note.");
-    } 
+    }
+    userStatsService.addNotesTakenCount();
+    print('the notes taken are now ${UserStats.notesTaken}');
     notes.add(noteModel);
   
   }

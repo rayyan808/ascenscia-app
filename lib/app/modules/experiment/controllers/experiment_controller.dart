@@ -6,6 +6,8 @@ import 'dart:math';
 import 'package:elementa/app/data/models/protocol_model.dart';
 import 'package:elementa/app/data/models/state_model.dart';
 import 'package:elementa/app/services/settings_service.dart';
+import 'package:elementa/app/services/user_stats_service.dart';
+import 'package:elementa/app/user_stats.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/services.dart';
 import 'package:elementa/app/app_constants.dart';
@@ -27,6 +29,7 @@ import 'package:googleapis/versionhistory/v1.dart';
 import 'package:path_provider/path_provider.dart';
 
 class ExperimentController extends GetxController {
+  UserStatsService userStatsService = Get.find<UserStatsService>();
   NotesService notesService = Get.find<NotesService>();
   NetworkService networkService = Get.find<NetworkService>();
   SettingsService settingsService = Get.find<SettingsService>();
@@ -158,6 +161,7 @@ class ExperimentController extends GetxController {
         break;
       case "selectedStep":
         selectedStep = methodCall.arguments;
+        userStatsService.addProtocolStepCount();
         print(
             "[EXPERIMENT CONTROLLER] UI Update for Selected Step:- $selectedStep");
         update();
@@ -366,6 +370,7 @@ class ExperimentController extends GetxController {
 
   /*============== MAKE A NOTE ================*/
   Future<String> _performMakeANote() async {
+    print("there was a note taken, its now ${UserStats.notesTaken}");
     return "What is your note?";
   }
 

@@ -43,14 +43,14 @@ class _SettingsTabWithState extends State<SettingsTab> {
                 SizedBox(
                   height: 50,
                 ),
-                ClipRRect(
-                    borderRadius: BorderRadius.circular(20),
-                    child: Image.asset(
-                      "assets/images/ElementaAvatar.png",
-                      width: 130,
-                      height: 130,
-                      fit: BoxFit.cover,
-                    )),
+                // ClipRRect(
+                //     borderRadius: BorderRadius.circular(20),
+                //     child: Image.asset(
+                //       "assets/images/ElementaAvatar.png",
+                //       width: 130,
+                //       height: 130,
+                //       fit: BoxFit.cover,
+                //     )),
                 SizedBox(
                   height: 30,
                 ),
@@ -119,18 +119,6 @@ class _SettingsTabWithState extends State<SettingsTab> {
               ],
             ),
           )),
-          SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  primary: UiConstants.redAccent,
-                ),
-                onPressed: () => {controller.logOut()},
-                child: Text(
-                  "Log out".toUpperCase(),
-                  style: Theme.of(context).textTheme.button,
-                ),
-              )),
           SizedBox(
             height: 20,
           )

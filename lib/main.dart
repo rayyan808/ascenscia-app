@@ -5,6 +5,7 @@ import 'package:elementa/app/services/network_service.dart';
 import 'package:elementa/app/services/notes_service.dart';
 import 'package:elementa/app/services/notification_service.dart';
 import 'package:elementa/app/services/settings_service.dart';
+import 'package:elementa/app/services/user_stats_service.dart';
 import 'package:elementa/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -39,6 +40,7 @@ void main() async {
           ));
   /* Won't be loaded into memory until called upon */
   Get.lazyPut(() => NetworkService());
+  Get.lazyPut(() => UserStatsService());
   //Instantiate an instance of SettingsService and permanently assign to state management
   Get.put<SettingsService>(SettingsService(), permanent: true);
   //Initialize the Notification Service and permanently assign to state management

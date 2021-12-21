@@ -5,10 +5,12 @@ import 'package:elementa/app/data/api/expierment_api.dart';
 import 'package:elementa/app/data/models/auth_model.dart';
 import 'package:elementa/app/data/models/experiment_collection.dart';
 import 'package:elementa/app/data/models/experiment_model.dart';
+import 'package:elementa/app/data/models/user_stats_model.dart';
 import 'package:elementa/app/routes/app_pages.dart';
 import 'package:elementa/app/services/bluetooth_service.dart';
 import 'package:elementa/app/services/platform_service.dart';
 import 'package:elementa/app/services/settings_service.dart';
+import 'package:elementa/app/services/user_stats_service.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get/get.dart';
 import 'package:googleapis/versionhistory/v1.dart';
@@ -24,6 +26,7 @@ class HomeController extends GetxController {
   LoadingState loadingState = LoadingState.waiting;
   AuthModel currrentUser() => settingsService.currentUser;
   String filter = "";
+
   @override
   void onReady() {
     super.onReady();

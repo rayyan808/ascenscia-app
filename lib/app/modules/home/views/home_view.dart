@@ -1,4 +1,5 @@
 import 'package:elementa/app/app_enum.dart';
+import 'package:elementa/app/modules/home/views/components/profile_tab.dart';
 import 'package:elementa/app/modules/home/views/components/settings_tab.dart';
 import 'package:elementa/app/ui_constants.dart';
 import 'package:elementa/app/widgets/main_app_bar.dart';
@@ -33,7 +34,7 @@ class HomeView extends GetView<HomeController> {
               children: [
                 Divider(),
                 DefaultTabController(
-                    length: 2,
+                    length: 3,
                     child: TabBar(
                       onTap: (index) {
                         homeController.setSelectedIndex(index);
@@ -51,6 +52,9 @@ class HomeView extends GetView<HomeController> {
                         ),
                         Tab(
                           text: "SETTINGS",
+                        ),
+                        Tab(
+                          text: "PROFILE",
                         )
                       ],
                     )),
@@ -86,6 +90,10 @@ class HomeView extends GetView<HomeController> {
     else if(homeController.selectedIndex == 1){
       print("[HOME VIEW] displaying Settings Tab");
       return SettingsTab();
+    }
+    else if(homeController.selectedIndex == 2){
+      print("[HOME VIEW] displaying Settings Tab");
+      return ProfileTab();
     }
   }
 }
