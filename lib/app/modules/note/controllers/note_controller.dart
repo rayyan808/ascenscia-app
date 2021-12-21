@@ -66,8 +66,14 @@ class NoteController extends GetxController {
     var filename = note.audioFile
         .substring(note.audioFile.lastIndexOf(Platform.pathSeparator));
     var absolutePath = _documentsPath! + Platform.pathSeparator + filename;
-
-    Share.shareFiles([absolutePath], text: note.description);
+    
+    if (Platform.isAndroid){
+      Share.shareFiles([absolutePath], text: note.description);
+    }
+    else{
+      Share.shareFiles([absolutePath.substring(1)], text: note.description);
+    }
+    
   }
 
   void save() {
