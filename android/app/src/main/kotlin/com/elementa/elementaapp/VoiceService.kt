@@ -736,7 +736,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
                     val x = extractIntentResultValue(jsonResult)?.minus(1)
                     if (x != null) {
                         if(x > -1 && x < experimentObject.protocolCount) {
-                            experimentObject.selectedStep
+                            experimentObject.selectedStep = x
                             experimentObject.didModifyExperiment = true
                             updateUI()
                             speakText(experimentObject.protocols[experimentObject.selectedStep])
