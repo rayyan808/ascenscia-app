@@ -113,6 +113,7 @@ class ExperimentController extends GetxController {
 
   void saveableQueryExecuted(bool value) {
     this.didModifyExperiment = true;
+    print("the experiment was modified${this.didModifyExperiment}");
   }
 
   void resetBackend() async {
@@ -128,6 +129,10 @@ class ExperimentController extends GetxController {
     var decode = jsonDecode(state);
     didModifyExperiment = decode['didModifyExperiment'];
     selectedStep = decode['selectedStep'];
+
+    // Also update the state for saving
+    currentState.selectedStep = selectedStep;
+    print("the currentstate selected step is now: ${currentState.selectedStep}");
     update();
     print(
         "FLUTTER UPDATED VALUES. SELECTED STEP $selectedStep DIDMODIFYEXPERIMENT $didModifyExperiment");
@@ -162,6 +167,7 @@ class ExperimentController extends GetxController {
       case "selectedStep":
         selectedStep = methodCall.arguments;
         userStatsService.addProtocolStepCount();
+        currentState.didModifyExperiment = true;
         print(
             "[EXPERIMENT CONTROLLER] UI Update for Selected Step:- $selectedStep");
         update();
@@ -204,6 +210,7 @@ class ExperimentController extends GetxController {
         return _performProtocolCommand();
       case "getNoteAudioPath":
         currentNote.audioFile = methodCall.arguments;
+        currentState.didModifyExperiment = true;
         print(
             "[Experiment Controller] Flutter got audiofile: ${currentNote.audioFile}");
         break;
@@ -309,7 +316,7 @@ class ExperimentController extends GetxController {
       activityChannel.invokeMethod("releaseResources", null);
     }
 
-    if (didModifyExperiment) {
+    if (currentState.didModifyExperiment) {
       var result = await Get.dialog(
           ConfirmGoBack()); //Confirm Return value syntax of getm.dialog
       print("value of result: " + result.toString());
@@ -325,6 +332,7 @@ class ExperimentController extends GetxController {
   }
 
   void getNoteTranscript(NoteModel noteModel) async {
+    currentState.didModifyExperiment = true;
     noteModel.transcriptState = NoteModelTranscriptState.loading;
     update();
     var audioPath = noteModel.audioFile;
@@ -547,7 +555,8 @@ class ExperimentController extends GetxController {
     }).toList();
     await box.write(
         "${AppConstants.expirementStorage}-${experimentModel.experimentID}",
-        {"selectedProtcol": currentState.selectedStep, "notes": notesJson});
+        {"protocolStep": selectedStep, "notes": notesJson});
+    print('The experiment was saved with name ${AppConstants.expirementStorage}-${experimentModel.experimentID}, with the current step being ${selectedStep} and $notesJson as notes');
   }
 
   void loadExperiment() {
@@ -558,8 +567,10 @@ class ExperimentController extends GetxController {
     GetStorage box = GetStorage();
     Map<String, dynamic>? experiment = box.read(
         "${AppConstants.expirementStorage}-${experimentModel.experimentID}");
+    print("this is the loaded experiment ${experiment!["protocolStep"]}");
     if (experiment != null) {
-      currentState.selectedStep = experiment["selectedProtcol"];
+      print('the experiment was not null!');
+      currentState.selectedStep = experiment["protocolStep"];
       notesService.notes = (experiment["notes"] as List)
           .map((e) => NoteModel.fromJson(e))
           .toList();
