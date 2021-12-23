@@ -50,6 +50,7 @@ class ExperimentController extends GetxController {
   LoadingState sendToElnState = LoadingState.done;
   bool wasStepNote = false;
   bool didModifyExperiment = false;
+  bool spinnerStop = true;
   var noteAudio;
   static const activityChannel = const MethodChannel('elementa.api/spokestack');
   static const bufferChannel = const BasicMessageChannel(
@@ -63,8 +64,8 @@ class ExperimentController extends GetxController {
       activityChannel.invokeMethod("startVAD");
     }
     experimentModel = Get.arguments as ExperimentModel;
-    loadExperiment();
     getProtocols();
+    loadExperiment();
     notesService.reset();
     notesServiceStream = notesService.controller.stream.listen((event) {
       print("[NOTE SERVICE] Updating stream..");
@@ -157,6 +158,11 @@ class ExperimentController extends GetxController {
   /*This function handles the Callback between Native Code and Dart  */
   Future<dynamic> activityMethodCallHandler(MethodCall methodCall) async {
     switch (methodCall.method) {
+      case "stopMicSpinner":
+        print('STOP MIC SPINNER WAS FIRED');
+        spinnerStop = true;
+        update();
+        break;
       case "getNoteText":
         var data = methodCall.arguments as String;
         currentNote.description = data;
@@ -347,7 +353,7 @@ class ExperimentController extends GetxController {
     activityChannel.invokeMethod("transcribeNote", audioPath);
   }
 
-  void onMicTap() async {
+  void onMicTap() {
     activityChannel.invokeMethod("overrideWakeword", null);
   }
 

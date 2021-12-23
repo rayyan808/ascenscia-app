@@ -72,7 +72,7 @@ class NoteController extends GetxController {
       Share.shareFiles([absolutePath], text: note.description);
     }
     else{
-      Share.shareFiles([absolutePath.substring(1)], text: note.description, sharePositionOrigin: Rect.fromLTWH(0, 0, 2, 2 / 2));
+      Share.shareFiles([absolutePath], text: note.description, sharePositionOrigin: Rect.fromLTWH(0, 0, 2, 2 / 2));
     }
   }
 
