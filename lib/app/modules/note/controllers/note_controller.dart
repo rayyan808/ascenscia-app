@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:ui';
 import 'package:elementa/app/app_enum.dart';
 import 'package:elementa/app/data/models/note_model.dart';
 import 'package:elementa/app/modules/note/views/components/confirm_delete.dart';
@@ -71,7 +72,7 @@ class NoteController extends GetxController {
       Share.shareFiles([absolutePath], text: note.description);
     }
     else{
-      Share.shareFiles([absolutePath.substring(1)], text: note.description);
+      Share.shareFiles([absolutePath.substring(1)], text: note.description, sharePositionOrigin: Rect.fromLTWH(0, 0, 2, 2 / 2));
     }
   }
 
