@@ -113,7 +113,7 @@ class _ProfileTabWithState extends State<ProfileTab> {
                                 child: ListTile(
                                   leading: Icon(Icons.timer, color: UiConstants.secondaryColor, size: 35,),
                                   title: Text(
-                                    currentStats.timeSaved.toString(),
+                                    currentStats.timeSaved.toStringAsFixed(2),
                                     style: TextStyle(
                                       fontWeight: FontWeight.bold,
                                       fontSize: 20,
