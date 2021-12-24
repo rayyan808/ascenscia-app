@@ -179,6 +179,10 @@ GeneratedPluginRegistrant.register(with: self)
     /*============================== ACTIVITY CHANNEL API ==========================*/
     func activityHandler(call: FlutterMethodCall, result: @escaping FlutterResult) {
         switch call.method {
+        case "setLanguage":
+            let str = call.arguments as! String
+            print("[iOS] Setting the language to \(str)")
+            speechConfig!.speechRecognitionLanguage = str;
         case "startVAD":
             print("[VAD] Launching Note Manager with Silence Window Limit \(silenceWindowLimit) & Low Pass Threshold \(lowPassThreshold)")
             noteManager = NoteManager(sW: silenceWindowLimit, lP: lowPassThreshold)

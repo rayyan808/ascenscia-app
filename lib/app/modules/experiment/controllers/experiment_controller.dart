@@ -373,7 +373,10 @@ class ExperimentController extends GetxController {
     }
     var lanCode = await getLanguage();
     print(lanCode);
+
+    // Set the language through the activity channel to both iOS as android
     activityChannel.invokeMethod("setLanguage", lanCode);
+
     activityChannel.invokeMethod("transcribeNote", audioPath);
   }
 
