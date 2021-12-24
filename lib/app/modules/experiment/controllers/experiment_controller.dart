@@ -5,6 +5,7 @@ import 'dart:io' as io;
 import 'dart:math';
 import 'package:elementa/app/data/models/protocol_model.dart';
 import 'package:elementa/app/data/models/state_model.dart';
+import 'package:elementa/app/modules/home/controllers/home_controller.dart';
 import 'package:elementa/app/services/settings_service.dart';
 import 'package:elementa/app/services/user_stats_service.dart';
 import 'package:elementa/app/user_stats.dart';
@@ -33,6 +34,7 @@ class ExperimentController extends GetxController {
   NotesService notesService = Get.find<NotesService>();
   NetworkService networkService = Get.find<NetworkService>();
   SettingsService settingsService = Get.find<SettingsService>();
+  HomeController homeController = Get.find<HomeController>();
   ProtocolApi protocolApi = Get.put(ProtocolApi());
   int selectedIndex = 0;
   int selectedStep = -1;
@@ -51,6 +53,7 @@ class ExperimentController extends GetxController {
   bool wasStepNote = false;
   bool didModifyExperiment = false;
   bool spinnerStop = true;
+  String lanCode = "";
   var noteAudio;
   static const activityChannel = const MethodChannel('elementa.api/spokestack');
   static const bufferChannel = const BasicMessageChannel(
@@ -103,6 +106,7 @@ class ExperimentController extends GetxController {
                 {
                   loadingState = LoadingState.done,
                   print("PROTOCOLS LOADED..STARTING VOICE ASSISTANT"),
+                  // LANGUAGE SETTINGS
                   initVoiceAssistant(value)
                 }
               else
@@ -274,6 +278,24 @@ class ExperimentController extends GetxController {
     }
   }
 
+
+  Future<String> getLanguage() async{
+    String language = homeController.language;
+    print(language);
+    if (language == "English"){
+      return "en-US";
+    }
+    else if (language == "German"){
+      return "de-DE";
+    }
+    else if (language == "French"){
+      return "fr-FR";
+    }
+    else{
+      return "ja-JP";
+    }
+  }
+
   /* Pass around the dynamic state model
   Future<void> sendStateToNative() async {
     var experimentState = Map.f
@@ -349,7 +371,9 @@ class ExperimentController extends GetxController {
       audioPath = directory!.path + io.Platform.pathSeparator + filename;
       audioPath = audioPath.substring(1);
     }
-  
+    var lanCode = await getLanguage();
+    print(lanCode);
+    activityChannel.invokeMethod("setLanguage", lanCode);
     activityChannel.invokeMethod("transcribeNote", audioPath);
   }
 

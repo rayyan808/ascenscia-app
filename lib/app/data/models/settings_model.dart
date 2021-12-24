@@ -6,13 +6,16 @@ class SettingsModel {
   String elementaPassword = "empty";
   bool admin = false;
   String currentAPI = "empty";
+  String language = "English";
   SettingsModel(
       {required this.surveyVirgin,
         required this.elementaUsername,
         required this.elementaPassword,
       required this.accessToken,
       required this.rootURL,
-      required this.currentAPI});
+      required this.currentAPI,
+        required this.language
+      });
 
   SettingsModel.fromJson(Map<String, dynamic> json) {
     print("Reading Settings Model from JSON..");
@@ -22,6 +25,7 @@ class SettingsModel {
     this.rootURL = json['rootURL'];
     this.currentAPI = json['API'];
     this.elementaPassword = json['elementaPassword'];
+    this.language = json['language'];
     return;
   }
   
@@ -34,6 +38,7 @@ class SettingsModel {
     data['rootURL'] = this.rootURL;
     data['API'] = this.currentAPI;
     data['elementaPassword'] = this.elementaPassword;
+    data['language'] = this.language;
     return data;
   }
 }

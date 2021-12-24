@@ -1,5 +1,5 @@
 import 'dart:convert';
-
+import 'dart:io' as io;
 import 'package:elementa/app/app_enum.dart';
 import 'package:elementa/app/data/api/expierment_api.dart';
 import 'package:elementa/app/data/models/auth_model.dart';
@@ -23,15 +23,40 @@ class HomeController extends GetxController {
   late ExperimentCollection finalExperimentCollection;
   late ExperimentCollection filteredCollection;
   int selectedIndex = 0;
+  int languageIndex = 0;
   LoadingState loadingState = LoadingState.waiting;
   AuthModel currrentUser() => settingsService.currentUser;
   String filter = "";
+  String language = "English";
+
 
   @override
   void onReady() {
     super.onReady();
+    getSettings();
     getExperiments();
     bluetoothService.init();
+  }
+
+  void getSettings() async{
+    var lan = await settingsService.getLanguage();
+    print('the language in the home controller was loaded as $lan');
+    if(lan == "English"){
+      print('it was english!');
+      language = "English";
+    }
+    else if(lan == "French"){
+      print('it was french!');
+      language = "French";
+    }
+    else if(lan == "German"){
+      print('it was german!');
+      language = "German";
+    }
+    else{
+    print('it was japanese!');
+    language = "Japanese";
+    }
   }
 
   void setSelectedIndex(int index) {
@@ -39,6 +64,7 @@ class HomeController extends GetxController {
     this.selectedIndex = index;
     update();
   }
+
 
   void setSilenceWindow(double val) {
     print("[Flutter] Silence Slider $val");

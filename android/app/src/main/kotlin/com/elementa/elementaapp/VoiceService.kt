@@ -72,6 +72,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
     private var speechConfigNLU: SpeechConfig? = null
     private var audioConfiguration: AudioConfig? = null
     private var wakewordModel: KeywordRecognitionModel? = null
+    private var sourceLanguageConfig : SourceLanguageConfig? = null
     /*=============== ELEMENTA =======================*/
     private var noteManager : RecordAudio? = null
     private var noteQuery = false
@@ -235,6 +236,11 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
                /// if(isInternetAvailable()) {
                     togglePipeline(true)
              //   }
+            }
+            else if(call.method == "setLanguage"){
+                val str = call.arguments as String
+                Log.i(logTag,"[Voice Service] The language was set on $str")
+                sourceLanguageConfig = SourceLanguageConfig.fromLanguage(str)
             }
             else if(call.method == "transcribeNote"){
                 val str = call.arguments as String
@@ -498,9 +504,10 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
     private fun getTextFromWav(audioPath: String) {
         var currentNoteTranscriptConcat : String = ""
         val audioConfig: AudioConfig = AudioConfig.fromWavFileInput(audioPath)
+        Log.i(logTag, "[Voice Service] the lan in the gettextfrom wav is ${sourceLanguageConfig}}")
         try {
             Log.i(logTag,"Transcribing Note Audio File @ $audioPath..")
-            val noteRecognizer = SpeechRecognizer(speechConfig!!, audioConfig)
+            val noteRecognizer = SpeechRecognizer(speechConfig!!, sourceLanguageConfig, audioConfig)
             noteRecognizer.recognized.addEventListener { _, e ->
                 currentNoteTranscriptConcat += e.result.text
                 Log.i(logTag, "[Voice Service] [NOTE TRANSCRIPT] Detected: ${e.result.text}")
@@ -637,6 +644,9 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
             }
             else -> {
                 Log.i(logTag, "[VOICE SERVICE] Voice Command lifecycle ended. Restarting..")
+                runOnUiThread {
+                    activityChannel.invokeMethod("stopMicSpinner", null)
+                }
                 wakewordWaiting = true
                 createMicrophoneStream()
             }

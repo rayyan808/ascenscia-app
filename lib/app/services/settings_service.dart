@@ -13,7 +13,7 @@ class SettingsService extends GetxService {
           userID: 0, username: "", email: "", firstName: "", lastName: ""));
 
   late SettingsModel currentSettings = new SettingsModel(
-      surveyVirgin: true, elementaUsername: "empty", elementaPassword: "empty", accessToken: "empty", rootURL: "empty", currentAPI: "empty");
+      surveyVirgin: true, elementaUsername: "empty", elementaPassword: "empty", accessToken: "empty", rootURL: "empty", currentAPI: "empty", language: "English");
 
   SettingsModel loadSettings() {
     this.currentSettings.accessToken =
@@ -48,6 +48,15 @@ class SettingsService extends GetxService {
   void setAPI(String apiName){
     this.currentSettings.currentAPI = apiName;
     box.write('API', apiName).then((_) => {print("New API value saved: $apiName")});
+  }
+
+  void setLanguage(String lan){
+    this.currentSettings.language = lan;
+    box.write('language', lan).then((_) => {print("New language saved: $lan")});
+  }
+
+  Future<String> getLanguage() async {
+    return this.currentSettings.language == "English" ? box.read('language') : this.currentSettings.language;
   }
 
   Future<String> getAPI() async {
