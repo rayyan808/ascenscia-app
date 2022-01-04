@@ -2,10 +2,13 @@ import 'package:elementa/app/app_config.dart';
 import 'package:elementa/app/data/models/auth_model.dart';
 import 'package:elementa/app/data/models/settings_model.dart';
 import 'package:elementa/app/data/models/user_model.dart';
+import 'package:elementa/app/services/notification_service.dart';
+import 'package:get/get.dart';
 import 'package:get/get_state_manager/get_state_manager.dart';
 import 'package:get_storage/get_storage.dart';
 
 class SettingsService extends GetxService {
+  NotificationService notificationService = Get.find();
   final box = GetStorage();
   late AuthModel currentUser = new AuthModel(
       token: "initial",
@@ -52,6 +55,7 @@ class SettingsService extends GetxService {
 
   void setLanguage(String lan){
     this.currentSettings.language = lan;
+    notificationService.notifyClient("Language saved to ${lan}");
     box.write('language', lan).then((_) => {print("New language saved: $lan")});
   }
 

@@ -41,10 +41,10 @@ void main() async {
   /* Won't be loaded into memory until called upon */
   Get.lazyPut(() => NetworkService());
   Get.lazyPut(() => UserStatsService());
+  Get.put<NotificationService>(NotificationService(), permanent: true);
   //Instantiate an instance of SettingsService and permanently assign to state management
   Get.put<SettingsService>(SettingsService(), permanent: true);
   //Initialize the Notification Service and permanently assign to state management
-  Get.put<NotificationService>(NotificationService(), permanent: true);
   Get.lazyPut(() => BluetoothService());
 }
 
