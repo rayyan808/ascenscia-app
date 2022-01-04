@@ -54,12 +54,18 @@ class NotesService extends GetxService {
   }
 
   Future<bool> sendToServerRSpace(expirmentId) async {
-    print('not in the send to server rspace');
     int resultsID =  await notesApi.getRSpaceResultsID(expirmentId);
     List noteDescriptions = [];
     try {
       for (var note in notes) {
-        noteDescriptions.add(note.description);
+        // CHECK IF ITS A STEPNOTE, ADD STEP NUMBER
+        if(note.isStepNote == true){
+          noteDescriptions.add("Note for step ${note.stepNumber}: ${note.description}");
+        }
+        // NORMAL NOTE
+        else{
+          noteDescriptions.add(note.description);
+        }
         print(noteDescriptions);
         // Add all the note descriptions together
         await notesApi.createNote(note, expirmentId, noteDescriptions, resultsID).then((value) {
