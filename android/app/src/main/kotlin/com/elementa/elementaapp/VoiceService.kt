@@ -468,7 +468,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
     }
     fun wakewordCancelled(event: SpeechRecognitionCanceledEventArgs) {
         Log.i(logTag, "Wakeword was cancelled. ${event.reason} ${event.errorDetails} ${event.errorCode} Re-starting..")
-        notifyClient("Wakeword cancelled.")
+        notifyClient("Wakeword cancelled. ${event.errorCode}")
         isWakewordActive = false; wakewordWaiting = true
     }
     private fun startWakeword() {
