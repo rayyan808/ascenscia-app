@@ -35,9 +35,6 @@ import android.net.wifi.WifiManager;
 import com.microsoft.cognitiveservices.speech.PropertyId
 import android.service.voice.VoiceInteractionService
 import io.flutter.plugin.common.FlutterException
-import io.flutter.plugin.common.JSONUtil
-import io.sentry.GsonSerializer
-import org.json.JSONArray
 import org.json.JSONObject
 import org.json.JSONTokener
 
@@ -262,7 +259,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
         Log.i(logTag,"Attaching Recognition Event Listener to Wakeword Recognizer..")
 
         wakewordRecognizer!!.recognized.addEventListener { s, e -> this.wakewordActivated() }
-        wakewordRecognizer!!.canceled.addEventListener { s, e -> this.wakewordCancelled() }
+        wakewordRecognizer!!.canceled.addEventListener { s, e -> this.wakewordCancelled(e) }
     }
     private fun initializeIntentRecognizer(){
         Log.i(logTag,"Initializing Intent Recognizer..")
@@ -413,8 +410,8 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
         //wakewordRecognizer?.close()
         speakText("How can I help?")
     }
-    fun wakewordCancelled() {
-        Log.i(logTag, "Wakeword was cancelled.")
+    fun wakewordCancelled(event: SpeechRecognitionCanceledEventArgs) {
+        Log.i(logTag, "Wakeword was cancelled. ${event.reason} ${event.errorDetails}")
         notifyClient("Wakeword cancelled.")
         isWakewordActive = false;
     }
