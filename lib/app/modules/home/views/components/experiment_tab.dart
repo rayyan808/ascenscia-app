@@ -2,11 +2,13 @@
 import 'package:elementa/app/app_enum.dart';
 import 'package:elementa/app/data/models/experiment_collection.dart';
 import 'package:elementa/app/data/models/experiment_model.dart';
+import 'package:elementa/app/modules/home/controllers/home_controller.dart';
 import 'package:elementa/app/modules/home/views/components/experiment_card.dart';
 import 'package:elementa/app/utilities/hex_color.dart';
 import 'package:elementa/app/widgets/advanced_transition.dart';
 import 'package:elementa/app/widgets/app_state_handler.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 class ExperimentTab extends StatelessWidget {
   final ExperimentCollection experimentCollection;
@@ -16,11 +18,17 @@ class ExperimentTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    HomeController controller = Get.find();
     return Container(
       padding: EdgeInsets.all(20),
       child: Column(
         children: [
           TextFormField(
+            initialValue: "",
+            onChanged: (value) {
+              controller.filter = value;
+              controller.filterExperiments();
+            },
             decoration: InputDecoration(
                 hintText: "Search",
                 prefixIcon: Container(
@@ -56,9 +64,10 @@ class ExperimentTab extends StatelessWidget {
                       itemCount: experimentCollection.data.length,
                       itemBuilder: (context, index) {
                         return AdvancedTransition(
-                            child: ExperimentCard(
+                            child: (experimentCollection.data[index].visible) ? ExperimentCard(
                                 onTap: onTap,
-                                experiment: experimentCollection.data[index]));
+                                experiment: experimentCollection.data[index]) : SizedBox( height: 0)
+                        );
                         }
                         ),
               ))

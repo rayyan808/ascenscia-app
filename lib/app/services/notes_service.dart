@@ -3,12 +3,15 @@ import 'dart:async';
 import 'package:elementa/app/app_enum.dart';
 import 'package:elementa/app/data/api/notes_api.dart';
 import 'package:elementa/app/data/models/note_model.dart';
+import 'package:elementa/app/services/user_stats_service.dart';
+import 'package:elementa/app/user_stats.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:get/get_state_manager/get_state_manager.dart';
 
 class NotesService extends GetxService {
   NotesApi notesApi = Get.find<NotesApi>();
+  UserStatsService userStatsService = Get.find<UserStatsService>();
   List<NoteModel> notes = [];
   StreamController<NoteModel> controller =
       StreamController<NoteModel>.broadcast();
@@ -21,14 +24,15 @@ class NotesService extends GetxService {
   void addNote(NoteModel noteModel) async {
     if (noteModel.description == "initial") {
       print(
-          "[NOTE SERVICE] Tried to save note with no assigned description (initial).");
-    } else {
-      notes.add(noteModel);
+          "[NOTE SERVICE] Saving untranscribed note.");
     }
+    userStatsService.addNotesTakenCount();
+    print('the notes taken are now ${UserStats.notesTaken}');
+    notes.add(noteModel);
+  
   }
 
   Future<bool> sendToServer(expirmentId) async {
-    //ONLY FOR RSPACE, IGNORE NOTEDESCRIPTIONS and Results ID
     List noteDescriptions = [];
     int resultsID = 0;
     try {
@@ -50,12 +54,18 @@ class NotesService extends GetxService {
   }
 
   Future<bool> sendToServerRSpace(expirmentId) async {
-    print('not in the send to server rspace');
     int resultsID =  await notesApi.getRSpaceResultsID(expirmentId);
     List noteDescriptions = [];
     try {
       for (var note in notes) {
-        noteDescriptions.add(note.description);
+        // CHECK IF ITS A STEPNOTE, ADD STEP NUMBER
+        if(note.isStepNote == true){
+          noteDescriptions.add("Note for step ${note.stepNumber}: ${note.description}");
+        }
+        // NORMAL NOTE
+        else{
+          noteDescriptions.add(note.description);
+        }
         print(noteDescriptions);
         // Add all the note descriptions together
         await notesApi.createNote(note, expirmentId, noteDescriptions, resultsID).then((value) {
@@ -72,6 +82,9 @@ class NotesService extends GetxService {
       print(ex.message);
       return false;
     }
+  }
+  Future<bool> sendToServerGoogleDrive(experimentName) async {
+      return await notesApi.createNote_Google(notes, experimentName);
   }
 
   void reset() {

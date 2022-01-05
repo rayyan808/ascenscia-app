@@ -18,11 +18,19 @@ class QRLoginView extends GetView<QRLoginController> {
                   'Scan QR',
                   style: Theme.of(context).textTheme.headline1,
                 ),
-                leading: Text("leading?"),
+                leading: IconButton(
+                  icon: Icon(
+                    Icons.arrow_back,
+                    color: Colors.black,
+                  ), //BACK BUTTON
+                  onPressed: () async {
+                    Get.back();
+                  },
+                ),
                 actions: [],
               ),
               body: Container(
-                padding: EdgeInsets.all(20),
+                padding: EdgeInsets.all(30),
                 width: double.infinity,
                 height: double.infinity,
                 decoration:

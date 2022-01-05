@@ -2,10 +2,13 @@ import 'package:elementa/app/app_config.dart';
 import 'package:elementa/app/data/models/auth_model.dart';
 import 'package:elementa/app/data/models/settings_model.dart';
 import 'package:elementa/app/data/models/user_model.dart';
+import 'package:elementa/app/services/notification_service.dart';
+import 'package:get/get.dart';
 import 'package:get/get_state_manager/get_state_manager.dart';
 import 'package:get_storage/get_storage.dart';
 
 class SettingsService extends GetxService {
+  NotificationService notificationService = Get.find();
   final box = GetStorage();
   late AuthModel currentUser = new AuthModel(
       token: "initial",
@@ -13,23 +16,27 @@ class SettingsService extends GetxService {
           userID: 0, username: "", email: "", firstName: "", lastName: ""));
 
   late SettingsModel currentSettings = new SettingsModel(
-      surveyVirgin: true, elementaUsername: "empty", accessToken: "empty", rootURL: "empty");
+      surveyVirgin: true, elementaUsername: "empty", elementaPassword: "empty", accessToken: "empty", rootURL: "empty", currentAPI: "empty", language: "English");
 
   SettingsModel loadSettings() {
     this.currentSettings.accessToken =
         box.read('accessToken') != null ? box.read('accessToken') : "empty";
     this.currentSettings.elementaUsername =
         box.read('elementaUsername') != null ? box.read('elementaUsername') : "empty";
+    this.currentSettings.elementaPassword =
+      box.read('elementaPassword') != null ? box.read('elementaPassword') : "empty";
     this.currentSettings.rootURL =
         box.read('rootURL') != null ? box.read('rootURL') : "empty";
     this.currentSettings.surveyVirgin = box.read('surveyVirgin') ?? true;
     this.currentSettings.currentAPI =
-        box.read('API') != null ? box.read('API') : "invalid";
+        box.read('API') != null ? box.read('API') : "empty";
 
     print("Loaded: " +
         this.currentSettings.elementaUsername +
         "| " +
         this.currentSettings.accessToken +
+        "| " +
+        this.currentSettings.currentAPI +
         "| " +
         this.currentSettings.surveyVirgin.toString() +
         " | " +
@@ -46,12 +53,24 @@ class SettingsService extends GetxService {
     box.write('API', apiName).then((_) => {print("New API value saved: $apiName")});
   }
 
+  void setLanguage(String lan){
+    this.currentSettings.language = lan;
+    notificationService.notifyClient("Language saved to ${lan}");
+    box.write('language', lan).then((_) => {print("New language saved: $lan")});
+  }
+
+  Future<String> getLanguage() async {
+    return this.currentSettings.language == "English" ? box.read('language') : this.currentSettings.language;
+  }
+
   Future<String> getAPI() async {
-    return this.currentSettings.currentAPI == "invalid" ? box.read('API') : this.currentSettings.currentAPI;
+    return this.currentSettings.currentAPI == "empty" ? box.read('API') : this.currentSettings.currentAPI;
   }
 
   Future<void> saveSettings() async {
     print("Saving: " +
+        this.currentSettings.currentAPI +
+        "| " +
         this.currentSettings.accessToken +
         "| " +
         this.currentSettings.surveyVirgin.toString() +
@@ -62,6 +81,7 @@ class SettingsService extends GetxService {
     print("Writing file..");
     box.write('accessToken', this.currentSettings.accessToken);
     box.write('elementaUsername', this.currentSettings.elementaUsername);
+    box.write('elementaPassword', this.currentSettings.elementaPassword);
     box.write('rootURL', this.currentSettings.rootURL);
     box.write('surveyVirgin', this.currentSettings.surveyVirgin);
     box.write('admin', this.currentSettings.admin);

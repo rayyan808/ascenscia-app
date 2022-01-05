@@ -12,7 +12,8 @@ class NoteManager : NSObject, AVAudioRecorderDelegate {
     var schedule = Timer();
     let fileManager = FileManager.default
     var filePath2: URL? = URL.init(fileURLWithPath: "FailedToGetURL");
-    
+    var silenceWindowLimit : Float = 2.0
+    var lowPassThreshold : Double = 0.05
     
      func audioBufferToNSData(PCMBuffer: AVAudioPCMBuffer) -> NSData {
          let channelCount = 1  // given PCMBuffer channel count is 1
@@ -37,8 +38,9 @@ class NoteManager : NSObject, AVAudioRecorderDelegate {
         return fileManager.urls(for: .documentDirectory, in: .userDomainMask).first
     }
     
-    override init(){
-        super.init();
+    init(sW: Float, lP: Double){
+        self.silenceWindowLimit = sW;
+        self.lowPassThreshold = lP;
     }
     
     func createWavFile(using rawData: Data) throws -> URL {
@@ -128,7 +130,7 @@ class NoteManager : NSObject, AVAudioRecorderDelegate {
         let filePath3 = URL(fileURLWithPath: absolutePath!.absoluteString);
         let group = DispatchGroup();
         group.enter();
-        DispatchQueue.global(qos: .background).sync { //change to sync?
+        DispatchQueue.global(qos: .background).async { //@TODO: Changed from sync
             debugPrint("[Thread: " + Thread.current.debugDescription + "Writing Raw Data to: \(filePath3.path)")
             try! data.write(to: filePath3, options: .atomicWrite);
             if(self.fileManager.fileExists(atPath: filePath3.path)) {
@@ -201,7 +203,7 @@ class NoteManager : NSObject, AVAudioRecorderDelegate {
     //                    static var lowPassResults: Double = 0.0
                         lowPassResults = ALPHA * peakPowerForChannel + (1.0 - ALPHA) * lowPassResults
                     print("lowPassResult: " + lowPassResults.description)
-                    if(lowPassResults > 0.05){
+                    if(lowPassResults > self.lowPassThreshold){
                             print("Mic activity detected")
                             //Do what you wanted to do here
                             //if blow is detected update silence value as zero
@@ -210,13 +212,15 @@ class NoteManager : NSObject, AVAudioRecorderDelegate {
                         else
                         {
                             silenceWindow += 0.1
-                            if silenceWindow > 2 {
+                            if silenceWindow > self.silenceWindowLimit {
                                 silenceWindow = 0.0
                                 print("Silence detected. Stop Recording..");
                                 //Stop Audio recording
                                 recorder.stop()
                                 self.schedule.invalidate();
                                 self.schedule = Timer();
+                                //Notify User of Processing
+                                NotificationCenter.default.post(name: .audioRecordedNotification, object: nil, userInfo: ["recorded":true]);
                             }
                         }
                 })

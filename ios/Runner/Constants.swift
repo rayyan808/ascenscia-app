@@ -9,9 +9,11 @@ extension Notification.Name {
 static let makingNoteNotification = Notification.Name("co.elementa.makingNote")
 static let ttsTranscriptNotification = Notification.Name("co.elementa.ttsTranscript")
 static let audioPathNotification = Notification.Name("co.elementa.audioPath")
+static let audioRecordedNotification = Notification.Name("co.elementa.recorded")
 static let azureTranscriptNotification = Notification.Name("co.elementa.azureTranscript")
 static let pipelineToggleNotification = Notification.Name("co.elementa.pipelineToggle")
 static let voiceActivityNotification = Notification.Name("co.elemeneta.voiceActivity")
+static let transcribeNotification = Notification.Name("co.elemeneta.transcribe")
 }
 let Thread_Group_TTS = DispatchGroup();
 let Thread_Group_Command = DispatchGroup();
@@ -30,6 +32,7 @@ struct RuntimeError: Error {
 }
 var activityChannel: FlutterMethodChannel? = nil;
 var playbackChannel: FlutterMethodChannel? = nil;
+var platformChannel: FlutterMethodChannel? = nil;
 /* Any class should be able to communicate with the user at a given instance. Hence,
  Global usage. */
 func notifyClient(toast: String) -> Void {

@@ -8,9 +8,11 @@ import org.json.JSONObject
 lateinit var activityChannel: MethodChannel
 lateinit var bluetoothChannel : MethodChannel
 lateinit var exoPlayerChannel: MethodChannel
+lateinit var platformChannel: MethodChannel
 const val ACTIVITY_CHANNEL = "elementa.api/spokestack"
 const val EXOPLAYER_CHANNEL = "elementa.api/exoplayer"
 const val BLUETOOTH_CHANNEL = "elementa.api/bluetooth"
+const val PLATFORM_CHANNEL = "elementa.api/platform"
 /*============================================================*/
 var experimentJSON : JSONObject? = null
 var attachedToUI : Boolean = true
@@ -24,7 +26,7 @@ data class ExperimentObject (
     var pendingNoteCount : Int = 0
 )
 data class NoteObject(
-    var description : String = "initial",
+    var description : String = "",
     var isStepNote : Boolean = false,
     var stepNumber: Int = -1,
     var id : Int = -1,
@@ -32,6 +34,7 @@ data class NoteObject(
     var confidence: Double = 0.8
 )
 object noteState {
+    var recorded: MutableLiveData<Boolean> = MutableLiveData<Boolean>()
     //Boolean Triggers for communicating changes from MainActivity to external
     var makingNote : MutableLiveData<Boolean> = MutableLiveData<Boolean>()
     var startRecording = false;

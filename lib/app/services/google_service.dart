@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io' as dartIO;
 import 'dart:io';
 import 'package:elementa/app/data/converters/XMLParser.dart';
+import 'package:elementa/app/data/models/note_model.dart';
 import 'package:elementa/app/routes/app_pages.dart';
 import 'package:elementa/app/services/network_service.dart';
 import 'package:elementa/app/app_api_url.dart';
@@ -54,8 +55,9 @@ var dir;
       var authenticateClient = GoogleAuthClient(authHeaders);
       googleDrive = drive.DriveApi(authenticateClient);
       print("[GOOGLE SERVICE] Switching Router to 'Google', Storing Access Token and assigning rootURL..");
-      settingsService.currentSettings.accessToken = account.serverAuthCode as String;
-      settingsService.setCredentials(account.serverAuthCode as String, GoogleApi.rootUrl);
+      var accessToken = "none";
+      if(account.serverAuthCode != null) { accessToken = account.serverAuthCode as String; } else { print("[GOOGLE SERVICE] Server AuthCode was null, assigning 'none'.."); }
+      settingsService.setCredentials(accessToken, GoogleApi.rootUrl);
       settingsService.setAPI("Google");
       settingsService.saveSettings();
       print("[GOOGLE SERVICE] Google Sign-In success! Credentials {userName: ${account.displayName} accessToken: ${settingsService.currentSettings.accessToken}");
@@ -80,7 +82,7 @@ Future<List<ExperimentModel>> getExperiments() async {
      List<ExperimentModel> temp = [];
       print("[GOOGLE SERVICE] Getting page filelist");
       //Get the list of files from Google data, this is a FileList resource. We use this metadata to get the name and id of each text file that has been returned. (Query will be refined later)
-      var fileList = await googleDrive?.files.list(q: "mimeType = 'text/plain'", includeItemsFromAllDrives: true, supportsAllDrives: true);
+      var fileList = await googleDrive?.files.list(q: "mimeType='application/vnd.google-apps.folder' and name='Elementa Experiments'", includeItemsFromAllDrives: true, supportsAllDrives: true);
         print("[GOOGLE SERVICE] FileList recieved : ${fileList?.toJson()} length: ${fileList?.files!.length}");
         fileList?.files!.forEach((e) =>  {
           //For each file found in the FileList, download the actual file contents by providing the id and name
@@ -113,12 +115,6 @@ dartIO.File writeFile(List<int> dataStore, String fileName)
     }print("[GOOGLE SERVICE] Writing bytes to file []..");
     saveFile.writeAsBytesSync(dataStore);
     print("[GOOGLE SERVICE] Reading file as string..");
-       //       //Once the file has been written, we can read it, convert to JSON, and get the experiments real name. (We shouldn't assume the experiment name is the same as the file nname)
-       //       tempnAME = (jsonDecode(saveFile.readAsStringSync())['experiment-name']),
-      //        print("[DEBUG GOOGLE SERVICE] EXPERIMENT NAME PARSED AS $tempnAME"),
-             //Once the filename has been changed, we can move forward
-    //          await changeFileNameOnly(saveFile, tempnAME + '.txt'),
-      //        print("EXPERIMENT FILENAME CHANGED TO: = $tempnAME.txt"),
     return saveFile;
 }
 /* Verifies existence of elementa folder, creates and throws error if non-existent. */
@@ -155,23 +151,13 @@ Future<List<int>> _downloadGoogleDriveFile(String fName, String gdID) async {
     //Get files content
     await googleDrive?.files.get(gdID, downloadOptions: drive.DownloadOptions.fullMedia).then((value) async => {
           file = (value as drive.Media),
+          
           print(file.stream),
           file.stream.listen((data) {   //Recieve the content as a STREAM of binary data
             print("DataReceived: ${data.length}");  
             dataStore.insertAll(dataStore.length, data);  
           }, onDone: () async {  
             print("Data Store saved. ");  
-              //Write the raw bytes to file.
-         //   saveFile.writeAsBytesSync(dataStore); //.then((v) async => {
-    //          dir = '${directory?.path}/$fName',
-      //        print("File saved at ${saveFile.path}"),
-       //       //Once the file has been written, we can read it, convert to JSON, and get the experiments real name. (We shouldn't assume the experiment name is the same as the file nname)
-       //       tempnAME = (jsonDecode(saveFile.readAsStringSync())['experiment-name']),
-      //        print("[DEBUG GOOGLE SERVICE] EXPERIMENT NAME PARSED AS $tempnAME"),
-             //Once the filename has been changed, we can move forward
-    //          await changeFileNameOnly(saveFile, tempnAME + '.txt'),
-      //        print("EXPERIMENT FILENAME CHANGED TO: = $tempnAME.txt"),
-            //}); 
           }, onError: (error) {  
             print("Some Error");
             dir = "error";
@@ -183,26 +169,59 @@ Future<List<int>> _downloadGoogleDriveFile(String fName, String gdID) async {
     return dataStore;
      
 }  
-/* RETURNS DATA STORE 
-List<int> getFileObject(String fName, String gdID) async {  
-    List<int> dataStore = [];
-    drive.Media file = await googleDrive?.files.get(gdID, downloadOptions: drive.DownloadOptions.fullMedia) as drive.Media;
-    print(file.stream);
-    file.stream.listen((data) {  
-        print("DataReceived: ${data.length}");  
-        dataStore.insertAll(dataStore.length, data);  
-    }, onDone: () async {  
-      print("Task Done");  
-      return dataStore;
-    });
-}  */
 Future<dartIO.File> changeFileNameOnly(dartIO.File file, String newFileName) {
   var path = file.path;
   var lastSeparator = path.lastIndexOf(Platform.pathSeparator);
   var newPath = path.substring(0, lastSeparator + 1) + newFileName;
   return file.rename(newPath);
 }
+Future<bool> saveNotes(List<NoteModel> notes, String experimentFileName) async {
+  String experimentName = experimentFileName.substring(0, experimentFileName.indexOf('.'));
+  print("[Google Service] Saving notes to filename: ${experimentName}_Notes_${DateTime.now().day}-${DateTime.now().month}-${DateTime.now().hour}-${DateTime.now().minute}.txt");
+     var absPath = '${dir?.path}/${experimentName}';
+      dartIO.File experiment_NotesFile = dartIO.File(absPath);
+  //Check if a dirty copy still remains on disk, remove if so
+  if(experiment_NotesFile.existsSync()){
+    print("[Google Service] Notes file for this experiment already exists. Deleting..");
+    experiment_NotesFile.deleteSync();
+  }
+  //Search for file on google drive
+  var fileList = await googleDrive?.files.list(q: "name contains '${experimentName}_Notes}'", includeItemsFromAllDrives: true, supportsAllDrives: true);
+  print("[GOOGLE SERVICE] FileList recieved : ${fileList?.toJson()} length: ${fileList?.files!.length}");
+  var len = fileList?.files?.length;
+  if(len != null && len > 0) {
+    //Download from Google Drive
+    var id = fileList?.files?[0].id!;
+    await _downloadGoogleDriveFile("${experimentName}_Notes", id!);
+    print("[GOOGLE SERVICE] Downloading file ");
+  }
+  //Append raw notes at the end of the file
+  String rawString = "";
+  notes.forEach((note) {
+    rawString += "Note: ${note.description} \n";
+    if(note.isStepNote){
+      rawString += "Associated Step Number: ${note.stepNumber} \n";
+    }
+  });
+  print("Writing to file: $rawString");
+  experiment_NotesFile.writeAsStringSync(rawString, mode: FileMode.append);
+  //Close and Upload to Drive
+  await uploadFile(experiment_NotesFile, "${experimentName}_Notes.txt");
 
+  return true;
+}
+dynamic uploadFile(dartIO.File file, String fileName) async {  
+   drive.File fileToUpload = drive.File();  
+   //fileToUpload.parents = ["appDataFolder"];  //@TODO: We should put everything into our elementa appdataFolder
+   fileToUpload.name = fileName;  
+   print("[Google Service] Uploading file $fileName ...");
+   var response = await googleDrive?.files.create(  
+     fileToUpload,  
+     uploadMedia: drive.Media(file.openRead(), file.lengthSync()),  
+   );  
+   print(response);  
+   return response;
+ }  
   /*
     googleDrive?.files.export(id, "text/plain", downloadOptions: drive.DownloadOptions.fullMedia).then((file) => {
         print("FILE RECIEVED:  ${file?.stream}"),

@@ -1,21 +1,33 @@
 import 'package:elementa/app/app_enum.dart';
 import 'package:elementa/app/data/models/note_model.dart';
+import 'package:elementa/app/modules/experiment/controllers/experiment_controller.dart';
 import 'package:elementa/app/ui_constants.dart';
 import 'package:elementa/app/utilities/hex_color.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
-class NoteCard extends StatelessWidget {
-  final NoteModel note;
-  final Function(NoteModel) onTap;
+class NoteCard extends StatefulWidget {
+  late final NoteModel note;
+  late final Function(NoteModel) onTap;
   NoteCard({required this.note, required this.onTap});
+
+  @override
+  State<StatefulWidget> createState() {
+    return _NoteCardWithState();
+  }
+}
+
+class _NoteCardWithState extends State<NoteCard> {
+  bool _loadingState = false;
+
   @override
   Widget build(BuildContext context) {
     return InkWell(
       onTap: () {
-        onTap.call(note);
+        widget.onTap.call(widget.note);
       },
       child: Hero(
-        tag: "note-card-${note.id}",
+        tag: "note-card-${widget.note.id}",
         child: Padding(
           padding:
               const EdgeInsets.only(bottom: 20.0, left: 2, right: 2, top: 2),
@@ -29,18 +41,19 @@ class NoteCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                note.isStepNote == true
+                widget.note.isStepNote == true
                     ? Padding(
-                        padding: const EdgeInsets.only(bottom: 10),
+                        padding: const EdgeInsets.only(bottom: 20),
                         child: Container(
                             height: 30,
                             // padding: EdgeInsets.all(5),
                             decoration: BoxDecoration(
-                                color: UiConstants.informationTextColor,
+                                color: Colors.black,
                                 borderRadius: BorderRadius.circular(5)),
                             child: Center(
+                              widthFactor: 1.5,
                               child: Text(
-                                "Protocol note",
+                                "Note for step ${widget.note.stepNumber + 1}",
                                 style: TextStyle(
                                     color: Colors.white,
                                     fontSize: 12,
@@ -49,29 +62,29 @@ class NoteCard extends StatelessWidget {
                             )),
                       )
                     : Container(),
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 20),
-                  child: Container(
-                      height: 30,
-                      // padding: EdgeInsets.all(5),
-                      decoration: BoxDecoration(
-                          //color: note.confidence < 0.7 ? UiConstants.redAccent : Colors.green,
-                          color:
-                          note.confidence < 0.6 ? Colors.redAccent.withOpacity(0.8)
-                              : note.confidence < 0.9 ? Colors.amber.withOpacity(0.7)
-                              : Colors.green.withOpacity(0.8),
-                          borderRadius: BorderRadius.circular(5)),
-                      child: Center(
-                        widthFactor: 1.5,
-                        child: Text(
-                          "Confidence: " + note.confidence.toString(),
-                          style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 12,
-                              fontWeight: FontWeight.bold),
-                        ),
-                      )),
-                ),
+                // Padding(
+                //   padding: const EdgeInsets.only(bottom: 20),
+                //   child: Container(
+                //       height: 30,
+                //       // padding: EdgeInsets.all(5),
+                //       decoration: BoxDecoration(
+                //           //color: note.confidence < 0.7 ? UiConstants.redAccent : Colors.green,
+                //           color:
+                //           note.confidence < 0.6 ? Colors.redAccent.withOpacity(0.8)
+                //               : note.confidence < 0.9 ? Colors.amber.withOpacity(0.7)
+                //               : Colors.green.withOpacity(0.8),
+                //           borderRadius: BorderRadius.circular(5)),
+                //       child: Center(
+                //         widthFactor: 1.5,
+                //         child: Text(
+                //           "Confidence: " + note.confidence.toString(),
+                //           style: TextStyle(
+                //               color: Colors.white,
+                //               fontSize: 12,
+                //               fontWeight: FontWeight.bold),
+                //         ),
+                //       )),
+                // ),
                 _getBody(context),
               ],
             ),
@@ -82,23 +95,65 @@ class NoteCard extends StatelessWidget {
   }
 
   Widget _getBody(BuildContext context) {
+    ExperimentController controller = Get.find<ExperimentController>();
+    if (widget.note.transcriptState == NoteModelTranscriptState.waiting) {
+      return SizedBox(
+          width: double.infinity,
+          child: ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              primary: UiConstants.primaryColor,
+            ),
+            onPressed: () {
+              setState(() {
+                _loadingState = true;
+              });
+              controller.getNoteTranscript(widget.note);
+            },
+            child: Text(
+              "get transcription".toUpperCase(),
+              style: Theme
+                  .of(context)
+                  .textTheme
+                  .button,
+            ),
+          ));
+    } else if(widget.note.transcriptState == NoteModelTranscriptState.done){
       return IntrinsicHeight(
         child: Stack(
           children: [
             Text(
-              note.description,
+              widget.note.description,
               style:
-                  Theme.of(context).textTheme.headline1!.copyWith(fontSize: 16),
+              Theme
+                  .of(context)
+                  .textTheme
+                  .headline1!
+                  .copyWith(fontSize: 16),
             ),
             _getOverLay()
           ],
         ),
       );
+    }
+    else if (_loadingState == true) {
+      return SizedBox(
+          width: double.infinity,
+          child: ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              primary: UiConstants.primaryColor,
+            ),
+            onPressed: () {
+              print(widget.note.transcriptState);
+            },
+            child: LinearProgressIndicator(color: Colors.white)
+          ));
+    }
+      return Container();
+    }
 
-  }
 
   _getOverLay() {
-    if (note.serverState == NoteModelServerState.sent)
+    if (widget.note.serverState == NoteModelServerState.sent)
       return Container(
         color: Colors.white70,
         width: double.infinity,
@@ -110,7 +165,7 @@ class NoteCard extends StatelessWidget {
           color: Colors.green,
         )),
       );
-    if (note.serverState == NoteModelServerState.failed)
+    if (widget.note.serverState == NoteModelServerState.failed)
       return Container(
         color: Colors.white70,
         width: double.infinity,

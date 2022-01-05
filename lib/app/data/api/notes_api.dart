@@ -1,6 +1,6 @@
 import 'package:elementa/app/app_api_url.dart';
-import 'package:elementa/app/data/converters/XMLParser.dart';
 import 'package:elementa/app/data/models/note_model.dart';
+import 'package:elementa/app/services/google_service.dart';
 import 'package:elementa/app/services/network_service.dart';
 import 'package:elementa/app/services/settings_service.dart';
 import 'package:get/get.dart';
@@ -9,14 +9,11 @@ import 'package:sprintf/sprintf.dart';
 class NotesApi extends GetxService {
   NetworkService networkService = Get.find<NetworkService>();
   SettingsService settingsService = Get.find<SettingsService>();
-  XMLParser xmlParser = XMLParser();
   Future<bool> createNote(NoteModel note, experimentID, noteDescriptions, resultsID) async {
      var api = await settingsService.getAPI();
     switch (api) {
       case "ElabJournal":
         return createNote_ElabJournal(note, experimentID);
-      case "Google":
-        return createNote_XML(note, experimentID);
       case "RSpace":
         return  createNote_RSPace(note, experimentID, noteDescriptions, resultsID);
       default:
@@ -65,7 +62,8 @@ class NotesApi extends GetxService {
     return resultsID;
 }
 
-  Future<bool> createNote_XML(NoteModel note, String experimentID) async {
-    return await xmlParser.createNote(note, experimentID);
+  Future<bool> createNote_Google(List<NoteModel> notes, String experimentName) async {
+    GoogleService googleService = Get.find<GoogleService>();
+    return await googleService.saveNotes(notes, experimentName);
   }
 }
