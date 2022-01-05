@@ -41,7 +41,6 @@ import io.sentry.GsonSerializer
 import org.json.JSONArray
 import org.json.JSONObject
 import org.json.JSONTokener
-import java.net.InetAddress
 
 
 class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.Listener {
@@ -124,16 +123,6 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
         return microphoneStream
     }
 
-    fun isInternetAvailable(): Boolean {
-        return try {
-            val ipAddr: InetAddress = InetAddress.getByName("google.com")
-            !ipAddr.equals("")
-        } catch (e: java.lang.Exception) {
-            //playAudio() //@TODO: Lirry needs to add .WAV with speech "Network not connected"
-            negativeTone.startTone(ToneGenerator.TONE_CDMA_NETWORK_BUSY_ONE_SHOT, 500) // 200 is duration in ms
-            false
-        }
-    }
     var dir: File? = null
     override fun onCreate() {
         super.onCreate()
@@ -203,7 +192,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
             // Note: this method is invoked on the main thread.
                 call, result ->
             if (call.method == "isInternetAvailable") {
-                result.success(isInternetAvailable())
+                result.success(true)
             } else {
                 Log.i(logTag, "Method not implemented")
                 result.notImplemented()
@@ -308,7 +297,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
         Log.i(logTag,"Attaching Recognition Event Listener to Wakeword Recognizer..")
 
         wakewordRecognizer!!.recognized.addEventListener { s, e -> this.wakewordActivated() }
-        wakewordRecognizer!!.canceled.addEventListener { s, e -> this.wakewordCancelled() }
+        wakewordRecognizer!!.canceled.addEventListener { s, e -> this.wakewordCancelled(e) }
     }
     private fun initializeIntentRecognizer(){
         Log.i(logTag,"Initializing Intent Recognizer..")
@@ -477,8 +466,8 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
         //wakewordRecognizer?.close()
         speakText("How can I help?")
     }
-    fun wakewordCancelled() {
-        Log.i(logTag, "Wakeword was cancelled. Re-starting..")
+    fun wakewordCancelled(event: SpeechRecognitionCanceledEventArgs) {
+        Log.i(logTag, "Wakeword was cancelled. ${event.reason} ${event.errorDetails} ${event.errorCode} Re-starting..")
         notifyClient("Wakeword cancelled.")
         isWakewordActive = false; wakewordWaiting = true
     }
