@@ -166,9 +166,10 @@ private func loadElementaAssets() throws -> Void {
 GeneratedPluginRegistrant.register(with: self)
     let audioSession = AVAudioSession.sharedInstance()
         do {
+            try audioSession.automaticallyConfiguresApplicationAudioSession = false
             try audioSession.setCategory(AVAudioSession.Category.playAndRecord, mode: AVAudioSession.Mode.default,
                                          options: [AVAudioSession.CategoryOptions.defaultToSpeaker, AVAudioSession.CategoryOptions.allowBluetooth, AVAudioSession.CategoryOptions.allowAirPlay])
-            try audioSession.setActive(true)
+            try audioSession.setActive(true, options: AVAudioSession.SetActiveOptions.notifyOthersOnDeactivation)
             
         } catch let error as NSError {
             print("Error during AudioSession setup:" + error.localizedDescription)
