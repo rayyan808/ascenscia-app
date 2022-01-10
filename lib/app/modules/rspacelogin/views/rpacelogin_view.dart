@@ -75,7 +75,7 @@ class _RSpaceLoginViewWithState extends State<RSpaceLoginView> {
                           TextFormField(
                             initialValue: '',
                             textInputAction: TextInputAction.done,
-                            decoration: InputDecoration(hintText: "Your QR Code"),
+                            decoration: InputDecoration(hintText: "RSpace API code"),
                             onChanged: (value) {
                               controller.token = value;
                             },
