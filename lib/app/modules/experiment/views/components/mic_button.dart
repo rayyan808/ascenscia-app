@@ -2,6 +2,7 @@ import 'package:elementa/app/modules/experiment/controllers/experiment_controlle
 import 'package:elementa/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:lottie/lottie.dart';
 
 class MicButton extends StatefulWidget {
 
@@ -19,7 +20,14 @@ class _MicButtonWithState extends State<MicButton> {
 
   @override
   Widget build(BuildContext context) {
-    return FloatingActionButton(
+    return _micWorking ?
+        Container(
+          height: 100,
+          width: 100,
+          child: Lottie.asset('assets/lottie/mic_pulse.json'),
+        )
+        : FloatingActionButton(
+      elevation: 5,
       onPressed: () {
         if (_micWorking) return;
         setState(() {
@@ -35,8 +43,8 @@ class _MicButtonWithState extends State<MicButton> {
         }
       },
       tooltip: 'mic',
-      backgroundColor: UiConstants.primaryColor,
-      child: _micWorking ? CircularProgressIndicator(color: Colors.white) : Icon(Icons.mic),
+      backgroundColor: Colors.white,
+      child: Icon(Icons.mic, color: UiConstants.secondaryColor, size: 30,),
     );
   }
 

@@ -81,6 +81,7 @@ flutter:
   assets:
     - assets/images/robot.png
     - assets/images/logo.png
+    - assets/lottie/mic_pulse.json
     - assets/lottie/loading.json
     - assets/lottie/error.json
     - assets/lottie/empty.json
