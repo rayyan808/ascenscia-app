@@ -18,7 +18,7 @@ class NoteCard extends StatefulWidget {
 }
 
 class _NoteCardWithState extends State<NoteCard> {
-  bool _loadingState = false;
+  bool _trancribingLoadingState = false;
 
   @override
   Widget build(BuildContext context) {
@@ -105,7 +105,7 @@ class _NoteCardWithState extends State<NoteCard> {
             ),
             onPressed: () {
               setState(() {
-                _loadingState = true;
+                _trancribingLoadingState = true;
               });
               controller.getNoteTranscript(widget.note);
             },
@@ -135,7 +135,7 @@ class _NoteCardWithState extends State<NoteCard> {
         ),
       );
     }
-    else if (_loadingState == true) {
+    else if (_trancribingLoadingState == true) {
       return SizedBox(
           width: double.infinity,
           child: ElevatedButton(

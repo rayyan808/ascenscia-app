@@ -11,8 +11,9 @@ class NotesTab extends StatelessWidget {
   final List<NoteModel> notes;
   final Function(NoteModel) onTap;
   final Function() onSendToEln;
+  final Function() onTranscribeAllNotes;
   final LoadingState sendToElnState;
-  NotesTab({required this.notes, required this.onTap, required this.onSendToEln, required this.sendToElnState});
+  NotesTab({required this.notes, required this.onTap, required this.onSendToEln, required this.sendToElnState, required this.onTranscribeAllNotes});
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -28,6 +29,7 @@ class NotesTab extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
         _getSendToElnButton(),
+        _getTranscribeAllNotesButton(),
         SizedBox(width: 10),
         ]
         ),
@@ -91,6 +93,23 @@ class NotesTab extends StatelessWidget {
         },
         child: Text(
           "SEND TO ELN".toUpperCase(),
+          style: Theme.of(Get.context!).textTheme.button,
+        ),
+      );
+    return CircularProgressIndicator(
+      backgroundColor: UiConstants.primaryColor,
+    );
+  }
+
+  _getTranscribeAllNotesButton() {
+    if (notes.length == 0) return Container();
+    if (sendToElnState == LoadingState.done)
+      return ElevatedButton(
+        onPressed: () {
+          onTranscribeAllNotes();
+        },
+        child: Text(
+          "Transcribe all".toUpperCase(),
           style: Theme.of(Get.context!).textTheme.button,
         ),
       );

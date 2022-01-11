@@ -313,6 +313,34 @@ class ExperimentController extends GetxController {
       notifyClient(err.message!);
     }
   } */
+
+  void transcribeAllNotes() async {
+    try {
+      sendToElnState = LoadingState.waiting;
+      update();
+      for (var note in notes){
+        getNoteTranscript(note);
+        update();
+      }
+    } catch (ex) {
+      print(ex);
+    } finally {
+      sendToElnState = LoadingState.done;
+      update();
+    }
+  }
+
+  // Future<bool> checkIfNotesAreTranscribed() async{
+  //   for(var note in notes){
+  //     if(note.transcriptState == NoteModelTranscriptState.waiting){
+  //       return false;
+  //     }
+  //   }
+  //   return true;
+  // }
+
+
+
   void sendToEln() async {
     try {
       sendToElnState = LoadingState.waiting;
