@@ -20,31 +20,32 @@ class _MicButtonWithState extends State<MicButton> {
 
   @override
   Widget build(BuildContext context) {
-    return _micWorking ?
-        Container(
-          height: 100,
-          width: 100,
-          child: Lottie.asset('assets/lottie/mic_pulse.json'),
-        )
-        : FloatingActionButton(
-      elevation: 5,
-      onPressed: () {
-        if (_micWorking) return;
-        setState(() {
-          _micWorking = true;
-        });
-        controller.spinnerStop = false;
-        print('the spinnerstop bool is ${controller.spinnerStop}');
-        controller.onMicTap();
-        if(controller.spinnerStop == true) {
-          setState(() {
-            _micWorking = false;
-          });
-        }
-      },
-      tooltip: 'mic',
-      backgroundColor: Colors.white,
-      child: Icon(Icons.mic, color: UiConstants.secondaryColor, size: 30,),
+    return Column(
+        children: [
+          controller.spinnerStop ? Text('Listening..', style: TextStyle(fontStyle: FontStyle.italic,
+              color: Colors.black.withOpacity(0.5))) :
+          Text('Wake me up', style: TextStyle(fontStyle: FontStyle.italic,
+              color: Colors.black.withOpacity(0.5))),
+          SizedBox(
+            height: 10
+          ),
+          controller.spinnerStop ?
+          Container(
+            height: 70,
+            width: 70,
+            child: Lottie.asset('assets/lottie/mic_pulse.json'),
+          )
+              : FloatingActionButton(
+            elevation: 5,
+            onPressed: () {
+              controller.onMicTap();
+            },
+            tooltip: 'mic',
+            backgroundColor: Colors.white,
+            child: Icon(
+              Icons.mic, color: UiConstants.secondaryColor, size: 30,),
+          )
+        ]
     );
   }
 

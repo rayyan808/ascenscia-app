@@ -52,7 +52,7 @@ class ExperimentController extends GetxController {
   LoadingState sendToElnState = LoadingState.done;
   bool wasStepNote = false;
   bool didModifyExperiment = false;
-  bool spinnerStop = true;
+  bool spinnerStop = false;
   String lanCode = "";
   var noteAudio;
   static const activityChannel = const MethodChannel('elementa.api/spokestack');
@@ -69,6 +69,7 @@ class ExperimentController extends GetxController {
     experimentModel = Get.arguments as ExperimentModel;
     getProtocols();
     loadExperiment();
+    print('The spinnerstop bool is $spinnerStop');
     notesService.reset();
     notesServiceStream = notesService.controller.stream.listen((event) {
       print("[NOTE SERVICE] Updating stream..");
@@ -162,9 +163,15 @@ class ExperimentController extends GetxController {
   /*This function handles the Callback between Native Code and Dart  */
   Future<dynamic> activityMethodCallHandler(MethodCall methodCall) async {
     switch (methodCall.method) {
+      case "startMicSpinner":{
+        print('START MIC SPINNER WAS FIRED');
+        spinnerStop = true;
+        update();
+        break;
+      }
       case "stopMicSpinner":
         print('STOP MIC SPINNER WAS FIRED');
-        spinnerStop = true;
+        spinnerStop = false;
         update();
         break;
       case "getNoteText":
@@ -381,6 +388,8 @@ class ExperimentController extends GetxController {
   }
 
   void onMicTap() {
+    spinnerStop = true;
+    update();
     activityChannel.invokeMethod("overrideWakeword", null);
   }
 
