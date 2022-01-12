@@ -319,8 +319,10 @@ class ExperimentController extends GetxController {
       sendToElnState = LoadingState.waiting;
       update();
       for (var note in notes){
-        getNoteTranscript(note);
-        update();
+        if(note.transcriptState != NoteModelTranscriptState.done){
+          getNoteTranscript(note);
+          update();
+        }
       }
     } catch (ex) {
       print(ex);

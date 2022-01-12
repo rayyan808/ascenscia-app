@@ -29,6 +29,7 @@ class NotesTab extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
         _getSendToElnButton(),
+        SizedBox(width: 10,),
         _getTranscribeAllNotesButton(),
         SizedBox(width: 10),
         ]
