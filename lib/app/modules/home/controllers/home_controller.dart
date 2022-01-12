@@ -6,6 +6,7 @@ import 'package:elementa/app/data/models/auth_model.dart';
 import 'package:elementa/app/data/models/experiment_collection.dart';
 import 'package:elementa/app/data/models/experiment_model.dart';
 import 'package:elementa/app/data/models/user_stats_model.dart';
+import 'package:elementa/app/modules/experiment/controllers/experiment_controller.dart';
 import 'package:elementa/app/routes/app_pages.dart';
 import 'package:elementa/app/services/bluetooth_service.dart';
 import 'package:elementa/app/services/platform_service.dart';
@@ -126,7 +127,9 @@ class HomeController extends GetxController {
   }
 
   onExperimentTap(ExperimentModel experimentModel) {
-    Get.toNamed(Routes.EXPERIMENT, arguments: experimentModel);
+    print("Clicked on ${experimentModel.name}, deleting Experiment Controller.");
+    Get.delete<ExperimentController>().whenComplete(() => Get.toNamed(Routes.EXPERIMENT, arguments: experimentModel));
+    
   }
 
   logOut() async {
