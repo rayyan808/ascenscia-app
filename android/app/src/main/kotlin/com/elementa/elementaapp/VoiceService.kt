@@ -787,11 +787,11 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
         return res
     }
     /*======================== ACTIVITY-SERVICE UI COMMUNICATION =========================*/
-    private fun updateSpinnerUI() {
+    private fun updateSpinnerUI(value: Boolean) {
         if(attachedToUI) {
             try {
                 runOnUiThread {
-                    activityChannel.invokeMethod("startMicSpinner", null)
+                    activityChannel.invokeMethod("toggleSpinner", value)
                 }
             } catch (e: FlutterException) {
                 Log.e(logTag, e.localizedMessage)
