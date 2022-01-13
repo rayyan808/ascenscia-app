@@ -67,9 +67,9 @@ class ExperimentController extends GetxController {
       activityChannel.invokeMethod("startVAD");
     }
     experimentModel = Get.arguments as ExperimentModel;
+    print("Experiment Model Ready: ${experimentModel.name}");
     getProtocols();
     loadExperiment();
-    print('The spinnerstop bool is $spinnerStop');
     notesService.reset();
     notesServiceStream = notesService.controller.stream.listen((event) {
       print("[NOTE SERVICE] Updating stream..");
@@ -164,13 +164,11 @@ class ExperimentController extends GetxController {
   Future<dynamic> activityMethodCallHandler(MethodCall methodCall) async {
     switch (methodCall.method) {
       case "startMicSpinner":{
-        print('START MIC SPINNER WAS FIRED');
         spinnerStop = true;
         update();
         break;
       }
       case "stopMicSpinner":
-        print('STOP MIC SPINNER WAS FIRED');
         spinnerStop = false;
         update();
         break;
@@ -387,6 +385,7 @@ class ExperimentController extends GetxController {
       print("value of result: " + result.toString());
       if (result == true) {
         await saveExperiment();
+        
         Get.back();
       } else if (result == false) {
         Get.back();
