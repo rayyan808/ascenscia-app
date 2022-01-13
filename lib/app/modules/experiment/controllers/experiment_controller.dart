@@ -163,13 +163,9 @@ class ExperimentController extends GetxController {
   /*This function handles the Callback between Native Code and Dart  */
   Future<dynamic> activityMethodCallHandler(MethodCall methodCall) async {
     switch (methodCall.method) {
-      case "startMicSpinner":{
-        spinnerStop = true;
-        update();
-        break;
-      }
-      case "stopMicSpinner":
-        spinnerStop = false;
+      case "toggleSpinner":
+        var toggleVal = methodCall.arguments as bool;
+        spinnerStop = toggleVal;
         update();
         break;
       case "getNoteText":
