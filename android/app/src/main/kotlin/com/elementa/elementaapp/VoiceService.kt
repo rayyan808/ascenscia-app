@@ -464,12 +464,9 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
 
     fun wakewordActivated() {
         Log.i(logTag,"Wakeword was recognized..")
-        runOnUiThread {
-            activityChannel.invokeMethod("startMicSpinner", null)
-        }
         isWakewordActive = false;
         Log.i(logTag, "[VOICE SERVICE] Closing Wakeword Recogninizer..")
-        //wakewordRecognizer?.close()
+        updateSpinnerUI()
         speakText("How can I help?")
     }
     fun wakewordCancelled(event: SpeechRecognitionCanceledEventArgs) {
@@ -790,6 +787,17 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
         return res
     }
     /*======================== ACTIVITY-SERVICE UI COMMUNICATION =========================*/
+    private fun updateSpinnerUI() {
+        if(attachedToUI) {
+            try {
+                runOnUiThread {
+                    activityChannel.invokeMethod("startMicSpinner", null)
+                }
+            } catch (e: FlutterException) {
+                Log.e(logTag, e.localizedMessage)
+            }
+        }
+    }
     private fun updateUI() {
         if(attachedToUI) {
             Log.i(logTag, "[VOICE SERVICE] Updating UI..")
