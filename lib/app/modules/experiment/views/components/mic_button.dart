@@ -16,7 +16,6 @@ State<StatefulWidget> createState() {
 
 class _MicButtonWithState extends State<MicButton> {
   ExperimentController controller = Get.find();
-  bool _micWorking = false;
 
   @override
   Widget build(BuildContext context) {
