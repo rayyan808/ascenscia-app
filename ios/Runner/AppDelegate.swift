@@ -284,6 +284,7 @@ GeneratedPluginRegistrant.register(with: self)
             if(listeningForWakeword == true){
                print("Wakeword Activated.");
                 listeningForWakeword = false;
+                updateSpinner();
                speakText(inputText: "How can I help?");
             }
             break;
@@ -635,6 +636,12 @@ GeneratedPluginRegistrant.register(with: self)
                 try! releaseAzure();
             }
         }
+    }
+    /*===================== ACTIVITY-UI PATTERN ========================*/
+    private func updateSpinner(value: Bool){
+     DispatchQueue.main.async {
+                activityChannel?.invokeMethod("toggleSpinner", arguments: value);
+            }
     }
     /*===================== OBSERVER PATTERNS ===========================*/
     /* Recieve notifications when the audio path has been assigned. */
