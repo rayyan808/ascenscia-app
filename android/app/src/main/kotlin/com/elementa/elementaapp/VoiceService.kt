@@ -380,9 +380,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
                         Log.i(logTag,"Listening for Intents..")
                         intentRecognizer!!.recognizeOnceAsync()
                     } else if(wakewordWaiting) {
-                        runOnUiThread {
-                            activityChannel.invokeMethod("stopMicSpinner", null)
-                        }
+                        updateSpinnerUI(false)
                         wakewordWaiting = false
                         Log.i(logTag, "Listening for Wakeword..")
                         wakewordRecognizer!!.recognizeOnceAsync(wakewordModel)
@@ -466,7 +464,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
         Log.i(logTag,"Wakeword was recognized..")
         isWakewordActive = false;
         Log.i(logTag, "[VOICE SERVICE] Closing Wakeword Recogninizer..")
-        updateSpinnerUI()
+        updateSpinnerUI(true)
         speakText("How can I help?")
     }
     fun wakewordCancelled(event: SpeechRecognitionCanceledEventArgs) {
