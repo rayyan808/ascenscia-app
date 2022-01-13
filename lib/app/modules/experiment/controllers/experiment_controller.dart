@@ -60,6 +60,7 @@ class ExperimentController extends GetxController {
       'elementa.api/audioBuffer', const BinaryCodec());
   @override
   void onReady() async {
+    notesService.reset();
     currentState =
         StateModel(selectedStep: -1, didModifyExperiment: false, protocols: []);
     activityChannel.setMethodCallHandler(activityMethodCallHandler);
@@ -70,7 +71,6 @@ class ExperimentController extends GetxController {
     print("Experiment Model Ready: ${experimentModel.name}");
     getProtocols();
     loadExperiment();
-    notesService.reset();
     notesServiceStream = notesService.controller.stream.listen((event) {
       print("[NOTE SERVICE] Updating stream..");
       update();
@@ -433,12 +433,10 @@ class ExperimentController extends GetxController {
     if (selectedIndex == 0) {
       print("Starting Protocol Tab System..");
       activityChannel.invokeMethod("startVoiceAssistant", null);
-      notifyClient("Entering Speech Region");
       //@TODO: Add callback/result.succcess callbacks for confirmation + Throw
     } else if (selectedIndex == 1) {
       print("Ending Protocol Tab System..");
       activityChannel.invokeMethod("stopVoiceAssistant", null);
-      notifyClient("Entering Non-Speech Region");
       //@TODO: Add callback/result.succcess callbacks for confirmation + Throw
     }
   }
@@ -620,6 +618,7 @@ class ExperimentController extends GetxController {
     var notesJson = notes.map((e) {
       return e.toJson();
     }).toList();
+    print("SAVING NOTES LIST $notesJson");
     await box.write(
         "${AppConstants.expirementStorage}-${experimentModel.experimentID}",
         {"protocolStep": selectedStep, "notes": notesJson});
@@ -634,16 +633,12 @@ class ExperimentController extends GetxController {
     GetStorage box = GetStorage();
     Map<String, dynamic>? experiment = box.read(
         "${AppConstants.expirementStorage}-${experimentModel.experimentID}");
-    print("this is the loaded experiment ${experiment!["protocolStep"]}");
-    if (experiment != null) {
+    print("notes in experiment : ${experiment!["notes"]}");
       print('the experiment was not null!');
       currentState.selectedStep = experiment["protocolStep"];
-      notesService.notes = (experiment["notes"] as List)
-          .map((e) => NoteModel.fromJson(e))
-          .toList();
-    }
-    update();
-  }
+      selectedStep = experiment["protocolStep"];
+      notesService.notes = (experiment["notes"] as List).map((e) => NoteModel.fromJson(e)).toList();
+      update();
 }
 
 // TAKES THE JSON AND FINDS AND CONVERTS THE STEP NR TO AN INT //
@@ -659,3 +654,4 @@ int? extractJumpValue(argument) {
 }
 
 
+}
