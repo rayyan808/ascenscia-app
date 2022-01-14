@@ -284,7 +284,7 @@ GeneratedPluginRegistrant.register(with: self)
             if(listeningForWakeword == true){
                print("Wakeword Activated.");
                 listeningForWakeword = false;
-                updateSpinner();
+                updateSpinner(true);
                speakText(inputText: "How can I help?");
             }
             break;
@@ -304,6 +304,7 @@ GeneratedPluginRegistrant.register(with: self)
                 do {
                     print("Listening for Wakeword..");
                     try self.wakewordRecognizer?.recognizeOnceAsync(self.wakewordActivated, keywordModel: self.wakewordModel!)
+                    updateSpinner(false);
                     
                 } catch let error {
                     throw RuntimeError(error.localizedDescription);
@@ -516,7 +517,6 @@ GeneratedPluginRegistrant.register(with: self)
     func handleIntentRecognized(result: SPXIntentRecognitionResult){
         let intentID : String? = result.intentId;
         print("Intent Recognized: " + intentID! + "total text: " + result.text!);
-        
         switch intentID! {
         case "invokeProtocol":
             DispatchQueue.main.async {
