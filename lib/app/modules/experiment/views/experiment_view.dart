@@ -104,6 +104,7 @@ class ExperimentView extends StatelessWidget {
       onSendToEln: experimentController.sendToEln,
       onTranscribeAllNotes: experimentController.transcribeAllNotes,
       sendToElnState: experimentController.sendToElnState,
+      transcriptionState: experimentController.transcriptionState,
     );
   }
 }
