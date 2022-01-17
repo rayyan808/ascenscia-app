@@ -16,6 +16,8 @@
 		97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */; };
 		FF3109B8273027B100B98ECD /* VAD.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF3109B7273027B100B98ECD /* VAD.swift */; };
 		FF3109BA273041CC00B98ECD /* AudioQueueRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF3109B9273041CC00B98ECD /* AudioQueueRecorder.swift */; };
+		FF4919432795E23400C4C8C2 /* VoiceActivityDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF4919422795E23400C4C8C2 /* VoiceActivityDetector.swift */; };
+		FF4919462795E5B400C4C8C2 /* libfvad in Frameworks */ = {isa = PBXBuildFile; productRef = FF4919452795E5B400C4C8C2 /* libfvad */; };
 		FF556FE52768C6A500166DCD /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = FF556FE42768C6A500166DCD /* GoogleService-Info.plist */; };
 		FF6B8DA626CFB54100FBB3FA /* Constants.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF6B8DA526CFB54100FBB3FA /* Constants.swift */; };
 		FF82EDA827348D4500E41A7D /* NoteManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF82EDA727348D4400E41A7D /* NoteManager.swift */; };
@@ -60,6 +62,7 @@
 		FF3109B7273027B100B98ECD /* VAD.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VAD.swift; sourceTree = "<group>"; };
 		FF3109B9273041CC00B98ECD /* AudioQueueRecorder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioQueueRecorder.swift; sourceTree = "<group>"; };
 		FF3DA18826CBC85300DC9B26 /* MicrosoftCognitiveServicesSpeech-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "MicrosoftCognitiveServicesSpeech-Bridging-Header.h"; sourceTree = "<group>"; };
+		FF4919422795E23400C4C8C2 /* VoiceActivityDetector.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = VoiceActivityDetector.swift; sourceTree = "<group>"; };
 		FF556FE42768C6A500166DCD /* GoogleService-Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		FF6B8DA526CFB54100FBB3FA /* Constants.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Constants.swift; sourceTree = "<group>"; };
 		FF82EDA727348D4400E41A7D /* NoteManager.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = NoteManager.swift; sourceTree = "<group>"; };
@@ -75,6 +78,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				7694383A55178CD0386AD0B1 /* Pods_Runner.framework in Frameworks */,
+				FF4919462795E5B400C4C8C2 /* libfvad in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -136,6 +140,7 @@
 		97C146F01CF9000F007C117D /* Runner */ = {
 			isa = PBXGroup;
 			children = (
+				FF4919422795E23400C4C8C2 /* VoiceActivityDetector.swift */,
 				FF6B8DA526CFB54100FBB3FA /* Constants.swift */,
 				FF556FE42768C6A500166DCD /* GoogleService-Info.plist */,
 				97C146FA1CF9000F007C117D /* Main.storyboard */,
@@ -176,6 +181,9 @@
 			dependencies = (
 			);
 			name = Runner;
+			packageProductDependencies = (
+				FF4919452795E5B400C4C8C2 /* libfvad */,
+			);
 			productName = Runner;
 			productReference = 97C146EE1CF9000F007C117D /* Runner.app */;
 			productType = "com.apple.product-type.application";
@@ -204,6 +212,9 @@
 				Base,
 			);
 			mainGroup = 97C146E51CF9000F007C117D;
+			packageReferences = (
+				FF4919442795E5B400C4C8C2 /* XCRemoteSwiftPackageReference "libfvad-ios2" */,
+			);
 			productRefGroup = 97C146EF1CF9000F007C117D /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
@@ -324,6 +335,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				FF3109BA273041CC00B98ECD /* AudioQueueRecorder.swift in Sources */,
+				FF4919432795E23400C4C8C2 /* VoiceActivityDetector.swift in Sources */,
 				FF82EDA827348D4500E41A7D /* NoteManager.swift in Sources */,
 				FF6B8DA626CFB54100FBB3FA /* Constants.swift in Sources */,
 				FF3109B8273027B100B98ECD /* VAD.swift in Sources */,
@@ -644,6 +656,25 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		FF4919442795E5B400C4C8C2 /* XCRemoteSwiftPackageReference "libfvad-ios2" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/rayyan808/libfvad-ios2.git";
+			requirement = {
+				branch = tumu;
+				kind = branch;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		FF4919452795E5B400C4C8C2 /* libfvad */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = FF4919442795E5B400C4C8C2 /* XCRemoteSwiftPackageReference "libfvad-ios2" */;
+			productName = libfvad;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 97C146E61CF9000F007C117D /* Project object */;
 }

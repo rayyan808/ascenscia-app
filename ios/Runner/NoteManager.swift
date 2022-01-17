@@ -197,15 +197,15 @@ class NoteManager : NSObject, AVAudioRecorderDelegate {
                     //AVG AND PEAK OF TYPE FLOAT
                     //let recorderApc0 = recorder.averagePower(forChannel: 0);
                    
-                    let recorderPeak = recorder.peakPower(forChannel: 0);
+                    let peakPower = recorder.peakPower(forChannel: 0);
                        let ALPHA: Double = 0.05      
                     let peakPowerForChannel = pow(Double(10), 0.05 * Double(peakPower))
                     var lowPassResults: Double = 0.0
                     lowPassResults = ALPHA * peakPowerForChannel + (1.0 - ALPHA) * lowPassResults
                     print("lowPassResult: " + lowPassResults.description)
-                    if(audioPeakValue < lowPassResults) {
-                        audioPeakValue = lowPassResults;
-                        print("new audio peak: " + audioPeakValue);
+                    if(self.audioPeakValue < lowPassResults) {
+                        self.audioPeakValue = lowPassResults;
+                        print("new audio peak: \(self.audioPeakValue)");
                     }
                     //Helper.pushCircularQueue(value: lowPassResult);
                     //let movingAverage = Helper.simpleMovingAverage();

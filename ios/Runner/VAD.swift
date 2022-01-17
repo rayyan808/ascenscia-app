@@ -8,6 +8,7 @@
 import Foundation
 import AudioToolbox
 
+
 public class VAD {
 
     let voiceActivityDetectDuration = 30 // ms
@@ -161,3 +162,4 @@ extension VoiceActivityDetector.DetectionAggressiveness {
   }
 }
     
+*/

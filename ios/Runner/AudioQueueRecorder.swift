@@ -106,6 +106,7 @@ class AudioQueueRecorder : NSObject {
         //@TODO: Async call, will audioRecorder recieve it in time? Check side-effects
         DispatchQueue.main.async {
             let voiceActivity = voiceActivityDetector.detect(frames: frames, count: detectorFrameUnit)
+            print("VAD detect() returned: \(voiceActivity.description)")
         }
         //*================= VOICE ACTIVITY DETECTION    ======================*//
         print("VAD detect() returned: ")
