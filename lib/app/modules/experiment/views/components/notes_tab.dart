@@ -2,6 +2,7 @@
 import 'package:elementa/app/app_enum.dart';
 import 'package:elementa/app/data/models/note_model.dart';
 import 'package:elementa/app/modules/experiment/views/components/note_card.dart';
+import 'package:elementa/app/modules/experiment/views/components/transcribing_notes.dart';
 import 'package:elementa/app/ui_constants.dart';
 import 'package:elementa/app/widgets/advanced_transition.dart';
 import 'package:flutter/material.dart';
@@ -12,33 +13,43 @@ class NotesTab extends StatelessWidget {
   final Function(NoteModel) onTap;
   final Function() onSendToEln;
   final Function() onTranscribeAllNotes;
+  final LoadingState transcriptionState;
   final LoadingState sendToElnState;
-  NotesTab({required this.notes, required this.onTap, required this.onSendToEln, required this.sendToElnState, required this.onTranscribeAllNotes});
+  NotesTab({required this.notes, required this.onTap, required this.onSendToEln, required this.sendToElnState,
+    required this.onTranscribeAllNotes, required this.transcriptionState,});
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Expanded(
-          child: Container(
-            padding: EdgeInsets.all(20),
-            child: buildChild(),
-          ),
-        ),
-        SizedBox(height: 10),
-        Row (
-        mainAxisAlignment: MainAxisAlignment.center,
+    if (transcriptionState == LoadingState.waiting) {
+      return Container(
+        child:
+          TranscribingNotesOverlay(),
+      );
+    }
+    else {
+      return Column(
         children: [
-        _getSendToElnButton(),
-        SizedBox(width: 10,),
-        _getTranscribeAllNotesButton(),
-        SizedBox(width: 10),
-        ]
-        ),
-        SizedBox(
-          height: 20,
-        )
-      ],
-    );
+          Expanded(
+            child: Container(
+              padding: EdgeInsets.all(20),
+              child: buildChild(),
+            ),
+          ),
+          SizedBox(height: 10),
+          Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                _getSendToElnButton(),
+                SizedBox(width: 10,),
+                _getTranscribeAllNotesButton(),
+                SizedBox(width: 10),
+              ]
+          ),
+          SizedBox(
+            height: 20,
+          )
+        ],
+      );
+    }
   }
 
   Widget buildChild() {
@@ -84,6 +95,7 @@ class NotesTab extends StatelessWidget {
       ],
     );
   }
+
 
   _getSendToElnButton() {
     if (notes.length == 0) return Container();

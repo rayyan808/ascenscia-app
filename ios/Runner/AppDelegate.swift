@@ -166,7 +166,7 @@ private func loadElementaAssets() throws -> Void {
 GeneratedPluginRegistrant.register(with: self)
     let audioSession = AVAudioSession.sharedInstance()
         do {
-            try audioSession.automaticallyConfiguresApplicationAudioSession = false
+            //try audioSession.automaticallyConfiguresApplicationAudioSession = false
             try audioSession.setCategory(AVAudioSession.Category.playAndRecord, mode: AVAudioSession.Mode.default,
                                          options: [AVAudioSession.CategoryOptions.defaultToSpeaker, AVAudioSession.CategoryOptions.allowBluetooth, AVAudioSession.CategoryOptions.allowAirPlay])
             try audioSession.setActive(true, options: AVAudioSession.SetActiveOptions.notifyOthersOnDeactivation)
@@ -284,7 +284,7 @@ GeneratedPluginRegistrant.register(with: self)
             if(listeningForWakeword == true){
                print("Wakeword Activated.");
                 listeningForWakeword = false;
-                updateSpinner(true);
+                updateSpinner(value: true);
                speakText(inputText: "How can I help?");
             }
             break;
@@ -304,7 +304,7 @@ GeneratedPluginRegistrant.register(with: self)
                 do {
                     print("Listening for Wakeword..");
                     try self.wakewordRecognizer?.recognizeOnceAsync(self.wakewordActivated, keywordModel: self.wakewordModel!)
-                    updateSpinner(false);
+                    updateSpinner(value: false);
                     
                 } catch let error {
                     throw RuntimeError(error.localizedDescription);
