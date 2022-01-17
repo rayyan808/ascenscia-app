@@ -78,6 +78,7 @@ public class VAD {
   }
     
 }
+/*
     /*=============== MICROPHONE TRIGGERS ==================*/
     func activateMicrophone() {
        guard let audioQueue = audioQueue else { return }
@@ -113,6 +114,7 @@ public class VAD {
 
        dequeueBuffers()
      }
+     */
 /*=================== BUFFER TRIGGERS =====================*/
     /*
     func enqueueBuffers() {
