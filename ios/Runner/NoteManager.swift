@@ -14,7 +14,7 @@ class NoteManager : NSObject, AVAudioRecorderDelegate {
     var filePath2: URL? = URL.init(fileURLWithPath: "FailedToGetURL");
     var silenceWindowLimit : Float = 2.0
     var lowPassThreshold : Double = 0.05
-    
+    var audioPeakValue : Double = 0.0
      func audioBufferToNSData(PCMBuffer: AVAudioPCMBuffer) -> NSData {
          let channelCount = 1  // given PCMBuffer channel count is 1
          let channels = UnsafeBufferPointer(start: PCMBuffer.floatChannelData, count: channelCount)
@@ -194,23 +194,29 @@ class NoteManager : NSObject, AVAudioRecorderDelegate {
                 //Tracking Metering values here only
                 schedule = Timer.scheduledTimer(withTimeInterval: 0.10, repeats: true, block: { (timer: Timer) in
                     recorder.updateMeters()
+                    //AVG AND PEAK OF TYPE FLOAT
                     //let recorderApc0 = recorder.averagePower(forChannel: 0);
-                    let recorderPeak0 = recorder.peakPower(forChannel: 0);
-                    let ALPHA: Double = 0.05
-                    
-                    let peakPowerForChannel = pow(Double(10), 0.05 * Double(recorderPeak0))
-
-    //                    static var lowPassResults: Double = 0.0
-                        lowPassResults = ALPHA * peakPowerForChannel + (1.0 - ALPHA) * lowPassResults
+                   
+                    let recorderPeak = recorder.peakPower(forChannel: 0);
+                       let ALPHA: Double = 0.05      
+                    let peakPowerForChannel = pow(Double(10), 0.05 * Double(peakPower))
+                    var lowPassResults: Double = 0.0
+                    lowPassResults = ALPHA * peakPowerForChannel + (1.0 - ALPHA) * lowPassResults
                     print("lowPassResult: " + lowPassResults.description)
+                    if(audioPeakValue < lowPassResults) {
+                        audioPeakValue = lowPassResults;
+                        print("new audio peak: " + audioPeakValue);
+                    }
+                    //Helper.pushCircularQueue(value: lowPassResult);
+                    //let movingAverage = Helper.simpleMovingAverage();
                     if(lowPassResults > self.lowPassThreshold){
                             print("Mic activity detected")
                             //Do what you wanted to do here
                             //if blow is detected update silence value as zero
                             silenceWindow = 0.0
                         }
-                        else
-                        {
+                    else
+                    {
                             silenceWindow += 0.1
                             if silenceWindow > self.silenceWindowLimit {
                                 silenceWindow = 0.0
