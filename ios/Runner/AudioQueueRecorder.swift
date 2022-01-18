@@ -7,6 +7,10 @@
 
 import Foundation
 import AudioToolbox
+<<<<<<< HEAD
+=======
+import libfvad
+>>>>>>> a712cd885f7e69dbc9a2edd7171fd497b210c9c0
 class AudioQueueRecorder : NSObject {
     
     private var dataFormat: AudioStreamBasicDescription!
@@ -105,7 +109,7 @@ class AudioQueueRecorder : NSObject {
         //@TODO: Async call, will audioRecorder recieve it in time? Check side-effects
         DispatchQueue.main.async {
             let voiceActivity = voiceActivityDetector.detect(frames: frames, count: detectorFrameUnit)
-            print("VAD detect() returned: \(voiceActivity.description)")
+            print("VAD detect() returned: \(voiceActivity)")
         }
         //*================= VOICE ACTIVITY DETECTION    ======================*//
         print("VAD detect() returned: ")

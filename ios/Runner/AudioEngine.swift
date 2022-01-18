@@ -7,18 +7,19 @@ class AudioEngine {
 
 
     func initialize() {
-        configureAudioSession()
+        //configureAudioSession()
         audioEngine = AVAudioEngine()
         mic = audioEngine.inputNode!
     }
-
+    /* Open/Close the buffer pipeline */
     func toggleMicTap() {
         if micTapped {
+            print("Releasing Mic Tap..")
             mic.removeTap(onBus: 0)
             micTapped = false
             return
         }
-
+        print("Opening Mic Tap..")
         let micFormat = mic.inputFormat(forBus: 0)
         mic.installTap(onBus: 0, bufferSize: 2048, format: micFormat) { (buffer, when) in
             let sampleData = UnsafeBufferPointer(start: buffer.floatChannelData![0], count: Int(buffer.frameLength))
