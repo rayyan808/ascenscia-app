@@ -4,10 +4,10 @@
 //
 //  Created by Rayyan Jafri on 01/11/2021.
 //
-/*
+
 import Foundation
 import AudioToolbox
-import VoiceActivityDetector
+import libfvad
 class AudioQueueRecorder : NSObject {
     
     private var dataFormat: AudioStreamBasicDescription!
@@ -106,7 +106,7 @@ class AudioQueueRecorder : NSObject {
         //@TODO: Async call, will audioRecorder recieve it in time? Check side-effects
         DispatchQueue.main.async {
             let voiceActivity = voiceActivityDetector.detect(frames: frames, count: detectorFrameUnit)
-            print("VAD detect() returned: \(voiceActivity.description)")
+            print("VAD detect() returned: \(voiceActivity)")
         }
         //*================= VOICE ACTIVITY DETECTION    ======================*//
         print("VAD detect() returned: ")
@@ -330,4 +330,4 @@ extension VoiceActivityDetector.DetectionAggressiveness {
   }
 }
     
-*/
+
