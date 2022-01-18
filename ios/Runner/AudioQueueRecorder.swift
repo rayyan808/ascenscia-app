@@ -7,10 +7,7 @@
 
 import Foundation
 import AudioToolbox
-<<<<<<< HEAD
-=======
 import libfvad
->>>>>>> a712cd885f7e69dbc9a2edd7171fd497b210c9c0
 class AudioQueueRecorder : NSObject {
     
     private var dataFormat: AudioStreamBasicDescription!
