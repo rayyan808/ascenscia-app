@@ -62,6 +62,16 @@ class NotesApi extends GetxService {
     return resultsID;
 }
 
+  Future<String> getNotesRSpace(experimentID) async {
+    NetworkService networkService = Get.find<NetworkService>();
+    print("[PROTOCOL API] Getting all RSpace protocols/methods/contents for experiment");
+    String originalNotes;
+    var x = await networkService.get(sprintf(RSpaceApi.protocols, [experimentID]));
+    print("[PROTOCOL API] Found Protocol in RSpace, mapping each field as Protocol Description.");
+    originalNotes = x.data['fields'][3]['content'].toString();
+    return originalNotes;
+  }
+
   Future<bool> createNote_Google(List<NoteModel> notes, String experimentName) async {
     GoogleService googleService = Get.find<GoogleService>();
     return await googleService.saveNotes(notes, experimentName);
