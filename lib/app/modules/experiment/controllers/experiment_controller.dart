@@ -50,9 +50,11 @@ class ExperimentController extends GetxController {
   late ExperimentModel experimentModel;
   LoadingState loadingState = LoadingState.waiting;
   LoadingState sendToElnState = LoadingState.done;
+  LoadingState transcriptionState = LoadingState.waiting;
   bool wasStepNote = false;
   bool didModifyExperiment = false;
   bool spinnerStop = false;
+  bool notesAreTranscribed = true;
   String lanCode = "";
   var noteAudio;
   static const activityChannel = const MethodChannel('elementa.api/spokestack');
@@ -210,6 +212,10 @@ class ExperimentController extends GetxController {
         NoteModel y = notesService.notes.firstWhere((element) => element.audioFile == path);
         y.description = x;
         y.transcriptState = NoteModelTranscriptState.done;
+        if(notesService.notes.last.transcriptState == NoteModelTranscriptState.done){
+          print('all notes were transcribed, checked through update transcript method');
+          transcriptionState = LoadingState.done;
+        }
         print(y.toJson());
         update();
         break;
@@ -308,32 +314,24 @@ class ExperimentController extends GetxController {
     }
   } */
 
-  void transcribeAllNotes() async {
-    try {
-      sendToElnState = LoadingState.waiting;
-      update();
-      for (var note in notes){
-        if(note.transcriptState != NoteModelTranscriptState.done){
-          getNoteTranscript(note);
-          update();
+  transcribeAllNotes() {
+      for (var i = 0; i < notes.length; i++) {
+        if(notes[i].transcriptState != NoteModelTranscriptState.done){
+          getNoteTranscript(notes[i]);
         }
       }
-    } catch (ex) {
-      print(ex);
-    } finally {
-      sendToElnState = LoadingState.done;
-      update();
     }
-  }
 
-  // Future<bool> checkIfNotesAreTranscribed() async{
-  //   for(var note in notes){
-  //     if(note.transcriptState == NoteModelTranscriptState.waiting){
-  //       return false;
-  //     }
-  //   }
-  //   return true;
-  // }
+  Future<bool> checkIfNotesAreTranscribed() async{
+    for(var note in notes){
+      if(note.transcriptState == NoteModelTranscriptState.waiting){
+        print('some notes are not transcribed yet..');
+        return false;
+      }
+    }
+    print('all notes already transcribed!');
+    return true;
+  }
 
 
 
@@ -391,10 +389,11 @@ class ExperimentController extends GetxController {
     }
   }
 
+
   void getNoteTranscript(NoteModel noteModel) async {
     currentState.didModifyExperiment = true;
     noteModel.transcriptState = NoteModelTranscriptState.loading;
-    update();
+    //update();
     var audioPath = noteModel.audioFile;
     if(io.Platform.isIOS){
       final io.Directory? directory = await getApplicationDocumentsDirectory();
@@ -408,7 +407,6 @@ class ExperimentController extends GetxController {
 
     // Set the language through the activity channel to both iOS as android
     activityChannel.invokeMethod("setLanguage", lanCode);
-
     activityChannel.invokeMethod("transcribeNote", audioPath);
   }
 
@@ -437,6 +435,15 @@ class ExperimentController extends GetxController {
     } else if (selectedIndex == 1) {
       print("Ending Protocol Tab System..");
       activityChannel.invokeMethod("stopVoiceAssistant", null);
+      notesAreTranscribed = await checkIfNotesAreTranscribed();
+      if(notesAreTranscribed == false){
+        transcriptionState = LoadingState.waiting;
+        await transcribeAllNotes();
+        notesAreTranscribed = true;
+      }
+      else{
+        transcriptionState = LoadingState.done;
+      }
       //@TODO: Add callback/result.succcess callbacks for confirmation + Throw
     }
   }
@@ -578,6 +585,11 @@ class ExperimentController extends GetxController {
     currentNote = new NoteModel(
         audioFile: "initial", description: "initial", confidence: 0);
     wasStepNote = false;
+  }
+
+  void clearAllNotes(){
+    notesService.clearAllNotes();
+    update();
   }
 
   getNoteConfidence(String? rawString) {
