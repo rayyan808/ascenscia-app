@@ -18,8 +18,10 @@ class NotesService extends GetxService {
 
   void deleteNote(note) {
     var index = notes.indexOf(note);
+    print(index);
     if (index != -1) notes.removeAt(index);
   }
+
 
   void addNote(NoteModel noteModel) async {
     if (noteModel.description == "initial") {
@@ -29,7 +31,6 @@ class NotesService extends GetxService {
     userStatsService.addNotesTakenCount();
     print('the notes taken are now ${UserStats.notesTaken}');
     notes.add(noteModel);
-  
   }
 
 
@@ -58,9 +59,11 @@ class NotesService extends GetxService {
     }
   }
 
-  Future<bool> sendToServerRSpace(expirmentId) async {
-    int resultsID =  await notesApi.getRSpaceResultsID(expirmentId);
+  Future<bool> sendToServerRSpace(experimentID) async {
+    int resultsID =  await notesApi.getRSpaceResultsID(experimentID);
+    String originalNotes = await notesApi.getNotesRSpace(experimentID);
     List noteDescriptions = [];
+    noteDescriptions.add(originalNotes);
     try {
       for (var note in notes) {
         // CHECK IF ITS A STEPNOTE, ADD STEP NUMBER
@@ -71,9 +74,11 @@ class NotesService extends GetxService {
         else{
           noteDescriptions.add(note.description);
         }
+        print('original notes ${originalNotes}');
+        print('new notes ${noteDescriptions}');
         print(noteDescriptions);
         // Add all the note descriptions together
-        await notesApi.createNote(note, expirmentId, noteDescriptions, resultsID).then((value) {
+        await notesApi.createNote(note, experimentID, noteDescriptions, resultsID).then((value) {
           note.serverState = NoteModelServerState.sent;
           controller.add(note);
         }).catchError((onError) {
