@@ -23,14 +23,20 @@ class _NoteCardWithState extends State<NoteCard> {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
+      return InkWell(
       onLongPress: (){
         controller.multiSelectedNote(widget.note);
         print('long pressed!');
         print("${widget.note.isMultiSelected}");
       },
       onTap: () {
-        widget.onTap.call(widget.note);
+        print(controller.selectingState);
+        if(controller.selectingState == SelectingState.multi){
+          controller.multiSelectedNote(widget.note);
+        }
+        else{
+          widget.onTap.call(widget.note);
+        }
       },
       child: Hero(
         tag: "note-card-${widget.note.id}",
@@ -39,7 +45,7 @@ class _NoteCardWithState extends State<NoteCard> {
               const EdgeInsets.only(bottom: 20.0, left: 2, right: 2, top: 2),
           child: Container(
             width: double.infinity,
-            padding: EdgeInsets.all(40),
+            padding: EdgeInsets.all(30),
             decoration: widget.note.isMultiSelected == true ?
             BoxDecoration(
                 border: Border.all(
