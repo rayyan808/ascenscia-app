@@ -197,7 +197,7 @@ class AudioQueueRecorder : NSObject {
         NotificationCenter.default.post(name: .audioPathNotification, object: nil, userInfo: ["audioPath":audioFilePathURLGlobal!]);
     }
     
-    func writeToFile(buffer: UnsafeMutablePointer<AudioQueueBuffer>,numberOfPackets:UInt32,inPacketDesc:Optional<UnsafePointer<AudioStreamPacketDescription>>){
+func writeToFile(buffer: UnsafeMutablePointer<AudioQueueBuffer>,numberOfPackets:UInt32,inPacketDesc:Optional<UnsafePointer<AudioStreamPacketDescription>>){
         print("Writing to file..")
         print(audioFile?.debugDescription)
         /*guard let audioFile = audioFile else{

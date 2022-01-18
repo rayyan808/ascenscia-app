@@ -43,7 +43,7 @@ import Network
         observeWiFi()
         try! loadElementaAssets()
         print("Loading AudioQueueRecorder")
-        try! loadAudioQueueRecorderResources()
+        try! loadAudioQueueRecorder()
         try! loadAzureResources()
         //speechConfig?.enableAudioLogging();
         //speechConfig?.endpointId = "abfa373528fe4205aaf3e60e8b1f8d16";
@@ -88,9 +88,9 @@ private func loadElementaAssets() throws -> Void {
 private func loadAudioQueueRecorder() throws -> Void {
     audioQueueRecorder = AudioQueueRecorder()
     print("Preparing Audio Queue...")
-    audioQueueRecorder.prepareQueue()
+    try audioQueueRecorder!.prepareQueue()
     print("Setting up Audio Queue Buffers..")
-    audioQueueRecorder.setupBuffer()
+    try audioQueueRecorder!.setupBuffer()
 }
     private func loadAzureResources() throws -> Void {
         do {
