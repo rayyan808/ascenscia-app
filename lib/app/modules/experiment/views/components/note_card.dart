@@ -19,10 +19,16 @@ class NoteCard extends StatefulWidget {
 
 class _NoteCardWithState extends State<NoteCard> {
   bool _trancribingLoadingState = false;
+  ExperimentController controller = Get.find<ExperimentController>();
 
   @override
   Widget build(BuildContext context) {
     return InkWell(
+      onLongPress: (){
+        controller.multiSelectedNote(widget.note);
+        print('long pressed!');
+        print("${widget.note.isMultiSelected}");
+      },
       onTap: () {
         widget.onTap.call(widget.note);
       },
@@ -34,10 +40,21 @@ class _NoteCardWithState extends State<NoteCard> {
           child: Container(
             width: double.infinity,
             padding: EdgeInsets.all(40),
-            decoration: BoxDecoration(boxShadow: [
+            decoration: widget.note.isMultiSelected == true ?
+            BoxDecoration(
+                border: Border.all(
+                    color: UiConstants.informationTextColor,
+                    width: 3,
+              ),boxShadow: [
               BoxShadow(
                   color: HexColor("#efefef"), spreadRadius: 1, blurRadius: 1)
-            ], color: Colors.white, borderRadius: BorderRadius.circular(10)),
+            ], color: Colors.white, borderRadius: BorderRadius.circular(10)):
+            BoxDecoration(
+                boxShadow: [
+              BoxShadow(
+                  color: HexColor("#efefef"), spreadRadius: 1, blurRadius: 1)
+            ], color: Colors.white, borderRadius: BorderRadius.circular(10)
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

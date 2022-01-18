@@ -7,6 +7,7 @@ class NoteModel {
   double confidence = 0;
   dynamic id = "initial";
   bool isSelected = false;
+  bool isMultiSelected = false;
   bool isStepNote = false;
   int stepNumber = 0;
   String stepDescription = "";
@@ -19,6 +20,7 @@ class NoteModel {
       this.stepNumber = 0,
       this.isSelected: false,
       this.isStepNote: false,
+        this.isMultiSelected: false,
       this.stepDescription: "",
       this.transcriptState: NoteModelTranscriptState.waiting,
       this.serverState: NoteModelServerState.unsent}) {
