@@ -21,6 +21,11 @@ class NotesService extends GetxService {
     if (index != -1) notes.removeAt(index);
   }
 
+  void clearAllNotes(){
+    notes = [];
+  }
+
+
   void addNote(NoteModel noteModel) async {
     if (noteModel.description == "initial") {
       print(

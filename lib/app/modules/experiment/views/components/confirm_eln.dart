@@ -1,9 +1,13 @@
+import 'package:elementa/app/modules/experiment/controllers/experiment_controller.dart';
+import 'package:elementa/app/services/notes_service.dart';
 import 'package:elementa/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 
 class ConfirmEln extends StatelessWidget {
+  ExperimentController experimentController = Get.find<ExperimentController>();
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -39,19 +43,41 @@ class ConfirmEln extends StatelessWidget {
                   SizedBox(
                     height: 30,
                   ),
+                  Text(
+                    "If you do not need these notes on the device anymore, you can safely clear them.",
+                    style: TextStyle(color: Colors.white),
+                  ),
+                  SizedBox(
+                    height: 30,
+                  ),
                   Row(
                     children: [
-                      Expanded(child: Container()),
+                      Expanded(child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          primary: UiConstants.primaryColor,
+                        ),
+                        onPressed: () {
+                          experimentController.clearAllNotes();
+                          Get.back();
+                        },
+                        child: Text(
+                          "Clear notes".toUpperCase(),
+                          style: Theme.of(context).textTheme.button,
+                        ),
+                      )),
+                      SizedBox(
+                        width: 20,
+                      ),
                       Expanded(
                           child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          primary: UiConstants.primaryColor,
+                          primary: UiConstants.informationTextColor,
                         ),
                         onPressed: () {
                           Get.back();
                         },
                         child: Text(
-                          "Next".toUpperCase(),
+                          "Return".toUpperCase(),
                           style: Theme.of(context).textTheme.button,
                         ),
                       )),
