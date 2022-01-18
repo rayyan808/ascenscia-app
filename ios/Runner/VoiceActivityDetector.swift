@@ -157,7 +157,27 @@ extension VoiceActivityDetector {
     public let presentationTimestamp: CMTime
     public let voiceActivity: VoiceActivity
   }
+var voiceActivity: VoiceActivityDetector.VoiceActivity? {
+       didSet {
+         guard oldValue != voiceActivity else { return }
 
+         if let voiceActivity = voiceActivity {
+           switch voiceActivity {
+           case .activeVoice:
+             print("Voice Detected")
+           case .inActiveVoice:
+            print("Voice not detected")
+            silenceCount = silenceCount + 1
+            if(silenceCount == 5){
+                print("VAD signalled AudioQueueRecorder to stop recording")
+            }
+            NotificationCenter.default.post(name: .voiceActivityNotification, object: nil, userInfo: ["vadResponse":silenceCount]);
+           }
+         } else {
+           print("Processing..")
+         }
+       }
+     }
   ///  Calculates VAD decisions among a sample buffer.
   ///
   /// - Parameter sampleBuffer:  An audio buffer to be inspected.

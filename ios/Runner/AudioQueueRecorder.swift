@@ -4,10 +4,9 @@
 //
 //  Created by Rayyan Jafri on 01/11/2021.
 //
-/*
+
 import Foundation
 import AudioToolbox
-import VoiceActivityDetector
 class AudioQueueRecorder : NSObject {
     
     private var dataFormat: AudioStreamBasicDescription!
@@ -193,6 +192,7 @@ class AudioQueueRecorder : NSObject {
         print("Recording stopped.")
         try! closeFile()
         print("Notifying AppDelegate")
+        NotificationCenter.default.post(name: .audioRecordedNotification, object: nil, userInfo: ["recorded":true]);
         NotificationCenter.default.post(name: .audioPathNotification, object: nil, userInfo: ["audioPath":audioFilePathURLGlobal!]);
     }
     
@@ -330,4 +330,4 @@ extension VoiceActivityDetector.DetectionAggressiveness {
   }
 }
     
-*/
+

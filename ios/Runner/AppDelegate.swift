@@ -21,6 +21,7 @@ import Network
     private var audioConfiguration: SPXAudioConfiguration? = nil;
     private var wakewordModel: SPXKeywordRecognitionModel? = nil;
     /*=============== ELEMENTA =======================*/
+    private var audioQueueRecorder : AudioQueueRecorder? = nil;
     private var noteManager: NoteManager? = nil;
     private var listeningForWakeword = false;
     private var noteQuery = false;
@@ -42,7 +43,7 @@ import Network
         observeWiFi()
         try! loadElementaAssets()
         print("Loading AudioQueueRecorder")
-        //try! loadRecorderResources()
+        try! loadAudioQueueRecorderResources()
         try! loadAzureResources()
         //speechConfig?.enableAudioLogging();
         //speechConfig?.endpointId = "abfa373528fe4205aaf3e60e8b1f8d16";
@@ -83,6 +84,13 @@ private func loadElementaAssets() throws -> Void {
     } catch let error {
         throw RuntimeError("Elementa Beep assets failed to load from bundle: " + error.localizedDescription)
     }
+}
+private func loadAudioQueueRecorder() throws -> Void {
+    audioQueueRecorder = AudioQueueRecorder()
+    print("Preparing Audio Queue...")
+    audioQueueRecorder.prepareQueue()
+    print("Setting up Audio Queue Buffers..")
+    audioQueueRecorder.setupBuffer()
 }
     private func loadAzureResources() throws -> Void {
         do {
@@ -742,9 +750,9 @@ GeneratedPluginRegistrant.register(with: self)
         } else if(playBleep == 1) {
                 playBleep = 0;
                 if(makingNote){
-                    print("Recording your note using the new VAD system..");
-                    //audioQueueRecorder?.startRecord()
-                    noteManager?.recordNote();
+                    print("Recording your note using the old Audio Queue Recorder system..");
+                    audioQueueRecorder?.startRecord()
+                    //noteManager?.recordNote();
                 } else {
                     print("Listening for Intents..");
                     ///Assure that wakeword is not activated during our intent recog
