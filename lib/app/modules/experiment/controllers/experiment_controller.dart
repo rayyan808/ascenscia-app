@@ -50,9 +50,12 @@ class ExperimentController extends GetxController {
   late ExperimentModel experimentModel;
   LoadingState loadingState = LoadingState.waiting;
   LoadingState sendToElnState = LoadingState.done;
+  LoadingState transcriptionState = LoadingState.waiting;
+  SelectingState selectingState = SelectingState.single;
   bool wasStepNote = false;
   bool didModifyExperiment = false;
   bool spinnerStop = false;
+  bool notesAreTranscribed = true;
   String lanCode = "";
   var noteAudio;
   static const activityChannel = const MethodChannel('elementa.api/spokestack');
@@ -103,16 +106,16 @@ class ExperimentController extends GetxController {
     protocolApi
         .getAll(experimentModel)
         .then((value) => {
-              if (value.length > 0)
-                {
-                  loadingState = LoadingState.done,
-                  print("PROTOCOLS LOADED..STARTING VOICE ASSISTANT"),
-                  // LANGUAGE SETTINGS
-                  initVoiceAssistant(value)
-                }
-              else
-                {loadingState = LoadingState.empty}
-            })
+      if (value.length > 0)
+        {
+          loadingState = LoadingState.done,
+          print("PROTOCOLS LOADED..STARTING VOICE ASSISTANT"),
+          // LANGUAGE SETTINGS
+          initVoiceAssistant(value)
+        }
+      else
+        {loadingState = LoadingState.empty}
+    })
         .onError((error, stackTrace) => {})
         .whenComplete(() => update());
   }
@@ -187,12 +190,12 @@ class ExperimentController extends GetxController {
         currentNote.audioFile = methodCall.arguments["audioFile"] as String;
         if(io.Platform.isAndroid) {
           //If user has an android device, the values are passed from the backend state object
-        bool? isStepVal = methodCall.arguments["isStepNote"];
-        if(isStepVal != null && isStepVal == true){
-          print("Android passed step note value as $isStepVal");
-          wasStepNote = isStepVal;
-          currentNote.stepNumber = methodCall.arguments["stepNumber"];
-        }
+          bool? isStepVal = methodCall.arguments["isStepNote"];
+          if(isStepVal != null && isStepVal == true){
+            print("Android passed step note value as $isStepVal");
+            wasStepNote = isStepVal;
+            currentNote.stepNumber = methodCall.arguments["stepNumber"];
+          }
         }
         print("Making a untranscribed note with audioPath: ${currentNote.audioFile}");
         currentNote.stepNumber = selectedStep;
@@ -210,6 +213,10 @@ class ExperimentController extends GetxController {
         NoteModel y = notesService.notes.firstWhere((element) => element.audioFile == path);
         y.description = x;
         y.transcriptState = NoteModelTranscriptState.done;
+        if(notesService.notes.last.transcriptState == NoteModelTranscriptState.done){
+          print('all notes were transcribed, checked through update transcript method');
+          transcriptionState = LoadingState.done;
+        }
         print(y.toJson());
         update();
         break;
@@ -308,32 +315,24 @@ class ExperimentController extends GetxController {
     }
   } */
 
-  void transcribeAllNotes() async {
-    try {
-      sendToElnState = LoadingState.waiting;
-      update();
-      for (var note in notes){
-        if(note.transcriptState != NoteModelTranscriptState.done){
-          getNoteTranscript(note);
-          update();
-        }
+  transcribeAllNotes() {
+    for (var i = 0; i < notes.length; i++) {
+      if(notes[i].transcriptState != NoteModelTranscriptState.done){
+        getNoteTranscript(notes[i]);
       }
-    } catch (ex) {
-      print(ex);
-    } finally {
-      sendToElnState = LoadingState.done;
-      update();
     }
   }
 
-  // Future<bool> checkIfNotesAreTranscribed() async{
-  //   for(var note in notes){
-  //     if(note.transcriptState == NoteModelTranscriptState.waiting){
-  //       return false;
-  //     }
-  //   }
-  //   return true;
-  // }
+  Future<bool> checkIfNotesAreTranscribed() async{
+    for(var note in notes){
+      if(note.transcriptState == NoteModelTranscriptState.waiting){
+        print('some notes are not transcribed yet..');
+        return false;
+      }
+    }
+    print('all notes already transcribed!');
+    return true;
+  }
 
 
 
@@ -349,12 +348,12 @@ class ExperimentController extends GetxController {
           break;
         case "ElabJournal":
           bool jobDone =
-              await notesService.sendToServer(experimentModel.experimentID);
+          await notesService.sendToServer(experimentModel.experimentID);
           if (jobDone == true) Get.dialog(ConfirmEln());
           break;
         case "Google":
           bool jobDone =
-              await notesService.sendToServerGoogleDrive(experimentModel.name);
+          await notesService.sendToServerGoogleDrive(experimentModel.name);
           if (jobDone == true) Get.dialog(ConfirmEln());
           break;
         default:
@@ -381,7 +380,7 @@ class ExperimentController extends GetxController {
       print("value of result: " + result.toString());
       if (result == true) {
         await saveExperiment();
-        
+
         Get.back();
       } else if (result == false) {
         Get.back();
@@ -391,15 +390,16 @@ class ExperimentController extends GetxController {
     }
   }
 
+
   void getNoteTranscript(NoteModel noteModel) async {
     currentState.didModifyExperiment = true;
     noteModel.transcriptState = NoteModelTranscriptState.loading;
-    update();
+    //update();
     var audioPath = noteModel.audioFile;
     if(io.Platform.isIOS){
       final io.Directory? directory = await getApplicationDocumentsDirectory();
-           var filename = noteModel.audioFile
-        .substring(noteModel.audioFile.lastIndexOf(io.Platform.pathSeparator));
+      var filename = noteModel.audioFile
+          .substring(noteModel.audioFile.lastIndexOf(io.Platform.pathSeparator));
       audioPath = directory!.path + io.Platform.pathSeparator + filename;
       audioPath = audioPath.substring(1);
     }
@@ -408,7 +408,6 @@ class ExperimentController extends GetxController {
 
     // Set the language through the activity channel to both iOS as android
     activityChannel.invokeMethod("setLanguage", lanCode);
-
     activityChannel.invokeMethod("transcribeNote", audioPath);
   }
 
@@ -437,6 +436,15 @@ class ExperimentController extends GetxController {
     } else if (selectedIndex == 1) {
       print("Ending Protocol Tab System..");
       activityChannel.invokeMethod("stopVoiceAssistant", null);
+      notesAreTranscribed = await checkIfNotesAreTranscribed();
+      if(notesAreTranscribed == false){
+        transcriptionState = LoadingState.waiting;
+        await transcribeAllNotes();
+        notesAreTranscribed = true;
+      }
+      else{
+        transcriptionState = LoadingState.done;
+      }
       //@TODO: Add callback/result.succcess callbacks for confirmation + Throw
     }
   }
@@ -492,7 +500,7 @@ class ExperimentController extends GetxController {
         Duration(minutes: timerSeconds), () => 'Your timer has finished');
   }
 
-  /* //@TODO: Create Expeirment State Object, create toJSON and fromJSON functions, dynamically pass around 
+  /* //@TODO: Create Expeirment State Object, create toJSON and fromJSON functions, dynamically pass around
   Future<Map<String, dynamic>> getStateJSON(){
     Map<String, Map<String, int>> noteList = {};
     notesService.notes.forEach((element) { noteList.addAll({element.: {"" : 0}}); });
@@ -580,6 +588,11 @@ class ExperimentController extends GetxController {
     wasStepNote = false;
   }
 
+  void clearAllNotes(){
+    notesService.clearAllNotes();
+    update();
+  }
+
   getNoteConfidence(String? rawString) {
     Map<String, dynamic> jsonConf = JSON.jsonDecode(rawString!);
     var conf1 = jsonConf['NBest'][0]['Confidence'];
@@ -634,24 +647,31 @@ class ExperimentController extends GetxController {
     Map<String, dynamic>? experiment = box.read(
         "${AppConstants.expirementStorage}-${experimentModel.experimentID}");
     print("notes in experiment : ${experiment!["notes"]}");
-      print('the experiment was not null!');
-      currentState.selectedStep = experiment["protocolStep"];
-      selectedStep = experiment["protocolStep"];
-      notesService.notes = (experiment["notes"] as List).map((e) => NoteModel.fromJson(e)).toList();
-      update();
-}
+    print('the experiment was not null!');
+    currentState.selectedStep = experiment["protocolStep"];
+    selectedStep = experiment["protocolStep"];
+    notesService.notes = (experiment["notes"] as List).map((e) => NoteModel.fromJson(e)).toList();
+    update();
+  }
+
+
+  void multiSelectedNote(NoteModel note){
+    note.isMultiSelected = !note.isMultiSelected;
+    SelectingState selectingState = SelectingState.multi;
+    update();
+  }
 
 // TAKES THE JSON AND FINDS AND CONVERTS THE STEP NR TO AN INT //
 
-int? extractJumpValue(argument) {
-  final body = json.decode(argument);
-  print(
-      "the value is: " + body['entities'][0]['resolution']['value'].toString());
-  var stepNrString = body['entities'][0]['resolution']['value'].toString();
-  var stepNr = int.parse(stepNrString);
+  int? extractJumpValue(argument) {
+    final body = json.decode(argument);
+    print(
+        "the value is: " + body['entities'][0]['resolution']['value'].toString());
+    var stepNrString = body['entities'][0]['resolution']['value'].toString();
+    var stepNr = int.parse(stepNrString);
 
-  return stepNr;
-}
+    return stepNr;
+  }
 
 
 }

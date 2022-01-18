@@ -32,6 +32,11 @@ class NotesService extends GetxService {
   
   }
 
+
+  void clearAllNotes(){
+    notes = [];
+  }
+
   Future<bool> sendToServer(expirmentId) async {
     List noteDescriptions = [];
     int resultsID = 0;
