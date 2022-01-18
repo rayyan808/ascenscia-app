@@ -8,6 +8,8 @@
 import Foundation
 import AudioToolbox
 import libfvad
+var SAMPLE_RATE: Double = 8000
+
 class AudioQueueRecorder : NSObject {
     
     private var dataFormat: AudioStreamBasicDescription!
@@ -24,11 +26,13 @@ class AudioQueueRecorder : NSObject {
 
     private var isRunning: Bool
     
+    
+    
     //private var vadTrigger: VAD
     let fileManager = FileManager.default
     private var audioFilePathURLGlobal : URL? = nil
     
-    let voiceActivityDetectDuration = 30 // ms
+    let voiceActivityDetectDuration = 20 // ms
     var isMicrophoneActive = false
     var audioBuffers = [AudioQueueBufferRef]()
     var silenceCount = 0;
@@ -66,7 +70,7 @@ class AudioQueueRecorder : NSObject {
        }
      }
     var currentMusicDataFormat = AudioStreamBasicDescription(
-       mSampleRate: 16000,
+       mSampleRate: SAMPLE_RATE,
        mFormatID: kAudioFormatLinearPCM,
        mFormatFlags: kAudioFormatFlagIsPacked | kAudioFormatFlagIsSignedInteger,
        mBytesPerPacket: 2,
@@ -97,12 +101,12 @@ class AudioQueueRecorder : NSObject {
         let frames = inBuffer.pointee.mAudioData.assumingMemoryBound(to: Int16.self)
         var count = Int(inBuffer.pointee.mAudioDataByteSize) / MemoryLayout<Int16>.size
         print(count.description)
-        let detectorFrameUnit = Int(16000) * VoiceActivityDetector.Duration.msec10.rawValue / 1000
+        let detectorFrameUnit = Int(SAMPLE_RATE) * VoiceActivityDetector.Duration.msec30.rawValue / 1000
         print(detectorFrameUnit.description)
         count = count - (count % detectorFrameUnit)
         guard 0 < count else { return }
         
-        let voiceActivityDetector = VoiceActivityDetector(sampleRate: 16000, agressiveness: .quality)!
+        let voiceActivityDetector = VoiceActivityDetector(sampleRate: Int(SAMPLE_RATE), agressiveness: .veryAggressive)!
         //@TODO: Async call, will audioRecorder recieve it in time? Check side-effects
         DispatchQueue.main.async {
             let voiceActivity = voiceActivityDetector.detect(frames: frames, count: detectorFrameUnit)
