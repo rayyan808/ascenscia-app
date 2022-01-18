@@ -751,6 +751,7 @@ GeneratedPluginRegistrant.register(with: self)
                 playBleep = 0;
                 if(makingNote){
                     print("Recording your note using the old Audio Queue Recorder system..");
+                    try! audioQueueRecorder?.prepare()
                     audioQueueRecorder?.startRecord()
                     //noteManager?.recordNote();
                 } else {

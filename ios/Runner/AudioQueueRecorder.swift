@@ -68,7 +68,7 @@ class AudioQueueRecorder : NSObject {
     var currentMusicDataFormat = AudioStreamBasicDescription(
        mSampleRate: 16000,
        mFormatID: kAudioFormatLinearPCM,
-       mFormatFlags: kAudioFormatFlagIsSignedInteger,
+       mFormatFlags: kAudioFormatFlagIsPacked | kAudioFormatFlagIsSignedInteger,
        mBytesPerPacket: 2,
        mFramesPerPacket: 1,
        mBytesPerFrame: 2,
@@ -102,14 +102,13 @@ class AudioQueueRecorder : NSObject {
         count = count - (count % detectorFrameUnit)
         guard 0 < count else { return }
         
-        let voiceActivityDetector = VoiceActivityDetector(agressiveness: .quality)!
+        let voiceActivityDetector = VoiceActivityDetector(sampleRate: 16000, agressiveness: .quality)!
         //@TODO: Async call, will audioRecorder recieve it in time? Check side-effects
         DispatchQueue.main.async {
             let voiceActivity = voiceActivityDetector.detect(frames: frames, count: detectorFrameUnit)
-            print("VAD detect() returned: \(voiceActivity)")
+            print("VAD detect() returned: \(voiceActivity.rawValue)")
         }
         //*================= VOICE ACTIVITY DETECTION    ======================*//
-        print("VAD detect() returned: ")
         receivedUserData.writeToFile(
             buffer: inBuffer,
             numberOfPackets: inNumPackets,
