@@ -211,13 +211,17 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
                 experimentObject.didModifyExperiment = experimentJSON!!.getBoolean("didModifyExperiment")
                 val protocolArray = experimentJSON!!.getJSONArray("protocols")
                 var str = ""
+                //Reset Notes List
+                experimentObject.pendingNotes = arrayOf()
+                //Reset Protocol List
+                experimentObject.protocols = arrayOf()
                 experimentObject.protocolCount = protocolArray.length()
                 for (i in 0 until protocolArray.length()) {
                     str = protocolArray.getJSONObject(i).getString("description")
                     Log.i(logTag, "[LOAD EXPERIMENT] Protocol found: $str")
                     experimentObject.protocols = experimentObject.protocols.plusElement(str)
                 }
-                experimentObject.pendingNotes = arrayOf()
+                
                 Log.i(logTag, "index: ${experimentObject.selectedStep} protocols = ${experimentObject.protocols} notes = ${experimentObject.protocolCount}")
 
             } else if (call.method == "startVoiceAssistant") {
