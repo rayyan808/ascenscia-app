@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:elementa/app/modules/experiment/views/components/experiment_tab.dart';
 import 'package:elementa/app/modules/experiment/views/components/notes_tab.dart';
 import 'package:elementa/app/routes/app_pages.dart';
@@ -94,10 +96,10 @@ class ExperimentView extends StatelessWidget {
     if (experimentController.selectedIndex == 0)
       return ExperimentTab(
           overrideWakeword : experimentController.onMicTap,
-          protocols: experimentController.currentState.protocols,
+          protocols: Platform.isAndroid ? experimentController.androidState.protocols : experimentController.protocols,
           loadingstate: experimentController.loadingState,
           getProtocols: experimentController.getProtocols, //@TODO: confirm application still works after moving to state model
-          selectedProtocol: experimentController.selectedStep);
+          selectedProtocol: Platform.isAndroid ? experimentController.androidState.selectedStep : experimentController.selectedStep);
     return NotesTab(
       notes: experimentController.notes,
       onTap: experimentController.onNoteTap,
