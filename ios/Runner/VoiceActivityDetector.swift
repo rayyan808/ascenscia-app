@@ -55,7 +55,7 @@ public class VoiceActivityDetector {
   /// - Parameter sampleRate: Sample rate in Hz for VAD operations. Supports only 8000|16000|32000|48000.
   /// - Parameter agressiveness: VAD operating "aggressiveness" mode.
   /// - Returns: `nil` in case of a memory allocation error.
-  public convenience init?(sampleRate: Int = 8000, agressiveness: DetectionAggressiveness = .quality) {
+  public convenience init?(sampleRate: Int = 8000, agressiveness: DetectionAggressiveness = .veryAggressive) {
     self.init()
     self.sampleRate = sampleRate
     self.agressiveness = agressiveness
@@ -65,7 +65,7 @@ public class VoiceActivityDetector {
   ///
   /// - Parameter agressiveness: VAD operating "aggressiveness" mode.
   /// - Returns: `nil` in case of a memory allocation error.
-  public convenience init?(agressiveness: DetectionAggressiveness = .quality) {
+  public convenience init?(agressiveness: DetectionAggressiveness = .veryAggressive) {
     self.init()
     self.agressiveness = agressiveness
   }

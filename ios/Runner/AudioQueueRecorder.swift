@@ -8,7 +8,7 @@
 import Foundation
 import AudioToolbox
 import libfvad
-var SAMPLE_RATE: Double = 8000
+var SAMPLE_RATE: Double = 48000
 
 class AudioQueueRecorder : NSObject {
     
@@ -32,7 +32,7 @@ class AudioQueueRecorder : NSObject {
     let fileManager = FileManager.default
     private var audioFilePathURLGlobal : URL? = nil
     
-    let voiceActivityDetectDuration = 20 // ms
+    let voiceActivityDetectDuration = 10 // ms
     var isMicrophoneActive = false
     var audioBuffers = [AudioQueueBufferRef]()
     var silenceCount = 0;
@@ -101,7 +101,7 @@ class AudioQueueRecorder : NSObject {
         let frames = inBuffer.pointee.mAudioData.assumingMemoryBound(to: Int16.self)
         var count = Int(inBuffer.pointee.mAudioDataByteSize) / MemoryLayout<Int16>.size
         print(count.description)
-        let detectorFrameUnit = Int(SAMPLE_RATE) * VoiceActivityDetector.Duration.msec30.rawValue / 1000
+        let detectorFrameUnit = Int(SAMPLE_RATE) * VoiceActivityDetector.Duration.msec20.rawValue / 1000
         print(detectorFrameUnit.description)
         count = count - (count % detectorFrameUnit)
         guard 0 < count else { return }
