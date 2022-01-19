@@ -99,7 +99,7 @@ class ExperimentView extends StatelessWidget {
           protocols: Platform.isAndroid ? experimentController.androidState.protocols : experimentController.protocols,
           loadingstate: experimentController.loadingState,
           getProtocols: experimentController.getProtocols, //@TODO: confirm application still works after moving to state model
-          selectedProtocol: Platform.isAndroid ? experimentController.androidState.selectedStep : experimentController.selectedStep);
+          selectedProtocol: experimentController.selectedStep);
     return NotesTab(
       notes: experimentController.notes,
       onTap: experimentController.onNoteTap,
