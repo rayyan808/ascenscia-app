@@ -88,6 +88,10 @@ flutter:
     - assets/lottie/empty.json
     - assets/lottie/nointernet.json
     - assets/lottie/qrsuccess2.json
+    - assets/images/connection_logos/drive.png
+    - assets/images/connection_logos/elab.jpg
+    - assets/images/connection_logos/rspace.png
+    - assets/images/experiment_image.jpg
     - assets/images/splashpretty.gif
     - assets/images/ElementaAvatar.png
     - assets/images/elementa-icon.png

@@ -82,12 +82,11 @@ Widget buildImage(String connectionTitle, String connectionDescription, String c
         children: [
           Expanded(
             child: Center(
-              child: CachedNetworkImage(
-                url:
+              child: Image.asset(
                 connectionImage,
                 fit: BoxFit.contain,
                 height: double.infinity,
-                width: double.infinity, timeout: Duration(seconds: 5), errorWidget: ErrorWidget("Error loading pic"),
+                width: double.infinity,
               ),
             ),
           ),

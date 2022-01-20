@@ -66,12 +66,11 @@ class ExperimentCard extends StatelessWidget {
             Material(
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(20),
-                child: CachedNetworkImage(
-                  width: 100,
+                child:Image.asset(
+                  "assets/images/experiment_image.jpg",
+                  fit: BoxFit.cover,
                   height: 100,
-                  url:
-                      "https://icdn2.digitaltrends.com/image/digitaltrends/scientist-in-lab-coat-experiment-academic-university-test-tubes.jpg",
-                  fit: BoxFit.cover, timeout: Duration(seconds: 5), errorWidget: ErrorWidget("Error loading pic"),
+                  width: 100,
                 ),
               ),
             )
