@@ -30,17 +30,6 @@ class SettingsService extends GetxService {
     this.currentSettings.surveyVirgin = box.read('surveyVirgin') ?? true;
     this.currentSettings.currentAPI =
         box.read('API') != null ? box.read('API') : "empty";
-
-    print("Loaded: " +
-        this.currentSettings.elementaUsername +
-        "| " +
-        this.currentSettings.accessToken +
-        "| " +
-        this.currentSettings.currentAPI +
-        "| " +
-        this.currentSettings.surveyVirgin.toString() +
-        " | " +
-        this.currentSettings.rootURL);
     return this.currentSettings;
   }
 
@@ -68,16 +57,6 @@ class SettingsService extends GetxService {
   }
 
   Future<void> saveSettings() async {
-    print("Saving: " +
-        this.currentSettings.currentAPI +
-        "| " +
-        this.currentSettings.accessToken +
-        "| " +
-        this.currentSettings.surveyVirgin.toString() +
-        " | " +
-        this.currentSettings.rootURL +
-        " | " +
-        this.currentSettings.admin.toString());
     print("Writing file..");
     box.write('accessToken', this.currentSettings.accessToken);
     box.write('elementaUsername', this.currentSettings.elementaUsername);
@@ -105,7 +84,18 @@ class SettingsService extends GetxService {
   List<String> getCredentials(){
     return [this.currentSettings.accessToken, this.currentSettings.rootURL];
   }
-
+  void setResearchField(String researchField){
+    this.currentSettings.researchField = researchField;
+  }
+  String getResearchField(){
+    return this.currentSettings.researchField;
+  }
+  void setSurveyVirgin(bool val){
+    this.currentSettings.surveyVirgin = val;
+  }
+  bool getSurveyVirgin(){
+    return this.currentSettings.surveyVirgin;
+  }
   void printCredentials(){
     print("Credentials: [" +
           currentSettings.accessToken +

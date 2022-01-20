@@ -17,13 +17,13 @@ class SurveyController extends GetxController {
   @override
   void onClose() {}
   //@TODO: Switch feedback data to google drive
-  Future<void> captureSentrySnapshot(String surveyResult) async {
-    Future<SentryId> sentryId = Sentry.captureMessage(surveyResult);
+  Future<void> captureSentrySnapshot(List<String?> surveyResults) async {
+    Future<SentryId> sentryId = Sentry.captureMessage(surveyResults.toString());
     sentryId.then((value) {
       print("Capturing Snapshot..");
       final feedback = SentryUserFeedback(
         eventId: value,
-        comments: surveyResult,
+        comments: surveyResults.toString(),
         email: 'feedback@elementalabs.com',
         name: 'Anonymous',
       );
@@ -31,7 +31,8 @@ class SurveyController extends GetxController {
       Sentry.captureUserFeedback(feedback);
     }).whenComplete(() => {
           print("User is no longer a survey virgin."),
-          settingsService.currentSettings.surveyVirgin = false,
+          settingsService.setSurveyVirgin(false),
+          settingsService.setResearchField(surveyResults[1]!),
           settingsService.saveSettings()
         });
   }
