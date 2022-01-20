@@ -106,6 +106,7 @@ class ExperimentController extends GetxController {
   }
 
   void getProtocols() async {
+    print("Grabbing Protocols for ${experimentModel.name}");
     protocolApi
         .getAll(experimentModel)
         .then((value) => {
@@ -119,7 +120,7 @@ class ExperimentController extends GetxController {
       else
         {loadingState = LoadingState.empty}
     })
-        .onError((error, stackTrace) => {})
+        .onError((error, stackTrace) => {})//@TODO: Throw error here check if new model protocols are loaded
         .whenComplete(() => update());
   }
 
@@ -621,8 +622,8 @@ class ExperimentController extends GetxController {
     print("SAVING NOTES LIST $notesJson");
     await box.write(
         "${AppConstants.expirementStorage}-${experimentModel.experimentID}",
-        {"protocolStep": selectedStep, "notes": notesJson});
-    print('The experiment was saved with name ${AppConstants.expirementStorage}-${experimentModel.experimentID}, with the current step being ${selectedStep} and $notesJson as notes');
+        {"protocolStep": io.Platform.isAndroid ? androidState.selectedStep : selectedStep, "notes": notesJson});
+    print('The experiment was saved with name ${AppConstants.expirementStorage}-${experimentModel.experimentID}, with the current step being ${io.Platform.isAndroid ? androidState.selectedStep : selectedStep} and $notesJson as notes');
   }
 
   void loadExperiment() {
