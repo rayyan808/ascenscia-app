@@ -113,18 +113,8 @@ class AudioQueueRecorder : NSObject {
         DispatchQueue.main.async {
             let voiceActivity = voiceActivityDetector.detect(frames: frames, count: detectorFrameUnit)
             print("VAD detect() returned: \(voiceActivity.rawValue)")
-            if(voiceActivity != 1){ //0 values & invalid buffer readings count as silence
-                silenceCount = silenceCount + 1
-                if(silenceCount == NOTE_CUTOFF){
-                    stopRecord() 
-                }
-            } else {
-                consecutiveSpeech = consecutiveSpeech + 1
-                if(consecutiveSpeech == GAP_LIMIT){
-                    silenceCount = 0 //Reset silence tracker as user is speaking
-                    consecutiveSpeech = 0
-                }
-            }
+            NotificationCenter.default.post(name: .voiceActivityNotification, object: nil, userInfo: ["vadResponse":voiceActivity.rawValue]);
+            
         }
         //*================= VOICE ACTIVITY DETECTION    ======================*//
         receivedUserData.writeToFile(
@@ -326,10 +316,17 @@ func writeToFile(buffer: UnsafeMutablePointer<AudioQueueBuffer>,numberOfPackets:
     func voiceActivityObserver(_ notification: Notification) -> Void {
         guard let userInfo = notification.userInfo else {return}
         if let vadResponse = userInfo["vadResult"] as? Int {
-            print("[voiceActivityObserver] VAD Response: " + vadResponse.description);
-            if(vadResponse == 100){ //@TODO: Determine an appropiate value
-                print("100 VAD responses recieved, stopping record...")
-                stopRecord()
+            if(vadResponse != 1){ //0 values & invalid buffer readings count as silence
+                silenceCount = silenceCount + 1
+                if(silenceCount == NOTE_CUTOFF){
+                    stopRecord() 
+                }
+            } else {
+                consecutiveSpeech = consecutiveSpeech + 1
+                if(consecutiveSpeech == GAP_LIMIT){
+                    silenceCount = 0 //Reset silence tracker as user is speaking
+                    consecutiveSpeech = 0
+                }
             }
         }
     }
