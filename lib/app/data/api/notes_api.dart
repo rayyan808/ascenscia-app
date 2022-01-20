@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:elementa/app/app_api_url.dart';
+import 'package:elementa/app/app_config.dart';
 import 'package:elementa/app/data/models/note_model.dart';
 import 'package:elementa/app/services/google_service.dart';
 import 'package:elementa/app/services/network_service.dart';
@@ -107,6 +108,7 @@ class NotesApi extends GetxService {
         cacheControl: 'max-age=60',
         customMetadata: <String, String>{
           'transcript': transcript,
+          'research': AppConfig.researchField,
         },
       );
 

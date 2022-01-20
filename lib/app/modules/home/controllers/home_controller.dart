@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io' as io;
+import 'package:elementa/app/app_config.dart';
 import 'package:elementa/app/app_enum.dart';
 import 'package:elementa/app/data/api/expierment_api.dart';
 import 'package:elementa/app/data/models/auth_model.dart';
@@ -34,6 +35,7 @@ class HomeController extends GetxController {
   @override
   void onReady() {
     super.onReady();
+    AppConfig.researchField = settingsService.getResearchField();
     getSettings();
     getExperiments();
     bluetoothService.init();
