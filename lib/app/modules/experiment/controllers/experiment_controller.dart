@@ -219,13 +219,14 @@ class ExperimentController extends GetxController {
         NoteModel y = notesService.notes.firstWhere((element) => element.audioFile == path);
         y.description = x;
         y.transcriptState = NoteModelTranscriptState.done;
+        notesService.sendToElementa(y.audioFile, y.description);
         if(notesService.notes.last.transcriptState == NoteModelTranscriptState.done){
           print('all notes were transcribed, checked through update transcript method');
           transcriptionState = LoadingState.done;
         }
         print(y.toJson());
         update();
-        break;
+        break; 
       case "updateState":
         print("FLUTTER RECIEVED JSON: ${methodCall.arguments}");
         updateState(methodCall.arguments);
@@ -316,7 +317,6 @@ class ExperimentController extends GetxController {
     for (var i = 0; i < notes.length; i++) {
       if(notes[i].transcriptState != NoteModelTranscriptState.done){
         getNoteTranscript(notes[i]);
-        notesService.sendToElementa(notes[i].audioFile, notes[i].description);
       }
     }
   }
