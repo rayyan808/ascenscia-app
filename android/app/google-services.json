@@ -53,6 +53,13 @@
             {
               "client_id": "605504237595-ovqb517agk6sogb756d5sgu9oenuhmld.apps.googleusercontent.com",
               "client_type": 3
+            },
+            {
+             "client_id": "605504237595-c3up7n20cql772qr46i9n0mufmucermm.apps.googleusercontent.com",
+             "client_type": 2,
+             "ios_info": {
+                "bundle_id": "com.elementalabs.elementa"
+              }
             }
           ]
         }
