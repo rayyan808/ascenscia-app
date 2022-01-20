@@ -634,15 +634,15 @@ class ExperimentController extends GetxController {
     GetStorage box = GetStorage();
     Map<String, dynamic>? experiment = box.read(
         "${AppConstants.expirementStorage}-${experimentModel.experimentID}");
-    print("notes in experiment : ${experiment!["notes"]}");
-    print('the experiment was not null!');
-    if(io.Platform.isAndroid){
-      androidState.selectedStep = experiment["protocolStep"];
-    } else if(io.Platform.isIOS){
-      selectedStep = experiment["protocolStep"];
+    if(experiment != null){
+      print("notes in experiment : ${experiment!["notes"]}");
+      print('the experiment was not null!');
+      io.Platform.isAndroid ? androidState.selectedStep = experiment["protocolStep"] : selectedStep = experiment["protocolStep"];
+      notesService.notes = (experiment["notes"] as List).map((e) => NoteModel.fromJson(e)).toList();
+      update();
+    } else {
+      print("Experiment has never been saved before");
     }
-    notesService.notes = (experiment["notes"] as List).map((e) => NoteModel.fromJson(e)).toList();
-    update();
   }
 
 
