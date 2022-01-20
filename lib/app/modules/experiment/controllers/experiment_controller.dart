@@ -113,6 +113,7 @@ class ExperimentController extends GetxController {
       if (value.length > 0)
         {
           loadingState = LoadingState.done,
+          protocols = value,
           print("PROTOCOLS LOADED..STARTING VOICE ASSISTANT"),
           // LANGUAGE SETTINGS
           initVoiceAssistant(value)
@@ -276,17 +277,17 @@ class ExperimentController extends GetxController {
 
   /*=============================================================================================================================================*/
   /*  Start up assisant */
-  Future<void> initVoiceAssistant(List<ProtocolModel> protocols) async {
+  Future<void> initVoiceAssistant(List<ProtocolModel> procs) async {
     try {
       if(io.Platform.isAndroid){
         androidState = StateModel(
-        didModifyExperiment: false, protocols: protocols, selectedStep: -1);
+        didModifyExperiment: false, protocols: procs, selectedStep: -1);
         var json = androidState.toJson();
         print("[Android] Loading State Model... ${json}");
         activityChannel.invokeMethod("loadState", jsonEncode(json));
       } else {
         print("[iOS] Loading Protocol Models..");
-        protocols = protocols;
+        protocols = procs;
       }
       activityChannel.invokeMethod("startVoiceAssistant");
     } on PlatformException catch (err) {
