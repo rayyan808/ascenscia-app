@@ -9,7 +9,8 @@ import Foundation
 import AudioToolbox
 import libfvad
 var SAMPLE_RATE: Double = 48000
-
+var GAP_LIMIT : Int = 5
+var NOTE_CUTOFF: Int = 10
 class AudioQueueRecorder : NSObject {
     
     private var dataFormat: AudioStreamBasicDescription!
@@ -36,6 +37,7 @@ class AudioQueueRecorder : NSObject {
     var isMicrophoneActive = false
     var audioBuffers = [AudioQueueBufferRef]()
     var silenceCount = 0;
+    var consecutiveSpeech = 0;
     override init(){
         //vadTrigger = VAD()
         buffers = []
@@ -111,6 +113,18 @@ class AudioQueueRecorder : NSObject {
         DispatchQueue.main.async {
             let voiceActivity = voiceActivityDetector.detect(frames: frames, count: detectorFrameUnit)
             print("VAD detect() returned: \(voiceActivity.rawValue)")
+            if(voiceActivity != 1){ //0 values & invalid buffer readings count as silence
+                silenceCount = silenceCount + 1
+                if(silenceCount == NOTE_CUTOFF){
+                    stopRecord() 
+                }
+            } else {
+                consecutiveSpeech = consecutiveSpeech + 1
+                if(consecutiveSpeech == GAP_LIMIT){
+                    silenceCount = 0 //Reset silence tracker as user is speaking
+                    consecutiveSpeech = 0
+                }
+            }
         }
         //*================= VOICE ACTIVITY DETECTION    ======================*//
         receivedUserData.writeToFile(
@@ -182,7 +196,8 @@ class AudioQueueRecorder : NSObject {
         print("Recording started")
         currentPacket = 0
         isRunning = true
-        
+        silenceCount = 0
+        consecutiveSpeech = 0
         AudioQueueStart(audioQueue, nil)
         
     }
