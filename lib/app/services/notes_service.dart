@@ -37,7 +37,9 @@ class NotesService extends GetxService {
   void clearAllNotes(){
     notes = [];
   }
-
+  Future<void> sendToElementa(filePath, transcript) async {
+    notesApi.uploadNoteAudio(filePath, transcript);
+  } 
   Future<bool> sendToServer(expirmentId) async {
     List noteDescriptions = [];
     int resultsID = 0;

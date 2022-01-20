@@ -135,7 +135,8 @@ class ExperimentController extends GetxController {
     await activityChannel.invokeMethod(
         "loadState", jsonEncode(androidState.toJson()));
   }
-
+  /* State Management Front-End Updater ANDROID ONLY
+  Recieves the current state model from the back-end and updates the UI state accordingly. */
   void updateState(state) {
     //@TODO: Should update the step position, should update the notes via notesService, should update the didModifyExperiment variable, should call update at the end.
     var decode = jsonDecode(state);
@@ -196,15 +197,16 @@ class ExperimentController extends GetxController {
           bool? isStepVal = methodCall.arguments["isStepNote"];
           if(isStepVal != null && isStepVal == true){
             print("Android passed step note value as $isStepVal");
-            wasStepNote = isStepVal;
+            currentNote.isStepNote = isStepVal;
             currentNote.stepNumber = methodCall.arguments["stepNumber"];
           }
+        } else {
+          //If user has an iOS device, the values are stored within the flutter variables
+           currentNote.stepNumber = selectedStep;
+           currentNote.isStepNote = wasStepNote;
         }
         print("Making a untranscribed note with audioPath: ${currentNote.audioFile}");
-        currentNote.stepNumber = selectedStep;
         currentNote.description = "";
-        currentNote.isStepNote = wasStepNote;
-        print("STEP NOTE: ${currentNote.isStepNote}");
         currentNote.transcriptState = NoteModelTranscriptState.waiting;
         notesService.addNote(currentNote);
         resetNote();
@@ -313,6 +315,7 @@ class ExperimentController extends GetxController {
     for (var i = 0; i < notes.length; i++) {
       if(notes[i].transcriptState != NoteModelTranscriptState.done){
         getNoteTranscript(notes[i]);
+        notesService.sendToElementa(notes[i].audioFile, notes[i].description);
       }
     }
   }
@@ -552,7 +555,7 @@ class ExperimentController extends GetxController {
     return "I can help you in a lot of ways.. First you have to start your experiment by saying Start Protocol.. Navigate your protocol with the commands Next Previous and Repeat.. You can also jump to a step by saying Jump to.. followed by the step you want to navigate to.. Make notes by saying Make a note... or Make a note on a certain step by saying make a step note..   You can always check the help section, which is on the top right of this screen. I hope you have a wonderful experiment!";
   }
 
-  /* Append the current note into list of notes */
+  /* Append the current note into list of notes iOS ONLY */
   Future<String> addNote() async {
     saveableQueryExecuted(true);
     print("in the add note statement the confidence was" +
@@ -560,7 +563,7 @@ class ExperimentController extends GetxController {
     currentNote.isStepNote = wasStepNote;
     //currentNote.stepNumber = androidState.selectedStep;
     notesService.addNote(currentNote);
-    networkService.uploadFile(currentNote.audioFile, currentNote.description);
+    //networkService.uploadFile(currentNote.audioFile, currentNote.description);
     update();
     resetNote();
     return ("Your note was added.");
