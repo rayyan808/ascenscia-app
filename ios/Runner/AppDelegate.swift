@@ -379,14 +379,14 @@ GeneratedPluginRegistrant.register(with: self)
         do {
             print("Transcribing Note Audio File..");
             let noteRecognizer = try SPXSpeechRecognizer(speechConfiguration: speechConfig!, audioConfiguration: audioConfig);
-            var transcribeNote : String = "" //Keep within local heap
+            var transcribeNoteConcat : String = "" //Keep within local heap
             noteRecognizer.addRecognizedEventHandler({(_,eventArgs) -> () in
-                self.transcribeNote += eventArgs.result.text!
+                transcribeNoteConcat += eventArgs.result.text!
             })
             noteRecognizer.addSpeechEndDetectedEventHandler({(_,eventArgs) -> () in
-                print("Speech end detected. Total String accumulated: \(self.transcribeNote)")
+                print("Speech end detected. Total String accumulated: \(transcribeNoteConcat)")
                 DispatchQueue.main.async {
-                    activityChannel?.invokeMethod("updateTranscript", arguments: ["description":self.transcribeNote,"audioFile":audioPath.absoluteString]);
+                    activityChannel?.invokeMethod("updateTranscript", arguments: ["description":transcribeNoteConcat,"audioFile":audioPath.absoluteString]);
                 }
             })
          //  DispatchQueue.global(qos: .background).async {
