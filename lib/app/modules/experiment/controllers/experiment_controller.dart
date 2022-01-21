@@ -314,10 +314,10 @@ class ExperimentController extends GetxController {
     }
   }
 
-  transcribeAllNotes() async {
+  transcribeAllNotes() {
     for (var i = 0; i < notes.length; i++) {
       if(notes[i].transcriptState != NoteModelTranscriptState.done){
-        await getNoteTranscript(notes[i]);
+        getNoteTranscript(notes[i]);
       }
     }
   }
@@ -387,7 +387,7 @@ class ExperimentController extends GetxController {
   }
 
 
-  Future<String> getNoteTranscript(NoteModel noteModel) async {
+  void getNoteTranscript(NoteModel noteModel) async {
     io.Platform.isAndroid ? androidState.didModifyExperiment = true : didModifyExperiment = true;
     noteModel.transcriptState = NoteModelTranscriptState.loading;
     var audioPath = noteModel.audioFile;
@@ -402,7 +402,7 @@ class ExperimentController extends GetxController {
     print(lanCode);
     // Set the language through the activity channel to both iOS as android
     activityChannel.invokeMethod("setLanguage", lanCode);
-    return await activityChannel.invokeMethod("transcribeNote", audioPath);
+    activityChannel.invokeMethod("transcribeNote", audioPath);
   }
 
   void onMicTap() {

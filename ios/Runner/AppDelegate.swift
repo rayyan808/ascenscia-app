@@ -214,7 +214,8 @@ GeneratedPluginRegistrant.register(with: self)
             let str = call.arguments as! String
             print("Transcribing Note @ \(str)")
             let audioPath : URL = URL(fileURLWithPath: str, isDirectory: false)
-            return transcribeNote(audioPath: audioPath)
+            transcribeNote(audioPath: audioPath)
+            break;
         case "overrideWakeword":
             print("Manually overriding wakeword..");
             if(listeningForWakeword == true){
@@ -373,7 +374,7 @@ GeneratedPluginRegistrant.register(with: self)
             print("[AzureManager:getText] Runtime Error: " + error.localizedDescription);
         }
     }
-    private func transcribeNote(audioPath: URL) -> String {
+    private func transcribeNote(audioPath: URL) -> Void {
         guard let audioConfig = SPXAudioConfiguration(wavFileInput: audioPath.path) else { print("Error during getText audioConfig ini"); return};
         do {
             print("Transcribing Note Audio File..");
@@ -385,8 +386,7 @@ GeneratedPluginRegistrant.register(with: self)
             noteRecognizer.addSpeechEndDetectedEventHandler({(_,eventArgs) -> () in
                 print("Speech end detected. Total String accumulated: \(transcribeNoteConcat)")
                 DispatchQueue.main.async {
-                    return transcribeNoteConcat
-                    //activityChannel?.invokeMethod("updateTranscript", arguments: ["description":transcribeNoteConcat,"audioFile":audioPath.absoluteString]);
+                    activityChannel?.invokeMethod("updateTranscript", arguments: ["description":transcribeNoteConcat,"audioFile":audioPath.absoluteString]);
                 }
             })
          //  DispatchQueue.global(qos: .background).async {
