@@ -58,7 +58,7 @@ class ExperimentController extends GetxController {
   bool spinnerStop = false;
   bool notesAreTranscribed = true;
   String lanCode = "";
-  String lastTranscribedNote = "";
+  int notesTranscribed = 0;
   var noteAudio;
   static const activityChannel = const MethodChannel('elementa.api/spokestack');
   static const bufferChannel = const BasicMessageChannel(
@@ -222,7 +222,7 @@ class ExperimentController extends GetxController {
         y.description = x;
         y.transcriptState = NoteModelTranscriptState.done;
         //Notify Transcribe all notes that this one is done..
-        lastTranscribedNote = y.audioFile;
+        notesTranscribed++;
         notesService.sendToElementa(y.audioFile, y.description);
         if(notesService.notes.last.transcriptState == NoteModelTranscriptState.done){
           print('all notes were transcribed, checked through update transcript method');
@@ -321,9 +321,9 @@ class ExperimentController extends GetxController {
     for (var i = 0; i < notes.length; i++) {
       if(notes[i].transcriptState != NoteModelTranscriptState.done){
         getNoteTranscript(notes[i]);
-        while(lastTranscribedNote != notes[i].audioFile) {
+        while(notesTranscribed == i) {
           print("Flutter is waiting for transcription...");
-          await Future.delayed(Duration(seconds: 1));
+          await Future.delayed(Duration(seconds: 2));
         }
       }
     }
@@ -393,7 +393,7 @@ class ExperimentController extends GetxController {
   }
 
 
-  Future<String> getNoteTranscript(NoteModel noteModel) async {
+  Future<void> getNoteTranscript(NoteModel noteModel) async {
     io.Platform.isAndroid ? androidState.didModifyExperiment = true : didModifyExperiment = true;
     noteModel.transcriptState = NoteModelTranscriptState.loading;
     var audioPath = noteModel.audioFile;
@@ -408,7 +408,7 @@ class ExperimentController extends GetxController {
     print(lanCode);
     // Set the language through the activity channel to both iOS as android
     activityChannel.invokeMethod("setLanguage", lanCode);
-    return await activityChannel.invokeMethod("transcribeNote", audioPath);
+    activityChannel.invokeMethod("transcribeNote", audioPath);
   }
 
   void onMicTap() {
