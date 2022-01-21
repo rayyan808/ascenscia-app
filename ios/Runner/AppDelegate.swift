@@ -385,7 +385,8 @@ GeneratedPluginRegistrant.register(with: self)
             noteRecognizer.addSpeechEndDetectedEventHandler({(_,eventArgs) -> () in
                 print("Speech end detected. Total String accumulated: \(transcribeNoteConcat)")
                 DispatchQueue.main.async {
-                    activityChannel?.invokeMethod("updateTranscript", arguments: ["description":transcribeNoteConcat,"audioFile":audioPath.absoluteString]);
+                    return transcribeNoteConcat
+                    //activityChannel?.invokeMethod("updateTranscript", arguments: ["description":transcribeNoteConcat,"audioFile":audioPath.absoluteString]);
                 }
             })
          //  DispatchQueue.global(qos: .background).async {
