@@ -374,23 +374,24 @@ GeneratedPluginRegistrant.register(with: self)
             print("[AzureManager:getText] Runtime Error: " + error.localizedDescription);
         }
     }
+    var transcribeNote: String = ""
     private func transcribeNote(audioPath: URL) -> Void {
         guard let audioConfig = SPXAudioConfiguration(wavFileInput: audioPath.path) else { print("Error during getText audioConfig ini"); return};
         do {
             print("Transcribing Note Audio File..");
-            let noteRecognizer = try SPXSpeechRecognizer(speechConfiguration: speechConfig!, audioConfiguration: audioConfig);
-            var transcribeNote : String = "" //Keep within local heap
-            noteRecognizer.addRecognizedEventHandler({(_,eventArgs) -> () in
+            noteRecognizer = try SPXSpeechRecognizer(speechConfiguration: speechConfig!, audioConfiguration: audioConfig);
+            transcribeNote = "" //reset note concat string
+            noteRecognizer?.addRecognizedEventHandler({(_,eventArgs) -> () in
                 self.transcribeNote += eventArgs.result.text!
             })
-            noteRecognizer.addSpeechEndDetectedEventHandler({(_,eventArgs) -> () in
+            noteRecognizer?.addSpeechEndDetectedEventHandler({(_,eventArgs) -> () in
                 print("Speech end detected. Total String accumulated: \(self.transcribeNote)")
                 DispatchQueue.main.async {
                     activityChannel?.invokeMethod("updateTranscript", arguments: ["description":self.transcribeNote,"audioFile":audioPath.absoluteString]);
                 }
             })
-         //  DispatchQueue.global(qos: .background).async {
-                _ = try noteRecognizer.startContinuousRecognition()
+          //  DispatchQueue.global(qos: .background).async {
+                _ = try noteRecognizer?.startContinuousRecognition()
           //  }
         }
         catch

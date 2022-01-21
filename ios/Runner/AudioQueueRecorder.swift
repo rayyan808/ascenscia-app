@@ -9,8 +9,8 @@ import Foundation
 import AudioToolbox
 import libfvad
 var SAMPLE_RATE: Double = 48000
-var GAP_LIMIT : Int = 2 //How many 1's needed to break a silenceCount streak
-var NOTE_CUTOFF: Int = 6 //How many zeroes till the note ends
+var GAP_LIMIT : Int = 5 //How many 1's needed to break a silenceCount streak
+var NOTE_CUTOFF: Int = 10 //How many zeroes till the note ends
 class AudioQueueRecorder : NSObject {
     
     private var dataFormat: AudioStreamBasicDescription!
