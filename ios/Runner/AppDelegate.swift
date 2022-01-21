@@ -373,7 +373,7 @@ GeneratedPluginRegistrant.register(with: self)
             print("[AzureManager:getText] Runtime Error: " + error.localizedDescription);
         }
     }
-    private func transcribeNote(audioPath: URL) -> Void {
+    private func transcribeNote(audioPath: URL) -> String {
         guard let audioConfig = SPXAudioConfiguration(wavFileInput: audioPath.path) else { print("Error during getText audioConfig ini"); return};
         do {
             print("Transcribing Note Audio File..");
