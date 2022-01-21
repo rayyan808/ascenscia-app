@@ -21,6 +21,14 @@ import Network
     private var audioConfiguration: SPXAudioConfiguration? = nil;
     private var wakewordModel: SPXKeywordRecognitionModel? = nil;
     /*=============== ELEMENTA =======================*/
+    //Updates Flutter UI with the note transcription
+    var noteTranscribed = "emptyAudioFilePath" {
+        didSet {
+            DispatchQueue.main.async {
+                activityChannel?.invokeMethod("updateTranscript", arguments: ["description":self.transcribeNote, "audioFile": self.noteTranscribed])
+            }
+        }
+    }
     private var audioQueueRecorder : AudioQueueRecorder? = nil;
     private var noteManager: NoteManager? = nil;
     private var listeningForWakeword = false;
@@ -386,9 +394,7 @@ GeneratedPluginRegistrant.register(with: self)
             })
             noteRecognizer?.addSpeechEndDetectedEventHandler({(_,eventArgs) -> () in
                 print("Speech end detected. Total String accumulated: \(self.transcribeNote)")
-                DispatchQueue.main.async {
-                    activityChannel?.invokeMethod("updateTranscript", arguments: ["description":self.transcribeNote,"audioFile":audioPath.absoluteString]);
-                }
+                self.transcribeNote = audioPath.absoluteString
             })
           //  DispatchQueue.global(qos: .background).async {
                 _ = try noteRecognizer?.startContinuousRecognition()
