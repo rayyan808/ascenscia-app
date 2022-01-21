@@ -49,7 +49,7 @@ class AudioQueueRecorder : NSObject {
             super.init()
         NotificationCenter.default.addObserver(self, selector: #selector(voiceActivityObserver(_:)), name: .voiceActivityNotification, object: nil);
     }
-    /*=================== PARAMETERS ==================*/
+    /*=================== PARAMETERS ==================
     var voiceActivity: VoiceActivityDetector.VoiceActivity? {
        didSet {
          guard oldValue != voiceActivity else { return }
@@ -64,13 +64,13 @@ class AudioQueueRecorder : NSObject {
             if(silenceCount == 5){
                 print("VAD signalled AudioQueueRecorder to stop recording")
             }
-            NotificationCenter.default.post(name: .voiceActivityNotification, object: nil, userInfo: ["vadResponse":silenceCount]);
+            NotificationCenter.default.post(name: .voiceActivityNotification, object: nil, userInfo: ["vadResult":silenceCount]);
            }
          } else {
            print("Processing..")
          }
        }
-     }
+     } */
     var currentMusicDataFormat = AudioStreamBasicDescription(
        mSampleRate: SAMPLE_RATE,
        mFormatID: kAudioFormatLinearPCM,
@@ -113,7 +113,7 @@ class AudioQueueRecorder : NSObject {
         DispatchQueue.main.async {
             let voiceActivity = voiceActivityDetector.detect(frames: frames, count: detectorFrameUnit)
             print("VAD detect() returned: \(voiceActivity.rawValue)")
-            NotificationCenter.default.post(name: .voiceActivityNotification, object: nil, userInfo: ["vadResponse":voiceActivity.rawValue]);
+            NotificationCenter.default.post(name: .voiceActivityNotification, object: nil, userInfo: ["vadResult":voiceActivity.rawValue]);
             
         }
         //*================= VOICE ACTIVITY DETECTION    ======================*//
