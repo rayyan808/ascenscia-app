@@ -222,6 +222,7 @@ class ExperimentController extends GetxController {
         y.description = x;
         y.transcriptState = NoteModelTranscriptState.done;
         //Notify Transcribe all notes that this one is done..
+        notesTranscribed++;
         notesService.sendToElementa(y.audioFile, y.description);
         if(notesService.notes.last.transcriptState == NoteModelTranscriptState.done){
           print('all notes were transcribed, checked through update transcript method');
@@ -320,6 +321,10 @@ class ExperimentController extends GetxController {
     for (var i = 0; i < notes.length; i++) {
       if(notes[i].transcriptState != NoteModelTranscriptState.done){
         getNoteTranscript(notes[i]);
+        while(notesTranscribed == i) {
+          print("Flutter is waiting for transcription...");
+          await Future.delayed(Duration(seconds: 2));
+        }
       }
     }
   }
