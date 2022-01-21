@@ -9,8 +9,8 @@ import Foundation
 import AudioToolbox
 import libfvad
 var SAMPLE_RATE: Double = 48000
-var GAP_LIMIT : Int = 5
-var NOTE_CUTOFF: Int = 10
+var GAP_LIMIT : Int = 5 //How many 1's needed to break a silenceCount streak
+var NOTE_CUTOFF: Int = 10 //How many zeroes till the note ends
 class AudioQueueRecorder : NSObject {
     
     private var dataFormat: AudioStreamBasicDescription!
@@ -315,10 +315,12 @@ func writeToFile(buffer: UnsafeMutablePointer<AudioQueueBuffer>,numberOfPackets:
     @objc
     func voiceActivityObserver(_ notification: Notification) -> Void {
         guard let userInfo = notification.userInfo else {return}
-        if let vadResponse = userInfo["vadResult"] as? Int {
+        if let vadResponse = userInfo["vadResult"] as? Int32 {
             if(vadResponse != 1){ //0 values & invalid buffer readings count as silence
                 silenceCount = silenceCount + 1
+                print("Silence count is now \(silenceCount)")
                 if(silenceCount == NOTE_CUTOFF){
+                    print("Stopping Record...")
                     stopRecord() 
                 }
             } else {
@@ -328,6 +330,8 @@ func writeToFile(buffer: UnsafeMutablePointer<AudioQueueBuffer>,numberOfPackets:
                     consecutiveSpeech = 0
                 }
             }
+        } else {
+            print("vadResult could not be cast as Int from Int32")
         }
     }
 }
