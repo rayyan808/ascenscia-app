@@ -402,7 +402,20 @@ class ExperimentController extends GetxController {
     print(lanCode);
     // Set the language through the activity channel to both iOS as android
     activityChannel.invokeMethod("setLanguage", lanCode);
-    activityChannel.invokeMethod("transcribeNote", audioPath);
+    var result = await activityChannel.invokeMethod("transcribeNote", audioPath);
+    print("Flutter got $result");
+     var x = result.arguments["description"] as String;
+        var path = result.arguments["audioFile"] as String;
+        print("Updating transcript of $path with $x");
+        noteModel.description = x;
+        noteModel.transcriptState = NoteModelTranscriptState.done;
+        notesService.sendToElementa(noteModel.audioFile, noteModel.description);
+        if(notesService.notes.last.transcriptState == NoteModelTranscriptState.done){
+          print('all notes were transcribed, checked through update transcript method');
+          transcriptionState = LoadingState.done;
+        }
+        print(noteModel.toJson());
+        update();
   }
 
   void onMicTap() {
