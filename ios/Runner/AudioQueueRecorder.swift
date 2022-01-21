@@ -195,7 +195,8 @@ class AudioQueueRecorder : NSObject {
     func stopRecord(){
         
         isRunning = false
-        
+        silenceCount = 0
+        consecutiveSpeech = 0
         AudioQueueStop(audioQueue, true)
         AudioQueueDispose(audioQueue, true)
         print("Recording stopped.")
