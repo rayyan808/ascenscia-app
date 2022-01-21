@@ -58,6 +58,7 @@ class ExperimentController extends GetxController {
   bool spinnerStop = false;
   bool notesAreTranscribed = true;
   String lanCode = "";
+  String lastTranscribedNote = "";
   var noteAudio;
   static const activityChannel = const MethodChannel('elementa.api/spokestack');
   static const bufferChannel = const BasicMessageChannel(
@@ -220,6 +221,8 @@ class ExperimentController extends GetxController {
         NoteModel y = notesService.notes.firstWhere((element) => element.audioFile == path);
         y.description = x;
         y.transcriptState = NoteModelTranscriptState.done;
+        //Notify Transcribe all notes that this one is done..
+        lastTranscribedNote = y.audioFile;
         notesService.sendToElementa(y.audioFile, y.description);
         if(notesService.notes.last.transcriptState == NoteModelTranscriptState.done){
           print('all notes were transcribed, checked through update transcript method');
@@ -317,11 +320,14 @@ class ExperimentController extends GetxController {
   transcribeAllNotes() async {
     for (var i = 0; i < notes.length; i++) {
       if(notes[i].transcriptState != NoteModelTranscriptState.done){
-        await getNoteTranscript(notes[i]);
+        getNoteTranscript(notes[i]);
+        while(lastTranscribedNote != notes[i].audioFile) {
+          print("Flutter is waiting for transcription...");
+          await Future.delayed(Duration(seconds: 1));
+        }
       }
     }
   }
-
   Future<bool> checkIfNotesAreTranscribed() async{
     for(var note in notes){
       if(note.transcriptState == NoteModelTranscriptState.waiting){
