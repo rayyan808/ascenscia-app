@@ -407,7 +407,7 @@ GeneratedPluginRegistrant.register(with: self)
         }
     }
     private func notifyFlutter_Transcription(result: @escaping FlutterResult, transcription: String, audioPath: String){
-        transcriptionResult!(["description":transcription, "audioFile":audioPath])
+        result(["description":transcription, "audioFile":audioPath])
     }
     var currentNoteTranscriptConcat = "";
     private func handleSpeechStart(recognizer: SPXRecognizer, eventArgs: SPXRecognitionEventArgs){
