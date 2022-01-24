@@ -2,6 +2,7 @@ import 'package:elementa/app/app_config.dart';
 import 'package:elementa/app/data/models/settings_model.dart';
 import 'package:elementa/app/routes/app_pages.dart';
 import 'package:elementa/app/services/google_service.dart';
+import 'package:elementa/app/services/notification_service.dart';
 import 'package:elementa/app/services/settings_service.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
@@ -102,7 +103,7 @@ class ElnController extends GetxController {
       }
     }
 
-  //// LOG IN RSPACE ////
+  /*============= RSPACE LOGIN ================= */
   void loginRSpace(SettingsModel currentSettings){
     // if in currentsettings, the API is RSPace, the token is not empty and the rooturl is correct, go straight to home
     if(!currentSettings.admin){
@@ -124,12 +125,14 @@ class ElnController extends GetxController {
     }
   }
 
-  //// LOG IN GOOGLE ////
+  /*=============== GOOGLE ================*/
   Future<void> googleSignIn() async {
     try {
       var googleService = Get.put(GoogleService());
       googleService.signInWithGoogle();
     } catch (error) {
+      NotificationService notificationService = Get.put(NotificationService());
+      notificationService.notifyClientError("Login failed.");
       print(error);
     }
   }
