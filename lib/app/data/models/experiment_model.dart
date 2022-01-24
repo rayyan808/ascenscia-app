@@ -1,3 +1,5 @@
+import 'dart:math';
+
 class ExperimentModel {
   dynamic studyID = "0"; //ElabJournal: Study-ID, Google-Drive: FileID
   int projectID = 0;
@@ -11,7 +13,7 @@ class ExperimentModel {
     name = googleDriveName;
     studyID = id;
     projectID = -1; 
-    experimentID = -1;
+    experimentID = Random().nextInt(5000);
     printDetails();
   }
   ExperimentModel.fromJson(Map<String, dynamic> json) {
