@@ -21,6 +21,15 @@ import Network
     private var audioConfiguration: SPXAudioConfiguration? = nil;
     private var wakewordModel: SPXKeywordRecognitionModel? = nil;
     /*=============== ELEMENTA =======================*/
+    private var transcriptionResult : FlutterResult? = nil;
+    //Updates Flutter UI with the note transcription
+    var noteTranscribed = "emptyAudioFilePath" {
+        didSet {
+            DispatchQueue.main.async {
+                activityChannel?.invokeMethod("updateTranscript", arguments: ["description":self.transcribeNote, "audioFile": self.noteTranscribed])
+            }
+        }
+    }
     private var audioQueueRecorder : AudioQueueRecorder? = nil;
     private var noteManager: NoteManager? = nil;
     private var listeningForWakeword = false;
@@ -214,7 +223,7 @@ GeneratedPluginRegistrant.register(with: self)
             let str = call.arguments as! String
             print("Transcribing Note @ \(str)")
             let audioPath : URL = URL(fileURLWithPath: str, isDirectory: false)
-            transcribeNote(audioPath: audioPath)
+            transcribeNote(audioPath: audioPath, flutterResult: result)
             break;
         case "overrideWakeword":
             print("Manually overriding wakeword..");
@@ -374,21 +383,19 @@ GeneratedPluginRegistrant.register(with: self)
             print("[AzureManager:getText] Runtime Error: " + error.localizedDescription);
         }
     }
-    var transcribeNote: String = ""
-    private func transcribeNote(audioPath: URL) -> Void {
+    private func transcribeNote(audioPath: URL, flutterResult: @escaping FlutterResult) -> Void {
         guard let audioConfig = SPXAudioConfiguration(wavFileInput: audioPath.path) else { print("Error during getText audioConfig ini"); return};
         do {
+            var concatTranscription : String = ""
             print("Transcribing Note Audio File..");
             noteRecognizer = try SPXSpeechRecognizer(speechConfiguration: speechConfig!, audioConfiguration: audioConfig);
-            transcribeNote = "" //reset note concat string
+            
             noteRecognizer?.addRecognizedEventHandler({(_,eventArgs) -> () in
-                self.transcribeNote += eventArgs.result.text!
+                concatTranscription += eventArgs.result.text!
             })
             noteRecognizer?.addSpeechEndDetectedEventHandler({(_,eventArgs) -> () in
-                print("Speech end detected. Total String accumulated: \(self.transcribeNote)")
-                DispatchQueue.main.async {
-                    activityChannel?.invokeMethod("updateTranscript", arguments: ["description":self.transcribeNote,"audioFile":audioPath.absoluteString]);
-                }
+                print("Speech end detected. Total String accumulated: \(concatTranscription)")
+                self.notifyFlutter_Transcription(result: flutterResult, transcription: concatTranscription, audioPath: audioPath.absoluteString)
             })
           //  DispatchQueue.global(qos: .background).async {
                 _ = try noteRecognizer?.startContinuousRecognition()
@@ -398,6 +405,9 @@ GeneratedPluginRegistrant.register(with: self)
         {
             print("[AzureManager:getText] Runtime Error: " + error.localizedDescription);
         }
+    }
+    private func notifyFlutter_Transcription(result: @escaping FlutterResult, transcription: String, audioPath: String){
+        result(["description":transcription, "audioFile":audioPath])
     }
     var currentNoteTranscriptConcat = "";
     private func handleSpeechStart(recognizer: SPXRecognizer, eventArgs: SPXRecognitionEventArgs){
