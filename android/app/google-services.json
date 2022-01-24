@@ -14,6 +14,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "605504237595-av9872jdq3v7r90ks0berbmoc76u901l.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.elementa.elementaapp",
+            "certificate_hash": "d7668e0f49d61d98d9e274cbe8d72af381669a0d"
+          }
+        },
+        {
           "client_id": "605504237595-bvgecbp05bh4ni5lhddal0tlj2emtna0.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
@@ -55,9 +63,9 @@
               "client_type": 3
             },
             {
-             "client_id": "605504237595-c3up7n20cql772qr46i9n0mufmucermm.apps.googleusercontent.com",
-             "client_type": 2,
-             "ios_info": {
+              "client_id": "605504237595-c3up7n20cql772qr46i9n0mufmucermm.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
                 "bundle_id": "com.elementalabs.elementa"
               }
             }
