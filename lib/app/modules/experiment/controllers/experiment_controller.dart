@@ -649,7 +649,7 @@ class ExperimentController extends GetxController {
     Map<String, dynamic>? experiment = box.read(
         "${AppConstants.expirementStorage}-${experimentModel.experimentID}");
     if(experiment != null){
-      print("notes in experiment : ${experiment!["notes"]}");
+      print("notes in experiment : ${experiment["notes"]}");
       print('the experiment was not null!');
       io.Platform.isAndroid ? androidState.selectedStep = experiment["protocolStep"] : selectedStep = experiment["protocolStep"];
       notesService.notes = (experiment["notes"] as List).map((e) => NoteModel.fromJson(e)).toList();
