@@ -54,7 +54,7 @@ class ExperimentCard extends StatelessWidget {
                     ),
                     SizedBox(height: 5),
                     Text(
-                      "Study: ${experiment.studyID}",
+                      "Study: ${experiment.studyID.toString().substring(0,15)}",
                       style: TextStyle(
                           color: UiConstants.informationTextColor,
                           fontSize: 14),
