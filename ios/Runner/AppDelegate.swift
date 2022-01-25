@@ -233,16 +233,20 @@ GeneratedPluginRegistrant.register(with: self)
             transcribeNote(audioPath: audioPath, flutterResult: result)
             break;
         case "overrideWakeword":
-            print("Manually overriding wakeword..");
-            if(listeningForWakeword == true){
-               print("Stopping wakeword...");
-               listeningForWakeword = false;
-               self.healthyCancel = true
-               try! wakewordRecognizer?.stopRecognitionAsync({(bool: Bool,err: Error?) -> Void in print(err?.localizedDescription)})
-               speakText(inputText: "How can I help?")
+            if(connectionStatus){
+                print("Manually overriding wakeword..");
+                if(listeningForWakeword == true){
+                    print("Stopping wakeword...");
+                    listeningForWakeword = false;
+                    self.healthyCancel = true
+                    try! wakewordRecognizer?.stopRecognitionAsync({(bool: Bool,err: Error?) -> Void in print(err?.localizedDescription)})
+                    speakText(inputText: "How can I help?")
+                } else {
+                    speakText(inputText: "How can I help?")
+                }
             } else {
-                
-                speakText(inputText: "How can I help?")
+                sendInternetToFlutter(value: false)
+                updateSpinner(value: false)
             }
             break;
         case "TTS":
