@@ -269,6 +269,7 @@ GeneratedPluginRegistrant.register(with: self)
             lowPassThreshold = x;
             break;
         case "isInternetAvailable":
+            print("[iOS] INTERNET AVAILABLE: \(connectionStatus)")
             result(connectionStatus)
             break;
         default:
