@@ -182,9 +182,9 @@ Future<List<int>> _downloadGoogleDriveFile(String fName, String gdID) async {
             print("Some Error");
             dir = "error";
         })
-    }).onError((error, stackTrace) => {
-        print("[GOOGLE SERVICE] [ERROR] Error during API Request ${error} ${stackTrace}!"),
-        dir = "Error"
+    }, onError: (error) => {
+        throw error
+        
     });
     return dataStore;
      
