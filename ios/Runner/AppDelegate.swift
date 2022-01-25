@@ -49,6 +49,8 @@ import Network
     private lazy var notePlayer: AVAudioPlayer? = nil;
     override init() {
         super.init();
+        let queue = DispatchQueue(label: “Monitor”)
+        monitor.start(queue: queue)
         try! loadElementaAssets()
         print("Loading AudioQueueRecorder")
         try! loadAudioQueueRecorder()
@@ -218,6 +220,7 @@ GeneratedPluginRegistrant.register(with: self)
             break;
         case "stopVoiceAssistant":
             print("Stop voice assistant called..")
+            monitor.cancel()
             togglePipeline(false);
             break;
         case "transcribeNote":
