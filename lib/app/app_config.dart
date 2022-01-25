@@ -6,3 +6,8 @@ class AppConfig {
   //@TODO: Refactor rootURL to elabjournalURL
   static String researchField = "empty";
 }
+
+class ErrorConfig {
+  static String errorMessage = "";
+  static String requestOptions = "";
+}
