@@ -49,7 +49,6 @@ import Network
     private lazy var notePlayer: AVAudioPlayer? = nil;
     override init() {
         super.init();
-        observeWiFi()
         try! loadElementaAssets()
         print("Loading AudioQueueRecorder")
         try! loadAudioQueueRecorder()
@@ -65,14 +64,16 @@ import Network
         NotificationCenter.default.addObserver(self, selector: #selector(observeNoteRecorded(_:)), name: .audioRecordedNotification, object: nil);
         NotificationCenter.default.addObserver(self, selector: #selector(observeNoteTranscribe(_:)), name: .audioRecordedNotification, object: nil);
     }
-    private func observeWiFi(){
+    private func observeWiFi() -> Bool {
         monitor.pathUpdateHandler = { pathUpdateHandler in
             if pathUpdateHandler.status == .satisfied {
                 self.connectionStatus = true
-                platformChannel?.invokeMethod("connectionStatus", arguments: true)
+                return true
+                //platformChannel?.invokeMethod("connectionStatus", arguments: true)
             } else {
                 self.connectionStatus = false
-                platformChannel?.invokeMethod("connectionStatus", arguments: false)
+                return false
+                //platformChannel?.invokeMethod("connectionStatus", arguments: false)
             }
         }
     }
@@ -262,7 +263,7 @@ GeneratedPluginRegistrant.register(with: self)
             lowPassThreshold = x;
             break;
         case "isInternetAvailable":
-            result(connectionStatus)
+            result(observeWifi)
         default:
             break;
         }
@@ -299,10 +300,15 @@ GeneratedPluginRegistrant.register(with: self)
             break;
         case SPXResultReason.recognizedKeyword:
             if(listeningForWakeword == true){
-               print("Wakeword Activated.");
-                listeningForWakeword = false;
-                updateSpinner(value: true);
-               speakText(inputText: "How can I help?");
+                if(observeWifi){
+                    print("Wakeword Activated.");
+                    listeningForWakeword = false;
+                    updateSpinner(value: true);
+                    speakText(inputText: "How can I help?");
+                } else {
+                    updateSpinner(value: false);
+
+                }
             }
             break;
         default:
@@ -659,6 +665,11 @@ GeneratedPluginRegistrant.register(with: self)
     private func updateSpinner(value: Bool){
      DispatchQueue.main.async {
                 activityChannel?.invokeMethod("toggleSpinner", arguments: value);
+            }
+    }
+    private func sendInternetToFlutter(value: Bool){
+         DispatchQueue.main.async {
+                activityChannel?.invokeMethod("isInternetAvailable", arguments: value);
             }
     }
     /*===================== OBSERVER PATTERNS ===========================*/
