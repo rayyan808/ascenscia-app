@@ -315,7 +315,7 @@ GeneratedPluginRegistrant.register(with: self)
                     speakText(inputText: "How can I help?");
                 } else {
                     updateSpinner(value: false);
-
+                    sendInternetToFlutter(value: false)
                 }
             }
             break;
