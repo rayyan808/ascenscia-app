@@ -81,11 +81,15 @@ Future<List<ExperimentModel>> getExperiments() async {
    do {
      List<ExperimentModel> temp = [];
       print("[GOOGLE SERVICE] Getting page filelist");
-      //Get the list of files from Google data, this is a FileList resource. We use this metadata to get the name and id of each text file that has been returned. (Query will be refined later)
-      var folderQuery = await googleDrive?.files.list(q: "mimeType='application/vnd.google-apps.folder' and name='$queryFolderName'", includeItemsFromAllDrives: true, supportsAllDrives: true);
+      var folderQuery = await getFileList("mimeType='application/vnd.google-apps.folder' and name='$queryFolderName' and trashed=false");
       File? workingDirectory = folderQuery?.files![0];
-      if(workingDirectory != null){
-        var fileList = await googleDrive?.files.list(q: "'${workingDirectory.id}' in parents and not name contains '_Notes'", includeItemsFromAllDrives: true, supportsAllDrives: true); 
+      //If Folder doesn't exist, create and recursively call function again.
+      if(workingDirectory == null){
+        await createParentFolder(queryFolderName);
+        return getExperiments();
+      } else {
+        var fileList = await getFileList("'${workingDirectory.id}' in parents and not name contains '_Notes' and mimeType='text/plain' and trashed=false");
+        //var fileList = await googleDrive?.files.list(q: "'${workingDirectory.id}' in parents and not name contains '_Notes' and mimeType='text/plain' and trashed=false", includeItemsFromAllDrives: true, supportsAllDrives: true); 
         print("[GOOGLE SERVICE] FileList recieved : ${fileList?.toJson()} length: ${fileList?.files!.length}");
         fileList?.files!.forEach((e) =>  { //For each file found in the FileList, download the actual file contents by providing the id and name
           print("[GOOGLE SERVICE] MEtadata for file: ${e.toJson()} "),
@@ -94,11 +98,25 @@ Future<List<ExperimentModel>> getExperiments() async {
         });
         pageToken = fileList?.nextPageToken;
         experimentList.addAll(temp);
-      } 
+      }
    } while (pageToken != null);
     return experimentList;
 } 
-
+Future<bool> createParentFolder(String queryFolderName) async {
+        print("[GOOGLE SERVICE] Query Folder $queryFolderName not found, creating..");
+        File fileMetadata = new File();
+        fileMetadata.name = queryFolderName;
+        fileMetadata.mimeType = "application/vnd.google-apps.folder";
+        
+        File? file = await googleDrive?.files.create(fileMetadata);
+        if(file == null){
+          throw Exception("Failed to create $queryFolderName"); //@TODO: Link to Error System
+        }
+        return true;
+}
+Future<FileList>? getFileList(String query){
+  return googleDrive?.files.list(q: query, includeItemsFromAllDrives: true, supportsAllDrives: true);
+}
 /* Services Protocol API with a raw string value of the stored XML file. */
 Future<String> getProtocols(ExperimentModel model) async {
    
