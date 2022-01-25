@@ -100,13 +100,14 @@ class HomeController extends GetxController {
                   {
                     print(
                         "[HOME CONTROLLER] Experiment API returned no data object. Loading State: empty"),
-                    loadingState = LoadingState.empty
+                    loadingState = LoadingState.empty,
                   }
-              })
-          .then((_) => {update()});
+              });
     } catch (e) {
       print("Error during Experiment Collection retrieval. $e");
       loadingState = LoadingState.error;
+    } finally{
+      update();
     }
   }
 
