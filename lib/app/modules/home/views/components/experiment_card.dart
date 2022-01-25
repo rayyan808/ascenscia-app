@@ -57,7 +57,7 @@ class ExperimentCard extends StatelessWidget {
                           fontSize: 14),
                     ),
                     SizedBox(height: 5),
-                    settingsService.getAPI() == 'Google'
+                    experiment.studyID is String 
                         ? Text(
                             "Study: ${experiment.studyID.toString().substring(0, 15)}",
                             style: TextStyle(
@@ -65,7 +65,7 @@ class ExperimentCard extends StatelessWidget {
                                 fontSize: 14),
                           )
                         : Text(
-                            "Study: ${experiment.studyID.toString()}",
+                            "Study: ${experiment.studyID}",
                             style: TextStyle(
                                 color: UiConstants.informationTextColor,
                                 fontSize: 14),
