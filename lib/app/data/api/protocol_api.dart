@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:elementa/app/app_api_url.dart';
+import 'package:elementa/app/app_enum.dart';
 import 'package:elementa/app/data/converters/XMLParser.dart';
 import 'package:elementa/app/data/converters/protocol_html_to_list_converter.dart';
 import 'package:elementa/app/data/models/experiment_model.dart';
@@ -66,10 +67,14 @@ class ProtocolApi extends GetxService {
     GoogleService googleService = Get.find<GoogleService>();
     List<ProtocolModel> protocols = [];
     var text = await googleService.getProtocols(model);
-    print("PROTOCL TEXT RECIEVBED: $text");
-    var json = jsonDecode(text);
-    print(json.toString());
-        print(json);
+    var json;
+    try { 
+       json = jsonDecode(text);
+    } on FormatException catch(_) {
+      throw Exception("Your protocol was not in a valid syntax. Refer to <LINK> ");
+    } catch(e) {
+      throw Exception("Generic error: $e");
+    }
     List<String> descriptions = json != null ? List.from(json['Protocols']) : [];
     descriptions.forEach((e) => {
       protocols.add(ProtocolModel(description: e))
