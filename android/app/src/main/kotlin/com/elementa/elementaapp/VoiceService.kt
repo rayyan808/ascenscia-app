@@ -193,9 +193,9 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
         platformChannel.setMethodCallHandler {
             // Note: this method is invoked on the main thread.
                 call, result ->
-            if (call.method == "isInternetAvailable") {
-                result.success(true)
-            } else {
+                if(call.method == "isInternetAvailable"){
+                    result.success(isOnline(this.applicationContext))
+                } else {
                 Log.i(logTag, "Method not implemented")
                 result.notImplemented()
             }
@@ -470,7 +470,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
         }
     }
     /*==================== WAKEWORD HANDLER   ================================*/
-    fun isOnline(context: Context): Boolean {
+    private fun isOnline(context: Context): Boolean {
         val connectivityManager =
             context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
         val capabilities =
@@ -486,7 +486,9 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
                 Log.i("Internet", "NetworkCapabilities.TRANSPORT_ETHERNET")
                 return true
             }
-        }
+        } else {
+            Log.i("Internet", "Capabilities was null!")
+        } 
         return false
     }
     fun wakewordActivated() {
