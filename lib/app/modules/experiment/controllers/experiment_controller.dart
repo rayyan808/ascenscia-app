@@ -107,6 +107,8 @@ class ExperimentController extends GetxController {
   }
 
   void getProtocols() async {
+    loadingState = LoadingState.waiting;
+    update();
     print("Grabbing Protocols for ${experimentModel.name}");
     protocolApi
         .getAll(experimentModel)
@@ -123,7 +125,7 @@ class ExperimentController extends GetxController {
                 {loadingState = LoadingState.empty}
             }, 
             onError: (error) => {
-              loadingState = LoadingState.error,
+              loadingState = error is io.SocketException ? LoadingState.noInternet : LoadingState.error,
               ErrorConfig.errorMessage = error.toString()
             })
         .whenComplete(() => update());
@@ -384,6 +386,8 @@ class ExperimentController extends GetxController {
   }
 
   Future<void> willExitExperiment() async {
+    loadingState = LoadingState.waiting;
+    update();
     activityChannel.invokeMethod("stopVoiceAssistant", null);
     io.Platform.isAndroid
         ? activityChannel.invokeMethod("releaseAzure", null)
@@ -394,6 +398,7 @@ class ExperimentController extends GetxController {
           ConfirmGoBack()); //Confirm Return value syntax of getm.dialog
       print("value of result: " + result.toString());
       if (result == true) {
+        
         await saveExperiment();
 
         Get.back();

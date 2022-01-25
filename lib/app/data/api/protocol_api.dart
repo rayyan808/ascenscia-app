@@ -1,6 +1,8 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:elementa/app/app_api_url.dart';
+import 'package:elementa/app/app_config.dart';
 import 'package:elementa/app/app_enum.dart';
 import 'package:elementa/app/data/converters/XMLParser.dart';
 import 'package:elementa/app/data/converters/protocol_html_to_list_converter.dart';
@@ -66,7 +68,14 @@ class ProtocolApi extends GetxService {
      print("[PROTOCOL API] Querying Google Services ");
     GoogleService googleService = Get.find<GoogleService>();
     List<ProtocolModel> protocols = [];
-    var text = await googleService.getProtocols(model);
+    var text;
+    try { 
+       text = await googleService.getProtocols(model);
+    } on SocketException catch (e){
+       throw e;
+    } catch (e) {
+      throw Exception("Generic error: $e");
+    }
     var json;
     try { 
        json = jsonDecode(text);
