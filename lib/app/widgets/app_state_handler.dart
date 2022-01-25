@@ -1,3 +1,4 @@
+import 'package:elementa/app/app_config.dart';
 import 'package:elementa/app/app_enum.dart';
 import 'package:elementa/app/ui_constants.dart';
 import 'package:flutter/material.dart';
@@ -83,7 +84,7 @@ class ErrorrStateWidget extends StatelessWidget {
           height: 10,
         ),
         Text(
-          "This was the error: $errorMsg",
+          "${ErrorConfig.errorMessage}",
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.headline1,
         ),
