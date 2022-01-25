@@ -59,7 +59,7 @@ class NetworkService extends GetxService {
         throw Exception("There was an error response from the server ${e.response?.data} : ${e.response?.requestOptions}");
       } else {
         // Error was caught during SEND/RETRIEVE CYCLE of Setup + Request (Network)
-        throw Exception("Error during network request: [${e.message}]");
+        throw SocketException("Check your internet connection");
     }
   } catch (e) {
     throw Exception("There was a generic networking error $e");
