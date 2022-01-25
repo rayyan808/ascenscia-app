@@ -9,7 +9,6 @@ import Network
     /*==============     PLATFORM CONFIGURATIONS     ==================*/
     private var silenceWindowLimit : Float = 2.0;
     private var lowPassThreshold : Double = 0.05;
-    let monitor = NWPathMonitor()
     private var connectionStatus: Bool = true
     /*================= AZURE SDK ====================*/
     private var synthesizer: SPXSpeechSynthesizer? = nil;
@@ -22,6 +21,9 @@ import Network
     private var wakewordModel: SPXKeywordRecognitionModel? = nil;
     /*=============== ELEMENTA =======================*/
     private var transcriptionResult : FlutterResult? = nil;
+    //Updates Flutter UI with Internet Connectivity
+    let monitor = NWPathMonitor()
+    let queue = DispatchQueue(label: "Monitor")
     //Updates Flutter UI with the note transcription
     var noteTranscribed = "emptyAudioFilePath" {
         didSet {
@@ -49,8 +51,7 @@ import Network
     private lazy var notePlayer: AVAudioPlayer? = nil;
     override init() {
         super.init();
-        let queue = DispatchQueue(label: “Monitor”)
-        monitor.start(queue: queue)
+        observeWiFi()
         try! loadElementaAssets()
         print("Loading AudioQueueRecorder")
         try! loadAudioQueueRecorder()
@@ -67,6 +68,7 @@ import Network
         NotificationCenter.default.addObserver(self, selector: #selector(observeNoteTranscribe(_:)), name: .audioRecordedNotification, object: nil);
     }
     private func observeWiFi() -> Void {
+
         monitor.pathUpdateHandler = { pathUpdateHandler in
             if pathUpdateHandler.status == .satisfied {
                 self.connectionStatus = true
@@ -78,6 +80,7 @@ import Network
                 //platformChannel?.invokeMethod("connectionStatus", arguments: false)
             }
         }
+        monitor.start(queue: queue)
     }
 private func loadElementaAssets() throws -> Void {
     do {
@@ -266,8 +269,7 @@ GeneratedPluginRegistrant.register(with: self)
             lowPassThreshold = x;
             break;
         case "isInternetAvailable":
-            observeWiFi()
-            result(connectionStatus)
+            return connectionStatus
         default:
             break;
         }
@@ -304,7 +306,6 @@ GeneratedPluginRegistrant.register(with: self)
             break;
         case SPXResultReason.recognizedKeyword:
             if(listeningForWakeword == true){
-                observeWiFi()
                 if(connectionStatus){
                     print("Wakeword Activated.");
                     listeningForWakeword = false;
