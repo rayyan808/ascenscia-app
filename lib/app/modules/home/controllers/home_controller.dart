@@ -27,6 +27,7 @@ class HomeController extends GetxController {
   int selectedIndex = 0;
   int languageIndex = 0;
   LoadingState loadingState = LoadingState.waiting;
+
   AuthModel currrentUser() => settingsService.currentUser;
   String filter = "";
   String language = "English";
@@ -82,9 +83,10 @@ class HomeController extends GetxController {
   void getExperiments() async {
     print("[HOME CONTROLLER] Getting experiments from Experiment API");
     loadingState = LoadingState.waiting;
-    Future<ExperimentCollection> experimentCollection = expiermentApi.getAll();
-    filteredCollection = await experimentCollection;
+    
     try {
+      Future<ExperimentCollection> experimentCollection = expiermentApi.getAll();
+      filteredCollection = await experimentCollection;
       experimentCollection
           .then((collection) => {
                 print(
@@ -103,9 +105,11 @@ class HomeController extends GetxController {
                     loadingState = LoadingState.empty,
                   }
               });
-    } catch (e) {
+    }
+     catch (e) {
       print("Error during Experiment Collection retrieval. $e");
       loadingState = LoadingState.error;
+      ErrorConfig.errorMessage = e.toString();
     } finally{
       update();
     }
