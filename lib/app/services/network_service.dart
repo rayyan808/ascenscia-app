@@ -56,7 +56,7 @@ class NetworkService extends GetxService {
       // The request was made and the server responded with a status code
       // that falls out of the range of 2xx and is also not 304.
       if (e.response != null) {
-        throw Exception("There was an error response from the server ${e.response?.data} : ${e.response?.requestOptions}");
+        throw Exception("There was an error response from the server ${e.response?.data}");
       } else {
         // Error was caught during SEND/RETRIEVE CYCLE of Setup + Request (Network)
         throw SocketException("Check your internet connection");
