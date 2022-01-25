@@ -31,6 +31,8 @@ import com.microsoft.cognitiveservices.speech.intent.LanguageUnderstandingModel
 import com.microsoft.cognitiveservices.speech.audio.AudioConfig
 import android.os.PowerManager;
 import android.content.Context;
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.net.wifi.WifiManager;
 import com.microsoft.cognitiveservices.speech.PropertyId
 import android.service.voice.VoiceInteractionService
@@ -202,7 +204,10 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
         activityChannel.setMethodCallHandler {
             // Note: this method is invoked on the main thread.
                 call, result ->
-            if (call.method == "loadState") {
+            if(call.method == "isInternetAvailable"){
+                result.success(isOnline(applicationContext))
+            }
+            else if (call.method == "loadState") {
                 Log.i(logTag, "[MAIN ACTIVITY] LOADING STATE MODEL...")
                 Log.i(logTag, "JSON RECEIVED: ${call.arguments!!}")
                 jsonTokenizer = JSONTokener(call.arguments as String?)
@@ -463,13 +468,35 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
         }
     }
     /*==================== WAKEWORD HANDLER   ================================*/
-
+    fun isOnline(context: Context): Boolean {
+        val connectivityManager =
+            context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+        val capabilities =
+            connectivityManager.getNetworkCapabilities(connectivityManager.activeNetwork)
+        if (capabilities != null) {
+            if (capabilities.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)) {
+                Log.i("Internet", "NetworkCapabilities.TRANSPORT_CELLULAR")
+                return true
+            } else if (capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)) {
+                Log.i("Internet", "NetworkCapabilities.TRANSPORT_WIFI")
+                return true
+            } else if (capabilities.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)) {
+                Log.i("Internet", "NetworkCapabilities.TRANSPORT_ETHERNET")
+                return true
+            }
+        }
+        return false
+    }
     fun wakewordActivated() {
         Log.i(logTag,"Wakeword was recognized..")
-        isWakewordActive = false;
-        Log.i(logTag, "[VOICE SERVICE] Closing Wakeword Recogninizer..")
-        updateSpinnerUI(true)
-        speakText("How can I help?")
+        if(isOnline(applicationContext)) {
+            isWakewordActive = false;
+            Log.i(logTag, "[VOICE SERVICE] Closing Wakeword Recogninizer..")
+            updateSpinnerUI(true)
+            speakText("How can I help?")
+        } else {
+            sendInternetToFlutter(isOnline(applicationContext));
+        }
     }
     fun wakewordCancelled(event: SpeechRecognitionCanceledEventArgs) {
         Log.i(logTag, "Wakeword was cancelled. ${event.reason} ${event.errorDetails} ${event.errorCode} Re-starting..")
@@ -833,6 +860,11 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
             } catch (e: FlutterException) {
                 Log.e(logTag, "${e.localizedMessage}")
             }
+        }
+    }
+    private fun sendInternetToFlutter(available: Boolean){
+        runOnUiThread {
+            activityChannel.invokeMethod("isInternetAvailable", available)
         }
     }
     /*==================== PLAYBACK FUNCTIONS ===================*/
