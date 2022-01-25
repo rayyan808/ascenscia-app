@@ -22,7 +22,7 @@ class HomeController extends GetxController {
   BluetoothService bluetoothService = Get.find();
   PlatformService platformService = Get.put(PlatformService());
   ExpiermentApi expiermentApi = Get.put(ExpiermentApi());
-  late ExperimentCollection finalExperimentCollection;
+  ExperimentCollection finalExperimentCollection = ExperimentCollection.fromExperimentList([]);
   late ExperimentCollection filteredCollection;
   int selectedIndex = 0;
   int languageIndex = 0;
