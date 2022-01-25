@@ -3,6 +3,7 @@ import 'dart:convert' as JSON;
 import 'dart:convert';
 import 'dart:io' as io;
 import 'dart:math';
+import 'package:elementa/app/app_config.dart';
 import 'package:elementa/app/data/models/protocol_model.dart';
 import 'package:elementa/app/data/models/state_model.dart';
 import 'package:elementa/app/modules/home/controllers/home_controller.dart';
@@ -120,9 +121,11 @@ class ExperimentController extends GetxController {
                 }
               else
                 {loadingState = LoadingState.empty}
+            }, 
+            onError: (error) => {
+              loadingState = LoadingState.error,
+              ErrorConfig.errorMessage = error.toString()
             })
-        .onError((error, stackTrace) =>
-            {}) //@TODO: Throw error here check if new model protocols are loaded
         .whenComplete(() => update());
   }
 
