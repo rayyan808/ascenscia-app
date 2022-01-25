@@ -30,8 +30,9 @@ class PlatformService extends GetxService {
   void setLowPass(double val) {
     platformChannel.invokeMethod("setLowPass", val * 0.01);
   }
-  Future<bool> isInternetAvailable(){
-    return platformChannel.invokeMethod("isInternetAvailable") as Future<bool>;
+  Future<bool> isInternetAvailable() async {
+    final bool result = await platformChannel.invokeMethod("isInternetAvailable");
+    return result;
   }
   Future<double> getAverageVoiceVolume(){
     return platformChannel.invokeMethod("getAverageVoiceVolume") as Future<double>;
