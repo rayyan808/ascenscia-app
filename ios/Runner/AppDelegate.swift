@@ -269,7 +269,8 @@ GeneratedPluginRegistrant.register(with: self)
             lowPassThreshold = x;
             break;
         case "isInternetAvailable":
-            return connectionStatus
+            result(connectionStatus)
+            break;
         default:
             break;
         }
