@@ -16,14 +16,15 @@ class NetworkService extends GetxService {
 
   NetworkService() {
     _dio.interceptors.add(
-        InterceptorsWrapper(onRequest: (RequestOptions options, handler) async {
+        InterceptorsWrapper(
+          onRequest: (RequestOptions options, handler) async {
       if (settingsService.currentSettings.accessToken != "empty"){ 
         if(await settingsService.getAPI() == "RSpace"){ 
           options.headers.addAll({'apiKey': settingsService.currentSettings.accessToken}); 
         } else {
           print("[NETWORK SERVICE] Requesting with accessToken ${settingsService.currentSettings.accessToken}");
           options.headers.addAll({'Authorization': settingsService.currentSettings.accessToken});
-        } 
+        }
       }
       handler.next(options);
     }));
@@ -48,9 +49,21 @@ class NetworkService extends GetxService {
 
   Future<Response> get(url, {headers, query}) async {
     print("[NETWORK SERVICE] Requesting $url with headers: [$headers] and query: [$query]");
-  
-    return await _dio.get(url,
+    try { 
+      return await _dio.get(url,
         queryParameters: query, options: Options(headers: headers));
+    } on DioError catch (e) {
+      // The request was made and the server responded with a status code
+      // that falls out of the range of 2xx and is also not 304.
+      if (e.response != null) {
+        throw Exception("There was an error response from the server ${e.response?.data} : ${e.response?.requestOptions}");
+      } else {
+        // Error was caught during SEND/RETRIEVE CYCLE of Setup + Request (Network)
+        throw Exception("There was an error during network request: [${e.message} : ${e.requestOptions}]");
+    }
+  } catch (e) {
+    throw Exception("There was a generic networking error $e");
+  }
   }
 
   Future<Response> delete(url, {headers, query}) async {
