@@ -498,6 +498,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
             speakText("How can I help?")
         } else {
             sendInternetToFlutter(isOnline(applicationContext));
+            updateSpinnerUI(false);
         }
     }
     fun wakewordCancelled(event: SpeechRecognitionCanceledEventArgs) {
