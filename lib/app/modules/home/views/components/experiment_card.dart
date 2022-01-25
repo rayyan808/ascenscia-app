@@ -1,10 +1,14 @@
 import 'package:elementa/app/data/models/experiment_model.dart';
+import 'package:elementa/app/data/models/settings_model.dart';
+import 'package:elementa/app/services/settings_service.dart';
 import 'package:elementa/app/ui_constants.dart';
 import 'package:elementa/app/utilities/hex_color.dart';
 import 'package:elementa/app/widgets/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 class ExperimentCard extends StatelessWidget {
+  final SettingsService settingsService = Get.find<SettingsService>();
   final ExperimentModel experiment;
   final Function(ExperimentModel) onTap;
   ExperimentCard({required this.experiment, required this.onTap});
@@ -53,12 +57,19 @@ class ExperimentCard extends StatelessWidget {
                           fontSize: 14),
                     ),
                     SizedBox(height: 5),
-                    Text(
-                      "Study: ${experiment.studyID.toString().substring(0,15)}",
-                      style: TextStyle(
-                          color: UiConstants.informationTextColor,
-                          fontSize: 14),
-                    ),
+                    settingsService.getAPI() == 'Google'
+                        ? Text(
+                            "Study: ${experiment.studyID.toString().substring(0, 15)}",
+                            style: TextStyle(
+                                color: UiConstants.informationTextColor,
+                                fontSize: 14),
+                          )
+                        : Text(
+                            "Study: ${experiment.studyID.toString()}",
+                            style: TextStyle(
+                                color: UiConstants.informationTextColor,
+                                fontSize: 14),
+                          ),
                   ],
                 ),
               ),
@@ -66,7 +77,7 @@ class ExperimentCard extends StatelessWidget {
             Material(
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(20),
-                child:Image.asset(
+                child: Image.asset(
                   "assets/images/experiment_image.jpg",
                   fit: BoxFit.cover,
                   height: 100,
