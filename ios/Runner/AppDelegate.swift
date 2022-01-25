@@ -64,15 +64,15 @@ import Network
         NotificationCenter.default.addObserver(self, selector: #selector(observeNoteRecorded(_:)), name: .audioRecordedNotification, object: nil);
         NotificationCenter.default.addObserver(self, selector: #selector(observeNoteTranscribe(_:)), name: .audioRecordedNotification, object: nil);
     }
-    private func observeWiFi() -> Bool {
+    private func observeWiFi() -> Void {
         monitor.pathUpdateHandler = { pathUpdateHandler in
             if pathUpdateHandler.status == .satisfied {
                 self.connectionStatus = true
-                return true
+               // return true
                 //platformChannel?.invokeMethod("connectionStatus", arguments: true)
             } else {
                 self.connectionStatus = false
-                return false
+               // return false
                 //platformChannel?.invokeMethod("connectionStatus", arguments: false)
             }
         }
@@ -263,7 +263,8 @@ GeneratedPluginRegistrant.register(with: self)
             lowPassThreshold = x;
             break;
         case "isInternetAvailable":
-            result(observeWifi)
+            observeWiFi()
+            result(connectionStatus)
         default:
             break;
         }
@@ -300,7 +301,8 @@ GeneratedPluginRegistrant.register(with: self)
             break;
         case SPXResultReason.recognizedKeyword:
             if(listeningForWakeword == true){
-                if(observeWifi){
+                observeWiFi()
+                if(connectionStatus){
                     print("Wakeword Activated.");
                     listeningForWakeword = false;
                     updateSpinner(value: true);
