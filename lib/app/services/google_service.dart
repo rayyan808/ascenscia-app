@@ -82,10 +82,10 @@ Future<List<ExperimentModel>> getExperiments() async {
      List<ExperimentModel> temp = [];
       print("[GOOGLE SERVICE] Getting page filelist");
       //Get the list of files from Google data, this is a FileList resource. We use this metadata to get the name and id of each text file that has been returned. (Query will be refined later)
-      var folderQuery = await googleDrive?.files.list(q: "mimeType='application/vnd.google-apps.folder' and name='$queryFolderName'", includeItemsFromAllDrives: true, supportsAllDrives: true);
+      var folderQuery = await googleDrive?.files.list(q: "mimeType='application/vnd.google-apps.folder' and name='$queryFolderName' and trashed=false", includeItemsFromAllDrives: true, supportsAllDrives: true);
       File? workingDirectory = folderQuery?.files![0];
       if(workingDirectory != null){
-        var fileList = await googleDrive?.files.list(q: "'${workingDirectory.id}' in parents and not name contains '_Notes' and mimeType='text/plain'", includeItemsFromAllDrives: true, supportsAllDrives: true); 
+        var fileList = await googleDrive?.files.list(q: "'${workingDirectory.id}' in parents and not name contains '_Notes' and mimeType='text/plain' and trashed=false", includeItemsFromAllDrives: true, supportsAllDrives: true); 
         print("[GOOGLE SERVICE] FileList recieved : ${fileList?.toJson()} length: ${fileList?.files!.length}");
         fileList?.files!.forEach((e) =>  { //For each file found in the FileList, download the actual file contents by providing the id and name
           print("[GOOGLE SERVICE] MEtadata for file: ${e.toJson()} "),
