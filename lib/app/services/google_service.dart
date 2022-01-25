@@ -85,7 +85,7 @@ Future<List<ExperimentModel>> getExperiments() async {
       var folderQuery = await googleDrive?.files.list(q: "mimeType='application/vnd.google-apps.folder' and name='$queryFolderName'", includeItemsFromAllDrives: true, supportsAllDrives: true);
       File? workingDirectory = folderQuery?.files![0];
       if(workingDirectory != null){
-        var fileList = await googleDrive?.files.list(q: "'${workingDirectory.id}' in parents and not name contains '_Notes'", includeItemsFromAllDrives: true, supportsAllDrives: true); 
+        var fileList = await googleDrive?.files.list(q: "'${workingDirectory.id}' in parents and not name contains '_Notes' and mimeType='text/plain'", includeItemsFromAllDrives: true, supportsAllDrives: true); 
         print("[GOOGLE SERVICE] FileList recieved : ${fileList?.toJson()} length: ${fileList?.files!.length}");
         fileList?.files!.forEach((e) =>  { //For each file found in the FileList, download the actual file contents by providing the id and name
           print("[GOOGLE SERVICE] MEtadata for file: ${e.toJson()} "),
