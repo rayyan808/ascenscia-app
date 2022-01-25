@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:elementa/app/app_api_url.dart';
 import 'package:elementa/app/data/models/experiment_collection.dart';
 import 'package:elementa/app/data/models/experiment_model.dart';
@@ -24,6 +26,7 @@ class ExpiermentApi extends GetxService {
       print("[EXPERIMENT API] Getting API");
     String api = await settingsService.getAPI();
      print("[EXPERIMENT API] Current api: $api");
+     try { 
     switch (api) {
       case "ElabJournal":
         print("[EXPERIMENT API] Selecting $api");
@@ -38,6 +41,11 @@ class ExpiermentApi extends GetxService {
         print("[EXPERIMENT API] [ERROR] No matching API was found.");
         return ExperimentCollection(data: []);
     }
+     } on SocketException catch (e){
+       throw e;
+     } catch (e){
+       throw e;
+     }
   }
   /* Called by Home Controller when ElabJorunal API is active */
   Future<ExperimentCollection> getExperimentsElabJournal() async {
