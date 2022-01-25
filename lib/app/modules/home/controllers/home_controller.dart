@@ -83,7 +83,9 @@ class HomeController extends GetxController {
   void getExperiments() async {
     print("[HOME CONTROLLER] Getting experiments from Experiment API");
     loadingState = LoadingState.waiting;
-    
+    //Check for valid internet connection
+    var str = await platformService.isInternetAvailable() ? "YES": "NO";
+    print("[HOME CONTROLLER] isInternetAvailable: $str");
     try {
       Future<ExperimentCollection> experimentCollection = expiermentApi.getAll();
       filteredCollection = await experimentCollection;
