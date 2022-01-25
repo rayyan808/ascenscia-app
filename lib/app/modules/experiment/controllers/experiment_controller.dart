@@ -354,6 +354,7 @@ class ExperimentController extends GetxController {
           if (jobDone == true) Get.dialog(ConfirmEln());
           break;
         case "Google":
+          print("Sending ${experimentModel.name} 's saved notes to Google Drive..");
           bool jobDone =
               await notesService.sendToServerGoogleDrive(experimentModel.name);
           if (jobDone == true) Get.dialog(ConfirmEln());
@@ -634,29 +635,27 @@ class ExperimentController extends GetxController {
   // }
 
   Future<void> saveExperiment() async {
+    var experimentReference = await settingsService.getAPI() == "Google" ? experimentModel.studyID : experimentModel.experimentID;
     GetStorage box = GetStorage();
     var notesJson = notes.map((e) {
       return e.toJson();
     }).toList();
     print("SAVING NOTES LIST $notesJson");
     await box.write(
-        "${AppConstants.expirementStorage}-${experimentModel.experimentID}", {
+        "${AppConstants.expirementStorage}-$experimentReference", {
       "protocolStep":
           io.Platform.isAndroid ? androidState.selectedStep : selectedStep,
       "notes": notesJson
     });
     print(
-        'The experiment was saved with name ${AppConstants.expirementStorage}-${experimentModel.experimentID}, with the current step being ${io.Platform.isAndroid ? androidState.selectedStep : selectedStep} and $notesJson as notes');
+        'The experiment was saved with name ${AppConstants.expirementStorage}-$experimentReference, with the current step being ${io.Platform.isAndroid ? androidState.selectedStep : selectedStep} and $notesJson as notes');
   }
 
-  void loadExperiment() {
-    loadExperiment_ElabJournal();
-  }
-
-  void loadExperiment_ElabJournal() {
+  void loadExperiment() async {
     GetStorage box = GetStorage();
+    var experimentReference = await settingsService.getAPI() == "Google" ? experimentModel.studyID : experimentModel.experimentID;
     Map<String, dynamic>? experiment = box.read(
-        "${AppConstants.expirementStorage}-${experimentModel.experimentID}");
+        "${AppConstants.expirementStorage}-$experimentReference");
     if(experiment != null){
       print("notes in experiment : ${experiment["notes"]}");
       print('the experiment was not null!');

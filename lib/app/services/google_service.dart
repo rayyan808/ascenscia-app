@@ -89,7 +89,8 @@ Future<List<ExperimentModel>> getExperiments() async {
         print("[GOOGLE SERVICE] FileList recieved : ${fileList?.toJson()} length: ${fileList?.files!.length}");
         fileList?.files!.forEach((e) =>  { //For each file found in the FileList, download the actual file contents by providing the id and name
           print("[GOOGLE SERVICE] MEtadata for file: ${e.toJson()} "),
-          temp.add(ExperimentModel.fromGoogleDrive(e.id!, e.name!.substring(0,e.name!.length-4), workingDirectory.name))
+          print("splitting ${e.name!} into: ${e.name!.split(".")} }"),
+          temp.add(ExperimentModel.fromGoogleDrive(e.id!, e.name!, workingDirectory.name))
         });
         pageToken = fileList?.nextPageToken;
         experimentList.addAll(temp);
