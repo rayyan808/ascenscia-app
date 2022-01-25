@@ -7,6 +7,7 @@ class AppStateHandler extends StatelessWidget {
   final VoidCallback onRetry;
   final Widget child;
   final LoadingState state;
+  final String errorMsg = "";
   AppStateHandler({required this.child, required this.state, required this.onRetry});
   @override
   Widget build(BuildContext context) {
@@ -57,6 +58,7 @@ class LoadingStateWidget extends StatelessWidget {
 class ErrorrStateWidget extends StatelessWidget {
   final Function() onRetry;
   ErrorrStateWidget({required this.onRetry});
+  String errorMsg = "";
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -74,6 +76,14 @@ class ErrorrStateWidget extends StatelessWidget {
         ),
         Text(
           "Sorry..\n We encounterd an error",
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.headline1,
+        ),
+        SizedBox(
+          height: 10,
+        ),
+        Text(
+          "This was the error: $errorMsg",
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.headline1,
         ),
