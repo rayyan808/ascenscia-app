@@ -81,7 +81,7 @@ class HomeController extends GetxController {
 
   void getExperiments() async {
     print("[HOME CONTROLLER] Getting experiments from Experiment API");
-
+    loadingState = LoadingState.waiting;
     Future<ExperimentCollection> experimentCollection = expiermentApi.getAll();
     filteredCollection = await experimentCollection;
     try {

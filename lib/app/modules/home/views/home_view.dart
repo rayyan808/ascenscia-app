@@ -2,6 +2,7 @@ import 'package:elementa/app/app_enum.dart';
 import 'package:elementa/app/modules/home/views/components/profile_tab.dart';
 import 'package:elementa/app/modules/home/views/components/settings_tab.dart';
 import 'package:elementa/app/ui_constants.dart';
+import 'package:elementa/app/widgets/app_state_handler.dart';
 import 'package:elementa/app/widgets/main_app_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -74,18 +75,17 @@ class HomeView extends GetView<HomeController> {
 
   _getChild() {
     //@TODO: Add lottie waiting symbol
-     print("[HOME VIEW] Getting child..");
+    print("[HOME VIEW] Getting child..");
     if (homeController.selectedIndex == 0) {
-      if (controller.loadingState == LoadingState.done) {
-        print("[HOME VIEW] displaying Experiments Tab");
-        return ExperimentTab(
+      print("[HOME VIEW] displaying Experiments Tab");
+      return AppStateHandler(child: ExperimentTab(
         experimentCollection: controller.finalExperimentCollection,
         onTap: controller.onExperimentTap,
         state: controller.loadingState,
-        );
-      }
-      else {
-        return Lottie.asset('assets/lottie/loading.json');}
+      ),
+          state: homeController.loadingState,
+          onRetry: () => homeController.getExperiments()
+      );
     }
     else if(homeController.selectedIndex == 1){
       print("[HOME VIEW] displaying Settings Tab");
