@@ -249,7 +249,9 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
                 releaseAzure()
             }
             else if (call.method == "overrideWakeword") {
-                wakewordActivated()
+                if(isOnline(applicationContext)) {
+                    wakewordActivated()
+                }
             } else if (call.method == "stopVoiceAssistant") {
                 Log.i(logTag, "[MAIN ACTIVITY] Voice Interaction Lifecycle end invocation")
                 togglePipeline(false)
