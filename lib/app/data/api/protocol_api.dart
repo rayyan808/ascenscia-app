@@ -27,6 +27,7 @@ class ProtocolApi extends GetxService {
    SettingsService settingsService = Get.find<SettingsService>();
    var api = await settingsService.getAPI();
     print("[PROTOCOL API] Switch Router operating on $api");
+    try { 
     switch (api) {
       case "ElabJournal":
         return getProtocolsElabJournal(experimentModel.experimentID);
@@ -38,14 +39,21 @@ class ProtocolApi extends GetxService {
         print("[PROTOCOL API] [ERROR] No valid API selected.");
         return [];
     }
+    } on SocketException catch (e){
+      throw e;
+    } catch (e) {
+      throw e;
+    }
   }
   /* //@TODO: Verify hash checksum */
   Future<List<ProtocolModel>> getProtocolsElabJournal(experimentID) async {
 
     NetworkService networkService = Get.find<NetworkService>();
     print("[PROTOCOL API] Getting all protocols for experiment $experimentID");
+     
     var response =
         await networkService.get(sprintf(AppApiUrl.sections, [experimentID]));
+
     var sections = response.data["data"] as List;
     var section = sections.firstWhere(
         (element) => element["sectionType"] == "PROCEDURE",
