@@ -52,7 +52,7 @@ class ExperimentController extends GetxController {
   late NoteModel currentNote = new NoteModel(
       audioFile: "initial", description: "initial", confidence: 0);
   late StateModel androidState = new StateModel(
-      selectedStep: -1, didModifyExperiment: false, protocols: []);
+      selectedStep: -1, didModifyExperiment: false, protocols: [], samples: []);
   late ExperimentModel experimentModel;
   LoadingState loadingState = LoadingState.waiting;
   LoadingState sendToElnState = LoadingState.done;

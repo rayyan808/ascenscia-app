@@ -70,7 +70,7 @@ class SamplesApi extends GetxService {
           //USE BARCODE TO GENERATE MODEL
           var sampleResponse = await networkService
               .get(sprintf(AppApiUrl.samplesFromBarcodes, [sample['barcode']]));
-          //print(sampleResponse.data['data']);
+          print(sampleResponse.data['data']);
           SampleModel sampleModel = SampleModel.fromJson(sampleResponse.data['data'][0]);
           print(sampleModel);
           samples.add(sampleModel);
