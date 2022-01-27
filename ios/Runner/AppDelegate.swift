@@ -35,6 +35,7 @@ import Network
     private var audioQueueRecorder : AudioQueueRecorder? = nil;
     private var noteManager: NoteManager? = nil;
     private var listeningForWakeword = false;
+    private var timer = Timer();
     private var noteQuery = false;
     private var makingNote = false;
     private var playingNote = false;
@@ -576,9 +577,7 @@ GeneratedPluginRegistrant.register(with: self)
             if let res = extractIntentValue(result:result) as? Int {
                 print("Extracted value: \(result)")
                 speakText(inputText: "Setting a time for \(res) minutes")
-                let timer = Timer.scheduledTimer(withTimeInterval: Double(60*res!), repeats: false) { timer in
-                    self.speakText(inputText: "Your timer has finished")
-                }
+                let timer = Timer(timeInterval: 60*res, repeats: true) { _ in self.speakText(inputText: "Your timer has finished") }
             } else {
                 speakText(inputText: "Sorry I didn't get that");
             }
@@ -657,6 +656,12 @@ GeneratedPluginRegistrant.register(with: self)
         speakText(inputText: "Sorry I didn't get that");
         break;
         }
+    }
+    /*======================= TIMER FUNCTIONS ===========================*/
+    @obj 
+    private func timerEndedCallback(){
+        timerTest?.invalidate()
+        timerTest = nil
     }
     /*==================== OBSERVER PATTERN   ================================*/
     var pipelineState: Bool = false
