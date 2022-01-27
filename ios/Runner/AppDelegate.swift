@@ -573,12 +573,14 @@ GeneratedPluginRegistrant.register(with: self)
                         "I hope you have a wonderful experiment!");
             break;
         case "setTimer":
-            let res = extractIntentValue(result:result)
-            print("Extracted value: \(result)")
-            speakText(inputText: "Setting a time for \(res) minutes")
-            let timer = Timer.scheduledTimer(withTimeInterval: Double(60*res!), repeats: false) { timer in
-                
-                self.speakText(inputText: "Your timer has finished")
+            if let res = extractIntentValue(result:result) as? Int {
+                print("Extracted value: \(result)")
+                speakText(inputText: "Setting a time for \(res) minutes")
+                let timer = Timer.scheduledTimer(withTimeInterval: Double(60*res!), repeats: false) { timer in
+                    self.speakText(inputText: "Your timer has finished")
+                }
+            } else {
+                speakText(inputText: "Sorry I didn't get that");
             }
             break;
         /* ============= INTENT: MAKE A (STEP) NOTE ==================*/
