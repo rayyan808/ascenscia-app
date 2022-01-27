@@ -13,12 +13,13 @@ import 'package:get/get.dart';
 class ExperimentTab extends StatelessWidget {
   final ExperimentCollection experimentCollection;
   final Function(ExperimentModel) onTap;
+  final Function() getExperiments;
   final LoadingState state;
-  const ExperimentTab({required this.experimentCollection, required this.onTap, required this.state});
+  const ExperimentTab({required this.experimentCollection, required this.onTap, required this.state, required this.getExperiments});
 
   @override
   Widget build(BuildContext context) {
-    HomeController controller = Get.find();
+    HomeController controller = Get.find<HomeController>();
     return Container(
       padding: EdgeInsets.all(20),
       child: Column(
@@ -60,7 +61,9 @@ class ExperimentTab extends StatelessWidget {
               child: AppStateHandler(
                   state: state,
                   onRetry: () {  },
-                  child: ListView.builder(
+                  child: RefreshIndicator(
+                    onRefresh: _pullRefresh,
+                    child: ListView.builder(
                       itemCount: experimentCollection.data.length,
                       itemBuilder: (context, index) {
                         return AdvancedTransition(
@@ -70,9 +73,14 @@ class ExperimentTab extends StatelessWidget {
                         );
                         }
                         ),
-              ))
+              )))
         ],
       ),
     );
+  }
+
+  Future<void> _pullRefresh() async {
+    await Future.delayed(Duration(seconds: 2));
+    getExperiments();
   }
 }
