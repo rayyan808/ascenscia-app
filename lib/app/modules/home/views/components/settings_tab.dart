@@ -85,38 +85,38 @@ class _SettingsTabWithState extends State<SettingsTab> {
                         height: 10,
                       ),
                   ),
-                SwitchListTile(
-                  value: _isSelected,
-                  onChanged: _isDisabled
-                      ? null
-                      : (bool newValue) async {
-                          var result = await bluetoothService.attemptSwitch();
-                          if (result == null) {
-                            setState(() {
-                              _isDisabled = true;
-                            });
-                          } else {
-                            setState(() {
-                              _isSelected = result;
-                            });
-                          }
-                          //@TODO: Settings Tab will need a controller, too much back-end logic for a Stateful Widget
-                        },
-                  title: _isDisabled
-                      ? Text('Unsupported device')
-                      : Text('Use Bluetooth Microphone'),
-                  secondary: const Icon(Icons.bluetooth_audio_outlined),
-                ),
-                SwitchListTile(
-                  value: _nightMode,
-                  onChanged: (bool newValue) {
-                    setState(() {
-                      _nightMode = newValue;
-                    });
-                  },
-                  title: Text('Night mode'),
-                  secondary: const Icon(Icons.nightlight_round_outlined),
-                ),
+                // SwitchListTile(
+                //   value: _isSelected,
+                //   onChanged: _isDisabled
+                //       ? null
+                //       : (bool newValue) async {
+                //           var result = await bluetoothService.attemptSwitch();
+                //           if (result == null) {
+                //             setState(() {
+                //               _isDisabled = true;
+                //             });
+                //           } else {
+                //             setState(() {
+                //               _isSelected = result;
+                //             });
+                //           }
+                //           //@TODO: Settings Tab will need a controller, too much back-end logic for a Stateful Widget
+                //         },
+                //   title: _isDisabled
+                //       ? Text('Unsupported device')
+                //       : Text('Use Bluetooth Microphone'),
+                //   secondary: const Icon(Icons.bluetooth_audio_outlined),
+                // ),
+                // SwitchListTile(
+                //   value: _nightMode,
+                //   onChanged: (bool newValue) {
+                //     setState(() {
+                //       _nightMode = newValue;
+                //     });
+                //   },
+                //   title: Text('Night mode'),
+                //   secondary: const Icon(Icons.nightlight_round_outlined),
+                // ),
                 Container(
                   padding: EdgeInsets.fromLTRB(20, 0, 20, 0),
                  child :
