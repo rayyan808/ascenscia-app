@@ -519,10 +519,9 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
                 val arguments: HashMap<String, Any> = HashMap()
                 arguments["description"] = currentNoteTranscriptConcat
                 arguments["audioFile"] = audioPath
-                result.success(arguments)
-               /* runOnUiThread {
-                    activityChannel.invokeMethod("updateTranscript", arguments)
-                }*/
+               runOnUiThread {
+                   result.success(arguments)
+                }
              }
             noteRecognizer.speechStartDetected.addEventListener { _, _ ->  Log.i(logTag, "[Voice Service] Speech started. ") }
             noteRecognizer.startContinuousRecognitionAsync()
