@@ -8,7 +8,6 @@ import 'package:get/get.dart';
 import 'package:lottie/lottie.dart';
 
 class TranscribingNotesOverlay extends StatelessWidget {
-  NotesService notesService = Get.find<NotesService>();
   ExperimentController controller = Get.find<ExperimentController>();
   @override
   Widget build(BuildContext context) {

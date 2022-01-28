@@ -445,7 +445,7 @@ class ExperimentController extends GetxController {
       transcriptionState = LoadingState.done;
     }
     print(noteModel.toJson());
-    transcribeCount++
+    transcribeCount++;
     update();
   }
 
