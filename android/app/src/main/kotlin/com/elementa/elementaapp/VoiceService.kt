@@ -243,7 +243,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
             else if(call.method == "transcribeNote"){
                 val str = call.arguments as String
                 Log.i(logTag,"[Voice Service] Transcribing Note: $str")
-                getTextFromWav(str)
+                getTextFromWav(str, result)
             }
             else if(call.method == "releaseAzure"){
                 releaseAzure()
@@ -526,7 +526,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
 
     /*============================== WAV-TO-TEXT ============================*/
     /* Azure ASR Function */
-    private fun getTextFromWav(audioPath: String) {
+    private fun getTextFromWav(audioPath: String, result: MethodChannel.Result) {
         var currentNoteTranscriptConcat : String = ""
         val audioConfig: AudioConfig = AudioConfig.fromWavFileInput(audioPath)
         Log.i(logTag, "[Voice Service] the lan in the gettextfrom wav is ${sourceLanguageConfig}}")
@@ -544,30 +544,13 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
                 val arguments: HashMap<String, Any> = HashMap()
                 arguments["description"] = currentNoteTranscriptConcat
                 arguments["audioFile"] = audioPath
-                runOnUiThread {
+                result.success(arguments)
+               /* runOnUiThread {
                     activityChannel.invokeMethod("updateTranscript", arguments)
-                }
+                }*/
              }
             noteRecognizer.speechStartDetected.addEventListener { _, _ ->  Log.i(logTag, "[Voice Service] Speech started. ") }
             noteRecognizer.startContinuousRecognitionAsync()
-           /* assert(task != null)
-            val noteText = task.get()
-            when (noteText.reason) {
-                ResultReason.RecognizedSpeech -> {
-                    Log.i(logTag,"We recognized: " + noteText.text)
-                }
-                ResultReason.NoMatch -> Log.i(logTag,"NOMATCH: Speech could not be recognized.")
-                ResultReason.Canceled -> {
-                    val cancellation = CancellationDetails.fromResult(noteText)
-                    Log.i(logTag,"CANCELED: Reason=" + cancellation.reason)
-                    if (cancellation.reason == CancellationReason.Error) {
-                        Log.i(logTag,"CANCELED: ErrorCode=" + cancellation.errorCode)
-                        Log.i(logTag,"CANCELED: ErrorDetails=" + cancellation.errorDetails)
-                        Log.i(logTag,"CANCELED: Did you update the subscription info?")
-                    }
-                }
-                else -> {   Log.i(logTag,"?????????????????")}
-            }*/
         } catch(error: Error) {
             Log.i(logTag,"[AzureManager:getText] Runtime Error: " + error.localizedMessage)
         }
