@@ -577,7 +577,16 @@ GeneratedPluginRegistrant.register(with: self)
             if let res = extractIntentValue(result:result) as? Int {
                 print("Extracted value: \(result)")
                 speakText(inputText: "Setting a time for \(res) minutes")
-                let timer = Timer(timeInterval: 60*res, repeats: true) { _ in self.speakText(inputText: "Your timer has finished") }
+                DispatchQueue.main.async {
+                    var count = 60 * res
+                    self.timer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true, block: { [weak self] timer in
+                                        count -= 1
+                        if(count == 0){
+                            self?.speakText(inputText: "Your timer has finished")
+                            timer.invalidate()
+                        }
+                    })
+                }
             } else {
                 speakText(inputText: "Sorry I didn't get that");
             }
@@ -657,12 +666,7 @@ GeneratedPluginRegistrant.register(with: self)
         break;
         }
     }
-    /*======================= TIMER FUNCTIONS ===========================*/
-    @obj 
-    private func timerEndedCallback(){
-        timerTest?.invalidate()
-        timerTest = nil
-    }
+
     /*==================== OBSERVER PATTERN   ================================*/
     var pipelineState: Bool = false
     /* Recieve notifications when system wishes to pause*/
