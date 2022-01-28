@@ -235,8 +235,6 @@ class ExperimentController extends GetxController {
         resetNote();
         break;
       case "updateTranscript":
-        transcribeCount++;
-        update();
         var x = methodCall.arguments["description"] as String;
         var path = methodCall.arguments["audioFile"] as String;
         print("Updating transcript of $path with $x");
@@ -447,6 +445,7 @@ class ExperimentController extends GetxController {
       transcriptionState = LoadingState.done;
     }
     print(noteModel.toJson());
+    transcribeCount++
     update();
   }
 
