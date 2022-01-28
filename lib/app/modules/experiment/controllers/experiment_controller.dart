@@ -340,7 +340,7 @@ class ExperimentController extends GetxController {
 
   transcribeAllNotes() async {
     transcribeCount = 1;
-    for (var i = 0; i < notes.length +1; i++) {
+    for (var i = 0; i < notes.length; i++) {
       if (notes[i].transcriptState != NoteModelTranscriptState.done) {
         await getNoteTranscript(notes[i]);
       }
