@@ -51,7 +51,7 @@ class MicrophoneStream : PullAudioInputStreamCallback {
         recorder?.release()
         recorder = null
     }
-    @RequiresApi(Build.VERSION_CODES.R)
+  //  @RequiresApi(Build.VERSION_CODES.R)
     fun initMic() {
 
         //Speech SDK support 16 kHz sample rate, 16 bit samples, mono (single-channel) only.
@@ -70,16 +70,21 @@ class MicrophoneStream : PullAudioInputStreamCallback {
                 .setAudioFormat(af)
                 //.setPrivacySensitive(true)
                 .build()
-            recorder?.registerAudioRecordingCallback({
-                Log.i(logTag, "RECORD STATE ${recorder?.recordingState}")
-                when (recorder?.recordingState) {
-                    RECORDSTATE_RECORDING -> Log.i(logTag, "RECORDER STATE ==> STARTED")
-                    RECORDSTATE_STOPPED -> Log.i(logTag, "RECORDER STATE ==> STOPPED ")
-                }
-                if(recorder?.activeRecordingConfiguration?.isClientSilenced == true) {
-                    Log.i(logTag, "AUDIO DEVICE SILENCED")
-                }}, RecordingCallback())
-            Log.i(logTag, "[MICROPHONE STREAM] Recording audio..")
+
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+          recorder?.registerAudioRecordingCallback({
+              Log.i(logTag, "RECORD STATE ${recorder?.recordingState}")
+              when (recorder?.recordingState) {
+                  RECORDSTATE_RECORDING -> Log.i(logTag, "RECORDER STATE ==> STARTED")
+                  RECORDSTATE_STOPPED -> Log.i(logTag, "RECORDER STATE ==> STOPPED ")
+              }
+              if(recorder?.activeRecordingConfiguration?.isClientSilenced == true) {
+                  Log.i(logTag, "AUDIO DEVICE SILENCED")
+              }}, RecordingCallback())
+      } else {
+          Log.i(logTag, "[MICROPHONE STREAM] User has an unsupported OS for recording callbacks.")
+      }
+      Log.i(logTag, "[MICROPHONE STREAM] Recording audio..")
             recorder?.startRecording()
             microphoneReady.postValue(true)
        // }
