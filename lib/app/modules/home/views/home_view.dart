@@ -79,6 +79,7 @@ class HomeView extends GetView<HomeController> {
     if (homeController.selectedIndex == 0) {
       print("[HOME VIEW] displaying Experiments Tab");
       return AppStateHandler(child: ExperimentTab(
+        getExperiments: homeController.getExperiments,
         experimentCollection: homeController.finalExperimentCollection,
         onTap: homeController.onExperimentTap,
         state: homeController.loadingState,

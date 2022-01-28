@@ -519,7 +519,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
                 val arguments: HashMap<String, Any> = HashMap()
                 arguments["description"] = currentNoteTranscriptConcat
                 arguments["audioFile"] = audioPath
-               runOnUiThread {
+                runOnUiThread {
                    result.success(arguments)
                 }
              }
