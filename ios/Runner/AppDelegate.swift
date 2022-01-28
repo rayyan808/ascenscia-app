@@ -577,7 +577,9 @@ GeneratedPluginRegistrant.register(with: self)
             if let res = extractIntentValue(result:result) as? Int {
                 print("Extracted value: \(result)")
                 speakText(inputText: "Setting a time for \(res) minutes")
-                let timer = Timer(timeInterval: 60*res, repeats: true) { _ in self.speakText(inputText: "Your timer has finished") }
+                DispatchQueue.main.async {
+                    let timer = Timer(timeInterval: 60*res, repeats: true) { _ in self.speakText(inputText: "Your timer has finished") }
+                }
             } else {
                 speakText(inputText: "Sorry I didn't get that");
             }
