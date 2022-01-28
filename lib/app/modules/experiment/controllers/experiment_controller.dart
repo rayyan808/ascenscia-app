@@ -39,6 +39,7 @@ class ExperimentController extends GetxController {
   ProtocolApi protocolApi = Get.put(ProtocolApi());
   int selectedIndex = 0;
   int selectedStep = -1;
+  int transcribeCount = 1;
   double confidence = 0;
   bool available = false;
   late StreamSubscription<NoteModel> notesServiceStream;
@@ -234,6 +235,8 @@ class ExperimentController extends GetxController {
         resetNote();
         break;
       case "updateTranscript":
+        transcribeCount++;
+        update();
         var x = methodCall.arguments["description"] as String;
         var path = methodCall.arguments["audioFile"] as String;
         print("Updating transcript of $path with $x");
@@ -336,7 +339,8 @@ class ExperimentController extends GetxController {
   }
 
   transcribeAllNotes() async {
-    for (var i = 0; i < notes.length; i++) {
+    transcribeCount = 1;
+    for (var i = 0; i < notes.length +1; i++) {
       if (notes[i].transcriptState != NoteModelTranscriptState.done) {
         await getNoteTranscript(notes[i]);
       }
