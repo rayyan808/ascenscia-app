@@ -16,31 +16,26 @@ import kotlinx.coroutines.runBlocking
 import java.io.File
 import java.io.FileOutputStream
 import java.io.InputStream
-import java.util.concurrent.Future
 /*=========== MAIN DEPS ========*/
 import androidx.lifecycle.Observer
 import com.google.android.exoplayer2.MediaItem
 import com.google.android.exoplayer2.PlaybackException
 import com.google.android.exoplayer2.Player
-import com.google.android.exoplayer2.SimpleExoPlayer
 import com.microsoft.cognitiveservices.speech.*
 import com.microsoft.cognitiveservices.speech.intent.IntentRecognitionEventArgs
 import com.microsoft.cognitiveservices.speech.intent.IntentRecognitionResult
 import com.microsoft.cognitiveservices.speech.intent.IntentRecognizer
 import com.microsoft.cognitiveservices.speech.intent.LanguageUnderstandingModel
 import com.microsoft.cognitiveservices.speech.audio.AudioConfig
-import android.os.PowerManager;
-import android.content.Context;
+import android.os.PowerManager
+import android.content.Context
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
-import android.net.wifi.WifiManager;
+import android.net.wifi.WifiManager
 import com.microsoft.cognitiveservices.speech.PropertyId
 import android.service.voice.VoiceInteractionService
 import io.flutter.plugin.common.FlutterException
-import io.flutter.plugin.common.JSONUtil
 import io.flutter.plugin.common.MethodChannel
-import io.sentry.GsonSerializer
-import org.json.JSONArray
 import org.json.JSONObject
 import org.json.JSONTokener
 
@@ -51,7 +46,6 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
         val service: VoiceService
             get() = this@VoiceService
     }
-    private var pendingNotes: Array<NoteObject> = emptyArray()
     private var currentNote: NoteObject = NoteObject()
     private var experimentObject: ExperimentObject = ExperimentObject()
     private var jsonTokenizer: JSONTokener? = null
@@ -59,12 +53,8 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
     protected var wifiLock: WifiManager.WifiLock? = null
     private var microphoneStream : MicrophoneStream? = null
     /*===================== SERVICE MANAGEMENT ====================*/
-    /*=================== GOOGLE           =======================*/
-    private var exoPlayer: SimpleExoPlayer? = null
-    private var playbackPosition: Long = 0
     /*================= AZURE SDK ====================*/
     private var synthesizer: SpeechSynthesizer? = null
-    private var noteRecognizer: SpeechRecognizer? = null
     private var intentRecognizer: IntentRecognizer? = null
     val intentModel = LanguageUnderstandingModel.fromAppId("e76c5d71-abeb-4968-ac13-f92471a2a127")
     var listeningForIntents: Boolean = false
@@ -76,9 +66,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
     private var sourceLanguageConfig : SourceLanguageConfig? = null
     /*=============== ELEMENTA =======================*/
     private var noteManager : RecordAudio? = null
-    private var noteQuery = false
     private var makingNote = false
-    private var process = 0
     private var errorMessages = setOf<String>("Sorry I didn't get that", "You can't make a step note until you start the protocol.", "I can't recognize this number.", "I can't find a step with this number", "This experiment doesn't have a protocol", "There are no steps before this one.", "There are no steps after this one.",
         "Sorry I didn't get that")
     private var positivePhrases : Set<String> =
@@ -91,7 +79,6 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
     private var negativeBeep: MediaItem? = null
     private var isWakewordActive: Boolean = false
     private var wakewordWaiting : Boolean = false
-    private var isIntentActive : Boolean = false
     /*===================== BEEP TONES ==================*/
     var positiveTone: ToneGenerator = ToneGenerator(AudioManager.STREAM_ALARM, 50)
     var negativeTone: ToneGenerator = ToneGenerator(AudioManager.STREAM_ALARM, 50)
@@ -99,7 +86,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
         super.onStartCommand(intent, flags, startId)
         startForeground(1,notificationToDisplayServiceInfor())
         Log.i(logTag, "SERVICE START COMMAND")
-        return START_NOT_STICKY;
+        return START_NOT_STICKY
     }
     override fun onRebind(intent: Intent?) {
         super.onRebind(intent)
@@ -110,7 +97,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
         Log.i(logTag, "SERVICE DESTROYED..")
     }
 
-    override fun onBind(intent: Intent?): IBinder? {
+    override fun onBind(intent: Intent?): IBinder{
         Log.i(logTag, "[VOICE SERVICE] Voice service is now BOUND to MainActivity")
         return MyBinder()
     }
@@ -133,9 +120,9 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
         microphoneStream = createMicrophoneStream()
         //audioConfiguration?.impl.
         Log.i(logTag, "SERVICE CREATED")
-        val pm : PowerManager = getSystemService(Context.POWER_SERVICE) as PowerManager;
-        this.mWakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "elementa:wakelock");
-        this.mWakeLock?.acquire(10*60*1000L);
+        val pm : PowerManager = getSystemService(Context.POWER_SERVICE) as PowerManager
+        this.mWakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "elementa:wakelock")
+        this.mWakeLock?.acquire(10*60*1000L)
         wifiLock = (getSystemService(Context.WIFI_SERVICE) as WifiManager)
             .createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "elementa:wifilock")
 
@@ -428,7 +415,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
         noteState.makingNote.observeForever(makingNote_Observer)
         val bluetooth_Observer = Observer<String?> { new ->
             run {
-                Log.i(logTag, "BluetoothState Change: ${new}");
+                Log.i(logTag, "BluetoothState Change: ${new}")
                 bluetoothChannel.invokeMethod("status", new)
             }
         }
@@ -436,8 +423,8 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
     }
 
     /* Once the note object has been constructed with audio file path, it can be added to the notes stream (UI or Background Object) */
-    fun addNote() {
-            noteState.makingNote.postValue(false);
+    private fun addNote() {
+            noteState.makingNote.postValue(false)
             experimentObject.didModifyExperiment = true
 
         if(currentNote.isStepNote) {
@@ -476,15 +463,19 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
         val capabilities =
             connectivityManager.getNetworkCapabilities(connectivityManager.activeNetwork)
         if (capabilities != null) {
-            if (capabilities.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)) {
-                Log.i("Internet", "NetworkCapabilities.TRANSPORT_CELLULAR")
-                return true
-            } else if (capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)) {
-                Log.i("Internet", "NetworkCapabilities.TRANSPORT_WIFI")
-                return true
-            } else if (capabilities.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)) {
-                Log.i("Internet", "NetworkCapabilities.TRANSPORT_ETHERNET")
-                return true
+            when {
+                capabilities.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> {
+                    Log.i("Internet", "NetworkCapabilities.TRANSPORT_CELLULAR")
+                    return true
+                }
+                capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> {
+                    Log.i("Internet", "NetworkCapabilities.TRANSPORT_WIFI")
+                    return true
+                }
+                capabilities.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> {
+                    Log.i("Internet", "NetworkCapabilities.TRANSPORT_ETHERNET")
+                    return true
+                }
             }
         } else {
             Log.i("Internet", "Capabilities was null!")
@@ -494,40 +485,24 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
     fun wakewordActivated() {
         Log.i(logTag,"Wakeword was recognized..")
         if(isOnline(applicationContext)) {
-            isWakewordActive = false;
+            isWakewordActive = false
             Log.i(logTag, "[VOICE SERVICE] Closing Wakeword Recogninizer..")
             updateSpinnerUI(true)
             speakText("How can I help?")
         } else {
-            sendInternetToFlutter(isOnline(applicationContext));
-            updateSpinnerUI(false);
+            sendInternetToFlutter(isOnline(applicationContext))
+            updateSpinnerUI(false)
         }
     }
     fun wakewordCancelled(event: SpeechRecognitionCanceledEventArgs) {
         Log.i(logTag, "Wakeword was cancelled. ${event.reason} ${event.errorDetails} ${event.errorCode} Re-starting..")
         isWakewordActive = false; wakewordWaiting = true
     }
-    private fun startWakeword() {
-        if(!isWakewordActive){
-            if(microphoneReady.value == true) {
-                isWakewordActive = true
-                wakewordWaiting = false
-                try {
-                    Log.i(logTag, "[Voice Service] Attempting to launch Wakeword Recognizer..")
-                    wakewordRecognizer!!.recognizeOnceAsync(wakewordModel)
-                } catch (error: Error) {
-                    Log.i(logTag, "Error during startWakeword: ${error.localizedMessage}")
-                }
-            } else {
-                wakewordWaiting = true
-            }
-        }
-    }
 
     /*============================== WAV-TO-TEXT ============================*/
     /* Azure ASR Function */
     private fun getTextFromWav(audioPath: String, result: MethodChannel.Result) {
-        var currentNoteTranscriptConcat : String = ""
+        var currentNoteTranscriptConcat = ""
         val audioConfig: AudioConfig = AudioConfig.fromWavFileInput(audioPath)
         Log.i(logTag, "[Voice Service] the lan in the gettextfrom wav is ${sourceLanguageConfig}}")
         try {
@@ -545,7 +520,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
                 arguments["description"] = currentNoteTranscriptConcat
                 arguments["audioFile"] = audioPath
                 runOnUiThread {
-                    result.success(arguments)
+                   result.success(arguments)
                 }
              }
             noteRecognizer.speechStartDetected.addEventListener { _, _ ->  Log.i(logTag, "[Voice Service] Speech started. ") }
@@ -555,50 +530,14 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
         }
     }
 
-    /* Callback function from WAV Azure ASR
-     * Notifies all observers of Note Transcript Completion.*/
-    private fun handleNoteASRResult(e: RecognitionEventArgs) {
-
-            //let obj = result.text?.propertyListFromStringsFileFormat()
-            //Log.i(logTag,"Debug for confidence: \n")
-            //Log.i(logTag,String(data: try! JSONSerialization.data(withJSONObject: obj, options: .prettyPrinted), encoding: .utf8 )!)
-
-    }
-
-
-    /*====================== MICROPHONE-TO-TEXT ========================*/
-    /* Directly recognize text from user (Useful for data mining and custom keyword/intent generation)
-    private func getTextFromMicrophone() -> Void {
-
-        do {
-            //@TODO: Seperate to another recognizer if we ever need to use this func
-            _ = try intentRecognizer?.recognizeOnceAsync(handleASRResult)
-        }
-        catch
-        {
-            Log.i(logTag,"[AzureManager:getText] Runtime Error: " + error.localizedDescription)
-        }
-    }*/
-
-    /* Callback function for Azure MICROPHONE ASR
-     * Notifies all observers of Note Transcript Completion.*/
-    private fun handleASRResult(result: SpeechRecognitionResult) {
-        if (result.text is String) {
-            Log.i(logTag,"[AppDelegate (Thread: " + Thread.currentThread().name + "] Recieved Microphone text from ASR Recognizer: " + result.text)
-        } else {
-            Log.i(logTag,"Error during Microphone ASR Result handling")
-            return
-        }
-    }
-
     /*============================== TEXT-TO-SPEECH ===========================*/
     fun speakText(s: String) {
         currentSpeech = s
         Log.i(logTag,"Initializing the Speech Synthesizer..")
             synthesizer = SpeechSynthesizer(speechConfig)
             Log.i(logTag, "Attaching Completion Event Listener to Synthesizer..")
-            synthesizer!!.SynthesisCompleted.addEventListener { s, e ->
-                synthesisCompletedEventHandler(s, e)
+            synthesizer!!.SynthesisCompleted.addEventListener { sr, e ->
+                synthesisCompletedEventHandler(sr, e)
             }
             //android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_AUDIO);
             Log.i(logTag, "[${Thread.currentThread().name}] Speaking: $s")
@@ -636,7 +575,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
                 Log.i(logTag,"Playing Negative Beep..")
                 negativeTone.startTone(ToneGenerator.TONE_CDMA_NETWORK_BUSY_ONE_SHOT, 200) // 200 is duration in ms
                 runBlocking {
-                    val job = launch {
+                    launch {
                         delay(250)
                         onIsBeepFinished(false)
                     }
@@ -705,29 +644,37 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
                     noteState.startRecording = true
                 }
             } else if (result.intentId!! == "next") {
-                if(experimentObject.selectedStep < 0){
-                    speakText("You did not start the protocol yet.")
-                }else if(experimentObject.selectedStep > experimentObject.protocolCount-1){
-                    speakText("There are no steps after this one.")
-                } else {
-                    Log.i(logTag, "[INTENT] Performing next intent..")
-                    experimentObject.didModifyExperiment = true
-                    experimentObject.selectedStep++;
-                    updateUI()
-                    speakText(experimentObject.protocols[experimentObject.selectedStep])
-                    //activityChannel.invokeMethod("selectedIndex", experimentObject.selectedStep) //Update UI
+                when {
+                    experimentObject.selectedStep < 0 -> {
+                        speakText("You did not start the protocol yet.")
+                    }
+                    experimentObject.selectedStep > experimentObject.protocolCount-1 -> {
+                        speakText("There are no steps after this one.")
+                    }
+                    else -> {
+                        Log.i(logTag, "[INTENT] Performing next intent..")
+                        experimentObject.didModifyExperiment = true
+                        experimentObject.selectedStep++;
+                        updateUI()
+                        speakText(experimentObject.protocols[experimentObject.selectedStep])
+                        //activityChannel.invokeMethod("selectedIndex", experimentObject.selectedStep) //Update UI
+                    }
                 }
             } else if (result.intentId!! == "previous") {
-                if(experimentObject.selectedStep < 0){
-                    speakText("You did not start the protocol yet.")
-                }else if(experimentObject.selectedStep == 0){
-                    speakText("There are no steps before this one.")
-                } else {
-                    experimentObject.didModifyExperiment = true
-                    experimentObject.selectedStep--;
-                    updateUI()
-                    speakText(experimentObject.protocols[experimentObject.selectedStep])
-                    //activityChannel.invokeMethod("selectedIndex", experimentObject.selectedStep) //Update UI //@TODO: Create updateUI function that is toggled when UI active ONLY
+                when {
+                    experimentObject.selectedStep < 0 -> {
+                        speakText("You did not start the protocol yet.")
+                    }
+                    experimentObject.selectedStep == 0 -> {
+                        speakText("There are no steps before this one.")
+                    }
+                    else -> {
+                        experimentObject.didModifyExperiment = true
+                        experimentObject.selectedStep--;
+                        updateUI()
+                        speakText(experimentObject.protocols[experimentObject.selectedStep])
+                        //activityChannel.invokeMethod("selectedIndex", experimentObject.selectedStep) //Update UI //@TODO: Create updateUI function that is toggled when UI active ONLY
+                    }
                 }
             } else if (result.intentId!! == "repeat") {
                 if(experimentObject.selectedStep < 0){
@@ -836,7 +783,6 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
             Log.i(logTag, "[VOICE SERVICE] Updating Notes UI Tab..")
             try {
                 //send note transcript and audio
-                    val x : String = if(currentNote.isStepNote) {  "true" } else  {"false"}
                     val arguments: HashMap<String, Any> = HashMap()
                     arguments["isStepNote"] = currentNote.isStepNote
                     arguments["stepNumber"] = currentNote.stepNumber
@@ -845,7 +791,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
                         activityChannel.invokeMethod("makeNoteWithAudioPath", arguments)
                     }
             } catch (e: FlutterException) {
-                Log.e(logTag, "${e.localizedMessage}")
+                Log.e(logTag, e.localizedMessage)
             }
         }
     }
