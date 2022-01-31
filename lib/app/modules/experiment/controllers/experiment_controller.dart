@@ -59,6 +59,7 @@ class ExperimentController extends GetxController {
   bool didModifyExperiment = false;
   bool spinnerStop = false;
   bool notesAreTranscribed = true;
+  int untranscribedNotesCount = 0;
   String lanCode = "";
   var noteAudio;
   static const activityChannel = const MethodChannel('elementa.api/spokestack');
@@ -338,11 +339,14 @@ class ExperimentController extends GetxController {
 
   transcribeAllNotes() async {
     transcribeCount = 1;
-    for (var i = 0; i < notes.length; i++) {
-      if (notes[i].transcriptState != NoteModelTranscriptState.done) {
-        await getNoteTranscript(notes[i]);
-      }
-    }
+    var untranscribedNotes = notes.where((note) => note.transcriptState != NoteModelTranscriptState.done);
+    untranscribedNotesCount = untranscribedNotes.length;
+    print("UNTRANSCRIBED COUNT: $untranscribedNotesCount");
+   
+    untranscribedNotes.forEach((element) async {
+      print("Transcribing Note..");
+      await getNoteTranscript(element);
+    });
   }
 
   Future<bool> checkIfNotesAreTranscribed() async {
@@ -429,24 +433,23 @@ class ExperimentController extends GetxController {
     print(lanCode);
     // Set the language through the activity channel to both iOS as android
     activityChannel.invokeMethod("setLanguage", lanCode);
-    var result =
-        await activityChannel.invokeMethod("transcribeNote", audioPath);
-    print("Flutter got $result");
-    var x = result["description"] as String;
-    var path = result["audioFile"] as String;
-    print("Updating transcript of $path with $x");
-    noteModel.description = x;
-    noteModel.transcriptState = NoteModelTranscriptState.done;
-    notesService.sendToElementa(noteModel.audioFile, noteModel.description);
-    if (notesService.notes.last.transcriptState ==
-        NoteModelTranscriptState.done) {
-      print(
-          'all notes were transcribed, checked through update transcript method');
-      transcriptionState = LoadingState.done;
-    }
-    print(noteModel.toJson());
-    transcribeCount++;
-    update();
+    var result = await activityChannel.invokeMethod("transcribeNote", audioPath);
+  
+      untranscribedNotesCount--;
+      var x = result["description"] as String;
+      var path = result["audioFile"] as String;
+      print("Updating transcript of $path with $x");
+      noteModel.description = x;
+      noteModel.transcriptState = NoteModelTranscriptState.done;
+      notesService.sendToElementa(noteModel.audioFile, noteModel.description);
+      if (notesService.notes.last.transcriptState == NoteModelTranscriptState.done) {
+          transcriptionState = LoadingState.done;
+      }
+      transcribeCount++;
+      update();
+    
+      notifyClient("Failed to transcribe one of your notes");
+    
   }
 
   void onMicTap() {
