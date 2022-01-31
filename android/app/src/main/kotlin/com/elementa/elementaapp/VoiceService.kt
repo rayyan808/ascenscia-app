@@ -166,7 +166,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
         }
         Log.i(logTag, "Note Manager has been instantiated!")
         /*============================== BLUETOOTH CHANNEL API ================================*/
-        bluetoothChannel.setMethodCallHandler {
+        bluetoothChannel?.setMethodCallHandler {
             // Note: this method is invoked on the main thread.
                 call, result ->
             if (call.method == "activateBluetooth") {
@@ -416,7 +416,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
         val bluetooth_Observer = Observer<String?> { new ->
             run {
                 Log.i(logTag, "BluetoothState Change: ${new}")
-                bluetoothChannel.invokeMethod("status", new)
+                bluetoothChannel?.invokeMethod("status", new)
             }
         }
         bluetoothStateObject.bluetoothStatus.observeForever(bluetooth_Observer)

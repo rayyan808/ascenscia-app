@@ -6,7 +6,7 @@ import org.json.JSONObject
 
 /*================== FLUTTER API CHANNELS =====================*/
 lateinit var activityChannel: MethodChannel
-lateinit var bluetoothChannel : MethodChannel
+var bluetoothChannel : MethodChannel? = null
 lateinit var exoPlayerChannel: MethodChannel
 lateinit var platformChannel: MethodChannel
 const val ACTIVITY_CHANNEL = "elementa.api/spokestack"
