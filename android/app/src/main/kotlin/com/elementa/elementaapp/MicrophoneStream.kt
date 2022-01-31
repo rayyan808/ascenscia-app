@@ -56,20 +56,22 @@ class MicrophoneStream : PullAudioInputStreamCallback {
 
         //Speech SDK support 16 kHz sample rate, 16 bit samples, mono (single-channel) only.
         //runOnUiThread {
-            val af = AudioFormat.Builder()
-                .setSampleRate(SAMPLE_RATE)
-                .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-                .setChannelMask(AudioFormat.CHANNEL_IN_MONO)
-                .build()
-            Log.i(logTag, "Creating the AudioRecord")
+      try {
+          val af = AudioFormat.Builder()
+              .setSampleRate(SAMPLE_RATE)
+              .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+              .setChannelMask(AudioFormat.CHANNEL_IN_MONO)
+              .build()
+          Log.i(logTag, "Creating the AudioRecord")
 
-            //recorder = new AudioRecord(MediaRecorder.AudioSource.MIC, RECORDING_RATE, CHANNEL, FORMAT, BUFFER_SIZE * 10);
-            //recorder = new AudioRecord(MediaRecorder.AudioSource.MIC, RECORDING_RATE, CHANNEL, FORMAT, BUFFER_SIZE * 10);
-            recorder = AudioRecord.Builder()
-                .setAudioSource(MediaRecorder.AudioSource.VOICE_COMMUNICATION)
-                .setAudioFormat(af)
-                //.setPrivacySensitive(true)
-                .build()
+          recorder = AudioRecord.Builder()
+              .setAudioSource(MediaRecorder.AudioSource.VOICE_COMMUNICATION)
+              .setAudioFormat(af)
+              //.setPrivacySensitive(true)
+              .build()
+      } catch (unsupportedError: UnsupportedOperationException){
+          Log.e(logTag, "User device does not support an AudioRecorder Builder() \n ERROR: ${unsupportedError.message}")
+      }
 
       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
           recorder?.registerAudioRecordingCallback({
