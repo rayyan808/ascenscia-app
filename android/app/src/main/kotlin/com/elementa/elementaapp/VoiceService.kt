@@ -166,15 +166,19 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
         }
         Log.i(logTag, "Note Manager has been instantiated!")
         /*============================== BLUETOOTH CHANNEL API ================================*/
-        bluetoothChannel?.setMethodCallHandler {
-            // Note: this method is invoked on the main thread.
-                call, result ->
-            if (call.method == "activateBluetooth") {
-                result.success(noteManager?.activateBluetoothSco())
-            } else {
-                Log.i(logTag, "Method not implemented")
-                result.notImplemented()
+        try {
+            bluetoothChannel.setMethodCallHandler {
+                // Note: this method is invoked on the main thread.
+                    call, result ->
+                if (call.method == "activateBluetooth") {
+                    result.success(noteManager?.activateBluetoothSco())
+                } else {
+                    Log.i(logTag, "Method not implemented")
+                    result.notImplemented()
+                }
             }
+        } catch (e: UninitializedPropertyAccessException){
+            Log.e(logTag, "Bluetooth not initialized..")
         }
         /*=============================== PLATFORM CHANNEL API ========================*/
         platformChannel.setMethodCallHandler {
