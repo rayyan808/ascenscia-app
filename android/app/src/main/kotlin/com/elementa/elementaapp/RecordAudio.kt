@@ -48,7 +48,8 @@ class RecordAudio {
         this.microphoneStream = stream;
         bufferSizeInByte = stream.getBufferSize();
         //Establish connection to the proxy.
-        bluetoothAdapter?.getProfileProxy(ctx, profileListener, BluetoothProfile.HEADSET)
+       // activateBluetoothSco()
+        bluetoothAdapter!!.getProfileProxy(ctx, profileListener, BluetoothProfile.HEADSET)
         Log.i(logTag, "[NOTE MANAGER] Created with buffer size $bufferSizeInByte")
     }
     fun setMicrophoneStream(stream : MicrophoneStream){
@@ -79,11 +80,14 @@ class RecordAudio {
 
                         Log.i(logTag, "Bond state: ${currentDevice!!.bondState}");
                     //context.unregisterReceiver(profileListener);
-                        // audioManager?.mode = AudioManager.MODE_IN_COMMUNICATION
-                        //Log.i(logTag, "Assigning audio mode to: ${audioManager?.mode}")
+                         audioManager?.mode = AudioManager.MODE_IN_COMMUNICATION
+
+                        Log.i(logTag, "Assigning audio mode to: ${audioManager?.mode}")
                         handleBluetoothStateChange(BluetoothState.CONNECTED)
                 } else {
                     Log.e(logTag, "ERROR during onServiceConnected: BluetoothHeadset was null.")
+                    Log.i(logTag, "Attempting to Connect via SCO..")
+                    activateBluetoothSco()
                 }
             } else {
                 Log.i(logTag, "Service connected but it was not BT. Profile [$profile] \n")
