@@ -15,7 +15,8 @@ class ElnController extends GetxController {
   void onInit() {
     super.onInit();
   }
-    void setIndex(int chosenIndex){
+
+  void setIndex(int chosenIndex){
     index = chosenIndex;
   }
 
