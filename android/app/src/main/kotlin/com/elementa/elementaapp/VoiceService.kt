@@ -321,6 +321,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
         intentRecognizer!!.addIntent(intentModel, "setTimer", "setTimer")
         intentRecognizer!!.addIntent(intentModel, "help", "help")
         intentRecognizer!!.addIntent(intentModel, "secretSalsa", "secretSalsa")
+        intentRecognizer!!.addIntent(intentModel, "sampleSearch", "sampleSearch")
     }
     private fun notificationToDisplayServiceInfor(): Notification {
         createNotificationChannel()
@@ -717,7 +718,15 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
                     }
                 }
 
-            } else if (result.intentId!! == "setTimer") {
+            } else if (result.intentId!! == "sampleSearch") {
+                val x = extractIntentResultValue(jsonResult)?.minus(1)
+                if (x != null) {
+                        speakText(experimentObject.samples[x])
+                    } else {
+                        speakText("Invalid sample number")
+                    }
+            }
+            else if (result.intentId!! == "setTimer") {
                 val timeInMinutes = extractIntentResultValue(jsonResult)
                 if(timeInMinutes != null) {
                     speakText("Starting timer for $timeInMinutes minutes")

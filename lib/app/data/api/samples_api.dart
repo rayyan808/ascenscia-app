@@ -75,21 +75,7 @@ class SamplesApi extends GetxService {
           print(sampleModel);
           samples.add(sampleModel);
           print("these are the SAMPLE MODELS! $samples");
-
-        //   // USE THIS FOR THE MODEL
-        // // NAME
-        //   print(sampleResponse.data['data'][0]['name']);
-        //   // LOCATION
-        // print(sampleResponse.data['data'][0]['location']['parent']['parent']['name']);
-        // // LOCATION DRAWER
-        // print(sampleResponse.data['data'][0]['location']['parent']['name']);
-        // // LOCATION BOX
-        // print(sampleResponse.data['data'][0]['location']['name']);
-        // // LOCATION POSITION
-        // print(sampleResponse.data['data'][0]['location']['position']);
-
         });
-
       return samples;
     }
     print('No samples found for this experiment!');

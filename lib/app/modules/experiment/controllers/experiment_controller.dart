@@ -74,7 +74,7 @@ class ExperimentController extends GetxController {
     notesService.reset();
     if (io.Platform.isAndroid) {
       androidState = StateModel(
-          selectedStep: -1, didModifyExperiment: false, protocols: []);
+          selectedStep: -1, didModifyExperiment: false, protocols: [], samples: []);
     }
     activityChannel.setMethodCallHandler(activityMethodCallHandler);
     if (io.Platform.isIOS) {
@@ -82,9 +82,9 @@ class ExperimentController extends GetxController {
     }
     experimentModel = Get.arguments as ExperimentModel;
     print("Experiment Model Ready: ${experimentModel.name}");
+    getSamples();
     loadExperiment();
     getProtocols();
-    getSamples();
     notesServiceStream = notesService.controller.stream.listen((event) {
       print("[NOTE SERVICE] Updating stream..");
       update();
@@ -113,22 +113,27 @@ class ExperimentController extends GetxController {
         snackPosition: SnackPosition.BOTTOM);
   }
 
-  void getSamples() async {
+  getSamples() async {
     print("Grabbing samples for ${experimentModel.name}");
-    samplesApi
-        .getAll(experimentModel)
-        .then((value) =>
-    {
-      if (value.length > 0)
-        {
-          samples = value,
-          print("SAMPLES LOADED.."),
-        }
-      else
-        {
-          print('NO SAMPLES FOUND'),
-        }
-    });
+    samples = await samplesApi.getAll(experimentModel);
+    if(samples.length > 0){
+      androidState.samples = samples;
+      print("Samples loaded!");
+    }
+    // samplesApi
+    //     .getAll(experimentModel)
+    //     .then((value) =>
+    // {
+    //   if (value.length > 0)
+    //     {
+    //       samples = value,
+    //       print("SAMPLES LOADED.."),
+    //     }
+    //   else
+    //     {
+    //       print('NO SAMPLES FOUND'),
+    //     }
+    // });
   }
 
   void getProtocols() async {
@@ -331,13 +336,14 @@ class ExperimentController extends GetxController {
     try {
       if (io.Platform.isAndroid) {
         androidState = StateModel(
-            didModifyExperiment: false, protocols: procs, selectedStep: -1);
+            didModifyExperiment: false, protocols: procs, selectedStep: -1, samples: samples);
         var json = androidState.toJson();
         print("[Android] Loading State Model... ${json}");
         activityChannel.invokeMethod("loadState", jsonEncode(json));
       } else {
         print("[iOS] Loading Protocol Models..");
         protocols = procs;
+        samples = samples;
       }
       activityChannel.invokeMethod("startVoiceAssistant");
     } on PlatformException catch (err) {
