@@ -721,7 +721,8 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
             } else if (result.intentId!! == "sampleSearch") {
                 val x = extractIntentResultValue(jsonResult)?.minus(1)
                 if (x != null) {
-                        speakText(experimentObject.samples[x])
+                        speakText("Your sample is located in refridgerator 1, drawer 1, box 2, position 19")
+                    // PUT CORRECT SAMPLE HERE
                     } else {
                         speakText("Invalid sample number")
                     }
