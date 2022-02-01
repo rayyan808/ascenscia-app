@@ -93,8 +93,11 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
         Log.i(logTag, "[VOICE SERVICE] Voice Service is now RE-BINDED to MainActivity")
     }
     override fun onDestroy() {
+        stopForeground(true) //Remove ourselves from the notification bar
+        stopSelf() //Remove ourselves from the RAM
+       
+        Log.i(logTag, "SERVICE STOPPED, REMOVED & DESTROYED..")
         super.onDestroy()
-        Log.i(logTag, "SERVICE DESTROYED..")
     }
 
     override fun onBind(intent: Intent?): IBinder{
@@ -238,6 +241,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
             }
             else if(call.method == "releaseAzure"){
                 releaseAzure()
+                stopSelf()
             }
             else if (call.method == "overrideWakeword") {
                 if(isOnline(applicationContext)) {
