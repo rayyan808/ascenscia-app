@@ -106,11 +106,12 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
     }
 
     private fun createMicrophoneStream() : MicrophoneStream? {
-        if(microphoneStream != null){
+        if(microphoneStream != null){ //Close our pre-existing object and dispose
+            Log.i(logTag, "[VOICE SERVICE] Re-booting MicrophoneStream..")
             microphoneStream!!.close()
             microphoneStream = null
         }
-        microphoneStream = MicrophoneStream()
+        microphoneStream = MicrophoneStream.instance
         microphoneStream!!.initMic()
         return microphoneStream
     }

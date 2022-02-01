@@ -3,12 +3,12 @@ package com.elementa.elementaapp
 import android.media.*
 import android.media.AudioRecord.*
 import android.os.Build
-import android.os.Handler
-import android.os.Looper
 import android.util.Log
 import androidx.annotation.RequiresApi
 import com.microsoft.cognitiveservices.speech.audio.AudioStreamFormat
 import com.microsoft.cognitiveservices.speech.audio.PullAudioInputStreamCallback
+import javax.inject.Singleton
+
 
 //
 // Copyright (c) Microsoft. All rights reserved.
@@ -23,6 +23,14 @@ import com.microsoft.cognitiveservices.speech.audio.PullAudioInputStreamCallback
  */
 class MicrophoneStream : PullAudioInputStreamCallback {
     var format: AudioStreamFormat
+    /*============ COMPANION OBJECT FOR SIGNULARITY =============*/
+    companion object {
+        private const val SAMPLE_RATE = 16000
+        val instance:MicrophoneStream by lazy (mode = LazyThreadSafetyMode.SYNCHRONIZED){
+            MicrophoneStream()
+        }
+    }
+    /*================ ANDROID 11+ DEVICE MONITORING ==========================*/
     inner class RecordingCallback : AudioManager.AudioRecordingCallback() {
 
         @RequiresApi(Build.VERSION_CODES.Q)
@@ -33,6 +41,7 @@ class MicrophoneStream : PullAudioInputStreamCallback {
             } }
         }
     }
+    /*============ CLASS FUNCTIONS ================*/
     private val logTag = javaClass.simpleName
     private var recorder: AudioRecord? = null
     override fun read(bytes: ByteArray): Int {
@@ -53,9 +62,7 @@ class MicrophoneStream : PullAudioInputStreamCallback {
     }
   //  @RequiresApi(Build.VERSION_CODES.R)
     fun initMic() {
-
         //Speech SDK support 16 kHz sample rate, 16 bit samples, mono (single-channel) only.
-        //runOnUiThread {
       try {
           val af = AudioFormat.Builder()
               .setSampleRate(SAMPLE_RATE)
@@ -90,10 +97,6 @@ class MicrophoneStream : PullAudioInputStreamCallback {
             recorder?.startRecording()
             microphoneReady.postValue(true)
        // }
-    }
-
-    companion object {
-        private const val SAMPLE_RATE = 16000
     }
 
     fun getBufferSize(): Int{
