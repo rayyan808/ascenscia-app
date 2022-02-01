@@ -110,7 +110,8 @@ class ExperimentView extends StatelessWidget {
           selectedProtocol: experimentController.selectedStep);
     else if (experimentController.selectedIndex == 1){
       return SamplesTab(
-        loadingstate: experimentController.loadingState,
+        samples: experimentController.samples,
+        stateModel: experimentController.androidState,
       );
     }
     return NotesTab(

@@ -4,7 +4,9 @@ import 'dart:convert';
 import 'dart:io' as io;
 import 'dart:math';
 import 'package:elementa/app/app_config.dart';
+import 'package:elementa/app/data/api/samples_api.dart';
 import 'package:elementa/app/data/models/protocol_model.dart';
+import 'package:elementa/app/data/models/sample_model.dart';
 import 'package:elementa/app/data/models/state_model.dart';
 import 'package:elementa/app/modules/home/controllers/home_controller.dart';
 import 'package:elementa/app/services/settings_service.dart';
@@ -37,6 +39,7 @@ class ExperimentController extends GetxController {
   SettingsService settingsService = Get.find<SettingsService>();
   HomeController homeController = Get.find<HomeController>();
   ProtocolApi protocolApi = Get.put(ProtocolApi());
+  SamplesApi samplesApi = Get.put(SamplesApi());
   int selectedIndex = 0;
   int selectedStep = -1;
   int transcribeCount = 1;
@@ -46,10 +49,11 @@ class ExperimentController extends GetxController {
   late String targetAudioFilePath;
   List<NoteModel> get notes => notesService.notes;
   List<ProtocolModel> protocols = [];
+  List<SampleModel> samples = [];
   late NoteModel currentNote = new NoteModel(
       audioFile: "initial", description: "initial", confidence: 0);
   late StateModel androidState = new StateModel(
-      selectedStep: -1, didModifyExperiment: false, protocols: []);
+      selectedStep: -1, didModifyExperiment: false, protocols: [], samples: []);
   late ExperimentModel experimentModel;
   LoadingState loadingState = LoadingState.waiting;
   LoadingState sendToElnState = LoadingState.done;
@@ -70,7 +74,7 @@ class ExperimentController extends GetxController {
     notesService.reset();
     if (io.Platform.isAndroid) {
       androidState = StateModel(
-          selectedStep: -1, didModifyExperiment: false, protocols: []);
+          selectedStep: -1, didModifyExperiment: false, protocols: [], samples: []);
     }
     activityChannel.setMethodCallHandler(activityMethodCallHandler);
     if (io.Platform.isIOS) {
@@ -78,6 +82,7 @@ class ExperimentController extends GetxController {
     }
     experimentModel = Get.arguments as ExperimentModel;
     print("Experiment Model Ready: ${experimentModel.name}");
+    await getSamples();
     loadExperiment();
     getProtocols();
     notesServiceStream = notesService.controller.stream.listen((event) {
@@ -106,6 +111,29 @@ class ExperimentController extends GetxController {
         backgroundColor: UiConstants.primaryColor,
         colorText: Colors.white,
         snackPosition: SnackPosition.BOTTOM);
+  }
+
+  getSamples() async {
+    print("Grabbing samples for ${experimentModel.name}");
+    samples = await samplesApi.getAll(experimentModel);
+    if(samples.length > 0){
+      androidState.samples = samples;
+      print("Samples loaded!");
+    }
+    // samplesApi
+    //     .getAll(experimentModel)
+    //     .then((value) =>
+    // {
+    //   if (value.length > 0)
+    //     {
+    //       samples = value,
+    //       print("SAMPLES LOADED.."),
+    //     }
+    //   else
+    //     {
+    //       print('NO SAMPLES FOUND'),
+    //     }
+    // });
   }
 
   void getProtocols() async {
@@ -235,6 +263,8 @@ class ExperimentController extends GetxController {
         notesService.addNote(currentNote);
         resetNote();
         break;
+      case "sampleSearch": //iOS only
+        return _performSampleSearch(methodCall.arguments as int);
       case "updateTranscript":
         var x = methodCall.arguments["description"] as String;
         var path = methodCall.arguments["audioFile"] as String;
@@ -308,13 +338,14 @@ class ExperimentController extends GetxController {
     try {
       if (io.Platform.isAndroid) {
         androidState = StateModel(
-            didModifyExperiment: false, protocols: procs, selectedStep: -1);
+            didModifyExperiment: false, protocols: procs, selectedStep: -1, samples: samples);
         var json = androidState.toJson();
         print("[Android] Loading State Model... ${json}");
         activityChannel.invokeMethod("loadState", jsonEncode(json));
       } else {
         print("[iOS] Loading Protocol Models..");
         protocols = procs;
+        samples = samples;
       }
       activityChannel.invokeMethod("startVoiceAssistant");
     } on PlatformException catch (err) {
@@ -486,7 +517,14 @@ class ExperimentController extends GetxController {
       //@TODO: Add callback/result.succcess callbacks for confirmation + Throw
     }
   }
-
+  /*============== SAMPLE SEARCH ==============*/
+    Future<String> _performSampleSearch(int index) async {
+    if(index > -1 && index <= samples.length) { 
+      return "Your sample is in ${samples[index].location}, ${samples[index].locationBox}, ${samples[index].locationDrawer}, position ${samples[index].locationPosition}";
+    } else {
+      return "Invalid sample number";
+    }
+  }
   /*============== MAKE A NOTE ================*/
   Future<String> _performMakeANote() async {
     print("there was a note taken, its now ${UserStats.notesTaken}");

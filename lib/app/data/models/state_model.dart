@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:elementa/app/data/models/note_model.dart';
 import 'package:elementa/app/data/models/protocol_model.dart';
+import 'package:elementa/app/data/models/sample_model.dart';
 class StateModel {
 
     int selectedStep = -1;
@@ -9,8 +10,9 @@ class StateModel {
     /* The user makes notes that will be sent to the back-end once UI reconnects*/
     List<NoteModel> pendingNotes = [];
     List<ProtocolModel> protocols = [];
+    List<SampleModel> samples = [];
     /* State strictly requires index location and modification state.  */
-    StateModel({required this.selectedStep, required this.didModifyExperiment, required this.protocols});
+    StateModel({required this.selectedStep, required this.didModifyExperiment, required this.protocols, required this.samples});
     /*
     {"didModifyExperiment":true,"experimentStarted":false,
     "pendingNotes":[
@@ -40,6 +42,7 @@ class StateModel {
       data['didModifyExperiment'] = this.didModifyExperiment;
       data['pendingNotes'] = this.pendingNotes.map((v) => v.toNativeJson()).toList();
       data['protocols'] = this.protocols.map((v) => v.toJson()).toList();
+      data['samples'] = this.samples.map((v) => v.toJson()).toList();
       return data;
   }
 }

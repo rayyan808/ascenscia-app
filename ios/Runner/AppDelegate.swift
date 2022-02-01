@@ -139,6 +139,7 @@ private func loadAudioQueueRecorder() throws -> Void {
             intentRecognizer!.addIntent("repeat", from: intentModel!, mappingToId: "repeat")
             intentRecognizer!.addIntent("setTimer", from: intentModel!, mappingToId: "setTimer")
             intentRecognizer!.addIntent("startProtocol", from: intentModel!, mappingToId: "invokeProtocol")
+            intentRecognizer!.addIntent("sampleSearch", from: intentModel!, mappingToId: "sampleSearch")
 	
         } catch let error {
             throw RuntimeError("Error during Intent Recognizer setup: " + error.localizedDescription)
@@ -586,6 +587,27 @@ GeneratedPluginRegistrant.register(with: self)
                             timer.invalidate()
                         }
                     })
+                }
+            } else {
+                speakText(inputText: "Sorry I didn't get that");
+            }
+            break;
+        /*============== INTENT: SAMPLE SEARCH      ==================*/
+        case "sampleSearch":
+            if let res = extractIntentValue(result:result) as? Int {
+                print("Extracted value: \(result)")
+                res = res - 1
+                if(res > -1) {
+                    DispatchQueue.main.async {
+                        activityChannel?.invokeMethod("sampleSearch", arguments: res, result: {(result:Any?) -> () in
+                        if let x = result as? String{
+                            if(x != "Invalid sample number"){
+                                self.speakText(inputText: x);
+                            } else {
+                                self.speakText(inputText: "Invalid sample number");
+                            }
+                        }
+                    });
                 }
             } else {
                 speakText(inputText: "Sorry I didn't get that");
