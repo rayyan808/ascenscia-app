@@ -20,7 +20,7 @@ import 'package:googleapis/versionhistory/v1.dart';
 class HomeController extends GetxController {
   SettingsService settingsService = Get.find();
   BluetoothService bluetoothService = Get.find();
-  PlatformService platformService = Get.put(PlatformService());
+  PlatformService platformService = Get.find();
   ExpiermentApi expiermentApi = Get.put(ExpiermentApi());
   ExperimentCollection finalExperimentCollection = ExperimentCollection.fromExperimentList([]);
   late ExperimentCollection filteredCollection;

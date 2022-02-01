@@ -4,6 +4,7 @@ import 'package:elementa/app/services/google_service.dart';
 import 'package:elementa/app/services/network_service.dart';
 import 'package:elementa/app/services/notes_service.dart';
 import 'package:elementa/app/services/notification_service.dart';
+import 'package:elementa/app/services/platform_service.dart';
 import 'package:elementa/app/services/settings_service.dart';
 import 'package:elementa/app/services/user_stats_service.dart';
 import 'package:elementa/app/ui_constants.dart';
@@ -46,6 +47,8 @@ void main() async {
   Get.put<SettingsService>(SettingsService(), permanent: true);
   //Initialize the Notification Service and permanently assign to state management
   Get.lazyPut(() => BluetoothService());
+  //Instantiate the Platform service and permanently assign to state management
+  Get.lazyPut(() => PlatformService());
 }
 
 void initializeFlutterFire() async {
