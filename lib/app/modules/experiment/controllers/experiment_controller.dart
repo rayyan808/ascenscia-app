@@ -263,6 +263,8 @@ class ExperimentController extends GetxController {
         notesService.addNote(currentNote);
         resetNote();
         break;
+      case "sampleSearch": //iOS only
+        return _performSampleSearch(methodCall.arguments as int);
       case "updateTranscript":
         var x = methodCall.arguments["description"] as String;
         var path = methodCall.arguments["audioFile"] as String;
@@ -515,7 +517,14 @@ class ExperimentController extends GetxController {
       //@TODO: Add callback/result.succcess callbacks for confirmation + Throw
     }
   }
-
+  /*============== SAMPLE SEARCH ==============*/
+    Future<String> _performSampleSearch(int index) async {
+    if(index > -1 && index <= samples.length) { 
+      return "Your sample is in ${samples[index].location}, ${samples[index].locationBox}, ${samples[index].locationDrawer}, position ${samples[index].locationPosition}";
+    } else {
+      return "Invalid sample number";
+    }
+  }
   /*============== MAKE A NOTE ================*/
   Future<String> _performMakeANote() async {
     print("there was a note taken, its now ${UserStats.notesTaken}");
