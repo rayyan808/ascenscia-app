@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:elementa/app/modules/experiment/views/components/experiment_tab.dart';
 import 'package:elementa/app/modules/experiment/views/components/notes_tab.dart';
+import 'package:elementa/app/modules/experiment/views/components/samples_tab.dart';
 import 'package:elementa/app/routes/app_pages.dart';
 import 'package:elementa/app/ui_constants.dart';
 import 'package:elementa/app/widgets/main_app_bar.dart';
@@ -54,8 +55,11 @@ class ExperimentView extends StatelessWidget {
               children: [
                 Divider(),
                 DefaultTabController(
-                    length: 2,
-                    child: TabBar(
+                    length: 3,
+                    child:
+                    IgnorePointer(
+                        ignoring: experimentController.spinnerStop,
+                        child: TabBar(
                       indicatorColor: UiConstants.primaryColor,
                       labelColor: UiConstants.secondaryColor,
                       labelStyle: Theme.of(context)
@@ -64,11 +68,14 @@ class ExperimentView extends StatelessWidget {
                           .copyWith(fontSize: 13),
                       indicatorWeight: 5,
                       onTap: (index) {
-                        experimentController.changeTab(index);
+                          experimentController.changeTab(index);
                       },
                       tabs: [
                         Tab(
                           text: "PROTOCOL",
+                        ),
+                        Tab(
+                          text: "SAMPLES",
                         ),
                         Tab(
                           // WHILE NOTES ARE BEING TRANSCRIBED, SHOW SPINNER
@@ -76,6 +83,7 @@ class ExperimentView extends StatelessWidget {
                         )
                       ],
                     )),
+                ),
                 SizedBox(
                   height: 20,
                 ),
@@ -100,6 +108,11 @@ class ExperimentView extends StatelessWidget {
           loadingstate: experimentController.loadingState,
           getProtocols: experimentController.getProtocols, //@TODO: confirm application still works after moving to state model
           selectedProtocol: experimentController.selectedStep);
+    else if (experimentController.selectedIndex == 1){
+      return SamplesTab(
+        loadingstate: experimentController.loadingState,
+      );
+    }
     return NotesTab(
       notes: experimentController.notes,
       onTap: experimentController.onNoteTap,
