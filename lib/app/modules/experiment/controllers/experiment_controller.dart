@@ -448,8 +448,6 @@ class ExperimentController extends GetxController {
       transcribeCount++;
       update();
     
-      notifyClient("Failed to transcribe one of your notes");
-    
   }
 
   void onMicTap() {
