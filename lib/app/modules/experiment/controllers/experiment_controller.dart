@@ -82,7 +82,7 @@ class ExperimentController extends GetxController {
     }
     experimentModel = Get.arguments as ExperimentModel;
     print("Experiment Model Ready: ${experimentModel.name}");
-    getSamples();
+    await getSamples();
     loadExperiment();
     getProtocols();
     notesServiceStream = notesService.controller.stream.listen((event) {
