@@ -20,6 +20,7 @@ data class ExperimentObject (
     var didModifyExperiment: Boolean = false,
     var protocolCount: Int = 0,
     var protocols: Array<String> = arrayOf(),
+    var samples: Array<SampleObject> = arrayOf(),
     var selectedStep: Int = 0,
     var experimentStarted: Boolean = false,
     var pendingNotes : Array<NoteObject> = arrayOf(),
@@ -41,6 +42,13 @@ object noteState {
     //LiveData for communicating changes from external to MainActivity
     var audioPath : MutableLiveData<String?> = MutableLiveData<String?>()
 }
+data class SampleObject(
+    var name  : String = "Name Empty",
+    var location : String = "Location Empty",
+    var locationDrawer : String = "Drawer Empty",
+    var locationBox : String = "Box Empty",
+    var locationPosition : Int = -1
+)
 var clientNotification: MutableLiveData<String?> = MutableLiveData<String?>()
 object bluetoothStateObject {
     var bluetoothStatus: MutableLiveData<String?> = MutableLiveData<String?>()
