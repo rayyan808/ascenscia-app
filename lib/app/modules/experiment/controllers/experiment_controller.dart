@@ -4,7 +4,9 @@ import 'dart:convert';
 import 'dart:io' as io;
 import 'dart:math';
 import 'package:elementa/app/app_config.dart';
+import 'package:elementa/app/data/api/samples_api.dart';
 import 'package:elementa/app/data/models/protocol_model.dart';
+import 'package:elementa/app/data/models/sample_model.dart';
 import 'package:elementa/app/data/models/state_model.dart';
 import 'package:elementa/app/modules/home/controllers/home_controller.dart';
 import 'package:elementa/app/services/settings_service.dart';
@@ -37,6 +39,7 @@ class ExperimentController extends GetxController {
   SettingsService settingsService = Get.find<SettingsService>();
   HomeController homeController = Get.find<HomeController>();
   ProtocolApi protocolApi = Get.put(ProtocolApi());
+  SamplesApi samplesApi = Get.put(SamplesApi());
   int selectedIndex = 0;
   int selectedStep = -1;
   int transcribeCount = 1;
@@ -46,10 +49,11 @@ class ExperimentController extends GetxController {
   late String targetAudioFilePath;
   List<NoteModel> get notes => notesService.notes;
   List<ProtocolModel> protocols = [];
+  List<SampleModel> samples = [];
   late NoteModel currentNote = new NoteModel(
       audioFile: "initial", description: "initial", confidence: 0);
   late StateModel androidState = new StateModel(
-      selectedStep: -1, didModifyExperiment: false, protocols: []);
+      selectedStep: -1, didModifyExperiment: false, protocols: [], samples: []);
   late ExperimentModel experimentModel;
   LoadingState loadingState = LoadingState.waiting;
   LoadingState sendToElnState = LoadingState.done;
@@ -80,6 +84,7 @@ class ExperimentController extends GetxController {
     print("Experiment Model Ready: ${experimentModel.name}");
     loadExperiment();
     getProtocols();
+    getSamples();
     notesServiceStream = notesService.controller.stream.listen((event) {
       print("[NOTE SERVICE] Updating stream..");
       update();
@@ -106,6 +111,24 @@ class ExperimentController extends GetxController {
         backgroundColor: UiConstants.primaryColor,
         colorText: Colors.white,
         snackPosition: SnackPosition.BOTTOM);
+  }
+
+  void getSamples() async {
+    print("Grabbing samples for ${experimentModel.name}");
+    samplesApi
+        .getAll(experimentModel)
+        .then((value) =>
+    {
+      if (value.length > 0)
+        {
+          samples = value,
+          print("SAMPLES LOADED.."),
+        }
+      else
+        {
+          print('NO SAMPLES FOUND'),
+        }
+    });
   }
 
   void getProtocols() async {
