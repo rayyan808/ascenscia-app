@@ -71,7 +71,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
         "Sorry I didn't get that")
     private var positivePhrases : Set<String> =
         setOf("How can I help?", "What is your note?", "What is your step note?")
-    private var negativePhrases : Set<String> = setOf("Sorry I didn't get that", "Starting timer", "Processing your note")
+    private var negativePhrases : Set<String> = setOf("Sorry I didn't get that", "Starting timer", "Processing your note", "Invalid sample number")
     private var nuetralPhrases: Set<String> = setOf("Your note was added","Your timer has ended")
     private var lastSpoken = ""
     private val logTag = javaClass.simpleName
