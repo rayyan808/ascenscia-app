@@ -1,11 +1,11 @@
 import 'dart:math';
 
 class SampleModel {
-  dynamic name = "";
-  dynamic location = "";
-  dynamic locationDrawer = "";
-  dynamic locationBox = "";
-  dynamic locationPosition = "";
+  String name = "Name Empty";
+  String location = "Location Empty";
+  String locationDrawer = "Drawer Empty";
+  String locationBox = "Box Empty";
+  int locationPosition = -1;
 
   /*Abstract constructor to allow different model types*/
   SampleModel({required this.name, required this.location, required this.locationDrawer, required this.locationBox, required this.locationPosition});
@@ -26,7 +26,7 @@ class SampleModel {
     data['location'] = this.location;
     data['locationDrawer'] =this.locationDrawer;
     data['locationBox']= this.locationBox;
-    data['position'] = this.locationPosition;
+    data['locationPosition'] = this.locationPosition;
     return data;
   }
   void printDetails()
