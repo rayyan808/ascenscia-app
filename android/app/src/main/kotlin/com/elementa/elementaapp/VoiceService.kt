@@ -202,14 +202,23 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
                 result.success(isOnline(applicationContext))
             }
             else if (call.method == "loadState") {
-                Log.i(logTag, "[MAIN ACTIVITY] LOADING STATE MODEL...")
+                Log.i(logTag, "[VOICE SERVICE] LOADING STATE MODEL...")
                 Log.i(logTag, "JSON RECEIVED: ${call.arguments!!}")
                 jsonTokenizer = JSONTokener(call.arguments as String?)
                 experimentJSON = jsonTokenizer?.nextValue() as JSONObject
                 experimentObject.selectedStep = experimentJSON!!.getInt("selectedStep")
                 experimentObject.didModifyExperiment = experimentJSON!!.getBoolean("didModifyExperiment")
                 val protocolArray = experimentJSON!!.getJSONArray("protocols")
+                val sampleArray = experimentJSON!!.getJSONArray("samples")
                 var str = ""
+                //Overwrite existing samples
+                experimentObject.samples = arrayOf()
+                for(i in 0 until sampleArray.length()){
+                    val sample = sampleArray.getJSONObject(i)
+                    val sampleObj = SampleObject(sample.getString("name"),sample.getString("location"),sample.getString("locationDrawer"),sample.getString("locationBox"),sample.getInt("locationPosition"))
+                    Log.i(logTag, "[LOAD EXPERIMENT] Sample found: ${sample.getString("name")}")
+                    experimentObject.samples = experimentObject.samples.plusElement(sampleObj)
+                }
                 //Reset Notes List
                 experimentObject.pendingNotes = arrayOf()
                 //Reset Protocol List
@@ -221,7 +230,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
                     experimentObject.protocols = experimentObject.protocols.plusElement(str)
                 }
                 
-                Log.i(logTag, "index: ${experimentObject.selectedStep} protocols = ${experimentObject.protocols} notes = ${experimentObject.protocolCount}")
+                Log.i(logTag, "index: ${experimentObject.selectedStep} protocols = ${experimentObject.protocols} notes = ${experimentObject.protocolCount} samples= ${experimentObject.samples}")
 
             } else if (call.method == "startVoiceAssistant") {
                 Log.i(logTag, "[MAIN ACTIVITY] Voice Interaction Lifecycle start invocation")
@@ -719,10 +728,10 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
                 }
 
             } else if (result.intentId!! == "sampleSearch") {
-                val x = extractIntentResultValue(jsonResult)?.minus(1)
-                if (x != null) {
-                        speakText("Your sample is located in refridgerator 1, drawer 1, box 2, position 19")
-                    // PUT CORRECT SAMPLE HERE
+                val x : Int? = extractIntentResultValue(jsonResult)?.minus(1)
+                if ( x != null && (x > -1 && x <= experimentObject.samples.lastIndex) && experimentObject.samples[x].locationPosition != -1) {
+                        speakText("Your sample is located in ${experimentObject.samples[x].location} $x, " +
+                                "${experimentObject.samples[x].locationDrawer}, ${experimentObject.samples[x].locationBox}, Position ${experimentObject.samples[x].locationPosition}") //Non-Nuetral phrase restarts lifecycle
                     } else {
                         speakText("Invalid sample number")
                     }
