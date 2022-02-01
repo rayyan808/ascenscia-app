@@ -1,4 +1,5 @@
 import 'package:elementa/app/modules/qr/views/qr_scanner.dart';
+import 'package:elementa/app/routes/app_pages.dart';
 import 'package:elementa/app/ui_constants.dart';
 import 'package:elementa/app/widgets/main_app_bar.dart';
 import 'package:flutter/material.dart';
@@ -24,7 +25,8 @@ class QRLoginView extends GetView<QRLoginController> {
                     color: Colors.black,
                   ), //BACK BUTTON
                   onPressed: () async {
-                    Get.back();
+                    controller.settingsService.setAPI("empty");
+                    Get.offAndToNamed(Routes.ELN);
                   },
                 ),
                 actions: [],

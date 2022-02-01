@@ -1,4 +1,5 @@
 import 'package:elementa/app/modules/rspacelogin/controllers/rspacelogin_controller.dart';
+import 'package:elementa/app/routes/app_pages.dart';
 import 'package:elementa/app/ui_constants.dart';
 import 'package:elementa/app/utilities/hex_color.dart';
 import 'package:elementa/app/widgets/cached_network_image.dart';
@@ -30,7 +31,16 @@ class _RSpaceLoginViewWithState extends State<RSpaceLoginView> {
               'RSpace API key',
               style: Theme.of(context).textTheme.headline1,
             ),
-            leading: Text("leading?"),
+            leading: IconButton(
+              icon: Icon(
+                Icons.arrow_back,
+                color: Colors.black,
+              ), //BACK BUTTON
+              onPressed: () async {
+                controller.settingsService.setAPI("empty");
+                Get.offAndToNamed(Routes.ELN);
+              },
+            ),
             actions: [],
           ),
           body: Container(
