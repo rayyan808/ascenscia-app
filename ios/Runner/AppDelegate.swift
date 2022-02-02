@@ -596,21 +596,24 @@ GeneratedPluginRegistrant.register(with: self)
         case "sampleSearch":
             if let res = extractIntentValue(result:result) as? Int {
                 print("Extracted value: \(result)")
-                res = res - 1
-                if(res > -1) {
+                let indexAdjustedResult = res - 1
+                if(indexAdjustedResult > -1) {
                     DispatchQueue.main.async {
-                        activityChannel?.invokeMethod("sampleSearch", arguments: res, result: {(result:Any?) -> () in
-                        if let x = result as? String{
-                            if(x != "Invalid sample number"){
-                                self.speakText(inputText: x);
-                            } else {
-                                self.speakText(inputText: "Invalid sample number");
+                        activityChannel?.invokeMethod("sampleSearch", arguments: indexAdjustedResult, result: {(result:Any?) -> () in
+                            if let x = result as? String{
+                                if(x != "Invalid sample number"){
+                                    self.speakText(inputText: x);
+                                } else { //Index out of bound
+                                    self.speakText(inputText: "Invalid sample number");
+                                }
                             }
-                        }
-                    });
+                        });
+                    }
+                } else { //Index out of bound
+                    speakText(inputText: "Invalid sample number");
                 }
             } else {
-                speakText(inputText: "Sorry I didn't get that");
+                speakText(inputText: "Invalid sample number")
             }
             break;
         /* ============= INTENT: MAKE A (STEP) NOTE ==================*/
