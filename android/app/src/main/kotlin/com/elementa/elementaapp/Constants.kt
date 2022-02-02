@@ -20,6 +20,7 @@ data class ExperimentObject (
     var didModifyExperiment: Boolean = false,
     var protocolCount: Int = 0,
     var protocols: Array<String> = arrayOf(),
+    var sampleCount: Int = 0,
     var samples: Array<SampleObject> = arrayOf(),
     var selectedStep: Int = 0,
     var experimentStarted: Boolean = false,

@@ -221,6 +221,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
                     Log.i(logTag, "[LOAD EXPERIMENT] Sample found: ${sample.getString("name")}")
                     experimentObject.samples = experimentObject.samples.plusElement(sampleObj)
                 }
+                experimentObject.sampleCount = sampleArray.length()
                 //Reset Notes List
                 experimentObject.pendingNotes = arrayOf()
                 //Reset Protocol List
@@ -736,7 +737,8 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
 
             } else if (result.intentId!! == "sampleSearch") {
                 val x : Int? = extractIntentResultValue(jsonResult)?.minus(1)
-                if ( x != null  && (x > -1 && x <= experimentObject.samples.lastIndex) && experimentObject.samples[x].locationPosition != -1) {
+
+                if ( x != null  && x > -1 && x < experimentObject.sampleCount) {
                         speakText("Your sample is located in ${experimentObject.samples[x].location} $x, " +
                                 "${experimentObject.samples[x].locationDrawer}, ${experimentObject.samples[x].locationBox}, Position ${experimentObject.samples[x].locationPosition}") //Non-Nuetral phrase restarts lifecycle
                     } else {
@@ -777,11 +779,10 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
         val jsonTokenizer = JSONTokener(x)
         val jsonObject : JSONObject = jsonTokenizer.nextValue() as JSONObject
         if(jsonObject.isNull("entities")) {
-            if (jsonObject.getString("query")
-                    .contains("too")
-            ) { //Azure commonly misinterprets 2 for "too"
+            if (jsonObject.getString("query").contains("too")) { //Azure commonly misinterprets 2 for "too"
                 return 2
             } else {  //Did not recognize as potential Integer
+                Log.i(logTag, "[INTENT RESULT EXTRACTOR] Did not recognize as potential integer")
                 return null
             }
         } else {
