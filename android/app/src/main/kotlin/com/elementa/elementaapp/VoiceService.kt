@@ -736,7 +736,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
 
             } else if (result.intentId!! == "sampleSearch") {
                 val x : Int? = extractIntentResultValue(jsonResult)?.minus(1)
-                if ( x is Int  && (x > -1 && x <= experimentObject.samples.lastIndex) && experimentObject.samples[x].locationPosition != -1) {
+                if ( x != null  && (x > -1 && x <= experimentObject.samples.lastIndex) && experimentObject.samples[x].locationPosition != -1) {
                         speakText("Your sample is located in ${experimentObject.samples[x].location} $x, " +
                                 "${experimentObject.samples[x].locationDrawer}, ${experimentObject.samples[x].locationBox}, Position ${experimentObject.samples[x].locationPosition}") //Non-Nuetral phrase restarts lifecycle
                     } else {
@@ -776,11 +776,21 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
     private fun extractIntentResultValue(x: String) : Int? {
         val jsonTokenizer = JSONTokener(x)
         val jsonObject : JSONObject = jsonTokenizer.nextValue() as JSONObject
-        val entity = jsonObject.getJSONArray("entities")[0] as JSONObject
-        val resStr = entity.getJSONObject("resolution").get("value") as String?
-        val res : Int? = resStr?.toInt()
-        Log.i(logTag, "[INTENT RESULT EXTRACTOR] Found resolution value [$res]")
-        return res
+        if(jsonObject.isNull("entities")) {
+            if (jsonObject.getString("query")
+                    .contains("too")
+            ) { //Azure commonly misinterprets 2 for "too"
+                return 2
+            } else {  //Did not recognize as potential Integer
+                return null
+            }
+        } else {
+            val entity = jsonObject.getJSONArray("entities")[0] as JSONObject
+            val resStr = entity.getJSONObject("resolution").get("value") as String?
+            val res: Int? = resStr?.toInt()
+            Log.i(logTag, "[INTENT RESULT EXTRACTOR] Found resolution value [$res]")
+            return res
+        }
     }
     /*======================== ACTIVITY-SERVICE UI COMMUNICATION =========================*/
     private fun updateSpinnerUI(value: Boolean) {
