@@ -48,7 +48,7 @@ void main() async {
   //Initialize the Notification Service and permanently assign to state management
   Get.lazyPut(() => BluetoothService());
   //Instantiate the Platform service and permanently assign to state management
-  Get.lazyPut(() => PlatformService());
+  Get.put<PlatformService>(PlatformService(), permanent: true);
 }
 
 void initializeFlutterFire() async {
