@@ -736,7 +736,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
 
             } else if (result.intentId!! == "sampleSearch") {
                 val x : Int? = extractIntentResultValue(jsonResult)?.minus(1)
-                if ( x != null && (x > -1 && x <= experimentObject.samples.lastIndex) && experimentObject.samples[x].locationPosition != -1) {
+                if ( x is Int  && (x > -1 && x <= experimentObject.samples.lastIndex) && experimentObject.samples[x].locationPosition != -1) {
                         speakText("Your sample is located in ${experimentObject.samples[x].location} $x, " +
                                 "${experimentObject.samples[x].locationDrawer}, ${experimentObject.samples[x].locationBox}, Position ${experimentObject.samples[x].locationPosition}") //Non-Nuetral phrase restarts lifecycle
                     } else {
