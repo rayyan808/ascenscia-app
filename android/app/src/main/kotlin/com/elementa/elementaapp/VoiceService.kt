@@ -79,6 +79,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
     private var negativeBeep: MediaItem? = null
     private var isWakewordActive: Boolean = false
     private var wakewordWaiting : Boolean = false
+    private var pendingSpinnerUpdateValue : Boolean? = null
     /*===================== BEEP TONES ==================*/
     var positiveTone: ToneGenerator = ToneGenerator(AudioManager.STREAM_ALARM, 50)
     var negativeTone: ToneGenerator = ToneGenerator(AudioManager.STREAM_ALARM, 50)
@@ -282,6 +283,11 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
     }
     fun toggleUIAttachement(bool : Boolean){
         attachedToUI = bool
+        if(pendingSpinnerUpdateValue != null){
+            //Update the UI with the last stacked update value during detachment
+            updateSpinnerUI(pendingSpinnerUpdateValue!!);
+            pendingSpinnerUpdateValue = null
+        }
     }
     fun updateState(){
         activityChannel.invokeMethod("updateState", Gson().toJson(experimentObject))
@@ -786,6 +792,8 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
             } catch (e: FlutterException) {
                 Log.e(logTag, e.localizedMessage)
             }
+        } else {
+            pendingSpinnerUpdateValue = value;
         }
     }
     private fun updateUI() {
