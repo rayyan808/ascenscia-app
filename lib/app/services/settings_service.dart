@@ -57,7 +57,7 @@ class SettingsService extends GetxService {
   }
 
   Future<void> saveSettings() async {
-    print("Writing file..");
+    print("Writing Settings file..");
     box.write('accessToken', this.currentSettings.accessToken);
     box.write('elementaUsername', this.currentSettings.elementaUsername);
     box.write('elementaPassword', this.currentSettings.elementaPassword);

@@ -52,7 +52,7 @@ class UserStatsService extends GetxService {
         this.currentStats.badgesEarned.toString() +
         " | " +
         this.currentStats.protocolStepsTaken.toString());
-    print("Writing file..");
+    print("Writing Stats file..");
     box.write('notesTaken', this.currentStats.notesTaken);
     box.write('timeSaved', this.currentStats.timeSaved);
     box.write('badgesEarned', this.currentStats.badgesEarned);
