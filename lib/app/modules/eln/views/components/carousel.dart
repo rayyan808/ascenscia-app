@@ -25,7 +25,7 @@ class _CarouselWithIndicatorState extends State<Carousel> {
       child: Container(
         // padding: EdgeInsets.fromLTRB(40, 0, 40, 0),
           width: double.infinity,
-          child: !controller.prevApi()? CarouselSlider.builder(
+          child: !controller.signedIn ? CarouselSlider.builder(
             options: CarouselOptions(
                 height: 400,
                 enlargeCenterPage: true,

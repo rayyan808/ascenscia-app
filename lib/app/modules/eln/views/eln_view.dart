@@ -22,7 +22,7 @@ class ElnView extends GetView<ElnController> {
               SizedBox(
                 height: 20,
               ),
-              !controller.prevApi()? Text(
+              !controller.signedIn? Text(
                 "Choose Connection",
                 style: Theme.of(Get.context!).textTheme.headline1,
               ): Text(

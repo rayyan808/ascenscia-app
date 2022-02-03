@@ -8,47 +8,49 @@ import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 class ElnController extends GetxController {
   int index = 0;
+  String previousAPI = "empty";
+  bool signedIn = false;
   final count = 0.obs;
   final box = GetStorage();
   SettingsService settingsService = Get.find<SettingsService>();
   @override
-  void onInit() {
+  void onInit() async {
     super.onInit();
+    signedIn = await isAPISaved();
+    previousAPI = await settingsService.getAPI();
   }
 
   void setIndex(int chosenIndex){
     index = chosenIndex;
   }
 
-  bool prevApi(){
-    SettingsModel currentSettings = settingsService.loadSettings();
-    String API = currentSettings.currentAPI;
-    print(currentSettings.currentAPI);
-    print(API);
-    if(API != "empty"){
-      print('Return True was called for the previous API');
+  Future<bool> isAPISaved() async {
+    previousAPI = await settingsService.getAPI();
+    if(previousAPI != "empty"){
+      print('User was signed into $previousAPI, loading again..');
       return true;
     }
     else{
-      print('return false was called for the previous API');
+      print('User was logged out, allowing ELN selection');
       return false;
     }
   }
 
   int getIndexPrevAPI() {
-    SettingsModel currentSettings = settingsService.loadSettings();
-    String API = currentSettings.currentAPI;
-    if(API == "ElabJournal"){
-      index = 0;
-      return 0;
-    }
-    else if (API == "RSpace"){
-      index = 1;
-      return 1;
-    }
-    else{
-      index = 2;
-      return 2;
+    switch (previousAPI) {
+      case "ElabJournal":
+        index = 0;
+        return index;
+      case "RSpace":
+        index = 1;
+        return index;
+      case "Google":
+        index = 2;
+        return index;
+      default:
+        print("Logical error, getIndexPrevAPI went to default case");
+        index = 0;
+        return 0;
     }
   }
 
