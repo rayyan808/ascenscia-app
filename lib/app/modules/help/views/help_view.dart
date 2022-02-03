@@ -54,13 +54,13 @@ class HelpView extends GetView<HelpController> {
                               color: UiConstants.informationTextColor,
                               fontSize: 18)),
                       TextSpan(
-                          text: '"\n and then say your command',
+                          text: '"\n and then say your command after the beep',
                           style: TextStyle(
                               color: UiConstants.informationTextColor,
                               fontSize: 18)),
                     ])),
                 SizedBox(
-                  height: 30,
+                  height: 20,
                 ),
                 RichText(
                     textAlign: TextAlign.center,
@@ -71,7 +71,7 @@ class HelpView extends GetView<HelpController> {
                               color: UiConstants.informationTextColor,
                               fontSize: 18)),
                       TextSpan(
-                          text: "Begin protocol",
+                          text: "Start protocol",
                           style: TextStyle(
                               fontWeight: FontWeight.bold,
                               color: UiConstants.informationTextColor,
@@ -83,7 +83,7 @@ class HelpView extends GetView<HelpController> {
                               fontSize: 18)),
                     ])),
                 SizedBox(
-                  height: 30,
+                  height: 20,
                 ),
                 RichText(
                     textAlign: TextAlign.center,
@@ -100,35 +100,26 @@ class HelpView extends GetView<HelpController> {
                               color: UiConstants.informationTextColor,
                               fontSize: 18)),
                       TextSpan(
-                          text: '", "',
-                          style: TextStyle(
-                              color: UiConstants.informationTextColor,
-                              fontSize: 15)),
-                      TextSpan(
-                          text: "Previous",
+                          text: ", \"Previous\"",
                           style: TextStyle(
                               fontWeight: FontWeight.bold,
                               color: UiConstants.informationTextColor,
                               fontSize: 18)),
                       TextSpan(
-                          text: '", or ',
-                          style: TextStyle(
-                              color: UiConstants.informationTextColor,
-                              fontSize: 18)),
-                      TextSpan(
-                          text: "Repeat",
+                          text: ", \"Repeat\" ",
                           style: TextStyle(
                               fontWeight: FontWeight.bold,
                               color: UiConstants.informationTextColor,
                               fontSize: 18)),
                       TextSpan(
-                          text: '"',
+                          text: "or \"Jump to ..\". ",
                           style: TextStyle(
+                              fontWeight: FontWeight.bold,
                               color: UiConstants.informationTextColor,
                               fontSize: 18)),
                     ])),
                 SizedBox(
-                  height: 30,
+                  height: 20,
                 ),
                 RichText(
                     textAlign: TextAlign.center,
@@ -146,7 +137,7 @@ class HelpView extends GetView<HelpController> {
                               fontSize: 18)),
                       TextSpan(
                           text:
-                              '".\nif you want to make a note for certain step say\n"',
+                              '".\nIf you want to make a note for certain step say\n"',
                           style: TextStyle(
                               color: UiConstants.informationTextColor,
                               fontSize: 18)),
@@ -161,20 +152,65 @@ class HelpView extends GetView<HelpController> {
                           style: TextStyle(
                               color: UiConstants.informationTextColor,
                               fontSize: 18)),
-                    ])),
+                    ])
+                ),
                 SizedBox(
-                  height: 120,
+                  height: 20,
                 ),
-                ElevatedButton(
-                  onPressed: () => {helpController.getFeedback()},
-                  style: ElevatedButton.styleFrom(
-                    primary: UiConstants.primaryColor,
-                  ),
-                  child: Text(
-                    "Feedback".toUpperCase(),
-                    style: Theme.of(context).textTheme.button,
-                  ),
+                RichText(
+                    textAlign: TextAlign.center,
+                    text: TextSpan(children: [
+                      TextSpan(
+                          text: 'Find your samples by asking\n"',
+                          style: TextStyle(
+                              color: UiConstants.informationTextColor,
+                              fontSize: 18)),
+                      TextSpan(
+                          text: "Find sample ..",
+                          style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              color: UiConstants.informationTextColor,
+                              fontSize: 18)),
+                      TextSpan(
+                          text:
+                          '".\nWith the sample number displayed in the samples section',
+                          style: TextStyle(
+                              color: UiConstants.informationTextColor,
+                              fontSize: 18)),
+                    ])
                 ),
+                SizedBox(
+                  height: 20,
+                ),
+                RichText(
+                    textAlign: TextAlign.center,
+                    text: TextSpan(children: [
+                      TextSpan(
+                          text: 'Set a timer by saying\n"',
+                          style: TextStyle(
+                              color: UiConstants.informationTextColor,
+                              fontSize: 18)),
+                      TextSpan(
+                          text: "Set a timer for .. minutes\"",
+                          style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              color: UiConstants.informationTextColor,
+                              fontSize: 18)),
+                    ])
+                ),
+                  SizedBox(
+                    height: 40,
+                  ),
+                  ElevatedButton(
+                    onPressed: () => {helpController.getFeedback()},
+                    style: ElevatedButton.styleFrom(
+                      primary: UiConstants.primaryColor,
+                    ),
+                    child: Text(
+                      "Feedback".toUpperCase(),
+                      style: Theme.of(context).textTheme.button,
+                    ),
+                  ),
               ],
             ),
           ),
