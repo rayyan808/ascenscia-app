@@ -478,7 +478,6 @@ class ExperimentController extends GetxController {
       }
       transcribeCount++;
       update();
-    
   }
 
   void onMicTap() {
@@ -503,7 +502,7 @@ class ExperimentController extends GetxController {
       print("Starting Protocol Tab System..");
       activityChannel.invokeMethod("startVoiceAssistant", null);
       //@TODO: Add callback/result.succcess callbacks for confirmation + Throw
-    } else if (selectedIndex == 1) {
+    } else if (selectedIndex == 2) {
       print("Ending Protocol Tab System..");
       activityChannel.invokeMethod("stopVoiceAssistant", null);
       notesAreTranscribed = await checkIfNotesAreTranscribed();
