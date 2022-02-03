@@ -26,17 +26,23 @@ class _SettingsTabWithState extends State<SettingsTab> {
   BluetoothService bluetoothService = Get.find();
   NotificationService notificationService = Get.find();
   HomeController controller = Get.find();
+
   static const keyBTConnect = 'key-bt-connect';
   static const keyVADSensitivty = 'key-vad-sensitivity';
   static const keyBTAudioMode = 'key-bt-audio-mode';
   static const keyCutOff = 'key-silence-count';
   static const keyVADReactivation = 'key-vad-reactivation';
   static const keyLanguage = 'key-language';
+  static const keyBTProfile = 'key-bt-profile';
+
+
   var _isSelected = false;
   var _isDisabled = false;
   var _nightMode = false;
   var _lowPassSlider = 5.0;
   var _silenceWindowSlider = 1.0;
+
+
 
 
 
@@ -54,13 +60,14 @@ class _SettingsTabWithState extends State<SettingsTab> {
               title: 'General',
               children: <Widget>[
                     buildLanguage(),
+                buildBluetoothConnect(),
               ],
             ),
             SettingsGroup(
-              title: 'Bluetooth',
+              title: 'Bluetooth advanced',
               children: <Widget>[
-                buildBluetoothConnect(),
                 buildBluetoothAudio(),
+                buildBTProfile(),
               ],
             ),
             SettingsGroup(
@@ -70,7 +77,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
                 buildVADCuttoff(),
                 buildVADReactivation(),
               ],
-            )
+            ),
           ],
         ),
       )
@@ -304,4 +311,25 @@ class _SettingsTabWithState extends State<SettingsTab> {
       debugPrint('BT Mode set to : $value');
     },
   );
+
+  Widget buildBTProfile() => DropDownSettingsTile<int>(
+    title: 'BT Profile',
+    subtitle: 'Advanced',
+    settingKey: keyBTProfile,
+    values: <int, String>{
+      2: 'Headset',
+      3: 'Hearing Aid',
+      4: 'AD2P',
+      5: 'GATT',
+      6: 'HID Device',
+      7: 'SAP',
+      8: 'GATT Server'
+    },
+    selected: 2,
+    onChange: (value) {
+      debugPrint('The BT profile set to : $value');
+    },
+  );
+
+
   }
