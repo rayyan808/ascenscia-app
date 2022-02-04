@@ -29,8 +29,6 @@ import com.microsoft.cognitiveservices.speech.intent.LanguageUnderstandingModel
 import com.microsoft.cognitiveservices.speech.audio.AudioConfig
 import android.os.PowerManager
 import android.content.Context
-import android.net.ConnectivityManager
-import android.net.NetworkCapabilities
 import android.net.wifi.WifiManager
 import com.microsoft.cognitiveservices.speech.PropertyId
 import android.service.voice.VoiceInteractionService
@@ -53,6 +51,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
     protected var wifiLock: WifiManager.WifiLock? = null
     private var microphoneStream : MicrophoneStream? = null
     /*===================== SERVICE MANAGEMENT ====================*/
+    private lateinit var connectionManager : ConnectionManager;
     /*================= AZURE SDK ====================*/
     private var synthesizer: SpeechSynthesizer? = null
     private var intentRecognizer: IntentRecognizer? = null
@@ -120,7 +119,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
     var dir: File? = null
     override fun onCreate() {
         super.onCreate()
-        //@TODO: Maybe recreate stream every new azure object
+        connectionManager = ConnectionManager(applicationContext)
         dir = applicationContext.getExternalFilesDir(null)
         microphoneStream = createMicrophoneStream()
         //audioConfiguration?.impl.
@@ -190,7 +189,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
             // Note: this method is invoked on the main thread.
                 call, result ->
                 if(call.method == "isInternetAvailable"){
-                    result.success(isOnline(this.applicationContext))
+                    result.success(connectionManager.isOnline())
                 } else {
                 Log.i(logTag, "Method not implemented")
                 result.notImplemented()
@@ -201,7 +200,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
             // Note: this method is invoked on the main thread.
                 call, result ->
             if(call.method == "isInternetAvailable"){
-                result.success(isOnline(applicationContext))
+                result.success(connectionManager.isOnline())
             }
             else if (call.method == "loadState") {
                 Log.i(logTag, "[VOICE SERVICE] LOADING STATE MODEL...")
@@ -256,7 +255,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
                 stopSelf()
             }
             else if (call.method == "overrideWakeword") {
-                if(isOnline(applicationContext)) {
+                if(connectionManager.isOnline()) {
                     wakewordActivated()
                 }
             } else if (call.method == "stopVoiceAssistant") {
@@ -483,40 +482,15 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
         }
     }
     /*==================== WAKEWORD HANDLER   ================================*/
-    private fun isOnline(context: Context): Boolean {
-        val connectivityManager =
-            context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
-        val capabilities =
-            connectivityManager.getNetworkCapabilities(connectivityManager.activeNetwork)
-        if (capabilities != null) {
-            when {
-                capabilities.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> {
-                    Log.i("Internet", "NetworkCapabilities.TRANSPORT_CELLULAR")
-                    return true
-                }
-                capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> {
-                    Log.i("Internet", "NetworkCapabilities.TRANSPORT_WIFI")
-                    return true
-                }
-                capabilities.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> {
-                    Log.i("Internet", "NetworkCapabilities.TRANSPORT_ETHERNET")
-                    return true
-                }
-            }
-        } else {
-            Log.i("Internet", "Capabilities was null!")
-        } 
-        return false
-    }
     fun wakewordActivated() {
         Log.i(logTag,"Wakeword was recognized..")
-        if(isOnline(applicationContext)) {
+        if(connectionManager.isOnline()) {
             isWakewordActive = false
             Log.i(logTag, "[VOICE SERVICE] Closing Wakeword Recogninizer..")
             updateSpinnerUI(true)
             speakText("How can I help?")
         } else {
-            sendInternetToFlutter(isOnline(applicationContext))
+            sendInternetToFlutter(connectionManager.isOnline())
             updateSpinnerUI(false)
         }
     }
@@ -889,7 +863,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
                     val randomName = (System.currentTimeMillis() / 1000).toString()
                     Log.i(logTag,"Spooling NoteManager for Recording to filename: $randomName")
                     //@TODO: confirm getApplicationContext usage when app is closed
-                    noteManager!!.start("${getApplicationContext().getExternalFilesDir(null)?.absolutePath}${File.separator}recording_${randomName}")
+                    noteManager!!.start("${applicationContext.getExternalFilesDir(null)?.absolutePath}${File.separator}recording_${randomName}")
                 } else {
                     listeningForIntents = true
                     createMicrophoneStream()
