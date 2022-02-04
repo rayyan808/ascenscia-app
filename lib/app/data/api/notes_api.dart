@@ -118,6 +118,8 @@ class NotesApi extends GetxService {
             .putFile(file, metadata);
       } on firebase_storage.FirebaseException catch (e) {
         print(e.toString());
+      } catch (e) {
+        print(e.toString());
       }
     } else {
       print("The File doesn't exist. (incorrect URL?)");
