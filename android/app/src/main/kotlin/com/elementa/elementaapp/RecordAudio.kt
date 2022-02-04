@@ -172,7 +172,7 @@ class RecordAudio {
         }
     }
 
-    fun stop() {
+    private fun stop() {
         //audioRecorder?.stop()
         //audioRecorder?.release()
         vad!!.stop()

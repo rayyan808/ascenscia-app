@@ -414,8 +414,8 @@ class VoiceService : VoiceInteractionService(), Player.Listener {
         microphoneReady.observeForever(microphoneObserver)
         /*============== NOTE RECORDED TO BUFFER ===========*/
         val noteRecorded_Observer = Observer<Boolean> { noteRecorded ->
-            Log.i(logTag,"Note recorded to BUFFER..Processing Note..")
             if (noteRecorded == true) {
+                Log.i(logTag,"Note recorded to BUFFER..Processing Note..")
                 speakText("Processing your note")
                 noteState.recorded.postValue(false)
             }
