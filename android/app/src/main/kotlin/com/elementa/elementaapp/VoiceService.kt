@@ -38,7 +38,7 @@ import org.json.JSONObject
 import org.json.JSONTokener
 
 
-class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.Listener {
+class VoiceService : VoiceInteractionService(), Player.Listener {
     inner class MyBinder : Binder() {
         // Return this instance of Voice Service so MainActivity can call public methods
         val service: VoiceService
@@ -596,6 +596,14 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
         }
 
     }
+    /* Manually finish the Note taking process
+    * @TODO: Link the function with an appropiate user input */
+    private fun manuallyStopNote() {
+        if(noteState.makingNote.value == true){
+            Log.i(logTag, "[Voice Service] Overriding Note Finish function")
+            noteManager?.finishNote(true)
+        }
+    }
     /*==================== INTENT RECOGNITION ===============================*/
     fun handleIntentRecognized(sender: Any, e: IntentRecognitionEventArgs) {
         val result: IntentRecognitionResult = e.result
@@ -889,14 +897,6 @@ class VoiceService : VoiceInteractionService(), Player.Listener, VoiceRecorder.L
         }
     }
 
-    override fun onSpeechDetected() {
-        Log.i(logTag,"Speech detected!")
-    }
-
-    override fun onNoiseDetected() {
-        Log.i(logTag,"Noise detected! Stopping..")
-        noteManager?.stop()
-    }
     private fun copyAssetToCacheAndGetFilePath(filename: String): Uri? {
 
         val cacheFile = File("$cacheDir/$filename")

@@ -209,7 +209,6 @@ class RecordAudio {
         }
         out.close()
         updateWavHeader(file)
-        //vad!!.stop()
     }
     var counter = 0
     private fun detectSpeech(buffer: ShortArray) {
@@ -222,15 +221,17 @@ class RecordAudio {
                 Log.i(this.javaClass.canonicalName, "Noise detected...")
                 counter++
                 if(counter > 40){
-                    Log.i(this.javaClass.canonicalName, "Noise x40 reached. Ending..")
-                    noteState.recorded.postValue(true)
-
-                    counter = 0
-                    stop()
+                    finishNote(false)
                 }
 
             }
         })
+    }
+    fun finishNote(override: Boolean){
+        Log.i(this.javaClass.canonicalName, "Finishing Note [override: $override]")
+        noteState.recorded.postValue(true)
+        counter = 0
+        stop()
     }
     //Converting pcm files to WAV files
     private fun copyWaveFile(pcmPath: String, wavPath: String) {
