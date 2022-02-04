@@ -44,12 +44,13 @@ class RecordAudio {
     fun onCreate(ctx: Context, stream: MicrophoneStream){
         context = ctx;
         audioManager = ctx.getSystemService(AUDIO_SERVICE) as AudioManager?
+        bluetoothAdapter = BluetoothAdapter.getDefaultAdapter()
         bufferSizeInByte = AudioRecord.getMinBufferSize(sampleRate, Channel, EncodingType)
         this.microphoneStream = stream;
         bufferSizeInByte = stream.getBufferSize();
         //Establish connection to the proxy.
        // activateBluetoothSco()
-        bluetoothAdapter!!.getProfileProxy(ctx, profileListener, BluetoothProfile.HEADSET)
+        bluetoothAdapter?.getProfileProxy(ctx, profileListener, BluetoothProfile.HEADSET)
         Log.i(logTag, "[NOTE MANAGER] Created with buffer size $bufferSizeInByte")
     }
     fun setMicrophoneStream(stream : MicrophoneStream){
@@ -62,7 +63,7 @@ class RecordAudio {
     var bluetoothHeadset: BluetoothHeadset? = null
 
     // Get the default adapter
-    private val bluetoothAdapter: BluetoothAdapter? = BluetoothAdapter.getDefaultAdapter()
+    private var bluetoothAdapter: BluetoothAdapter? = null //@TODO: throwable on device not found
     var currentDevice: BluetoothDevice? = null
     private val profileListener = object : BluetoothProfile.ServiceListener {
         private var bluetoothState = BluetoothState.DISCONNECTED
