@@ -1,4 +1,5 @@
 import 'dart:ffi';
+import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -58,6 +59,7 @@ class PlatformService extends GetxService {
   }
    Future<bool> isActivityInternetAvailable() async {
     print("Checking internet..");
+    if(Platform.isIOS == true) { return isInternetAvailable(); } //iOS doesn't need isolated activity channels
     final bool result = await mainChannel.invokeMethod("isInternetAvailable");
     return result;
   }
