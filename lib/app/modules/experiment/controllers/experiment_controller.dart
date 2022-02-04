@@ -9,6 +9,7 @@ import 'package:elementa/app/data/models/protocol_model.dart';
 import 'package:elementa/app/data/models/sample_model.dart';
 import 'package:elementa/app/data/models/state_model.dart';
 import 'package:elementa/app/modules/home/controllers/home_controller.dart';
+import 'package:elementa/app/services/platform_service.dart';
 import 'package:elementa/app/services/settings_service.dart';
 import 'package:elementa/app/services/user_stats_service.dart';
 import 'package:elementa/app/user_stats.dart';
@@ -34,6 +35,7 @@ import 'package:path_provider/path_provider.dart';
 
 class ExperimentController extends GetxController {
   UserStatsService userStatsService = Get.find<UserStatsService>();
+  PlatformService platformService = Get.find<PlatformService>();
   NotesService notesService = Get.find<NotesService>();
   NetworkService networkService = Get.find<NetworkService>();
   SettingsService settingsService = Get.find<SettingsService>();
@@ -72,11 +74,13 @@ class ExperimentController extends GetxController {
   @override
   void onReady() async {
     notesService.reset();
+    activityChannel.setMethodCallHandler(activityMethodCallHandler);
     if (io.Platform.isAndroid) {
+      platformService.startService();
       androidState = StateModel(
           selectedStep: -1, didModifyExperiment: false, protocols: [], samples: []);
     }
-    activityChannel.setMethodCallHandler(activityMethodCallHandler);
+    
     if (io.Platform.isIOS) {
       //activityChannel.invokeMethod("startVAD"); //Old Custom VAD Script
     }

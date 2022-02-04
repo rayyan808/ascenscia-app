@@ -9,10 +9,12 @@ lateinit var activityChannel: MethodChannel
 lateinit var bluetoothChannel : MethodChannel
 lateinit var exoPlayerChannel: MethodChannel
 lateinit var platformChannel: MethodChannel
+lateinit var mainChannel: MethodChannel
 const val ACTIVITY_CHANNEL = "elementa.api/spokestack"
 const val EXOPLAYER_CHANNEL = "elementa.api/exoplayer"
 const val BLUETOOTH_CHANNEL = "elementa.api/bluetooth"
 const val PLATFORM_CHANNEL = "elementa.api/platform"
+const val MAIN_CHANNEL = "elementa.api/mainactivity";
 /*============================================================*/
 var experimentJSON : JSONObject? = null
 var attachedToUI : Boolean = true

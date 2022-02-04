@@ -5,28 +5,16 @@ import android.Manifest
 import android.content.ComponentName
 import android.content.Intent
 import android.content.ServiceConnection
-import android.media.*
 import android.os.Bundle
 import android.os.IBinder
+import android.os.PersistableBundle
 import android.util.Log
 import androidx.annotation.NonNull
-
-
-import com.microsoft.cognitiveservices.speech.*
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
-import pub.devrel.easypermissions.EasyPermissions
-import pub.devrel.easypermissions.PermissionRequest
-import kotlinx.coroutines.*
 
-
-
-
-
-
-
-class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks {
+class MainActivity: FlutterActivity() {
 
 
     /*============== SERVICE MANAGEMENT ======*/
@@ -34,34 +22,11 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks {
     var voiceServiceBound : Boolean = false
 
     private val logTag = javaClass.simpleName
-
-
+    private val connectionManager : ConnectionManager = ConnectionManager(this.context);
+    private val permissionManager : PermissionManager = PermissionManager(this.context, this);
     /*====================== MAIN ACTIVITY =========================*/
 
-    private fun checkAllPermissions(): Boolean {
-        //@TODO: Add Bluetooth Permissions Check
-        val perms =
-            arrayOf(
-                Manifest.permission.BIND_ACCESSIBILITY_SERVICE,
-                Manifest.permission.READ_EXTERNAL_STORAGE,
-                Manifest.permission.WRITE_EXTERNAL_STORAGE,
-                Manifest.permission.MANAGE_EXTERNAL_STORAGE,
-                Manifest.permission.ACCESS_WIFI_STATE,
-                Manifest.permission.RECORD_AUDIO,
-                Manifest.permission.WAKE_LOCK
-            )
-        if (EasyPermissions.hasPermissions(this, *perms)) {
-            notifyClient("Permissions exist!")
-            Log.i(logTag, "[MAIN ACTIVITY] Permissions exist")
-            return true
-        } else {
-            notifyClient("Requesting permissions")
-            Log.i(logTag, "[MAIN ACTIVITY] Requesting permission...")
-            val req: PermissionRequest = PermissionRequest.Builder(this, 69, *perms).build()
-            EasyPermissions.requestPermissions(req)
-            return false
-        }
-    }
+
 
     /* Passes string value directly to the Flutter notfiyClient function */
     fun notifyClient(message: String) {
@@ -70,18 +35,7 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks {
             activityChannel.invokeMethod("notifyClient", message)
         })
     }
-    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
-        EasyPermissions.onRequestPermissionsResult(requestCode, permissions, grantResults)
-    }
 
-    override fun onPermissionsGranted(requestCode: Int, perms: MutableList<String>) {
-        Log.i(logTag,"All permissions granted by user. Code: $requestCode")
-    }
-
-    override fun onPermissionsDenied(requestCode: Int, perms: MutableList<String>) {
-        Log.i(logTag,"All permissions denied by user. Code: $requestCode")
-        //@TODO: Display Error Dialogue
-    }
 
     private fun bindService() {
         Log.i(logTag, "BINDING SERVICE..")
@@ -125,6 +79,14 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks {
             MethodChannel(flutterEngine.dartExecutor.binaryMessenger, BLUETOOTH_CHANNEL)
         exoPlayerChannel =
             MethodChannel(flutterEngine.dartExecutor.binaryMessenger, EXOPLAYER_CHANNEL)
+        mainChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, MAIN_CHANNEL)
+    }
+    private fun notifyPermissionCheck(res: Boolean){
+        if (res) {
+            notifyClient("Permissions verified")
+        } else {
+            notifyClient("Some permissions are not accepted")
+        }
     }
     private fun startService(){
         Log.i(logTag, "Starting service...")
@@ -150,8 +112,6 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks {
        } else {
            Log.i(logTag, "[MAIN ACTIVITY] onResume() called")
        }
-        //bindService()
-       // noteManager!!.onResume(this.context)
     }
 
     override fun onPause() {
@@ -164,27 +124,44 @@ class MainActivity: FlutterActivity(), EasyPermissions.PermissionCallbacks {
 
             Log.i(logTag, "[MAIN ACTIVITY] onPause() called")
         }
-        //noteManager!!.onPause(this.context)
     }
     override fun onDestroy() {
         stopService()
         unbindService()
         super.onDestroy()
         Log.i(logTag, "[MAIN ACTIVITY] onDestroy() called. Stopping and Unbinding service..")
-
-        //stopService()
     }
+
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Log.i(logTag, "[MAIN ACTIVITY] onCreate() called")
-        Log.i(logTag, "[MAIN ACTIVITY] Checking Permissions called")
-        //intentRecognizer!!.addAllIntents(intentModel) //@OTOD: Which intent model to use? AppID or model table?
-        checkAllPermissions()
-       // startObservers()
+        startObservers()
         noteState.makingNote.postValue(false)
-        startService()
-        bindService()
-    }
 
+    }
+    private fun startObservers(){
+        mainChannel.setMethodCallHandler {
+            // Note: this method is invoked on the main thread.
+                call, result ->
+            if(call.method == "startService"){
+                startService()
+                bindService()
+            } else if(call.method == "checkAllPermissions") {
+                val res = permissionManager.checkAllPermissions()
+                notifyPermissionCheck(res)
+                result.success(res)
+            } else if(call.method == "stopService") {
+                stopService()
+                unbindService()
+            } else if(call.method == "isInternetAvailable"){
+                Log.i(logTag, "[Main Activity] Internet Availability..");
+                result.success(connectionManager.isOnline());
+            } else {
+                Log.i(logTag, "Method not implemented")
+                result.notImplemented()
+            }
+        }
+    }
 }
 

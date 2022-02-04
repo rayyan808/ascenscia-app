@@ -1,6 +1,7 @@
 import 'package:elementa/app/data/api/auth_api.dart';
 import 'package:elementa/app/data/models/settings_model.dart';
 import 'package:elementa/app/routes/app_pages.dart';
+import 'package:elementa/app/services/platform_service.dart';
 import 'package:elementa/app/services/settings_service.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -8,6 +9,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 
 class ElementaLoginController extends GetxController {
   var authApi = Get.find<AuthApi>();
+  PlatformService platformService = Get.find();
   SettingsService settingsService = Get.find();
   String username = "";
   String password = "";
@@ -15,7 +17,8 @@ class ElementaLoginController extends GetxController {
   bool spinnerStop = false;
 
   @override
-  void onInit(){
+  void onInit() async {
+    await platformService.checkAllPermissions();
     SettingsModel currentSettings = settingsService.loadSettings();
     if (currentSettings.elementaUsername != "empty" && currentSettings.elementaPassword != "empty"){
       username = currentSettings.elementaUsername;
@@ -87,7 +90,7 @@ class ElementaLoginController extends GetxController {
       colorText: Colors.white,
       snackPosition: SnackPosition.TOP,
       shouldIconPulse: true,
-      duration: (Duration(seconds: 2)),
+      duration: (Duration(seconds: 1)),
       //animationDuration: (Duration(seconds: 1))
     );
   }

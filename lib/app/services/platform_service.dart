@@ -5,10 +5,12 @@ import 'package:get/get.dart';
 
 class PlatformService extends GetxService {
   static const platformChannel = const MethodChannel('elementa.api/platform');
+  static const mainChannel = const MethodChannel('elementa.api/mainactivity');
   PlatformService() {
     platformChannel.setMethodCallHandler(platformMethodCallHandler);
+    mainChannel.setMethodCallHandler(mainChannelMethodCallHandler);
   }
-  Future<dynamic> platformMethodCallHandler(MethodCall methodCall) async {
+   Future<dynamic> platformMethodCallHandler(MethodCall methodCall) async {
     switch (methodCall.method) {
       case "averageVolume":
         var data = methodCall.arguments as int;
@@ -22,7 +24,27 @@ class PlatformService extends GetxService {
         break;
     }
   }
+  /* Handles callbacks and sends STRICTLY from the Main Activity channel */
+  Future<dynamic> mainChannelMethodCallHandler(MethodCall methodCall) async {
+    switch (methodCall.method) {
+      case "callbackMethod":
+        var data = methodCall.arguments as int;
 
+        break;
+      case "callbackMethod":
+        var data = methodCall.arguments as bool;
+        
+        break;
+      default: 
+        break;
+    }
+  }
+  void startService(){
+    mainChannel.invokeMethod("startService");
+  }
+  Future<bool> checkAllPermissions() async {
+    return await mainChannel.invokeMethod("checkAllPermissions");
+  }
   void setSilenceWindow(double val) {
     platformChannel.invokeMethod("setSilenceWindow", val / 10);
   }
@@ -32,6 +54,11 @@ class PlatformService extends GetxService {
   }
   Future<bool> isInternetAvailable() async {
     final bool result = await platformChannel.invokeMethod("isInternetAvailable");
+    return result;
+  }
+   Future<bool> isActivityInternetAvailable() async {
+    print("Checking internet..");
+    final bool result = await mainChannel.invokeMethod("isInternetAvailable");
     return result;
   }
   Future<double> getAverageVoiceVolume(){
