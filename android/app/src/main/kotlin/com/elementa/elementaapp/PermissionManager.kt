@@ -50,4 +50,19 @@ class PermissionManager(ctx: Context, act: Activity) : EasyPermissions.Permissio
             //return false
         }
     }
+    fun checkBluetoothPermissions() {
+        val perms =
+            arrayOf(
+                Manifest.permission.BLUETOOTH,
+                Manifest.permission.BLUETOOTH_ADMIN,
+            )
+        if (EasyPermissions.hasPermissions(context, *perms)) {
+            Log.i(logTag, "[Permission Manager] Permission check passed.")
+        } else {
+            Log.i(logTag, "[Permission Manager] Requesting permission...")
+            val req: PermissionRequest = PermissionRequest.Builder(activity, 69, *perms).build()
+            EasyPermissions.requestPermissions(req)
+            //return false
+        }
+    }
 }
