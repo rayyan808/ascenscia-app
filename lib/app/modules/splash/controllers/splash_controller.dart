@@ -1,6 +1,5 @@
 import 'package:elementa/app/data/models/settings_model.dart';
 import 'package:elementa/app/routes/app_pages.dart';
-import 'package:elementa/app/services/settings_cache_provider.dart';
 import 'package:elementa/app/services/settings_service.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_settings_screens/flutter_settings_screens.dart';

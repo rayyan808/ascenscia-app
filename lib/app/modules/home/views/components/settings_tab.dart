@@ -27,14 +27,6 @@ class _SettingsTabWithState extends State<SettingsTab> {
   NotificationService notificationService = Get.find();
   HomeController controller = Get.find();
 
-  static const keyBTConnect = 'key-bt-connect';
-  static const keyVADSensitivty = 'key-vad-sensitivity';
-  static const keyBTAudioMode = 'key-bt-audio-mode';
-  static const keyCutOff = 'key-silence-count';
-  static const keyVADReactivation = 'key-vad-reactivation';
-  static const keyLanguage = 'key-language';
-  static const keyBTProfile = 'key-bt-profile';
-
 
   var _isSelected = false;
   var _isDisabled = false;
@@ -227,7 +219,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
     leading:  Icon(Icons.bluetooth, color: Colors.grey,),
     enabledLabel: 'Enabled',
     disabledLabel: 'Disabled',
-    settingKey: keyBTConnect,
+    settingKey: 'key-bt-connect',
     onChange: (value) {
       debugPrint('Bluetooth connect: $value');
     },);
@@ -235,7 +227,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
   Widget buildVADSensitivity() => DropDownSettingsTile<int>(
     title: 'Sensitivty',
     subtitle: 'How strict the engine is in detecting speech',
-    settingKey: keyVADSensitivty,
+    settingKey: 'key-vad',
     values: <int, String>{
       2: 'Very strict',
       3: 'Strict',
@@ -251,7 +243,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
   Widget buildLanguage() => DropDownSettingsTile<int>(
     title: 'Language',
     subtitle: 'For note taking',
-    settingKey: keyLanguage,
+    settingKey: 'key-language',
     values: <int, String>{
       2: 'English',
       3: 'French',
@@ -267,7 +259,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
   Widget buildVADCuttoff() => DropDownSettingsTile<int>(
     title: 'Cut off',
     subtitle: 'Time it takes when finished speaking',
-    settingKey: keyCutOff,
+    settingKey: 'key-cutt-off',
     values: <int, String>{
       2: 'Very slow',
       3: 'Slow',
@@ -284,7 +276,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
   Widget buildVADReactivation() => DropDownSettingsTile<int>(
     title: 'Reactivation',
     subtitle: 'Time it takes to reset silence count',
-    settingKey: keyVADReactivation,
+    settingKey: 'key-vad-reactivation',
     values: <int, String>{
       2: 'Very slow',
       3: 'Slow',
@@ -301,7 +293,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
 
   Widget buildBluetoothAudio() => DropDownSettingsTile<int>(
     title: 'BT Mode',
-    settingKey: keyBTAudioMode,
+    settingKey: 'key-bt-mode',
     values: <int, String>{
       2: 'Normal',
       3: 'Communication',
@@ -315,7 +307,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
   Widget buildBTProfile() => DropDownSettingsTile<int>(
     title: 'BT Profile',
     subtitle: 'Advanced',
-    settingKey: keyBTProfile,
+    settingKey: 'key-bt-profile',
     values: <int, String>{
       2: 'Headset',
       3: 'Hearing Aid',
