@@ -109,9 +109,9 @@ class BluetoothManager {
     * @dev: If Record Audio is RECORDING note buffers during a BT switch, signify end of note*/
     private fun bluetoothStateChanged(state: BluetoothState) {
         Log.i(logTag, "Bluetooth state changed to:$state")
-        if ((BluetoothState.ERROR == state || BluetoothState.DISCONNECTED == state) && noteState.recorded.value == false) {
+        if ((BluetoothState.ERROR == state || BluetoothState.DISCONNECTED == state) && noteState.makingNote.value == true && noteState.recorded.value == false) {
             requestStopNote.postValue(true)
-            throw Error("Recording ended abruptly [$state]: Bluetooth State changed during recording.")
+            Log.e(logTag, "Recording ended abruptly [$state]: Bluetooth State changed during recording.")
         }
     }
 }
