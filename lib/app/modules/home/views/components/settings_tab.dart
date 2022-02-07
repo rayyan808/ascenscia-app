@@ -215,13 +215,14 @@ class _SettingsTabWithState extends State<SettingsTab> {
 
   Widget buildBluetoothConnect() =>  SwitchSettingsTile(
     title: 'BT Headset connect',
-    subtitle: 'Use microphone of headset',
+    subtitle: bluetoothService.deviceSupported ? 'Use BT Microphone' : 'BT turned off',
     leading:  Icon(Icons.bluetooth, color: Colors.grey,),
     enabledLabel: 'Enabled',
     disabledLabel: 'Disabled',
     settingKey: 'key-bt-connect',
     onChange: (value) {
-      debugPrint('Bluetooth connect: $value');
+      value ? bluetoothService.attemptSwitch() : debugPrint('Bluetooth connect: $value');
+
     },);
 
   Widget buildVADSensitivity() => DropDownSettingsTile<int>(
