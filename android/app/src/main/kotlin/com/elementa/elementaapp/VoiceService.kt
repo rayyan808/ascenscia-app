@@ -51,7 +51,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener {
     protected var wifiLock: WifiManager.WifiLock? = null
     private var microphoneStream : MicrophoneStream? = null
     /*===================== SERVICE MANAGEMENT ====================*/
-    private lateinit var connectionManager : ConnectionManager;
+    private var connectionManager : ConnectionManager? = null;
     /*================= AZURE SDK ====================*/
     private var synthesizer: SpeechSynthesizer? = null
     private var intentRecognizer: IntentRecognizer? = null
@@ -189,7 +189,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener {
             // Note: this method is invoked on the main thread.
                 call, result ->
                 if(call.method == "isInternetAvailable"){
-                    result.success(connectionManager.isOnline())
+                    result.success(connectionManager?.isOnline())
                 } else {
                 Log.i(logTag, "Method not implemented")
                 result.notImplemented()
@@ -200,7 +200,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener {
             // Note: this method is invoked on the main thread.
                 call, result ->
             if(call.method == "isInternetAvailable"){
-                result.success(connectionManager.isOnline())
+                result.success(connectionManager?.isOnline())
             }
             else if (call.method == "loadState") {
                 Log.i(logTag, "[VOICE SERVICE] LOADING STATE MODEL...")
@@ -255,7 +255,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener {
                 stopSelf()
             }
             else if (call.method == "overrideWakeword") {
-                if(connectionManager.isOnline()) {
+                if(connectionManager?.isOnline() == true) {
                     wakewordActivated()
                 }
             } else if (call.method == "stopVoiceAssistant") {
@@ -484,13 +484,13 @@ class VoiceService : VoiceInteractionService(), Player.Listener {
     /*==================== WAKEWORD HANDLER   ================================*/
     fun wakewordActivated() {
         Log.i(logTag,"Wakeword was recognized..")
-        if(connectionManager.isOnline()) {
+        if(connectionManager?.isOnline() == true) {
             isWakewordActive = false
             Log.i(logTag, "[VOICE SERVICE] Closing Wakeword Recogninizer..")
             updateSpinnerUI(true)
             speakText("How can I help?")
         } else {
-            sendInternetToFlutter(connectionManager.isOnline())
+            sendInternetToFlutter(connectionManager!!.isOnline())
             updateSpinnerUI(false)
         }
     }
