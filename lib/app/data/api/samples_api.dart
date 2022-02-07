@@ -27,7 +27,6 @@ class SamplesApi extends GetxService {
   Future<List<SampleModel>> getAll(ExperimentModel experimentModel) async {
     SettingsService settingsService = Get.find<SettingsService>();
     var api = await settingsService.getAPI();
-    print("[SAMPLES API] Switch Router operating on $api");
     try {
       switch (api) {
         case "ElabJournal":
@@ -67,7 +66,6 @@ class SamplesApi extends GetxService {
           //USE BARCODE TO GENERATE MODEL
           var sampleResponse = await networkService
               .get(sprintf(AppApiUrl.samplesFromBarcodes, [sample['barcode']]));
-          print(sampleResponse.data['data']);
           SampleModel sampleModel = SampleModel.fromJson(sampleResponse.data['data'][0]);
           samples.add(sampleModel);
         });
