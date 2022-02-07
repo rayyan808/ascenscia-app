@@ -35,7 +35,7 @@ class BluetoothManager {
     var bluetoothHeadset: BluetoothHeadset? = null
 
     // Get the default adapter
-    private var bluetoothAdapter: BluetoothAdapter = BluetoothAdapter.getDefaultAdapter() //@TODO: throwable on device not found
+    private var bluetoothAdapter: BluetoothAdapter = BluetoothAdapter.getDefaultAdapter()
     var currentDevice: BluetoothDevice? = null
     private val profileListener = object : BluetoothProfile.ServiceListener {
         private var bluetoothState = BluetoothState.DISCONNECTED
