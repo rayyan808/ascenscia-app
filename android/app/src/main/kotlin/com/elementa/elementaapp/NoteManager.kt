@@ -8,7 +8,6 @@ import android.media.AudioRecord
 import android.media.MediaRecorder
 import android.os.Environment
 import android.util.Log
-import androidx.core.app.ActivityCompat.startIntentSenderForResult
 import com.konovalov.vad.*
 import java.io.*
 import java.nio.ByteBuffer
@@ -16,7 +15,7 @@ import java.nio.ByteOrder
 
 
 
-class RecordAudio {
+class NoteManager {
     private val logTag = javaClass.simpleName
     private lateinit var context : Context
     companion object{
@@ -28,8 +27,8 @@ class RecordAudio {
         private var PCMPath = Environment.getExternalStorageDirectory().path.toString()+"/raw_initial.pcm"
         var WAVPath = Environment.getExternalStorageDirectory().path.toString()+"/initial.wav"
         //Single example of double check
-        val instance:RecordAudio by lazy (mode = LazyThreadSafetyMode.SYNCHRONIZED){
-            RecordAudio()
+        val INSTANCE:NoteManager by lazy (mode = LazyThreadSafetyMode.SYNCHRONIZED){
+            NoteManager()
         }
     }
     /*============================== LIFE CYCLE MANAGEMENT =============================*/
@@ -45,6 +44,7 @@ class RecordAudio {
         requestStopNote.observeForever { newValue ->
             if(newValue == true && isRecord){
                 stop()
+                requestStopNote.value = false
             }
         }
         Log.i(logTag, "[NOTE MANAGER] Stop Note Observer started..")
