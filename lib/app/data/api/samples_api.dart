@@ -53,16 +53,13 @@ class SamplesApi extends GetxService {
     await networkService.get(sprintf(AppApiUrl.sections, [experimentID]));
 
     var sections = response.data["data"] as List;
-    print('the sections are ${sections}');
     var section = sections.firstWhere(
             (element) => element["sectionType"] == "SAMPLESIN",
         orElse: () => null);
     if (section == null) return [];
-    print('the section that was correct is ${section}');
     var expJournalID = section["expJournalID"];
     response = await networkService
         .get(sprintf(AppApiUrl.samples, [expJournalID]));
-    print('the response was for the SAMPLES ${response}');
     List<SampleModel> samples = [];
     if (response.data != null) {
       response.data['data'].forEach((sample) async {
@@ -72,9 +69,7 @@ class SamplesApi extends GetxService {
               .get(sprintf(AppApiUrl.samplesFromBarcodes, [sample['barcode']]));
           print(sampleResponse.data['data']);
           SampleModel sampleModel = SampleModel.fromJson(sampleResponse.data['data'][0]);
-          print(sampleModel);
           samples.add(sampleModel);
-          print("these are the SAMPLE MODELS! $samples");
         });
       return samples;
     }
