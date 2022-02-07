@@ -8,9 +8,15 @@ import android.content.Context.AUDIO_SERVICE
 import android.media.AudioManager
 import android.content.Context
 import android.util.Log
+import androidx.lifecycle.Observer
+
 class BluetoothManager {
     private val logTag = javaClass.simpleName
     private var audioManager: AudioManager? = null //Microphone manager
+    /*============================== BLUETOOTH OBJECT ===================================*/
+    var bluetoothHeadset: BluetoothHeadset? = null
+    private var bluetoothAdapter: BluetoothAdapter? = BluetoothAdapter.getDefaultAdapter()
+    var currentDevice: BluetoothDevice? = null
     /*============ COMPANION OBJECT FOR SINGULARITY =============*/
     companion object {
         private const val CONFIGS_GO_HERE = "someUserSettings"
@@ -18,25 +24,46 @@ class BluetoothManager {
             BluetoothManager()
         }
     }
+    /*====================== FUNCTIONS ====================*/
+
+    fun onStop(){
+        bluetoothAdapter?.closeProfileProxy(BluetoothProfile.HEADSET, bluetoothHeadset)
+    }
+    /*========================= EXPOSED FUNCTIONS ==========================*/
     fun onCreate(ctx: Context){
+        startObservers()
         try {
             audioManager = ctx.getSystemService(AUDIO_SERVICE) as AudioManager?
             bluetoothAdapter = BluetoothAdapter.getDefaultAdapter()
-            bluetoothAdapter.getProfileProxy(ctx, profileListener, BluetoothProfile.HEADSET)
+            bluetoothAdapter?.getProfileProxy(ctx, profileListener, BluetoothProfile.HEADSET)
         } catch (e : Throwable) {
             Log.i(logTag, "User bluetooth adapter could not be reached.");
         }
     }
-    fun onStop(){
-        bluetoothAdapter.closeProfileProxy(BluetoothProfile.HEADSET, bluetoothHeadset)
+    /* Check if Platform supports SCO connection and establish if that's the case */
+    fun activateBluetoothSco(): String {
+        Log.i(logTag, "Activating BT-SCO...")
+        val isAvailable = audioManager?.isBluetoothScoAvailableOffCall
+        return if(isAvailable == null || !isAvailable){
+            "UNSUPPORTED"
+        }  else
+            return if (audioManager!!.isBluetoothScoOn) {
+                Log.i(logTag, "Device is already connected.")
+                audioManager!!.startBluetoothSco()
+                "CONNECTING"
+            } else {
+                "DISCONNECTED"
+            }
+    }
+    /* Exposes the bluetoothAdapter status to outside components */
+    fun isAdapterReady() : Boolean {
+        return bluetoothAdapter != null
+    }
+    /* Exposes the bluetoothHeadset status to outside components */
+    fun isHeadsetReady() : Boolean {
+        return bluetoothHeadset != null
     }
 
-    /*============================== BLUETOOTH OBJECT ===================================*/
-    var bluetoothHeadset: BluetoothHeadset? = null
-
-    // Get the default adapter
-    private var bluetoothAdapter: BluetoothAdapter = BluetoothAdapter.getDefaultAdapter()
-    var currentDevice: BluetoothDevice? = null
     private val profileListener = object : BluetoothProfile.ServiceListener {
         private var bluetoothState = BluetoothState.DISCONNECTED
         override fun onServiceConnected(profile: Int, proxy: BluetoothProfile) {
@@ -90,21 +117,7 @@ class BluetoothManager {
     }
     /*=========================================== BLUETOOTH MANAGEMENT ===========================================*/
 
-    /* Check if Platform supports SCO connection and establish if that's the case */
-    fun activateBluetoothSco(): String {
-        Log.i(logTag, "Activating BT-SCO...")
-        val isAvailable = audioManager?.isBluetoothScoAvailableOffCall
-        return if(isAvailable == null || !isAvailable){
-            "UNSUPPORTED"
-        }  else
-            return if (audioManager!!.isBluetoothScoOn) {
-                Log.i(logTag, "Device is already connected.")
-                audioManager!!.startBluetoothSco()
-                "CONNECTING"
-            } else {
-                "DISCONNECTED"
-            }
-    }
+
     /* Handles a change in BT State
     * @dev: If Record Audio is RECORDING note buffers during a BT switch, signify end of note*/
     private fun bluetoothStateChanged(state: BluetoothState) {
@@ -113,5 +126,33 @@ class BluetoothManager {
             requestStopNote.postValue(true)
             Log.e(logTag, "Recording ended abruptly [$state]: Bluetooth State changed during recording.")
         }
+    }
+    private fun startObservers() {
+        /*============================== BLUETOOTH CHANNEL API ================================*/
+        try {
+            bluetoothChannel.setMethodCallHandler {
+                // Note: this method is invoked on the main thread.
+                    call, result ->
+                if (call.method == "activateBluetooth") {
+                    result.success(activateBluetoothSco())
+                } else if(call.method == "isAdapterReady") {
+                    result.success(isAdapterReady())
+                } else if(call.method == "isHeadsetReady"){
+                    result.success(isHeadsetReady())
+                } else {
+                    Log.i(logTag, "Method not implemented")
+                    result.notImplemented()
+                }
+            }
+        } catch (e: UninitializedPropertyAccessException){
+            Log.e(logTag, "Bluetooth not initialized..")
+        }
+        val bluetoothObserver = Observer<String?> { new ->
+            run {
+                Log.i(logTag, "BluetoothState Change: $new")
+                bluetoothChannel.invokeMethod("status", new)
+            }
+        }
+        bluetoothStateObject.bluetoothStatus.observeForever(bluetoothObserver)
     }
 }
