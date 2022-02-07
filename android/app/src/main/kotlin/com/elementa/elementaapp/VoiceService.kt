@@ -64,7 +64,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener {
     private var wakewordModel: KeywordRecognitionModel? = null
     private var sourceLanguageConfig : SourceLanguageConfig? = null
     /*=============== ELEMENTA =======================*/
-    private var noteManager : RecordAudio? = null
+    private var noteManager : NoteManager? = null
     private var bluetoothManager : BluetoothManager? = null
     private var makingNote = false
     private var errorMessages = setOf<String>("Sorry I didn't get that", "You can't make a step note until you start the protocol.", "I can't recognize this number.", "I can't find a step with this number", "This experiment doesn't have a protocol", "There are no steps before this one.", "There are no steps after this one.",
@@ -163,7 +163,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener {
         Log.i(logTag, "Creating and Instantiating Bluetooth Manager..")
         bluetoothManager = BluetoothManager.instance
         bluetoothManager!!.onCreate(baseContext)
-        noteManager = RecordAudio.instance
+        noteManager = NoteManager.INSTANCE
         Log.i(logTag, "Creating and Instantiating Note Manager...")
         if(microphoneStream != null) {
             noteManager!!.onCreate(this.applicationContext, microphoneStream!!)
@@ -396,7 +396,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener {
             run {
                 Log.i(logTag, "Microphone State: $newMicState")
                 if (newMicState) {
-                    //RecordAudio object is ready, attach new Recognizers
+                    //NoteManager object is ready, attach new Recognizers
                     refreshAudioSetup()
                     //Restart lifecycle
                     Log.i(logTag, "[VOICE SERVICE] Restarting Voice Interaction lifecycle..")
@@ -600,8 +600,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener {
     * @TODO: Link the function with an appropiate user input */
     private fun manuallyStopNote() {
         if(noteState.makingNote.value == true){
-            Log.i(logTag, "[Voice Service] Overriding Note Finish function")
-            noteManager?.finishNote(true)
+            requestStopNote.postValue(true)
         }
     }
     /*==================== INTENT RECOGNITION ===============================*/
