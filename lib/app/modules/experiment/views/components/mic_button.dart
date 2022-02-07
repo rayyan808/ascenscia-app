@@ -30,8 +30,8 @@ class _MicButtonWithState extends State<MicButton> {
           ),
           controller.spinnerStop ?
           Container(
-            height: 70,
-            width: 70,
+            height: 56,
+            width: 56,
             child: Lottie.asset('assets/lottie/mic_pulse.json'),
           )
               : FloatingActionButton(
