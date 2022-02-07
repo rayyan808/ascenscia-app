@@ -13,6 +13,7 @@ import androidx.annotation.NonNull
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
+import pub.devrel.easypermissions.EasyPermissions
 
 class MainActivity: FlutterActivity() {
 
@@ -67,6 +68,15 @@ class MainActivity: FlutterActivity() {
             Log.i(logTag, "ServiceConnection: disconnected from service.")
             voiceServiceBound = false
         }
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        EasyPermissions.onRequestPermissionsResult(requestCode,permissions,grantResults);
     }
     override fun configureFlutterEngine(@NonNull flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -145,6 +155,7 @@ class MainActivity: FlutterActivity() {
             // Note: this method is invoked on the main thread.
                 call, result ->
             if(call.method == "startService"){
+                permissionManager.checkBluetoothPermissions() //Check Bluetooth Perms before launching service
                 startService()
                 bindService()
             } else if(call.method == "checkAllPermissions") {
