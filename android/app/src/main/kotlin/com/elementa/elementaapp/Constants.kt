@@ -18,6 +18,7 @@ const val MAIN_CHANNEL = "elementa.api/mainactivity";
 /*============================================================*/
 var experimentJSON : JSONObject? = null
 var attachedToUI : Boolean = true
+var requestStopNote : MutableLiveData<Boolean> = MutableLiveData<Boolean>()
 data class ExperimentObject (
     var didModifyExperiment: Boolean = false,
     var protocolCount: Int = 0,
@@ -57,7 +58,6 @@ object bluetoothStateObject {
     var bluetoothStatus: MutableLiveData<String?> = MutableLiveData<String?>()
 }
 var microphoneReady : MutableLiveData<Boolean> = MutableLiveData<Boolean>()
-var exoPlayer_PlaybackState : MutableLiveData<Int> = MutableLiveData<Int>()
 internal enum class BluetoothState {
     CONNECTED, UNSUPPORTED, DISCONNECTED, CONNECTING, ERROR
 }

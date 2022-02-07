@@ -65,6 +65,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener {
     private var sourceLanguageConfig : SourceLanguageConfig? = null
     /*=============== ELEMENTA =======================*/
     private var noteManager : RecordAudio? = null
+    private var bluetoothManager : BluetoothManager? = null
     private var makingNote = false
     private var errorMessages = setOf<String>("Sorry I didn't get that", "You can't make a step note until you start the protocol.", "I can't recognize this number.", "I can't find a step with this number", "This experiment doesn't have a protocol", "There are no steps before this one.", "There are no steps after this one.",
         "Sorry I didn't get that")
@@ -159,23 +160,24 @@ class VoiceService : VoiceInteractionService(), Player.Listener {
         Log.i(logTag,"Copying Wakeword Table to Cache Dir..")
         wakewordModel = KeywordRecognitionModel.fromFile(copyAssetToCacheAndGetFilePath("keyword.table")!!.path)
         speechConfig!!.enableAudioLogging()
-        Log.i(logTag, "Creating Note Manager..")
+        Log.i(logTag, "Creating and Instantiating Bluetooth Manager..")
+        bluetoothManager = BluetoothManager.instance
+        bluetoothManager!!.onCreate(baseContext)
         noteManager = RecordAudio.instance
-        Log.i(logTag, "Instantiating Note Manager...")
+        Log.i(logTag, "Creating and Instantiating Note Manager...")
         if(microphoneStream != null) {
             noteManager!!.onCreate(this.applicationContext, microphoneStream!!)
         } else {
             Log.e(logTag, "[ERROR] Note Manager could not be created as Microphone Stream was null. Attempting fresh reini")
             noteManager!!.onCreate(this.applicationContext, createMicrophoneStream()!!)
         }
-        Log.i(logTag, "Note Manager has been instantiated!")
         /*============================== BLUETOOTH CHANNEL API ================================*/
         try {
             bluetoothChannel.setMethodCallHandler {
                 // Note: this method is invoked on the main thread.
                     call, result ->
                 if (call.method == "activateBluetooth") {
-                    result.success(noteManager?.activateBluetoothSco())
+                    result.success(bluetoothManager?.activateBluetoothSco())
                 } else {
                     Log.i(logTag, "Method not implemented")
                     result.notImplemented()
@@ -510,12 +512,10 @@ class VoiceService : VoiceInteractionService(), Player.Listener {
             val noteRecognizer = SpeechRecognizer(speechConfig!!, sourceLanguageConfig, audioConfig)
             noteRecognizer.recognized.addEventListener { _, e ->
                 currentNoteTranscriptConcat += e.result.text
-                Log.i(logTag, "[Voice Service] [NOTE TRANSCRIPT] Detected: ${e.result.text}")
             }
             noteRecognizer.speechEndDetected.addEventListener { _, _ ->
                 Log.i(logTag, "Speech end has been detected. Total concat: $currentNoteTranscriptConcat")
-                Log.i(logTag, "[NOTE OBJECT] Appending new transcript to description..")
-                Log.i(logTag, "[NOTE OBJECT] Calling Update Transcript...")
+                Log.i(logTag, "[VOICE SERVICE] Returning values through FlutterResult callback")
                 val arguments: HashMap<String, Any> = HashMap()
                 arguments["description"] = currentNoteTranscriptConcat
                 arguments["audioFile"] = audioPath
