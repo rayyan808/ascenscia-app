@@ -44,7 +44,11 @@ class RecordAudio {
     fun onCreate(ctx: Context, stream: MicrophoneStream){
         context = ctx;
         audioManager = ctx.getSystemService(AUDIO_SERVICE) as AudioManager?
-        bluetoothAdapter = BluetoothAdapter.getDefaultAdapter()
+        try {
+            bluetoothAdapter = BluetoothAdapter.getDefaultAdapter()
+        } catch (e : Throwable) {
+            Log.i(logTag, "User bluetooth adapter could not be reached.");
+        }
         bufferSizeInByte = AudioRecord.getMinBufferSize(sampleRate, Channel, EncodingType)
         this.microphoneStream = stream;
         bufferSizeInByte = stream.getBufferSize();
