@@ -168,23 +168,11 @@ class VoiceService : VoiceInteractionService(), Player.Listener {
         if(microphoneStream != null) {
             noteManager!!.onCreate(this.applicationContext, microphoneStream!!)
         } else {
-            Log.e(logTag, "[ERROR] Note Manager could not be created as Microphone Stream was null. Attempting fresh reini")
+            Log.e(
+                logTag,
+                "[ERROR] Note Manager could not be created as Microphone Stream was null. Attempting fresh reini"
+            )
             noteManager!!.onCreate(this.applicationContext, createMicrophoneStream()!!)
-        }
-        /*============================== BLUETOOTH CHANNEL API ================================*/
-        try {
-            bluetoothChannel.setMethodCallHandler {
-                // Note: this method is invoked on the main thread.
-                    call, result ->
-                if (call.method == "activateBluetooth") {
-                    result.success(bluetoothManager?.activateBluetoothSco())
-                } else {
-                    Log.i(logTag, "Method not implemented")
-                    result.notImplemented()
-                }
-            }
-        } catch (e: UninitializedPropertyAccessException){
-            Log.e(logTag, "Bluetooth not initialized..")
         }
         /*=============================== PLATFORM CHANNEL API ========================*/
         platformChannel.setMethodCallHandler {
@@ -440,13 +428,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener {
             makingNote = new
         }
         noteState.makingNote.observeForever(makingNote_Observer)
-        val bluetooth_Observer = Observer<String?> { new ->
-            run {
-                Log.i(logTag, "BluetoothState Change: ${new}")
-                bluetoothChannel?.invokeMethod("status", new)
-            }
-        }
-        bluetoothStateObject.bluetoothStatus.observeForever(bluetooth_Observer)
+        
     }
 
     /* Once the note object has been constructed with audio file path, it can be added to the notes stream (UI or Background Object) */
