@@ -2,12 +2,13 @@
 import 'package:elementa/app/services/notification_service.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
-import 'package:get/get_state_manager/get_state_manager.dart';
 
 class BluetoothService extends GetxService { 
   static const bluetoothChannel = const MethodChannel('elementa.api/bluetooth');
   NotificationService notificationService = Get.find();
   bool deviceSupported = true;
+  bool isAdapterReady = false;
+  bool isHeadsetReady = false;
    /*================================================= METHOD HANDLERS FOR API ========================================================== */
   void init() async {
      bluetoothChannel.setMethodCallHandler(bluetoothMethodCallHandler);
@@ -31,7 +32,7 @@ class BluetoothService extends GetxService {
       print("Native returned: $result");
       switch(result){
         case "UNSUPPORTED":
-        notificationService.notifyClientError("Your OS does not support BT Recording");
+        notificationService.notifyClientError("BT Adapter turned off");
         deviceSupported = false;
         return null;
         case "CONNECTED":
@@ -41,7 +42,7 @@ class BluetoothService extends GetxService {
         notificationService.notifyClient("Connecting to BT Headset..");
         return null;
         case "DISCONNECTED":
-        notificationService.notifyClientNegative("BT Headset not connected");
+        notificationService.notifyClientNegative("BT Headset not/dis-connected");
         return false;
         default:
         return false;
