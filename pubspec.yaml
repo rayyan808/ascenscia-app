@@ -42,6 +42,7 @@ dependencies:
   firebase_core: ^1.7.0
   lottie: ^1.1.0
   qr_code_scanner: ^0.5.2
+  flutter_settings_screens: ^0.3.2-null-safety
   flutter:
     sdk: flutter
  

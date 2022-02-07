@@ -2,6 +2,7 @@ import 'package:elementa/app/data/models/settings_model.dart';
 import 'package:elementa/app/routes/app_pages.dart';
 import 'package:elementa/app/services/settings_service.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter_settings_screens/flutter_settings_screens.dart';
 import 'package:get/get.dart';
 
 class SplashController extends GetxController {
@@ -10,6 +11,7 @@ class SplashController extends GetxController {
   void onInit() async {
     //Find the same service instant
     SettingsService settingsService = Get.find();
+    await Settings.init();
     gif = Image.asset('assets/images/splashpretty.gif');
     //@TODO: Load All ELN Assets here so there isn't lag post-splash
     await Future.delayed(Duration(seconds: 8));
