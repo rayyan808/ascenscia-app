@@ -23,19 +23,14 @@ class ExpiermentApi extends GetxService {
 
   /* Serves as an API Switch Router for Experiment Collections requests from Home Controller */
   Future<ExperimentCollection> getAll() async {
-      print("[EXPERIMENT API] Getting API");
     String api = await settingsService.getAPI();
-     print("[EXPERIMENT API] Current api: $api");
      try { 
     switch (api) {
       case "ElabJournal":
-        print("[EXPERIMENT API] Selecting $api");
         return getExperimentsElabJournal();
       case "Google":
-       print("[EXPERIMENT API] Selecting $api");
         return await getExperimentsGoogleDrive();
       case "RSpace":
-        print("[EXPERIMENT API] Selecting $api");
         return getExperimentsRSpace(); //@TODO: SAVE RSPACE NOTES INTO FIELDS.RESULTS
       default:
         print("[EXPERIMENT API] [ERROR] No matching API was found.");
@@ -54,7 +49,6 @@ class ExpiermentApi extends GetxService {
     print("[Experiment API] Routing discovery call through ElabJournal Network Service [${AppApiUrl.experiments}]..");
     var response =
         await networkService.get(sprintf(AppApiUrl.experiments,[]));
-    print("[Experiment API] Recieved response: $response");
     return ExperimentCollection.fromJson(response.data);
   }
 
