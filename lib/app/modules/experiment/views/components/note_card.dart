@@ -26,8 +26,6 @@ class _NoteCardWithState extends State<NoteCard> {
       return InkWell(
       onLongPress: (){
         controller.multiSelectedNote(widget.note);
-        print('long pressed!');
-        print("${widget.note.isMultiSelected}");
       },
       onTap: () {
         print(controller.selectingState);

@@ -21,14 +21,12 @@ class ExperimentModel {
     projectID = json['projectID'];
     experimentID = json['experimentID'];
     name = json['name'];
-    printDetails();
   }
   ExperimentModel.fromRSpaceJson(Map<String, dynamic> json){
     studyID = json['id'];
     name = json['name'];
     projectID = -1;
     experimentID = studyID;
-    printDetails();
   }
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();

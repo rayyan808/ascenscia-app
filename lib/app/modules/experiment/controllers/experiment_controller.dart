@@ -181,28 +181,20 @@ class ExperimentController extends GetxController {
   /* State Management Front-End Updater ANDROID ONLY
   Recieves the current state model from the back-end and updates the UI state accordingly. */
   void updateState(state) {
-    //@TODO: Should update the step position, should update the notes via notesService, should update the didModifyExperiment variable, should call update at the end.
     var decode = jsonDecode(state);
     didModifyExperiment = decode['didModifyExperiment'];
     selectedStep = decode['selectedStep'];
 
     // Also update the state for saving
     androidState.selectedStep = selectedStep;
-    print(
-        "the androidState selected step is now: ${androidState.selectedStep}");
     update();
-    print(
-        "FLUTTER UPDATED VALUES. SELECTED STEP $selectedStep DIDMODIFYEXPERIMENT $didModifyExperiment");
     var len = decode['pendingNoteCount'] as int;
     List<dynamic> pendingNotes = decode['pendingNotes'];
     print("NOTES FOUND: $len PENDINGNOTES: $pendingNotes");
     for (var i = 0; i < len; i++) {
-      print("ADDING PENDING NOTE...");
+      print("ADDING PENDING NOTE $i/$len...");
       var x = decode['pendingNotes'][i];
-      print('$x');
       NoteModel newNote = NoteModel.fromNativeJson(x);
-      print("ADDING NEW NOTE :- \n");
-      print("$newNote");
       notesService.addNote(newNote);
       update();
     }
@@ -251,7 +243,6 @@ class ExperimentController extends GetxController {
           //If user has an android device, the values are passed from the backend state object
           bool? isStepVal = methodCall.arguments["isStepNote"];
           if (isStepVal != null && isStepVal == true) {
-            print("Android passed step note value as $isStepVal");
             currentNote.isStepNote = isStepVal;
             currentNote.stepNumber = methodCall.arguments["stepNumber"];
           }
@@ -284,11 +275,9 @@ class ExperimentController extends GetxController {
               'all notes were transcribed, checked through update transcript method');
           transcriptionState = LoadingState.done;
         }
-        print(y.toJson());
         update();
         break;
       case "updateState":
-        print("FLUTTER RECIEVED JSON: ${methodCall.arguments}");
         updateState(methodCall.arguments);
         break;
       case "startProtocol":
@@ -298,8 +287,6 @@ class ExperimentController extends GetxController {
         io.Platform.isAndroid
             ? androidState.didModifyExperiment = true
             : didModifyExperiment = true;
-        print(
-            "[Experiment Controller] Flutter got audiofile: ${currentNote.audioFile}");
         break;
       case "finishNote":
         return addNote();
@@ -344,7 +331,7 @@ class ExperimentController extends GetxController {
         androidState = StateModel(
             didModifyExperiment: false, protocols: procs, selectedStep: -1, samples: samples);
         var json = androidState.toJson();
-        print("[Android] Loading State Model... ${json}");
+        print("[Android] Loading State Model..");
         activityChannel.invokeMethod("loadState", jsonEncode(json));
       } else {
         print("[iOS] Loading Protocol Models..");
@@ -360,7 +347,6 @@ class ExperimentController extends GetxController {
 
   Future<String> getLanguage() async {
     String language = homeController.language;
-    print(language);
     if (language == "English") {
       return "en-US";
     } else if (language == "German") {
@@ -391,7 +377,6 @@ class ExperimentController extends GetxController {
         return false;
       }
     }
-    print('all notes already transcribed!');
     return true;
   }
 
@@ -411,7 +396,6 @@ class ExperimentController extends GetxController {
           if (jobDone == true) Get.dialog(ConfirmEln());
           break;
         case "Google":
-          print("Sending ${experimentModel.name} 's saved notes to Google Drive..");
           bool jobDone =
               await notesService.sendToServerGoogleDrive(experimentModel.name);
           if (jobDone == true) Get.dialog(ConfirmEln());
@@ -437,7 +421,6 @@ class ExperimentController extends GetxController {
     if (androidState.didModifyExperiment || didModifyExperiment) {
       var result = await Get.dialog(
           ConfirmGoBack()); //Confirm Return value syntax of getm.dialog
-      print("value of result: " + result.toString());
       if (result == true) {
         
         await saveExperiment();
@@ -465,7 +448,6 @@ class ExperimentController extends GetxController {
       audioPath = audioPath.substring(1);
     }
     var lanCode = await getLanguage();
-    print(lanCode);
     // Set the language through the activity channel to both iOS as android
     activityChannel.invokeMethod("setLanguage", lanCode);
     var result = await activityChannel.invokeMethod("transcribeNote", audioPath);
@@ -473,7 +455,6 @@ class ExperimentController extends GetxController {
       untranscribedNotesCount--;
       var x = result["description"] as String;
       var path = result["audioFile"] as String;
-      print("Updating transcript of $path with $x");
       noteModel.description = x;
       noteModel.transcriptState = NoteModelTranscriptState.done;
       notesService.sendToElementa(noteModel.audioFile, noteModel.description);
@@ -557,8 +538,6 @@ class ExperimentController extends GetxController {
       }
       selectedStep = slotValue - 1;
       userStatsService.addProtocolStepCount();
-      print("Selected step: " + selectedStep.toString());
-      print("Slot value: " + slotValue.toString());
       update();
       return protocols[selectedStep].description.toString();
     }
@@ -674,10 +653,7 @@ class ExperimentController extends GetxController {
     var conf5 = jsonConf['NBest'][4]['Confidence'];
     print("this is the conf ${jsonConf['NBest']}");
     var conf = roundDouble(((conf1 + conf2 + conf3 + conf4 + conf5) / 5), 3);
-    print(conf);
-    print(conf.runtimeType);
     confidence = conf;
-    print(confidence);
     print("in the note confidence,the value of confidence is" +
         confidence.toString());
     update();
@@ -768,8 +744,6 @@ class ExperimentController extends GetxController {
 
   int? extractJumpValue(argument) {
     final body = json.decode(argument);
-    print("the value is: " +
-        body['entities'][0]['resolution']['value'].toString());
     var stepNrString = body['entities'][0]['resolution']['value'].toString();
     var stepNr = int.parse(stepNrString);
 

@@ -26,7 +26,6 @@ class ProtocolApi extends GetxService {
   Future<List<ProtocolModel>> getAll(ExperimentModel experimentModel) async {
    SettingsService settingsService = Get.find<SettingsService>();
    var api = await settingsService.getAPI();
-    print("[PROTOCOL API] Switch Router operating on $api");
     try { 
     switch (api) {
       case "ElabJournal":
@@ -104,10 +103,8 @@ class ProtocolApi extends GetxService {
   //Only documents with a 'method' field are loaded as protocols
    Future<List<ProtocolModel>> getProtocolsRSpace(experimentID) async {
     NetworkService networkService = Get.find<NetworkService>();
-    print("[PROTOCOL API] Getting all RSpace protocols/methods/contents for experiment");
     List<ProtocolModel> protocols = [];
     var x = await networkService.get(sprintf(RSpaceApi.protocols, [experimentID]));
-    print("[PROTOCOL API] Found Protocol in RSpace, mapping each field as Protocol Description.");
     print(x.data['fields'][2]['content'].toString().split("||"));
     // Go to "method" section in protocol, split steps by delimiter and put in to protocol steps for Elementa
 
