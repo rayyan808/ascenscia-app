@@ -2,8 +2,9 @@
 import 'package:elementa/app/services/notification_service.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
-
+//@deprecated 
 class BluetoothService extends GetxService { 
+  /*
   static const bluetoothChannel = const MethodChannel('elementa.api/bluetooth');
   NotificationService notificationService = Get.find();
   bool deviceSupported = true;
@@ -34,13 +35,13 @@ class BluetoothService extends GetxService {
         case "UNSUPPORTED":
         notificationService.notifyClientError("BT Adapter turned off");
         deviceSupported = false;
-        return null;
+        return null; //Disable Toggle 
         case "CONNECTED":
         notificationService.notifyClientSuccess("BT Headset connected!");
         return true;
         case "CONNECTING":
         notificationService.notifyClient("Connecting to BT Headset..");
-        return null;
+        return null; //Disable Toggle
         case "DISCONNECTED":
         notificationService.notifyClientNegative("BT Headset not/dis-connected");
         return false;
@@ -73,5 +74,5 @@ class BluetoothService extends GetxService {
       notificationService.notifyClientNegative("No suitable BT Device found. Re-connect.");
       break;
     }
-  }
+  }*/
 }
