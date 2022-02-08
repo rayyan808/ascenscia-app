@@ -1,23 +1,30 @@
-import 'dart:convert';
-import 'dart:io' as io;
+
+import 'dart:io';
+
 import 'package:elementa/app/app_config.dart';
 import 'package:elementa/app/app_enum.dart';
 import 'package:elementa/app/data/api/expierment_api.dart';
 import 'package:elementa/app/data/models/auth_model.dart';
 import 'package:elementa/app/data/models/experiment_collection.dart';
 import 'package:elementa/app/data/models/experiment_model.dart';
-import 'package:elementa/app/data/models/user_stats_model.dart';
 import 'package:elementa/app/modules/experiment/controllers/experiment_controller.dart';
 import 'package:elementa/app/routes/app_pages.dart';
 import 'package:elementa/app/services/bluetooth_service.dart';
+import 'package:elementa/app/services/notification_service.dart';
 import 'package:elementa/app/services/platform_service.dart';
 import 'package:elementa/app/services/settings_service.dart';
-import 'package:elementa/app/services/user_stats_service.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_settings_screens/flutter_settings_screens.dart';
 import 'package:get/get.dart';
-import 'package:googleapis/versionhistory/v1.dart';
 
 class HomeController extends GetxController {
+   static const bluetoothChannel = const MethodChannel('elementa.api/bluetooth');
+  NotificationService notificationService = Get.find();
+  bool deviceSupported = true;
+  bool isAdapterReady = false;
+  bool isHeadsetReady = false;
+  bool bluetoothAvailable = false;
   SettingsService settingsService = Get.find();
   BluetoothService bluetoothService = Get.find();
   PlatformService platformService = Get.find();
@@ -27,21 +34,87 @@ class HomeController extends GetxController {
   int selectedIndex = 0;
   int languageIndex = 0;
   LoadingState loadingState = LoadingState.waiting;
-
+  bool bluetoothToggleStatus = false;
+  //Future<bool?> bluetoothToggleStatus() => bluetoothService.attemptSwitch();
   AuthModel currrentUser() => settingsService.currentUser;
   String filter = "";
   String language = "English";
-
-
+  bool bluetoothManagerBooted = false;
+/*This function handles the Callback between Native Code and Dart  */
+  Future<dynamic> bluetoothMethodCallHandler(MethodCall methodCall) async {
+    switch (methodCall.method) {
+      case "status":
+        handleStatusChange(methodCall.arguments);
+        break;
+      case "setToggleValue":
+        bluetoothToggleStatus = methodCall.arguments;
+        print("BT Toggle value: $bluetoothToggleStatus");
+        setBluetoothToggle(bluetoothToggleStatus);
+        update();
+        break;
+      case "bluetoothEnabled":
+        bluetoothAvailable = methodCall.arguments;
+        print("BT Available: $bluetoothAvailable");
+        break;
+      default:
+        print("Recieved undefined Method Call at Bluetooth Service.");
+        break;
+    }
+    update();
+  }
+  void handleStatusChange(String value){
+    switch(value) {
+      case "CONNECTED":
+      notificationService.notifyClientSuccess("BT connected!");
+      setBluetoothToggle(true);
+      bluetoothAvailable = true;
+      break;
+      case "DISCONNECTED":
+      notificationService.notifyClientNegative("Please Pair your BT device first!");
+      setBluetoothToggle(false); 
+      break;
+      case "CONNECTING":
+      notificationService.notifyClient("BT Connecting..");
+      bluetoothAvailable = false; //Don't let user interact during connection
+      break;
+      case "ERROR":
+      notificationService.notifyClientError("BT ERROR");
+      setBluetoothToggle(false);
+      bluetoothAvailable = false;
+      break;
+      case "UNSUPPORTED":
+      notificationService.notifyClientError("Your OS does not support BT Recording");
+      bluetoothAvailable = false;
+      setBluetoothToggle(false);
+      break;
+      case "UNDISCOVERED":
+      notificationService.notifyClientNegative("No suitable BT Device found. Re-connect.");
+      break;
+    }
+    update();
+  }
+  /* Sets the Bluetooth Toggle boolean value according to native response
+  Disables the Toggle Switch if the device does not support Bluetooth Recording */
+  Future<bool> attemptSwitch() async {
+    try {
+      final String result = await bluetoothChannel.invokeMethod('activateBluetooth'); 
+      print("Native returned: $result");
+      handleStatusChange(result);
+    } on PlatformException catch (e) {
+      print(e.message);
+      return false;
+    }
+    return bluetoothToggleStatus;
+  }
   @override
-  void onReady() {
+  void onReady() async {
     super.onReady();
+    bluetoothChannel.setMethodCallHandler(bluetoothMethodCallHandler);
+    if(Platform.isAndroid && !bluetoothManagerBooted) { bluetoothAvailable = await platformService.startBluetoothManager(); bluetoothManagerBooted = true; }
     AppConfig.researchField = settingsService.getResearchField();
     getSettings();
     getExperiments();
-    bluetoothService.init();
   }
-
   void getSettings() async{
     var lan = await settingsService.getLanguage();
     print('the language in the home controller was loaded as $lan');
@@ -68,7 +141,6 @@ class HomeController extends GetxController {
     this.selectedIndex = index;
     update();
   }
-
 
   void setSilenceWindow(double val) {
     print("[Flutter] Silence Slider $val");
@@ -139,6 +211,13 @@ class HomeController extends GetxController {
     print("Clicked on ${experimentModel.name}, deleting Experiment Controller.");
     Get.delete<ExperimentController>().whenComplete(() => Get.toNamed(Routes.EXPERIMENT, arguments: experimentModel));
     
+  }
+  setBluetoothToggle(bool val) async {
+    bluetoothToggleStatus = val;
+    await Settings.setValue<bool>('key-bt-connect', val);
+
+    print("Set value: $val New Settimng Key Val ${Settings.getValue('key-bt-connect', !val)}");
+    update();
   }
 
   logOut() async {
