@@ -65,7 +65,6 @@ class VoiceService : VoiceInteractionService(), Player.Listener {
     private var sourceLanguageConfig : SourceLanguageConfig? = null
     /*=============== ELEMENTA =======================*/
     private var noteManager : NoteManager? = null
-    private var bluetoothManager : BluetoothManager? = null
     private var makingNote = false
     private var errorMessages = setOf<String>("Sorry I didn't get that", "You can't make a step note until you start the protocol.", "I can't recognize this number.", "I can't find a step with this number", "This experiment doesn't have a protocol", "There are no steps before this one.", "There are no steps after this one.",
         "Sorry I didn't get that")
@@ -160,9 +159,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener {
         Log.i(logTag,"Copying Wakeword Table to Cache Dir..")
         wakewordModel = KeywordRecognitionModel.fromFile(copyAssetToCacheAndGetFilePath("keyword.table")!!.path)
         speechConfig!!.enableAudioLogging()
-        Log.i(logTag, "Creating and Instantiating Bluetooth Manager..")
-        bluetoothManager = BluetoothManager.instance
-        bluetoothManager!!.onCreate(baseContext)
+
         noteManager = NoteManager.INSTANCE
         Log.i(logTag, "Creating and Instantiating Note Manager...")
         if(microphoneStream != null) {
