@@ -25,6 +25,7 @@ class MainActivity: FlutterActivity() {
     private val logTag = javaClass.simpleName
     private val connectionManager : ConnectionManager = ConnectionManager(this.context);
     private val permissionManager : PermissionManager = PermissionManager(this.context, this);
+    private var bluetoothManager : BluetoothManager = BluetoothManager()
     /*====================== MAIN ACTIVITY =========================*/
 
 
@@ -148,7 +149,7 @@ class MainActivity: FlutterActivity() {
         Log.i(logTag, "[MAIN ACTIVITY] onCreate() called")
         startObservers()
         noteState.makingNote.postValue(false)
-
+        Log.i(logTag, "Creating and Instantiating Bluetooth Manager..")
     }
     private fun startObservers(){
         mainChannel.setMethodCallHandler {
@@ -158,7 +159,10 @@ class MainActivity: FlutterActivity() {
                 permissionManager.checkBluetoothPermissions() //Check Bluetooth Perms before launching service
                 startService()
                 bindService()
-            } else if(call.method == "checkAllPermissions") {
+            } else if(call.method == "startBluetoothManager"){
+                result.success(bluetoothManager.configureAdapter(applicationContext));
+            }
+            else if(call.method == "checkAllPermissions") {
                 val res = permissionManager.checkAllPermissions()
                 notifyPermissionCheck(res)
                 result.success(res)
