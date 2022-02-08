@@ -57,6 +57,9 @@ class PlatformService extends GetxService {
     final bool result = await platformChannel.invokeMethod("isInternetAvailable");
     return result;
   }
+  Future<bool> startBluetoothManager() async {
+    return await mainChannel.invokeMethod("startBluetoothManager");
+  }
    Future<bool> isActivityInternetAvailable() async {
     print("Checking internet..");
     if(Platform.isIOS == true) { return isInternetAvailable(); } //iOS doesn't need isolated activity channels
