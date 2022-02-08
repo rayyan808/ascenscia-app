@@ -23,7 +23,6 @@ class SettingsTab extends StatefulWidget {
 
 class _SettingsTabWithState extends State<SettingsTab> {
   SettingsService settingsService = Get.find();
-  BluetoothService bluetoothService = Get.find();
   NotificationService notificationService = Get.find();
   HomeController controller = Get.find();
 
@@ -33,14 +32,6 @@ class _SettingsTabWithState extends State<SettingsTab> {
   var _nightMode = false;
   var _lowPassSlider = 5.0;
   var _silenceWindowSlider = 1.0;
-
-
-
-
-
-
-
-
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -73,138 +64,6 @@ class _SettingsTabWithState extends State<SettingsTab> {
           ],
         ),
       )
-
-      // child: Column(
-      //   children: [
-      //     Expanded(
-      //         child: Container(
-      //       child: Column(
-      //         children: [
-      //           SizedBox(
-      //             height: 50,
-      //           ),
-      //           SizedBox(
-      //             height: 30,
-      //           ),
-      //             Container(
-      //                 child : io.Platform.isIOS ?
-      //                     Column(
-      //                       children: [
-      //                         Slider(
-      //                           value: _silenceWindowSlider,
-      //                           max: 100,
-      //                           divisions: 20,
-      //                           label: "SW ${(_silenceWindowSlider / 10.round())
-      //                               .toString()}",
-      //                           onChanged: (double value) {
-      //                             setState(() {
-      //                               controller.setSilenceWindow(value);
-      //                               _silenceWindowSlider = value;
-      //                             });
-      //                           },
-      //                         ),
-      //                         SizedBox(
-      //                           height: 20,
-      //                         ),
-      //                         Slider(
-      //                           value: _lowPassSlider,
-      //                           max: 100,
-      //                           divisions: 20,
-      //                           label: "LP ${_lowPassSlider.round() * (0.01)}",
-      //                           onChanged: (double value) {
-      //                             setState(() {
-      //                               controller.setLowPass(value);
-      //                               _lowPassSlider = value;
-      //                             });
-      //                           },
-      //                         )
-      //                       ]
-      //                     ) :
-      //                 SizedBox(
-      //                   height: 10,
-      //                 ),
-      //             ),
-      //           SwitchListTile(
-      //             value: _isSelected,
-      //             onChanged: _isDisabled
-      //                 ? null
-      //                 : (bool newValue) async {
-      //                     var result = await bluetoothService.attemptSwitch();
-      //                     if (result == null) {
-      //                       setState(() {
-      //                         _isDisabled = true;
-      //                       });
-      //                     } else {
-      //                       setState(() {
-      //                         _isSelected = result;
-      //                       });
-      //                     }
-      //                     //@TODO: Settings Tab will need a controller, too much back-end logic for a Stateful Widget
-      //                   },
-      //             title: _isDisabled
-      //                 ? Text('Unsupported device')
-      //                 : Text('Use Bluetooth Microphone'),
-      //             secondary: const Icon(Icons.bluetooth_audio_outlined),
-      //           ),
-      //           // SwitchListTile(
-      //           //   value: _nightMode,
-      //           //   onChanged: (bool newValue) {
-      //           //     setState(() {
-      //           //       _nightMode = newValue;
-      //           //     });
-      //           //   },
-      //           //   title: Text('Night mode'),
-      //           //   secondary: const Icon(Icons.nightlight_round_outlined),
-      //           // ),
-      //           Container(
-      //             padding: EdgeInsets.fromLTRB(20, 0, 20, 0),
-      //            child :
-      //             Row(
-      //               //mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      //               children: [
-      //                 Icon(Icons.language, color: Colors.grey,),
-      //                 SizedBox(
-      //                   width: 30,
-      //                 ),
-      //                 DropdownButton<String>(
-      //                   value: controller.language,
-      //                   style: TextStyle(color: Colors.black),
-      //                   items: <String>[
-      //                     'English',
-      //                     'French',
-      //                     'German',
-      //                     'Japanese'
-      //                   ].map<DropdownMenuItem<String>>((String value) {
-      //                     return DropdownMenuItem<String>(
-      //                       value: value,
-      //                       child: Text(value),
-      //                     );
-      //                   }).toList(),
-      //                   hint: Text(
-      //                     "Please choose a language",
-      //                     style: TextStyle(
-      //                         color: Colors.black,
-      //                         fontSize: 16,
-      //                         fontWeight: FontWeight.w600),
-      //                   ),
-      //                   onChanged: (String? value) {
-      //                     setState(() {
-      //                       controller.language = value!;
-      //                       settingsService.setLanguage(value.toString());
-      //                     });
-      //                   },
-      //                 ),
-      //               ],
-      //             ),
-      //           ),
-      //         ],
-      //       ),
-      //     )),
-      //     SizedBox(
-      //       height: 20,
-      //     )
-      //   ],
-      // ),
     );
 
   Widget buildLogout() =>  SimpleSettingsTile(
@@ -215,14 +74,18 @@ class _SettingsTabWithState extends State<SettingsTab> {
 
   Widget buildBluetoothConnect() =>  SwitchSettingsTile(
     title: 'BT Headset connect',
-    subtitle: bluetoothService.deviceSupported ? 'Use BT Microphone' : 'BT turned off',
+    subtitle: controller.bluetoothAvailable ? 'Use BT Microphone' : 'BT turned off',
     leading:  Icon(Icons.bluetooth, color: Colors.grey,),
+    enabled: controller.bluetoothAvailable,
+    defaultValue: false,
     enabledLabel: 'Enabled',
     disabledLabel: 'Disabled',
     settingKey: 'key-bt-connect',
-    onChange: (value) {
-      value ? bluetoothService.attemptSwitch() : debugPrint('Bluetooth connect: $value');
-
+    onChange: (value) async {
+      value = await controller.attemptSwitch();
+        setState(() {
+          Settings.setValue('key-bt-connect', value);
+      });
     },);
 
   Widget buildVADSensitivity() => DropDownSettingsTile<int>(
