@@ -41,8 +41,12 @@ import org.json.JSONTokener
 class VoiceService : VoiceInteractionService(), Player.Listener {
     inner class MyBinder : Binder() {
         // Return this instance of Voice Service so MainActivity can call public methods
-        val service: VoiceService
-            get() = this@VoiceService
+       /* val service: VoiceService
+            get() = this@VoiceService*/
+        //Single example of double check
+        val service:VoiceService by lazy (mode = LazyThreadSafetyMode.SYNCHRONIZED){
+            VoiceService()
+        }
     }
     private var currentNote: NoteObject = NoteObject()
     private var experimentObject: ExperimentObject = ExperimentObject()
