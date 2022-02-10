@@ -32,7 +32,7 @@ class HomeController extends GetxController {
   ExperimentCollection finalExperimentCollection = ExperimentCollection.fromExperimentList([]);
   late ExperimentCollection filteredCollection;
   int selectedIndex = 0;
-  int languageIndex = 0;
+  int languageIndex = 2;
   LoadingState loadingState = LoadingState.waiting;
   bool bluetoothToggleStatus = false;
   //Future<bool?> bluetoothToggleStatus() => bluetoothService.attemptSwitch();
@@ -121,20 +121,46 @@ class HomeController extends GetxController {
     if(lan == "English"){
       print('it was english!');
       language = "English";
+      languageIndex = 2;
     }
     else if(lan == "French"){
       print('it was french!');
       language = "French";
+      languageIndex = 3;
     }
     else if(lan == "German"){
       print('it was german!');
       language = "German";
+      languageIndex = 4;
     }
     else{
     print('it was japanese!');
     language = "Japanese";
+    languageIndex = 5;
     }
   }
+
+  void setLanguage(int index){
+    print("[Flutter] Setting language $index");
+    switch(index){
+      case 2:
+        print('English');
+        settingsService.setLanguage('English');
+        break;
+      case 3:
+        print('French');
+        settingsService.setLanguage('French');
+        break;
+      case 4:
+        print('German');
+        settingsService.setLanguage('German');
+        break;
+      case 5:
+        print('Japanese');
+        settingsService.setLanguage('Japanese');
+        break;
+      }
+    }
 
   void setSelectedIndex(int index) {
     print("[HOME CONTROLLER] Selected index: $index");
