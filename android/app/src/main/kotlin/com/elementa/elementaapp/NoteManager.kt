@@ -43,7 +43,7 @@ class NoteManager {
         Log.i(logTag, "[NOTE MANAGER] Created with buffer size $bufferSizeInByte")
         requestStopNote.observeForever { newValue ->
             if(newValue == true && isRecord){
-                stop()
+                finishNote(true)
                 requestStopNote.value = false
             }
         }
@@ -140,6 +140,7 @@ class NoteManager {
     fun finishNote(override: Boolean){
         Log.i(this.javaClass.canonicalName, "Finishing Note [override: $override]")
         noteState.recorded.postValue(true)
+        counter = 0
         counter = 0
         stop()
     }
