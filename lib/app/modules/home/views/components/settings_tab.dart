@@ -72,7 +72,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
   leading:  Icon(Icons.logout, color: Colors.grey,),
   onTap: () => print("yeh"),);
 
-  Widget buildBluetoothConnect() =>  SwitchSettingsTile(
+  Widget buildBluetoothConnect() => controller.bluetoothToggleStatus == false ? SwitchSettingsTile(
     title: 'BT Headset connect',
     subtitle: controller.bluetoothAvailable ? 'Use BT Microphone' : 'BT turned off',
     leading:  Icon(Icons.bluetooth, color: Colors.grey,),
@@ -85,6 +85,21 @@ class _SettingsTabWithState extends State<SettingsTab> {
       value = await controller.attemptSwitch();
         setState(() {
           Settings.setValue('key-bt-connect', value);
+      });
+    },) :
+  SwitchSettingsTile(
+    title: 'BT Headset connect',
+    subtitle: controller.bluetoothAvailable ? 'Use BT Microphone' : 'BT turned off',
+    leading:  Icon(Icons.bluetooth, color: Colors.grey,),
+    enabled: controller.bluetoothAvailable,
+    defaultValue: true,
+    enabledLabel: 'Enabled',
+    disabledLabel: 'Disabled',
+    settingKey: 'key-bt-connect',
+    onChange: (value) async {
+      value = await controller.attemptSwitch();
+      setState(() {
+        Settings.setValue('key-bt-connect', value);
       });
     },);
 
