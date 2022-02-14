@@ -80,10 +80,6 @@ class ExperimentController extends GetxController {
       androidState = StateModel(
           selectedStep: -1, didModifyExperiment: false, protocols: [], samples: []);
     }
-    
-    if (io.Platform.isIOS) {
-      //activityChannel.invokeMethod("startVAD"); //Old Custom VAD Script
-    }
     experimentModel = Get.arguments as ExperimentModel;
     print("Experiment Model Ready: ${experimentModel.name}");
     await getSamples();
