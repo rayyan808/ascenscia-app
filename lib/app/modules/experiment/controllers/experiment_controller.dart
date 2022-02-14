@@ -413,25 +413,30 @@ class ExperimentController extends GetxController {
   Future<void> willExitExperiment() async {
     loadingState = LoadingState.waiting;
     update();
+    
+    if (androidState.didModifyExperiment || didModifyExperiment) {
+      var result = await Get.dialog(
+          ConfirmGoBack()); //Confirm Return value syntax of getm.dialog
+      if (result == true) { //Save & Exit
+        await saveExperiment();
+        stopVoiceAssisant();
+        Get.back();
+      } else if (result == false) { //Exit
+        stopVoiceAssisant();
+        Get.back();
+      }
+    } else { //Exit
+      stopVoiceAssisant();
+      Get.back();
+    }
+  }
+  //@TODO: Add native callback confirmation on resource release
+  void stopVoiceAssisant() async {
     activityChannel.invokeMethod("stopVoiceAssistant", null);
     io.Platform.isAndroid
         ? activityChannel.invokeMethod("releaseAzure", null)
         : activityChannel.invokeMethod("releaseResources", null);
-
-    if (androidState.didModifyExperiment || didModifyExperiment) {
-      var result = await Get.dialog(
-          ConfirmGoBack()); //Confirm Return value syntax of getm.dialog
-      if (result == true) {
-        
-        await saveExperiment();
-
-        Get.back();
-      } else if (result == false) {
-        Get.back();
-      }
-    } else {
-      Get.back();
-    }
+    
   }
 
   Future<void> getNoteTranscript(NoteModel noteModel) async {

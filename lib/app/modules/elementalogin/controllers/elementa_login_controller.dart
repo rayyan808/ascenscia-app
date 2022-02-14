@@ -19,16 +19,10 @@ class ElementaLoginController extends GetxController {
   @override
   void onInit() async {
     await platformService.checkAllPermissions();
-    SettingsModel currentSettings = settingsService.loadSettings();
-    if (currentSettings.elementaUsername != "empty" && currentSettings.elementaPassword != "empty"){
-      username = currentSettings.elementaUsername;
-      password = currentSettings.elementaPassword;
-    }
-
+    username = settingsService.getElementaUsername();
+    password = settingsService.getElementaPassword();
     super.onInit();
   }
-
-
 
   flip() {
     checkBox = !checkBox;
@@ -48,8 +42,8 @@ class ElementaLoginController extends GetxController {
           } else {
             // SAVE USERNAME IF CHECKBOX IS TRUE
             if (checkBox) {
-              settingsService.currentSettings.elementaUsername = username;
-              settingsService.currentSettings.elementaPassword = password;
+              settingsService.setElementaPassword(password); //@TODO: Horrible idea, use hashing or remove
+              settingsService.setElementaUsername(username);
               settingsService.saveSettings();
               print("Checkbox was checked, saving settings");
               spinnerStop = true;
