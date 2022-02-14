@@ -1,6 +1,7 @@
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:elementa/app/app_enum.dart';
 import 'package:elementa/app/modules/eln/controllers/eln_controller.dart';
+import 'package:elementa/app/services/settings_service.dart';
 import 'package:elementa/app/ui_constants.dart';
 import 'package:elementa/app/widgets/cached_network_image.dart';
 import 'package:flutter/material.dart';
@@ -17,6 +18,7 @@ class Carousel extends StatefulWidget {
 
 class _CarouselWithIndicatorState extends State<Carousel> {
   ElnController controller = Get.find<ElnController>();
+  SettingsService settingsService = Get.find();
   int activeIndex = 0;
 
   @override
@@ -25,7 +27,7 @@ class _CarouselWithIndicatorState extends State<Carousel> {
       child: Container(
         // padding: EdgeInsets.fromLTRB(40, 0, 40, 0),
           width: double.infinity,
-          child: !controller.signedIn ? CarouselSlider.builder(
+          child: settingsService.getAPI() == "empty" ? CarouselSlider.builder(
             options: CarouselOptions(
                 height: 400,
                 enlargeCenterPage: true,
@@ -50,19 +52,12 @@ class _CarouselWithIndicatorState extends State<Carousel> {
                 height: 400,
                 enlargeCenterPage: true,
                 enlargeStrategy: CenterPageEnlargeStrategy.height,
-                enableInfiniteScroll: false,
-                onPageChanged: (index, reason) =>
-                {(
-                    setState(() => {
-                      activeIndex = index,
-                      controller.setIndex(index)} )
-                ),
-                }),
+                enableInfiniteScroll: false,),
             itemCount: 1,
             itemBuilder: (BuildContext context, int index, int realIndex) {
-              final connectionTitle = AppConstants.elnTitles[controller.getIndexPrevAPI()];
-              final connectionDescription = AppConstants.elnDescriptions[controller.getIndexPrevAPI()];
-              final connectionImage = AppConstants.elnImages[controller.getIndexPrevAPI()];
+              final connectionTitle = AppConstants.elnTitles[UiConstants.elnTiles[settingsService.getAPI()]!];
+              final connectionDescription = AppConstants.elnDescriptions[UiConstants.elnTiles[settingsService.getAPI()]!];
+              final connectionImage = AppConstants.elnImages[UiConstants.elnTiles[settingsService.getAPI()]!];
               return buildImage(connectionTitle, connectionDescription, connectionImage, index);
             },
           )

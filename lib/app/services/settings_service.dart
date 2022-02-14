@@ -67,7 +67,7 @@ class SettingsService extends GetxService {
     return this.currentSettings.language == "English" ? box.read('language') : this.currentSettings.language;
   }
 
-  Future<String> getAPI() async {
+  String getAPI() {
     return this.currentSettings.currentAPI == "empty" ? box.read('API') : this.currentSettings.currentAPI;
   }
 
