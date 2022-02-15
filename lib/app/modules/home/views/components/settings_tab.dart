@@ -44,6 +44,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
               children: <Widget>[
                     buildLanguage(),
                 buildBluetoothConnect(),
+                buildAudioData(),
               ],
             ),
             SettingsGroup(
@@ -102,6 +103,23 @@ class _SettingsTabWithState extends State<SettingsTab> {
         Settings.setValue('key-bt-connect', value);
       });
     },);
+
+
+  Widget buildAudioData() => SwitchSettingsTile(
+    title: 'Audio data',
+    subtitle: 'Send anonymous audio data to help improving our service',
+    leading:  Icon(Icons.construction, color: Colors.grey,),
+    enabled: true,
+    defaultValue: true,
+    enabledLabel: 'Enabled',
+    disabledLabel: 'Disabled',
+    settingKey: 'key-audio-data',
+    onChange: (value) async {
+      setState(() {
+        // @TODO HOOK UP DATA GATHERING GOOGLE
+        Settings.setValue('key-audio-data', value);
+      });
+    });
 
   Widget buildVADSensitivity() => DropDownSettingsTile<int>(
     title: 'Sensitivty',
