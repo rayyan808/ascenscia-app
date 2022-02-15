@@ -256,6 +256,15 @@ GeneratedPluginRegistrant.register(with: self)
     }
     func platformHandler(call: FlutterMethodCall, result: @escaping FlutterResult) {
         switch call.method {
+        case "setNoteCutoff":
+            NOTE_CUTOFF = call.arguments as! Int;
+            break;
+        case "setGapLimit":
+            GAP_LIMIT = call.arguments as! Int;
+            break;
+        case "setVADAggressiveness":
+            VAD_AGGRESSION = call.arguments as! String;
+            break;
         case "setSilenceWindow":
             let x = call.arguments as! Double;
             //print("Setting Silence Window to: \(x)")
