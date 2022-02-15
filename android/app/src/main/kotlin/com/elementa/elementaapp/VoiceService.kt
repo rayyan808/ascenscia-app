@@ -410,6 +410,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener {
                 Log.i(logTag,"Note recorded to BUFFER..Processing Note..")
                 speakText("Processing your note")
                 noteState.recorded.postValue(false)
+                updateStopButtonUI(false)
             }
         }
         noteState.recorded.observeForever(noteRecorded_Observer)
@@ -855,7 +856,6 @@ class VoiceService : VoiceInteractionService(), Player.Listener {
             Log.i(logTag, "Audio has stopped playing, releasing resources..")
             if(this.playBleep == -1) {
                 Log.i(logTag,"Negative Beep finished.")
-                updateStopButtonUI(false)
                 this.playBleep = 0
                 Log.i(logTag, "${this.playBleep}")
                 Log.i(logTag,"[voice service] LIFECYCLE RESTARTING..")
