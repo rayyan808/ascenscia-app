@@ -247,12 +247,9 @@ class VoiceService : VoiceInteractionService(), Player.Listener {
                     wakewordActivated()
                 }
             }
-            else if (call.method == "overrideStopNote") {
-                    if(connectionManager?.isOnline() == true) {
-                        manuallyStopNote()
-                    }
-                }
-
+            else if (call.method == "stopNote") {
+                manuallyStopNote()
+            }
              else if (call.method == "stopVoiceAssistant") {
                 Log.i(logTag, "[MAIN ACTIVITY] Voice Interaction Lifecycle end invocation")
                 togglePipeline(false)
