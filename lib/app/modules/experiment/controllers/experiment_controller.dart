@@ -480,7 +480,7 @@ class ExperimentController extends GetxController {
   void onStopButtonTap() {
     stopButton = false;
     update();
-    activityChannel.invokeMethod("overrideStopNote", null);
+    activityChannel.invokeMethod("stopNote", null);
   }
 
   void onNoteTap(NoteModel note) async {
