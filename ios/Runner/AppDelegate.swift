@@ -209,7 +209,7 @@ GeneratedPluginRegistrant.register(with: self)
             print("[iOS] Setting the language to \(str)")
             speechConfig!.speechRecognitionLanguage = str;
         case "stopNote":
-            audioQueueRecorder.stopRecord()
+            audioQueueRecorder?.stopRecord()
             break;
         case "releaseResources":
             print("Release Resource function is empty..")
