@@ -215,6 +215,9 @@ GeneratedPluginRegistrant.register(with: self)
             print("Initializing Synthesizer and Intent")
             listeningForWakeword = false
             break;
+        case "stopNote":
+            audioQueueRecorder.stopRecord()
+            break;
         case "releaseResources":
             print("Releasing VAD, NoteManager & stopping Wakeword, Intent, Synthesizer..")
             noteManager = nil
