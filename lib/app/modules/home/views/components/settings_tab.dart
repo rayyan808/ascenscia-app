@@ -157,7 +157,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
           },
       selected: 2,
        onChange: (value) {
-          controller.setVADSensitivity(value);
+          //controller.setVADSensitivity(value);
           debugPrint('VAD Sensitivity : $value');
           },
         );
