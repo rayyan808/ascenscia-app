@@ -1,4 +1,5 @@
 import 'package:elementa/app/modules/elementalogin/controllers/elementa_login_controller.dart';
+import 'package:elementa/app/services/settings_service.dart';
 import 'package:elementa/app/ui_constants.dart';
 import 'package:elementa/app/utilities/hex_color.dart';
 import 'package:elementa/app/widgets/main_app_bar.dart';
@@ -14,7 +15,8 @@ class ElementaLoginView extends StatefulWidget {
 }
 
 class _ElementaLoginViewWithState extends State<ElementaLoginView> {
-  ElementaLoginController controller = Get.find();
+  final ElementaLoginController controller = Get.find<ElementaLoginController>();
+  SettingsService settingsService = Get.find();
   bool _valueCheck = false;
   bool _loadingState = false;
 
@@ -67,7 +69,7 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                         height: 20,
                       ),
                       TextFormField(
-                        initialValue: controller.username,
+                        initialValue: settingsService.getElementaUsername(),
                           textInputAction: TextInputAction.next,
                         decoration: InputDecoration(hintText: "Username"),
                         onChanged: (value) {
@@ -78,7 +80,7 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                         height: 20,
                       ),
                       TextFormField(
-                        initialValue: controller.password,
+                        initialValue: settingsService.getElementaPassword(),
                         textInputAction: TextInputAction.done,
                         obscureText: true,
                         decoration: InputDecoration(hintText: "Password"),

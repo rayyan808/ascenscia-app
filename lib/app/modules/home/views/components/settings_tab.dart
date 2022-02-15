@@ -1,6 +1,7 @@
 import 'package:elementa/app/modules/home/controllers/home_controller.dart';
 import 'package:elementa/app/services/bluetooth_service.dart';
 import 'package:elementa/app/services/notification_service.dart';
+import 'package:elementa/app/services/platform_service.dart';
 import 'package:elementa/app/services/settings_service.dart';
 import 'package:elementa/app/ui_constants.dart';
 import 'package:flutter/material.dart';
@@ -44,21 +45,17 @@ class _SettingsTabWithState extends State<SettingsTab> {
               children: <Widget>[
                     buildLanguage(),
                 buildBluetoothConnect(),
+                buildAudioData(),
               ],
             ),
-            SettingsGroup(
-              title: 'Bluetooth advanced',
-              children: <Widget>[
-                buildBluetoothAudio(),
-                buildBTProfile(),
-              ],
+            SizedBox(
+              height: 10,
             ),
             SettingsGroup(
-              title: 'Voice',
+              title: 'Categories',
               children: <Widget>[
-                buildVADSensitivity(),
-                buildVADCuttoff(),
-                buildVADReactivation(),
+                buildBTAdvanced(),
+                buildVoice(),
               ],
             ),
           ],
@@ -66,11 +63,39 @@ class _SettingsTabWithState extends State<SettingsTab> {
       )
     );
 
+
+
+  Widget buildBTAdvanced() =>  SimpleSettingsTile(
+      title: 'Bluetooth advanced',
+      subtitle: 'Mode, profile',
+      leading:  Icon(Icons.bluetooth, color: Colors.grey,),
+      child: SettingsScreen(
+        title: 'Bluetooth Advanced',
+        children: <Widget> [
+          buildBluetoothAudio(),
+          buildBTProfile(),
+        ],
+      ));
+
+  Widget buildVoice() =>  SimpleSettingsTile(
+      title: 'Voice',
+      subtitle: 'Sensitivity, Cut off, Gap',
+      leading:  Icon(Icons.keyboard_voice, color: Colors.grey,),
+      child: SettingsScreen(
+        title: 'Voice settings',
+        children: <Widget> [
+          buildVADSensitivity(),
+          buildVADCuttoff(),
+          buildVADReactivation()
+        ],
+      ));
+
   Widget buildLogout() =>  SimpleSettingsTile(
     title: 'Logout',
   subtitle: '',
   leading:  Icon(Icons.logout, color: Colors.grey,),
   onTap: () => print("yeh"),);
+
 
   Widget buildBluetoothConnect() => controller.bluetoothToggleStatus == false ? SwitchSettingsTile(
     title: 'BT Headset connect',
@@ -103,6 +128,23 @@ class _SettingsTabWithState extends State<SettingsTab> {
       });
     },);
 
+
+  Widget buildAudioData() => SwitchSettingsTile(
+    title: 'Audio data',
+    subtitle: 'Send anonymous audio data to help improving our service',
+    leading:  Icon(Icons.construction, color: Colors.grey,),
+    enabled: true,
+    defaultValue: true,
+    enabledLabel: 'Enabled',
+    disabledLabel: 'Disabled',
+    settingKey: 'key-audio-data',
+    onChange: (value) async {
+      setState(() {
+        // @TODO HOOK UP DATA GATHERING GOOGLE
+        Settings.setValue('key-audio-data', value);
+      });
+    });
+
   Widget buildVADSensitivity() => DropDownSettingsTile<int>(
     title: 'Sensitivty',
     subtitle: 'How strict the engine is in detecting speech',
@@ -115,9 +157,10 @@ class _SettingsTabWithState extends State<SettingsTab> {
           },
       selected: 2,
        onChange: (value) {
+          controller.setVADSensitivity(value);
           debugPrint('VAD Sensitivity : $value');
           },
-          );
+        );
 
   Widget buildLanguage() => DropDownSettingsTile<int>(
     title: 'Language',
@@ -169,6 +212,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
       debugPrint('VAD reactivation set to : $value');
     },
   );
+
 
 
   Widget buildBluetoothAudio() => DropDownSettingsTile<int>(

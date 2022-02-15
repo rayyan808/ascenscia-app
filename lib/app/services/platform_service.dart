@@ -49,7 +49,16 @@ class PlatformService extends GetxService {
   void setSilenceWindow(double val) {
     platformChannel.invokeMethod("setSilenceWindow", val / 10);
   }
-
+  void setVADAggressiveness(String val){
+    if(Platform.isAndroid) { mainChannel.invokeMethod("setVADAggressiveness", val);} else { platformChannel.invokeMethod("setVADAggressiveness", val); }
+    
+  }
+  void setNoteCutoff(int val){
+    if(Platform.isAndroid) { mainChannel.invokeMethod("setNoteCutoff", val);} else { platformChannel.invokeMethod("setNoteCutoff", val); }
+  }
+   void setGapLimit(int val){
+    if(Platform.isAndroid) { mainChannel.invokeMethod("setGapLimit", val);} else { platformChannel.invokeMethod("setGapLimit", val); }
+  }
   void setLowPass(double val) {
     platformChannel.invokeMethod("setLowPass", val * 0.01);
   }
