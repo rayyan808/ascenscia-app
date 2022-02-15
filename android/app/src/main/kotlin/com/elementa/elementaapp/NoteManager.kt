@@ -64,7 +64,7 @@ class NoteManager {
         val config = VadConfig.newBuilder()
             .setSampleRate(VadConfig.SampleRate.SAMPLE_RATE_16K)
             .setFrameSize(VadConfig.FrameSize.FRAME_SIZE_480)
-            .setMode(VadConfig.Mode.VERY_AGGRESSIVE)
+            .setMode(VAD_AGGRESSION_MAP[VAD_AGGRESSION])
             .setSilenceDurationMillis(500)
             .setVoiceDurationMillis(500)
             .build()
@@ -121,16 +121,22 @@ class NoteManager {
         updateWavHeader(file)
     }
     var counter = 0
+    var consecutiveSpeech = 0
     private fun detectSpeech(buffer: ShortArray) {
         vad!!.addContinuousSpeechListener(buffer, object : VadListener {
             override fun onSpeechDetected() {
                 Log.i(this.javaClass.canonicalName, "Speech detected.")
+                consecutiveSpeech++
+                if(consecutiveSpeech == GAP_LIMIT) {
+                    consecutiveSpeech = 0
+                    counter = 0
+                }
             }
 
             override fun onNoiseDetected() {
                 Log.i(this.javaClass.canonicalName, "Noise detected...")
                 counter++
-                if(counter > 40){
+                if(counter > NOTE_CUTOFF){
                     finishNote(false)
                 }
 

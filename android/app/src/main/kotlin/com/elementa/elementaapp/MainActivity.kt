@@ -162,6 +162,15 @@ class MainActivity: FlutterActivity() {
             } else if(call.method == "startBluetoothManager"){
                 result.success(bluetoothManager.configureAdapter(applicationContext));
             }
+            else if(call.method == "setNoteCutoff"){
+                NOTE_CUTOFF = call.arguments as Int
+            }
+            else if(call.method == "setGapLimit"){
+                GAP_LIMIT = call.arguments as Int
+            }
+            else if(call.method == "setVADAggressiveness"){
+                VAD_AGGRESSION = call.arguments as String
+            }
             else if(call.method == "checkAllPermissions") {
                 val res = permissionManager.checkAllPermissions()
                 notifyPermissionCheck(res)
@@ -171,7 +180,7 @@ class MainActivity: FlutterActivity() {
                 unbindService()
             } else if(call.method == "isInternetAvailable"){
                 Log.i(logTag, "[Main Activity] Internet Availability..");
-                result.success(connectionManager.isOnline());
+                result.success(connectionManager.isOnline())
             } else {
                 Log.i(logTag, "Method not implemented")
                 result.notImplemented()
