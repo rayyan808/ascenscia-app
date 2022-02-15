@@ -1,6 +1,7 @@
 import 'package:elementa/app/modules/home/controllers/home_controller.dart';
 import 'package:elementa/app/services/bluetooth_service.dart';
 import 'package:elementa/app/services/notification_service.dart';
+import 'package:elementa/app/services/platform_service.dart';
 import 'package:elementa/app/services/settings_service.dart';
 import 'package:elementa/app/ui_constants.dart';
 import 'package:flutter/material.dart';
@@ -133,9 +134,10 @@ class _SettingsTabWithState extends State<SettingsTab> {
           },
       selected: 2,
        onChange: (value) {
+          controller.setVADSensitivity(value);
           debugPrint('VAD Sensitivity : $value');
           },
-          );
+        );
 
   Widget buildLanguage() => DropDownSettingsTile<int>(
     title: 'Language',
