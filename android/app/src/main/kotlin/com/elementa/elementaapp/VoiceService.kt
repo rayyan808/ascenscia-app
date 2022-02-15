@@ -41,11 +41,11 @@ import org.json.JSONTokener
 class VoiceService : VoiceInteractionService(), Player.Listener {
     inner class MyBinder : Binder() {
         // Return this instance of Voice Service so MainActivity can call public methods
-       /* val service: VoiceService
+       /*val service: VoiceService
             get() = this@VoiceService*/
         //Single example of double check
-        val service:VoiceService by lazy (mode = LazyThreadSafetyMode.SYNCHRONIZED){
-            VoiceService()
+        val instance:VoiceService by lazy (mode = LazyThreadSafetyMode.SYNCHRONIZED){
+            this@VoiceService
         }
     }
     private var currentNote: NoteObject = NoteObject()
@@ -86,10 +86,14 @@ class VoiceService : VoiceInteractionService(), Player.Listener {
     /*===================== BEEP TONES ==================*/
     var positiveTone: ToneGenerator = ToneGenerator(AudioManager.STREAM_ALARM, 50)
     var negativeTone: ToneGenerator = ToneGenerator(AudioManager.STREAM_ALARM, 50)
+    var isServiceActive : Boolean = false
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         super.onStartCommand(intent, flags, startId)
-        startForeground(1,notificationToDisplayServiceInfor())
-        Log.i(logTag, "SERVICE START COMMAND")
+        if(!isServiceActive) {
+            startForeground(1, notificationToDisplayServiceInfor())
+            Log.i(logTag, "SERVICE START COMMAND")
+            isServiceActive = true
+        }
         return START_NOT_STICKY
     }
     override fun onRebind(intent: Intent?) {
@@ -605,6 +609,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener {
                 noteState.makingNote.postValue(true)
                 currentNote = NoteObject()
                 experimentObject.pendingNoteCount++
+                experimentObject.didModifyExperiment = true
                 speakText("What is your note?")
             } else if (result.intentId!! == "startProtocol") {
                 if(experimentObject.protocolCount > 0) {
