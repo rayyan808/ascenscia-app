@@ -9,6 +9,7 @@ import 'package:elementa/app/widgets/main_app_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:elementa/app/modules/experiment/controllers/experiment_controller.dart';
+import 'package:badges/badges.dart';
 
 class ExperimentView extends StatelessWidget {
   final experimentController = Get.find<ExperimentController>();
@@ -79,7 +80,16 @@ class ExperimentView extends StatelessWidget {
                         ),
                         Tab(
                           // WHILE NOTES ARE BEING TRANSCRIBED, SHOW SPINNER
-                          text: "NOTES",
+                          icon: Badge(
+                            showBadge: experimentController.untranscribedNotesBadge == 0 ? false : true,
+                            badgeContent:
+                            Text( experimentController.untranscribedNotesBadge == 0 ? "" : experimentController.untranscribedNotesBadge.toString(),
+                                style: const TextStyle(color: Colors.white, fontSize: 13)),
+                            child: Text("NOTES"),
+                            animationType: BadgeAnimationType.scale,
+                            animationDuration: Duration(milliseconds: 100),
+                            position: BadgePosition.topEnd(end: -14, top: -12),
+                          ),
                         )
                       ],
                     )),

@@ -45,6 +45,7 @@ class ExperimentController extends GetxController {
   int selectedIndex = 0;
   int selectedStep = -1;
   int transcribeCount = 1;
+  int untranscribedNotesBadge = 0;
   double confidence = 0;
   bool available = false;
   late StreamSubscription<NoteModel> notesServiceStream;
@@ -252,6 +253,8 @@ class ExperimentController extends GetxController {
         currentNote.description = "";
         currentNote.transcriptState = NoteModelTranscriptState.waiting;
         notesService.addNote(currentNote);
+        untranscribedNotesBadge++;
+        update();
         resetNote();
         break;
       case "sampleSearch": //iOS only
@@ -489,6 +492,7 @@ class ExperimentController extends GetxController {
       activityChannel.invokeMethod("startVoiceAssistant", null);
       //@TODO: Add callback/result.succcess callbacks for confirmation + Throw
     } else if (selectedIndex == 2) {
+      untranscribedNotesBadge = 0;
       print("Ending Protocol Tab System..");
       activityChannel.invokeMethod("stopVoiceAssistant", null);
       notesAreTranscribed = await checkIfNotesAreTranscribed();

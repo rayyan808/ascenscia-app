@@ -139,23 +139,24 @@ class HomeController extends GetxController {
   void setVADSensitivity(int index){
     switch(index) {
       case 2:
-        notificationService.notifyClientSuccess("VAD set to very strict");
+        notificationService.notifyClient("VAD set to very strict");
         platformService.setVADAggressiveness("veryAggressive");
         break;
       case 3:
-        notificationService.notifyClientSuccess("VAD set to strict");
+        notificationService.notifyClient("VAD set to strict");
         platformService.setVADAggressiveness("aggressive");
         break;
       case 4:
-        notificationService.notifyClientSuccess("VAD set to sensitive");
+        notificationService.notifyClient("VAD set to sensitive");
         platformService.setVADAggressiveness("lowBitRate");
         break;
       case 5:
-        notificationService.notifyClientSuccess("VAD set to very sensitive");
+        notificationService.notifyClient("VAD set to very sensitive");
         platformService.setVADAggressiveness("quality");
         break;
     }
   }
+  
 
   void setSelectedIndex(int index) {
     print("[HOME CONTROLLER] Selected index: $index");
