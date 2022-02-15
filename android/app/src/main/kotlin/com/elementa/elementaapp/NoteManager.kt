@@ -141,7 +141,6 @@ class NoteManager {
         Log.i(this.javaClass.canonicalName, "Finishing Note [override: $override]")
         noteState.recorded.postValue(true)
         counter = 0
-        counter = 0
         stop()
     }
     //Converting pcm files to WAV files
