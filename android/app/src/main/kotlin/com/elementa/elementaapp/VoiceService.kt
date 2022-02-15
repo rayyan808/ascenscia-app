@@ -83,6 +83,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener {
     private var isWakewordActive: Boolean = false
     private var wakewordWaiting : Boolean = false
     private var pendingSpinnerUpdateValue : Boolean? = null
+    private var pendingStopButtonUpdateValue : Boolean = false
     /*===================== BEEP TONES ==================*/
     var positiveTone: ToneGenerator = ToneGenerator(AudioManager.STREAM_ALARM, 50)
     var negativeTone: ToneGenerator = ToneGenerator(AudioManager.STREAM_ALARM, 50)
@@ -250,10 +251,14 @@ class VoiceService : VoiceInteractionService(), Player.Listener {
                 stopSelf()
             }
             else if (call.method == "overrideWakeword") {
-                if(connectionManager?.isOnline() == true) {
+                if (connectionManager?.isOnline() == true) {
                     wakewordActivated()
                 }
-            } else if (call.method == "stopVoiceAssistant") {
+            }
+            else if (call.method == "stopNote") {
+                manuallyStopNote()
+            }
+             else if (call.method == "stopVoiceAssistant") {
                 Log.i(logTag, "[MAIN ACTIVITY] Voice Interaction Lifecycle end invocation")
                 togglePipeline(false)
                 // SHOULD WE ADD RELEASE AZURE HERE?
@@ -413,6 +418,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener {
                 Log.i(logTag,"Note recorded to BUFFER..Processing Note..")
                 speakText("Processing your note")
                 noteState.recorded.postValue(false)
+                updateStopButtonUI(false)
             }
         }
         noteState.recorded.observeForever(noteRecorded_Observer)
@@ -611,6 +617,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener {
                 experimentObject.pendingNoteCount++
                 experimentObject.didModifyExperiment = true
                 speakText("What is your note?")
+                updateStopButtonUI(true)
             } else if (result.intentId!! == "startProtocol") {
                 if(experimentObject.protocolCount > 0) {
                     Log.i(logTag, "[DEBUG] Invoking Start Protocol (index =0, modified=true, speak=protocols[0]")
@@ -763,6 +770,19 @@ class VoiceService : VoiceInteractionService(), Player.Listener {
         }
     }
     /*======================== ACTIVITY-SERVICE UI COMMUNICATION =========================*/
+    private fun updateStopButtonUI(value: Boolean) {
+        if(attachedToUI) {
+            try {
+                runOnUiThread {
+                    activityChannel.invokeMethod("toggleStopButton", value)
+                }
+            } catch (e: FlutterException) {
+                Log.e(logTag, e.localizedMessage)
+            }
+        } else {
+            pendingStopButtonUpdateValue = value;
+        }
+    }
     private fun updateSpinnerUI(value: Boolean) {
         if(attachedToUI) {
             try {

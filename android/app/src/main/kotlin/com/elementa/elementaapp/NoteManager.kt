@@ -43,7 +43,7 @@ class NoteManager {
         Log.i(logTag, "[NOTE MANAGER] Created with buffer size $bufferSizeInByte")
         requestStopNote.observeForever { newValue ->
             if(newValue == true && isRecord){
-                stop()
+                finishNote(true)
                 requestStopNote.value = false
             }
         }

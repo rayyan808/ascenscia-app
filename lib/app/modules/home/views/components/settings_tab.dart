@@ -172,9 +172,10 @@ class _SettingsTabWithState extends State<SettingsTab> {
       4: 'German',
       5: 'Japanese',
     },
-    selected: 2,
+    selected: controller.languageIndex,
     onChange: (value) {
-      debugPrint('VAD Sensitivity : $value');
+      controller.setLanguage(value);
+      debugPrint('Language : $value');
     },
   );
 

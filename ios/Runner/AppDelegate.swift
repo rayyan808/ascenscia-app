@@ -208,6 +208,9 @@ GeneratedPluginRegistrant.register(with: self)
             let str = call.arguments as! String
             print("[iOS] Setting the language to \(str)")
             speechConfig!.speechRecognitionLanguage = str;
+        case "stopNote":
+            audioQueueRecorder.stopRecord()
+            break;
         case "releaseResources":
             print("Release Resource function is empty..")
             //try! synthesizer?.stopSpeaking()
