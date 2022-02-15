@@ -48,19 +48,14 @@ class _SettingsTabWithState extends State<SettingsTab> {
                 buildAudioData(),
               ],
             ),
-            SettingsGroup(
-              title: 'Bluetooth advanced',
-              children: <Widget>[
-                buildBluetoothAudio(),
-                buildBTProfile(),
-              ],
+            SizedBox(
+              height: 10,
             ),
             SettingsGroup(
-              title: 'Voice',
+              title: 'Categories',
               children: <Widget>[
-                buildVADSensitivity(),
-                buildVADCuttoff(),
-                buildVADReactivation(),
+                buildBTAdvanced(),
+                buildVoice(),
               ],
             ),
           ],
@@ -68,11 +63,39 @@ class _SettingsTabWithState extends State<SettingsTab> {
       )
     );
 
+
+
+  Widget buildBTAdvanced() =>  SimpleSettingsTile(
+      title: 'Bluetooth advanced',
+      subtitle: 'Mode, profile',
+      leading:  Icon(Icons.bluetooth, color: Colors.grey,),
+      child: SettingsScreen(
+        title: 'Bluetooth Advanced',
+        children: <Widget> [
+          buildBluetoothAudio(),
+          buildBTProfile(),
+        ],
+      ));
+
+  Widget buildVoice() =>  SimpleSettingsTile(
+      title: 'Voice',
+      subtitle: 'Sensitivity, Cut off, Gap',
+      leading:  Icon(Icons.keyboard_voice, color: Colors.grey,),
+      child: SettingsScreen(
+        title: 'Voice settings',
+        children: <Widget> [
+          buildVADSensitivity(),
+          buildVADCuttoff(),
+          buildVADReactivation()
+        ],
+      ));
+
   Widget buildLogout() =>  SimpleSettingsTile(
     title: 'Logout',
   subtitle: '',
   leading:  Icon(Icons.logout, color: Colors.grey,),
   onTap: () => print("yeh"),);
+
 
   Widget buildBluetoothConnect() => controller.bluetoothToggleStatus == false ? SwitchSettingsTile(
     title: 'BT Headset connect',
@@ -188,6 +211,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
       debugPrint('VAD reactivation set to : $value');
     },
   );
+
 
 
   Widget buildBluetoothAudio() => DropDownSettingsTile<int>(
