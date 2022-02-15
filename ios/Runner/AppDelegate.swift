@@ -33,7 +33,6 @@ import Network
         }
     }
     private var audioQueueRecorder : AudioQueueRecorder? = nil;
-    private var noteManager: NoteManager? = nil;
     private var listeningForWakeword = false;
     private var timer = Timer();
     private var noteQuery = false;
@@ -209,18 +208,11 @@ GeneratedPluginRegistrant.register(with: self)
             let str = call.arguments as! String
             print("[iOS] Setting the language to \(str)")
             speechConfig!.speechRecognitionLanguage = str;
-        case "startVAD":
-            print("[VAD] Launching Note Manager with Silence Window Limit \(silenceWindowLimit) & Low Pass Threshold \(lowPassThreshold)")
-            noteManager = NoteManager(sW: silenceWindowLimit, lP: lowPassThreshold)
-            print("Initializing Synthesizer and Intent")
-            listeningForWakeword = false
-            break;
         case "stopNote":
             audioQueueRecorder.stopRecord()
             break;
         case "releaseResources":
-            print("Releasing VAD, NoteManager & stopping Wakeword, Intent, Synthesizer..")
-            noteManager = nil
+            print("Release Resource function is empty..")
             //try! synthesizer?.stopSpeaking()
             break;
         case "startVoiceAssistant":
@@ -267,6 +259,15 @@ GeneratedPluginRegistrant.register(with: self)
     }
     func platformHandler(call: FlutterMethodCall, result: @escaping FlutterResult) {
         switch call.method {
+        case "setNoteCutoff":
+            NOTE_CUTOFF = call.arguments as! Int;
+            break;
+        case "setGapLimit":
+            GAP_LIMIT = call.arguments as! Int;
+            break;
+        case "setVADAggressiveness":
+            VAD_AGGRESSION = call.arguments as! String;
+            break;
         case "setSilenceWindow":
             let x = call.arguments as! Double;
             //print("Setting Silence Window to: \(x)")
@@ -725,7 +726,7 @@ GeneratedPluginRegistrant.register(with: self)
             }
     }
     /*===================== OBSERVER PATTERNS ===========================*/
-    /* Recieve notifications when the audio path has been assigned. */
+    /* OLD PATTERN NO LONGER USED */
     @objc
     private func observeNoteTranscribe(_ notification: Notification) -> Void {
         guard let userInfo = notification.userInfo else {return}
@@ -827,7 +828,6 @@ GeneratedPluginRegistrant.register(with: self)
                     try! loadAudioQueueRecorder()
                     try! audioQueueRecorder?.prepare()
                     audioQueueRecorder?.startRecord()
-                    //noteManager?.recordNote();
                 } else {
                     print("Listening for Intents..");
                     ///Assure that wakeword is not activated during our intent recog

@@ -4,6 +4,7 @@ import 'package:elementa/app/routes/app_pages.dart';
 import 'package:elementa/app/services/google_service.dart';
 import 'package:elementa/app/services/notification_service.dart';
 import 'package:elementa/app/services/settings_service.dart';
+import 'package:elementa/app/ui_constants.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 class ElnController extends GetxController {
@@ -17,7 +18,9 @@ class ElnController extends GetxController {
   void onInit() async {
     super.onInit();
     signedIn = await isAPISaved();
-    previousAPI = await settingsService.getAPI();
+    previousAPI = settingsService.getAPI();
+    index = UiConstants.elnTiles[previousAPI]!;
+    update();
   }
 
   void setIndex(int chosenIndex){
@@ -80,13 +83,10 @@ class ElnController extends GetxController {
   //// LOG IN ELABJOURNAL ////
   void loginElab(SettingsModel currentSettings) async {
       if (!currentSettings.admin) {
-        print("The last log in was elab");
-        print(currentSettings.rootURL.contains('elab'));
         bool rootContainsElab = currentSettings.rootURL.contains('elab');
         // If the accesstoken is not empty AND the rootURL contains elab (we should make it better later), use credentials
 
         if(rootContainsElab && currentSettings.accessToken != "empty"){
-          settingsService.printCredentials();
           print("User credentials verified from previous session...Automatically logging in");
           AppConfig.rootUrl = currentSettings.rootURL;
           Get.offAndToNamed(Routes.HOME);

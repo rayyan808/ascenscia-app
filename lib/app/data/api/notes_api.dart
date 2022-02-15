@@ -48,8 +48,6 @@ class NotesApi extends GetxService {
   Future<bool> createNote_RSPace(NoteModel note, experimentID, noteDescriptions, resultsID) async {
     // GET DOCUMENT FOR THE RESULTS ID
     // TODO CREATE NOTE COLLECTION SO ONLY ONE API CALL IS NEEDED
-    print(noteDescriptions);
-    print('going to put commmand now');
     // USE RESULTS ID FOR PUT
     var response2 = await networkService.put(
         sprintf(RSpaceApi.protocols, [experimentID]),
@@ -59,26 +57,21 @@ class NotesApi extends GetxService {
             "content": note.toServerRSpace(noteDescriptions),
           }
         ]});
-    print(response2);
     return true;
   }
 
   Future<int>getRSpaceResultsID(experimentID) async{
     // TODO DONT DO THIS API CALL FOR EVERY NOTE
     var response = await networkService.get(sprintf(RSpaceApi.protocols, [experimentID]));
-    print("response gotten: $response");
     // SAVE ID
     var resultsID = response.data['fields'][3]['id'] as int;
-    print("the resultsID = $resultsID");
     return resultsID;
 }
 
   Future<String> getNotesRSpace(experimentID) async {
     NetworkService networkService = Get.find<NetworkService>();
-    print("[PROTOCOL API] Getting all RSpace protocols/methods/contents for experiment");
     String originalNotes;
     var x = await networkService.get(sprintf(RSpaceApi.protocols, [experimentID]));
-    print("[PROTOCOL API] Found Protocol in RSpace, mapping each field as Protocol Description.");
     originalNotes = x.data['fields'][3]['content'].toString();
     return originalNotes;
   }

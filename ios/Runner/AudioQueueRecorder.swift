@@ -9,8 +9,7 @@ import Foundation
 import AudioToolbox
 import libfvad
 var SAMPLE_RATE: Double = 48000
-var GAP_LIMIT : Int = 3 //How many 1's needed to break a silenceCount streak
-var NOTE_CUTOFF: Int = 7 //How many zeroes till the note ends
+
 class AudioQueueRecorder : NSObject {
     
     private var dataFormat: AudioStreamBasicDescription!
@@ -107,8 +106,8 @@ class AudioQueueRecorder : NSObject {
         print(detectorFrameUnit.description)
         count = count - (count % detectorFrameUnit)
         guard 0 < count else { return }
-        
-        let voiceActivityDetector = VoiceActivityDetector(sampleRate: Int(SAMPLE_RATE), agressiveness: .veryAggressive)!
+        //@TODO: Memory + CPU Optimization by using a synchronous Singleton usage of voiceActivityDetector 
+        let voiceActivityDetector = VoiceActivityDetector(sampleRate: Int(SAMPLE_RATE), agressiveness: VAD_AGGRESSION)!
         //@TODO: Async call, will audioRecorder recieve it in time? Check side-effects
         DispatchQueue.main.async {
             let voiceActivity = voiceActivityDetector.detect(frames: frames, count: detectorFrameUnit)

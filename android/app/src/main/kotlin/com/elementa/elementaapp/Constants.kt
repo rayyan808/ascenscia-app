@@ -1,6 +1,7 @@
 package com.elementa.elementaapp
 
 import androidx.lifecycle.MutableLiveData
+import com.konovalov.vad.VadConfig
 import io.flutter.plugin.common.MethodChannel
 import org.json.JSONObject
 
@@ -61,3 +62,7 @@ var microphoneReady : MutableLiveData<Boolean> = MutableLiveData<Boolean>()
 internal enum class BluetoothState {
     CONNECTED, UNSUPPORTED, DISCONNECTED, CONNECTING, ERROR
 }
+var NOTE_CUTOFF : Int = 40
+var GAP_LIMIT : Int = 3
+var VAD_AGGRESSION : String = "veryAggressive"
+var VAD_AGGRESSION_MAP : Map<String, VadConfig.Mode> = mapOf("quality" to VadConfig.Mode.NORMAL, "aggressive" to VadConfig.Mode.AGGRESSIVE,"veryAggressive" to VadConfig.Mode.VERY_AGGRESSIVE,"lowBitRate" to VadConfig.Mode.LOW_BITRATE)

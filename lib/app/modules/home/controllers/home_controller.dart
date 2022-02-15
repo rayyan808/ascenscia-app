@@ -139,7 +139,6 @@ class HomeController extends GetxController {
     languageIndex = 5;
     }
   }
-
   void setLanguage(int index){
     print("[Flutter] Setting language $index");
     switch(index){
@@ -161,7 +160,6 @@ class HomeController extends GetxController {
         break;
       }
     }
-
   void setSelectedIndex(int index) {
     print("[HOME CONTROLLER] Selected index: $index");
     this.selectedIndex = index;
