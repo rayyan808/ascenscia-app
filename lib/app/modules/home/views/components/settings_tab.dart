@@ -157,7 +157,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
           },
       selected: 2,
        onChange: (value) {
-          //controller.setVADSensitivity(value);
+          controller.setVADSensitivity(value);
           debugPrint('VAD Sensitivity : $value');
           },
         );
@@ -192,6 +192,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
     },
     selected: 4,
     onChange: (value) {
+      controller.setVADCutOff(value);
       debugPrint('Cut off set to : $value');
     },
   );
@@ -209,6 +210,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
     },
     selected: 4,
     onChange: (value) {
+      controller.setVADReactivation(value);
       debugPrint('VAD reactivation set to : $value');
     },
   );
