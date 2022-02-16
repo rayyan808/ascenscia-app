@@ -90,7 +90,7 @@ class NoteManager {
     }
     var total: Long = 0
     private fun writeDateTOFile() {
-        logger.i(this.javaClass.canonicalName, "Buffer Size: $bufferSizeInByte")
+        logger.i(logTag, "Buffer Size: $bufferSizeInByte")
         val audioData = ByteArray(bufferSizeInByte)
         val file = File(WAVPath)
         if (!file.parentFile.exists()) {
@@ -104,7 +104,7 @@ class NoteManager {
         val out = FileOutputStream(file)
         writeWavFileHeader(out)
         var length = 0
-        logger.i(this.javaClass.canonicalName, "Starting Voice Activity Detection..")
+        logger.i(logTag, "Starting Voice Activity Detection..")
         vad!!.start()
         while (isRecord) {
             length = this.microphoneStream!!.read(audioData)//Get audio data
@@ -124,7 +124,7 @@ class NoteManager {
     private fun detectSpeech(buffer: ShortArray) {
         vad!!.addContinuousSpeechListener(buffer, object : VadListener {
             override fun onSpeechDetected() {
-                logger.i(this.javaClass.canonicalName, "Speech detected.")
+                logger.i(logTag, "Speech detected.")
                 consecutiveSpeech++
                 if(consecutiveSpeech == GAP_LIMIT) {
                     consecutiveSpeech = 0
@@ -133,7 +133,7 @@ class NoteManager {
             }
 
             override fun onNoiseDetected() {
-                logger.i(this.javaClass.canonicalName, "Noise detected...")
+                logger.i(logTag, "Noise detected...")
                 counter++
                 if(counter > NOTE_CUTOFF){
                     finishNote(false)
@@ -143,7 +143,7 @@ class NoteManager {
         })
     }
     fun finishNote(override: Boolean){
-        logger.i(this.javaClass.canonicalName, "Finishing Note [override: $override]")
+        logger.i(logTag, "Finishing Note [override: $override]")
         noteState.recorded.postValue(true)
         counter = 0
         stop()
