@@ -139,6 +139,81 @@ class HomeController extends GetxController {
     languageIndex = 5;
     }
   }
+
+  void setVADSensitivity(int index){
+    switch(index) {
+      case 2:
+        notificationService.notifyClient("VAD set to very strict");
+        platformService.setVADAggressiveness("veryAggressive");
+        break;
+      case 3:
+        notificationService.notifyClient("VAD set to strict");
+        platformService.setVADAggressiveness("aggressive");
+        break;
+      case 4:
+        notificationService.notifyClient("VAD set to sensitive");
+        platformService.setVADAggressiveness("lowBitRate");
+        break;
+      case 5:
+        notificationService.notifyClient("VAD set to very sensitive");
+        platformService.setVADAggressiveness("quality");
+        break;
+    }
+  }
+
+  void setVADCutOff(int index){
+    switch(index) {
+      case 2:
+        notificationService.notifyClient("VAD cut off set to very slow");
+        platformService.setNoteCutoff(11);
+        break;
+      case 3:
+        notificationService.notifyClient("VAD cut off is set to slow");
+        platformService.setNoteCutoff(9);
+        break;
+      case 4:
+        notificationService.notifyClient("VAD cut off is set to medium");
+        platformService.setNoteCutoff(7);
+        break;
+      case 5:
+        notificationService.notifyClient("VAD cut off is set to fast");
+        platformService.setNoteCutoff(5);
+        break;
+      case 6:
+        notificationService.notifyClient("VAD cut off is set to very fast");
+        platformService.setNoteCutoff(3);
+        break;
+    }
+  }
+
+  void setVADReactivation(int index){
+    switch(index) {
+      case 2:
+        notificationService.notifyClient("VAD reactivation set to very slow");
+        platformService.setGapLimit(7);
+        break;
+      case 3:
+        notificationService.notifyClient("VAD reactivation is set to slow");
+        platformService.setGapLimit(5);
+        break;
+      case 4:
+        notificationService.notifyClient("VAD reactivation is set to medium");
+        platformService.setGapLimit(3);
+        break;
+      case 5:
+        notificationService.notifyClient("VAD reactivation is set to fast");
+        platformService.setGapLimit(2);
+        break;
+      case 6:
+        notificationService.notifyClient("VAD reactivation is set to very fast");
+        platformService.setGapLimit(1);
+        break;
+    }
+  }
+
+
+
+
   void setLanguage(int index){
     print("[Flutter] Setting language $index");
     switch(index){
