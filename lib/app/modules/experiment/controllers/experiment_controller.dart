@@ -66,6 +66,7 @@ class ExperimentController extends GetxController {
   bool didModifyExperiment = false;
   bool spinnerStop = false;
   bool notesAreTranscribed = true;
+  bool stopButton = false;
   int untranscribedNotesCount = 0;
   String lanCode = "";
   var noteAudio;
@@ -218,6 +219,11 @@ class ExperimentController extends GetxController {
       case "toggleSpinner":
         var toggleVal = methodCall.arguments as bool;
         spinnerStop = toggleVal;
+        update();
+        break;
+      case "toggleStopButton":
+        var toggleVal = methodCall.arguments as bool;
+        stopButton = toggleVal;
         update();
         break;
       case "getNoteText":
@@ -474,6 +480,12 @@ class ExperimentController extends GetxController {
     spinnerStop = true;
     update();
     activityChannel.invokeMethod("overrideWakeword", null);
+  }
+
+  void onStopButtonTap() {
+    stopButton = false;
+    update();
+    activityChannel.invokeMethod("stopNote", null);
   }
 
   void onNoteTap(NoteModel note) async {

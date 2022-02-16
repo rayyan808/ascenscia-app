@@ -175,7 +175,7 @@ extension VoiceActivityDetector {
     guard let dataBuffer = CMSampleBufferGetDataBuffer(sampleBuffer) else {
       return nil
     }
-
+    guard sampleBuffer != nil else { return nil }
     let sampleBytes = CMSampleBufferGetSampleSize(sampleBuffer, at: 0)
     //assert(sampleBytes == 2, "Invalid sample format")
     let offsetBytes = (offset == 0) ? 0 : (offset * _sampleRate * sampleBytes / 1000)

@@ -105,9 +105,11 @@ class AudioQueueRecorder : NSObject {
         let detectorFrameUnit = Int(SAMPLE_RATE) * VoiceActivityDetector.Duration.msec20.rawValue / 1000
         print(detectorFrameUnit.description)
         count = count - (count % detectorFrameUnit)
-        guard 0 < count else { return }
+        guard 0 < count else { return } //Detection Unit check
+        guard 0 < inNumPackets else { return } //Buffer size check
+        guard inBuffer != nil else { return } //Memory Address Equality check
         //@TODO: Memory + CPU Optimization by using a synchronous Singleton usage of voiceActivityDetector 
-        let voiceActivityDetector = VoiceActivityDetector(sampleRate: Int(SAMPLE_RATE), agressiveness: VAD_AGGRESSION)!
+        let voiceActivityDetector = VoiceActivityDetector(sampleRate: Int(SAMPLE_RATE), agressiveness: VAD_AGGRESSION_MAP[VAD_AGGRESSION]!)!
         //@TODO: Async call, will audioRecorder recieve it in time? Check side-effects
         DispatchQueue.main.async {
             let voiceActivity = voiceActivityDetector.detect(frames: frames, count: detectorFrameUnit)

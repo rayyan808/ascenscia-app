@@ -21,29 +21,51 @@ class _MicButtonWithState extends State<MicButton> {
   Widget build(BuildContext context) {
     return Column(
         children: [
-          controller.spinnerStop ? Text('Listening..', style: TextStyle(fontStyle: FontStyle.italic,
+          controller.stopButton ? Text('Making note..', style: TextStyle(fontStyle: FontStyle.italic,
+              color: Colors.black.withOpacity(0.5))) :
+          controller.spinnerStop ? Text('Assistant on..', style: TextStyle(fontStyle: FontStyle.italic,
               color: Colors.black.withOpacity(0.5))) :
           Text('Wake me up', style: TextStyle(fontStyle: FontStyle.italic,
               color: Colors.black.withOpacity(0.5))),
           SizedBox(
             height: 10
           ),
-          controller.spinnerStop ?
-          Container(
-            height: 56,
-            width: 56,
-            child: Lottie.asset('assets/lottie/mic_pulse.json'),
-          )
-              : FloatingActionButton(
-            elevation: 5,
-            onPressed: () {
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children :[
+              controller.spinnerStop ?
+              Container(
+              height: 56,
+              width: 56,
+              child: Lottie.asset('assets/lottie/mic_pulse.json'),
+              )
+                  : FloatingActionButton(
+              elevation: 5,
+              onPressed: () {
               controller.onMicTap();
-            },
-            tooltip: 'mic',
-            backgroundColor: Colors.white,
-            child: Icon(
+              },
+              tooltip: 'mic',
+              backgroundColor: Colors.white,
+              child: Icon(
               Icons.mic, color: UiConstants.secondaryColor, size: 30,),
-          )
+              ),
+              SizedBox(
+                width: 10,
+              ),
+              controller.stopButton ?
+              FloatingActionButton(
+              elevation: 5,
+              onPressed: () {
+              controller.onStopButtonTap();
+              },
+              tooltip: 'mic',
+              backgroundColor: Colors.white,
+              child: Icon(
+              Icons.stop, color: UiConstants.secondaryColor, size: 30,),
+              ) :
+              Container()
+              ]
+              ),
         ]
     );
   }

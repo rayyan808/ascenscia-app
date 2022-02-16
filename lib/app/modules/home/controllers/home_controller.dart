@@ -32,7 +32,7 @@ class HomeController extends GetxController {
   ExperimentCollection finalExperimentCollection = ExperimentCollection.fromExperimentList([]);
   late ExperimentCollection filteredCollection;
   int selectedIndex = 0;
-  int languageIndex = 0;
+  int languageIndex = 2;
   LoadingState loadingState = LoadingState.waiting;
   bool bluetoothToggleStatus = false;
   //Future<bool?> bluetoothToggleStatus() => bluetoothService.attemptSwitch();
@@ -121,43 +121,45 @@ class HomeController extends GetxController {
     if(lan == "English"){
       print('it was english!');
       language = "English";
+      languageIndex = 2;
     }
     else if(lan == "French"){
       print('it was french!');
       language = "French";
+      languageIndex = 3;
     }
     else if(lan == "German"){
       print('it was german!');
       language = "German";
+      languageIndex = 4;
     }
     else{
     print('it was japanese!');
     language = "Japanese";
+    languageIndex = 5;
     }
   }
-
-  void setVADSensitivity(int index){
-    switch(index) {
+  void setLanguage(int index){
+    print("[Flutter] Setting language $index");
+    switch(index){
       case 2:
-        notificationService.notifyClient("VAD set to very strict");
-        platformService.setVADAggressiveness("veryAggressive");
+        print('English');
+        settingsService.setLanguage('English');
         break;
       case 3:
-        notificationService.notifyClient("VAD set to strict");
-        platformService.setVADAggressiveness("aggressive");
+        print('French');
+        settingsService.setLanguage('French');
         break;
       case 4:
-        notificationService.notifyClient("VAD set to sensitive");
-        platformService.setVADAggressiveness("lowBitRate");
+        print('German');
+        settingsService.setLanguage('German');
         break;
       case 5:
-        notificationService.notifyClient("VAD set to very sensitive");
-        platformService.setVADAggressiveness("quality");
+        print('Japanese');
+        settingsService.setLanguage('Japanese');
         break;
-    }
+      }
   }
-  
-
   void setSelectedIndex(int index) {
     print("[HOME CONTROLLER] Selected index: $index");
     this.selectedIndex = index;

@@ -9,14 +9,14 @@ class SplashController extends GetxController {
   Image? gif;
   @override
   void onInit() async {
+    gif = Image.asset('assets/images/splashpretty.gif');
     //Find the same service instant
     SettingsService settingsService = Get.find();
     await Settings.init();
-    gif = Image.asset('assets/images/splashpretty.gif');
     //@TODO: Load All ELN Assets here so there isn't lag post-splash
     await Future.delayed(Duration(seconds: 8));
     SettingsModel currentSettings = settingsService.loadSettings();
-    if (currentSettings.surveyVirgin){
+    if (currentSettings.surveyVirgin) {
       print("User needs to agree and do the survey");
       Get.offAllNamed(Routes.AGREEMENT);
     } else {
