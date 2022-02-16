@@ -15,15 +15,15 @@ class SettingsService extends GetxService {
           userID: 0, username: "", email: "", firstName: "", lastName: ""));
 
   late SettingsModel currentSettings = new SettingsModel(
-      surveyVirgin: true, dataPrivacy: false, elementaUsername: "empty", elementaPassword: "empty", accessToken: "empty", rootURL: "empty", currentAPI: "empty", language: "English");
+      surveyVirgin: true, dataPrivacy: false, elementaUsername: "username", elementaPassword: "password", accessToken: "empty", rootURL: "empty", currentAPI: "empty", language: "English");
 
   SettingsModel loadSettings() {
     this.currentSettings.accessToken =
         box.read('accessToken') != null ? box.read('accessToken') : "empty";
     this.currentSettings.elementaUsername =
-        box.read('elementaUsername') != null ? box.read('elementaUsername') : "empty";
+        box.read('elementaUsername') != null ? box.read('elementaUsername') : "username";
     this.currentSettings.elementaPassword =
-      box.read('elementaPassword') != null ? box.read('elementaPassword') : "empty";
+      box.read('elementaPassword') != null ? box.read('elementaPassword') : "password";
     this.currentSettings.rootURL =
         box.read('rootURL') != null ? box.read('rootURL') : "empty";
     this.currentSettings.surveyVirgin = box.read('surveyVirgin') ?? true;

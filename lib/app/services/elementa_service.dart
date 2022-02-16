@@ -13,9 +13,8 @@ class ElementaService extends GetxService {
       storage = firebase_storage.FirebaseStorage.instance;
   }
   Future<void> uploadNoteAudio(String filePath, String transcript) async {
-
   SettingsService settingsService = Get.find();
-    if(settingsService.getDataPrivacy()) return;
+    if(settingsService.getDataPrivacy() || settingsService.getElementaUsername() == "username") return;
     print("[Network Service] Uploading audio data to ELEMENTA storage:  " +
         filePath);
     final Directory? directory = Platform.isAndroid
