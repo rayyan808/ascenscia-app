@@ -17,6 +17,8 @@ class SplashController extends GetxController {
     await Future.delayed(Duration(seconds: 8));
     if (!settingsService.agreementSigned()) {
       Get.offAllNamed(Routes.AGREEMENT);
+    } else if(settingsService.getSurveyVirgin()) {
+      Get.offAllNamed(Routes.SURVEY);
     } else {
       Get.offAllNamed(Routes.ELEMENTALOGIN);
     }
