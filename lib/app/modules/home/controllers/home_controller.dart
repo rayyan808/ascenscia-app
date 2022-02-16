@@ -113,7 +113,7 @@ class HomeController extends GetxController {
     getExperiments();
   }
   void getSettings() async{
-    var lan = await settingsService.getLanguage();
+    var lan = settingsService.getLanguage();
     if(lan == "English"){
       language = "English";
       languageIndex = 2;

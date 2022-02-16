@@ -30,6 +30,7 @@ class SettingsService extends GetxService {
     this.currentSettings.currentAPI =
         box.read('API') != null ? box.read('API') : "empty";
     this.currentSettings.dataPrivacy = box.read('dataPrivacy') ?? false;
+    this.currentSettings.language = box.read('language') ?? "English";
     return this.currentSettings;
   }
 
@@ -64,12 +65,12 @@ class SettingsService extends GetxService {
   }
   void setLanguage(String lan){
     this.currentSettings.language = lan;
-    notificationService.notifyClient("Language saved to ${lan}");
-    box.write('language', lan).then((_) => {print("New language saved: $lan")});
+    notificationService.notifyClient("Language saved to $lan");
+    box.write('language', lan);
   }
 
-  Future<String> getLanguage() async {
-    return this.currentSettings.language == "English" ? box.read('language') : this.currentSettings.language;
+  String getLanguage() {
+    return this.currentSettings.language;
   }
 
   String getAPI() {
@@ -86,6 +87,7 @@ class SettingsService extends GetxService {
     box.write('admin', this.currentSettings.admin);
     box.write('API', this.currentSettings.currentAPI);
     box.write('dataPrivacy', this.currentSettings.dataPrivacy);
+    box.write('language', this.currentSettings.language);
   }
 
   bool hasValidElabJournalQR(){
