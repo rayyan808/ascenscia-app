@@ -215,6 +215,7 @@ class ExperimentController extends GetxController {
         break;
       case "selectedStep":
         selectedStep = methodCall.arguments;
+        if(io.Platform.isAndroid) androidState.selectedStep = selectedStep;
         didModifyExperiment = true;
         userStatsService.addProtocolStepCount();
         print(
@@ -310,7 +311,7 @@ class ExperimentController extends GetxController {
     try {
       if (io.Platform.isAndroid) {
         androidState = StateModel(
-            didModifyExperiment: false, protocols: procs, selectedStep: -1, samples: samples);
+            didModifyExperiment: false, protocols: procs, selectedStep: selectedStep, samples: samples);
         var json = androidState.toJson();
         print("Loading State Model..");
         activityChannel.invokeMethod("loadState", jsonEncode(json));
@@ -681,9 +682,8 @@ class ExperimentController extends GetxController {
     Map<String, dynamic>? experiment = box.read(
         "${AppConstants.expirementStorage}-$experimentReference");
     if(experiment != null){
-      io.Platform.isAndroid
-          ? androidState.selectedStep = experiment["protocolStep"]
-          : selectedStep = experiment["protocolStep"];
+      selectedStep = experiment["protocolStep"];
+      if(io.Platform.isAndroid) { androidState.selectedStep = selectedStep; }
       notesService.notes = (experiment["notes"] as List)
           .map((e) => NoteModel.fromJson(e))
           .toList();
