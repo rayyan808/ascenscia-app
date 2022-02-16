@@ -119,9 +119,11 @@ class MainActivity: FlutterActivity() {
     }
 
     private fun stopService(){
-        logger.i(logTag, "[MAIN ACTIVITY] STOPPING SERVICE...")
-        val serviceIntent = Intent(applicationContext, VoiceService::class.java)
-        application.stopService(serviceIntent)
+        if(voiceAssisantActivated) {
+            logger.i(logTag, "[MAIN ACTIVITY] STOPPING SERVICE...")
+            val serviceIntent = Intent(applicationContext, VoiceService::class.java)
+            application.stopService(serviceIntent)
+        }
     }
 
 
@@ -168,6 +170,7 @@ class MainActivity: FlutterActivity() {
             // Note: this method is invoked on the main thread.
                 call, result ->
             if(call.method == "startService"){
+                voiceAssisantActivated = true
                 permissionManager.checkBluetoothPermissions() //Check Bluetooth Perms before launching service
                 startService()
                 bindService()
@@ -188,6 +191,7 @@ class MainActivity: FlutterActivity() {
                 notifyPermissionCheck(res)
                 result.success(res)
             } else if(call.method == "stopService") {
+                voiceAssisantActivated = false
                 stopService()
                 unbindService()
             } else if(call.method == "isInternetAvailable"){
