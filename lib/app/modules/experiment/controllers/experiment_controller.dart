@@ -188,6 +188,7 @@ class ExperimentController extends GetxController {
     var len = decode['pendingNoteCount'] as int;
     List<dynamic> pendingNotes = decode['pendingNotes'];
     print("NOTES FOUND: $len PENDINGNOTES: $pendingNotes");
+    untranscribedNotesBadge += len;
     for (var i = 0; i < len; i++) {
       print("ADDING PENDING NOTE $i/$len...");
       var x = decode['pendingNotes'][i];
