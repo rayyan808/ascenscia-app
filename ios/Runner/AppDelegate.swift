@@ -627,6 +627,7 @@ GeneratedPluginRegistrant.register(with: self)
                 if let x = result as? String{
                     if(x == "What is your step note?"){
                         self.makingNote = true;
+                        self.updateStopNoteButton(value: true)
                     }
                     self.speakText(inputText: x);
                 }
@@ -683,6 +684,7 @@ GeneratedPluginRegistrant.register(with: self)
         /* =============== INENT: MAKE A NOTE ===============*/
     case "makeANote":
         print("[INTENT] Make a Note");
+        self.updateStopNoteButton(value: true)
         makingNote = true;
         speakText(inputText: "What is your note?");
         break;
@@ -720,6 +722,12 @@ GeneratedPluginRegistrant.register(with: self)
                 activityChannel?.invokeMethod("toggleSpinner", arguments: value);
             }
     }
+    /*====================== NOTE LIFECYCYLE UI PATTERNS ======================*/
+    private func updateStopNoteButton(value: Bool) {
+        DispatchQueue.main.async {
+            activityChannel?.invokeMethod("toggleStopButton", arguments: value);
+        }
+    }
     private func sendInternetToFlutter(value: Bool){
          DispatchQueue.main.async {
                 activityChannel?.invokeMethod("isInternetAvailable", arguments: value);
@@ -742,6 +750,7 @@ GeneratedPluginRegistrant.register(with: self)
     private func observeNoteRecorded(_ notification: Notification) -> Void {
         guard let userInfo = notification.userInfo else {return}
         if let recorded = userInfo["recorded"] as? Bool {
+            updateStopNoteButton(value: !recorded)
             if(recorded){
                 print("Processing your Note..");
                 speakText(inputText: "Processing your Note")
@@ -753,6 +762,7 @@ GeneratedPluginRegistrant.register(with: self)
     private func observeNoteAudio(_ notification: Notification) -> Void {
         guard let userInfo = notification.userInfo else {return}
         if let audioPath = userInfo["audioPath"] as? URL {
+            self.updateStopNoteButton(value: false)
             makingNote = false; ///We can continue the system and async wait for the transcript text to come and checkProcess calls finishNote to finalize TODO: Add Confidence Interval to the checkProcess
             print("Sending Untranscribed Note to Flutter..")
             DispatchQueue.main.async {
