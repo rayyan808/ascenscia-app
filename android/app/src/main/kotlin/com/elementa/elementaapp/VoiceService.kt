@@ -293,8 +293,8 @@ class VoiceService : VoiceInteractionService(), Player.Listener {
     private fun initializeWakewordRecognizer(){
         wakewordRecognizer = KeywordRecognizer(audioConfiguration)
 
-        wakewordRecognizer!!.recognized.addEventListener { s, e -> this.wakewordActivated() }
-        wakewordRecognizer!!.canceled.addEventListener { s, e -> this.wakewordCancelled(e) }
+        wakewordRecognizer!!.recognized.addEventListener { _, _ -> this.wakewordActivated() }
+        wakewordRecognizer!!.canceled.addEventListener { _, e -> this.wakewordCancelled(e) }
     }
     private fun initializeIntentRecognizer(){
         intentRecognizer = IntentRecognizer(speechConfigNLU, audioConfiguration)
