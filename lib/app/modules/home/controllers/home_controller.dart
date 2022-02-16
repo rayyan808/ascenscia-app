@@ -159,7 +159,7 @@ class HomeController extends GetxController {
         settingsService.setLanguage('Japanese');
         break;
       }
-    }
+  }
   void setSelectedIndex(int index) {
     print("[HOME CONTROLLER] Selected index: $index");
     this.selectedIndex = index;
