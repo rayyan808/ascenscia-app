@@ -1,6 +1,5 @@
 import 'package:elementa/app/modules/help/views/components/feedback_dialog.dart';
 import 'package:get/get.dart';
-import 'package:sentry/sentry.dart';
 
 class HelpController extends GetxController {
   final count = 0.obs;
@@ -18,9 +17,9 @@ class HelpController extends GetxController {
     await Get.dialog(FeedbackDialog());
     Get.back();
   }
-
+  //@TODO: Switch to Google Drive
   Future<void> captureSentrySnapshot(String newText) async {
-    Future<SentryId> sentryId = Sentry.captureMessage(newText);
+   /* Future<SentryId> sentryId = Sentry.captureMessage(newText);
     sentryId.then((value) {
       print("Capturing Snapshot..");
       final feedback = SentryUserFeedback(
@@ -31,7 +30,8 @@ class HelpController extends GetxController {
       );
       print("Capturing User Feedback Form");
       Sentry.captureUserFeedback(feedback);
-    });
+    });*/
+
   }
 
   @override

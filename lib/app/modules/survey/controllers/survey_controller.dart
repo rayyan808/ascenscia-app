@@ -1,6 +1,5 @@
 import 'package:elementa/app/services/settings_service.dart';
 import 'package:get/get.dart';
-import 'package:sentry/sentry.dart';
 
 class SurveyController extends GetxController {
   SettingsService settingsService = Get.find();
@@ -18,7 +17,8 @@ class SurveyController extends GetxController {
   void onClose() {}
   //@TODO: Switch feedback data to google drive
   Future<void> captureSentrySnapshot(List<String?> surveyResults) async {
-    Future<SentryId> sentryId = Sentry.captureMessage(surveyResults.toString());
+
+    /*Future<SentryId> sentryId = Sentry.captureMessage(surveyResults.toString());
     sentryId.then((value) {
       print("Capturing Snapshot..");
       final feedback = SentryUserFeedback(
@@ -34,6 +34,6 @@ class SurveyController extends GetxController {
           settingsService.setSurveyVirgin(false),
           settingsService.setResearchField(surveyResults[1]!),
           settingsService.saveSettings()
-        });
+        });*/
   }
 }
