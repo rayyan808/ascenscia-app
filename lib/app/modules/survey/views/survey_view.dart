@@ -41,7 +41,6 @@ class _MySurveyAppState extends State<surveyApp> {
                       // Getting all the results of the questions
                       for (var stepResult in result.results) {
                         for (var questionResult in stepResult.results) {
-                            print(questionResult.valueIdentifier);
                             resultList.add(questionResult.valueIdentifier.toString());
                         }
                       }
@@ -232,7 +231,6 @@ class _MySurveyAppState extends State<surveyApp> {
       forTriggerStepIdentifier: task.steps[2].stepIdentifier,
       navigationRule: ConditionalNavigationRule(
         resultToStepIdentifierMapper: (input) {
-          print(input.runtimeType);
           if (input!.contains("Other")) {
             return task.steps[3].stepIdentifier;
           } else {

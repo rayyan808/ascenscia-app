@@ -16,7 +16,6 @@ class SampleModel {
     locationDrawer = json['location']['parent']['name'];
     locationBox = json['location']['name'];
     locationPosition = json['location']['position'];
-    printDetails();
   }
 
   Map<String, dynamic> toJson() {

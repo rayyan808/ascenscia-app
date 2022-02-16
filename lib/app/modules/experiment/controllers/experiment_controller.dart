@@ -83,12 +83,10 @@ class ExperimentController extends GetxController {
           selectedStep: -1, didModifyExperiment: false, protocols: [], samples: []);
     }
     experimentModel = Get.arguments as ExperimentModel;
-    print("Experiment Model Ready: ${experimentModel.name}");
     await getSamples();
     loadExperiment();
     getProtocols();
     notesServiceStream = notesService.controller.stream.listen((event) {
-      print("[NOTE SERVICE] Updating stream..");
       update();
     });
   }
@@ -116,26 +114,11 @@ class ExperimentController extends GetxController {
   }
 
   getSamples() async {
-    print("Grabbing samples for ${experimentModel.name}");
     samples = await samplesApi.getAll(experimentModel);
     if(samples.length > 0){
       androidState.samples = samples;
       print("Samples loaded!");
     }
-    // samplesApi
-    //     .getAll(experimentModel)
-    //     .then((value) =>
-    // {
-    //   if (value.length > 0)
-    //     {
-    //       samples = value,
-    //       print("SAMPLES LOADED.."),
-    //     }
-    //   else
-    //     {
-    //       print('NO SAMPLES FOUND'),
-    //     }
-    // });
   }
 
   void getProtocols() async {
@@ -149,7 +132,6 @@ class ExperimentController extends GetxController {
                 {
                   loadingState = LoadingState.done,
                   protocols = value,
-                  print("PROTOCOLS LOADED..STARTING VOICE ASSISTANT"),
                   // LANGUAGE SETTINGS
                   initVoiceAssistant(value)
                 }
@@ -165,7 +147,6 @@ class ExperimentController extends GetxController {
 
   void saveableQueryExecuted(bool value) {
     this.didModifyExperiment = true;
-    print("the experiment was modified${this.didModifyExperiment}");
   }
 
   void resetBackend() async {
@@ -191,7 +172,6 @@ class ExperimentController extends GetxController {
     print("NOTES FOUND: $len PENDINGNOTES: $pendingNotes");
     untranscribedNotesBadge += len;
     for (var i = 0; i < len; i++) {
-      print("ADDING PENDING NOTE $i/$len...");
       var x = decode['pendingNotes'][i];
       NoteModel newNote = NoteModel.fromNativeJson(x);
       notesService.addNote(newNote);
@@ -255,8 +235,6 @@ class ExperimentController extends GetxController {
           currentNote.stepNumber = selectedStep;
           currentNote.isStepNote = wasStepNote;
         }
-        print(
-            "Making a untranscribed note with audioPath: ${currentNote.audioFile}");
         currentNote.description = "";
         currentNote.transcriptState = NoteModelTranscriptState.waiting;
         notesService.addNote(currentNote);
@@ -277,8 +255,6 @@ class ExperimentController extends GetxController {
         notesService.sendToElementa(y.audioFile, y.description);
         if (notesService.notes.last.transcriptState ==
             NoteModelTranscriptState.done) {
-          print(
-              'all notes were transcribed, checked through update transcript method');
           transcriptionState = LoadingState.done;
         }
         update();
@@ -300,7 +276,6 @@ class ExperimentController extends GetxController {
         if (methodCall.arguments.toString() != "iOS") {
           getNoteConfidence(methodCall.arguments.toString());
           currentNote.confidence = confidence;
-          print("in the get Conf" + currentNote.confidence.toString());
         } else {
           currentNote.confidence = 0.8;
         }
@@ -337,10 +312,10 @@ class ExperimentController extends GetxController {
         androidState = StateModel(
             didModifyExperiment: false, protocols: procs, selectedStep: -1, samples: samples);
         var json = androidState.toJson();
-        print("[Android] Loading State Model..");
+        print("Loading State Model..");
         activityChannel.invokeMethod("loadState", jsonEncode(json));
       } else {
-        print("[iOS] Loading Protocol Models..");
+        print("Loading Protocol Models..");
         protocols = procs;
         samples = samples;
       }
@@ -368,10 +343,7 @@ class ExperimentController extends GetxController {
     transcribeCount = 1;
     var untranscribedNotes = notes.where((note) => note.transcriptState != NoteModelTranscriptState.done);
     untranscribedNotesCount = untranscribedNotes.length;
-    print("UNTRANSCRIBED COUNT: $untranscribedNotesCount");
-   
     untranscribedNotes.forEach((element) async {
-      print("Transcribing Note..");
       await getNoteTranscript(element);
     });
   }
@@ -499,14 +471,13 @@ class ExperimentController extends GetxController {
   Future<void> changeTab(int index) async {
     selectedIndex = index;
     update();
-    print("Changetab called, selectedIndex: " + selectedIndex.toString());
     if (selectedIndex == 0) {
-      print("Starting Protocol Tab System..");
+      print("Starting Voice Assistant..");
       activityChannel.invokeMethod("startVoiceAssistant", null);
       //@TODO: Add callback/result.succcess callbacks for confirmation + Throw
     } else if (selectedIndex == 2) {
       untranscribedNotesBadge = 0;
-      print("Ending Protocol Tab System..");
+      print("Stopping Voice Assisant..");
       activityChannel.invokeMethod("stopVoiceAssistant", null);
       notesAreTranscribed = await checkIfNotesAreTranscribed();
       if (notesAreTranscribed == false) {
@@ -529,7 +500,6 @@ class ExperimentController extends GetxController {
   }
   /*============== MAKE A NOTE ================*/
   Future<String> _performMakeANote() async {
-    print("there was a note taken, its now ${UserStats.notesTaken}");
     return "What is your note?";
   }
 
@@ -669,7 +639,6 @@ class ExperimentController extends GetxController {
     var conf3 = jsonConf['NBest'][2]['Confidence'];
     var conf4 = jsonConf['NBest'][3]['Confidence'];
     var conf5 = jsonConf['NBest'][4]['Confidence'];
-    print("this is the conf ${jsonConf['NBest']}");
     var conf = roundDouble(((conf1 + conf2 + conf3 + conf4 + conf5) / 5), 3);
     confidence = conf;
     print("in the note confidence,the value of confidence is" +
@@ -698,15 +667,12 @@ class ExperimentController extends GetxController {
     var notesJson = notes.map((e) {
       return e.toJson();
     }).toList();
-    print("SAVING NOTES LIST $notesJson");
     await box.write(
         "${AppConstants.expirementStorage}-$experimentReference", {
       "protocolStep":
           io.Platform.isAndroid ? androidState.selectedStep : selectedStep,
       "notes": notesJson
     });
-    print(
-        'The experiment was saved with name ${AppConstants.expirementStorage}-$experimentReference, with the current step being ${io.Platform.isAndroid ? androidState.selectedStep : selectedStep} and $notesJson as notes');
   }
 
   void loadExperiment() async {
@@ -715,8 +681,6 @@ class ExperimentController extends GetxController {
     Map<String, dynamic>? experiment = box.read(
         "${AppConstants.expirementStorage}-$experimentReference");
     if(experiment != null){
-      print("notes in experiment : ${experiment["notes"]}");
-      print('the experiment was not null!');
       io.Platform.isAndroid
           ? androidState.selectedStep = experiment["protocolStep"]
           : selectedStep = experiment["protocolStep"];

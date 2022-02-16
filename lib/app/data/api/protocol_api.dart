@@ -72,7 +72,6 @@ class ProtocolApi extends GetxService {
   Input: Experiment tag name
   Process: Retrieve Protocol list from XML Parser */
   Future<List<ProtocolModel>> getProtocolsGoogleDrive(ExperimentModel model) async {
-     print("[PROTOCOL API] Querying Google Services ");
     GoogleService googleService = Get.find<GoogleService>();
     List<ProtocolModel> protocols = [];
     var text;
@@ -95,7 +94,6 @@ class ProtocolApi extends GetxService {
     descriptions.forEach((e) => {
       protocols.add(ProtocolModel(description: e))
     });
-    print("TOTOAL PROTOCOL LENGTH ${protocols.length}");
     return protocols;
   }
 
@@ -105,11 +103,8 @@ class ProtocolApi extends GetxService {
     NetworkService networkService = Get.find<NetworkService>();
     List<ProtocolModel> protocols = [];
     var x = await networkService.get(sprintf(RSpaceApi.protocols, [experimentID]));
-    print(x.data['fields'][2]['content'].toString().split("||"));
     // Go to "method" section in protocol, split steps by delimiter and put in to protocol steps for Elementa
-
     x.data['fields'][2]['content'].toString().split("||").forEach( (value) => {
-      print(value),
         if(value != " "){
       protocols.add(new ProtocolModel.fromRawtext(value.replaceAll(RegExp(r'<[^>]*>|&[^;]+;'), '')))
     }}

@@ -45,17 +45,14 @@ class NoteModel {
   }
   /* {"audioFile":"/storage/emulated/0/Android/data/com.elementa.elementaapp/files/recording_1638490941.wav","confidence":0.8,"description":"Just a normal note, nothing special.","id":-1,"isStep":false},*/
   NoteModel.fromNativeJson(Map<String, dynamic> json) {
-    print("[NOTE MODEL] GOT: $json");
     audioFile = json['audioFile'];
-    print("$audioFile");
-    description = json['description']; print("$description");
-    confidence = json['confidence']; print("$confidence");
-    stepNumber = json['stepNumber']; print("$stepNumber");
-    isSelected = false; print("$isSelected"); //@TODO: add isSelected to native object
-    isStepNote = json['isStepNote']; print("$isStepNote");
+    description = json['description'];
+    confidence = json['confidence']; 
+    stepNumber = json['stepNumber'];
+    isSelected = false;  //@TODO: add isSelected to native object
+    isStepNote = json['isStepNote'];
     stepDescription = description;
-    id = json['id']; print(id);
-    print("$audioFile + $description + $confidence");
+    id = json['id']; 
   }
   Map<String, dynamic> toJson() {
     return {
@@ -97,7 +94,6 @@ class NoteModel {
   toServerRSpace(List descriptions) {
     String rspaceResult = "";
     for( var i = 0 ; i < descriptions.length; i++ ) {
-      print(descriptions[i]);
       // TODO Step note for RSpace
       // String noteDescription = "";
       // if (isStepNote) {

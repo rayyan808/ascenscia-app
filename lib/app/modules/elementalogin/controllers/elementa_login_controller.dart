@@ -27,7 +27,6 @@ class ElementaLoginController extends GetxController {
   }
   flip() {
     checkBox = !checkBox;
-    print(checkBox);
   }
 
   Future<void> login() async {

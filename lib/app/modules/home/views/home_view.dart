@@ -75,7 +75,6 @@ class HomeView extends GetView<HomeController> {
 
   _getChild() {
     //@TODO: Add lottie waiting symbol
-    print("[HOME VIEW] Getting child..");
     if (homeController.selectedIndex == 0) {
       print("[HOME VIEW] displaying Experiments Tab");
       return AppStateHandler(child: ExperimentTab(
@@ -93,7 +92,7 @@ class HomeView extends GetView<HomeController> {
       return SettingsTab();
     }
     else if(homeController.selectedIndex == 2){
-      print("[HOME VIEW] displaying Settings Tab");
+      print("[HOME VIEW] displaying Profile Tab");
       return ProfileTab();
     }
   }

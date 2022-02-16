@@ -94,7 +94,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
     title: 'Logout',
   subtitle: '',
   leading:  Icon(Icons.logout, color: Colors.grey,),
-  onTap: () => print("yeh"),);
+  onTap: () => {});
 
 
   Widget buildBluetoothConnect() => controller.bluetoothToggleStatus == false ? SwitchSettingsTile(
@@ -140,8 +140,8 @@ class _SettingsTabWithState extends State<SettingsTab> {
     settingKey: 'key-audio-data',
     onChange: (value) async {
       setState(() {
-        // @TODO HOOK UP DATA GATHERING GOOGLE
         Settings.setValue('key-audio-data', value);
+        settingsService.setDataPrivacy(!value);
       });
     });
 

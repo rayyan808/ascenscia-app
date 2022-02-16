@@ -48,13 +48,11 @@ class HomeController extends GetxController {
         break;
       case "setToggleValue":
         bluetoothToggleStatus = methodCall.arguments;
-        print("BT Toggle value: $bluetoothToggleStatus");
         setBluetoothToggle(bluetoothToggleStatus);
         update();
         break;
       case "bluetoothEnabled":
         bluetoothAvailable = methodCall.arguments;
-        print("BT Available: $bluetoothAvailable");
         break;
       default:
         print("Recieved undefined Method Call at Bluetooth Service.");
@@ -98,7 +96,6 @@ class HomeController extends GetxController {
   Future<bool> attemptSwitch() async {
     try {
       final String result = await bluetoothChannel.invokeMethod('activateBluetooth'); 
-      print("Native returned: $result");
       handleStatusChange(result);
     } on PlatformException catch (e) {
       print(e.message);
@@ -117,45 +114,35 @@ class HomeController extends GetxController {
   }
   void getSettings() async{
     var lan = await settingsService.getLanguage();
-    print('the language in the home controller was loaded as $lan');
     if(lan == "English"){
-      print('it was english!');
       language = "English";
       languageIndex = 2;
     }
     else if(lan == "French"){
-      print('it was french!');
       language = "French";
       languageIndex = 3;
     }
     else if(lan == "German"){
-      print('it was german!');
       language = "German";
       languageIndex = 4;
     }
     else{
-    print('it was japanese!');
     language = "Japanese";
     languageIndex = 5;
     }
   }
   void setLanguage(int index){
-    print("[Flutter] Setting language $index");
     switch(index){
       case 2:
-        print('English');
         settingsService.setLanguage('English');
         break;
       case 3:
-        print('French');
         settingsService.setLanguage('French');
         break;
       case 4:
-        print('German');
         settingsService.setLanguage('German');
         break;
       case 5:
-        print('Japanese');
         settingsService.setLanguage('Japanese');
         break;
       }
@@ -177,11 +164,9 @@ class HomeController extends GetxController {
   }
 
   void getExperiments() async {
-    print("[HOME CONTROLLER] Getting experiments from Experiment API");
     loadingState = LoadingState.waiting;
     //Check for valid internet connection
     var str = await platformService.isActivityInternetAvailable() ? "YES": "NO";
-    print("[HOME CONTROLLER] isInternetAvailable: $str");
     try {
       Future<ExperimentCollection> experimentCollection = expiermentApi.getAll();
       filteredCollection = await experimentCollection;
@@ -215,7 +200,6 @@ class HomeController extends GetxController {
 
   void filterExperiments() async {
     // If the user types in 3 characters, start filtering
-    print(filter);
     //if(filter.length > 2){
       // Go over each experiment and compare the name with the filter. If its a match add it to the list
       finalExperimentCollection.data.forEach((experimentModel) {
@@ -232,25 +216,20 @@ class HomeController extends GetxController {
   }
 
   onExperimentTap(ExperimentModel experimentModel) {
-    print("Clicked on ${experimentModel.name}, deleting Experiment Controller.");
     Get.delete<ExperimentController>().whenComplete(() => Get.toNamed(Routes.EXPERIMENT, arguments: experimentModel));
     
   }
   setBluetoothToggle(bool val) async {
     bluetoothToggleStatus = val;
     await Settings.setValue<bool>('key-bt-connect', val);
-
-    print("Set value: $val New Settimng Key Val ${Settings.getValue('key-bt-connect', !val)}");
     update();
   }
 
   logOut() async {
-    print("logging out..");
+    print("Logging out..");
     settingsService.setCredentials("empty", "empty");
     settingsService.setAPI("empty");
     settingsService.saveSettings();
-    print(
-        "the root url is now gone: ${settingsService.currentSettings.rootURL}");
     await FirebaseAuth.instance.signOut();
     Get.offAndToNamed(Routes.ELEMENTALOGIN);
   }

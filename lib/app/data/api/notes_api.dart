@@ -81,6 +81,7 @@ class NotesApi extends GetxService {
     return await googleService.saveNotes(notes, experimentName);
   }
     Future<void> uploadNoteAudio(String filePath, String transcript) async {
+    if(settingsService.getDataPrivacy()) return;
     print("[Network Service] Uploading audio data to ELEMENTA storage:  " +
         filePath);
     final Directory? directory = Platform.isAndroid
@@ -94,7 +95,6 @@ class NotesApi extends GetxService {
     File file = File(absolutePath);
     if (file.existsSync()) {
       String filename = getRandString(64) + ".wav";
-      print("Saving on-cloud with filename: " + filename);
       // Create your custom metadata.
       firebase_storage.SettableMetadata metadata =
           firebase_storage.SettableMetadata(

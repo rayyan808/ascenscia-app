@@ -47,7 +47,6 @@ class FeedbackDialog extends StatelessWidget {
                         decoration: new InputDecoration(
                             hintText: "The best comments ever"),
                         onChanged: (value) {
-                          print("FeedbackChange Event");
                           newText = value;
                         },
                       ),
@@ -93,7 +92,6 @@ class FeedbackDialog extends StatelessWidget {
                             ),
                             onPressed: () {
                               HelpController().captureSentrySnapshot(newText);
-                              print("HTTP Posting Feedback and Returning..");
                               Get.back();
                             },
                             child: Text(

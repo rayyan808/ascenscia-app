@@ -1,5 +1,6 @@
 class SettingsModel {
   bool surveyVirgin = true;
+  bool dataPrivacy = false;
   String accessToken = "empty";
   String rootURL = "empty";
   String elementaUsername = "empty";
@@ -10,6 +11,7 @@ class SettingsModel {
   String researchField = "empty";
   SettingsModel(
       {required this.surveyVirgin,
+      required this.dataPrivacy,
         required this.elementaUsername,
         required this.elementaPassword,
       required this.accessToken,
@@ -19,7 +21,6 @@ class SettingsModel {
       });
 
   SettingsModel.fromJson(Map<String, dynamic> json) {
-    print("Reading Settings Model from JSON..");
     this.surveyVirgin = json['surveyVirgin'];
     this.elementaUsername = json['elementaUsername'];
     this.accessToken = json['accessToken'];
@@ -31,7 +32,6 @@ class SettingsModel {
   }
   
   Map<String, dynamic> toJson() {
-    print("Converting Settings Model to JSON..");
     final Map<String, dynamic> data = new Map<String, dynamic>();
     data['elementaUsername'] = this.elementaUsername;
     data['surveyVirgin'] = this.surveyVirgin;

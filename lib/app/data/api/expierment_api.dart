@@ -46,7 +46,6 @@ class ExpiermentApi extends GetxService {
   Future<ExperimentCollection> getExperimentsElabJournal() async {
 
     var networkService = Get.put(NetworkService());
-    print("[Experiment API] Routing discovery call through ElabJournal Network Service [${AppApiUrl.experiments}]..");
     var response =
         await networkService.get(sprintf(AppApiUrl.experiments,[]));
     return ExperimentCollection.fromJson(response.data);
@@ -55,11 +54,9 @@ class ExpiermentApi extends GetxService {
   /* Called by Home Controller when Google Drive API is active */
   Future<ExperimentCollection> getExperimentsGoogleDrive() async {
     GoogleService googleService = Get.find<GoogleService>();
-    print("[Experiment API] Routing discovery call through Google Services..");
     return ExperimentCollection.fromExperimentList(await googleService.getExperiments());
   }
   Future<ExperimentCollection> getExperimentsRSpace() async {
-    print("[Experiment API] Routing discovery call through Network Services..");
     var networkService = Get.put(NetworkService());
     var response = await networkService.get(sprintf(RSpaceApi.experiments,[]));
     return ExperimentCollection.fromRSpaceJson(response.data);

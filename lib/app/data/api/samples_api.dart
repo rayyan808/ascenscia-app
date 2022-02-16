@@ -46,8 +46,6 @@ class SamplesApi extends GetxService {
   Future<List<SampleModel>> getSamplesElabJournal(experimentID) async {
 
     NetworkService networkService = Get.find<NetworkService>();
-    print("[SAMPLES API] Getting all samples for experiment $experimentID");
-
     var response =
     await networkService.get(sprintf(AppApiUrl.sections, [experimentID]));
 
@@ -62,7 +60,6 @@ class SamplesApi extends GetxService {
     List<SampleModel> samples = [];
     if (response.data != null) {
       response.data['data'].forEach((sample) async {
-        print("[SAMPLES DATA] I found barcode ${sample['barcode']}");
           //USE BARCODE TO GENERATE MODEL
           var sampleResponse = await networkService
               .get(sprintf(AppApiUrl.samplesFromBarcodes, [sample['barcode']]));

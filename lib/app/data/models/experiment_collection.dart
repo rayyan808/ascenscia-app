@@ -23,7 +23,6 @@ class ExperimentCollection {
   }
 
   ExperimentCollection.fromJson(Map<String, dynamic> json) {
-    print("[EXPERIMENT COLLECTION] Experiment Collection is formulating a model from JSON input..");
     recordCount = json['recordCount'] ?? 0;
     currentPage = json['currentPage'] ?? 0;
     maxRecords = json['maxRecords'] ?? 0;
@@ -32,7 +31,6 @@ class ExperimentCollection {
       data = [];
       json['data'].forEach((v) {
 
-      print("[EXPERIMENT COLLECTION] Formulating model..");
         data.add(new ExperimentModel.fromJson(v));
 
       });
@@ -42,7 +40,6 @@ class ExperimentCollection {
     print("[EXPERIMENT COLLECTION] Experiment Collection length: ${data.length}");
   }
   ExperimentCollection.fromRSpaceJson(Map<String, dynamic> json){
-     print("[Experiment API] Experiment Collection is formulating an RSpace model to JSON output");
      totalRecords = json['totalHits'] ?? 0;
     if (json['documents'] != null) {
       data = [];
@@ -57,7 +54,6 @@ class ExperimentCollection {
     }
   }
   Map<String, dynamic> toJson() {
-    print("[HOME CONTROLLER] Experiment Collection is formulating a model to JSON output..");
     final Map<String, dynamic> data = new Map<String, dynamic>();
     data['recordCount'] = this.recordCount;
     data['currentPage'] = this.currentPage;

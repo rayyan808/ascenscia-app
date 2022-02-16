@@ -46,12 +46,9 @@ class NoteController extends GetxController {
    var filename = note.audioFile
         .substring(note.audioFile.lastIndexOf(Platform.pathSeparator));
     var absolutePath = _documentsPath! + Platform.pathSeparator + filename;
-    print("[NOTE CONTROLLER] Playing file @ " + absolutePath);
     if (Platform.isAndroid) {
-      print("Platform: Android, Sending to ExoPlayer..");
       exoPlayerChannel.invokeMethod("playNote", absolutePath);
     } else {
-      print("Platform: iOS, Sending to AVAudioPlayer..");
       exoPlayerChannel.invokeMethod("playNote", absolutePath.substring(1));
       //audioPlayer.play(absolutePath, isLocal: true);
     }

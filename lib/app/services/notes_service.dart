@@ -18,7 +18,6 @@ class NotesService extends GetxService {
 
   void deleteNote(note) {
     var index = notes.indexOf(note);
-    print(index);
     if (index != -1) notes.removeAt(index);
   }
 
@@ -29,7 +28,6 @@ class NotesService extends GetxService {
           "[NOTE SERVICE] Saving untranscribed note.");
     }
     userStatsService.addNotesTakenCount();
-    print('the notes taken are now ${UserStats.notesTaken}');
     notes.add(noteModel);
   }
 
@@ -76,9 +74,6 @@ class NotesService extends GetxService {
         else{
           noteDescriptions.add(note.description);
         }
-        print('original notes ${originalNotes}');
-        print('new notes ${noteDescriptions}');
-        print(noteDescriptions);
         // Add all the note descriptions together
         await notesApi.createNote(note, experimentID, noteDescriptions, resultsID).then((value) {
           note.serverState = NoteModelServerState.sent;

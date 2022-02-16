@@ -22,7 +22,7 @@ class NetworkService extends GetxService {
         if(await settingsService.getAPI() == "RSpace"){ 
           options.headers.addAll({'apiKey': settingsService.currentSettings.accessToken}); 
         } else {
-          print("[NETWORK SERVICE] Requesting with accessToken ${settingsService.currentSettings.accessToken}");
+          print("[NETWORK SERVICE] Requesting API...");
           options.headers.addAll({'Authorization': settingsService.currentSettings.accessToken});
         }
       }
@@ -48,7 +48,6 @@ class NetworkService extends GetxService {
   }
 
   Future<Response> get(url, {headers, query}) async {
-    print("[NETWORK SERVICE] Requesting $url with headers: [$headers] and query: [$query]");
     try { 
       return await _dio.get(url,
         queryParameters: query, options: Options(headers: headers));

@@ -13,8 +13,6 @@ class XMLParser {
   void parseXMLAsModels(String rawXML){
     final document = XmlDocument.parse(rawXML);
     var experimentName = document.getElement("elementa-experiment")?.attributes.first.value;
-    print("Experiment found: $experimentName");
-
     List<ProtocolModel> protocols = []; 
     List<NoteModel> notes = [];
 
@@ -38,7 +36,6 @@ class XMLParser {
   Future<List<NoteModel>> getNotes(String rawXML) async {
     final document = XmlDocument.parse(rawXML);
     List<NoteModel> notes = [];
-    print("[XML PARSER] Parsing XML for Note Extraction..");
     document.findAllElements("step-note").map((stepNote) => {
         print("[XML PARSER] Found Step-Note.."),
         print("[XML PARSER] STEP NOTE: $stepNote.text"),

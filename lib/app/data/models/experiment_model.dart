@@ -14,7 +14,6 @@ class ExperimentModel {
     studyID = id;
     projectID = parentFolderName == null ? -1 : parentFolderName; 
     experimentID = Random().nextInt(5000);
-    printDetails();
   }
   ExperimentModel.fromJson(Map<String, dynamic> json) {
     studyID = json['studyID'];

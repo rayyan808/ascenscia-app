@@ -27,7 +27,6 @@ class ExperimentView extends StatelessWidget {
             color: Colors.black,
           ), //BACK BUTTON
           onPressed: () async {
-            print("[Experiment View] Exiting Experiment");
             await experimentController.willExitExperiment();
             //Get.toNamed(Routes.HOME); //@TOOD: Verify result param
           },

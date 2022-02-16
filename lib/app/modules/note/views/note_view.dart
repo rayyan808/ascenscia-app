@@ -109,7 +109,7 @@ class NoteView extends GetView<NoteController> {
       return Container(
         width: double.infinity,
         child: NoteCard(
-          note: noteController.note, onTap: (NoteModel ) { print("note_view: note tap (flutter update)");  },
+          note: noteController.note, onTap: (NoteModel ) {   },
         ),
       );
   }

@@ -4,7 +4,6 @@ import 'package:elementa/app/data/models/settings_model.dart';
 import 'package:elementa/app/data/models/user_model.dart';
 import 'package:elementa/app/services/notification_service.dart';
 import 'package:get/get.dart';
-import 'package:get/get_state_manager/get_state_manager.dart';
 import 'package:get_storage/get_storage.dart';
 
 class SettingsService extends GetxService {
@@ -16,7 +15,7 @@ class SettingsService extends GetxService {
           userID: 0, username: "", email: "", firstName: "", lastName: ""));
 
   late SettingsModel currentSettings = new SettingsModel(
-      surveyVirgin: true, elementaUsername: "empty", elementaPassword: "empty", accessToken: "empty", rootURL: "empty", currentAPI: "empty", language: "English");
+      surveyVirgin: true, dataPrivacy: false, elementaUsername: "empty", elementaPassword: "empty", accessToken: "empty", rootURL: "empty", currentAPI: "empty", language: "English");
 
   SettingsModel loadSettings() {
     this.currentSettings.accessToken =
@@ -30,6 +29,7 @@ class SettingsService extends GetxService {
     this.currentSettings.surveyVirgin = box.read('surveyVirgin') ?? true;
     this.currentSettings.currentAPI =
         box.read('API') != null ? box.read('API') : "empty";
+    this.currentSettings.dataPrivacy = box.read('dataPrivacy') ?? false;
     return this.currentSettings;
   }
 
@@ -56,7 +56,12 @@ class SettingsService extends GetxService {
     this.currentSettings.currentAPI = apiName;
     box.write('API', apiName).then((_) => {print("New API value saved: $apiName")});
   }
-
+  void setDataPrivacy(bool val){
+    this.currentSettings.dataPrivacy = val;
+  }
+  bool getDataPrivacy(){
+    return this.currentSettings.dataPrivacy;
+  }
   void setLanguage(String lan){
     this.currentSettings.language = lan;
     notificationService.notifyClient("Language saved to ${lan}");
@@ -80,6 +85,7 @@ class SettingsService extends GetxService {
     box.write('surveyVirgin', this.currentSettings.surveyVirgin);
     box.write('admin', this.currentSettings.admin);
     box.write('API', this.currentSettings.currentAPI);
+    box.write('dataPrivacy', this.currentSettings.dataPrivacy);
   }
 
   bool hasValidElabJournalQR(){
