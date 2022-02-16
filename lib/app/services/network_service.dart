@@ -22,7 +22,6 @@ class NetworkService extends GetxService {
         if(await settingsService.getAPI() == "RSpace"){ 
           options.headers.addAll({'apiKey': settingsService.currentSettings.accessToken}); 
         } else {
-          print("[NETWORK SERVICE] Requesting API...");
           options.headers.addAll({'Authorization': settingsService.currentSettings.accessToken});
         }
       }
