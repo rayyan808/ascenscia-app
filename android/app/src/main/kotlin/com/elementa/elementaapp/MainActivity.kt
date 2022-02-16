@@ -52,6 +52,7 @@ class MainActivity: FlutterActivity() {
         if(voiceServiceBound) {
             logger.i(logTag, "UNBINDING SERVICE")
             Intent(this, VoiceService::class.java).also { intent ->
+
                 unbindService(serviceConnection)
             }
         } else {
@@ -145,8 +146,8 @@ class MainActivity: FlutterActivity() {
     }
     override fun onDestroy() {
         if(voiceAssisantActivated) {
-            stopService()
             unbindService()
+            stopService()
             logger.i(logTag, "[MAIN ACTIVITY] onDestroy() called. Stopping and Unbinding service..")
         }
         super.onDestroy()
