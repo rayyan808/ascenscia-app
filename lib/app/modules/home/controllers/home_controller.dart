@@ -247,13 +247,11 @@ class HomeController extends GetxController {
       filteredCollection = await experimentCollection;
       experimentCollection
           .then((collection) => {
-                print(
-                    "[HOME CONTROLLER] Experiment API created collection: ${experimentCollection}"),
                 finalExperimentCollection = collection,
                 if ((collection.data.length) > 0)
                   {
                     print(
-                        "[HOME CONTROLLER] Experiment API has formulated ${collection.totalRecords} experiments Loading State: done"),
+                        "[HOME CONTROLLER] Experiment API has formulated experiments. Loading State: done"),
                     loadingState = LoadingState.done
                   }
                 else

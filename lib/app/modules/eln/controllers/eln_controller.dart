@@ -62,15 +62,12 @@ class ElnController extends GetxController {
     SettingsModel currentSettings = settingsService.loadSettings();
     switch (index) {
       case 0://ElabJournal
-        settingsService.setAPI("ElabJournal");
         loginElab(currentSettings);
         break;
       case 1://RSpace
-        settingsService.setAPI("RSpace");
         loginRSpace(currentSettings);
         break;
       case 2://Google Drive
-        settingsService.setAPI("Google");
         googleSignIn();
         break;
       default:
@@ -130,6 +127,8 @@ class ElnController extends GetxController {
   /*=============== GOOGLE ================*/
   Future<void> googleSignIn() async {
     try {
+      settingsService.setAPI("Google");
+      settingsService.saveSettings();
       var googleService = Get.put(GoogleService());
       googleService.signInWithGoogle();
     } catch (error) {
