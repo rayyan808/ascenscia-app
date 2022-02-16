@@ -1,9 +1,4 @@
-import 'dart:convert';
-import 'dart:io';
-import 'dart:math';
-
 import 'package:elementa/app/app_api_url.dart';
-import 'package:elementa/app/app_config.dart';
 import 'package:elementa/app/data/models/note_model.dart';
 import 'package:elementa/app/services/google_service.dart';
 import 'package:elementa/app/services/network_service.dart';
@@ -11,17 +6,13 @@ import 'package:elementa/app/services/settings_service.dart';
 import 'package:get/get.dart';
 import 'package:sprintf/sprintf.dart';
 
-import 'package:firebase_storage/firebase_storage.dart' as firebase_storage;
-import 'package:path_provider/path_provider.dart';
 
 class NotesApi extends GetxService {
   NetworkService networkService = Get.find<NetworkService>();
   SettingsService settingsService = Get.find<SettingsService>();
-  firebase_storage.FirebaseStorage storage =
-      firebase_storage.FirebaseStorage.instance;
 
   Future<bool> createNote(NoteModel note, experimentID, noteDescriptions, resultsID) async {
-     var api = await settingsService.getAPI();
+     var api = settingsService.getAPI();
     switch (api) {
       case "ElabJournal":
         return createNote_ElabJournal(note, experimentID);
@@ -80,48 +71,4 @@ class NotesApi extends GetxService {
     GoogleService googleService = Get.find<GoogleService>();
     return await googleService.saveNotes(notes, experimentName);
   }
-    Future<void> uploadNoteAudio(String filePath, String transcript) async {
-    if(settingsService.getDataPrivacy()) return;
-    print("[Network Service] Uploading audio data to ELEMENTA storage:  " +
-        filePath);
-    final Directory? directory = Platform.isAndroid
-        ? await getExternalStorageDirectory()
-        : await getApplicationDocumentsDirectory();
-
-    var _documentsPath = directory!.path;
-    var filename =
-        filePath.substring(filePath.lastIndexOf(Platform.pathSeparator));
-    var absolutePath = _documentsPath + Platform.pathSeparator + filename;
-    File file = File(absolutePath);
-    if (file.existsSync()) {
-      String filename = getRandString(64) + ".wav";
-      // Create your custom metadata.
-      firebase_storage.SettableMetadata metadata =
-          firebase_storage.SettableMetadata(
-        cacheControl: 'max-age=60',
-        customMetadata: <String, String>{
-          'transcript': transcript,
-          'research': AppConfig.researchField,
-        },
-      );
-
-      try {
-        await firebase_storage.FirebaseStorage.instance
-            .ref(filename)
-            .putFile(file, metadata);
-      } on firebase_storage.FirebaseException catch (e) {
-        print(e.toString());
-      } catch (e) {
-        print(e.toString());
-      }
-    } else {
-      print("The File doesn't exist. (incorrect URL?)");
-    }
-  }
-  String getRandString(int len) {
-    var random = Random.secure();
-    var values = List<int>.generate(len, (i) => random.nextInt(255));
-    return base64UrlEncode(values);
-  }
-
 }

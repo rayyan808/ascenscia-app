@@ -1,4 +1,5 @@
 import 'package:elementa/app/app_theme.dart';
+import 'package:elementa/app/services/elementa_service.dart';
 import 'package:elementa/app/services/network_service.dart';
 import 'package:elementa/app/services/notification_service.dart';
 import 'package:elementa/app/services/platform_service.dart';
@@ -17,7 +18,7 @@ import 'app/services/bluetooth_service.dart';
 //@todo: Make all services go to elenta server then forward the to the correct intergation
 void main() async {
   await GetStorage.init();
-  final Future<FirebaseApp> _initialization = Firebase.initializeApp();
+  initializeFlutterFire();
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.manual, overlays: []);
   runApp(
     GetMaterialApp(
@@ -39,6 +40,8 @@ void main() async {
   Get.lazyPut(() => BluetoothService());
   //Instantiate the Platform service and permanently assign to state management
   Get.put<PlatformService>(PlatformService(), permanent: true);
+  //Initialize the Elementa service and permnanently assign to state management
+  Get.put<ElementaService>(ElementaService(), permanent: true);
 }
 
 void initializeFlutterFire() async {

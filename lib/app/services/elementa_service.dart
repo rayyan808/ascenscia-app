@@ -1,0 +1,74 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:math';
+import 'package:elementa/app/services/settings_service.dart';
+import 'package:firebase_storage/firebase_storage.dart' as firebase_storage;
+import 'package:get/get.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:elementa/app/app_config.dart';
+
+class ElementaService extends GetxService {
+  firebase_storage.FirebaseStorage? storage;
+  void iniFirebase() {
+      storage = firebase_storage.FirebaseStorage.instance;
+  }
+  Future<void> uploadNoteAudio(String filePath, String transcript) async {
+
+  SettingsService settingsService = Get.find();
+    if(settingsService.getDataPrivacy()) return;
+    print("[Network Service] Uploading audio data to ELEMENTA storage:  " +
+        filePath);
+    final Directory? directory = Platform.isAndroid
+        ? await getExternalStorageDirectory()
+        : await getApplicationDocumentsDirectory();
+
+    var _documentsPath = directory!.path;
+    var filename =
+        filePath.substring(filePath.lastIndexOf(Platform.pathSeparator));
+    var absolutePath = _documentsPath + Platform.pathSeparator + filename;
+    File file = File(absolutePath);
+    if (file.existsSync()) {
+      String filename = getRandString(64) + ".wav";
+      // Create your custom metadata.
+      firebase_storage.SettableMetadata metadata =
+          firebase_storage.SettableMetadata(
+        cacheControl: 'max-age=60',
+        customMetadata: <String, String>{
+          'transcript': transcript,
+          'research': AppConfig.researchField,
+        },
+      );
+
+      try {
+        await firebase_storage.FirebaseStorage.instance
+            .ref(filename)
+            .putFile(file, metadata);
+      } on firebase_storage.FirebaseException catch (e) {
+        print(e.toString());
+      } catch (e) {
+        print(e.toString());
+      }
+    } else {
+      print("The File doesn't exist. (incorrect URL?)");
+    }
+  }
+
+  Future<void> uploadString(String str, String folder) async {
+
+  SettingsService settingsService = Get.find();
+    try {
+      await firebase_storage.FirebaseStorage.instance
+          .ref('$folder/${settingsService.getElementaUsername()}.txt')
+          .putString(str, format: firebase_storage.PutStringFormat.raw);
+    } catch (e) {
+        print("[Elementa Service] Error whilst uploading String Data to $folder");
+    }
+  }
+
+  String getRandString(int len) {
+    var random = Random.secure();
+    var values = List<int>.generate(len, (i) => random.nextInt(255));
+    return base64UrlEncode(values);
+  }
+
+}

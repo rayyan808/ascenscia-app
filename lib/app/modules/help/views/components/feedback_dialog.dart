@@ -91,7 +91,7 @@ class FeedbackDialog extends StatelessWidget {
                               primary: UiConstants.primaryColor,
                             ),
                             onPressed: () {
-                              HelpController().captureSentrySnapshot(newText);
+                              HelpController().uploadFeedback(newText);
                               Get.back();
                             },
                             child: Text(

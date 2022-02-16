@@ -1,17 +1,16 @@
 import 'dart:async';
-
 import 'package:elementa/app/app_enum.dart';
 import 'package:elementa/app/data/api/notes_api.dart';
 import 'package:elementa/app/data/models/note_model.dart';
+import 'package:elementa/app/services/elementa_service.dart';
 import 'package:elementa/app/services/user_stats_service.dart';
-import 'package:elementa/app/user_stats.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
-import 'package:get/get_state_manager/get_state_manager.dart';
 
 class NotesService extends GetxService {
   NotesApi notesApi = Get.find<NotesApi>();
   UserStatsService userStatsService = Get.find<UserStatsService>();
+  ElementaService elementaService = Get.find<ElementaService>();
   List<NoteModel> notes = [];
   StreamController<NoteModel> controller =
       StreamController<NoteModel>.broadcast();
@@ -36,7 +35,7 @@ class NotesService extends GetxService {
     notes = [];
   }
   Future<void> sendToElementa(filePath, transcript) async {
-    notesApi.uploadNoteAudio(filePath, transcript);
+    elementaService.uploadNoteAudio(filePath, transcript);
   } 
   Future<bool> sendToServer(expirmentId) async {
     List noteDescriptions = [];
