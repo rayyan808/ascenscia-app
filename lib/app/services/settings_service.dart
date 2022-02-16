@@ -31,6 +31,7 @@ class SettingsService extends GetxService {
         box.read('API') != null ? box.read('API') : "empty";
     this.currentSettings.dataPrivacy = box.read('dataPrivacy') ?? false;
     this.currentSettings.language = box.read('language') ?? "English";
+    this.currentSettings.agreementSigned = box.read('agreementSigned') ?? false;
     return this.currentSettings;
   }
 
