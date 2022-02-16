@@ -54,21 +54,19 @@ class _MySurveyAppState extends State<surveyApp> {
                     task: task,
                     themeData: Theme.of(context).copyWith(
                       colorScheme: ColorScheme.fromSwatch(
-                        primarySwatch: Colors.cyan,
+                        primarySwatch: Colors.deepPurple,
                       ).copyWith(
                         onPrimary: Colors.white,
                       ),
                       primaryColor: UiConstants.primaryColor,
                       backgroundColor: Colors.white,
                       appBarTheme: const AppBarTheme(
+                        toolbarTextStyle: TextStyle(fontSize: 10),
+                        titleTextStyle: TextStyle(fontSize: 10),
+                        elevation: 0,
                         color: Colors.white,
                         iconTheme: IconThemeData(
                           color: Color(0xFF665EFF),
-                        ),
-                        textTheme: TextTheme(
-                          button: TextStyle(
-                            color: Colors.cyan,
-                          ),
                         ),
                       ),
                       iconTheme: const IconThemeData(
@@ -77,13 +75,13 @@ class _MySurveyAppState extends State<surveyApp> {
                       outlinedButtonTheme: OutlinedButtonThemeData(
                         style: ButtonStyle(
                           minimumSize: MaterialStateProperty.all(
-                            Size(150.0, 60.0),
+                            Size(100.0, 60.0),
                           ),
                           side: MaterialStateProperty.resolveWith(
                             (Set<MaterialState> state) {
                               if (state.contains(MaterialState.disabled)) {
                                 return BorderSide(
-                                  color: Colors.grey,
+                                  color: UiConstants.primaryColor,
                                 );
                               }
                               return BorderSide(
@@ -96,25 +94,13 @@ class _MySurveyAppState extends State<surveyApp> {
                               borderRadius: BorderRadius.circular(8.0),
                             ),
                           ),
-                          textStyle: MaterialStateProperty.resolveWith(
-                            (Set<MaterialState> state) {
-                              if (state.contains(MaterialState.disabled)) {
-                                return Theme.of(context)
+                          textStyle: MaterialStateProperty.all(Theme.of(context)
                                     .textTheme
                                     .button
                                     ?.copyWith(
-                                      color: Colors.grey,
-                                    );
-                              }
-                              return Theme.of(context)
-                                  .textTheme
-                                  .button
-                                  ?.copyWith(
-                                    color: UiConstants.primaryColor,
-                                  );
-                            },
-                          ),
-                        ),
+                                      color: Colors.grey, fontSize: 18,
+                                    )
+                        )),
                       ),
                       textButtonTheme: TextButtonThemeData(
                         style: ButtonStyle(
@@ -142,13 +128,13 @@ class _MySurveyAppState extends State<surveyApp> {
       id: TaskIdentifier(),
       steps: [
         InstructionStep(
-          title: 'Thanks for testing ELEMENTA :)',
+          title: '',
           text:
               'Before you start, we would like you to answer some short questions so that we can improve our app!',
           buttonText: 'Let\'s go!',
         ),
         QuestionStep(
-          title: 'How old are you?',
+          title: '',
           answerFormat: IntegerAnswerFormat(
             //defaultValue: ,
             hint: 'Please enter your age',
@@ -156,8 +142,9 @@ class _MySurveyAppState extends State<surveyApp> {
           isOptional: true,
         ),
         QuestionStep(
-          title: 'Research Field',
+          title: '',
           text: 'What kind of experiments do you perform?',
+          isOptional: true,
           answerFormat: MultipleChoiceAnswerFormat(
             textChoices: [
               TextChoice(text: 'Cell Culture', value: 'Cell Culture'),
@@ -169,16 +156,18 @@ class _MySurveyAppState extends State<surveyApp> {
           ),
         ),
         QuestionStep(
-          title: 'You filled in "Other"',
+          title: '',
           text: 'Could you describe what kind of research field you are in?',
+          isOptional: true,
           answerFormat: TextAnswerFormat(
             maxLines: 5,
             validationRegEx: "^(?!\s*\$).+",
           ),
         ),
         QuestionStep(
-          title: 'Hours in the lab',
+          title: '',
           text: "How much time (average) do you spend in the lab per session?",
+          isOptional: true,
           answerFormat: ScaleAnswerFormat(
             step: 1,
             minimumValue: 1,
@@ -189,7 +178,8 @@ class _MySurveyAppState extends State<surveyApp> {
           ),
         ),
         QuestionStep(
-          title: 'Noise in the lab',
+          isOptional: true,
+          title: '',
           text:
               'Is your lab noisy? If yes could you decribe the sounds that are common?',
           answerFormat: TextAnswerFormat(
@@ -198,7 +188,8 @@ class _MySurveyAppState extends State<surveyApp> {
           ),
         ),
         QuestionStep(
-          title: 'What type of phone do you have?',
+          isOptional: true,
+          text: 'What type of phone do you have?',
           answerFormat: SingleChoiceAnswerFormat(
             textChoices: [
               TextChoice(text: 'Android', value: 'Android'),
@@ -207,9 +198,10 @@ class _MySurveyAppState extends State<surveyApp> {
           ),
         ),
         QuestionStep(
-          title: 'Do you use wireless headphones or earplugs in the lab?',
+          isOptional: true,
+          title: '',
           text:
-              'Note: This app was made for people that use headphones or earplugs. For the best experience we recommend using one',
+              'Do you use wireless headphones or earplugs in the lab? Note: This app was made for people that use headphones or earplugs. For the best experience we recommend using one',
           answerFormat: SingleChoiceAnswerFormat(
             textChoices: [
               TextChoice(text: 'Yes', value: 'Yes'),
@@ -221,8 +213,8 @@ class _MySurveyAppState extends State<surveyApp> {
         CompletionStep(
           stepIdentifier: StepIdentifier(id: '321'),
           text:
-              'Thanks :) A short tutorial will now show you how to use our beta.',
-          title: 'Done!',
+              'Thanks :)',
+          title: '',
           buttonText: 'Start ELEMENTA',
         ),
       ],
