@@ -36,8 +36,8 @@ class MicrophoneStream : PullAudioInputStreamCallback {
         @RequiresApi(Build.VERSION_CODES.Q)
         override fun onRecordingConfigChanged(configs: List<AudioRecordingConfiguration>){
             configs.map { config -> {
-                Log.i(logTag, "[AudioRecord(callback)] Audio device: ${config.audioDevice.productName}")
-                Log.i(logTag, "[AudioRecord(callback)] Service silenced: ${config.isClientSilenced}")
+                logger.i(logTag, "[AudioRecord(callback)] Audio device: ${config.audioDevice.productName}")
+                logger.i(logTag, "[AudioRecord(callback)] Service silenced: ${config.isClientSilenced}")
             } }
         }
     }
@@ -46,16 +46,16 @@ class MicrophoneStream : PullAudioInputStreamCallback {
     private var recorder: AudioRecord? = null
     override fun read(bytes: ByteArray): Int {
         val ret = recorder!!.read(bytes, 0, bytes.size).toLong()
-       // Log.i(logTag, "READ return val ${ret.toInt()} ")
+       // logger.i(logTag, "READ return val ${ret.toInt()} ")
         val r = ret.toInt()
         if(r == ERROR_BAD_VALUE || r == ERROR_DEAD_OBJECT || r == ERROR_INVALID_OPERATION){
-            Log.i(logTag, "READ RETURNED BAD VALUE ERROR $r")
+            logger.i(logTag, "READ RETURNED BAD VALUE ERROR $r")
             //microphoneReady.postValue(false)
         }
         return ret.toInt()
     }
     override fun close() {
-        Log.i(logTag, "MICROPHONE STREAM CLOSE() CALLED")
+        logger.i(logTag, "MICROPHONE STREAM CLOSE() CALLED")
         microphoneReady.postValue(false)
         recorder?.release()
         recorder = null
@@ -69,7 +69,7 @@ class MicrophoneStream : PullAudioInputStreamCallback {
               .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
               .setChannelMask(AudioFormat.CHANNEL_IN_MONO)
               .build()
-          Log.i(logTag, "Creating the AudioRecord")
+          logger.i(logTag, "Creating the AudioRecord")
 
           recorder = AudioRecord.Builder()
               .setAudioSource(MediaRecorder.AudioSource.VOICE_COMMUNICATION)
@@ -77,23 +77,23 @@ class MicrophoneStream : PullAudioInputStreamCallback {
               //.setPrivacySensitive(true)
               .build()
       } catch (unsupportedError: UnsupportedOperationException){
-          Log.e(logTag, "User device does not support an AudioRecorder Builder() \n ERROR: ${unsupportedError.message}")
+          logger.e(logTag, "User device does not support an AudioRecorder Builder() \n ERROR: ${unsupportedError.message}")
       }
 
       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
           recorder?.registerAudioRecordingCallback({
-              Log.i(logTag, "RECORD STATE ${recorder?.recordingState}")
+              logger.i(logTag, "RECORD STATE ${recorder?.recordingState}")
               when (recorder?.recordingState) {
-                  RECORDSTATE_RECORDING -> Log.i(logTag, "RECORDER STATE ==> STARTED")
-                  RECORDSTATE_STOPPED -> Log.i(logTag, "RECORDER STATE ==> STOPPED ")
+                  RECORDSTATE_RECORDING -> logger.i(logTag, "RECORDER STATE ==> STARTED")
+                  RECORDSTATE_STOPPED -> logger.i(logTag, "RECORDER STATE ==> STOPPED ")
               }
               if(recorder?.activeRecordingConfiguration?.isClientSilenced == true) {
-                  Log.i(logTag, "AUDIO DEVICE SILENCED")
+                  logger.i(logTag, "AUDIO DEVICE SILENCED")
               }}, RecordingCallback())
       } else {
-          Log.i(logTag, "[MICROPHONE STREAM] User has an unsupported OS for recording callbacks.")
+          logger.i(logTag, "[MICROPHONE STREAM] User has an unsupported OS for recording callbacks.")
       }
-      Log.i(logTag, "[MICROPHONE STREAM] Recording audio..")
+      logger.i(logTag, "[MICROPHONE STREAM] Recording audio..")
             recorder?.startRecording()
             microphoneReady.postValue(true)
        // }

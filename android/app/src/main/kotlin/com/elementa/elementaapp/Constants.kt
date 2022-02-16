@@ -4,7 +4,8 @@ import androidx.lifecycle.MutableLiveData
 import com.konovalov.vad.VadConfig
 import io.flutter.plugin.common.MethodChannel
 import org.json.JSONObject
-
+const val DEBUG_MODE = false
+val logger : Log = Log()
 /*================== FLUTTER API CHANNELS =====================*/
 lateinit var activityChannel: MethodChannel
 lateinit var bluetoothChannel : MethodChannel

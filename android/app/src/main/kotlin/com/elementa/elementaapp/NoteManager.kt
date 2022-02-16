@@ -40,14 +40,14 @@ class NoteManager {
         bufferSizeInByte = stream.getBufferSize();
         //Establish connection to the proxy.
        // activateBluetoothSco()
-        Log.i(logTag, "[NOTE MANAGER] Created with buffer size $bufferSizeInByte")
+        logger.i(logTag, "[NOTE MANAGER] Created with buffer size $bufferSizeInByte")
         requestStopNote.observeForever { newValue ->
             if(newValue == true && isRecord){
                 finishNote(true)
                 requestStopNote.value = false
             }
         }
-        Log.i(logTag, "[NOTE MANAGER] Stop Note Observer started..")
+        logger.i(logTag, "[NOTE MANAGER] Stop Note Observer started..")
     }
     fun setMicrophoneStream(stream : MicrophoneStream){
         this.microphoneStream = stream
@@ -91,7 +91,7 @@ class NoteManager {
     }
     var total: Long = 0
     private fun writeDateTOFile() {
-        Log.i(this.javaClass.canonicalName, "Buffer Size: $bufferSizeInByte")
+        logger.i(this.javaClass.canonicalName, "Buffer Size: $bufferSizeInByte")
         val audioData = ByteArray(bufferSizeInByte)
         val file = File(WAVPath)
         if (!file.parentFile.exists()) {
@@ -105,7 +105,7 @@ class NoteManager {
         val out = FileOutputStream(file)
         writeWavFileHeader(out)
         var length = 0
-        Log.i(this.javaClass.canonicalName, "Starting Voice Activity Detection..")
+        logger.i(this.javaClass.canonicalName, "Starting Voice Activity Detection..")
         vad!!.start()
         while (isRecord) {
             length = this.microphoneStream!!.read(audioData)//Get audio data
@@ -125,7 +125,7 @@ class NoteManager {
     private fun detectSpeech(buffer: ShortArray) {
         vad!!.addContinuousSpeechListener(buffer, object : VadListener {
             override fun onSpeechDetected() {
-                Log.i(this.javaClass.canonicalName, "Speech detected.")
+                logger.i(this.javaClass.canonicalName, "Speech detected.")
                 consecutiveSpeech++
                 if(consecutiveSpeech == GAP_LIMIT) {
                     consecutiveSpeech = 0
@@ -134,7 +134,7 @@ class NoteManager {
             }
 
             override fun onNoiseDetected() {
-                Log.i(this.javaClass.canonicalName, "Noise detected...")
+                logger.i(this.javaClass.canonicalName, "Noise detected...")
                 counter++
                 if(counter > NOTE_CUTOFF){
                     finishNote(false)
@@ -144,7 +144,7 @@ class NoteManager {
         })
     }
     fun finishNote(override: Boolean){
-        Log.i(this.javaClass.canonicalName, "Finishing Note [override: $override]")
+        logger.i(this.javaClass.canonicalName, "Finishing Note [override: $override]")
         noteState.recorded.postValue(true)
         counter = 0
         stop()

@@ -32,7 +32,7 @@ class MainActivity: FlutterActivity() {
 
     /* Passes string value directly to the Flutter notfiyClient function */
     fun notifyClient(message: String) {
-        Log.i(logTag, "[MAIN ACTIVITY] NotifyClient($message)")
+        logger.i(logTag, "[MAIN ACTIVITY] NotifyClient($message)")
         this@MainActivity.runOnUiThread(java.lang.Runnable {
             activityChannel.invokeMethod("notifyClient", message)
         })
@@ -41,12 +41,12 @@ class MainActivity: FlutterActivity() {
 
     private fun bindService() {
         if(!voiceServiceBound) {
-            Log.i(logTag, "BINDING SERVICE..")
+            logger.i(logTag, "BINDING SERVICE..")
             Intent(this, VoiceService::class.java).also { intent ->
                 applicationContext.bindService(intent, serviceConnection, BIND_AUTO_CREATE) //0 = BIND_AUTO_CREATE
             }
         } else {
-            Log.e(logTag, "ERROR: Attempting to bind a bounded service")
+            logger.e(logTag, "ERROR: Attempting to bind a bounded service")
         }
     }
 
@@ -55,17 +55,17 @@ class MainActivity: FlutterActivity() {
      */
     private fun unbindService() {
         if(voiceServiceBound) {
-            Log.i(logTag, "UNBINDING SERVICE")
+            logger.i(logTag, "UNBINDING SERVICE")
             Intent(this, VoiceService::class.java).also { intent ->
                 unbindService(serviceConnection)
             }
         } else {
-            Log.e(logTag, "ERROR: Attempting to unbind a bounded service")
+            logger.e(logTag, "ERROR: Attempting to unbind a bounded service")
         }
     }
     private val serviceConnection = object : ServiceConnection {
         override fun onServiceConnected(className: ComponentName, iBinder: IBinder) {
-            Log.i(logTag, "ServiceConnection: connected to service.")
+            logger.i(logTag, "ServiceConnection: connected to service.")
             // We've bound to VoiceService, cast the IBinder and get MyBinder instance
             val binder = iBinder as VoiceService.MyBinder
             voiceService =iBinder.instance
@@ -74,7 +74,7 @@ class MainActivity: FlutterActivity() {
         }
 
         override fun onServiceDisconnected(arg0: ComponentName) {
-            Log.i(logTag, "ServiceConnection: disconnected from service.")
+            logger.i(logTag, "ServiceConnection: disconnected from service.")
             voiceServiceBound = false
             voiceAssisantActivated = false
         }
@@ -110,7 +110,7 @@ class MainActivity: FlutterActivity() {
     }
     private fun startService(){
         if(!voiceAssisantActivated) {
-            Log.i(logTag, "Starting service...")
+            logger.i(logTag, "Starting service...")
             val serviceIntent = Intent(applicationContext, VoiceService::class.java)
             serviceIntent.putExtra("inputExtra", "A message to Voice Service")
             applicationContext.startForegroundService(serviceIntent)
@@ -119,7 +119,7 @@ class MainActivity: FlutterActivity() {
     }
 
     private fun stopService(){
-        Log.i(logTag, "[MAIN ACTIVITY] STOPPING SERVICE...")
+        logger.i(logTag, "[MAIN ACTIVITY] STOPPING SERVICE...")
         val serviceIntent = Intent(applicationContext, VoiceService::class.java)
         application.stopService(serviceIntent)
     }
@@ -129,10 +129,10 @@ class MainActivity: FlutterActivity() {
         super.onResume()
         voiceService?.toggleUIAttachement(true)
        if(voiceService?.didModifyExperiment() == true) {
-           Log.i(logTag, "[MAIN ACTIVITY] onResume() called: UPDATING UI STATE")
+           logger.i(logTag, "[MAIN ACTIVITY] onResume() called: UPDATING UI STATE")
            voiceService?.updateState()
        } else {
-           Log.i(logTag, "[MAIN ACTIVITY] onResume() called")
+           logger.i(logTag, "[MAIN ACTIVITY] onResume() called")
        }
     }
 
@@ -140,17 +140,17 @@ class MainActivity: FlutterActivity() {
         super.onPause()
         voiceService?.toggleUIAttachement(false)
         if(!voiceServiceBound && voiceAssisantActivated) {
-            Log.i(logTag, "[MAIN ACTIVITY] onPause() called with active assisant and no bounding => Binding Service..")
+            logger.i(logTag, "[MAIN ACTIVITY] onPause() called with active assisant and no bounding => Binding Service..")
             bindService()
         } else {
-            Log.i(logTag, "[MAIN ACTIVITY] onPause() called")
+            logger.i(logTag, "[MAIN ACTIVITY] onPause() called")
         }
     }
     override fun onDestroy() {
         if(voiceAssisantActivated) {
             stopService()
             unbindService()
-            Log.i(logTag, "[MAIN ACTIVITY] onDestroy() called. Stopping and Unbinding service..")
+            logger.i(logTag, "[MAIN ACTIVITY] onDestroy() called. Stopping and Unbinding service..")
         }
         super.onDestroy()
     }
@@ -158,10 +158,10 @@ class MainActivity: FlutterActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        Log.i(logTag, "[MAIN ACTIVITY] onCreate() called")
+        logger.i(logTag, "[MAIN ACTIVITY] onCreate() called")
         startObservers()
         noteState.makingNote.postValue(false)
-        Log.i(logTag, "Creating and Instantiating Bluetooth Manager..")
+        logger.i(logTag, "Creating and Instantiating Bluetooth Manager..")
     }
     private fun startObservers(){
         mainChannel.setMethodCallHandler {
@@ -191,10 +191,10 @@ class MainActivity: FlutterActivity() {
                 stopService()
                 unbindService()
             } else if(call.method == "isInternetAvailable"){
-                Log.i(logTag, "[Main Activity] Internet Availability..");
+                logger.i(logTag, "[Main Activity] Internet Availability..");
                 result.success(connectionManager.isOnline())
             } else {
-                Log.i(logTag, "Method not implemented")
+                logger.i(logTag, "Method not implemented")
                 result.notImplemented()
             }
         }
