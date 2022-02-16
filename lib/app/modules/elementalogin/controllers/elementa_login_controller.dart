@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:elementa/app/data/api/auth_api.dart';
 import 'package:elementa/app/data/models/settings_model.dart';
 import 'package:elementa/app/routes/app_pages.dart';
@@ -18,12 +20,11 @@ class ElementaLoginController extends GetxController {
 
   @override
   void onInit() async {
-    await platformService.checkAllPermissions();
     username = settingsService.getElementaUsername();
     password = settingsService.getElementaPassword();
+    if(Platform.isAndroid) platformService.checkAllPermissions(); //@TODO: Add confirmation callback for iOS
     super.onInit();
   }
-
   flip() {
     checkBox = !checkBox;
     print(checkBox);
