@@ -12,6 +12,7 @@ class SplashController extends GetxController {
     gif = Image.asset('assets/images/splashpretty.gif');
     //Find the same service instant
     SettingsService settingsService = Get.find();
+    settingsService.loadSettings();
     await Settings.init();
     //@TODO: Load All ELN Assets here so there isn't lag post-splash
     await Future.delayed(Duration(seconds: 8));
