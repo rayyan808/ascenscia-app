@@ -91,7 +91,6 @@ class VoiceService : VoiceInteractionService(), Player.Listener {
         super.onStartCommand(intent, flags, startId)
         if(!isServiceActive) {
             startForeground(1, notificationToDisplayServiceInfor())
-            logger.i(logTag, "SERVICE START COMMAND")
             isServiceActive = true
         }
         return START_NOT_STICKY
@@ -140,36 +139,25 @@ class VoiceService : VoiceInteractionService(), Player.Listener {
 
         wifiLock?.acquire()
         /*============ MAIN INITILIAZATION ===============*/
-        logger.i(logTag,"Configuring Azure Subcription..")
         speechConfig = SpeechConfig.fromSubscription("8a490f415de745bd86b0ba8edb8b1e6e", "westeurope")
         speechConfigNLU = SpeechConfig.fromSubscription("580ca395d1d84ed09b6a2ea92b942bf3", "westeurope")
         val logFile = File(dir, "logfile_speech.txt")
         speechConfig?.setProperty(PropertyId.Speech_LogFilename, logFile.absolutePath)
-        logger.i(logTag,"Loading Assets..")
         val first = Uri.parse("asset:///positive-beep.wav")
         val second = Uri.parse("asset:///negative-beep.wav")
         positiveBeep = MediaItem.fromUri(first)
-        logger.i(logTag,"Asset loaded:  ${positiveBeep!!.playbackProperties!!.uri.toString()}")
         negativeBeep = MediaItem.fromUri(second)
-        logger.i(logTag,"Asset loaded:  ${negativeBeep!!.playbackProperties!!.uri.toString()}")
 
-        logger.i(logTag,"Instantiating Media Player Listeners")
         mediaPlayer?.setOnPreparedListener {
-            logger.i(logTag, "Ready for playback..")
             mediaPlayer?.start()
-            logger.i(logTag, "Playing Audio...")
         }
         mediaPlayer?.setOnCompletionListener {
-            logger.i(logTag, "Audio playback finished.")
-            logger.i(logTag, "Resetting player.")
             mediaPlayer?.reset()
         }
-        logger.i(logTag,"Copying Wakeword Table to Cache Dir..")
         wakewordModel = KeywordRecognitionModel.fromFile(copyAssetToCacheAndGetFilePath("keyword.table")!!.path)
         speechConfig!!.enableAudioLogging()
 
         noteManager = NoteManager.INSTANCE
-        logger.i(logTag, "Creating and Instantiating Note Manager...")
         if(microphoneStream != null) {
             noteManager!!.onCreate(this.applicationContext, microphoneStream!!)
         } else {
@@ -198,8 +186,6 @@ class VoiceService : VoiceInteractionService(), Player.Listener {
                 result.success(connectionManager?.isOnline())
             }
             else if (call.method == "loadState") {
-                logger.i(logTag, "[VOICE SERVICE] LOADING STATE MODEL...")
-                logger.i(logTag, "JSON RECEIVED: ${call.arguments!!}")
                 jsonTokenizer = JSONTokener(call.arguments as String?)
                 experimentJSON = jsonTokenizer?.nextValue() as JSONObject
                 experimentObject.selectedStep = experimentJSON!!.getInt("selectedStep")
@@ -212,7 +198,6 @@ class VoiceService : VoiceInteractionService(), Player.Listener {
                 for(i in 0 until sampleArray.length()){
                     val sample = sampleArray.getJSONObject(i)
                     val sampleObj = SampleObject(sample.getString("name"),sample.getString("location"),sample.getString("locationDrawer"),sample.getString("locationBox"),sample.getInt("locationPosition"))
-                    logger.i(logTag, "[LOAD EXPERIMENT] Sample found: ${sample.getString("name")}")
                     experimentObject.samples = experimentObject.samples.plusElement(sampleObj)
                 }
                 experimentObject.sampleCount = sampleArray.length()
@@ -223,26 +208,22 @@ class VoiceService : VoiceInteractionService(), Player.Listener {
                 experimentObject.protocolCount = protocolArray.length()
                 for (i in 0 until protocolArray.length()) {
                     str = protocolArray.getJSONObject(i).getString("description")
-                    logger.i(logTag, "[LOAD EXPERIMENT] Protocol found: $str")
                     experimentObject.protocols = experimentObject.protocols.plusElement(str)
                 }
                 
-                logger.i(logTag, "index: ${experimentObject.selectedStep} protocols = ${experimentObject.protocols} notes = ${experimentObject.protocolCount} samples= ${experimentObject.samples}")
+                //logger.i(logTag, "index: ${experimentObject.selectedStep} protocols = ${experimentObject.protocols} notes = ${experimentObject.protocolCount} samples= ${experimentObject.samples}")
 
             } else if (call.method == "startVoiceAssistant") {
-                logger.i(logTag, "[MAIN ACTIVITY] Voice Interaction Lifecycle start invocation")
                /// if(isInternetAvailable()) {
                     togglePipeline(true)
              //   }
             }
             else if(call.method == "setLanguage"){
                 val str = call.arguments as String
-                logger.i(logTag,"[Voice Service] The language was set on $str")
                 sourceLanguageConfig = SourceLanguageConfig.fromLanguage(str)
             }
             else if(call.method == "transcribeNote"){
                 val str = call.arguments as String
-                logger.i(logTag,"[Voice Service] Transcribing Note: $str")
                 getTextFromWav(str, result)
             }
             else if(call.method == "releaseAzure"){
@@ -258,7 +239,6 @@ class VoiceService : VoiceInteractionService(), Player.Listener {
                 manuallyStopNote()
             }
              else if (call.method == "stopVoiceAssistant") {
-                logger.i(logTag, "[MAIN ACTIVITY] Voice Interaction Lifecycle end invocation")
                 togglePipeline(false)
                 // SHOULD WE ADD RELEASE AZURE HERE?
             } else if (call.method == "TTS") {
@@ -304,7 +284,6 @@ class VoiceService : VoiceInteractionService(), Player.Listener {
         noteManager?.setMicrophoneStream(microphoneStream!!)
     }
     private fun initializeAudioConfig(){
-        logger.i(logTag,"Configuring Audio Configuration..")
         audioConfiguration = AudioConfig.fromStreamInput(microphoneStream)
         val logFile = File(dir, "logfile_audio.txt")
         audioConfiguration?.setProperty(PropertyId.Speech_LogFilename, logFile.absolutePath)
@@ -312,18 +291,13 @@ class VoiceService : VoiceInteractionService(), Player.Listener {
 
     }
     private fun initializeWakewordRecognizer(){
-        logger.i(logTag,"Initializing the Wakeword Recognizer..")
         wakewordRecognizer = KeywordRecognizer(audioConfiguration)
-
-        logger.i(logTag,"Attaching Recognition Event Listener to Wakeword Recognizer..")
 
         wakewordRecognizer!!.recognized.addEventListener { s, e -> this.wakewordActivated() }
         wakewordRecognizer!!.canceled.addEventListener { s, e -> this.wakewordCancelled(e) }
     }
     private fun initializeIntentRecognizer(){
-        logger.i(logTag,"Initializing Intent Recognizer..")
         intentRecognizer = IntentRecognizer(speechConfigNLU, audioConfiguration)
-        logger.i(logTag,"Attaching Recognition Event Listener to Intent Recognizer..")
         intentRecognizer!!.recognized.addEventListener { s, e -> handleIntentRecognized(s, e) }
         intentRecognizer!!.addIntent("Test", "test")
         intentRecognizer!!.addIntent(intentModel,"makeANote","makeANote")
@@ -373,30 +347,24 @@ class VoiceService : VoiceInteractionService(), Player.Listener {
         if(pipelineToggle != pipelineState ) {
             pipelineState = pipelineToggle
             if (pipelineToggle) {
-                logger.i(logTag,"Flutter invoked Start Voice Interaction Lifecycle")
                 wakewordWaiting = true
                 createMicrophoneStream()
             } else {
-                logger.i(logTag,"Flutter invoked KILL Voice Interaction Lifecycle")
                 releaseAzure()
             }
         } else {
-            logger.e(logTag, "[LOGICAL ERROR] Flutter tried to invoke lifecycle break")
         }
     }
     /*===================== OBSERVER PATTERNS ===========================*/
 
     private fun startObservers() {
-        logger.i(logTag, "Starting Observers..")
         /*============== THREAD COMMUNICATION OBSERVERS ================*/
         val microphoneObserver = Observer<Boolean> { newMicState ->
             run {
-                logger.i(logTag, "Microphone State: $newMicState")
                 if (newMicState) {
                     //NoteManager object is ready, attach new Recognizers
                     refreshAudioSetup()
                     //Restart lifecycle
-                    logger.i(logTag, "[VOICE SERVICE] Restarting Voice Interaction lifecycle..")
                     if(listeningForIntents){
                         listeningForIntents = false
                         logger.i(logTag,"Listening for Intents..")
@@ -414,7 +382,6 @@ class VoiceService : VoiceInteractionService(), Player.Listener {
         /*============== NOTE RECORDED TO BUFFER ===========*/
         val noteRecorded_Observer = Observer<Boolean> { noteRecorded ->
             if (noteRecorded == true) {
-                logger.i(logTag,"Note recorded to BUFFER..Processing Note..")
                 speakText("Processing your note")
                 noteState.recorded.postValue(false)
                 updateStopButtonUI(false)
@@ -423,7 +390,6 @@ class VoiceService : VoiceInteractionService(), Player.Listener {
         noteState.recorded.observeForever(noteRecorded_Observer)
         /*============== NOTE AUDIO SAVED ===============*/
         val audioPath_Observer = Observer<String?> { newAudioPath ->
-            logger.i(logTag,"Audio Path given by NoteManager.")
             if (newAudioPath is String) {
                 currentNote.audioFile = newAudioPath
                 addNote()
@@ -434,7 +400,6 @@ class VoiceService : VoiceInteractionService(), Player.Listener {
         }
         noteState.audioPath.observeForever(audioPath_Observer)
         val makingNote_Observer =  Observer<Boolean?> { new ->
-            logger.i(logTag, "Making Note: $new")
             makingNote = new
         }
         noteState.makingNote.observeForever(makingNote_Observer)
@@ -454,7 +419,6 @@ class VoiceService : VoiceInteractionService(), Player.Listener {
                 updateNotesUI()
                 //@TODO: Get a confirmation from UI, if no confirmation then add to experimentObject for later pushing.
             } else {
-                logger.i(logTag, "Transcript + Audio assigned to currentNote, appending currentNote to pendingNotes")
                 experimentObject.pendingNotes = experimentObject.pendingNotes.plus(currentNote)
             }
             //@TODO: Check if resetting currentNote values is necessary
@@ -462,13 +426,9 @@ class VoiceService : VoiceInteractionService(), Player.Listener {
 
     /*==================================  WAKEWORD HANDLER   ======================================*/
     private fun releaseAzure() {
-        logger.i(logTag, "User exiting experiment")
         try {
-            logger.i(logTag, "Stopping and Closing Azure Wakeword resources.")
             wakewordRecognizer?.stopRecognitionAsync()
             wakewordRecognizer?.close()
-            logger.i(logTag, "Stopping and Closing Azure Intent Resources..")
-
             intentRecognizer?.close()
 
         } catch (error: Error) {
@@ -477,10 +437,8 @@ class VoiceService : VoiceInteractionService(), Player.Listener {
     }
     /*==================== WAKEWORD HANDLER   ================================*/
     fun wakewordActivated() {
-        logger.i(logTag,"Wakeword was recognized..")
         if(connectionManager?.isOnline() == true) {
             isWakewordActive = false
-            logger.i(logTag, "[VOICE SERVICE] Closing Wakeword Recogninizer..")
             updateSpinnerUI(true)
             speakText("How can I help?")
         } else {
@@ -498,16 +456,13 @@ class VoiceService : VoiceInteractionService(), Player.Listener {
     private fun getTextFromWav(audioPath: String, result: MethodChannel.Result) {
         var currentNoteTranscriptConcat = ""
         val audioConfig: AudioConfig = AudioConfig.fromWavFileInput(audioPath)
-        logger.i(logTag, "[Voice Service] the lan in the gettextfrom wav is ${sourceLanguageConfig}}")
         try {
-            logger.i(logTag,"Transcribing Note Audio File @ $audioPath..")
             val noteRecognizer = SpeechRecognizer(speechConfig!!, sourceLanguageConfig, audioConfig)
             noteRecognizer.recognized.addEventListener { _, e ->
                 currentNoteTranscriptConcat += e.result.text
             }
             noteRecognizer.speechEndDetected.addEventListener { _, _ ->
                 logger.i(logTag, "Speech end has been detected. Total concat: $currentNoteTranscriptConcat")
-                logger.i(logTag, "[VOICE SERVICE] Returning values through FlutterResult callback")
                 val arguments: HashMap<String, Any> = HashMap()
                 arguments["description"] = currentNoteTranscriptConcat
                 arguments["audioFile"] = audioPath
@@ -515,7 +470,6 @@ class VoiceService : VoiceInteractionService(), Player.Listener {
                    result.success(arguments)
                 }
              }
-            noteRecognizer.speechStartDetected.addEventListener { _, _ ->  logger.i(logTag, "[Voice Service] Speech started. ") }
             noteRecognizer.startContinuousRecognitionAsync()
         } catch(error: Error) {
             logger.i(logTag,"[AzureManager:getText] Runtime Error: " + error.localizedMessage)
@@ -525,14 +479,11 @@ class VoiceService : VoiceInteractionService(), Player.Listener {
     /*============================== TEXT-TO-SPEECH ===========================*/
     fun speakText(s: String) {
         currentSpeech = s
-        logger.i(logTag,"Initializing the Speech Synthesizer..")
             synthesizer = SpeechSynthesizer(speechConfig)
-            logger.i(logTag, "Attaching Completion Event Listener to Synthesizer..")
             synthesizer!!.SynthesisCompleted.addEventListener { sr, e ->
                 synthesisCompletedEventHandler(sr, e)
             }
             //android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_AUDIO);
-            logger.i(logTag, "[${Thread.currentThread().name}] Speaking: $s")
             synthesizer?.SpeakText(s)
 
     }
@@ -540,18 +491,14 @@ class VoiceService : VoiceInteractionService(), Player.Listener {
     var playBleep = 0
     var currentSpeech = ""
     private fun synthesisCompletedEventHandler(sender: Any, results: SpeechSynthesisEventArgs) {
-        logger.i(logTag,"TTS Finished speaking: $currentSpeech.")
         lastSpoken = currentSpeech
-        logger.i(logTag,"Attempting to call 'close()' on synthesizer")
         synthesizer?.close()
         //synthesizer?.StopSpeakingAsync()
         when {
 
             positivePhrases.contains(lastSpoken) -> {
                 this.playBleep = 1
-                logger.i(logTag, "${this.playBleep}")
                 lastSpoken = ""
-                logger.i(logTag,"Playing Positive Beep..")
                 positiveTone.startTone(ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD, 200) // 200 is duration in ms
                 runBlocking {
                     val job = launch {
@@ -564,7 +511,6 @@ class VoiceService : VoiceInteractionService(), Player.Listener {
             }
             negativePhrases.contains(lastSpoken) -> {
                 this.playBleep = -1
-                logger.i(logTag,"Playing Negative Beep..")
                 negativeTone.startTone(ToneGenerator.TONE_CDMA_NETWORK_BUSY_ONE_SHOT, 200) // 200 is duration in ms
                 runBlocking {
                     launch {
@@ -576,7 +522,6 @@ class VoiceService : VoiceInteractionService(), Player.Listener {
                 return
             }
             nuetralPhrases.contains(lastSpoken) -> {
-                logger.i(logTag,"Nuetral phrase was spoken. Lifecycle unaffected")
                 lastSpoken = ""
                 return
             }
@@ -598,19 +543,15 @@ class VoiceService : VoiceInteractionService(), Player.Listener {
     /*==================== INTENT RECOGNITION ===============================*/
     fun handleIntentRecognized(sender: Any, e: IntentRecognitionEventArgs) {
         val result: IntentRecognitionResult = e.result
-        var jsonResult = e.result.getProperties().getProperty(PropertyId.LanguageUnderstandingServiceResponse_JsonResult);
-        logger.i(logTag, "Intent Recognition received: ${e.result.intentId}")
+        var jsonResult = e.result.getProperties().getProperty(PropertyId.LanguageUnderstandingServiceResponse_JsonResult)
         print(jsonResult)
         //runOnUiThread(java.lang.Runnable {
             if(result.intentId!!  == "secretSalsa"){
-                logger.i(logTag,"[INTENT] Easter egg")
                 speakText("Everybody say way hoe. way hoe")
             }
             else if(result.intentId!!  == "test"){
-                logger.i(logTag,"[INTENT] Test")
                 speakText("This is a test, it is supposed to be relatively long to catch any buffer overflows or limits in transcription. The speech service should be able to interact with the phone on sleep as we have acquired a wake lock. This should be enough for now I guess, I'm not sure how long that ladies speech was. I think it was almost as long as I've been talking by now. So I'll stop talking.")
             } else if (result.intentId!! == "makeANote") {
-                logger.i(logTag,"[INTENT] Make a Note")
                 noteState.makingNote.postValue(true)
                 currentNote = NoteObject()
                 experimentObject.pendingNoteCount++
@@ -619,13 +560,11 @@ class VoiceService : VoiceInteractionService(), Player.Listener {
                 updateStopButtonUI(true)
             } else if (result.intentId!! == "startProtocol") {
                 if(experimentObject.protocolCount > 0) {
-                    logger.i(logTag, "[DEBUG] Invoking Start Protocol (index =0, modified=true, speak=protocols[0]")
                     experimentObject.selectedStep = 0
                     //activityChannel.invokeMethod("selectedIndex", experimentObject.selectedStep) //Update UI
                     experimentObject.didModifyExperiment = true
                     experimentObject.experimentStarted = true
                     speakText(experimentObject.protocols[0])
-
                     updateUI()
                 } else {
                     logger.i(logTag, "[DEBUG] Invoking Start Protocol (no protocols found)")
@@ -640,7 +579,6 @@ class VoiceService : VoiceInteractionService(), Player.Listener {
                     currentNote.stepNumber = experimentObject.selectedStep
                     experimentObject.pendingNoteCount++
                     speakText("What is your step note?")
-                    logger.i(logTag, "[INTENT] Record a (Step) Note")
                     noteState.makingNote.postValue(true)
                     noteState.startRecording = true
                 }
@@ -653,7 +591,6 @@ class VoiceService : VoiceInteractionService(), Player.Listener {
                         speakText("There are no steps after this one.")
                     }
                     else -> {
-                        logger.i(logTag, "[INTENT] Performing next intent..")
                         experimentObject.didModifyExperiment = true
                         experimentObject.selectedStep++;
                         updateUI()
@@ -730,10 +667,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener {
                         object : CountDownTimer(timeInMs.toLong(), 1000) {
 
                             override fun onTick(millisUntilFinished: Long) {
-                                logger.i(
-                                    logTag,
-                                    "[Set Timer Intent] Time left: $millisUntilFinished (ms)"
-                                )
+
                             }
 
                             override fun onFinish() {
@@ -860,32 +794,24 @@ class VoiceService : VoiceInteractionService(), Player.Listener {
         if(isPlaying){
             logger.i(logTag, "Audio is Currently Playing..")
         } else {
-            //exoPlayer!!.stop()
-            logger.i(logTag, "Audio has stopped playing, releasing resources..")
             if(this.playBleep == -1) {
-                logger.i(logTag,"Negative Beep finished.")
                 this.playBleep = 0
                 logger.i(logTag, "${this.playBleep}")
-                logger.i(logTag,"[voice service] LIFECYCLE RESTARTING..")
                 wakewordWaiting = true
                 createMicrophoneStream()
             } else if(this.playBleep == 1) {
-                logger.i(logTag,"Positive Beep finished.")
                 this.playBleep = 0
                 logger.i(logTag, "${this.playBleep}")
                 if(noteState.makingNote.value!!){
                     val randomName = (System.currentTimeMillis() / 1000).toString()
-                    logger.i(logTag,"Spooling NoteManager for Recording to filename: $randomName")
                     //@TODO: confirm getApplicationContext usage when app is closed
                     noteManager!!.start("${applicationContext.getExternalFilesDir(null)?.absolutePath}${File.separator}recording_${randomName}")
                 } else {
                     listeningForIntents = true
                     createMicrophoneStream()
-                    logger.i(logTag,"creating new microphone stream")
                 }
             } else if(this.playBleep == 69){
                 //PLAYING NOTE DO NOTHING
-                logger.i(logTag,"Note finished playing.")
                 this.playBleep = 0
                 logger.i(logTag, "${this.playBleep}")
             }
@@ -920,8 +846,6 @@ class VoiceService : VoiceInteractionService(), Player.Listener {
                 throw RuntimeException(e)
             }
         }
-        logger.i(logTag,"Loaded asset ${cacheFile.toURI()}")
-        logger.i(logTag,"Uri.fromFile asset ${Uri.fromFile(cacheFile)}")
         return Uri.fromFile(cacheFile)
     }
     private fun runOnUiThread(runnable: Runnable) {
