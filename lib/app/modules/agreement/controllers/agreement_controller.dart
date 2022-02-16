@@ -23,11 +23,7 @@ class AgreementController extends GetxController {
   void agreed() async {
     settingsService.setAgreementSigned(true);
     settingsService.saveSettings();
-    if(settingsService.getSurveyVirgin()){
-      Get.offAllNamed(Routes.SURVEY);
-    } else {
-      Get.offAllNamed(Routes.ELEMENTALOGIN);
+    Get.offAllNamed(Routes.ELEMENTALOGIN);
     }
-  }
 
 }

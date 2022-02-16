@@ -17,9 +17,11 @@ class ElementaLoginController extends GetxController {
   String password = "";
   bool checkBox = false;
   bool spinnerStop = false;
+  bool surveyVirgin = true;
 
   @override
   void onInit() async {
+    surveyVirgin = settingsService.getSurveyVirgin();
     username = settingsService.getElementaUsername();
     password = settingsService.getElementaPassword();
     if(Platform.isAndroid) platformService.checkAllPermissions(); //@TODO: Add confirmation callback for iOS
@@ -48,12 +50,22 @@ class ElementaLoginController extends GetxController {
               print("Checkbox was checked, saving settings");
               spinnerStop = true;
               notifyClient('Success', 'You are logged in.', Colors.green);
-              Get.offAndToNamed(Routes.ELN);
+              if(surveyVirgin){
+                Get.offAndToNamed(Routes.SURVEY);
+              }
+              else{
+                Get.offAndToNamed(Routes.ELN);
+              }
             }
             else{
               notifyClient('Success', 'You are logged in.', Colors.green);
               spinnerStop = true;
-              Get.offAndToNamed(Routes.ELN);
+              if(surveyVirgin){
+                Get.offAndToNamed(Routes.SURVEY);
+              }
+              else{
+                Get.offAndToNamed(Routes.ELN);
+              }
             }
           }
         });
@@ -72,7 +84,12 @@ class ElementaLoginController extends GetxController {
       settingsService.makeAdmin();
       notifyClient('Success', 'Hey big daddy.', Colors.green);
       spinnerStop = true;
-      Get.offAndToNamed(Routes.ELN);
+      if(surveyVirgin){
+        Get.offAndToNamed(Routes.SURVEY);
+      }
+      else{
+        Get.offAndToNamed(Routes.ELN);
+      }
     }
   }
 

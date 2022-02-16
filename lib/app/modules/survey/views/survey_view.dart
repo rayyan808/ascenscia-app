@@ -36,6 +36,9 @@ class _MySurveyAppState extends State<surveyApp> {
                     snapshot.data != null) {
                   final task = snapshot.data!;
                   return SurveyKit(
+                    surveyController: SurveyController(
+                      onCloseSurvey: (context, resultFunction) => Get.offAndToNamed(Routes.ELEMENTALOGIN),
+                    ),
                     onResult: (SurveyResult result) {
                       List<String?> resultList = [];
                       // Getting all the results of the questions
@@ -49,7 +52,6 @@ class _MySurveyAppState extends State<surveyApp> {
                       surveyController.uploadSurvey(
                           resultList
                       );
-                      Get.offAllNamed(Routes.ELEMENTALOGIN);
                     },
                     task: task,
                     themeData: Theme.of(context).copyWith(
@@ -144,7 +146,6 @@ class _MySurveyAppState extends State<surveyApp> {
         QuestionStep(
           title: '',
           text: 'What kind of experiments do you perform?',
-          isOptional: true,
           answerFormat: MultipleChoiceAnswerFormat(
             textChoices: [
               TextChoice(text: 'Cell Culture', value: 'Cell Culture'),

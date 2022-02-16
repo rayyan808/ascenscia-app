@@ -21,9 +21,9 @@ class SettingsService extends GetxService {
     this.currentSettings.accessToken =
         box.read('accessToken') != null ? box.read('accessToken') : "empty";
     this.currentSettings.elementaUsername =
-        box.read('elementaUsername') != null ? box.read('elementaUsername') : "username";
+        box.read('elementaUsername') != null ? box.read('elementaUsername') : "";
     this.currentSettings.elementaPassword =
-      box.read('elementaPassword') != null ? box.read('elementaPassword') : "password";
+      box.read('elementaPassword') != null ? box.read('elementaPassword') : "";
     this.currentSettings.rootURL =
         box.read('rootURL') != null ? box.read('rootURL') : "empty";
     this.currentSettings.surveyVirgin = box.read('surveyVirgin') ?? true;
