@@ -5,7 +5,6 @@ import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothHeadset
 import android.bluetooth.BluetoothProfile
 import android.content.BroadcastReceiver
-import android.content.ContentProvider
 import android.content.Context.AUDIO_SERVICE
 import android.media.AudioManager
 import android.content.Context

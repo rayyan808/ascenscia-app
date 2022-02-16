@@ -7,7 +7,6 @@ import android.media.MediaPlayer
 import android.media.ToneGenerator
 import android.net.Uri
 import android.os.*
-import com.elementa.elementaapp.Log
 import androidx.core.app.NotificationCompat
 import com.google.gson.Gson
 import kotlinx.coroutines.delay

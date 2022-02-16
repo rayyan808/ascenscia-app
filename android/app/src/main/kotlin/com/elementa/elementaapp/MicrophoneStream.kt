@@ -3,11 +3,9 @@ package com.elementa.elementaapp
 import android.media.*
 import android.media.AudioRecord.*
 import android.os.Build
-import android.util.Log
 import androidx.annotation.RequiresApi
 import com.microsoft.cognitiveservices.speech.audio.AudioStreamFormat
 import com.microsoft.cognitiveservices.speech.audio.PullAudioInputStreamCallback
-import javax.inject.Singleton
 
 
 //

@@ -1,14 +1,10 @@
 package com.elementa.elementaapp
 
-
-import android.Manifest
 import android.content.ComponentName
 import android.content.Intent
 import android.content.ServiceConnection
 import android.os.Bundle
 import android.os.IBinder
-import android.os.PersistableBundle
-import android.util.Log
 import androidx.annotation.NonNull
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -17,14 +13,13 @@ import pub.devrel.easypermissions.EasyPermissions
 
 class MainActivity: FlutterActivity() {
 
-
     /*============== SERVICE MANAGEMENT ======*/
     var voiceService : VoiceService? = null
     var voiceServiceBound : Boolean = false
     var voiceAssisantActivated : Boolean = false
     private val logTag = javaClass.simpleName
-    private val connectionManager : ConnectionManager = ConnectionManager(this.context);
-    private val permissionManager : PermissionManager = PermissionManager(this.context, this);
+    private val connectionManager : ConnectionManager = ConnectionManager(this.context)
+    private val permissionManager : PermissionManager = PermissionManager(this.context, this)
     private var bluetoothManager : BluetoothManager = BluetoothManager()
     /*====================== MAIN ACTIVITY =========================*/
 
@@ -33,7 +28,7 @@ class MainActivity: FlutterActivity() {
     /* Passes string value directly to the Flutter notfiyClient function */
     fun notifyClient(message: String) {
         logger.i(logTag, "[MAIN ACTIVITY] NotifyClient($message)")
-        this@MainActivity.runOnUiThread(java.lang.Runnable {
+        this@MainActivity.runOnUiThread( {
             activityChannel.invokeMethod("notifyClient", message)
         })
     }
@@ -86,7 +81,7 @@ class MainActivity: FlutterActivity() {
         grantResults: IntArray
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        EasyPermissions.onRequestPermissionsResult(requestCode,permissions,grantResults);
+        EasyPermissions.onRequestPermissionsResult(requestCode,permissions,grantResults)
     }
     override fun configureFlutterEngine(@NonNull flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -175,7 +170,7 @@ class MainActivity: FlutterActivity() {
                 startService()
                 bindService()
             } else if(call.method == "startBluetoothManager"){
-                result.success(bluetoothManager.configureAdapter(applicationContext));
+                result.success(bluetoothManager.configureAdapter(applicationContext))
             }
             else if(call.method == "setNoteCutoff"){
                 NOTE_CUTOFF = call.arguments as Int
@@ -195,7 +190,7 @@ class MainActivity: FlutterActivity() {
                 stopService()
                 unbindService()
             } else if(call.method == "isInternetAvailable"){
-                logger.i(logTag, "[Main Activity] Internet Availability..");
+                logger.i(logTag, "[Main Activity] Internet Availability..")
                 result.success(connectionManager.isOnline())
             } else {
                 logger.i(logTag, "Method not implemented")

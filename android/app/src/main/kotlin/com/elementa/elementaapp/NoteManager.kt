@@ -7,7 +7,6 @@ import android.media.AudioFormat
 import android.media.AudioRecord
 import android.media.MediaRecorder
 import android.os.Environment
-import android.util.Log
 import com.konovalov.vad.*
 import java.io.*
 import java.nio.ByteBuffer
