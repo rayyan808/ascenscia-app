@@ -1,6 +1,7 @@
 class SettingsModel {
   bool surveyVirgin = true;
   bool dataPrivacy = false;
+  bool agreementSigned = false;
   String accessToken = "empty";
   String rootURL = "empty";
   String elementaUsername = "empty";
@@ -17,7 +18,8 @@ class SettingsModel {
       required this.accessToken,
       required this.rootURL,
       required this.currentAPI,
-        required this.language
+        required this.language,
+        required this.agreementSigned
       });
 
   SettingsModel.fromJson(Map<String, dynamic> json) {
@@ -28,6 +30,7 @@ class SettingsModel {
     this.currentAPI = json['API'];
     this.elementaPassword = json['elementaPassword'];
     this.language = json['language'];
+    this.agreementSigned = json['agreementSigned'];
     return;
   }
   
@@ -40,6 +43,7 @@ class SettingsModel {
     data['API'] = this.currentAPI;
     data['elementaPassword'] = this.elementaPassword;
     data['language'] = this.language;
+    data['agreementSigned'] = this.agreementSigned;
     return data;
   }
 }

@@ -21,7 +21,11 @@ class AgreementController extends GetxController {
   void onClose() {}
 
   void agreed() async {
-    Get.offAllNamed(Routes.SURVEY);
+    if(settingsService.getSurveyVirgin()){
+      Get.offAllNamed(Routes.SURVEY);
+    } else {
+      Get.offAllNamed(Routes.ELEMENTALOGIN);
+    }
   }
 
 }

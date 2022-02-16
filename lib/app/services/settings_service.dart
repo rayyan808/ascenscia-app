@@ -15,7 +15,7 @@ class SettingsService extends GetxService {
           userID: 0, username: "", email: "", firstName: "", lastName: ""));
 
   late SettingsModel currentSettings = new SettingsModel(
-      surveyVirgin: true, dataPrivacy: false, elementaUsername: "username", elementaPassword: "password", accessToken: "empty", rootURL: "empty", currentAPI: "empty", language: "English");
+      surveyVirgin: true, dataPrivacy: false, elementaUsername: "username", elementaPassword: "password", accessToken: "empty", rootURL: "empty", currentAPI: "empty", language: "English", agreementSigned: false);
 
   SettingsModel loadSettings() {
     this.currentSettings.accessToken =
@@ -52,7 +52,12 @@ class SettingsService extends GetxService {
   void makeAdmin() {
     this.currentSettings.admin = true;
   }
-
+  bool agreementSigned() {
+    return this.currentSettings.agreementSigned;
+  }
+  void setAgreementSigned(bool val){
+    this.currentSettings.agreementSigned = val;
+  }
   void setAPI(String apiName){
     this.currentSettings.currentAPI = apiName;
     box.write('API', apiName).then((_) => {print("New API value saved: $apiName")});
@@ -88,6 +93,7 @@ class SettingsService extends GetxService {
     box.write('API', this.currentSettings.currentAPI);
     box.write('dataPrivacy', this.currentSettings.dataPrivacy);
     box.write('language', this.currentSettings.language);
+    box.write('agreementSigned', this.currentSettings.agreementSigned);
   }
 
   bool hasValidElabJournalQR(){
