@@ -464,11 +464,8 @@ class VoiceService : VoiceInteractionService(), Player.Listener {
             }
             noteRecognizer.speechEndDetected.addEventListener { _, _ ->
                 logger.i(logTag, "Speech end has been detected. Total concat: $currentNoteTranscriptConcat")
-                val arguments: HashMap<String, Any> = HashMap()
-                arguments["description"] = currentNoteTranscriptConcat
-                arguments["audioFile"] = audioPath
                 runOnUiThread {
-                   result.success(arguments)
+                   result.success(currentNoteTranscriptConcat)
                 }
              }
             noteRecognizer.startContinuousRecognitionAsync()
