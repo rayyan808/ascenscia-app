@@ -332,7 +332,7 @@ class ExperimentController extends GetxController {
     var untranscribedNotes = notes.where((note) => note.transcriptState != NoteModelTranscriptState.done);
     untranscribedNotesCount = untranscribedNotes.length;
     untranscribedNotes.forEach((element) async {
-      await getNoteTranscript(element);
+      getNoteTranscript(element);
     });
   }
 
@@ -418,7 +418,7 @@ class ExperimentController extends GetxController {
       audioPath = directory!.path + io.Platform.pathSeparator + filename;
       audioPath = audioPath.substring(1);
     }
-    var result = await activityChannel.invokeMethod("transcribeNote", audioPath);
+      var result = await activityChannel.invokeMethod("transcribeNote", audioPath);
   
       untranscribedNotesCount--;
       var x = result["description"] as String;
