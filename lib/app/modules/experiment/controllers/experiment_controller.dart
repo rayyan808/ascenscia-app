@@ -84,7 +84,6 @@ class ExperimentController extends GetxController {
     experimentModel = Get.arguments as ExperimentModel;
     // Set the language through the activity channel to both iOS as android
     String lan = settingsService.getLanguage();
-    lan = io.Platform.isAndroid ? UiConstants.encodingsToLanguage[lan]! : lan;
     print(lan);
     activityChannel.invokeMethod("setLanguage", lan);
     await getSamples();
@@ -428,7 +427,7 @@ class ExperimentController extends GetxController {
       var path = result["audioFile"] as String;
       noteModel.description = x;
       noteModel.transcriptState = NoteModelTranscriptState.done;
-      notesService.sendToElementa(noteModel.audioFile, noteModel.description);
+      // /notesService.sendToElementa(noteModel.audioFile, noteModel.description);
       if (notesService.notes.last.transcriptState == NoteModelTranscriptState.done) {
           transcriptionState = LoadingState.done;
       }
