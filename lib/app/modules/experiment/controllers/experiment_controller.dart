@@ -83,7 +83,7 @@ class ExperimentController extends GetxController {
     }
     experimentModel = Get.arguments as ExperimentModel;
     // Set the language through the activity channel to both iOS as android
-    activityChannel.invokeMethod("setLanguage", await getLanguage());
+    activityChannel.invokeMethod("setLanguage", await settingsService.getLanguage());
     await getSamples();
     loadExperiment();
     getProtocols();
@@ -327,20 +327,6 @@ class ExperimentController extends GetxController {
       notifyClient(err.message!);
     }
   }
-
-  Future<String> getLanguage() async {
-    String language = homeController.language;
-    if (language == "English") {
-      return "en-US";
-    } else if (language == "German") {
-      return "de-DE";
-    } else if (language == "French") {
-      return "fr-FR";
-    } else {
-      return "ja-JP";
-    }
-  }
-
   transcribeAllNotes() async {
     transcribeCount = 1;
     var untranscribedNotes = notes.where((note) => note.transcriptState != NoteModelTranscriptState.done);

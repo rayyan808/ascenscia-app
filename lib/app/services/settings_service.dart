@@ -15,7 +15,7 @@ class SettingsService extends GetxService {
           userID: 0, username: "", email: "", firstName: "", lastName: ""));
 
   late SettingsModel currentSettings = new SettingsModel(
-      surveyVirgin: true, dataPrivacy: false, elementaUsername: "username", elementaPassword: "password", accessToken: "empty", rootURL: "empty", currentAPI: "empty", language: "English", agreementSigned: false);
+      surveyVirgin: true, dataPrivacy: false, elementaUsername: "username", elementaPassword: "password", accessToken: "empty", rootURL: "empty", currentAPI: "empty", language: "en-US", agreementSigned: false);
 
   SettingsModel loadSettings() {
     this.currentSettings.accessToken =
@@ -30,7 +30,7 @@ class SettingsService extends GetxService {
     this.currentSettings.currentAPI =
         box.read('API') != null ? box.read('API') : "empty";
     this.currentSettings.dataPrivacy = box.read('dataPrivacy') ?? false;
-    this.currentSettings.language = box.read('language') ?? "English";
+    this.currentSettings.language = box.read('language') ?? "en-US";
     this.currentSettings.agreementSigned = box.read('agreementSigned') ?? false;
     return this.currentSettings;
   }

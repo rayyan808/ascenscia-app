@@ -174,7 +174,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
     },
     selected: controller.languageIndex,
     onChange: (value) {
-      controller.setLanguage(value);
+      controller.setLanguage(UiConstants.languageEncodings[value]!);
       debugPrint('Language : $value');
     },
   );
