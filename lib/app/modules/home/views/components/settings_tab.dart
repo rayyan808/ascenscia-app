@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:elementa/app/modules/home/controllers/home_controller.dart';
 import 'package:elementa/app/services/bluetooth_service.dart';
 import 'package:elementa/app/services/notification_service.dart';
@@ -44,7 +46,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
               title: 'General',
               children: <Widget>[
                     buildLanguage(),
-                buildBluetoothConnect(),
+                Platform.isAndroid ? buildBluetoothConnect() : Container(),
                 buildAudioData(),
               ],
             ),
