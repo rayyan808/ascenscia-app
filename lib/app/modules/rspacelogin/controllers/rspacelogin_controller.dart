@@ -1,14 +1,17 @@
 import 'package:elementa/app/app_config.dart';
-import 'package:elementa/app/data/api/auth_api.dart';
 import 'package:elementa/app/data/models/settings_model.dart';
 import 'package:elementa/app/routes/app_pages.dart';
+import 'package:elementa/app/services/network_service.dart';
+import 'package:elementa/app/services/notification_service.dart';
 import 'package:elementa/app/services/settings_service.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-
+import 'package:elementa/app/app_api_url.dart';
+import 'package:sprintf/sprintf.dart';
 class RSpaceLoginController extends GetxController {
   SettingsService settingsService = Get.find();
+  NetworkService networkService = Get.find();
+  NotificationService notificationService = Get.find();
   var token = "";
 
   @override
@@ -22,6 +25,18 @@ class RSpaceLoginController extends GetxController {
     settingsService.setAPI("RSpace");
     settingsService.saveSettings();
     AppConfig.rootUrl = currentSettings.rootURL;
+    try { 
+      var response = await networkService.get(sprintf(RSpaceApi.status,[]));
+      print(response);
+    } catch (e) {
+      print("CAUGHT: $e");
+      notificationService.notifyClientError("Check API Credentials");
+      settingsService.setCredentials("empty", "empty");
+      settingsService.setAPI("empty");
+      settingsService.saveSettings();
+      Get.offAndToNamed(Routes.ELN);
+      return;
+    }
     Get.offAndToNamed(Routes.HOME);
   }
 
