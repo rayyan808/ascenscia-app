@@ -8,7 +8,7 @@ class SettingsModel {
   String elementaPassword = "empty";
   bool admin = false;
   String currentAPI = "empty";
-  String language = "English";
+  String language = "en-US";
   String researchField = "empty";
   SettingsModel(
       {required this.surveyVirgin,

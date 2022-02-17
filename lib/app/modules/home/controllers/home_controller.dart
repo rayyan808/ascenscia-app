@@ -206,21 +206,9 @@ class HomeController extends GetxController {
 
 
 
-  void setLanguage(int index){
-    switch(index){
-      case 2:
-        settingsService.setLanguage('English');
-        break;
-      case 3:
-        settingsService.setLanguage('French');
-        break;
-      case 4:
-        settingsService.setLanguage('German');
-        break;
-      case 5:
-        settingsService.setLanguage('Japanese');
-        break;
-      }
+  void setLanguage(String encoding){
+    settingsService.setLanguage(encoding);
+    settingsService.saveSettings();
   }
   void setSelectedIndex(int index) {
     print("[HOME CONTROLLER] Selected index: $index");
