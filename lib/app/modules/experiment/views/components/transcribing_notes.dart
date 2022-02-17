@@ -21,12 +21,12 @@ class TranscribingNotesOverlay extends StatelessWidget {
             Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                 Text('Transcribing your notes..', textAlign: TextAlign.center,
+                 Text('Transcribing notes', textAlign: TextAlign.center,
                     style: Theme.of(Get.context!).textTheme.headline1),
                 SizedBox(
                   height: 10,
                 ),
-                Text('Note ${controller.transcribeCount}...', textAlign: TextAlign.center,
+                Text('${controller.untranscribedNotesCount}', textAlign: TextAlign.center,
                     style: Theme.of(Get.context!).textTheme.headline1),
                 Container(
                   height: 250,
