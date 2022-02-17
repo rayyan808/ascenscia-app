@@ -17,5 +17,5 @@ class UiConstants {
   static final redAccent = HexColor("#FF4F9A");
   static final modalBackground = HexColor("#2A2E43");
   static final Map<String, int> elnTiles = {"ElabJournal" : 0, "empty": 0, "RSpace" : 1, "Google" : 2};
-   static final Map<String, String> languageEncodings = {"English" : "en-US", "French": "fr-FR", "German" : "de-DE", "Japanese" : "ja-JP"};
+   static final Map<String, String> languageEncodings = {"2" : "en-US", "3": "fr-FR", "4" : "de-DE", "5" : "ja-JP"};
 }
