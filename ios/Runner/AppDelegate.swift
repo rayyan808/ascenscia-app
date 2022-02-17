@@ -420,7 +420,7 @@ GeneratedPluginRegistrant.register(with: self)
             })
             noteRecognizer?.addSpeechEndDetectedEventHandler({(_,eventArgs) -> () in
                 print("Speech end detected. Total String accumulated: \(concatTranscription)")
-                flutterResult(["description":concatTranscription])
+                flutterResult(concatTranscription)
             })
           //  DispatchQueue.global(qos: .background).async {
                 try noteRecognizer?.startContinuousRecognition()
