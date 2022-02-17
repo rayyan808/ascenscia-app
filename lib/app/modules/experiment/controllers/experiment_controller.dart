@@ -424,7 +424,6 @@ class ExperimentController extends GetxController {
       print("Note Transcription Response.");
       untranscribedNotesCount--;
       var x = result["description"] as String;
-      var path = result["audioFile"] as String;
       noteModel.description = x;
       noteModel.transcriptState = NoteModelTranscriptState.done;
       // /notesService.sendToElementa(noteModel.audioFile, noteModel.description);
