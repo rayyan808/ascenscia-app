@@ -423,7 +423,7 @@ class ExperimentController extends GetxController {
       var result = await activityChannel.invokeMethod("transcribeNote", audioPath);
       print("Note Transcription Response.");
       untranscribedNotesCount--;
-      var x = result["description"] as String;
+      var x = result as String;
       noteModel.description = x;
       noteModel.transcriptState = NoteModelTranscriptState.done;
       // /notesService.sendToElementa(noteModel.audioFile, noteModel.description);
