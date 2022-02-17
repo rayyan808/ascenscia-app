@@ -83,7 +83,9 @@ class ExperimentController extends GetxController {
     }
     experimentModel = Get.arguments as ExperimentModel;
     // Set the language through the activity channel to both iOS as android
-    activityChannel.invokeMethod("setLanguage", await settingsService.getLanguage());
+    String lan = settingsService.getLanguage();
+    lan = io.Platform.isAndroid ? UiConstants.encodingsToLanguage[lan]! : lan;
+    activityChannel.invokeMethod("setLanguage", lan);
     await getSamples();
     loadExperiment();
     getProtocols();
