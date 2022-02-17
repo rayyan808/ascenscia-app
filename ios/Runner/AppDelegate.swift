@@ -412,7 +412,7 @@ GeneratedPluginRegistrant.register(with: self)
         do {
             var concatTranscription : String = ""
             print("Transcribing Note Audio File..");
-            noteRecognizer = try SPXSpeechRecognizer(speechConfiguration: speechConfig!, audioConfiguration: audioConfig);
+            let noteRecognizer = try SPXSpeechRecognizer(speechConfiguration: speechConfig!, audioConfiguration: audioConfig);
             
             noteRecognizer?.addRecognizedEventHandler({(_,eventArgs) -> () in
                 concatTranscription += eventArgs.result.text!
