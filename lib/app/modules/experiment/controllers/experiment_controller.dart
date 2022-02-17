@@ -85,6 +85,7 @@ class ExperimentController extends GetxController {
     // Set the language through the activity channel to both iOS as android
     String lan = settingsService.getLanguage();
     lan = io.Platform.isAndroid ? UiConstants.encodingsToLanguage[lan]! : lan;
+    print(lan);
     activityChannel.invokeMethod("setLanguage", lan);
     await getSamples();
     loadExperiment();
@@ -334,7 +335,7 @@ class ExperimentController extends GetxController {
     var untranscribedNotes = notes.where((note) => note.transcriptState != NoteModelTranscriptState.done);
     untranscribedNotesCount = untranscribedNotes.length;
     untranscribedNotes.forEach((element) async {
-      getNoteTranscript(element);
+      await getNoteTranscript(element);
     });
   }
 
@@ -421,7 +422,7 @@ class ExperimentController extends GetxController {
       audioPath = audioPath.substring(1);
     }
       var result = await activityChannel.invokeMethod("transcribeNote", audioPath);
-  
+      print("Note Transcription Response.");
       untranscribedNotesCount--;
       var x = result["description"] as String;
       var path = result["audioFile"] as String;
