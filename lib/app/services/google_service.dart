@@ -61,6 +61,8 @@ var dir;
       print("[GOOGLE SERVICE] Google Sign-In success!");
       Get.offAndToNamed(Routes.HOME);
     } else {
+      settingsService.setAPI("empty");
+      settingsService.saveSettings();
       Get.offAndToNamed(Routes.ELN);
       print("[GOOGLE SERVICE] User credentials not verified.");
       notificationService.notifyClientError("Login failed");
