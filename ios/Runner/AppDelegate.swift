@@ -422,7 +422,7 @@ GeneratedPluginRegistrant.register(with: self)
                 self.notifyFlutter_Transcription(result: flutterResult, transcription: concatTranscription, audioPath: audioPath.absoluteString)
             })
           //  DispatchQueue.global(qos: .background).async {
-                _ = try noteRecognizer?.startContinuousRecognition()
+                _ = try noteRecognizer.startContinuousRecognition()
           //  }
         }
         catch
