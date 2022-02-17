@@ -2,13 +2,13 @@ import 'dart:math';
 
 class SampleModel {
   String name = "Name Empty";
-  String location = "Location Empty";
-  String locationDrawer = "Drawer Empty";
-  String locationBox = "Box Empty";
-  int locationPosition = -1;
+  String location = "Location undefined";
+  String locationDrawer = "Drawer undefined";
+  String locationBox = "Box undefined";
+  dynamic locationPosition = -1;
 
   /*Abstract constructor to allow different model types*/
-  SampleModel({required this.name, required this.location, required this.locationDrawer, required this.locationBox, required this.locationPosition});
+  SampleModel({required this.name, this.location: "Location undefined", this.locationDrawer: "Drawer undefined", this.locationBox : "Box undefined", this.locationPosition : -1});
 
   SampleModel.fromJson(Map<String, dynamic> json) {
     name = json['name'];
