@@ -59,6 +59,7 @@ class QRLoginController extends GetxController {
         Get.snackbar("Success", "Credentials verified",
             backgroundColor: UiConstants.primaryColor, colorText: Colors.white);
         settingsService.setCredentials(accessToken, rootURL);
+        settingsService.setAPI("ElabJournal");
         settingsService.saveSettings();
         AppConfig.rootUrl = rootURL;
         // GET USER ID WITH ACCESSTOKEN
