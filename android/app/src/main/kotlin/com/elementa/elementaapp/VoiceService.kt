@@ -139,6 +139,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener {
 
         wifiLock?.acquire()
         /*============ MAIN INITILIAZATION ===============*/
+        sourceLanguageConfig = SourceLanguageConfig.fromLanguage("en-US")
         speechConfig = SpeechConfig.fromSubscription("8a490f415de745bd86b0ba8edb8b1e6e", "westeurope")
         speechConfigNLU = SpeechConfig.fromSubscription("580ca395d1d84ed09b6a2ea92b942bf3", "westeurope")
         val logFile = File(dir, "logfile_speech.txt")
@@ -224,6 +225,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener {
             }
             else if(call.method == "transcribeNote"){
                 val str = call.arguments as String
+                logger.i(logTag, "Flutter wants to transcribe $str")
                 getTextFromWav(str, result)
             }
             else if(call.method == "releaseAzure"){
@@ -240,7 +242,6 @@ class VoiceService : VoiceInteractionService(), Player.Listener {
             }
              else if (call.method == "stopVoiceAssistant") {
                 togglePipeline(false)
-                // SHOULD WE ADD RELEASE AZURE HERE?
             } else if (call.method == "TTS") {
                 val transcript = call.arguments
                 speakText(transcript.toString())
