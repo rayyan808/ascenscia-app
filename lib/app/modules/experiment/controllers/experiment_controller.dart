@@ -68,7 +68,6 @@ class ExperimentController extends GetxController {
   bool notesAreTranscribed = true;
   bool stopButton = false;
   int untranscribedNotesCount = 0;
-  String lanCode = "";
   var noteAudio;
   static const activityChannel = const MethodChannel('elementa.api/spokestack');
   static const bufferChannel = const BasicMessageChannel(
@@ -83,6 +82,8 @@ class ExperimentController extends GetxController {
           selectedStep: -1, didModifyExperiment: false, protocols: [], samples: []);
     }
     experimentModel = Get.arguments as ExperimentModel;
+    // Set the language through the activity channel to both iOS as android
+    activityChannel.invokeMethod("setLanguage", await getLanguage());
     await getSamples();
     loadExperiment();
     getProtocols();
@@ -431,9 +432,6 @@ class ExperimentController extends GetxController {
       audioPath = directory!.path + io.Platform.pathSeparator + filename;
       audioPath = audioPath.substring(1);
     }
-    var lanCode = await getLanguage();
-    // Set the language through the activity channel to both iOS as android
-    activityChannel.invokeMethod("setLanguage", lanCode);
     var result = await activityChannel.invokeMethod("transcribeNote", audioPath);
   
       untranscribedNotesCount--;
