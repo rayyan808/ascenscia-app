@@ -392,6 +392,9 @@ class ExperimentController extends GetxController {
       } else if (result == false) { //Exit
         stopVoiceAssisant();
         Get.back();
+      } else { //Cancel
+        loadingState = LoadingState.done;
+        update();
       }
     } else { //Exit
       stopVoiceAssisant();
