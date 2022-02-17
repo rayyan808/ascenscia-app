@@ -412,17 +412,18 @@ GeneratedPluginRegistrant.register(with: self)
         do {
             var concatTranscription : String = ""
             print("Transcribing Note Audio File..");
-            let noteRecognizer = try SPXSpeechRecognizer(speechConfiguration: speechConfig!, audioConfiguration: audioConfig);
+            noteRecognizer = try SPXSpeechRecognizer(speechConfiguration: speechConfig!, audioConfiguration: audioConfig);
             
-            noteRecognizer.addRecognizedEventHandler({(_,eventArgs) -> () in
+            noteRecognizer?.addRecognizedEventHandler({(_,eventArgs) -> () in
                 concatTranscription += eventArgs.result.text!
+                print(concatTranscription)
             })
-            noteRecognizer.addSpeechEndDetectedEventHandler({(_,eventArgs) -> () in
+            noteRecognizer?.addSpeechEndDetectedEventHandler({(_,eventArgs) -> () in
                 print("Speech end detected. Total String accumulated: \(concatTranscription)")
-                self.notifyFlutter_Transcription(result: flutterResult, transcription: concatTranscription, audioPath: audioPath.absoluteString)
+                flutterResult(["description":concatTranscription, "audioFile":audioPath])
             })
           //  DispatchQueue.global(qos: .background).async {
-                _ = try noteRecognizer.startContinuousRecognition()
+                try noteRecognizer?.startContinuousRecognition()
           //  }
         }
         catch
