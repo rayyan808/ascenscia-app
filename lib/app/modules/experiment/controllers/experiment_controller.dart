@@ -693,17 +693,7 @@ class ExperimentController extends GetxController {
   }
 
   void deleteMultipleNotes() {
-    var pendingDeletes = [];
-
-    for (var note in notes) {
-      if (note.isMultiSelected == true) {
-        pendingDeletes.add(notes.indexOf(note));
-      }
-    }
-    print(pendingDeletes);
-    for (var index in pendingDeletes) {
-      notes.removeAt(index);
-    }
+    notes.removeWhere((element) => element.isMultiSelected);
     update();
   }
 
