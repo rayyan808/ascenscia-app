@@ -392,6 +392,9 @@ class ExperimentController extends GetxController {
       } else if (result == false) { //Exit
         stopVoiceAssisant();
         Get.back();
+      } else { //Cancel
+        loadingState = LoadingState.done;
+        update();
       }
     } else { //Exit
       stopVoiceAssisant();
@@ -478,6 +481,9 @@ class ExperimentController extends GetxController {
   }
   /*============== SAMPLE SEARCH ==============*/
     Future<String> _performSampleSearch(int index) async {
+      if(samples.length == 0){
+        return "I can't find any samples";
+      }
     if(index > -1 && index <= samples.length) { 
       return "Your sample is in ${samples[index].location}, ${samples[index].locationBox}, ${samples[index].locationDrawer}, position ${samples[index].locationPosition}";
     } else {
