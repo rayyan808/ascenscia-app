@@ -406,25 +406,24 @@ GeneratedPluginRegistrant.register(with: self)
 //            print("[AzureManager:getText] Runtime Error: " + error.localizedDescription);
 //        }
 //    }
+    var noteRecognizer : SPXSpeechRecognizer? = nil
     private func transcribeNote(audioPath: URL, flutterResult: @escaping FlutterResult) -> Void {
         guard let audioConfig = SPXAudioConfiguration(wavFileInput: audioPath.path) else { print("Error during getText audioConfig ini"); return};
         do {
             var concatTranscription : String = ""
             print("Transcribing Note Audio File..");
-            var noteRecognizer : SPXSpeechRecognizer = try SPXSpeechRecognizer(speechConfiguration: speechConfig!, audioConfiguration: audioConfig);
+            noteRecognizer = try SPXSpeechRecognizer(speechConfiguration: speechConfig!, audioConfiguration: audioConfig);
             
-            noteRecognizer.addRecognizedEventHandler({(_,eventArgs) -> () in
+            noteRecognizer?.addRecognizedEventHandler({(_,eventArgs) -> () in
                 concatTranscription += eventArgs.result.text!
                 print(concatTranscription)
             })
-            noteRecognizer.addSpeechEndDetectedEventHandler({(_,eventArgs) -> () in
+            noteRecognizer?.addSpeechEndDetectedEventHandler({(_,eventArgs) -> () in
                 print("Speech end detected. Total String accumulated: \(concatTranscription)")
-                DispatchQueue.main.async {
                     flutterResult(concatTranscription)
-                }
             })
           //DispatchQueue.global(qos: .background).async {
-              _ = try! noteRecognizer.startContinuousRecognition()
+              _ = try! noteRecognizer?.startContinuousRecognition()
          // }
         }
         catch
