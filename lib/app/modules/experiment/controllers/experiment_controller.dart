@@ -482,7 +482,7 @@ class ExperimentController extends GetxController {
   /*============== SAMPLE SEARCH ==============*/
     Future<String> _performSampleSearch(int index) async {
       if(samples.length == 0){
-        return "I can't find any samples";
+        return "I can't find any samples for this experiment";
       }
     if(index > -1 && index <= samples.length) { 
       return "Your sample is in ${samples[index].location}, ${samples[index].locationBox}, ${samples[index].locationDrawer}, position ${samples[index].locationPosition}";
