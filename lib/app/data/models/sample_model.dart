@@ -12,7 +12,9 @@ class SampleModel {
 
   SampleModel.fromJson(Map<String, dynamic> json) {
     name = json['name'];
-    location = json['location']['parent']['parent']['name'];
+    var secondParent = json['location']['parent']['parent'];
+    
+    location = secondParent != null ? json['location']['parent']['parent']['name'] : this.location;
     locationDrawer = json['location']['parent']['name'];
     locationBox = json['location']['name'];
     locationPosition = json['location']['position'];
