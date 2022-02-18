@@ -241,7 +241,7 @@ class ExperimentController extends GetxController {
         }
         currentNote.description = "";
         currentNote.transcriptState = NoteModelTranscriptState.waiting;
-        notesService.addNote(currentNote);
+        notesService.addNote(currentNote); notesService.addNote(currentNote); notesService.addNote(currentNote);
         untranscribedNotesBadge++;
         update();
         resetNote();
