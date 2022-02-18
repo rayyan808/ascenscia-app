@@ -228,7 +228,6 @@ GeneratedPluginRegistrant.register(with: self)
             print("Transcribing Note @ \(str)")
             let audioPath : URL = URL(fileURLWithPath: str, isDirectory: false)
             transcribeNote(audioPath: audioPath, flutterResult: result)
-            break;
         case "overrideWakeword":
             if(connectionStatus){
                 print("Manually overriding wakeword..");
