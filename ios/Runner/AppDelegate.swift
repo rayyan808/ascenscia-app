@@ -12,7 +12,6 @@ import Network
     private var connectionStatus: Bool = true
     /*================= AZURE SDK ====================*/
     private var synthesizer: SPXSpeechSynthesizer? = nil;
-    private var noteRecognizer: SPXSpeechRecognizer? = nil;
     private var intentRecognizer: SPXIntentRecognizer? = nil;
     private var wakewordRecognizer: SPXKeywordRecognizer? = nil;
     private var speechConfig : SPXSpeechConfiguration?;
@@ -392,11 +391,11 @@ GeneratedPluginRegistrant.register(with: self)
         guard let audioConfig = SPXAudioConfiguration(wavFileInput: audioPath.path) else { print("Error during getText audioConfig ini"); return };
         do {
             print("Transcribing Note Audio File..");
-            noteRecognizer = try SPXSpeechRecognizer(speechConfiguration: speechConfig!, audioConfiguration: audioConfig);
+            let noteRecognizer = try SPXSpeechRecognizer(speechConfiguration: speechConfig!, audioConfiguration: audioConfig);
             currentNoteTranscriptConcat = ""; //reset note concat string
-            noteRecognizer?.addRecognizedEventHandler(handleRecognized)
-            noteRecognizer?.addSpeechEndDetectedEventHandler(handleSpeechEnd)
-            noteRecognizer?.addSpeechStartDetectedEventHandler(handleSpeechStart)
+            noteRecognizer.addRecognizedEventHandler(handleRecognized)
+            noteRecognizer.addSpeechEndDetectedEventHandler(handleSpeechEnd)
+            noteRecognizer.addSpeechStartDetectedEventHandler(handleSpeechStart)
             DispatchQueue.global(qos: .background).async {
                 _ = try! self.noteRecognizer?.startContinuousRecognition()
             }
@@ -411,18 +410,18 @@ GeneratedPluginRegistrant.register(with: self)
         do {
             var concatTranscription : String = ""
             print("Transcribing Note Audio File..");
-            noteRecognizer = try SPXSpeechRecognizer(speechConfiguration: speechConfig!, audioConfiguration: audioConfig);
+            let noteRecognizer = try SPXSpeechRecognizer(speechConfiguration: speechConfig!, audioConfiguration: audioConfig);
             
-            noteRecognizer?.addRecognizedEventHandler({(_,eventArgs) -> () in
+            noteRecognizer.addRecognizedEventHandler({(_,eventArgs) -> () in
                 concatTranscription += eventArgs.result.text!
                 print(concatTranscription)
             })
-            noteRecognizer?.addSpeechEndDetectedEventHandler({(_,eventArgs) -> () in
+            noteRecognizer.addSpeechEndDetectedEventHandler({(_,eventArgs) -> () in
                 print("Speech end detected. Total String accumulated: \(concatTranscription)")
-                flutterResult(["description":concatTranscription, "audioFile":audioPath])
+                flutterResult(concatTranscription)
             })
           //  DispatchQueue.global(qos: .background).async {
-                try noteRecognizer?.startContinuousRecognition()
+                try noteRecognizer.startContinuousRecognition()
           //  }
         }
         catch
