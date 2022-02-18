@@ -79,7 +79,10 @@ class ExperimentController extends GetxController {
     if (io.Platform.isAndroid) {
       platformService.startService();
       androidState = StateModel(
-          selectedStep: -1, didModifyExperiment: false, protocols: [], samples: []);
+          selectedStep: -1,
+          didModifyExperiment: false,
+          protocols: [],
+          samples: []);
     }
     experimentModel = Get.arguments as ExperimentModel;
     // Set the language through the activity channel to both iOS as android
@@ -118,7 +121,7 @@ class ExperimentController extends GetxController {
 
   getSamples() async {
     samples = await samplesApi.getAll(experimentModel);
-    if(samples.length > 0){
+    if (samples.length > 0) {
       androidState.samples = samples;
       print("Samples loaded!");
     }
@@ -130,21 +133,24 @@ class ExperimentController extends GetxController {
     print("Grabbing Protocols for ${experimentModel.name}");
     protocolApi
         .getAll(experimentModel)
-        .then((value) => {
-              if (value.length > 0)
-                {
-                  loadingState = LoadingState.done,
-                  protocols = value,
-                  // LANGUAGE SETTINGS
-                  initVoiceAssistant(value)
-                }
-              else
-                {loadingState = LoadingState.empty}
-            }, 
+        .then(
+            (value) => {
+                  if (value.length > 0)
+                    {
+                      loadingState = LoadingState.done,
+                      protocols = value,
+                      // LANGUAGE SETTINGS
+                      initVoiceAssistant(value)
+                    }
+                  else
+                    {loadingState = LoadingState.empty}
+                },
             onError: (error) => {
-              loadingState = error is io.SocketException ? LoadingState.noInternet : LoadingState.error,
-              ErrorConfig.errorMessage = error.toString()
-            })
+                  loadingState = error is io.SocketException
+                      ? LoadingState.noInternet
+                      : LoadingState.error,
+                  ErrorConfig.errorMessage = error.toString()
+                })
         .whenComplete(() => update());
   }
 
@@ -190,7 +196,7 @@ class ExperimentController extends GetxController {
     switch (methodCall.method) {
       case "isInternetAvailable":
         var val = methodCall.arguments as bool;
-        if(val == false){
+        if (val == false) {
           loadingState = LoadingState.noInternet;
           ErrorConfig.errorMessage = "You are not connected to the internet";
           update();
@@ -218,7 +224,7 @@ class ExperimentController extends GetxController {
         break;
       case "selectedStep":
         selectedStep = methodCall.arguments;
-        if(io.Platform.isAndroid) androidState.selectedStep = selectedStep;
+        if (io.Platform.isAndroid) androidState.selectedStep = selectedStep;
         didModifyExperiment = true;
         userStatsService.addProtocolStepCount();
         print(
@@ -314,7 +320,10 @@ class ExperimentController extends GetxController {
     try {
       if (io.Platform.isAndroid) {
         androidState = StateModel(
-            didModifyExperiment: false, protocols: procs, selectedStep: selectedStep, samples: samples);
+            didModifyExperiment: false,
+            protocols: procs,
+            selectedStep: selectedStep,
+            samples: samples);
         var json = androidState.toJson();
         print("Loading State Model..");
         activityChannel.invokeMethod("loadState", jsonEncode(json));
@@ -329,13 +338,21 @@ class ExperimentController extends GetxController {
       notifyClient(err.message!);
     }
   }
+
   transcribeAllNotes() async {
     transcribeCount = 1;
-    var untranscribedNotes = notes.where((note) => note.transcriptState != NoteModelTranscriptState.done);
-    untranscribedNotesCount = untranscribedNotes.length;
-    untranscribedNotes.forEach((element) async {
-      await getNoteTranscript(element);
-    });
+    // var untranscribedNotes = notes
+    //     .where((note) => note.transcriptState != NoteModelTranscriptState.done);
+    // untranscribedNotesCount = untranscribedNotes.length;
+    for (var i = 0; i < notes.length; i++) {
+      if (notes[i].transcriptState != NoteModelTranscriptState.done) {
+        print('note ${i}');
+        await getNoteTranscript(notes[i]);
+      }
+    }
+    // untranscribedNotes.forEach((element) async {
+    //   await getNoteTranscript(element);
+    // });
   }
 
   Future<bool> checkIfNotesAreTranscribed() async {
@@ -381,33 +398,37 @@ class ExperimentController extends GetxController {
   Future<void> willExitExperiment() async {
     loadingState = LoadingState.waiting;
     update();
-    
+
     if (androidState.didModifyExperiment || didModifyExperiment) {
       var result = await Get.dialog(
           ConfirmGoBack()); //Confirm Return value syntax of getm.dialog
-      if (result == true) { //Save & Exit
+      if (result == true) {
+        //Save & Exit
         await saveExperiment();
         stopVoiceAssisant();
         Get.back();
-      } else if (result == false) { //Exit
+      } else if (result == false) {
+        //Exit
         stopVoiceAssisant();
         Get.back();
-      } else { //Cancel
+      } else {
+        //Cancel
         loadingState = LoadingState.done;
         update();
       }
-    } else { //Exit
+    } else {
+      //Exit
       stopVoiceAssisant();
       Get.back();
     }
   }
+
   //@TODO: Add native callback confirmation on resource release
   void stopVoiceAssisant() async {
     activityChannel.invokeMethod("stopVoiceAssistant", null);
     io.Platform.isAndroid
         ? activityChannel.invokeMethod("releaseAzure", null)
         : activityChannel.invokeMethod("releaseResources", null);
-    
   }
 
   Future<void> getNoteTranscript(NoteModel noteModel) async {
@@ -423,18 +444,20 @@ class ExperimentController extends GetxController {
       audioPath = directory!.path + io.Platform.pathSeparator + filename;
       audioPath = audioPath.substring(1);
     }
-      var result = await activityChannel.invokeMethod("transcribeNote", audioPath);
-      print("Note Transcription Response.");
-      untranscribedNotesCount--;
-      var x = result as String;
-      noteModel.description = x;
-      noteModel.transcriptState = NoteModelTranscriptState.done;
-      // /notesService.sendToElementa(noteModel.audioFile, noteModel.description);
-      if (notesService.notes.last.transcriptState == NoteModelTranscriptState.done) {
-          transcriptionState = LoadingState.done;
-      }
-      transcribeCount++;
-      update();
+    var result =
+        await activityChannel.invokeMethod("transcribeNote", audioPath);
+    print("Note Transcription Response.");
+    untranscribedNotesCount--;
+    var x = result as String;
+    noteModel.description = x;
+    noteModel.transcriptState = NoteModelTranscriptState.done;
+    // /notesService.sendToElementa(noteModel.audioFile, noteModel.description);
+    if (notesService.notes.last.transcriptState ==
+        NoteModelTranscriptState.done) {
+      transcriptionState = LoadingState.done;
+    }
+    transcribeCount++;
+    update();
   }
 
   void onMicTap() {
@@ -479,17 +502,19 @@ class ExperimentController extends GetxController {
       //@TODO: Add callback/result.succcess callbacks for confirmation + Throw
     }
   }
+
   /*============== SAMPLE SEARCH ==============*/
-    Future<String> _performSampleSearch(int index) async {
-      if(samples.length == 0){
-        return "I can't find any samples for this experiment";
-      }
-    if(index > -1 && index <= samples.length) { 
+  Future<String> _performSampleSearch(int index) async {
+    if (samples.length == 0) {
+      return "I can't find any samples for this experiment";
+    }
+    if (index > -1 && index <= samples.length) {
       return "Your sample is in ${samples[index].location}, ${samples[index].locationBox}, ${samples[index].locationDrawer}, position ${samples[index].locationPosition}";
     } else {
       return "Invalid sample number";
     }
   }
+
   /*============== MAKE A NOTE ================*/
   Future<String> _performMakeANote() async {
     return "What is your note?";
@@ -654,13 +679,14 @@ class ExperimentController extends GetxController {
   // }
 
   Future<void> saveExperiment() async {
-    var experimentReference = await settingsService.getAPI() == "Google" ? experimentModel.studyID : experimentModel.experimentID;
+    var experimentReference = await settingsService.getAPI() == "Google"
+        ? experimentModel.studyID
+        : experimentModel.experimentID;
     GetStorage box = GetStorage();
     var notesJson = notes.map((e) {
       return e.toJson();
     }).toList();
-    await box.write(
-        "${AppConstants.expirementStorage}-$experimentReference", {
+    await box.write("${AppConstants.expirementStorage}-$experimentReference", {
       "protocolStep":
           io.Platform.isAndroid ? androidState.selectedStep : selectedStep,
       "notes": notesJson
@@ -669,12 +695,16 @@ class ExperimentController extends GetxController {
 
   void loadExperiment() async {
     GetStorage box = GetStorage();
-    var experimentReference = await settingsService.getAPI() == "Google" ? experimentModel.studyID : experimentModel.experimentID;
-    Map<String, dynamic>? experiment = box.read(
-        "${AppConstants.expirementStorage}-$experimentReference");
-    if(experiment != null){
+    var experimentReference = await settingsService.getAPI() == "Google"
+        ? experimentModel.studyID
+        : experimentModel.experimentID;
+    Map<String, dynamic>? experiment =
+        box.read("${AppConstants.expirementStorage}-$experimentReference");
+    if (experiment != null) {
       selectedStep = experiment["protocolStep"];
-      if(io.Platform.isAndroid) { androidState.selectedStep = selectedStep; }
+      if (io.Platform.isAndroid) {
+        androidState.selectedStep = selectedStep;
+      }
       notesService.notes = (experiment["notes"] as List)
           .map((e) => NoteModel.fromJson(e))
           .toList();

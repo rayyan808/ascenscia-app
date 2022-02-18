@@ -17,25 +17,22 @@ class TranscribingNotesOverlay extends StatelessWidget {
         width: double.infinity,
         height: double.infinity,
         padding: const EdgeInsets.all(20.0),
-        child:
-            Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                 Text('Transcribing notes', textAlign: TextAlign.center,
-                    style: Theme.of(Get.context!).textTheme.headline1),
-                SizedBox(
-                  height: 10,
-                ),
-                Text('${controller.untranscribedNotesCount}', textAlign: TextAlign.center,
-                    style: Theme.of(Get.context!).textTheme.headline1),
-                Container(
-                  height: 250,
-                  width: 250,
-                  child: Lottie.asset('assets/lottie/transcribing_notes.json'),
-                )
-              ]
-            ),
-        ),
+        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+          Text('Transcribing notes',
+              textAlign: TextAlign.center,
+              style: Theme.of(Get.context!).textTheme.headline1),
+          SizedBox(
+            height: 10,
+          ),
+          //Text('${controller.untranscribedNotesCount}', textAlign: TextAlign.center,
+          //style: Theme.of(Get.context!).textTheme.headline1),
+          Container(
+            height: 250,
+            width: 250,
+            child: Lottie.asset('assets/lottie/transcribing_notes.json'),
+          )
+        ]),
+      ),
     );
   }
 }
