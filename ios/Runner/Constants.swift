@@ -14,6 +14,7 @@ static let azureTranscriptNotification = Notification.Name("co.elementa.azureTra
 static let pipelineToggleNotification = Notification.Name("co.elementa.pipelineToggle")
 static let voiceActivityNotification = Notification.Name("co.elemeneta.voiceActivity")
 static let transcribeNotification = Notification.Name("co.elemeneta.transcribe")
+static let audioBufferNotification = Notification.Name("co.elementa.audioBuffer")
 }
 let Thread_Group_TTS = DispatchGroup();
 let Thread_Group_Command = DispatchGroup();
@@ -41,6 +42,7 @@ func notifyClient(toast: String) -> Void {
     }
 }
 //public class VADConfig {
+var SAMPLE_RATE: Double = 48000
 var GAP_LIMIT: Int = 3 //How many 1's needed to break a silenceCount streak
 var NOTE_CUTOFF: Int = 7 //How many zeroes till the note ends
 var VAD_AGGRESSION: String = "veryAggressive"

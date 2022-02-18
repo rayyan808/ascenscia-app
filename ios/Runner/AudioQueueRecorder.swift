@@ -8,7 +8,7 @@
 import Foundation
 import AudioToolbox
 import libfvad
-var SAMPLE_RATE: Double = 48000
+
 
 class AudioQueueRecorder : NSObject {
     
@@ -31,7 +31,7 @@ class AudioQueueRecorder : NSObject {
     //private var vadTrigger: VAD
     let fileManager = FileManager.default
     private var audioFilePathURLGlobal : URL? = nil
-    
+    private var voiceActivityDetector : VoiceActivityDetector? = nil
     let voiceActivityDetectDuration = 10 // ms
     var isMicrophoneActive = false
     var audioBuffers = [AudioQueueBufferRef]()
@@ -101,22 +101,21 @@ class AudioQueueRecorder : NSObject {
         //*================= VOICE ACTIVITY DETECTION ======================*//
         let frames = inBuffer.pointee.mAudioData.assumingMemoryBound(to: Int16.self)
         var count = Int(inBuffer.pointee.mAudioDataByteSize) / MemoryLayout<Int16>.size
-        print(count.description)
+        print("Count desc \(count.description)")
+        if(count.description == "0" || count == 0) { print("Returning.."); return }
         let detectorFrameUnit = Int(SAMPLE_RATE) * VoiceActivityDetector.Duration.msec20.rawValue / 1000
         print(detectorFrameUnit.description)
         count = count - (count % detectorFrameUnit)
         guard 0 < count else { return } //Detection Unit check
         guard 0 < inNumPackets else { return } //Buffer size check
         guard inBuffer != nil else { return } //Memory Address Equality check
-        //@TODO: Memory + CPU Optimization by using a synchronous Singleton usage of voiceActivityDetector 
-        let voiceActivityDetector = VoiceActivityDetector(sampleRate: Int(SAMPLE_RATE), agressiveness: VAD_AGGRESSION_MAP[VAD_AGGRESSION]!)!
-        //@TODO: Async call, will audioRecorder recieve it in time? Check side-effects
+        //@TODO: Memory + CPU Optimization by using a synchronous Singleton usage of voiceActivityDetector (Bad access due to heap overwrite!!! @TODO: Sync memory of VAD and perform mem-check
         DispatchQueue.main.async {
-            let voiceActivity = voiceActivityDetector.detect(frames: frames, count: detectorFrameUnit)
-            print("VAD detect() returned: \(voiceActivity.rawValue)")
-            NotificationCenter.default.post(name: .voiceActivityNotification, object: nil, userInfo: ["vadResult":voiceActivity.rawValue]);
-            
+            NotificationCenter.default.post(name: .audioBufferNotification, object: nil, userInfo: ["frames":frames, "count": detectorFrameUnit]);
         }
+        
+        //@TODO: Async call, will audioRecorder recieve it in time? Check side-effects
+        
         //*================= VOICE ACTIVITY DETECTION    ======================*//
         receivedUserData.writeToFile(
             buffer: inBuffer,
@@ -134,6 +133,7 @@ class AudioQueueRecorder : NSObject {
     func prepare() throws {
         print("Preparing AudioQueueRecorder..")
         dataFormat = currentMusicDataFormat
+        
         var err: OSStatus = noErr
         var aAudioFileID: AudioFileID?
         var fileName : String = "elementa-note-" + Int.random(in: 1..<1000).description + ".wav"
