@@ -20,6 +20,7 @@ import Network
     private var wakewordModel: SPXKeywordRecognitionModel? = nil;
     /*=============== ELEMENTA =======================*/
     private var transcriptionResult : FlutterResult? = nil;
+    private var voiceActivityDetector : VoiceActivityDetector? = nil;
     //Updates Flutter UI with Internet Connectivity
     let monitor = NWPathMonitor()
     let queue = DispatchQueue(label: "Monitor")
@@ -61,8 +62,8 @@ import Network
         audioConfiguration = SPXAudioConfiguration(microphone: nil);
         try! loadWakeword()
         try! loadIntentRecognizer()
-        /*============ OBSERVER INI ===========*/
-        NotificationCenter.default.addObserver(self, selector: #selector(observeNoteAudio(_:)), name: .audioPathNotification, object: nil);
+        voiceActivityDetector = VoiceActivityDetector(sampleRate: Int(SAMPLE_RATE), agressiveness: VAD_AGGRESSION_MAP[VAD_AGGRESSION]!)!        /*============ OBSERVER INI ===========*/
+        NotificationCenter.default.addObserver(self, selector: #selector(requestVADResponse(_:)), name: .audioBufferNotification, object: nil);        NotificationCenter.default.addObserver(self, selector: #selector(observeNoteAudio(_:)), name: .audioPathNotification, object: nil);
         NotificationCenter.default.addObserver(self, selector: #selector(observeNoteRecorded(_:)), name: .audioRecordedNotification, object: nil);
         NotificationCenter.default.addObserver(self, selector: #selector(observeNoteTranscribe(_:)), name: .audioRecordedNotification, object: nil);
     }
@@ -388,44 +389,43 @@ GeneratedPluginRegistrant.register(with: self)
     }
     /*============================== WAV-TO-TEXT ============================*/
     /* Azure ASR Function */
-    private func getTextFromWav(audioPath: URL) -> Void {
-        guard let audioConfig = SPXAudioConfiguration(wavFileInput: audioPath.path) else { print("Error during getText audioConfig ini"); return };
-        do {
-            print("Transcribing Note Audio File..");
-            let noteRecognizer = try SPXSpeechRecognizer(speechConfiguration: speechConfig!, audioConfiguration: audioConfig);
-            currentNoteTranscriptConcat = ""; //reset note concat string
-            noteRecognizer.addRecognizedEventHandler(handleRecognized)
-            noteRecognizer.addSpeechEndDetectedEventHandler(handleSpeechEnd)
-            noteRecognizer.addSpeechStartDetectedEventHandler(handleSpeechStart)
-            DispatchQueue.global(qos: .background).async {
-                _ = try! self.noteRecognizer?.startContinuousRecognition()
-            }
-        }
-        catch
-        {
-            print("[AzureManager:getText] Runtime Error: " + error.localizedDescription);
-        }
-    }
+//    private func getTextFromWav(audioPath: URL) -> Void {
+//        guard let audioConfig = SPXAudioConfiguration(wavFileInput: audioPath.path) else { print("Error during getText audioConfig ini"); return };
+//        do {
+//            print("Transcribing Note Audio File..");
+//            let noteRecognizer = try SPXSpeechRecognizer(speechConfiguration: speechConfig!, audioConfiguration: audioConfig);
+//            currentNoteTranscriptConcat = ""; //reset note concat string
+//            noteRecognizer.addRecognizedEventHandler(handleRecognized)
+//            noteRecognizer.addSpeechEndDetectedEventHandler(handleSpeechEnd)
+//            noteRecognizer.addSpeechStartDetectedEventHandler(handleSpeechStart)
+//            DispatchQueue.global(qos: .background).async {
+//                _ = try! self.noteRecognizer?.startContinuousRecognition()
+//            }
+//        }
+//        catch
+//        {
+//            print("[AzureManager:getText] Runtime Error: " + error.localizedDescription);
+//        }
+//    }
+    var noteRecognizer : SPXSpeechRecognizer? = nil
     private func transcribeNote(audioPath: URL, flutterResult: @escaping FlutterResult) -> Void {
         guard let audioConfig = SPXAudioConfiguration(wavFileInput: audioPath.path) else { print("Error during getText audioConfig ini"); return};
         do {
             var concatTranscription : String = ""
             print("Transcribing Note Audio File..");
-            let noteRecognizer = try SPXSpeechRecognizer(speechConfiguration: speechConfig!, audioConfiguration: audioConfig);
+            noteRecognizer = try SPXSpeechRecognizer(speechConfiguration: speechConfig!, audioConfiguration: audioConfig);
             
-            noteRecognizer.addRecognizedEventHandler({(_,eventArgs) -> () in
+            noteRecognizer?.addRecognizedEventHandler({(_,eventArgs) -> () in
                 concatTranscription += eventArgs.result.text!
                 print(concatTranscription)
             })
-            noteRecognizer.addSpeechEndDetectedEventHandler({(_,eventArgs) -> () in
+            noteRecognizer?.addSpeechEndDetectedEventHandler({(_,eventArgs) -> () in
                 print("Speech end detected. Total String accumulated: \(concatTranscription)")
-                DispatchQueue.main.async {
                     flutterResult(concatTranscription)
-                }
             })
-          //  DispatchQueue.global(qos: .background).async {
-                try noteRecognizer.startContinuousRecognition()
-          //  }
+          //DispatchQueue.global(qos: .background).async {
+              _ = try! noteRecognizer?.startContinuousRecognition()
+         // }
         }
         catch
         {
@@ -736,7 +736,24 @@ GeneratedPluginRegistrant.register(with: self)
             }
     }
     /*===================== OBSERVER PATTERNS ===========================*/
-    /* OLD PATTERN NO LONGER USED */
+    /* Recieve notifications when the audio path has been assigned. */
+    @objc
+    private func requestVADResponse(_ notification: Notification) -> Void {
+        guard let userInfo = notification.userInfo else {return}
+        print("requestVADResponse with count \(userInfo["count"])")
+        if let frames = userInfo["frames"] as? UnsafeMutablePointer<Int16> {
+            if let count = userInfo["count"] as? Int {
+                print("UnsafePointer casted successfully.")
+                DispatchQueue.main.async {
+                    let voiceActivity = self.voiceActivityDetector?.detect(frames: frames, count: count)
+                    print("VAD detect() returned: \(voiceActivity?.rawValue)")
+                    NotificationCenter.default.post(name: .voiceActivityNotification, object: nil, userInfo: ["vadResult":voiceActivity?.rawValue]);
+                    
+                    
+                }            }
+        }
+        
+    }    /* OLD PATTERN NO LONGER USED */
     @objc
     private func observeNoteTranscribe(_ notification: Notification) -> Void {
         guard let userInfo = notification.userInfo else {return}
