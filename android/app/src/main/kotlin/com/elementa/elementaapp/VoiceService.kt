@@ -585,7 +585,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener {
                     experimentObject.selectedStep < 0 -> {
                         speakText("You did not start the protocol yet.")
                     }
-                    experimentObject.selectedStep > experimentObject.protocolCount-1 -> {
+                    experimentObject.selectedStep >= experimentObject.protocolCount-1 -> {
                         speakText("There are no steps after this one.")
                     }
                     else -> {
