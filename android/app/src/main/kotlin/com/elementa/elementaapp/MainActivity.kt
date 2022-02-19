@@ -162,7 +162,7 @@ class MainActivity: FlutterActivity() {
         logger.i(logTag, "Creating and Instantiating Bluetooth Manager..")
     }
     private fun startObservers(){
-        mainChannel.setMethodCallHandler {
+        platformChannel.setMethodCallHandler {
             // Note: this method is invoked on the main thread.
                 call, result ->
             if(call.method == "startService"){
@@ -172,6 +172,9 @@ class MainActivity: FlutterActivity() {
                 bindService()
             } else if(call.method == "startBluetoothManager"){
                 result.success(bluetoothManager.configureAdapter(applicationContext))
+            }
+            else if(call.method == "redirectToBluetoothSettings"){
+                startActivity( Intent(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS));
             }
             else if(call.method == "setNoteCutoff"){
                 NOTE_CUTOFF = call.arguments as Int
