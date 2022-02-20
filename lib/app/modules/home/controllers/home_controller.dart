@@ -103,6 +103,16 @@ class HomeController extends GetxController {
     }
     return bluetoothToggleStatus;
   }
+  /* Requests the Native Platform to redirect the user to the OS Bluetooth Settings*/
+  void redirectToBluetoothSettings() async {
+      try {
+        platformService.redirectToBluetoothSettings();
+      //handleStatusChange(result);
+    } on PlatformException catch (e) {
+      print(e.message);
+      return;
+    }
+  }
   @override
   void onReady() async {
     super.onReady();
@@ -229,7 +239,7 @@ class HomeController extends GetxController {
   void getExperiments() async {
     loadingState = LoadingState.waiting;
     //Check for valid internet connection
-    var str = await platformService.isActivityInternetAvailable() ? "YES": "NO";
+    var str = await platformService.isInternetAvailable() ? "YES": "NO";
     try {
       Future<ExperimentCollection> experimentCollection = expiermentApi.getAll();
       filteredCollection = await experimentCollection;

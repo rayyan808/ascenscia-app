@@ -256,6 +256,7 @@ GeneratedPluginRegistrant.register(with: self)
         }
         
     }
+    /* Main Activity Communicator */
     func platformHandler(call: FlutterMethodCall, result: @escaping FlutterResult) {
         switch call.method {
         case "setNoteCutoff":
