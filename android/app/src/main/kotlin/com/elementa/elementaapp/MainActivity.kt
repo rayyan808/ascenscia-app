@@ -1,8 +1,13 @@
 package com.elementa.elementaapp
 
+import android.bluetooth.BluetoothAdapter
+import android.bluetooth.BluetoothDevice
+import android.bluetooth.BluetoothHeadset
 import android.content.ComponentName
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.ServiceConnection
+import android.media.AudioManager
 import android.os.Bundle
 import android.os.IBinder
 import androidx.annotation.NonNull
@@ -145,6 +150,7 @@ class MainActivity: FlutterActivity() {
         }
     }
     override fun onDestroy() {
+        unregisterReceiver(bluetoothManager)
         if(voiceAssisantActivated) {
             unbindService()
             stopService()
@@ -162,6 +168,12 @@ class MainActivity: FlutterActivity() {
         logger.i(logTag, "Creating and Instantiating Bluetooth Manager..")
     }
     private fun startObservers(){
+        /*============ Broadcast Recievers ======*/
+        var bluetoothFilters : IntentFilter = IntentFilter(BluetoothAdapter.ACTION_CONNECTION_STATE_CHANGED)
+        bluetoothFilters.addAction(BluetoothAdapter.ACTION_STATE_CHANGED)
+        bluetoothFilters.addAction(BluetoothHeadset.ACTION_AUDIO_STATE_CHANGED)
+        bluetoothFilters.addAction(BluetoothDevice.ACTION_ACL_CONNECTED)
+        registerReceiver(bluetoothManager, bluetoothFilters)
         platformChannel.setMethodCallHandler {
             // Note: this method is invoked on the main thread.
                 call, result ->
@@ -171,6 +183,7 @@ class MainActivity: FlutterActivity() {
                 startService()
                 bindService()
             } else if(call.method == "startBluetoothManager"){
+                logger.i(logTag, "Flutter invoked startBluetoothManager")
                 result.success(bluetoothManager.configureAdapter(applicationContext))
             }
             else if(call.method == "redirectToBluetoothSettings"){
