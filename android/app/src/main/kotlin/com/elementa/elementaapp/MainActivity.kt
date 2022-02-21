@@ -4,6 +4,7 @@ import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothHeadset
 import android.content.*
+import android.net.Uri
 import android.os.Bundle
 import android.os.IBinder
 import android.provider.Settings
@@ -184,6 +185,13 @@ class MainActivity: FlutterActivity() {
             }
             else if(call.method == "startService"){
                 voiceAssisantActivated = true
+                startActivity(
+                    Intent(
+                        Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse(
+                            "package:$packageName"
+                        )
+                    )
+                )
                 permissionManager.checkBluetoothPermissions() //Check Bluetooth Perms before launching service
                 startService()
                 bindService()
