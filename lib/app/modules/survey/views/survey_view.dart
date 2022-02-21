@@ -137,11 +137,16 @@ class _MySurveyAppState extends State<surveyApp> {
         ),
         QuestionStep(
           title: '',
-          answerFormat: IntegerAnswerFormat(
-            //defaultValue: ,
-            hint: 'Please enter your age',
-          ),
+          text: "How much time (average) do you spend in the lab per session?",
           isOptional: true,
+          answerFormat: ScaleAnswerFormat(
+            step: 1,
+            minimumValue: 1,
+            maximumValue: 8,
+            defaultValue: 1,
+            minimumValueDescription: '1 hour',
+            maximumValueDescription: '8 hours',
+          ),
         ),
         QuestionStep(
           title: '',
@@ -166,19 +171,6 @@ class _MySurveyAppState extends State<surveyApp> {
           ),
         ),
         QuestionStep(
-          title: '',
-          text: "How much time (average) do you spend in the lab per session?",
-          isOptional: true,
-          answerFormat: ScaleAnswerFormat(
-            step: 1,
-            minimumValue: 1,
-            maximumValue: 8,
-            defaultValue: 1,
-            minimumValueDescription: '1 hour',
-            maximumValueDescription: '8 hours',
-          ),
-        ),
-        QuestionStep(
           isOptional: true,
           title: '',
           text:
@@ -186,16 +178,6 @@ class _MySurveyAppState extends State<surveyApp> {
           answerFormat: TextAnswerFormat(
             maxLines: 5,
             validationRegEx: "^(?!\s*\$).+",
-          ),
-        ),
-        QuestionStep(
-          isOptional: true,
-          text: 'What type of phone do you have?',
-          answerFormat: SingleChoiceAnswerFormat(
-            textChoices: [
-              TextChoice(text: 'Android', value: 'Android'),
-              TextChoice(text: 'iOS', value: 'iOS'),
-            ],
           ),
         ),
         QuestionStep(
