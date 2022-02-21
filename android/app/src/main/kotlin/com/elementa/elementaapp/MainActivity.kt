@@ -112,12 +112,10 @@ class MainActivity: FlutterActivity() {
     }
     private fun startService(){
         if(!voiceAssisantActivated) {
-            voiceService = VoiceService().getSharedInstance()
             logger.i(logTag, "Starting service...")
-            if(voiceService != null) logger.i(logTag, "Accessability Service initialized..")
             val serviceIntent = Intent(applicationContext, VoiceService::class.java)
-            //serviceIntent.putExtra("inputExtra", "A message to Voice Service")
-            //applicationContext.startForegroundService(serviceIntent)
+            serviceIntent.putExtra("inputExtra", "A message to Voice Service")
+            applicationContext.startForegroundService(serviceIntent)
             voiceAssisantActivated = true
         }
     }

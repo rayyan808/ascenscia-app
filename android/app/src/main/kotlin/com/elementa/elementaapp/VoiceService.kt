@@ -1,36 +1,39 @@
 package com.elementa.elementaapp
 
-/*=========== MAIN DEPS ========*/
 import android.accessibilityservice.AccessibilityService
 import android.app.*
-import android.content.Context
 import android.content.Intent
 import android.media.AudioManager
 import android.media.MediaPlayer
 import android.media.ToneGenerator
 import android.net.Uri
-import android.net.wifi.WifiManager
 import android.os.*
-import android.view.accessibility.AccessibilityEvent
 import androidx.core.app.NotificationCompat
+import com.google.gson.Gson
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import java.io.File
+import java.io.FileOutputStream
+import java.io.InputStream
+/*=========== MAIN DEPS ========*/
 import androidx.lifecycle.Observer
 import com.google.android.exoplayer2.MediaItem
 import com.google.android.exoplayer2.PlaybackException
 import com.google.android.exoplayer2.Player
-import com.google.gson.Gson
 import com.microsoft.cognitiveservices.speech.*
 import com.microsoft.cognitiveservices.speech.audio.AudioConfig
+import android.os.PowerManager
+import android.content.Context
+import android.net.wifi.WifiManager
+import com.microsoft.cognitiveservices.speech.PropertyId
+import android.service.voice.VoiceInteractionService
+import android.view.accessibility.AccessibilityEvent
 import com.microsoft.cognitiveservices.speech.intent.*
 import io.flutter.plugin.common.FlutterException
 import io.flutter.plugin.common.MethodChannel
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
 import org.json.JSONTokener
-import java.io.File
-import java.io.FileOutputStream
-import java.io.InputStream
 
 
 class VoiceService : AccessibilityService(), Player.Listener {
@@ -91,11 +94,10 @@ class VoiceService : AccessibilityService(), Player.Listener {
         }
         return START_NOT_STICKY
     }
-    private var voiceService : VoiceService? = null
+
     override fun onServiceConnected() {
         super.onServiceConnected()
         logger.i(logTag, "Service connected..")
-        voiceService = this
     }
     override fun onRebind(intent: Intent?) {
         super.onRebind(intent)
@@ -105,9 +107,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         logger.i(logTag,"onaccessabilityEvent not yet implemented")
     }
-    fun getSharedInstance(): VoiceService? {
-        return voiceService
-    }
+
     override fun onInterrupt() {
         logger.i(logTag, "onInterrupt not yet implemented")
     }
