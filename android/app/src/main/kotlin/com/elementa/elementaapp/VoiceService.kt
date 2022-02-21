@@ -21,16 +21,13 @@ import com.google.android.exoplayer2.MediaItem
 import com.google.android.exoplayer2.PlaybackException
 import com.google.android.exoplayer2.Player
 import com.microsoft.cognitiveservices.speech.*
-import com.microsoft.cognitiveservices.speech.intent.IntentRecognitionEventArgs
-import com.microsoft.cognitiveservices.speech.intent.IntentRecognitionResult
-import com.microsoft.cognitiveservices.speech.intent.IntentRecognizer
-import com.microsoft.cognitiveservices.speech.intent.LanguageUnderstandingModel
 import com.microsoft.cognitiveservices.speech.audio.AudioConfig
 import android.os.PowerManager
 import android.content.Context
 import android.net.wifi.WifiManager
 import com.microsoft.cognitiveservices.speech.PropertyId
 import android.service.voice.VoiceInteractionService
+import com.microsoft.cognitiveservices.speech.intent.*
 import io.flutter.plugin.common.FlutterException
 import io.flutter.plugin.common.MethodChannel
 import org.json.JSONObject
@@ -126,6 +123,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener {
     var dir: File? = null
     override fun onCreate() {
         super.onCreate()
+        incorrectClosure = false
         connectionManager = ConnectionManager(applicationContext)
         dir = applicationContext.getExternalFilesDir(null)
         microphoneStream = createMicrophoneStream()
@@ -289,6 +287,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener {
     private fun initializeIntentRecognizer(){
         intentRecognizer = IntentRecognizer(speechConfigNLU, audioConfiguration)
         intentRecognizer!!.recognized.addEventListener { s, e -> handleIntentRecognized(s, e) }
+        intentRecognizer!!.canceled.addEventListener { s, e -> handleIntentCancelled(s,e) }
         intentRecognizer!!.addIntent("Test", "test")
         intentRecognizer!!.addIntent(intentModel,"makeANote","makeANote")
         intentRecognizer!!.addIntent(intentModel,"makeAStepNote", "makeAStepNote")
@@ -443,7 +442,13 @@ class VoiceService : VoiceInteractionService(), Player.Listener {
     }
     fun wakewordCancelled(event: SpeechRecognitionCanceledEventArgs) {
         logger.i(logTag, "Wakeword was cancelled. ${event.reason} ${event.errorDetails} ${event.errorCode} Re-starting..")
-        isWakewordActive = false; wakewordWaiting = true
+        isWakewordActive = false;
+        if(incorrectClosure) {
+            intentRecognizer?.close()
+        } else {
+            wakewordWaiting = true
+            createMicrophoneStream()
+        }
     }
 
     /*============================== WAV-TO-TEXT ============================*/
@@ -528,11 +533,17 @@ class VoiceService : VoiceInteractionService(), Player.Listener {
     /* Manually finish the Note taking process
     * @TODO: Link the function with an appropiate user input */
     private fun manuallyStopNote() {
-        if(noteState.makingNote.value == true){
+        if (noteState.makingNote.value == true) {
             requestStopNote.postValue(true)
         }
     }
     /*==================== INTENT RECOGNITION ===============================*/
+    fun handleIntentCancelled(sender: Any, e: IntentRecognitionCanceledEventArgs){
+        logger.i(logTag, "Intent Recognizer was cancelled. ${e.reason} ${e.errorDetails}")
+        if(incorrectClosure) {
+            intentRecognizer?.close()
+        }
+    }
     fun handleIntentRecognized(sender: Any, e: IntentRecognitionEventArgs) {
         val result: IntentRecognitionResult = e.result
         var jsonResult = e.result.getProperties().getProperty(PropertyId.LanguageUnderstandingServiceResponse_JsonResult)

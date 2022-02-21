@@ -202,6 +202,7 @@ class MainActivity: FlutterActivity() {
             }
             else if(call.method == "setBTProfile"){
                 val newProfile = call.arguments as String
+                logger.i(logTag, "SETBTPROFILE ==> $newProfile")
                 BLUETOOTH_MIC_PROFILE = BLUETOOTH_MIC_PROFILE_MAP[newProfile]!!
             }
             else if(call.method == "setVADAggressiveness"){
