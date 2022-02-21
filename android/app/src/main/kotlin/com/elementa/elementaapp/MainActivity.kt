@@ -168,12 +168,7 @@ class MainActivity: FlutterActivity() {
         logger.i(logTag, "Creating and Instantiating Bluetooth Manager..")
     }
     private fun startObservers(){
-        /*============ Broadcast Recievers ======*/
-        var bluetoothFilters : IntentFilter = IntentFilter(BluetoothAdapter.ACTION_CONNECTION_STATE_CHANGED)
-        bluetoothFilters.addAction(BluetoothAdapter.ACTION_STATE_CHANGED)
-        bluetoothFilters.addAction(BluetoothHeadset.ACTION_AUDIO_STATE_CHANGED)
-        bluetoothFilters.addAction(BluetoothDevice.ACTION_ACL_CONNECTED)
-        registerReceiver(bluetoothManager, bluetoothFilters)
+
         platformChannel.setMethodCallHandler {
             // Note: this method is invoked on the main thread.
                 call, result ->
@@ -214,6 +209,12 @@ class MainActivity: FlutterActivity() {
                 result.notImplemented()
             }
         }
+        /*============ Broadcast Recievers ======*/
+        var bluetoothFilters : IntentFilter = IntentFilter(BluetoothAdapter.ACTION_CONNECTION_STATE_CHANGED)
+        bluetoothFilters.addAction(BluetoothAdapter.ACTION_STATE_CHANGED)
+        bluetoothFilters.addAction(BluetoothHeadset.ACTION_AUDIO_STATE_CHANGED)
+        bluetoothFilters.addAction(BluetoothDevice.ACTION_ACL_CONNECTED)
+        registerReceiver(bluetoothManager, bluetoothFilters)
     }
 }
 
