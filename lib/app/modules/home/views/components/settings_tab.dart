@@ -230,7 +230,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
     selected: 2,
     onChange: (value) {
       debugPrint('BT Mode set to : $value');
-      controller.setBluetoothProfile(value);
+      controller.setBluetoothProfile(UiConstants.bluetoothProfiles[value]!);
     },
   );
 
