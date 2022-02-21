@@ -109,7 +109,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
     disabledLabel: 'Disabled',
     settingKey: 'key-bt-connect',
     onChange: (value) async {
-      value = await controller.attemptSwitch();
+        controller.redirectToBluetoothSettings();
         setState(() {
           Settings.setValue('key-bt-connect', value);
       });
@@ -124,7 +124,8 @@ class _SettingsTabWithState extends State<SettingsTab> {
     disabledLabel: 'Disabled',
     settingKey: 'key-bt-connect',
     onChange: (value) async {
-      value = await controller.attemptSwitch();
+      //value = await controller.attemptSwitch();
+      controller.redirectToBluetoothSettings();
       setState(() {
         Settings.setValue('key-bt-connect', value);
       });
