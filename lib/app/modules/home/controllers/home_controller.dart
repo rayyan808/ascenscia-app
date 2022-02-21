@@ -52,6 +52,7 @@ class HomeController extends GetxController {
         update();
         break;
       case "bluetoothEnabled":
+        print("BT Hardware set to ${methodCall.arguments}!");
         bluetoothAvailable = methodCall.arguments;
         break;
       default:
@@ -68,7 +69,7 @@ class HomeController extends GetxController {
       bluetoothAvailable = true;
       break;
       case "DISCONNECTED":
-      notificationService.notifyClientNegative("Please Pair your BT device first!");
+      notificationService.notifyClientNegative("Bluetooth was switched off.");
       setBluetoothToggle(false); 
       break;
       case "CONNECTING":
@@ -116,6 +117,7 @@ class HomeController extends GetxController {
   @override
   void onReady() async {
     super.onReady();
+    Settings.setValue('key-bt-connect', false);
     bluetoothChannel.setMethodCallHandler(bluetoothMethodCallHandler);
     if(Platform.isAndroid && !bluetoothManagerBooted) { bluetoothAvailable = await platformService.startBluetoothManager(); bluetoothManagerBooted = true; }
     AppConfig.researchField = settingsService.getResearchField();
