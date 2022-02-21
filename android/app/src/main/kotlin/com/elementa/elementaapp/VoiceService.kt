@@ -168,17 +168,6 @@ class VoiceService : VoiceInteractionService(), Player.Listener {
             )
             noteManager!!.onCreate(this.applicationContext, createMicrophoneStream()!!)
         }
-        /*=============================== PLATFORM CHANNEL API ========================*/
-        platformChannel.setMethodCallHandler {
-            // Note: this method is invoked on the main thread.
-                call, result ->
-                if(call.method == "isInternetAvailable"){
-                    result.success(connectionManager?.isOnline())
-                } else {
-                logger.i(logTag, "Method not implemented")
-                result.notImplemented()
-            }
-        }
         /*============================== ACTIVITY CHANNEL API ==========================*/
         activityChannel.setMethodCallHandler {
             // Note: this method is invoked on the main thread.
