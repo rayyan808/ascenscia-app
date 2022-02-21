@@ -415,14 +415,19 @@ class VoiceService : VoiceInteractionService(), Player.Listener {
     }
 
     /*==================================  WAKEWORD HANDLER   ======================================*/
+    private var incorrectClosure : Boolean = false
     private fun releaseAzure() {
         try {
             wakewordRecognizer?.stopRecognitionAsync()
             wakewordRecognizer?.close()
+            intentRecognizer?.stopContinuousRecognitionAsync()
             intentRecognizer?.close()
 
         } catch (error: Error) {
             logger.i(logTag, "Error during release of Azure resources..: " + error.localizedMessage!!)
+        } catch (e : Throwable){
+            incorrectClosure = true
+            logger.i(logTag, "Error during Azure Resource disposal: " + e.localizedMessage!!)
         }
     }
     /*==================== WAKEWORD HANDLER   ================================*/
