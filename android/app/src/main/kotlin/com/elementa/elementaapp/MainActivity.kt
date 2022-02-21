@@ -3,13 +3,11 @@ package com.elementa.elementaapp
 import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothHeadset
-import android.content.ComponentName
-import android.content.Intent
-import android.content.IntentFilter
-import android.content.ServiceConnection
-import android.media.AudioManager
+import android.content.*
 import android.os.Bundle
 import android.os.IBinder
+import android.provider.Settings
+import android.text.TextUtils
 import androidx.annotation.NonNull
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -22,6 +20,7 @@ class MainActivity: FlutterActivity() {
     var voiceService : VoiceService? = null
     var voiceServiceBound : Boolean = false
     var voiceAssisantActivated : Boolean = false
+    var accessibilityEnabled = 0
     private val logTag = javaClass.simpleName
     private val connectionManager : ConnectionManager = ConnectionManager(this.context)
     private val permissionManager : PermissionManager = PermissionManager(this.context, this)
@@ -173,7 +172,17 @@ class MainActivity: FlutterActivity() {
         platformChannel.setMethodCallHandler {
             // Note: this method is invoked on the main thread.
                 call, result ->
-            if(call.method == "startService"){
+            if(call.method == "checkAccessibilityPermission"){
+                if (!isAccessibilitySettingsOn(applicationContext)) {
+                    result.success(false)
+                    runOnUiThread {
+                        startActivity( Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
+                    }
+                } else {
+                    result.success(true)
+                }
+            }
+            else if(call.method == "startService"){
                 voiceAssisantActivated = true
                 permissionManager.checkBluetoothPermissions() //Check Bluetooth Perms before launching service
                 startService()
@@ -220,6 +229,43 @@ class MainActivity: FlutterActivity() {
         bluetoothFilters.addAction(BluetoothHeadset.ACTION_AUDIO_STATE_CHANGED)
         bluetoothFilters.addAction(BluetoothDevice.ACTION_ACL_CONNECTED)
         registerReceiver(bluetoothManager, bluetoothFilters)
+    }
+
+    // To check if service is enabled
+    private fun isAccessibilitySettingsOn(mContext: Context): Boolean {
+        val service = packageName + "/" + VoiceService::class.java.canonicalName
+        try {
+            accessibilityEnabled = Settings.Secure.getInt(
+                mContext.applicationContext.contentResolver,
+                Settings.Secure.ACCESSIBILITY_ENABLED
+            )
+            logger.i(logTag, "accessibilityEnabled = $accessibilityEnabled")
+        } catch (e: Settings.SettingNotFoundException) {
+            logger.i(logTag, "Error finding setting, default accessibility to not found: ")
+        }
+        if (accessibilityEnabled == 1) {
+            logger.i(logTag, "***ACCESSIBILITY IS ENABLED***")
+            val settingValue: String = Settings.Secure.getString(
+                mContext.applicationContext.contentResolver,
+                Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES
+            )
+            if (settingValue != null) {
+                val mStringColonSplitter: TextUtils.SimpleStringSplitter =
+                    TextUtils.SimpleStringSplitter(':')
+                mStringColonSplitter.setString(settingValue)
+                while (mStringColonSplitter.hasNext()) {
+                    val accessibilityService: String = mStringColonSplitter.next()
+                    logger.i(logTag, "-------------- > accessibilityService :: $accessibilityService $service")
+                    if (accessibilityService.equals(service, ignoreCase = true)) {
+                        logger.i(logTag, "We've found the correct setting - accessibility is switched on!")
+                        return true
+                    }
+                }
+            }
+        } else {
+            logger.i(logTag, "***ACCESSIBILITY IS DISABLED***")
+        }
+        return false
     }
 }
 
