@@ -19,5 +19,5 @@ class UiConstants {
   static final Map<String, int> elnTiles = {"ElabJournal" : 0, "empty": 0, "RSpace" : 1, "Google" : 2};
   static final Map<int, String> languageEncodings = {2 : "en-US", 3: "fr-FR", 4 : "de-DE", 5 : "ja-JP"};
   static final Map<String, String> encodingsToLanguage = {"en-US" : "English", "fr-FR": "French", "de-DE" : "German", "ja-JP" : "Japanese"};
-  static final Map<int, String> bluetoothProfiles = {2: "Normal", 3: "Communication",4 : "Voice Recognition", 5 : "Voice Call"}; 
+  static final Map<int, String> bluetoothProfiles = {2: "Normal", 3: "Communication",4 : "Voice Recognition", 5 : "Voice Call", 6 : "Default", 7 : "Unprocessed"}; 
 }

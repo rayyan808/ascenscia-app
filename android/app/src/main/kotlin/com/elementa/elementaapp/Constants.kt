@@ -65,7 +65,7 @@ var microphoneReady : MutableLiveData<Boolean> = MutableLiveData<Boolean>()
 internal enum class BluetoothState {
     CONNECTED, UNSUPPORTED, DISCONNECTED, CONNECTING, ERROR
 }
-var BLUETOOTH_MIC_PROFILE_MAP : Map<String, Int> = mapOf("Normal" to MediaRecorder.AudioSource.MIC, "Communication" to MediaRecorder.AudioSource.VOICE_COMMUNICATION, "Voice Recognition" to MediaRecorder.AudioSource.VOICE_RECOGNITION, "Voice Call" to MediaRecorder.AudioSource.VOICE_CALL)
+var BLUETOOTH_MIC_PROFILE_MAP : Map<String, Int> = mapOf("Default" to MediaRecorder.AudioSource.DEFAULT, "Normal" to MediaRecorder.AudioSource.MIC, "Communication" to MediaRecorder.AudioSource.VOICE_COMMUNICATION, "Voice Recognition" to MediaRecorder.AudioSource.VOICE_RECOGNITION, "Voice Call" to MediaRecorder.AudioSource.VOICE_CALL, "Unprocessed" to MediaRecorder.AudioSource.UNPROCESSED)
 var BLUETOOTH_MIC_PROFILE : Int = BLUETOOTH_MIC_PROFILE_MAP["Normal"]!!
 
 var NOTE_CUTOFF : Int = 40
