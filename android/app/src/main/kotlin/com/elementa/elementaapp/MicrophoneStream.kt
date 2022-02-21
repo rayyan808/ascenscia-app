@@ -70,7 +70,7 @@ class MicrophoneStream : PullAudioInputStreamCallback {
           logger.i(logTag, "Creating the AudioRecord")
 
           recorder = AudioRecord.Builder()
-              .setAudioSource(MediaRecorder.AudioSource.VOICE_COMMUNICATION)
+              .setAudioSource(MediaRecorder.AudioSource.MIC)
               .setAudioFormat(af)
               //.setPrivacySensitive(true)
               .build()
