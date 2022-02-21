@@ -1,6 +1,5 @@
 package com.elementa.elementaapp
 
-import android.accessibilityservice.AccessibilityService
 import android.app.*
 import android.content.Intent
 import android.media.AudioManager
@@ -28,7 +27,6 @@ import android.content.Context
 import android.net.wifi.WifiManager
 import com.microsoft.cognitiveservices.speech.PropertyId
 import android.service.voice.VoiceInteractionService
-import android.view.accessibility.AccessibilityEvent
 import com.microsoft.cognitiveservices.speech.intent.*
 import io.flutter.plugin.common.FlutterException
 import io.flutter.plugin.common.MethodChannel
@@ -36,7 +34,7 @@ import org.json.JSONObject
 import org.json.JSONTokener
 
 
-class VoiceService : AccessibilityService(), Player.Listener {
+class VoiceService : VoiceInteractionService(), Player.Listener {
     inner class MyBinder : Binder() {
         // Return this instance of Voice Service so MainActivity can call public methods
         /*val service: VoiceService
@@ -94,24 +92,10 @@ class VoiceService : AccessibilityService(), Player.Listener {
         }
         return START_NOT_STICKY
     }
-
-    override fun onServiceConnected() {
-        super.onServiceConnected()
-        logger.i(logTag, "Service connected..")
-    }
     override fun onRebind(intent: Intent?) {
         super.onRebind(intent)
         logger.i(logTag, "[VOICE SERVICE] Voice Service is now RE-BINDED to MainActivity")
     }
-
-    override fun onAccessibilityEvent(event: AccessibilityEvent?) {
-        logger.i(logTag,"onaccessabilityEvent not yet implemented")
-    }
-
-    override fun onInterrupt() {
-        logger.i(logTag, "onInterrupt not yet implemented")
-    }
-
     override fun onDestroy() {
         stopForeground(true) //Remove ourselves from the notification bar
         stopSelf() //Remove ourselves from the RAM
@@ -120,10 +104,10 @@ class VoiceService : AccessibilityService(), Player.Listener {
         super.onDestroy()
     }
 
-   /* fun onBind(intent: Intent?): IBinder{
+    override fun onBind(intent: Intent?): IBinder{
         logger.i(logTag, "[VOICE SERVICE] Voice service is now BOUND to MainActivity")
         return MyBinder()
-    }*/
+    }
 
     private fun createMicrophoneStream() : MicrophoneStream? {
         if(microphoneStream != null){ //Close our pre-existing object and dispose
