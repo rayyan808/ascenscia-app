@@ -275,9 +275,12 @@ class HomeController extends GetxController {
     //}
   }
 
-  onExperimentTap(ExperimentModel experimentModel) {
-    Get.delete<ExperimentController>().whenComplete(() => Get.toNamed(Routes.EXPERIMENT, arguments: experimentModel));
-    
+  onExperimentTap(ExperimentModel experimentModel) async {
+    bool safeContinue = false;
+    if(Platform.isAndroid){safeContinue = await platformService.checkAccessibilityPermission();} else { safeContinue = true; }
+    if(safeContinue){ 
+      Get.delete<ExperimentController>().whenComplete(() => Get.toNamed(Routes.EXPERIMENT, arguments: experimentModel));
+    }
   }
   setBluetoothToggle(bool val) async {
     bluetoothToggleStatus = val;
