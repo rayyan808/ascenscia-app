@@ -176,10 +176,10 @@ class ExperimentController extends GetxController {
     // Also update the state for saving
     androidState.selectedStep = selectedStep;
     update();
-    var len = decode['pendingNoteCount'] as int;
     List<dynamic> pendingNotes = decode['pendingNotes'];
-    print("NOTES FOUND: $len PENDINGNOTES: $pendingNotes");
-    untranscribedNotesBadge += len;
+    var len = pendingNotes.length;
+    print("New untranscribed count: $len PENDINGNOTES: $pendingNotes");
+    untranscribedNotesBadge += pendingNotes.length;
     for (var i = 0; i < len; i++) {
       var x = decode['pendingNotes'][i];
       NoteModel newNote = NoteModel.fromNativeJson(x);
