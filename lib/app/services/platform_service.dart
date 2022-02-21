@@ -48,6 +48,7 @@ class PlatformService extends GetxService {
     final bool result = await platformChannel.invokeMethod("isInternetAvailable");
     return result;
   }
+  /* Only invoked for Android */
   Future<bool> startBluetoothManager() async {
     return await platformChannel.invokeMethod("startBluetoothManager");
   }
