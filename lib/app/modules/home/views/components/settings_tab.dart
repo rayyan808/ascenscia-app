@@ -223,10 +223,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
   Widget buildBluetoothAudio() => DropDownSettingsTile<int>(
     title: 'BT Mode',
     settingKey: 'key-bt-mode',
-    values: <int, String>{
-      2: 'Normal',
-      3: 'Communication',
-    },
+    values: UiConstants.bluetoothProfiles,
     selected: 2,
     onChange: (value) {
       debugPrint('BT Mode set to : $value');
