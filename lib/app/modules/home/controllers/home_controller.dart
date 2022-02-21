@@ -119,10 +119,11 @@ class HomeController extends GetxController {
     super.onReady();
     Settings.setValue('key-bt-connect', false);
     bluetoothChannel.setMethodCallHandler(bluetoothMethodCallHandler);
-    if(Platform.isAndroid && !bluetoothManagerBooted) { bluetoothAvailable = await platformService.startBluetoothManager(); bluetoothManagerBooted = true; }
     AppConfig.researchField = settingsService.getResearchField();
     getSettings();
     getExperiments();
+
+    if(Platform.isAndroid && !bluetoothManagerBooted) { bluetoothAvailable = await platformService.startBluetoothManager(); bluetoothManagerBooted = true; }
   }
   void getSettings() async{
     var lan = settingsService.getLanguage();
