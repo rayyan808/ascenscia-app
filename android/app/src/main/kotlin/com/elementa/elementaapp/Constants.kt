@@ -1,5 +1,7 @@
 package com.elementa.elementaapp
 
+import android.media.AudioRecord
+import android.media.MediaRecorder
 import androidx.lifecycle.MutableLiveData
 import com.konovalov.vad.VadConfig
 import io.flutter.plugin.common.MethodChannel
@@ -63,6 +65,9 @@ var microphoneReady : MutableLiveData<Boolean> = MutableLiveData<Boolean>()
 internal enum class BluetoothState {
     CONNECTED, UNSUPPORTED, DISCONNECTED, CONNECTING, ERROR
 }
+var BLUETOOTH_MIC_PROFILE_MAP : Map<String, Int> = mapOf("Normal" to MediaRecorder.AudioSource.MIC, "Communication" to MediaRecorder.AudioSource.VOICE_COMMUNICATION)
+var BLUETOOTH_MIC_PROFILE : Int = BLUETOOTH_MIC_PROFILE_MAP["Normal"]!!
+
 var NOTE_CUTOFF : Int = 40
 var GAP_LIMIT : Int = 3
 var VAD_AGGRESSION : String = "veryAggressive"

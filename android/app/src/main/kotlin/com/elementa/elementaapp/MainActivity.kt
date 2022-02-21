@@ -101,6 +101,8 @@ class MainActivity: FlutterActivity() {
         exoPlayerChannel =
             MethodChannel(flutterEngine.dartExecutor.binaryMessenger, EXOPLAYER_CHANNEL)
         mainChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, MAIN_CHANNEL)
+        logger.i(logTag, "Flutter Engine Configured")
+        startObservers()
     }
     private fun notifyPermissionCheck(res: Boolean){
         if (res) {
@@ -161,7 +163,6 @@ class MainActivity: FlutterActivity() {
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        startObservers()
         super.onCreate(savedInstanceState)
         logger.i(logTag, "[MAIN ACTIVITY] onCreate() called")
         noteState.makingNote.postValue(false)
@@ -189,6 +190,10 @@ class MainActivity: FlutterActivity() {
             }
             else if(call.method == "setGapLimit"){
                 GAP_LIMIT = call.arguments as Int
+            }
+            else if(call.method == "setBTProfile"){
+                val newProfile = call.arguments as String
+                BLUETOOTH_MIC_PROFILE = BLUETOOTH_MIC_PROFILE_MAP[newProfile]!!
             }
             else if(call.method == "setVADAggressiveness"){
                 VAD_AGGRESSION = call.arguments as String

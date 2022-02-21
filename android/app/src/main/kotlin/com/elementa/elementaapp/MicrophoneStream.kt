@@ -70,7 +70,7 @@ class MicrophoneStream : PullAudioInputStreamCallback {
           logger.i(logTag, "Creating the AudioRecord")
 
           recorder = AudioRecord.Builder()
-              .setAudioSource(MediaRecorder.AudioSource.MIC)
+              .setAudioSource(BLUETOOTH_MIC_PROFILE)
               .setAudioFormat(af)
               //.setPrivacySensitive(true)
               .build()

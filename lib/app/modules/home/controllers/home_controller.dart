@@ -13,6 +13,7 @@ import 'package:elementa/app/services/bluetooth_service.dart';
 import 'package:elementa/app/services/notification_service.dart';
 import 'package:elementa/app/services/platform_service.dart';
 import 'package:elementa/app/services/settings_service.dart';
+import 'package:elementa/app/ui_constants.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_settings_screens/flutter_settings_screens.dart';
@@ -126,23 +127,8 @@ class HomeController extends GetxController {
     if(Platform.isAndroid && !bluetoothManagerBooted) { bluetoothAvailable = await platformService.startBluetoothManager(); bluetoothManagerBooted = true; }
   }
   void getSettings() async{
-    var lan = settingsService.getLanguage();
-    if(lan == "English"){
-      language = "English";
-      languageIndex = 2;
-    }
-    else if(lan == "French"){
-      language = "French";
-      languageIndex = 3;
-    }
-    else if(lan == "German"){
-      language = "German";
-      languageIndex = 4;
-    }
-    else{
-    language = "Japanese";
-    languageIndex = 5;
-    }
+    language = settingsService.getLanguage();
+    languageIndex = UiConstants.languageEncodings.keys.firstWhere((element) => UiConstants.languageEncodings[element] == language);
   }
 
   void setVADSensitivity(int index){
@@ -298,7 +284,9 @@ class HomeController extends GetxController {
     await Settings.setValue<bool>('key-bt-connect', val);
     update();
   }
-
+  setBluetoothProfile(String val) async {
+    platformService.setBTProfile(val);
+  }
   logOut() async {
     print("Logging out..");
     settingsService.setCredentials("empty", "empty");
