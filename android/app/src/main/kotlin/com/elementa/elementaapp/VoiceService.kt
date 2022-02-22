@@ -334,7 +334,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener {
         val serviceChannel = NotificationChannel(
             CHANNEL_ID,
             "Voice Service Channel",
-            NotificationManager.IMPORTANCE_DEFAULT
+            NotificationManager.IMPORTANCE_HIGH
         )
         val manager = getSystemService(
             NotificationManager::class.java

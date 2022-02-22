@@ -43,7 +43,7 @@ class MainActivity: FlutterActivity() {
         if(!voiceServiceBound) {
             logger.i(logTag, "BINDING SERVICE..")
             Intent(this, VoiceService::class.java).also { intent ->
-                applicationContext.bindService(intent, serviceConnection, BIND_AUTO_CREATE) //0 = BIND_AUTO_CREATE
+                this.bindService(intent, serviceConnection, BIND_AUTO_CREATE) //0 = BIND_AUTO_CREATE
             }
         } else {
             logger.e(logTag, "ERROR: Attempting to bind a bounded service")
@@ -116,7 +116,9 @@ class MainActivity: FlutterActivity() {
             logger.i(logTag, "Starting service...")
             val serviceIntent = Intent(applicationContext, VoiceService::class.java)
             serviceIntent.putExtra("inputExtra", "A message to Voice Service")
-            applicationContext.startForegroundService(serviceIntent)
+            runOnUiThread {
+                applicationContext.startForegroundService(serviceIntent)
+            }
             voiceAssisantActivated = true
         }
     }
