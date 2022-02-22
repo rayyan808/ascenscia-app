@@ -116,7 +116,9 @@ class MainActivity: FlutterActivity() {
             logger.i(logTag, "Starting service...")
             val serviceIntent = Intent(applicationContext, VoiceService::class.java)
             serviceIntent.putExtra("inputExtra", "A message to Voice Service")
-            applicationContext.startForegroundService(serviceIntent)
+            runOnUiThread {
+                applicationContext.startForegroundService(serviceIntent)
+            }
             voiceAssisantActivated = true
         }
     }

@@ -87,6 +87,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         super.onStartCommand(intent, flags, startId)
         if(!isServiceActive) {
+            logger.i(logTag, "Starting Foreground service from VoiceInteractionService..")
             startForeground(1, notificationToDisplayServiceInfor())
             isServiceActive = true
         }
@@ -321,7 +322,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener {
         val serviceChannel = NotificationChannel(
             CHANNEL_ID,
             "Voice Service Channel",
-            NotificationManager.IMPORTANCE_DEFAULT
+            NotificationManager.IMPORTANCE_HIGH
         )
         val manager = getSystemService(
             NotificationManager::class.java
