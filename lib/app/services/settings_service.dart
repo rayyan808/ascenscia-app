@@ -15,7 +15,7 @@ class SettingsService extends GetxService {
           userID: 0, username: "", email: "", firstName: "", lastName: ""));
 
   late SettingsModel currentSettings = new SettingsModel(
-      surveyVirgin: true, dataPrivacy: false, elementaUsername: "username", elementaPassword: "password", accessToken: "empty", rootURL: "empty", currentAPI: "empty", language: "en-US", agreementSigned: false);
+      surveyVirgin: true, dataPrivacy: false, elementaUsername: "username", elementaPassword: "password", accessToken: "empty", rootURL: "empty", currentAPI: "empty", language: "en-US", agreementSigned: false, showLockscreenOverlay: false);
 
   SettingsModel loadSettings() {
     this.currentSettings.accessToken =
@@ -32,6 +32,7 @@ class SettingsService extends GetxService {
     this.currentSettings.dataPrivacy = box.read('dataPrivacy') ?? false;
     this.currentSettings.language = box.read('language') ?? "en-US";
     this.currentSettings.agreementSigned = box.read('agreementSigned') ?? false;
+    this.currentSettings.showLockscreenOverlay = box.read('showLockscreenOverlay') ?? false;
     return this.currentSettings;
   }
 
@@ -55,6 +56,12 @@ class SettingsService extends GetxService {
   }
   bool agreementSigned() {
     return this.currentSettings.agreementSigned;
+  }
+  void setLockscreenOverlay(bool val){
+    this.currentSettings.showLockscreenOverlay = val;
+  }
+  bool getLockscreenOverlay(){
+    return this.currentSettings.showLockscreenOverlay;
   }
   void setAgreementSigned(bool val){
     this.currentSettings.agreementSigned = val;
@@ -95,6 +102,7 @@ class SettingsService extends GetxService {
     box.write('dataPrivacy', this.currentSettings.dataPrivacy);
     box.write('language', this.currentSettings.language);
     box.write('agreementSigned', this.currentSettings.agreementSigned);
+    box.write('showLockscreenOverlay', this.currentSettings.showLockscreenOverlay);
   }
 
   bool hasValidElabJournalQR(){

@@ -5,6 +5,7 @@ import 'package:elementa/app/modules/experiment/views/components/notes_tab.dart'
 import 'package:elementa/app/modules/experiment/views/components/overlay_locked_screen.dart';
 import 'package:elementa/app/modules/experiment/views/components/samples_tab.dart';
 import 'package:elementa/app/routes/app_pages.dart';
+import 'package:elementa/app/services/settings_service.dart';
 import 'package:elementa/app/ui_constants.dart';
 import 'package:elementa/app/widgets/main_app_bar.dart';
 import 'package:flutter/material.dart';
@@ -15,6 +16,7 @@ import 'package:wakelock/wakelock.dart';
 
 class ExperimentView extends StatelessWidget {
   final experimentController = Get.find<ExperimentController>();
+  final settingsService = Get.find<SettingsService>();
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -34,6 +36,7 @@ class ExperimentView extends StatelessWidget {
           },
         ),
         actions: [
+          //Only show if settingsService.getLockscreenOverlay() == true
           IconButton(
             icon: Icon(
               Icons.lock,

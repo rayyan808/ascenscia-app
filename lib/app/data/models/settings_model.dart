@@ -2,6 +2,7 @@ class SettingsModel {
   bool surveyVirgin = true;
   bool dataPrivacy = false;
   bool agreementSigned = false;
+  bool showLockscreenOverlay = false;
   String accessToken = "empty";
   String rootURL = "empty";
   String elementaUsername = "empty";
@@ -19,7 +20,8 @@ class SettingsModel {
       required this.rootURL,
       required this.currentAPI,
         required this.language,
-        required this.agreementSigned
+        required this.agreementSigned,
+        required this.showLockscreenOverlay
       });
 
   SettingsModel.fromJson(Map<String, dynamic> json) {
@@ -31,6 +33,7 @@ class SettingsModel {
     this.elementaPassword = json['elementaPassword'];
     this.language = json['language'];
     this.agreementSigned = json['agreementSigned'];
+    this.showLockscreenOverlay = json['showLockscreenOverlay'];
     return;
   }
   
@@ -44,6 +47,7 @@ class SettingsModel {
     data['elementaPassword'] = this.elementaPassword;
     data['language'] = this.language;
     data['agreementSigned'] = this.agreementSigned;
+    data['showLockscreenOverlay'] = this.showLockscreenOverlay;
     return data;
   }
 }
