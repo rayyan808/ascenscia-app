@@ -86,11 +86,11 @@ class VoiceService : VoiceInteractionService(), Player.Listener {
     var isServiceActive : Boolean = false
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         super.onStartCommand(intent, flags, startId)
-        if(!isServiceActive) {
+      //  if(!isServiceActive) {
             logger.i(logTag, "Starting Foreground service from VoiceInteractionService..")
             startForeground(1, notificationToDisplayServiceInfor())
             isServiceActive = true
-        }
+     //   }
         return START_NOT_STICKY
     }
     override fun onRebind(intent: Intent?) {
