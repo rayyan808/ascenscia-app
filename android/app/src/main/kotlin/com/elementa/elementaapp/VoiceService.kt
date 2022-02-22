@@ -104,8 +104,22 @@ class VoiceService : VoiceInteractionService(), Player.Listener {
         super.onDestroy()
     }
 
+    override fun onUnbind(intent: Intent?): Boolean {
+        logger.i(logTag, "[VOICE SERVICE] User is now UNBOUND to MainActivity. Closing Service..")
+        if(isServiceActive) {
+            stopForeground(true)
+            stopSelf()
+        }
+        return super.onUnbind(intent)
+    }
     override fun onBind(intent: Intent?): IBinder{
-        logger.i(logTag, "[VOICE SERVICE] Voice service is now BOUND to MainActivity")
+        if(!isServiceActive) {
+            logger.i(logTag,
+                "[VOICE SERVICE] Voice service is now BOUND to MainActivity. Opening Service.."
+            )
+            startForeground(1, notificationToDisplayServiceInfor())
+            isServiceActive = true
+        }
         return MyBinder()
     }
 
