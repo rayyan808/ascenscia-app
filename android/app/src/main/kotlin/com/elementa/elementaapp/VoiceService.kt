@@ -86,40 +86,39 @@ class VoiceService : VoiceInteractionService(), Player.Listener {
     var isServiceActive : Boolean = false
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         super.onStartCommand(intent, flags, startId)
+        startVoiceAssisant()
+        return START_NOT_STICKY
+    }
+    private fun startVoiceAssisant(){
         if(!isServiceActive) {
+            logger.i(logTag, "[Voice Service] Starting Foreground Service..")
             startForeground(1, notificationToDisplayServiceInfor())
             isServiceActive = true
         }
-        return START_NOT_STICKY
+    }
+    private fun stopVoiceAssisant(){
+        if(isServiceActive) {
+            stopForeground(true) //Remove ourselves from the notification bar
+            stopSelf() //Remove ourselves from the RAM
+            isServiceActive = false
+            logger.i(logTag, "[Voice Service] Stopping Foreground Service & Removing accessability")
+        }
     }
     override fun onRebind(intent: Intent?) {
         super.onRebind(intent)
         logger.i(logTag, "[VOICE SERVICE] Voice Service is now RE-BINDED to MainActivity")
     }
     override fun onDestroy() {
-        stopForeground(true) //Remove ourselves from the notification bar
-        stopSelf() //Remove ourselves from the RAM
-       
-        logger.i(logTag, "SERVICE STOPPED, REMOVED & DESTROYED..")
+        stopVoiceAssisant()
         super.onDestroy()
     }
 
     override fun onUnbind(intent: Intent?): Boolean {
-        logger.i(logTag, "[VOICE SERVICE] User is now UNBOUND to MainActivity. Closing Service..")
-        if(isServiceActive) {
-            stopForeground(true)
-            stopSelf()
-        }
+        stopVoiceAssisant()
         return super.onUnbind(intent)
     }
     override fun onBind(intent: Intent?): IBinder{
-        if(!isServiceActive) {
-            logger.i(logTag,
-                "[VOICE SERVICE] Voice service is now BOUND to MainActivity. Opening Service.."
-            )
-            startForeground(1, notificationToDisplayServiceInfor())
-            isServiceActive = true
-        }
+        startVoiceAssisant()
         return MyBinder()
     }
 
@@ -759,8 +758,6 @@ class VoiceService : VoiceInteractionService(), Player.Listener {
             } catch (e: FlutterException) {
                 logger.e(logTag, e.localizedMessage)
             }
-        } else {
-            logger.i(logTag, "[VOICE SERVICE] Running in assistant mode.")
         }
     }
     /* If user is currently attached to the UI, we simply push all data through the activity channel*/
