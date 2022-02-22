@@ -88,7 +88,7 @@ class VoiceService : VoiceInteractionService(), Player.Listener {
         super.onStartCommand(intent, flags, startId)
       //  if(!isServiceActive) {
             logger.i(logTag, "Starting Foreground service from VoiceInteractionService..")
-            startForeground(1, notificationToDisplayServiceInfor())
+            startForeground(1337, notificationToDisplayServiceInfor())
             isServiceActive = true
      //   }
         return START_NOT_STICKY
