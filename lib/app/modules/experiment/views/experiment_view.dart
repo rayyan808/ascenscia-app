@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:elementa/app/modules/experiment/views/components/experiment_tab.dart';
 import 'package:elementa/app/modules/experiment/views/components/notes_tab.dart';
+import 'package:elementa/app/modules/experiment/views/components/overlay_locked_screen.dart';
 import 'package:elementa/app/modules/experiment/views/components/samples_tab.dart';
 import 'package:elementa/app/routes/app_pages.dart';
 import 'package:elementa/app/ui_constants.dart';
@@ -10,6 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:elementa/app/modules/experiment/controllers/experiment_controller.dart';
 import 'package:badges/badges.dart';
+import 'package:wakelock/wakelock.dart';
 
 class ExperimentView extends StatelessWidget {
   final experimentController = Get.find<ExperimentController>();
@@ -32,6 +34,16 @@ class ExperimentView extends StatelessWidget {
           },
         ),
         actions: [
+          IconButton(
+            icon: Icon(
+              Icons.lock,
+              color: UiConstants.primaryColor,
+            ),
+            onPressed: () {
+              Wakelock.enable();
+              Get.dialog(LockedScreenOverlay());
+            },
+          ),
           IconButton(
             icon: Icon(
               Icons.help_outline,

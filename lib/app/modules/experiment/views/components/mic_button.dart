@@ -43,9 +43,7 @@ class _MicButtonWithState extends State<MicButton> {
                   : FloatingActionButton(
               elevation: 5,
               onPressed: () {
-
-                Get.dialog(LockedScreenOverlay());
-              //controller.onMicTap();
+                controller.onMicTap();
               },
               tooltip: 'mic',
               backgroundColor: Colors.white,

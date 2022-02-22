@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:slide_to_act/slide_to_act.dart';
+import 'package:wakelock/wakelock.dart';
+
 
 class LockedScreenOverlay extends StatelessWidget {
   @override
@@ -33,8 +35,19 @@ class LockedScreenOverlay extends StatelessWidget {
                   SizedBox(
                     height: 20,
                   ),
+                  Text(
+                    "Tip: lower your screen brightness to save more battery",
+                    style: Theme.of(context)
+                        .textTheme
+                        .headline1!
+                        .copyWith(color: Colors.grey, fontSize: 14, fontStyle: FontStyle.italic),
+                  ),
+                  SizedBox(
+                    height: 20,
+                  ),
                       SlideAction(
                         onSubmit: () => {
+                          Wakelock.disable(),
                           Get.back()
                         },
                         elevation: 1,
