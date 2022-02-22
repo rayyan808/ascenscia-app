@@ -1,4 +1,5 @@
 import 'package:elementa/app/modules/experiment/controllers/experiment_controller.dart';
+import 'package:elementa/app/modules/experiment/views/components/overlay_locked_screen.dart';
 import 'package:elementa/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -42,7 +43,9 @@ class _MicButtonWithState extends State<MicButton> {
                   : FloatingActionButton(
               elevation: 5,
               onPressed: () {
-              controller.onMicTap();
+
+                Get.dialog(LockedScreenOverlay());
+              //controller.onMicTap();
               },
               tooltip: 'mic',
               backgroundColor: Colors.white,
