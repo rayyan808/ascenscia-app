@@ -37,6 +37,7 @@ class ExperimentView extends StatelessWidget {
         ),
         actions: [
           //Only show if settingsService.getLockscreenOverlay() == true
+          settingsService.getLockscreenOverlay()?
           IconButton(
             icon: Icon(
               Icons.lock,
@@ -46,7 +47,7 @@ class ExperimentView extends StatelessWidget {
               Wakelock.enable();
               Get.dialog(LockedScreenOverlay());
             },
-          ),
+          ): Container(),
           IconButton(
             icon: Icon(
               Icons.help_outline,
