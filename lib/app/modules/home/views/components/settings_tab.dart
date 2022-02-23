@@ -48,6 +48,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
                     buildLanguage(),
                 Platform.isAndroid ? buildBluetoothConnect() : Container(),
                 buildAudioData(),
+                buildLockButton(),
               ],
             ),
             SizedBox(
@@ -147,6 +148,24 @@ class _SettingsTabWithState extends State<SettingsTab> {
         settingsService.setDataPrivacy(!value);
       });
     });
+
+  Widget buildLockButton() => SwitchSettingsTile(
+      title: 'Show lock screen button',
+      subtitle: 'Alternative to user locking their screen',
+      leading:  Icon(Icons.lock, color: Colors.grey,),
+      enabled: true,
+      defaultValue: false,
+      enabledLabel: 'Enabled',
+      disabledLabel: 'Disabled',
+      settingKey: 'key-lock-button',
+      onChange: (value) async {
+        setState(() {
+          Settings.setValue('key-lock-button', value);
+          settingsService.setLockscreenOverlay(value);
+        });
+      });
+
+  
 
   Widget buildVADSensitivity() => DropDownSettingsTile<int>(
     title: 'Sensitivty',
