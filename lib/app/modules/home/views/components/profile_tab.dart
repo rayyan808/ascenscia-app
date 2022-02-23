@@ -43,8 +43,8 @@ class _ProfileTabWithState extends State<ProfileTab> {
                         borderRadius: BorderRadius.circular(20),
                         child: Image.asset(
                           "assets/images/robot.png",
-                          width: 130,
-                          height: 130,
+                          width: 150,
+                          height: 165,
                           fit: BoxFit.cover,
                         )),
                     SizedBox(
