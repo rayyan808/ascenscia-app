@@ -154,14 +154,14 @@ class _SettingsTabWithState extends State<SettingsTab> {
       subtitle: 'Alternative to user locking their screen',
       leading:  Icon(Icons.lock, color: Colors.grey,),
       enabled: true,
-      defaultValue: false,
+      defaultValue: settingsService.getLockscreenOverlay(),
       enabledLabel: 'Enabled',
       disabledLabel: 'Disabled',
       settingKey: 'key-lock-button',
       onChange: (value) async {
         setState(() {
           Settings.setValue('key-lock-button', value);
-          settingsService.setLockscreenOverlay(value);
+          settingsService.setLockscreenOverlay(!value);
         });
       });
 

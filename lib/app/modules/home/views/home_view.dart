@@ -33,7 +33,6 @@ class HomeView extends GetView<HomeController> {
                 BoxDecoration(gradient: UiConstants.mainBackgroundGradient),
             child: Column(
               children: [
-                Divider(),
                 DefaultTabController(
                     length: 3,
                     child: TabBar(
