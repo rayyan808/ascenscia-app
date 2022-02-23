@@ -149,12 +149,7 @@ class MainActivity: FlutterActivity() {
     override fun onPause() {
         super.onPause()
         voiceService?.toggleUIAttachement(false)
-        if(!voiceServiceBound && voiceAssisantActivated) {
-            logger.i(logTag, "[MAIN ACTIVITY] onPause() called with active assisant and no bounding => Binding Service..")
-            bindService()
-        } else {
-            logger.i(logTag, "[MAIN ACTIVITY] onPause() called")
-        }
+        logger.i(logTag, "User entering background mode..")
     }
     override fun onDestroy() {
         unregisterReceiver(bluetoothManager)
