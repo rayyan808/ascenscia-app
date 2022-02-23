@@ -1,40 +1,41 @@
 package com.elementa.elementaapp
 
+/*=========== MAIN DEPS ========*/
+import android.accessibilityservice.AccessibilityService
 import android.app.*
+import android.content.Context
 import android.content.Intent
 import android.media.AudioManager
 import android.media.MediaPlayer
 import android.media.ToneGenerator
 import android.net.Uri
+import android.net.wifi.WifiManager
 import android.os.*
+import android.speech.tts.Voice
+import android.view.accessibility.AccessibilityEvent
+import androidx.annotation.Nullable
 import androidx.core.app.NotificationCompat
-import com.google.gson.Gson
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
-import java.io.File
-import java.io.FileOutputStream
-import java.io.InputStream
-/*=========== MAIN DEPS ========*/
 import androidx.lifecycle.Observer
 import com.google.android.exoplayer2.MediaItem
 import com.google.android.exoplayer2.PlaybackException
 import com.google.android.exoplayer2.Player
+import com.google.gson.Gson
 import com.microsoft.cognitiveservices.speech.*
 import com.microsoft.cognitiveservices.speech.audio.AudioConfig
-import android.os.PowerManager
-import android.content.Context
-import android.net.wifi.WifiManager
-import com.microsoft.cognitiveservices.speech.PropertyId
-import android.service.voice.VoiceInteractionService
 import com.microsoft.cognitiveservices.speech.intent.*
 import io.flutter.plugin.common.FlutterException
 import io.flutter.plugin.common.MethodChannel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
 import org.json.JSONTokener
+import java.io.File
+import java.io.FileOutputStream
+import java.io.InputStream
 
 
-class VoiceService : VoiceInteractionService(), Player.Listener {
+class VoiceService : AccessibilityService(), Player.Listener {
     inner class MyBinder : Binder() {
         // Return this instance of Voice Service so MainActivity can call public methods
         /*val service: VoiceService
@@ -43,6 +44,14 @@ class VoiceService : VoiceInteractionService(), Player.Listener {
         val instance: VoiceService by lazy(mode = LazyThreadSafetyMode.SYNCHRONIZED) {
             this@VoiceService
         }
+    }
+    companion object {
+        var isServiceActive : Boolean = false
+        private var voiceService: VoiceService? = null
+        fun getSharedInstance(): VoiceService? {
+            return voiceService
+        }
+
     }
     private var currentNote: NoteObject = NoteObject()
     private var experimentObject: ExperimentObject = ExperimentObject()
@@ -83,11 +92,21 @@ class VoiceService : VoiceInteractionService(), Player.Listener {
     /*===================== BEEP TONES ==================*/
     var positiveTone: ToneGenerator = ToneGenerator(AudioManager.STREAM_ALARM, 50)
     var negativeTone: ToneGenerator = ToneGenerator(AudioManager.STREAM_ALARM, 50)
-    var isServiceActive : Boolean = false
+
+
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         super.onStartCommand(intent, flags, startId)
+        logger.i(logTag, "ONSTARTCOMMAND CALLED")
         startVoiceAssisant()
         return START_NOT_STICKY
+    }
+
+    override fun onServiceConnected() {
+
+        super.onServiceConnected()
+        logger.i(logTag, "ONSERVICECONNECTED CALLED")
+        voiceService = this;
+        startVoiceAssisant()
     }
     private fun startVoiceAssisant(){
         if(!isServiceActive) {
@@ -96,32 +115,49 @@ class VoiceService : VoiceInteractionService(), Player.Listener {
             isServiceActive = true
         }
     }
-    private fun stopVoiceAssisant(){
+    fun stopVoiceAssisant(){
         if(isServiceActive) {
-            stopForeground(true) //Remove ourselves from the notification bar
-            stopSelf() //Remove ourselves from the RAM
             isServiceActive = false
             logger.i(logTag, "[Voice Service] Stopping Foreground Service & Removing accessability")
+            wakewordRecognizer?.stopRecognitionAsync()
+            microphoneStream?.close()
+            noteManager = null
+            this.stopForeground(STOP_FOREGROUND_REMOVE) //Remove ourselves from the notification bar
+            this.disableSelf()
+            this.stopSelf() //Remove ourselves from the RAM
         }
     }
     override fun onRebind(intent: Intent?) {
         super.onRebind(intent)
         logger.i(logTag, "[VOICE SERVICE] Voice Service is now RE-BINDED to MainActivity")
     }
+
+    override fun onAccessibilityEvent(event: AccessibilityEvent?) {
+        logger.i(logTag, "Accessability event occured $event")
+    }
+
+    override fun onInterrupt() {
+        logger.i(logTag, "Accessability Service Interrupted..")
+    }
+
     override fun onDestroy() {
-        stopVoiceAssisant()
         super.onDestroy()
     }
-
     override fun onUnbind(intent: Intent?): Boolean {
+        logger.i(logTag, "ONUNBIND CALLED")
         stopVoiceAssisant()
+        voiceService = null;
         return super.onUnbind(intent)
     }
-    override fun onBind(intent: Intent?): IBinder{
+    /*override fun onBind(intent: Intent?): IBinder{
         startVoiceAssisant()
         return MyBinder()
+    }*/
+    
+    @Nullable
+    fun getInstance(): VoiceService? {
+        return voiceService
     }
-
     private fun createMicrophoneStream() : MicrophoneStream? {
         if(microphoneStream != null){ //Close our pre-existing object and dispose
             logger.i(logTag, "[VOICE SERVICE] Re-booting MicrophoneStream..")
