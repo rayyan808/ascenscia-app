@@ -1,17 +1,13 @@
 import 'dart:io';
 
 import 'package:elementa/app/modules/home/controllers/home_controller.dart';
-import 'package:elementa/app/services/bluetooth_service.dart';
 import 'package:elementa/app/services/notification_service.dart';
-import 'package:elementa/app/services/platform_service.dart';
 import 'package:elementa/app/services/settings_service.dart';
 import 'package:elementa/app/ui_constants.dart';
 import 'package:elementa/app/utilities/hex_color.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'dart:io' as io;
-import 'package:elementa/app/routes/app_pages.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_settings_screens/flutter_settings_screens.dart';
 
 class SettingsTab extends StatefulWidget {
@@ -64,11 +60,11 @@ class _SettingsTabWithState extends State<SettingsTab> {
                     child: Column(
                       children: [
                         buildLanguage(),
-                        buildBTAdvanced(),
-                        buildVoice(),
                         Platform.isAndroid ? buildBluetoothConnect() : Container(),
                         buildAudioData(),
                         buildLockButton(),
+                        buildVoice(),
+                        buildBTAdvanced(),
                         SizedBox(
                           height: 20,
                         ),
