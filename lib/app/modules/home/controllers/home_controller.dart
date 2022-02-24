@@ -293,13 +293,10 @@ class HomeController extends GetxController {
   }
 
   onExperimentTap(ExperimentModel experimentModel) async {
-    // SHOW MODAL HERE accesibilityOverlay
     bool safeContinue = false;
     if(Platform.isAndroid){
-      safeContinue = await Get.dialog(AccesibilityOverlay());
-    } else { safeContinue = true; }
-    if(safeContinue){
-      Get.delete<ExperimentController>().whenComplete(() => Get.toNamed(Routes.EXPERIMENT, arguments: experimentModel));
+      safeContinue = await platformService.checkAccessibilityPermission();
+      !safeContinue ? await Get.dialog(AccesibilityOverlay()) :  Get.delete<ExperimentController>().whenComplete(() => Get.toNamed(Routes.EXPERIMENT, arguments: experimentModel));
     }
   }
   setBluetoothToggle(bool val) async {

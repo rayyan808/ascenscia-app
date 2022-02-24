@@ -52,9 +52,8 @@ class AccesibilityOverlay extends StatelessWidget {
                               primary: UiConstants.primaryColor,
                             ),
                             onPressed: () async {
-                              // CODE TO GO TO SETTINGS HERE
-                              bool safeContinue = await platformService.checkAccessibilityPermission();
-                              Get.back(result: safeContinue);
+                              platformService.navigateToAccessibility();
+                              Get.back();
                             },
                             child: Text(
                               "Go to settings".toUpperCase(),

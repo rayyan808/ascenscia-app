@@ -32,6 +32,9 @@ class PlatformService extends GetxService {
   Future<bool> checkAccessibilityPermission() async {
     return await platformChannel.invokeMethod("checkAccessibilityPermission");
   }
+  void navigateToAccessibility(){
+    platformChannel.invokeMethod("navigateToAccessibility");
+  }
   void setBTProfile(String val){
     platformChannel.invokeMethod("setBTProfile", val);
   }

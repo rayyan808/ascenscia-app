@@ -175,13 +175,10 @@ class MainActivity: FlutterActivity() {
             // Note: this method is invoked on the main thread.
                 call, result ->
             if(call.method == "checkAccessibilityPermission"){
-                if (!isAccessibilitySettingsOn(applicationContext)) {
-                    result.success(false)
-                    runOnUiThread {
-                        startActivity( Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
-                    }
-                } else {
-                    result.success(true)
+                result.success(isAccessibilitySettingsOn(applicationContext))
+            } else if(call.method == "navigateToAccessibility") {
+                runOnUiThread {
+                    startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
                 }
             }
             else if(call.method == "startService"){
