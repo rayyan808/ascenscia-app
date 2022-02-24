@@ -11,8 +11,8 @@ class UiConstants {
   static final mainBackgroundGradient = LinearGradient(
       begin: Alignment.topCenter,
       end: Alignment.bottomCenter,
-      colors: [Colors.white, HexColor("#F7F7FA")],
-      stops: [0.01, 1]);
+      colors: [HexColor("#F2F3F9"),  HexColor("#F2F3F9"), HexColor("#F2F3F9")],
+      stops: [0.01, 0.5, 1]);
 
   static final redAccent = HexColor("#FF4F9A");
   static final modalBackground = HexColor("#2A2E43");

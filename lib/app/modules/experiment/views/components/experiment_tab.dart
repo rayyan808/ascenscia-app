@@ -39,9 +39,9 @@ class ExperimentTab extends StatelessWidget {
                     decoration: BoxDecoration(
                         boxShadow: [
                           BoxShadow(
-                              color: HexColor("#efefef"),
+                              color: Colors.grey.withOpacity(0.6),
                               spreadRadius: 1,
-                              blurRadius: 1)
+                              blurRadius: 5)
                         ],
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(10)),

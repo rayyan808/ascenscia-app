@@ -4,6 +4,7 @@ import 'package:elementa/app/data/models/experiment_collection.dart';
 import 'package:elementa/app/data/models/experiment_model.dart';
 import 'package:elementa/app/modules/home/controllers/home_controller.dart';
 import 'package:elementa/app/modules/home/views/components/experiment_card.dart';
+import 'package:elementa/app/ui_constants.dart';
 import 'package:elementa/app/utilities/hex_color.dart';
 import 'package:elementa/app/widgets/advanced_transition.dart';
 import 'package:elementa/app/widgets/app_state_handler.dart';
@@ -24,35 +25,43 @@ class ExperimentTab extends StatelessWidget {
       padding: EdgeInsets.all(20),
       child: Column(
         children: [
-          TextFormField(
-            initialValue: "",
-            onChanged: (value) {
-              controller.filter = value;
-              controller.filterExperiments();
-            },
-            decoration: InputDecoration(
-                hintText: "Search",
-                prefixIcon: Container(
-                  padding: EdgeInsets.only(left: 10),
-                  height: 30,
-                  width: 70,
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.search,
-                        color: HexColor("#454F63"),
-                      ),
-                      SizedBox(
-                        width: 10,
-                      ),
-                      Container(
-                        height: 20,
-                        width: 2,
-                        color: HexColor("#F4F4F6"),
-                      )
-                    ],
-                  ),
-                )),
+          Material(
+            elevation: 1,
+            borderRadius: BorderRadius.circular(10),
+            child:
+            TextFormField(
+              initialValue: "",
+              onChanged: (value) {
+                controller.filter = value;
+                controller.filterExperiments();
+              },
+              decoration: InputDecoration(
+                focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.all(Radius.circular(5.0)),
+                    borderSide: BorderSide(color: UiConstants.primaryColor)),
+                  hintText: "Search",
+                  prefixIcon: Container(
+                    padding: EdgeInsets.only(left: 10),
+                    height: 30,
+                    width: 70,
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.search,
+                          color: HexColor("#454F63"),
+                        ),
+                        SizedBox(
+                          width: 10,
+                        ),
+                        Container(
+                          height: 20,
+                          width: 2,
+                          color: HexColor("#F4F4F6"),
+                        )
+                      ],
+                    ),
+                  )),
+            ),
           ),
           SizedBox(
             height: 20,
