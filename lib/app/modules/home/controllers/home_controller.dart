@@ -26,13 +26,14 @@ class HomeController extends GetxController {
   bool isAdapterReady = false;
   bool isHeadsetReady = false;
   bool bluetoothAvailable = false;
+  String appbarTitle = "My Experiments";
   SettingsService settingsService = Get.find();
   BluetoothService bluetoothService = Get.find();
   PlatformService platformService = Get.find();
   ExpiermentApi expiermentApi = Get.put(ExpiermentApi());
   ExperimentCollection finalExperimentCollection = ExperimentCollection.fromExperimentList([]);
   late ExperimentCollection filteredCollection;
-  int selectedIndex = 0;
+  int selectedIndex = 1;
   int languageIndex = 2;
   LoadingState loadingState = LoadingState.waiting;
   bool bluetoothToggleStatus = false;
@@ -211,8 +212,23 @@ class HomeController extends GetxController {
   }
   void setSelectedIndex(int index) {
     print("[HOME CONTROLLER] Selected index: $index");
+    setAppBarTitle(index);
     this.selectedIndex = index;
     update();
+  }
+
+  void setAppBarTitle(int index){
+    switch(index){
+      case 0:
+        appbarTitle = "Settings";
+        break;
+      case 1:
+        appbarTitle = "My Experiments";
+        break;
+      case 2:
+        appbarTitle = "Profile";
+        break;
+    }
   }
 
   void setSilenceWindow(double val) {
