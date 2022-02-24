@@ -22,7 +22,7 @@ class HomeView extends GetView<HomeController> {
               'Home',
               style: Theme.of(context).textTheme.headline1,
             ),
-            leading: Text("leading"),
+            leading: Text(""),
             actions: [],
           ),
           body: Container(
