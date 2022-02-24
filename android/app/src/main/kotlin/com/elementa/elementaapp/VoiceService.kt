@@ -15,6 +15,7 @@ import android.speech.tts.Voice
 import android.view.accessibility.AccessibilityEvent
 import androidx.annotation.Nullable
 import androidx.core.app.NotificationCompat
+import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.Observer
 import com.google.android.exoplayer2.MediaItem
 import com.google.android.exoplayer2.PlaybackException
@@ -33,6 +34,7 @@ import org.json.JSONTokener
 import java.io.File
 import java.io.FileOutputStream
 import java.io.InputStream
+import kotlin.concurrent.timer
 
 
 class VoiceService : AccessibilityService(), Player.Listener {
@@ -75,6 +77,8 @@ class VoiceService : AccessibilityService(), Player.Listener {
     /*=============== ELEMENTA =======================*/
     private var noteManager : NoteManager? = null
     private var makingNote = false
+    private var speechActive : MutableLiveData<Boolean> = MutableLiveData(false)
+    private var timerNotification : Boolean = false
     private var errorMessages = setOf<String>("Sorry I didn't get that", "You can't make a step note until you start the protocol.", "I can't recognize this number.", "I can't find a step with this number", "This experiment doesn't have a protocol", "There are no steps before this one.", "There are no steps after this one.",
         "Sorry I didn't get that")
     private var positivePhrases : Set<String> =
@@ -92,7 +96,6 @@ class VoiceService : AccessibilityService(), Player.Listener {
     /*===================== BEEP TONES ==================*/
     var positiveTone: ToneGenerator = ToneGenerator(AudioManager.STREAM_ALARM, 50)
     var negativeTone: ToneGenerator = ToneGenerator(AudioManager.STREAM_ALARM, 50)
-
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         super.onStartCommand(intent, flags, startId)
@@ -441,7 +444,16 @@ class VoiceService : AccessibilityService(), Player.Listener {
             makingNote = new
         }
         noteState.makingNote.observeForever(makingNote_Observer)
-        
+        val speechActive_Observer = Observer<Boolean> {
+            talking ->
+            if(!talking){
+                //Check if timer notification is waiting
+                if(timerNotification){
+                    timerNotification = false
+                    speakText("Your timer has ended")
+                }
+            }
+        }
     }
 
     /* Once the note object has been constructed with audio file path, it can be added to the notes stream (UI or Background Object) */
@@ -524,6 +536,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
 
     /*============================== TEXT-TO-SPEECH ===========================*/
     fun speakText(s: String) {
+        speechActive.postValue(true)
         currentSpeech = s
             synthesizer = SpeechSynthesizer(speechConfig)
             synthesizer!!.SynthesisCompleted.addEventListener { sr, e ->
@@ -539,6 +552,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
     private fun synthesisCompletedEventHandler(sender: Any, results: SpeechSynthesisEventArgs) {
         lastSpoken = currentSpeech
         synthesizer?.close()
+        speechActive.postValue(false)
         //synthesizer?.StopSpeakingAsync()
         when {
 
@@ -724,7 +738,9 @@ class VoiceService : AccessibilityService(), Player.Listener {
 
                             override fun onFinish() {
                                 logger.i(logTag, "[Set Timer Intent] Time ended.")
-                                speakText("Your timer has ended")
+                                if(speechActive.value == true) { timerNotification = true; } else {
+                                    speakText("Your timer has ended")
+                                }
                             }
                         }.start()
                     }
