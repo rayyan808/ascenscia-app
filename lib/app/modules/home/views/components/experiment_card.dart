@@ -24,7 +24,7 @@ class ExperimentCard extends StatelessWidget {
           alignment: Alignment.centerLeft,
           children: [
             Container(
-              padding: EdgeInsets.only(left: 50, right: 5),
+              padding: EdgeInsets.only(left: 50),
               height: 140,
               child: Container(
                 width: double.infinity,
@@ -75,6 +75,7 @@ class ExperimentCard extends StatelessWidget {
               ),
             ),
             Material(
+              borderRadius: BorderRadius.circular(20),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(20),
                 child: Image.asset(
