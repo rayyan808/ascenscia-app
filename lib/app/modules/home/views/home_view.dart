@@ -7,11 +7,22 @@ import 'package:elementa/app/widgets/main_app_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:elementa/app/modules/home/controllers/home_controller.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:lottie/lottie.dart';
 import 'components/experiment_tab.dart';
 
-class HomeView extends GetView<HomeController> {
-  final homeController = Get.find<HomeController>();
+class HomeView extends StatefulWidget {
+
+  @override
+  State<StatefulWidget> createState() {
+    return _HomeViewWithState();
+  }
+}
+
+class _HomeViewWithState extends State<HomeView> {
+  HomeController homeController = Get.find<HomeController>();
+  int currentIndex = 1;
+
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
@@ -19,11 +30,49 @@ class HomeView extends GetView<HomeController> {
         child: Scaffold(
           appBar: MainAppBAar(
             title: Text(
-              'Home',
+              homeController.appbarTitle,
               style: Theme.of(context).textTheme.headline1,
             ),
             leading: Text(""),
             actions: [],
+          ),
+          bottomNavigationBar: BottomNavigationBar(
+            currentIndex: currentIndex,
+                  onTap: (index) =>
+              {(
+                  setState(() => {
+                    currentIndex = index,
+                    homeController.setSelectedIndex(index)} )
+                  )},
+            iconSize: 24,
+            selectedItemColor: UiConstants.primaryColor,
+            selectedLabelStyle: GoogleFonts.karla(
+                  color: UiConstants.secondaryColor,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600
+              ),
+            unselectedLabelStyle: GoogleFonts.karla(
+                color: UiConstants.secondaryColor,
+                fontSize: 12,
+                fontWeight: FontWeight.w400
+            ),
+            //unselectedItemColor: UiConstants.primaryColorFaded,
+            elevation: 5,
+            backgroundColor: Colors.white,
+            items: [
+              BottomNavigationBarItem(
+                icon: Icon(Icons.settings),
+                label: "Settings",
+              ),
+              BottomNavigationBarItem(
+                  icon: Icon(Icons.science),
+                label: "Experiments",
+              ),
+              BottomNavigationBarItem(
+                icon: Icon(Icons.account_circle),
+                label: "Profile",
+              ),
+            ],
           ),
           body: Container(
             padding: EdgeInsets.all(0),
@@ -33,31 +82,31 @@ class HomeView extends GetView<HomeController> {
                 BoxDecoration(gradient: UiConstants.mainBackgroundGradient),
             child: Column(
               children: [
-                DefaultTabController(
-                    length: 3,
-                    child: TabBar(
-                      onTap: (index) {
-                        homeController.setSelectedIndex(index);
-                      },
-                      indicatorColor: UiConstants.primaryColor,
-                      labelColor: UiConstants.secondaryColor,
-                      labelStyle: Theme.of(context)
-                          .textTheme
-                          .headline1!
-                          .copyWith(fontSize: 13),
-                      indicatorWeight: 5,
-                      tabs: [
-                        Tab(
-                          text: "EXPERIMENTS",
-                        ),
-                        Tab(
-                          text: "SETTINGS",
-                        ),
-                        Tab(
-                          text: "PROFILE",
-                        )
-                      ],
-                    )),
+                // DefaultTabController(
+                //     length: 3,
+                //     child: TabBar(
+                //       onTap: (index) {
+                //         homeController.setSelectedIndex(index);
+                //       },
+                //       indicatorColor: UiConstants.primaryColor,
+                //       labelColor: UiConstants.secondaryColor,
+                //       labelStyle: Theme.of(context)
+                //           .textTheme
+                //           .headline1!
+                //           .copyWith(fontSize: 13),
+                //       indicatorWeight: 5,
+                //       tabs: [
+                //         Tab(
+                //           text: "EXPERIMENTS",
+                //         ),
+                //         Tab(
+                //           text: "SETTINGS",
+                //         ),
+                //         Tab(
+                //           text: "PROFILE",
+                //         )
+                //       ],
+                //     )),
                 GetBuilder<HomeController>(
                   builder: (_) => Expanded(
                     child: AnimatedSwitcher(
@@ -72,9 +121,10 @@ class HomeView extends GetView<HomeController> {
         ));
   }
 
+
   _getChild() {
     //@TODO: Add lottie waiting symbol
-    if (homeController.selectedIndex == 0) {
+    if (homeController.selectedIndex == 1) {
       print("[HOME VIEW] displaying Experiments Tab");
       return AppStateHandler(child: ExperimentTab(
         getExperiments: homeController.getExperiments,
@@ -86,7 +136,7 @@ class HomeView extends GetView<HomeController> {
           onRetry: () => homeController.getExperiments()
       );
     }
-    else if(homeController.selectedIndex == 1){
+    else if(homeController.selectedIndex == 0){
       print("[HOME VIEW] displaying Settings Tab");
       return SettingsTab();
     }
@@ -95,4 +145,5 @@ class HomeView extends GetView<HomeController> {
       return ProfileTab();
     }
   }
+
 }
