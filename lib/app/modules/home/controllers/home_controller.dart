@@ -8,6 +8,7 @@ import 'package:elementa/app/data/models/auth_model.dart';
 import 'package:elementa/app/data/models/experiment_collection.dart';
 import 'package:elementa/app/data/models/experiment_model.dart';
 import 'package:elementa/app/modules/experiment/controllers/experiment_controller.dart';
+import 'package:elementa/app/modules/home/views/components/accessibility_overlay.dart';
 import 'package:elementa/app/routes/app_pages.dart';
 import 'package:elementa/app/services/bluetooth_service.dart';
 import 'package:elementa/app/services/notification_service.dart';
@@ -295,9 +296,9 @@ class HomeController extends GetxController {
     // SHOW MODAL HERE accesibilityOverlay
     bool safeContinue = false;
     if(Platform.isAndroid){
-      safeContinue = await platformService.checkAccessibilityPermission();
+      safeContinue = await Get.dialog(AccesibilityOverlay());
     } else { safeContinue = true; }
-    if(safeContinue){ 
+    if(safeContinue){
       Get.delete<ExperimentController>().whenComplete(() => Get.toNamed(Routes.EXPERIMENT, arguments: experimentModel));
     }
   }
