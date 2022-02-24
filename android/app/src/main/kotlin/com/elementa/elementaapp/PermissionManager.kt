@@ -42,10 +42,7 @@ class PermissionManager(ctx: Context, act: Activity) : EasyPermissions.Permissio
             Log.i(logTag, "[Permission Manager] Permission check passed.")
             return true
         } else {
-            Log.i(logTag, "[Permission Manager] Requesting permission...")
-            val req: PermissionRequest = PermissionRequest.Builder(activity, 69, *perms).build()
-            EasyPermissions.requestPermissions(req)
-            return false //@TODO: Recursive calling until user accepts
+            return false
             //return false
         }
     }
