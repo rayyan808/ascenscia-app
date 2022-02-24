@@ -6,6 +6,7 @@ import 'package:elementa/app/services/notification_service.dart';
 import 'package:elementa/app/services/platform_service.dart';
 import 'package:elementa/app/services/settings_service.dart';
 import 'package:elementa/app/ui_constants.dart';
+import 'package:elementa/app/utilities/hex_color.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'dart:io' as io;
@@ -38,26 +39,31 @@ class _SettingsTabWithState extends State<SettingsTab> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
+    backgroundColor: UiConstants.backgroundColor,
       body: SafeArea(
         child: ListView(
           padding: EdgeInsets.all(10),
           children: [
             SettingsGroup(
-              title: 'General',
-              children: <Widget>[
-                    buildLanguage(),
-                Platform.isAndroid ? buildBluetoothConnect() : Container(),
-                buildAudioData(),
-              ],
-            ),
-            SizedBox(
-              height: 10,
-            ),
-            SettingsGroup(
-              title: 'Categories',
-              children: <Widget>[
-                buildBTAdvanced(),
-                buildVoice(),
+                title: '',
+                children: <Widget>[
+                  buildLanguage(),
+                  buildBTAdvanced(),
+                  buildVoice(),
+                  Container(
+                    color: HexColor("#FAFAFA"),
+                    child: Column(
+                      children: [
+                        Platform.isAndroid ? buildBluetoothConnect() : Container(),
+                        buildAudioData(),
+                        buildLockButton(),
+                        SizedBox(
+                          height: 20,
+                        ),
+                        buildLogout(),
+                      ],
+                    )
+                  )
               ],
             ),
           ],
@@ -96,7 +102,9 @@ class _SettingsTabWithState extends State<SettingsTab> {
     title: 'Logout',
   subtitle: '',
   leading:  Icon(Icons.logout, color: Colors.grey,),
-  onTap: () => {});
+  onTap: () => {
+      controller.logOut(),
+  });
 
 
   Widget buildBluetoothConnect() => controller.bluetoothToggleStatus == false ? SwitchSettingsTile(
@@ -147,6 +155,24 @@ class _SettingsTabWithState extends State<SettingsTab> {
         settingsService.setDataPrivacy(!value);
       });
     });
+
+  Widget buildLockButton() => SwitchSettingsTile(
+      title: 'Show lock screen button',
+      subtitle: 'Alternative to user locking their screen',
+      leading:  Icon(Icons.lock, color: Colors.grey,),
+      enabled: true,
+      defaultValue: settingsService.getLockscreenOverlay(),
+      enabledLabel: 'Enabled',
+      disabledLabel: 'Disabled',
+      settingKey: 'key-lock-button',
+      onChange: (value) async {
+        setState(() {
+          Settings.setValue('key-lock-button', value);
+          settingsService.setLockscreenOverlay(!value);
+        });
+      });
+
+  
 
   Widget buildVADSensitivity() => DropDownSettingsTile<int>(
     title: 'Sensitivty',

@@ -8,11 +8,12 @@ class UiConstants {
   static final Color primaryColorFaded = Color.fromARGB(34, 102, 94, 255);
   static final secondaryColor = HexColor("#454F63");
   static final informationTextColor = HexColor("#78849E");
+  static final backgroundColor = HexColor("#F2F3F9");
   static final mainBackgroundGradient = LinearGradient(
       begin: Alignment.topCenter,
       end: Alignment.bottomCenter,
-      colors: [Colors.white, HexColor("#F7F7FA")],
-      stops: [0.01, 1]);
+      colors: [HexColor("#F2F3F9"),  HexColor("#F2F3F9"), HexColor("#F2F3F9")],
+      stops: [0.01, 0.5, 1]);
 
   static final redAccent = HexColor("#FF4F9A");
   static final modalBackground = HexColor("#2A2E43");

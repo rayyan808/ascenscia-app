@@ -43,8 +43,8 @@ class _ProfileTabWithState extends State<ProfileTab> {
                         borderRadius: BorderRadius.circular(20),
                         child: Image.asset(
                           "assets/images/robot.png",
-                          width: 130,
-                          height: 130,
+                          width: 150,
+                          height: 165,
                           fit: BoxFit.cover,
                         )),
                     SizedBox(
@@ -212,20 +212,20 @@ class _ProfileTabWithState extends State<ProfileTab> {
                   ],
                 ),
               )),
-          SizedBox(
-              height: 45,
-              width: MediaQuery.of(context).size.width * 0.7,
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12)),
-                  primary: UiConstants.redAccent,
-                ),
-                onPressed: () => {controller.logOut()},
-                child: Text(
-                  "Log out".toUpperCase(),
-                  style: Theme.of(context).textTheme.button,
-                ),
-              )),
+          // SizedBox(
+          //     height: 45,
+          //     width: MediaQuery.of(context).size.width * 0.7,
+          //     child: ElevatedButton(
+          //       style: ElevatedButton.styleFrom(shape: RoundedRectangleBorder(
+          //           borderRadius: BorderRadius.circular(12)),
+          //         primary: UiConstants.redAccent,
+          //       ),
+          //       onPressed: () => {controller.logOut()},
+          //       child: Text(
+          //         "Log out".toUpperCase(),
+          //         style: Theme.of(context).textTheme.button,
+          //       ),
+          //     )),
           SizedBox(
             height: 20,
           )

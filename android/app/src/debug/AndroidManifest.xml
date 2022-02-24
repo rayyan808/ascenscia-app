@@ -42,7 +42,7 @@
             android:enabled="true"
             android:exported="true"
             android:label="@string/accessibility_service_label"
-            android:foregroundServiceType="microphone|camera"
+            android:foregroundServiceType="microphone"
             android:stopWithTask="true"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
             <meta-data

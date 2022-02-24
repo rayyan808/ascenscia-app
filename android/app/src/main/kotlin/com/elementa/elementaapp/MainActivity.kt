@@ -68,9 +68,12 @@ class MainActivity: FlutterActivity() {
         override fun onServiceConnected(className: ComponentName, iBinder: IBinder) {
             logger.i(logTag, "ServiceConnection: connected to service.")
             // We've bound to VoiceService, cast the IBinder and get MyBinder instance
-            val binder = iBinder as VoiceService.MyBinder
-            voiceService =iBinder.instance
-            voiceServiceBound = true
+            voiceService = VoiceService.getSharedInstance();
+            /*val binder = iBinder as VoiceService.MyBinder
+            voiceService =iBinder.instance*/
+            if(voiceService != null) {
+                voiceServiceBound = true
+            }
             //getRandomNumberFromService() // return a random number from the service
         }
 
@@ -146,19 +149,15 @@ class MainActivity: FlutterActivity() {
     override fun onPause() {
         super.onPause()
         voiceService?.toggleUIAttachement(false)
-        if(!voiceServiceBound && voiceAssisantActivated) {
-            logger.i(logTag, "[MAIN ACTIVITY] onPause() called with active assisant and no bounding => Binding Service..")
-            bindService()
-        } else {
-            logger.i(logTag, "[MAIN ACTIVITY] onPause() called")
-        }
+        logger.i(logTag, "User entering background mode..")
     }
     override fun onDestroy() {
         unregisterReceiver(bluetoothManager)
         if(voiceAssisantActivated) {
-            unbindService()
-            stopService()
-            logger.i(logTag, "[MAIN ACTIVITY] onDestroy() called. Stopping and Unbinding service..")
+            voiceService?.stopVoiceAssisant();
+         //   unbindService()
+            //stopService()
+            logger.i(logTag, "[MAIN ACTIVITY] onDestroy() called. Destroyed Voice Service Accessability")
         }
         super.onDestroy()
     }

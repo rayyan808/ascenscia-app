@@ -1,3 +1,4 @@
+import 'package:elementa/app/utilities/hex_color.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -13,7 +14,7 @@ class MainAppBAar extends StatelessWidget implements PreferredSizeWidget {
       title: title,
       actions: this.actions,
       leading: leading ,
-      backgroundColor: Colors.white,
+      backgroundColor: HexColor("#F2F3F9"),
       systemOverlayStyle: SystemUiOverlayStyle.light,
       flexibleSpace: null,
       elevation: 0,
