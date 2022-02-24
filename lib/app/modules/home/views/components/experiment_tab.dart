@@ -22,7 +22,7 @@ class ExperimentTab extends StatelessWidget {
   Widget build(BuildContext context) {
     HomeController controller = Get.find<HomeController>();
     return Container(
-      padding: EdgeInsets.all(20),
+      padding: EdgeInsets.fromLTRB(20, 20, 20, 12),
       child: Column(
         children: [
           Material(
@@ -89,7 +89,7 @@ class ExperimentTab extends StatelessWidget {
   }
 
   Future<void> _pullRefresh() async {
-    await Future.delayed(Duration(seconds: 2));
+    await Future.delayed(Duration(seconds: 1));
     getExperiments();
   }
 }

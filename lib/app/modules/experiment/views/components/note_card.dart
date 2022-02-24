@@ -47,8 +47,8 @@ class _NoteCardWithState extends State<NoteCard> {
             decoration: widget.note.isMultiSelected == true ?
             BoxDecoration(
                 border: Border.all(
-                    color: UiConstants.informationTextColor,
-                    width: 3,
+                    color: UiConstants.primaryColor.withOpacity(0.8),
+                    width: 2,
               ),boxShadow: [
               BoxShadow(
                   color: HexColor("#efefef"), spreadRadius: 1, blurRadius: 1)

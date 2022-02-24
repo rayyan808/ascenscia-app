@@ -42,18 +42,30 @@ class _SettingsTabWithState extends State<SettingsTab> {
     backgroundColor: UiConstants.backgroundColor,
       body: SafeArea(
         child: ListView(
-          padding: EdgeInsets.all(10),
+          padding: EdgeInsets.all(20),
           children: [
             SettingsGroup(
                 title: '',
                 children: <Widget>[
-                  buildLanguage(),
-                  buildBTAdvanced(),
-                  buildVoice(),
                   Container(
-                    color: HexColor("#FAFAFA"),
+                    padding: EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      boxShadow: [
+                        BoxShadow(
+                                color: HexColor("#EFEFEf"),
+                                blurRadius: 0.5,
+                                spreadRadius: 0.5,
+                                offset: Offset(1, 1)
+                        )
+                      ],
+                      borderRadius: BorderRadius.circular(20),
+                      color: HexColor("#FAFAFA"),
+                    ),
                     child: Column(
                       children: [
+                        buildLanguage(),
+                        buildBTAdvanced(),
+                        buildVoice(),
                         Platform.isAndroid ? buildBluetoothConnect() : Container(),
                         buildAudioData(),
                         buildLockButton(),

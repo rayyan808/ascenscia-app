@@ -730,6 +730,7 @@ class ExperimentController extends GetxController {
 
   void deleteMultipleNotes() {
     notes.removeWhere((element) => element.isMultiSelected);
+    selectingState = SelectingState.single;
     update();
   }
 
