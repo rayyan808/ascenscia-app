@@ -124,7 +124,7 @@ class NoteManager {
     private fun detectSpeech(buffer: ShortArray) {
         vad!!.addContinuousSpeechListener(buffer, object : VadListener {
             override fun onSpeechDetected() {
-                logger.i(logTag, "Speech detected.")
+                //logger.i(logTag, "Speech detected.")
                 consecutiveSpeech++
                 if(consecutiveSpeech == GAP_LIMIT) {
                     consecutiveSpeech = 0
@@ -133,7 +133,7 @@ class NoteManager {
             }
 
             override fun onNoiseDetected() {
-                logger.i(logTag, "Noise detected...")
+                //logger.i(logTag, "Noise detected...")
                 counter++
                 if(counter > NOTE_CUTOFF){
                     finishNote(false)

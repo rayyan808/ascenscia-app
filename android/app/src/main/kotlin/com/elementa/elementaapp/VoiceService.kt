@@ -75,6 +75,8 @@ class VoiceService : AccessibilityService(), Player.Listener {
     private var wakewordModel: KeywordRecognitionModel? = null
     private var sourceLanguageConfig : SourceLanguageConfig? = null
     /*=============== ELEMENTA =======================*/
+    var awaitingMicrophoneStreamReboot : Boolean = false
+    private var shuttingDown : Boolean = false
     private var noteManager : NoteManager? = null
     private var makingNote = false
     private var speechActive : MutableLiveData<Boolean> = MutableLiveData(false)
@@ -91,6 +93,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
     private var negativeBeep: MediaItem? = null
     private var isWakewordActive: Boolean = false
     private var wakewordWaiting : Boolean = false
+    private var wakewordOverride : Boolean = false
     private var pendingSpinnerUpdateValue : Boolean? = null
     private var pendingStopButtonUpdateValue : Boolean = false
     /*===================== BEEP TONES ==================*/
@@ -116,6 +119,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
             logger.i(logTag, "[Voice Service] Starting Foreground Service..")
             startForeground(1, notificationToDisplayServiceInfor())
             isServiceActive = true
+            microphoneStream?.start()
         }
     }
     fun stopVoiceAssisant(){
@@ -161,15 +165,33 @@ class VoiceService : AccessibilityService(), Player.Listener {
     fun getInstance(): VoiceService? {
         return voiceService
     }
-    private fun createMicrophoneStream() : MicrophoneStream? {
-        if(microphoneStream != null){ //Close our pre-existing object and dispose
+    private fun refreshMicrophoneStream(){
+            //User switched between background and foreground, requiring us to reboot our microphone stream
+            //awaitingMicrophoneStreamReboot = false
+            microphoneStream?.close()
+            microphoneStream = null
+            microphoneStream = MicrophoneStream.instance
+            microphoneStream?.initMic()
+            microphoneStream?.start()
+    }
+    private fun verifyMicrophoneStream() {
+        if(awaitingMicrophoneStreamReboot){
+            refreshMicrophoneStream()
+        }else if(microphoneStream?.isRecorderValid() == true){
+            logger.i(logTag, "Previous recorder is valid, skipping microphone recreate.")
+            microphoneReady.postValue(true)
+        } else {
+            logger.i(logTag, "Previous recorder is now invalid, recreating microphone")
+            microphoneStream?.close()
+            microphoneStream?.initMic()
+            microphoneStream?.start()
+        }
+      /*  if(microphoneStream != null){ //Close our pre-existing object and dispose
             logger.i(logTag, "[VOICE SERVICE] Re-booting MicrophoneStream..")
             microphoneStream!!.close()
             microphoneStream = null
         }
-        microphoneStream = MicrophoneStream.instance
-        microphoneStream!!.initMic()
-        return microphoneStream
+        microphoneStream!!.initMic()*/
     }
 
     var dir: File? = null
@@ -178,7 +200,8 @@ class VoiceService : AccessibilityService(), Player.Listener {
         incorrectClosure = false
         connectionManager = ConnectionManager(applicationContext)
         dir = applicationContext.getExternalFilesDir(null)
-        microphoneStream = createMicrophoneStream()
+        microphoneStream = MicrophoneStream.instance
+        microphoneStream?.initMic()
         //audioConfiguration?.impl.
         logger.i(logTag, "SERVICE CREATED")
         val pm : PowerManager = getSystemService(Context.POWER_SERVICE) as PowerManager
@@ -216,7 +239,8 @@ class VoiceService : AccessibilityService(), Player.Listener {
                 logTag,
                 "[ERROR] Note Manager could not be created as Microphone Stream was null. Attempting fresh reini"
             )
-            noteManager!!.onCreate(this.applicationContext, createMicrophoneStream()!!)
+            verifyMicrophoneStream()
+            noteManager!!.onCreate(this.applicationContext, microphoneStream!!)
         }
         /*============================== ACTIVITY CHANNEL API ==========================*/
         activityChannel.setMethodCallHandler {
@@ -272,6 +296,8 @@ class VoiceService : AccessibilityService(), Player.Listener {
                 stopSelf()
             }
             else if (call.method == "overrideWakeword") {
+                wakewordOverride = true
+                wakewordRecognizer?.stopRecognitionAsync()
                 if (connectionManager?.isOnline() == true) {
                     wakewordActivated()
                 }
@@ -389,7 +415,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
             pipelineState = pipelineToggle
             if (pipelineToggle) {
                 wakewordWaiting = true
-                createMicrophoneStream()
+                verifyMicrophoneStream()
             } else {
                 releaseAzure()
             }
@@ -494,6 +520,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
     fun wakewordActivated() {
         if(connectionManager?.isOnline() == true) {
             isWakewordActive = false
+            wakewordWaiting = false
             updateSpinnerUI(true)
             speakText("How can I help?")
         } else {
@@ -502,13 +529,19 @@ class VoiceService : AccessibilityService(), Player.Listener {
         }
     }
     fun wakewordCancelled(event: SpeechRecognitionCanceledEventArgs) {
-        logger.i(logTag, "Wakeword was cancelled. ${event.reason} ${event.errorDetails} ${event.errorCode} Re-starting..")
+        logger.i(logTag, "Wakeword was cancelled. ${event.reason} ${event.errorDetails} ${event.errorCode}")
         isWakewordActive = false;
+        //Unless we attempted a shutdown or overrided the wakeword, attempt to restart
         if(incorrectClosure) {
-            intentRecognizer?.close()
+            wakewordRecognizer?.close()
+
+        } else if(wakewordOverride){
+            //User switched screen off after override
+            listeningForIntents = true
+            verifyMicrophoneStream()
         } else {
             wakewordWaiting = true
-            createMicrophoneStream()
+            verifyMicrophoneStream()
         }
     }
 
@@ -588,7 +621,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
             else -> {
                 logger.i(logTag, "[VOICE SERVICE] Voice Command lifecycle ended. Restarting..")
                 wakewordWaiting = true
-                createMicrophoneStream()
+                verifyMicrophoneStream()
             }
         }
 
@@ -864,7 +897,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
                 this.playBleep = 0
                 logger.i(logTag, "${this.playBleep}")
                 wakewordWaiting = true
-                createMicrophoneStream()
+                verifyMicrophoneStream()
             } else if(this.playBleep == 1) {
                 this.playBleep = 0
                 logger.i(logTag, "${this.playBleep}")
@@ -874,7 +907,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
                     noteManager!!.start("${applicationContext.getExternalFilesDir(null)?.absolutePath}${File.separator}recording_${randomName}")
                 } else {
                     listeningForIntents = true
-                    createMicrophoneStream()
+                    verifyMicrophoneStream()
                 }
             } else if(this.playBleep == 69){
                 //PLAYING NOTE DO NOTHING

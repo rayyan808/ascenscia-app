@@ -137,6 +137,7 @@ class MainActivity: FlutterActivity() {
 
     override fun onResume() {
         super.onResume()
+        //voiceService?.awaitingMicrophoneStreamReboot = false
         voiceService?.toggleUIAttachement(true)
        if(voiceService?.didModifyExperiment() == true) {
            logger.i(logTag, "[MAIN ACTIVITY] onResume() called: UPDATING UI STATE")
@@ -150,6 +151,7 @@ class MainActivity: FlutterActivity() {
         super.onPause()
         voiceService?.toggleUIAttachement(false)
         logger.i(logTag, "User entering background mode..")
+        voiceService?.awaitingMicrophoneStreamReboot = true
     }
     override fun onDestroy() {
         unregisterReceiver(bluetoothManager)

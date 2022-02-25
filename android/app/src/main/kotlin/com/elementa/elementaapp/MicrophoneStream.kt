@@ -4,6 +4,7 @@ import android.media.*
 import android.media.AudioRecord.*
 import android.os.Build
 import androidx.annotation.RequiresApi
+import com.elementa.elementaapp.MicrophoneStream.Companion.SAMPLE_RATE
 import com.microsoft.cognitiveservices.speech.audio.AudioStreamFormat
 import com.microsoft.cognitiveservices.speech.audio.PullAudioInputStreamCallback
 
@@ -19,19 +20,20 @@ import com.microsoft.cognitiveservices.speech.audio.PullAudioInputStreamCallback
  * to be consumed by the Speech SDK.
  * It configures the microphone with 16 kHz sample rate, 16 bit samples, mono (single-channel).
  */
-class MicrophoneStream : PullAudioInputStreamCallback {
-    var format: AudioStreamFormat
-    /*============ COMPANION OBJECT FOR SIGNULARITY =============*/
-    companion object {
+class MicrophoneStream() : PullAudioInputStreamCallback() {
+    var format: AudioStreamFormat = AudioStreamFormat.getWaveFormatPCM(
+        SAMPLE_RATE.toLong(),
+        16.toShort(), 1.toShort()
+    )
+    /*============ COMPANION OBJECT FOR SINGULARITY =============*/
+   companion object {
         private const val SAMPLE_RATE = 16000
         val instance:MicrophoneStream by lazy (mode = LazyThreadSafetyMode.SYNCHRONIZED){
             MicrophoneStream()
-        }
+       }
     }
-    /*================ ANDROID 11+ DEVICE MONITORING ==========================*/
+    /*================ DEVICE MONITORING ==========================*/
     inner class RecordingCallback : AudioManager.AudioRecordingCallback() {
-
-        @RequiresApi(Build.VERSION_CODES.Q)
         override fun onRecordingConfigChanged(configs: List<AudioRecordingConfiguration>){
             configs.map { config -> {
                 logger.i(logTag, "[AudioRecord(callback)] Audio device: ${config.audioDevice.productName}")
@@ -43,6 +45,7 @@ class MicrophoneStream : PullAudioInputStreamCallback {
     private val logTag = javaClass.simpleName
     private var recorder: AudioRecord? = null
     override fun read(bytes: ByteArray): Int {
+        if(recorder == null) return AudioRecord.ERROR_INVALID_OPERATION
         val ret = recorder!!.read(bytes, 0, bytes.size).toLong()
        // logger.i(logTag, "READ return val ${ret.toInt()} ")
         val r = ret.toInt()
@@ -50,13 +53,42 @@ class MicrophoneStream : PullAudioInputStreamCallback {
             logger.i(logTag, "READ RETURNED BAD VALUE ERROR $r")
             //microphoneReady.postValue(false)
         }
-        return ret.toInt()
+        return r
     }
     override fun close() {
         logger.i(logTag, "MICROPHONE STREAM CLOSE() CALLED")
+        if(recorder == null) return
         microphoneReady.postValue(false)
-        recorder?.release()
-        recorder = null
+        try {
+           // recorder?.unregisterAudioRecordingCallback(RecordingCallback());
+            recorder?.stop()
+            recorder?.release()
+            recorder = null
+        }catch (e: IllegalStateException){
+            throw RuntimeException("Illegal State while closing Microphone Stream ==> ${e.localizedMessage} ${e.stackTraceToString()}")
+        }
+    }
+    fun determineReboot() {
+        if(!isRecorderValid()){
+            close()
+            start()
+        }
+    }
+    fun start(){
+        if(recorder != null && recorder?.state != STATE_UNINITIALIZED){
+            logger.i(logTag, "[MICROPHONE STREAM] Recording audio..")
+            recorder?.startRecording()
+            microphoneReady.postValue(true)
+        } else {
+            logger.i(logTag, "[MICROPHONE STREAM] Attempted to start uninitialized recorder")
+            initMic()
+        }
+    }
+    fun isRecorderValid() : Boolean{
+        if(recorder == null || recorder?.state == STATE_UNINITIALIZED){
+            return false
+        }
+        return true;
     }
   //  @RequiresApi(Build.VERSION_CODES.R)
     fun initMic() {
@@ -69,7 +101,7 @@ class MicrophoneStream : PullAudioInputStreamCallback {
               .build()
           logger.i(logTag, "Creating the AudioRecord")
 
-          recorder = AudioRecord.Builder()
+          recorder = Builder()
               .setAudioSource(BLUETOOTH_MIC_PROFILE)
               .setAudioFormat(af)
               //.setPrivacySensitive(true)
@@ -78,32 +110,19 @@ class MicrophoneStream : PullAudioInputStreamCallback {
           logger.e(logTag, "User device does not support an AudioRecorder Builder() \n ERROR: ${unsupportedError.message}")
       }
 
-      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-          recorder?.registerAudioRecordingCallback({
-              logger.i(logTag, "RECORD STATE ${recorder?.recordingState}")
-              when (recorder?.recordingState) {
-                  RECORDSTATE_RECORDING -> logger.i(logTag, "RECORDER STATE ==> STARTED")
-                  RECORDSTATE_STOPPED -> logger.i(logTag, "RECORDER STATE ==> STOPPED ")
-              }
-              if(recorder?.activeRecordingConfiguration?.isClientSilenced == true) {
-                  logger.i(logTag, "AUDIO DEVICE SILENCED")
-              }}, RecordingCallback())
-      } else {
-          logger.i(logTag, "[MICROPHONE STREAM] User has an unsupported OS for recording callbacks.")
-      }
-      logger.i(logTag, "[MICROPHONE STREAM] Recording audio..")
-            recorder?.startRecording()
-            microphoneReady.postValue(true)
-       // }
-    }
+      recorder?.registerAudioRecordingCallback({
+          logger.i(logTag, "RECORD STATE ${recorder?.recordingState}")
+          when (recorder?.recordingState) {
+              RECORDSTATE_RECORDING -> logger.i(logTag, "RECORDER ${recorder?.activeRecordingConfiguration?.audioDevice} STATE ==> STARTED")
+              RECORDSTATE_STOPPED -> logger.i(logTag, "RECORDER  ${recorder?.activeRecordingConfiguration?.audioDevice}   STATE ==> STOPPED ")
+          }
+          if(recorder?.activeRecordingConfiguration?.isClientSilenced == true) {
+              logger.i(logTag, "[${recorder.toString()}] AUDIO DEVICE SILENCED")
+          }}, RecordingCallback())
+
+  }
 
     fun getBufferSize(): Int{
         return AudioRecord.getMinBufferSize(SAMPLE_RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
-    }
-    constructor() {
-        format = AudioStreamFormat.getWaveFormatPCM(
-            SAMPLE_RATE.toLong(),
-            16.toShort(), 1.toShort()
-        )
     }
 }
