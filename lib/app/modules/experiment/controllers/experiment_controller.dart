@@ -8,6 +8,7 @@ import 'package:elementa/app/data/api/samples_api.dart';
 import 'package:elementa/app/data/models/protocol_model.dart';
 import 'package:elementa/app/data/models/sample_model.dart';
 import 'package:elementa/app/data/models/state_model.dart';
+import 'package:elementa/app/modules/experiment/views/experiment_view.dart';
 import 'package:elementa/app/modules/home/controllers/home_controller.dart';
 import 'package:elementa/app/services/platform_service.dart';
 import 'package:elementa/app/services/settings_service.dart';
@@ -247,6 +248,7 @@ class ExperimentController extends GetxController {
         }
         currentNote.description = "";
         currentNote.transcriptState = NoteModelTranscriptState.waiting;
+        currentNote.timeStamp = DateTime.now().toString().substring(0, 16);
         notesService.addNote(currentNote);
         untranscribedNotesBadge++;
         update();
@@ -500,6 +502,8 @@ class ExperimentController extends GetxController {
         transcriptionState = LoadingState.done;
       }
       //@TODO: Add callback/result.succcess callbacks for confirmation + Throw
+    } else if (selectedIndex == 3){
+      willExitExperiment();
     }
   }
 

@@ -25,7 +25,7 @@ void main() async {
       title: "Application",
       initialRoute: AppPages.INITIAL,
       getPages: AppPages.routes,
-      color: UiConstants.primaryColor,
+      color: UiConstants.backgroundColor,
       themeMode: ThemeMode.light,
       theme: appMainTheme,
     ),

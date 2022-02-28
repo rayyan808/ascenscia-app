@@ -3,6 +3,7 @@ import 'package:elementa/app/app_enum.dart';
 import 'package:elementa/app/data/models/note_model.dart';
 import 'package:elementa/app/modules/experiment/controllers/experiment_controller.dart';
 import 'package:elementa/app/modules/experiment/views/components/note_card.dart';
+import 'package:elementa/app/modules/experiment/views/components/sending_notes.dart';
 import 'package:elementa/app/modules/experiment/views/components/transcribing_notes.dart';
 import 'package:elementa/app/services/notes_service.dart';
 import 'package:elementa/app/ui_constants.dart';
@@ -24,7 +25,13 @@ class NotesTab extends StatelessWidget {
     required this.onTranscribeAllNotes, required this.transcriptionState, required this.selectingState, required this.cancelMultiSelect});
   @override
   Widget build(BuildContext context) {
-    if (transcriptionState == LoadingState.waiting) {
+    if (sendToElnState == LoadingState.waiting){
+      return Container(
+        child:
+        SendingNotesOverlay(),
+      );
+    }
+    else if (transcriptionState == LoadingState.waiting) {
       return Container(
         child:
           TranscribingNotesOverlay(),
@@ -46,7 +53,7 @@ class NotesTab extends StatelessWidget {
               children: [
                 _getMultiSelectButtons(),
                 SizedBox(width: 10,),
-                _getSendToElnButton(),
+                //_getSendToElnButton(),
                 // SizedBox(width: 10),
               ]
           ),

@@ -38,7 +38,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
     backgroundColor: UiConstants.backgroundColor,
       body: SafeArea(
         child: ListView(
-          padding: EdgeInsets.all(20),
+          padding: EdgeInsets.fromLTRB(20, 0, 20, 0),
           children: [
             SettingsGroup(
                 title: '',
@@ -170,13 +170,12 @@ class _SettingsTabWithState extends State<SettingsTab> {
       leading:  Icon(Icons.lock, color: Colors.grey,),
       enabled: true,
       defaultValue: settingsService.getLockscreenOverlay(),
-      enabledLabel: 'Enabled',
-      disabledLabel: 'Disabled',
       settingKey: 'key-lock-button',
       onChange: (value) async {
         setState(() {
           Settings.setValue('key-lock-button', value);
-          settingsService.setLockscreenOverlay(!value);
+          settingsService.setLockscreenOverlay(value);
+          debugPrint('lock is : $value');
         });
       });
 

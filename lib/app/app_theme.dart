@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 var appMainTheme = ThemeData(
     // platform: TargetPlatform.iOS,
+    backgroundColor: UiConstants.backgroundColor,
     fontFamily: 'Rubik',
     brightness: Brightness.light,
     primaryColor: UiConstants.primaryColor, //@TODO: Removed buttonColor due to deprecation, do we need a replacement?

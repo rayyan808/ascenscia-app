@@ -1,3 +1,4 @@
+import 'package:animated_bottom_navigation_bar/animated_bottom_navigation_bar.dart';
 import 'package:elementa/app/app_enum.dart';
 import 'package:elementa/app/data/models/protocol_model.dart';
 import 'package:elementa/app/modules/experiment/views/components/mic_button.dart';
@@ -57,9 +58,9 @@ class ExperimentTab extends StatelessWidget {
                   ),
                 )),
                 SizedBox(
-                  height: 10,
+                  height: 40,
                 ),
-                MicButton(),
+                //MicButton(),
                 // FloatingActionButton(
                 // onPressed: () async{
                 //   if (_micWorking) return;

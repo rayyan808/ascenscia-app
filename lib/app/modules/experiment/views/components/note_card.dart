@@ -62,14 +62,18 @@ class _NoteCardWithState extends State<NoteCard> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                widget.note.isStepNote == true
-                    ? Padding(
+                Row(
+                  children: [
+                    widget.note.isStepNote == true
+                        ? Container(
+                      margin: EdgeInsets.only(right: 5.0),
+                      child: Padding(
                         padding: const EdgeInsets.only(bottom: 20),
                         child: Container(
                             height: 30,
                             // padding: EdgeInsets.all(5),
                             decoration: BoxDecoration(
-                                color: Colors.black,
+                                color: UiConstants.informationTextColor,
                                 borderRadius: BorderRadius.circular(5)),
                             child: Center(
                               widthFactor: 1.5,
@@ -81,8 +85,30 @@ class _NoteCardWithState extends State<NoteCard> {
                                     fontWeight: FontWeight.bold),
                               ),
                             )),
-                      )
-                    : Container(),
+                      ),
+                    ) : Container(),
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 20),
+                      child: Container(
+                          height: 30,
+                          // padding: EdgeInsets.all(5),
+                          decoration: BoxDecoration(
+                              color: UiConstants.secondaryColor,
+                              borderRadius: BorderRadius.circular(5)),
+                          child: Center(
+                            widthFactor: 1.2,
+                            child: Text(
+                              "${widget.note.timeStamp}",
+                              style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.bold),
+                            ),
+                          )),
+                    )
+                  ],
+                ),
+
                 // Padding(
                 //   padding: const EdgeInsets.only(bottom: 20),
                 //   child: Container(
