@@ -36,7 +36,7 @@ class _HomeViewWithState extends State<HomeView> {
             leading: Text(""),
             actions: [],
           ),
-          bottomNavigationBar: BottomNavigationBar(
+          bottomNavigationBar: SizedBox(height: 70, child: BottomNavigationBar(
             unselectedItemColor: UiConstants.informationTextColor.withOpacity(0.5),
             currentIndex: currentIndex,
                   onTap: (index) =>
@@ -45,7 +45,7 @@ class _HomeViewWithState extends State<HomeView> {
                     currentIndex = index,
                     homeController.setSelectedIndex(index)} )
                   )},
-            iconSize: 30,
+            iconSize: 24,
             selectedItemColor: UiConstants.primaryColor,
             selectedLabelStyle: GoogleFonts.karla(
                   color: UiConstants.secondaryColor,
@@ -74,6 +74,7 @@ class _HomeViewWithState extends State<HomeView> {
                 label: "Profile",
               ),
             ],
+          )
           ),
           body: Container(
             padding: EdgeInsets.all(0),

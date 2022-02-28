@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:animated_bottom_navigation_bar/animated_bottom_navigation_bar.dart';
+import 'package:elementa/app/app_enum.dart';
 import 'package:elementa/app/modules/experiment/views/components/experiment_tab.dart';
 import 'package:elementa/app/modules/experiment/views/components/mic_button.dart';
 import 'package:elementa/app/modules/experiment/views/components/notes_tab.dart';
@@ -143,12 +144,21 @@ class _ExperimentViewWithState extends State<ExperimentView> {
 
   _micButton() {
     return GetBuilder<ExperimentController>(
-        builder: (controller) => _bottomNavIndex == 2 ? FloatingActionButton(
+        builder: (controller) =>
+        _bottomNavIndex == 2 ?
+        FloatingActionButton(
       backgroundColor: Colors.white,
       elevation: 5,
       child: Icon(
-        Icons.cloud_upload_outlined, color: UiConstants.secondaryColor, size: 30,),
-      onPressed: () { experimentController.sendToEln();  },
+        Icons.cloud_upload_outlined, color: experimentController.notes.length == 0 || experimentController.selectingState == SelectingState.multi ? Colors.grey :UiConstants.secondaryColor, size: 30,),
+      onPressed: () {
+        if (experimentController.notes.length == 0 || experimentController.selectingState == SelectingState.multi){
+          return null;
+        }
+        else{
+          experimentController.sendToEln();
+        }
+        },
       //params
     ) : experimentController.stopButton ?
         FloatingActionButton(
