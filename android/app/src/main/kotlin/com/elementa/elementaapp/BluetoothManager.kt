@@ -109,7 +109,7 @@ class BluetoothManager : BroadcastReceiver() {
             "UNSUPPORTED"
         }  else
             return if (audioManager!!.isBluetoothScoOn) {
-                logger.i(logTag, "Device is already connected.")
+                logger.i(logTag, "Device SCO connected")
                 audioManager!!.startBluetoothSco()
                 "CONNECTING"
             } else {

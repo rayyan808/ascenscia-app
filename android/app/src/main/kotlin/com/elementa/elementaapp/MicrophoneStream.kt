@@ -19,21 +19,21 @@ import com.microsoft.cognitiveservices.speech.audio.PullAudioInputStreamCallback
  * to be consumed by the Speech SDK.
  * It configures the microphone with 16 kHz sample rate, 16 bit samples, mono (single-channel).
  */
-object MicrophoneStream : PullAudioInputStreamCallback() {
-    private const val SAMPLE_RATE = 16000
+class MicrophoneStream : PullAudioInputStreamCallback() {
+    private val SAMPLE_RATE = 16000
     var format: AudioStreamFormat = AudioStreamFormat.getWaveFormatPCM(
         SAMPLE_RATE.toLong(),
         16.toShort(), 1.toShort()
     )
     /*============ COMPANION OBJECT FOR SINGULARITY =============*/
-    /*inner object {
+    companion object {
 
-        val instance:MicrophoneStream by lazy (mode = LazyThreadSafetyMode.SYNCHRONIZED){
+        val instance:MicrophoneStream by lazy (mode = LazyThreadSafetyMode.PUBLICATION){
             MicrophoneStream()
        }
-    }*/
+    }
     /*================ DEVICE MONITORING ==========================*/
-    class RecordingCallback : AudioManager.AudioRecordingCallback() {
+    inner class RecordingCallback : AudioManager.AudioRecordingCallback() {
         override fun onRecordingConfigChanged(configs: List<AudioRecordingConfiguration>){
             configs.map { config -> {
                 logger.i(logTag, "[AudioRecord(callback)] Audio device: ${config.audioDevice.productName}")
@@ -41,7 +41,7 @@ object MicrophoneStream : PullAudioInputStreamCallback() {
             } }
         }
     }
-    class RoutingCallback : AudioRouting.OnRoutingChangedListener {
+    inner class RoutingCallback : AudioRouting.OnRoutingChangedListener {
         override fun onRoutingChanged(router: AudioRouting?) {
             logger.i(logTag, "[AudioRouting(callback)] Routing: ${router?.routedDevice}")
         }
@@ -98,10 +98,11 @@ object MicrophoneStream : PullAudioInputStreamCallback() {
         return true;
     }
   //  @RequiresApi(Build.VERSION_CODES.R)
-    fun buildRecorder() {
-      logger.i(logTag, "MICROPHONE STREAM OBJECT CREATED")
+    fun initMic() {
+      logger.i(logTag, "MICROPHONE STREAM CLASS CREATED")
         //Speech SDK support 16 kHz sample rate, 16 bit samples, mono (single-channel) only.
       try {
+          if(recorder != null){ recorder = null }
           val af = AudioFormat.Builder()
               .setSampleRate(SAMPLE_RATE)
               .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
@@ -125,7 +126,7 @@ object MicrophoneStream : PullAudioInputStreamCallback() {
               RECORDSTATE_RECORDING -> logger.i(logTag, "RECORDER ${recorder?.activeRecordingConfiguration?.audioDevice} STATE ==> STARTED")
               RECORDSTATE_STOPPED -> logger.i(logTag, "RECORDER  ${recorder?.activeRecordingConfiguration?.audioDevice}   STATE ==> STOPPED ")
           }
-          var routedDevice : AudioDeviceInfo? = recorder?.routedDevice;
+          val routedDevice : AudioDeviceInfo? = recorder?.routedDevice;
           logger.i(logTag, "[MICROPHONE STREAM(callback)] ${routedDevice?.productName}")
           if(routedDevice == null){
               logger.i(logTag, "[MICROPHONE STREAM] Routed Device is no longer attached...")
