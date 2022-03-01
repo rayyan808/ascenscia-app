@@ -298,6 +298,9 @@ class HomeController extends GetxController {
       safeContinue = await platformService.checkAccessibilityPermission();
       !safeContinue ? await Get.dialog(AccesibilityOverlay()) :  Get.delete<ExperimentController>().whenComplete(() => Get.toNamed(Routes.EXPERIMENT, arguments: experimentModel));
     }
+    else{
+      Get.delete<ExperimentController>().whenComplete(() => Get.toNamed(Routes.EXPERIMENT, arguments: experimentModel));
+    }
   }
   setBluetoothToggle(bool val) async {
     bluetoothToggleStatus = val;

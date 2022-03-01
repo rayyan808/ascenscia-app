@@ -60,7 +60,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
                     child: Column(
                       children: [
                         buildLanguage(),
-                        Platform.isAndroid ? buildBluetoothConnect() : Container(),
+                        Platform.isAndroid ? buildBTConnect() : Container(),
                         buildAudioData(),
                         buildLockButton(),
                         buildVoice(),
@@ -113,6 +113,15 @@ class _SettingsTabWithState extends State<SettingsTab> {
   onTap: () => {
       controller.logOut(),
   });
+
+  Widget buildBTConnect() =>  SimpleSettingsTile(
+      title: 'Bluetooth',
+      subtitle:  controller.bluetoothAvailable ? 'Available' : 'Not available', //@TODO Variable for paired add connected to the list of possbilities
+      leading:  Icon(Icons.bluetooth, color: Colors.grey,),
+      onTap: () => {
+        // GO TO SETTINGS,
+      controller.redirectToBluetoothSettings(),
+      });
 
 
   Widget buildBluetoothConnect() => controller.bluetoothToggleStatus == false ? SwitchSettingsTile(
