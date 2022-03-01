@@ -98,7 +98,7 @@ object MicrophoneStream : PullAudioInputStreamCallback() {
         return true;
     }
   //  @RequiresApi(Build.VERSION_CODES.R)
-    init {
+    fun buildRecorder() {
       logger.i(logTag, "MICROPHONE STREAM OBJECT CREATED")
         //Speech SDK support 16 kHz sample rate, 16 bit samples, mono (single-channel) only.
       try {
