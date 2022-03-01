@@ -116,7 +116,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
 
   Widget buildBTConnect() =>  SimpleSettingsTile(
       title: 'Bluetooth',
-      subtitle:  controller.bluetoothAvailable ? 'Available' : 'Not available',
+      subtitle:  controller.bluetoothAvailable ? 'Available' : 'Not available', //@TODO Variable for paired add connected to the list of possbilities
       leading:  Icon(Icons.bluetooth, color: Colors.grey,),
       onTap: () => {
         // GO TO SETTINGS,
