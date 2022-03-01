@@ -119,7 +119,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
             logger.i(logTag, "[Voice Service] Starting Foreground Service..")
             startForeground(1, notificationToDisplayServiceInfor())
             isServiceActive = true
-            microphoneStream?.start()
+            MicrophoneStream.start()
         }
     }
     fun stopVoiceAssisant(){
@@ -127,7 +127,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
             isServiceActive = false
             logger.i(logTag, "[Voice Service] Stopping Foreground Service & Removing accessability")
             wakewordRecognizer?.stopRecognitionAsync()
-            microphoneStream?.close()
+            MicrophoneStream.close()
             noteManager = null
             this.stopForeground(STOP_FOREGROUND_REMOVE) //Remove ourselves from the notification bar
             this.disableSelf()
@@ -168,23 +168,23 @@ class VoiceService : AccessibilityService(), Player.Listener {
     private fun refreshMicrophoneStream(){
             //User switched between background and foreground, requiring us to reboot our microphone stream
             //awaitingMicrophoneStreamReboot = false
-            microphoneStream?.close()
-            microphoneStream = null
-            microphoneStream = MicrophoneStream.instance
-            microphoneStream?.initMic()
-            microphoneStream?.start()
+            //microphoneStream?.close()
+            //microphoneStream = null
+            //microphoneStream = MicrophoneStream.instance
+            //microphoneStream?.initMic()
+            //microphoneStream?.start()
     }
     private fun verifyMicrophoneStream() {
         if(awaitingMicrophoneStreamReboot){
             refreshMicrophoneStream()
-        }else if(microphoneStream?.isRecorderValid() == true){
+        }else if(MicrophoneStream.isRecorderValid()){
             logger.i(logTag, "Previous recorder is valid, skipping microphone recreate.")
             microphoneReady.postValue(true)
         } else {
             logger.i(logTag, "Previous recorder is now invalid, recreating microphone")
-            microphoneStream?.close()
-            microphoneStream?.initMic()
-            microphoneStream?.start()
+            MicrophoneStream.close()
+            //microphoneStream?.initMic()
+            MicrophoneStream.start()
         }
       /*  if(microphoneStream != null){ //Close our pre-existing object and dispose
             logger.i(logTag, "[VOICE SERVICE] Re-booting MicrophoneStream..")
@@ -200,8 +200,9 @@ class VoiceService : AccessibilityService(), Player.Listener {
         incorrectClosure = false
         connectionManager = ConnectionManager(applicationContext)
         dir = applicationContext.getExternalFilesDir(null)
-        microphoneStream = MicrophoneStream.instance
-        microphoneStream?.initMic()
+        //microphoneStream = MicrophoneStream.instance
+
+        //microphoneStream?.initMic()
         //audioConfiguration?.impl.
         logger.i(logTag, "SERVICE CREATED")
         val pm : PowerManager = getSystemService(Context.POWER_SERVICE) as PowerManager
@@ -232,16 +233,16 @@ class VoiceService : AccessibilityService(), Player.Listener {
         speechConfig!!.enableAudioLogging()
 
         noteManager = NoteManager.INSTANCE
-        if(microphoneStream != null) {
-            noteManager!!.onCreate(this.applicationContext, microphoneStream!!)
-        } else {
-            logger.e(
+      //  if(microphoneStream != null) {
+            noteManager!!.onCreate(this.applicationContext, MicrophoneStream)
+      /* } else {
+           logger.e(
                 logTag,
                 "[ERROR] Note Manager could not be created as Microphone Stream was null. Attempting fresh reini"
             )
             verifyMicrophoneStream()
             noteManager!!.onCreate(this.applicationContext, microphoneStream!!)
-        }
+        }*/
         /*============================== ACTIVITY CHANNEL API ==========================*/
         activityChannel.setMethodCallHandler {
             // Note: this method is invoked on the main thread.
@@ -347,10 +348,10 @@ class VoiceService : AccessibilityService(), Player.Listener {
         initializeAudioConfig()
         initializeWakewordRecognizer()
         initializeIntentRecognizer()
-        noteManager?.setMicrophoneStream(microphoneStream!!)
+        noteManager?.setMicrophoneStream(MicrophoneStream)
     }
     private fun initializeAudioConfig(){
-        audioConfiguration = AudioConfig.fromStreamInput(microphoneStream)
+        audioConfiguration = AudioConfig.fromStreamInput(MicrophoneStream)
         val logFile = File(dir, "logfile_audio.txt")
         audioConfiguration?.setProperty(PropertyId.Speech_LogFilename, logFile.absolutePath)
         audioConfiguration!!.setProperty(PropertyId.SpeechServiceConnection_EnableAudioLogging, "true")
