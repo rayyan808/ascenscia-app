@@ -4,7 +4,6 @@ import android.media.*
 import android.media.AudioRecord.*
 import android.os.Build
 import androidx.annotation.RequiresApi
-import com.elementa.elementaapp.MicrophoneStream.Companion.SAMPLE_RATE
 import com.microsoft.cognitiveservices.speech.audio.AudioStreamFormat
 import com.microsoft.cognitiveservices.speech.audio.PullAudioInputStreamCallback
 
@@ -20,25 +19,31 @@ import com.microsoft.cognitiveservices.speech.audio.PullAudioInputStreamCallback
  * to be consumed by the Speech SDK.
  * It configures the microphone with 16 kHz sample rate, 16 bit samples, mono (single-channel).
  */
-class MicrophoneStream() : PullAudioInputStreamCallback() {
+object MicrophoneStream : PullAudioInputStreamCallback() {
+    private const val SAMPLE_RATE = 16000
     var format: AudioStreamFormat = AudioStreamFormat.getWaveFormatPCM(
         SAMPLE_RATE.toLong(),
         16.toShort(), 1.toShort()
     )
     /*============ COMPANION OBJECT FOR SINGULARITY =============*/
-   companion object {
-        private const val SAMPLE_RATE = 16000
+    /*inner object {
+
         val instance:MicrophoneStream by lazy (mode = LazyThreadSafetyMode.SYNCHRONIZED){
             MicrophoneStream()
        }
-    }
+    }*/
     /*================ DEVICE MONITORING ==========================*/
-    inner class RecordingCallback : AudioManager.AudioRecordingCallback() {
+    class RecordingCallback : AudioManager.AudioRecordingCallback() {
         override fun onRecordingConfigChanged(configs: List<AudioRecordingConfiguration>){
             configs.map { config -> {
                 logger.i(logTag, "[AudioRecord(callback)] Audio device: ${config.audioDevice.productName}")
                 logger.i(logTag, "[AudioRecord(callback)] Service silenced: ${config.isClientSilenced}")
             } }
+        }
+    }
+    class RoutingCallback : AudioRouting.OnRoutingChangedListener {
+        override fun onRoutingChanged(router: AudioRouting?) {
+            logger.i(logTag, "[AudioRouting(callback)] Routing: ${router?.routedDevice}")
         }
     }
     /*============ CLASS FUNCTIONS ================*/
@@ -66,6 +71,8 @@ class MicrophoneStream() : PullAudioInputStreamCallback() {
             recorder = null
         }catch (e: IllegalStateException){
             throw RuntimeException("Illegal State while closing Microphone Stream ==> ${e.localizedMessage} ${e.stackTraceToString()}")
+        } catch (e: Throwable){
+            logger.i(logTag, "Generic Error thrown during Microphone Stream closed ${e.localizedMessage}")
         }
     }
     fun determineReboot() {
@@ -81,7 +88,7 @@ class MicrophoneStream() : PullAudioInputStreamCallback() {
             microphoneReady.postValue(true)
         } else {
             logger.i(logTag, "[MICROPHONE STREAM] Attempted to start uninitialized recorder")
-            initMic()
+            //initMic()
         }
     }
     fun isRecorderValid() : Boolean{
@@ -91,7 +98,8 @@ class MicrophoneStream() : PullAudioInputStreamCallback() {
         return true;
     }
   //  @RequiresApi(Build.VERSION_CODES.R)
-    fun initMic() {
+    init {
+      logger.i(logTag, "MICROPHONE STREAM OBJECT CREATED")
         //Speech SDK support 16 kHz sample rate, 16 bit samples, mono (single-channel) only.
       try {
           val af = AudioFormat.Builder()
@@ -109,12 +117,21 @@ class MicrophoneStream() : PullAudioInputStreamCallback() {
       } catch (unsupportedError: UnsupportedOperationException){
           logger.e(logTag, "User device does not support an AudioRecorder Builder() \n ERROR: ${unsupportedError.message}")
       }
-
       recorder?.registerAudioRecordingCallback({
-          logger.i(logTag, "RECORD STATE ${recorder?.recordingState}")
+          var recordingState = "RECORDING AUDIO";
+          if(recorder?.recordingState == 1) { recordingState = "STOPPED"; }
+          logger.i(logTag, "RECORD STATE $recordingState")
           when (recorder?.recordingState) {
               RECORDSTATE_RECORDING -> logger.i(logTag, "RECORDER ${recorder?.activeRecordingConfiguration?.audioDevice} STATE ==> STARTED")
               RECORDSTATE_STOPPED -> logger.i(logTag, "RECORDER  ${recorder?.activeRecordingConfiguration?.audioDevice}   STATE ==> STOPPED ")
+          }
+          var routedDevice : AudioDeviceInfo? = recorder?.routedDevice;
+          logger.i(logTag, "[MICROPHONE STREAM(callback)] ${routedDevice?.productName}")
+          if(routedDevice == null){
+              logger.i(logTag, "[MICROPHONE STREAM] Routed Device is no longer attached...")
+              //@todo: rE-TRIGGER LIFECYCYLE
+          } else {
+              logger.i(logTag, "CURRENT ROUTED DEVICE: ${routedDevice.productName}");
           }
           if(recorder?.activeRecordingConfiguration?.isClientSilenced == true) {
               logger.i(logTag, "[${recorder.toString()}] AUDIO DEVICE SILENCED")
