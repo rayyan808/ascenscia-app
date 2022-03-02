@@ -489,7 +489,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
     private fun addNote() {
             noteState.makingNote.postValue(false)
             experimentObject.didModifyExperiment = true
-            currentNote.timeStamp = LocalDate.now().toString()
+            currentNote.timeStamp = LocalDate.now().toString().substring(0, 16)
         if(currentNote.isStepNote) {
             currentNote.id = experimentObject.selectedStep
             currentNote.stepNumber = experimentObject.selectedStep
