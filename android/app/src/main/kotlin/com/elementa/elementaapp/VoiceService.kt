@@ -34,6 +34,9 @@ import org.json.JSONTokener
 import java.io.File
 import java.io.FileOutputStream
 import java.io.InputStream
+import java.time.LocalDate
+import java.util.*
+import kotlin.collections.HashMap
 import kotlin.concurrent.timer
 
 
@@ -486,7 +489,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
     private fun addNote() {
             noteState.makingNote.postValue(false)
             experimentObject.didModifyExperiment = true
-
+            currentNote.timeStamp = LocalDate.now().toString()
         if(currentNote.isStepNote) {
             currentNote.id = experimentObject.selectedStep
             currentNote.stepNumber = experimentObject.selectedStep
