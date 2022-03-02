@@ -36,7 +36,8 @@ class _HomeViewWithState extends State<HomeView> {
             leading: Text(""),
             actions: [],
           ),
-          bottomNavigationBar: BottomNavigationBar(
+          bottomNavigationBar: SizedBox(height: 70, child: BottomNavigationBar(
+            unselectedItemColor: UiConstants.informationTextColor.withOpacity(0.5),
             currentIndex: currentIndex,
                   onTap: (index) =>
               {(
@@ -54,10 +55,10 @@ class _HomeViewWithState extends State<HomeView> {
             unselectedLabelStyle: GoogleFonts.karla(
                 color: UiConstants.secondaryColor,
                 fontSize: 12,
-                fontWeight: FontWeight.w400
+                fontWeight: FontWeight.w600
             ),
             //unselectedItemColor: UiConstants.primaryColorFaded,
-            elevation: 5,
+            elevation: 8.0,
             backgroundColor: Colors.white,
             items: [
               BottomNavigationBarItem(
@@ -73,6 +74,7 @@ class _HomeViewWithState extends State<HomeView> {
                 label: "Profile",
               ),
             ],
+          )
           ),
           body: Container(
             padding: EdgeInsets.all(0),

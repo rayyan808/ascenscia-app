@@ -6,6 +6,9 @@ import androidx.lifecycle.MutableLiveData
 import com.konovalov.vad.VadConfig
 import io.flutter.plugin.common.MethodChannel
 import org.json.JSONObject
+import java.time.LocalDate
+import java.util.*
+
 const val DEBUG_MODE = true
 val logger : Log = Log()
 /*================== FLUTTER API CHANNELS =====================*/
@@ -40,7 +43,8 @@ data class NoteObject(
     var stepNumber: Int = -1,
     var id : Int = -1,
     var audioFile: String = "initial",
-    var confidence: Double = 0.8
+    var confidence: Double = 0.8,
+    var timeStamp: String? = null
 )
 object noteState {
     var recorded: MutableLiveData<Boolean> = MutableLiveData<Boolean>()

@@ -8,6 +8,7 @@ import 'package:elementa/app/data/api/samples_api.dart';
 import 'package:elementa/app/data/models/protocol_model.dart';
 import 'package:elementa/app/data/models/sample_model.dart';
 import 'package:elementa/app/data/models/state_model.dart';
+import 'package:elementa/app/modules/experiment/views/experiment_view.dart';
 import 'package:elementa/app/modules/home/controllers/home_controller.dart';
 import 'package:elementa/app/services/platform_service.dart';
 import 'package:elementa/app/services/settings_service.dart';
@@ -239,9 +240,11 @@ class ExperimentController extends GetxController {
           if (isStepVal != null && isStepVal == true) {
             currentNote.isStepNote = isStepVal;
             currentNote.stepNumber = methodCall.arguments["stepNumber"];
+            currentNote.timeStamp = methodCall.arguments["timeStamp"];
           }
         } else {
           //If user has an iOS device, the values are stored within the flutter variables
+          currentNote.timeStamp = DateTime.now().toString().substring(0, 16);
           currentNote.stepNumber = selectedStep;
           currentNote.isStepNote = wasStepNote;
         }
@@ -500,6 +503,8 @@ class ExperimentController extends GetxController {
         transcriptionState = LoadingState.done;
       }
       //@TODO: Add callback/result.succcess callbacks for confirmation + Throw
+    } else if (selectedIndex == 3){
+      willExitExperiment();
     }
   }
 

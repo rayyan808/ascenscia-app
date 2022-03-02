@@ -27,7 +27,8 @@ class HomeController extends GetxController {
   bool isAdapterReady = false;
   bool isHeadsetReady = false;
   bool bluetoothAvailable = false;
-  String appbarTitle = "My Experiments";
+  String appbarTitle = "My experiments";
+  String imgUrl = "";
   SettingsService settingsService = Get.find();
   BluetoothService bluetoothService = Get.find();
   PlatformService platformService = Get.find();
@@ -124,6 +125,7 @@ class HomeController extends GetxController {
     bluetoothChannel.setMethodCallHandler(bluetoothMethodCallHandler);
     AppConfig.researchField = settingsService.getResearchField();
     getSettings();
+    setImgUrl();
     getExperiments();
 
     if(Platform.isAndroid && !bluetoothManagerBooted) { bluetoothAvailable = await platformService.startBluetoothManager(); bluetoothManagerBooted = true; }
@@ -218,13 +220,30 @@ class HomeController extends GetxController {
     update();
   }
 
+  void setImgUrl(){
+    var api = settingsService.getAPI();
+    print('The api was $api');
+    switch(api) {
+      case ('Google'):
+        imgUrl = "assets/images/connection_logos/drive.png";
+        break;
+      case ('ElabJournal'):
+        imgUrl = "assets/images/connection_logos/elab.jpg";
+        break;
+      case ('RSpace'):
+        print('it was drive');
+        imgUrl = "assets/images/connection_logos/rspace.png";
+        break;
+    }
+  }
+
   void setAppBarTitle(int index){
     switch(index){
       case 0:
         appbarTitle = "Settings";
         break;
       case 1:
-        appbarTitle = "My Experiments";
+        appbarTitle = "My experiments";
         break;
       case 2:
         appbarTitle = "Profile";

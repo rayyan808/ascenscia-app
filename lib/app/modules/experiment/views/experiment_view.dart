@@ -1,6 +1,9 @@
 import 'dart:io';
 
+import 'package:animated_bottom_navigation_bar/animated_bottom_navigation_bar.dart';
+import 'package:elementa/app/app_enum.dart';
 import 'package:elementa/app/modules/experiment/views/components/experiment_tab.dart';
+import 'package:elementa/app/modules/experiment/views/components/mic_button.dart';
 import 'package:elementa/app/modules/experiment/views/components/notes_tab.dart';
 import 'package:elementa/app/modules/experiment/views/components/overlay_locked_screen.dart';
 import 'package:elementa/app/modules/experiment/views/components/samples_tab.dart';
@@ -12,51 +15,64 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:elementa/app/modules/experiment/controllers/experiment_controller.dart';
 import 'package:badges/badges.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:lottie/lottie.dart';
 import 'package:wakelock/wakelock.dart';
 
-class ExperimentView extends StatelessWidget {
-  final experimentController = Get.find<ExperimentController>();
+
+class ExperimentView extends StatefulWidget {
+
+
+  @override
+  State<StatefulWidget> createState() {
+    return _ExperimentViewWithState();
+  }
+}
+
+class _ExperimentViewWithState extends State<ExperimentView> {
+
+  void refresh() {
+    setState(() {
+    });
+  }
+
+  ExperimentController experimentController = Get.find<ExperimentController>();
   final settingsService = Get.find<SettingsService>();
+  int _bottomNavIndex = 0;
+  var iconList = [Icons.list, Icons.biotech, Icons.notes, Icons.logout];
+  var textList = ['Protocol', 'Samples', 'Notes', 'Stop'];
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      extendBody: true,
+      floatingActionButton: _micButton(),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+      bottomNavigationBar: _animatedNavBar(),
       appBar: MainAppBAar(
         title: Text(
-          'Overview',
+          textList[_bottomNavIndex],
           style: Theme.of(context).textTheme.headline1,
         ),
-        leading: IconButton(
-          icon: Icon(
-            Icons.arrow_back,
-            color: Colors.black,
-          ), //BACK BUTTON
-          onPressed: () async {
-            await experimentController.willExitExperiment();
-            //Get.toNamed(Routes.HOME); //@TOOD: Verify result param
-          },
-        ),
+        leading: Container(),
         actions: [
           //Only show if settingsService.getLockscreenOverlay() == true
           settingsService.getLockscreenOverlay()?
-          IconButton(
-            icon: Icon(
-              Icons.lock,
-              color: UiConstants.primaryColor,
-            ),
-            onPressed: () {
-              Wakelock.enable();
-              Get.dialog(LockedScreenOverlay());
-            },
-          ): Container(),
-          IconButton(
-            icon: Icon(
-              Icons.help_outline,
-              color: UiConstants.primaryColor,
-            ),
-            onPressed: () async {
-              Get.toNamed(Routes.HELP);
-            },
-          )
+              IconButton(
+                  onPressed: () {
+                      Wakelock.enable();
+                  Get.dialog(LockedScreenOverlay());
+                },
+                icon: Icon(Icons.lock, color:UiConstants.primaryColor ,)
+                )
+          : Container(),
+                IconButton(
+                  icon: Icon(Icons.help_outline),
+                  color: UiConstants.primaryColor,
+                  onPressed: () {
+                    Get.toNamed(Routes.HELP);
+                  },
+                ),
         ],
       ),
       body: GetBuilder<ExperimentController>(
@@ -69,54 +85,54 @@ class ExperimentView extends StatelessWidget {
           child: SafeArea(
             child: Column(
               children: [
-                Divider(),
-                DefaultTabController(
-                    length: 3,
-                    child:
-                    IgnorePointer(
-                        ignoring: experimentController.spinnerStop,
-                        child: TabBar(
-                      indicatorColor: UiConstants.primaryColor,
-                      labelColor: UiConstants.secondaryColor,
-                      labelStyle: Theme.of(context)
-                          .textTheme
-                          .headline1!
-                          .copyWith(fontSize: 13),
-                      indicatorWeight: 5,
-                      onTap: (index) {
-                          experimentController.changeTab(index);
-                      },
-                      tabs: [
-                        Tab(
-                          text: "PROTOCOL",
-                        ),
-                        Tab(
-                          text: "SAMPLES",
-                        ),
-                        Tab(
-                          // WHILE NOTES ARE BEING TRANSCRIBED, SHOW SPINNER
-                          icon: Badge(
-                            showBadge: experimentController.untranscribedNotesBadge == 0 ? false : true,
-                            badgeContent:
-                            Text( experimentController.untranscribedNotesBadge == 0 ? "" : experimentController.untranscribedNotesBadge.toString(),
-                                style: const TextStyle(color: Colors.white, fontSize: 13)),
-                            child: Text("NOTES"),
-                            animationType: BadgeAnimationType.scale,
-                            animationDuration: Duration(milliseconds: 100),
-                            position: BadgePosition.topEnd(end: -14, top: -12),
-                          ),
-                        )
-                      ],
-                    )),
-                ),
-                SizedBox(
-                  height: 20,
-                ),
+                // Divider(),
+                // DefaultTabController(
+                //     length: 3,
+                //     child:
+                //     IgnorePointer(
+                //         ignoring: experimentController.spinnerStop,
+                //         child: TabBar(
+                //       indicatorColor: UiConstants.primaryColor,
+                //       labelColor: UiConstants.secondaryColor,
+                //       labelStyle: Theme.of(context)
+                //           .textTheme
+                //           .headline1!
+                //           .copyWith(fontSize: 13),
+                //       indicatorWeight: 5,
+                //       onTap: (index) {
+                //           experimentController.changeTab(index);
+                //       },
+                //       tabs: [
+                //         Tab(
+                //           text: "PROTOCOL",
+                //         ),
+                //         Tab(
+                //           text: "SAMPLES",
+                //         ),
+                //         Tab(
+                //           // WHILE NOTES ARE BEING TRANSCRIBED, SHOW SPINNER
+                //           icon: Badge(
+                //             showBadge: experimentController.untranscribedNotesBadge == 0 ? false : true,
+                //             badgeContent:
+                //             Text( experimentController.untranscribedNotesBadge == 0 ? "" : experimentController.untranscribedNotesBadge.toString(),
+                //                 style: const TextStyle(color: Colors.white, fontSize: 13)),
+                //             child: Text("NOTES"),
+                //             animationType: BadgeAnimationType.scale,
+                //             animationDuration: Duration(milliseconds: 100),
+                //             position: BadgePosition.topEnd(end: -14, top: -12),
+                //           ),
+                //         )
+                //       ],
+                //     )),
+                // ),
+                // SizedBox(
+                //   height: 20,
+                // ),
                 Expanded(
                     child: AnimatedSwitcher(
                   duration: Duration(milliseconds: 300),
                   child: _getChild(),
-                ))
+                )),
               ],
             ),
           ),
@@ -124,6 +140,117 @@ class ExperimentView extends StatelessWidget {
       ),
     );
   }
+
+
+  _micButton() {
+    return GetBuilder<ExperimentController>(
+        builder: (controller) =>
+        _bottomNavIndex == 2 ?
+        FloatingActionButton(
+      backgroundColor: Colors.white,
+      elevation: 5,
+      child: Icon(
+        Icons.cloud_upload_outlined, color: experimentController.notes.length == 0 || experimentController.selectingState == SelectingState.multi ? Colors.grey :UiConstants.secondaryColor, size: 30,),
+      onPressed: () {
+        if (experimentController.notes.length == 0 || experimentController.selectingState == SelectingState.multi){
+          return null;
+        }
+        else{
+          experimentController.sendToEln();
+        }
+        },
+      //params
+    ) : experimentController.stopButton ?
+        FloatingActionButton(
+          elevation: 5,
+          onPressed: () {
+            experimentController.onStopButtonTap();
+          },
+          tooltip: 'mic',
+          backgroundColor: Colors.white,
+          child: Icon(
+            Icons.stop, color: UiConstants.secondaryColor, size: 30,),
+        ) :
+    experimentController.spinnerStop ? FloatingActionButton(
+      backgroundColor: Colors.white,
+      elevation: 5,
+      child: Lottie.asset('assets/lottie/mic_.json'),
+      onPressed: () { experimentController.onMicTap(); },
+      //params
+    ) : FloatingActionButton(
+      backgroundColor: Colors.white,
+      elevation: 5,
+      child: Icon(
+        Icons.mic, color: UiConstants.secondaryColor, size: 30,),
+      onPressed: () { experimentController.onMicTap(); },
+      //params
+    ),
+    );
+  }
+
+  _animatedNavBar() {
+    return GetBuilder<ExperimentController>(
+        builder: (controller) => AnimatedBottomNavigationBar.builder(
+          splashColor: UiConstants.backgroundColor,
+          tabBuilder: (int index, bool isActive) {
+            final color = isActive ? UiConstants.primaryColor : UiConstants.informationTextColor.withOpacity(0.5);
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                index == 2 && experimentController.untranscribedNotesBadge >  0?
+                Badge(
+                  showBadge: experimentController.untranscribedNotesBadge == 0 ? false : true,
+                  badgeContent:
+                  Text( experimentController.untranscribedNotesBadge == 0 ? "" : experimentController.untranscribedNotesBadge.toString(),
+                      style: const TextStyle(color: Colors.white, fontSize: 8)),
+                  animationType: BadgeAnimationType.scale,
+                  child: Icon(
+                    iconList[index],
+                    size: 24,
+                    color: color,
+                  ),
+                  animationDuration: Duration(milliseconds: 100),
+                  position: BadgePosition.topEnd(),
+                ) : Container(),
+                index != 2 || experimentController.untranscribedNotesBadge == 0 ? Icon(
+                  iconList[index],
+                  size: 24,
+                  color: color,
+                ) : Container(),
+                const SizedBox(height: 4),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  child: Text(
+                    textList[index],
+                    maxLines: 1,
+                    style: GoogleFonts.karla(
+                        color: color,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600
+                    ),
+                  ),
+                )
+              ],
+            );
+          },
+          height: 70,
+          activeIndex: _bottomNavIndex,
+          gapLocation: GapLocation.center,
+          notchSmoothness: NotchSmoothness.defaultEdge,
+          onTap: (index) =>
+          {(
+              setState(() => {
+                _bottomNavIndex = index,
+                experimentController.changeTab(index)
+              } )
+          )},
+          itemCount: 4,
+          //other params
+        ),
+    );
+  }
+
 
   _getChild() {
     if (experimentController.selectedIndex == 0)

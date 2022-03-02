@@ -6,6 +6,7 @@ class NoteModel {
   String audioFile = "initial";
   double confidence = 0;
   dynamic id = "initial";
+  dynamic timeStamp = "";
   bool isSelected = false;
   bool isMultiSelected = false;
   bool isStepNote = false;
@@ -25,6 +26,7 @@ class NoteModel {
       this.transcriptState: NoteModelTranscriptState.waiting,
       this.serverState: NoteModelServerState.unsent}) {
     id = DateTime.now().millisecondsSinceEpoch.toString();
+    timeStamp = "";
   }
   NoteModel.fromXML(String description, bool isStep, int number, String? stepDescription);
   NoteModel.fromJson(Map<String, dynamic> json) {
@@ -42,6 +44,7 @@ class NoteModel {
         ? NoteModelServerState.values.elementAt(json['serverState'])
         : null)!;
     id = json['id'];
+    timeStamp = json['timeStamp'];
   }
   /* {"audioFile":"/storage/emulated/0/Android/data/com.elementa.elementaapp/files/recording_1638490941.wav","confidence":0.8,"description":"Just a normal note, nothing special.","id":-1,"isStep":false},*/
   NoteModel.fromNativeJson(Map<String, dynamic> json) {
@@ -52,7 +55,8 @@ class NoteModel {
     isSelected = false;  //@TODO: add isSelected to native object
     isStepNote = json['isStepNote'];
     stepDescription = description;
-    id = json['id']; 
+    id = json['id'];
+    timeStamp = json['timeStamp'];
   }
   Map<String, dynamic> toJson() {
     return {
@@ -65,7 +69,8 @@ class NoteModel {
       "stepDescription": stepDescription,
       "transcriptState": transcriptState.index,
       "serverState": serverState.index,
-      "id": id
+      "id": id,
+      "timeStamp" : timeStamp,
     };
   }
   Map<String, dynamic> toNativeJson() {
@@ -76,7 +81,8 @@ class NoteModel {
       "stepNumber": stepNumber,
       "isSelected": isSelected,
       "isStepNote": isStepNote,
-      "id": id
+      "id": id,
+       "timeStamp" : timeStamp,
     };
   }
   toServer() {
