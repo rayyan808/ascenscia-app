@@ -240,6 +240,7 @@ class ExperimentController extends GetxController {
           if (isStepVal != null && isStepVal == true) {
             currentNote.isStepNote = isStepVal;
             currentNote.stepNumber = methodCall.arguments["stepNumber"];
+            currentNote.timeStamp = methodCall.arguments["timeStamp"];
           }
         } else {
           //If user has an iOS device, the values are stored within the flutter variables
