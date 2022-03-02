@@ -243,12 +243,12 @@ class ExperimentController extends GetxController {
           }
         } else {
           //If user has an iOS device, the values are stored within the flutter variables
+          currentNote.timeStamp = DateTime.now().toString().substring(0, 16);
           currentNote.stepNumber = selectedStep;
           currentNote.isStepNote = wasStepNote;
         }
         currentNote.description = "";
         currentNote.transcriptState = NoteModelTranscriptState.waiting;
-        currentNote.timeStamp = DateTime.now().toString().substring(0, 16);
         notesService.addNote(currentNote);
         untranscribedNotesBadge++;
         update();
