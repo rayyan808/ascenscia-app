@@ -234,7 +234,6 @@ class VoiceService : AccessibilityService(), Player.Listener {
         }
         wakewordModel = KeywordRecognitionModel.fromFile(copyAssetToCacheAndGetFilePath("keyword.table")!!.path)
         speechConfig!!.enableAudioLogging()
-        microphoneStream?.initMic()
         noteManager = NoteManager.INSTANCE
       //  if(microphoneStream != null) {
             noteManager!!.onCreate(this.applicationContext, microphoneStream!!)
