@@ -62,8 +62,8 @@ class MicrophoneStream : PullAudioInputStreamCallback() {
     }
     override fun close() {
         logger.i(logTag, "MICROPHONE STREAM CLOSE() CALLED")
-        if(recorder == null) return
         microphoneReady.postValue(false)
+        if(recorder == null) return
         try {
            // recorder?.unregisterAudioRecordingCallback(RecordingCallback());
             recorder?.stop()
@@ -129,7 +129,7 @@ class MicrophoneStream : PullAudioInputStreamCallback() {
           val routedDevice : AudioDeviceInfo? = recorder?.routedDevice;
           logger.i(logTag, "[MICROPHONE STREAM(callback)] ${routedDevice?.productName}")
           if(routedDevice == null){
-              logger.i(logTag, "[MICROPHONE STREAM] Routed Device is no longer attached...")
+              logger.i(logTag, "[MICROPHONE STREAM] Routed Device is null, AudioRecord is off. TODO: Re-Trigger lifecycle..")
               //@todo: rE-TRIGGER LIFECYCYLE
           } else {
               logger.i(logTag, "CURRENT ROUTED DEVICE: ${routedDevice.productName}");
