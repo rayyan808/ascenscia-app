@@ -7,7 +7,6 @@ import android.content.Context.AUDIO_SERVICE
 import android.content.Intent
 import android.media.AudioManager
 import android.util.Log
-import androidx.lifecycle.Observer
 import java.lang.reflect.Method
 
 class BluetoothManager : BroadcastReceiver() {
@@ -192,7 +191,7 @@ class BluetoothManager : BroadcastReceiver() {
     /* Handles a change in BT State
     * @dev: If Record Audio is RECORDING note buffers during a BT switch, signify end of note*/
     private fun bluetoothStateChanged(state: BluetoothState) {
-        if ((BluetoothState.ERROR == state || BluetoothState.DISCONNECTED == state) && noteState.makingNote.value == true && noteState.recorded.value == false) {
+        if ((BluetoothState.ERROR == state || BluetoothState.DISCONNECTED == state) && NoteState.makingNote.value == true && NoteState.recorded.value == false) {
             requestStopNote.postValue(true)
             Log.e(logTag, "Recording ended abruptly [$state]: Bluetooth State changed during recording.")
         }

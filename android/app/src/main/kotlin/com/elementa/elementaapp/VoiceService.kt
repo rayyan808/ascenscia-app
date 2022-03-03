@@ -432,11 +432,11 @@ class VoiceService : AccessibilityService(), Player.Listener {
         val noteRecorded_Observer = Observer<Boolean> { noteRecorded ->
             if (noteRecorded == true) {
                 speakText("Processing your note")
-                noteState.recorded.postValue(false)
+                NoteState.recorded.postValue(false)
                 updateStopButtonUI(false)
             }
         }
-        noteState.recorded.observeForever(noteRecorded_Observer)
+        NoteState.recorded.observeForever(noteRecorded_Observer)
         /*============== NOTE AUDIO SAVED ===============*/
         val audioPath_Observer = Observer<String?> { newAudioPath ->
             if (newAudioPath is String) {
@@ -447,11 +447,11 @@ class VoiceService : AccessibilityService(), Player.Listener {
                 logger.i(logTag, "Note Observer received non-string value")
             }
         }
-        noteState.audioPath.observeForever(audioPath_Observer)
+        NoteState.audioPath.observeForever(audioPath_Observer)
         val makingNote_Observer =  Observer<Boolean?> { new ->
             makingNote = new
         }
-        noteState.makingNote.observeForever(makingNote_Observer)
+        NoteState.makingNote.observeForever(makingNote_Observer)
         val speechActive_Observer = Observer<Boolean> {
             talking ->
             if(!talking){
@@ -467,7 +467,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
 
     /* Once the note object has been constructed with audio file path, it can be added to the notes stream (UI or Background Object) */
     private fun addNote() {
-            noteState.makingNote.postValue(false)
+            NoteState.makingNote.postValue(false)
             experimentObject.didModifyExperiment = true
             currentNote.timeStamp = LocalDateTime.now().toString()
         if(currentNote.isStepNote) {
@@ -616,7 +616,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
     /* Manually finish the Note taking process
     * @TODO: Link the function with an appropiate user input */
     private fun manuallyStopNote() {
-        if (noteState.makingNote.value == true) {
+        if (NoteState.makingNote.value == true) {
             requestStopNote.postValue(true)
         }
     }
@@ -639,7 +639,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
             else if(result.intentId!!  == "test"){
                 speakText("This is a test, it is supposed to be relatively long to catch any buffer overflows or limits in transcription. The speech service should be able to interact with the phone on sleep as we have acquired a wake lock. This should be enough for now I guess, I'm not sure how long that ladies speech was. I think it was almost as long as I've been talking by now. So I'll stop talking.")
             } else if (result.intentId!! == "makeANote") {
-                noteState.makingNote.postValue(true)
+                NoteState.makingNote.postValue(true)
                 currentNote = NoteObject()
                 experimentObject.pendingNoteCount++
                 experimentObject.didModifyExperiment = true
@@ -666,8 +666,8 @@ class VoiceService : AccessibilityService(), Player.Listener {
                     currentNote.stepNumber = experimentObject.selectedStep
                     experimentObject.pendingNoteCount++
                     speakText("What is your step note?")
-                    noteState.makingNote.postValue(true)
-                    noteState.startRecording = true
+                    NoteState.makingNote.postValue(true)
+                    NoteState.startRecording = true
                     updateStopButtonUI(true)
                 }
             } else if (result.intentId!! == "next") {
@@ -888,7 +888,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
             } else if(this.playBleep == 1) {
                 this.playBleep = 0
                 logger.i(logTag, "${this.playBleep}")
-                if(noteState.makingNote.value!!){
+                if(NoteState.makingNote.value!!){
                     val randomName = (System.currentTimeMillis() / 1000).toString()
                     //@TODO: confirm getApplicationContext usage when app is closed
                     noteManager!!.start("${applicationContext.getExternalFilesDir(null)?.absolutePath}${File.separator}recording_${randomName}")

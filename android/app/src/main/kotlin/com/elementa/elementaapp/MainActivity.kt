@@ -168,7 +168,7 @@ class MainActivity: FlutterActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         logger.i(logTag, "[MAIN ACTIVITY] onCreate() called")
-        noteState.makingNote.postValue(false)
+        NoteState.makingNote.postValue(false)
         logger.i(logTag, "Creating and Instantiating Bluetooth Manager..")
     }
     private fun startObservers(){

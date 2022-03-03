@@ -1,13 +1,10 @@
 package com.elementa.elementaapp
 
-import android.media.AudioRecord
 import android.media.MediaRecorder
 import androidx.lifecycle.MutableLiveData
 import com.konovalov.vad.VadConfig
 import io.flutter.plugin.common.MethodChannel
 import org.json.JSONObject
-import java.time.LocalDate
-import java.util.*
 
 const val DEBUG_MODE = true
 val logger : Log = Log()
@@ -21,7 +18,7 @@ const val ACTIVITY_CHANNEL = "elementa.api/spokestack"
 const val EXOPLAYER_CHANNEL = "elementa.api/exoplayer"
 const val BLUETOOTH_CHANNEL = "elementa.api/bluetooth"
 const val PLATFORM_CHANNEL = "elementa.api/platform"
-const val MAIN_CHANNEL = "elementa.api/mainactivity";
+const val MAIN_CHANNEL = "elementa.api/mainactivity"
 /*============================================================*/
 var experimentJSON : JSONObject? = null
 var attachedToUI : Boolean = true
@@ -36,7 +33,40 @@ data class ExperimentObject (
     var experimentStarted: Boolean = false,
     var pendingNotes : Array<NoteObject> = arrayOf(),
     var pendingNoteCount : Int = 0
-)
+) {
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (javaClass != other?.javaClass) return false
+
+        other as ExperimentObject
+
+        if (didModifyExperiment != other.didModifyExperiment) return false
+        if (protocolCount != other.protocolCount) return false
+        if (!protocols.contentEquals(other.protocols)) return false
+        if (sampleCount != other.sampleCount) return false
+        if (!samples.contentEquals(other.samples)) return false
+        if (selectedStep != other.selectedStep) return false
+        if (experimentStarted != other.experimentStarted) return false
+        if (!pendingNotes.contentEquals(other.pendingNotes)) return false
+        if (pendingNoteCount != other.pendingNoteCount) return false
+
+        return true
+    }
+
+    override fun hashCode(): Int {
+        var result = didModifyExperiment.hashCode()
+        result = 31 * result + protocolCount
+        result = 31 * result + protocols.contentHashCode()
+        result = 31 * result + sampleCount
+        result = 31 * result + samples.contentHashCode()
+        result = 31 * result + selectedStep
+        result = 31 * result + experimentStarted.hashCode()
+        result = 31 * result + pendingNotes.contentHashCode()
+        result = 31 * result + pendingNoteCount
+        return result
+    }
+}
+
 data class NoteObject(
     var description : String = "",
     var isStepNote : Boolean = false,
@@ -46,11 +76,11 @@ data class NoteObject(
     var confidence: Double = 0.8,
     var timeStamp: String = "?"
 )
-object noteState {
+object NoteState {
     var recorded: MutableLiveData<Boolean> = MutableLiveData<Boolean>()
     //Boolean Triggers for communicating changes from MainActivity to external
     var makingNote : MutableLiveData<Boolean> = MutableLiveData<Boolean>()
-    var startRecording = false;
+    var startRecording = false
     //LiveData for communicating changes from external to MainActivity
     var audioPath : MutableLiveData<String?> = MutableLiveData<String?>()
 }
@@ -61,13 +91,10 @@ data class SampleObject(
     var locationBox : String = "Box Empty",
     var locationPosition : Int = -1
 )
-var clientNotification: MutableLiveData<String?> = MutableLiveData<String?>()
-object bluetoothStateObject {
-    var bluetoothStatus: MutableLiveData<String?> = MutableLiveData<String?>()
-}
+
 var microphoneReady : MutableLiveData<Boolean> = MutableLiveData<Boolean>()
 internal enum class BluetoothState {
-    CONNECTED, UNSUPPORTED, DISCONNECTED, CONNECTING, ERROR
+    CONNECTED, DISCONNECTED, ERROR
 }
 var BLUETOOTH_MIC_PROFILE_MAP : Map<String, Int> = mapOf("Default" to MediaRecorder.AudioSource.DEFAULT, "Normal" to MediaRecorder.AudioSource.MIC, "Communication" to MediaRecorder.AudioSource.VOICE_COMMUNICATION, "Voice Recognition" to MediaRecorder.AudioSource.VOICE_RECOGNITION, "Voice Call" to MediaRecorder.AudioSource.VOICE_CALL, "Unprocessed" to MediaRecorder.AudioSource.UNPROCESSED)
 var BLUETOOTH_MIC_PROFILE : Int = BLUETOOTH_MIC_PROFILE_MAP["Normal"]!!
