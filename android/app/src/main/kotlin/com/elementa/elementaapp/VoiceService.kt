@@ -686,6 +686,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
                     speakText("What is your step note?")
                     noteState.makingNote.postValue(true)
                     noteState.startRecording = true
+                    updateStopButtonUI(true)
                 }
             } else if (result.intentId!! == "next") {
                 when {
