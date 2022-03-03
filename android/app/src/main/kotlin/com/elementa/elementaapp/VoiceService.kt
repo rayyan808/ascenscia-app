@@ -11,9 +11,7 @@ import android.media.ToneGenerator
 import android.net.Uri
 import android.net.wifi.WifiManager
 import android.os.*
-import android.speech.tts.Voice
 import android.view.accessibility.AccessibilityEvent
-import androidx.annotation.Nullable
 import androidx.core.app.NotificationCompat
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.Observer
@@ -34,23 +32,12 @@ import org.json.JSONTokener
 import java.io.File
 import java.io.FileOutputStream
 import java.io.InputStream
-import java.time.LocalDate
 import java.time.LocalDateTime
-import java.util.*
 import kotlin.collections.HashMap
-import kotlin.concurrent.timer
 
 
 class VoiceService : AccessibilityService(), Player.Listener {
-    inner class MyBinder : Binder() {
-        // Return this instance of Voice Service so MainActivity can call public methods
-        /*val service: VoiceService
-            get() = this@VoiceService*/
-        //Single example of double check
-        val instance: VoiceService by lazy(mode = LazyThreadSafetyMode.SYNCHRONIZED) {
-            this@VoiceService
-        }
-    }
+
     companion object {
         var isServiceActive : Boolean = false
         private var voiceService: VoiceService? = null
@@ -62,16 +49,16 @@ class VoiceService : AccessibilityService(), Player.Listener {
     private var currentNote: NoteObject = NoteObject()
     private var experimentObject: ExperimentObject = ExperimentObject()
     private var jsonTokenizer: JSONTokener? = null
-    protected var mWakeLock: PowerManager.WakeLock? = null
-    protected var wifiLock: WifiManager.WifiLock? = null
+    private var mWakeLock: PowerManager.WakeLock? = null
+    private var wifiLock: WifiManager.WifiLock? = null
     private var microphoneStream : MicrophoneStream? = null
     /*===================== SERVICE MANAGEMENT ====================*/
-    private var connectionManager : ConnectionManager? = null;
+    private var connectionManager : ConnectionManager? = null
     /*================= AZURE SDK ====================*/
     private var synthesizer: SpeechSynthesizer? = null
     private var intentRecognizer: IntentRecognizer? = null
-    val intentModel = LanguageUnderstandingModel.fromAppId("e76c5d71-abeb-4968-ac13-f92471a2a127")
-    var listeningForIntents: Boolean = false
+    private val intentModel: LanguageUnderstandingModel? = LanguageUnderstandingModel.fromAppId("e76c5d71-abeb-4968-ac13-f92471a2a127")
+    private var listeningForIntents: Boolean = false
     private var wakewordRecognizer: KeywordRecognizer? = null
     private var speechConfig: SpeechConfig? = null
     private var speechConfigNLU: SpeechConfig? = null
@@ -80,13 +67,11 @@ class VoiceService : AccessibilityService(), Player.Listener {
     private var sourceLanguageConfig : SourceLanguageConfig? = null
     /*=============== ELEMENTA =======================*/
     var awaitingMicrophoneStreamReboot : Boolean = false
-    private var shuttingDown : Boolean = false
     private var noteManager : NoteManager? = null
     private var makingNote = false
     private var speechActive : MutableLiveData<Boolean> = MutableLiveData(false)
     private var timerNotification : Boolean = false
-    private var errorMessages = setOf<String>("Sorry I didn't get that", "You can't make a step note until you start the protocol.", "I can't recognize this number.", "I can't find a step with this number", "This experiment doesn't have a protocol", "There are no steps before this one.", "There are no steps after this one.",
-        "Sorry I didn't get that")
+    //private var errorMessages = setOf<String>("Sorry I didn't get that", "You can't make a step note until you start the protocol.", "I can't recognize this number.", "I can't find a step with this number", "This experiment doesn't have a protocol", "There are no steps before this one.", "There are no steps after this one.", "Sorry I didn't get that")
     private var positivePhrases : Set<String> =
         setOf("How can I help?", "What is your note?", "What is your step note?")
     private var negativePhrases : Set<String> = setOf("Sorry I didn't get that", "Starting timer", "Processing your note", "Invalid sample number")
@@ -101,8 +86,8 @@ class VoiceService : AccessibilityService(), Player.Listener {
     private var pendingSpinnerUpdateValue : Boolean? = null
     private var pendingStopButtonUpdateValue : Boolean = false
     /*===================== BEEP TONES ==================*/
-    var positiveTone: ToneGenerator = ToneGenerator(AudioManager.STREAM_ALARM, 50)
-    var negativeTone: ToneGenerator = ToneGenerator(AudioManager.STREAM_ALARM, 50)
+    private var positiveTone: ToneGenerator = ToneGenerator(AudioManager.STREAM_ALARM, 50)
+    private var negativeTone: ToneGenerator = ToneGenerator(AudioManager.STREAM_ALARM, 50)
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         super.onStartCommand(intent, flags, startId)
@@ -115,7 +100,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
 
         super.onServiceConnected()
         logger.i(logTag, "ONSERVICECONNECTED CALLED")
-        voiceService = this;
+        voiceService = this
         startVoiceAssisant()
     }
     private fun startVoiceAssisant(){
@@ -151,24 +136,17 @@ class VoiceService : AccessibilityService(), Player.Listener {
         logger.i(logTag, "Accessability Service Interrupted..")
     }
 
-    override fun onDestroy() {
-        super.onDestroy()
-    }
     override fun onUnbind(intent: Intent?): Boolean {
         logger.i(logTag, "ONUNBIND CALLED")
         stopVoiceAssisant()
-        voiceService = null;
+        voiceService = null
         return super.onUnbind(intent)
     }
     /*override fun onBind(intent: Intent?): IBinder{
         startVoiceAssisant()
         return MyBinder()
     }*/
-    
-    @Nullable
-    fun getInstance(): VoiceService? {
-        return voiceService
-    }
+
     private fun refreshMicrophoneStream(){
             //User switched between background and foreground, requiring us to reboot our microphone stream
             awaitingMicrophoneStreamReboot = false
@@ -199,7 +177,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
         microphoneStream!!.initMic()*/
     }
 
-    var dir: File? = null
+    private var dir: File? = null
     override fun onCreate() {
         super.onCreate()
         incorrectClosure = false
@@ -261,7 +239,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
                 experimentObject.didModifyExperiment = experimentJSON!!.getBoolean("didModifyExperiment")
                 val protocolArray = experimentJSON!!.getJSONArray("protocols")
                 val sampleArray = experimentJSON!!.getJSONArray("samples")
-                var str = ""
+                var str : String
                 //Overwrite existing samples
                 experimentObject.samples = arrayOf()
                 for(i in 0 until sampleArray.length()){
@@ -335,7 +313,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
         attachedToUI = bool
         if(pendingSpinnerUpdateValue != null){
             //Update the UI with the last stacked update value during detachment
-            updateSpinnerUI(pendingSpinnerUpdateValue!!);
+            updateSpinnerUI(pendingSpinnerUpdateValue!!)
             pendingSpinnerUpdateValue = null
         }
     }
@@ -369,8 +347,8 @@ class VoiceService : AccessibilityService(), Player.Listener {
     }
     private fun initializeIntentRecognizer(){
         intentRecognizer = IntentRecognizer(speechConfigNLU, audioConfiguration)
-        intentRecognizer!!.recognized.addEventListener { s, e -> handleIntentRecognized(s, e) }
-        intentRecognizer!!.canceled.addEventListener { s, e -> handleIntentCancelled(s,e) }
+        intentRecognizer!!.recognized.addEventListener { _, e -> handleIntentRecognized(e) }
+        intentRecognizer!!.canceled.addEventListener { _, e -> handleIntentCancelled(e) }
         intentRecognizer!!.addIntent("Test", "test")
         intentRecognizer!!.addIntent(intentModel,"makeANote","makeANote")
         intentRecognizer!!.addIntent(intentModel,"makeAStepNote", "makeAStepNote")
@@ -412,7 +390,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
         manager.createNotificationChannel(serviceChannel)
     }
     /*=============== MAIN SERVICE COMPONENTS =============*/
-    var pipelineState = false
+    private var pipelineState = false
     /*==================== OBSERVER PATTERN   ================================*/
     /* Recieve notifications when system wishes to pause*/
     private fun togglePipeline(pipelineToggle: Boolean) {
@@ -424,7 +402,6 @@ class VoiceService : AccessibilityService(), Player.Listener {
             } else {
                 releaseAzure()
             }
-        } else {
         }
     }
     /*===================== OBSERVER PATTERNS ===========================*/
@@ -485,6 +462,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
                 }
             }
         }
+        speechActive.observeForever(speechActive_Observer)
     }
 
     /* Once the note object has been constructed with audio file path, it can be added to the notes stream (UI or Background Object) */
@@ -522,7 +500,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
         }
     }
     /*==================== WAKEWORD HANDLER   ================================*/
-    fun wakewordActivated() {
+    private fun wakewordActivated() {
         if(connectionManager?.isOnline() == true) {
             isWakewordActive = false
             wakewordWaiting = false
@@ -533,20 +511,24 @@ class VoiceService : AccessibilityService(), Player.Listener {
             updateSpinnerUI(false)
         }
     }
-    fun wakewordCancelled(event: SpeechRecognitionCanceledEventArgs) {
+    private fun wakewordCancelled(event: SpeechRecognitionCanceledEventArgs) {
         logger.i(logTag, "Wakeword was cancelled. ${event.reason} ${event.errorDetails} ${event.errorCode}")
-        isWakewordActive = false;
+        isWakewordActive = false
         //Unless we attempted a shutdown or overrided the wakeword, attempt to restart
-        if(incorrectClosure) {
-            wakewordRecognizer?.close()
+        when {
+            incorrectClosure -> {
+                wakewordRecognizer?.close()
 
-        } else if(wakewordOverride){
-            //User switched screen off after override
-            listeningForIntents = true
-            verifyMicrophoneStream()
-        } else {
-            wakewordWaiting = true
-            verifyMicrophoneStream()
+            }
+            wakewordOverride -> {
+                //User switched screen off after override
+                listeningForIntents = true
+                verifyMicrophoneStream()
+            }
+            else -> {
+                wakewordWaiting = true
+                verifyMicrophoneStream()
+            }
         }
     }
 
@@ -577,17 +559,17 @@ class VoiceService : AccessibilityService(), Player.Listener {
         speechActive.postValue(true)
         currentSpeech = s
             synthesizer = SpeechSynthesizer(speechConfig)
-            synthesizer!!.SynthesisCompleted.addEventListener { sr, e ->
-                synthesisCompletedEventHandler(sr, e)
+            synthesizer!!.SynthesisCompleted.addEventListener { _, _ ->
+                synthesisCompletedEventHandler()
             }
             //android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_AUDIO);
             synthesizer?.SpeakText(s)
 
     }
 
-    var playBleep = 0
-    var currentSpeech = ""
-    private fun synthesisCompletedEventHandler(sender: Any, results: SpeechSynthesisEventArgs) {
+    private var playBleep = 0
+    private var currentSpeech = ""
+    private fun synthesisCompletedEventHandler() {
         lastSpoken = currentSpeech
         synthesizer?.close()
         speechActive.postValue(false)
@@ -599,9 +581,9 @@ class VoiceService : AccessibilityService(), Player.Listener {
                 lastSpoken = ""
                 positiveTone.startTone(ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD, 200) // 200 is duration in ms
                 runBlocking {
-                    val job = launch {
+                    launch {
                         delay(250)
-                        onIsBeepFinished(false)
+                        onIsBeepFinished()
                     }
                 }
                 lastSpoken = ""
@@ -613,7 +595,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
                 runBlocking {
                     launch {
                         delay(250)
-                        onIsBeepFinished(false)
+                        onIsBeepFinished()
                     }
                 }
                 lastSpoken = ""
@@ -639,16 +621,16 @@ class VoiceService : AccessibilityService(), Player.Listener {
         }
     }
     /*==================== INTENT RECOGNITION ===============================*/
-    fun handleIntentCancelled(sender: Any, e: IntentRecognitionCanceledEventArgs){
+    private fun handleIntentCancelled(e: IntentRecognitionCanceledEventArgs){
         logger.i(logTag, "Intent Recognizer was cancelled. ${e.reason} ${e.errorDetails}")
         if(incorrectClosure) {
             intentRecognizer?.close()
         }
     }
-    fun handleIntentRecognized(sender: Any, e: IntentRecognitionEventArgs) {
+    private fun handleIntentRecognized(e: IntentRecognitionEventArgs) {
         wakewordOverride = false //No longer in a state of overriding
         val result: IntentRecognitionResult = e.result
-        var jsonResult = e.result.getProperties().getProperty(PropertyId.LanguageUnderstandingServiceResponse_JsonResult)
+        val jsonResult = e.result.properties.getProperty(PropertyId.LanguageUnderstandingServiceResponse_JsonResult)
         print(jsonResult)
         //runOnUiThread(java.lang.Runnable {
             if(result.intentId!!  == "secretSalsa"){
@@ -698,7 +680,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
                     }
                     else -> {
                         experimentObject.didModifyExperiment = true
-                        experimentObject.selectedStep++;
+                        experimentObject.selectedStep++
                         updateUI()
                         speakText(experimentObject.protocols[experimentObject.selectedStep])
                         //activityChannel.invokeMethod("selectedIndex", experimentObject.selectedStep) //Update UI
@@ -714,7 +696,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
                     }
                     else -> {
                         experimentObject.didModifyExperiment = true
-                        experimentObject.selectedStep--;
+                        experimentObject.selectedStep--
                         updateUI()
                         speakText(experimentObject.protocols[experimentObject.selectedStep])
                         //activityChannel.invokeMethod("selectedIndex", experimentObject.selectedStep) //Update UI //@TODO: Create updateUI function that is toggled when UI active ONLY
@@ -795,19 +777,19 @@ class VoiceService : AccessibilityService(), Player.Listener {
     private fun extractIntentResultValue(x: String) : Int? {
         val jsonTokenizer = JSONTokener(x)
         val jsonObject : JSONObject = jsonTokenizer.nextValue() as JSONObject
-        if(jsonObject.isNull("entities")) {
+        return if(jsonObject.isNull("entities")) {
             if (jsonObject.getString("query").contains("too")) { //Azure commonly misinterprets 2 for "too"
-                return 2
+                2
             } else {  //Did not recognize as potential Integer
                 logger.i(logTag, "[INTENT RESULT EXTRACTOR] Did not recognize as potential integer")
-                return null
+                null
             }
         } else {
             val entity = jsonObject.getJSONArray("entities")[0] as JSONObject
             val resStr = entity.getJSONObject("resolution").get("value") as String?
             val res: Int? = resStr?.toInt()
             logger.i(logTag, "[INTENT RESULT EXTRACTOR] Found resolution value [$res]")
-            return res
+            res
         }
     }
     /*======================== ACTIVITY-SERVICE UI COMMUNICATION =========================*/
@@ -818,10 +800,10 @@ class VoiceService : AccessibilityService(), Player.Listener {
                     activityChannel.invokeMethod("toggleStopButton", value)
                 }
             } catch (e: FlutterException) {
-                logger.e(logTag, e.localizedMessage)
+                logger.e(logTag, e.toString())
             }
         } else {
-            pendingStopButtonUpdateValue = value;
+            pendingStopButtonUpdateValue = value
         }
     }
     private fun updateSpinnerUI(value: Boolean) {
@@ -831,10 +813,10 @@ class VoiceService : AccessibilityService(), Player.Listener {
                     activityChannel.invokeMethod("toggleSpinner", value)
                 }
             } catch (e: FlutterException) {
-                logger.e(logTag, e.localizedMessage)
+                logger.e(logTag, e.toString())
             }
         } else {
-            pendingSpinnerUpdateValue = value;
+            pendingSpinnerUpdateValue = value
         }
     }
     private fun updateUI() {
@@ -848,7 +830,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
                     )
                 }
             } catch (e: FlutterException) {
-                logger.e(logTag, e.localizedMessage)
+                logger.e(logTag, e.toString())
             }
         }
     }
@@ -867,7 +849,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
                         activityChannel.invokeMethod("makeNoteWithAudioPath", arguments)
                     }
             } catch (e: FlutterException) {
-                logger.e(logTag, e.localizedMessage)
+                logger.e(logTag, e.toString())
             }
         }
     }
@@ -897,10 +879,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
             Player.STATE_BUFFERING -> { logger.i(logTag, "[${Thread.currentThread().name}] Buffering..") }
         }
     }
-    fun onIsBeepFinished(isPlaying: Boolean) {
-        if(isPlaying){
-            logger.i(logTag, "Audio is Currently Playing..")
-        } else {
+    private fun onIsBeepFinished() {
             if(this.playBleep == -1) {
                 this.playBleep = 0
                 logger.i(logTag, "${this.playBleep}")
@@ -922,7 +901,6 @@ class VoiceService : AccessibilityService(), Player.Listener {
                 this.playBleep = 0
                 logger.i(logTag, "${this.playBleep}")
             }
-        }
     }
 
 
@@ -960,8 +938,8 @@ class VoiceService : AccessibilityService(), Player.Listener {
     }
     /* Passes string value directly to the Flutter notfiyClient function */
     fun notifyClient(message: String) {
-        runOnUiThread(java.lang.Runnable {
+        runOnUiThread {
             activityChannel.invokeMethod("notifyClient", message)
-        })
+        }
     }
 }
