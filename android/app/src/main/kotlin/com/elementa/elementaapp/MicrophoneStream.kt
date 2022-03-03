@@ -95,11 +95,13 @@ class MicrophoneStream : PullAudioInputStreamCallback() {
         if(recorder == null || recorder?.state == STATE_UNINITIALIZED){
             return false
         }
-        return true;
+        logger.i(logTag, "[Microphone Stream] isRecorderValid buffer checjk:  ${recorder?.bufferSizeInFrames}")
+        return true
     }
   //  @RequiresApi(Build.VERSION_CODES.R)
     fun initMic() {
-      logger.i(logTag, "MICROPHONE STREAM CLASS CREATED ${instance.toString()}")
+      logger.i(logTag, "MICROPHONE STREAM CLASS CREATED ${instance
+      }")
         //Speech SDK support 16 kHz sample rate, 16 bit samples, mono (single-channel) only.
       try {
           if(recorder != null){ recorder = null }
@@ -116,7 +118,7 @@ class MicrophoneStream : PullAudioInputStreamCallback() {
               //.setPrivacySensitive(true)
               .build()
       } catch (unsupportedError: UnsupportedOperationException){
-          logger.e(logTag, "User device does not support an AudioRecorder Builder() \n ERROR: ${unsupportedError.message}")
+          logger.e(logTag, "Unsupported Operation: \n ERROR: ${unsupportedError.message}")
       }
       recorder?.registerAudioRecordingCallback({
           var recordingState = "RECORDING AUDIO";

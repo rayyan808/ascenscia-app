@@ -179,14 +179,15 @@ class VoiceService : AccessibilityService(), Player.Listener {
     }
     private fun verifyMicrophoneStream() {
         if(awaitingMicrophoneStreamReboot){
+            logger.i(logTag, "Previous recorder was on UI Thread, Re-creating for background mode")
             refreshMicrophoneStream()
-        }else if(microphoneStream?.isRecorderValid() == true){
+        }/*else if(microphoneStream?.isRecorderValid() == true){
             logger.i(logTag, "Previous recorder is valid, skipping microphone recreate.")
             microphoneReady.postValue(true)
-        } else {
+        }*/ else {
             logger.i(logTag, "Previous recorder is now invalid, recreating microphone")
             microphoneStream?.close()
-            //microphoneStream?.initMic()
+            microphoneStream?.initMic()
             microphoneStream?.start()
         }
       /*  if(microphoneStream != null){ //Close our pre-existing object and dispose
@@ -432,7 +433,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
         val microphoneObserver = Observer<Boolean> { newMicState ->
             run {
                 if (newMicState) {
-                    //NoteManager object is ready, attach new Recognizers
+                    //MicrophoneStream object is ready, attach new Recognizers
                     refreshAudioSetup()
                     //Restart lifecycle
                     if(listeningForIntents){
