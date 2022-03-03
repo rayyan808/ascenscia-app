@@ -35,6 +35,7 @@ import java.io.File
 import java.io.FileOutputStream
 import java.io.InputStream
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.util.*
 import kotlin.collections.HashMap
 import kotlin.concurrent.timer
@@ -490,7 +491,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
     private fun addNote() {
             noteState.makingNote.postValue(false)
             experimentObject.didModifyExperiment = true
-            currentNote.timeStamp = LocalDate.now().toString()
+            currentNote.timeStamp = LocalDateTime.now().toString()
         if(currentNote.isStepNote) {
             currentNote.id = experimentObject.selectedStep
             currentNote.stepNumber = experimentObject.selectedStep
@@ -860,6 +861,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
                     arguments["isStepNote"] = currentNote.isStepNote
                     arguments["stepNumber"] = currentNote.stepNumber
                     arguments["audioFile"] = currentNote.audioFile
+                    arguments["timeStamp"] = currentNote.timeStamp
                     runOnUiThread {
                         activityChannel.invokeMethod("makeNoteWithAudioPath", arguments)
                     }

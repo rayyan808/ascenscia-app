@@ -44,7 +44,7 @@ data class NoteObject(
     var id : Int = -1,
     var audioFile: String = "initial",
     var confidence: Double = 0.8,
-    var timeStamp: String? = null
+    var timeStamp: String = "?"
 )
 object noteState {
     var recorded: MutableLiveData<Boolean> = MutableLiveData<Boolean>()
