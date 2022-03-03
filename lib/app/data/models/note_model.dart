@@ -25,8 +25,8 @@ class NoteModel {
       this.stepDescription: "",
       this.transcriptState: NoteModelTranscriptState.waiting,
       this.serverState: NoteModelServerState.unsent}) {
-    id = DateTime.now().millisecondsSinceEpoch.toString();
-    timeStamp = "";
+    this.id = DateTime.now().millisecondsSinceEpoch.toString();
+    this.timeStamp = "?";
   }
   NoteModel.fromXML(String description, bool isStep, int number, String? stepDescription);
   NoteModel.fromJson(Map<String, dynamic> json) {
