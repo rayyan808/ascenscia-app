@@ -6,7 +6,7 @@ class NoteModel {
   String audioFile = "initial";
   double confidence = 0;
   dynamic id = "initial";
-  dynamic timeStamp = "";
+  String timeStamp = "";
   bool isSelected = false;
   bool isMultiSelected = false;
   bool isStepNote = false;
