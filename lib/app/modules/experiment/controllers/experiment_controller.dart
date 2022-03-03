@@ -237,10 +237,10 @@ class ExperimentController extends GetxController {
         if (io.Platform.isAndroid) {
           //If user has an android device, the values are passed from the backend state object
           bool? isStepVal = methodCall.arguments["isStepNote"];
+          currentNote.timeStamp = methodCall.arguments["timeStamp"];
           if (isStepVal != null && isStepVal == true) {
             currentNote.isStepNote = isStepVal;
             currentNote.stepNumber = methodCall.arguments["stepNumber"];
-            currentNote.timeStamp = methodCall.arguments["timeStamp"];
           }
         } else {
           //If user has an iOS device, the values are stored within the flutter variables
