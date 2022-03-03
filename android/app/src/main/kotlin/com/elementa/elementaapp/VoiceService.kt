@@ -644,6 +644,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
         }
     }
     fun handleIntentRecognized(sender: Any, e: IntentRecognitionEventArgs) {
+        wakewordOverride = false //No longer in a state of overriding
         val result: IntentRecognitionResult = e.result
         var jsonResult = e.result.getProperties().getProperty(PropertyId.LanguageUnderstandingServiceResponse_JsonResult)
         print(jsonResult)
