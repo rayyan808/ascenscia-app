@@ -28,7 +28,7 @@ class MicrophoneStream : PullAudioInputStreamCallback() {
     /*============ COMPANION OBJECT FOR SINGULARITY =============*/
     companion object {
 
-        val instance:MicrophoneStream by lazy (mode = LazyThreadSafetyMode.PUBLICATION){
+        val instance:MicrophoneStream by lazy (mode = LazyThreadSafetyMode.SYNCHRONIZED){
             MicrophoneStream()
        }
     }
@@ -99,7 +99,7 @@ class MicrophoneStream : PullAudioInputStreamCallback() {
     }
   //  @RequiresApi(Build.VERSION_CODES.R)
     fun initMic() {
-      logger.i(logTag, "MICROPHONE STREAM CLASS CREATED")
+      logger.i(logTag, "MICROPHONE STREAM CLASS CREATED ${instance.toString()}")
         //Speech SDK support 16 kHz sample rate, 16 bit samples, mono (single-channel) only.
       try {
           if(recorder != null){ recorder = null }
