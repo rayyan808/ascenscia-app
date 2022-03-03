@@ -91,6 +91,7 @@ class NoteModel {
       noteDescription += "Original step ${stepNumber + 1}\n";
       noteDescription += "$stepDescription\n\n";
     }
+    noteDescription += "Taken at: ${timeStamp.substring(0,16).replaceAll("T", " ")}\n";
     noteDescription += "Note:\n";
     noteDescription += description;
 
