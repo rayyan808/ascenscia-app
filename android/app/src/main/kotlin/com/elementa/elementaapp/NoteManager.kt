@@ -144,7 +144,7 @@ class NoteManager {
     }
     fun finishNote(override: Boolean){
         logger.i(logTag, "Finishing Note [override: $override]")
-        noteState.recorded.postValue(true)
+        NoteState.recorded.postValue(true)
         counter = 0
         stop()
     }
@@ -233,7 +233,7 @@ class NoteManager {
             super.run()
 
             writeDateTOFile()
-            noteState.audioPath.postValue(File(WAVPath).absolutePath)
+            NoteState.audioPath.postValue(File(WAVPath).absolutePath)
         }
     }
 }
