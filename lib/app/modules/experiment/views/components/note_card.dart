@@ -98,7 +98,7 @@ class _NoteCardWithState extends State<NoteCard> {
                           child: Center(
                             widthFactor: 1.2,
                             child: Text(
-                              "${widget.note.timeStamp}",
+                              "${widget.note.timeStamp.substring(0,16).replaceAll('T', ' ')}",
                               style: TextStyle(
                                   color: Colors.white,
                                   fontSize: 12,

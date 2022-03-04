@@ -7,7 +7,7 @@ class ConfirmGoBack extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.transparent,
+      backgroundColor: Colors.black.withOpacity(0.7),
       body: Padding(
         padding: const EdgeInsets.all(20.0),
         child: Column(
