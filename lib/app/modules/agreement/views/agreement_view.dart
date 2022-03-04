@@ -35,7 +35,7 @@ class _AgreementViewState extends State<AgreementView> {
                 child: SingleChildScrollView(
                   child: Column(
                   children: <Widget>[
-                    Text("Beta Test Agreement",
+                    Text("Terms of Service Agreement",
                         style: TextStyle(fontSize: 24)),
                     SizedBox(
                       height: 40,
@@ -61,7 +61,7 @@ class _AgreementViewState extends State<AgreementView> {
                     SizedBox(
                       height: 20,
                     ),
-                    Text("Please read and agree to the following terms and conditions, if you wish to be eligible to participate in the Closed Beta Testing. However, we do not guarantee that you will be selected to participate in the Beta Testing. All applicants are required to have an Elementa ID prior to submitting their application.\n \nBY SELECTING THE “ACCEPT” BUTTON, YOU ACKNOWLEDGE THAT: (1) YOU ARE 13 YEARS OF AGE OR OLDER, AND IF YOU ARE BETWEEN AGE 13 and 18, YOU HAVE OBTAINED CONSENT FROM YOUR PARENT OR GUARDIAN; AND (2) YOU HAVE READ, UNDERSTOOD, AND ACCEPTED THE TERMS AND CONDITIONS OF THIS AGREEMENT.",
+                    Text("Please read and agree to the following terms and conditions.\n \nBY SELECTING THE “ACCEPT” BUTTON, YOU ACKNOWLEDGE THAT: (1) YOU ARE 13 YEARS OF AGE OR OLDER, AND IF YOU ARE BETWEEN AGE 13 and 18, YOU HAVE OBTAINED CONSENT FROM YOUR PARENT OR GUARDIAN; AND (2) YOU HAVE READ, UNDERSTOOD, AND ACCEPTED THE TERMS AND CONDITIONS OF THIS AGREEMENT.",
                         style: TextStyle(fontSize: 16)),
                     SizedBox(
                       height: 20,
@@ -91,12 +91,10 @@ class _AgreementViewState extends State<AgreementView> {
                     Text("Limited License. You are entitled to access, download or install, and operate the Software solely for the purposes of performing your obligations under this Agreement. You may not sell, license, or transfer the Software, or reproductions of the Software to other parties In any way. You may download or Install, and operate the Software on Android and iOS devices linked to the email address provided on sign-up.",
                         style: TextStyle(fontSize: 16)),
 
-                    //  BETA DISCLAIMER //
-
                     SizedBox(
                       height: 20,
                     ),
-                    Text("5. BETA DISCLAIMER",
+                    Text("5. DISCLAIMER",
                         style: TextStyle(fontSize: 20)),
                     SizedBox(
                       height: 20,
@@ -114,7 +112,7 @@ class _AgreementViewState extends State<AgreementView> {
                     SizedBox(
                       height: 20,
                     ),
-                    Text("Unless otherwise terminated as specified under this Agreement. Users rights with respect to the Beta Software will terminate upon the earlier of (a) the initial commercial release by ELEMENTA LABS B.V. of a generally available version of the Beta Software or (b) automatic expiration of the Beta Software based on the system date. Either party may terminate this Agreement at any time for any reason or no reason by providing the other party advance written notice thereof. ELEMENTA LABS B.V. shall immediately terminate this Agreement and any user rights with respect to the Beta Software without notice in the event of improper disclosure of ELEMENTA LABS B.V. Beta Software as specified under Section 7 (Confidentiality) below. Upon any expiration or termination of this Agreement, the rights and licenses granted to user under this Agreement shall immediately terminate, and user shall immediately cease using, and will return to ELEMENTA LABS B.V. (or, at ELEMENTA LABS B.V. request, destroy), the Beta Software, Documentation, and all other tangible items in user’s possession or control that are proprietary to or contain Confidential Information. The rights and obligations of the parties set forth in Sections 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 and 12 shall survive termination or expiration of this Agreement for any reason.",
+                    Text("Unless otherwise terminated as specified under this Agreement. Users rights with respect to the Software will terminate upon the earlier of (a) the initial commercial release by ELEMENTA LABS B.V. of a generally available version of the Software or (b) automatic expiration of the Software based on the system date. Either party may terminate this Agreement at any time for any reason or no reason by providing the other party advance written notice thereof. ELEMENTA LABS B.V. shall immediately terminate this Agreement and any user rights with respect to the Software without notice in the event of improper disclosure of ELEMENTA LABS B.V. Software as specified under Section 7 (Confidentiality) below. Upon any expiration or termination of this Agreement, the rights and licenses granted to user under this Agreement shall immediately terminate, and user shall immediately cease using, and will return to ELEMENTA LABS B.V. (or, at ELEMENTA LABS B.V. request, destroy), the Software, Documentation, and all other tangible items in user’s possession or control that are proprietary to or contain Confidential Information. The rights and obligations of the parties set forth in Sections 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 and 12 shall survive termination or expiration of this Agreement for any reason.",
                         style: TextStyle(fontSize: 16)),
 
                     // NON DISCLOSURE AGREEMENT & CONFIDENTIALITY //
@@ -127,7 +125,7 @@ class _AgreementViewState extends State<AgreementView> {
                     SizedBox(
                       height: 20,
                     ),
-                    Text("The user will not disclose Software or any comments regarding Software to any third party without the prior written approval of ELEMENTA LABS B.V. The user will maintain the confidentiality of Software with at least the same degree of care that you use to protect your own confidential and proprietary information, but not less than a reasonable degree of care under the circumstances. The user will not be liable for the disclosure of any confidential information which is:\n\n(a.) in the public domain other than by a breach of this Agreement on Tester’s part; or (b.) rightfully received from a third party without any obligation of confidentiality; or (c.) rightfully known to user without any limitation on use or disclosure prior to its receipt from ELEMENTA LABS B.V.; or (d.) generally made available to third parties by ELEMENTA LABS B.V. without restriction on disclosure.",
+                    Text("The user will not disclose Software or any comments regarding Software to any third party without the prior written approval of ELEMENTA LABS B.V. The user will maintain the confidentiality of Software with at least the same degree of care that you use to protect your own confidential and proprietary information, but not less than a reasonable degree of care under the circumstances. The user will not be liable for the disclosure of any confidential information which is:\n\n(a.) in the public domain other than by a breach of this Agreement on Users part; or (b.) rightfully received from a third party without any obligation of confidentiality; or (c.) rightfully known to user without any limitation on use or disclosure prior to its receipt from ELEMENTA LABS B.V.; or (d.) generally made available to third parties by ELEMENTA LABS B.V. without restriction on disclosure.",
                         style: TextStyle(fontSize: 16)),
 
                     // 8. FEEDBACK //
@@ -140,7 +138,7 @@ class _AgreementViewState extends State<AgreementView> {
                     SizedBox(
                       height: 20,
                     ),
-                    Text("User agrees to report any flaws, errors or imperfections discovered in any software or other materials where the user has been granted access to the Beta Test. User understands that prompt and accurate reporting is the purpose of the Beta Tests and undertakes to use best efforts to provide frequent reports on all aspects of the Software both positive and negative and acknowledges that any improvements, modifications and changes arising from or in connection with the user’s contribution to the Software, remain or become the exclusive property of ELEMENTA LABS B.V.",
+                    Text("User agrees to report any flaws, errors or imperfections discovered in any software or other materials where the user has been granted access to the User. User understands that prompt and accurate reporting is the purpose of the Software and undertakes to use best efforts to provide frequent reports on all aspects of the Software both positive and negative and acknowledges that any improvements, modifications and changes arising from or in connection with the user’s contribution to the Software, remain or become the exclusive property of ELEMENTA LABS B.V.",
                         style: TextStyle(fontSize: 16)),
 
                     // 9. PRIVACY POLICY //
@@ -262,7 +260,7 @@ class _AgreementViewState extends State<AgreementView> {
                     SizedBox(
                       height: 20,
                     ),
-                    Text("This is the entire agreement between the parties relating to the subject matter hereof and all other terms are rejected. No waiver or modification of this Beta Agreement shall be valid unless in writing signed by each party. The waiver of a breach of any term hereof shall in no way be construed as a waiver of any term or other breach hereof. If any provision of this Beta Agreement is held by a court of competent jurisdiction to be contrary to law the remaining provisions of this Beta Agreement shall remain in full force and effect.",
+                    Text("This is the entire agreement between the parties relating to the subject matter hereof and all other terms are rejected. No waiver or modification of this Agreement shall be valid unless in writing signed by each party. The waiver of a breach of any term hereof shall in no way be construed as a waiver of any term or other breach hereof. If any provision of this Agreement is held by a court of competent jurisdiction to be contrary to law the remaining provisions of this Agreement shall remain in full force and effect.",
                         style: TextStyle(fontSize: 16)),
 
                     // 11. NO ASSIGNMENT //
@@ -270,25 +268,18 @@ class _AgreementViewState extends State<AgreementView> {
                     SizedBox(
                       height: 20,
                     ),
-                    Text("11. NO ASSIGNMENT",
-                        style: TextStyle(fontSize: 20)),
-                    SizedBox(
-                      height: 20,
-                    ),
-                    Text("This Beta Agreement is personal to Tester. Tester shall not assign or otherwise transfer any rights or obligations under this Agreement.",
-                        style: TextStyle(fontSize: 16)),
 
                     // 12. SEVERABILITY //
 
                     SizedBox(
                       height: 20,
                     ),
-                    Text("12. SEVERABILITY",
+                    Text("11. SEVERABILITY",
                         style: TextStyle(fontSize: 20)),
                     SizedBox(
                       height: 20,
                     ),
-                    Text("If any provision of this Beta Agreement shall be found by a court to be void, invalid or unenforceable, the same shall be reformed to comply with applicable law or stricken if not so conformable, so as not to affect the validity or enforceability of this Beta Agreement. ",
+                    Text("If any provision of this Agreement shall be found by a court to be void, invalid or unenforceable, the same shall be reformed to comply with applicable law or stricken if not so conformable, so as not to affect the validity or enforceability of this Agreement. ",
                         style: TextStyle(fontSize: 16)),
 
                     // 13. CHOICE OF LAW AND DISPUTES //
@@ -296,7 +287,7 @@ class _AgreementViewState extends State<AgreementView> {
                     SizedBox(
                       height: 20,
                     ),
-                    Text("13. CHOICE OF LAW AND DISPUTES",
+                    Text("12. CHOICE OF LAW AND DISPUTES",
                         style: TextStyle(fontSize: 20)),
                     SizedBox(
                       height: 20,
