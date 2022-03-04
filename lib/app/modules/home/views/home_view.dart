@@ -12,7 +12,6 @@ import 'package:lottie/lottie.dart';
 import 'components/experiment_tab.dart';
 
 class HomeView extends StatefulWidget {
-
   @override
   State<StatefulWidget> createState() {
     return _HomeViewWithState();
@@ -36,27 +35,27 @@ class _HomeViewWithState extends State<HomeView> {
             leading: Text(""),
             actions: [],
           ),
-          bottomNavigationBar: SizedBox(height: 70, child: BottomNavigationBar(
-            unselectedItemColor: UiConstants.informationTextColor.withOpacity(0.5),
+          bottomNavigationBar: SizedBox(
+              child: BottomNavigationBar(
+            unselectedItemColor:
+                UiConstants.informationTextColor.withOpacity(0.5),
             currentIndex: currentIndex,
-                  onTap: (index) =>
-              {(
-                  setState(() => {
+            onTap: (index) => {
+              (setState(() => {
                     currentIndex = index,
-                    homeController.setSelectedIndex(index)} )
-                  )},
+                    homeController.setSelectedIndex(index)
+                  }))
+            },
             iconSize: 24,
             selectedItemColor: UiConstants.primaryColor,
             selectedLabelStyle: GoogleFonts.karla(
-                  color: UiConstants.secondaryColor,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600
-              ),
+                color: UiConstants.secondaryColor,
+                fontSize: 12,
+                fontWeight: FontWeight.w600),
             unselectedLabelStyle: GoogleFonts.karla(
                 color: UiConstants.secondaryColor,
                 fontSize: 12,
-                fontWeight: FontWeight.w600
-            ),
+                fontWeight: FontWeight.w600),
             //unselectedItemColor: UiConstants.primaryColorFaded,
             elevation: 8.0,
             backgroundColor: Colors.white,
@@ -66,7 +65,7 @@ class _HomeViewWithState extends State<HomeView> {
                 label: "Settings",
               ),
               BottomNavigationBarItem(
-                  icon: Icon(Icons.science),
+                icon: Icon(Icons.science),
                 label: "Experiments",
               ),
               BottomNavigationBarItem(
@@ -74,8 +73,7 @@ class _HomeViewWithState extends State<HomeView> {
                 label: "Profile",
               ),
             ],
-          )
-          ),
+          )),
           body: Container(
             padding: EdgeInsets.all(0),
             width: double.infinity,
@@ -123,29 +121,25 @@ class _HomeViewWithState extends State<HomeView> {
         ));
   }
 
-
   _getChild() {
     //@TODO: Add lottie waiting symbol
     if (homeController.selectedIndex == 1) {
       print("[HOME VIEW] displaying Experiments Tab");
-      return AppStateHandler(child: ExperimentTab(
-        getExperiments: homeController.getExperiments,
-        experimentCollection: homeController.finalExperimentCollection,
-        onTap: homeController.onExperimentTap,
-        state: homeController.loadingState,
-      ),
+      return AppStateHandler(
+          child: ExperimentTab(
+            getExperiments: homeController.getExperiments,
+            experimentCollection: homeController.finalExperimentCollection,
+            onTap: homeController.onExperimentTap,
+            state: homeController.loadingState,
+          ),
           state: homeController.loadingState,
-          onRetry: () => homeController.getExperiments()
-      );
-    }
-    else if(homeController.selectedIndex == 0){
+          onRetry: () => homeController.getExperiments());
+    } else if (homeController.selectedIndex == 0) {
       print("[HOME VIEW] displaying Settings Tab");
       return SettingsTab();
-    }
-    else if(homeController.selectedIndex == 2){
+    } else if (homeController.selectedIndex == 2) {
       print("[HOME VIEW] displaying Profile Tab");
       return ProfileTab();
     }
   }
-
 }
