@@ -329,6 +329,9 @@ class HomeController extends GetxController {
   setBluetoothProfile(String val) async {
     platformService.setBTProfile(val);
   }
+  Future<bool> isBluetoothHeadsetConected() {
+    return bluetoothChannel.invokeMethod("isBluetoothHeadsetConnected") as Future<bool>;
+  }
   logOut() async {
     print("Logging out..");
     settingsService.setCredentials("empty", "empty");
