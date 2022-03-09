@@ -81,11 +81,12 @@ class NoteManager {
         }
     }
 
-    private fun stop() {
+    fun stop() {
         //audioRecorder?.stop()
         //audioRecorder?.release()
         vad!!.stop()
         isRecord = false
+        AudioRecordToFile().interrupt()
         //audioRecorder = null
     }
     var total: Long = 0
@@ -231,7 +232,7 @@ class NoteManager {
 
         override fun run() {
             super.run()
-
+            if(isInterrupted) return
             writeDateTOFile()
             NoteState.audioPath.postValue(File(WAVPath).absolutePath)
         }
