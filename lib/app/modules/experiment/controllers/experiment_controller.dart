@@ -454,7 +454,7 @@ class ExperimentController extends GetxController {
     var x = result as String;
     noteModel.description = x;
     noteModel.transcriptState = NoteModelTranscriptState.done;
-    // /notesService.sendToElementa(noteModel.audioFile, noteModel.description);
+    notesService.sendToElementa(noteModel.audioFile, noteModel.description);
     if (notesService.notes.last.transcriptState ==
         NoteModelTranscriptState.done) {
       transcriptionState = LoadingState.done;
