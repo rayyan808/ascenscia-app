@@ -100,6 +100,11 @@ class BluetoothManager : BroadcastReceiver() {
         }
 
     }
+    fun isBluetoothHeadsetConnected(): Boolean {
+        val mBluetoothAdapter = BluetoothAdapter.getDefaultAdapter()
+        return (mBluetoothAdapter != null && mBluetoothAdapter.isEnabled
+                && mBluetoothAdapter.getProfileConnectionState(BluetoothHeadset.HEADSET) == BluetoothHeadset.STATE_CONNECTED)
+    }
     /* Check if Platform supports SCO connection and establish if that's the case */
     fun activateBluetoothSco(): String {
         logger.i(logTag, "Activating BT-SCO...")
@@ -208,7 +213,10 @@ class BluetoothManager : BroadcastReceiver() {
                     result.success(isAdapterReady())
                 } else if(call.method == "isHeadsetReady"){
                     result.success(isHeadsetReady())
-                } else {
+                } else if(call.method == "isBluetoothHeadsetConnected") {
+                    result.success(isBluetoothHeadsetConnected())
+                }
+                else {
                     logger.i(logTag, "Method not implemented")
                     result.notImplemented()
                 }

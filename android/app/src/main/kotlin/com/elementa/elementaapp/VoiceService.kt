@@ -15,6 +15,9 @@ import android.view.accessibility.AccessibilityEvent
 import androidx.core.app.NotificationCompat
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.Observer
+import com.elementa.elementaapp.NoteState.audioPath
+import com.elementa.elementaapp.NoteState.makingNote
+import com.elementa.elementaapp.NoteState.recorded
 import com.google.android.exoplayer2.MediaItem
 import com.google.android.exoplayer2.PlaybackException
 import com.google.android.exoplayer2.Player
@@ -46,6 +49,13 @@ class VoiceService : AccessibilityService(), Player.Listener {
         }
 
     }
+    /*================== LIVE DATA OBSERVERS ==============*/
+    lateinit var microphoneObserver : Observer<Boolean>
+    lateinit var speechActive_Observer : Observer<Boolean>
+    lateinit var noteRecorded_Observer : Observer<Boolean>
+    lateinit var audioPath_Observer : Observer<String?>
+    lateinit var makingNote_Observer : Observer<Boolean?>
+    /*============ OBJECTS AND SYSTEM MANAGERS ===========*/
     private var currentNote: NoteObject = NoteObject()
     private var experimentObject: ExperimentObject = ExperimentObject()
     private var jsonTokenizer: JSONTokener? = null
@@ -96,6 +106,16 @@ class VoiceService : AccessibilityService(), Player.Listener {
         return START_NOT_STICKY
     }
 
+    override fun onDestroy() {
+        logger.i(logTag, "ACCESSABILITY SERVICE ONDESTROY() CALLED")
+        microphoneReady.removeObserver(microphoneObserver)
+        speechActive.removeObserver(speechActive_Observer)
+        NoteState.audioPath.removeObserver(audioPath_Observer)
+        NoteState.makingNote.removeObserver(makingNote_Observer)
+        recorded.removeObserver(noteRecorded_Observer)
+        super.onDestroy()
+
+    }
     override fun onServiceConnected() {
 
         super.onServiceConnected()
@@ -115,9 +135,12 @@ class VoiceService : AccessibilityService(), Player.Listener {
         if(isServiceActive) {
             isServiceActive = false
             logger.i(logTag, "[Voice Service] Stopping Foreground Service & Removing accessability")
-            wakewordRecognizer?.stopRecognitionAsync()
+            releaseAzure()
             microphoneStream?.close()
+            noteManager?.stop()
             noteManager = null
+            mediaPlayer?.release()
+            mediaPlayer = null
             this.stopForeground(STOP_FOREGROUND_REMOVE) //Remove ourselves from the notification bar
             this.disableSelf()
             this.stopSelf() //Remove ourselves from the RAM
@@ -214,7 +237,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
         }
         wakewordModel = KeywordRecognitionModel.fromFile(copyAssetToCacheAndGetFilePath("keyword.table")!!.path)
         speechConfig!!.enableAudioLogging()
-        noteManager = NoteManager.INSTANCE
+        noteManager = NoteManager()
       //  if(microphoneStream != null) {
             noteManager!!.onCreate(this.applicationContext, microphoneStream!!)
       /* } else {
@@ -408,7 +431,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
 
     private fun startObservers() {
         /*============== THREAD COMMUNICATION OBSERVERS ================*/
-        val microphoneObserver = Observer<Boolean> { newMicState ->
+         microphoneObserver = Observer<Boolean> { newMicState ->
             run {
                 if (newMicState) {
                     //MicrophoneStream object is ready, attach new Recognizers
@@ -429,7 +452,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
         }
         microphoneReady.observeForever(microphoneObserver)
         /*============== NOTE RECORDED TO BUFFER ===========*/
-        val noteRecorded_Observer = Observer<Boolean> { noteRecorded ->
+         noteRecorded_Observer = Observer<Boolean> { noteRecorded ->
             if (noteRecorded == true) {
                 speakText("Processing your note")
                 NoteState.recorded.postValue(false)
@@ -438,7 +461,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
         }
         NoteState.recorded.observeForever(noteRecorded_Observer)
         /*============== NOTE AUDIO SAVED ===============*/
-        val audioPath_Observer = Observer<String?> { newAudioPath ->
+         audioPath_Observer = Observer<String?> { newAudioPath ->
             if (newAudioPath is String) {
                 currentNote.audioFile = newAudioPath
                 addNote()
@@ -448,11 +471,11 @@ class VoiceService : AccessibilityService(), Player.Listener {
             }
         }
         NoteState.audioPath.observeForever(audioPath_Observer)
-        val makingNote_Observer =  Observer<Boolean?> { new ->
+         makingNote_Observer =  Observer<Boolean?> { new ->
             makingNote = new
         }
         NoteState.makingNote.observeForever(makingNote_Observer)
-        val speechActive_Observer = Observer<Boolean> {
+         speechActive_Observer = Observer<Boolean> {
             talking ->
             if(!talking){
                 //Check if timer notification is waiting
@@ -491,7 +514,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
             wakewordRecognizer?.close()
             intentRecognizer?.stopContinuousRecognitionAsync()
             intentRecognizer?.close()
-
+            synthesizer?.close()
         } catch (error: Error) {
             logger.i(logTag, "Error during release of Azure resources..: " + error.localizedMessage!!)
         } catch (e : Throwable){

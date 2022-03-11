@@ -72,7 +72,12 @@ class MainActivity: FlutterActivity() {
             /*val binder = iBinder as VoiceService.MyBinder
             voiceService =iBinder.instance*/
             if(voiceService != null) {
+                logger.i(logTag, "ACCESSABILITY SERVICE IS NOT NULL YAY")
                 voiceServiceBound = true
+            } else {
+                logger.i(logTag, "ACCESSABILITY SERVICE WAS NULL!")
+                voiceServiceBound = false //Zombie instance was still running and we couldn't latch
+                navigateToAccessability()
             }
             //getRandomNumberFromService() // return a random number from the service
         }
@@ -138,27 +143,33 @@ class MainActivity: FlutterActivity() {
     override fun onResume() {
         super.onResume()
         //voiceService?.awaitingMicrophoneStreamReboot = false
-        voiceService?.toggleUIAttachement(true)
-       if(voiceService?.didModifyExperiment() == true) {
-           logger.i(logTag, "[MAIN ACTIVITY] onResume() called: UPDATING UI STATE")
-           voiceService?.updateState()
-       } else {
+        if(voiceServiceBound) {
+            voiceService!!.toggleUIAttachement(true)
+            if (voiceService!!.didModifyExperiment() == true) {
+                logger.i(logTag, "[MAIN ACTIVITY] onResume() called: UPDATING UI STATE")
+                voiceService!!.updateState()
+            }
+        } else {
            logger.i(logTag, "[MAIN ACTIVITY] onResume() called")
        }
     }
 
     override fun onPause() {
         super.onPause()
-        voiceService?.toggleUIAttachement(false)
-        logger.i(logTag, "User entering background mode..")
-        voiceService?.awaitingMicrophoneStreamReboot = true
+        if(voiceServiceBound){
+            voiceService!!.toggleUIAttachement(false)
+            logger.i(logTag, "User entering background mode..")
+            voiceService!!.awaitingMicrophoneStreamReboot = true
+        }
     }
     override fun onDestroy() {
         unregisterReceiver(bluetoothManager)
-        if(voiceAssisantActivated) {
-            voiceService?.stopVoiceAssisant();
-         //   unbindService()
-            //stopService()
+        bluetoothManager.onStop()
+        if(voiceServiceBound) {
+            voiceService!!.stopVoiceAssisant();
+            voiceAssisantActivated = false
+            stopService()
+            unbindService()
             logger.i(logTag, "[MAIN ACTIVITY] onDestroy() called. Destroyed Voice Service Accessability")
         }
         super.onDestroy()
@@ -171,6 +182,11 @@ class MainActivity: FlutterActivity() {
         NoteState.makingNote.postValue(false)
         logger.i(logTag, "Creating and Instantiating Bluetooth Manager..")
     }
+    private fun navigateToAccessability(){
+        runOnUiThread {
+            startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
+        }
+    }
     private fun startObservers(){
 
         platformChannel.setMethodCallHandler {
@@ -179,9 +195,7 @@ class MainActivity: FlutterActivity() {
             if(call.method == "checkAccessibilityPermission"){
                 result.success(isAccessibilitySettingsOn(applicationContext))
             } else if(call.method == "navigateToAccessibility") {
-                runOnUiThread {
-                    startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
-                }
+               navigateToAccessability()
             }
             else if(call.method == "startService"){
                 voiceAssisantActivated = true
