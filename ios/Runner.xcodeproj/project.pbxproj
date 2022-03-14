@@ -14,11 +14,11 @@
 		97C146FC1CF9000F007C117D /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FA1CF9000F007C117D /* Main.storyboard */; };
 		97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FD1CF9000F007C117D /* Assets.xcassets */; };
 		97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */; };
+		FF20208027DF71D90013AABC /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = FF20207F27DF71D90013AABC /* GoogleService-Info.plist */; };
 		FF3109B8273027B100B98ECD /* VAD.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF3109B7273027B100B98ECD /* VAD.swift */; };
 		FF3109BA273041CC00B98ECD /* AudioQueueRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF3109B9273041CC00B98ECD /* AudioQueueRecorder.swift */; };
 		FF4919432795E23400C4C8C2 /* VoiceActivityDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF4919422795E23400C4C8C2 /* VoiceActivityDetector.swift */; };
 		FF4919462795E5B400C4C8C2 /* libfvad in Frameworks */ = {isa = PBXBuildFile; productRef = FF4919452795E5B400C4C8C2 /* libfvad */; };
-		FF556FE52768C6A500166DCD /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = FF556FE42768C6A500166DCD /* GoogleService-Info.plist */; };
 		FF6B8DA626CFB54100FBB3FA /* Constants.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF6B8DA526CFB54100FBB3FA /* Constants.swift */; };
 		FF91706426DF88F700122064 /* (null) in Embed Frameworks */ = {isa = PBXBuildFile; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		FFB41A4F26FD3A2800372379 /* keyword.table in Resources */ = {isa = PBXBuildFile; fileRef = FFB41A4E26FD3A2800372379 /* keyword.table */; };
@@ -58,12 +58,12 @@
 		97C147001CF9000F007C117D /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		97C147021CF9000F007C117D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		AC77C77E08F29CB4E8B8AB75 /* Pods-Runner.profile.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.profile.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.profile.xcconfig"; sourceTree = "<group>"; };
+		FF20207F27DF71D90013AABC /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "GoogleService-Info.plist"; sourceTree = SOURCE_ROOT; };
 		FF282EA627C261160074BDD9 /* Runner.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Runner.entitlements; sourceTree = "<group>"; };
 		FF3109B7273027B100B98ECD /* VAD.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VAD.swift; sourceTree = "<group>"; };
 		FF3109B9273041CC00B98ECD /* AudioQueueRecorder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioQueueRecorder.swift; sourceTree = "<group>"; };
 		FF3DA18826CBC85300DC9B26 /* MicrosoftCognitiveServicesSpeech-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "MicrosoftCognitiveServicesSpeech-Bridging-Header.h"; sourceTree = "<group>"; };
 		FF4919422795E23400C4C8C2 /* VoiceActivityDetector.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = VoiceActivityDetector.swift; sourceTree = "<group>"; };
-		FF556FE42768C6A500166DCD /* GoogleService-Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		FF6B8DA526CFB54100FBB3FA /* Constants.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Constants.swift; sourceTree = "<group>"; };
 		FFB41A4D26FD3A1500372379 /* keyword.table */ = {isa = PBXFileReference; lastKnownFileType = file; path = keyword.table; sourceTree = "<group>"; };
 		FFB41A4E26FD3A2800372379 /* keyword.table */ = {isa = PBXFileReference; lastKnownFileType = file; path = keyword.table; sourceTree = "<group>"; };
@@ -139,10 +139,10 @@
 		97C146F01CF9000F007C117D /* Runner */ = {
 			isa = PBXGroup;
 			children = (
+				FF20207F27DF71D90013AABC /* GoogleService-Info.plist */,
 				FF282EA627C261160074BDD9 /* Runner.entitlements */,
 				FF4919422795E23400C4C8C2 /* VoiceActivityDetector.swift */,
 				FF6B8DA526CFB54100FBB3FA /* Constants.swift */,
-				FF556FE42768C6A500166DCD /* GoogleService-Info.plist */,
 				97C146FA1CF9000F007C117D /* Main.storyboard */,
 				97C146FD1CF9000F007C117D /* Assets.xcassets */,
 				97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */,
@@ -230,7 +230,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */,
-				FF556FE52768C6A500166DCD /* GoogleService-Info.plist in Resources */,
+				FF20208027DF71D90013AABC /* GoogleService-Info.plist in Resources */,
 				3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */,
 				FFB41A4F26FD3A2800372379 /* keyword.table in Resources */,
 				FFB41A5526FD7EBC00372379 /* positive-beep.wav in Resources */,
