@@ -15,7 +15,7 @@ class SettingsService extends GetxService {
           userID: 0, username: "", email: "", firstName: "", lastName: ""));
 
   late SettingsModel currentSettings = new SettingsModel(
-      surveyVirgin: true, dataPrivacy: false, elementaUsername: "username", elementaPassword: "password", accessToken: "empty", rootURL: "empty", currentAPI: "empty", language: "en-US", agreementSigned: false, showLockscreenOverlay: false);
+      surveyVirgin: true, isDataPrivate: false, elementaUsername: "username", elementaPassword: "password", accessToken: "empty", rootURL: "empty", currentAPI: "empty", language: "en-US", agreementSigned: false, showLockscreenOverlay: false);
 
   SettingsModel loadSettings() {
     this.currentSettings.accessToken =
@@ -29,7 +29,7 @@ class SettingsService extends GetxService {
     this.currentSettings.surveyVirgin = box.read('surveyVirgin') ?? true;
     this.currentSettings.currentAPI =
         box.read('API') != null ? box.read('API') : "empty";
-    this.currentSettings.dataPrivacy = box.read('dataPrivacy') ?? false;
+    this.currentSettings.isDataPrivate = box.read('isDataPrivate') ?? false;
     this.currentSettings.language = box.read('language') ?? "en-US";
     this.currentSettings.agreementSigned = box.read('agreementSigned') ?? false;
     this.currentSettings.showLockscreenOverlay = box.read('showLockscreenOverlay') ?? false;
@@ -71,10 +71,11 @@ class SettingsService extends GetxService {
     box.write('API', apiName).then((_) => {print("New API value saved: $apiName")});
   }
   void setDataPrivacy(bool val){
-    this.currentSettings.dataPrivacy = val;
+    this.currentSettings.isDataPrivate = val;
+    box.write('isDataPrivate', val);
   }
   bool getDataPrivacy(){
-    return this.currentSettings.dataPrivacy;
+    return this.currentSettings.isDataPrivate;
   }
   void setLanguage(String lan){
     this.currentSettings.language = lan;
@@ -99,7 +100,7 @@ class SettingsService extends GetxService {
     box.write('surveyVirgin', this.currentSettings.surveyVirgin);
     box.write('admin', this.currentSettings.admin);
     box.write('API', this.currentSettings.currentAPI);
-    box.write('dataPrivacy', this.currentSettings.dataPrivacy);
+    box.write('isDataPrivate', this.currentSettings.isDataPrivate);
     box.write('language', this.currentSettings.language);
     box.write('agreementSigned', this.currentSettings.agreementSigned);
     box.write('showLockscreenOverlay', this.currentSettings.showLockscreenOverlay);
