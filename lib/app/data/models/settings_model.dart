@@ -1,6 +1,6 @@
 class SettingsModel {
   bool surveyVirgin = true;
-  bool dataPrivacy = false;
+  bool isDataPrivate = false;
   bool agreementSigned = false;
   bool showLockscreenOverlay = false;
   String accessToken = "empty";
@@ -13,7 +13,7 @@ class SettingsModel {
   String researchField = "empty";
   SettingsModel(
       {required this.surveyVirgin,
-      required this.dataPrivacy,
+      required this.isDataPrivate,
         required this.elementaUsername,
         required this.elementaPassword,
       required this.accessToken,
