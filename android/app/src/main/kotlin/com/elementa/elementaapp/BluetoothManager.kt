@@ -114,7 +114,9 @@ class BluetoothManager : BroadcastReceiver() {
         }  else
             return if (audioManager!!.isBluetoothScoOn) {
                 logger.i(logTag, "Device SCO connected")
+                audioManager!!.mode = AudioManager.MODE_IN_COMMUNICATION
                 audioManager!!.startBluetoothSco()
+                audioManager!!.isBluetoothScoOn = true
                 "CONNECTING"
             } else {
                 "DISCONNECTED"
