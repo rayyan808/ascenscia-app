@@ -7,7 +7,7 @@
 	<key>REVERSED_CLIENT_ID</key>
 	<string>com.googleusercontent.apps.605504237595-c3up7n20cql772qr46i9n0mufmucermm</string>
 	<key>ANDROID_CLIENT_ID</key>
-	<string>605504237595-bvgecbp05bh4ni5lhddal0tlj2emtna0.apps.googleusercontent.com</string>
+	<string>605504237595-av9872jdq3v7r90ks0berbmoc76u901l.apps.googleusercontent.com</string>
 	<key>API_KEY</key>
 	<string>AIzaSyBbnREPP6MmttUWory16b0L578B1RQnqMc</string>
 	<key>GCM_SENDER_ID</key>
@@ -32,5 +32,7 @@
 	<true></true>
 	<key>GOOGLE_APP_ID</key>
 	<string>1:605504237595:ios:a5dc3e74b847f3c253c8be</string>
+	<key>DATABASE_URL</key>
+	<string>https://elementadrive-default-rtdb.europe-west1.firebasedatabase.app</string>
 </dict>
 </plist>

@@ -62,10 +62,17 @@ import Network
         audioConfiguration = SPXAudioConfiguration(microphone: nil);
         try! loadWakeword()
         try! loadIntentRecognizer()
-        voiceActivityDetector = VoiceActivityDetector(sampleRate: Int(SAMPLE_RATE), agressiveness: VAD_AGGRESSION_MAP[VAD_AGGRESSION]!)!        /*============ OBSERVER INI ===========*/
+               /*============ OBSERVER INI ===========*/
         NotificationCenter.default.addObserver(self, selector: #selector(requestVADResponse(_:)), name: .audioBufferNotification, object: nil);        NotificationCenter.default.addObserver(self, selector: #selector(observeNoteAudio(_:)), name: .audioPathNotification, object: nil);
         NotificationCenter.default.addObserver(self, selector: #selector(observeNoteRecorded(_:)), name: .audioRecordedNotification, object: nil);
         NotificationCenter.default.addObserver(self, selector: #selector(observeNoteTranscribe(_:)), name: .audioRecordedNotification, object: nil);
+    }
+    private func allocateVAD() -> Void {
+        voiceActivityDetector = VoiceActivityDetector(sampleRate: Int(SAMPLE_RATE), agressiveness: VAD_AGGRESSION_MAP[VAD_AGGRESSION]!)!
+        
+    }
+    private func deallocateVAD() -> Void {
+        voiceActivityDetector = nil
     }
     private func observeWiFi() -> Void {
 
@@ -624,6 +631,7 @@ GeneratedPluginRegistrant.register(with: self)
             break;
         /* ============= INTENT: MAKE A (STEP) NOTE ==================*/
         case "makeAStepNote":
+            allocateVAD()
             DispatchQueue.main.async {
             activityChannel?.invokeMethod("makeAStepNote", arguments: nil, result: {(result:Any?) -> () in
                 if let x = result as? String{
@@ -686,6 +694,7 @@ GeneratedPluginRegistrant.register(with: self)
         /* =============== INENT: MAKE A NOTE ===============*/
     case "makeANote":
         print("[INTENT] Make a Note");
+        allocateVAD()
         self.updateStopNoteButton(value: true)
         makingNote = true;
         speakText(inputText: "What is your note?");
@@ -781,6 +790,7 @@ GeneratedPluginRegistrant.register(with: self)
     private func observeNoteAudio(_ notification: Notification) -> Void {
         guard let userInfo = notification.userInfo else {return}
         if let audioPath = userInfo["audioPath"] as? URL {
+            deallocateVAD()
             self.updateStopNoteButton(value: false)
             makingNote = false; ///We can continue the system and async wait for the transcript text to come and checkProcess calls finishNote to finalize TODO: Add Confidence Interval to the checkProcess
             print("Sending Untranscribed Note to Flutter..")
