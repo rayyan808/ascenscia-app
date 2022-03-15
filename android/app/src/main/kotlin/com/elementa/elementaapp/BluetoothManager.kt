@@ -20,6 +20,17 @@ class BluetoothManager : BroadcastReceiver() {
     /*======================== ALLOWS BACKWARDS COMPATIBILITY ===========*/
     override fun onReceive(context: Context, intent: Intent) {
         when(intent.action) {
+            AudioManager.ACTION_SCO_AUDIO_STATE_UPDATED -> {
+                when(intent.getIntExtra(AudioManager.EXTRA_SCO_AUDIO_STATE, -1)){
+                    AudioManager.SCO_AUDIO_STATE_CONNECTED -> {
+                        logger.i(logTag, "[BROADCAST RECIEVER] SCO Connected!")
+                        setupBluetoothDevice()
+                    }
+                    AudioManager.SCO_AUDIO_STATE_DISCONNECTED -> {
+                        desetupBluetoothDevice()
+                    }
+                }
+            }
             BluetoothDevice.ACTION_BOND_STATE_CHANGED -> {
                 when(intent.getIntExtra(BluetoothDevice.EXTRA_BOND_STATE, -1)){
                     BluetoothDevice.BOND_BONDED -> {
@@ -112,8 +123,8 @@ class BluetoothManager : BroadcastReceiver() {
         return if(isAvailable == null || !isAvailable){
             "UNSUPPORTED"
         }  else
-            return if (audioManager!!.isBluetoothScoOn) {
-                logger.i(logTag, "Device SCO connected")
+            return if (!audioManager!!.isBluetoothScoOn) {
+                logger.i(logTag, "Device SCO was off, connecting..")
                 audioManager!!.mode = AudioManager.MODE_IN_COMMUNICATION
                 audioManager!!.startBluetoothSco()
                 audioManager!!.isBluetoothScoOn = true
@@ -146,8 +157,17 @@ class BluetoothManager : BroadcastReceiver() {
         attemptBonding()
         attemptAudioConnection()
         //context.unregisterReceiver(profileListener);
-        audioManager?.mode = AudioManager.MODE_IN_COMMUNICATION
+        audioManager!!.mode = AudioManager.MODE_IN_COMMUNICATION
+        audioManager!!.startBluetoothSco()
+        audioManager!!.isBluetoothScoOn = true
+        audioManager!!.isMicrophoneMute = false
         logger.i(logTag, "Assigning audio mode to: ${audioManager?.mode}")
+    }
+    private fun desetupBluetoothDevice(){
+        audioManager!!.mode = AudioManager.MODE_NORMAL
+        audioManager!!.stopBluetoothSco()
+        audioManager!!.isBluetoothScoOn = false
+        audioManager!!.isMicrophoneMute = false
     }
     private val profileListener = object : BluetoothProfile.ServiceListener {
         private var bluetoothState = BluetoothState.DISCONNECTED
