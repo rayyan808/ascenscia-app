@@ -44,7 +44,7 @@
 	<key>NSCameraUsageDescription</key>
 	<string>This app needs camera access to scan QR codes</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Enable Elementa voice experience</string>
+	<string>The app needs microphone access to execute your voice commands and transcribe your notes</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>Speech recognition is used to translate user voice input into text for further processing.</string>
 	<key>UIBackgroundModes</key>
@@ -52,6 +52,7 @@
 		<string>audio</string>
 		<string>fetch</string>
 		<string>processing</string>
+		<string>voip</string>
 	</array>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
