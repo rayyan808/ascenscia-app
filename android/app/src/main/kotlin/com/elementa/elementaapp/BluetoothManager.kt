@@ -9,7 +9,8 @@ import android.media.AudioManager
 import android.util.Log
 import java.lang.reflect.Method
 
-class BluetoothManager : BroadcastReceiver() {
+class BluetoothManager(ctx: Context) :
+    BroadcastReceiver() {
     /*==================== BLUETOOTH COMMUNICATION MANAGER ==============*/
     private var connectingAudioToBT : Boolean = false
     val connect: Method =
@@ -17,6 +18,10 @@ class BluetoothManager : BroadcastReceiver() {
             "connect",
             BluetoothDevice::class.java
         )
+
+    init {
+        configureAdapter(ctx)
+    }
     /*======================== ALLOWS BACKWARDS COMPATIBILITY ===========*/
     override fun onReceive(context: Context, intent: Intent) {
         when(intent.action) {
@@ -111,6 +116,7 @@ class BluetoothManager : BroadcastReceiver() {
         }
 
     }
+
     fun isBluetoothHeadsetConnected(): Boolean {
         val mBluetoothAdapter = BluetoothAdapter.getDefaultAdapter()
         return (mBluetoothAdapter != null && mBluetoothAdapter.isEnabled
@@ -247,4 +253,5 @@ class BluetoothManager : BroadcastReceiver() {
             Log.e(logTag, "Bluetooth not initialized..")
         }
     }
+
 }

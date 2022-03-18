@@ -25,7 +25,7 @@ class MainActivity: FlutterActivity() {
     private val logTag = javaClass.simpleName
     private val connectionManager : ConnectionManager = ConnectionManager(this.context)
     private val permissionManager : PermissionManager = PermissionManager(this.context, this)
-    private var bluetoothManager : BluetoothManager = BluetoothManager()
+    private var bluetoothManager : BluetoothManager = BluetoothManager(this.context)
     /*====================== MAIN ACTIVITY =========================*/
 
 
