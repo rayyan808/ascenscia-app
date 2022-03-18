@@ -84,7 +84,7 @@ class NoteManager {
     fun stop() {
         //audioRecorder?.stop()
         //audioRecorder?.release()
-        vad!!.stop()
+        vad?.stop()
         isRecord = false
         AudioRecordToFile().interrupt()
         //audioRecorder = null
