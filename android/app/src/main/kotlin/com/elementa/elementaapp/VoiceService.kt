@@ -528,7 +528,8 @@ class VoiceService : AccessibilityService(), Player.Listener {
             isWakewordActive = false
             wakewordWaiting = false
             updateSpinnerUI(true)
-            speakText("How can I help?")
+            //speakText("How can I help?")
+            howCanIHelp()
         } else {
             sendInternetToFlutter(connectionManager!!.isOnline())
             updateSpinnerUI(false)
@@ -589,7 +590,18 @@ class VoiceService : AccessibilityService(), Player.Listener {
             synthesizer?.SpeakText(s)
 
     }
-
+    /*============================ HOW CAN I HELP BEEP REPLACEMENT ===========*/
+    /* This function is used to inject a TONE/WAV beep into the TTS-Intent command cycle
+    */
+    fun howCanIHelp() {
+        this.playBleep = 1; //Enter the onIsBeepFinished lifecycle
+        runBlocking {
+            launch {
+                delay(250) //@TODO: Note ms duration of Tone OR attach mediaPlayer completion callback for .WAV
+                onIsBeepFinished()
+            }
+        }
+    }
     private var playBleep = 0
     private var currentSpeech = ""
     private fun synthesisCompletedEventHandler() {
