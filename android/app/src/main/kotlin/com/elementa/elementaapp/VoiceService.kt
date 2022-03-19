@@ -595,9 +595,10 @@ class VoiceService : AccessibilityService(), Player.Listener {
     */
     fun howCanIHelp() {
         this.playBleep = 1; //Enter the onIsBeepFinished lifecycle
+        positiveTone.startTone(ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD, 200) // 200 is duration in ms
         runBlocking {
             launch {
-                delay(250) //@TODO: Note ms duration of Tone OR attach mediaPlayer completion callback for .WAV
+                delay(210) //@TODO: Note ms duration of Tone OR attach mediaPlayer completion callback for .WAV
                 onIsBeepFinished()
             }
         }
