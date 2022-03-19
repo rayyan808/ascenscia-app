@@ -243,9 +243,11 @@ GeneratedPluginRegistrant.register(with: self)
                     listeningForWakeword = false;
                     self.healthyCancel = true
                     try! wakewordRecognizer?.stopRecognitionAsync({(bool: Bool,err: Error?) -> Void in print(err?.localizedDescription)})
-                    speakText(inputText: "How can I help?")
+                    //speakText(inputText: "How can I help?")
+                    howCanIHelp()
                 } else {
-                    speakText(inputText: "How can I help?")
+                    //speakText(inputText: "How can I help?")
+                    howCanIHelp()
                 }
             } else {
                 sendInternetToFlutter(value: false)
@@ -329,7 +331,8 @@ GeneratedPluginRegistrant.register(with: self)
                     print("Wakeword Activated.");
                     listeningForWakeword = false;
                     updateSpinner(value: true);
-                    speakText(inputText: "How can I help?");
+                    //speakText(inputText: "How can I help?");
+                    howCanIHelp();
                 } else {
                     updateSpinner(value: false);
                     sendInternetToFlutter(value: false)
@@ -517,6 +520,10 @@ GeneratedPluginRegistrant.register(with: self)
                 let cancellationDetails = try! SPXSpeechSynthesisCancellationDetails(fromCanceledSynthesisResult: result!)
                 print("cancelled, detail: \(cancellationDetails.errorDetails!) ")
             }
+    }
+    func howCanIHelp(){
+        playBleep = 1; //Invoke intent listening after finish
+        playAudio(positiveBeep);
     }
     var playBleep = 0;
     func synthesisCompletedEventHandler(recognizer: SPXSpeechSynthesizer, results: SPXSpeechSynthesisEventArgs){
