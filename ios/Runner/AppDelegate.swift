@@ -523,7 +523,7 @@ GeneratedPluginRegistrant.register(with: self)
     }
     func howCanIHelp(){
         playBleep = 1; //Invoke intent listening after finish
-        playAudio(positiveBeep);
+        playAudio(positiveBeep!);
     }
     var playBleep = 0;
     func synthesisCompletedEventHandler(recognizer: SPXSpeechSynthesizer, results: SPXSpeechSynthesisEventArgs){
