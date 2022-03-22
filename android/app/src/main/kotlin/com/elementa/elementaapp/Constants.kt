@@ -6,7 +6,7 @@ import com.konovalov.vad.VadConfig
 import io.flutter.plugin.common.MethodChannel
 import org.json.JSONObject
 
-const val DEBUG_MODE = true
+const val DEBUG_MODE = false
 val logger : Log = Log()
 /*================== FLUTTER API CHANNELS =====================*/
 lateinit var activityChannel: MethodChannel
@@ -97,7 +97,7 @@ internal enum class BluetoothState {
     CONNECTED, DISCONNECTED, ERROR
 }
 var BLUETOOTH_MIC_PROFILE_MAP : Map<String, Int> = mapOf("Default" to MediaRecorder.AudioSource.DEFAULT, "Normal" to MediaRecorder.AudioSource.MIC, "Communication" to MediaRecorder.AudioSource.VOICE_COMMUNICATION, "Voice Recognition" to MediaRecorder.AudioSource.VOICE_RECOGNITION, "Voice Call" to MediaRecorder.AudioSource.VOICE_CALL, "Unprocessed" to MediaRecorder.AudioSource.UNPROCESSED)
-var BLUETOOTH_MIC_PROFILE : Int = BLUETOOTH_MIC_PROFILE_MAP["Normal"]!!
+var BLUETOOTH_MIC_PROFILE : Int = BLUETOOTH_MIC_PROFILE_MAP["Communication"]!!
 
 var NOTE_CUTOFF : Int = 40
 var GAP_LIMIT : Int = 3
