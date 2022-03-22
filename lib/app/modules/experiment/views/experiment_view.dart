@@ -175,7 +175,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
       backgroundColor: Colors.white,
       elevation: 5,
       child: Lottie.asset('assets/lottie/mic_.json'),
-      onPressed: () { experimentController.onMicTap(); },
+      onPressed: () {},
       //params
     ) : FloatingActionButton(
       backgroundColor: Colors.white,
@@ -238,13 +238,21 @@ class _ExperimentViewWithState extends State<ExperimentView> {
           activeIndex: _bottomNavIndex,
           gapLocation: GapLocation.center,
           notchSmoothness: NotchSmoothness.defaultEdge,
-          onTap: (index) =>
+          onTap: !experimentController.stopButton ? (index) =>
+          {(
+            setState(() => {
+              _bottomNavIndex = index,
+              experimentController.changeTab(index)
+            } )
+          )} : !experimentController.spinnerStop ?  (index) =>
           {(
               setState(() => {
                 _bottomNavIndex = index,
                 experimentController.changeTab(index)
               } )
-          )},
+          )} : (int){
+            print('nothing');
+          },
           itemCount: 4,
           //other params
         ),
