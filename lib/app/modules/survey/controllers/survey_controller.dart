@@ -23,7 +23,7 @@ class SurveyController extends GetxController {
     elementaService.uploadString(surveyResults.toString(), "Surveys");
     print("User is no longer a survey virgin.");
     settingsService.setSurveyVirgin(false);
-    settingsService.setResearchField(surveyResults[1]!);
+    settingsService.setResearchField(surveyResults[2]!);
     settingsService.saveSettings();
     Get.offAndToNamed(Routes.ELN);
   }
