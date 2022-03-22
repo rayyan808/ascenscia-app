@@ -171,7 +171,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
           child: Icon(
             Icons.stop, color: UiConstants.secondaryColor, size: 30,),
         ) :
-    experimentController.spinnerStop ? FloatingActionButton(
+    experimentController.spinnerState ? FloatingActionButton(
       backgroundColor: Colors.white,
       elevation: 5,
       child: Lottie.asset('assets/lottie/mic_.json'),
@@ -238,21 +238,13 @@ class _ExperimentViewWithState extends State<ExperimentView> {
           activeIndex: _bottomNavIndex,
           gapLocation: GapLocation.center,
           notchSmoothness: NotchSmoothness.defaultEdge,
-          onTap: !experimentController.stopButton ? (index) =>
+          onTap: !experimentController.stopButton && !experimentController.spinnerState ? (index) =>
           {(
             setState(() => {
               _bottomNavIndex = index,
               experimentController.changeTab(index)
             } )
-          )} : !experimentController.spinnerStop ?  (index) =>
-          {(
-              setState(() => {
-                _bottomNavIndex = index,
-                experimentController.changeTab(index)
-              } )
-          )} : (int){
-            print('nothing');
-          },
+          )} : (int){},
           itemCount: 4,
           //other params
         ),
