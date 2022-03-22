@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:ui';
 import 'package:elementa/app/app_enum.dart';
 import 'package:elementa/app/data/models/note_model.dart';
 import 'package:elementa/app/modules/note/views/components/confirm_delete.dart';
@@ -29,9 +30,14 @@ class NoteController extends GetxController {
   }
 
   void deleteNote() async {
-    await Get.dialog(ConfirmDelete());
-    notesService.deleteNote(note);
-    Get.back();
+    var result = await Get.dialog(ConfirmDelete());
+    if (result == true){
+      notesService.deleteNote(note);
+      Get.back();
+    }
+    else{
+      Get.back();
+    }
   }
 
   Future<bool> playNote() async {
@@ -41,16 +47,13 @@ class NoteController extends GetxController {
         : await getApplicationDocumentsDirectory();
 
     _documentsPath = directory!.path;
-    var filename = note.audioFile
+    print("PLAYING NOTE @ ${note.audioFile}");
+   var filename = note.audioFile
         .substring(note.audioFile.lastIndexOf(Platform.pathSeparator));
     var absolutePath = _documentsPath! + Platform.pathSeparator + filename;
-
-    print("[NOTE CONTROLLER] Playing file @ " + absolutePath);
     if (Platform.isAndroid) {
-      print("Platform: Android, Sending to ExoPlayer..");
       exoPlayerChannel.invokeMethod("playNote", absolutePath);
     } else {
-      print("Platform: iOS, Sending to AVAudioPlayer..");
       exoPlayerChannel.invokeMethod("playNote", absolutePath.substring(1));
       //audioPlayer.play(absolutePath, isLocal: true);
     }
@@ -66,8 +69,13 @@ class NoteController extends GetxController {
     var filename = note.audioFile
         .substring(note.audioFile.lastIndexOf(Platform.pathSeparator));
     var absolutePath = _documentsPath! + Platform.pathSeparator + filename;
-
-    Share.shareFiles([absolutePath], text: note.description);
+    
+    if (Platform.isAndroid){
+      Share.shareFiles([absolutePath], text: note.description);
+    }
+    else{
+      Share.shareFiles([absolutePath], text: note.description, sharePositionOrigin: Rect.fromLTWH(0, 0, 2, 2 / 2));
+    }
   }
 
   void save() {

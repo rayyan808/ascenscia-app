@@ -1,5 +1,9 @@
+import 'package:elementa/app/modules/agreement/bindings/agreement_binding.dart';
+import 'package:elementa/app/modules/agreement/views/agreement_view.dart';
 import 'package:elementa/app/modules/elementalogin/bindings/elementa_login_binding.dart';
 import 'package:elementa/app/modules/elementalogin/views/elementa_login_view.dart';
+import 'package:elementa/app/modules/rspacelogin/bindings/rspacelogin_binding.dart';
+import 'package:elementa/app/modules/rspacelogin/views/rpacelogin_view.dart';
 import 'package:elementa/app/modules/survey/bindings/survey_binding.dart';
 import 'package:elementa/app/modules/survey/views/survey_view.dart';
 import 'package:get/get.dart';
@@ -12,8 +16,8 @@ import 'package:elementa/app/modules/help/bindings/help_binding.dart';
 import 'package:elementa/app/modules/help/views/help_view.dart';
 import 'package:elementa/app/modules/home/bindings/home_binding.dart';
 import 'package:elementa/app/modules/home/views/home_view.dart';
-import 'package:elementa/app/modules/login/bindings/login_binding.dart';
-import 'package:elementa/app/modules/login/views/login_view.dart';
+import 'package:elementa/app/modules/qr/bindings/login_binding.dart';
+import 'package:elementa/app/modules/qr/views/login_view.dart';
 import 'package:elementa/app/modules/note/bindings/note_binding.dart';
 import 'package:elementa/app/modules/note/views/note_view.dart';
 import 'package:elementa/app/modules/splash/bindings/splash_binding.dart';
@@ -25,6 +29,16 @@ class AppPages {
   static const INITIAL = Routes.SPLASH;
 
   static final routes = [
+    GetPage(
+      name: Routes.AGREEMENT,
+      page: () => AgreementView(),
+      binding: AgreementBinding(),
+    ),
+    GetPage(
+      name: Routes.RSPACELOGIN,
+      page: () => RSpaceLoginView(),
+      binding: RSpaceLoginBinding(),
+    ),
     GetPage(
       name: Routes.HOME,
       page: () => HomeView(),
@@ -46,9 +60,9 @@ class AppPages {
       binding: ElementaLoginBinding(),
     ),
     GetPage(
-      name: Routes.LOGIN,
-      page: () => LoginView(),
-      binding: LoginBinding(),
+      name: Routes.QRLOGIN,
+      page: () => QRLoginView(),
+      binding: QRLoginBinding(),
     ),
     GetPage(
       name: Routes.ELN,

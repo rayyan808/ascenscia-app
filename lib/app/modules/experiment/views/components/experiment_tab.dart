@@ -1,5 +1,7 @@
+import 'package:animated_bottom_navigation_bar/animated_bottom_navigation_bar.dart';
 import 'package:elementa/app/app_enum.dart';
 import 'package:elementa/app/data/models/protocol_model.dart';
+import 'package:elementa/app/modules/experiment/views/components/mic_button.dart';
 import 'package:elementa/app/modules/experiment/views/components/protocol_card.dart';
 import 'package:elementa/app/ui_constants.dart';
 import 'package:elementa/app/utilities/hex_color.dart';
@@ -21,6 +23,7 @@ class ExperimentTab extends StatelessWidget {
       required this.overrideWakeword});
   @override
   Widget build(BuildContext context) {
+
     return Column(
       children: [
         Expanded(
@@ -37,9 +40,9 @@ class ExperimentTab extends StatelessWidget {
                     decoration: BoxDecoration(
                         boxShadow: [
                           BoxShadow(
-                              color: HexColor("#efefef"),
+                              color: Colors.grey.withOpacity(0.6),
                               spreadRadius: 1,
-                              blurRadius: 1)
+                              blurRadius: 5)
                         ],
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(10)),
@@ -55,14 +58,18 @@ class ExperimentTab extends StatelessWidget {
                   ),
                 )),
                 SizedBox(
-                  height: 10,
+                  height: 40,
                 ),
-                FloatingActionButton(
-                onPressed: overrideWakeword,
-                tooltip: 'mic',
-                backgroundColor: UiConstants.primaryColor,
-                child: Icon(Icons.mic),
-                ),
+                //MicButton(),
+                // FloatingActionButton(
+                // onPressed: () async{
+                //   if (_micWorking) return;
+                //   //overrideWakeword,
+                // },
+                // tooltip: 'mic',
+                // backgroundColor: UiConstants.primaryColor,
+                // child: _micWorking ? CircularProgressIndicator(color: Colors.white) : Icon(Icons.mic),
+                // ),
               ],
             ),
           ),

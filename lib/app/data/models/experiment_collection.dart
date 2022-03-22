@@ -14,6 +14,14 @@ class ExperimentCollection {
       this.totalRecords: 0,
       required this.data});
 
+  ExperimentCollection.fromExperimentList(List<ExperimentModel> experiments){
+    experiments.forEach((e) => data.add(e));
+  }
+
+  List<ExperimentModel> toExperimentList()  {
+    return data;
+  }
+
   ExperimentCollection.fromJson(Map<String, dynamic> json) {
     recordCount = json['recordCount'] ?? 0;
     currentPage = json['currentPage'] ?? 0;
@@ -22,13 +30,29 @@ class ExperimentCollection {
     if (json['data'] != null) {
       data = [];
       json['data'].forEach((v) {
+
         data.add(new ExperimentModel.fromJson(v));
+
       });
     } else {
       data = [];
     }
+    print("[EXPERIMENT COLLECTION] Experiment Collection length: ${data.length}");
   }
+  ExperimentCollection.fromRSpaceJson(Map<String, dynamic> json){
+     totalRecords = json['totalHits'] ?? 0;
+    if (json['documents'] != null) {
+      data = [];
+      json['documents'].forEach((v) {
 
+        data.add(new ExperimentModel.fromRSpaceJson(v));
+        
+      });
+    } else {
+       print("[Experiment API] RSpace response data was empty.");
+      data = [];
+    }
+  }
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();
     data['recordCount'] = this.recordCount;

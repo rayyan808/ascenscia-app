@@ -4,4 +4,10 @@ class AppConfig {
   static String elementaRootUrl =
       "https://blabla.com/"; //@TODO: Add firebase root url
   //@TODO: Refactor rootURL to elabjournalURL
+  static String researchField = "empty";
+}
+
+class ErrorConfig {
+  static String errorMessage = "";
+  static String requestOptions = "";
 }

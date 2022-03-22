@@ -1,0 +1,46 @@
+import 'package:elementa/app/modules/qr/views/qr_scanner.dart';
+import 'package:elementa/app/routes/app_pages.dart';
+import 'package:elementa/app/ui_constants.dart';
+import 'package:elementa/app/widgets/main_app_bar.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:get/get.dart';
+import 'package:elementa/app/modules/qr/controllers/qr_controller.dart';
+
+class QRLoginView extends GetView<QRLoginController> {
+  @override
+  Widget build(BuildContext context) {
+    return GetBuilder<QRLoginController>(
+        builder: (loginController) => Scaffold(
+              extendBodyBehindAppBar: true,
+              resizeToAvoidBottomInset: false,
+              appBar: MainAppBAar(
+                title: Text(
+                  'Scan QR',
+                  style: Theme.of(context).textTheme.headline1,
+                ),
+                leading: IconButton(
+                  icon: Icon(
+                    Icons.arrow_back,
+                    color: Colors.black,
+                  ), //BACK BUTTON
+                  onPressed: () async {
+                    controller.settingsService.setAPI("empty");
+                    Get.offAndToNamed(Routes.ELN);
+                  },
+                ),
+                actions: [],
+              ),
+              body: Container(
+                padding: EdgeInsets.all(30),
+                width: double.infinity,
+                height: double.infinity,
+                decoration:
+                    BoxDecoration(gradient: UiConstants.mainBackgroundGradient),
+                child: SafeArea(
+                  child: QRScanner(),
+                ),
+              ),
+            ));
+  }
+}

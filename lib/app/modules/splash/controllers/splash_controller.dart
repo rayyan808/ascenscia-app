@@ -2,23 +2,24 @@ import 'package:elementa/app/data/models/settings_model.dart';
 import 'package:elementa/app/routes/app_pages.dart';
 import 'package:elementa/app/services/settings_service.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter_settings_screens/flutter_settings_screens.dart';
 import 'package:get/get.dart';
 
 class SplashController extends GetxController {
   Image? gif;
   @override
   void onInit() async {
+    gif = Image.asset('assets/images/splashpretty.gif');
     //Find the same service instant
     SettingsService settingsService = Get.find();
-    gif = Image.asset('assets/images/splashpretty.gif');
+    settingsService.loadSettings();
+    print('the agreement bool is ${settingsService.agreementSigned()}');
+    await Settings.init();
     //@TODO: Load All ELN Assets here so there isn't lag post-splash
-    await Future.delayed(Duration(seconds: 8));
-    SettingsModel currentSettings = settingsService.loadSettings();
-    if (currentSettings.surveyVirgin) {
-      print("User is a survey virgin. Displaying Survey..");
-      Get.offAllNamed(Routes.SURVEY);
+    await Future.delayed(Duration(seconds: 5));
+    if (!settingsService.agreementSigned()) {
+      Get.offAllNamed(Routes.AGREEMENT);
     } else {
-      print("User is not a survey virgin. Going straight to Elementa log in");
       Get.offAllNamed(Routes.ELEMENTALOGIN);
     }
     super.onInit();

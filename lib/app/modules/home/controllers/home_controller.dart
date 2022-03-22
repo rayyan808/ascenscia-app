@@ -1,46 +1,343 @@
+
+import 'dart:io';
+
+import 'package:elementa/app/app_config.dart';
 import 'package:elementa/app/app_enum.dart';
 import 'package:elementa/app/data/api/expierment_api.dart';
 import 'package:elementa/app/data/models/auth_model.dart';
 import 'package:elementa/app/data/models/experiment_collection.dart';
 import 'package:elementa/app/data/models/experiment_model.dart';
+import 'package:elementa/app/modules/experiment/controllers/experiment_controller.dart';
+import 'package:elementa/app/modules/home/views/components/accessibility_overlay.dart';
 import 'package:elementa/app/routes/app_pages.dart';
+import 'package:elementa/app/services/bluetooth_service.dart';
+import 'package:elementa/app/services/notification_service.dart';
+import 'package:elementa/app/services/platform_service.dart';
 import 'package:elementa/app/services/settings_service.dart';
+import 'package:elementa/app/ui_constants.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_settings_screens/flutter_settings_screens.dart';
 import 'package:get/get.dart';
 
 class HomeController extends GetxController {
+   static const bluetoothChannel = const MethodChannel('elementa.api/bluetooth');
+  NotificationService notificationService = Get.find();
+  bool deviceSupported = true;
+  bool isAdapterReady = false;
+  bool isHeadsetReady = false;
+  bool bluetoothAvailable = false;
+  String appbarTitle = "My experiments";
+  String imgUrl = "";
   SettingsService settingsService = Get.find();
-  var expiermentApi = Get.find<ExpiermentApi>();
-  int selectedIndex = 0;
-  late ExperimentCollection experimentCollection;
+  BluetoothService bluetoothService = Get.find();
+  PlatformService platformService = Get.find();
+  ExpiermentApi expiermentApi = Get.put(ExpiermentApi());
+  ExperimentCollection finalExperimentCollection = ExperimentCollection.fromExperimentList([]);
+  late ExperimentCollection filteredCollection;
+  int selectedIndex = 1;
+  int languageIndex = 2;
   LoadingState loadingState = LoadingState.waiting;
+  bool bluetoothToggleStatus = false;
+  //Future<bool?> bluetoothToggleStatus() => bluetoothService.attemptSwitch();
   AuthModel currrentUser() => settingsService.currentUser;
   String filter = "";
+  String language = "English";
+  bool bluetoothManagerBooted = false;
+/*This function handles the Callback between Native Code and Dart  */
+  Future<dynamic> bluetoothMethodCallHandler(MethodCall methodCall) async {
+    switch (methodCall.method) {
+      case "status":
+        handleStatusChange(methodCall.arguments);
+        break;
+      case "setToggleValue":
+        bluetoothToggleStatus = methodCall.arguments;
+        setBluetoothToggle(bluetoothToggleStatus);
+        update();
+        break;
+      case "bluetoothEnabled":
+        print("BT Hardware set to ${methodCall.arguments}!");
+        bluetoothAvailable = methodCall.arguments;
+        break;
+      default:
+        print("Recieved undefined Method Call at Bluetooth Service.");
+        break;
+    }
+    update();
+  }
+  void handleStatusChange(String value){
+    switch(value) {
+      case "CONNECTED":
+      notificationService.notifyClientSuccess("BT connected!");
+      setBluetoothToggle(true);
+      bluetoothAvailable = true;
+      break;
+      case "DISCONNECTED":
+      notificationService.notifyClientNegative("Bluetooth was switched off.");
+      setBluetoothToggle(false); 
+      break;
+      case "CONNECTING":
+      notificationService.notifyClient("BT Connecting..");
+      bluetoothAvailable = false; //Don't let user interact during connection
+      break;
+      case "ERROR":
+      notificationService.notifyClientError("BT ERROR");
+      setBluetoothToggle(false);
+      bluetoothAvailable = false;
+      break;
+      case "UNSUPPORTED":
+      notificationService.notifyClientError("Your OS does not support BT Recording");
+      bluetoothAvailable = false;
+      setBluetoothToggle(false);
+      break;
+      case "UNDISCOVERED":
+      notificationService.notifyClientNegative("No suitable BT Device found. Re-connect.");
+      break;
+    }
+    update();
+  }
+  /* Sets the Bluetooth Toggle boolean value according to native response
+  Disables the Toggle Switch if the device does not support Bluetooth Recording */
+  Future<bool> attemptSwitch() async {
+    try {
+      final String result = await bluetoothChannel.invokeMethod('activateBluetooth'); 
+      handleStatusChange(result);
+    } on PlatformException catch (e) {
+      print(e.message);
+      return false;
+    }
+    return bluetoothToggleStatus;
+  }
+  /* Requests the Native Platform to redirect the user to the OS Bluetooth Settings*/
+  void redirectToBluetoothSettings() async {
+      try {
+        platformService.redirectToBluetoothSettings();
+      //handleStatusChange(result);
+    } on PlatformException catch (e) {
+      print(e.message);
+      return;
+    }
+  }
   @override
-  void onReady() {
+  void onReady() async {
     super.onReady();
+    Settings.setValue('key-bt-connect', false);
+    bluetoothChannel.setMethodCallHandler(bluetoothMethodCallHandler);
+    AppConfig.researchField = settingsService.getResearchField();
+    getSettings();
+    setImgUrl();
     getExperiments();
+
+    if(Platform.isAndroid && !bluetoothManagerBooted) { bluetoothAvailable = await platformService.startBluetoothManager(); bluetoothManagerBooted = true; }
+  }
+  void getSettings() async{
+    language = settingsService.getLanguage();
+    languageIndex = UiConstants.languageEncodings.keys.firstWhere((element) => UiConstants.languageEncodings[element] == language);
   }
 
+  void setVADSensitivity(int index){
+    switch(index) {
+      case 2:
+        notificationService.notifyClient("VAD set to very strict");
+        platformService.setVADAggressiveness("veryAggressive");
+        break;
+      case 3:
+        notificationService.notifyClient("VAD set to strict");
+        platformService.setVADAggressiveness("aggressive");
+        break;
+      case 4:
+        notificationService.notifyClient("VAD set to sensitive");
+        platformService.setVADAggressiveness("lowBitRate");
+        break;
+      case 5:
+        notificationService.notifyClient("VAD set to very sensitive");
+        platformService.setVADAggressiveness("quality");
+        break;
+    }
+  }
+
+  void setVADCutOff(int index){
+    switch(index) {
+      case 2:
+        notificationService.notifyClient("VAD cut off set to very slow");
+        platformService.setNoteCutoff(11);
+        break;
+      case 3:
+        notificationService.notifyClient("VAD cut off is set to slow");
+        platformService.setNoteCutoff(9);
+        break;
+      case 4:
+        notificationService.notifyClient("VAD cut off is set to medium");
+        platformService.setNoteCutoff(7);
+        break;
+      case 5:
+        notificationService.notifyClient("VAD cut off is set to fast");
+        platformService.setNoteCutoff(5);
+        break;
+      case 6:
+        notificationService.notifyClient("VAD cut off is set to very fast");
+        platformService.setNoteCutoff(3);
+        break;
+    }
+  }
+
+  void setVADReactivation(int index){
+    switch(index) {
+      case 2:
+        notificationService.notifyClient("VAD reactivation set to very slow");
+        platformService.setGapLimit(7);
+        break;
+      case 3:
+        notificationService.notifyClient("VAD reactivation is set to slow");
+        platformService.setGapLimit(5);
+        break;
+      case 4:
+        notificationService.notifyClient("VAD reactivation is set to medium");
+        platformService.setGapLimit(3);
+        break;
+      case 5:
+        notificationService.notifyClient("VAD reactivation is set to fast");
+        platformService.setGapLimit(2);
+        break;
+      case 6:
+        notificationService.notifyClient("VAD reactivation is set to very fast");
+        platformService.setGapLimit(1);
+        break;
+    }
+  }
+
+
+
+
+  void setLanguage(String encoding){
+    settingsService.setLanguage(encoding);
+    settingsService.saveSettings();
+  }
   void setSelectedIndex(int index) {
-    selectedIndex = index;
+    print("[HOME CONTROLLER] Selected index: $index");
+    setAppBarTitle(index);
+    this.selectedIndex = index;
     update();
   }
 
+  void setImgUrl(){
+    var api = settingsService.getAPI();
+    print('The api was $api');
+    switch(api) {
+      case ('Google'):
+        imgUrl = "assets/images/connection_logos/drive.png";
+        break;
+      case ('ElabJournal'):
+        imgUrl = "assets/images/connection_logos/elab.jpg";
+        break;
+      case ('RSpace'):
+        print('it was drive');
+        imgUrl = "assets/images/connection_logos/rspace.png";
+        break;
+    }
+  }
+
+  void setAppBarTitle(int index){
+    switch(index){
+      case 0:
+        appbarTitle = "Settings";
+        break;
+      case 1:
+        appbarTitle = "My experiments";
+        break;
+      case 2:
+        appbarTitle = "Profile";
+        break;
+    }
+  }
+
+  void setSilenceWindow(double val) {
+    print("[Flutter] Silence Slider $val");
+    platformService.setSilenceWindow(val);
+  }
+
+  void setLowPass(double val) {
+    print("[Flutter] Low Pass $val");
+    platformService.setLowPass(val * 0.01);
+  }
+
   void getExperiments() async {
+    loadingState = LoadingState.waiting;
+    //Check for valid internet connection
+    var str = await platformService.isInternetAvailable() ? "YES": "NO";
     try {
-      experimentCollection = await expiermentApi.getAll();
-      if ((experimentCollection.data.length) > 0)
-        loadingState = LoadingState.done;
-      else
-        loadingState = LoadingState.empty;
-    } catch (ex) {
+      Future<ExperimentCollection> experimentCollection = expiermentApi.getAll();
+      filteredCollection = await experimentCollection;
+      experimentCollection
+          .then((collection) => {
+                finalExperimentCollection = collection,
+                if ((collection.data.length) > 0)
+                  {
+                    print(
+                        "[HOME CONTROLLER] Experiment API has formulated experiments. Loading State: done"),
+                    loadingState = LoadingState.done
+                  }
+                else
+                  {
+                    print(
+                        "[HOME CONTROLLER] Experiment API returned no data object. Loading State: empty"),
+                    loadingState = LoadingState.empty,
+                  }
+              });
+    }
+     catch (e) {
+      print("Error during Experiment Collection retrieval. $e");
       loadingState = LoadingState.error;
-    } finally {
+      ErrorConfig.errorMessage = e.toString();
+    } finally{
       update();
     }
   }
 
-  onExperimentTap(ExperimentModel experimentModel) {
-    Get.toNamed(Routes.EXPERIMENT, arguments: experimentModel);
+  void filterExperiments() async {
+    // If the user types in 3 characters, start filtering
+    //if(filter.length > 2){
+      // Go over each experiment and compare the name with the filter. If its a match add it to the list
+      finalExperimentCollection.data.forEach((experimentModel) {
+        //print(value['name']);
+        if(!experimentModel.name.toLowerCase().contains(filter)){
+          experimentModel.visible = false;
+        }
+          else{
+            experimentModel.visible = true;
+        }
+      });
+    update();
+    //}
+  }
+
+  onExperimentTap(ExperimentModel experimentModel) async {
+    bool safeContinue = false;
+    if(Platform.isAndroid){
+      safeContinue = await platformService.checkAccessibilityPermission();
+      !safeContinue ? await Get.dialog(AccesibilityOverlay()) :  Get.delete<ExperimentController>().whenComplete(() => Get.toNamed(Routes.EXPERIMENT, arguments: experimentModel));
+    }
+    else{
+      Get.delete<ExperimentController>().whenComplete(() => Get.toNamed(Routes.EXPERIMENT, arguments: experimentModel));
+    }
+  }
+  setBluetoothToggle(bool val) async {
+    bluetoothToggleStatus = val;
+    await Settings.setValue<bool>('key-bt-connect', val);
+    update();
+  }
+  setBluetoothProfile(String val) async {
+    platformService.setBTProfile(val);
+  }
+  Future<bool> isBluetoothHeadsetConected() {
+    return bluetoothChannel.invokeMethod("isBluetoothHeadsetConnected") as Future<bool>;
+  }
+  logOut() async {
+    print("Logging out..");
+    settingsService.setCredentials("empty", "empty");
+    settingsService.setAPI("empty");
+    settingsService.saveSettings();
+    await FirebaseAuth.instance.signOut();
+    Get.offAndToNamed(Routes.ELEMENTALOGIN);
   }
 }

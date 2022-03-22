@@ -1,8 +1,14 @@
-import 'package:elementa/app/modules/eln/views/components/carousel_card.dart';
+import 'package:carousel_slider/carousel_slider.dart';
+import 'package:elementa/app/app_enum.dart';
+import 'package:elementa/app/modules/eln/controllers/eln_controller.dart';
+import 'package:elementa/app/services/settings_service.dart';
 import 'package:elementa/app/ui_constants.dart';
-import 'package:elementa/app/utilities/hex_color.dart';
+import 'package:elementa/app/widgets/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_swiper_null_safety/flutter_swiper_null_safety.dart';
+import 'package:elementa/app/app_constants.dart';
+import 'package:get/get.dart';
+
+
 class Carousel extends StatefulWidget {
   @override
   State<StatefulWidget> createState() {
@@ -11,52 +17,91 @@ class Carousel extends StatefulWidget {
 }
 
 class _CarouselWithIndicatorState extends State<Carousel> {
-  int _current = 0;
+  ElnController controller = Get.find<ElnController>();
+  SettingsService settingsService = Get.find();
+  int activeIndex = 0;
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [1, 2, 3, 4].map((url) {
-            int index = [1, 2, 3, 4].indexOf(url);
-            return Container(
-              // padding: EdgeInsets.all(10),
-              width: 10.0,
-              height: 10.0,
-              margin: EdgeInsets.symmetric(vertical: 10.0, horizontal: 4.0),
-              decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: _current == index
-                      ? UiConstants.primaryColor
-                      : HexColor("#78849E")),
-            );
-          }).toList(),
-        ),
-        Expanded(
-            child: Container(
-          // padding: EdgeInsets.fromLTRB(40, 0, 40, 0),
+    return Expanded(
+      child: Container(
+        // padding: EdgeInsets.fromLTRB(40, 0, 40, 0),
           width: double.infinity,
-          child: Swiper(
-              duration: 150,
-              itemBuilder: (BuildContext context, int index) {
-                return CarouselCard();
-              },
-              onIndexChanged: (index) {
-                setState(() {
-                  _current = index;
-                });
-              },
-              itemCount: 4,
-              viewportFraction: 0.8,
-              scale: 0.9,
-              itemHeight: double.infinity,
-              itemWidth: double.infinity,
-              // indicatorLayout: PageIndicatorLayout.COLOR,
-              layout: SwiperLayout.TINDER),
-        )),
-      ],
+          child: settingsService.getAPI() == "empty" ? CarouselSlider.builder(
+            options: CarouselOptions(
+                height: 400,
+                enlargeCenterPage: true,
+                enlargeStrategy: CenterPageEnlargeStrategy.height,
+                enableInfiniteScroll: false,
+                onPageChanged: (index, reason) =>
+                {(
+                    setState(() => {
+                    activeIndex = index,
+                    controller.setIndex(index)} )
+                ),
+                }),
+            itemCount: AppConstants.elnTitles.length,
+            itemBuilder: (BuildContext context, int index, int realIndex) {
+              final connectionTitle = AppConstants.elnTitles[index];
+              final connectionDescription = AppConstants.elnDescriptions[index];
+              final connectionImage = AppConstants.elnImages[index];
+              return buildImage(connectionTitle, connectionDescription, connectionImage, index);
+            },
+          ) : CarouselSlider.builder(
+            options: CarouselOptions(
+                height: 400,
+                enlargeCenterPage: true,
+                enlargeStrategy: CenterPageEnlargeStrategy.height,
+                enableInfiniteScroll: false,),
+            itemCount: 1,
+            itemBuilder: (BuildContext context, int index, int realIndex) {
+              final connectionTitle = AppConstants.elnTitles[UiConstants.elnTiles[settingsService.getAPI()]!];
+              final connectionDescription = AppConstants.elnDescriptions[UiConstants.elnTiles[settingsService.getAPI()]!];
+              final connectionImage = AppConstants.elnImages[UiConstants.elnTiles[settingsService.getAPI()]!];
+              return buildImage(connectionTitle, connectionDescription, connectionImage, index);
+            },
+          )
+      ),
     );
   }
 }
+
+Widget buildImage(String connectionTitle, String connectionDescription, String connectionImage, int index) => Container(
+  width: 300,
+  child: Card(
+    child: Padding(
+      padding: const EdgeInsets.all(20.0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Expanded(
+            child: Center(
+              child: Image.asset(
+                connectionImage,
+                fit: BoxFit.contain,
+                height: double.infinity,
+                width: double.infinity,
+              ),
+            ),
+          ),
+          Text(
+              connectionTitle,
+              style: Theme.of(Get.context!).textTheme.headline1
+          ),
+          SizedBox(
+            height: 10,
+          ),
+          Text(
+            connectionDescription,
+            style: TextStyle(
+                color: UiConstants.informationTextColor, fontSize: 14),
+          ),
+          SizedBox(
+            height: 30,
+          )
+        ],
+      ),
+    ),
+  ),
+);

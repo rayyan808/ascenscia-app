@@ -2,48 +2,66 @@
 import 'package:elementa/app/app_enum.dart';
 import 'package:elementa/app/data/models/experiment_collection.dart';
 import 'package:elementa/app/data/models/experiment_model.dart';
+import 'package:elementa/app/modules/home/controllers/home_controller.dart';
 import 'package:elementa/app/modules/home/views/components/experiment_card.dart';
+import 'package:elementa/app/ui_constants.dart';
 import 'package:elementa/app/utilities/hex_color.dart';
 import 'package:elementa/app/widgets/advanced_transition.dart';
 import 'package:elementa/app/widgets/app_state_handler.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 class ExperimentTab extends StatelessWidget {
   final ExperimentCollection experimentCollection;
   final Function(ExperimentModel) onTap;
+  final Function() getExperiments;
   final LoadingState state;
-  const ExperimentTab({required this.experimentCollection, required this.onTap, required this.state});
+  const ExperimentTab({required this.experimentCollection, required this.onTap, required this.state, required this.getExperiments});
 
   @override
   Widget build(BuildContext context) {
+    HomeController controller = Get.find<HomeController>();
     return Container(
-      padding: EdgeInsets.all(20),
+      padding: EdgeInsets.fromLTRB(20, 20, 20, 12),
       child: Column(
         children: [
-          TextFormField(
-            decoration: InputDecoration(
-                hintText: "Search",
-                prefixIcon: Container(
-                  padding: EdgeInsets.only(left: 10),
-                  height: 30,
-                  width: 70,
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.search,
-                        color: HexColor("#454F63"),
-                      ),
-                      SizedBox(
-                        width: 10,
-                      ),
-                      Container(
-                        height: 20,
-                        width: 2,
-                        color: HexColor("#F4F4F6"),
-                      )
-                    ],
-                  ),
-                )),
+          Material(
+            elevation: 1,
+            borderRadius: BorderRadius.circular(10),
+            child:
+            TextFormField(
+              initialValue: "",
+              onChanged: (value) {
+                controller.filter = value;
+                controller.filterExperiments();
+              },
+              decoration: InputDecoration(
+                focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.all(Radius.circular(5.0)),
+                    borderSide: BorderSide(color: UiConstants.primaryColor)),
+                  hintText: "Search",
+                  prefixIcon: Container(
+                    padding: EdgeInsets.only(left: 10),
+                    height: 30,
+                    width: 70,
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.search,
+                          color: HexColor("#454F63"),
+                        ),
+                        SizedBox(
+                          width: 10,
+                        ),
+                        Container(
+                          height: 20,
+                          width: 2,
+                          color: HexColor("#F4F4F6"),
+                        )
+                      ],
+                    ),
+                  )),
+            ),
           ),
           SizedBox(
             height: 20,
@@ -52,18 +70,26 @@ class ExperimentTab extends StatelessWidget {
               child: AppStateHandler(
                   state: state,
                   onRetry: () {  },
-                  child: ListView.builder(
+                  child: RefreshIndicator(
+                    onRefresh: _pullRefresh,
+                    child: ListView.builder(
                       itemCount: experimentCollection.data.length,
                       itemBuilder: (context, index) {
                         return AdvancedTransition(
-                            child: ExperimentCard(
+                            child: (experimentCollection.data[index].visible) ? ExperimentCard(
                                 onTap: onTap,
-                                experiment: experimentCollection.data[index]));
+                                experiment: experimentCollection.data[index]) : SizedBox( height: 0)
+                        );
                         }
                         ),
-              ))
+              )))
         ],
       ),
     );
+  }
+
+  Future<void> _pullRefresh() async {
+    await Future.delayed(Duration(seconds: 1));
+    getExperiments();
   }
 }

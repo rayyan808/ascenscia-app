@@ -47,7 +47,7 @@ class ConfirmDelete extends StatelessWidget {
                           primary: UiConstants.secondaryColor,
                         ),
                         onPressed: () {
-                          Get.back();
+                          Get.back(result: false);
                         },
                         child: Text(
                           "Cancel".toUpperCase(),
@@ -63,7 +63,7 @@ class ConfirmDelete extends StatelessWidget {
                           primary: UiConstants.redAccent,
                         ),
                         onPressed: () {
-                          Get.back();
+                          Get.back(result: true);
                         },
                         child: Text(
                           "Delete".toUpperCase(),

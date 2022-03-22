@@ -1,12 +1,25 @@
 import 'package:elementa/app/modules/elementalogin/controllers/elementa_login_controller.dart';
+import 'package:elementa/app/services/settings_service.dart';
 import 'package:elementa/app/ui_constants.dart';
 import 'package:elementa/app/utilities/hex_color.dart';
-import 'package:elementa/app/widgets/cached_network_image.dart';
 import 'package:elementa/app/widgets/main_app_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-class ElementaLoginView extends GetView<ElementaLoginController> {
+class ElementaLoginView extends StatefulWidget {
+
+  @override
+  State<StatefulWidget> createState() {
+    return _ElementaLoginViewWithState();
+  }
+}
+
+class _ElementaLoginViewWithState extends State<ElementaLoginView> {
+  final ElementaLoginController controller = Get.find<ElementaLoginController>();
+  SettingsService settingsService = Get.find();
+  bool _valueCheck = false;
+  bool _loadingState = false;
+
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
@@ -14,14 +27,6 @@ class ElementaLoginView extends GetView<ElementaLoginController> {
       child: Scaffold(
           extendBodyBehindAppBar: true,
           resizeToAvoidBottomInset: false,
-          appBar: MainAppBAar(
-            title: Text(
-              'Login',
-              style: Theme.of(context).textTheme.headline1,
-            ),
-            leading: Text("leading?"),
-            actions: [],
-          ),
           body: Container(
             padding: EdgeInsets.all(20),
             width: double.infinity,
@@ -31,6 +36,13 @@ class ElementaLoginView extends GetView<ElementaLoginController> {
             child: SafeArea(
               child: Column(
                 children: [
+                  SizedBox(
+                    height: 20,
+                  ),
+                  Text(
+                    'Log in',
+                    style: Theme.of(context).textTheme.headline1,
+                  ),
                   Expanded(
                       child: Column(
                     crossAxisAlignment: CrossAxisAlignment.center,
@@ -57,9 +69,9 @@ class ElementaLoginView extends GetView<ElementaLoginController> {
                         height: 20,
                       ),
                       TextFormField(
-                        initialValue: controller.username,
+                        initialValue: settingsService.getElementaUsername(),
                           textInputAction: TextInputAction.next,
-                        decoration: InputDecoration(hintText: "Name"),
+                        decoration: InputDecoration(hintText: "Username"),
                         onChanged: (value) {
                           controller.username = value;
                         },
@@ -68,7 +80,7 @@ class ElementaLoginView extends GetView<ElementaLoginController> {
                         height: 20,
                       ),
                       TextFormField(
-                        initialValue: controller.password,
+                        initialValue: settingsService.getElementaPassword(),
                         textInputAction: TextInputAction.done,
                         obscureText: true,
                         decoration: InputDecoration(hintText: "Password"),
@@ -76,20 +88,48 @@ class ElementaLoginView extends GetView<ElementaLoginController> {
                           controller.password = value;
                         },
                       ),
+                      CheckboxListTile(
+                        title: const Text(
+                            'Remember credentials',
+                        textScaleFactor: 0.9,
+                        textAlign: TextAlign.right),
+                        value: _valueCheck,
+                        onChanged: (bool? value) {
+                          controller.flip();
+                          setState(() {
+                            _valueCheck = value!;
+                          });
+                        },
+                      ),
                     ],
                   )),
                   SizedBox(
-                    width: double.infinity,
+                    height: 45,
+                    width: MediaQuery.of(context).size.width * 0.7,
                     child: ElevatedButton(
-                      onPressed: () {
-                        controller.login();
+                      style: ElevatedButton.styleFrom(shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12))),
+                      onPressed: () async {
+                        if (_loadingState) return;
+                        setState(() {
+                            _loadingState = true;
+                        });
+                        await controller.login();
+                        if(controller.spinnerStop = true) {
+                          setState(() {
+                            _loadingState = false;
+                          });
+                        }
                       },
-                      child: Text(
+                      child: _loadingState ? CircularProgressIndicator(color: Colors.white) : Text(
                         "Login".toUpperCase(),
                         style: Theme.of(Get.context!).textTheme.button,
                       ),
                     ),
-                  )
+                  ),
+                  SizedBox(
+                    height: 20,
+                  ),
                 ],
               ),
             ),

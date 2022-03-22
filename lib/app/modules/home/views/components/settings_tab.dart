@@ -1,76 +1,296 @@
-import 'package:elementa/app/data/models/auth_model.dart';
-import 'package:elementa/app/data/models/settings_model.dart';
-import 'package:elementa/app/modules/eln/views/eln_view.dart';
+import 'dart:io';
+
+import 'package:elementa/app/modules/home/controllers/home_controller.dart';
+import 'package:elementa/app/services/notification_service.dart';
+import 'package:elementa/app/services/settings_service.dart';
 import 'package:elementa/app/ui_constants.dart';
+import 'package:elementa/app/utilities/hex_color.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:elementa/app/routes/app_pages.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+import 'dart:io' as io;
+import 'package:flutter_settings_screens/flutter_settings_screens.dart';
 
-class SettingsTab extends StatelessWidget {
-  final AuthModel user;
-  final SettingsModel currentSettings;
-  const SettingsTab({required this.user, required this.currentSettings});
+class SettingsTab extends StatefulWidget {
+  // final AuthModel user;
+  // final SettingsModel currentSettings;
+  // const SettingsTab({required this.user, required this.currentSettings});
+
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.all(20),
-      child: Column(
-        children: [
-          Expanded(
-              child: Container(
-            child: Column(
-              children: [
-                SizedBox(
-                  height: 50,
-                ),
-                ClipRRect(
-                    borderRadius: BorderRadius.circular(20),
-                    child: Image.asset(
-                      "assets/images/ElementaAvatar.png",
-                      width: 130,
-                      height: 130,
-                      fit: BoxFit.cover,
-                    )),
-                SizedBox(
-                  height: 30,
-                ),
-                Text(
-                  "${user.user.firstName} ${user.user.lastName}",
-                  style: Theme.of(context).textTheme.headline1,
-                ),
-                SizedBox(
-                  height: 10,
-                ),
-                Text(
-                  "Elabjournal",
-                  style: Theme.of(context).textTheme.bodyText1,
-                ),
-              ],
-            ),
-          )),
-          SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  primary: UiConstants.redAccent,
-                ),
-                onPressed: () async => {
-                  currentSettings.accessToken = "empty",
-                  currentSettings.rootURL = "empty",
-                  await FirebaseAuth.instance.signOut(),
-                  Get.offAndToNamed(Routes.ELEMENTALOGIN)
-                },
-                child: Text(
-                  "Log out".toUpperCase(),
-                  style: Theme.of(context).textTheme.button,
-                ),
-              )),
-          SizedBox(
-            height: 20,
-          )
-        ],
-      ),
-    );
+  State<StatefulWidget> createState() {
+    return _SettingsTabWithState();
   }
 }
+
+class _SettingsTabWithState extends State<SettingsTab> {
+  SettingsService settingsService = Get.find();
+  NotificationService notificationService = Get.find();
+  HomeController controller = Get.find();
+
+
+  var _isSelected = false;
+  var _isDisabled = false;
+  var _nightMode = false;
+  var _lowPassSlider = 5.0;
+  var _silenceWindowSlider = 1.0;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: UiConstants.backgroundColor,
+      body: SafeArea(
+        child: ListView(
+          padding: EdgeInsets.fromLTRB(20, 0, 20, 0),
+          children: [
+            SettingsGroup(
+                title: '',
+                children: <Widget>[
+                  Container(
+                    padding: EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      boxShadow: [
+                        BoxShadow(
+                                color: HexColor("#EFEFEf"),
+                                blurRadius: 0.5,
+                                spreadRadius: 0.5,
+                                offset: Offset(1, 1)
+                        )
+                      ],
+                      borderRadius: BorderRadius.circular(20),
+                      color: HexColor("#FAFAFA"),
+                    ),
+                    child: Column(
+                      children: [
+                        buildLanguage(),
+                        Platform.isAndroid ? buildBTConnect() : Container(),
+                        buildAudioData(),
+                        buildLockButton(),
+                        buildVoice(),
+                        buildBTAdvanced(),
+                        SizedBox(
+                          height: 20,
+                        ),
+                        buildLogout(),
+                      ],
+                    )
+                  )
+              ],
+            ),
+          ],
+        ),
+      )
+    );
+
+
+
+  Widget buildBTAdvanced() =>  SimpleSettingsTile(
+      title: 'Bluetooth advanced',
+      subtitle: 'Mode, profile',
+      leading:  Icon(Icons.bluetooth, color: Colors.grey,),
+      child: SettingsScreen(
+        title: 'Bluetooth Advanced',
+        children: <Widget> [
+          buildBluetoothAudio(),
+          buildBTProfile(),
+        ],
+      ));
+
+  Widget buildVoice() =>  SimpleSettingsTile(
+      title: 'Voice',
+      subtitle: 'Sensitivity, Cut off, Gap',
+      leading:  Icon(Icons.keyboard_voice, color: Colors.grey,),
+      child: SettingsScreen(
+        title: 'Voice settings',
+        children: <Widget> [
+          buildVADSensitivity(),
+          buildVADCuttoff(),
+          buildVADReactivation()
+        ],
+      ));
+
+  Widget buildLogout() =>  SimpleSettingsTile(
+    title: 'Logout',
+  subtitle: '',
+  leading:  Icon(Icons.logout, color: Colors.grey,),
+  onTap: () => {
+      controller.logOut(),
+  });
+
+  Widget buildBTConnect() =>  SimpleSettingsTile(
+      title: 'Bluetooth',
+      subtitle:  controller.bluetoothAvailable ? 'Available' : 'Not available', //@TODO Variable for paired add connected to the list of possbilities
+      leading:  Icon(Icons.bluetooth, color: Colors.grey,),
+      onTap: () => {
+        // GO TO SETTINGS,
+      controller.redirectToBluetoothSettings(),
+      });
+
+
+  Widget buildBluetoothConnect() => controller.bluetoothToggleStatus == false ? SwitchSettingsTile(
+    title: 'BT Headset connect',
+    subtitle: controller.bluetoothAvailable ? 'Use BT Microphone' : 'BT turned off',
+    leading:  Icon(Icons.bluetooth, color: Colors.grey,),
+    enabled: controller.bluetoothAvailable,
+    defaultValue: false,
+    enabledLabel: 'Enabled',
+    disabledLabel: 'Disabled',
+    settingKey: 'key-bt-connect',
+    onChange: (value) async {
+        controller.redirectToBluetoothSettings();
+        setState(() {
+          Settings.setValue('key-bt-connect', value);
+      });
+    },) :
+  SwitchSettingsTile(
+    title: 'BT Headset connect',
+    subtitle: controller.bluetoothAvailable ? 'Use BT Microphone' : 'BT turned off',
+    leading:  Icon(Icons.bluetooth, color: Colors.grey,),
+    enabled: controller.bluetoothAvailable,
+    defaultValue: true,
+    enabledLabel: 'Enabled',
+    disabledLabel: 'Disabled',
+    settingKey: 'key-bt-connect',
+    onChange: (value) async {
+      //value = await controller.attemptSwitch();
+      controller.redirectToBluetoothSettings();
+      setState(() {
+        Settings.setValue('key-bt-connect', value);
+      });
+    },);
+
+
+  Widget buildAudioData() => SwitchSettingsTile(
+    title: 'Audio data',
+    subtitle: 'Send anonymous audio data to help improving our service',
+    leading:  Icon(Icons.construction, color: Colors.grey,),
+    enabled: true,
+    defaultValue: true,
+    enabledLabel: 'Enabled',
+    disabledLabel: 'Disabled',
+    settingKey: 'key-audio-data',
+    onChange: (value) async {
+      setState(() {
+        Settings.setValue('key-audio-data', value);
+        settingsService.setDataPrivacy(!value);
+      });
+    });
+
+  Widget buildLockButton() => SwitchSettingsTile(
+      title: 'Show lock screen button',
+      subtitle: 'Alternative to user locking their screen',
+      leading:  Icon(Icons.lock, color: Colors.grey,),
+      enabled: true,
+      defaultValue: settingsService.getLockscreenOverlay(),
+      settingKey: 'key-lock-button',
+      onChange: (value) async {
+        setState(() {
+          Settings.setValue('key-lock-button', value);
+          settingsService.setLockscreenOverlay(value);
+          debugPrint('lock is : $value');
+        });
+      });
+
+  
+
+  Widget buildVADSensitivity() => DropDownSettingsTile<int>(
+    title: 'Sensitivty',
+    subtitle: 'How strict the engine is in detecting speech',
+    settingKey: 'key-vad',
+    values: <int, String>{
+      2: 'Very strict',
+      3: 'Strict',
+      4: 'Sensitive',
+      5: 'Very sensitive',
+          },
+      selected: 2,
+       onChange: (value) {
+          controller.setVADSensitivity(value);
+          debugPrint('VAD Sensitivity : $value');
+          },
+        );
+
+  Widget buildLanguage() => DropDownSettingsTile<int>(
+    title: 'Language',
+    subtitle: 'For note taking',
+    settingKey: 'key-language',
+    values: <int, String>{
+      2: 'English',
+      3: 'French',
+      4: 'German',
+      5: 'Japanese',
+    },
+    selected: controller.languageIndex,
+    onChange: (value) {
+      controller.setLanguage(UiConstants.languageEncodings[value]!);
+      debugPrint('Language : $value');
+    },
+  );
+
+  Widget buildVADCuttoff() => DropDownSettingsTile<int>(
+    title: 'Cut off',
+    subtitle: 'Time it takes when finished speaking',
+    settingKey: 'key-cutt-off',
+    values: <int, String>{
+      2: 'Very slow',
+      3: 'Slow',
+      4: 'Medium',
+      5: 'Fast',
+      6: 'Very fast'
+    },
+    selected: 4,
+    onChange: (value) {
+      controller.setVADCutOff(value);
+      debugPrint('Cut off set to : $value');
+    },
+  );
+
+  Widget buildVADReactivation() => DropDownSettingsTile<int>(
+    title: 'Reactivation',
+    subtitle: 'Time it takes to reset silence count',
+    settingKey: 'key-vad-reactivation',
+    values: <int, String>{
+      2: 'Very slow',
+      3: 'Slow',
+      4: 'Medium',
+      5: 'Fast',
+      6: 'Very fast'
+    },
+    selected: 4,
+    onChange: (value) {
+      controller.setVADReactivation(value);
+      debugPrint('VAD reactivation set to : $value');
+    },
+  );
+
+
+
+  Widget buildBluetoothAudio() => DropDownSettingsTile<int>(
+    title: 'BT Mode',
+    settingKey: 'key-bt-mode',
+    values: UiConstants.bluetoothProfiles,
+    selected: 2,
+    onChange: (value) {
+      debugPrint('BT Mode set to : $value');
+      controller.setBluetoothProfile(UiConstants.bluetoothProfiles[value]!);
+    },
+  );
+
+  Widget buildBTProfile() => DropDownSettingsTile<int>(
+    title: 'BT Profile',
+    subtitle: 'Advanced',
+    settingKey: 'key-bt-profile',
+    values: <int, String>{
+      2: 'Headset',
+      3: 'Hearing Aid',
+      4: 'AD2P',
+      5: 'GATT',
+      6: 'HID Device',
+      7: 'SAP',
+      8: 'GATT Server'
+    },
+    selected: 2,
+    onChange: (value) {
+      debugPrint('The BT profile set to : $value');
+    },
+  );
+
+
+  }

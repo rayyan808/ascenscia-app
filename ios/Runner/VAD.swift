@@ -6,10 +6,11 @@
 //
 
 import Foundation
-import VoiceActivityDetector
 import AudioToolbox
-/*
+
+
 public class VAD {
+
     let voiceActivityDetectDuration = 30 // ms
     let voiceActivityDetector = VoiceActivityDetector(agressiveness: .quality)!
     var isMicrophoneActive = false
@@ -78,6 +79,7 @@ public class VAD {
   }
     
 }
+/*
     /*=============== MICROPHONE TRIGGERS ==================*/
     func activateMicrophone() {
        guard let audioQueue = audioQueue else { return }
@@ -112,7 +114,8 @@ public class VAD {
        }
 
        dequeueBuffers()
-     }*/
+     }
+     */
 /*=================== BUFFER TRIGGERS =====================*/
     /*
     func enqueueBuffers() {
@@ -158,4 +161,5 @@ extension VoiceActivityDetector.DetectionAggressiveness {
     }
   }
 }
-    */
+    
+*/

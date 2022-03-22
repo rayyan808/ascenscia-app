@@ -15,5 +15,23 @@ class AppConstants {
     "are you sure you said the right command",
   ];
 
+  static List<String> elnImages = [
+    "assets/images/connection_logos/elab.jpg",
+    "assets/images/connection_logos/rspace.png",
+    "assets/images/connection_logos/drive.png",
+  ];
+
+  static List<String> elnTitles = [
+    "Elabjournal",
+    "RSpace",
+    "Drive",
+  ];
+
+  static List<String> elnDescriptions = [
+    "by Bio-ITech",
+    "by Research Space",
+    "by Google",
+  ];
+
   static String expirementStorage = "expirementStorage";
 }
