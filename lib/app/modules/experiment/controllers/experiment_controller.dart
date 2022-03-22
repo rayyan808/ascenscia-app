@@ -65,7 +65,7 @@ class ExperimentController extends GetxController {
   SelectingState selectingState = SelectingState.single;
   bool wasStepNote = false;
   bool didModifyExperiment = false;
-  bool spinnerStop = false;
+  bool spinnerState = false;
   bool notesAreTranscribed = true;
   bool stopButton = false;
   int untranscribedNotesCount = 0;
@@ -208,7 +208,7 @@ class ExperimentController extends GetxController {
         break;
       case "toggleSpinner":
         var toggleVal = methodCall.arguments as bool;
-        spinnerStop = toggleVal;
+        spinnerState = toggleVal;
         update();
         break;
       case "toggleStopButton":
@@ -464,7 +464,7 @@ class ExperimentController extends GetxController {
   }
 
   void onMicTap() {
-    spinnerStop = true;
+    spinnerState = true;
     update();
     activityChannel.invokeMethod("overrideWakeword", null);
   }

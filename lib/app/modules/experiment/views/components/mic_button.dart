@@ -24,7 +24,7 @@ class _MicButtonWithState extends State<MicButton> {
         children: [
           controller.stopButton ? Text('Making note..', style: TextStyle(fontStyle: FontStyle.italic,
               color: Colors.black.withOpacity(0.5))) :
-          controller.spinnerStop ? Text('Assistant on..', style: TextStyle(fontStyle: FontStyle.italic,
+          controller.spinnerState ? Text('Assistant on..', style: TextStyle(fontStyle: FontStyle.italic,
               color: Colors.black.withOpacity(0.5))) :
           Text('Wake me up', style: TextStyle(fontStyle: FontStyle.italic,
               color: Colors.black.withOpacity(0.5))),
@@ -34,7 +34,7 @@ class _MicButtonWithState extends State<MicButton> {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children :[
-              controller.spinnerStop ?
+              controller.spinnerState ?
               Container(
               height: 56,
               width: 56,
