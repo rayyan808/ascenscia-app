@@ -460,7 +460,7 @@
 					"$(inherited)",
 					"$(PROJECT_DIR)/Flutter",
 				);
-				MARKETING_VERSION = 6;
+				MARKETING_VERSION = 7;
 				NEW_SETTING = "";
 				PRODUCT_BUNDLE_IDENTIFIER = com.elementalabs.elementa;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -605,7 +605,7 @@
 					"$(inherited)",
 					"$(PROJECT_DIR)/Flutter",
 				);
-				MARKETING_VERSION = 6;
+				MARKETING_VERSION = 7;
 				NEW_SETTING = "";
 				PRODUCT_BUNDLE_IDENTIFIER = com.elementalabs.elementa;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -642,7 +642,7 @@
 					"$(inherited)",
 					"$(PROJECT_DIR)/Flutter",
 				);
-				MARKETING_VERSION = 6;
+				MARKETING_VERSION = 7;
 				NEW_SETTING = "";
 				PRODUCT_BUNDLE_IDENTIFIER = com.elementalabs.elementa;
 				PRODUCT_NAME = "$(TARGET_NAME)";
