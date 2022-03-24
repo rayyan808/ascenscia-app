@@ -1,4 +1,5 @@
 import 'package:elementa/app/app_config.dart';
+
 //@TODO: Abstract constants to allow switching between APIs
 class AppApiUrl {
   static final String login = AppConfig.rootUrl + "auth/user";
@@ -8,9 +9,25 @@ class AppApiUrl {
   static final String sections = AppConfig.rootUrl + "experiments/%s/sections";
   static final String sectionContent =
       AppConfig.rootUrl + "experiments/sections/%s/content";
+  static final String samples = AppConfig.rootUrl + "experiments/sections/%s/samples";
+  static final String samplesFromBarcodes = AppConfig.rootUrl + "samples/forBarcodes?barcodes=%s&\$expand=location";
 }
-/* //@TODO: Fill out RSpace
-class RSpaceApiURL {
-  static final string
+class GoogleApi {
+  static final String rootUrl = "https://www.googleapis.com/auth/drive/";
+  static final String experiments = rootUrl + "experiments";
+  static final String protocols = AppConfig.rootUrl + "protocols";
+  static final String notes = AppConfig.rootUrl + "notes";
+  static final String sections = AppConfig.rootUrl + "experiments/%s/sections";
+  static final String sectionContent =
+      AppConfig.rootUrl + "experiments/sections/%s/content";
 }
-*/
+class ElemetaApiUrl {
+  static final String login = AppConfig.elementaRootUrl + "auth/user";
+  static final String audioSocket = AppConfig.elementaRootUrl + "audio/";
+}
+
+class RSpaceApi{
+  static final String experiments = AppConfig.rootUrl + "documents"; //@TODO: All RSpace users should add 'elementa' in their 'tags' of each desired document. 
+  static final String protocols = AppConfig.rootUrl + "documents/%s";
+  static final String status = AppConfig.rootUrl + "status";
+}

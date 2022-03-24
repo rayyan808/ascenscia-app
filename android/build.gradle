@@ -10,7 +10,8 @@ buildscript {
         classpath 'com.android.tools.build:gradle:4.2.2'
         classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
         classpath "org.jetbrains.kotlin:kotlin-android-extensions:$kotlin_version"
-        classpath 'com.google.gms:google-services:4.2.0'
+        classpath 'com.google.gms:google-services:4.3.3'
+        classpath 'com.google.firebase:firebase-crashlytics-gradle:2.8.0'
         classpath 'com.android.support:recyclerview-v7:23.1.1'
     }
 }
@@ -20,6 +21,7 @@ allprojects {
         google()
         jcenter()
         maven { url 'https://csspeechstorage.blob.core.windows.net/maven/' }
+        maven { url 'https://jitpack.io' }
     }
 }
 

@@ -1,6 +1,9 @@
+import 'package:animated_bottom_navigation_bar/animated_bottom_navigation_bar.dart';
 import 'package:elementa/app/app_enum.dart';
 import 'package:elementa/app/data/models/protocol_model.dart';
+import 'package:elementa/app/modules/experiment/views/components/mic_button.dart';
 import 'package:elementa/app/modules/experiment/views/components/protocol_card.dart';
+import 'package:elementa/app/ui_constants.dart';
 import 'package:elementa/app/utilities/hex_color.dart';
 import 'package:elementa/app/widgets/advanced_transition.dart';
 import 'package:elementa/app/widgets/app_state_handler.dart';
@@ -11,13 +14,16 @@ class ExperimentTab extends StatelessWidget {
   final int selectedProtocol;
   final LoadingState loadingstate;
   final Function() getProtocols;
+  final Function() overrideWakeword;
   ExperimentTab(
       {required this.protocols,
       required this.selectedProtocol,
       required this.loadingstate,
-      required this.getProtocols});
+      required this.getProtocols,
+      required this.overrideWakeword});
   @override
   Widget build(BuildContext context) {
+
     return Column(
       children: [
         Expanded(
@@ -34,9 +40,9 @@ class ExperimentTab extends StatelessWidget {
                     decoration: BoxDecoration(
                         boxShadow: [
                           BoxShadow(
-                              color: HexColor("#efefef"),
+                              color: Colors.grey.withOpacity(0.6),
                               spreadRadius: 1,
-                              blurRadius: 1)
+                              blurRadius: 5)
                         ],
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(10)),
@@ -50,24 +56,25 @@ class ExperimentTab extends StatelessWidget {
                                   index: index));
                         }),
                   ),
-                ))
+                )),
+                SizedBox(
+                  height: 40,
+                ),
+                //MicButton(),
+                // FloatingActionButton(
+                // onPressed: () async{
+                //   if (_micWorking) return;
+                //   //overrideWakeword,
+                // },
+                // tooltip: 'mic',
+                // backgroundColor: UiConstants.primaryColor,
+                // child: _micWorking ? CircularProgressIndicator(color: Colors.white) : Icon(Icons.mic),
+                // ),
               ],
             ),
           ),
+
         ),
-        // SizedBox(height: 10),
-        // RawMaterialButton(
-        //   onPressed: () {},
-        //   elevation: 2.0,
-        //   fillColor: UiConstants.primaryColor,
-        //   child: Icon(
-        //     Icons.mic,
-        //     size: 35.0,
-        //     color: Colors.white,
-        //   ),
-        //   padding: EdgeInsets.all(15.0),
-        //   shape: CircleBorder(),
-        // )
       ],
     );
   }

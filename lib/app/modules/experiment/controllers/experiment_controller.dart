@@ -1,7 +1,20 @@
 import 'dart:async';
 import 'dart:convert' as JSON;
-import 'dart:io';
+import 'dart:convert';
+import 'dart:io' as io;
 import 'dart:math';
+import 'package:elementa/app/app_config.dart';
+import 'package:elementa/app/data/api/samples_api.dart';
+import 'package:elementa/app/data/models/protocol_model.dart';
+import 'package:elementa/app/data/models/sample_model.dart';
+import 'package:elementa/app/data/models/state_model.dart';
+import 'package:elementa/app/modules/experiment/views/experiment_view.dart';
+import 'package:elementa/app/modules/home/controllers/home_controller.dart';
+import 'package:elementa/app/services/platform_service.dart';
+import 'package:elementa/app/services/settings_service.dart';
+import 'package:elementa/app/services/user_stats_service.dart';
+import 'package:elementa/app/user_stats.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/services.dart';
 import 'package:elementa/app/app_constants.dart';
 import 'package:elementa/app/app_enum.dart';
@@ -12,51 +25,81 @@ import 'package:elementa/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:elementa/app/data/models/note_model.dart';
-import 'package:elementa/app/data/models/protocol_model.dart';
 import 'package:elementa/app/modules/experiment/views/components/confirm_eln.dart';
 import 'package:elementa/app/modules/experiment/views/components/confirm_go_back.dart';
 import 'package:elementa/app/routes/app_pages.dart';
 import 'package:get/get.dart';
-import 'package:sentry_flutter/sentry_flutter.dart';
+import 'package:elementa/app/services/network_service.dart';
+import 'package:googleapis/keep/v1.dart';
+import 'package:googleapis/versionhistory/v1.dart';
+import 'package:path_provider/path_provider.dart';
 
 class ExperimentController extends GetxController {
+  UserStatsService userStatsService = Get.find<UserStatsService>();
+  PlatformService platformService = Get.find<PlatformService>();
   NotesService notesService = Get.find<NotesService>();
-  ProtocolApi protocolApi = Get.find<ProtocolApi>();
+  NetworkService networkService = Get.find<NetworkService>();
+  SettingsService settingsService = Get.find<SettingsService>();
+  HomeController homeController = Get.find<HomeController>();
+  ProtocolApi protocolApi = Get.put(ProtocolApi());
+  SamplesApi samplesApi = Get.put(SamplesApi());
   int selectedIndex = 0;
   int selectedStep = -1;
+  int transcribeCount = 1;
+  int untranscribedNotesBadge = 0;
   double confidence = 0;
   bool available = false;
   late StreamSubscription<NoteModel> notesServiceStream;
-  bool spokestackState = false;
   late String targetAudioFilePath;
   List<NoteModel> get notes => notesService.notes;
+  List<ProtocolModel> protocols = [];
+  List<SampleModel> samples = [];
   late NoteModel currentNote = new NoteModel(
       audioFile: "initial", description: "initial", confidence: 0);
-  List<ProtocolModel> protocols = [];
+  late StateModel androidState = new StateModel(
+      selectedStep: -1, didModifyExperiment: false, protocols: [], samples: []);
   late ExperimentModel experimentModel;
   LoadingState loadingState = LoadingState.waiting;
   LoadingState sendToElnState = LoadingState.done;
+  LoadingState transcriptionState = LoadingState.waiting;
+  SelectingState selectingState = SelectingState.single;
   bool wasStepNote = false;
+  bool didModifyExperiment = false;
+  bool spinnerState = false;
+  bool notesAreTranscribed = true;
+  bool stopButton = false;
+  int untranscribedNotesCount = 0;
   var noteAudio;
   static const activityChannel = const MethodChannel('elementa.api/spokestack');
   static const bufferChannel = const BasicMessageChannel(
       'elementa.api/audioBuffer', const BinaryCodec());
   @override
   void onReady() async {
-    experimentModel = Get.arguments as ExperimentModel;
-    getProtocols();
-    activityChannel.setMethodCallHandler(activityMethodCallHandler);
-    await initVoiceAssistant();
     notesService.reset();
+    activityChannel.setMethodCallHandler(activityMethodCallHandler);
+    if (io.Platform.isAndroid) {
+      platformService.startService();
+      androidState = StateModel(
+          selectedStep: -1,
+          didModifyExperiment: false,
+          protocols: [],
+          samples: []);
+    }
+    experimentModel = Get.arguments as ExperimentModel;
+    // Set the language through the activity channel to both iOS as android
+    String lan = settingsService.getLanguage();
+    print(lan);
+    activityChannel.invokeMethod("setLanguage", lan);
+    await getSamples();
+    loadExperiment();
+    getProtocols();
     notesServiceStream = notesService.controller.stream.listen((event) {
       update();
     });
-    loadExperiment();
   }
 
   @override
   void onClose() {
-    spokestackState = false;
     notesServiceStream.cancel();
     super.onClose();
   }
@@ -77,24 +120,102 @@ class ExperimentController extends GetxController {
         snackPosition: SnackPosition.BOTTOM);
   }
 
+  getSamples() async {
+    samples = await samplesApi.getAll(experimentModel);
+    if (samples.length > 0) {
+      androidState.samples = samples;
+      print("Samples loaded!");
+    }
+  }
+
   void getProtocols() async {
-    try {
-      protocols = await protocolApi.getAll(experimentModel.experimentID);
-      if (protocols.length > 0)
-        loadingState = LoadingState.done;
-      else
-        loadingState = LoadingState.empty;
-    } catch (ex) {
-      loadingState = LoadingState.error;
-    } finally {
+    loadingState = LoadingState.waiting;
+    update();
+    print("Grabbing Protocols for ${experimentModel.name}");
+    protocolApi
+        .getAll(experimentModel)
+        .then(
+            (value) => {
+                  if (value.length > 0)
+                    {
+                      loadingState = LoadingState.done,
+                      protocols = value,
+                      // LANGUAGE SETTINGS
+                      initVoiceAssistant(value)
+                    }
+                  else
+                    {loadingState = LoadingState.empty}
+                },
+            onError: (error) => {
+                  loadingState = error is io.SocketException
+                      ? LoadingState.noInternet
+                      : LoadingState.error,
+                  ErrorConfig.errorMessage = error.toString()
+                })
+        .whenComplete(() => update());
+  }
+
+  void saveableQueryExecuted(bool value) {
+    this.didModifyExperiment = true;
+  }
+
+  void resetBackend() async {
+    androidState.selectedStep = selectedStep;
+    androidState.pendingNotes = [];
+    androidState.didModifyExperiment = didModifyExperiment;
+    await activityChannel.invokeMethod(
+        "loadState", jsonEncode(androidState.toJson()));
+  }
+
+  /* State Management Front-End Updater ANDROID ONLY
+  Recieves the current state model from the back-end and updates the UI state accordingly. */
+  void updateState(state) {
+    var decode = jsonDecode(state);
+    didModifyExperiment = decode['didModifyExperiment'];
+    selectedStep = decode['selectedStep'];
+
+    // Also update the state for saving
+    androidState.selectedStep = selectedStep;
+    update();
+    List<dynamic> pendingNotes = decode['pendingNotes'];
+    var len = pendingNotes.length;
+    print("New untranscribed count: $len PENDINGNOTES: $pendingNotes");
+    untranscribedNotesBadge += pendingNotes.length;
+    for (var i = 0; i < len; i++) {
+      var x = decode['pendingNotes'][i];
+      NoteModel newNote = NoteModel.fromNativeJson(x);
+      notesService.addNote(newNote);
       update();
     }
+    update();
+    resetBackend();
   }
 
   /*================================================= METHOD HANDLERS FOR API ========================================================== */
   /*This function handles the Callback between Native Code and Dart  */
   Future<dynamic> activityMethodCallHandler(MethodCall methodCall) async {
     switch (methodCall.method) {
+      case "isInternetAvailable":
+        var val = methodCall.arguments as bool;
+        if (val == false) {
+          loadingState = LoadingState.noInternet;
+          ErrorConfig.errorMessage = "You are not connected to the internet";
+          update();
+        } else {
+          loadingState = LoadingState.done;
+          update();
+        }
+        break;
+      case "toggleSpinner":
+        var toggleVal = methodCall.arguments as bool;
+        spinnerState = toggleVal;
+        update();
+        break;
+      case "toggleStopButton":
+        var toggleVal = methodCall.arguments as bool;
+        stopButton = toggleVal;
+        update();
+        break;
       case "getNoteText":
         var data = methodCall.arguments as String;
         currentNote.description = data;
@@ -102,30 +223,93 @@ class ExperimentController extends GetxController {
       case "notifyClient":
         notifyClient(methodCall.arguments.toString());
         break;
-      case "invokeProtocol":
+      case "selectedStep":
+        selectedStep = methodCall.arguments;
+        if (io.Platform.isAndroid) androidState.selectedStep = selectedStep;
+        didModifyExperiment = true;
+        userStatsService.addProtocolStepCount();
+        print(
+            "[EXPERIMENT CONTROLLER] UI Update for Selected Step:- $selectedStep");
+        update();
+        break;
+      case "makeNoteWithAudioPath":
+        currentNote.audioFile = methodCall.arguments["audioFile"] as String;
+        if (io.Platform.isAndroid) {
+          //If user has an android device, the values are passed from the backend state object
+          bool? isStepVal = methodCall.arguments["isStepNote"];
+          currentNote.timeStamp = methodCall.arguments["timeStamp"];
+          if (isStepVal != null && isStepVal == true) {
+            currentNote.isStepNote = isStepVal;
+            currentNote.stepNumber = methodCall.arguments["stepNumber"];
+          }
+        } else {
+          //If user has an iOS device, the values are stored within the flutter variables
+          currentNote.timeStamp = DateTime.now().toString().substring(0, 16);
+          currentNote.stepNumber = selectedStep;
+          currentNote.isStepNote = wasStepNote;
+        }
+        currentNote.description = "";
+        currentNote.transcriptState = NoteModelTranscriptState.waiting;
+        notesService.addNote(currentNote);
+        untranscribedNotesBadge++;
+        update();
+        resetNote();
+        break;
+      case "sampleSearch": //iOS only
+        return _performSampleSearch(methodCall.arguments as int);
+      case "updateTranscript":
+        var x = methodCall.arguments["description"] as String;
+        var path = methodCall.arguments["audioFile"] as String;
+        print("Updating transcript of $path with $x");
+        NoteModel y = notesService.notes
+            .firstWhere((element) => element.audioFile == path);
+        y.description = x;
+        y.transcriptState = NoteModelTranscriptState.done;
+        notesService.sendToElementa(y.audioFile, y.description);
+        if (notesService.notes.last.transcriptState ==
+            NoteModelTranscriptState.done) {
+          transcriptionState = LoadingState.done;
+        }
+        update();
+        break;
+      case "updateState":
+        updateState(methodCall.arguments);
+        break;
+      case "startProtocol":
         return _performProtocolCommand();
       case "getNoteAudioPath":
         currentNote.audioFile = methodCall.arguments;
+        io.Platform.isAndroid
+            ? androidState.didModifyExperiment = true
+            : didModifyExperiment = true;
         break;
       case "finishNote":
         return addNote();
       case "getConf":
-        getNoteConfidence(methodCall.arguments.toString());
-        currentNote.confidence = confidence;
-        print("in the get Conf" + currentNote.confidence.toString());
+        if (methodCall.arguments.toString() != "iOS") {
+          getNoteConfidence(methodCall.arguments.toString());
+          currentNote.confidence = confidence;
+        } else {
+          currentNote.confidence = 0.8;
+        }
         break;
       case "makeANote":
         return _performMakeANote();
       case "makeAStepNote":
         return _performMakeAStepNote();
       case "jump":
-        return _performJump(methodCall.arguments as int);
+        return _performJump(extractJumpValue(methodCall.arguments as String));
       case "next":
         return _performNextStep();
+      case "help":
+        return _performHelp();
       case "previous":
         return _performPreviousStep();
       case "repeat":
         return _performRepeatStep();
+      case "setTimer":
+        return _performSetTimer(
+            extractJumpValue(methodCall.arguments as String));
       case "fallback":
         return "Nothing";
       default:
@@ -134,32 +318,78 @@ class ExperimentController extends GetxController {
   }
 
   /*=============================================================================================================================================*/
-  /*  Start up spokestack */
-  Future<void> initVoiceAssistant() async {
+  /*  Start up assisant */
+  Future<void> initVoiceAssistant(List<ProtocolModel> procs) async {
     try {
-      final String result = await activityChannel.invokeMethod('iniSpokestack');
-      if (result == "spokestack_built") {
-        print("[DEBUG]: Spokestack was built successfuly.");
-        spokestackState = true;
-        notifyClient("Spokestack activated.");
+      if (io.Platform.isAndroid) {
+        androidState = StateModel(
+            didModifyExperiment: false,
+            protocols: procs,
+            selectedStep: selectedStep,
+            samples: samples);
+        var json = androidState.toJson();
+        print("Loading State Model..");
+        activityChannel.invokeMethod("loadState", jsonEncode(json));
       } else {
-        print("[BUILD-ERROR]: Spokestack build response was not successful");
-        spokestackState = false;
-        notifyClient("Invalid spokestack response.");
+        print("Loading Protocol Models..");
+        protocols = procs;
+        samples = samples;
       }
+      activityChannel.invokeMethod("startVoiceAssistant");
     } on PlatformException catch (err) {
       print(err.message);
       notifyClient(err.message!);
     }
   }
 
+  transcribeAllNotes() async {
+    transcribeCount = 1;
+    // var untranscribedNotes = notes
+    //     .where((note) => note.transcriptState != NoteModelTranscriptState.done);
+    // untranscribedNotesCount = untranscribedNotes.length;
+    for (var i = 0; i < notes.length; i++) {
+      if (notes[i].transcriptState != NoteModelTranscriptState.done) {
+        print('note ${i}');
+        await getNoteTranscript(notes[i]);
+      }
+    }
+    // untranscribedNotes.forEach((element) async {
+    //   await getNoteTranscript(element);
+    // });
+  }
+
+  Future<bool> checkIfNotesAreTranscribed() async {
+    for (var note in notes) {
+      if (note.transcriptState == NoteModelTranscriptState.waiting) {
+        print('some notes are not transcribed yet..');
+        return false;
+      }
+    }
+    return true;
+  }
+
   void sendToEln() async {
     try {
       sendToElnState = LoadingState.waiting;
       update();
-      bool result =
-          await notesService.sendToServer(experimentModel.experimentID);
-      if (result == true) Get.dialog(ConfirmEln());
+      switch (await settingsService.getAPI()) {
+        case "RSpace":
+          bool jobDone = await notesService
+              .sendToServerRSpace(experimentModel.experimentID);
+          if (jobDone == true) Get.dialog(ConfirmEln());
+          break;
+        case "ElabJournal":
+          bool jobDone =
+              await notesService.sendToServer(experimentModel.experimentID);
+          if (jobDone == true) Get.dialog(ConfirmEln());
+          break;
+        case "Google":
+          bool jobDone =
+              await notesService.sendToServerGoogleDrive(experimentModel.name);
+          if (jobDone == true) Get.dialog(ConfirmEln());
+          break;
+        default:
+      }
     } catch (ex) {
       print(ex);
     } finally {
@@ -169,47 +399,124 @@ class ExperimentController extends GetxController {
   }
 
   Future<void> willExitExperiment() async {
-    activityChannel.invokeMethod("closeSpokestack", null);
-    //@TODO: Replace closeSpokestack with releaseAzure
-    print("Spokestack closed.");
-    if (protocolHaveStarted()) {
-      //@TODO: Refactor this shit
+    loadingState = LoadingState.waiting;
+    update();
+
+    if (androidState.didModifyExperiment || didModifyExperiment) {
       var result = await Get.dialog(
           ConfirmGoBack()); //Confirm Return value syntax of getm.dialog
-      print("value of result: " + result.toString());
       if (result == true) {
+        //Save & Exit
         await saveExperiment();
-        //@TODO: Code smell: Replace this with an await saveExperiment
-        //await Future.delayed(Duration(milliseconds: 300)); //Remove this after testing
+        stopVoiceAssisant();
         Get.back();
       } else if (result == false) {
+        //Exit
+        stopVoiceAssisant();
         Get.back();
+      } else {
+        //Cancel
+        loadingState = LoadingState.done;
+        update();
       }
-    } else
+    } else {
+      //Exit
+      stopVoiceAssisant();
       Get.back();
+    }
+  }
+
+  //@TODO: Add native callback confirmation on resource release
+  void stopVoiceAssisant() async {
+    activityChannel.invokeMethod("stopVoiceAssistant", null);
+    io.Platform.isAndroid
+        ? activityChannel.invokeMethod("releaseAzure", null)
+        : activityChannel.invokeMethod("releaseResources", null);
+  }
+
+  Future<void> getNoteTranscript(NoteModel noteModel) async {
+    io.Platform.isAndroid
+        ? androidState.didModifyExperiment = true
+        : didModifyExperiment = true;
+    noteModel.transcriptState = NoteModelTranscriptState.loading;
+    var audioPath = noteModel.audioFile;
+    if (io.Platform.isIOS) {
+      final io.Directory? directory = await getApplicationDocumentsDirectory();
+      var filename = noteModel.audioFile.substring(
+          noteModel.audioFile.lastIndexOf(io.Platform.pathSeparator));
+      audioPath = directory!.path + io.Platform.pathSeparator + filename;
+      audioPath = audioPath.substring(1);
+    }
+    var result =
+        await activityChannel.invokeMethod("transcribeNote", audioPath);
+    print("Note Transcription Response.");
+    untranscribedNotesCount--;
+    var x = result as String;
+    noteModel.description = x;
+    noteModel.transcriptState = NoteModelTranscriptState.done;
+    notesService.sendToElementa(noteModel.audioFile, noteModel.description);
+    if (notesService.notes.last.transcriptState ==
+        NoteModelTranscriptState.done) {
+      transcriptionState = LoadingState.done;
+    }
+    transcribeCount++;
+    update();
+  }
+
+  void onMicTap() {
+    spinnerState = true;
+    update();
+    activityChannel.invokeMethod("overrideWakeword", null);
+  }
+
+  void onStopButtonTap() {
+    stopButton = false;
+    update();
+    activityChannel.invokeMethod("stopNote", null);
   }
 
   void onNoteTap(NoteModel note) async {
     await Get.toNamed(Routes.NOTE, arguments: note);
-    update(); //@TODO: what does this update function do?
+    update();
   }
 
   /* Experiment View toggles the selected experiment
   * Index 0 => Experiment
   * Index 1 => Notes */
-  void changeTab(int index) async {
+  Future<void> changeTab(int index) async {
     selectedIndex = index;
     update();
-    if (selectedIndex == 0 && spokestackState == false) {
-      notifyClient("Entering Speech Region");
-      activityChannel.invokeMethod("startSpokestack", null);
+    if (selectedIndex == 0) {
+      print("Starting Voice Assistant..");
+      activityChannel.invokeMethod("startVoiceAssistant", null);
       //@TODO: Add callback/result.succcess callbacks for confirmation + Throw
-      spokestackState = true;
-    } else if (selectedIndex == 1 && spokestackState == true) {
-      notifyClient("Entering Non-Speech Region");
-      activityChannel.invokeMethod("closeSpokestack", null);
+    } else if (selectedIndex == 2) {
+      untranscribedNotesBadge = 0;
+      print("Stopping Voice Assisant..");
+      activityChannel.invokeMethod("stopVoiceAssistant", null);
+      notesAreTranscribed = await checkIfNotesAreTranscribed();
+      if (notesAreTranscribed == false) {
+        transcriptionState = LoadingState.waiting;
+        await transcribeAllNotes();
+        notesAreTranscribed = true;
+      } else {
+        transcriptionState = LoadingState.done;
+      }
       //@TODO: Add callback/result.succcess callbacks for confirmation + Throw
-      spokestackState = false;
+    } else if (selectedIndex == 3){
+      willExitExperiment();
+    }
+  }
+
+  /*============== SAMPLE SEARCH ==============*/
+  Future<String> _performSampleSearch(int index) async {
+    if (samples.length == 0) {
+      return "I can't find any samples for this experiment";
+    }
+    if (index > -1 && index <= samples.length) {
+      return "Your sample is in ${samples[index].location}, ${samples[index].locationBox}, ${samples[index].locationDrawer}, position ${samples[index].locationPosition}";
+    } else {
+      return "Invalid sample number";
     }
   }
 
@@ -229,25 +536,44 @@ class ExperimentController extends GetxController {
 
   /*================ PERFORM JUMP TO STEP ===================*/
   Future<String> _performJump(int? slotValue) async {
+    saveableQueryExecuted(true);
+    int len = protocols.length;
     if (slotValue == null) {
       return "I can't recognize this number.";
     } else {
-      if (slotValue > protocols.length) {
+      if (slotValue > len || slotValue - 1 < 0) {
         return "I can't find a step with this number";
+      } else if (selectedStep < 0) {
+        return "You did not start the protocol yet.";
       }
       selectedStep = slotValue - 1;
-      print(selectedStep);
-      print(slotValue);
+      userStatsService.addProtocolStepCount();
       update();
       return protocols[selectedStep].description.toString();
     }
   }
 
-  // This is for the invokeProtocol intent (so basically starting the experiment)
+  /*================ PERFORM SET TIMER iOS ONLY ===================*/
+  Future<String> _performSetTimer(int? slotValue) async {
+    if (slotValue == null) {
+      return "I can't recognize this number.";
+    } else {
+      var alarm = await countDown(slotValue);
+      return alarm;
+    }
+  }
+
+  Future<String> countDown(int timerSeconds) {
+    // Imagine that this function is more complex and slow.
+    return Future.delayed(
+        Duration(minutes: timerSeconds), () => 'Your timer has finished');
+  }
+
+  // This is for the startProtocol intent (so basically starting the experiment)
   Future<String> _performProtocolCommand() async {
+    saveableQueryExecuted(true);
     selectedStep = 0;
     if (protocols.isNotEmpty) {
-      update();
       return protocols[selectedStep].description.toString();
     } else {
       notifyClient("This experiment doesn't have a protocol.");
@@ -255,9 +581,14 @@ class ExperimentController extends GetxController {
     }
   }
 
-  /*======= NAVIGATE TO NEXT STEP IN PROTOCOL =============*/
+  /*======= NAVIGATE TO NEXT STEP IN PROTOCOL iOS ONLY =============*/
   Future<String> _performNextStep() async {
+    if (selectedStep < 0) {
+      return "You did not start the protocol yet.";
+    }
+    saveableQueryExecuted(true);
     selectedStep++;
+    userStatsService.addProtocolStepCount();
     update();
     if (selectedStep >= protocols.length) {
       selectedStep = protocols.length - 1;
@@ -267,13 +598,18 @@ class ExperimentController extends GetxController {
     }
   }
 
-  /*======= NAVIGATE TO PREVIOUS STEP IN PROTOCOL =============*/
+  /*======= NAVIGATE TO PREVIOUS STEP IN PROTOCOL iOS ONLY =============*/
   Future<String> _performPreviousStep() async {
+    if (selectedStep < 0) {
+      return "You did not start the protocol yet.";
+    }
+    saveableQueryExecuted(true);
     var returnVal = "";
-    if (selectedStep <= 0) {
+    if (selectedStep == 0) {
       returnVal = "There are no steps before this one.";
     } else {
       selectedStep--;
+      userStatsService.addProtocolStepCount();
       update();
       returnVal = protocols[selectedStep].description.toString();
     }
@@ -282,19 +618,26 @@ class ExperimentController extends GetxController {
 
   /*======= REPEAT STEP IN PROTOCOL =============*/
   Future<String> _performRepeatStep() async {
+    if (selectedStep < 0) {
+      return "You did not start the protocol yet.";
+    }
     return protocols[selectedStep].description.toString();
   }
 
-  /* Append the current note into list of notes */
+  /*======= HELP COMMAND =============*/
+  Future<String> _performHelp() async {
+    return "I can help you in a lot of ways.. First you have to start your experiment by saying Start Protocol.. Navigate your protocol with the commands Next Previous and Repeat.. You can also jump to a step by saying Jump to.. followed by the step you want to navigate to.. Make notes by saying Make a note... or Make a note on a certain step by saying make a step note..   You can always check the help section, which is on the top right of this screen. I hope you have a wonderful experiment!";
+  }
+
+  /* Append the current note into list of notes iOS ONLY */
   Future<String> addNote() async {
-    /* if (selected_StepNumber > -1) {
-      descrip = protocols[selected_StepNumber].description;
-    }*/
+    saveableQueryExecuted(true);
     print("in the add note statement the confidence was" +
         currentNote.confidence.toString());
     currentNote.isStepNote = wasStepNote;
-    currentNote.stepNumber = selectedStep;
+    //currentNote.stepNumber = androidState.selectedStep;
     notesService.addNote(currentNote);
+    //networkService.uploadFile(currentNote.audioFile, currentNote.description);
     update();
     resetNote();
     return ("Your note was added.");
@@ -306,11 +649,9 @@ class ExperimentController extends GetxController {
     wasStepNote = false;
   }
 
-  bool protocolHaveStarted() {
-    if ((notes.length) > 0 || selectedStep != -1) {
-      return true;
-    }
-    return false;
+  void clearAllNotes() {
+    notesService.clearAllNotes();
+    update();
   }
 
   getNoteConfidence(String? rawString) {
@@ -320,12 +661,8 @@ class ExperimentController extends GetxController {
     var conf3 = jsonConf['NBest'][2]['Confidence'];
     var conf4 = jsonConf['NBest'][3]['Confidence'];
     var conf5 = jsonConf['NBest'][4]['Confidence'];
-    print("this is the conf ${jsonConf['NBest']}");
     var conf = roundDouble(((conf1 + conf2 + conf3 + conf4 + conf5) / 5), 3);
-    print(conf);
-    print(conf.runtimeType);
     confidence = conf;
-    print(confidence);
     print("in the note confidence,the value of confidence is" +
         confidence.toString());
     update();
@@ -347,25 +684,68 @@ class ExperimentController extends GetxController {
   // }
 
   Future<void> saveExperiment() async {
+    var experimentReference = await settingsService.getAPI() == "Google"
+        ? experimentModel.studyID
+        : experimentModel.experimentID;
     GetStorage box = GetStorage();
     var notesJson = notes.map((e) {
       return e.toJson();
     }).toList();
-    await box.write(
-        "${AppConstants.expirementStorage}-${experimentModel.experimentID}",
-        {"selectedProtcol": selectedStep, "notes": notesJson});
+    await box.write("${AppConstants.expirementStorage}-$experimentReference", {
+      "protocolStep":
+          io.Platform.isAndroid ? androidState.selectedStep : selectedStep,
+      "notes": notesJson
+    });
   }
 
-  void loadExperiment() {
+  void loadExperiment() async {
     GetStorage box = GetStorage();
-    Map<String, dynamic>? experiment = box.read(
-        "${AppConstants.expirementStorage}-${experimentModel.experimentID}");
+    var experimentReference = await settingsService.getAPI() == "Google"
+        ? experimentModel.studyID
+        : experimentModel.experimentID;
+    Map<String, dynamic>? experiment =
+        box.read("${AppConstants.expirementStorage}-$experimentReference");
     if (experiment != null) {
-      selectedStep = experiment["selectedProtcol"];
+      selectedStep = experiment["protocolStep"];
+      if (io.Platform.isAndroid) {
+        androidState.selectedStep = selectedStep;
+      }
       notesService.notes = (experiment["notes"] as List)
           .map((e) => NoteModel.fromJson(e))
           .toList();
+      update();
+    } else {
+      print("Experiment has never been saved before");
     }
+  }
+
+  void multiSelectedNote(NoteModel note) {
+    note.isMultiSelected = !note.isMultiSelected;
+    selectingState = SelectingState.multi;
     update();
+  }
+
+  void cancelMultiSelect() {
+    for (var note in notes) {
+      note.isMultiSelected = false;
+    }
+    selectingState = SelectingState.single;
+    update();
+  }
+
+  void deleteMultipleNotes() {
+    notes.removeWhere((element) => element.isMultiSelected);
+    selectingState = SelectingState.single;
+    update();
+  }
+
+// TAKES THE JSON AND FINDS AND CONVERTS THE STEP NR TO AN INT //
+
+  int? extractJumpValue(argument) {
+    final body = json.decode(argument);
+    var stepNrString = body['entities'][0]['resolution']['value'].toString();
+    var stepNr = int.parse(stepNrString);
+
+    return stepNr;
   }
 }

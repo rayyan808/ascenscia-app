@@ -4,9 +4,13 @@ part of 'app_pages.dart';
 abstract class Routes {
   static const HOME = '/home';
   static const SPLASH = '/splash';
-  static const LOGIN = '/login';
+  static const QRLOGIN = '/qr';
+  static const ELEMENTALOGIN = '/elementalogin';
   static const ELN = '/eln';
   static const EXPERIMENT = '/experiment';
   static const NOTE = '/note';
   static const HELP = '/help';
+  static const SURVEY = '/survey';
+  static const AGREEMENT = '/agreement';
+  static const RSPACELOGIN = '/rspacelogin';
 }

@@ -1,0 +1,105 @@
+package com.elementa.elementaapp
+
+import android.media.MediaRecorder
+import androidx.lifecycle.MutableLiveData
+import com.konovalov.vad.VadConfig
+import io.flutter.plugin.common.MethodChannel
+import org.json.JSONObject
+
+const val DEBUG_MODE = false
+val logger : Log = Log()
+/*================== FLUTTER API CHANNELS =====================*/
+lateinit var activityChannel: MethodChannel
+lateinit var bluetoothChannel : MethodChannel
+lateinit var exoPlayerChannel: MethodChannel
+lateinit var platformChannel: MethodChannel
+lateinit var mainChannel: MethodChannel
+const val ACTIVITY_CHANNEL = "elementa.api/spokestack"
+const val EXOPLAYER_CHANNEL = "elementa.api/exoplayer"
+const val BLUETOOTH_CHANNEL = "elementa.api/bluetooth"
+const val PLATFORM_CHANNEL = "elementa.api/platform"
+const val MAIN_CHANNEL = "elementa.api/mainactivity"
+/*============================================================*/
+var experimentJSON : JSONObject? = null
+var attachedToUI : Boolean = true
+var requestStopNote : MutableLiveData<Boolean> = MutableLiveData<Boolean>()
+data class ExperimentObject (
+    var didModifyExperiment: Boolean = false,
+    var protocolCount: Int = 0,
+    var protocols: Array<String> = arrayOf(),
+    var sampleCount: Int = 0,
+    var samples: Array<SampleObject> = arrayOf(),
+    var selectedStep: Int = 0,
+    var experimentStarted: Boolean = false,
+    var pendingNotes : Array<NoteObject> = arrayOf(),
+    var pendingNoteCount : Int = 0
+) {
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (javaClass != other?.javaClass) return false
+
+        other as ExperimentObject
+
+        if (didModifyExperiment != other.didModifyExperiment) return false
+        if (protocolCount != other.protocolCount) return false
+        if (!protocols.contentEquals(other.protocols)) return false
+        if (sampleCount != other.sampleCount) return false
+        if (!samples.contentEquals(other.samples)) return false
+        if (selectedStep != other.selectedStep) return false
+        if (experimentStarted != other.experimentStarted) return false
+        if (!pendingNotes.contentEquals(other.pendingNotes)) return false
+        if (pendingNoteCount != other.pendingNoteCount) return false
+
+        return true
+    }
+
+    override fun hashCode(): Int {
+        var result = didModifyExperiment.hashCode()
+        result = 31 * result + protocolCount
+        result = 31 * result + protocols.contentHashCode()
+        result = 31 * result + sampleCount
+        result = 31 * result + samples.contentHashCode()
+        result = 31 * result + selectedStep
+        result = 31 * result + experimentStarted.hashCode()
+        result = 31 * result + pendingNotes.contentHashCode()
+        result = 31 * result + pendingNoteCount
+        return result
+    }
+}
+
+data class NoteObject(
+    var description : String = "",
+    var isStepNote : Boolean = false,
+    var stepNumber: Int = -1,
+    var id : Int = -1,
+    var audioFile: String = "initial",
+    var confidence: Double = 0.8,
+    var timeStamp: String = "?"
+)
+object NoteState {
+    var recorded: MutableLiveData<Boolean> = MutableLiveData<Boolean>()
+    //Boolean Triggers for communicating changes from MainActivity to external
+    var makingNote : MutableLiveData<Boolean> = MutableLiveData<Boolean>()
+    var startRecording = false
+    //LiveData for communicating changes from external to MainActivity
+    var audioPath : MutableLiveData<String?> = MutableLiveData<String?>()
+}
+data class SampleObject(
+    var name  : String = "Name Empty",
+    var location : String = "Location Empty",
+    var locationDrawer : String = "Drawer Empty",
+    var locationBox : String = "Box Empty",
+    var locationPosition : Int = -1
+)
+
+var microphoneReady : MutableLiveData<Boolean> = MutableLiveData<Boolean>()
+internal enum class BluetoothState {
+    CONNECTED, DISCONNECTED, ERROR
+}
+var BLUETOOTH_MIC_PROFILE_MAP : Map<String, Int> = mapOf("Default" to MediaRecorder.AudioSource.DEFAULT, "Normal" to MediaRecorder.AudioSource.MIC, "Communication" to MediaRecorder.AudioSource.VOICE_COMMUNICATION, "Voice Recognition" to MediaRecorder.AudioSource.VOICE_RECOGNITION, "Voice Call" to MediaRecorder.AudioSource.VOICE_CALL, "Unprocessed" to MediaRecorder.AudioSource.UNPROCESSED)
+var BLUETOOTH_MIC_PROFILE : Int = BLUETOOTH_MIC_PROFILE_MAP["Communication"]!!
+
+var NOTE_CUTOFF : Int = 40
+var GAP_LIMIT : Int = 3
+var VAD_AGGRESSION : String = "veryAggressive"
+var VAD_AGGRESSION_MAP : Map<String, VadConfig.Mode> = mapOf("quality" to VadConfig.Mode.NORMAL, "aggressive" to VadConfig.Mode.AGGRESSIVE,"veryAggressive" to VadConfig.Mode.VERY_AGGRESSIVE,"lowBitRate" to VadConfig.Mode.LOW_BITRATE)

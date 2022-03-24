@@ -1,15 +1,18 @@
 import 'package:elementa/app/app_enum.dart';
 
 class NoteModel {
+  //@TODO: Refactor attributes, Rami has alot of useless bullshit/repetition in here
   String description = "intial";
   String audioFile = "initial";
   double confidence = 0;
-  String id = "initial";
+  dynamic id = "initial";
+  String timeStamp = "";
   bool isSelected = false;
+  bool isMultiSelected = false;
   bool isStepNote = false;
   int stepNumber = 0;
   String stepDescription = "";
-  NoteModelTranscriptState transcriptState = NoteModelTranscriptState.done;
+  NoteModelTranscriptState transcriptState = NoteModelTranscriptState.waiting;
   NoteModelServerState serverState = NoteModelServerState.unsent;
   NoteModel(
       {required this.audioFile,
@@ -18,12 +21,14 @@ class NoteModel {
       this.stepNumber = 0,
       this.isSelected: false,
       this.isStepNote: false,
+        this.isMultiSelected: false,
       this.stepDescription: "",
       this.transcriptState: NoteModelTranscriptState.waiting,
       this.serverState: NoteModelServerState.unsent}) {
-    id = DateTime.now().millisecondsSinceEpoch.toString();
+    this.id = DateTime.now().millisecondsSinceEpoch.toString();
+    this.timeStamp = "?";
   }
-
+  NoteModel.fromXML(String description, bool isStep, int number, String? stepDescription);
   NoteModel.fromJson(Map<String, dynamic> json) {
     audioFile = json['audioFile'];
     description = json['description'];
@@ -39,8 +44,20 @@ class NoteModel {
         ? NoteModelServerState.values.elementAt(json['serverState'])
         : null)!;
     id = json['id'];
+    timeStamp = json['timeStamp'];
   }
-
+  /* {"audioFile":"/storage/emulated/0/Android/data/com.elementa.elementaapp/files/recording_1638490941.wav","confidence":0.8,"description":"Just a normal note, nothing special.","id":-1,"isStep":false},*/
+  NoteModel.fromNativeJson(Map<String, dynamic> json) {
+    audioFile = json['audioFile'];
+    description = json['description'];
+    confidence = json['confidence']; 
+    stepNumber = json['stepNumber'];
+    isSelected = false;  //@TODO: add isSelected to native object
+    isStepNote = json['isStepNote'];
+    stepDescription = description;
+    id = json['id'];
+    timeStamp = json['timeStamp'];
+  }
   Map<String, dynamic> toJson() {
     return {
       "audioFile": this.audioFile,
@@ -52,19 +69,54 @@ class NoteModel {
       "stepDescription": stepDescription,
       "transcriptState": transcriptState.index,
       "serverState": serverState.index,
-      "id": id
+      "id": id,
+      "timeStamp" : timeStamp,
     };
   }
-
+  Map<String, dynamic> toNativeJson() {
+     return {
+      "audioFile": this.audioFile,
+      "description": description,
+      "confidence": confidence,
+      "stepNumber": stepNumber,
+      "isSelected": isSelected,
+      "isStepNote": isStepNote,
+      "id": id,
+       "timeStamp" : timeStamp,
+    };
+  }
   toServer() {
     String noteDescription = "";
     if (isStepNote) {
       noteDescription += "Original step ${stepNumber + 1}\n";
       noteDescription += "$stepDescription\n\n";
     }
+    noteDescription += "Taken at: ${timeStamp.substring(0,16).replaceAll("T", " ")}\n";
     noteDescription += "Note:\n";
     noteDescription += description;
 
     return {"contents": noteDescription};
   }
+
+  toServerRSpace(List descriptions) {
+    String rspaceResult = "";
+    for( var i = 0 ; i < descriptions.length; i++ ) {
+      // TODO Step note for RSpace
+      // String noteDescription = "";
+      // if (isStepNote) {
+      //   noteDescription += "Original step ${stepNumber + 1}\n";
+      //   noteDescription += "$stepDescription\n\n";
+      // }
+      var noteNr = (i + 1).toString();
+      rspaceResult += "<p> Elementa Note ";
+      rspaceResult += noteNr;
+      rspaceResult += " : ";
+      rspaceResult += descriptions[i];
+      rspaceResult += " ||</p> ";
+    }
+
+    return rspaceResult;
+  }
+
+  
 }

@@ -4,14 +4,12 @@ class UserModel {
   String email = "";
   String firstName = "";
   String lastName = "";
-
-  UserModel({
-    required this.userID,
-    required this.username,
-    required this.email,
-    required this.firstName,
-    required this.lastName,
-  });
+  UserModel(
+      {required this.userID,
+      required this.username,
+      required this.email,
+      required this.firstName,
+      required this.lastName});
 
   UserModel.fromJson(Map<String, dynamic> json) {
     userID = json['userID'];

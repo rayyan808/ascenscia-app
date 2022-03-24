@@ -1,8 +1,9 @@
-
 import 'package:elementa/app/modules/help/views/components/feedback_dialog.dart';
+import 'package:elementa/app/services/elementa_service.dart';
 import 'package:get/get.dart';
 
 class HelpController extends GetxController {
+  ElementaService elementaService = Get.find<ElementaService>();
   final count = 0.obs;
   @override
   void onInit() {
@@ -19,6 +20,9 @@ class HelpController extends GetxController {
     Get.back();
   }
 
+  Future<void> uploadFeedback(String newText) async {
+    elementaService.uploadString(newText, "Feedback");
+  }
 
   @override
   void onClose() {}

@@ -1,0 +1,16 @@
+{
+  "object": {
+    "pins": [
+      {
+        "package": "libfvad",
+        "repositoryURL": "https://github.com/rayyan808/libfvad-ios2.git",
+        "state": {
+          "branch": "tumu",
+          "revision": "ec66988848f2846e8659cb529557ffeba554888f",
+          "version": null
+        }
+      }
+    ]
+  },
+  "version": 1
+}

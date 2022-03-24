@@ -1,7 +1,146 @@
+import 'package:elementa/app/app_config.dart';
 import 'package:elementa/app/data/models/auth_model.dart';
+import 'package:elementa/app/data/models/settings_model.dart';
 import 'package:elementa/app/data/models/user_model.dart';
-import 'package:get/get_state_manager/get_state_manager.dart';
+import 'package:elementa/app/services/notification_service.dart';
+import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
 
 class SettingsService extends GetxService {
-  late AuthModel currentUser = new AuthModel(token: "initial", user: UserModel(userID: 0, username: "", email: "", firstName: "", lastName: ""));
+  NotificationService notificationService = Get.find();
+  final box = GetStorage();
+  late AuthModel currentUser = new AuthModel(
+      token: "initial",
+      user: UserModel(
+          userID: 0, username: "", email: "", firstName: "", lastName: ""));
+
+  late SettingsModel currentSettings = new SettingsModel(
+      surveyVirgin: true, isDataPrivate: false, elementaUsername: "username", elementaPassword: "password", accessToken: "empty", rootURL: "empty", currentAPI: "empty", language: "en-US", agreementSigned: false, showLockscreenOverlay: false);
+
+  SettingsModel loadSettings() {
+    this.currentSettings.accessToken =
+        box.read('accessToken') != null ? box.read('accessToken') : "empty";
+    this.currentSettings.elementaUsername =
+        box.read('elementaUsername') != null ? box.read('elementaUsername') : "";
+    this.currentSettings.elementaPassword =
+      box.read('elementaPassword') != null ? box.read('elementaPassword') : "";
+    this.currentSettings.rootURL =
+        box.read('rootURL') != null ? box.read('rootURL') : "empty";
+    this.currentSettings.surveyVirgin = box.read('surveyVirgin') ?? true;
+    this.currentSettings.currentAPI =
+        box.read('API') != null ? box.read('API') : "empty";
+    this.currentSettings.isDataPrivate = box.read('isDataPrivate') ?? false;
+    this.currentSettings.language = box.read('language') ?? "en-US";
+    this.currentSettings.agreementSigned = box.read('agreementSigned') ?? false;
+    this.currentSettings.showLockscreenOverlay = box.read('showLockscreenOverlay') ?? false;
+    return this.currentSettings;
+  }
+
+  void setElementaUsername(String str){
+    this.currentSettings.elementaUsername = str;
+  }
+//@TODO: Either hash the password or remove this feature completely!
+  void setElementaPassword(String str){
+    this.currentSettings.elementaPassword = str;
+  }
+  String getElementaUsername() {
+     var mem = box.read('elementaUsername');
+     return mem == null ? "" : this.currentSettings.elementaUsername;
+  }
+  String getElementaPassword() {
+    var mem = box.read('elementaPassword');
+     return mem == null ? "" : this.currentSettings.elementaPassword;
+  }
+  void makeAdmin() {
+    this.currentSettings.admin = true;
+  }
+  bool agreementSigned() {
+    return this.currentSettings.agreementSigned;
+  }
+  void setLockscreenOverlay(bool val){
+    this.currentSettings.showLockscreenOverlay = val;
+  }
+  bool getLockscreenOverlay(){
+    return this.currentSettings.showLockscreenOverlay;
+  }
+  void setAgreementSigned(bool val){
+    this.currentSettings.agreementSigned = val;
+  }
+  void setAPI(String apiName){
+    this.currentSettings.currentAPI = apiName;
+    box.write('API', apiName).then((_) => {print("New API value saved: $apiName")});
+  }
+  void setDataPrivacy(bool val){
+    this.currentSettings.isDataPrivate = val;
+    box.write('isDataPrivate', val);
+  }
+  bool getDataPrivacy(){
+    return this.currentSettings.isDataPrivate;
+  }
+  void setLanguage(String lan){
+    this.currentSettings.language = lan;
+    notificationService.notifyClient("Language saved to $lan");
+    box.write('language', lan);
+  }
+
+  String getLanguage() {
+    return this.currentSettings.language;
+  }
+
+  String getAPI() {
+    return this.currentSettings.currentAPI == "empty" ? box.read('API') : this.currentSettings.currentAPI;
+  }
+
+  Future<void> saveSettings() async {
+    print("Writing Settings file..");
+    box.write('accessToken', this.currentSettings.accessToken);
+    box.write('elementaUsername', this.currentSettings.elementaUsername);
+    box.write('elementaPassword', this.currentSettings.elementaPassword);
+    box.write('rootURL', this.currentSettings.rootURL);
+    box.write('surveyVirgin', this.currentSettings.surveyVirgin);
+    box.write('admin', this.currentSettings.admin);
+    box.write('API', this.currentSettings.currentAPI);
+    box.write('isDataPrivate', this.currentSettings.isDataPrivate);
+    box.write('language', this.currentSettings.language);
+    box.write('agreementSigned', this.currentSettings.agreementSigned);
+    box.write('showLockscreenOverlay', this.currentSettings.showLockscreenOverlay);
+  }
+
+  bool hasValidElabJournalQR(){
+    if (currentSettings.accessToken == "empty" ||
+        currentSettings.rootURL == "empty") {
+          return false;
+    } else {
+      return true;
+    }
+  }
+  void setCredentials(String accessTok, String rtURL){
+    this.currentSettings.accessToken = accessTok;
+    this.currentSettings.rootURL = rtURL;
+    AppConfig.rootUrl = rtURL;
+  }
+
+  List<String> getCredentials(){
+    return [this.currentSettings.accessToken, this.currentSettings.rootURL];
+  }
+  void setResearchField(String researchField){
+    this.currentSettings.researchField = researchField;
+  }
+  String getResearchField(){
+    return this.currentSettings.researchField;
+  }
+  void setSurveyVirgin(bool val){
+    this.currentSettings.surveyVirgin = val;
+  }
+  bool getSurveyVirgin(){
+    return this.currentSettings.surveyVirgin;
+  }
+  void printCredentials(){
+    print("Credentials: [" +
+          currentSettings.accessToken +
+          " | " +
+          currentSettings.rootURL +
+          "], user must use QR");
+  }
 }
+

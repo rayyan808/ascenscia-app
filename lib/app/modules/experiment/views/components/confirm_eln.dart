@@ -1,13 +1,16 @@
+import 'package:elementa/app/modules/experiment/controllers/experiment_controller.dart';
 import 'package:elementa/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 
 class ConfirmEln extends StatelessWidget {
+  ExperimentController experimentController = Get.find<ExperimentController>();
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.transparent,
+      backgroundColor: Colors.black.withOpacity(0.7),
       body: Padding(
         padding: const EdgeInsets.all(20.0),
         child: Column(
@@ -41,20 +44,35 @@ class ConfirmEln extends StatelessWidget {
                   ),
                   Row(
                     children: [
-                      Expanded(child: Container()),
                       Expanded(
                           child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          primary: UiConstants.primaryColor,
+                          primary: UiConstants.secondaryColor,
                         ),
                         onPressed: () {
                           Get.back();
                         },
                         child: Text(
-                          "Next".toUpperCase(),
+                          "Continue".toUpperCase(),
                           style: Theme.of(context).textTheme.button,
                         ),
                       )),
+                      SizedBox(
+                        width: 5,
+                      ),
+                      Expanded(
+                          child: ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                              primary: UiConstants.primaryColor,
+                            ),
+                            onPressed: () {
+                              experimentController.willExitExperiment();
+                            },
+                            child: Text(
+                              "Exit".toUpperCase(),
+                              style: Theme.of(context).textTheme.button,
+                            ),
+                          )),
                     ],
                   )
                 ],
