@@ -94,9 +94,7 @@ class ElnController extends GetxController {
       } else {
         print("Admin override. Injecting default ELABJOURNAL credentials.");
                                        
-        settingsService.setCredentials("67b65d98be02ce1827b4b0301438ac98","https://elabjournal.com/api/v1/");
-        settingsService.setAPI("ElabJournal");
-        settingsService.saveSettings();
+        settingsService.setCredentials("ElabJournal", "67b65d98be02ce1827b4b0301438ac98","https://elabjournal.com/api/v1/");
         AppConfig.rootUrl = currentSettings.rootURL;
         Get.offAndToNamed(Routes.HOME);
       }
@@ -116,10 +114,7 @@ class ElnController extends GetxController {
       }
     } else {
           print("Admin override. Injecting default RSPACE credentials.");
-          settingsService.setCredentials("eBimq6tgtiqginYmya5hvIYQWexfjw3V","https://community.researchspace.com/api/v1/");
-          settingsService.setAPI("RSpace");
-          settingsService.saveSettings();
-          AppConfig.rootUrl = currentSettings.rootURL;
+          settingsService.setCredentials("RSpace", "eBimq6tgtiqginYmya5hvIYQWexfjw3V","https://community.researchspace.com/api/v1/");
           Get.offAndToNamed(Routes.HOME);
     }
   }
@@ -127,7 +122,7 @@ class ElnController extends GetxController {
   /*=============== GOOGLE ================*/
   Future<void> googleSignIn() async {
     try {
-      settingsService.setAPI("Google");
+      settingsService.setCredentials("Google", "empty", "empty");
       settingsService.saveSettings();
       var googleService = Get.put(GoogleService());
       googleService.signInWithGoogle();

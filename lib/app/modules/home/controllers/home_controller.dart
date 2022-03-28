@@ -11,6 +11,7 @@ import 'package:elementa/app/modules/experiment/controllers/experiment_controlle
 import 'package:elementa/app/modules/home/views/components/accessibility_overlay.dart';
 import 'package:elementa/app/routes/app_pages.dart';
 import 'package:elementa/app/services/bluetooth_service.dart';
+import 'package:elementa/app/services/elementa_service.dart';
 import 'package:elementa/app/services/notification_service.dart';
 import 'package:elementa/app/services/platform_service.dart';
 import 'package:elementa/app/services/settings_service.dart';
@@ -32,6 +33,7 @@ class HomeController extends GetxController {
   SettingsService settingsService = Get.find();
   BluetoothService bluetoothService = Get.find();
   PlatformService platformService = Get.find();
+  ElementaService elementaService = Get.find();
   ExpiermentApi expiermentApi = Get.put(ExpiermentApi());
   ExperimentCollection finalExperimentCollection = ExperimentCollection.fromExperimentList([]);
   late ExperimentCollection filteredCollection;
@@ -121,13 +123,13 @@ class HomeController extends GetxController {
   @override
   void onReady() async {
     super.onReady();
+    elementaService.createEvent("enter_home", {});
     Settings.setValue('key-bt-connect', false);
     bluetoothChannel.setMethodCallHandler(bluetoothMethodCallHandler);
     AppConfig.researchField = settingsService.getResearchField();
     getSettings();
     setImgUrl();
     getExperiments();
-
     if(Platform.isAndroid && !bluetoothManagerBooted) { bluetoothAvailable = await platformService.startBluetoothManager(); bluetoothManagerBooted = true; }
   }
   void getSettings() async{
@@ -334,9 +336,7 @@ class HomeController extends GetxController {
   }
   logOut() async {
     print("Logging out..");
-    settingsService.setCredentials("empty", "empty");
-    settingsService.setAPI("empty");
-    settingsService.saveSettings();
+    settingsService.setCredentials("empty","empty", "empty");
     await FirebaseAuth.instance.signOut();
     Get.offAndToNamed(Routes.ELEMENTALOGIN);
   }

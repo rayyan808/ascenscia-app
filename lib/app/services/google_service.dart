@@ -49,9 +49,7 @@ var dir;
       googleDrive = drive.DriveApi(authenticateClient);
       var accessToken = "none";
       if(account.serverAuthCode != null) { accessToken = account.serverAuthCode as String; } else { print("[GOOGLE SERVICE] Server AuthCode was null, assigning 'none'.."); }
-      settingsService.setCredentials(accessToken, GoogleApi.rootUrl);
-      settingsService.setAPI("Google");
-      settingsService.saveSettings();
+      settingsService.setCredentials("Google", accessToken, GoogleApi.rootUrl);
       print("[GOOGLE SERVICE] Google Sign-In success!");
       Get.offAndToNamed(Routes.HOME);
     } else {

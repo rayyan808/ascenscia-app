@@ -21,17 +21,14 @@ class RSpaceLoginController extends GetxController {
 
   Future<void> login() async {
     SettingsModel currentSettings = settingsService.loadSettings();
-    settingsService.setCredentials(token,"https://community.researchspace.com/api/v1/");
-    settingsService.setAPI("RSpace");
-    settingsService.saveSettings();
-    AppConfig.rootUrl = currentSettings.rootURL;
+    settingsService.setCredentials("RSpace", token,"https://community.researchspace.com/api/v1/");
     try { 
       var response = await networkService.get(sprintf(RSpaceApi.status,[]));
       print(response);
     } catch (e) {
       print("CAUGHT: $e");
       notificationService.notifyClientError("Check API Credentials");
-      settingsService.setCredentials("empty", "empty");
+      settingsService.setCredentials("empty", "empty", "empty");
       settingsService.setAPI("empty");
       settingsService.saveSettings();
       Get.offAndToNamed(Routes.ELN);
