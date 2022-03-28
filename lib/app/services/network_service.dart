@@ -26,7 +26,9 @@ class NetworkService extends GetxService {
           options.headers.addAll({'Authorization': settingsService.currentSettings.accessToken});
         }
       }
-      elementaService.createEvent("network_request", options.headers);
+      Map<String, dynamic> requestInfo = options.headers;
+      requestInfo.addAll({"Root URL": options.baseUrl});
+      elementaService.createEvent("network_request", requestInfo);
       handler.next(options);
     }));
   }
