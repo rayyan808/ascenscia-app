@@ -1,25 +1,19 @@
-import 'dart:convert';
+
 import 'dart:io' as dartIO;
-import 'dart:io';
+
 import 'package:elementa/app/data/converters/XMLParser.dart';
 import 'package:elementa/app/data/models/note_model.dart';
 import 'package:elementa/app/routes/app_pages.dart';
-import 'package:elementa/app/services/network_service.dart';
 import 'package:elementa/app/app_api_url.dart';
-import 'package:elementa/app/data/converters/XMLParser.dart';
 import 'package:elementa/app/services/google_auth_client.dart';
 import 'package:elementa/app/services/notification_service.dart';
 import 'package:elementa/app/services/settings_service.dart';
 import 'package:get/get.dart';
-import 'package:googleapis/analytics/v3.dart';
-import 'package:googleapis/androidmanagement/v1.dart';
-import 'package:http/http.dart' as http;
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:googleapis/drive/v3.dart' as drive;
 import 'package:google_sign_in/google_sign_in.dart' as signIn;
 import 'package:elementa/app/data/models/experiment_model.dart';
 import 'package:googleapis/drive/v3.dart';
-import 'package:http/io_client.dart';
 import 'package:path_provider/path_provider.dart';
 
 
@@ -184,7 +178,7 @@ Future<List<int>> _downloadGoogleDriveFile(String fName, String gdID) async {
 }  
 Future<dartIO.File> changeFileNameOnly(dartIO.File file, String newFileName) {
   var path = file.path;
-  var lastSeparator = path.lastIndexOf(Platform.pathSeparator);
+  var lastSeparator = path.lastIndexOf(dartIO.Platform.pathSeparator);
   var newPath = path.substring(0, lastSeparator + 1) + newFileName;
   return file.rename(newPath);
 }
@@ -214,7 +208,7 @@ Future<bool> saveNotes(List<NoteModel> notes, String experimentFileName) async {
       rawString += "Associated Step Number: ${note.stepNumber} \n";
     }
   });
-  experiment_NotesFile.writeAsStringSync(rawString, mode: FileMode.append);
+  experiment_NotesFile.writeAsStringSync(rawString, mode: dartIO.FileMode.append);
   //Close and Upload to Drive
   await uploadFile(experiment_NotesFile, "${experimentName}_Notes.txt");
 
