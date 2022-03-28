@@ -31,6 +31,8 @@ void main() async {
       theme: appMainTheme,
     ),
   );
+  //Initialize the Elementa service and permnanently assign to state management
+  Get.put<ElementaService>(ElementaService(), permanent: true);
   /* Won't be loaded into memory until called upon */
   Get.lazyPut(() => NetworkService());
   Get.lazyPut(() => UserStatsService());
@@ -41,8 +43,6 @@ void main() async {
   Get.lazyPut(() => BluetoothService());
   //Instantiate the Platform service and permanently assign to state management
   Get.put<PlatformService>(PlatformService(), permanent: true);
-  //Initialize the Elementa service and permnanently assign to state management
-  Get.put<ElementaService>(ElementaService(), permanent: true);
 }
 
 void initializeFlutterFire() async {
