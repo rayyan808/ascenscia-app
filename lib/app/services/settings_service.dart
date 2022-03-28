@@ -2,12 +2,14 @@ import 'package:elementa/app/app_config.dart';
 import 'package:elementa/app/data/models/auth_model.dart';
 import 'package:elementa/app/data/models/settings_model.dart';
 import 'package:elementa/app/data/models/user_model.dart';
+import 'package:elementa/app/services/elementa_service.dart';
 import 'package:elementa/app/services/notification_service.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 
 class SettingsService extends GetxService {
   NotificationService notificationService = Get.find();
+  ElementaService elementaService = Get.find();
   final box = GetStorage();
   late AuthModel currentUser = new AuthModel(
       token: "initial",
@@ -67,6 +69,7 @@ class SettingsService extends GetxService {
     this.currentSettings.agreementSigned = val;
   }
   void setAPI(String apiName){
+    elementaService.analytics?.logEvent(name: "set_api_value", parameters: {"api": apiName});
     this.currentSettings.currentAPI = apiName;
     box.write('API', apiName).then((_) => {print("New API value saved: $apiName")});
   }
@@ -93,19 +96,21 @@ class SettingsService extends GetxService {
 
   Future<void> saveSettings() async {
     print("Writing Settings file..");
-    box.write('accessToken', this.currentSettings.accessToken);
     box.write('elementaUsername', this.currentSettings.elementaUsername);
     box.write('elementaPassword', this.currentSettings.elementaPassword);
-    box.write('rootURL', this.currentSettings.rootURL);
     box.write('surveyVirgin', this.currentSettings.surveyVirgin);
     box.write('admin', this.currentSettings.admin);
-    box.write('API', this.currentSettings.currentAPI);
     box.write('isDataPrivate', this.currentSettings.isDataPrivate);
     box.write('language', this.currentSettings.language);
     box.write('agreementSigned', this.currentSettings.agreementSigned);
     box.write('showLockscreenOverlay', this.currentSettings.showLockscreenOverlay);
+    saveCredentials();
   }
-
+  Future<void> saveCredentials() async {
+     box.write('accessToken', this.currentSettings.accessToken);
+     box.write('rootURL', this.currentSettings.rootURL);
+     box.write('API', this.currentSettings.currentAPI);
+  }
   bool hasValidElabJournalQR(){
     if (currentSettings.accessToken == "empty" ||
         currentSettings.rootURL == "empty") {
@@ -114,10 +119,12 @@ class SettingsService extends GetxService {
       return true;
     }
   }
-  void setCredentials(String accessTok, String rtURL){
+  void setCredentials(String apiName, String accessTok, String rtURL){
+    this.currentSettings.currentAPI = apiName;
     this.currentSettings.accessToken = accessTok;
     this.currentSettings.rootURL = rtURL;
     AppConfig.rootUrl = rtURL;
+    saveCredentials();
   }
 
   List<String> getCredentials(){
