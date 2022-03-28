@@ -15,6 +15,9 @@ class ElementaService extends GetxService {
       storage = firebase_storage.FirebaseStorage.instance;
       analytics = FirebaseAnalytics.instance;
   }
+  void createEvent(String eventName, Map<String, dynamic> params){
+    analytics?.logEvent(name: eventName, parameters: params);
+  }
   Future<void> uploadNoteAudio(String filePath, String transcript) async {
   SettingsService settingsService = Get.find();
     if(settingsService.getDataPrivacy() || settingsService.getElementaUsername() == "username") return;
