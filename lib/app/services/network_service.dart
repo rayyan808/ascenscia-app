@@ -4,12 +4,13 @@ import 'dart:math';
 
 import 'package:dio/dio.dart';
 import 'package:elementa/app/app_config.dart';
+import 'package:elementa/app/services/elementa_service.dart';
 import 'package:elementa/app/services/settings_service.dart';
 import 'package:get/get.dart' hide Response;
 
 class NetworkService extends GetxService {
   SettingsService settingsService = Get.find<SettingsService>();
-  
+  ElementaService elementaService = Get.find();
   Dio _dio = Dio(BaseOptions(
     baseUrl: AppConfig.rootUrl,
   ));
@@ -26,6 +27,9 @@ class NetworkService extends GetxService {
         }
       }
       handler.next(options);
+    }));
+    _dio.interceptors.add(InterceptorsWrapper(onRequest: (RequestOptions options, handler) async {
+        elementaService.createEvent("network_request", options.queryParameters);
     }));
   }
 
