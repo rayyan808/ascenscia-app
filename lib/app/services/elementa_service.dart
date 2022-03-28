@@ -6,11 +6,14 @@ import 'package:firebase_storage/firebase_storage.dart' as firebase_storage;
 import 'package:get/get.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:elementa/app/app_config.dart';
+import 'package:firebase_analytics/firebase_analytics.dart';
 
 class ElementaService extends GetxService {
   firebase_storage.FirebaseStorage? storage;
+  FirebaseAnalytics? analytics;
   void iniFirebase() {
       storage = firebase_storage.FirebaseStorage.instance;
+      analytics = FirebaseAnalytics.instance;
   }
   Future<void> uploadNoteAudio(String filePath, String transcript) async {
   SettingsService settingsService = Get.find();
