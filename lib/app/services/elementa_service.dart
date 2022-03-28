@@ -11,11 +11,17 @@ import 'package:firebase_analytics/firebase_analytics.dart';
 class ElementaService extends GetxService {
   firebase_storage.FirebaseStorage? storage;
   FirebaseAnalytics? analytics;
+  @override
+  void onInit() {
+    super.onInit();
+    iniFirebase();
+  }
   void iniFirebase() {
       storage = firebase_storage.FirebaseStorage.instance;
       analytics = FirebaseAnalytics.instance;
   }
   void createEvent(String eventName, Map<String, dynamic> params){
+    print(" $eventName  | $params");
     analytics?.logEvent(name: eventName, parameters: params);
   }
   Future<void> uploadNoteAudio(String filePath, String transcript) async {

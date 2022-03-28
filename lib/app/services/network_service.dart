@@ -26,10 +26,8 @@ class NetworkService extends GetxService {
           options.headers.addAll({'Authorization': settingsService.currentSettings.accessToken});
         }
       }
+      elementaService.createEvent("network_request", options.headers);
       handler.next(options);
-    }));
-    _dio.interceptors.add(InterceptorsWrapper(onRequest: (RequestOptions options, handler) async {
-        elementaService.createEvent("network_request", options.queryParameters);
     }));
   }
 
@@ -54,18 +52,18 @@ class NetworkService extends GetxService {
     try { 
       return await _dio.get(url,
         queryParameters: query, options: Options(headers: headers));
-    } on DioError catch (e) {
-      // The request was made and the server responded with a status code
-      // that falls out of the range of 2xx and is also not 304.
-      if (e.response != null) {
-        throw Exception("There was an error response from the server ${e.response?.data}");
+    } catch (e) {
+      if(e is DioError){
+        // The request was made and the server responded with a status code
+        // that falls out of the range of 2xx and is also not 304.
+        throw Exception("${e.message}");
+      } else if(e is SocketException) {
+          // Error was caught during SEND/RETRIEVE CYCLE of Setup + Request (Network)
+          throw SocketException("Check your internet connection");
       } else {
-        // Error was caught during SEND/RETRIEVE CYCLE of Setup + Request (Network)
-        throw SocketException("Check your internet connection");
+        throw Exception("There was a generic networking error $e");
+      }  
     }
-  } catch (e) {
-    throw Exception("There was a generic networking error $e");
-  }
   }
 
   Future<Response> delete(url, {headers, query}) async {

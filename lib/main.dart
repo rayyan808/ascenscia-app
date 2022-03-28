@@ -18,7 +18,7 @@ import 'app/services/bluetooth_service.dart';
 //@todo: Make all services go to elenta server then forward the to the correct intergation
 void main() async {
   await GetStorage.init();
-  initializeFlutterFire();
+  await initializeFlutterFire();
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.manual, overlays: []);
   runApp(
     GetMaterialApp(
@@ -45,7 +45,7 @@ void main() async {
   Get.put<PlatformService>(PlatformService(), permanent: true);
 }
 
-void initializeFlutterFire() async {
+Future<void> initializeFlutterFire() async {
   try {
     // Wait for Firebase to initialize and set `_initialized` state to true
     await Firebase.initializeApp();

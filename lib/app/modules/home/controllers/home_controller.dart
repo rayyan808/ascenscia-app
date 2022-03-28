@@ -233,7 +233,6 @@ class HomeController extends GetxController {
         imgUrl = "assets/images/connection_logos/elab.jpg";
         break;
       case ('RSpace'):
-        print('it was drive');
         imgUrl = "assets/images/connection_logos/rspace.png";
         break;
     }

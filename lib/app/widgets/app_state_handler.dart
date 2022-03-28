@@ -86,7 +86,7 @@ class ErrorrStateWidget extends StatelessWidget {
         Text(
           "${ErrorConfig.errorMessage}",
           textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.headline1,
+          style: Theme.of(context).textTheme.bodySmall,
         ),
         SizedBox(
           height: 30,
