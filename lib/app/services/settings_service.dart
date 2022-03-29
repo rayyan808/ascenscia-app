@@ -56,6 +56,9 @@ class SettingsService extends GetxService {
   void makeAdmin() {
     this.currentSettings.admin = true;
   }
+  void unmakeAdmin() {
+    this.currentSettings.admin = false;
+  }
   bool agreementSigned() {
     return this.currentSettings.agreementSigned;
   }
