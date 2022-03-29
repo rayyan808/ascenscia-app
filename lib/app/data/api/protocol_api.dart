@@ -1,10 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
-
 import 'package:elementa/app/app_api_url.dart';
-import 'package:elementa/app/app_config.dart';
-import 'package:elementa/app/app_enum.dart';
-import 'package:elementa/app/data/converters/XMLParser.dart';
 import 'package:elementa/app/data/converters/protocol_html_to_list_converter.dart';
 import 'package:elementa/app/data/models/experiment_model.dart';
 import 'package:elementa/app/data/models/protocol_model.dart';
@@ -12,16 +8,13 @@ import 'package:elementa/app/services/google_service.dart';
 import 'package:elementa/app/services/network_service.dart';
 import 'package:elementa/app/services/settings_service.dart';
 import 'package:get/get.dart';
-import 'package:googleapis/appengine/v1.dart';
-import 'package:googleapis/calendar/v3.dart';
 import 'package:sprintf/sprintf.dart';
+import 'package:excel/excel.dart';
 /*============================================ PROTOCOL API SWITCH ROUTER ==========================================================*/
 /* This router serves Experiment Controllers request to retrieve an Experiment protocol list. The active API determines where the ProtocolModel list is retrieved from.
 ElabJournal ==> NetworkService => API GET 
 GoogleDrive ==> GoogleService =>  */
 class ProtocolApi extends GetxService {
-  XMLParser xmlParser = XMLParser();
-
   /* Called by Experiment Controller to retrieve */
   Future<List<ProtocolModel>> getAll(ExperimentModel experimentModel) async {
    SettingsService settingsService = Get.find<SettingsService>();
@@ -74,26 +67,34 @@ class ProtocolApi extends GetxService {
   Future<List<ProtocolModel>> getProtocolsGoogleDrive(ExperimentModel model) async {
     GoogleService googleService = Get.find<GoogleService>();
     List<ProtocolModel> protocols = [];
-    var text;
+    var excelFile;
     try { 
-       text = await googleService.getProtocols(model);
+       excelFile = await googleService.getProtocols(model);
     } on SocketException catch (e){
        throw e;
     } catch (e) {
       throw Exception("Generic error: $e");
     }
-    var json;
     try { 
-       json = jsonDecode(text);
-    } on FormatException catch(_) {
-      throw Exception("Your protocol was not in a valid syntax. Refer to <LINK> ");
+       
+       Excel decoded = Excel.decodeBytes(excelFile); //@TODO: Change to excel
+       print("Valid user columns: ${decoded.tables[0]?.maxCols}");
+       print("Valid user rows: ${decoded.tables[0]?.maxRows}");
+       var table = decoded.tables[0];
+        /// Iterating and changing values to desired type
+       if(table != null){
+        for (int i = 0; i < table.maxRows; i++) {
+            var currRow = table.row(i);
+            if(currRow[0] == null) { throw FormatException("Invalid value at row($i)"); }
+            protocols.add(ProtocolModel.fromRawtext(currRow[0]?.value));
+       }
+    }
+       
+    } on FormatException catch(f) {
+      throw Exception("Your protocol was not in a valid syntax. <{$f}>");
     } catch(e) {
       throw Exception("Generic error: $e");
     }
-    List<String> descriptions = json != null ? List.from(json['Protocols']) : [];
-    descriptions.forEach((e) => {
-      protocols.add(ProtocolModel(description: e))
-    });
     return protocols;
   }
 
