@@ -27,7 +27,7 @@ class NetworkService extends GetxService {
         }
       }
       Map<String, dynamic> requestInfo = options.headers;
-      requestInfo.addAll({'Root-url': options.baseUrl});
+      requestInfo.addAll({'baseUrl': options.baseUrl});
       elementaService.createEvent("network_request", requestInfo);
       handler.next(options);
     }));
