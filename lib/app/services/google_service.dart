@@ -109,18 +109,29 @@ Future<FileList>? getFileList(String query){
 }
 /* Services Protocol API with a raw string value of the stored XML file. */
 Future<Uint8List> getProtocols(ExperimentModel model) async {
-  //var dataStore = await  _downloadGoogleDriveFile(model.name, model.studyID);
-  var dataStore = await _downloadGoogleDriveFile_Excel(model.name, model.studyID);
+  var byt;
+  try {
+  var dataStore = await  _downloadGoogleDriveFile(model.name, model.studyID);
+  print("length of dataStore: ${dataStore.length}");
   var file = writeFile(dataStore, model.name);
-  var byt = file.readAsBytesSync();
-  return byt;
+  byt = file.readAsBytesSync();
+  } catch (e){
+    print("ERROORRR: $e");
+  } finally {
+    return byt;
+  }
+  //var dataStore = await _downloadGoogleDriveFile_Excel(model.name, model.studyID);
+
 }
 dartIO.File writeFile(List<int> dataStore, String fileName)
 {
+   if(dataStore == []){
+      throw "Attempted to write empty buffer lol";
+   }
    var absPath = '${dir?.path}/${fileName}';
   dartIO.File saveFile = dartIO.File(absPath);
     if(saveFile.existsSync()){ 
-      print("[GOOGLE SERVICE] File exists, re-downloading");
+      print("[GOOGLE SERVICE] File exists, overwriting");
       saveFile.deleteSync();
     }
     saveFile.writeAsBytesSync(dataStore);
@@ -158,20 +169,21 @@ Future<List<int>> _downloadGoogleDriveFile(String fName, String gdID) async {
     List<int> dataStore = [];
 
     //Get files content
-    await googleDrive?.files.get(gdID, downloadOptions: drive.DownloadOptions.fullMedia).then((value) async => {
-          file = (value as drive.Media),
+    try {
+    drive.Media? value = await googleDrive?.files.get(gdID, downloadOptions: drive.DownloadOptions.fullMedia) as drive.Media?; 
+    file = (value as drive.Media);
           file.stream.listen((data) {   //Recieve the content as a STREAM of binary data
             dataStore.insertAll(dataStore.length, data);  
           }, onDone: () async {  
-            print("Data Store saved. ");  
+            print("Data Store saved. ");
           }, onError: (error) {  
             print("Some Error");
             dir = "error";
-        })
-    }, onError: (error) => {
-        throw error
-        
-    });
+        });
+    } catch (e){
+      print("ERROR DURING DRIVE GET: $e");
+    }
+          
     return dataStore;
      
 }  
