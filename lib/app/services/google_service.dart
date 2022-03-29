@@ -1,5 +1,6 @@
 
 import 'dart:io' as dartIO;
+import 'dart:typed_data';
 
 import 'package:elementa/app/data/converters/XMLParser.dart';
 import 'package:elementa/app/data/models/note_model.dart';
@@ -15,8 +16,8 @@ import 'package:google_sign_in/google_sign_in.dart' as signIn;
 import 'package:elementa/app/data/models/experiment_model.dart';
 import 'package:googleapis/drive/v3.dart';
 import 'package:path_provider/path_provider.dart';
-
-
+import 'package:excel/excel.dart';
+    
 
 /*============================================ HOW IT WORKS //@TODO: Lirry start here ========================================*/
 /* tHE EXPERIMENT API class invokes Google Services when Google is the current API. The entry point is getExperiments.
@@ -80,7 +81,7 @@ Future<List<ExperimentModel>> getExperiments() async {
         await createParentFolder(queryFolderName);
         return getExperiments();
       } else {
-        var fileList = await getFileList("'${workingDirectory.id}' in parents and not name contains '_Notes' and mimeType='text/plain' and trashed=false");
+        var fileList = await getFileList("'${workingDirectory.id}' in parents and not name contains '_Notes' and mimeType='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' and trashed=false");
         //var fileList = await googleDrive?.files.list(q: "'${workingDirectory.id}' in parents and not name contains '_Notes' and mimeType='text/plain' and trashed=false", includeItemsFromAllDrives: true, supportsAllDrives: true); 
         fileList?.files!.forEach((e) =>  { //For each file found in the FileList, download the actual file contents by providing the id and name
           temp.add(ExperimentModel.fromGoogleDrive(e.id!, e.name!, workingDirectory.name))
@@ -107,12 +108,12 @@ Future<FileList>? getFileList(String query){
   return googleDrive?.files.list(q: query, includeItemsFromAllDrives: true, supportsAllDrives: true);
 }
 /* Services Protocol API with a raw string value of the stored XML file. */
-Future<String> getProtocols(ExperimentModel model) async {
-   
-  var dataStore = await  _downloadGoogleDriveFile(model.name, model.studyID);
+Future<Uint8List> getProtocols(ExperimentModel model) async {
+  //var dataStore = await  _downloadGoogleDriveFile(model.name, model.studyID);
+  var dataStore = await _downloadGoogleDriveFile_Excel(model.name, model.studyID);
   var file = writeFile(dataStore, model.name);
-  var str = file.readAsString();
-  return str;
+  var byt = file.readAsBytesSync();
+  return byt;
 }
 dartIO.File writeFile(List<int> dataStore, String fileName)
 {
@@ -163,6 +164,30 @@ Future<List<int>> _downloadGoogleDriveFile(String fName, String gdID) async {
             dataStore.insertAll(dataStore.length, data);  
           }, onDone: () async {  
             print("Data Store saved. ");  
+          }, onError: (error) {  
+            print("Some Error");
+            dir = "error";
+        })
+    }, onError: (error) => {
+        throw error
+        
+    });
+    return dataStore;
+     
+}  
+/* Downloads experiment file, parses the experiment-name, renames the file and returns the new filename */
+Future<List<int>> _downloadGoogleDriveFile_Excel(String fName, String gdID) async {  
+    drive.Media file;
+    List<int> dataStore = [];
+
+    //Get files content
+    
+    googleDrive?.files.export(gdID, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", downloadOptions: drive.DownloadOptions.fullMedia).then((value) => {
+          file = (value as drive.Media),
+          file.stream.listen((data) {   //Recieve the content as a STREAM of binary data
+            dataStore.insertAll(dataStore.length, data);  
+          }, onDone: () async {  
+            print("Excel Data Store saved. ");  
           }, onError: (error) {  
             print("Some Error");
             dir = "error";
