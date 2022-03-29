@@ -336,6 +336,8 @@ class HomeController extends GetxController {
   logOut() async {
     print("Logging out..");
     settingsService.setCredentials("empty","empty", "empty");
+    settingsService.unmakeAdmin();
+    settingsService.saveSettings();
     await FirebaseAuth.instance.signOut();
     Get.offAndToNamed(Routes.ELEMENTALOGIN);
   }
