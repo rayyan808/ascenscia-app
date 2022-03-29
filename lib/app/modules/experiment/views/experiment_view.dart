@@ -12,6 +12,7 @@ import 'package:elementa/app/services/settings_service.dart';
 import 'package:elementa/app/ui_constants.dart';
 import 'package:elementa/app/widgets/main_app_bar.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_speed_dial/flutter_speed_dial.dart';
 import 'package:get/get.dart';
 import 'package:elementa/app/modules/experiment/controllers/experiment_controller.dart';
 import 'package:badges/badges.dart';
@@ -46,7 +47,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
   Widget build(BuildContext context) {
     return Scaffold(
       extendBody: true,
-      floatingActionButton: _micButton(),
+      floatingActionButton: _fab(),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
       bottomNavigationBar: _animatedNavBar(),
       appBar: MainAppBAar(
@@ -141,6 +142,27 @@ class _ExperimentViewWithState extends State<ExperimentView> {
     );
   }
 
+  _fab() {
+    return SpeedDial(
+      animatedIcon: AnimatedIcons.arrow_menu,
+      foregroundColor: Colors.black,
+      backgroundColor: Colors.white,
+      children: [
+        SpeedDialChild(
+          child: Icon(Icons.upload),
+          label: 'Send'
+        ),
+        SpeedDialChild(
+            child: Icon(Icons.mic),
+            label: 'Command'
+        ),
+        SpeedDialChild(
+            child: Icon(Icons.photo),
+            label: 'Voice'
+        )
+      ],
+    );
+  }
 
   _micButton() {
     return GetBuilder<ExperimentController>(

@@ -281,6 +281,13 @@ packages:
       url: "https://github.com/elementa-labs/flutter_settings_screens"
     source: git
     version: "0.3.2-null-safety"
+  flutter_speed_dial:
+    dependency: "direct main"
+    description:
+      name: flutter_speed_dial
+      url: "https://pub.dartlang.org"
+    source: hosted
+    version: "5.0.0+1"
   flutter_swiper:
     dependency: "direct main"
     description:
