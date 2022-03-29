@@ -54,6 +54,7 @@ class PermissionManager(ctx: Context, act: Activity) : EasyPermissions.Permissio
             arrayOf(
                 Manifest.permission.BLUETOOTH,
                 Manifest.permission.BLUETOOTH_ADMIN,
+                Manifest.permission.BLUETOOTH_CONNECT
             )
         if (EasyPermissions.hasPermissions(context, *perms)) {
             Log.i(logTag, "[Permission Manager] Permission check passed.")
