@@ -81,10 +81,12 @@ class ProtocolApi extends GetxService {
        print("Valid user columns: ${decoded.tables[0]?.maxCols}");
        print("Valid user rows: ${decoded.tables[0]?.maxRows}");
        var table = decoded.tables[0];
+       print(table.toString());
         /// Iterating and changing values to desired type
        if(table != null){
         for (int i = 0; i < table.maxRows; i++) {
             var currRow = table.row(i);
+            print("Current Row: $currRow \n Current Cell: $currRow[0]");
             if(currRow[0] == null) { throw FormatException("Invalid value at row($i)"); }
             protocols.add(ProtocolModel.fromRawtext(currRow[0]?.value));
        }
