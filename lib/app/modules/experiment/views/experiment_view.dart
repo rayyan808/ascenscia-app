@@ -147,20 +147,23 @@ class _ExperimentViewWithState extends State<ExperimentView> {
   _fab() {
     return SpeedDial(
       animatedIcon: AnimatedIcons.menu_close,
-      foregroundColor: Colors.black,
+      foregroundColor: UiConstants.secondaryColor,
       backgroundColor: Colors.white,
       children: [
         SpeedDialChild(
           child: Icon(Icons.cloud_upload),
-          label: 'Upload notes'
+          label: 'Upload notes',
+          foregroundColor: UiConstants.secondaryColor,
         ),
         SpeedDialChild(
             child: Icon(Icons.text_fields),
-            label: 'Add text note'
+            label: 'Add text note',
+          foregroundColor: UiConstants.secondaryColor,
         ),
         SpeedDialChild(
             child: Icon(Icons.camera_alt),
-            label: 'Add photo note'
+            label: 'Add photo note',
+          foregroundColor: UiConstants.secondaryColor,
         )
       ],
     );
@@ -177,7 +180,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
             color: UiConstants.secondaryColor, size: 30,),
           onPressed: () {
             if (Platform.isAndroid){
-              Share.share("test");
+              Share.share(experimentController.timelineText());
             }
             else{
               Share.share("test", sharePositionOrigin: Rect.fromLTWH(0, 0, 2, 2 / 2));

@@ -28,19 +28,20 @@ class _TimelineCardWithState extends State<TimelineCard> {
   Widget build(BuildContext context) {
     return TimelineTile(
       isFirst: widget.firstOrLast == 0 ? true : false,
+      isLast: widget.firstOrLast == -1 ? true : false,
       alignment: TimelineAlign.manual,
       lineXY: 0.25,
       afterLineStyle: LineStyle(
-          color: UiConstants.primaryColor
+          color: UiConstants.secondaryColor
       ),
       beforeLineStyle: LineStyle(
-          color: UiConstants.primaryColor
+          color: UiConstants.secondaryColor
       ),
       indicatorStyle: IndicatorStyle(
         width: 30,
         iconStyle: IconStyle(iconData: widget.event.eventIcon, color: Colors.white),
           padding: EdgeInsets.fromLTRB(10,0,10,0),
-          color: UiConstants.primaryColor
+          color: widget.event.eventColor
       ),
       startChild: SizedBox(
         width: 10,

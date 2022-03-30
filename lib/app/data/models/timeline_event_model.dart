@@ -1,5 +1,3 @@
-// In these events: timestamp, eventstring, eventtype, eventicon
-
 import 'package:flutter/material.dart';
 
 class TimelineEventModel {
@@ -7,6 +5,7 @@ class TimelineEventModel {
   String eventString = "";
   int eventType = 0;
   IconData eventIcon = Icons.check;
+  Color eventColor = Colors.green;
   int id = 0;
 
   TimelineEventModel(
@@ -14,6 +13,7 @@ class TimelineEventModel {
         required this.eventString,
         required this.eventType,
         required this.eventIcon,
+        required this.eventColor,
         required this.id
       });
 
@@ -22,6 +22,7 @@ class TimelineEventModel {
     eventString = json['eventString'];
     eventType = json['eventType'];
     eventIcon = json['eventIcon'];
+    eventColor = json['eventColor'];
     id = json['id'];
   }
 
@@ -31,6 +32,7 @@ class TimelineEventModel {
     data['eventString'] = this.eventString;
     data['eventType'] = this.eventType;
     data['eventIcon'] = this.eventIcon;
+    data['eventColor'] = this.eventColor;
     data['id'] = this.id;
     return data;
   }

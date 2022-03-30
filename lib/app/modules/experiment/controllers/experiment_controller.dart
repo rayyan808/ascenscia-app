@@ -232,9 +232,11 @@ class ExperimentController extends GetxController {
         userStatsService.addProtocolStepCount();
         events.add(new TimelineEventModel(timeStamp:
         DateTime.now().toString().substring(0,16),
-            eventString: "Step taken, current step: ${selectedStep}",
+            eventString: "Continued to step ${selectedStep + 1}",
             eventType: 2,
-            eventIcon: Icons.check, id: 1));
+            eventIcon: Icons.check,
+            eventColor: Colors.green,
+            id: 1));
         print(
             "[EXPERIMENT CONTROLLER] UI Update for Selected Step:- $selectedStep");
         update();
@@ -264,14 +266,18 @@ class ExperimentController extends GetxController {
           DateTime.now().toString().substring(0,16),
               eventString: "Step note taken at step ${selectedStep}",
               eventType: 1,
-              eventIcon: Icons.rate_review, id: 1));
+              eventIcon: Icons.rate_review,
+              eventColor: UiConstants.primaryColor,
+              id: 1));
         }
         else{
           events.add(new TimelineEventModel(timeStamp:
           DateTime.now().toString().substring(0,16),
               eventString: "Note taken",
               eventType: 1,
-              eventIcon: Icons.rate_review, id: 1));
+              eventIcon: Icons.rate_review,
+              eventColor: UiConstants.primaryColor,
+              id: 1));
         }
         update();
         resetNote();
@@ -694,6 +700,17 @@ class ExperimentController extends GetxController {
   double roundDouble(double value, int places) {
     num mod = pow(10.0, places);
     return ((value * mod).round().toDouble() / mod);
+  }
+
+
+  // When user wants to share his timeline, make a nice little text
+  String timelineText() {
+    var timelineText = [];
+    events.forEach((element) {
+      var text = element.eventString + " @ " + element.timeStamp;
+      timelineText.add(text);
+    });
+    return timelineText.toString();
   }
 
   // IF INDEX OF NOTES IS INCREASED, OR PROTOCOL STEPS HAVE CHANGED IN COMPARISON TO THE START SET TO TRUE

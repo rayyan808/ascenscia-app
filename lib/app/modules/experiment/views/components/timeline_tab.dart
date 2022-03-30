@@ -48,7 +48,7 @@ class TimelineTab extends StatelessWidget {
                     itemBuilder: (context, index) {
                       return AdvancedTransition(
                           child: TimelineCard(
-                            firstOrLast: index,
+                            firstOrLast: index == events.length -1 ? -1 : index,
                             event: events[index],
                           ));
                     }),
