@@ -8,6 +8,7 @@ import 'package:elementa/app/data/api/samples_api.dart';
 import 'package:elementa/app/data/models/protocol_model.dart';
 import 'package:elementa/app/data/models/sample_model.dart';
 import 'package:elementa/app/data/models/state_model.dart';
+import 'package:elementa/app/data/models/timeline_event_model.dart';
 import 'package:elementa/app/modules/experiment/views/experiment_view.dart';
 import 'package:elementa/app/modules/home/controllers/home_controller.dart';
 import 'package:elementa/app/services/platform_service.dart';
@@ -54,6 +55,7 @@ class ExperimentController extends GetxController {
   List<NoteModel> get notes => notesService.notes;
   List<ProtocolModel> protocols = [];
   List<SampleModel> samples = [];
+  List<TimelineEventModel> events = [];
   late NoteModel currentNote = new NoteModel(
       audioFile: "initial", description: "initial", confidence: 0);
   late StateModel androidState = new StateModel(
@@ -228,6 +230,11 @@ class ExperimentController extends GetxController {
         if (io.Platform.isAndroid) androidState.selectedStep = selectedStep;
         didModifyExperiment = true;
         userStatsService.addProtocolStepCount();
+        events.add(new TimelineEventModel(timeStamp:
+        DateTime.now().toString().substring(0,16),
+            eventString: "Step taken, current step: ${selectedStep}",
+            eventType: 2,
+            eventIcon: Icons.check, id: 1));
         print(
             "[EXPERIMENT CONTROLLER] UI Update for Selected Step:- $selectedStep");
         update();
@@ -252,6 +259,20 @@ class ExperimentController extends GetxController {
         currentNote.transcriptState = NoteModelTranscriptState.waiting;
         notesService.addNote(currentNote);
         untranscribedNotesBadge++;
+        if (currentNote.isStepNote){
+          events.add(new TimelineEventModel(timeStamp:
+          DateTime.now().toString().substring(0,16),
+              eventString: "Step note taken at step ${selectedStep}",
+              eventType: 1,
+              eventIcon: Icons.rate_review, id: 1));
+        }
+        else{
+          events.add(new TimelineEventModel(timeStamp:
+          DateTime.now().toString().substring(0,16),
+              eventString: "Note taken",
+              eventType: 1,
+              eventIcon: Icons.rate_review, id: 1));
+        }
         update();
         resetNote();
         break;
@@ -504,7 +525,7 @@ class ExperimentController extends GetxController {
       }
       //@TODO: Add callback/result.succcess callbacks for confirmation + Throw
     } else if (selectedIndex == 3){
-      willExitExperiment();
+      //willExitExperiment();
     }
   }
 
@@ -745,7 +766,6 @@ class ExperimentController extends GetxController {
     final body = json.decode(argument);
     var stepNrString = body['entities'][0]['resolution']['value'].toString();
     var stepNr = int.parse(stepNrString);
-
     return stepNr;
   }
 }

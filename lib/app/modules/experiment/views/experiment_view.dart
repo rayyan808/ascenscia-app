@@ -7,6 +7,7 @@ import 'package:elementa/app/modules/experiment/views/components/mic_button.dart
 import 'package:elementa/app/modules/experiment/views/components/notes_tab.dart';
 import 'package:elementa/app/modules/experiment/views/components/overlay_locked_screen.dart';
 import 'package:elementa/app/modules/experiment/views/components/samples_tab.dart';
+import 'package:elementa/app/modules/experiment/views/components/timeline_tab.dart';
 import 'package:elementa/app/routes/app_pages.dart';
 import 'package:elementa/app/services/settings_service.dart';
 import 'package:elementa/app/ui_constants.dart';
@@ -18,6 +19,7 @@ import 'package:elementa/app/modules/experiment/controllers/experiment_controlle
 import 'package:badges/badges.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:lottie/lottie.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:wakelock/wakelock.dart';
 
 
@@ -40,14 +42,14 @@ class _ExperimentViewWithState extends State<ExperimentView> {
   ExperimentController experimentController = Get.find<ExperimentController>();
   final settingsService = Get.find<SettingsService>();
   int _bottomNavIndex = 0;
-  var iconList = [Icons.list, Icons.biotech, Icons.notes, Icons.logout];
-  var textList = ['Protocol', 'Samples', 'Notes', 'Stop'];
+  var iconList = [Icons.list, Icons.biotech, Icons.notes, Icons.timeline];
+  var textList = ['Protocol', 'Samples', 'Notes', 'Timeline'];
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       extendBody: true,
-      floatingActionButton: _fab(),
+      floatingActionButton: _bottomNavIndex == 2 ? _fab() : _bottomNavIndex == 3? _shareButton() : _micButton(),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
       bottomNavigationBar: _animatedNavBar(),
       appBar: MainAppBAar(
@@ -144,23 +146,44 @@ class _ExperimentViewWithState extends State<ExperimentView> {
 
   _fab() {
     return SpeedDial(
-      animatedIcon: AnimatedIcons.arrow_menu,
+      animatedIcon: AnimatedIcons.menu_close,
       foregroundColor: Colors.black,
       backgroundColor: Colors.white,
       children: [
         SpeedDialChild(
-          child: Icon(Icons.upload),
-          label: 'Send'
+          child: Icon(Icons.cloud_upload),
+          label: 'Upload notes'
         ),
         SpeedDialChild(
-            child: Icon(Icons.mic),
-            label: 'Command'
+            child: Icon(Icons.text_fields),
+            label: 'Add text note'
         ),
         SpeedDialChild(
-            child: Icon(Icons.photo),
-            label: 'Voice'
+            child: Icon(Icons.camera_alt),
+            label: 'Add photo note'
         )
       ],
+    );
+  }
+
+  _shareButton() {
+    return GetBuilder<ExperimentController>(
+        builder: (controller) =>
+        FloatingActionButton(
+          backgroundColor: Colors.white,
+          elevation: 5,
+          child: Icon(
+            Icons.share,
+            color: UiConstants.secondaryColor, size: 30,),
+          onPressed: () {
+            if (Platform.isAndroid){
+              Share.share("test");
+            }
+            else{
+              Share.share("test", sharePositionOrigin: Rect.fromLTWH(0, 0, 2, 2 / 2));
+            }
+          }, //params
+        )
     );
   }
 
@@ -288,15 +311,21 @@ class _ExperimentViewWithState extends State<ExperimentView> {
         stateModel: experimentController.androidState,
       );
     }
-    return NotesTab(
-      notes: experimentController.notes,
-      onTap: experimentController.onNoteTap,
-      onSendToEln: experimentController.sendToEln,
-      onTranscribeAllNotes: experimentController.transcribeAllNotes,
-      sendToElnState: experimentController.sendToElnState,
+    else if(experimentController.selectedIndex == 2){
+      return NotesTab(
+        notes: experimentController.notes,
+        onTap: experimentController.onNoteTap,
+        onSendToEln: experimentController.sendToEln,
+        onTranscribeAllNotes: experimentController.transcribeAllNotes,
+        sendToElnState: experimentController.sendToElnState,
+        transcriptionState: experimentController.transcriptionState,
+        selectingState: experimentController.selectingState,
+        cancelMultiSelect: experimentController.cancelMultiSelect,
+      );
+    }
+    return TimelineTab(
+      events: experimentController.events,
       transcriptionState: experimentController.transcriptionState,
-      selectingState: experimentController.selectingState,
-      cancelMultiSelect: experimentController.cancelMultiSelect,
     );
   }
 }
