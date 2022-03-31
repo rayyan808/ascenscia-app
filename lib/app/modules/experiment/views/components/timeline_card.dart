@@ -27,8 +27,8 @@ class _TimelineCardWithState extends State<TimelineCard> {
   @override
   Widget build(BuildContext context) {
     return TimelineTile(
-      isFirst: widget.firstOrLast == 0 ? true : false,
       isLast: widget.firstOrLast == -1 ? true : false,
+      isFirst: widget.firstOrLast == 0 ? true : false,
       alignment: TimelineAlign.manual,
       lineXY: 0.25,
       afterLineStyle: LineStyle(
