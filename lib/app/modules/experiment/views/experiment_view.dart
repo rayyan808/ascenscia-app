@@ -164,6 +164,9 @@ class _ExperimentViewWithState extends State<ExperimentView> {
             child: Icon(Icons.camera_alt),
             label: 'Add photo note',
           foregroundColor: UiConstants.secondaryColor,
+          onTap: () => {
+    experimentController.willMakePhoto()
+          }
         )
       ],
     );

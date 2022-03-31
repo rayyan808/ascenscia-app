@@ -32,13 +32,13 @@ class _TimelineCardWithState extends State<TimelineCard> {
       alignment: TimelineAlign.manual,
       lineXY: 0.25,
       afterLineStyle: LineStyle(
-          color: UiConstants.secondaryColor
+          color: UiConstants.primaryColorFaded
       ),
       beforeLineStyle: LineStyle(
-          color: UiConstants.secondaryColor
+          color: UiConstants.primaryColorFaded
       ),
       indicatorStyle: IndicatorStyle(
-        width: 30,
+        width: 32,
         iconStyle: IconStyle(iconData: widget.event.eventIcon, color: Colors.white),
           padding: EdgeInsets.fromLTRB(10,0,10,0),
           color: widget.event.eventColor

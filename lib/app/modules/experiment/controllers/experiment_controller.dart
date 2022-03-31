@@ -9,6 +9,7 @@ import 'package:elementa/app/data/models/protocol_model.dart';
 import 'package:elementa/app/data/models/sample_model.dart';
 import 'package:elementa/app/data/models/state_model.dart';
 import 'package:elementa/app/data/models/timeline_event_model.dart';
+import 'package:elementa/app/modules/experiment/views/components/photo_note_overlay.dart';
 import 'package:elementa/app/modules/experiment/views/experiment_view.dart';
 import 'package:elementa/app/modules/home/controllers/home_controller.dart';
 import 'package:elementa/app/services/platform_service.dart';
@@ -232,7 +233,7 @@ class ExperimentController extends GetxController {
         userStatsService.addProtocolStepCount();
         events.add(new TimelineEventModel(timeStamp:
         DateTime.now().toString().substring(0,16),
-            eventString: "Continued to step ${selectedStep + 1}",
+            eventString: "Step completed. ${selectedStep + 1}",
             eventType: 2,
             eventIcon: Icons.check,
             eventColor: Colors.green,
@@ -423,6 +424,11 @@ class ExperimentController extends GetxController {
       sendToElnState = LoadingState.done;
       update();
     }
+  }
+
+  Future<void> willMakePhoto() async {
+      await Get.dialog(
+          PhotoNoteOverlay()); //Confirm Return value syntax of getm.dialog
   }
 
   Future<void> willExitExperiment() async {
