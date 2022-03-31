@@ -25,7 +25,6 @@ class ExperimentCard extends StatelessWidget {
         child: Stack(
           children: [
             Container(
-              height: 120,
               child: Container(
                 width: double.infinity,
                 padding: EdgeInsets.fromLTRB(20, 20, 20, 20),
@@ -47,12 +46,14 @@ class ExperimentCard extends StatelessWidget {
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
-                                "${experiment.name}",
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .headline1!
-                                    .copyWith(fontSize: 16),
+                              SizedBox(width: 200,
+                                child: Text(
+                                  "${experiment.name}",
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .headline1!
+                                      .copyWith(fontSize: 16),
+                                ),
                               ),
                               SizedBox(height: 10),
                               Text(
