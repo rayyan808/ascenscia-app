@@ -154,11 +154,11 @@ class _ExperimentViewWithState extends State<ExperimentView> {
           child: Icon(Icons.cloud_upload),
           label: 'Upload notes',
           foregroundColor: UiConstants.secondaryColor,
-        ),
-        SpeedDialChild(
-            child: Icon(Icons.text_fields),
-            label: 'Add text note',
-          foregroundColor: UiConstants.secondaryColor,
+          onTap: () => {
+          if (experimentController.notes.length != 0 && experimentController.selectingState != SelectingState.multi){
+            experimentController.sendToEln()
+          }
+          }
         ),
         SpeedDialChild(
             child: Icon(Icons.camera_alt),
