@@ -24,13 +24,15 @@ import 'package:excel/excel.dart';
 /* tHE EXPERIMENT API class invokes Google Services when Google is the current API. The entry point is getExperiments.
 ISSUE: The sequence of async operations isn't always correct which breaks some shit*/
 class GoogleService extends GetxService {
+  static const STEPNOTE_INDEX = 2;
+  static const NOTES_INDEX = 3;
+
 String driveID = "1337";
 NotificationService notificationService = Get.find<NotificationService>();
 SettingsService settingsService = Get.find<SettingsService>();
 DriveApi? googleDrive;
 Drive elementaDrive = Drive(id: "1337", name: "elementa-experiments");
 GoogleSignInAccount? userAccount;
-XMLParser xmlParser = XMLParser();
 List<drive.File> experimentFiles = [];
 FilesResource? fileManager;
 String experimentsPath = "/";
@@ -221,36 +223,42 @@ Future<dartIO.File> changeFileNameOnly(dartIO.File file, String newFileName) {
   var newPath = path.substring(0, lastSeparator + 1) + newFileName;
   return file.rename(newPath);
 }
+/* Append these notes into the column for Notes */
 Future<bool> saveNotes(List<NoteModel> notes, String experimentFileName) async {
   String experimentName = experimentFileName.substring(0, experimentFileName.indexOf('.'));
-     var absPath = '${dir?.path}/${experimentName}';
-      dartIO.File experiment_NotesFile = dartIO.File(absPath);
+     var absPath = '${dir?.path}/${experimentName}.xlsx';
+      dartIO.File experimentFile = dartIO.File(absPath);
   //Check if a dirty copy still remains on disk, remove if so
-  if(experiment_NotesFile.existsSync()){
-    print("[Google Service] Notes file for this experiment already exists. Deleting..");
-    experiment_NotesFile.deleteSync();
+  if(!experimentFile.existsSync()){
+    throw("[Google Service] Tried to save notes without a valid .xlsx file!");
   }
-  //Search for file on google drive
-  var fileList = await googleDrive?.files.list(q: "name contains '${experimentName}_Notes}'", includeItemsFromAllDrives: true, supportsAllDrives: true);
-  var len = fileList?.files?.length;
-  if(len != null && len > 0) {
-    //Download from Google Drive
-    var id = fileList?.files?[0].id!;
-    await _downloadGoogleDriveFile("${experimentName}_Notes", id!);
-    print("[GOOGLE SERVICE] Downloading file ");
-  }
-  //Append raw notes at the end of the file
-  String rawString = "";
-  notes.forEach((note) {
-    rawString += "Note: ${note.description} \n";
-    if(note.isStepNote){
-      rawString += "Associated Step Number: ${note.stepNumber} \n";
+  //Append Notes into Note column, Step-Notes overwrite relevant row numbersd
+  Excel ex = Excel.decodeBytes(experimentFile.readAsBytesSync());
+  Sheet sheet = ex.sheets.entries.first.value;
+  Sheet general_notes = ex.sheets.entries.elementAt(1).value;
+    notes.forEach((note) {
+      if(note.stepNumber != -1){
+        //Append description to Step-Notes
+        sheet.updateCell(CellIndex.indexByColumnRow(columnIndex: STEPNOTE_INDEX, rowIndex: note.stepNumber), note.description);
+        
+      } else {
+      //Append description to Notes
+      general_notes.appendRow([note.description]);
     }
   });
-  experiment_NotesFile.writeAsStringSync(rawString, mode: dartIO.FileMode.append);
   //Close and Upload to Drive
-  await uploadFile(experiment_NotesFile, "${experimentName}_Notes.txt");
+  await uploadFile(experimentFile, "${experimentName}.xlsx");
 
+  return true;
+}
+/* Append note values into the column cells for 'Notes' inside the xlsx file */
+Future<bool> appendNotes(List<NoteModel> notes, String experimentFileName){
+  dartIO.File experimentFile = dartIO.File(experimentFileName);
+  print("experimentFileName: $experimentFileName");
+
+  notes.forEach((element) {
+    
+  });
   return true;
 }
 dynamic uploadFile(dartIO.File file, String fileName) async {  
