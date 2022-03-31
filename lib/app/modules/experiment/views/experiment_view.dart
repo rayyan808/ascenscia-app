@@ -12,6 +12,7 @@ import 'package:elementa/app/routes/app_pages.dart';
 import 'package:elementa/app/services/settings_service.dart';
 import 'package:elementa/app/ui_constants.dart';
 import 'package:elementa/app/widgets/main_app_bar.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_speed_dial/flutter_speed_dial.dart';
 import 'package:get/get.dart';
@@ -57,7 +58,21 @@ class _ExperimentViewWithState extends State<ExperimentView> {
           textList[_bottomNavIndex],
           style: Theme.of(context).textTheme.headline1,
         ),
-        leading: Container(),
+        leading: Container(
+          margin: EdgeInsets.fromLTRB(20, 10, 20 ,10),
+          child: ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              primary: UiConstants.informationTextColor,
+            ),
+            onPressed: () {
+              experimentController.willExitExperiment();
+            },
+            child: Text(
+              "Stop".toUpperCase(),
+              style: Theme.of(context).textTheme.button,
+            ),
+          )
+        ),
         actions: [
           //Only show if settingsService.getLockscreenOverlay() == true
           settingsService.getLockscreenOverlay()?
