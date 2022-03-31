@@ -76,15 +76,8 @@ class SampleCard extends StatelessWidget {
                             .copyWith(fontSize: 14),
                       ): Container(),
                 ),
-                SizedBox(
-                  width: 10,
-                ),
               ],
             ),
-            SizedBox(
-              height: 10,
-            ),
-
   ]
         ),
       ),
