@@ -1,4 +1,5 @@
 
+import 'dart:ffi';
 import 'dart:io' as dartIO;
 import 'dart:typed_data';
 
@@ -108,34 +109,37 @@ Future<FileList>? getFileList(String query){
   return googleDrive?.files.list(q: query, includeItemsFromAllDrives: true, supportsAllDrives: true);
 }
 /* Services Protocol API with a raw string value of the stored XML file. */
-Future<Uint8List> getProtocols(ExperimentModel model) async {
-  var byt;
+Future<dartIO.File> getProtocols(ExperimentModel model) async {
+ // Future<Uint8List> byt;
+ Future<dartIO.File> f;
   try {
-  var dataStore = await  _downloadGoogleDriveFile(model.name, model.studyID);
-  print("length of dataStore: ${dataStore.length}");
-  var file = writeFile(dataStore, model.name);
-  byt = file.readAsBytesSync();
+    print("Getting protocol info for ${model.name} ID: ${model.studyID} ");
+    var dataStore = await  _downloadGoogleDriveFile(model.name, model.studyID);
+    print("length of dataStore: ${dataStore.length}");
+    f = writeFile(dataStore, model.name);
+  //  byt = file.readAsBytes();
   } catch (e){
-    print("ERROORRR: $e");
-  } finally {
-    return byt;
+    //print("ERROORRR: $e");
+   // byt = Uint8List.fromList([]) as Future<Uint8List>;
+    throw Exception("ERrRRRORR MOTHERFUCKA: $e");
   }
   //var dataStore = await _downloadGoogleDriveFile_Excel(model.name, model.studyID);
-
+  return f;
 }
-dartIO.File writeFile(List<int> dataStore, String fileName)
+Future<dartIO.File> writeFile(List<int> dataStore, String fileName) async
 {
    if(dataStore == []){
       throw "Attempted to write empty buffer lol";
    }
    var absPath = '${dir?.path}/${fileName}';
-  dartIO.File saveFile = dartIO.File(absPath);
+   print(absPath);
+     dartIO.File saveFile = dartIO.File(absPath);
     if(saveFile.existsSync()){ 
       print("[GOOGLE SERVICE] File exists, overwriting");
-      saveFile.deleteSync();
+      //saveFile.deleteSync();
     }
-    saveFile.writeAsBytesSync(dataStore);
-    return saveFile;
+    //saveFile.writeAsBytesSync(dataStore);
+    return saveFile.writeAsBytes(dataStore);
 }
 /* Verifies existence of elementa folder, creates and throws error if non-existent. */
 Future<bool> doesDriveExist() async {
@@ -165,26 +169,26 @@ void throwAPIError(ApiRequestError error){
 
 /* Downloads experiment file, parses the experiment-name, renames the file and returns the new filename */
 Future<List<int>> _downloadGoogleDriveFile(String fName, String gdID) async {  
-    drive.Media file;
-    List<int> dataStore = [];
-
+    List<int> dump = [];
+   // List<int> dataStore;
     //Get files content
     try {
-    drive.Media? value = await googleDrive?.files.get(gdID, downloadOptions: drive.DownloadOptions.fullMedia) as drive.Media?; 
-    file = (value as drive.Media);
-          file.stream.listen((data) {   //Recieve the content as a STREAM of binary data
-            dataStore.insertAll(dataStore.length, data);  
-          }, onDone: () async {  
+    drive.Media response = (await googleDrive?.files.get(gdID, downloadOptions: drive.DownloadOptions.fullMedia)) as drive.Media; 
+    print(response.stream);
+          Future<void> waitStream = response.stream.listen((data) async {   //Recieve the content as a STREAM of binary data
+            print("New dump given: ${dump.length}");
+            dump.insertAll(dump.length, data);  
+          }, onDone: () async {              
             print("Data Store saved. ");
           }, onError: (error) {  
-            print("Some Error");
             dir = "error";
-        });
+            throw Exception("Failed to fill dump values");
+        }).asFuture();
+        await waitStream;
     } catch (e){
-      print("ERROR DURING DRIVE GET: $e");
+      throw Exception("Failed to get waitStream for data dump");
     }
-          
-    return dataStore;
+    return dump;
      
 }  
 /* Downloads experiment file, parses the experiment-name, renames the file and returns the new filename */

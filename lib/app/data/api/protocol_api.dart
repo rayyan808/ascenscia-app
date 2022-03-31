@@ -1,5 +1,7 @@
 import 'dart:convert';
+import 'dart:ffi';
 import 'dart:io';
+import 'dart:typed_data';
 import 'package:elementa/app/app_api_url.dart';
 import 'package:elementa/app/data/converters/protocol_html_to_list_converter.dart';
 import 'package:elementa/app/data/models/experiment_model.dart';
@@ -67,31 +69,29 @@ class ProtocolApi extends GetxService {
   Future<List<ProtocolModel>> getProtocolsGoogleDrive(ExperimentModel model) async {
     GoogleService googleService = Get.find<GoogleService>();
     List<ProtocolModel> protocols = [];
-    var excelFile;
+    List<int> excelBytes;
+    Future<File> file;
     try { 
-       excelFile = await googleService.getProtocols(model);
+       file = googleService.getProtocols(model);
     } on SocketException catch (e){
        throw e;
     } catch (e) {
       throw Exception("Generic error: $e");
     }
     try { 
-       
-       Excel decoded = Excel.decodeBytes(excelFile); //@TODO: Change to excel
-       print("Valid user columns: ${decoded.tables[0]?.maxCols}");
-       print("Valid user rows: ${decoded.tables[0]?.maxRows}");
-       var table = decoded.tables[0];
-       print(table.toString());
+       Excel decoded = Excel.decodeBytes((await file).readAsBytesSync()); //@TODO: Change to excel
+       print("DECODED EXCEL FILE [${decoded.sheets.entries.first}]");
+       Sheet experimentSheet = decoded.sheets.entries.first.value;
+       print("Valid user columns: ${experimentSheet.maxCols}");
+       print("Valid user rows: ${experimentSheet.maxRows}");
+       print(experimentSheet.toString());
         /// Iterating and changing values to desired type
-       if(table != null){
-        for (int i = 0; i < table.maxRows; i++) {
-            var currRow = table.row(i);
+        for (int i = 1; i < experimentSheet.maxRows; i++) {
+            var currRow = experimentSheet.row(i);
             print("Current Row: $currRow \n Current Cell: $currRow[0]");
             if(currRow[0] == null) { throw FormatException("Invalid value at row($i)"); }
             protocols.add(ProtocolModel.fromRawtext(currRow[0]?.value));
        }
-    }
-       
     } on FormatException catch(f) {
       throw Exception("Your protocol was not in a valid syntax. <{$f}>");
     } catch(e) {
