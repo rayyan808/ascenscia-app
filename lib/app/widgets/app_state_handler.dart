@@ -76,7 +76,7 @@ class ErrorrStateWidget extends StatelessWidget {
           height: 30,
         ),
         Text(
-          "Sorry..\n We encounterd an error",
+          "Sorry..\n We encountered an error",
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.headline1,
         ),
