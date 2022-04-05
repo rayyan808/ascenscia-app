@@ -3,12 +3,15 @@ import 'package:elementa/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get/state_manager.dart';
 
+//@TODO: Todo timer set for x minutes, find sample
+
 class TimelineService extends GetxService {
 
   List<TimelineEventModel> events = [];
   void protocolStarted(){
-      //@TODO: Implement Stub
+
   }
+  //@TODO: Add origin and dest for stepcomplete
   void stepComplete(int stepNr){
     events.add(new TimelineEventModel(timeStamp:
         DateTime.now().toString().substring(0,16),
