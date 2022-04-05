@@ -385,7 +385,7 @@ class ExperimentController extends GetxController {
           break;
         case "Google":
           bool jobDone =
-              await notesService.sendToServerGoogleDrive(experimentModel.name);
+              await notesService.sendToServerGoogleDrive(experimentModel);
           if (jobDone == true) Get.dialog(ConfirmEln());
           break;
         default:
