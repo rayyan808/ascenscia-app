@@ -12,6 +12,7 @@ import 'package:elementa/app/data/models/sample_model.dart';
 import 'package:elementa/app/services/google_service.dart';
 import 'package:elementa/app/services/network_service.dart';
 import 'package:elementa/app/services/settings_service.dart';
+import 'package:excel/excel.dart';
 import 'package:get/get.dart';
 import 'package:googleapis/appengine/v1.dart';
 import 'package:googleapis/calendar/v3.dart';
@@ -31,6 +32,8 @@ class SamplesApi extends GetxService {
       switch (api) {
         case "ElabJournal":
           return getSamplesElabJournal(experimentModel.experimentID);
+        case "Google":
+          return getSamplesGoogleDrive(experimentModel);
         default:
           print("[SAMPLES API] [ERROR] No valid API selected.");
           return [];
@@ -70,6 +73,43 @@ class SamplesApi extends GetxService {
     }
     print('No samples found for this experiment!');
     return [];
+  }
+
+
+  Future<List<SampleModel>> getSamplesGoogleDrive(ExperimentModel model) async {
+    GoogleService googleService = Get.find<GoogleService>();
+    List<SampleModel> materials = [];
+    List<int> excelBytes;
+    Future<File> file;
+    try {
+      file = googleService.getProtocols(model);
+    } on SocketException catch (e){
+      throw e;
+    } catch (e) {
+      throw Exception("Generic error: $e");
+    }
+    try {
+      Excel decoded = Excel.decodeBytes((await file).readAsBytesSync()); //@TODO: Change to excel
+      print("DECODED EXCEL FILE [${decoded.sheets.entries.first}]");
+      Sheet experimentSheet = decoded.sheets.entries.first.value;
+      print("Valid user columns: ${experimentSheet.maxCols}");
+      print("Valid user rows: ${experimentSheet.maxRows}");
+      print(experimentSheet.toString());
+      /// Iterating and changing values to desired type
+      for (int i = 1; i < experimentSheet.maxRows; i++) {
+        var currRow = experimentSheet.row(i);
+        print("Current Row: $currRow \n Current Cell: ${currRow[1]?.value}");
+        if(currRow[0] == null) { throw FormatException("Invalid value at row($i)"); }
+        if(currRow[1]?.value != "-"){
+          materials.add(new SampleModel(name: currRow[1]?.value));
+        }
+      }
+    } on FormatException catch(f) {
+      throw Exception("Your protocol was not in a valid syntax. <{$f}>");
+    } catch(e) {
+      throw Exception("Generic error: $e");
+    }
+    return materials;
   }
 
 }

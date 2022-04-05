@@ -88,7 +88,7 @@ class ProtocolApi extends GetxService {
         /// Iterating and changing values to desired type
         for (int i = 1; i < experimentSheet.maxRows; i++) {
             var currRow = experimentSheet.row(i);
-            print("Current Row: $currRow \n Current Cell: $currRow[0]");
+            print("Current Row: $currRow \n Current Cell: ${currRow[0]}");
             if(currRow[0] == null) { throw FormatException("Invalid value at row($i)"); }
             protocols.add(ProtocolModel.fromRawtext(currRow[0]?.value));
        }
