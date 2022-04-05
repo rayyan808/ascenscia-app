@@ -251,8 +251,9 @@ Future<bool> saveNotes(List<NoteModel> notes, String experimentFileName, dynamic
   //Append Notes into Note column, Step-Notes overwrite relevant row numbersd
   Excel ex = Excel.decodeBytes(experimentFile.readAsBytesSync());
   Sheet sheet = ex.sheets.entries.first.value;
-  var i = 0;
-    notes.forEach((note) {
+  
+  for(var i = 0; i < notes.length; i++){
+      NoteModel note = notes[i];
       if(note.isStepNote){
         //Append description to Step-Notes
         print("Adding ${note.description} to column $STEPNOTE_INDEX row ${note.stepNumber+1}");
@@ -262,9 +263,8 @@ Future<bool> saveNotes(List<NoteModel> notes, String experimentFileName, dynamic
       //Append description to Notes
         print("Adding ${note.description} as new row");
         ex.sheets.entries.first.value.updateCell(CellIndex.indexByColumnRow(columnIndex: NOTES_INDEX, rowIndex: i), note.description);
-        i++;
     }
-  });
+  }
   var savedBytes = ex.save(fileName: absPath);
   if(savedBytes == null){ print("Error during Excel Save."); }
   experimentFile.writeAsBytesSync(savedBytes!);
