@@ -27,7 +27,7 @@ class _PhotoNoteOverlayWithState extends State<PhotoNoteOverlay>{
       setState(() {
         this.image = imageTemporary;
       });
-      return this.image!.absolute;
+      return this.image!.absolute.path;
     }
     on PlatformException catch(e){
       print('failed to pick image $e');
