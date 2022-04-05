@@ -47,17 +47,7 @@ var dir;
     var googleSignIn = signIn.GoogleSignIn.standard(scopes: [drive.DriveApi.driveScope, drive.DriveApi.driveMetadataScope, drive.DriveApi.driveAppdataScope]);
     signIn.GoogleSignInAccount? account = await googleSignIn.signIn();
     if(account != null){
-      DriveList? list = await googleDrive?.drives.list(useDomainAdminAccess: true);
- 
-      list?.drives?.forEach((element)  { if(element.name == "elementa-experiments") {
-        
-        elementaDriveID = element.id;
-        print("elementa drive found @ $elementaDriveID");
-      } });
-      if(elementaDriveID == null){ //No shared Drive found
-        notificationService.notifyClientNegative("Shared Drive could not be found, storing in root drive!");
-        elementaDriveID = 'root';
-      }
+      
       userAccount = account;
       Map<String,String>? authHeaders = await account.authHeaders;
       var authenticateClient = GoogleAuthClient(authHeaders);
@@ -66,6 +56,7 @@ var dir;
       if(account.serverAuthCode != null) { accessToken = account.serverAuthCode as String; } else { print("[GOOGLE SERVICE] Server AuthCode was null, assigning 'none'.."); }
       settingsService.setCredentials("Google", accessToken, GoogleApi.rootUrl);
       print("[GOOGLE SERVICE] Google Sign-In success!");
+      setupSharedDrive();
       Get.offAndToNamed(Routes.HOME);
     } else {
       settingsService.setAPI("empty");
@@ -77,7 +68,20 @@ var dir;
   }
                                             /*========================== Google Drive Experiment Request ===============================*/
 
-  
+  void setupSharedDrive() async {
+    DriveList? list = await googleDrive?.drives.list();
+      print(list?.drives?.fold("", (previousValue, element) => "$previousValue" + "$element"));
+      list?.drives?.forEach((element)  { if(element.name == "elementa-experiments") {
+        
+        elementaDriveID = element.id;
+        print("elementa drive found @ $elementaDriveID");
+      } });
+      if(elementaDriveID == null){ //No shared Drive found
+        notificationService.notifyClientNegative("Shared Drive could not be found, storing in root drive!");
+        elementaDriveID = 'root';
+      }
+
+  }
   List<ExperimentModel> tempExperimentList = [];
   /* */
 
@@ -306,7 +310,7 @@ dynamic uploadFile(dartIO.File file, String fileName) async {
      supportsAllDrives: true, 
      supportsTeamDrives: true 
    );  
-   googleDrive?.permissions.create(permission, response!.id!);
+  // googleDrive?.permissions.create(permission, response!.id!);
    return response;
  }  
   /*
