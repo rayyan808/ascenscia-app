@@ -405,8 +405,12 @@ class ExperimentController extends GetxController {
   }
 
   Future<void> willMakePhoto() async {
-      await Get.dialog(
+      var response = await Get.dialog(
           PhotoNoteOverlay()); //Confirm Return value syntax of getm.dialog
+          if(response != "fail"){
+            print("Picture captured.");
+            notes.add(NoteModel.fromImage(response));
+          }
   }
 
   Future<void> willExitExperiment() async {

@@ -27,9 +27,11 @@ class _PhotoNoteOverlayWithState extends State<PhotoNoteOverlay>{
       setState(() {
         this.image = imageTemporary;
       });
+      return this.image!.absolute;
     }
     on PlatformException catch(e){
       print('failed to pick image $e');
+      return "fail";
     }
   }
 
@@ -151,8 +153,9 @@ class _PhotoNoteOverlayWithState extends State<PhotoNoteOverlay>{
                                     style: ElevatedButton.styleFrom(
                                       primary: UiConstants.primaryColor,
                                     ),
-                                    onPressed: () {
-                                      pickImage(ImageSource.gallery);
+                                    onPressed: () async {
+                                      var x = await pickImage(ImageSource.gallery);
+                                      Get.back(result: x);
                                     },
                                     child: Text(
                                       "From gallery".toUpperCase(),
