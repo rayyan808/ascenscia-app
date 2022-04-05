@@ -176,7 +176,8 @@ class ExperimentController extends GetxController {
     var decode = jsonDecode(state);
     didModifyExperiment = decode['didModifyExperiment'];
     selectedStep = decode['selectedStep'];
-
+    Map<String, String> backendTimelineEvents = decode['timelineEvents'];
+    timelineService.updateTimeline(backendTimelineEvents);
     // Also update the state for saving
     androidState.selectedStep = selectedStep;
     update();
@@ -191,6 +192,7 @@ class ExperimentController extends GetxController {
       update();
     }
     update();
+    timelineService.updateTimeline(state);
     resetBackend();
   }
 
@@ -227,11 +229,12 @@ class ExperimentController extends GetxController {
         notifyClient(methodCall.arguments.toString());
         break;
       case "selectedStep":
+        var old = selectedStep;
         selectedStep = methodCall.arguments;
+        timelineService.stepComplete(old, selectedStep+1);
         if (io.Platform.isAndroid) androidState.selectedStep = selectedStep;
         didModifyExperiment = true;
         userStatsService.addProtocolStepCount();
-        timelineService.stepComplete(selectedStep + 1);
         update();
         break;
       case "makeNoteWithAudioPath":
@@ -547,6 +550,7 @@ class ExperimentController extends GetxController {
   /*================ PERFORM JUMP TO STEP ===================*/
   Future<String> _performJump(int? slotValue) async {
     saveableQueryExecuted(true);
+    var old = selectedStep;
     int len = protocols.length;
     if (slotValue == null) {
       return "I can't recognize this number.";
@@ -558,7 +562,7 @@ class ExperimentController extends GetxController {
       }
       selectedStep = slotValue - 1;
       userStatsService.addProtocolStepCount();
-      timelineService.jumpComplete(selectedStep, slotValue);
+      timelineService.stepComplete(old, selectedStep);
       update();
       return protocols[selectedStep].description.toString();
     }
@@ -606,6 +610,7 @@ class ExperimentController extends GetxController {
       selectedStep = protocols.length - 1;
       return "There are no steps after this one.";
     } else {
+      timelineService.stepComplete(selectedStep--, selectedStep);
       return protocols[selectedStep].description.toString();
     }
   }
@@ -622,6 +627,7 @@ class ExperimentController extends GetxController {
     } else {
       selectedStep--;
       userStatsService.addProtocolStepCount();
+      timelineService.stepComplete(selectedStep++, selectedStep);
       update();
       returnVal = protocols[selectedStep].description.toString();
     }

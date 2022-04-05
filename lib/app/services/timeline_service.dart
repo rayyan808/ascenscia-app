@@ -6,13 +6,18 @@ import 'package:get/state_manager.dart';
 class TimelineService extends GetxService {
 
   List<TimelineEventModel> events = [];
+  
+  void updateTimeline(Map<String, String> backendEvents){
+    print(backendEvents);
+    backendEvents.forEach((key, value) { 
+      print("$key with $value");
+    });
+  }
   void protocolStarted(){
       //@TODO: Implement Stub
-  }
-  void stepComplete(int stepNr){
-    events.add(new TimelineEventModel(timeStamp:
+       events.add(new TimelineEventModel(timeStamp:
         DateTime.now().toString().substring(0,16),
-            eventString: "Step completed. $stepNr",
+            eventString: "Protocol started.",
             eventType: 2,
             eventIcon: Icons.check,
             eventColor: Colors.green,
@@ -28,8 +33,14 @@ class TimelineService extends GetxService {
               eventColor: UiConstants.primaryColor,
               id: 1));
   }
-  void jumpComplete(int origin, int dest){
-
+  void stepComplete(int origin, int dest){
+       events.add(new TimelineEventModel(timeStamp:
+          DateTime.now().toString().substring(0,16),
+              eventString: "You traversed from $origin to $dest",
+              eventType: 1,
+              eventIcon: Icons.rate_review,
+              eventColor: UiConstants.primaryColor,
+              id: 1));
   }
    // When user wants to share his timeline, make a nice little text
   String timelineText() {
