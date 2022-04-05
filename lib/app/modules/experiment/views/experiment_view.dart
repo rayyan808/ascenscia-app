@@ -10,6 +10,7 @@ import 'package:elementa/app/modules/experiment/views/components/samples_tab.dar
 import 'package:elementa/app/modules/experiment/views/components/timeline_tab.dart';
 import 'package:elementa/app/routes/app_pages.dart';
 import 'package:elementa/app/services/settings_service.dart';
+import 'package:elementa/app/services/timeline_service.dart';
 import 'package:elementa/app/ui_constants.dart';
 import 'package:elementa/app/widgets/main_app_bar.dart';
 import 'package:flutter/cupertino.dart';
@@ -41,6 +42,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
   }
 
   ExperimentController experimentController = Get.find<ExperimentController>();
+  TimelineService timelineService = Get.find<TimelineService>();
   final settingsService = Get.find<SettingsService>();
   int _bottomNavIndex = 0;
   var iconList = [Icons.list, Icons.biotech, Icons.notes, Icons.timeline];
@@ -198,7 +200,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
             color: UiConstants.secondaryColor, size: 30,),
           onPressed: () {
             if (Platform.isAndroid){
-              Share.share(experimentController.timelineText());
+              Share.share(timelineService.timelineText());
             }
             else{
               Share.share("test", sharePositionOrigin: Rect.fromLTWH(0, 0, 2, 2 / 2));
@@ -345,7 +347,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
       );
     }
     return TimelineTab(
-      events: experimentController.events,
+      events: timelineService.events,
       transcriptionState: experimentController.transcriptionState,
     );
   }

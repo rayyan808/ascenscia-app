@@ -8,12 +8,12 @@ import 'package:elementa/app/data/api/samples_api.dart';
 import 'package:elementa/app/data/models/protocol_model.dart';
 import 'package:elementa/app/data/models/sample_model.dart';
 import 'package:elementa/app/data/models/state_model.dart';
-import 'package:elementa/app/data/models/timeline_event_model.dart';
 import 'package:elementa/app/modules/experiment/views/components/photo_note_overlay.dart';
 import 'package:elementa/app/modules/experiment/views/experiment_view.dart';
 import 'package:elementa/app/modules/home/controllers/home_controller.dart';
 import 'package:elementa/app/services/platform_service.dart';
 import 'package:elementa/app/services/settings_service.dart';
+import 'package:elementa/app/services/timeline_service.dart';
 import 'package:elementa/app/services/user_stats_service.dart';
 import 'package:elementa/app/user_stats.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -42,6 +42,7 @@ class ExperimentController extends GetxController {
   NotesService notesService = Get.find<NotesService>();
   NetworkService networkService = Get.find<NetworkService>();
   SettingsService settingsService = Get.find<SettingsService>();
+  TimelineService timelineService = Get.put(TimelineService());
   HomeController homeController = Get.find<HomeController>();
   ProtocolApi protocolApi = Get.put(ProtocolApi());
   SamplesApi samplesApi = Get.put(SamplesApi());
@@ -56,7 +57,6 @@ class ExperimentController extends GetxController {
   List<NoteModel> get notes => notesService.notes;
   List<ProtocolModel> protocols = [];
   List<SampleModel> samples = [];
-  List<TimelineEventModel> events = [];
   late NoteModel currentNote = new NoteModel(
       audioFile: "initial", description: "initial", confidence: 0);
   late StateModel androidState = new StateModel(
@@ -231,15 +231,7 @@ class ExperimentController extends GetxController {
         if (io.Platform.isAndroid) androidState.selectedStep = selectedStep;
         didModifyExperiment = true;
         userStatsService.addProtocolStepCount();
-        events.add(new TimelineEventModel(timeStamp:
-        DateTime.now().toString().substring(0,16),
-            eventString: "Step completed. ${selectedStep + 1}",
-            eventType: 2,
-            eventIcon: Icons.check,
-            eventColor: Colors.green,
-            id: 1));
-        print(
-            "[EXPERIMENT CONTROLLER] UI Update for Selected Step:- $selectedStep");
+        timelineService.stepComplete(selectedStep + 1);
         update();
         break;
       case "makeNoteWithAudioPath":
@@ -262,24 +254,7 @@ class ExperimentController extends GetxController {
         currentNote.transcriptState = NoteModelTranscriptState.waiting;
         notesService.addNote(currentNote);
         untranscribedNotesBadge++;
-        if (currentNote.isStepNote){
-          events.add(new TimelineEventModel(timeStamp:
-          DateTime.now().toString().substring(0,16),
-              eventString: "Step note taken at step ${selectedStep}",
-              eventType: 1,
-              eventIcon: Icons.rate_review,
-              eventColor: UiConstants.primaryColor,
-              id: 1));
-        }
-        else{
-          events.add(new TimelineEventModel(timeStamp:
-          DateTime.now().toString().substring(0,16),
-              eventString: "Note taken",
-              eventType: 1,
-              eventIcon: Icons.rate_review,
-              eventColor: UiConstants.primaryColor,
-              id: 1));
-        }
+        timelineService.noteComplete(currentNote.stepNumber);
         update();
         resetNote();
         break;
@@ -465,6 +440,8 @@ class ExperimentController extends GetxController {
     io.Platform.isAndroid
         ? activityChannel.invokeMethod("releaseAzure", null)
         : activityChannel.invokeMethod("releaseResources", null);
+        
+
   }
 
   Future<void> getNoteTranscript(NoteModel noteModel) async {
@@ -581,6 +558,7 @@ class ExperimentController extends GetxController {
       }
       selectedStep = slotValue - 1;
       userStatsService.addProtocolStepCount();
+      timelineService.jumpComplete(selectedStep, slotValue);
       update();
       return protocols[selectedStep].description.toString();
     }
@@ -607,6 +585,7 @@ class ExperimentController extends GetxController {
     saveableQueryExecuted(true);
     selectedStep = 0;
     if (protocols.isNotEmpty) {
+      timelineService.protocolStarted();
       return protocols[selectedStep].description.toString();
     } else {
       notifyClient("This experiment doesn't have a protocol.");
@@ -706,17 +685,6 @@ class ExperimentController extends GetxController {
   double roundDouble(double value, int places) {
     num mod = pow(10.0, places);
     return ((value * mod).round().toDouble() / mod);
-  }
-
-
-  // When user wants to share his timeline, make a nice little text
-  String timelineText() {
-    var timelineText = [];
-    events.forEach((element) {
-      var text = element.eventString + " @ " + element.timeStamp;
-      timelineText.add(text);
-    });
-    return timelineText.toString();
   }
 
   // IF INDEX OF NOTES IS INCREASED, OR PROTOCOL STEPS HAVE CHANGED IN COMPARISON TO THE START SET TO TRUE
