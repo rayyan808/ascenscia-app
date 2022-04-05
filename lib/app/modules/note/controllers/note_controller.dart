@@ -41,6 +41,7 @@ class NoteController extends GetxController {
   }
 
   Future<bool> playNote() async {
+    if(!note.isImage){
     var success = false;
     final Directory? directory = Platform.isAndroid
         ? await getExternalStorageDirectory()
@@ -58,6 +59,7 @@ class NoteController extends GetxController {
       //audioPlayer.play(absolutePath, isLocal: true);
     }
     return success;
+    } return false; //image file shouldnt be able to be played @TODO: Lirry implement UI fix
   }
 
   void shareNote() async {
