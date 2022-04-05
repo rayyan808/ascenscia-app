@@ -23,10 +23,14 @@ class NetworkService extends GetxService {
         if(await settingsService.getAPI() == "RSpace"){ 
           options.headers.addAll({'apiKey': settingsService.currentSettings.accessToken}); 
         } else {
-          options.headers.addAll({'Authorization': settingsService.currentSettings.accessToken});
+          options.headers.addAll({'Authorization': settingsService.currentSettings.accessToken, 
+          'Content-Type': 'application/json; charset=utf-8'});
+    
         }
       }
       Map<String, dynamic> requestInfo = options.headers;
+      options.headers.entries.forEach((element) { print(element); });
+      options.headers.forEach((key, value) {print(value);});
       requestInfo.addAll({'baseUrl': options.baseUrl});
       elementaService.createEvent("network_request", requestInfo);
       handler.next(options);

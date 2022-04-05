@@ -251,7 +251,6 @@ Future<bool> saveNotes(List<NoteModel> notes, String experimentFileName, dynamic
   //Append Notes into Note column, Step-Notes overwrite relevant row numbersd
   Excel ex = Excel.decodeBytes(experimentFile.readAsBytesSync());
   Sheet sheet = ex.sheets.entries.first.value;
-  Sheet general_notes = ex.sheets.entries.elementAt(1).value;
   var i = 0;
     notes.forEach((note) {
       if(note.isStepNote){

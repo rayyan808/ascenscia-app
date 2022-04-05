@@ -60,7 +60,7 @@ class QRLoginController extends GetxController {
             backgroundColor: UiConstants.primaryColor, colorText: Colors.white);
         settingsService.setCredentials("ElabJournal", accessToken, rootURL);
         // GET USER ID WITH ACCESSTOKEN
-        userID = await getUserID(accessToken);
+        //userID = await getUserID(accessToken);
 
         return true;
       } else {
