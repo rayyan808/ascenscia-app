@@ -256,7 +256,7 @@ Future<bool> saveNotes(List<NoteModel> notes, String experimentFileName, dynamic
       if(note.isStepNote){
         //Append description to Step-Notes
         print("Adding ${note.description} to column $STEPNOTE_INDEX row ${note.stepNumber}");
-        ex.sheets.entries.first.value.updateCell(CellIndex.indexByColumnRow(columnIndex: STEPNOTE_INDEX, rowIndex: note.stepNumber), note.description);
+        ex.sheets.entries.first.value.updateCell(CellIndex.indexByColumnRow(columnIndex: STEPNOTE_INDEX, rowIndex: note.stepNumber + 1), note.description);
         
       } else {
       //Append description to Notes
@@ -268,7 +268,7 @@ Future<bool> saveNotes(List<NoteModel> notes, String experimentFileName, dynamic
   if(savedBytes == null){ print("Error during Excel Save."); }
   experimentFile.writeAsBytesSync(savedBytes!);
   //Close and Upload to Drive
-  var res = await uploadFile(experimentFile, "Notes for ${experimentName}-${DateTime.now().millisecondsSinceEpoch.toString()}.xlsx");
+  var res = await uploadFile(experimentFile, "Notes for ${experimentName}-${DateTime.now().toString().substring(0,16).replaceAll("T", " ")}.xlsx");
   //var res2 = await updateFile(experimentFile, experimentName + '.xlsx', experimentID);
   print(res.toString());
   if(res != null){
