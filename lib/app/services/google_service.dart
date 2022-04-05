@@ -269,7 +269,7 @@ Future<bool> saveNotes(List<NoteModel> notes, String experimentFileName, dynamic
   if(savedBytes == null){ print("Error during Excel Save."); }
   experimentFile.writeAsBytesSync(savedBytes!);
   //Close and Upload to Drive
-  var res = await uploadFile(experimentFile, "Notes for ${experimentName}-${DateTime.now().millisecondsSinceEpoch.toString()}.xlsx");
+  var res = await uploadFile(experimentFile, "Notes for ${experimentName}-${DateTime.now().toString().substring(0,16).replaceAll("T", " ")}.xlsx");
   //var res2 = await updateFile(experimentFile, experimentName + '.xlsx', experimentID);
   print(res.toString());
   if(res != null){
