@@ -93,7 +93,7 @@ Future<List<ExperimentModel>> getExperiments() async {
    do {
      List<ExperimentModel> temp = [];
      
-      var folderQuery = await getFileList("'0AE966eMBfKSfUk9PVA' in parents and mimeType='application/vnd.google-apps.folder' and trashed=false");
+      var folderQuery = await getFileList("'$elementaDriveID' in parents and mimeType='application/vnd.google-apps.folder' and trashed=false");
       File? workingDirectory = folderQuery?.files![0];
       //If Folder doesn't exist, create and recursively call function again.
       if(workingDirectory == null){
