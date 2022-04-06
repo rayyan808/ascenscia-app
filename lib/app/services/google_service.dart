@@ -261,8 +261,8 @@ Future<bool> saveNotes(List<NoteModel> notes, String experimentFileName, dynamic
         
       } else {
       //Append description to Notes
-        print("Adding ${note.description} as new row");
-        ex.sheets.entries.first.value.updateCell(CellIndex.indexByColumnRow(columnIndex: NOTES_INDEX, rowIndex: i), note.description);
+        print("Adding ${note.description} as new row to ${i+1}");
+        ex.sheets.entries.first.value.updateCell(CellIndex.indexByColumnRow(columnIndex: NOTES_INDEX, rowIndex: i+1), note.description);
     }
   }
   var savedBytes = ex.save(fileName: absPath);
