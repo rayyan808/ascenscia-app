@@ -53,9 +53,8 @@ class NotesApi extends GetxService {
     var expJournalID = response.data;
     print('first reponse: $response');
     print('note file name is: ${note.audioFile}');
-    response = await networkService.post(
-        sprintf(AppApiUrl.images, [expJournalID]),
-        body: {"fileName: img.jpg"});
+    response = await networkService.postImg(
+        sprintf(AppApiUrl.images, [expJournalID]), note.audioFile);
     print('the reponse was: $response');
     return true;
   }
