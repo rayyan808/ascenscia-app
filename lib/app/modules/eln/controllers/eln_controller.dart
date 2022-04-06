@@ -1,7 +1,11 @@
+import 'dart:convert';
+
+import 'package:elementa/app/app_api_url.dart';
 import 'package:elementa/app/app_config.dart';
 import 'package:elementa/app/data/models/settings_model.dart';
 import 'package:elementa/app/routes/app_pages.dart';
 import 'package:elementa/app/services/google_service.dart';
+import 'package:elementa/app/services/network_service.dart';
 import 'package:elementa/app/services/notification_service.dart';
 import 'package:elementa/app/services/settings_service.dart';
 import 'package:elementa/app/ui_constants.dart';
@@ -70,12 +74,27 @@ class ElnController extends GetxController {
       case 2://Google Drive
         googleSignIn();
         break;
+      case 3://LabFolder
+        loginLabFolder();
+        break;
       default:
         print("Default switch case was invoked in ELN controller!");
         return;
     }
   }
-
+  void loginLabFolder() async {
+      //POST
+      //@TODO: Put this inside a login area
+      print("logging into labfolder..");
+      
+      settingsService.setCredentials("LabFolder", "emptTy","https://eln.labfolder.com/api/v2/");
+      AppConfig.rootUrl = "https://eln.labfolder.com/api/v2/";
+      var networkService = Get.put(NetworkService());
+      var response = await networkService.post(LabFolderApi.login, body: jsonEncode({"user": "r.jafri@elementalabs.com", "password": "4pwwwGMFR!!r5fP"}));
+      print(response);
+      settingsService.setCredentials("LabFolder", response.data['token'],"https://eln.labfolder.com/api/v2/");
+      Get.offAndToNamed(Routes.HOME);
+  }
 
   //// LOG IN ELABJOURNAL ////
   void loginElab(SettingsModel currentSettings) async {

@@ -47,7 +47,8 @@ class ExpiermentApi extends GetxService {
   Future<ExperimentCollection> getExperimentsLabFolder() async {
     var networkService = Get.put(NetworkService());
     var response =
-        await networkService.get(sprintf(LabFolderApi.experiments,[]));
+        await networkService.get(sprintf(LabFolderApi.experiments, []));
+        print(response);
     return ExperimentCollection.fromLabFolderJson(response.data);
   }
   /* Called by Home Controller when ElabJorunal API is active */

@@ -20,14 +20,21 @@ class NetworkService extends GetxService {
         InterceptorsWrapper(
           onRequest: (RequestOptions options, handler) async {
       if (settingsService.currentSettings.accessToken != "empty"){ 
-        if(await settingsService.getAPI() == "RSpace"){ 
-          options.headers.addAll({'apiKey': settingsService.currentSettings.accessToken}); 
-        } else {
-          options.headers.addAll({'Authorization': settingsService.currentSettings.accessToken, 
-          'Content-Type': 'application/json; charset=utf-8'});
-    
+        var tok = settingsService.getAPI();
+        print("CURRENT TOK $tok");
+        switch(tok){
+          case "RSpace":
+            options.headers.addAll({'apiKey': settingsService.currentSettings.accessToken}); 
+            break;
+          case "ElabJournal":
+            options.headers.addAll({'Authorization': settingsService.currentSettings.accessToken, 
+            'Content-Type': 'application/json'});
+            break;
+          case "LabFolder":
+            options.headers.addAll({'Content-Type': 'application/json', 'Authorization': 'Token ' + settingsService.currentSettings.accessToken});
+            break;
         }
-      }
+      } else { print("USER TRIED LOGGING IN WITH NO ACCESS TOKEN SET"); }
       Map<String, dynamic> requestInfo = options.headers;
       options.headers.entries.forEach((element) { print(element); });
       options.headers.forEach((key, value) {print(value);});
@@ -45,8 +52,22 @@ class NetworkService extends GetxService {
   }
 
   Future<Response> post(url, {body, headers, query}) async {
-    return await _dio.post(url,
+    try {
+      return await _dio.post(url,
         data: body, queryParameters: query, options: Options(headers: headers));
+    } catch(e){
+         if(e is DioError){
+           print(e.response);
+        // The request was made and the server responded with a status code
+        // that falls out of the range of 2xx and is also not 304.
+        throw Exception("${e.message}");
+      } else if(e is SocketException) {
+          // Error was caught during SEND/RETRIEVE CYCLE of Setup + Request (Network)
+          throw SocketException("Check your internet connection");
+      } else {
+        throw Exception("There was a generic networking error $e");
+      }  
+    }
   }
 
   Future<Response> put(url, {body, headers, query}) async {

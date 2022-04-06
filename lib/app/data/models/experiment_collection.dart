@@ -21,7 +21,14 @@ class ExperimentCollection {
   List<ExperimentModel> toExperimentList()  {
     return data;
   }
-
+  ExperimentCollection.fromLabFolderJson(List<dynamic> listOfJsons){
+    recordCount = listOfJsons.length;
+    listOfJsons.forEach((e) {
+      print("Experiment found inside LabFolder..");
+      recordCount++;
+      data.add(new ExperimentModel.fromLabFolderJson(e));
+    });
+  }
   ExperimentCollection.fromJson(Map<String, dynamic> json) {
     recordCount = json['recordCount'] ?? 0;
     currentPage = json['currentPage'] ?? 0;
