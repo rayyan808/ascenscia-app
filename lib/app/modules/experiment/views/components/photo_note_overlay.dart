@@ -27,13 +27,18 @@ class _PhotoNoteOverlayWithState extends State<PhotoNoteOverlay>{
       setState(() {
         this.image = imageTemporary;
       });
-      return this.image!.absolute.path;
     }
     on PlatformException catch(e){
       print('failed to pick image $e');
       return "fail";
     }
   }
+
+
+  Future<String> imgPath() async{
+  print('${this.image!.absolute.path}');
+  return this.image!.absolute.path;
+}
 
 
   @override
@@ -107,7 +112,7 @@ class _PhotoNoteOverlayWithState extends State<PhotoNoteOverlay>{
                                   primary: UiConstants.primaryColor
                                 ),
                                 onPressed: () {
-                                  Get.back();
+                                  Get.back(result: image!.path);
                                 },
                                 child: Text(
                                   "Use".toUpperCase(),
@@ -154,8 +159,7 @@ class _PhotoNoteOverlayWithState extends State<PhotoNoteOverlay>{
                                       primary: UiConstants.primaryColor,
                                     ),
                                     onPressed: () async {
-                                      var x = await pickImage(ImageSource.gallery);
-                                      Get.back(result: x);
+                                      pickImage(ImageSource.gallery);
                                     },
                                     child: Text(
                                       "From gallery".toUpperCase(),
