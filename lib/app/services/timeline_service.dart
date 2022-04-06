@@ -26,7 +26,7 @@ class TimelineService extends GetxService {
   }
 
   void noteComplete(int stepNr){
-    String str  = stepNr == -1 ? "Note taken." : "Step-note taken at $stepNr";
+    String str  = stepNr != -1 ? "Note taken." : "Step-note taken at $stepNr";
     events.add(new TimelineEventModel(timeStamp:
           DateTime.now().toString().substring(0,16),
               eventString: str,
@@ -52,6 +52,16 @@ class TimelineService extends GetxService {
         eventType: 2,
         eventIcon: Icons.search,
         eventColor: UiConstants.primaryColor,
+        id: 1));
+  }
+
+  void photoTaken(){
+    events.add(new TimelineEventModel(
+        timeStamp: DateTime.now().toString().substring(0,16),
+        eventString: "Photo note added",
+        eventType: 2,
+        eventIcon: Icons.photo,
+        eventColor: Colors.yellow,
         id: 1));
   }
 

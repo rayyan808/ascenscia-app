@@ -71,12 +71,23 @@ class NoteController extends GetxController {
     var filename = note.audioFile
         .substring(note.audioFile.lastIndexOf(Platform.pathSeparator));
     var absolutePath = _documentsPath! + Platform.pathSeparator + filename;
-    
-    if (Platform.isAndroid){
-      Share.shareFiles([absolutePath], text: note.description);
+    // IMAGE NOTE
+    if(note.isImage){
+      if (Platform.isAndroid){
+        Share.shareFiles([note.audioFile], text: "Photo taken with Elementa");
+      }
+      else{
+        Share.shareFiles([note.audioFile], text: "Photo taken with Elementa", sharePositionOrigin: Rect.fromLTWH(0, 0, 2, 2 / 2));
+      }
     }
+    // AUDIO/TEXT NOTE
     else{
-      Share.shareFiles([absolutePath], text: note.description, sharePositionOrigin: Rect.fromLTWH(0, 0, 2, 2 / 2));
+          if (Platform.isAndroid){
+            Share.shareFiles([absolutePath], text: note.description);
+          }
+          else{
+            Share.shareFiles([absolutePath], text: note.description, sharePositionOrigin: Rect.fromLTWH(0, 0, 2, 2 / 2));
+          }
     }
   }
 

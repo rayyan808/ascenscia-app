@@ -6,7 +6,7 @@ import 'package:dio/dio.dart';
 import 'package:elementa/app/app_config.dart';
 import 'package:elementa/app/services/elementa_service.dart';
 import 'package:elementa/app/services/settings_service.dart';
-import 'package:get/get.dart' hide Response;
+import 'package:get/get.dart' hide Response, MultipartFile, FormData;
 
 class NetworkService extends GetxService {
   SettingsService settingsService = Get.find<SettingsService>();
@@ -27,7 +27,7 @@ class NetworkService extends GetxService {
         }
       }
       Map<String, dynamic> requestInfo = options.headers;
-      requestInfo.addAll({'Root-url': options.baseUrl});
+      requestInfo.addAll({'Root_url': options.baseUrl});
       elementaService.createEvent("network_request", requestInfo);
       handler.next(options);
     }));
@@ -43,6 +43,14 @@ class NetworkService extends GetxService {
   Future<Response> post(url, {body, headers, query}) async {
     return await _dio.post(url,
         data: body, queryParameters: query, options: Options(headers: headers));
+  }
+
+  Future<Response> postImg(url, String img, {body, headers, query}) async {
+    var formData = FormData.fromMap({
+      'file': await MultipartFile.fromFile(img)
+    });
+    return await _dio.post(url,
+        data: formData, queryParameters: query, options: Options(headers: headers));
   }
 
   Future<Response> put(url, {body, headers, query}) async {

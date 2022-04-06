@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:elementa/app/app_enum.dart';
 import 'package:elementa/app/data/models/note_model.dart';
 import 'package:elementa/app/modules/experiment/controllers/experiment_controller.dart';
@@ -143,6 +145,10 @@ class _NoteCardWithState extends State<NoteCard> {
 
   Widget _getBody(BuildContext context) {
     ExperimentController controller = Get.find<ExperimentController>();
+    if (widget.note.isImage){
+      print('found an image!');
+      return Image.file(File(widget.note.audioFile));
+    }
     if (widget.note.transcriptState == NoteModelTranscriptState.waiting) {
       return SizedBox(
           width: double.infinity,
