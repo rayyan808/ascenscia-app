@@ -51,15 +51,15 @@ class NoteView extends GetView<NoteController> {
                         mini: true,
                         child: Icon(Icons.delete),
                       ),
-                      FloatingActionButton(
+                      !noteController.note.isImage ? FloatingActionButton(
                         heroTag: 'play',
                         onPressed: (noteController.playNote),
                         tooltip: 'play',
                         mini: true,
                         backgroundColor: UiConstants.primaryColor,
                         child: Icon(Icons.play_arrow),
-                      ),
-                      FloatingActionButton(
+                      ) : Container(),
+                      !noteController.note.isImage ? FloatingActionButton(
                           heroTag: 'edit',
                         onPressed: (noteController.noteState == NoteState.edit
                             ? noteController.save
@@ -70,7 +70,7 @@ class NoteView extends GetView<NoteController> {
                         child: noteController.noteState == NoteState.edit
                             ? Icon(Icons.save)
                             : Icon(Icons.edit)
-                        ),
+                        ): Container(),
                       if (noteController.noteState == NoteState.normal) FloatingActionButton(
                         heroTag: 'share',
                         onPressed: (noteController.shareNote),
