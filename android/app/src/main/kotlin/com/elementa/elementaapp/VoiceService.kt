@@ -346,7 +346,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
         activityChannel.invokeMethod("updateState", Gson().toJson(experimentObject))
         experimentObject.pendingNoteCount = 0
         experimentObject.pendingNotes = arrayOf()
-        //experimentObject.timelineEvents = mutableMapOf()
+        experimentObject.timelineEvents = hashMapOf()
     }
     fun didModifyExperiment() : Boolean {
         return experimentObject.didModifyExperiment
