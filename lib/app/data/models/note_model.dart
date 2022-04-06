@@ -35,6 +35,7 @@ class NoteModel {
   NoteModel.fromJson(Map<String, dynamic> json) {
     audioFile = json['audioFile'];
     description = json['description'];
+    isImage = json['isImage'];
     confidence = json['confidence'];
     stepNumber = json['stepNumber'];
     isSelected = json['isSelected'];
