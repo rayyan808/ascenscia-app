@@ -79,9 +79,9 @@ class NotesApi extends GetxService {
   /* Photo note for RSpace */
   Future<bool> createPhotoNote_RSPace(NoteModel note) async {
     print('uploading photo to RSPace');
-    var response = await networkService.post(
-        sprintf(RSpaceApi.images, []),
-        body:  {"file": note.audioFile});
+    print('${note.audioFile}');
+    var response = await networkService.postImg(
+        sprintf(RSpaceApi.images, []), note.audioFile);
     print(response);
     return true;
   }
