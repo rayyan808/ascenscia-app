@@ -55,6 +55,16 @@ class TimelineService extends GetxService {
         id: 1));
   }
 
+  void photoTaken(){
+    events.add(new TimelineEventModel(
+        timeStamp: DateTime.now().toString().substring(0,16),
+        eventString: "Photo note added",
+        eventType: 2,
+        eventIcon: Icons.photo,
+        eventColor: Colors.yellow,
+        id: 1));
+  }
+
 
    // When user wants to share his timeline, make a nice little text
   String timelineText() {

@@ -64,6 +64,7 @@ class NoteModel {
   NoteModel.fromImage(String imgPath){
     audioFile = imgPath;
     isImage = true;
+    timeStamp = DateTime.now().toString().substring(0,16).replaceAll("T", " ");
   }
   Map<String, dynamic> toJson() {
     return {
@@ -103,6 +104,10 @@ class NoteModel {
     noteDescription += description;
 
     return {"contents": noteDescription};
+  }
+
+  toServerPhoto(){
+    return{"description:" : "test"};
   }
 
   toServerRSpace(List descriptions) {

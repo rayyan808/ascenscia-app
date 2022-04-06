@@ -354,9 +354,12 @@ class ExperimentController extends GetxController {
     //     .where((note) => note.transcriptState != NoteModelTranscriptState.done);
     // untranscribedNotesCount = untranscribedNotes.length;
     for (var i = 0; i < notes.length; i++) {
-      if (notes[i].transcriptState != NoteModelTranscriptState.done) {
-        print('note ${i}');
-        await getNoteTranscript(notes[i]);
+      if(notes[i].isImage == false){
+        if (notes[i].transcriptState != NoteModelTranscriptState.done) {
+          print(notes[i]);
+          print('note ${i}');
+          await getNoteTranscript(notes[i]);
+        }
       }
     }
     // untranscribedNotes.forEach((element) async {
@@ -366,9 +369,11 @@ class ExperimentController extends GetxController {
 
   Future<bool> checkIfNotesAreTranscribed() async {
     for (var note in notes) {
-      if (note.transcriptState == NoteModelTranscriptState.waiting) {
-        print('some notes are not transcribed yet..');
-        return false;
+      if (note.isImage == false){
+        if (note.transcriptState == NoteModelTranscriptState.waiting) {
+          print('some notes are not transcribed yet..');
+          return false;
+        }
       }
     }
     return true;
@@ -411,6 +416,8 @@ class ExperimentController extends GetxController {
             print("Picture captured.");
             notes.add(NoteModel.fromImage(response));
           }
+          timelineService.photoTaken();
+          update();
   }
 
   Future<void> willExitExperiment() async {
