@@ -42,7 +42,7 @@ class ExperimentController extends GetxController {
   NotesService notesService = Get.find<NotesService>();
   NetworkService networkService = Get.find<NetworkService>();
   SettingsService settingsService = Get.find<SettingsService>();
-  TimelineService timelineService = Get.find<TimelineService>();
+  TimelineService timelineService = Get.put(TimelineService());
   HomeController homeController = Get.find<HomeController>();
   ProtocolApi protocolApi = Get.put(ProtocolApi());
   SamplesApi samplesApi = Get.put(SamplesApi());
@@ -418,6 +418,7 @@ class ExperimentController extends GetxController {
           PhotoNoteOverlay()); //Confirm Return value syntax of getm.dialog
           if(response != "fail"){
             print("Picture captured.");
+            didModifyExperiment = true;
             notes.add(NoteModel.fromImage(response));
           }
           timelineService.photoTaken();

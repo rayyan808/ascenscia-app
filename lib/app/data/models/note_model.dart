@@ -63,7 +63,9 @@ class NoteModel {
   }
   NoteModel.fromImage(String imgPath){
     audioFile = imgPath;
+    description = "This is an Image Note.";
     isImage = true;
+    transcriptState = NoteModelTranscriptState.done;
     timeStamp = DateTime.now().toString().substring(0,16).replaceAll("T", " ");
   }
   Map<String, dynamic> toJson() {
