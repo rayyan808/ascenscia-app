@@ -738,8 +738,9 @@ class VoiceService : AccessibilityService(), Player.Listener {
                     }
                     else -> {
                         experimentObject.didModifyExperiment = true
-                        experimentObject.timelineEvents[result.intentId!!] = "${experimentObject.selectedStep} to ${experimentObject.selectedStep-1}}"
                         experimentObject.selectedStep--
+                        experimentObject.timelineEvents[result.intentId!!] = "${experimentObject.selectedStep+1} to ${experimentObject.selectedStep}}"
+
                         updateUI()
                         speakText(experimentObject.protocols[experimentObject.selectedStep])
                         //activityChannel.invokeMethod("selectedIndex", experimentObject.selectedStep) //Update UI //@TODO: Create updateUI function that is toggled when UI active ONLY
