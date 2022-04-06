@@ -42,7 +42,7 @@ class ExperimentController extends GetxController {
   NotesService notesService = Get.find<NotesService>();
   NetworkService networkService = Get.find<NetworkService>();
   SettingsService settingsService = Get.find<SettingsService>();
-  TimelineService timelineService = Get.put(TimelineService());
+  TimelineService timelineService = Get.find<TimelineService>();
   HomeController homeController = Get.find<HomeController>();
   ProtocolApi protocolApi = Get.put(ProtocolApi());
   SamplesApi samplesApi = Get.put(SamplesApi());
@@ -175,9 +175,13 @@ class ExperimentController extends GetxController {
   void updateState(state) {
     var decode = jsonDecode(state);
     didModifyExperiment = decode['didModifyExperiment'];
-    selectedStep = decode['selectedStep'];
-    Map<String, String> backendTimelineEvents = decode['timelineEvents'];
-    timelineService.updateTimeline(backendTimelineEvents);
+    selectedStep = decode['selectedStep']; 
+    try {
+    var z = Map<String, dynamic>.from(decode['timelineEvents']);
+    timelineService.updateTimeline(z);
+    } catch(e){
+      print(e);
+    }
     // Also update the state for saving
     androidState.selectedStep = selectedStep;
     update();

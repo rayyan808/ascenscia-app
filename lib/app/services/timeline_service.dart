@@ -1,5 +1,6 @@
 import 'package:elementa/app/data/models/timeline_event_model.dart';
 import 'package:elementa/app/ui_constants.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:get/state_manager.dart';
 
@@ -7,12 +8,41 @@ import 'package:get/state_manager.dart';
 class TimelineService extends GetxService {
 
   List<TimelineEventModel> events = [];
-  
-  void updateTimeline(Map<String, String> backendEvents){
-    print(backendEvents);
-    backendEvents.forEach((key, value) { 
-      print("$key with $value");
-    });
+
+  void updateTimeline(dynamic backendEvents){
+    print("UPDATED LENGTH: ${backendEvents.length}");
+    for(var i=0; i <backendEvents.length; i++){
+      var element = backendEvents.entries.elementAt(i);
+      print(element.key);
+      switch (element.key) {
+        case "makeANote":
+          noteComplete(-1);
+          break;
+        case "makeAStepNote":
+          noteComplete(int.parse(element.value));
+          break;
+        case "startProtocol":
+          protocolStarted();
+          break;
+        case "next":
+          stepCompleteNative(element.value);
+          break;
+        case "previous":
+          stepCompleteNative(element.value);
+          break;
+        case "sampleSearch":
+          sampleSearched(int.parse(element.value));
+          break;
+       case "setTimer":
+          timerSet(element.value);
+          break;
+        case "jump":
+          stepCompleteNative(element.value);
+          break;
+        default:
+          break;
+      }
+    }
   }
   void protocolStarted(){
       //@TODO: Implement Stub
@@ -26,11 +56,20 @@ class TimelineService extends GetxService {
   }
 
   void noteComplete(int stepNr){
-    String str  = stepNr != -1 ? "Note taken." : "Step-note taken at $stepNr";
+    String str  = stepNr == -1 ? "Note taken." : "Step-note taken at $stepNr";
     events.add(new TimelineEventModel(timeStamp:
           DateTime.now().toString().substring(0,16),
               eventString: str,
               eventType: 2,
+              eventIcon: Icons.rate_review,
+              eventColor: UiConstants.primaryColor,
+              id: 1));
+  }
+  void stepCompleteNative(String msg){
+    events.add(new TimelineEventModel(timeStamp:
+          DateTime.now().toString().substring(0,16),
+              eventString: msg,
+              eventType: 1,
               eventIcon: Icons.rate_review,
               eventColor: UiConstants.primaryColor,
               id: 1));
@@ -64,7 +103,15 @@ class TimelineService extends GetxService {
         eventColor: Colors.yellow,
         id: 1));
   }
-
+  void timerSet(String msg){
+    events.add(new TimelineEventModel(
+        timeStamp: DateTime.now().toString().substring(0,16),
+        eventString: msg,
+        eventType: 2,
+        eventIcon: Icons.photo,
+        eventColor: Colors.yellow,
+        id: 1));
+  }
 
    // When user wants to share his timeline, make a nice little text
   String timelineText() {
