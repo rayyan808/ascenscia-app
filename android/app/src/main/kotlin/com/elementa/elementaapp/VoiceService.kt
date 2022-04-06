@@ -720,7 +720,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
                     }
                     else -> {
                         experimentObject.didModifyExperiment = true
-                        experimentObject.timelineEvents[result.intentId!!] = "${experimentObject.selectedStep} to ${experimentObject.selectedStep++}}"
+                        experimentObject.timelineEvents[result.intentId!!] = "${experimentObject.selectedStep} to ${experimentObject.selectedStep++}"
                         experimentObject.selectedStep++
                         updateUI()
                         speakText(experimentObject.protocols[experimentObject.selectedStep])
