@@ -40,8 +40,8 @@ class TimelineService extends GetxService {
           DateTime.now().toString().substring(0,16),
               eventString: "You traversed from $origin to $dest",
               eventType: 1,
-              eventIcon: Icons.rate_review,
-              eventColor: UiConstants.primaryColor,
+              eventIcon: Icons.check,
+              eventColor: Colors.lightGreen,
               id: 1));
   }
 
