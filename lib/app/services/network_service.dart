@@ -26,10 +26,12 @@ class NetworkService extends GetxService {
         } else {
           options.headers.addAll({'Authorization': settingsService.currentSettings.accessToken});
         }
-      }
       Map<String, dynamic> requestInfo = options.headers;
       requestInfo.addAll({'baseUrl': options.baseUrl});
       elementaService.createEvent("network_request", requestInfo);
+      } else {
+        print("User had no access token");
+      } 
       handler.next(options);
     }));
   }
@@ -54,9 +56,7 @@ class NetworkService extends GetxService {
         data: formData, queryParameters: query, options: Options(headers: headers));
   }
   Future<Response> postImg_ElabJournal(url, String img, {body, headers, query}) async {
-    var formData = FormData.fromMap({
-      'file': await MultipartFile.fromFile(img)
-    });
+    var formData = File(img).readAsBytesSync();
     return await _dio.post(url,
         data: formData, queryParameters: query, options: Options(headers: headers));
   }
