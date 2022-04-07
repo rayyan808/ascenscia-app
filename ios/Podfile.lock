@@ -146,7 +146,7 @@ PODS:
     - AppAuth/Core (~> 1.4)
     - GTMSessionFetcher/Core (~> 1.5)
   - GTMSessionFetcher/Core (1.7.1)
-  - MicrosoftCognitiveServicesSpeech-iOS (1.20.0)
+  - MicrosoftCognitiveServicesSpeech-iOS (1.18.0)
   - MTBBarcodeScanner (5.0.11)
   - nanopb (2.30908.0):
     - nanopb/decode (= 2.30908.0)
