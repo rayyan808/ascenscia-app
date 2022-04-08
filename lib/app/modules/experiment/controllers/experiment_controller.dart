@@ -8,6 +8,7 @@ import 'package:elementa/app/data/api/samples_api.dart';
 import 'package:elementa/app/data/models/protocol_model.dart';
 import 'package:elementa/app/data/models/sample_model.dart';
 import 'package:elementa/app/data/models/state_model.dart';
+import 'package:elementa/app/data/models/timeline_event_model.dart';
 import 'package:elementa/app/modules/experiment/views/components/photo_note_overlay.dart';
 import 'package:elementa/app/modules/experiment/views/experiment_view.dart';
 import 'package:elementa/app/modules/home/controllers/home_controller.dart';
@@ -748,6 +749,9 @@ class ExperimentController extends GetxController {
       }
       notesService.notes = (experiment["notes"] as List)
           .map((e) => NoteModel.fromJson(e))
+          .toList();
+      timelineService.events = (experiment["timeline"] as List)
+          .map((e) => TimelineEventModel.fromJson(e))
           .toList();
       update();
     } else {
