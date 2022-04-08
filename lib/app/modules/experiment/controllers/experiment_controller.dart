@@ -237,7 +237,7 @@ class ExperimentController extends GetxController {
       case "selectedStep":
         var old = selectedStep;
         selectedStep = methodCall.arguments;
-        timelineService.stepComplete(old, selectedStep+1);
+        //timelineService.stepComplete(old, selectedStep+1);
         if (io.Platform.isAndroid) androidState.selectedStep = selectedStep;
         didModifyExperiment = true;
         userStatsService.addProtocolStepCount();
@@ -628,7 +628,7 @@ class ExperimentController extends GetxController {
       selectedStep = protocols.length - 1;
       return "There are no steps after this one.";
     } else {
-      timelineService.stepComplete(selectedStep--, selectedStep);
+      timelineService.stepComplete(selectedStep-1, selectedStep);
       return protocols[selectedStep].description.toString();
     }
   }
@@ -645,7 +645,7 @@ class ExperimentController extends GetxController {
     } else {
       selectedStep--;
       userStatsService.addProtocolStepCount();
-      timelineService.stepComplete(selectedStep++, selectedStep);
+      timelineService.stepComplete(selectedStep+1, selectedStep);
       update();
       returnVal = protocols[selectedStep].description.toString();
     }
