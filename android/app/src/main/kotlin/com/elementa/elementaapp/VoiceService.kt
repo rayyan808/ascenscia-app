@@ -679,6 +679,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
                 speakText("This is a test, it is supposed to be relatively long to catch any buffer overflows or limits in transcription. The speech service should be able to interact with the phone on sleep as we have acquired a wake lock. This should be enough for now I guess, I'm not sure how long that ladies speech was. I think it was almost as long as I've been talking by now. So I'll stop talking.")
             } else if (result.intentId!! == "makeANote") {
                 NoteState.makingNote.postValue(true)
+                experimentObject.timelineEvents[result.intentId] = "-1";
                 currentNote = NoteObject()
                 experimentObject.pendingNoteCount++
                 experimentObject.didModifyExperiment = true
@@ -704,6 +705,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
                     currentNote = NoteObject()
                     currentNote.isStepNote = true
                     currentNote.stepNumber = experimentObject.selectedStep
+                    experimentObject.timelineEvents[result.intentId] = "${currentNote.stepNumber}"
                     experimentObject.pendingNoteCount++
                     speakText("What is your step note?")
                     NoteState.makingNote.postValue(true)
@@ -739,7 +741,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
                     else -> {
                         experimentObject.didModifyExperiment = true
                         experimentObject.selectedStep--
-                        experimentObject.timelineEvents[result.intentId!!] = "${experimentObject.selectedStep+1} to ${experimentObject.selectedStep}}"
+                        experimentObject.timelineEvents[result.intentId!!] = "${experimentObject.selectedStep+1} to ${experimentObject.selectedStep}"
 
                         updateUI()
                         speakText(experimentObject.protocols[experimentObject.selectedStep])
