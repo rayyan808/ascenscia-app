@@ -721,7 +721,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
                     }
                     else -> {
                         experimentObject.didModifyExperiment = true
-                        experimentObject.timelineEvents = experimentObject.timelineEvents.plus(Pair(result.intentId!!, "${experimentObject.selectedStep} to ${experimentObject.selectedStep+1}}"))
+                        experimentObject.timelineEvents = experimentObject.timelineEvents.plus(Pair(result.intentId!!, "${experimentObject.selectedStep+1} to ${experimentObject.selectedStep+1+1}}"))
                         experimentObject.selectedStep++
                         updateUI()
                         speakText(experimentObject.protocols[experimentObject.selectedStep])
@@ -738,7 +738,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
                     }
                     else -> {
                         experimentObject.didModifyExperiment = true
-                        experimentObject.timelineEvents = experimentObject.timelineEvents.plus(Pair(result.intentId!!, "${experimentObject.selectedStep} to ${experimentObject.selectedStep-1}}"))
+                        experimentObject.timelineEvents = experimentObject.timelineEvents.plus(Pair(result.intentId!!, "${experimentObject.selectedStep+1} to ${experimentObject.selectedStep+1-1}}"))
                         experimentObject.selectedStep--
                         updateUI()
                         speakText(experimentObject.protocols[experimentObject.selectedStep])
@@ -766,7 +766,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
                     val x = extractIntentResultValue(jsonResult)?.minus(1)
                     if (x != null) {
                         if(x > -1 && x < experimentObject.protocolCount) {
-                            experimentObject.timelineEvents = experimentObject.timelineEvents.plus(Pair(result.intentId!!, "$x to ${experimentObject.selectedStep}"))
+                            experimentObject.timelineEvents = experimentObject.timelineEvents.plus(Pair(result.intentId!!, "${experimentObject.selectedStep} to $x"))
                             experimentObject.selectedStep = x
                             experimentObject.didModifyExperiment = true
                             updateUI()
@@ -796,7 +796,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
                     speakText("Starting timer for $timeInMinutes minutes")
                     val timeInMs = timeInMinutes * 60 * 1000
                     logger.i(logTag, "[Set Timer Intent] Setting timer for ${timeInMs.toLong()} (ms)")
-                    experimentObject.timelineEvents = experimentObject.timelineEvents.plus(Pair(result.intentId!!, "Timer set for ${timeInMs.toLong()}"))
+                    experimentObject.timelineEvents = experimentObject.timelineEvents.plus(Pair(result.intentId!!, "Timer set for ${timeInMinutes} minute(s)"))
                     runOnUiThread {
                         object : CountDownTimer(timeInMs.toLong(), 1000) {
 
