@@ -722,7 +722,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
                     }
                     else -> {
                         experimentObject.didModifyExperiment = true
-                        experimentObject.timelineEvents = experimentObject.timelineEvents.plus(Pair(result.intentId!!, "${experimentObject.selectedStep+1} to ${experimentObject.selectedStep+1+1}}"))
+                        experimentObject.timelineEvents = experimentObject.timelineEvents.plus(Pair(result.intentId!!, "Stepped from ${experimentObject.selectedStep+1} to ${experimentObject.selectedStep+1+1}"))
                         experimentObject.selectedStep++
                         updateUI()
                         speakText(experimentObject.protocols[experimentObject.selectedStep])
@@ -739,7 +739,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
                     }
                     else -> {
                         experimentObject.didModifyExperiment = true
-                        experimentObject.timelineEvents = experimentObject.timelineEvents.plus(Pair(result.intentId!!, "${experimentObject.selectedStep+1} to ${experimentObject.selectedStep+1-1}}"))
+                        experimentObject.timelineEvents = experimentObject.timelineEvents.plus(Pair(result.intentId!!, "Stepped from ${experimentObject.selectedStep+1} to ${experimentObject.selectedStep+1-1}"))
                         experimentObject.selectedStep--
                         updateUI()
                         speakText(experimentObject.protocols[experimentObject.selectedStep])
