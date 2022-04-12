@@ -72,6 +72,8 @@ class _PhotoNoteOverlayWithState extends State<PhotoNoteOverlay>{
                         height: 20,
                       ),
                       Image.file(image!,
+                            width: 300,
+                            height: 300,
                             frameBuilder: (BuildContext context, Widget child, int? frame,
                             bool wasSynchronouslyLoaded) {
                               if (wasSynchronouslyLoaded) {

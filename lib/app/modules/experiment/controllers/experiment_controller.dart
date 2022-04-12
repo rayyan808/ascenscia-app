@@ -8,6 +8,7 @@ import 'package:elementa/app/data/api/samples_api.dart';
 import 'package:elementa/app/data/models/protocol_model.dart';
 import 'package:elementa/app/data/models/sample_model.dart';
 import 'package:elementa/app/data/models/state_model.dart';
+import 'package:elementa/app/data/models/timeline_event_model.dart';
 import 'package:elementa/app/modules/experiment/views/components/photo_note_overlay.dart';
 import 'package:elementa/app/modules/experiment/views/experiment_view.dart';
 import 'package:elementa/app/modules/home/controllers/home_controller.dart';
@@ -79,6 +80,7 @@ class ExperimentController extends GetxController {
   @override
   void onReady() async {
     notesService.reset();
+    // timelineService.reset()
     activityChannel.setMethodCallHandler(activityMethodCallHandler);
     if (io.Platform.isAndroid) {
       platformService.startService();
@@ -414,6 +416,7 @@ class ExperimentController extends GetxController {
         PhotoNoteOverlay()); //Confirm Return value syntax of getm.dialog
     if (response != "fail") {
       print("Picture captured.");
+      didModifyExperiment = true;
       notes.add(NoteModel.fromImage(response));
     }
     timelineService.photoTaken();
@@ -619,7 +622,7 @@ class ExperimentController extends GetxController {
       selectedStep = protocols.length - 1;
       return "There are no steps after this one.";
     } else {
-      timelineService.stepComplete(selectedStep--, selectedStep);
+      timelineService.stepComplete(selectedStep - 1, selectedStep);
       return protocols[selectedStep].description.toString();
     }
   }
@@ -636,7 +639,7 @@ class ExperimentController extends GetxController {
     } else {
       selectedStep--;
       userStatsService.addProtocolStepCount();
-      timelineService.stepComplete(selectedStep++, selectedStep);
+      timelineService.stepComplete(selectedStep + 1, selectedStep);
       update();
       returnVal = protocols[selectedStep].description.toString();
     }
@@ -718,6 +721,7 @@ class ExperimentController extends GetxController {
     var notesJson = notes.map((e) {
       return e.toJson();
     }).toList();
+    timelineService.saveTimeline(experimentReference);
     await box.write("${AppConstants.expirementStorage}-$experimentReference", {
       "protocolStep":
           io.Platform.isAndroid ? androidState.selectedStep : selectedStep,
@@ -739,6 +743,9 @@ class ExperimentController extends GetxController {
       }
       notesService.notes = (experiment["notes"] as List)
           .map((e) => NoteModel.fromJson(e))
+          .toList();
+      timelineService.events = (experiment["timeline"] as List)
+          .map((e) => TimelineEventModel.fromJson(e))
           .toList();
       update();
     } else {
