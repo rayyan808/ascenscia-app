@@ -1,4 +1,3 @@
-
 import 'dart:ffi';
 import 'dart:io' as dartIO;
 import 'dart:typed_data';
@@ -17,7 +16,6 @@ import 'package:elementa/app/data/models/experiment_model.dart';
 import 'package:googleapis/drive/v3.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:excel/excel.dart';
-    
 
 /*============================================ HOW IT WORKS //@TODO: Lirry start here ========================================*/
 /* tHE EXPERIMENT API class invokes Google Services when Google is the current API. The entry point is getExperiments.
@@ -26,34 +24,45 @@ class GoogleService extends GetxService {
   static const STEPNOTE_INDEX = 2;
   static const NOTES_INDEX = 3;
 
-String driveID = "1337";
-NotificationService notificationService = Get.find<NotificationService>();
-SettingsService settingsService = Get.find<SettingsService>();
-DriveApi? googleDrive;
-String? elementaDriveID;
-Drive elementaDrive = Drive(id: "1337", name: "elementa-experiments");
-GoogleSignInAccount? userAccount;
-List<drive.File> experimentFiles = [];
-FilesResource? fileManager;
-String experimentsPath = "/";
-var dir;
-                        /*========================== Google Authentication ===============================*/
- Future<void> signInWithGoogle() async {
+  String driveID = "1337";
+  NotificationService notificationService = Get.find<NotificationService>();
+  SettingsService settingsService = Get.find<SettingsService>();
+  DriveApi? googleDrive;
+  String? elementaDriveID;
+  Drive elementaDrive = Drive(id: "1337", name: "elementa-experiments");
+  GoogleSignInAccount? userAccount;
+  List<drive.File> experimentFiles = [];
+  FilesResource? fileManager;
+  String experimentsPath = "/";
+  var dir;
+  var googleSignIn = signIn.GoogleSignIn.standard(scopes: [
+    drive.DriveApi.driveScope,
+    drive.DriveApi.driveMetadataScope,
+    drive.DriveApi.driveAppdataScope
+  ]);
+  /*========================== Google Authentication ===============================*/
+  Future<void> signOut() async {
+    await googleSignIn.disconnect();
+    userAccount?.clearAuthCache();
+  }
 
+  Future<void> signInWithGoogle() async {
     dir = await getApplicationDocumentsDirectory();
-   experimentsPath = dir.path;
-   print("[GOOGLE SERVICE] Triggering Google Sign-In..");
-    
-    var googleSignIn = signIn.GoogleSignIn.standard(scopes: [drive.DriveApi.driveScope, drive.DriveApi.driveMetadataScope, drive.DriveApi.driveAppdataScope]);
+    experimentsPath = dir.path;
+    print("[GOOGLE SERVICE] Triggering Google Sign-In..");
+
     signIn.GoogleSignInAccount? account = await googleSignIn.signIn();
-    if(account != null){
-      
+    if (account != null) {
       userAccount = account;
-      Map<String,String>? authHeaders = await account.authHeaders;
+      Map<String, String>? authHeaders = await account.authHeaders;
       var authenticateClient = GoogleAuthClient(authHeaders);
       googleDrive = drive.DriveApi(authenticateClient);
       var accessToken = "none";
-      if(account.serverAuthCode != null) { accessToken = account.serverAuthCode as String; } else { print("[GOOGLE SERVICE] Server AuthCode was null, assigning 'none'.."); }
+      if (account.serverAuthCode != null) {
+        accessToken = account.serverAuthCode as String;
+      } else {
+        print("[GOOGLE SERVICE] Server AuthCode was null, assigning 'none'..");
+      }
       settingsService.setCredentials("Google", accessToken, GoogleApi.rootUrl);
       print("[GOOGLE SERVICE] Google Sign-In success!");
       setupSharedDrive();
@@ -66,254 +75,296 @@ var dir;
       notificationService.notifyClientError("Login failed");
     }
   }
-                                            /*========================== Google Drive Experiment Request ===============================*/
+  /*========================== Google Drive Experiment Request ===============================*/
 
   void setupSharedDrive() async {
     DriveList? list = await googleDrive?.drives.list();
-      print(list?.drives?.fold("", (previousValue, element) => "$previousValue" + "$element"));
-      list?.drives?.forEach((element)  { if(element.name == "elementa-experiments") {
-        
+    print(list?.drives
+        ?.fold("", (previousValue, element) => "$previousValue" + "$element"));
+    list?.drives?.forEach((element) {
+      if (element.name == "elementa-experiments") {
         elementaDriveID = element.id;
         print("elementa drive found @ $elementaDriveID");
-      } });
-      if(elementaDriveID == null){ //No shared Drive found
-        notificationService.notifyClientNegative("Shared Drive could not be found, storing in root drive!");
-        elementaDriveID = 'root';
       }
-
+    });
+    if (elementaDriveID == null) {
+      //No shared Drive found
+      notificationService.notifyClientNegative(
+          "Shared Drive could not be found, storing in root drive!");
+      elementaDriveID = 'root';
+    }
   }
+
   List<ExperimentModel> tempExperimentList = [];
   /* */
 
-
-Future<List<ExperimentModel>> getExperiments() async {
-  List<ExperimentModel> experimentList = [];
+  Future<List<ExperimentModel>> getExperiments() async {
+    List<ExperimentModel> experimentList = [];
     //@TODO: Hook API call to get 'elementa' folder, Download all xml files, arrange into a Map<String, dynamic> (FileName, XMLData), Send to XMLParserToModels
-  var pageToken; var queryFolderName = "Experiments";
-   do {
-     List<ExperimentModel> temp = [];
-     
-      var folderQuery = await getFileList("'$elementaDriveID' in parents and mimeType='application/vnd.google-apps.folder' and trashed=false");
+    var pageToken;
+    var queryFolderName = "Experiments";
+    do {
+      List<ExperimentModel> temp = [];
+
+      var folderQuery = await getFileList(
+          "'$elementaDriveID' in parents and mimeType='application/vnd.google-apps.folder' and trashed=false");
       File? workingDirectory = folderQuery?.files![0];
       //If Folder doesn't exist, create and recursively call function again.
-      if(workingDirectory == null){
+      if (workingDirectory == null) {
         await createParentFolder(queryFolderName);
         return getExperiments();
       } else {
-        var fileList = await getFileList("'${workingDirectory.id}' in parents and not name contains '_Notes' and mimeType='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' and trashed=false");
-        //var fileList = await googleDrive?.files.list(q: "'${workingDirectory.id}' in parents and not name contains '_Notes' and mimeType='text/plain' and trashed=false", includeItemsFromAllDrives: true, supportsAllDrives: true); 
-        fileList?.files!.forEach((e) =>  { //For each file found in the FileList, download the actual file contents by providing the id and name
-          temp.add(ExperimentModel.fromGoogleDrive(e.id!, e.name!, workingDirectory.name))
-        });
+        var fileList = await getFileList(
+            "'${workingDirectory.id}' in parents and not name contains '_Notes' and mimeType='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' and trashed=false");
+        //var fileList = await googleDrive?.files.list(q: "'${workingDirectory.id}' in parents and not name contains '_Notes' and mimeType='text/plain' and trashed=false", includeItemsFromAllDrives: true, supportsAllDrives: true);
+        fileList?.files!.forEach((e) => {
+              //For each file found in the FileList, download the actual file contents by providing the id and name
+              temp.add(ExperimentModel.fromGoogleDrive(
+                  e.id!, e.name!, workingDirectory.name))
+            });
         pageToken = fileList?.nextPageToken;
         experimentList.addAll(temp);
       }
-   } while (pageToken != null);
+    } while (pageToken != null);
     return experimentList;
-} 
-Future<bool> createParentFolder(String queryFolderName) async {
-        print("[GOOGLE SERVICE] Query Folder $queryFolderName not found, creating..");
-        File fileMetadata = new File();
-        fileMetadata.name = queryFolderName;
-        fileMetadata.mimeType = "application/vnd.google-apps.folder";
-        
-        File? file = await googleDrive?.files.create(fileMetadata);
-        if(file == null){
-          throw Exception("Failed to create $queryFolderName"); //@TODO: Link to Error System
-        }
-        return true;
-}
-Future<FileList>? getFileList(String query){
-  return googleDrive?.files.list(q: query, includeItemsFromAllDrives: true, supportsAllDrives: true);
-}
-/* Services Protocol API with a raw string value of the stored XML file. */
-Future<dartIO.File> getProtocols(ExperimentModel model) async {
- // Future<Uint8List> byt;
- Future<dartIO.File> f;
-  try {
-    print("Getting protocol info for ${model.name} ID: ${model.studyID} ");
-    var dataStore = await  _downloadGoogleDriveFile(model.name, model.studyID);
-    print("length of dataStore: ${dataStore.length}");
-    f = writeFile(dataStore, model.name);
-  //  byt = file.readAsBytes();
-  } catch (e){
-    //print("ERROORRR: $e");
-   // byt = Uint8List.fromList([]) as Future<Uint8List>;
-    throw Exception("ERrRRRORR MOTHERFUCKA: $e");
   }
-  //var dataStore = await _downloadGoogleDriveFile_Excel(model.name, model.studyID);
-  return f;
-}
-Future<dartIO.File> writeFile(List<int> dataStore, String fileName) async
-{
-   if(dataStore == []){
+
+  Future<bool> createParentFolder(String queryFolderName) async {
+    print(
+        "[GOOGLE SERVICE] Query Folder $queryFolderName not found, creating..");
+    File fileMetadata = new File();
+    fileMetadata.name = queryFolderName;
+    fileMetadata.mimeType = "application/vnd.google-apps.folder";
+
+    File? file = await googleDrive?.files.create(fileMetadata);
+    if (file == null) {
+      throw Exception(
+          "Failed to create $queryFolderName"); //@TODO: Link to Error System
+    }
+    return true;
+  }
+
+  Future<FileList>? getFileList(String query) {
+    return googleDrive?.files.list(
+        q: query, includeItemsFromAllDrives: true, supportsAllDrives: true);
+  }
+
+/* Services Protocol API with a raw string value of the stored XML file. */
+  Future<dartIO.File> getProtocols(ExperimentModel model) async {
+    // Future<Uint8List> byt;
+    Future<dartIO.File> f;
+    try {
+      print("Getting protocol info for ${model.name} ID: ${model.studyID} ");
+      var dataStore = await _downloadGoogleDriveFile(model.name, model.studyID);
+      print("length of dataStore: ${dataStore.length}");
+      f = writeFile(dataStore, model.name);
+      //  byt = file.readAsBytes();
+    } catch (e) {
+      //print("ERROORRR: $e");
+      // byt = Uint8List.fromList([]) as Future<Uint8List>;
+      throw Exception("ERrRRRORR MOTHERFUCKA: $e");
+    }
+    //var dataStore = await _downloadGoogleDriveFile_Excel(model.name, model.studyID);
+    return f;
+  }
+
+  Future<dartIO.File> writeFile(List<int> dataStore, String fileName) async {
+    if (dataStore == []) {
       throw "Attempted to write empty buffer lol";
-   }
-   var absPath = '${dir?.path}/${fileName}';
-   print(absPath);
-     dartIO.File saveFile = dartIO.File(absPath);
-    if(saveFile.existsSync()){ 
+    }
+    var absPath = '${dir?.path}/${fileName}';
+    print(absPath);
+    dartIO.File saveFile = dartIO.File(absPath);
+    if (saveFile.existsSync()) {
       print("[GOOGLE SERVICE] File exists, overwriting");
       //saveFile.deleteSync();
     }
     //saveFile.writeAsBytesSync(dataStore);
     return saveFile.writeAsBytes(dataStore);
-}
-/* Verifies existence of elementa folder, creates and throws error if non-existent. */
-Future<bool> doesDriveExist() async {
-  bool val = false;
-  googleDrive?.drives.get(driveID).then((value) => {
-      val = true
-  }, onError: (e) => {
-        throwAPIError(e), //401 ERROR means folder exists
-        googleDrive?.drives.create(elementaDrive, "elementa-create-experiments-folder").then((drive) => {
-        notificationService.notifyClient("Your 'elementa-experiments' folder did not exit. Created for you.")
-    })
   }
-  );
-  return val;
-}
-                              /*========================== not used ===============================*/
+
+/* Verifies existence of elementa folder, creates and throws error if non-existent. */
+  Future<bool> doesDriveExist() async {
+    bool val = false;
+    googleDrive?.drives.get(driveID).then((value) => {val = true},
+        onError: (e) => {
+              throwAPIError(e), //401 ERROR means folder exists
+              googleDrive?.drives
+                  .create(elementaDrive, "elementa-create-experiments-folder")
+                  .then((drive) => {
+                        notificationService.notifyClient(
+                            "Your 'elementa-experiments' folder did not exit. Created for you.")
+                      })
+            });
+    return val;
+  }
+
+  /*========================== not used ===============================*/
 /* Matches the registery file list against current directory file names. Only reads files when it is new, 
    otherwise the filename has previously been parsed and assigned the experiment name. */
-Future<List<ExperimentModel>> loadExperimentNames(Map<String, String> experimentRegister) async {
-  List<ExperimentModel> experimentList = [];
-  return experimentList;
-}
+  Future<List<ExperimentModel>> loadExperimentNames(
+      Map<String, String> experimentRegister) async {
+    List<ExperimentModel> experimentList = [];
+    return experimentList;
+  }
 
-void throwAPIError(ApiRequestError error){
-  print("[GOOGLE SERVICE] [ERROR] Error during API Request ${error.message}!");
-}
+  void throwAPIError(ApiRequestError error) {
+    print(
+        "[GOOGLE SERVICE] [ERROR] Error during API Request ${error.message}!");
+  }
 
 /* Downloads experiment file, parses the experiment-name, renames the file and returns the new filename */
-Future<List<int>> _downloadGoogleDriveFile(String fName, String gdID) async {  
+  Future<List<int>> _downloadGoogleDriveFile(String fName, String gdID) async {
     List<int> dump = [];
-   // List<int> dataStore;
+    // List<int> dataStore;
     //Get files content
     try {
-    drive.Media response = (await googleDrive?.files.get(gdID, downloadOptions: drive.DownloadOptions.fullMedia)) as drive.Media; 
-    print(response.stream);
-          Future<void> waitStream = response.stream.listen((data) async {   //Recieve the content as a STREAM of binary data
-            print("New dump given: ${dump.length}");
-            dump.insertAll(dump.length, data);  
-          }, onDone: () async {              
-            print("Data Store saved. ");
-          }, onError: (error) {  
-            dir = "error";
-            throw Exception("Failed to fill dump values");
-        }).asFuture();
-        await waitStream;
-    } catch (e){
+      drive.Media response = (await googleDrive?.files.get(gdID,
+          downloadOptions: drive.DownloadOptions.fullMedia)) as drive.Media;
+      print(response.stream);
+      Future<void> waitStream = response.stream.listen((data) async {
+        //Recieve the content as a STREAM of binary data
+        print("New dump given: ${dump.length}");
+        dump.insertAll(dump.length, data);
+      }, onDone: () async {
+        print("Data Store saved. ");
+      }, onError: (error) {
+        dir = "error";
+        throw Exception("Failed to fill dump values");
+      }).asFuture();
+      await waitStream;
+    } catch (e) {
       throw Exception("Failed to get waitStream for data dump");
     }
     return dump;
-     
-}  
+  }
+
 /* Downloads experiment file, parses the experiment-name, renames the file and returns the new filename */
-Future<List<int>> _downloadGoogleDriveFile_Excel(String fName, String gdID) async {  
+  Future<List<int>> _downloadGoogleDriveFile_Excel(
+      String fName, String gdID) async {
     drive.Media file;
     List<int> dataStore = [];
 
     //Get files content
-    
-    googleDrive?.files.export(gdID, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", downloadOptions: drive.DownloadOptions.fullMedia).then((value) => {
-          file = (value as drive.Media),
-          file.stream.listen((data) {   //Recieve the content as a STREAM of binary data
-            dataStore.insertAll(dataStore.length, data);  
-          }, onDone: () async {  
-            print("Excel Data Store saved. ");  
-          }, onError: (error) {  
-            print("Some Error");
-            dir = "error";
-        })
-    }, onError: (error) => {
-        throw error
-        
-    });
+
+    googleDrive?.files
+        .export(gdID,
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            downloadOptions: drive.DownloadOptions.fullMedia)
+        .then(
+            (value) => {
+                  file = (value as drive.Media),
+                  file.stream.listen((data) {
+                    //Recieve the content as a STREAM of binary data
+                    dataStore.insertAll(dataStore.length, data);
+                  }, onDone: () async {
+                    print("Excel Data Store saved. ");
+                  }, onError: (error) {
+                    print("Some Error");
+                    dir = "error";
+                  })
+                },
+            onError: (error) => {throw error});
     return dataStore;
-     
-}  
-Future<dartIO.File> changeFileNameOnly(dartIO.File file, String newFileName) {
-  var path = file.path;
-  var lastSeparator = path.lastIndexOf(dartIO.Platform.pathSeparator);
-  var newPath = path.substring(0, lastSeparator + 1) + newFileName;
-  return file.rename(newPath);
-}
-/* Append these notes into the column for Notes */
-Future<bool> saveNotes(List<NoteModel> notes, String experimentFileName, dynamic experimentID) async {
-  String experimentName = experimentFileName.substring(0, experimentFileName.indexOf('.'));
-     var absPath = '${dir?.path}/${experimentName}.xlsx';
-      dartIO.File experimentFile = dartIO.File(absPath);
-  //Check if a dirty copy still remains on disk, remove if so
-  if(!experimentFile.existsSync()){
-    throw("[Google Service] Tried to save notes without a valid .xlsx file!");
   }
-  //Append Notes into Note column, Step-Notes overwrite relevant row numbersd
-  Excel ex = Excel.decodeBytes(experimentFile.readAsBytesSync());
-  Sheet sheet = ex.sheets.entries.first.value;
-  
-  for(var i = 0; i < notes.length; i++){
+
+  Future<dartIO.File> changeFileNameOnly(dartIO.File file, String newFileName) {
+    var path = file.path;
+    var lastSeparator = path.lastIndexOf(dartIO.Platform.pathSeparator);
+    var newPath = path.substring(0, lastSeparator + 1) + newFileName;
+    return file.rename(newPath);
+  }
+
+/* Append these notes into the column for Notes */
+  Future<bool> saveNotes(List<NoteModel> notes, String experimentFileName,
+      dynamic experimentID) async {
+    String experimentName =
+        experimentFileName.substring(0, experimentFileName.indexOf('.'));
+    var absPath = '${dir?.path}/${experimentName}.xlsx';
+    dartIO.File experimentFile = dartIO.File(absPath);
+    //Check if a dirty copy still remains on disk, remove if so
+    if (!experimentFile.existsSync()) {
+      throw ("[Google Service] Tried to save notes without a valid .xlsx file!");
+    }
+    //Append Notes into Note column, Step-Notes overwrite relevant row numbersd
+    Excel ex = Excel.decodeBytes(experimentFile.readAsBytesSync());
+    Sheet sheet = ex.sheets.entries.first.value;
+
+    for (var i = 0; i < notes.length; i++) {
       NoteModel note = notes[i];
-      if(note.isStepNote){
+      if (note.isStepNote) {
         //Append description to Step-Notes
-        print("Adding ${note.description} to column $STEPNOTE_INDEX row ${note.stepNumber+1}");
-        ex.sheets.entries.first.value.updateCell(CellIndex.indexByColumnRow(columnIndex: STEPNOTE_INDEX, rowIndex: note.stepNumber+1), note.description);
-        
+        print(
+            "Adding ${note.description} to column $STEPNOTE_INDEX row ${note.stepNumber + 1}");
+        ex.sheets.entries.first.value.updateCell(
+            CellIndex.indexByColumnRow(
+                columnIndex: STEPNOTE_INDEX, rowIndex: note.stepNumber + 1),
+            note.description);
       } else {
-      //Append description to Notes
-        print("Adding ${note.description} as new row to ${i+1}");
-        ex.sheets.entries.first.value.updateCell(CellIndex.indexByColumnRow(columnIndex: NOTES_INDEX, rowIndex: i+1), note.description);
+        //Append description to Notes
+        print("Adding ${note.description} as new row to ${i + 1}");
+        ex.sheets.entries.first.value.updateCell(
+            CellIndex.indexByColumnRow(
+                columnIndex: NOTES_INDEX, rowIndex: i + 1),
+            note.description);
+      }
+    }
+    var savedBytes = ex.save(fileName: absPath);
+    if (savedBytes == null) {
+      print("Error during Excel Save.");
+    }
+    experimentFile.writeAsBytesSync(savedBytes!);
+    //Close and Upload to Drive
+    var res = await uploadFile(experimentFile,
+        "Notes for ${experimentName}-${DateTime.now().toString().substring(0, 16).replaceAll("T", " ")}.xlsx");
+    //var res2 = await updateFile(experimentFile, experimentName + '.xlsx', experimentID);
+    print(res.toString());
+    if (res != null) {
+      print(res.appProperties);
+      print(res.id);
+      print("shared : ${res.shared}");
+      print(res.mimeType);
+      return true;
+    } else {
+      return false;
     }
   }
-  var savedBytes = ex.save(fileName: absPath);
-  if(savedBytes == null){ print("Error during Excel Save."); }
-  experimentFile.writeAsBytesSync(savedBytes!);
-  //Close and Upload to Drive
-  var res = await uploadFile(experimentFile, "Notes for ${experimentName}-${DateTime.now().toString().substring(0,16).replaceAll("T", " ")}.xlsx");
-  //var res2 = await updateFile(experimentFile, experimentName + '.xlsx', experimentID);
-  print(res.toString());
-  if(res != null){
-    print(res.appProperties);
-    print(res.id);
-    print("shared : ${res.shared}");
-    print(res.mimeType);
-    return true;
-  } else {
-    return false;
-  }
-} 
 
-Future<File?> updateFile(dartIO.File file, String fileName, dynamic experimentID) async {  
-   drive.File fileToUpload = drive.File();  
-   fileToUpload.parents = [elementaDriveID!];
-   fileToUpload.name = fileName;  
-   //fileToUpload.shared = true;
-   
-  googleDrive?.permissions.list(experimentID).then((val) => {
-    val.permissions?.forEach((element) { print(" ${element.id} + ${element.type} + ${element.role}");})
-  });
-   print("[Google Service] UPDATING file $fileName with ID $experimentID...");
-   var response = googleDrive?.files.update(fileToUpload, experimentID, keepRevisionForever: true, includePermissionsForView: "published");  
-   return response;
- } 
-dynamic uploadFile(dartIO.File file, String fileName) async {  
-   drive.File fileToUpload = drive.File();  
-   fileToUpload.parents = [elementaDriveID!]; 
-   fileToUpload.name = fileName;  
-   fileToUpload.isAppAuthorized = true;
-   fileToUpload.driveId = elementaDriveID!;
-   Permission permission = Permission( role: "writer", type: "user",emailAddress: userAccount?.email);
-   print("[Google Service] Uploading file $fileName ...");
-   
-   var response = await googleDrive?.files.create(  
-     fileToUpload,  
-     uploadMedia: drive.Media(file.openRead(), file.lengthSync()), 
-     supportsAllDrives: true, 
-     supportsTeamDrives: true 
-   );  
-  // googleDrive?.permissions.create(permission, response!.id!);
-   return response;
- }  
+  Future<File?> updateFile(
+      dartIO.File file, String fileName, dynamic experimentID) async {
+    drive.File fileToUpload = drive.File();
+    fileToUpload.parents = [elementaDriveID!];
+    fileToUpload.name = fileName;
+    //fileToUpload.shared = true;
+
+    googleDrive?.permissions.list(experimentID).then((val) => {
+          val.permissions?.forEach((element) {
+            print(" ${element.id} + ${element.type} + ${element.role}");
+          })
+        });
+    print("[Google Service] UPDATING file $fileName with ID $experimentID...");
+    var response = googleDrive?.files.update(fileToUpload, experimentID,
+        keepRevisionForever: true, includePermissionsForView: "published");
+    return response;
+  }
+
+  dynamic uploadFile(dartIO.File file, String fileName) async {
+    drive.File fileToUpload = drive.File();
+    fileToUpload.parents = [elementaDriveID!];
+    fileToUpload.name = fileName;
+    fileToUpload.isAppAuthorized = true;
+    fileToUpload.driveId = elementaDriveID!;
+    Permission permission = Permission(
+        role: "writer", type: "user", emailAddress: userAccount?.email);
+    print("[Google Service] Uploading file $fileName ...");
+
+    var response = await googleDrive?.files.create(fileToUpload,
+        uploadMedia: drive.Media(file.openRead(), file.lengthSync()),
+        supportsAllDrives: true,
+        supportsTeamDrives: true);
+    // googleDrive?.permissions.create(permission, response!.id!);
+    return response;
+  }
   /*
     googleDrive?.files.export(id, "text/plain", downloadOptions: drive.DownloadOptions.fullMedia).then((file) => {
         print("FILE RECIEVED:  ${file?.stream}"),
