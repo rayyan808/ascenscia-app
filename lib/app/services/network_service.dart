@@ -16,6 +16,7 @@ class NetworkService extends GetxService {
   ));
 
   NetworkService() {
+  
     _dio.interceptors.add(
         InterceptorsWrapper(
           onRequest: (RequestOptions options, handler) async {
@@ -25,10 +26,12 @@ class NetworkService extends GetxService {
         } else {
           options.headers.addAll({'Authorization': settingsService.currentSettings.accessToken});
         }
-      }
       Map<String, dynamic> requestInfo = options.headers;
-      requestInfo.addAll({'Root_url': options.baseUrl});
+      requestInfo.addAll({'baseUrl': options.baseUrl});
       elementaService.createEvent("network_request", requestInfo);
+      } else {
+        print("User had no access token");
+      } 
       handler.next(options);
     }));
   }
@@ -52,7 +55,11 @@ class NetworkService extends GetxService {
     return await _dio.post(url,
         data: formData, queryParameters: query, options: Options(headers: headers));
   }
-
+  Future<Response> postImg_ElabJournal(url, String img, {body, headers, query}) async {
+    var formData = File(img).readAsBytesSync();
+    return await _dio.post(url,
+        data: formData, queryParameters: query, options: Options(headers: headers));
+  }
   Future<Response> put(url, {body, headers, query}) async {
     return await _dio.put(url,
         data: body, queryParameters: query, options: Options(headers: headers));
