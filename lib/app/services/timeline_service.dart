@@ -15,7 +15,7 @@ class TimelineService extends GetxService {
       print("$key with $value");
       switch (key) {
         case "makeANote":
-          noteComplete(value);
+          noteComplete(-1);
           break;
         case "next":
           stepCompleteNative(value);
