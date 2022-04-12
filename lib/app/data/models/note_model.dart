@@ -35,6 +35,7 @@ class NoteModel {
   NoteModel.fromJson(Map<String, dynamic> json) {
     audioFile = json['audioFile'];
     description = json['description'];
+    isImage = json['isImage'];
     confidence = json['confidence'];
     stepNumber = json['stepNumber'];
     isSelected = json['isSelected'];
@@ -63,7 +64,9 @@ class NoteModel {
   }
   NoteModel.fromImage(String imgPath){
     audioFile = imgPath;
+    description = "This is an Image Note.";
     isImage = true;
+    transcriptState = NoteModelTranscriptState.done;
     timeStamp = DateTime.now().toString().substring(0,16).replaceAll("T", " ");
   }
   Map<String, dynamic> toJson() {
