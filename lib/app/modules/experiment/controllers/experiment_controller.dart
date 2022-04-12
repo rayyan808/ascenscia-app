@@ -177,11 +177,7 @@ class ExperimentController extends GetxController {
     didModifyExperiment = decode['didModifyExperiment'];
     selectedStep = decode['selectedStep'];
     print("DECODING BACKEND TIMELINE EVENTS..");
-    Map<String, String> backendTimelineEvents = decode['timelineEvents'];
-    backendTimelineEvents.entries.forEach((element) {
-      print(" (${element.key} ${element.value}");
-    });
-
+    dynamic backendTimelineEvents = decode['timelineEvents'];
     timelineService.updateTimeline(backendTimelineEvents);
     // Also update the state for saving
     androidState.selectedStep = selectedStep;

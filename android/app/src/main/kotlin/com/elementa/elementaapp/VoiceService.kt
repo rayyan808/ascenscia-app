@@ -343,10 +343,11 @@ class VoiceService : AccessibilityService(), Player.Listener {
         }
     }
     fun updateState(){
+        logger.i(logTag, "Updating UI with backend state model...")
         activityChannel.invokeMethod("updateState", Gson().toJson(experimentObject))
         experimentObject.pendingNoteCount = 0
         experimentObject.pendingNotes = arrayOf()
-        experimentObject.timelineEvents = mutableMapOf()
+        experimentObject.timelineEvents = hashMapOf()
     }
     fun didModifyExperiment() : Boolean {
         return experimentObject.didModifyExperiment
@@ -687,7 +688,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
             } else if (result.intentId!! == "startProtocol") {
                 if(experimentObject.protocolCount > 0) {
                     experimentObject.selectedStep = 0
-                    experimentObject.timelineEvents.plus(Pair(result.intentId!!, ""))
+                    experimentObject.timelineEvents = experimentObject.timelineEvents.plus(Pair(result.intentId!!, ""))
                     //activityChannel.invokeMethod("selectedIndex", experimentObject.selectedStep) //Update UI
                     experimentObject.didModifyExperiment = true
                     experimentObject.experimentStarted = true
@@ -720,7 +721,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
                     }
                     else -> {
                         experimentObject.didModifyExperiment = true
-                        experimentObject.timelineEvents.plus(Pair(result.intentId!!, "${experimentObject.selectedStep} to ${experimentObject.selectedStep++}}"))
+                        experimentObject.timelineEvents = experimentObject.timelineEvents.plus(Pair(result.intentId!!, "${experimentObject.selectedStep} to ${experimentObject.selectedStep+1}}"))
                         experimentObject.selectedStep++
                         updateUI()
                         speakText(experimentObject.protocols[experimentObject.selectedStep])
@@ -737,7 +738,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
                     }
                     else -> {
                         experimentObject.didModifyExperiment = true
-                        experimentObject.timelineEvents.plus(Pair(result.intentId!!, "${experimentObject.selectedStep} to ${experimentObject.selectedStep--}}"))
+                        experimentObject.timelineEvents = experimentObject.timelineEvents.plus(Pair(result.intentId!!, "${experimentObject.selectedStep} to ${experimentObject.selectedStep-1}}"))
                         experimentObject.selectedStep--
                         updateUI()
                         speakText(experimentObject.protocols[experimentObject.selectedStep])
@@ -765,7 +766,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
                     val x = extractIntentResultValue(jsonResult)?.minus(1)
                     if (x != null) {
                         if(x > -1 && x < experimentObject.protocolCount) {
-                            experimentObject.timelineEvents.plus(Pair(result.intentId!!, "$x to ${experimentObject.selectedStep}"))
+                            experimentObject.timelineEvents = experimentObject.timelineEvents.plus(Pair(result.intentId!!, "$x to ${experimentObject.selectedStep}"))
                             experimentObject.selectedStep = x
                             experimentObject.didModifyExperiment = true
                             updateUI()
@@ -782,7 +783,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
                 val x : Int? = extractIntentResultValue(jsonResult)?.minus(1)
 
                 if ( x != null  && x > -1 && x < experimentObject.sampleCount) {
-                         experimentObject.timelineEvents.plus(Pair(result.intentId!!, "Searched for sample $x"))
+                         experimentObject.timelineEvents = experimentObject.timelineEvents.plus(Pair(result.intentId!!, "Searched for sample $x"))
                         speakText("Your sample is located in ${experimentObject.samples[x].location} $x, " +
                                 "${experimentObject.samples[x].locationDrawer}, ${experimentObject.samples[x].locationBox}, Position ${experimentObject.samples[x].locationPosition}") //Non-Nuetral phrase restarts lifecycle
                     } else {
@@ -795,7 +796,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
                     speakText("Starting timer for $timeInMinutes minutes")
                     val timeInMs = timeInMinutes * 60 * 1000
                     logger.i(logTag, "[Set Timer Intent] Setting timer for ${timeInMs.toLong()} (ms)")
-                    experimentObject.timelineEvents.plus(Pair(result.intentId!!, "Timer set for ${timeInMs.toLong()}"))
+                    experimentObject.timelineEvents = experimentObject.timelineEvents.plus(Pair(result.intentId!!, "Timer set for ${timeInMs.toLong()}"))
                     runOnUiThread {
                         object : CountDownTimer(timeInMs.toLong(), 1000) {
 
