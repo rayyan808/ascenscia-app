@@ -176,7 +176,12 @@ class ExperimentController extends GetxController {
     var decode = jsonDecode(state);
     didModifyExperiment = decode['didModifyExperiment'];
     selectedStep = decode['selectedStep'];
+    print("DECODING BACKEND TIMELINE EVENTS..");
     Map<String, String> backendTimelineEvents = decode['timelineEvents'];
+    backendTimelineEvents.entries.forEach((element) {
+      print(" (${element.key} ${element.value}");
+    });
+
     timelineService.updateTimeline(backendTimelineEvents);
     // Also update the state for saving
     androidState.selectedStep = selectedStep;
@@ -231,7 +236,6 @@ class ExperimentController extends GetxController {
       case "selectedStep":
         var old = selectedStep;
         selectedStep = methodCall.arguments;
-        timelineService.stepComplete(old, selectedStep+1);
         if (io.Platform.isAndroid) androidState.selectedStep = selectedStep;
         didModifyExperiment = true;
         userStatsService.addProtocolStepCount();
@@ -354,7 +358,7 @@ class ExperimentController extends GetxController {
     //     .where((note) => note.transcriptState != NoteModelTranscriptState.done);
     // untranscribedNotesCount = untranscribedNotes.length;
     for (var i = 0; i < notes.length; i++) {
-      if(notes[i].isImage == false){
+      if (notes[i].isImage == false) {
         if (notes[i].transcriptState != NoteModelTranscriptState.done) {
           print(notes[i]);
           print('note ${i}');
@@ -369,7 +373,7 @@ class ExperimentController extends GetxController {
 
   Future<bool> checkIfNotesAreTranscribed() async {
     for (var note in notes) {
-      if (note.isImage == false){
+      if (note.isImage == false) {
         if (note.transcriptState == NoteModelTranscriptState.waiting) {
           print('some notes are not transcribed yet..');
           return false;
@@ -410,14 +414,14 @@ class ExperimentController extends GetxController {
   }
 
   Future<void> willMakePhoto() async {
-      var response = await Get.dialog(
-          PhotoNoteOverlay()); //Confirm Return value syntax of getm.dialog
-          if(response != "fail"){
-            print("Picture captured.");
-            notes.add(NoteModel.fromImage(response));
-          }
-          timelineService.photoTaken();
-          update();
+    var response = await Get.dialog(
+        PhotoNoteOverlay()); //Confirm Return value syntax of getm.dialog
+    if (response != "fail") {
+      print("Picture captured.");
+      notes.add(NoteModel.fromImage(response));
+    }
+    timelineService.photoTaken();
+    update();
   }
 
   Future<void> willExitExperiment() async {
@@ -454,8 +458,6 @@ class ExperimentController extends GetxController {
     io.Platform.isAndroid
         ? activityChannel.invokeMethod("releaseAzure", null)
         : activityChannel.invokeMethod("releaseResources", null);
-        
-
   }
 
   Future<void> getNoteTranscript(NoteModel noteModel) async {
@@ -527,7 +529,7 @@ class ExperimentController extends GetxController {
         transcriptionState = LoadingState.done;
       }
       //@TODO: Add callback/result.succcess callbacks for confirmation + Throw
-    } else if (selectedIndex == 3){
+    } else if (selectedIndex == 3) {
       //willExitExperiment();
     }
   }
