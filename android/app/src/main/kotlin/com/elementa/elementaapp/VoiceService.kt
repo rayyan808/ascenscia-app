@@ -683,6 +683,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
                 currentNote = NoteObject()
                 experimentObject.pendingNoteCount++
                 experimentObject.didModifyExperiment = true
+                experimentObject.timelineEvents = experimentObject.timelineEvents.plus(Pair(result.intentId!!, "-1"))
                 speakText("What is your note?")
                 updateStopButtonUI(true)
             } else if (result.intentId!! == "startProtocol") {
