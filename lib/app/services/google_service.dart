@@ -3,7 +3,6 @@ import 'dart:io' as dartIO;
 
 import 'package:elementa/app/data/converters/XMLParser.dart';
 import 'package:elementa/app/data/models/note_model.dart';
-import 'package:elementa/app/routes/app_pages.dart';
 import 'package:elementa/app/app_api_url.dart';
 import 'package:elementa/app/services/google_auth_client.dart';
 import 'package:elementa/app/services/notification_service.dart';
@@ -22,6 +21,15 @@ import 'package:path_provider/path_provider.dart';
 /* tHE EXPERIMENT API class invokes Google Services when Google is the current API. The entry point is getExperiments.
 ISSUE: The sequence of async operations isn't always correct which breaks some shit*/
 class GoogleService extends GetxService {
+var queryFolderName = "Elementa Experiments"; //@TODO: Allow user changing of working directory
+var queryFolderID;
+var notesFolder = "Notes";
+var notesFolderID;
+var experimentsFolder = "Experiments";
+var experimentsFolderID;
+var currentExperimentFolder;
+var currentExperimentFolderID;
+
 String driveID = "1337";
 NotificationService notificationService = Get.find<NotificationService>();
 SettingsService settingsService = Get.find<SettingsService>();
@@ -71,22 +79,34 @@ var dir;
 Future<List<ExperimentModel>> getExperiments() async {
   List<ExperimentModel> experimentList = [];
     //@TODO: Hook API call to get 'elementa' folder, Download all xml files, arrange into a Map<String, dynamic> (FileName, XMLData), Send to XMLParserToModels
-  var pageToken; var queryFolderName = "Elementa Experiments";
+  var pageToken; 
    do {
      List<ExperimentModel> temp = [];
       var folderQuery = await getFileList("mimeType='application/vnd.google-apps.folder' and name='$queryFolderName' and trashed=false");
+      queryFolderID = folderQuery?.files![0].id;
+      folderQuery?.files?.forEach((element) {
+        if(element.name == experimentsFolder){
+        print("EXPERIMENTS FOLDER FOUND..");
+          experimentsFolderID = element.id;
+        } else if(element.name == notesFolder){
+        print("NOTES FOLDER FOUND..");
+          notesFolderID = element.id;
+        } 
+      });
       File? workingDirectory = folderQuery?.files![0];
       //If Folder doesn't exist, create and recursively call function again.
       if(workingDirectory == null){
+        //@TODO: Probably won't have permissions for this anymore because of drive scope
+        print("ROOT FOLDER WAS NULL!!!!");
         await createParentFolder(queryFolderName);
         return getExperiments();
       } else {
-        var fileList = await getFileList("'${workingDirectory.id}' in parents and not name contains '_Notes' and mimeType='text/plain' and trashed=false");
+        var experimentsListDrive = await getFileList("'$experimentsFolderID' in parents and mimeType='text/plain' and trashed=false");
         //var fileList = await googleDrive?.files.list(q: "'${workingDirectory.id}' in parents and not name contains '_Notes' and mimeType='text/plain' and trashed=false", includeItemsFromAllDrives: true, supportsAllDrives: true); 
-        fileList?.files!.forEach((e) =>  { //For each file found in the FileList, download the actual file contents by providing the id and name
+        experimentsListDrive?.files!.forEach((e) =>  { //For each file found in the FileList, download the actual file contents by providing the id and name
           temp.add(ExperimentModel.fromGoogleDrive(e.id!, e.name!, workingDirectory.name))
         });
-        pageToken = fileList?.nextPageToken;
+        pageToken = experimentsListDrive?.nextPageToken;
         experimentList.addAll(temp);
       }
    } while (pageToken != null);
@@ -104,13 +124,17 @@ Future<bool> createParentFolder(String queryFolderName) async {
         }
         return true;
 }
+
 Future<FileList>? getFileList(String query){
   return googleDrive?.files.list(q: query, includeItemsFromAllDrives: true, supportsAllDrives: true);
 }
 /* Services Protocol API with a raw string value of the stored XML file. */
 Future<String> getProtocols(ExperimentModel model) async {
-   
+  
   var dataStore = await  _downloadGoogleDriveFile(model.name, model.studyID);
+  currentExperimentFolder = model.name;
+  var resultList = await getFileList("id=${model.studyID}");
+  currentExperimentFolderID = resultList?.files![0].parents![0];
   var file = writeFile(dataStore, model.name);
   var str = file.readAsString();
   return str;
@@ -190,7 +214,7 @@ Future<bool> saveNotes(List<NoteModel> notes, String experimentFileName) async {
     print("[Google Service] Notes file for this experiment already exists. Deleting..");
     experiment_NotesFile.deleteSync();
   }
-  //Search for file on google drive
+  /* Search for file on google drive
   var fileList = await googleDrive?.files.list(q: "name contains '${experimentName}_Notes}'", includeItemsFromAllDrives: true, supportsAllDrives: true);
   var len = fileList?.files?.length;
   if(len != null && len > 0) {
@@ -198,7 +222,7 @@ Future<bool> saveNotes(List<NoteModel> notes, String experimentFileName) async {
     var id = fileList?.files?[0].id!;
     await _downloadGoogleDriveFile("${experimentName}_Notes", id!);
     print("[GOOGLE SERVICE] Downloading file ");
-  }
+  } */
   //Append raw notes at the end of the file
   String rawString = "";
   notes.forEach((note) {
@@ -213,11 +237,12 @@ Future<bool> saveNotes(List<NoteModel> notes, String experimentFileName) async {
 
   return true;
 }
+/* Used to upload Notes.Excel and Notes.Images */
 dynamic uploadFile(dartIO.File file, String fileName) async {  
    drive.File fileToUpload = drive.File();  
-   //fileToUpload.parents = ["appDataFolder"];  //@TODO: We should put everything into our elementa appdataFolder
+   fileToUpload.parents = [currentExperimentFolderID];  //@TODO: We should put everything into our elementa appdataFolder
    fileToUpload.name = fileName;  
-   print("[Google Service] Uploading file $fileName ...");
+   print("[Google Service] Uploading file $fileName to folder name $currentExperimentFolder ...");
    var response = await googleDrive?.files.create(  
      fileToUpload,  
      uploadMedia: drive.Media(file.openRead(), file.lengthSync()),  
