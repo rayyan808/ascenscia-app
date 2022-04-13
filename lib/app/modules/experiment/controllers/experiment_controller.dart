@@ -128,9 +128,10 @@ class ExperimentController extends GetxController {
       loadingState = LoadingState.error;
       ErrorConfig.errorMessage = e.message;
     } on Exception catch(e){
-      
+
       loadingState = LoadingState.empty;
       ErrorConfig.errorMessage = e.toString();
+      notifyClient(e.toString());
     } 
     if (samples.length > 0) {
       androidState.samples = samples;
