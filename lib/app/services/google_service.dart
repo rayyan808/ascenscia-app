@@ -34,7 +34,7 @@ FilesResource? fileManager;
 String experimentsPath = "/";
 var dir;
                         /*========================== Google Authentication ===============================*/
- Future<void> signInWithGoogle() async {
+ Future<bool> signInWithGoogle() async {
 
     dir = await getApplicationDocumentsDirectory();
    experimentsPath = dir.path;
@@ -51,13 +51,14 @@ var dir;
       if(account.serverAuthCode != null) { accessToken = account.serverAuthCode as String; } else { print("[GOOGLE SERVICE] Server AuthCode was null, assigning 'none'.."); }
       settingsService.setCredentials("Google", accessToken, GoogleApi.rootUrl);
       print("[GOOGLE SERVICE] Google Sign-In success!");
-      Get.offAndToNamed(Routes.HOME);
+      
+      return true;
     } else {
       settingsService.setAPI("empty");
       settingsService.saveSettings();
-      Get.offAndToNamed(Routes.ELN);
       print("[GOOGLE SERVICE] User credentials not verified.");
       notificationService.notifyClientError("Login failed");
+      return false;
     }
   }
                                             /*========================== Google Drive Experiment Request ===============================*/

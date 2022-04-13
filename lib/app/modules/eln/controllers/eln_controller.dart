@@ -124,7 +124,8 @@ class ElnController extends GetxController {
       settingsService.setCredentials("Google", "empty", "empty");
       settingsService.saveSettings();
       var googleService = Get.put(GoogleService());
-      googleService.signInWithGoogle();
+      var res = await googleService.signInWithGoogle();
+      res == true ? Get.offAndToNamed(Routes.HOME) : Get.offAndToNamed(Routes.ELN);
     } catch (error) {
       NotificationService notificationService = Get.put(NotificationService());
       notificationService.notifyClientError("Login failed.");
