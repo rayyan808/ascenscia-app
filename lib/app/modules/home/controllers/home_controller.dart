@@ -12,6 +12,7 @@ import 'package:elementa/app/modules/home/views/components/accessibility_overlay
 import 'package:elementa/app/routes/app_pages.dart';
 import 'package:elementa/app/services/bluetooth_service.dart';
 import 'package:elementa/app/services/elementa_service.dart';
+import 'package:elementa/app/services/google_service.dart';
 import 'package:elementa/app/services/notification_service.dart';
 import 'package:elementa/app/services/platform_service.dart';
 import 'package:elementa/app/services/settings_service.dart';
@@ -338,6 +339,10 @@ class HomeController extends GetxController {
     settingsService.setCredentials("empty","empty", "empty");
     settingsService.unmakeAdmin();
     settingsService.saveSettings();
+    if(settingsService.getAPI() == "Google"){
+      var googleService = Get.find<GoogleService>();
+      googleService.signOut();
+    }
     await FirebaseAuth.instance.signOut();
     Get.offAndToNamed(Routes.ELEMENTALOGIN);
   }

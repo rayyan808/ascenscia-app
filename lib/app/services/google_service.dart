@@ -42,14 +42,19 @@ FilesResource? fileManager;
 String experimentsPath = "/";
 var dir;
                         /*========================== Google Authentication ===============================*/
+
+
+    
+    var googleSignIn = signIn.GoogleSignIn.standard(scopes: [drive.DriveApi.driveScope]);
+                        Future<void> signOut() async {
+                          googleSignIn.signOut();
+                        }
+                      
  Future<bool> signInWithGoogle() async {
 
     dir = await getApplicationDocumentsDirectory();
    experimentsPath = dir.path;
    print("[GOOGLE SERVICE] Triggering Google Sign-In..");
-
-    signIn.GoogleSignIn _googleSignIn = signIn.GoogleSignIn.standard(scopes: <String>['email',drive.DriveApi.driveScope]);
-    var googleSignIn = signIn.GoogleSignIn.standard(scopes: [drive.DriveApi.driveScope]);
     signIn.GoogleSignInAccount? account = await googleSignIn.signIn();
     if(account != null){
       Map<String,String>? authHeaders = await account.authHeaders;
