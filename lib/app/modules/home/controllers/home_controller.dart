@@ -1,4 +1,3 @@
-
 import 'dart:io';
 
 import 'package:elementa/app/app_config.dart';
@@ -23,7 +22,7 @@ import 'package:flutter_settings_screens/flutter_settings_screens.dart';
 import 'package:get/get.dart';
 
 class HomeController extends GetxController {
-   static const bluetoothChannel = const MethodChannel('elementa.api/bluetooth');
+  static const bluetoothChannel = const MethodChannel('elementa.api/bluetooth');
   NotificationService notificationService = Get.find();
   bool deviceSupported = true;
   bool isAdapterReady = false;
@@ -36,7 +35,8 @@ class HomeController extends GetxController {
   PlatformService platformService = Get.find();
   ElementaService elementaService = Get.find();
   ExpiermentApi expiermentApi = Get.put(ExpiermentApi());
-  ExperimentCollection finalExperimentCollection = ExperimentCollection.fromExperimentList([]);
+  ExperimentCollection finalExperimentCollection =
+      ExperimentCollection.fromExperimentList([]);
   late ExperimentCollection filteredCollection;
   int selectedIndex = 1;
   int languageIndex = 2;
@@ -68,42 +68,47 @@ class HomeController extends GetxController {
     }
     update();
   }
-  void handleStatusChange(String value){
-    switch(value) {
+
+  void handleStatusChange(String value) {
+    switch (value) {
       case "CONNECTED":
-      notificationService.notifyClientSuccess("BT connected!");
-      setBluetoothToggle(true);
-      bluetoothAvailable = true;
-      break;
+        notificationService.notifyClientSuccess("BT connected!");
+        setBluetoothToggle(true);
+        bluetoothAvailable = true;
+        break;
       case "DISCONNECTED":
-      notificationService.notifyClientNegative("Bluetooth was switched off.");
-      setBluetoothToggle(false); 
-      break;
+        notificationService.notifyClientNegative("Bluetooth was switched off.");
+        setBluetoothToggle(false);
+        break;
       case "CONNECTING":
-      notificationService.notifyClient("BT Connecting..");
-      bluetoothAvailable = false; //Don't let user interact during connection
-      break;
+        notificationService.notifyClient("BT Connecting..");
+        bluetoothAvailable = false; //Don't let user interact during connection
+        break;
       case "ERROR":
-      notificationService.notifyClientError("BT ERROR");
-      setBluetoothToggle(false);
-      bluetoothAvailable = false;
-      break;
+        notificationService.notifyClientError("BT ERROR");
+        setBluetoothToggle(false);
+        bluetoothAvailable = false;
+        break;
       case "UNSUPPORTED":
-      notificationService.notifyClientError("Your OS does not support BT Recording");
-      bluetoothAvailable = false;
-      setBluetoothToggle(false);
-      break;
+        notificationService
+            .notifyClientError("Your OS does not support BT Recording");
+        bluetoothAvailable = false;
+        setBluetoothToggle(false);
+        break;
       case "UNDISCOVERED":
-      notificationService.notifyClientNegative("No suitable BT Device found. Re-connect.");
-      break;
+        notificationService
+            .notifyClientNegative("No suitable BT Device found. Re-connect.");
+        break;
     }
     update();
   }
+
   /* Sets the Bluetooth Toggle boolean value according to native response
   Disables the Toggle Switch if the device does not support Bluetooth Recording */
   Future<bool> attemptSwitch() async {
     try {
-      final String result = await bluetoothChannel.invokeMethod('activateBluetooth'); 
+      final String result =
+          await bluetoothChannel.invokeMethod('activateBluetooth');
       handleStatusChange(result);
     } on PlatformException catch (e) {
       print(e.message);
@@ -111,16 +116,18 @@ class HomeController extends GetxController {
     }
     return bluetoothToggleStatus;
   }
+
   /* Requests the Native Platform to redirect the user to the OS Bluetooth Settings*/
   void redirectToBluetoothSettings() async {
-      try {
-        platformService.redirectToBluetoothSettings();
+    try {
+      platformService.redirectToBluetoothSettings();
       //handleStatusChange(result);
     } on PlatformException catch (e) {
       print(e.message);
       return;
     }
   }
+
   @override
   void onReady() async {
     super.onReady();
@@ -131,15 +138,20 @@ class HomeController extends GetxController {
     getSettings();
     setImgUrl();
     getExperiments();
-    if(Platform.isAndroid && !bluetoothManagerBooted) { bluetoothAvailable = await platformService.startBluetoothManager(); bluetoothManagerBooted = true; }
-  }
-  void getSettings() async{
-    language = settingsService.getLanguage();
-    languageIndex = UiConstants.languageEncodings.keys.firstWhere((element) => UiConstants.languageEncodings[element] == language);
+    if (Platform.isAndroid && !bluetoothManagerBooted) {
+      bluetoothAvailable = await platformService.startBluetoothManager();
+      bluetoothManagerBooted = true;
+    }
   }
 
-  void setVADSensitivity(int index){
-    switch(index) {
+  void getSettings() async {
+    language = settingsService.getLanguage();
+    languageIndex = UiConstants.languageEncodings.keys.firstWhere(
+        (element) => UiConstants.languageEncodings[element] == language);
+  }
+
+  void setVADSensitivity(int index) {
+    switch (index) {
       case 2:
         notificationService.notifyClient("VAD set to very strict");
         platformService.setVADAggressiveness("veryAggressive");
@@ -159,8 +171,8 @@ class HomeController extends GetxController {
     }
   }
 
-  void setVADCutOff(int index){
-    switch(index) {
+  void setVADCutOff(int index) {
+    switch (index) {
       case 2:
         notificationService.notifyClient("VAD cut off set to very slow");
         platformService.setNoteCutoff(11);
@@ -184,8 +196,8 @@ class HomeController extends GetxController {
     }
   }
 
-  void setVADReactivation(int index){
-    switch(index) {
+  void setVADReactivation(int index) {
+    switch (index) {
       case 2:
         notificationService.notifyClient("VAD reactivation set to very slow");
         platformService.setGapLimit(7);
@@ -203,19 +215,18 @@ class HomeController extends GetxController {
         platformService.setGapLimit(2);
         break;
       case 6:
-        notificationService.notifyClient("VAD reactivation is set to very fast");
+        notificationService
+            .notifyClient("VAD reactivation is set to very fast");
         platformService.setGapLimit(1);
         break;
     }
   }
 
-
-
-
-  void setLanguage(String encoding){
+  void setLanguage(String encoding) {
     settingsService.setLanguage(encoding);
     settingsService.saveSettings();
   }
+
   void setSelectedIndex(int index) {
     print("[HOME CONTROLLER] Selected index: $index");
     setAppBarTitle(index);
@@ -223,10 +234,10 @@ class HomeController extends GetxController {
     update();
   }
 
-  void setImgUrl(){
+  void setImgUrl() {
     var api = settingsService.getAPI();
     print('The api was $api');
-    switch(api) {
+    switch (api) {
       case ('Google'):
         imgUrl = "assets/images/connection_logos/drive.png";
         break;
@@ -239,8 +250,8 @@ class HomeController extends GetxController {
     }
   }
 
-  void setAppBarTitle(int index){
-    switch(index){
+  void setAppBarTitle(int index) {
+    switch (index) {
       case 0:
         appbarTitle = "Settings";
         break;
@@ -266,32 +277,31 @@ class HomeController extends GetxController {
   void getExperiments() async {
     loadingState = LoadingState.waiting;
     //Check for valid internet connection
-    var str = await platformService.isInternetAvailable() ? "YES": "NO";
+    var str = await platformService.isInternetAvailable() ? "YES" : "NO";
     try {
-      Future<ExperimentCollection> experimentCollection = expiermentApi.getAll();
+      Future<ExperimentCollection> experimentCollection =
+          expiermentApi.getAll();
       filteredCollection = await experimentCollection;
-      experimentCollection
-          .then((collection) => {
-                finalExperimentCollection = collection,
-                if ((collection.data.length) > 0)
-                  {
-                    print(
-                        "[HOME CONTROLLER] Experiment API has formulated experiments. Loading State: done"),
-                    loadingState = LoadingState.done
-                  }
-                else
-                  {
-                    print(
-                        "[HOME CONTROLLER] Experiment API returned no data object. Loading State: empty"),
-                    loadingState = LoadingState.empty,
-                  }
-              });
-    }
-     catch (e) {
+      experimentCollection.then((collection) => {
+            finalExperimentCollection = collection,
+            if ((collection.data.length) > 0)
+              {
+                print(
+                    "[HOME CONTROLLER] Experiment API has formulated experiments. Loading State: done"),
+                loadingState = LoadingState.done
+              }
+            else
+              {
+                print(
+                    "[HOME CONTROLLER] Experiment API returned no data object. Loading State: empty"),
+                loadingState = LoadingState.empty,
+              }
+          });
+    } catch (e) {
       print("Error during Experiment Collection retrieval. $e");
       loadingState = LoadingState.error;
       ErrorConfig.errorMessage = e.toString();
-    } finally{
+    } finally {
       update();
     }
   }
@@ -299,44 +309,55 @@ class HomeController extends GetxController {
   void filterExperiments() async {
     // If the user types in 3 characters, start filtering
     //if(filter.length > 2){
-      // Go over each experiment and compare the name with the filter. If its a match add it to the list
-      finalExperimentCollection.data.forEach((experimentModel) {
-        //print(value['name']);
-        if(!experimentModel.name.toLowerCase().contains(filter)){
-          experimentModel.visible = false;
-        }
-          else{
-            experimentModel.visible = true;
-        }
-      });
+    // Go over each experiment and compare the name with the filter. If its a match add it to the list
+    finalExperimentCollection.data.forEach((experimentModel) {
+      //print(value['name']);
+      if (!experimentModel.name.toLowerCase().contains(filter)) {
+        experimentModel.visible = false;
+      } else {
+        experimentModel.visible = true;
+      }
+    });
     update();
     //}
   }
 
   onExperimentTap(ExperimentModel experimentModel) async {
     bool safeContinue = false;
-    if(Platform.isAndroid){
+    if (Platform.isAndroid) {
       safeContinue = await platformService.checkAccessibilityPermission();
-      !safeContinue ? await Get.dialog(AccesibilityOverlay()) :  Get.delete<ExperimentController>().whenComplete(() => Get.toNamed(Routes.EXPERIMENT, arguments: experimentModel));
-    }
-    else{
-      Get.delete<ExperimentController>().whenComplete(() => Get.toNamed(Routes.EXPERIMENT, arguments: experimentModel));
+      !safeContinue
+          ? await Get.dialog(AccesibilityOverlay())
+          : Get.delete<ExperimentController>().whenComplete(
+              () => Get.toNamed(Routes.EXPERIMENT, arguments: experimentModel));
+    } else {
+      Get.delete<ExperimentController>().whenComplete(
+          () => Get.toNamed(Routes.EXPERIMENT, arguments: experimentModel));
     }
   }
+
   setBluetoothToggle(bool val) async {
     bluetoothToggleStatus = val;
     await Settings.setValue<bool>('key-bt-connect', val);
     update();
   }
+
   setBluetoothProfile(String val) async {
     platformService.setBTProfile(val);
   }
+
   Future<bool> isBluetoothHeadsetConected() {
-    return bluetoothChannel.invokeMethod("isBluetoothHeadsetConnected") as Future<bool>;
+    return bluetoothChannel.invokeMethod("isBluetoothHeadsetConnected")
+        as Future<bool>;
   }
+
   logOut() async {
     print("Logging out..");
-    settingsService.setCredentials("empty","empty", "empty");
+    if (settingsService.getAPI() == "Google") {
+      var googleService = Get.find<GoogleService>();
+      googleService.signOut();
+    }
+    settingsService.setCredentials("empty", "empty", "empty");
     settingsService.unmakeAdmin();
     settingsService.saveSettings();
     if(settingsService.getAPI() == "Google"){

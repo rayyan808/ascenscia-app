@@ -64,23 +64,20 @@ class SampleCard extends StatelessWidget {
             Row (
               children: [
                 Expanded(
-                      child: Text(
-                        "${sample.location} - ${sample.locationDrawer} - ${sample.locationBox} - ${sample.locationPosition}",
+                      child: sample.location != "Location undefined" &&
+            sample.locationDrawer != "Drawer undefined" &&
+            sample.locationBox != "Box undefined" &&
+              sample.locationPosition != -1
+            ? Text(
+                        "${sample.location} - ""${sample.locationDrawer} - ""${sample.locationBox} - ""${sample.locationPosition}",
                         style: Theme.of(context)
                             .textTheme
                             .headline1!
                             .copyWith(fontSize: 14),
-                      ),
-                ),
-                SizedBox(
-                  width: 10,
+                      ): Container(),
                 ),
               ],
             ),
-            SizedBox(
-              height: 10,
-            ),
-
   ]
         ),
       ),

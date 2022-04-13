@@ -72,9 +72,9 @@ class SettingsService extends GetxService {
     this.currentSettings.agreementSigned = val;
   }
   void setAPI(String apiName){
-    elementaService.analytics?.logEvent(name: "set_api_value", parameters: {"api": apiName});
     this.currentSettings.currentAPI = apiName;
     box.write('API', apiName).then((_) => {print("New API value saved: $apiName")});
+    elementaService.analytics?.logEvent(name: "set_api_value", parameters: {"api": apiName});
   }
   void setDataPrivacy(bool val){
     this.currentSettings.isDataPrivate = val;

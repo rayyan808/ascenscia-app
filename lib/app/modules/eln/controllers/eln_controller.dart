@@ -92,9 +92,8 @@ class ElnController extends GetxController {
           Get.offAndToNamed(Routes.QRLOGIN);
         }
       } else {
-        print("Admin override. Injecting default ELABJOURNAL credentials.");
-                                       
-        settingsService.setCredentials("ElabJournal", "67b65d98be02ce1827b4b0301438ac98","https://elabjournal.com/api/v1/");
+        print("Admin override. Injecting default ELABJOURNAL credentials.");         
+        settingsService.setCredentials("ElabJournal", "2ed4a6003962a4ae164ce554f398ab93","https://elabjournal.com/api/v1/");
         Get.offAndToNamed(Routes.HOME);
       }
     }
@@ -119,6 +118,7 @@ class ElnController extends GetxController {
   }
 
   /*=============== GOOGLE ================*/
+   /*=============== GOOGLE ================*/
   Future<void> googleSignIn() async {
     try {
       settingsService.setCredentials("Google", "empty", "empty");

@@ -101,8 +101,8 @@ class NotesApi extends GetxService {
     return originalNotes;
   }
 
-  Future<bool> createNote_Google(List<NoteModel> notes, String experimentName) async {
+  Future<bool> createNote_Google(List<NoteModel> notes, String experimentName, dynamic experimentID) async {
     GoogleService googleService = Get.find<GoogleService>();
-    return await googleService.saveNotes(notes, experimentName);
+    return await googleService.saveNotes(notes, experimentName, experimentID);
   }
 }

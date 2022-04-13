@@ -7,6 +7,8 @@ import 'package:elementa/app/services/user_stats_service.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 
+import '../data/models/experiment_model.dart';
+
 class NotesService extends GetxService {
   NotesApi notesApi = Get.find<NotesApi>();
   UserStatsService userStatsService = Get.find<UserStatsService>();
@@ -89,8 +91,8 @@ class NotesService extends GetxService {
       return false;
     }
   }
-  Future<bool> sendToServerGoogleDrive(experimentName) async {
-      return await notesApi.createNote_Google(notes, experimentName);
+  Future<bool> sendToServerGoogleDrive(ExperimentModel experiment) async {
+      return await notesApi.createNote_Google(notes, experiment.name, experiment.studyID);
   }
 
   void reset() {

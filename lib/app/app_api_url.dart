@@ -13,6 +13,10 @@ class AppApiUrl {
   static final String samples = AppConfig.rootUrl + "experiments/sections/%s/samples";
   static final String samplesFromBarcodes = AppConfig.rootUrl + "samples/forBarcodes?barcodes=%s&\$expand=location";
 }
+class LabFolderApi{
+  static final String login = AppConfig.rootUrl + "auth/login";
+  static final String experiments = AppConfig.rootUrl + "projects";
+}
 class GoogleApi {
   static final String rootUrl = "https://www.googleapis.com/auth/drive/";
   static final String experiments = rootUrl + "experiments";

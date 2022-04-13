@@ -3,7 +3,9 @@ package com.elementa.elementaapp
 import android.Manifest
 import android.app.Activity
 import android.content.Context
+import android.os.Build
 import android.util.Log
+import androidx.annotation.RequiresApi
 import pub.devrel.easypermissions.EasyPermissions
 import pub.devrel.easypermissions.PermissionRequest
 
@@ -34,6 +36,7 @@ class PermissionManager(ctx: Context, act: Activity) : EasyPermissions.Permissio
                 Manifest.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
                 Manifest.permission.BLUETOOTH,
                 Manifest.permission.BLUETOOTH_ADMIN,
+                Manifest.permission.BLUETOOTH_CONNECT,
                 Manifest.permission.ACCESS_WIFI_STATE,
                 Manifest.permission.RECORD_AUDIO,
                 Manifest.permission.WAKE_LOCK
@@ -49,6 +52,7 @@ class PermissionManager(ctx: Context, act: Activity) : EasyPermissions.Permissio
             //return false
         }
     }
+
     fun checkBluetoothPermissions() {
         val perms =
             arrayOf(
