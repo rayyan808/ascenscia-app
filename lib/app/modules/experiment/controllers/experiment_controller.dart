@@ -80,7 +80,7 @@ class ExperimentController extends GetxController {
   @override
   void onReady() async {
     notesService.reset();
-   // timelineService.reset()
+    // timelineService.reset()
     activityChannel.setMethodCallHandler(activityMethodCallHandler);
     if (io.Platform.isAndroid) {
       platformService.startService();
@@ -177,13 +177,10 @@ class ExperimentController extends GetxController {
   void updateState(state) {
     var decode = jsonDecode(state);
     didModifyExperiment = decode['didModifyExperiment'];
-    selectedStep = decode['selectedStep']; 
-    try {
-    var z = Map<String, dynamic>.from(decode['timelineEvents']);
-    timelineService.updateTimeline(z);
-    } catch(e){
-      print(e);
-    }
+    selectedStep = decode['selectedStep'];
+    print("DECODING BACKEND TIMELINE EVENTS..");
+    dynamic backendTimelineEvents = decode['timelineEvents'];
+    timelineService.updateTimeline(backendTimelineEvents);
     // Also update the state for saving
     androidState.selectedStep = selectedStep;
     update();
@@ -237,7 +234,6 @@ class ExperimentController extends GetxController {
       case "selectedStep":
         var old = selectedStep;
         selectedStep = methodCall.arguments;
-        //timelineService.stepComplete(old, selectedStep+1);
         if (io.Platform.isAndroid) androidState.selectedStep = selectedStep;
         didModifyExperiment = true;
         userStatsService.addProtocolStepCount();
@@ -360,7 +356,7 @@ class ExperimentController extends GetxController {
     //     .where((note) => note.transcriptState != NoteModelTranscriptState.done);
     // untranscribedNotesCount = untranscribedNotes.length;
     for (var i = 0; i < notes.length; i++) {
-      if(notes[i].isImage == false){
+      if (notes[i].isImage == false) {
         if (notes[i].transcriptState != NoteModelTranscriptState.done) {
           print(notes[i]);
           print('note ${i}');
@@ -375,7 +371,7 @@ class ExperimentController extends GetxController {
 
   Future<bool> checkIfNotesAreTranscribed() async {
     for (var note in notes) {
-      if (note.isImage == false){
+      if (note.isImage == false) {
         if (note.transcriptState == NoteModelTranscriptState.waiting) {
           print('some notes are not transcribed yet..');
           return false;
@@ -416,15 +412,15 @@ class ExperimentController extends GetxController {
   }
 
   Future<void> willMakePhoto() async {
-      var response = await Get.dialog(
-          PhotoNoteOverlay()); //Confirm Return value syntax of getm.dialog
-          if(response != "fail"){
-            print("Picture captured.");
-            didModifyExperiment = true;
-            notes.add(NoteModel.fromImage(response));
-          }
-          timelineService.photoTaken();
-          update();
+    var response = await Get.dialog(
+        PhotoNoteOverlay()); //Confirm Return value syntax of getm.dialog
+    if (response != "fail") {
+      print("Picture captured.");
+      didModifyExperiment = true;
+      notes.add(NoteModel.fromImage(response));
+    }
+    timelineService.photoTaken();
+    update();
   }
 
   Future<void> willExitExperiment() async {
@@ -461,8 +457,6 @@ class ExperimentController extends GetxController {
     io.Platform.isAndroid
         ? activityChannel.invokeMethod("releaseAzure", null)
         : activityChannel.invokeMethod("releaseResources", null);
-        
-
   }
 
   Future<void> getNoteTranscript(NoteModel noteModel) async {
@@ -534,7 +528,7 @@ class ExperimentController extends GetxController {
         transcriptionState = LoadingState.done;
       }
       //@TODO: Add callback/result.succcess callbacks for confirmation + Throw
-    } else if (selectedIndex == 3){
+    } else if (selectedIndex == 3) {
       //willExitExperiment();
     }
   }
@@ -628,7 +622,7 @@ class ExperimentController extends GetxController {
       selectedStep = protocols.length - 1;
       return "There are no steps after this one.";
     } else {
-      timelineService.stepComplete(selectedStep-1, selectedStep);
+      timelineService.stepComplete(selectedStep - 1, selectedStep);
       return protocols[selectedStep].description.toString();
     }
   }
@@ -645,7 +639,7 @@ class ExperimentController extends GetxController {
     } else {
       selectedStep--;
       userStatsService.addProtocolStepCount();
-      timelineService.stepComplete(selectedStep+1, selectedStep);
+      timelineService.stepComplete(selectedStep + 1, selectedStep);
       update();
       returnVal = protocols[selectedStep].description.toString();
     }

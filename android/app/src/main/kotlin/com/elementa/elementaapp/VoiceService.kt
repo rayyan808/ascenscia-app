@@ -343,6 +343,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
         }
     }
     fun updateState(){
+        logger.i(logTag, "Updating UI with backend state model...")
         activityChannel.invokeMethod("updateState", Gson().toJson(experimentObject))
         experimentObject.pendingNoteCount = 0
         experimentObject.pendingNotes = arrayOf()
@@ -679,16 +680,16 @@ class VoiceService : AccessibilityService(), Player.Listener {
                 speakText("This is a test, it is supposed to be relatively long to catch any buffer overflows or limits in transcription. The speech service should be able to interact with the phone on sleep as we have acquired a wake lock. This should be enough for now I guess, I'm not sure how long that ladies speech was. I think it was almost as long as I've been talking by now. So I'll stop talking.")
             } else if (result.intentId!! == "makeANote") {
                 NoteState.makingNote.postValue(true)
-                experimentObject.timelineEvents[result.intentId] = "-1";
                 currentNote = NoteObject()
                 experimentObject.pendingNoteCount++
                 experimentObject.didModifyExperiment = true
+                experimentObject.timelineEvents = experimentObject.timelineEvents.plus(Pair(result.intentId!!, "-1"))
                 speakText("What is your note?")
                 updateStopButtonUI(true)
             } else if (result.intentId!! == "startProtocol") {
                 if(experimentObject.protocolCount > 0) {
                     experimentObject.selectedStep = 0
-                    experimentObject.timelineEvents[result.intentId!!] = ""
+                    experimentObject.timelineEvents = experimentObject.timelineEvents.plus(Pair(result.intentId!!, ""))
                     //activityChannel.invokeMethod("selectedIndex", experimentObject.selectedStep) //Update UI
                     experimentObject.didModifyExperiment = true
                     experimentObject.experimentStarted = true
@@ -705,7 +706,6 @@ class VoiceService : AccessibilityService(), Player.Listener {
                     currentNote = NoteObject()
                     currentNote.isStepNote = true
                     currentNote.stepNumber = experimentObject.selectedStep
-                    experimentObject.timelineEvents[result.intentId] = "${currentNote.stepNumber}"
                     experimentObject.pendingNoteCount++
                     speakText("What is your step note?")
                     NoteState.makingNote.postValue(true)
@@ -722,9 +722,8 @@ class VoiceService : AccessibilityService(), Player.Listener {
                     }
                     else -> {
                         experimentObject.didModifyExperiment = true
+                        experimentObject.timelineEvents = experimentObject.timelineEvents.plus(Pair(result.intentId!!, "Stepped from ${experimentObject.selectedStep+1} to ${experimentObject.selectedStep+1+1}"))
                         experimentObject.selectedStep++
-                        experimentObject.timelineEvents[result.intentId!!] = "${experimentObject.selectedStep - 1} to ${experimentObject.selectedStep}"
-
                         updateUI()
                         speakText(experimentObject.protocols[experimentObject.selectedStep])
                         //activityChannel.invokeMethod("selectedIndex", experimentObject.selectedStep) //Update UI
@@ -740,9 +739,8 @@ class VoiceService : AccessibilityService(), Player.Listener {
                     }
                     else -> {
                         experimentObject.didModifyExperiment = true
+                        experimentObject.timelineEvents = experimentObject.timelineEvents.plus(Pair(result.intentId!!, "Stepped from ${experimentObject.selectedStep+1} to ${experimentObject.selectedStep+1-1}"))
                         experimentObject.selectedStep--
-                        experimentObject.timelineEvents[result.intentId!!] = "${experimentObject.selectedStep+1} to ${experimentObject.selectedStep}"
-
                         updateUI()
                         speakText(experimentObject.protocols[experimentObject.selectedStep])
                         //activityChannel.invokeMethod("selectedIndex", experimentObject.selectedStep) //Update UI //@TODO: Create updateUI function that is toggled when UI active ONLY
@@ -769,7 +767,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
                     val x = extractIntentResultValue(jsonResult)?.minus(1)
                     if (x != null) {
                         if(x > -1 && x < experimentObject.protocolCount) {
-                            experimentObject.timelineEvents[result.intentId!!] = "You jumped from $x to ${experimentObject.selectedStep}"
+                            experimentObject.timelineEvents = experimentObject.timelineEvents.plus(Pair(result.intentId!!, "${experimentObject.selectedStep} to $x"))
                             experimentObject.selectedStep = x
                             experimentObject.didModifyExperiment = true
                             updateUI()
@@ -786,7 +784,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
                 val x : Int? = extractIntentResultValue(jsonResult)?.minus(1)
 
                 if ( x != null  && x > -1 && x < experimentObject.sampleCount) {
-                    experimentObject.timelineEvents[result.intentId!!] = "Searched for sample $x"
+                         experimentObject.timelineEvents = experimentObject.timelineEvents.plus(Pair(result.intentId!!, "Searched for sample $x"))
                         speakText("Your sample is located in ${experimentObject.samples[x].location} $x, " +
                                 "${experimentObject.samples[x].locationDrawer}, ${experimentObject.samples[x].locationBox}, Position ${experimentObject.samples[x].locationPosition}") //Non-Nuetral phrase restarts lifecycle
                     } else {
@@ -799,7 +797,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
                     speakText("Starting timer for $timeInMinutes minutes")
                     val timeInMs = timeInMinutes * 60 * 1000
                     logger.i(logTag, "[Set Timer Intent] Setting timer for ${timeInMs.toLong()} (ms)")
-                    experimentObject.timelineEvents[result.intentId!!] = "Timer set for ${timeInMs.toLong()}"
+                    experimentObject.timelineEvents = experimentObject.timelineEvents.plus(Pair(result.intentId!!, "Timer set for ${timeInMinutes} minute(s)"))
                     runOnUiThread {
                         object : CountDownTimer(timeInMs.toLong(), 1000) {
 
