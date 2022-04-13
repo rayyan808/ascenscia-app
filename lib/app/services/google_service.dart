@@ -37,7 +37,7 @@ String experimentsPath = "/";
 var dir;
                         /*========================== Google Authentication ===============================*/
 
-    var googleSignIn = signIn.GoogleSignIn.standard(scopes: [drive.DriveApi.driveScope, drive.DriveApi.driveMetadataScope, drive.DriveApi.driveAppdataScope]);
+    var googleSignIn = signIn.GoogleSignIn.standard(scopes: [drive.DriveApi.driveScope]);
     Future<void> signOut() async {
       await googleSignIn.signOut();
       return;
@@ -319,15 +319,7 @@ var dir;
         "Notes for ${experimentName}-${DateTime.now().toString().substring(0, 16).replaceAll("T", " ")}.xlsx");
     //var res2 = await updateFile(experimentFile, experimentName + '.xlsx', experimentID);
     print(res.toString());
-    if (res != null) {
-      print(res.appProperties);
-      print(res.id);
-      print("shared : ${res.shared}");
-      print(res.mimeType);
-      return true;
-    } else {
-      return false;
-    }
+    return res != null ? true : false;
   }
 
   Future<File?> updateFile(
