@@ -32,8 +32,8 @@ class ExpiermentApi extends GetxService {
         return await getExperimentsGoogleDrive();
       case "RSpace":
         return getExperimentsRSpace(); //@TODO: SAVE RSPACE NOTES INTO FIELDS.RESULTS
-      case "LabFolder":
-        return getExperimentsLabFolder();
+      // case "LabFolder":
+      //   return getExperimentsLabFolder();
       default:
         print("[EXPERIMENT API] [ERROR] No matching API was found.");
         return ExperimentCollection(data: []);
@@ -44,12 +44,12 @@ class ExpiermentApi extends GetxService {
        throw e;
      }
   }
-  Future<ExperimentCollection> getExperimentsLabFolder() async {
-    var networkService = Get.put(NetworkService());
-    var response =
-        await networkService.get(sprintf(LabFolderApi.experiments,[]));
-    return ExperimentCollection.fromLabFolderJson(response.data);
-  }
+  // Future<ExperimentCollection> getExperimentsLabFolder() async {
+  //   var networkService = Get.put(NetworkService());
+  //   var response =
+  //       await networkService.get(sprintf(LabFolderApi.experiments,[]));
+  //   return ExperimentCollection.fromLabFolderJson(response.data);
+  // }
   /* Called by Home Controller when ElabJorunal API is active */
   Future<ExperimentCollection> getExperimentsElabJournal() async {
 
