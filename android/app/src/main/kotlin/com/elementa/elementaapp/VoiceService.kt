@@ -800,6 +800,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
 
                                 override fun onTick(millisUntilFinished: Long) {
                                     timeLeft = millisUntilFinished.toInt()
+                                    updateTimerUI();
                                 }
 
                                 override fun onFinish() {
@@ -888,6 +889,12 @@ class VoiceService : AccessibilityService(), Player.Listener {
             } catch (e: FlutterException) {
                 logger.e(logTag, e.toString())
             }
+        }
+    }
+
+    private fun updateTimerUI(){
+        if(attachedToUI){
+            activityChannel.invokeMethod("updateTimer", timeLeft/1000);
         }
     }
     /* If user is currently attached to the UI, we simply push all data through the activity channel*/
