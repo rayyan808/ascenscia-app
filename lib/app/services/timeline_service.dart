@@ -110,8 +110,8 @@ class TimelineService extends GetxService {
         timeStamp: DateTime.now().toString().substring(0, 16),
         eventString: params,
         eventType: 2,
-        eventIcon: Icons.photo,
-        eventColor: Colors.yellow,
+        eventIcon: Icons.timer,
+        eventColor: Colors.yellow ,
         id: 1));
   }
 
