@@ -63,13 +63,13 @@ var dir;
       settingsService.setCredentials("Google", accessToken, GoogleApi.rootUrl);
       print("[GOOGLE SERVICE] Google Sign-In success!");
       await setupSharedDrive();
-      return false;
+      return true;
     } else {
       settingsService.setAPI("empty");
       settingsService.saveSettings();
       print("[GOOGLE SERVICE] User credentials not verified.");
       notificationService.notifyClientError("Login failed");
-      return true;
+      return false;
     }
   }
   /*========================== Google Drive Experiment Request ===============================*/
@@ -82,7 +82,7 @@ var dir;
         
         elementaDriveID = element.id;
         print("elementa drive found @ $elementaDriveID");
-        throw "found";
+        throw "";
       } });
       } catch(e){
         notificationService.notifyClientSuccess("Shared/Workspace Drive found!");
