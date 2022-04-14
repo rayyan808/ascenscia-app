@@ -344,7 +344,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
             pendingSpinnerUpdateValue = null
         }
     }
-    fun updateState(){
+    private fun updateState(){
         logger.i(logTag, "Updating UI with backend state model...")
         activityChannel.invokeMethod("updateState", Gson().toJson(experimentObject))
         experimentObject.pendingNoteCount = 0
@@ -871,15 +871,11 @@ class VoiceService : AccessibilityService(), Player.Listener {
             pendingSpinnerUpdateValue = value
         }
     }
-    private fun updateUI() {
+    fun updateUI() {
         if(attachedToUI) {
             logger.i(logTag, "[VOICE SERVICE] Updating UI..")
             try {
                 runOnUiThread {
-                    activityChannel.invokeMethod(
-                        "selectedStep",
-                        experimentObject.selectedStep
-                    )
                     updateState()
                 }
             } catch (e: FlutterException) {

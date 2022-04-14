@@ -147,7 +147,7 @@ class MainActivity: FlutterActivity() {
             voiceService!!.toggleUIAttachement(true)
             if (voiceService!!.didModifyExperiment() == true) {
                 logger.i(logTag, "[MAIN ACTIVITY] onResume() called: UPDATING UI STATE")
-                voiceService!!.updateState()
+                voiceService!!.updateUI()
             }
         } else {
            logger.i(logTag, "[MAIN ACTIVITY] onResume() called")
