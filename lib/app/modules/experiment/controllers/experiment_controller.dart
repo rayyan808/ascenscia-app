@@ -259,6 +259,7 @@ class ExperimentController extends GetxController {
           if (isStepVal != null && isStepVal == true) {
             currentNote.isStepNote = isStepVal;
             currentNote.stepNumber = methodCall.arguments["stepNumber"];
+            timelineService.noteComplete(currentNote.stepNumber);
           }
         } else {
           //If user has an iOS device, the values are stored within the flutter variables
@@ -270,7 +271,7 @@ class ExperimentController extends GetxController {
         currentNote.transcriptState = NoteModelTranscriptState.waiting;
         notesService.addNote(currentNote);
         untranscribedNotesBadge++;
-        timelineService.noteComplete(currentNote.stepNumber);
+        currentNote.isStepNote ? timelineService.noteComplete(currentNote.stepNumber): timelineService.noteComplete(-1);
         update();
         resetNote();
         break;
@@ -550,6 +551,7 @@ class ExperimentController extends GetxController {
       return "I can't find any samples for this experiment";
     }
     if (index > -1 && index <= samples.length) {
+      timelineService.sampleSearched(index);
       return "Your sample is in ${samples[index].location}, ${samples[index].locationBox}, ${samples[index].locationDrawer}, position ${samples[index].locationPosition}";
     } else {
       return "Invalid sample number";
@@ -596,6 +598,7 @@ class ExperimentController extends GetxController {
     if (slotValue == null) {
       return "I can't recognize this number.";
     } else {
+      timelineService.timerSet("Timer set for $slotValue");
       var alarm = await countDown(slotValue);
       return alarm;
     }
