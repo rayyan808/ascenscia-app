@@ -687,7 +687,6 @@ class VoiceService : AccessibilityService(), Player.Listener {
                 experimentObject.didModifyExperiment = true
                 experimentObject.timelineEvents = experimentObject.timelineEvents.plus(Pair(result.intentId!!, "-1"))
                 speakText("What is your note?")
-                updateUI()
                 updateStopButtonUI(true)
             } else if (result.intentId!! == "startProtocol") {
                 if(experimentObject.protocolCount > 0) {
@@ -713,7 +712,6 @@ class VoiceService : AccessibilityService(), Player.Listener {
                     speakText("What is your step note?")
                     NoteState.makingNote.postValue(true)
                     NoteState.startRecording = true
-                    updateUI()
                     updateStopButtonUI(true)
                 }
             } else if (result.intentId!! == "next") {
