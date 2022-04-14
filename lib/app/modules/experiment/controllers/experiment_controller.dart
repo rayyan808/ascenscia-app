@@ -259,7 +259,6 @@ class ExperimentController extends GetxController {
           if (isStepVal != null && isStepVal == true) {
             currentNote.isStepNote = isStepVal;
             currentNote.stepNumber = methodCall.arguments["stepNumber"];
-            timelineService.noteComplete(currentNote.stepNumber);
           }
         } else {
           //If user has an iOS device, the values are stored within the flutter variables
