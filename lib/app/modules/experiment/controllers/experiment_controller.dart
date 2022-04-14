@@ -206,7 +206,6 @@ class ExperimentController extends GetxController {
       update();
     }
     update();
-    timelineService.updateTimeline(state);
     resetBackend();
   }
 
