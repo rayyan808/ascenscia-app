@@ -18,6 +18,8 @@ class NotesApi extends GetxService {
         return createNote_ElabJournal(note, experimentID);
       case "RSpace":
         return  createNote_RSPace(note, experimentID, noteDescriptions, resultsID);
+      case "LabFolder":
+        return  createNote_LabFolder(note, experimentID);
       default:
         print("[NOTE API] [ERROR] No valid API found in User Settings.");
         return false;
@@ -32,6 +34,15 @@ class NotesApi extends GetxService {
     response = await networkService.put(
         sprintf(AppApiUrl.sectionContent, [expJournalID]),
         body: note.toServer());
+    return true;
+  }
+
+  /* Called when ElabJournal API is active */
+  Future<bool> createNote_LabFolder(NoteModel note, experimentID) async {
+    var response = await networkService.post(
+        sprintf(AppApiUrl.notes, [experimentID]),
+        body: { "entry_id" : DateTime.now().microsecondsSinceEpoch.toString(),
+    "content" : note.toServer()});
     return true;
   }
 

@@ -60,6 +60,27 @@ class NotesService extends GetxService {
     }
   }
 
+  Future<bool> sendToServerLabFolder(expirmentId) async {
+    List noteDescriptions = [];
+    int resultsID = 0;
+    try {
+      for (var note in notes) {
+        await notesApi.createNote(note, expirmentId, noteDescriptions, resultsID).then((value) {
+          note.serverState = NoteModelServerState.sent;
+          controller.add(note);
+        }).catchError((onError) {
+          note.serverState = NoteModelServerState.failed;
+          controller.add(note);
+          throw new Exception();
+        });
+      }
+      return true;
+    } on PlatformException catch (ex) {
+      print(ex.message);
+      return false;
+    }
+  }
+
   Future<bool> sendToServerRSpace(experimentID) async {
     int resultsID =  await notesApi.getRSpaceResultsID(experimentID);
     String originalNotes = await notesApi.getNotesRSpace(experimentID);
