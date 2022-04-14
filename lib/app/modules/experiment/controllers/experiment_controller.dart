@@ -34,6 +34,7 @@ import 'package:elementa/app/routes/app_pages.dart';
 import 'package:get/get.dart';
 import 'package:elementa/app/services/network_service.dart';
 import 'package:googleapis/keep/v1.dart';
+import 'package:googleapis/photoslibrary/v1.dart';
 import 'package:googleapis/versionhistory/v1.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -269,7 +270,7 @@ class ExperimentController extends GetxController {
         currentNote.transcriptState = NoteModelTranscriptState.waiting;
         notesService.addNote(currentNote);
         untranscribedNotesBadge++;
-        currentNote.isStepNote ? timelineService.noteComplete(currentNote.stepNumber): timelineService.noteComplete(-1);
+        currentNote.isStepNote ? timelineService.noteComplete(currentNote.stepNumber, DateTime.now().toString().substring(0, 16)): timelineService.noteComplete(-1,DateTime.now().toString().substring(0, 16));
         update();
         resetNote();
         break;
@@ -429,7 +430,7 @@ class ExperimentController extends GetxController {
       didModifyExperiment = true;
       notes.add(NoteModel.fromImage(response));
     }
-    timelineService.photoTaken();
+    timelineService.photoTaken(DateTime.now().toString().substring(0, 16));
     update();
   }
 
@@ -554,7 +555,7 @@ class ExperimentController extends GetxController {
       return "I can't find any samples for this experiment";
     }
     if (index > -1 && index <= samples.length) {
-      timelineService.sampleSearched(index);
+      timelineService.sampleSearched(index,DateTime.now().toString().substring(0, 16));
       return "Your sample is in ${samples[index].location}, ${samples[index].locationBox}, ${samples[index].locationDrawer}, position ${samples[index].locationPosition}";
     } else {
       return "Invalid sample number";
@@ -590,7 +591,7 @@ class ExperimentController extends GetxController {
       }
       selectedStep = slotValue - 1;
       userStatsService.addProtocolStepCount();
-      timelineService.stepComplete(old, selectedStep);
+      timelineService.stepComplete(old, selectedStep,DateTime.now().toString().substring(0, 16));
       update();
       return protocols[selectedStep].description.toString();
     }
@@ -601,7 +602,7 @@ class ExperimentController extends GetxController {
     if (slotValue == null) {
       return "I can't recognize this number.";
     } else {
-      timelineService.timerSet("Timer set for $slotValue");
+      timelineService.timerSet("Timer set for $slotValue",DateTime.now().toString().substring(0, 16));
       var alarm = await countDown(slotValue);
       return alarm;
     }
@@ -618,7 +619,7 @@ class ExperimentController extends GetxController {
     saveableQueryExecuted(true);
     selectedStep = 0;
     if (protocols.isNotEmpty) {
-      timelineService.protocolStarted();
+      timelineService.protocolStarted(DateTime.now().toString().substring(0, 16));
       activityChannel.invokeMethod("protocolStarted");
       return protocols[selectedStep].description.toString();
     } else {
@@ -640,7 +641,7 @@ class ExperimentController extends GetxController {
       selectedStep = protocols.length - 1;
       return "There are no steps after this one.";
     } else {
-      timelineService.stepComplete(selectedStep - 1, selectedStep);
+      timelineService.stepComplete(selectedStep - 1, selectedStep,DateTime.now().toString().substring(0, 16));
       return protocols[selectedStep].description.toString();
     }
   }
@@ -657,7 +658,7 @@ class ExperimentController extends GetxController {
     } else {
       selectedStep--;
       userStatsService.addProtocolStepCount();
-      timelineService.stepComplete(selectedStep + 1, selectedStep);
+      timelineService.stepComplete(selectedStep + 1, selectedStep,DateTime.now().toString().substring(0, 16));
       update();
       returnVal = protocols[selectedStep].description.toString();
     }
