@@ -823,7 +823,6 @@ class VoiceService : AccessibilityService(), Player.Listener {
             } else {
                 speakText("Sorry I didn't get that")
             }
-        updateUI()
         //}) //End of UI Thread
     } //End of Classify
     private fun extractIntentResultValue(x: String) : Int? {
