@@ -256,6 +256,8 @@ class VoiceService : AccessibilityService(), Player.Listener {
                 call, result ->
             if(call.method == "isInternetAvailable"){
                 result.success(connectionManager?.isOnline())
+            } else if(call.method == "protocolStarted"){
+                experimentObject.selectedStep = 0
             }
             else if (call.method == "loadState") {
                 jsonTokenizer = JSONTokener(call.arguments as String?)

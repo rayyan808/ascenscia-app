@@ -616,6 +616,7 @@ class ExperimentController extends GetxController {
     selectedStep = 0;
     if (protocols.isNotEmpty) {
       timelineService.protocolStarted();
+      activityChannel.invokeMethod("protocolStarted");
       return protocols[selectedStep].description.toString();
     } else {
       notifyClient("This experiment doesn't have a protocol.");
