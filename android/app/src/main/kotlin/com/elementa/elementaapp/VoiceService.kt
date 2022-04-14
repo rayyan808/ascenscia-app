@@ -771,7 +771,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
                     val x = extractIntentResultValue(jsonResult)?.minus(1)
                     if (x != null) {
                         if(x > -1 && x < experimentObject.protocolCount) {
-                            experimentObject.timelineEvents = experimentObject.timelineEvents.plus(Pair(result.intentId!!, "${experimentObject.selectedStep} to $x"))
+                            experimentObject.timelineEvents = experimentObject.timelineEvents.plus(Pair(result.intentId!!, "Jumped from ${experimentObject.selectedStep} to $x"))
                             experimentObject.selectedStep = x
                             experimentObject.didModifyExperiment = true
                             updateUI()
