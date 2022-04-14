@@ -71,10 +71,10 @@ class ProtocolApi extends GetxService {
 
         // CONTENTS OF TABLE
         print(response2.data['content']['sheets']['Sheet1']['data']['dataTable']);
-        //
-        Map<int,dynamic> tableSheet = json.decode(response2.data['content']['sheets']['Sheet1']['data']['dataTable']);
+        // TODO: RAYYAN COULD YOU MAKE A PARSER FOR EVERY OBJECT IN THIS JSON?
+        // TODO: THE STRUCTURE IS I/flutter (23043): {0: {0: {value: Protocol steps}, 3: {value:  }}, 1: {0: {value: Step 1: Do something}}, 2: {0: {value: Step 2: Do even more}}, 3: {0: {value: Step 3: This goes well}}}
+        var tableSheet = response2.data['content']['sheets']['Sheet1']['data']['dataTable'];
         print(tableSheet);
-
     }
     return [];
   }
