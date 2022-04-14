@@ -8,7 +8,9 @@ import 'package:get_storage/get_storage.dart';
 
 class TimelineService extends GetxService {
   List<TimelineEventModel> events = [];
-
+  void reset(){
+    events = [];
+  }
   void updateTimeline(Map<dynamic, dynamic> backendEvents) {
     print(backendEvents.entries.length);
     backendEvents.forEach((key, value) {

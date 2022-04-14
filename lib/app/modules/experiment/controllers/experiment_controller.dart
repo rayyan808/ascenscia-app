@@ -444,10 +444,12 @@ class ExperimentController extends GetxController {
         //Save & Exit
         await saveExperiment();
         stopVoiceAssisant();
+        releaseExperimentResources();
         Get.back();
       } else if (result == false) {
         //Exit
         stopVoiceAssisant();
+        releaseExperimentResources();
         Get.back();
       } else {
         //Cancel
@@ -457,10 +459,13 @@ class ExperimentController extends GetxController {
     } else {
       //Exit
       stopVoiceAssisant();
+      releaseExperimentResources();
       Get.back();
     }
   }
-
+  void releaseExperimentResources(){
+    timelineService.reset();
+  }
   //@TODO: Add native callback confirmation on resource release
   void stopVoiceAssisant() async {
     activityChannel.invokeMethod("stopVoiceAssistant", null);
