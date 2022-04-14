@@ -53,18 +53,28 @@ class ProtocolApi extends GetxService {
     // CHECK IF ENTRY BELONGS TO OUR PROJECT
     if(response.data[0]["project_id"] == experimentID){
         print('got a match!');
-        print(response.data[0]["elements"]);
-        // LOOK FOR TABLES
-        var tables = response.data[0]["elements"] as List;
+        print(response.data);
+        // LOOK ELEMENTA ENTRY
+        var entries = response.data as List;
+        var entry = entries.firstWhere(
+                (element) => element["title"] == "Elementa Protocol");
+        print("Entry is $entry");
+
+        // LOOK FOR TABLE WITH PROTOCOL
+        var tables = entry['elements'];
         var table = tables.firstWhere(
-                (element) => element["type"] == "TABLE",
-            orElse: () => null);
-        print("Table is $table");
-        var tableid = "383c003451aaa21e677c894e6aae551ce5cd5c72";
+            (element) => element['type'] == "TABLE"
+        );
         var response2 =
-        await networkService.get(sprintf(LabFolderApi.table, [tableid]));
-        print(response2.data['title']);
-        // IF TITLE IS ELEMENTA PROTOCOL TABLE --> DO SOMETHING
+        await networkService.get(sprintf(LabFolderApi.table, [table['id']]));
+        print("Table found! The data is:${response2.data}");
+
+        // CONTENTS OF TABLE
+        print(response2.data['content']['sheets']['Sheet1']['data']['dataTable']);
+        //
+        Map<int,dynamic> tableSheet = json.decode(response2.data['content']['sheets']['Sheet1']['data']['dataTable']);
+        print(tableSheet);
+
     }
     return [];
   }
