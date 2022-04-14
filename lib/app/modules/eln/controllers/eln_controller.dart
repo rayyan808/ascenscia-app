@@ -90,7 +90,7 @@ class ElnController extends GetxController {
       settingsService.setCredentials("LabFolder", "emptTy","https://eln.labfolder.com/api/v2/");
       AppConfig.rootUrl = "https://eln.labfolder.com/api/v2/";
       var networkService = Get.put(NetworkService());
-      var response = await networkService.post(LabFolderApi.login, body: jsonEncode({"user": "r.jafri@elementalabs.com", "password": "4pwwwGMFR!!r5fP"}));
+      var response = await networkService.post(LabFolderApi.login, body: jsonEncode({"user": "l.pinter@elementalabs.com", "password": "testtest"}));
       print(response);
       settingsService.setCredentials("LabFolder", response.data['token'],"https://eln.labfolder.com/api/v2/");
       Get.offAndToNamed(Routes.HOME);

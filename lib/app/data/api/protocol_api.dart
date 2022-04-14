@@ -29,6 +29,8 @@ class ProtocolApi extends GetxService {
         return getProtocolsGoogleDrive(experimentModel);
       case "RSpace":
         return getProtocolsRSpace(experimentModel.experimentID);
+      case "LabFolder":
+        return getProtocolsLabFolder(experimentModel.studyID);
       default:
         print("[PROTOCOL API] [ERROR] No valid API selected.");
         return [];
@@ -40,6 +42,33 @@ class ProtocolApi extends GetxService {
     }
   }
   /* //@TODO: Verify hash checksum */
+
+  Future<List<ProtocolModel>> getProtocolsLabFolder(experimentID) async {
+    NetworkService networkService = Get.find<NetworkService>();
+    print("the exprimentid = $experimentID");
+    print("[PROTOCOL API] Getting all protocols for experiment labfolder");
+    // GET ALL ENTRIES
+    var response =
+    await networkService.get(sprintf(LabFolderApi.protocols, [{"expand" : "project"}]));
+    // CHECK IF ENTRY BELONGS TO OUR PROJECT
+    if(response.data[0]["project_id"] == experimentID){
+        print('got a match!');
+        print(response.data[0]["elements"]);
+        // LOOK FOR TABLES
+        var tables = response.data[0]["elements"] as List;
+        var table = tables.firstWhere(
+                (element) => element["type"] == "TABLE",
+            orElse: () => null);
+        print("Table is $table");
+        var tableid = "383c003451aaa21e677c894e6aae551ce5cd5c72";
+        var response2 =
+        await networkService.get(sprintf(LabFolderApi.table, [tableid]));
+        print(response2.data['title']);
+        // IF TITLE IS ELEMENTA PROTOCOL TABLE --> DO SOMETHING
+    }
+    return [];
+  }
+
   Future<List<ProtocolModel>> getProtocolsElabJournal(experimentID) async {
 
     NetworkService networkService = Get.find<NetworkService>();
