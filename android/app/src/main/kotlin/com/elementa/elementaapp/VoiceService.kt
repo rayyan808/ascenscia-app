@@ -688,6 +688,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
                 experimentObject.timelineEvents = experimentObject.timelineEvents.plus(Pair(result.intentId!!, "-1 | ${LocalDateTime.now()}"))
                 speakText("What is your note?")
                 updateStopButtonUI(true)
+                updateUI()
             } else if (result.intentId!! == "startProtocol") {
                 if(experimentObject.protocolCount > 0) {
                     experimentObject.selectedStep = 0
@@ -709,11 +710,12 @@ class VoiceService : AccessibilityService(), Player.Listener {
                     currentNote.isStepNote = true
                     currentNote.stepNumber = experimentObject.selectedStep
                     experimentObject.pendingNoteCount++
-                    experimentObject.timelineEvents = experimentObject.timelineEvents.plus(Pair(result.intentId!!, "${experimentObject.selectedStep} | ${LocalDateTime.now()}"))
+                    experimentObject.timelineEvents = experimentObject.timelineEvents.plus(Pair(result.intentId!!, "${experimentObject.selectedStep +1} | ${LocalDateTime.now()}"))
                     speakText("What is your step note?")
                     NoteState.makingNote.postValue(true)
                     NoteState.startRecording = true
                     updateStopButtonUI(true)
+                    updateUI()
                 }
             } else if (result.intentId!! == "next") {
                 when {
@@ -788,6 +790,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
 
                 if ( x != null  && x > -1 && x < experimentObject.sampleCount) {
                          experimentObject.timelineEvents = experimentObject.timelineEvents.plus(Pair(result.intentId!!, "Searched for sample $x | ${LocalDateTime.now()}"))
+                        updateUI()
                         speakText("Your sample is located in ${experimentObject.samples[x].location} $x, " +
                                 "${experimentObject.samples[x].locationDrawer}, ${experimentObject.samples[x].locationBox}, Position ${experimentObject.samples[x].locationPosition}") //Non-Nuetral phrase restarts lifecycle
                     } else {
@@ -801,6 +804,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
                     val timeInMs = timeInMinutes * 60 * 1000
                     logger.i(logTag, "[Set Timer Intent] Setting timer for ${timeInMs.toLong()} (ms)")
                     experimentObject.timelineEvents = experimentObject.timelineEvents.plus(Pair(result.intentId!!, "Timer set for ${timeInMinutes} minute(s) | ${LocalDateTime.now()} "))
+                    updateUI()
                     runOnUiThread {
                         object : CountDownTimer(timeInMs.toLong(), 1000) {
 

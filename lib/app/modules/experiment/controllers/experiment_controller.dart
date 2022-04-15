@@ -270,7 +270,7 @@ class ExperimentController extends GetxController {
         currentNote.transcriptState = NoteModelTranscriptState.waiting;
         notesService.addNote(currentNote);
         untranscribedNotesBadge++;
-        currentNote.isStepNote ? timelineService.noteComplete(currentNote.stepNumber, DateTime.now().toString().substring(0, 16)): timelineService.noteComplete(-1,DateTime.now().toString().substring(0, 16));
+        //currentNote.isStepNote ? timelineService.noteComplete(currentNote.stepNumber, DateTime.now().toString().substring(0, 16)): timelineService.noteComplete(-1,DateTime.now().toString().substring(0, 16));
         update();
         resetNote();
         break;
