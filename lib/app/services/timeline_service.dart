@@ -52,7 +52,7 @@ class TimelineService extends GetxService {
   void protocolStarted(String timeStamp) {
     //@TODO: Implement Stub
     events.add(new TimelineEventModel(
-        timeStamp: DateTime.now().toString().substring(0, 16),
+        timeStamp: timeStamp.substring(0,16),
         eventString: "Protocol started.",
         eventType: 2,
         eventIcon: Icons.check,
@@ -63,7 +63,7 @@ class TimelineService extends GetxService {
   void noteComplete(int stepNr, String timeStamp) {
     String str = stepNr == -1 ? "Note taken." : "Step-note taken at $stepNr";
     events.add(new TimelineEventModel(
-        timeStamp: DateTime.now().toString().substring(0, 16),
+        timeStamp: timeStamp.substring(0,16),
         eventString: str,
         eventType: 2,
         eventIcon: Icons.rate_review,
@@ -139,14 +139,5 @@ class TimelineService extends GetxService {
       timelineText.add(text);
     });
     return timelineText.toString();
-  }
-
-  void saveTimeline(dynamic experimentReference) async {
-    GetStorage box = GetStorage();
-    var timelineJson = events.map((e) {
-      return e.toJson();
-    }).toList();
-    await box.write("${AppConstants.expirementStorage}-$experimentReference",
-        {"timeline": timelineJson});
   }
 }
