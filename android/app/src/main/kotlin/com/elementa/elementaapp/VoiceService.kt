@@ -709,6 +709,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
                     currentNote.isStepNote = true
                     currentNote.stepNumber = experimentObject.selectedStep
                     experimentObject.pendingNoteCount++
+                    experimentObject.timelineEvents = experimentObject.timelineEvents.plus(Pair(result.intentId!!, "${experimentObject.selectedStep} | ${LocalDateTime.now()}"))
                     speakText("What is your step note?")
                     NoteState.makingNote.postValue(true)
                     NoteState.startRecording = true
