@@ -8,45 +8,51 @@ import 'package:get_storage/get_storage.dart';
 
 class TimelineService extends GetxService {
   List<TimelineEventModel> events = [];
-
+  void reset(){
+    events = [];
+  }
   void updateTimeline(Map<dynamic, dynamic> backendEvents) {
     print(backendEvents.entries.length);
-    backendEvents.forEach((key, value) {
-      print("$key with $value");
+    backendEvents.forEach((key, vv) {
+     String v = vv.toString();
+      print("$key with $v");
+     var timeStamp = v.substring(v.indexOf('|')+1); //extract all content after | seperator
+     var value = v.substring(0, v.indexOf('|'));
+      print(value);
       switch (key) {
         case "makeANote":
-          noteComplete(-1);
+          noteComplete(-1, timeStamp);
           break;
         case "next":
-          stepCompleteNative(value);
+          stepCompleteNative(value, timeStamp);
           break;
         case "previous":
-          stepCompleteNative(value);
+          stepCompleteNative(value, timeStamp);
           break;
         case "makeAStepNote":
-          noteComplete(int.parse(value));
+          noteComplete(int.parse(value), timeStamp);
           break;
         case "setTimer":
-          timerSet(value);
+          timerSet(value, timeStamp);
           break;
         case "jump":
-          jumpComplete(value);
+          jumpComplete(value, timeStamp);
           break;
         case "startProtocol":
-          protocolStarted();
+          protocolStarted(timeStamp);
           break;
         case "sampleSearch":
-          sampleSearched(int.parse(value));
+          sampleSearched(int.parse(value), timeStamp);
           break;
         default:
       }
     });
   }
 
-  void protocolStarted() {
+  void protocolStarted(String timeStamp) {
     //@TODO: Implement Stub
     events.add(new TimelineEventModel(
-        timeStamp: DateTime.now().toString().substring(0, 16),
+        timeStamp: timeStamp.substring(0,16),
         eventString: "Protocol started.",
         eventType: 2,
         eventIcon: Icons.check,
@@ -54,10 +60,10 @@ class TimelineService extends GetxService {
         id: 1));
   }
 
-  void noteComplete(int stepNr) {
+  void noteComplete(int stepNr, String timeStamp) {
     String str = stepNr == -1 ? "Note taken." : "Step-note taken at $stepNr";
     events.add(new TimelineEventModel(
-        timeStamp: DateTime.now().toString().substring(0, 16),
+        timeStamp: timeStamp.substring(0,16),
         eventString: str,
         eventType: 2,
         eventIcon: Icons.rate_review,
@@ -65,9 +71,9 @@ class TimelineService extends GetxService {
         id: 1));
   }
 
-  void stepCompleteNative(String nativeString) {
+  void stepCompleteNative(String nativeString, String timeStamp) {
     events.add(new TimelineEventModel(
-        timeStamp: DateTime.now().toString().substring(0, 16),
+        timeStamp: timeStamp.substring(0, 16),
         eventString: nativeString,
         eventType: 1,
         eventIcon: Icons.check,
@@ -75,9 +81,9 @@ class TimelineService extends GetxService {
         id: 1));
   }
 
-  void stepComplete(int origin, int dest) {
+  void stepComplete(int origin, int dest, String timeStamp) {
     events.add(new TimelineEventModel(
-        timeStamp: DateTime.now().toString().substring(0, 16),
+        timeStamp: timeStamp.substring(0, 16),
         eventString: "You traversed from $origin to $dest",
         eventType: 1,
         eventIcon: Icons.check,
@@ -85,9 +91,9 @@ class TimelineService extends GetxService {
         id: 1));
   }
 
-  void jumpComplete(String nativeString) {
+  void jumpComplete(String nativeString, String timeStamp) {
     events.add(new TimelineEventModel(
-        timeStamp: DateTime.now().toString().substring(0, 16),
+        timeStamp: timeStamp.substring(0, 16),
         eventString: nativeString,
         eventType: 1,
         eventIcon: Icons.check,
@@ -95,9 +101,9 @@ class TimelineService extends GetxService {
         id: 1));
   }
 
-  void sampleSearched(int sampleNr) {
+  void sampleSearched(int sampleNr, String timeStamp) {
     events.add(new TimelineEventModel(
-        timeStamp: DateTime.now().toString().substring(0, 16),
+        timeStamp: timeStamp.substring(0, 16),
         eventString: "Asked location for sample $sampleNr.",
         eventType: 2,
         eventIcon: Icons.search,
@@ -105,9 +111,9 @@ class TimelineService extends GetxService {
         id: 1));
   }
 
-  void timerSet(String params) {
+  void timerSet(String params, String timeStamp) {
     events.add(new TimelineEventModel(
-        timeStamp: DateTime.now().toString().substring(0, 16),
+        timeStamp: timeStamp.substring(0, 16),
         eventString: params,
         eventType: 2,
         eventIcon: Icons.timer,
@@ -115,9 +121,9 @@ class TimelineService extends GetxService {
         id: 1));
   }
 
-  void photoTaken() {
+  void photoTaken(String timeStamp) {
     events.add(new TimelineEventModel(
-        timeStamp: DateTime.now().toString().substring(0, 16),
+        timeStamp: timeStamp.substring(0, 16),
         eventString: "Photo note added",
         eventType: 2,
         eventIcon: Icons.photo,
@@ -133,14 +139,5 @@ class TimelineService extends GetxService {
       timelineText.add(text);
     });
     return timelineText.toString();
-  }
-
-  void saveTimeline(dynamic experimentReference) async {
-    GetStorage box = GetStorage();
-    var timelineJson = events.map((e) {
-      return e.toJson();
-    }).toList();
-    await box.write("${AppConstants.expirementStorage}-$experimentReference",
-        {"timeline": timelineJson});
   }
 }

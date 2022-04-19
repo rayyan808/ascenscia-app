@@ -47,14 +47,19 @@ class NotesApi extends GetxService {
 
   /* Called when ElabJournal API is active */
   Future<bool> createPhotoNote_ElabJournal(NoteModel note, experimentID) async {
+    print("POSTING IMG..");
     var response = await networkService.post(
         sprintf(AppApiUrl.sections, [experimentID]),
         body: {"sectionType": "IMAGE", "sectionHeader": "Elementa Photo Note"});
     var expJournalID = response.data;
     print('first reponse: $response');
     print('note file name is: ${note.audioFile}');
-    response = await networkService.postImg_ElabJournal(
-        sprintf(AppApiUrl.images, [expJournalID]), note.audioFile, headers: {"Content-Type": "image/jpg", "Connection": "keep-alive"}, query: {"fileName":"hello.jpg"});
+    String filename = note.audioFile.substring(note.audioFile.lastIndexOf('/')+1);
+    print("file name was: $filename");
+    networkService.postImg(
+        sprintf(AppApiUrl.images, [expJournalID]), note.audioFile, headers: {"Content-Type": "image/jpeg", "Connection": "keep-alive"}, query: {"fileName":filename}).then((res) => {
+          print("got response: $res")
+        }).catchError((err) => print("Got error: $err"));
     print('the reponse was: $response');
     return true;
   }

@@ -9,6 +9,7 @@ import 'package:elementa/app/services/notification_service.dart';
 import 'package:elementa/app/services/settings_service.dart';
 import 'package:get/get.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:googleapis/dialogflow/v2.dart';
 import 'package:googleapis/drive/v3.dart' as drive;
 import 'package:google_sign_in/google_sign_in.dart' as signIn;
 import 'package:elementa/app/data/models/experiment_model.dart';
@@ -341,8 +342,12 @@ class GoogleService extends GetxService {
 
     for (var i = 0; i < notes.length; i++) {
       NoteModel note = notes[i];
-
-      if (note.isStepNote) {
+      if(note.isImage){
+        var res = await uploadFile(
+        dartIO.File(note.audioFile),
+        "Image Note ${DateTime.now().toString().substring(0, 16).replaceAll("T", " ")}.jpeg",
+        experimentName);
+      } else if (note.isStepNote) {
         //Append description to Step-Notes
         print(
             "Adding ${note.description} to column $STEPNOTE_INDEX row ${note.stepNumber + 1}");

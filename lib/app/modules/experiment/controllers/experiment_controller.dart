@@ -34,6 +34,7 @@ import 'package:elementa/app/routes/app_pages.dart';
 import 'package:get/get.dart';
 import 'package:elementa/app/services/network_service.dart';
 import 'package:googleapis/keep/v1.dart';
+import 'package:googleapis/photoslibrary/v1.dart';
 import 'package:googleapis/versionhistory/v1.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -204,7 +205,6 @@ class ExperimentController extends GetxController {
       update();
     }
     update();
-    timelineService.updateTimeline(state);
     resetBackend();
   }
 
@@ -269,8 +269,8 @@ class ExperimentController extends GetxController {
         notesService.addNote(currentNote);
         untranscribedNotesBadge++;
         io.Platform.isIOS
-            ? timelineService.noteComplete(currentNote.stepNumber + 1)
-            : timelineService.noteComplete(currentNote.stepNumber);
+            ? timelineService.noteComplete(currentNote.stepNumber + 1,currentNote.timeStamp)
+            : timelineService.noteComplete(currentNote.stepNumber, currentNote.timeStamp);
         update();
         resetNote();
         break;
@@ -430,7 +430,7 @@ class ExperimentController extends GetxController {
       didModifyExperiment = true;
       notes.add(NoteModel.fromImage(response));
     }
-    timelineService.photoTaken();
+    timelineService.photoTaken(DateTime.now().toString().substring(0, 16));
     update();
   }
 
@@ -445,10 +445,12 @@ class ExperimentController extends GetxController {
         //Save & Exit
         await saveExperiment();
         stopVoiceAssisant();
+        releaseExperimentResources();
         Get.back();
       } else if (result == false) {
         //Exit
         stopVoiceAssisant();
+        releaseExperimentResources();
         Get.back();
       } else {
         //Cancel
@@ -458,10 +460,13 @@ class ExperimentController extends GetxController {
     } else {
       //Exit
       stopVoiceAssisant();
+      releaseExperimentResources();
       Get.back();
     }
   }
-
+  void releaseExperimentResources(){
+    timelineService.reset();
+  }
   //@TODO: Add native callback confirmation on resource release
   void stopVoiceAssisant() async {
     activityChannel.invokeMethod("stopVoiceAssistant", null);
@@ -550,6 +555,7 @@ class ExperimentController extends GetxController {
       return "I can't find any samples for this experiment";
     }
     if (index > -1 && index <= samples.length) {
+      timelineService.sampleSearched(index,DateTime.now().toString().substring(0, 16));
       return "Your sample is in ${samples[index].location}, ${samples[index].locationBox}, ${samples[index].locationDrawer}, position ${samples[index].locationPosition}";
     } else {
       return "Invalid sample number";
@@ -585,9 +591,13 @@ class ExperimentController extends GetxController {
       }
       selectedStep = slotValue - 1;
       userStatsService.addProtocolStepCount();
+<<<<<<< HEAD
       io.Platform.isIOS
           ? timelineService.stepComplete(old + 1, selectedStep + 1)
           : timelineService.stepComplete(old, selectedStep);
+=======
+      timelineService.stepComplete(old, selectedStep,DateTime.now().toString().substring(0, 16));
+>>>>>>> 1b3b06d9ddbaefca3307e5eea8c75b6b6950508e
       update();
       return protocols[selectedStep].description.toString();
     }
@@ -598,6 +608,7 @@ class ExperimentController extends GetxController {
     if (slotValue == null) {
       return "I can't recognize this number.";
     } else {
+      timelineService.timerSet("Timer set for $slotValue",DateTime.now().toString().substring(0, 16));
       var alarm = await countDown(slotValue);
       return alarm;
     }
@@ -614,7 +625,8 @@ class ExperimentController extends GetxController {
     saveableQueryExecuted(true);
     selectedStep = 0;
     if (protocols.isNotEmpty) {
-      timelineService.protocolStarted();
+      timelineService.protocolStarted(DateTime.now().toString().substring(0, 16));
+      activityChannel.invokeMethod("protocolStarted");
       return protocols[selectedStep].description.toString();
     } else {
       notifyClient("This experiment doesn't have a protocol.");
@@ -635,10 +647,14 @@ class ExperimentController extends GetxController {
       selectedStep = protocols.length - 1;
       return "There are no steps after this one.";
     } else {
+<<<<<<< HEAD
       io.Platform.isIOS
           ? timelineService.stepComplete(
               (selectedStep + 1) - 1, selectedStep + 1)
           : timelineService.stepComplete(selectedStep - 1, selectedStep);
+=======
+      timelineService.stepComplete(selectedStep - 1, selectedStep,DateTime.now().toString().substring(0, 16));
+>>>>>>> 1b3b06d9ddbaefca3307e5eea8c75b6b6950508e
       return protocols[selectedStep].description.toString();
     }
   }
@@ -655,10 +671,14 @@ class ExperimentController extends GetxController {
     } else {
       selectedStep--;
       userStatsService.addProtocolStepCount();
+<<<<<<< HEAD
       io.Platform.isIOS
           ? timelineService.stepComplete(
               (selectedStep + 1) + 1, selectedStep + 1)
           : timelineService.stepComplete(selectedStep + 1, selectedStep);
+=======
+      timelineService.stepComplete(selectedStep + 1, selectedStep,DateTime.now().toString().substring(0, 16));
+>>>>>>> 1b3b06d9ddbaefca3307e5eea8c75b6b6950508e
       update();
       returnVal = protocols[selectedStep].description.toString();
     }
@@ -740,11 +760,14 @@ class ExperimentController extends GetxController {
     var notesJson = notes.map((e) {
       return e.toJson();
     }).toList();
-    timelineService.saveTimeline(experimentReference);
+     var timelineJson = timelineService.events.map((e) {
+      return e.toJson();
+    }).toList();
     await box.write("${AppConstants.expirementStorage}-$experimentReference", {
       "protocolStep":
           io.Platform.isAndroid ? androidState.selectedStep : selectedStep,
-      "notes": notesJson
+      "notes": notesJson,
+      "timeline": timelineJson
     });
   }
 
