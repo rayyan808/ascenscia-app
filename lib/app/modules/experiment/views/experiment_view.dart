@@ -25,6 +25,8 @@ import 'package:lottie/lottie.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:wakelock/wakelock.dart';
 
+import '../../../utilities/hex_color.dart';
+
 
 class ExperimentView extends StatefulWidget {
 
@@ -106,6 +108,37 @@ class _ExperimentViewWithState extends State<ExperimentView> {
           child: SafeArea(
             child: Column(
               children: [
+                SizedBox(
+                  height: 5,
+                ),
+                Container(
+                  alignment: Alignment.center,
+                  padding: EdgeInsets.fromLTRB(10, 5, 10, 5),
+                  decoration: BoxDecoration(
+                          boxShadow: [
+                              BoxShadow(
+                              color: Colors.grey, spreadRadius: 1, blurRadius: 1)
+                          ],
+                      color: experimentController.timerTime == 0 ? UiConstants.primaryColorFaded :UiConstants.primaryColor, borderRadius: BorderRadius.circular(10)
+                      ),
+                  width: 110,
+                    height: 40,
+                    child: Row(
+                      children: [
+                        Container(
+                          child: Icon(Icons.timer, color: UiConstants.backgroundColor,),
+                        ),
+                      SizedBox(
+                        width: 5,
+                      ),
+                      experimentController.timerTime == 0 ? Text("Inactive", style: GoogleFonts.karla(
+                            color: Colors.white, fontWeight: FontWeight.w600))
+                      :Text("${experimentController.timerString}", style: GoogleFonts.karla(
+                          color: Colors.white, fontSize: 20, fontWeight: FontWeight.w600)),
+                      ],
+                    ),
+                ),
+
                 // Divider(),
                 // DefaultTabController(
                 //     length: 3,

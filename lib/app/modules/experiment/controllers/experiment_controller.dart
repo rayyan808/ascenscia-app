@@ -52,6 +52,8 @@ class ExperimentController extends GetxController {
   int selectedStep = -1;
   int transcribeCount = 1;
   int untranscribedNotesBadge = 0;
+  int timerTime = 0;
+  String timerString = "";
   double confidence = 0;
   bool available = false;
   late StreamSubscription<NoteModel> notesServiceStream;
@@ -233,6 +235,11 @@ class ExperimentController extends GetxController {
         stopButton = toggleVal;
         update();
         break;
+      case "updateTimer":
+        timerTime = methodCall.arguments as int;
+        timerString = formatMinutesSeconds(timerTime);
+        update();
+        break;
       case "getNoteText":
         var data = methodCall.arguments as String;
         currentNote.description = data;
@@ -359,6 +366,16 @@ class ExperimentController extends GetxController {
       print(err.message);
       notifyClient(err.message!);
     }
+  }
+
+  String formatMinutesSeconds(int totalSeconds) {
+    final duration = Duration(seconds: totalSeconds);
+    final minutes = duration.inMinutes;
+    final seconds = totalSeconds % 60;
+
+    final minutesString = '$minutes'.padLeft(2, '0');
+    final secondsString = '$seconds'.padLeft(2, '0');
+    return '$minutesString:$secondsString';
   }
 
   transcribeAllNotes() async {
