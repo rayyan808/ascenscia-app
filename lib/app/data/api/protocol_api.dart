@@ -47,18 +47,32 @@ class ProtocolApi extends GetxService {
     NetworkService networkService = Get.find<NetworkService>();
         List<ProtocolModel> protocols = [];
     print("the exprimentid = $experimentID");
+    var index = -1;
     print("[PROTOCOL API] Getting all protocols for experiment labfolder");
     // GET ALL ENTRIES
     var response =
-    await networkService.get(sprintf(LabFolderApi.protocols, [{"expand" : "project"}]));
+    await networkService.get(sprintf(LabFolderApi.protocols, []));
+    print('THE RESPONSE IS: ${response.data}');
     // CHECK IF ENTRY BELONGS TO OUR PROJECT
-    if(response.data[0]["project_id"] == experimentID){
+    List<dynamic> entries = response.data;
+    print(entries.length);
+    // CHECK ALL ENTRIES FOR PROJECT ID AND PROTOCOL TITLE
+    entries.forEach((element) {
+      if(element['project_id'].toString() == experimentID){
+        print(element['project_id']);
+        if (element['title'].toString() == 'Elementa Protocol') {
+          print(entries.indexOf(element));
+          print(element);
+          index = entries.indexOf(element);
+        }
+      }
+    });
+    if(response.data[index]["project_id"] == experimentID){
+       print('the index was $index');
         print('got a match!');
         print(response.data);
         // LOOK ELEMENTA ENTRY
-        var entries = response.data as List;
-        var entry = entries.firstWhere(
-                (element) => element["title"] == "Elementa Protocol");
+        var entry = response.data[index];
         print("Entry is $entry");
 
         // LOOK FOR TABLE WITH PROTOCOL
@@ -68,24 +82,24 @@ class ProtocolApi extends GetxService {
         );
         var response2 =
         await networkService.get(sprintf(LabFolderApi.table, [table['id']]));
-      
+
         print("Table found! The data is:${response2.data}");
         var dump = response2.data['content']['sheets']['Sheet1']['data']['dataTable'];
         Map<String, dynamic> dump2 = dump;
         var dataTable = dump2.entries;
-    
+
         print(dataTable.runtimeType);
-        dataTable.forEach((element) {
-          print("$element");
+        dataTable.forEach((elementa) {
+          print("$elementa");
          // Map<String, dynamic> entry = element;
           //entry.entries.forEach((element) {
-            String val = element.value.toString();
+            String val = elementa.value.toString();
             val = val.substring(val.lastIndexOf(':') +1);
             if(val != ""){
               protocols.add(new ProtocolModel.fromRawtext(val.substring(0, val.length-2)));
             }
-            print(element.value);
-       
+            print(elementa.value);
+
         });
         // CONTENTS OF TABLE
         //print(;

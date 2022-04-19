@@ -98,6 +98,19 @@ class NoteModel {
     return {"contents": noteDescription};
   }
 
+  toServerLabFolder() {
+    String noteDescription = "";
+    if (isStepNote) {
+      noteDescription += "Original step ${stepNumber + 1}\n";
+      noteDescription += "$stepDescription\n\n";
+    }
+    noteDescription += "Taken at: ${timeStamp.substring(0,16).replaceAll("T", " ")}\n";
+    noteDescription += "Note:\n";
+    noteDescription += description;
+
+    return noteDescription;
+  }
+
   toServerRSpace(List descriptions) {
     String rspaceResult = "";
     for( var i = 0 ; i < descriptions.length; i++ ) {

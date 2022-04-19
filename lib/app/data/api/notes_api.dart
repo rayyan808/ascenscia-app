@@ -39,11 +39,35 @@ class NotesApi extends GetxService {
 
   /* Called when ElabJournal API is active */
   Future<bool> createNote_LabFolder(NoteModel note, experimentID) async {
+    print(experimentID.toString());
     var response = await networkService.post(
-        sprintf(AppApiUrl.notes, [experimentID]),
-        body: { "entry_id" : DateTime.now().microsecondsSinceEpoch.toString(),
-    "content" : note.toServer()});
+        sprintf(LabFolderApi.newEntry, [experimentID]),
+        body: {"project_id": experimentID.toString(), "title": "Elementa Notes"});
+    print(response.data['id']);
+    print(note.toServerLabFolder());
+    var entryID = response.data['id'].toString();
+    var response2 = await networkService.post(
+        sprintf(LabFolderApi.newNote, []),
+        body: { "entry_id" : entryID, "content" : note.toServerLabFolder()});
+    print(response2.data.toString());
     return true;
+  }
+
+  Future<String> createEntryLabFolder(experimentID) async{
+    // CHECK IF THERE IS AN ENTRY CALLED ELEMENTA NOTES
+    var response =
+    await networkService.get(sprintf(LabFolderApi.protocols, [{"title" : "Elementa Notes", "expand" : "project"}]));
+    if(response.data[0]["project_id"] == experimentID) {
+      print('This project ID has an Elementa Notes entry section');
+        return response.data['id'].toString();
+      }
+    else{
+      // Make a new entry called "elementa notes"
+      var response = await networkService.post(
+          sprintf(LabFolderApi.newEntry, [experimentID]),
+          body: {"project_id": experimentID.toString(), "title": "Elementa Notes"});
+      return response.data['id'].toString();
+    }
   }
 
   /* Called when RSpace API is active */
@@ -61,6 +85,8 @@ class NotesApi extends GetxService {
         ]});
     return true;
   }
+
+
 
   Future<int>getRSpaceResultsID(experimentID) async{
     // TODO DONT DO THIS API CALL FOR EVERY NOTE
