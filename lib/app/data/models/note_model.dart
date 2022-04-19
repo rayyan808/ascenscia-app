@@ -1,4 +1,5 @@
 import 'package:elementa/app/app_enum.dart';
+import 'package:image_picker/image_picker.dart';
 
 class NoteModel {
   //@TODO: Refactor attributes, Rami has alot of useless bullshit/repetition in here
@@ -8,6 +9,7 @@ class NoteModel {
   dynamic id = "initial";
   String timeStamp = "";
   bool isSelected = false;
+  bool isImage = false;
   bool isMultiSelected = false;
   bool isStepNote = false;
   int stepNumber = 0;
@@ -17,7 +19,7 @@ class NoteModel {
   NoteModel(
       {required this.audioFile,
       required this.description,
-      required this.confidence,
+      this.confidence = 0.0,
       this.stepNumber = 0,
       this.isSelected: false,
       this.isStepNote: false,
@@ -27,11 +29,13 @@ class NoteModel {
       this.serverState: NoteModelServerState.unsent}) {
     this.id = DateTime.now().millisecondsSinceEpoch.toString();
     this.timeStamp = "?";
+    this.isImage;
   }
   NoteModel.fromXML(String description, bool isStep, int number, String? stepDescription);
   NoteModel.fromJson(Map<String, dynamic> json) {
     audioFile = json['audioFile'];
     description = json['description'];
+    isImage = json['isImage'];
     confidence = json['confidence'];
     stepNumber = json['stepNumber'];
     isSelected = json['isSelected'];
@@ -58,6 +62,13 @@ class NoteModel {
     id = json['id'];
     timeStamp = json['timeStamp'];
   }
+  NoteModel.fromImage(String imgPath){
+    audioFile = imgPath;
+    description = "This is an Image Note.";
+    isImage = true;
+    transcriptState = NoteModelTranscriptState.done;
+    timeStamp = DateTime.now().toString().substring(0,16).replaceAll("T", " ");
+  }
   Map<String, dynamic> toJson() {
     return {
       "audioFile": this.audioFile,
@@ -66,6 +77,7 @@ class NoteModel {
       "stepNumber": stepNumber,
       "isSelected": isSelected,
       "isStepNote": isStepNote,
+      "isImage": isImage,
       "stepDescription": stepDescription,
       "transcriptState": transcriptState.index,
       "serverState": serverState.index,
@@ -80,6 +92,7 @@ class NoteModel {
       "confidence": confidence,
       "stepNumber": stepNumber,
       "isSelected": isSelected,
+      "isImage": isImage,
       "isStepNote": isStepNote,
       "id": id,
        "timeStamp" : timeStamp,
@@ -96,6 +109,10 @@ class NoteModel {
     noteDescription += description;
 
     return {"contents": noteDescription};
+  }
+
+  toServerPhoto(){
+    return{"description:" : "test"};
   }
 
   toServerRSpace(List descriptions) {

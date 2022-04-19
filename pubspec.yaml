@@ -22,7 +22,10 @@ environment:
 
 dependencies:
   animated_bottom_navigation_bar: ^0.3.2
+  flutter_speed_dial: ^5.0.0+1
   wakelock: ^0.6.1+1
+  timeline_tile: ^2.0.0
+  image_picker: ^0.8.4+11
   slide_to_act: ^2.0.1
   badges: ^2.0.2
   google_fonts: ^2.1.0

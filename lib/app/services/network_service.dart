@@ -6,8 +6,8 @@ import 'package:dio/dio.dart';
 import 'package:elementa/app/app_config.dart';
 import 'package:elementa/app/services/elementa_service.dart';
 import 'package:elementa/app/services/settings_service.dart';
-import 'package:get/get.dart' hide Response;
-
+import 'package:get/get.dart' hide Response, MultipartFile, FormData;
+import 'package:http_parser/http_parser.dart';
 class NetworkService extends GetxService {
   SettingsService settingsService = Get.find<SettingsService>();
   ElementaService elementaService = Get.find();
@@ -16,6 +16,7 @@ class NetworkService extends GetxService {
   ));
 
   NetworkService() {
+  
     _dio.interceptors.add(
         InterceptorsWrapper(
           onRequest: (RequestOptions options, handler) async {
@@ -23,16 +24,18 @@ class NetworkService extends GetxService {
         if(await settingsService.getAPI() == "RSpace"){ 
           options.headers.addAll({'apiKey': settingsService.currentSettings.accessToken}); 
         } else {
-          options.headers.addAll({'Authorization': settingsService.currentSettings.accessToken, 
-          'Content-Type': 'application/json; charset=utf-8'});
+          options.headers.addAll({'Authorization': settingsService.currentSettings.accessToken});
     
         }
-      }
       Map<String, dynamic> requestInfo = options.headers;
       options.headers.entries.forEach((element) { print(element); });
+      options.queryParameters.forEach((key, value) { print("$key: $value"); });
       options.headers.forEach((key, value) {print(value);});
       requestInfo.addAll({'baseUrl': options.baseUrl});
       elementaService.createEvent("network_request", requestInfo);
+      } else {
+        print("User had no access token");
+      } 
       handler.next(options);
     }));
   }
@@ -49,6 +52,21 @@ class NetworkService extends GetxService {
         data: body, queryParameters: query, options: Options(headers: headers));
   }
 
+  Future<Response> postImg(url, String img, {body, headers, query}) async {
+    print("POST IMG=-ING...: $query");
+    print("url: $url");
+    var formData = FormData.fromMap({
+      'file': await MultipartFile.fromFile(img, filename: img.split('/').last, contentType: new MediaType("image", "jpeg"))
+  
+    });
+    return await _dio.post(url,
+        data: formData, queryParameters: query, options: Options(headers: {'Content-Type': 'image/jpeg'}));
+  }
+  Future<Response> postImg_ElabJournal(url, String img, {body, headers, query}) async {
+    var formData = File(img).readAsBytesSync();
+    return await _dio.post(url,
+        data: formData, queryParameters: query, options: Options(headers: {'Content-Type': 'image/jpeg'}));
+  }
   Future<Response> put(url, {body, headers, query}) async {
     return await _dio.put(url,
         data: body, queryParameters: query, options: Options(headers: headers));

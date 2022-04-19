@@ -32,7 +32,8 @@ data class ExperimentObject (
     var selectedStep: Int = 0,
     var experimentStarted: Boolean = false,
     var pendingNotes : Array<NoteObject> = arrayOf(),
-    var pendingNoteCount : Int = 0
+    var pendingNoteCount : Int = 0,
+    var timelineEvents : Map<String, String> = hashMapOf()
 ) {
     override fun equals(other: Any?): Boolean {
         if (this === other) return true

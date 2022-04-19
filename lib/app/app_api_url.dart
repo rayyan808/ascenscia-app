@@ -9,6 +9,7 @@ class AppApiUrl {
   static final String sections = AppConfig.rootUrl + "experiments/%s/sections";
   static final String sectionContent =
       AppConfig.rootUrl + "experiments/sections/%s/content";
+  static final String images = AppConfig.rootUrl + "experiments/sections/%s/images";
   static final String samples = AppConfig.rootUrl + "experiments/sections/%s/samples";
   static final String samplesFromBarcodes = AppConfig.rootUrl + "samples/forBarcodes?barcodes=%s&\$expand=location";
 }
@@ -34,4 +35,5 @@ class RSpaceApi{
   static final String experiments = AppConfig.rootUrl + "documents"; //@TODO: All RSpace users should add 'elementa' in their 'tags' of each desired document. 
   static final String protocols = AppConfig.rootUrl + "documents/%s";
   static final String status = AppConfig.rootUrl + "status";
+  static final String images = AppConfig.rootUrl + "files";
 }

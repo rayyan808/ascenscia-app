@@ -27,7 +27,7 @@ class CarouselCard extends StatelessWidget {
                 ),
               ),
               Text(
-                "Elabjournal",
+                "eLabJournal",
                 style: Theme.of(Get.context!).textTheme.headline2,
               ),
               SizedBox(
