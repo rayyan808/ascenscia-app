@@ -10,14 +10,12 @@ import 'package:elementa/app/data/models/sample_model.dart';
 import 'package:elementa/app/data/models/state_model.dart';
 import 'package:elementa/app/data/models/timeline_event_model.dart';
 import 'package:elementa/app/modules/experiment/views/components/photo_note_overlay.dart';
-import 'package:elementa/app/modules/experiment/views/experiment_view.dart';
 import 'package:elementa/app/modules/home/controllers/home_controller.dart';
+import 'package:elementa/app/services/notification_service.dart';
 import 'package:elementa/app/services/platform_service.dart';
 import 'package:elementa/app/services/settings_service.dart';
 import 'package:elementa/app/services/timeline_service.dart';
 import 'package:elementa/app/services/user_stats_service.dart';
-import 'package:elementa/app/user_stats.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/services.dart';
 import 'package:elementa/app/app_constants.dart';
 import 'package:elementa/app/app_enum.dart';
@@ -33,9 +31,6 @@ import 'package:elementa/app/modules/experiment/views/components/confirm_go_back
 import 'package:elementa/app/routes/app_pages.dart';
 import 'package:get/get.dart';
 import 'package:elementa/app/services/network_service.dart';
-import 'package:googleapis/keep/v1.dart';
-import 'package:googleapis/photoslibrary/v1.dart';
-import 'package:googleapis/versionhistory/v1.dart';
 import 'package:path_provider/path_provider.dart';
 
 class ExperimentController extends GetxController {
@@ -43,6 +38,7 @@ class ExperimentController extends GetxController {
   PlatformService platformService = Get.find<PlatformService>();
   NotesService notesService = Get.find<NotesService>();
   NetworkService networkService = Get.find<NetworkService>();
+  NotificationService notificationService = Get.find<NotificationService>();
   SettingsService settingsService = Get.find<SettingsService>();
   TimelineService timelineService = Get.put(TimelineService());
   HomeController homeController = Get.find<HomeController>();
@@ -442,15 +438,20 @@ class ExperimentController extends GetxController {
   }
 
   Future<void> willMakePhoto() async {
-    var response = await Get.dialog(
-        PhotoNoteOverlay()); //Confirm Return value syntax of getm.dialog
-    if (response != "fail") {
-      print("Picture captured.");
-      didModifyExperiment = true;
-      notes.add(NoteModel.fromImage(response));
+    if (settingsService.getAPI() == "ElabJournal") {
+      var response = await Get.dialog(
+          PhotoNoteOverlay()); //Confirm Return value syntax of getm.dialog
+      if (response != "fail") {
+        print("Picture captured.");
+        didModifyExperiment = true;
+        notes.add(NoteModel.fromImage(response));
+      }
+      timelineService.photoTaken(DateTime.now().toString().substring(0, 16));
+      update();
+    } else {
+      notificationService
+          .notifyClientError("ElabJournal does not support Image Notes!");
     }
-    timelineService.photoTaken(DateTime.now().toString().substring(0, 16));
-    update();
   }
 
   Future<void> willExitExperiment() async {
