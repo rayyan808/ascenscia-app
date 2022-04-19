@@ -126,18 +126,16 @@ class ExperimentController extends GetxController {
   }
 
   getSamples() async {
-    try { 
+    try {
       samples = await samplesApi.getAll(experimentModel);
-    } 
-    on FormatException catch(e){
+    } on FormatException catch (e) {
       loadingState = LoadingState.error;
       ErrorConfig.errorMessage = e.message;
-    } on Exception catch(e){
-
+    } on Exception catch (e) {
       loadingState = LoadingState.empty;
       ErrorConfig.errorMessage = e.toString();
       notifyClient(e.toString());
-    } 
+    }
     if (samples.length > 0) {
       androidState.samples = samples;
       print("Samples loaded!");
@@ -270,7 +268,9 @@ class ExperimentController extends GetxController {
         currentNote.transcriptState = NoteModelTranscriptState.waiting;
         notesService.addNote(currentNote);
         untranscribedNotesBadge++;
-        timelineService.noteComplete(currentNote.stepNumber);
+        io.Platform.isIOS
+            ? timelineService.noteComplete(currentNote.stepNumber + 1)
+            : timelineService.noteComplete(currentNote.stepNumber);
         update();
         resetNote();
         break;
@@ -585,7 +585,9 @@ class ExperimentController extends GetxController {
       }
       selectedStep = slotValue - 1;
       userStatsService.addProtocolStepCount();
-      timelineService.stepComplete(old, selectedStep);
+      io.Platform.isIOS
+          ? timelineService.stepComplete(old + 1, selectedStep + 1)
+          : timelineService.stepComplete(old, selectedStep);
       update();
       return protocols[selectedStep].description.toString();
     }
@@ -633,7 +635,10 @@ class ExperimentController extends GetxController {
       selectedStep = protocols.length - 1;
       return "There are no steps after this one.";
     } else {
-      timelineService.stepComplete(selectedStep - 1, selectedStep);
+      io.Platform.isIOS
+          ? timelineService.stepComplete(
+              (selectedStep + 1) - 1, selectedStep + 1)
+          : timelineService.stepComplete(selectedStep - 1, selectedStep);
       return protocols[selectedStep].description.toString();
     }
   }
@@ -650,7 +655,10 @@ class ExperimentController extends GetxController {
     } else {
       selectedStep--;
       userStatsService.addProtocolStepCount();
-      timelineService.stepComplete(selectedStep + 1, selectedStep);
+      io.Platform.isIOS
+          ? timelineService.stepComplete(
+              (selectedStep + 1) + 1, selectedStep + 1)
+          : timelineService.stepComplete(selectedStep + 1, selectedStep);
       update();
       returnVal = protocols[selectedStep].description.toString();
     }

@@ -111,7 +111,7 @@ class TimelineService extends GetxService {
         eventString: params,
         eventType: 2,
         eventIcon: Icons.timer,
-        eventColor: Colors.yellow ,
+        eventColor: Colors.yellow,
         id: 1));
   }
 
