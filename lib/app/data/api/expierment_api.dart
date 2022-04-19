@@ -33,8 +33,7 @@ class ExpiermentApi extends GetxService {
       case "RSpace":
         return getExperimentsRSpace(); //@TODO: SAVE RSPACE NOTES INTO FIELDS.RESULTS
       case "LabFolder":
-        return ExperimentCollection(data: []);
-      //  return getExperimentsLabFolder();
+        return getExperimentsLabFolder();
         break;
       default:
         print("[EXPERIMENT API] [ERROR] No matching API was found.");

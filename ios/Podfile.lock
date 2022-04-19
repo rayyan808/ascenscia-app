@@ -275,7 +275,7 @@ SPEC CHECKSUMS:
   GoogleUtilities: e0913149f6b0625b553d70dae12b49fc62914fd1
   GTMAppAuth: 987526d41b07efb1bedda5e936fe0cb718a03113
   GTMSessionFetcher: 4577a4cc914a5a07c40a8a0ad0acc22080418c2d
-  MicrosoftCognitiveServicesSpeech-iOS: 7ab2d283848e76e2fe87ff118bde51b9ccd78d8e
+  MicrosoftCognitiveServicesSpeech-iOS: bbadeabef1f5182d75942c15e1b7885095a61dc7
   MTBBarcodeScanner: f453b33c4b7dfe545d8c6484ed744d55671788cb
   nanopb: a0ba3315591a9ae0a16a309ee504766e90db0c96
   path_provider_ios: 14f3d2fd28c4fdb42f44e0f751d12861c43cee02

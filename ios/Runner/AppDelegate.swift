@@ -21,6 +21,8 @@ import Network
     /*=============== ELEMENTA =======================*/
     private var transcriptionResult : FlutterResult? = nil;
     private var voiceActivityDetector : VoiceActivityDetector? = nil;
+    private var timerActive :  Bool = false
+    private var timerCount : Int = 0
     //Updates Flutter UI with Internet Connectivity
     let monitor = NWPathMonitor()
     let queue = DispatchQueue(label: "Monitor")
@@ -40,7 +42,7 @@ import Network
     private var playingNote = false;
     private var process = 0;
     private var errorMessages = ["Sorry I didn't get that", "You can't make a step note until you start the protocol.","I can't recognize this number.","I can't find a step with this number","This experiment doesn't have a protocol","There are no steps before this one.","There are no steps after this one.",
-                                 "Sorry I didn't get that", "You did not start the protocol yet."];
+                                 "Sorry I didn't get that", "You did not start the protocol yet.","You did not start a timer.","You already have a timer active"];
     private var positivePhrases = ["How can I help?","What is your note?","What is your step note?"];
     private var negativePhrases = ["Sorry I didn't get that","Processing your Note"];
     private var nuetralPhrases = ["Your note was added", "Your timer has finished"]
@@ -146,6 +148,7 @@ private func loadAudioQueueRecorder() throws -> Void {
             intentRecognizer!.addIntent("setTimer", from: intentModel!, mappingToId: "setTimer")
             intentRecognizer!.addIntent("startProtocol", from: intentModel!, mappingToId: "invokeProtocol")
             intentRecognizer!.addIntent("sampleSearch", from: intentModel!, mappingToId: "sampleSearch")
+            intentRecognizer!.addIntent("timerUpdate", from: intentModel!, mappingToId: "timerUpdate")
 	
         } catch let error {
             throw RuntimeError("Error during Intent Recognizer setup: " + error.localizedDescription)
@@ -595,14 +598,18 @@ GeneratedPluginRegistrant.register(with: self)
                         "I hope you have a wonderful experiment!");
             break;
         case "setTimer":
+            if(!timerActive){
             if let res = extractIntentValue(result:result) as? Int {
                 print("Extracted value: \(result)")
                 speakText(inputText: "Setting a time for \(res) minutes")
                 DispatchQueue.main.async {
                     var count = 60 * res
+                    self.timerActive = true
                     self.timer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true, block: { [weak self] timer in
-                                        count -= 1
+                        count -= 1
+                        self?.updateTimerUI(timeLeft: count)
                         if(count == 0){
+                            self?.timerActive = false
                             self?.speakText(inputText: "Your timer has finished")
                             timer.invalidate()
                         }
@@ -611,7 +618,16 @@ GeneratedPluginRegistrant.register(with: self)
             } else {
                 speakText(inputText: "Sorry I didn't get that");
             }
+            } else {
+                speakText(inputText: "You already have a timer active")
+            }
             break;
+        case "timerUpdate":
+            if(timerActive){
+                speakText(inputText: "You have \(timerCount) seconds left")
+            } else {
+                speakText(inputText: "You did not start a timer.")
+            }
         /*============== INTENT: SAMPLE SEARCH      ==================*/
         case "sampleSearch":
             if let res = extractIntentValue(result:result) as? Int {
@@ -738,6 +754,13 @@ GeneratedPluginRegistrant.register(with: self)
     private func updateSpinner(value: Bool){
      DispatchQueue.main.async {
                 activityChannel?.invokeMethod("toggleSpinner", arguments: value);
+            }
+    }
+    /*===================== ACTIVITY-UI PATTERN ========================*/
+    private func updateTimerUI(timeLeft: Int){
+        self.timerCount = timeLeft
+     DispatchQueue.main.async {
+                activityChannel?.invokeMethod("updateTimer", arguments: timeLeft);
             }
     }
     /*====================== NOTE LIFECYCYLE UI PATTERNS ======================*/

@@ -81,6 +81,8 @@ class VoiceService : AccessibilityService(), Player.Listener {
     private var makingNote = false
     private var speechActive : MutableLiveData<Boolean> = MutableLiveData(false)
     private var timerNotification : Boolean = false
+    private var timeLeft : Int = 0
+    private var timerRunning : Boolean = false
     //private var errorMessages = setOf<String>("Sorry I didn't get that", "You can't make a step note until you start the protocol.", "I can't recognize this number.", "I can't find a step with this number", "This experiment doesn't have a protocol", "There are no steps before this one.", "There are no steps after this one.", "Sorry I didn't get that")
     private var positivePhrases : Set<String> =
         setOf("How can I help?", "What is your note?", "What is your step note?")
@@ -384,6 +386,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
         intentRecognizer!!.addIntent(intentModel, "help", "help")
         intentRecognizer!!.addIntent(intentModel, "secretSalsa", "secretSalsa")
         intentRecognizer!!.addIntent(intentModel, "sampleSearch", "sampleSearch")
+        intentRecognizer!!.addIntent(intentModel, "timerUpdate", "timerUpdate")
     }
     private fun notificationToDisplayServiceInfor(): Notification {
         createNotificationChannel()
@@ -783,29 +786,47 @@ class VoiceService : AccessibilityService(), Player.Listener {
             }
             else if (result.intentId!! == "setTimer") {
                 val timeInMinutes = extractIntentResultValue(jsonResult)
-                if(timeInMinutes != null) {
-                    speakText("Starting timer for $timeInMinutes minutes")
-                    val timeInMs = timeInMinutes * 60 * 1000
-                    logger.i(logTag, "[Set Timer Intent] Setting timer for ${timeInMs.toLong()} (ms)")
-                    runOnUiThread {
-                        object : CountDownTimer(timeInMs.toLong(), 1000) {
-
-                            override fun onTick(millisUntilFinished: Long) {
-
-                            }
-
-                            override fun onFinish() {
-                                logger.i(logTag, "[Set Timer Intent] Time ended.")
-                                if(speechActive.value == true) { timerNotification = true; } else {
-                                    speakText("Your timer has ended")
-                                }
-                            }
-                        }.start()
-                    }
-                } else {
-                    speakText("Sorry I didn't catch the number of minutes")
+                if (timerRunning){
+                    speakText("You already have a timer running")
                 }
-            } else {
+                else{
+                    if(timeInMinutes != null) {
+                        speakText("Starting timer for $timeInMinutes minutes")
+                        val timeInMs = timeInMinutes * 60 * 1000
+                        logger.i(logTag, "[Set Timer Intent] Setting timer for ${timeInMs.toLong()} (ms)")
+                        timerRunning = true
+                        runOnUiThread {
+                            object : CountDownTimer(timeInMs.toLong(), 1000) {
+
+                                override fun onTick(millisUntilFinished: Long) {
+                                    timeLeft = millisUntilFinished.toInt()
+                                    updateTimerUI();
+                                }
+
+                                override fun onFinish() {
+                                    timeLeft = 0
+                                    timerRunning = false
+                                    logger.i(logTag, "[Set Timer Intent] Time ended.")
+                                    if(speechActive.value == true) { timerNotification = true; } else {
+                                        speakText("Your timer has ended")
+                                    }
+                                }
+                            }.start()
+                        }
+                    } else {
+                        speakText("Sorry I didn't catch the number of minutes")
+                    }
+                }
+            } else if (result.intentId!! == "timerUpdate") {
+                if ( timeLeft > 0 ) {
+                    val timeLeftinMinutes = timeLeft / 60 / 1000
+                    speakText("There is $timeLeftinMinutes minutes left on your timer")
+                } else {
+                    speakText("There is no timer running")
+                }
+            }
+
+            else {
                 speakText("Sorry I didn't get that")
             }
         //}) //End of UI Thread
@@ -868,6 +889,12 @@ class VoiceService : AccessibilityService(), Player.Listener {
             } catch (e: FlutterException) {
                 logger.e(logTag, e.toString())
             }
+        }
+    }
+
+    private fun updateTimerUI(){
+        if(attachedToUI){
+            activityChannel.invokeMethod("updateTimer", timeLeft/1000);
         }
     }
     /* If user is currently attached to the UI, we simply push all data through the activity channel*/
