@@ -45,6 +45,7 @@ class ProtocolApi extends GetxService {
 
   Future<List<ProtocolModel>> getProtocolsLabFolder(experimentID) async {
     NetworkService networkService = Get.find<NetworkService>();
+        List<ProtocolModel> protocols = [];
     print("the exprimentid = $experimentID");
     print("[PROTOCOL API] Getting all protocols for experiment labfolder");
     // GET ALL ENTRIES
@@ -67,16 +68,33 @@ class ProtocolApi extends GetxService {
         );
         var response2 =
         await networkService.get(sprintf(LabFolderApi.table, [table['id']]));
+      
         print("Table found! The data is:${response2.data}");
-
+        var dump = response2.data['content']['sheets']['Sheet1']['data']['dataTable'];
+        Map<String, dynamic> dump2 = dump;
+        var dataTable = dump2.entries;
+    
+        print(dataTable.runtimeType);
+        dataTable.forEach((element) {
+          print("$element");
+         // Map<String, dynamic> entry = element;
+          //entry.entries.forEach((element) {
+            String val = element.value.toString();
+            val = val.substring(val.lastIndexOf(':') +1);
+            if(val != ""){
+              protocols.add(new ProtocolModel.fromRawtext(val.substring(0, val.length-2)));
+            }
+            print(element.value);
+       
+        });
         // CONTENTS OF TABLE
-        print(response2.data['content']['sheets']['Sheet1']['data']['dataTable']);
+        //print(;
         // TODO: RAYYAN COULD YOU MAKE A PARSER FOR EVERY OBJECT IN THIS JSON?
         // TODO: THE STRUCTURE IS I/flutter (23043): {0: {0: {value: Protocol steps}, 3: {value:  }}, 1: {0: {value: Step 1: Do something}}, 2: {0: {value: Step 2: Do even more}}, 3: {0: {value: Step 3: This goes well}}}
         var tableSheet = response2.data['content']['sheets']['Sheet1']['data']['dataTable'];
-        print(tableSheet);
+        //print(tableSheet);
     }
-    return [];
+    return protocols.sublist(1);
   }
 
   Future<List<ProtocolModel>> getProtocolsElabJournal(experimentID) async {
