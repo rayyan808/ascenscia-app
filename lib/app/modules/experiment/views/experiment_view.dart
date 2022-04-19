@@ -12,6 +12,7 @@ import 'package:elementa/app/routes/app_pages.dart';
 import 'package:elementa/app/services/settings_service.dart';
 import 'package:elementa/app/services/timeline_service.dart';
 import 'package:elementa/app/ui_constants.dart';
+import 'package:elementa/app/widgets/experiment_app_bar.dart';
 import 'package:elementa/app/widgets/main_app_bar.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -55,22 +56,22 @@ class _ExperimentViewWithState extends State<ExperimentView> {
       floatingActionButton: _bottomNavIndex == 2 ? _fab() : _bottomNavIndex == 3? _shareButton() : _micButton(),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
       bottomNavigationBar: _animatedNavBar(),
-      appBar: MainAppBAar(
+      appBar: ExperimentAppBar(
         title: Text(
           textList[_bottomNavIndex],
           style: Theme.of(context).textTheme.headline1,
         ),
         leading: Container(
-          margin: EdgeInsets.fromLTRB(20, 10, 20 ,10),
+          margin: EdgeInsets.fromLTRB(20, 12, 20 ,12),
           child: ElevatedButton(
             style: ElevatedButton.styleFrom(
-              primary: UiConstants.informationTextColor,
+              primary: UiConstants.redAccent.withOpacity(0.8),
             ),
             onPressed: () {
               experimentController.willExitExperiment();
             },
             child: Text(
-              "Stop".toUpperCase(),
+              "Exit".toUpperCase(),
               style: Theme.of(context).textTheme.button,
             ),
           )
