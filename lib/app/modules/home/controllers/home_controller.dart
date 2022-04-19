@@ -360,6 +360,10 @@ class HomeController extends GetxController {
     settingsService.setCredentials("empty", "empty", "empty");
     settingsService.unmakeAdmin();
     settingsService.saveSettings();
+    if(settingsService.getAPI() == "Google"){
+      var googleService = Get.find<GoogleService>();
+      googleService.signOut();
+    }
     await FirebaseAuth.instance.signOut();
     Get.offAndToNamed(Routes.ELEMENTALOGIN);
   }

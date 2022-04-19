@@ -123,7 +123,18 @@ class ExperimentController extends GetxController {
   }
 
   getSamples() async {
-    samples = await samplesApi.getAll(experimentModel);
+    try { 
+      samples = await samplesApi.getAll(experimentModel);
+    } 
+    on FormatException catch(e){
+      loadingState = LoadingState.error;
+      ErrorConfig.errorMessage = e.message;
+    } on Exception catch(e){
+
+      loadingState = LoadingState.empty;
+      ErrorConfig.errorMessage = e.toString();
+      notifyClient(e.toString());
+    } 
     if (samples.length > 0) {
       androidState.samples = samples;
       print("Samples loaded!");

@@ -40,7 +40,9 @@ class SamplesApi extends GetxService {
       }
     } on SocketException catch (e){
       throw e;
-    } catch (e) {
+    } on FormatException catch (e) {
+      throw e;
+    } catch (e){
       throw e;
     }
   }
@@ -98,6 +100,8 @@ class SamplesApi extends GetxService {
       /// Iterating and changing values to desired type
       for (int i = 1; i < experimentSheet.maxRows; i++) {
         var currRow = experimentSheet.row(i);
+        if(currRow.isEmpty) throw Exception("Your spreadsheet contains empty row values.");
+        currRow.forEach((element) { if(element == null) { throw FormatException("Invalid syntax"); }});
         print("Current Row: $currRow \n Current Cell: ${currRow[1]?.value}");
         if(currRow[0] == null) { throw FormatException("Invalid value at row($i)"); }
         if(currRow[1]?.value != "-"){
@@ -105,9 +109,9 @@ class SamplesApi extends GetxService {
         }
       }
     } on FormatException catch(f) {
-      throw Exception("Your protocol was not in a valid syntax. <{$f}>");
+      throw FormatException("Your protocol was not in a valid syntax.");
     } catch(e) {
-      throw Exception("Generic error: $e");
+      throw Exception("$e");
     }
     return materials;
   }
