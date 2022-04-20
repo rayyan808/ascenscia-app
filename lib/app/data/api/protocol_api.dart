@@ -30,7 +30,7 @@ class ProtocolApi extends GetxService {
       case "RSpace":
         return getProtocolsRSpace(experimentModel.experimentID);
       case "LabFolder":
-        return getProtocolsLabFolder(experimentModel.studyID);
+        return getProtocolsLabFolder(experimentModel);
       default:
         print("[PROTOCOL API] [ERROR] No valid API selected.");
         return [];
@@ -43,16 +43,18 @@ class ProtocolApi extends GetxService {
   }
   /* //@TODO: Verify hash checksum */
 
-  Future<List<ProtocolModel>> getProtocolsLabFolder(experimentID) async {
+  Future<List<ProtocolModel>> getProtocolsLabFolder(ExperimentModel experimentModel) async {
     NetworkService networkService = Get.find<NetworkService>();
         List<ProtocolModel> protocols = [];
-    print("the exprimentid = $experimentID");
+    var experimentID = experimentModel.projectID;
+    var entryTitle = experimentModel.labFolderMap[experimentID];
+    //To obtain protocol data, refer to entryID stored inside the relevant experimentModel
+    print("[PROTOCOL API] Parsing experiment model $experimentID for $entryTitle");
     var index = -1;
-    print("[PROTOCOL API] Getting all protocols for experiment labfolder");
-    // GET ALL ENTRIES
+    //GET THE ENTRY USING TITLE
     var response =
-    await networkService.get(sprintf(LabFolderApi.protocols, []));
-    print('THE RESPONSE IS: ${response.data}');
+    await networkService.get(sprintf(LabFolderApi.protocols, [entryTitle]));
+    print('THE RESPONSE IS: ${response.data}'); //@TODO: Highly inefficient, you can store all entries in the first pull.
     // CHECK IF ENTRY BELONGS TO OUR PROJECT
     List<dynamic> entries = response.data;
     print(entries.length);
@@ -86,27 +88,16 @@ class ProtocolApi extends GetxService {
         print("Table found! The data is:${response2.data}");
         var dump = response2.data['content']['sheets']['Sheet1']['data']['dataTable'];
         Map<String, dynamic> dump2 = dump;
-        var dataTable = dump2.entries;
-
-        print(dataTable.runtimeType);
-        dataTable.forEach((elementa) {
-          print("$elementa");
-         // Map<String, dynamic> entry = element;
-          //entry.entries.forEach((element) {
-            String val = elementa.value.toString();
-            val = val.substring(val.lastIndexOf(':') +1);
-            if(val != ""){
-              protocols.add(new ProtocolModel.fromRawtext(val.substring(0, val.length-2)));
-            }
-            print(elementa.value);
-
+        var dataTable = dump2;
+        Map<String, dynamic> x; 
+        Map<String, dynamic> y; 
+        dataTable.forEach((key, value) => {
+            //Each value is in turn a Mapping
+            x = value,
+            y = x.entries.first.value,
+            print("The direct value key: ${y.entries.first.value}"),
+            protocols.add(new ProtocolModel.fromRawtext(y.entries.first.value))
         });
-        // CONTENTS OF TABLE
-        //print(;
-        // TODO: RAYYAN COULD YOU MAKE A PARSER FOR EVERY OBJECT IN THIS JSON?
-        // TODO: THE STRUCTURE IS I/flutter (23043): {0: {0: {value: Protocol steps}, 3: {value:  }}, 1: {0: {value: Step 1: Do something}}, 2: {0: {value: Step 2: Do even more}}, 3: {0: {value: Step 3: This goes well}}}
-        var tableSheet = response2.data['content']['sheets']['Sheet1']['data']['dataTable'];
-        //print(tableSheet);
     }
     return protocols.sublist(1);
   }

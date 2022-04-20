@@ -16,9 +16,10 @@ class LabFolderApi{
   static final String login = AppConfig.rootUrl + "auth/login";
   static final String experiments = AppConfig.rootUrl + "projects";
   static final String protocols = AppConfig.rootUrl + "entries?limit=50";
+  static final String protocol = AppConfig.rootUrl + "entries?limit=50&title=%s";
   static final String table = AppConfig.rootUrl + "elements/table/%s";
-  static final String newEntry = AppConfig.rootUrl +  "entries";
-  static final String newNote = AppConfig.rootUrl +  "elements/text";
+  static final String newEntry = AppConfig.rootUrl +  "entries"; 
+  static final String notes = AppConfig.rootUrl +  "elements/text";
 }
 class GoogleApi {
   static final String rootUrl = "https://www.googleapis.com/auth/drive/";
