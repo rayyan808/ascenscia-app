@@ -19,7 +19,7 @@ class NotesApi extends GetxService {
       case "RSpace":
         return  createNote_RSPace(note, experimentID, noteDescriptions, resultsID);
       case "LabFolder":
-        return  createNote_LabFolder(note, experimentID);
+        return  createNote_LabFolder(note, experimentID); //noteDescription overloaded with projectID
       default:
         print("[NOTE API] [ERROR] No valid API found in User Settings.");
         return false;
@@ -37,19 +37,27 @@ class NotesApi extends GetxService {
     return true;
   }
 
-  /* Called when ElabJournal API is active */
-  Future<bool> createNote_LabFolder(NoteModel note, experimentID) async {
-    print(experimentID.toString());
-    var response = await networkService.post(
-        sprintf(LabFolderApi.newEntry, [experimentID]),
-        body: {"project_id": experimentID.toString(), "title": "Elementa Notes"});
-    print(response.data['id']);
+  /* Called when Labfolder API is active */
+  Future<bool> createNote_LabFolder(NoteModel note, entryID) async {
+    print("STEP 1");
+    //Utilize entryID to append a note
+    print("Adding note to $entryID");
+    var response = await networkService.post( 
+        sprintf(LabFolderApi.notes, []),
+        body: {"entry_id": entryID, "content": note.toServerLabFolder()});
+       // List<dynamic> caughtErrors = response.data['validation_errors'];
+   /* if(caughtErrors != null){
+      Map<String, dynamic> validation_error = caughtErrors[0];
+      
+    }*/
+    print("Status code for note creation without ID check: ${response.statusCode}");
+    /*print(response.data['id']);
     print(note.toServerLabFolder());
     var entryID = response.data['id'].toString();
     var response2 = await networkService.post(
         sprintf(LabFolderApi.newNote, []),
         body: { "entry_id" : entryID, "content" : note.toServerLabFolder()});
-    print(response2.data.toString());
+    print(response2.data.toString());*/
     return true;
   }
 

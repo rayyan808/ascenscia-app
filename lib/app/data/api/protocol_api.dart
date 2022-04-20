@@ -46,45 +46,26 @@ class ProtocolApi extends GetxService {
   Future<List<ProtocolModel>> getProtocolsLabFolder(ExperimentModel experimentModel) async {
     NetworkService networkService = Get.find<NetworkService>();
         List<ProtocolModel> protocols = [];
-    var experimentID = experimentModel.projectID;
+    var experimentID = experimentModel.studyID;
     var entryTitle = experimentModel.labFolderMap[experimentID];
     //To obtain protocol data, refer to entryID stored inside the relevant experimentModel
     print("[PROTOCOL API] Parsing experiment model $experimentID for $entryTitle");
-    var index = -1;
+    String id = "";
     //GET THE ENTRY USING TITLE
     var response =
-    await networkService.get(sprintf(LabFolderApi.protocols, [entryTitle]));
-    print('THE RESPONSE IS: ${response.data}'); //@TODO: Highly inefficient, you can store all entries in the first pull.
-    // CHECK IF ENTRY BELONGS TO OUR PROJECT
-    List<dynamic> entries = response.data;
-    print(entries.length);
-    // CHECK ALL ENTRIES FOR PROJECT ID AND PROTOCOL TITLE
-    entries.forEach((element) {
-      if(element['project_id'].toString() == experimentID){
-        print(element['project_id']);
-        if (element['title'].toString() == 'Elementa Protocol') {
-          print(entries.indexOf(element));
-          print(element);
-          index = entries.indexOf(element);
-        }
-      }
-    });
-    if(response.data[index]["project_id"] == experimentID){
-       print('the index was $index');
-        print('got a match!');
-        print(response.data);
+    await networkService.get(sprintf(LabFolderApi.protocols, [entryTitle])); //Get a specific protocol 
+    print('The actual protocol data: ${response.data}'); //@TODO: Highly inefficient, you can store all entries in the first pull.
         // LOOK ELEMENTA ENTRY
-        var entry = response.data[index];
-        print("Entry is $entry");
-
-        // LOOK FOR TABLE WITH PROTOCOL
-        var tables = entry['elements'];
-        var table = tables.firstWhere(
-            (element) => element['type'] == "TABLE"
-        );
+        List<dynamic> listOfProtocol = response.data;
+        Map<String, dynamic> protocolData = listOfProtocol[0];
+        List<dynamic> elementList = protocolData['elements'];
+        elementList.forEach((value) => {
+            if(value['type'] == "TABLE"){
+              id = value['id']
+            }
+        });
         var response2 =
-        await networkService.get(sprintf(LabFolderApi.table, [table['id']]));
-
+        await networkService.get(sprintf(LabFolderApi.table, [id]));
         print("Table found! The data is:${response2.data}");
         var dump = response2.data['content']['sheets']['Sheet1']['data']['dataTable'];
         Map<String, dynamic> dump2 = dump;
@@ -98,7 +79,7 @@ class ProtocolApi extends GetxService {
             print("The direct value key: ${y.entries.first.value}"),
             protocols.add(new ProtocolModel.fromRawtext(y.entries.first.value))
         });
-    }
+    
     return protocols.sublist(1);
   }
 

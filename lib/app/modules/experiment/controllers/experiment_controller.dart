@@ -385,7 +385,7 @@ class ExperimentController extends GetxController {
           break;
         case "LabFolder":
           bool jobDone =
-          await notesService.sendToServer(experimentModel.studyID);
+          await notesService.sendToServerLabFolder(experimentModel);
           if (jobDone == true) Get.dialog(ConfirmEln());
           break;
         case "Google":

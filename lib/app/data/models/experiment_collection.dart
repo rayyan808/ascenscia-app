@@ -31,9 +31,10 @@ class ExperimentCollection {
     listOfProjects.forEach((projectData) {
       print("Adding Project-Entry Mapping as Experiment Model..");
       recordCount++;
-      var mappedEntry = listOfEntries.firstWhere((entry) => entry['project_id'] == projectData['id']);
-      var entryTitle = mappedEntry['title']; //Assign the entry ID to var
-      data.add(new ExperimentModel.fromLabFolderJson(projectData, entryTitle));
+      var mappedEntry = listOfEntries.firstWhere((entry) => entry['project_id'] == projectData['id']); //Find the first match between entry's project id and actual project id
+      var entryTitle = mappedEntry['title']; //Assign the entry tiitle to var
+      var entryID = mappedEntry['id']; //Assign the entry ID to var
+      data.add(new ExperimentModel.fromLabFolderJson(projectData, entryTitle, entryID));
     });
   }
   ExperimentCollection.fromJson(Map<String, dynamic> json) {
