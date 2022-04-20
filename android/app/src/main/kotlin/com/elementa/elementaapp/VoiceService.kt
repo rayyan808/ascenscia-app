@@ -832,17 +832,14 @@ class VoiceService : AccessibilityService(), Player.Listener {
                     } else {
                         speakText("Sorry I didn't catch the number of minutes")
                     }
-                }
-            } else if (result.intentId!! == "timerUpdate") {
+                } else if (result.intentId!! == "timerUpdate") {
                 if ( timeLeft > 0 ) {
                     val timeLeftinMinutes = timeLeft / 60 / 1000
                     speakText("There is $timeLeftinMinutes minutes left on your timer")
                 } else {
                     speakText("There is no timer running")
                 }
-            }
-
-            else {
+            } else {
                 speakText("Sorry I didn't get that")
             }
         //}) //End of UI Thread
