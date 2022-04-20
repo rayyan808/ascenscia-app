@@ -42,9 +42,14 @@ class NotesApi extends GetxService {
     print("STEP 1");
     //Utilize entryID to append a note
     print("Adding note to $entryID");
+    //if(!note.isImage){
     var response = await networkService.post( 
         sprintf(LabFolderApi.notes, []),
         body: {"entry_id": entryID, "content": note.toServerLabFolder()});
+   // } else {
+     // var response = await networkService.post(sprintf(LabFolderApi.noteImage, []), body: 
+   //   {"entry_id": entryID, });
+   // }
        // List<dynamic> caughtErrors = response.data['validation_errors'];
    /* if(caughtErrors != null){
       Map<String, dynamic> validation_error = caughtErrors[0];

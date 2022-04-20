@@ -20,6 +20,7 @@ class LabFolderApi{
   static final String table = AppConfig.rootUrl + "elements/table/%s";
   static final String newEntry = AppConfig.rootUrl +  "entries"; 
   static final String notes = AppConfig.rootUrl +  "elements/text";
+  static final String noteImage = AppConfig.rootUrl + "/elements/file";
 }
 class GoogleApi {
   static final String rootUrl = "https://www.googleapis.com/auth/drive/";
