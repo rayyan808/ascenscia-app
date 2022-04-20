@@ -2,12 +2,10 @@ import 'dart:io';
 
 import 'package:elementa/app/app_api_url.dart';
 import 'package:elementa/app/data/models/experiment_collection.dart';
-import 'package:elementa/app/data/models/experiment_model.dart';
 import 'package:elementa/app/services/google_service.dart';
 import 'package:elementa/app/services/network_service.dart';
 import 'package:elementa/app/services/settings_service.dart';
 import 'package:get/get.dart';
-import 'package:googleapis/appengine/v1.dart';
 import 'package:sprintf/sprintf.dart';
 /*=========================== EXPERIMENT API SWITCH ROUTER ================= */
 /* Serves an abstract API request from HomeController for a collection of available user Experiments
@@ -45,12 +43,12 @@ class ExpiermentApi extends GetxService {
        throw e;
      }
   }
-/*  Future<ExperimentCollection> getExperimentsLabFolder() async {
+ /* Future<ExperimentCollection> getExperimentsLabFolder() async {
     var networkService = Get.put(NetworkService());
     var response =
         await networkService.get(sprintf(LabFolderApi.experiments,[]));
     return ExperimentCollection.fromLabFolderJson(response.data);
-  }*/
+  } */
   /* Called by Home Controller when ElabJorunal API is active */
   Future<ExperimentCollection> getExperimentsElabJournal() async {
 
