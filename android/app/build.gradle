@@ -39,9 +39,9 @@ android {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId "com.elementa.elementaapp"
         minSdkVersion 30
-        targetSdkVersion 31
-        versionCode 32
-        versionName "1.0.1"
+        targetSdkVersion 30
+        versionCode 34
+        versionName "1.0.4"
         multiDexEnabled true
     }
 

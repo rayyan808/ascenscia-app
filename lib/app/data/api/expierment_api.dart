@@ -32,9 +32,9 @@ class ExpiermentApi extends GetxService {
         return await getExperimentsGoogleDrive();
       case "RSpace":
         return getExperimentsRSpace(); //@TODO: SAVE RSPACE NOTES INTO FIELDS.RESULTS
-      case "LabFolder":
-        return getExperimentsLabFolder();
-        break;
+      // case "LabFolder":
+      //   return getExperimentsLabFolder();
+      //   break;
       default:
         print("[EXPERIMENT API] [ERROR] No matching API was found.");
         return ExperimentCollection(data: []);
