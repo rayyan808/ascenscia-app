@@ -28,6 +28,8 @@ class NotesApi extends GetxService {
         else{
           return  createNote_RSPace(note, experimentID, noteDescriptions, resultsID);
         }
+      case "LabFolder":
+        return  createNote_LabFolder(note, experimentID); //noteDescription overloaded with projectID
       default:
         print("[NOTE API] [ERROR] No valid API found in User Settings.");
         return false;
@@ -45,6 +47,51 @@ class NotesApi extends GetxService {
     return true;
   }
 
+  /* Called when Labfolder API is active */
+  Future<bool> createNote_LabFolder(NoteModel note, entryID) async {
+    print("STEP 1");
+    //Utilize entryID to append a note
+    print("Adding note to $entryID");
+    //if(!note.isImage){
+    var response = await networkService.post( 
+        sprintf(LabFolderApi.notes, []),
+        body: {"entry_id": entryID, "content": note.toServerLabFolder()});
+   // } else {
+     // var response = await networkService.post(sprintf(LabFolderApi.noteImage, []), body: 
+   //   {"entry_id": entryID, });
+   // }
+       // List<dynamic> caughtErrors = response.data['validation_errors'];
+   /* if(caughtErrors != null){
+      Map<String, dynamic> validation_error = caughtErrors[0];
+      
+    }*/
+    print("Status code for note creation without ID check: ${response.statusCode}");
+    /*print(response.data['id']);
+    print(note.toServerLabFolder());
+    var entryID = response.data['id'].toString();
+    var response2 = await networkService.post(
+        sprintf(LabFolderApi.newNote, []),
+        body: { "entry_id" : entryID, "content" : note.toServerLabFolder()});
+    print(response2.data.toString());*/
+    return true;
+  }
+
+  Future<String> createEntryLabFolder(experimentID) async{
+    // CHECK IF THERE IS AN ENTRY CALLED ELEMENTA NOTES
+    var response =
+    await networkService.get(sprintf(LabFolderApi.protocols, [{"title" : "Elementa Notes", "expand" : "project"}]));
+    if(response.data[0]["project_id"] == experimentID) {
+      print('This project ID has an Elementa Notes entry section');
+        return response.data['id'].toString();
+      }
+    else{
+      // Make a new entry called "elementa notes"
+      var response = await networkService.post(
+          sprintf(LabFolderApi.newEntry, [experimentID]),
+          body: {"project_id": experimentID.toString(), "title": "Elementa Notes"});
+      return response.data['id'].toString();
+    }
+  }
   /* Called when ElabJournal API is active */
   Future<bool> createPhotoNote_ElabJournal(NoteModel note, experimentID) async {
     print("POSTING IMG..");

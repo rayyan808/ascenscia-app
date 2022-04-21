@@ -236,7 +236,6 @@ class HomeController extends GetxController {
 
   void setImgUrl() {
     var api = settingsService.getAPI();
-    print('The api was $api');
     switch (api) {
       case ('Google'):
         imgUrl = "assets/images/connection_logos/drive.png";
