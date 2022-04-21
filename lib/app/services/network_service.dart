@@ -28,11 +28,10 @@ class NetworkService extends GetxService {
             options.headers.addAll({'apiKey': settingsService.currentSettings.accessToken}); 
             break;
           case "ElabJournal":
-            options.headers.addAll({'Authorization': settingsService.currentSettings.accessToken, 
-            'Content-Type': 'application/json'});
+            options.headers.addAll({'Authorization': settingsService.currentSettings.accessToken});
             break;
           case "LabFolder":
-            options.headers.addAll({'Content-Type': 'application/json', 'Authorization': 'Token ' + settingsService.currentSettings.accessToken});
+            options.headers.addAll({'Authorization': 'Token ' + settingsService.currentSettings.accessToken});
             break;
         }
       } else { print("USER TRIED LOGGING IN WITH NO ACCESS TOKEN SET"); }
@@ -40,8 +39,8 @@ class NetworkService extends GetxService {
       options.headers.entries.forEach((element) { print(element); });
       options.queryParameters.forEach((key, value) { print("$key: $value"); });
       options.headers.forEach((key, value) {print(value);});
-      requestInfo.addAll({'baseUrl': options.baseUrl});
-      elementaService.createEvent("network_request", requestInfo);
+    //  requestInfo.addAll({'url': options.path.toString()});
+     // elementaService.createEvent("network_request", requestInfo);
       handler.next(options);
     }));
   }
@@ -72,18 +71,33 @@ class NetworkService extends GetxService {
     }
   }
 
-  Future<Response> postImg(url, String img, {body, headers, query}) async {
+  Future<Response> postImg(url, {body, headers, query}) async {
+    try {
+      _dio.options.headers.addAll({"content-Type": "image/jpeg"});
+      
+      return await _dio.post(url,
+        data: body, queryParameters: query, options: Options(headers: {'Content-Type': 'image/jpeg'}));
+    } catch(e){
+         if(e is DioError){
+           print(e.response);
+        // The request was made and the server responded with a status code
+        // that falls out of the range of 2xx and is also not 304.
+        throw Exception("${e.message}");
+      } else if(e is SocketException) {
+          // Error was caught during SEND/RETRIEVE CYCLE of Setup + Request (Network)
+          throw SocketException("Check your internet connection");
+      } else {
+        throw Exception("There was a generic networking error $e");
+      }  
+    }
+  }
+    Future<Response> postMultiPart(url, String img, {body, headers, query}) async {
     print("POST IMG=-ING...: $query");
     print("url: $url");
     var formData = FormData.fromMap({
       'file': await MultipartFile.fromFile(img, filename: img.split('/').last, contentType: new MediaType("image", "jpeg"))
   
     });
-    return await _dio.post(url,
-        data: formData, queryParameters: query, options: Options(headers: {'Content-Type': 'image/jpeg'}));
-  }
-  Future<Response> postImg_ElabJournal(url, String img, {body, headers, query}) async {
-    var formData = File(img).readAsBytesSync();
     return await _dio.post(url,
         data: formData, queryParameters: query, options: Options(headers: {'Content-Type': 'image/jpeg'}));
   }

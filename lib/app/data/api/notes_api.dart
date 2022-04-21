@@ -1,3 +1,6 @@
+
+import 'dart:io';
+
 import 'package:elementa/app/app_api_url.dart';
 import 'package:elementa/app/data/models/note_model.dart';
 import 'package:elementa/app/services/google_service.dart';
@@ -49,30 +52,25 @@ class NotesApi extends GetxService {
 
   /* Called when Labfolder API is active */
   Future<bool> createNote_LabFolder(NoteModel note, entryID) async {
-    print("STEP 1");
     //Utilize entryID to append a note
     print("Adding note to $entryID");
-    //if(!note.isImage){
-    var response = await networkService.post( 
+    var response;
+    if(!note.isImage){
+        response = await networkService.post( 
         sprintf(LabFolderApi.notes, []),
         body: {"entry_id": entryID, "content": note.toServerLabFolder()});
-   // } else {
-     // var response = await networkService.post(sprintf(LabFolderApi.noteImage, []), body: 
-   //   {"entry_id": entryID, });
-   // }
-       // List<dynamic> caughtErrors = response.data['validation_errors'];
-   /* if(caughtErrors != null){
-      Map<String, dynamic> validation_error = caughtErrors[0];
-      
-    }*/
-    print("Status code for note creation without ID check: ${response.statusCode}");
-    /*print(response.data['id']);
-    print(note.toServerLabFolder());
-    var entryID = response.data['id'].toString();
-    var response2 = await networkService.post(
-        sprintf(LabFolderApi.newNote, []),
-        body: { "entry_id" : entryID, "content" : note.toServerLabFolder()});
-    print(response2.data.toString());*/
+    } else {
+      var requestUrl = sprintf(LabFolderApi.noteImage, [entryID.toString(), note.audioFile.substring(note.audioFile.lastIndexOf('/')+1)]);
+      print(requestUrl);
+      List<int> fileData = File(note.audioFile).readAsBytesSync();
+      response = await networkService.postImg(requestUrl,
+      body: Stream.fromIterable(fileData.map((e) => [e])),
+      //query: {"entry_id": entryID.toString()}, //create a Stream<List<int>>
+      headers:{
+        "contentType" : 'image/jpeg', // set content-length
+      });
+    }
+    print("Status code for note creation: ${response.statusCode}");
     return true;
   }
 
@@ -94,20 +92,24 @@ class NotesApi extends GetxService {
   }
   /* Called when ElabJournal API is active */
   Future<bool> createPhotoNote_ElabJournal(NoteModel note, experimentID) async {
-    print("POSTING IMG..");
-    var response = await networkService.post(
+    List<int> postData = File(note.audioFile).readAsBytesSync();
+    var response2 = await 
+    networkService.post(
         sprintf(AppApiUrl.sections, [experimentID]),
-        body: {"sectionType": "IMAGE", "sectionHeader": "Elementa Photo Note"});
-    var expJournalID = response.data;
-    print('first reponse: $response');
-    print('note file name is: ${note.audioFile}');
-    String filename = note.audioFile.substring(note.audioFile.lastIndexOf('/')+1);
-    print("file name was: $filename");
-    networkService.postImg(
-        sprintf(AppApiUrl.images, [expJournalID]), note.audioFile, headers: {"Content-Type": "image/jpeg", "Connection": "keep-alive"}, query: {"fileName":filename}).then((res) => {
-          print("got response: $res")
-        }).catchError((err) => print("Got error: $err"));
-    print('the reponse was: $response');
+        body: {"sectionType": "IMAGE", "sectionHeader": "Elementa Photo Note"}).then((response) => {
+          print('first response: $response'),
+        networkService.post(
+  sprintf(AppApiUrl.images, [response.data, note.audioFile.substring(note.audioFile.lastIndexOf('/')+1)]),
+  body: Stream.fromIterable(postData.map((e) => [e])), //create a Stream<List<int>>
+  headers:{
+      "contentType" : 'image/jpeg', // set content-length
+    },
+  ).then((value) => {
+    print('the reponse after image upload was: $value')
+  }).whenComplete(() => {print("FINALLY.")})
+  });
+    
+    
     return true;
   }
 
@@ -131,7 +133,7 @@ class NotesApi extends GetxService {
   Future<bool> createPhotoNote_RSPace(NoteModel note) async {
     print('uploading photo to RSPace');
     print('${note.audioFile}');
-    var response = await networkService.postImg(
+    var response = await networkService.postMultiPart(
         sprintf(RSpaceApi.images, []), note.audioFile);
     print(response);
     return true;

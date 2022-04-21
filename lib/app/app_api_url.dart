@@ -9,7 +9,7 @@ class AppApiUrl {
   static final String sections = AppConfig.rootUrl + "experiments/%s/sections";
   static final String sectionContent =
       AppConfig.rootUrl + "experiments/sections/%s/content";
-  static final String images = AppConfig.rootUrl + "experiments/sections/%s/images";
+  static final String images = AppConfig.rootUrl + "experiments/sections/%s/images?fileName=%s";
   static final String samples = AppConfig.rootUrl + "experiments/sections/%s/samples";
   static final String samplesFromBarcodes = AppConfig.rootUrl + "samples/forBarcodes?barcodes=%s&\$expand=location";
 }
@@ -21,7 +21,7 @@ class LabFolderApi{
   static final String table = AppConfig.rootUrl + "elements/table/%s";
   static final String newEntry = AppConfig.rootUrl +  "entries"; 
   static final String notes = AppConfig.rootUrl +  "elements/text";
-  static final String noteImage = AppConfig.rootUrl + "/elements/file";
+  static final String noteImage = AppConfig.rootUrl + "elements/file?entry_id=%s&file_name=%s";
 }
 class GoogleApi {
   static final String rootUrl = "https://www.googleapis.com/auth/drive/";

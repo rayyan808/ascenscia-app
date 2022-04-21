@@ -443,7 +443,6 @@ class ExperimentController extends GetxController {
   }
 
   Future<void> willMakePhoto() async {
-    if (settingsService.getAPI() == "ElabJournal") {
       var response = await Get.dialog(
           PhotoNoteOverlay()); //Confirm Return value syntax of getm.dialog
       if (response != "fail") {
@@ -453,10 +452,6 @@ class ExperimentController extends GetxController {
       }
       timelineService.photoTaken(DateTime.now().toString().substring(0, 16));
       update();
-    } else {
-      notificationService
-          .notifyClientError("ElabJournal does not support Image Notes!");
-    }
   }
 
   Future<void> willExitExperiment() async {
