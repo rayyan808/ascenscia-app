@@ -15,9 +15,19 @@ class NotesApi extends GetxService {
      var api = settingsService.getAPI();
     switch (api) {
       case "ElabJournal":
-        return createNote_ElabJournal(note, experimentID);
+        if(note.isImage){
+          return createPhotoNote_ElabJournal(note, experimentID);
+        }
+        else{
+          return createNote_ElabJournal(note, experimentID);
+        }
       case "RSpace":
-        return  createNote_RSPace(note, experimentID, noteDescriptions, resultsID);
+        if(note.isImage){
+          return createPhotoNote_RSPace(note);
+        }
+        else{
+          return  createNote_RSPace(note, experimentID, noteDescriptions, resultsID);
+        }
       case "LabFolder":
         return  createNote_LabFolder(note, experimentID); //noteDescription overloaded with projectID
       default:
@@ -82,6 +92,24 @@ class NotesApi extends GetxService {
       return response.data['id'].toString();
     }
   }
+  /* Called when ElabJournal API is active */
+  Future<bool> createPhotoNote_ElabJournal(NoteModel note, experimentID) async {
+    print("POSTING IMG..");
+    var response = await networkService.post(
+        sprintf(AppApiUrl.sections, [experimentID]),
+        body: {"sectionType": "IMAGE", "sectionHeader": "Elementa Photo Note"});
+    var expJournalID = response.data;
+    print('first reponse: $response');
+    print('note file name is: ${note.audioFile}');
+    String filename = note.audioFile.substring(note.audioFile.lastIndexOf('/')+1);
+    print("file name was: $filename");
+    networkService.postImg(
+        sprintf(AppApiUrl.images, [expJournalID]), note.audioFile, headers: {"Content-Type": "image/jpeg", "Connection": "keep-alive"}, query: {"fileName":filename}).then((res) => {
+          print("got response: $res")
+        }).catchError((err) => print("Got error: $err"));
+    print('the reponse was: $response');
+    return true;
+  }
 
   /* Called when RSpace API is active */
   Future<bool> createNote_RSPace(NoteModel note, experimentID, noteDescriptions, resultsID) async {
@@ -99,7 +127,15 @@ class NotesApi extends GetxService {
     return true;
   }
 
-
+  /* Photo note for RSpace */
+  Future<bool> createPhotoNote_RSPace(NoteModel note) async {
+    print('uploading photo to RSPace');
+    print('${note.audioFile}');
+    var response = await networkService.postImg(
+        sprintf(RSpaceApi.images, []), note.audioFile);
+    print(response);
+    return true;
+  }
 
   Future<int>getRSpaceResultsID(experimentID) async{
     // TODO DONT DO THIS API CALL FOR EVERY NOTE

@@ -32,6 +32,7 @@ class ExpiermentApi extends GetxService {
         return getExperimentsRSpace(); //@TODO: SAVE RSPACE NOTES INTO FIELDS.RESULTS
       case "LabFolder":
         return getExperimentsLabFolder();
+        break;
       default:
         print("[EXPERIMENT API] [ERROR] No matching API was found.");
         return ExperimentCollection(data: []);
@@ -42,8 +43,9 @@ class ExpiermentApi extends GetxService {
        throw e;
      }
   }
-  Future<ExperimentCollection> getExperimentsLabFolder() async {
+ Future<ExperimentCollection> getExperimentsLabFolder() async {
     var networkService = Get.put(NetworkService());
+
     var listOfProjects =
         await networkService.get(sprintf(LabFolderApi.experiments, []));
    var listOfEntries = 

@@ -23,7 +23,7 @@ class AppConstants {
   ];
 
   static List<String> elnTitles = [
-    "Elabjournal",
+    "eLabJournal",
     "RSpace",
     "Drive",
     "LabFolder",

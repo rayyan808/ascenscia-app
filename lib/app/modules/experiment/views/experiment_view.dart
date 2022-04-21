@@ -7,17 +7,25 @@ import 'package:elementa/app/modules/experiment/views/components/mic_button.dart
 import 'package:elementa/app/modules/experiment/views/components/notes_tab.dart';
 import 'package:elementa/app/modules/experiment/views/components/overlay_locked_screen.dart';
 import 'package:elementa/app/modules/experiment/views/components/samples_tab.dart';
+import 'package:elementa/app/modules/experiment/views/components/timeline_tab.dart';
 import 'package:elementa/app/routes/app_pages.dart';
 import 'package:elementa/app/services/settings_service.dart';
+import 'package:elementa/app/services/timeline_service.dart';
 import 'package:elementa/app/ui_constants.dart';
+import 'package:elementa/app/widgets/experiment_app_bar.dart';
 import 'package:elementa/app/widgets/main_app_bar.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_speed_dial/flutter_speed_dial.dart';
 import 'package:get/get.dart';
 import 'package:elementa/app/modules/experiment/controllers/experiment_controller.dart';
 import 'package:badges/badges.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:lottie/lottie.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:wakelock/wakelock.dart';
+
+import '../../../utilities/hex_color.dart';
 
 
 class ExperimentView extends StatefulWidget {
@@ -37,24 +45,39 @@ class _ExperimentViewWithState extends State<ExperimentView> {
   }
 
   ExperimentController experimentController = Get.find<ExperimentController>();
+  TimelineService timelineService = Get.find<TimelineService>();
   final settingsService = Get.find<SettingsService>();
   int _bottomNavIndex = 0;
-  var iconList = [Icons.list, Icons.biotech, Icons.notes, Icons.logout];
-  var textList = ['Protocol', 'Samples', 'Notes', 'Stop'];
+  var iconList = [Icons.list, Icons.biotech, Icons.notes, Icons.timeline];
+  var textList = ['Protocol', 'Samples', 'Notes', 'Timeline'];
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       extendBody: true,
-      floatingActionButton: _micButton(),
+      floatingActionButton: _bottomNavIndex == 2 ? _fab() : _bottomNavIndex == 3? _shareButton() : _micButton(),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
       bottomNavigationBar: _animatedNavBar(),
-      appBar: MainAppBAar(
+      appBar: ExperimentAppBar(
         title: Text(
           textList[_bottomNavIndex],
           style: Theme.of(context).textTheme.headline1,
         ),
-        leading: Container(),
+        leading: Container(
+          margin: EdgeInsets.fromLTRB(20, 12, 20 ,12),
+          child: ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              primary: UiConstants.redAccent.withOpacity(0.8),
+            ),
+            onPressed: () {
+              experimentController.willExitExperiment();
+            },
+            child: Text(
+              "Exit".toUpperCase(),
+              style: Theme.of(context).textTheme.button,
+            ),
+          )
+        ),
         actions: [
           //Only show if settingsService.getLockscreenOverlay() == true
           settingsService.getLockscreenOverlay()?
@@ -85,6 +108,37 @@ class _ExperimentViewWithState extends State<ExperimentView> {
           child: SafeArea(
             child: Column(
               children: [
+                SizedBox(
+                  height: 5,
+                ),
+                Container(
+                  alignment: Alignment.center,
+                  padding: EdgeInsets.fromLTRB(10, 5, 10, 5),
+                  decoration: BoxDecoration(
+                          boxShadow: [
+                              BoxShadow(
+                              color: Colors.grey, spreadRadius: 1, blurRadius: 1)
+                          ],
+                      color: experimentController.timerTime == 0 ? UiConstants.primaryColorFaded :UiConstants.primaryColor, borderRadius: BorderRadius.circular(10)
+                      ),
+                  width: 110,
+                    height: 40,
+                    child: Row(
+                      children: [
+                        Container(
+                          child: Icon(Icons.timer, color: UiConstants.backgroundColor,),
+                        ),
+                      SizedBox(
+                        width: 5,
+                      ),
+                      experimentController.timerTime == 0 ? Text("Inactive", style: GoogleFonts.karla(
+                            color: Colors.white, fontWeight: FontWeight.w600))
+                      :Text("${experimentController.timerString}", style: GoogleFonts.karla(
+                          color: Colors.white, fontSize: 20, fontWeight: FontWeight.w600)),
+                      ],
+                    ),
+                ),
+
                 // Divider(),
                 // DefaultTabController(
                 //     length: 3,
@@ -141,6 +195,54 @@ class _ExperimentViewWithState extends State<ExperimentView> {
     );
   }
 
+  _fab() {
+    return SpeedDial(
+      animatedIcon: AnimatedIcons.menu_close,
+      foregroundColor: UiConstants.secondaryColor,
+      backgroundColor: Colors.white,
+      children: [
+        SpeedDialChild(
+          child: Icon(Icons.cloud_upload),
+          label: 'Upload notes',
+          foregroundColor: UiConstants.secondaryColor,
+          onTap: () => {
+          if (experimentController.notes.length != 0 && experimentController.selectingState != SelectingState.multi){
+            experimentController.sendToEln()
+          }
+          }
+        ),
+        SpeedDialChild(
+            child: Icon(Icons.camera_alt),
+            label: 'Add photo note',
+          foregroundColor: UiConstants.secondaryColor,
+          onTap: () => {
+    experimentController.willMakePhoto()
+          }
+        )
+      ],
+    );
+  }
+
+  _shareButton() {
+    return GetBuilder<ExperimentController>(
+        builder: (controller) =>
+        FloatingActionButton(
+          backgroundColor: Colors.white,
+          elevation: 5,
+          child: Icon(
+            Icons.share,
+            color: UiConstants.secondaryColor, size: 30,),
+          onPressed: () {
+            if (Platform.isAndroid){
+              Share.share(timelineService.timelineText());
+            }
+            else{
+              Share.share("test", sharePositionOrigin: Rect.fromLTWH(0, 0, 2, 2 / 2));
+            }
+          }, //params
+        )
+    );
+  }
 
   _micButton() {
     return GetBuilder<ExperimentController>(
@@ -266,15 +368,21 @@ class _ExperimentViewWithState extends State<ExperimentView> {
         stateModel: experimentController.androidState,
       );
     }
-    return NotesTab(
-      notes: experimentController.notes,
-      onTap: experimentController.onNoteTap,
-      onSendToEln: experimentController.sendToEln,
-      onTranscribeAllNotes: experimentController.transcribeAllNotes,
-      sendToElnState: experimentController.sendToElnState,
+    else if(experimentController.selectedIndex == 2){
+      return NotesTab(
+        notes: experimentController.notes,
+        onTap: experimentController.onNoteTap,
+        onSendToEln: experimentController.sendToEln,
+        onTranscribeAllNotes: experimentController.transcribeAllNotes,
+        sendToElnState: experimentController.sendToElnState,
+        transcriptionState: experimentController.transcriptionState,
+        selectingState: experimentController.selectingState,
+        cancelMultiSelect: experimentController.cancelMultiSelect,
+      );
+    }
+    return TimelineTab(
+      events: timelineService.events,
       transcriptionState: experimentController.transcriptionState,
-      selectingState: experimentController.selectingState,
-      cancelMultiSelect: experimentController.cancelMultiSelect,
     );
   }
 }

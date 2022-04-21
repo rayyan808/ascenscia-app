@@ -47,6 +47,8 @@
 	<string>The app needs microphone access to execute your voice commands and transcribe your notes</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>Speech recognition is used to translate user voice input into text for further processing.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Access to the photo library is needed so users can upload photos from their library to the chose connection.</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>audio</string>

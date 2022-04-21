@@ -20,5 +20,9 @@ class UiConstants {
   static final Map<String, int> elnTiles = {"ElabJournal" : 0, "empty": 0, "RSpace" : 1, "Google" : 2, "LabFolder": 3};
   static final Map<int, String> languageEncodings = {2 : "en-US", 3: "fr-FR", 4 : "de-DE", 5 : "ja-JP"};
   static final Map<String, String> encodingsToLanguage = {"en-US" : "English", "fr-FR": "French", "de-DE" : "German", "ja-JP" : "Japanese"};
-  static final Map<int, String> bluetoothProfiles = {2: "Normal", 3: "Communication",4 : "Voice Recognition", 5 : "Voice Call", 6 : "Default", 7 : "Unprocessed"}; 
+  static final Map<int, String> bluetoothProfiles = {2: "Normal", 3: "Communication",4 : "Voice Recognition", 5 : "Voice Call", 6 : "Default", 7 : "Unprocessed"};
+
+  // UI Mappings for timeline CHECK WITH TIMELINE SERVICE WHICH BELONGS TO WHICH
+  static final Map<int, IconData> timeLineIcons = {0 : Icons.check, 1: Icons.rate_review, 2 : Icons.search, 3 : Icons.timer, 4: Icons.photo};
+  static final Map<int, Color> timeLineColors = {0 : Colors.green, 1: Colors.lightGreen, 2 : UiConstants.primaryColor, 3 : Colors.yellow};
 }
