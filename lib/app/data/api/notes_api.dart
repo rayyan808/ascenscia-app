@@ -19,20 +19,20 @@ class NotesApi extends GetxService {
     switch (api) {
       case "ElabJournal":
         if(note.isImage){
-          return createPhotoNote_ElabJournal(note, experimentID);
+          return await createPhotoNote_ElabJournal(note, experimentID);
         }
         else{
           return createNote_ElabJournal(note, experimentID);
         }
       case "RSpace":
         if(note.isImage){
-          return createPhotoNote_RSPace(note);
+          return await createPhotoNote_RSPace(note);
         }
         else{
           return  createNote_RSPace(note, experimentID, noteDescriptions, resultsID);
         }
       case "LabFolder":
-        return  createNote_LabFolder(note, experimentID); //noteDescription overloaded with projectID
+        return await createNote_LabFolder(note, experimentID); //noteDescription overloaded with projectID
       default:
         print("[NOTE API] [ERROR] No valid API found in User Settings.");
         return false;
@@ -96,9 +96,10 @@ class NotesApi extends GetxService {
     var response2 = await 
     networkService.post(
         sprintf(AppApiUrl.sections, [experimentID]),
-        body: {"sectionType": "IMAGE", "sectionHeader": "Elementa Photo Note"}).then((response) => {
+        body: {"sectionType": "IMAGE", "sectionHeader": "Elementa Photo Note"},
+        headers: {"contentType" : 'application/json'}).then((response) => {
           print('first response: $response'),
-        networkService.post(
+        networkService.postImg(
   sprintf(AppApiUrl.images, [response.data, note.audioFile.substring(note.audioFile.lastIndexOf('/')+1)]),
   body: Stream.fromIterable(postData.map((e) => [e])), //create a Stream<List<int>>
   headers:{

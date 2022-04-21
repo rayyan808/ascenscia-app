@@ -13,6 +13,8 @@ class NetworkService extends GetxService {
   ElementaService elementaService = Get.find();
   Dio _dio = Dio(BaseOptions(
     baseUrl: AppConfig.rootUrl,
+    connectTimeout: 60*1000, // 60 seconds
+    receiveTimeout: 60*1000 // 60 seconds
   ));
 
   NetworkService() {
@@ -54,6 +56,7 @@ class NetworkService extends GetxService {
 
   Future<Response> post(url, {body, headers, query}) async {
     try {
+       _dio.options.headers.addAll({"content-Type": "application/json"});
       return await _dio.post(url,
         data: body, queryParameters: query, options: Options(headers: headers));
     } catch(e){
@@ -74,7 +77,7 @@ class NetworkService extends GetxService {
   Future<Response> postImg(url, {body, headers, query}) async {
     try {
       _dio.options.headers.addAll({"content-Type": "image/jpeg"});
-      
+
       return await _dio.post(url,
         data: body, queryParameters: query, options: Options(headers: {'Content-Type': 'image/jpeg'}));
     } catch(e){
