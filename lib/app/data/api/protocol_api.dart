@@ -54,7 +54,6 @@ class ProtocolApi extends GetxService {
     //GET THE ENTRY USING TITLE
     var response =
     await networkService.get(sprintf(LabFolderApi.protocols, [entryTitle])); //Get a specific protocol 
-    print('The actual protocol data: ${response.data}'); //@TODO: Highly inefficient, you can store all entries in the first pull.
         // LOOK ELEMENTA ENTRY
         List<dynamic> listOfProtocol = response.data;
         Map<String, dynamic> protocolData = listOfProtocol[0];
@@ -66,7 +65,6 @@ class ProtocolApi extends GetxService {
         });
         var response2 =
         await networkService.get(sprintf(LabFolderApi.table, [id]));
-        print("Table found! The data is:${response2.data}");
         var dump = response2.data['content']['sheets']['Sheet1']['data']['dataTable'];
         Map<String, dynamic> dump2 = dump;
         var dataTable = dump2;
@@ -76,7 +74,6 @@ class ProtocolApi extends GetxService {
             //Each value is in turn a Mapping
             x = value,
             y = x.entries.first.value,
-            print("The direct value key: ${y.entries.first.value}"),
             protocols.add(new ProtocolModel.fromRawtext(y.entries.first.value))
         });
     
@@ -123,15 +120,11 @@ class ProtocolApi extends GetxService {
     }
     try { 
        Excel decoded = Excel.decodeBytes((await file).readAsBytesSync()); //@TODO: Change to excel
-       print("DECODED EXCEL FILE [${decoded.sheets.entries.first}]");
        Sheet experimentSheet = decoded.sheets.entries.first.value;
-       print("Valid user columns: ${experimentSheet.maxCols}");
-       print("Valid user rows: ${experimentSheet.maxRows}");
        print(experimentSheet.toString());
         /// Iterating and changing values to desired type
         for (int i = 1; i < experimentSheet.maxRows; i++) {
             var currRow = experimentSheet.row(i);
-            print("Current Row: $currRow \n Current Cell: ${currRow[0]}");
             if(currRow[0] == null) { throw FormatException("Invalid value at row($i)"); }
             protocols.add(ProtocolModel.fromRawtext(currRow[0]?.value));
        }
