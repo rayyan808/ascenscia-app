@@ -55,7 +55,7 @@ class _TimelineCardWithState extends State<TimelineCard> {
       ),
       endChild: InkWell(
         child: Hero(
-            tag: "event-card-${widget.event.id}",
+            tag: "event-card-${widget.event.timeStamp}",
             child: Padding(
               padding:
               const EdgeInsets.only(bottom: 20.0, left: 2, right: 2, top: 2),
