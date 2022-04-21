@@ -12,6 +12,7 @@ class ExperimentCollection {
       this.currentPage: 0,
       this.maxRecords: 0,
       this.totalRecords: 0,
+
       required this.data});
 
   ExperimentCollection.fromExperimentList(List<ExperimentModel> experiments){
@@ -21,7 +22,21 @@ class ExperimentCollection {
   List<ExperimentModel> toExperimentList()  {
     return data;
   }
-
+  ExperimentCollection.fromLabFolderJson(List<dynamic> listOfProjects, List<dynamic> listOfEntries){
+    
+    recordCount = listOfProjects.length; 
+    print(
+"butthole"
+    );
+    listOfProjects.forEach((projectData) {
+      print("Adding Project-Entry Mapping as Experiment Model..");
+      recordCount++;
+      var mappedEntry = listOfEntries.firstWhere((entry) => entry['project_id'] == projectData['id']); //Find the first match between entry's project id and actual project id
+      var entryTitle = mappedEntry['title']; //Assign the entry tiitle to var
+      var entryID = mappedEntry['id']; //Assign the entry ID to var
+      data.add(new ExperimentModel.fromLabFolderJson(projectData, entryTitle, entryID));
+    });
+  }
   ExperimentCollection.fromJson(Map<String, dynamic> json) {
     recordCount = json['recordCount'] ?? 0;
     currentPage = json['currentPage'] ?? 0;

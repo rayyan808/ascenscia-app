@@ -59,6 +59,26 @@ class NotesService extends GetxService {
       return false;
     }
   }
+  Future<bool> sendToServerLabFolder(ExperimentModel experimentModel) async {
+    try {
+      for (var note in notes) {
+          var entryID = experimentModel.studyID;
+        await notesApi.createNote(note, entryID, [], 0).then((value) {
+          note.serverState = NoteModelServerState.sent;
+          controller.add(note);
+        });/*.catchError((onError) {
+          
+          note.serverState = NoteModelServerState.failed;
+          controller.add(note);
+          throw new Exception("Error during note upload to ELN");
+        });*/
+      }
+      return true;
+    } on PlatformException catch (ex) {
+      print(ex.message);
+      return false;
+    }
+  }
 
   Future<bool> sendToServerRSpace(experimentID) async {
     int resultsID =  await notesApi.getRSpaceResultsID(experimentID);

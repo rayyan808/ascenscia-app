@@ -19,18 +19,21 @@ class AppConstants {
     "assets/images/connection_logos/elab.jpg",
     "assets/images/connection_logos/rspace.png",
     "assets/images/connection_logos/drive.png",
+    "assets/images/connection_logos/labfolder.png",
   ];
 
   static List<String> elnTitles = [
     "eLabJournal",
     "RSpace",
     "Drive",
+    "LabFolder",
   ];
 
   static List<String> elnDescriptions = [
     "by Bio-ITech",
     "by Research Space",
     "by Google",
+    "by LabForward",
   ];
 
   static String expirementStorage = "expirementStorage";

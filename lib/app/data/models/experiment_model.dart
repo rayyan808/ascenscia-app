@@ -2,11 +2,11 @@ import 'dart:math';
 
 class ExperimentModel {
   dynamic studyID = "0"; //ElabJournal: Study-ID, Google-Drive: FileID
-  dynamic projectID = 0;
+  dynamic projectID = 0; //
   int experimentID = 0;
   String name = "";
   bool visible = true;
-  
+  Map<String, String> labFolderMap = {};
   /*Abstract constructor to allow different model types*/
   ExperimentModel({required this.studyID, required this.projectID, required this.experimentID, required this.name});
   ExperimentModel.fromGoogleDrive(String id, String googleDriveName, String? parentFolderName){
@@ -14,6 +14,15 @@ class ExperimentModel {
     studyID = id;
     projectID = parentFolderName == null ? -1 : parentFolderName; 
     experimentID = Random().nextInt(5000);
+  }
+  ExperimentModel.fromLabFolderJson(Map<String, dynamic> json, String entryTitle, dynamic entryID){
+    print("EXTRACTING JSON... \n");
+    print(json);
+    studyID = entryID;
+    name = json['title'];
+    projectID = json['id'];
+    labFolderMap.addAll({'$projectID':'$entryTitle'});
+    print("Experiment Model created with linkage between $projectID & $entryTitle");
   }
   ExperimentModel.fromJson(Map<String, dynamic> json) {
     studyID = json['studyID'];

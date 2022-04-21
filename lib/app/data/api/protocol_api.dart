@@ -29,6 +29,8 @@ class ProtocolApi extends GetxService {
         return getProtocolsGoogleDrive(experimentModel);
       case "RSpace":
         return getProtocolsRSpace(experimentModel.experimentID);
+      case "LabFolder":
+        return getProtocolsLabFolder(experimentModel);
       default:
         print("[PROTOCOL API] [ERROR] No valid API selected.");
         return [];
@@ -40,6 +42,47 @@ class ProtocolApi extends GetxService {
     }
   }
   /* //@TODO: Verify hash checksum */
+
+  Future<List<ProtocolModel>> getProtocolsLabFolder(ExperimentModel experimentModel) async {
+    NetworkService networkService = Get.find<NetworkService>();
+        List<ProtocolModel> protocols = [];
+    var experimentID = experimentModel.studyID;
+    var entryTitle = experimentModel.labFolderMap[experimentID];
+    //To obtain protocol data, refer to entryID stored inside the relevant experimentModel
+    print("[PROTOCOL API] Parsing experiment model $experimentID for $entryTitle");
+    String id = "";
+    //GET THE ENTRY USING TITLE
+    var response =
+    await networkService.get(sprintf(LabFolderApi.protocols, [entryTitle])); //Get a specific protocol 
+    print('The actual protocol data: ${response.data}'); //@TODO: Highly inefficient, you can store all entries in the first pull.
+        // LOOK ELEMENTA ENTRY
+        List<dynamic> listOfProtocol = response.data;
+        Map<String, dynamic> protocolData = listOfProtocol[0];
+        List<dynamic> elementList = protocolData['elements'];
+        elementList.forEach((value) => {
+            if(value['type'] == "TABLE"){
+              id = value['id']
+            }
+        });
+        var response2 =
+        await networkService.get(sprintf(LabFolderApi.table, [id]));
+        print("Table found! The data is:${response2.data}");
+        var dump = response2.data['content']['sheets']['Sheet1']['data']['dataTable'];
+        Map<String, dynamic> dump2 = dump;
+        var dataTable = dump2;
+        Map<String, dynamic> x; 
+        Map<String, dynamic> y; 
+        dataTable.forEach((key, value) => {
+            //Each value is in turn a Mapping
+            x = value,
+            y = x.entries.first.value,
+            print("The direct value key: ${y.entries.first.value}"),
+            protocols.add(new ProtocolModel.fromRawtext(y.entries.first.value))
+        });
+    
+    return protocols.sublist(1);
+  }
+
   Future<List<ProtocolModel>> getProtocolsElabJournal(experimentID) async {
 
     NetworkService networkService = Get.find<NetworkService>();

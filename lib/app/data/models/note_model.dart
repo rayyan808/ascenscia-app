@@ -111,6 +111,18 @@ class NoteModel {
     return {"contents": noteDescription};
   }
 
+  toServerLabFolder() {
+    String noteDescription = "";
+    if (isStepNote) {
+      noteDescription += "Original step ${stepNumber + 1}\n";
+      noteDescription += "$stepDescription\n\n";
+    }
+    noteDescription += "Taken at: ${timeStamp.substring(0,16).replaceAll("T", " ")}\n";
+    noteDescription += "Note:\n";
+    noteDescription += description;
+
+    return noteDescription;
+  }
   toServerPhoto(){
     return{"description:" : "test"};
   }
