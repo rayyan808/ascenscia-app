@@ -1,12 +1,13 @@
 import 'dart:io';
 
 import 'package:elementa/app/ui_constants.dart';
-import 'package:flutter/cupertino.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
-
+import 'package:path_provider/path_provider.dart';
+import 'package:path/path.dart' as Path;
 class PhotoNoteOverlay extends StatefulWidget{
 
   @override
@@ -20,12 +21,14 @@ class _PhotoNoteOverlayWithState extends State<PhotoNoteOverlay>{
 
   Future pickImage(ImageSource source) async{
     try{
-      final image = await ImagePicker().pickImage(source: source);
+      final XFile? image = await ImagePicker().pickImage(source: source);
       if (image == null) return;
-
+      final String path = (await getApplicationDocumentsDirectory()).path;
       final imageTemporary = File(image.path);
+      String filename = Path.basename(image.path);
+      final File persistentImage = await imageTemporary.copy("$path/$filename");
       setState(() {
-        this.image = imageTemporary;
+        this.image = persistentImage;
       });
     }
     on PlatformException catch(e){
