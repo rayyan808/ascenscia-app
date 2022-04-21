@@ -64,17 +64,22 @@ class _ExperimentViewWithState extends State<ExperimentView> {
           style: Theme.of(context).textTheme.headline1,
         ),
         leading: Container(
-          margin: EdgeInsets.fromLTRB(20, 12, 20 ,12),
-          child: ElevatedButton(
+          margin: EdgeInsets.fromLTRB(16, 12, 16 ,12),
+          child: ElevatedButton.icon(
             style: ElevatedButton.styleFrom(
-              primary: UiConstants.redAccent.withOpacity(0.8),
+              primary: Colors.white,
             ),
             onPressed: () {
               experimentController.willExitExperiment();
             },
-            child: Text(
-              "Exit".toUpperCase(),
-              style: Theme.of(context).textTheme.button,
+            icon: Icon(
+                    Icons.exit_to_app,
+                    color: UiConstants.secondaryColor,
+                    size: 20.0),
+            label: Text(
+              "Exit",
+              style: GoogleFonts.karla(
+                color: UiConstants.secondaryColor, fontWeight: FontWeight.w600),
             ),
           )
         ),
@@ -117,7 +122,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                   decoration: BoxDecoration(
                           boxShadow: [
                               BoxShadow(
-                              color: Colors.grey, spreadRadius: 1, blurRadius: 1)
+                              color: Colors.grey, spreadRadius: 1)
                           ],
                       color: experimentController.timerTime == 0 ? UiConstants.primaryColorFaded :UiConstants.primaryColor, borderRadius: BorderRadius.circular(10)
                       ),
