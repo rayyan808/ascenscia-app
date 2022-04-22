@@ -624,7 +624,12 @@ GeneratedPluginRegistrant.register(with: self)
             break;
         case "timerUpdate":
             if(timerActive){
+                if(timerCount > 60){
+                   var timeinMinutes = timerCount/60
+                   speakText(inputText: "There is \(timeinMinutes) minutes and \(timerCount % 60) seconds left")
+                } else {
                 speakText(inputText: "You have \(timerCount) seconds left")
+                }
             } else {
                 speakText(inputText: "You did not start a timer.")
             }
