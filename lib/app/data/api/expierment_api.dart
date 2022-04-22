@@ -54,17 +54,31 @@ class ExpiermentApi extends GetxService {
     if(listOfProjects.data == null || listOfEntries.data == null){
       return ExperimentCollection.fromExperimentList([]);
     }
+
+
    
     return ExperimentCollection.fromLabFolderJson(listOfProjects.data, listOfEntries.data);
   }
   /* Called by Home Controller when ElabJorunal API is active */
-  Future<ExperimentCollection> getExperimentsElabJournal() async {
+    Future<ExperimentCollection> getExperimentsElabJournal() async {
 
-    var networkService = Get.put(NetworkService());
-    var response =
-        await networkService.get(sprintf(AppApiUrl.experiments,[]));
-    return ExperimentCollection.fromJson(response.data);
-  }
+      var networkService = Get.put(NetworkService());
+      var projectID; var studyID;
+      var collectionResponse; var projectResponse; var studyResponse;
+      var response = await networkService.get(sprintf(AppApiUrl.experiments,[])).then((res1) async => {
+        print(res1.data),
+        //Assign res1 to collection response to keep previous async sequence
+        collectionResponse = res1,
+        res1.data['data'].forEach((v) async {
+          projectResponse = await networkService.get(sprintf(AppApiUrl.projects,[v['projectID']]));
+          studyResponse = await networkService.get(sprintf(AppApiUrl.studies,[v['studyID']]));
+          print('the experiment with name ${v['name']} has the projectname ${projectResponse.data['data'][0]['longName']} and the study name ${studyResponse.data['data'][0]['name']} ');
+        }),
+      });
+      return ExperimentCollection.fromJson(collectionResponse.data);
+    }
+
+
 
   /* Called by Home Controller when Google Drive API is active */
   Future<ExperimentCollection> getExperimentsGoogleDrive() async {
