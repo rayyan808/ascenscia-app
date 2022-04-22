@@ -833,14 +833,20 @@ class VoiceService : AccessibilityService(), Player.Listener {
                         speakText("Sorry I didn't catch the number of minutes")
                     }
                 } else if (result.intentId!! == "timerUpdate") {
-                if ( timeLeft > 0 ) {
-                    val timeLeftinMinutes = timeLeft / 60 / 1000
-                    speakText("There is $timeLeftinMinutes minutes left on your timer")
-                } else {
-                    speakText("There is no timer running")
-                }
+                    if(timerRunning){
+                        val timeLeftinMinutes = (timeLeft / 1000) / 60
+                        val timeLeftinSeconds = (timeLeft / 1000) % 60
+                        if ( timeLeftinMinutes > 0) {
+                            speakText("There is $timeLeftinMinutes minutes & $timeLeftinSeconds on your timer")
+                        } else {
+                            speakText("There is $timeLeftinMinutes minutes & $timeLeftinSeconds seconds on your timer")
+                        }
+                    } else {
+                        speakText("There is no timer running")
+
+                    }
             } else {
-                speakText("Sorry I didn't get that")
+                speakText("Sorry I didn't get that") //No intent recognized
             }
         //}) //End of UI Thread
     } //End of Classify
