@@ -348,8 +348,13 @@ var dir;
 
     for (var i = 0; i < notes.length; i++) {
       NoteModel note = notes[i];
-      
-      if (note.isStepNote) {
+      if(note.isImage){
+        var res = await uploadFile(
+        dartIO.File(note.audioFile),
+        "Image Note ${DateTime.now().toString().substring(0, 16).replaceAll("T", " ")}.jpeg",
+        experimentName);
+      }
+      else if (note.isStepNote) {
         //Append description to Step-Notes
         print(
             "Adding ${note.description} to column $STEPNOTE_INDEX row ${note.stepNumber + 1}");
