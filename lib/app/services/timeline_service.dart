@@ -52,7 +52,7 @@ class TimelineService extends GetxService {
   void protocolStarted(String timeStamp) {
     //@TODO: Implement Stub
     events.add(new TimelineEventModel(
-        timeStamp: timeStamp.substring(0,16),
+        timeStamp: timeStamp.substring(0,17),
         eventString: "Protocol started.",
         eventType: 2,
         eventIcon: Icons.check,
@@ -63,7 +63,7 @@ class TimelineService extends GetxService {
   void noteComplete(int stepNr, String timeStamp) {
     String str = stepNr == -1 ? "Note taken." : "Step-note taken at $stepNr";
     events.add(new TimelineEventModel(
-        timeStamp: timeStamp.substring(0,16),
+        timeStamp: timeStamp.substring(0,17),
         eventString: str,
         eventType: 2,
         eventIcon: Icons.rate_review,
@@ -73,7 +73,7 @@ class TimelineService extends GetxService {
 
   void stepCompleteNative(String nativeString, String timeStamp) {
     events.add(new TimelineEventModel(
-        timeStamp: timeStamp.substring(0, 16),
+        timeStamp: timeStamp.substring(0, 17),
         eventString: nativeString,
         eventType: 1,
         eventIcon: Icons.check,
@@ -83,7 +83,7 @@ class TimelineService extends GetxService {
 
   void stepComplete(int origin, int dest, String timeStamp) {
     events.add(new TimelineEventModel(
-        timeStamp: timeStamp.substring(0, 16),
+        timeStamp: timeStamp.substring(0, 17),
         eventString: "You traversed from $origin to $dest",
         eventType: 1,
         eventIcon: Icons.check,
@@ -93,7 +93,7 @@ class TimelineService extends GetxService {
 
   void jumpComplete(String nativeString, String timeStamp) {
     events.add(new TimelineEventModel(
-        timeStamp: timeStamp.substring(0, 16),
+        timeStamp: timeStamp.substring(0, 17),
         eventString: nativeString,
         eventType: 1,
         eventIcon: Icons.check,
@@ -103,7 +103,7 @@ class TimelineService extends GetxService {
 
   void sampleSearched(int sampleNr, String timeStamp) {
     events.add(new TimelineEventModel(
-        timeStamp: timeStamp.substring(0, 16),
+        timeStamp: timeStamp.substring(0, 17),
         eventString: "Asked location for sample $sampleNr.",
         eventType: 2,
         eventIcon: Icons.search,
@@ -113,7 +113,7 @@ class TimelineService extends GetxService {
 
   void timerSet(String params, String timeStamp) {
     events.add(new TimelineEventModel(
-        timeStamp: timeStamp.substring(0, 16),
+        timeStamp: timeStamp.substring(0, 17),
         eventString: params,
         eventType: 2,
         eventIcon: Icons.timer,
@@ -123,7 +123,7 @@ class TimelineService extends GetxService {
 
   void photoTaken(String timeStamp) {
     events.add(new TimelineEventModel(
-        timeStamp: timeStamp.substring(0, 16),
+        timeStamp: timeStamp.substring(0, 17),
         eventString: "Photo note added",
         eventType: 2,
         eventIcon: Icons.photo,

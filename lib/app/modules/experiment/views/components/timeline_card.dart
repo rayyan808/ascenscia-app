@@ -46,7 +46,7 @@ class _TimelineCardWithState extends State<TimelineCard> {
       startChild: SizedBox(
         width: 10,
         child: Text(
-          "${widget.event.timeStamp}",
+          "${widget.event.timeStamp.replaceAll("T", " ")}",
           style: TextStyle(
               color: UiConstants.secondaryColor,
               fontSize: 12,
