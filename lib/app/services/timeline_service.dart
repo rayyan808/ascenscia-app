@@ -61,7 +61,7 @@ class TimelineService extends GetxService {
   }
 
   void noteComplete(int stepNr, String timeStamp) {
-    String str = stepNr == -1 ? "Note taken." : "Step-note taken at $stepNr";
+    String str = stepNr <= -1 ? "Note taken." : "Step-note taken at $stepNr";
     events.add(new TimelineEventModel(
         timeStamp: timeStamp.substring(0,17),
         eventString: str,

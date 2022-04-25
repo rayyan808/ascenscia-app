@@ -253,6 +253,7 @@ class ExperimentController extends GetxController {
         break;
       case "makeNoteWithAudioPath":
         currentNote.audioFile = methodCall.arguments["audioFile"] as String;
+        print("HJBFwiufkaj0");
         if (io.Platform.isAndroid) {
           //If user has an android device, the values are passed from the backend state object
           bool? isStepVal = methodCall.arguments["isStepNote"];
@@ -260,6 +261,9 @@ class ExperimentController extends GetxController {
           if (isStepVal != null && isStepVal == true) {
             currentNote.isStepNote = isStepVal;
             currentNote.stepNumber = methodCall.arguments["stepNumber"];
+            
+          } else {
+            currentNote.stepNumber = -2;
           }
         } else {
           //If user has an iOS device, the values are stored within the flutter variables
@@ -267,15 +271,17 @@ class ExperimentController extends GetxController {
           currentNote.stepNumber = selectedStep;
           currentNote.isStepNote = wasStepNote;
         }
+        print("GOT STEP NR: \n");
+            print(" ${currentNote.stepNumber}");
         currentNote.description = "";
         currentNote.transcriptState = NoteModelTranscriptState.waiting;
         notesService.addNote(currentNote);
         untranscribedNotesBadge++;
         io.Platform.isIOS
             ? timelineService.noteComplete(
-                currentNote.stepNumber + 1, currentNote.timeStamp)
+                currentNote.stepNumber, currentNote.timeStamp)
             : timelineService.noteComplete(
-                currentNote.stepNumber, currentNote.timeStamp);
+                currentNote.stepNumber+1, currentNote.timeStamp);
         update();
         resetNote();
         break;

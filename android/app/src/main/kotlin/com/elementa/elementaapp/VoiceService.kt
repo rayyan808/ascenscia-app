@@ -505,14 +505,10 @@ class VoiceService : AccessibilityService(), Player.Listener {
         if(currentNote.isStepNote) {
             currentNote.id = experimentObject.selectedStep
             currentNote.stepNumber = experimentObject.selectedStep
+        } else {
+            currentNote.stepNumber = -1
         }
-            if(attachedToUI){
-                updateNotesUI()
-                //@TODO: Get a confirmation from UI, if no confirmation then add to experimentObject for later pushing.
-            } else {
-                experimentObject.pendingNotes = experimentObject.pendingNotes.plus(currentNote)
-            }
-            //@TODO: Check if resetting currentNote values is necessary
+        updateNotesUI() //@TODO: Check if resetting currentNote values is necessary
     }
 
     /*==================================  WAKEWORD HANDLER   ======================================*/
@@ -686,9 +682,11 @@ class VoiceService : AccessibilityService(), Player.Listener {
             } else if (result.intentId!! == "makeANote") {
                 NoteState.makingNote.postValue(true)
                 currentNote = NoteObject()
+                currentNote.isStepNote = false
+                currentNote.stepNumber = -1
                 experimentObject.pendingNoteCount++
                 experimentObject.didModifyExperiment = true
-                experimentObject.timelineEvents = experimentObject.timelineEvents.plus(Pair(result.intentId!!, "-1 | ${LocalDateTime.now()}"))
+
                 speakText("What is your note?")
                 updateStopButtonUI(true)
                 updateUI()
@@ -713,7 +711,6 @@ class VoiceService : AccessibilityService(), Player.Listener {
                     currentNote.isStepNote = true
                     currentNote.stepNumber = experimentObject.selectedStep
                     experimentObject.pendingNoteCount++
-                    experimentObject.timelineEvents = experimentObject.timelineEvents.plus(Pair(result.intentId!!, "${experimentObject.selectedStep +1} | ${LocalDateTime.now()}"))
                     speakText("What is your step note?")
                     NoteState.makingNote.postValue(true)
                     NoteState.startRecording = true
@@ -935,6 +932,14 @@ class VoiceService : AccessibilityService(), Player.Listener {
                     }
             } catch (e: FlutterException) {
                 logger.e(logTag, e.toString())
+            }
+        } else {
+            //Store Note and it's relevant Timeline Event for future pushing when UI attaches
+            experimentObject.pendingNotes = experimentObject.pendingNotes.plus(currentNote)
+            if(currentNote.stepNumber == -1){
+                experimentObject.timelineEvents = experimentObject.timelineEvents.plus(Pair("makeANote", "-1 | ${LocalDateTime.now()}"))
+            } else {
+                experimentObject.timelineEvents = experimentObject.timelineEvents.plus(Pair("makeAStepNote", "${experimentObject.selectedStep +1} | ${LocalDateTime.now()}"))
             }
         }
     }
