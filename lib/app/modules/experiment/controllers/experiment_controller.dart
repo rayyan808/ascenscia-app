@@ -450,7 +450,7 @@ class ExperimentController extends GetxController {
         didModifyExperiment = true;
         notes.add(NoteModel.fromImage(response));
       }
-      timelineService.photoTaken(DateTime.now().toString().substring(0, 16));
+      timelineService.photoTaken(DateTime.now().toString());
       update();
   }
 
