@@ -2,6 +2,8 @@ import 'package:elementa/app/modules/agreement/bindings/agreement_binding.dart';
 import 'package:elementa/app/modules/agreement/views/agreement_view.dart';
 import 'package:elementa/app/modules/elementalogin/bindings/elementa_login_binding.dart';
 import 'package:elementa/app/modules/elementalogin/views/elementa_login_view.dart';
+import 'package:elementa/app/modules/labfolderlogin/bindings/labfolderlogin_binding.dart';
+import 'package:elementa/app/modules/labfolderlogin/views/labfolderlogin_view.dart';
 import 'package:elementa/app/modules/rspacelogin/bindings/rspacelogin_binding.dart';
 import 'package:elementa/app/modules/rspacelogin/views/rpacelogin_view.dart';
 import 'package:elementa/app/modules/survey/bindings/survey_binding.dart';
@@ -38,6 +40,11 @@ class AppPages {
       name: Routes.RSPACELOGIN,
       page: () => RSpaceLoginView(),
       binding: RSpaceLoginBinding(),
+    ),
+    GetPage(
+      name: Routes.LABFOLDERLOGIN,
+      page: () => LabFolderLoginView(),
+      binding: LabFolderLoginBinding(),
     ),
     GetPage(
       name: Routes.HOME,

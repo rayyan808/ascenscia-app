@@ -75,25 +75,30 @@ class ElnController extends GetxController {
         googleSignIn();
         break;
       case 3://LabFolder
-        loginLabFolder();
+        loginLabFolder(currentSettings);
         break;
       default:
         print("Default switch case was invoked in ELN controller!");
         return;
     }
   }
-  void loginLabFolder() async {
-      //POST
-      //@TODO: Put this inside a login area
+  void loginLabFolder(SettingsModel currentSettings) async {
       print("logging into labfolder..");
-      
-      settingsService.setCredentials("LabFolder", "empty","https://eln.labfolder.com/api/v2/");
-      AppConfig.rootUrl = "https://eln.labfolder.com/api/v2/";
-      var networkService = Get.put(NetworkService());
-      var response = await networkService.post(LabFolderApi.login, body: jsonEncode({"user": "l.pinter@elementalabs.com", "password": "testtest"}));
-      print(response.data['token']);
-      settingsService.setCredentials("LabFolder", response.data['token'],"https://eln.labfolder.com/api/v2/");
-      Get.offAndToNamed(Routes.HOME);
+      if(currentSettings.rootURL == "https://eln.labfolder.com/api/v2/" && currentSettings.accessToken != "empty"){
+        AppConfig.rootUrl = currentSettings.rootURL;
+        Get.offAndToNamed(Routes.HOME);
+      }
+      else{
+        print('log in screen');
+        Get.offAndToNamed(Routes.LABFOLDERLOGIN);
+      }
+      // settingsService.setCredentials("LabFolder", "empty","https://eln.labfolder.com/api/v2/");
+      // AppConfig.rootUrl = "https://eln.labfolder.com/api/v2/";
+      // var networkService = Get.put(NetworkService());
+      // var response = await networkService.post(LabFolderApi.login, body: jsonEncode({"user": "l.pinter@elementalabs.com", "password": "testtest"}));
+      // print(response.data['token']);
+      // settingsService.setCredentials("LabFolder", response.data['token'],"https://eln.labfolder.com/api/v2/");
+      // Get.offAndToNamed(Routes.HOME);
   }
 
   //// LOG IN ELABJOURNAL ////
