@@ -88,7 +88,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
     //private var errorMessages = setOf<String>("Sorry I didn't get that", "You can't make a step note until you start the protocol.", "I can't recognize this number.", "I can't find a step with this number", "This experiment doesn't have a protocol", "There are no steps before this one.", "There are no steps after this one.", "Sorry I didn't get that")
     private var positivePhrases : Set<String> =
         setOf("How can I help?", "What is your note?", "What is your step note?")
-    private var negativePhrases : Set<String> = setOf("Sorry I didn't get that", "Starting timer", "Processing your note", "Invalid sample number")
+    private var negativePhrases : Set<String> = setOf("Sorry I didn't get that", "Starting timer", "Processing your note", "Invalid sample number", "There is already a timer running")
     private var nuetralPhrases: Set<String> = setOf("Your note was added","Your timer has ended")
     private var lastSpoken = ""
     private val logTag = javaClass.simpleName
@@ -805,7 +805,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
                     }
             }
             else if (result.intentId!! == "setTimer") {
-              
+                if(!timerRunning){
                 val timeInMinutes = extractIntentResultValue(jsonResult)
                 if(timeInMinutes != null) {
                     speakText("Starting timer for $timeInMinutes minutes")
@@ -836,18 +836,20 @@ class VoiceService : AccessibilityService(), Player.Listener {
                     } else {
                         speakText("Sorry I didn't catch the number of minutes")
                     }
+                } else {
+                    speakText("There is already a timer running")
+                }
                 } else if (result.intentId!! == "timerUpdate") {
                     if(timerRunning){
                         val timeLeftinMinutes = (timeLeft / 1000) / 60
                         val timeLeftinSeconds = (timeLeft / 1000) % 60
                         if ( timeLeftinMinutes > 0) {
-                            speakText("There is $timeLeftinMinutes minutes & $timeLeftinSeconds on your timer")
+                            speakText("There is $timeLeftinMinutes minutes & $timeLeftinSeconds seconds left")
                         } else {
-                            speakText("There is $timeLeftinMinutes minutes & $timeLeftinSeconds seconds on your timer")
+                            speakText("There is $timeLeftinMinutes minutes & $timeLeftinSeconds seconds left")
                         }
                     } else {
                         speakText("There is no timer running")
-
                     }
             } else {
                 speakText("Sorry I didn't get that") //No intent recognized
