@@ -64,14 +64,18 @@ class ExpiermentApi extends GetxService {
 
       var networkService = Get.put(NetworkService());
       var projectID; var studyID;
-      var collectionResponse; var projectResponse; var studyResponse;
+      Map<String, dynamic> collectionResponse; var projectResponse; var studyResponse;
       var response = await networkService.get(sprintf(AppApiUrl.experiments,[])).then((res1) async => {
         print(res1.data),
         //Assign res1 to collection response to keep previous async sequence
-        collectionResponse = res1,
-        res1.data['data'].forEach((v) async {
+        collectionResponse = res1.data,
+        collectionResponse['data'].forEach((v) async {
           projectResponse = await networkService.get(sprintf(AppApiUrl.projects,[v['projectID']]));
           studyResponse = await networkService.get(sprintf(AppApiUrl.studies,[v['studyID']]));
+          v['projectID'] = projectResponse.data['data'][0]['longName'];
+          v['studyID'] = studyResponse.data['data'][0]['name'];
+
+          print("Injecting fields.. ${projectResponse['projectID']} & ${studyResponse['studyID']}");
           print('the experiment with name ${v['name']} has the projectname ${projectResponse.data['data'][0]['longName']} and the study name ${studyResponse.data['data'][0]['name']} ');
         }),
       });
