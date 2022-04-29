@@ -146,7 +146,7 @@ private func loadAudioQueueRecorder() throws -> Void {
             intentRecognizer!.addIntent("previous", from: intentModel!, mappingToId: "previous")
             intentRecognizer!.addIntent("repeat", from: intentModel!, mappingToId: "repeat")
             intentRecognizer!.addIntent("setTimer", from: intentModel!, mappingToId: "setTimer")
-            intentRecognizer!.addIntent("startProtocol", from: intentModel!, mappingToId: "invokeProtocol")
+            intentRecognizer!.addIntent("startProtocol", from: intentModel!, mappingToId: "startProtocol")
             intentRecognizer!.addIntent("sampleSearch", from: intentModel!, mappingToId: "sampleSearch")
             intentRecognizer!.addIntent("timerUpdate", from: intentModel!, mappingToId: "timerUpdate")
 	
@@ -579,7 +579,7 @@ GeneratedPluginRegistrant.register(with: self)
         let intentID : String? = result.intentId;
         print("Intent Recognized: " + intentID! + "total text: " + result.text!);
         switch intentID! {
-        case "invokeProtocol":
+        case "startProtocol":
             DispatchQueue.main.async {
                 activityChannel?.invokeMethod("startProtocol", arguments: nil, result: {(result:Any?) -> () in
                     if let x = result as? String{
