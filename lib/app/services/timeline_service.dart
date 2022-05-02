@@ -8,16 +8,18 @@ import 'package:get_storage/get_storage.dart';
 
 class TimelineService extends GetxService {
   List<TimelineEventModel> events = [];
-  void reset(){
+  void reset() {
     events = [];
   }
+
   void updateTimeline(Map<dynamic, dynamic> backendEvents) {
     print(backendEvents.entries.length);
     backendEvents.forEach((key, vv) {
-     String v = vv.toString();
+      String v = vv.toString();
       print("$key with $v");
-     var timeStamp = v.substring(v.indexOf('|')+1); //extract all content after | seperator
-     var value = v.substring(0, v.indexOf('|'));
+      var timeStamp = v.substring(
+          v.indexOf('|') + 1); //extract all content after | seperator
+      var value = v.substring(0, v.indexOf('|'));
       print(value);
       switch (key) {
         case "makeANote":
@@ -52,7 +54,7 @@ class TimelineService extends GetxService {
   void protocolStarted(String timeStamp) {
     //@TODO: Implement Stub
     events.add(new TimelineEventModel(
-        timeStamp: timeStamp.substring(0,17),
+        timeStamp: timeStamp.substring(0, 17),
         eventString: "Protocol started.",
         eventType: 2,
         eventIcon: Icons.check,
@@ -63,7 +65,7 @@ class TimelineService extends GetxService {
   void noteComplete(int stepNr, String timeStamp) {
     String str = stepNr <= -1 ? "Note taken." : "Step-note taken at $stepNr";
     events.add(new TimelineEventModel(
-        timeStamp: timeStamp.substring(0,17),
+        timeStamp: timeStamp.substring(0, 17),
         eventString: str,
         eventType: 2,
         eventIcon: Icons.rate_review,
@@ -104,7 +106,7 @@ class TimelineService extends GetxService {
   void sampleSearched(int sampleNr, String timeStamp) {
     events.add(new TimelineEventModel(
         timeStamp: timeStamp.substring(0, 17),
-        eventString: "Asked location for sample $sampleNr.",
+        eventString: "Asked location for sample ${sampleNr + 1}.",
         eventType: 2,
         eventIcon: Icons.search,
         eventColor: UiConstants.primaryColor,
