@@ -261,18 +261,17 @@ class ExperimentController extends GetxController {
           if (isStepVal != null && isStepVal == true) {
             currentNote.isStepNote = isStepVal;
             currentNote.stepNumber = methodCall.arguments["stepNumber"];
-            
           } else {
             currentNote.stepNumber = -2;
           }
         } else {
           //If user has an iOS device, the values are stored within the flutter variables
-          currentNote.timeStamp = DateTime.now().toString().substring(0, 16);
+          currentNote.timeStamp = DateTime.now().toString();
           currentNote.stepNumber = selectedStep;
           currentNote.isStepNote = wasStepNote;
         }
         print("GOT STEP NR: \n");
-            print(" ${currentNote.stepNumber}");
+        print(" ${currentNote.stepNumber}");
         currentNote.description = "";
         currentNote.transcriptState = NoteModelTranscriptState.waiting;
         notesService.addNote(currentNote);
@@ -281,7 +280,7 @@ class ExperimentController extends GetxController {
             ? timelineService.noteComplete(
                 currentNote.stepNumber, currentNote.timeStamp)
             : timelineService.noteComplete(
-                currentNote.stepNumber+1, currentNote.timeStamp);
+                currentNote.stepNumber + 1, currentNote.timeStamp);
         update();
         resetNote();
         break;
@@ -430,7 +429,7 @@ class ExperimentController extends GetxController {
           break;
         case "LabFolder":
           bool jobDone =
-          await notesService.sendToServerLabFolder(experimentModel);
+              await notesService.sendToServerLabFolder(experimentModel);
           if (jobDone == true) Get.dialog(ConfirmEln());
           break;
         case "Google":
@@ -449,15 +448,15 @@ class ExperimentController extends GetxController {
   }
 
   Future<void> willMakePhoto() async {
-      var response = await Get.dialog(
-          PhotoNoteOverlay()); //Confirm Return value syntax of getm.dialog
-      if (response != "fail") {
-        print("Picture captured.");
-        didModifyExperiment = true;
-        notes.add(NoteModel.fromImage(response));
-      }
-      timelineService.photoTaken(DateTime.now().toString());
-      update();
+    var response = await Get.dialog(
+        PhotoNoteOverlay()); //Confirm Return value syntax of getm.dialog
+    if (response != "fail") {
+      print("Picture captured.");
+      didModifyExperiment = true;
+      notes.add(NoteModel.fromImage(response));
+    }
+    timelineService.photoTaken(DateTime.now().toString());
+    update();
   }
 
   Future<void> willExitExperiment() async {
@@ -583,8 +582,7 @@ class ExperimentController extends GetxController {
       return "I can't find any samples for this experiment";
     }
     if (index > -1 && index <= samples.length) {
-      timelineService.sampleSearched(
-          index, DateTime.now().toString().substring(0, 16));
+      timelineService.sampleSearched(index, DateTime.now().toString());
       return "Your sample is in ${samples[index].location}, ${samples[index].locationBox}, ${samples[index].locationDrawer}, position ${samples[index].locationPosition}";
     } else {
       return "Invalid sample number";
@@ -621,10 +619,10 @@ class ExperimentController extends GetxController {
       selectedStep = slotValue - 1;
       userStatsService.addProtocolStepCount();
       io.Platform.isIOS
-          ? timelineService.stepComplete(old + 1, selectedStep + 1,
-              DateTime.now().toString().substring(0, 16))
+          ? timelineService.stepComplete(
+              old + 1, selectedStep + 1, DateTime.now().toString())
           : timelineService.stepComplete(
-              old, selectedStep, DateTime.now().toString().substring(0, 16));
+              old, selectedStep, DateTime.now().toString());
 
       update();
       return protocols[selectedStep].description.toString();
@@ -636,8 +634,8 @@ class ExperimentController extends GetxController {
     if (slotValue == null) {
       return "I can't recognize this number.";
     } else {
-      timelineService.timerSet("Timer set for $slotValue",
-          DateTime.now().toString().substring(0, 16));
+      timelineService.timerSet(
+          "Timer set for $slotValue", DateTime.now().toString());
       var alarm = await countDown(slotValue);
       return alarm;
     }
@@ -654,8 +652,7 @@ class ExperimentController extends GetxController {
     saveableQueryExecuted(true);
     selectedStep = 0;
     if (protocols.isNotEmpty) {
-      timelineService
-          .protocolStarted(DateTime.now().toString().substring(0, 16));
+      timelineService.protocolStarted(DateTime.now().toString());
       activityChannel.invokeMethod("protocolStarted");
       return protocols[selectedStep].description.toString();
     } else {
@@ -679,9 +676,9 @@ class ExperimentController extends GetxController {
     } else {
       io.Platform.isIOS
           ? timelineService.stepComplete((selectedStep + 1) - 1,
-              selectedStep + 1, DateTime.now().toString().substring(0, 16))
-          : timelineService.stepComplete(selectedStep - 1, selectedStep,
-              DateTime.now().toString().substring(0, 16));
+              selectedStep + 1, DateTime.now().toString())
+          : timelineService.stepComplete(
+              selectedStep - 1, selectedStep, DateTime.now().toString());
 
       return protocols[selectedStep].description.toString();
     }
@@ -701,9 +698,9 @@ class ExperimentController extends GetxController {
       userStatsService.addProtocolStepCount();
       io.Platform.isIOS
           ? timelineService.stepComplete((selectedStep + 1) + 1,
-              selectedStep + 1, DateTime.now().toString().substring(0, 16))
-          : timelineService.stepComplete(selectedStep + 1, selectedStep,
-              DateTime.now().toString().substring(0, 16));
+              selectedStep + 1, DateTime.now().toString())
+          : timelineService.stepComplete(
+              selectedStep + 1, selectedStep, DateTime.now().toString());
       update();
       returnVal = protocols[selectedStep].description.toString();
     }
