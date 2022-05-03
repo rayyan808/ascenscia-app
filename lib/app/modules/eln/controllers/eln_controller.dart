@@ -104,7 +104,7 @@ class ElnController extends GetxController {
   //// LOG IN ELABJOURNAL ////
   void loginElab(SettingsModel currentSettings) async {
       if (!currentSettings.admin) {
-        bool rootContainsElab = currentSettings.rootURL.contains('elab');
+        bool rootContainsElab = currentSettings.currentAPI.contains("elab");
         // If the accesstoken is not empty AND the rootURL contains elab (we should make it better later), use credentials
 
         if(rootContainsElab && currentSettings.accessToken != "empty"){

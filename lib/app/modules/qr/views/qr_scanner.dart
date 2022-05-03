@@ -81,7 +81,7 @@ class _QRScannerState extends State<QRScanner> {
     String code;
     controller.scannedDataStream.listen((barcode) async => {
           code = barcode.code ?? "null",
-          if (!loggedIn && code.contains('elab'))
+          if (!loggedIn)
             { 
                     this.barcode = barcode,
                     controller.pauseCamera(),
