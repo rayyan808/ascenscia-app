@@ -54,7 +54,9 @@ class ExperimentTab extends StatelessWidget {
                                   isActive: index == selectedProtocol,
                                   protocol: protocols[index],
                                   index: index));
-                        }),
+                        }
+                        ),
+
                   ),
                 )),
                 SizedBox(

@@ -629,6 +629,20 @@ class ExperimentController extends GetxController {
     }
   }
 
+  void onLongPressProtocolStep(int step) async{
+    selectedStep = step;
+    update();
+    if (io.Platform.isAndroid) {
+      androidState.selectedStep = step;
+      await activityChannel.invokeMethod(
+          "loadState", jsonEncode(androidState.toJson()));
+
+    }
+    // TODO: WHEN ITS ANDROID, LET THE STATEMODEL KNOW
+    update();
+    print(step);
+  }
+
   /*================ PERFORM SET TIMER iOS ONLY ===================*/
   Future<String> _performSetTimer(int? slotValue) async {
     if (slotValue == null) {
