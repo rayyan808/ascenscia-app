@@ -49,6 +49,7 @@ class ExperimentCard extends StatelessWidget {
                               SizedBox(width: 200,
                                 child: Text(
                                   "${experiment.name}",
+                                  maxLines: 3,
                                   style: Theme.of(context)
                                       .textTheme
                                       .headline1!
@@ -56,19 +57,23 @@ class ExperimentCard extends StatelessWidget {
                                 ),
                               ),
                               SizedBox(height: 10),
-                              Text(
+                              SizedBox(width: 200,
+                              child: Text(
                                 "Project: ${experiment.projectID}",
                                 style: TextStyle(
                                     color: UiConstants.informationTextColor,
                                     fontSize: 14),
-                              ),
+                              )),
                               SizedBox(height: 5),
-                              Text(
+                              SizedBox(
+                                width: 200,
+                                child: Text(
                                     "Study: ${experiment.studyID}",
+                                      maxLines: 2,
                                       style: TextStyle(
                                           color: UiConstants.informationTextColor,
                                           fontSize: 14),
-                                    ),
+                                    )),
                           ]
                           ),
                             Image.asset(
