@@ -75,7 +75,7 @@ class GoogleService extends GetxService {
     experimentsPath = dir.path;
     print("[GOOGLE SERVICE] Triggering Google Sign-In..");
 
-    signIn.GoogleSignInAccount? account = await googleSignIn.signIn();
+    signIn.GoogleSignInAccount? account = await googleSignIn.signInSilently();
     if (account != null) {
       userAccount = account;
       Map<String, String>? authHeaders = await account.authHeaders;
