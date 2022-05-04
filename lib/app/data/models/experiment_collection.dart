@@ -38,6 +38,7 @@ class ExperimentCollection {
     });
   }
   ExperimentCollection.fromJson(Map<String, dynamic> json) {
+    print("Extracting Experiment Collection..");
     recordCount = json['recordCount'] ?? 0;
     currentPage = json['currentPage'] ?? 0;
     maxRecords = json['maxRecords'] ?? 0;
@@ -45,7 +46,7 @@ class ExperimentCollection {
     if (json['data'] != null) {
       data = [];
       json['data'].forEach((v) {
-
+        print(v);
         data.add(new ExperimentModel.fromJson(v));
 
       });
