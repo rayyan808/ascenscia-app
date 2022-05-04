@@ -27,6 +27,7 @@ class ExperimentModel {
   ExperimentModel.fromJson(Map<String, dynamic> json) {
     studyID = json['studyID'];
     projectID = json['projectID'];
+    print("Model with $studyID & $projectID added");
     experimentID = json['experimentID'];
     name = json['name'];
   }

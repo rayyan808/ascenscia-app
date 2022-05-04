@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:elementa/app/app_api_url.dart';
 import 'package:elementa/app/data/models/experiment_collection.dart';
+import 'package:elementa/app/data/models/experiment_model.dart';
 import 'package:elementa/app/services/google_service.dart';
 import 'package:elementa/app/services/network_service.dart';
 import 'package:elementa/app/services/settings_service.dart';
@@ -54,17 +55,41 @@ class ExpiermentApi extends GetxService {
     if(listOfProjects.data == null || listOfEntries.data == null){
       return ExperimentCollection.fromExperimentList([]);
     }
+
+
    
     return ExperimentCollection.fromLabFolderJson(listOfProjects.data, listOfEntries.data);
   }
   /* Called by Home Controller when ElabJorunal API is active */
-  Future<ExperimentCollection> getExperimentsElabJournal() async {
+    Future<ExperimentCollection> getExperimentsElabJournal() async {
+      print("Getting Experiments from ELABJOURNAL");
+      var networkService = Get.put(NetworkService());
+      var projectID; var studyID;
+      Map<String, dynamic> collectionResponse; var projectResponse; var studyResponse;
+      List<ExperimentModel> experimentList = [];
+      var res1 = await networkService.get(sprintf(AppApiUrl.experiments,[]));
+        //Get all experiments
+       // print(res1.data);
+        //Assign res1 to collection response to keep previous async sequence
+        collectionResponse = res1.data;
+        //For each experiment
+        for(var v in collectionResponse['data']){
+       // await (collectionResponse['data'].forEach((v) async {
+          //print(v);
+          projectResponse =  await networkService.get(sprintf(AppApiUrl.projects,[v['projectID']])); //Use Experiment projectID to obtain Project Data
+          studyResponse = await networkService.get(sprintf(AppApiUrl.studies,[v['studyID']])); //Use Experiment studyID to obtain Study Data
+          v['projectID'] = projectResponse.data['data'][0]['longName']; //Use Project Data to obtain the Project name
+          v['studyID'] = studyResponse.data['data'][0]['name']; //Use Study Data to obtain the Study Name
+          experimentList.add(ExperimentModel.fromJson(v));
+          print("Added Experiment with ${experimentList.last.projectID} and  ${experimentList.last.studyID}");
+        //  print('the experiment with name ${v['name']} has the projectname ${projectResponse.data['data'][0]['longName']} and the study name ${studyResponse.data['data'][0]['name']} ');
+        }
+       // modifiedResponse = collectionResponse;
+print("FOR EACH FINISHED");
+      return ExperimentCollection.fromExperimentList(experimentList);
+    }
 
-    var networkService = Get.put(NetworkService());
-    var response =
-        await networkService.get(sprintf(AppApiUrl.experiments,[]));
-    return ExperimentCollection.fromJson(response.data);
-  }
+
 
   /* Called by Home Controller when Google Drive API is active */
   Future<ExperimentCollection> getExperimentsGoogleDrive() async {
