@@ -25,9 +25,6 @@ class ExperimentCollection {
   ExperimentCollection.fromLabFolderJson(List<dynamic> listOfProjects, List<dynamic> listOfEntries){
     
     recordCount = listOfProjects.length; 
-    print(
-"butthole"
-    );
     listOfProjects.forEach((projectData) {
       print("Adding Project-Entry Mapping as Experiment Model..");
       recordCount++;
@@ -46,7 +43,6 @@ class ExperimentCollection {
     if (json['data'] != null) {
       data = [];
       json['data'].forEach((v) {
-        print(v);
         data.add(new ExperimentModel.fromJson(v));
 
       });
