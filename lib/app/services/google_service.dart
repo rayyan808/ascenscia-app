@@ -74,8 +74,11 @@ class GoogleService extends GetxService {
     dir = await getApplicationDocumentsDirectory();
     experimentsPath = dir.path;
     print("[GOOGLE SERVICE] Triggering Google Sign-In..");
-
+    
     signIn.GoogleSignInAccount? account = await googleSignIn.signInSilently();
+    if(account == null){ 
+      account = await googleSignIn.signIn();
+    }
     if (account != null) {
       userAccount = account;
       Map<String, String>? authHeaders = await account.authHeaders;
@@ -85,9 +88,10 @@ class GoogleService extends GetxService {
           await userAccount!.authentication;
 
       var accessToken = "none";
-      if (signInAuthentication.accessToken != null) {
+       if (signInAuthentication.accessToken != null) {
         accessToken = signInAuthentication.accessToken as String;
       } else {
+       
         print("[GOOGLE SERVICE] Server AuthCode was null, assigning 'none'..");
         elementaService.analytics?.logEvent(
             name: "API ERROR: account.serverAuthCode",
