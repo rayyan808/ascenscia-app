@@ -32,6 +32,7 @@ class AppStateHandler extends StatelessWidget {
 
 class LoadingStateWidget extends StatelessWidget {
   LoadingStateWidget();
+  String loadingMsg = "";
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -48,9 +49,11 @@ class LoadingStateWidget extends StatelessWidget {
           height: 30,
         ),
         Text(
-          "Loading..",
+          "Loading",
           style: Theme.of(context).textTheme.headline1,
         ),
+        Text("${LoadingConfig.msg}",
+        style: Theme.of(context).textTheme.bodySmall)
       ],
     );
   }
