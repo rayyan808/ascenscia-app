@@ -279,7 +279,7 @@ class HomeController extends GetxController {
     var str = await platformService.isInternetAvailable() ? "YES" : "NO";
     try {
       Future<ExperimentCollection> experimentCollection =
-          expiermentApi.getAll();
+          expiermentApi.getAll(loadingState);
       filteredCollection = await experimentCollection;
       experimentCollection.then((collection) => {
             finalExperimentCollection = collection,
