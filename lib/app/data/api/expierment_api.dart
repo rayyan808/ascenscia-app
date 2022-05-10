@@ -74,14 +74,15 @@ class ExpiermentApi extends GetxService {
         collectionResponse = res1.data;
         //For each experiment
         for(var v in collectionResponse['data']){
-       // await (collectionResponse['data'].forEach((v) async {
-          //print(v);
+      
+          if(!experimentList.any((element) => element.experimentID == v['experimentID'])){
           projectResponse =  await networkService.get(sprintf(AppApiUrl.projects,[v['projectID']])); //Use Experiment projectID to obtain Project Data
           studyResponse = await networkService.get(sprintf(AppApiUrl.studies,[v['studyID']])); //Use Experiment studyID to obtain Study Data
           v['projectID'] = projectResponse.data['data'][0]['longName']; //Use Project Data to obtain the Project name
           v['studyID'] = studyResponse.data['data'][0]['name']; //Use Study Data to obtain the Study Name
           experimentList.add(ExperimentModel.fromJson(v));
           print("Added Experiment with ${experimentList.last.projectID} and  ${experimentList.last.studyID}");
+          }
         //  print('the experiment with name ${v['name']} has the projectname ${projectResponse.data['data'][0]['longName']} and the study name ${studyResponse.data['data'][0]['name']} ');
         }
        // modifiedResponse = collectionResponse;
