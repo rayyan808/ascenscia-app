@@ -48,6 +48,7 @@ class ExperimentController extends GetxController {
   int selectedStep = -1;
   int transcribeCount = 1;
   int untranscribedNotesBadge = 0;
+  bool singleView = false;
   int timerTime = 0;
   String timerString = "";
   double confidence = 0;
@@ -837,6 +838,7 @@ class ExperimentController extends GetxController {
     update();
   }
 
+
   void cancelMultiSelect() {
     for (var note in notes) {
       note.isMultiSelected = false;
@@ -848,6 +850,11 @@ class ExperimentController extends GetxController {
   void deleteMultipleNotes() {
     notes.removeWhere((element) => element.isMultiSelected);
     selectingState = SelectingState.single;
+    update();
+  }
+
+  void flipView(){
+    singleView = !singleView;
     update();
   }
 
