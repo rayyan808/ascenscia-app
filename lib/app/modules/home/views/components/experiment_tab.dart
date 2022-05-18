@@ -39,7 +39,7 @@ class ExperimentTab extends StatelessWidget {
                 focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.all(Radius.circular(5.0)),
                     borderSide: BorderSide(color: UiConstants.primaryColor)),
-                  hintText: "Search",
+                  hintText: "Search name",
                   prefixIcon: Container(
                     padding: EdgeInsets.only(left: 10),
                     height: 30,

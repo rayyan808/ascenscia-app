@@ -6,6 +6,7 @@ class AppApiUrl {
   static final String experiments = AppConfig.rootUrl + "experiments";
   static final String studies = AppConfig.rootUrl + "studies?studyID=%s";
   static final String projects = AppConfig.rootUrl + "projects?projectID=%s";
+  static final String groups = AppConfig.rootUrl + "groups";
   static final String protocols = AppConfig.rootUrl + "protocols";
   static final String notes = AppConfig.rootUrl + "notes";
   static final String sections = AppConfig.rootUrl + "experiments/%s/sections";
