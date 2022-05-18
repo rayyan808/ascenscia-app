@@ -42,9 +42,9 @@ dependencies:
   google_speech: ^2.0.1
   dio: ^4.0.0
   get_storage: ^2.0.2
-  firebase_auth: ^3.1.4
-  firebase_storage: ^10.2.9
-  firebase_core: ^1.12.0
+  firebase_auth: ^3.3.18
+  firebase_storage: ^10.2.16
+  firebase_core: ^1.17.0
   lottie: ^1.1.0
   qr_code_scanner: ^0.7.0
   flutter_settings_screens:
@@ -63,7 +63,9 @@ dependencies:
   google_sign_in: any
   ##xml: ^6.0.1
   extension_google_sign_in_as_googleapis_auth: any
-  firebase_analytics: ^9.1.1
+  # FIREBASE PRODUCTS
+  firebase_analytics: ^9.1.8
+  firebase_crashlytics: ^2.8.0
   excel: ^2.0.0-null-safety-3
 
 dev_dependencies:
