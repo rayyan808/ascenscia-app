@@ -46,7 +46,7 @@ class ExperimentCard extends StatelessWidget {
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              SizedBox(width: 200,
+                              SizedBox(width: 250,
                                 child: Text(
                                   "${experiment.name}",
                                   maxLines: 3,
@@ -58,30 +58,68 @@ class ExperimentCard extends StatelessWidget {
                               ),
                               SizedBox(height: 10),
                               SizedBox(width: 200,
-                              child: Text(
-                                "Project: ${experiment.projectID}",
-                                style: TextStyle(
-                                    color: UiConstants.informationTextColor,
-                                    fontSize: 14),
+                              child: RichText(
+                                maxLines: 2,
+                                text: TextSpan(
+                                    children: [
+                                      WidgetSpan(
+                                          child: Icon(Icons.folder, size: 20, color: UiConstants.secondaryColor,)
+                                      ),
+                                      TextSpan(
+                                        text: "  ${experiment.projectID}",
+                                        style: TextStyle(
+                                            color: UiConstants.informationTextColor,
+                                            fontSize: 14),
+                                      )
+                                    ]
+                                ),
                               )),
                               SizedBox(height: 5),
                               SizedBox(
                                 width: 200,
-                                child: Text(
-                                    "Study: ${experiment.studyID}",
-                                      maxLines: 2,
-                                      style: TextStyle(
-                                          color: UiConstants.informationTextColor,
-                                          fontSize: 14),
-                                    )),
+                                child: RichText(
+                                  maxLines: 2,
+                                  text: TextSpan(
+                                      children: [
+                                        WidgetSpan(
+                                            child: Icon(Icons.menu_book, size: 20, color: UiConstants.secondaryColor,)
+                                        ),
+                                        TextSpan(
+                                          text: "  ${experiment.studyID}",
+                                          style: TextStyle(
+                                              color: UiConstants.informationTextColor,
+                                              fontSize: 14),
+                                        )
+                                      ]
+                                  ),
+                                )),
+                              SizedBox(height: 5,),
+                              settingsService.currentSettings.currentAPI == "ElabJournal" ? SizedBox(
+                                  width: 200,
+                                  child: RichText(
+                                    maxLines: 2,
+                                    text: TextSpan(
+                                      children: [
+                                        WidgetSpan(
+                                          child: Icon(Icons.group, size: 20,color: UiConstants.secondaryColor,)
+                                        ),
+                                        TextSpan(
+                                          text: "  PUT GROUP NAME HERE",
+                                          style: TextStyle(
+                                            color: UiConstants.informationTextColor,
+                                            fontSize: 14),
+                              )
+                                      ]
+                                    ),
+                                  )) : Container(),
                           ]
                           ),
-                            Image.asset(
-                              "assets/images/elementa-icon.png",
-                              fit: BoxFit.contain,
-                              height: 60,
-                              width: 60,
-                            ),
+                            // Image.asset(
+                            //   "assets/images/elementa-icon.png",
+                            //   fit: BoxFit.contain,
+                            //   height: 40,
+                            //   width: 40,
+                            // ),
                   ],
                 ),
           ),
