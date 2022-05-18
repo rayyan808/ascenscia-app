@@ -3,7 +3,7 @@ import 'package:elementa/app/routes/app_pages.dart';
 import 'package:elementa/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
-import 'package:qr_code_scanner/qr_code_scanner.dart';
+import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:elementa/app/modules/qr/controllers/qr_controller.dart';
 import 'package:get/get.dart';
 
@@ -15,7 +15,7 @@ class QRScanner extends StatefulWidget {
 class _QRScannerState extends State<QRScanner> {
   final qrKey = GlobalKey(debugLabel: 'QR');
   final loginController = Get.find<QRLoginController>();
-  QRViewController? controller;
+  MobileScannerController controller = MobileScannerController();
   Barcode? barcode;
   bool loggedIn = false;
   bool loadingQR = false;
@@ -28,12 +28,12 @@ class _QRScannerState extends State<QRScanner> {
   @override
   void reassemble() async {
     super.reassemble();
-    if (Platform.isAndroid) {
+/*    if (Platform.isAndroid) {
       controller!.pauseCamera();
     } else if (Platform.isIOS) {
       controller!.resumeCamera();
     }
-    controller!.resumeCamera();
+    controller!.resumeCamera();*/
   }
 
   @override
@@ -63,18 +63,27 @@ class _QRScannerState extends State<QRScanner> {
         )
       : Container();
 
-  Widget buildQrView(BuildContext context) => QRView(
-        key: qrKey,
-        onQRViewCreated: onQRViewCreated,
-        overlay: QrScannerOverlayShape(
-          borderColor: UiConstants.primaryColor,
-          borderLength: 20,
-          borderWidth: 8,
-          borderRadius: 4,
-          cutOutSize: MediaQuery.of(context).size.width * 0.7,
-        ),
-      );
-
+  Widget buildQrView(BuildContext context) => MobileScanner(
+            allowDuplicates: false,
+            controller: controller,
+            onDetect: (barcode, args) {
+              if (barcode.rawValue == null) {
+                
+        Get.snackbar("Error", "Could not read QR.",
+            backgroundColor: UiConstants.redAccent, colorText: Colors.white);
+        Get.offAndToNamed(Routes.ELEMENTALOGIN);
+              } else {
+                final String code = barcode.rawValue!;
+                if(code.contains(';')){
+                  loginController.elementaLogin(code).then((value) => {
+                    if(value){ Get.offAndToNamed(Routes.HOME), this.controller.dispose() } else { Get.snackbar("Error", "Invalid QR.",
+                                backgroundColor: UiConstants.redAccent, colorText: Colors.white) 
+                    }
+                  });
+                }
+              }
+            });
+/*
   void onQRViewCreated(QRViewController controller) {
     
     this.controller = controller;
@@ -98,5 +107,6 @@ class _QRScannerState extends State<QRScanner> {
                     
             }
         });
-  }
+  }*/
 }
+

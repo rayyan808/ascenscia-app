@@ -71,7 +71,7 @@ class QRLoginController extends GetxController {
         Get.offAndToNamed(Routes.ELEMENTALOGIN);
       }
     } catch (ex) {
-      Get.snackbar("Error", "Error LoginController/ElementaLogin",
+      Get.snackbar("Error", "Failed to read QR",
           backgroundColor: UiConstants.redAccent, colorText: Colors.white);
     }
     return false;
