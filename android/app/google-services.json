@@ -1,6 +1,7 @@
 {
   "project_info": {
     "project_number": "605504237595",
+    "firebase_url": "https://elementadrive-default-rtdb.europe-west1.firebasedatabase.app",
     "project_id": "elementadrive",
     "storage_bucket": "elementadrive.appspot.com"
   },
