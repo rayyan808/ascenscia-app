@@ -3,7 +3,9 @@ import 'dart:math';
 class ExperimentModel {
   dynamic studyID = "0"; //ElabJournal: Study-ID, Google-Drive: FileID
   dynamic projectID = 0; //
+  int groupID = 1;
   int experimentID = 0;
+  String groupName = "noGroupFound";
   String name = "";
   bool visible = true;
   Map<String, String> labFolderMap = {};
@@ -27,7 +29,8 @@ class ExperimentModel {
   ExperimentModel.fromJson(Map<String, dynamic> json) {
     studyID = json['studyID'];
     projectID = json['projectID'];
-    print("Model with $studyID & $projectID added");
+    groupID = json['groupID'];
+    print("Model with $studyID & $projectID added from Group $groupID");
     experimentID = json['experimentID'];
     name = json['name'];
   }
@@ -44,6 +47,8 @@ class ExperimentModel {
     data['projectID'] = this.projectID;
     data['experimentID'] =this.experimentID;
     data['name'] = this.name;
+    data['groupID'] = this.groupID;
+    data['groupName'] = this.groupName;
     return data;
   }
   void printDetails()
