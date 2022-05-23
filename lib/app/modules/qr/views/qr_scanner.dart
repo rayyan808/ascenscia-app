@@ -75,7 +75,7 @@ class _QRScannerState extends State<QRScanner> {
               } else {
                 final String code = barcode.rawValue!;
                 if(code.contains(';')){
-                  loginController.elementaLogin(code).then((value) => {
+                  loginController.qrLogin(code).then((value) => {
                     if(value){ Get.offAndToNamed(Routes.HOME), this.controller.dispose() } else { Get.snackbar("Error", "Invalid QR.",
                                 backgroundColor: UiConstants.redAccent, colorText: Colors.white) 
                     }
@@ -95,7 +95,7 @@ class _QRScannerState extends State<QRScanner> {
                     this.barcode = barcode,
                     controller.pauseCamera(),
                     this.loadingQR = true,
-                    await loginController.elementaLogin(code).then((value) => 
+                    await loginController.qrLogin(code).then((value) => 
                     {
                       loggedIn = value,
                       if (loggedIn) {
