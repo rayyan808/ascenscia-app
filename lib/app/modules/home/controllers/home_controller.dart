@@ -361,7 +361,8 @@ class HomeController extends GetxController {
     settingsService.saveSettings();
     if(settingsService.getAPI() == "Google"){
       var googleService = Get.find<GoogleService>();
-      googleService.signOut();
+      await googleService.signOut();
+      await Get.delete<GoogleService>();
     }
     Get.offAndToNamed(Routes.ELN);
   }
