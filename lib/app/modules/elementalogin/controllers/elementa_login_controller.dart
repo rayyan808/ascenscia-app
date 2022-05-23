@@ -92,7 +92,34 @@ class ElementaLoginController extends GetxController {
       }
     }
   }
-
+  void forgetPassword() async {
+    bool err = false;
+    try {
+      await FirebaseAuth.instance.sendPasswordResetEmail(email: username);
+    } on FirebaseAuthException catch(e){
+        err = true;
+        notifyClient('Error', '${e.code}',Colors.redAccent);
+        throw e;
+    } finally {
+      if(!err){
+        //@TODO: Add Dialog Box here that takes user input of 'CODE' & 'NEW_PASSWORD'
+        String googleCode = "invalid"; String newPwd = "invalid";
+        try { 
+          await FirebaseAuth.instance.confirmPasswordReset(code: googleCode, newPassword: newPwd);
+        } on FirebaseAuthException catch (e){
+          //Invalid/Malicious attempt
+          notifyClient('Error', 'Invalid CODE',Colors.redAccent);
+          err = true;
+          throw e;
+        } finally {
+          if(!err){
+            notifyClient('Success', 'Password changed!', Colors.green);
+          }
+        }
+      }
+    }
+    
+  }
   void notifyClient(String category, String message, Color c) async {
     await Future.delayed(Duration(seconds: 1));
     Get.snackbar(
