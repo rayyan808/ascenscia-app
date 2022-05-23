@@ -351,7 +351,7 @@ class HomeController extends GetxController {
   }
 
   logOut() async {
-    print("Logging out..");
+    print("Logging out of ELN..");
     if (settingsService.getAPI() == "Google") {
       var googleService = Get.find<GoogleService>();
       googleService.signOut();
@@ -363,6 +363,9 @@ class HomeController extends GetxController {
       var googleService = Get.find<GoogleService>();
       googleService.signOut();
     }
+    Get.offAndToNamed(Routes.ELN);
+  }
+  logoutElementa() async {
     await FirebaseAuth.instance.signOut();
     Get.offAndToNamed(Routes.ELEMENTALOGIN);
   }
