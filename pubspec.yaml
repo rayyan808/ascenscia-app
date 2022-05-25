@@ -18,9 +18,10 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 version: 1.8.0+1
  
 environment:
-  sdk: ">=2.12.0 <3.0.0"
+  sdk: ">=2.12.0 <3.2.0"
 
 dependencies:
+  url_launcher: ^6.1.2
   animated_bottom_navigation_bar: ^0.3.2
   flutter_speed_dial: ^5.0.0+1
   wakelock: ^0.6.1+1
@@ -30,7 +31,7 @@ dependencies:
   badges: ^2.0.2
   google_fonts: ^2.1.0
   survey_kit: ^0.0.12
-  get: ^4.1.4
+  get: ^4.6.5
   flutter_swiper: ^1.1.6
   path_provider: ^2.0.1
   html: ^0.15.0
@@ -67,6 +68,7 @@ dependencies:
   firebase_crashlytics: ^2.8.0
   excel: ^2.0.0-null-safety-3
   mobile_scanner: ^1.1.0
+
 
 dev_dependencies:
   flutter_launcher_icons: ^0.9.0
