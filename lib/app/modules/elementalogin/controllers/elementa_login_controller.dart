@@ -92,10 +92,10 @@ class ElementaLoginController extends GetxController {
       }
     }
   }
-  void forgetPassword() async {
+  void forgetPassword(String recoveryEmail) async {
     bool err = false;
     try {
-      await FirebaseAuth.instance.sendPasswordResetEmail(email: username);
+      await FirebaseAuth.instance.sendPasswordResetEmail(email: recoveryEmail);
     } on FirebaseAuthException catch(e){
         err = true;
         notifyClient('Error', '${e.code}',Colors.redAccent);

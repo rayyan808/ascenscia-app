@@ -1,4 +1,5 @@
 import 'package:elementa/app/modules/elementalogin/controllers/elementa_login_controller.dart';
+import 'package:elementa/app/modules/elementalogin/views/components/forgot_password_overlay.dart';
 import 'package:elementa/app/services/settings_service.dart';
 import 'package:elementa/app/ui_constants.dart';
 import 'package:elementa/app/utilities/hex_color.dart';
@@ -111,7 +112,7 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                               text: 'Forgot password',
                               style: TextStyle(color: Colors.blue),
                               recognizer: TapGestureRecognizer()
-                                ..onTap = () { controller.forgetPassword();
+                                ..onTap = () { Get.dialog(ForgotPasswordOverlay());
                                 },
                             ),
                           ],
