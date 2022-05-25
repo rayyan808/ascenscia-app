@@ -24,8 +24,8 @@ class ExperimentTab extends StatelessWidget {
     final ScrollController _scrollController = ScrollController();
     _scrollController.addListener(() {
       if(_scrollController.position.pixels >= _scrollController.position.maxScrollExtent){
-        print('lets go');
-        // CALL THE LOADING FUCNTION HERE
+        print('Reached end of the list. LOADING MORE EXPERIMENTS');
+        // @TODO RAYYAN CALL THE LOADING FUCNTION HERE
       }
     });
     HomeController controller = Get.find<HomeController>();
