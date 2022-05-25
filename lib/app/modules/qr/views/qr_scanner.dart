@@ -21,7 +21,7 @@ class _QRScannerState extends State<QRScanner> {
   bool loadingQR = false;
   @override
   void dispose() {
-    controller?.dispose();
+    controller.dispose();
     super.dispose();
   }
 
