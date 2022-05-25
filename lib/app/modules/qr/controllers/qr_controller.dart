@@ -1,7 +1,6 @@
 import 'package:elementa/app/app_api_url.dart';
 import 'package:elementa/app/app_enum.dart';
 import 'package:elementa/app/data/api/auth_api.dart';
-import 'package:elementa/app/app_config.dart';
 import 'package:elementa/app/data/models/settings_model.dart';
 import 'package:elementa/app/routes/app_pages.dart';
 import 'package:elementa/app/services/network_service.dart';
@@ -46,7 +45,7 @@ class QRLoginController extends GetxController {
     }
   }
 
-  Future<bool> elementaLogin(String rawString) async {
+  Future<bool> qrLogin(String rawString) async {
     try {
       print("Recieved raw QR value: " + rawString);
       int midPoint = rawString.lastIndexOf(';');
