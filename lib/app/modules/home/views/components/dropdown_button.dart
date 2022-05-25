@@ -1,22 +1,23 @@
 import 'package:elementa/app/ui_constants.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 class DropDownButtonFilter extends StatefulWidget {
-  const DropDownButtonFilter({Key? key}) : super(key: key);
+  final List<String> dropDownitems;
+  const DropDownButtonFilter({Key? key, required this.dropDownitems}) : super(key: key);
 
   @override
   State<DropDownButtonFilter> createState() => _DropDownButtonFilterState();
 }
 
 class _DropDownButtonFilterState extends State<DropDownButtonFilter> {
-  String dropdownValue = 'Study';
-
+  String dropdownValue = '';
   @override
   Widget build(BuildContext context) {
     return Container(
         padding: EdgeInsets.all(2),
         child: DropdownButton<String>(
-      value: dropdownValue,
+          value: dropdownValue,
       //icon: Icon(Icons.menu_book),
       style: TextStyle(color: UiConstants.secondaryColor),
       // underline: Container(
@@ -28,7 +29,7 @@ class _DropDownButtonFilterState extends State<DropDownButtonFilter> {
           dropdownValue = newValue!;
         });
       },
-      items: <String>['Study', 'Two', 'Free', 'Four']
+      items: widget.dropDownitems
           .map<DropdownMenuItem<String>>((String value) {
         return DropdownMenuItem<String>(
           value: value,

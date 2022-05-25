@@ -5,6 +5,7 @@ import 'package:elementa/app/data/models/experiment_model.dart';
 import 'package:elementa/app/modules/home/controllers/home_controller.dart';
 import 'package:elementa/app/modules/home/views/components/dropdown_button.dart';
 import 'package:elementa/app/modules/home/views/components/experiment_card.dart';
+import 'package:elementa/app/services/settings_service.dart';
 import 'package:elementa/app/ui_constants.dart';
 import 'package:elementa/app/utilities/hex_color.dart';
 import 'package:elementa/app/widgets/advanced_transition.dart';
@@ -29,6 +30,7 @@ class ExperimentTab extends StatelessWidget {
       }
     });
     HomeController controller = Get.find<HomeController>();
+    SettingsService settingsService = Get.find<SettingsService>();
     return Container(
       padding: EdgeInsets.fromLTRB(20, 20, 20, 12),
       child: Column(
@@ -74,18 +76,22 @@ class ExperimentTab extends StatelessWidget {
           SizedBox(
             height: 10,
           ),
+          settingsService.currentSettings.currentAPI == "ElabJournal" ?
           Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
               Icon(Icons.group, color: UiConstants.secondaryColor,),
-              DropDownButtonFilter(),
+              DropDownButtonFilter(dropDownitems: ['','test1','test2']),
+              // @TODO RAYYAN PUT ALL GROUPNAMES HERE
               Icon(Icons.folder, color: UiConstants.secondaryColor,),
-              DropDownButtonFilter(),
+              DropDownButtonFilter(dropDownitems: ['','test1','test2']),
+              // @TODO RAYYAN PUT ALL PROJECTNAMES HERE
               Icon(Icons.menu_book, color: UiConstants.secondaryColor,),
-              DropDownButtonFilter()
+              DropDownButtonFilter(dropDownitems: ['','test1','test2'])
+              // @TODO RAYYAN PUT ALL STUDYNAMES HERE
             ],
-          ),
+          ) : Container(),
           SizedBox(
             height: 10,
           ),
