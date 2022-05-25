@@ -3,6 +3,7 @@ import 'package:elementa/app/app_enum.dart';
 import 'package:elementa/app/data/models/experiment_collection.dart';
 import 'package:elementa/app/data/models/experiment_model.dart';
 import 'package:elementa/app/modules/home/controllers/home_controller.dart';
+import 'package:elementa/app/modules/home/views/components/dropdown_button.dart';
 import 'package:elementa/app/modules/home/views/components/experiment_card.dart';
 import 'package:elementa/app/ui_constants.dart';
 import 'package:elementa/app/utilities/hex_color.dart';
@@ -20,6 +21,13 @@ class ExperimentTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ScrollController _scrollController = ScrollController();
+    _scrollController.addListener(() {
+      if(_scrollController.position.pixels >= _scrollController.position.maxScrollExtent){
+        print('lets go');
+        // CALL THE LOADING FUCNTION HERE
+      }
+    });
     HomeController controller = Get.find<HomeController>();
     return Container(
       padding: EdgeInsets.fromLTRB(20, 20, 20, 12),
@@ -64,7 +72,22 @@ class ExperimentTab extends StatelessWidget {
             ),
           ),
           SizedBox(
-            height: 20,
+            height: 10,
+          ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: [
+              Icon(Icons.group, color: UiConstants.secondaryColor,),
+              DropDownButtonFilter(),
+              Icon(Icons.folder, color: UiConstants.secondaryColor,),
+              DropDownButtonFilter(),
+              Icon(Icons.menu_book, color: UiConstants.secondaryColor,),
+              DropDownButtonFilter()
+            ],
+          ),
+          SizedBox(
+            height: 10,
           ),
           Expanded(
               child: AppStateHandler(
@@ -73,6 +96,7 @@ class ExperimentTab extends StatelessWidget {
                   child: RefreshIndicator(
                     onRefresh: _pullRefresh,
                     child: ListView.builder(
+                      controller: _scrollController,
                       itemCount: experimentCollection.data.length,
                       itemBuilder: (context, index) {
                         return AdvancedTransition(

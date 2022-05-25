@@ -104,7 +104,7 @@ class ExperimentCard extends StatelessWidget {
                                           child: Icon(Icons.group, size: 20,color: UiConstants.secondaryColor,)
                                         ),
                                         TextSpan(
-                                          text: experiment.groupName,
+                                          text: "  ${experiment.groupName}",
                                           style: TextStyle(
                                             color: UiConstants.informationTextColor,
                                             fontSize: 14),
