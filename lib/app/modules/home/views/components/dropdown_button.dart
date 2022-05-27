@@ -12,13 +12,14 @@ class DropDownButtonFilter extends StatefulWidget {
 }
 
 class _DropDownButtonFilterState extends State<DropDownButtonFilter> {
-  String dropdownValue = '';
+  
   @override
   Widget build(BuildContext context) {
+    String dropdownValue = widget.identifier;
     return Container(
         padding: EdgeInsets.all(2),
         child: DropdownButton<String>(
-          value: widget.dropDownitems[0],
+          value: dropdownValue,
       //icon: Icon(Icons.menu_book),
       style: TextStyle(color: UiConstants.secondaryColor),
       // underline: Container(
