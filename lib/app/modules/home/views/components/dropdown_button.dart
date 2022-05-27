@@ -1,10 +1,11 @@
 import 'package:elementa/app/ui_constants.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 class DropDownButtonFilter extends StatefulWidget {
   final List<String> dropDownitems;
-  const DropDownButtonFilter({Key? key, required this.dropDownitems}) : super(key: key);
+  final String identifier;
+  final Function(Map<dynamic, String>) setQueryParameters;
+  const DropDownButtonFilter({Key? key, required this.setQueryParameters, required this.dropDownitems, required this.identifier}) : super(key: key);
 
   @override
   State<DropDownButtonFilter> createState() => _DropDownButtonFilterState();
@@ -17,7 +18,7 @@ class _DropDownButtonFilterState extends State<DropDownButtonFilter> {
     return Container(
         padding: EdgeInsets.all(2),
         child: DropdownButton<String>(
-          value: dropdownValue,
+          value: widget.dropDownitems[0],
       //icon: Icon(Icons.menu_book),
       style: TextStyle(color: UiConstants.secondaryColor),
       // underline: Container(
@@ -26,7 +27,12 @@ class _DropDownButtonFilterState extends State<DropDownButtonFilter> {
       // ),
       onChanged: (String? newValue) {
         setState(() {
-          dropdownValue = newValue!;
+          if(newValue != null) { 
+            dropdownValue = newValue;
+            widget.setQueryParameters({widget.identifier: newValue});
+          } else {
+            print("NULL DROP DOWN VALUE.");
+          }
         });
       },
       items: widget.dropDownitems

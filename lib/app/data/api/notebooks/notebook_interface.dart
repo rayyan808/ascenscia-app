@@ -1,0 +1,17 @@
+import 'package:elementa/app/data/models/experiment_collection.dart';
+import 'package:elementa/app/services/elementa_service.dart';
+import 'package:elementa/app/services/network_service.dart';
+import 'package:get/get.dart';
+abstract class NotebookInterface {
+  late NetworkService networkService;
+  ElementaService elementaService = Get.find<ElementaService>();
+  late String experimentQuery;
+  int currentPage = 0;
+  void initialize(NetworkService x, ElementaService y, [dynamic args]);
+  void setQueryParameters(Map<dynamic, String> params);
+  Future<ExperimentCollection> getExperiments();
+  Future<bool> authenticate();
+  void reportEvent(String eventName, Map<String, dynamic> params){
+    elementaService.createEvent(eventName, params);
+  }
+}

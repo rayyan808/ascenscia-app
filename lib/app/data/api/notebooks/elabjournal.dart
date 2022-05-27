@@ -1,0 +1,131 @@
+import 'package:elementa/app/app_api_url.dart';
+import 'package:elementa/app/app_config.dart';
+import 'package:elementa/app/data/api/notebooks/notebook_interface.dart';
+import 'package:elementa/app/data/models/experiment_collection.dart';
+import 'package:elementa/app/data/models/experiment_model.dart';
+import 'package:elementa/app/services/elementa_service.dart';
+import 'package:elementa/app/services/network_service.dart';
+import 'package:get/get.dart';
+import 'package:sprintf/sprintf.dart';
+class ElabJournal implements NotebookInterface {
+    @override
+    late NetworkService networkService;
+    @override
+    late ElementaService elementaService;
+    int currentPage = 0;
+    Map<dynamic, String> groupRegister = {};
+    Map<dynamic, String> projectRegister = {};
+    dynamic currentProject; //Stringed Int
+    dynamic currentGroup; //Stringed Int
+    dynamic currentStudy;
+    String experimentQuery = AppApiUrl.experiments;
+    @override
+    void initialize(NetworkService x, ElementaService y, [args]) {
+      networkService = x;
+      elementaService = y;
+    }
+
+    /* ElabJournal provides no API status checking mechanism, so we use getGroups to validify */
+    Future<bool> authenticate() async {
+      var authed = await getGroups();
+      return authed ? await getProjects() : false; 
+    } 
+
+    /* Obtain and store the users available projects */
+    Future<bool> getProjects() async {
+      var projects =  (await networkService.get(sprintf(AppApiUrl.projects,[]))).data;
+      print(projects);
+      for(var p in projects['data']){
+        projectRegister.addAll({p['projectID']:p['longName']});
+      }
+      return projectRegister.entries.length > 0 ? true : false;
+    }
+
+    /* Obtain and Store the users available groups post-authentication */
+    Future<bool> getGroups() async {
+      var groups = await networkService.get(sprintf(AppApiUrl.groups, []));
+      if(groups.statusCode == 401){
+        reportEvent("AUTHORIZATION FAILED", {'api': 'ElabJournal'});
+        return false;
+      } 
+        for(var g in groups.data['data']){
+          
+          groupRegister.addAll({g['groupID'] : g['name']});
+        }
+      print(groupRegister);
+      return true;
+    }
+    /* Use experiment projectID to obtain project name */
+    Future<dynamic> getProjectName(dynamic x) async {
+      var projectResponse =  await networkService.get(sprintf(AppApiUrl.project,[x])); 
+      return projectResponse.data['data'][0]['longName']; 
+    }
+    Future<dynamic> getActiveGroup() async {
+      var activeResponse =  (await networkService.get(sprintf(AppApiUrl.activeGroups,[]))).data;
+      return activeResponse['groupID'];
+    }
+    Future<void> setActiveGroup(dynamic groupID) async {
+      var activationResponse = (await networkService.put(sprintf(AppApiUrl.activeGroups, [groupID])));
+      print("Assigned new group ID $groupID with response ${activationResponse.statusCode}");
+    }
+    /* Called by Home Controller when ElabJorunal API is active */
+    Future<ExperimentCollection> getExperiments() async {
+      print("Getting Experiments from ELABJOURNAL");
+      var networkService = Get.put(NetworkService());
+      Map<String, dynamic> collectionResponse; 
+      List<ExperimentModel> experimentList = [];
+      buildQuery();
+      var res1 = await networkService.get(sprintf(experimentQuery,[currentPage]));
+      collectionResponse = res1.data;
+        for(var v in collectionResponse['data']){
+          if(!experimentList.any((element) => element.experimentID == v['experimentID'])){
+            LoadingConfig.msg = "Experiment ${v['name']}";  
+            v['projectID'] = projectRegister[v['projectID']];
+            var groupID = v['groupID'];
+            v['studyID'] = groupRegister[groupID]; ///getGroupName(v['studyID']);
+            ExperimentModel m = ExperimentModel.fromJson(v);
+            m.groupName = groupRegister[m.groupID]!;
+            experimentList.add(m);
+            print("Added Experiment with ${experimentList.last.projectID} and  ${experimentList.last.studyID} inside Group ${m.groupName}");
+          }
+        //  print('the experiment with name ${v['name']} has the projectname ${projectResponse.data['data'][0]['longName']} and the study name ${studyResponse.data['data'][0]['name']} ');
+        }
+      ExperimentCollection x = ExperimentCollection.fromExperimentList(experimentList);
+      x.groups = groupRegister;
+      x.projects = projectRegister;
+      return x;
+    }
+    
+    @override
+    void reportEvent(String eventName, Map<String, dynamic> params) {
+      params.addAll({'api':'ElabJournal'});
+      elementaService.createEvent(eventName, params);
+    }
+      
+    @override
+    void setQueryParameters(Map<dynamic, String> params) {
+      if(params['page'] != null) { currentPage = int.parse(params['page']!); print("New Page $currentPage"); }
+      if(params['group'] != null && params['group'] != currentGroup) {
+        currentGroup = params['group'];
+        dynamic newGroupID = groupRegister.entries.firstWhere((element) => element.value == currentGroup);
+        setActiveGroup(newGroupID);
+      }
+      if(params['project'] != null && params['project'] != currentProject) currentProject = params['project'];
+      if(params['study'] != null && params['study'] != currentStudy) currentStudy = params['study'];
+      experimentQuery = sprintf(experimentQuery, [currentPage, currentProject, currentStudy]);
+    }
+      
+  void buildQuery(){
+    experimentQuery = sprintf(AppApiUrl.experiments, [currentPage]);
+    if(currentProject != null){
+      experimentQuery += sprintf("&projectID=%s",[currentProject]);
+    } if(currentStudy != null){
+      experimentQuery += sprintf("&studyID=%s",[currentStudy]);
+    }
+  }
+    /* Use experiment studyID to obtain study name 
+    Future<dynamic> getGroupName(dynamic studyID) async {
+      var studyResponse = await networkService.get(sprintf(AppApiUrl.studies,[studyID]));
+      return studyResponse.data['data'][0]['name'];
+    }*/
+}

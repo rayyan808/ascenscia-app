@@ -127,6 +127,7 @@ class _HomeViewWithState extends State<HomeView> {
       print("[HOME VIEW] displaying Experiments Tab");
       return AppStateHandler(
           child: ExperimentTab(
+            setQueryParameters: homeController.setQueryParameters,
             getExperiments: homeController.getExperiments,
             experimentCollection: homeController.finalExperimentCollection,
             onTap: homeController.onExperimentTap,

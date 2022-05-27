@@ -1,5 +1,7 @@
 
 import 'package:elementa/app/app_enum.dart';
+import 'package:elementa/app/data/api/experiment_api.dart';
+import 'package:elementa/app/data/api/notebooks/notebook_interface.dart';
 import 'package:elementa/app/data/models/experiment_collection.dart';
 import 'package:elementa/app/data/models/experiment_model.dart';
 import 'package:elementa/app/modules/home/controllers/home_controller.dart';
@@ -17,20 +19,25 @@ class ExperimentTab extends StatelessWidget {
   final ExperimentCollection experimentCollection;
   final Function(ExperimentModel) onTap;
   final Function() getExperiments;
+  final Function(Map<dynamic, String>) setQueryParameters;
   final LoadingState state;
-  const ExperimentTab({required this.experimentCollection, required this.onTap, required this.state, required this.getExperiments});
-
+  const ExperimentTab({required this.setQueryParameters, required this.experimentCollection, required this.onTap, required this.state, required this.getExperiments});
+  
   @override
   Widget build(BuildContext context) {
+    var page = 0;
     final ScrollController _scrollController = ScrollController();
+    HomeController controller = Get.find<HomeController>();
+    SettingsService settingsService = Get.find<SettingsService>();
     _scrollController.addListener(() {
       if(_scrollController.position.pixels >= _scrollController.position.maxScrollExtent){
         print('Reached end of the list. LOADING MORE EXPERIMENTS');
-        // @TODO RAYYAN CALL THE LOADING FUCNTION HERE
+        page++;
+        setQueryParameters({'page': "$page"});
+        getExperiments();
       }
     });
-    HomeController controller = Get.find<HomeController>();
-    SettingsService settingsService = Get.find<SettingsService>();
+    
     return Container(
       padding: EdgeInsets.fromLTRB(20, 20, 20, 12),
       child: Column(
@@ -82,13 +89,11 @@ class ExperimentTab extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
               Icon(Icons.group, color: UiConstants.secondaryColor,),
-              DropDownButtonFilter(dropDownitems: ['','test1','test2']),
-              // @TODO RAYYAN PUT ALL GROUPNAMES HERE
+              DropDownButtonFilter(setQueryParameters: setQueryParameters, dropDownitems: List.from(experimentCollection.groups.values), identifier: "group",),
               Icon(Icons.folder, color: UiConstants.secondaryColor,),
-              DropDownButtonFilter(dropDownitems: ['','test1','test2']),
-              // @TODO RAYYAN PUT ALL PROJECTNAMES HERE
+              DropDownButtonFilter(setQueryParameters: setQueryParameters, dropDownitems: List.from(experimentCollection.projects.values), identifier: "project",),
               Icon(Icons.menu_book, color: UiConstants.secondaryColor,),
-              DropDownButtonFilter(dropDownitems: ['','test1','test2'])
+              DropDownButtonFilter(setQueryParameters: setQueryParameters, dropDownitems: ['','test1','test2'], identifier: "study",)
               // @TODO RAYYAN PUT ALL STUDYNAMES HERE
             ],
           ) : Container(),

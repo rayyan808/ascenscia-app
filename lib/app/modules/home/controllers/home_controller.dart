@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:elementa/app/app_config.dart';
 import 'package:elementa/app/app_enum.dart';
-import 'package:elementa/app/data/api/expierment_api.dart';
+import 'package:elementa/app/data/api/experiment_api.dart';
 import 'package:elementa/app/data/models/auth_model.dart';
 import 'package:elementa/app/data/models/experiment_collection.dart';
 import 'package:elementa/app/data/models/experiment_model.dart';
@@ -34,7 +34,7 @@ class HomeController extends GetxController {
   BluetoothService bluetoothService = Get.find();
   PlatformService platformService = Get.find();
   ElementaService elementaService = Get.find();
-  ExpiermentApi expiermentApi = Get.put(ExpiermentApi());
+  ExperimentAPI expiermentApi = Get.put(ExperimentAPI());
   ExperimentCollection finalExperimentCollection =
       ExperimentCollection.fromExperimentList([]);
   late ExperimentCollection filteredCollection;
@@ -272,7 +272,9 @@ class HomeController extends GetxController {
     print("[Flutter] Low Pass $val");
     platformService.setLowPass(val * 0.01);
   }
-
+  void setQueryParameters(Map<dynamic, String> params){
+    expiermentApi.setQueryParameters(params);
+  }
   void getExperiments() async {
     loadingState = LoadingState.waiting;
     //Check for valid internet connection

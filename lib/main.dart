@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:elementa/app/app_theme.dart';
+import 'package:elementa/app/data/api/experiment_api.dart';
 import 'package:elementa/app/services/elementa_service.dart';
 import 'package:elementa/app/services/network_service.dart';
 import 'package:elementa/app/services/notification_service.dart';
@@ -56,6 +57,8 @@ void main() async {
   Get.lazyPut(() => BluetoothService());
   //Instantiate the Platform service and permanently assign to state management
   Get.put<PlatformService>(PlatformService(), permanent: true);
+  //Instantiate the ELN Switcher Permanently as it is responsible for all further functionality
+  Get.put<ExperimentAPI>(ExperimentAPI(), permanent: true);
   }, 
   (error, stackTrace) => {
     FirebaseCrashlytics.instance.recordError(error, stackTrace, fatal: true)
