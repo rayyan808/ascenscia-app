@@ -4,9 +4,11 @@ import 'package:elementa/app/data/api/experiment_api.dart';
 import 'package:elementa/app/data/api/notebooks/notebook_interface.dart';
 import 'package:elementa/app/data/models/experiment_collection.dart';
 import 'package:elementa/app/data/models/experiment_model.dart';
+import 'package:elementa/app/modules/experiment/views/components/confirm_eln.dart';
 import 'package:elementa/app/modules/home/controllers/home_controller.dart';
 import 'package:elementa/app/modules/home/views/components/dropdown_button.dart';
 import 'package:elementa/app/modules/home/views/components/experiment_card.dart';
+import 'package:elementa/app/modules/home/views/components/filter_experiments_overlay.dart';
 import 'package:elementa/app/services/settings_service.dart';
 import 'package:elementa/app/ui_constants.dart';
 import 'package:elementa/app/utilities/hex_color.dart';
@@ -42,61 +44,71 @@ class ExperimentTab extends StatelessWidget {
       padding: EdgeInsets.fromLTRB(20, 20, 20, 12),
       child: Column(
         children: [
-          Material(
-            elevation: 1,
-            borderRadius: BorderRadius.circular(10),
-            child:
-            TextFormField(
-              initialValue: "",
-              onChanged: (value) {
-                controller.filter = value;
-                controller.filterExperiments();
-              },
-              decoration: InputDecoration(
-                focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.all(Radius.circular(5.0)),
-                    borderSide: BorderSide(color: UiConstants.primaryColor)),
-                  hintText: "Search name",
-                  prefixIcon: Container(
-                    padding: EdgeInsets.only(left: 10),
-                    height: 30,
-                    width: 70,
-                    child: Row(
-                      children: [
-                        Icon(
-                          Icons.search,
-                          color: HexColor("#454F63"),
-                        ),
-                        SizedBox(
-                          width: 10,
-                        ),
-                        Container(
-                          height: 20,
-                          width: 2,
-                          color: HexColor("#F4F4F6"),
-                        )
-                      ],
-                    ),
-                  )),
-            ),
-          ),
-          SizedBox(
-            height: 10,
-          ),
-          settingsService.currentSettings.currentAPI == "ElabJournal" ?
           Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-              Icon(Icons.group, color: UiConstants.secondaryColor,),
-              DropDownButtonFilter(setQueryParameters: setQueryParameters, dropDownitems: List.from(experimentCollection.groups.values), identifier: "group",),
-              Icon(Icons.folder, color: UiConstants.secondaryColor,),
-              DropDownButtonFilter(setQueryParameters: setQueryParameters, dropDownitems: List.from(experimentCollection.projects.values), identifier: "project",),
-              Icon(Icons.menu_book, color: UiConstants.secondaryColor,),
-              DropDownButtonFilter(setQueryParameters: setQueryParameters, dropDownitems: ['','test1','test2'], identifier: "study",)
-              // @TODO RAYYAN PUT ALL STUDYNAMES HERE
+              Container(
+                width: 260,
+                child:
+                TextFormField(
+                  initialValue: "",
+                  onChanged: (value) {
+                    controller.filter = value;
+                    controller.filterExperiments();
+                  },
+                  decoration: InputDecoration(
+                      focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.all(Radius.circular(5.0)),
+                          borderSide: BorderSide(color: UiConstants.primaryColor)),
+                      hintText: "Search name",
+                      prefixIcon: Container(
+                        padding: EdgeInsets.only(left: 10),
+                        height: 30,
+                        width: 70,
+                        child: Row(
+                          children: [
+                            Icon(
+                              Icons.search,
+                              color: HexColor("#454F63"),
+                            ),
+                            SizedBox(
+                              width: 10,
+                            ),
+                            Container(
+                              height: 20,
+                              width: 2,
+                              color: HexColor("#F4F4F6"),
+                            ),
+                          ],
+                        ),
+                      )),
+                ),
+              ),
+              SizedBox(
+                width: 10,
+              ),
+              Container(
+                width: 50,
+                height: 60,
+                decoration: BoxDecoration(
+                    boxShadow: [
+                      BoxShadow(
+                          color: HexColor("#EFEFEf"),
+                          blurRadius: 1,
+                          spreadRadius: 1,
+                          offset: Offset(1, 1))
+                    ],
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(10)
+                ),
+                child: IconButton(
+                    onPressed: () {
+                      settingsService.currentSettings.currentAPI == "ElabJournal" ? Get.dialog(FilterExperimentsOverlay(experimentCollection: this.experimentCollection, setQueryParameters: this.setQueryParameters,))
+                          : print('nothing happenend');},
+                    icon: Icon(Icons.filter_list,
+                      color: UiConstants.secondaryColor,)),
+              ),
             ],
-          ) : Container(),
+          ),
           SizedBox(
             height: 10,
           ),

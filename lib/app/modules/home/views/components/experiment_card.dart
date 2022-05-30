@@ -57,6 +57,25 @@ class ExperimentCard extends StatelessWidget {
                                 ),
                               ),
                               SizedBox(height: 10),
+                              settingsService.currentSettings.currentAPI == "ElabJournal" ? SizedBox(
+                                  width: 200,
+                                  child: RichText(
+                                    maxLines: 2,
+                                    text: TextSpan(
+                                        children: [
+                                          WidgetSpan(
+                                              child: Icon(Icons.group, size: 20,color: UiConstants.secondaryColor,)
+                                          ),
+                                          TextSpan(
+                                            text: "  ${experiment.groupName}",
+                                            style: TextStyle(
+                                                color: UiConstants.informationTextColor,
+                                                fontSize: 14),
+                                          )
+                                        ]
+                                    ),
+                                  )) : Container(),
+                              SizedBox(height: 5,),
                               SizedBox(width: 200,
                               child: RichText(
                                 maxLines: 2,
@@ -94,24 +113,6 @@ class ExperimentCard extends StatelessWidget {
                                   ),
                                 )),
                               SizedBox(height: 5,),
-                              settingsService.currentSettings.currentAPI == "ElabJournal" ? SizedBox(
-                                  width: 200,
-                                  child: RichText(
-                                    maxLines: 2,
-                                    text: TextSpan(
-                                      children: [
-                                        WidgetSpan(
-                                          child: Icon(Icons.group, size: 20,color: UiConstants.secondaryColor,)
-                                        ),
-                                        TextSpan(
-                                          text: "  ${experiment.groupName}",
-                                          style: TextStyle(
-                                            color: UiConstants.informationTextColor,
-                                            fontSize: 14),
-                              )
-                                      ]
-                                    ),
-                                  )) : Container(),
                           ]
                           ),
                             // Image.asset(

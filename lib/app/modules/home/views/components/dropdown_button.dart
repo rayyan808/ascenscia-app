@@ -11,11 +11,19 @@ class DropDownButtonFilter extends StatefulWidget {
   State<DropDownButtonFilter> createState() => _DropDownButtonFilterState();
 }
 
+
 class _DropDownButtonFilterState extends State<DropDownButtonFilter> {
-  
+  String dropdownValue = "";
+  @override
+  void initState() {
+    super.initState();
+    dropdownValue = widget.dropDownitems[0];
+  }
+
+
+
   @override
   Widget build(BuildContext context) {
-    String dropdownValue = widget.identifier;
     return Container(
         padding: EdgeInsets.all(2),
         child: DropdownButton<String>(
