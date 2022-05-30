@@ -58,7 +58,7 @@ void main() async {
   //Instantiate the Platform service and permanently assign to state management
   Get.put<PlatformService>(PlatformService(), permanent: true);
   //Instantiate the ELN Switcher Permanently as it is responsible for all further functionality
-  Get.put<ExperimentAPI>(ExperimentAPI(), permanent: true);
+  Get.lazyPut<ExperimentAPI>(() => ExperimentAPI());
   }, 
   (error, stackTrace) => {
     FirebaseCrashlytics.instance.recordError(error, stackTrace, fatal: true)
