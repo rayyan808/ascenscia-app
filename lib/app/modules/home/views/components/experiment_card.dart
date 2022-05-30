@@ -112,7 +112,6 @@ class ExperimentCard extends StatelessWidget {
                                       ]
                                   ),
                                 )),
-                              SizedBox(height: 5,),
                           ]
                           ),
                             // Image.asset(
