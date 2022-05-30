@@ -14,8 +14,8 @@ class FilterExperimentsOverlay extends StatelessWidget {
     ExperimentCollection experimentCollection = experimentAPI.getCollection();
     var projectList = ['Any']; projectList.addAll(List.from(experimentCollection.projects.values));
     var studyList = ['Any']; studyList.addAll(List.from(experimentCollection.studies.values));
-    var groupList = ['Empty']; groupList.addAll(List.from(experimentCollection.groups.values));
-    if(groupList.length < 1) { print("ERROR"); }
+    List<String> groupList = []; groupList.addAll(List.from(experimentCollection.groups.values));
+    if(groupList.length < 1) { throw("NO GROUPS FOUND FOR USER.."); }
     print(groupList);
 
     return Scaffold(
