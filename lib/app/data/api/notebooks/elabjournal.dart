@@ -10,7 +10,7 @@ import 'package:googleapis/identitytoolkit/v3.dart';
 import 'package:sprintf/sprintf.dart';
 class ElabJournal implements NotebookInterface {
     @override
-    ExperimentCollection? experimentCollection;
+    ExperimentCollection? experimentCollection = ExperimentCollection.fromExperimentList([]);
     @override
     late NetworkService networkService;
     @override
@@ -41,6 +41,7 @@ class ElabJournal implements NotebookInterface {
       for(var p in studies['data']){
         studyRegister.addAll({p['studyID']:p['name']});
       }
+      experimentCollection!.studies = studyRegister;
       return studyRegister.entries.length > 0;
     }
     /* Obtain and store the users available projects */
@@ -50,6 +51,7 @@ class ElabJournal implements NotebookInterface {
       for(var p in projects['data']){
         projectRegister.addAll({p['projectID']:p['longName']});
       }
+      experimentCollection!.projects = projectRegister;
       return projectRegister.entries.length > 0;
     }
 
@@ -76,16 +78,18 @@ class ElabJournal implements NotebookInterface {
       var activeResponse =  (await networkService.get(sprintf(AppApiUrl.activeGroups,[]))).data;
       return activeResponse['groupID'];
     }
-    Future<void> setActiveGroup(dynamic groupID) async {
+    Future<bool> setActiveGroup(dynamic groupID) async {
       MapEntry<dynamic, String> group = groupID;
       print("ASSIGNING NEW ACTIVE GROUP AS ${group.key}");
       var activationResponse = (await networkService.put(sprintf(AppApiUrl.activeGroups,[]),body: group.key
       ));
       if(activationResponse.statusCode == 204){
         print("Assigned new group ID $groupID with response ${activationResponse.statusCode}");
-        getProjects();
-        getStudies();
+        await getProjects();
+        await getStudies();
+        return true;
       }
+      return false;
     }
     /* Called by Home Controller when ElabJorunal API is active */
     Future<ExperimentCollection> getExperiments() async {

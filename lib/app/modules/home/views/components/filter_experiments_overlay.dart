@@ -1,3 +1,4 @@
+import 'package:elementa/app/data/api/experiment_api.dart';
 import 'package:elementa/app/data/models/experiment_collection.dart';
 import 'package:elementa/app/modules/home/views/components/dropdown_button.dart';
 import 'package:elementa/app/ui_constants.dart';
@@ -5,13 +6,12 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class FilterExperimentsOverlay extends StatelessWidget {
-  final Function(Map<dynamic, String>) setQueryParameters;
-  final Function() resetPageData;
-  final ExperimentCollection experimentCollection;
-  const FilterExperimentsOverlay({required this.setQueryParameters, required this.resetPageData, required this.experimentCollection});
+  final ExperimentAPI experimentAPI;
+  const FilterExperimentsOverlay({required this.experimentAPI});
 
   @override
   Widget build(BuildContext context) {
+    final ExperimentCollection experimentCollection = experimentAPI.getCollection();
     var projectList = ['Any']; projectList.addAll(List.from(experimentCollection.projects.values));
     var studyList = ['Any']; studyList.addAll(List.from(experimentCollection.studies.values));
     return Scaffold(
@@ -47,7 +47,7 @@ class FilterExperimentsOverlay extends StatelessWidget {
                         .headline1!
                         .copyWith(color: Colors.white, fontSize: 18),
                   ),
-                  DropDownButtonFilter(setQueryParameters: setQueryParameters, dropDownitems: List.from(experimentCollection.groups.values), identifier: "group",),
+                  DropDownButtonFilter(dropDownitems: List.from(experimentCollection.groups.values), identifier: "group",),
                   SizedBox(
                     height: 20,
                   ),
@@ -58,7 +58,7 @@ class FilterExperimentsOverlay extends StatelessWidget {
                         .headline1!
                         .copyWith(color: Colors.white, fontSize: 18),
                   ),
-                  DropDownButtonFilter(setQueryParameters: setQueryParameters, dropDownitems: projectList, identifier: "project",),
+                  DropDownButtonFilter(dropDownitems: projectList, identifier: "project",),
                   SizedBox(
                     height: 20,
                   ),
@@ -72,7 +72,7 @@ class FilterExperimentsOverlay extends StatelessWidget {
                   SizedBox(
                     height: 5,
                   ),
-                  DropDownButtonFilter(setQueryParameters: setQueryParameters, dropDownitems: studyList, identifier: "study",),
+                  DropDownButtonFilter(dropDownitems: studyList, identifier: "study",),
                   SizedBox(
                     height: 20,
                   ),
@@ -103,7 +103,7 @@ class FilterExperimentsOverlay extends StatelessWidget {
                               primary: UiConstants.primaryColor,
                             ),
                             onPressed: () {
-                              resetPageData();
+                              experimentAPI.resetPageData();
                               Get.back();
                             },
                             child: Text(

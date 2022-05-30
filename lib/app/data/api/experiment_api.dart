@@ -53,6 +53,9 @@ class ExperimentAPI extends GetxService {
        throw e;
      }
   }
+  ExperimentCollection getCollection(){
+    return notebookInterface.experimentCollection!;
+  }
   void resetPageData(){
     notebookInterface.experimentCollection = ExperimentCollection.fromExperimentList([]);
     notebookInterface.currentPage = 0;

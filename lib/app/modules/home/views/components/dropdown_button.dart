@@ -1,11 +1,12 @@
+import 'package:elementa/app/data/api/experiment_api.dart';
 import 'package:elementa/app/ui_constants.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 class DropDownButtonFilter extends StatefulWidget {
   final List<String> dropDownitems;
   final String identifier;
-  final Function(Map<dynamic, String>) setQueryParameters;
-  const DropDownButtonFilter({Key? key, required this.setQueryParameters, required this.dropDownitems, required this.identifier}) : super(key: key);
+  const DropDownButtonFilter({Key? key, required this.dropDownitems, required this.identifier}) : super(key: key);
 
   @override
   State<DropDownButtonFilter> createState() => _DropDownButtonFilterState();
@@ -24,6 +25,8 @@ class _DropDownButtonFilterState extends State<DropDownButtonFilter> {
 
   @override
   Widget build(BuildContext context) {
+
+    ExperimentAPI experimentAPI = Get.find<ExperimentAPI>();
     return Container(
         padding: EdgeInsets.all(2),
         child: DropdownButton<String>(
@@ -39,7 +42,7 @@ class _DropDownButtonFilterState extends State<DropDownButtonFilter> {
         setState(() {
           if(newValue != null) { 
             dropdownValue = newValue;
-            widget.setQueryParameters({widget.identifier: newValue});
+            experimentAPI.setQueryParameters({widget.identifier: newValue});
           } else {
             print("NULL DROP DOWN VALUE.");
           }

@@ -1,5 +1,6 @@
 
 import 'package:elementa/app/app_enum.dart';
+import 'package:elementa/app/data/api/experiment_api.dart';
 import 'package:elementa/app/data/models/experiment_collection.dart';
 import 'package:elementa/app/data/models/experiment_model.dart';
 import 'package:elementa/app/modules/home/controllers/home_controller.dart';
@@ -14,24 +15,22 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class ExperimentTab extends StatelessWidget {
-  final ExperimentCollection experimentCollection;
   final Function(ExperimentModel) onTap;
   final Function() getExperiments;
-  final Function(Map<dynamic, String>) setQueryParameters;
-  final Function() incrementCurrentPage;
-  final Function() resetPageData;
   final LoadingState state;
-  const ExperimentTab({required this.setQueryParameters, required this.resetPageData, required this.incrementCurrentPage, required this.experimentCollection, required this.onTap, required this.state, required this.getExperiments});
+  const ExperimentTab({required this.onTap, required this.state, required this.getExperiments});
   
   @override
   Widget build(BuildContext context) {
     final ScrollController _scrollController = ScrollController();
     HomeController controller = Get.find<HomeController>();
     SettingsService settingsService = Get.find<SettingsService>();
+    ExperimentAPI experimentAPI = Get.find<ExperimentAPI>();
+    ExperimentCollection experimentCollection = experimentAPI.getCollection();
     _scrollController.addListener(() {
       if(_scrollController.position.pixels >= _scrollController.position.maxScrollExtent){
         print('Reached end of the list. LOADING MORE EXPERIMENTS');
-        incrementCurrentPage();
+        experimentAPI.incrementCurrentPage();
         if(settingsService.getAPI() == "ElabJournal") { getExperiments(); }
       }
     });
@@ -98,7 +97,7 @@ class ExperimentTab extends StatelessWidget {
                 ),
                 child: IconButton(
                     onPressed: () {
-                      settingsService.currentSettings.currentAPI == "ElabJournal" ? Get.dialog(FilterExperimentsOverlay(resetPageData: this.resetPageData, experimentCollection: this.experimentCollection, setQueryParameters: this.setQueryParameters,))
+                      settingsService.currentSettings.currentAPI == "ElabJournal" ? Get.dialog(FilterExperimentsOverlay(experimentAPI: experimentAPI,))
                           : print('nothing happenend');},
                     icon: Icon(Icons.filter_list,
                       color: UiConstants.secondaryColor,)),
