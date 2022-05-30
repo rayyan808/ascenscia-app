@@ -1,4 +1,3 @@
-import 'package:elementa/app/data/models/settings_model.dart';
 import 'package:elementa/app/routes/app_pages.dart';
 import 'package:elementa/app/services/settings_service.dart';
 import 'package:flutter/cupertino.dart';
@@ -19,9 +18,10 @@ class SplashController extends GetxController {
     await Future.delayed(Duration(seconds: 5));
     if (!settingsService.agreementSigned()) {
       Get.offAllNamed(Routes.AGREEMENT);
-    } else {
+    }else{
       Get.offAllNamed(Routes.ELEMENTALOGIN);
     }
     super.onInit();
+    Get.delete<SplashController>();
   }
 }
