@@ -12,6 +12,8 @@ class FilterExperimentsOverlay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    var projectList = ['Any']; projectList.addAll(List.from(experimentCollection.projects.values));
+    var studyList = ['Any']; studyList.addAll(List.from(experimentCollection.studies.values));
     return Scaffold(
       backgroundColor: Colors.black.withOpacity(0.7),
       body: Padding(
@@ -50,7 +52,7 @@ class FilterExperimentsOverlay extends StatelessWidget {
                     "Project",
                     style: TextStyle(color: Colors.white),
                   ),
-                  DropDownButtonFilter(setQueryParameters: setQueryParameters, dropDownitems: List.from(experimentCollection.projects.values), identifier: "project",),
+                  DropDownButtonFilter(setQueryParameters: setQueryParameters, dropDownitems: projectList, identifier: "project",),
                   SizedBox(
                     height: 20,
                   ),
@@ -58,7 +60,7 @@ class FilterExperimentsOverlay extends StatelessWidget {
                     "Study",
                     style: TextStyle(color: Colors.white),
                   ),
-                  DropDownButtonFilter(setQueryParameters: setQueryParameters, dropDownitems: List.from(experimentCollection.studies.values), identifier: "study",),
+                  DropDownButtonFilter(setQueryParameters: setQueryParameters, dropDownitems: studyList, identifier: "study",),
                   SizedBox(
                     height: 20,
                   ),

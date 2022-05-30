@@ -76,7 +76,10 @@ class ElabJournal implements NotebookInterface {
       return activeResponse['groupID'];
     }
     Future<void> setActiveGroup(dynamic groupID) async {
-      var activationResponse = (await networkService.put(sprintf(AppApiUrl.activeGroups,{'body': groupID})));
+      MapEntry<dynamic, String> group = groupID;
+      print("ASSIGNING NEW ACTIVE GROUP AS ${group.key}");
+      var activationResponse = (await networkService.put(sprintf(AppApiUrl.activeGroups,[]),body: group.key
+      ));
       print("Assigned new group ID $groupID with response ${activationResponse.statusCode}");
     }
     /* Called by Home Controller when ElabJorunal API is active */
@@ -128,7 +131,9 @@ class ElabJournal implements NotebookInterface {
         dynamic newGroupID = groupRegister.entries.firstWhere((element) => element.value == currentGroup);
         setActiveGroup(newGroupID);
       }
-      if(params['project'] != null && params['project'] != currentProject) currentProject = projectRegister.entries.firstWhere((element) => element.value == params['project']).key;
+      if(params['project'] == 'Any') { currentProject = null; }
+      else if(params['project'] != null && params['project'] != currentProject) currentProject = projectRegister.entries.firstWhere((element) => element.value == params['project']).key;
+      if(params['study'] == 'Any') { currentStudy = null;}
       if(params['study'] != null && params['study'] != currentStudy) currentStudy = studyRegister.entries.firstWhere((element) => element.value == params['study']).key;
       experimentQuery = sprintf(experimentQuery, [currentPage, currentProject, currentStudy]);
     }
