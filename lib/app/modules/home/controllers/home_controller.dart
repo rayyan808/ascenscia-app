@@ -20,7 +20,6 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_settings_screens/flutter_settings_screens.dart';
 import 'package:get/get.dart';
-import 'package:html/dom.dart';
 
 class HomeController extends GetxController {
   static const bluetoothChannel = const MethodChannel('elementa.api/bluetooth');
@@ -35,7 +34,7 @@ class HomeController extends GetxController {
   BluetoothService bluetoothService = Get.find();
   PlatformService platformService = Get.find();
   ElementaService elementaService = Get.find();
-  ExperimentAPI expiermentApi = Get.put(ExperimentAPI());
+  ExperimentAPI experimentApi = Get.put(ExperimentAPI());
   ExperimentCollection finalExperimentCollection = ExperimentCollection.fromExperimentList([]);
   int selectedIndex = 1;
   int languageIndex = 2;
@@ -130,6 +129,20 @@ class HomeController extends GetxController {
   @override
   void onReady() async {
     super.onReady();
+    await setupExperimentAPI();
+  }
+  Future<void> setupExperimentAPI() async {
+    var success = await experimentApi.loadAPI(settingsService.getAPI());
+    if(!success) { //authentication failure
+      settingsService.setCredentials("empty", "empty", "empty");
+      Get.offAndToNamed(Routes.ELN);
+      Get.delete<HomeController>();
+    } else {
+      //continue setup..
+      setupEnvironment();
+    }
+  }
+  void setupEnvironment() async {
     elementaService.createEvent("enter_home", {});
     Settings.setValue('key-bt-connect', false);
     bluetoothChannel.setMethodCallHandler(bluetoothMethodCallHandler);
@@ -142,7 +155,6 @@ class HomeController extends GetxController {
       bluetoothManagerBooted = true;
     }
   }
-
   void getSettings() async {
     language = settingsService.getLanguage();
     languageIndex = UiConstants.languageEncodings.keys.firstWhere(
@@ -272,14 +284,14 @@ class HomeController extends GetxController {
     platformService.setLowPass(val * 0.01);
   }
   void setQueryParameters(Map<dynamic, String> params){
-    expiermentApi.setQueryParameters(params);
+    experimentApi.setQueryParameters(params);
   }
   void getExperiments() async {
     loadingState = LoadingState.waiting;
     //Check for valid internet connection
     var str = await platformService.isInternetAvailable() ? "YES" : "NO";
     try {
-      Future<ExperimentCollection> experimentCollection = expiermentApi.getAll(loadingState);
+      Future<ExperimentCollection> experimentCollection = experimentApi.getAll(loadingState);
       finalExperimentCollection = await experimentCollection;
       experimentCollection.then((collection) => {
             //finalExperimentCollection = collection,
@@ -307,13 +319,13 @@ class HomeController extends GetxController {
   }
   void resetPageData(){
     this.finalExperimentCollection = ExperimentCollection.fromExperimentList([]);
-    expiermentApi.resetPageData();
+    experimentApi.resetPageData();
     getExperiments();
     update();
   }
   void incrementCurrentPage(){
     print("Incrementing Page...");
-    expiermentApi.incrementCurrentPage();
+    experimentApi.incrementCurrentPage();
   }
   void filterExperiments() async {
     // If the user types in 3 characters, start filtering

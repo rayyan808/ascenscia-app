@@ -1,11 +1,8 @@
-import 'dart:convert';
 
-import 'package:elementa/app/app_api_url.dart';
 import 'package:elementa/app/app_config.dart';
 import 'package:elementa/app/data/models/settings_model.dart';
 import 'package:elementa/app/routes/app_pages.dart';
 import 'package:elementa/app/services/google_service.dart';
-import 'package:elementa/app/services/network_service.dart';
 import 'package:elementa/app/services/notification_service.dart';
 import 'package:elementa/app/services/settings_service.dart';
 import 'package:elementa/app/ui_constants.dart';
@@ -18,9 +15,11 @@ class ElnController extends GetxController {
   final count = 0.obs;
   final box = GetStorage();
   SettingsService settingsService = Get.find<SettingsService>();
+  late SettingsModel currentSettings;
   @override
   void onInit() async {
     super.onInit();
+    currentSettings = settingsService.currentSettings;
     signedIn = await isAPISaved();
     previousAPI = settingsService.getAPI();
     index = UiConstants.elnTiles[previousAPI]!;
@@ -63,27 +62,27 @@ class ElnController extends GetxController {
 
 
   void choose() {
-    SettingsModel currentSettings = settingsService.loadSettings();
+    settingsService.loadSettings();
     switch (index) {
       case 0://ElabJournal
-        loginElab(currentSettings);
+        loginElab();
         break;
       case 1://RSpace
-        loginRSpace(currentSettings);
+        loginRSpace();
         break;
       case 2://Google Drive
         googleSignIn();
         break;
       case 3://LabFolder
-        loginLabFolder(currentSettings);
+        loginLabFolder();
         break;
       default:
         print("Default switch case was invoked in ELN controller!");
         return;
     }
   }
-  void loginLabFolder(SettingsModel currentSettings) async {
-      print("logging into labfolder..");
+  void loginLabFolder() async {
+      print("Checking previous credentials..");
       if(currentSettings.rootURL == "https://eln.labfolder.com/api/v2/" && currentSettings.accessToken != "empty"){
         AppConfig.rootUrl = currentSettings.rootURL;
         Get.offAndToNamed(Routes.HOME);
@@ -102,14 +101,14 @@ class ElnController extends GetxController {
   }
 
   //// LOG IN ELABJOURNAL ////
-  void loginElab(SettingsModel currentSettings) async {
+  void loginElab() async {
       if (!currentSettings.admin) {
-        bool rootContainsElab = currentSettings.currentAPI.contains("elab");
+        bool rootContainsElab = settingsService.getAPI() == "ElabJournal";
         // If the accesstoken is not empty AND the rootURL contains elab (we should make it better later), use credentials
 
         if(rootContainsElab && currentSettings.accessToken != "empty"){
-          print("User credentials verified from previous session...Automatically logging in");
-          AppConfig.rootUrl = currentSettings.rootURL;
+          print("Attempting to verify previous credentials..");
+          AppConfig.rootUrl = settingsService.getRootURL();
           Get.offAndToNamed(Routes.HOME);
         }
         else{
@@ -123,7 +122,7 @@ class ElnController extends GetxController {
     }
 
   /*============= RSPACE LOGIN ================= */
-  void loginRSpace(SettingsModel currentSettings){
+  void loginRSpace(){
     // if in currentsettings, the API is RSPace, the token is not empty and the rooturl is correct, go straight to home
     if(!currentSettings.admin){
       // If user was logged in before

@@ -122,6 +122,9 @@ class SettingsService extends GetxService {
       return true;
     }
   }
+  String getRootURL(){
+    return currentSettings.rootURL;
+  }
   void setCredentials(String apiName, String accessTok, String rtURL){
     this.currentSettings.currentAPI = apiName;
     this.currentSettings.accessToken = accessTok;

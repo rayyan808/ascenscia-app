@@ -21,7 +21,8 @@ class ExperimentAPI extends GetxService {
   late NotebookInterface notebookInterface;
   late ElabJournal elabJournal;
   
-  void loadAPI(String api){
+  /* Performs setup of independant API modules and returns an authentication check for verification*/
+  Future<bool> loadAPI(String api){
     switch (api) {
       case "ElabJournal":
         notebookInterface = ElabJournal();
@@ -39,6 +40,7 @@ class ExperimentAPI extends GetxService {
         throw("[EXPERIMENT API] [ERROR] No matching API was found.");
     }
     notebookInterface.initialize(Get.find<NetworkService>(), Get.find<ElementaService>());
+    return notebookInterface.authenticate();
   }
   /* Serves as an API Switch Router for Experiment Collections requests from Home Controller */
   Future<ExperimentCollection> getAll(LoadingState lS, [String? identifier]) async {
