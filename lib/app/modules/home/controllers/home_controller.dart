@@ -284,6 +284,7 @@ class HomeController extends GetxController {
   }
   void setQueryParameters(Map<dynamic, String> params){
     experimentApi.setQueryParameters(params);
+    update();
   }
   void getExperiments() async {
     loadingState = LoadingState.waiting;
@@ -317,8 +318,8 @@ class HomeController extends GetxController {
     }
   }
   void resetPageData(){
-    this.finalExperimentCollection = ExperimentCollection.fromExperimentList([]);
     experimentApi.resetPageData();
+    this.finalExperimentCollection = experimentApi.getCollection();
     getExperiments();
     update();
   }

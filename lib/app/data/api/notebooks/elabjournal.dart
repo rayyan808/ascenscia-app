@@ -47,7 +47,6 @@ class ElabJournal implements NotebookInterface {
     /* Obtain and store the users available projects */
     Future<bool> getProjects() async {
       var projects =  (await networkService.get(sprintf(AppApiUrl.projects,[]))).data;
-      print(projects);
       for(var p in projects['data']){
         projectRegister.addAll({p['projectID']:p['longName']});
       }
@@ -66,7 +65,7 @@ class ElabJournal implements NotebookInterface {
           
           groupRegister.addAll({g['groupID'] : g['name']});
         }
-      print(groupRegister);
+      experimentCollection!.groups = groupRegister;
       return true;
     }
     /* Use experiment projectID to obtain project name */
@@ -85,6 +84,7 @@ class ElabJournal implements NotebookInterface {
       ));
       if(activationResponse.statusCode == 204){
         print("Assigned new group ID $groupID with response ${activationResponse.statusCode}");
+        experimentCollection!.data = []; //Empty the previous search results
         await getProjects();
         await getStudies();
         return true;
@@ -141,9 +141,9 @@ class ElabJournal implements NotebookInterface {
         setActiveGroup(newGroupID);
       }
       if(params['project'] == 'Any') { currentProject = null; }
-      else if(params['project'] != null && params['project'] != currentProject) currentProject = projectRegister.entries.firstWhere((element) => element.value == params['project']).key;
+      else if(params['project'] != null && params['project'] != currentProject) currentProject = projectRegister.entries.firstWhere((element) => element.value == params['project'], orElse: null).key;
       if(params['study'] == 'Any') { currentStudy = null;}
-      if(params['study'] != null && params['study'] != currentStudy) currentStudy = studyRegister.entries.firstWhere((element) => element.value == params['study']).key;
+      if(params['study'] != null && params['study'] != currentStudy) currentStudy = studyRegister.entries.firstWhere((element) => element.value == params['study'], orElse: null).key;
       experimentQuery = sprintf(experimentQuery, [currentPage, currentProject, currentStudy]);
     }
       
@@ -157,7 +157,11 @@ class ElabJournal implements NotebookInterface {
     print("Using query: $experimentQuery");
   }
   
-  
+  void resetPageData(){
+    currentPage = 0;
+    experimentCollection!.projects = {};
+    experimentCollection!.studies = {};
+  }
     /* Use experiment studyID to obtain study name 
     Future<dynamic> getGroupName(dynamic studyID) async {
       var studyResponse = await networkService.get(sprintf(AppApiUrl.studies,[studyID]));

@@ -46,6 +46,11 @@ class Drive implements NotebookInterface {
     // TODO: implement setQueryParameters
   }
   
+  @override
+  void resetPageData() {
+    // TODO: implement resetPageData
+  }
+  
   
 
   

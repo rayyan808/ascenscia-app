@@ -15,4 +15,5 @@ abstract class NotebookInterface {
   void reportEvent(String eventName, Map<String, dynamic> params){
     elementaService.createEvent(eventName, params);
   }
+  void resetPageData();
 }

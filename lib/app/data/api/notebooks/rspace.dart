@@ -57,6 +57,11 @@ class RSpace implements NotebookInterface {
     // TODO: implement setQueryParameters
   }
   
+  @override
+  void resetPageData() {
+    // TODO: implement resetPageData
+  }
+  
   
 
   

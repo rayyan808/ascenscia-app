@@ -11,9 +11,13 @@ class FilterExperimentsOverlay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ExperimentCollection experimentCollection = experimentAPI.getCollection();
+    ExperimentCollection experimentCollection = experimentAPI.getCollection();
     var projectList = ['Any']; projectList.addAll(List.from(experimentCollection.projects.values));
     var studyList = ['Any']; studyList.addAll(List.from(experimentCollection.studies.values));
+    var groupList = ['Empty']; groupList.addAll(List.from(experimentCollection.groups.values));
+    if(groupList.length < 1) { print("ERROR"); }
+    print(groupList);
+
     return Scaffold(
       backgroundColor: Colors.black.withOpacity(0.7),
       body: Padding(
@@ -47,7 +51,7 @@ class FilterExperimentsOverlay extends StatelessWidget {
                         .headline1!
                         .copyWith(color: Colors.white, fontSize: 18),
                   ),
-                  DropDownButtonFilter(dropDownitems: List.from(experimentCollection.groups.values), identifier: "group",),
+                  DropDownButtonFilter(dropDownitems: groupList, identifier: "group",),
                   SizedBox(
                     height: 20,
                   ),

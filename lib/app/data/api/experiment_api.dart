@@ -5,6 +5,7 @@ import 'package:elementa/app/data/api/notebooks/labfolder.dart';
 import 'package:elementa/app/data/api/notebooks/notebook_interface.dart';
 import 'package:elementa/app/data/api/notebooks/rspace.dart';
 import 'package:elementa/app/data/models/experiment_collection.dart';
+import 'package:elementa/app/modules/home/controllers/home_controller.dart';
 import 'package:elementa/app/services/elementa_service.dart';
 import 'package:elementa/app/services/network_service.dart';
 import 'package:elementa/app/services/settings_service.dart';
@@ -16,6 +17,7 @@ import './notebooks/elabjournal.dart';
 
 class ExperimentAPI extends GetxService {
   SettingsService settingsService = Get.find<SettingsService>();
+  HomeController homeController = Get.find<HomeController>();
   late LoadingState loadingState;
   int currentPage = 0;
   late NotebookInterface notebookInterface;
@@ -57,9 +59,9 @@ class ExperimentAPI extends GetxService {
     return notebookInterface.experimentCollection!;
   }
   void resetPageData(){
-    notebookInterface.experimentCollection = ExperimentCollection.fromExperimentList([]);
-    notebookInterface.currentPage = 0;
+    notebookInterface.resetPageData();
     notebookInterface.setQueryParameters({'page': 'true'});
+    homeController.getExperiments();
   }
   void setQueryParameters(Map<dynamic, String> params){
     notebookInterface.setQueryParameters(params);
