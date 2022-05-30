@@ -42,7 +42,10 @@ class FilterExperimentsOverlay extends StatelessWidget {
                   ),
                   Text(
                     "Group",
-                    style: TextStyle(color: Colors.white),
+                    style: Theme.of(context)
+                        .textTheme
+                        .headline1!
+                        .copyWith(color: Colors.white, fontSize: 18),
                   ),
                   DropDownButtonFilter(setQueryParameters: setQueryParameters, dropDownitems: List.from(experimentCollection.groups.values), identifier: "group",),
                   SizedBox(
@@ -50,7 +53,10 @@ class FilterExperimentsOverlay extends StatelessWidget {
                   ),
                   Text(
                     "Project",
-                    style: TextStyle(color: Colors.white),
+                    style: Theme.of(context)
+                        .textTheme
+                        .headline1!
+                        .copyWith(color: Colors.white, fontSize: 18),
                   ),
                   DropDownButtonFilter(setQueryParameters: setQueryParameters, dropDownitems: projectList, identifier: "project",),
                   SizedBox(
@@ -58,7 +64,13 @@ class FilterExperimentsOverlay extends StatelessWidget {
                   ),
                   Text(
                     "Study",
-                    style: TextStyle(color: Colors.white),
+                    style: Theme.of(context)
+                        .textTheme
+                        .headline1!
+                        .copyWith(color: Colors.white, fontSize: 18),
+                  ),
+                  SizedBox(
+                    height: 5,
                   ),
                   DropDownButtonFilter(setQueryParameters: setQueryParameters, dropDownitems: studyList, identifier: "study",),
                   SizedBox(
