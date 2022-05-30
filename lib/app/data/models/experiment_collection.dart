@@ -8,6 +8,7 @@ class ExperimentCollection {
   List<ExperimentModel> data = [];
   Map<dynamic, String> groups = {};
   Map<dynamic, String> projects = {};
+  Map<dynamic, String> studies = {};
   String? identifier; //null for non-elab users as of 27 May
   ExperimentCollection(
       {this.recordCount: 0,

@@ -1,12 +1,8 @@
 
 import 'package:elementa/app/app_enum.dart';
-import 'package:elementa/app/data/api/experiment_api.dart';
-import 'package:elementa/app/data/api/notebooks/notebook_interface.dart';
 import 'package:elementa/app/data/models/experiment_collection.dart';
 import 'package:elementa/app/data/models/experiment_model.dart';
-import 'package:elementa/app/modules/experiment/views/components/confirm_eln.dart';
 import 'package:elementa/app/modules/home/controllers/home_controller.dart';
-import 'package:elementa/app/modules/home/views/components/dropdown_button.dart';
 import 'package:elementa/app/modules/home/views/components/experiment_card.dart';
 import 'package:elementa/app/modules/home/views/components/filter_experiments_overlay.dart';
 import 'package:elementa/app/services/settings_service.dart';

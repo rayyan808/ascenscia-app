@@ -1,9 +1,7 @@
 import 'package:elementa/app/data/models/experiment_collection.dart';
-import 'package:elementa/app/modules/home/controllers/home_controller.dart';
 import 'package:elementa/app/modules/home/views/components/dropdown_button.dart';
 import 'package:elementa/app/ui_constants.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 
 class FilterExperimentsOverlay extends StatelessWidget {
@@ -60,7 +58,7 @@ class FilterExperimentsOverlay extends StatelessWidget {
                     "Study",
                     style: TextStyle(color: Colors.white),
                   ),
-                  DropDownButtonFilter(setQueryParameters: setQueryParameters, dropDownitems: List.from(experimentCollection.groups.values), identifier: "group",),
+                  DropDownButtonFilter(setQueryParameters: setQueryParameters, dropDownitems: List.from(experimentCollection.studies.values), identifier: "study",),
                   SizedBox(
                     height: 20,
                   ),

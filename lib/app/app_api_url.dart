@@ -4,7 +4,8 @@ import 'package:elementa/app/app_config.dart';
 class AppApiUrl {
   static final String login = AppConfig.rootUrl + "auth/user";
   static final String experiments = AppConfig.rootUrl + "experiments?\$records=5&\$page=%s";
-  static final String studies = AppConfig.rootUrl + "studies?studyID=%s";
+  static final String study = AppConfig.rootUrl + "studies?studyID=%s";
+  static final String studies = AppConfig.rootUrl + "studies";
   static final String project = AppConfig.rootUrl + "projects?projectID=%s";
   static final String projects = AppConfig.rootUrl + "projects";
   static final String groups = AppConfig.rootUrl + "groups";

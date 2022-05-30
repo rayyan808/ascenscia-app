@@ -17,6 +17,7 @@ class ElabJournal implements NotebookInterface {
     int currentPage = 0;
     Map<dynamic, String> groupRegister = {};
     Map<dynamic, String> projectRegister = {};
+    Map<dynamic, String> studyRegister = {};
     dynamic currentProject; //Stringed Int
     dynamic currentGroup; //Stringed Int
     dynamic currentStudy;
@@ -30,9 +31,17 @@ class ElabJournal implements NotebookInterface {
     /* ElabJournal provides no API status checking mechanism, so we use getGroups to validify */
     Future<bool> authenticate() async {
       var authed = await getGroups();
-      return authed ? await getProjects() : false; 
+      return authed ? await getProjects() && await getStudies() : false; 
     } 
-
+    /* Obtain and store the users available studies */
+    Future<bool> getStudies() async {
+      var studies = (await networkService.get(sprintf(AppApiUrl.studies, []))).data;
+      print(studies);
+      for(var p in studies['data']){
+        studyRegister.addAll({p['studyID']:p['name']});
+      }
+      return studyRegister.entries.length > 0;
+    }
     /* Obtain and store the users available projects */
     Future<bool> getProjects() async {
       var projects =  (await networkService.get(sprintf(AppApiUrl.projects,[]))).data;
@@ -40,7 +49,7 @@ class ElabJournal implements NotebookInterface {
       for(var p in projects['data']){
         projectRegister.addAll({p['projectID']:p['longName']});
       }
-      return projectRegister.entries.length > 0 ? true : false;
+      return projectRegister.entries.length > 0;
     }
 
     /* Obtain and Store the users available groups post-authentication */
@@ -67,7 +76,7 @@ class ElabJournal implements NotebookInterface {
       return activeResponse['groupID'];
     }
     Future<void> setActiveGroup(dynamic groupID) async {
-      var activationResponse = (await networkService.put(sprintf(AppApiUrl.activeGroups, [groupID])));
+      var activationResponse = (await networkService.put(sprintf(AppApiUrl.activeGroups,{'body': groupID})));
       print("Assigned new group ID $groupID with response ${activationResponse.statusCode}");
     }
     /* Called by Home Controller when ElabJorunal API is active */
@@ -84,7 +93,7 @@ class ElabJournal implements NotebookInterface {
             LoadingConfig.msg = "Experiment ${v['name']}";  
             v['projectID'] = projectRegister[v['projectID']];
             var groupID = v['groupID'];
-            v['studyID'] = groupRegister[groupID]; ///getGroupName(v['studyID']);
+            v['studyID'] = studyRegister[v['studyID']]; //Assign the study ID's name from register ///getGroupName(v['studyID']);
             ExperimentModel m = ExperimentModel.fromJson(v);
             m.groupName = groupRegister[m.groupID]!;
             experimentList.add(m);
@@ -100,6 +109,7 @@ class ElabJournal implements NotebookInterface {
       }
       experimentCollection!.groups = groupRegister;
       experimentCollection!.projects = projectRegister;
+      experimentCollection!.studies = studyRegister;
       print("RETURNING..,.");
       return experimentCollection!;
     }
@@ -119,7 +129,7 @@ class ElabJournal implements NotebookInterface {
         setActiveGroup(newGroupID);
       }
       if(params['project'] != null && params['project'] != currentProject) currentProject = projectRegister.entries.firstWhere((element) => element.value == params['project']).key;
-      if(params['study'] != null && params['study'] != currentStudy) currentStudy = params['study'];
+      if(params['study'] != null && params['study'] != currentStudy) currentStudy = studyRegister.entries.firstWhere((element) => element.value == params['study']).key;
       experimentQuery = sprintf(experimentQuery, [currentPage, currentProject, currentStudy]);
     }
       

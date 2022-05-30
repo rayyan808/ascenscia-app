@@ -1,12 +1,10 @@
-import 'package:elementa/app/modules/home/controllers/home_controller.dart';
 import 'package:elementa/app/services/platform_service.dart';
 import 'package:elementa/app/ui_constants.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 
 class AccesibilityOverlay extends StatelessWidget {
-  PlatformService platformService = Get.find();
+  final PlatformService platformService = Get.find();
 
   @override
   Widget build(BuildContext context) {
