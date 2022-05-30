@@ -9,6 +9,8 @@ import 'package:get/get.dart';
 import 'package:sprintf/sprintf.dart';
 class ElabJournal implements NotebookInterface {
     @override
+    ExperimentCollection? experimentCollection;
+    @override
     late NetworkService networkService;
     @override
     late ElementaService elementaService;
@@ -86,14 +88,20 @@ class ElabJournal implements NotebookInterface {
             ExperimentModel m = ExperimentModel.fromJson(v);
             m.groupName = groupRegister[m.groupID]!;
             experimentList.add(m);
-            print("Added Experiment with ${experimentList.last.projectID} and  ${experimentList.last.studyID} inside Group ${m.groupName}");
+           // print("Added Experiment with ${experimentList.last.projectID} and  ${experimentList.last.studyID} inside Group ${m.groupName}");
           }
         //  print('the experiment with name ${v['name']} has the projectname ${projectResponse.data['data'][0]['longName']} and the study name ${studyResponse.data['data'][0]['name']} ');
         }
-      ExperimentCollection x = ExperimentCollection.fromExperimentList(experimentList);
-      x.groups = groupRegister;
-      x.projects = projectRegister;
-      return x;
+      if(experimentCollection == null){ //First Page = 0
+        experimentCollection = ExperimentCollection.fromExperimentList(experimentList);
+      } else {
+        print("Adding Page $currentPage to pre-existing Experiment Collection");
+        experimentCollection!.addPage(ExperimentCollection.fromExperimentList(experimentList).data);
+      }
+      experimentCollection!.groups = groupRegister;
+      experimentCollection!.projects = projectRegister;
+      print("RETURNING..,.");
+      return experimentCollection!;
     }
     
     @override
@@ -122,7 +130,10 @@ class ElabJournal implements NotebookInterface {
     } if(currentStudy != null){
       experimentQuery += sprintf("&studyID=%s",[currentStudy]);
     }
+    print("Using query: $experimentQuery");
   }
+  
+  
     /* Use experiment studyID to obtain study name 
     Future<dynamic> getGroupName(dynamic studyID) async {
       var studyResponse = await networkService.get(sprintf(AppApiUrl.studies,[studyID]));

@@ -3,6 +3,7 @@ import 'package:elementa/app/services/elementa_service.dart';
 import 'package:elementa/app/services/network_service.dart';
 import 'package:get/get.dart';
 abstract class NotebookInterface {
+  ExperimentCollection? experimentCollection;
   late NetworkService networkService;
   ElementaService elementaService = Get.find<ElementaService>();
   late String experimentQuery;

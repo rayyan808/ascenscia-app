@@ -6,6 +6,8 @@ import 'package:elementa/app/data/models/experiment_collection.dart';
 
 class Drive implements NotebookInterface {
   @override
+  ExperimentCollection? experimentCollection;
+  @override
   int currentPage = 0;
   @override
   String experimentQuery = "NA";
@@ -43,6 +45,8 @@ class Drive implements NotebookInterface {
   void setQueryParameters(Map<dynamic, String> params) {
     // TODO: implement setQueryParameters
   }
+  
+  
 
   
   

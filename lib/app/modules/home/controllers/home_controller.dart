@@ -20,6 +20,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_settings_screens/flutter_settings_screens.dart';
 import 'package:get/get.dart';
+import 'package:html/dom.dart';
 
 class HomeController extends GetxController {
   static const bluetoothChannel = const MethodChannel('elementa.api/bluetooth');
@@ -35,9 +36,7 @@ class HomeController extends GetxController {
   PlatformService platformService = Get.find();
   ElementaService elementaService = Get.find();
   ExperimentAPI expiermentApi = Get.put(ExperimentAPI());
-  ExperimentCollection finalExperimentCollection =
-      ExperimentCollection.fromExperimentList([]);
-  late ExperimentCollection filteredCollection;
+  ExperimentCollection finalExperimentCollection = ExperimentCollection.fromExperimentList([]);
   int selectedIndex = 1;
   int languageIndex = 2;
   LoadingState loadingState = LoadingState.waiting;
@@ -280,11 +279,10 @@ class HomeController extends GetxController {
     //Check for valid internet connection
     var str = await platformService.isInternetAvailable() ? "YES" : "NO";
     try {
-      Future<ExperimentCollection> experimentCollection =
-          expiermentApi.getAll(loadingState);
-      filteredCollection = await experimentCollection;
+      Future<ExperimentCollection> experimentCollection = expiermentApi.getAll(loadingState);
+      finalExperimentCollection = await experimentCollection;
       experimentCollection.then((collection) => {
-            finalExperimentCollection = collection,
+            //finalExperimentCollection = collection,
             if ((collection.data.length) > 0)
               {
                 print(
@@ -303,10 +301,13 @@ class HomeController extends GetxController {
       loadingState = LoadingState.error;
       ErrorConfig.errorMessage = e.toString();
     } finally {
+      print("UPDATING..");
       update();
     }
   }
-
+  void incrementCurrentPage(){
+    this.expiermentApi.currentPage++;
+  }
   void filterExperiments() async {
     // If the user types in 3 characters, start filtering
     //if(filter.length > 2){

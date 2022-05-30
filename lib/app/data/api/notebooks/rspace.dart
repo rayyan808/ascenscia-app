@@ -7,6 +7,8 @@ import 'package:sprintf/sprintf.dart';
 
 class RSpace implements NotebookInterface {
   @override
+  ExperimentCollection? experimentCollection;
+  @override
   int currentPage = 0;
   @override
   String experimentQuery = RSpaceApi.experiments;
@@ -27,7 +29,12 @@ class RSpace implements NotebookInterface {
   @override
   Future<ExperimentCollection> getExperiments([String? identifier]) async {
     var response = await networkService.get(sprintf(RSpaceApi.experiments,[]));
-    return ExperimentCollection.fromRSpaceJson(response.data);
+    if(experimentCollection == null){
+      experimentCollection = ExperimentCollection.fromRSpaceJson(response.data);
+    } else {
+      experimentCollection!.addPage(ExperimentCollection.fromRSpaceJson(response.data).data);
+    }
+    return experimentCollection!;
   }
   
   @override
@@ -49,6 +56,8 @@ class RSpace implements NotebookInterface {
   void setQueryParameters(Map<dynamic, String> params) {
     // TODO: implement setQueryParameters
   }
+  
+  
 
   
 }

@@ -20,7 +20,9 @@ class ExperimentCollection {
   ExperimentCollection.fromExperimentList(List<ExperimentModel> experiments){
     experiments.forEach((e) => data.add(e));
   }
-
+  void addPage(List<ExperimentModel> pageData){
+    data.addAll(pageData);
+  }
   List<ExperimentModel> toExperimentList()  {
     return data;
   }

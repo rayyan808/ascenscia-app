@@ -7,6 +7,8 @@ import 'package:sprintf/sprintf.dart';
 
 class LabFolder implements NotebookInterface {
   @override
+  ExperimentCollection? experimentCollection;
+  @override
   int currentPage = 0;
   @override
   late String experimentQuery;
@@ -48,6 +50,8 @@ class LabFolder implements NotebookInterface {
   void setQueryParameters(Map<dynamic, String> params) {
     // TODO: implement setQueryParameters
   }
+  
+  
   
   
   

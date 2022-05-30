@@ -22,20 +22,19 @@ class ExperimentTab extends StatelessWidget {
   final Function(ExperimentModel) onTap;
   final Function() getExperiments;
   final Function(Map<dynamic, String>) setQueryParameters;
+  final Function() incrementCurrentPage;
   final LoadingState state;
-  const ExperimentTab({required this.setQueryParameters, required this.experimentCollection, required this.onTap, required this.state, required this.getExperiments});
+  const ExperimentTab({required this.setQueryParameters, required this.incrementCurrentPage, required this.experimentCollection, required this.onTap, required this.state, required this.getExperiments});
   
   @override
   Widget build(BuildContext context) {
-    var page = 0;
     final ScrollController _scrollController = ScrollController();
     HomeController controller = Get.find<HomeController>();
     SettingsService settingsService = Get.find<SettingsService>();
     _scrollController.addListener(() {
       if(_scrollController.position.pixels >= _scrollController.position.maxScrollExtent){
         print('Reached end of the list. LOADING MORE EXPERIMENTS');
-        page++;
-        setQueryParameters({'page': "$page"});
+        incrementCurrentPage();
         getExperiments();
       }
     });
