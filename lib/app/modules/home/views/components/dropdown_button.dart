@@ -27,9 +27,10 @@ class _DropDownButtonFilterState extends State<DropDownButtonFilter> {
     return Container(
         padding: EdgeInsets.all(2),
         child: DropdownButton<String>(
+          dropdownColor: UiConstants.secondaryColor,
           value: dropdownValue,
       //icon: Icon(Icons.menu_book),
-      style: TextStyle(color: UiConstants.secondaryColor),
+      style: TextStyle(color: Colors.white),
       // underline: Container(
       //   height: 2,
       //   color: Colors.deepPurpleAccent,
@@ -44,6 +45,7 @@ class _DropDownButtonFilterState extends State<DropDownButtonFilter> {
           }
         });
       },
+          isExpanded: true,
       items: widget.dropDownitems
           .map<DropdownMenuItem<String>>((String value) {
         return DropdownMenuItem<String>(
