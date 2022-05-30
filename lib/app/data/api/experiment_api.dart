@@ -17,7 +17,7 @@ import './notebooks/elabjournal.dart';
 
 class ExperimentAPI extends GetxService {
   SettingsService settingsService = Get.find<SettingsService>();
-  HomeController homeController = Get.find<HomeController>();
+  late HomeController homeController;
   late LoadingState loadingState;
   int currentPage = 0;
   late NotebookInterface notebookInterface;
@@ -25,6 +25,7 @@ class ExperimentAPI extends GetxService {
   
   /* Performs setup of independant API modules and returns an authentication check for verification*/
   Future<bool> loadAPI(String api){
+    homeController = Get.find<HomeController>();
     switch (api) {
       case "ElabJournal":
         notebookInterface = ElabJournal();
