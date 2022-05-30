@@ -137,8 +137,7 @@ class HomeController extends GetxController {
       settingsService.setCredentials("empty", "empty", "empty");
       Get.offAndToNamed(Routes.ELN);
       Get.delete<HomeController>();
-    } else {
-      //continue setup..
+    } else { //continue setup..
       setupEnvironment();
     }
   }
