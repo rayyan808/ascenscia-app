@@ -32,7 +32,7 @@ class ExperimentTab extends StatelessWidget {
       if(_scrollController.position.pixels >= _scrollController.position.maxScrollExtent){
         print('Reached end of the list. LOADING MORE EXPERIMENTS');
         incrementCurrentPage();
-        getExperiments();
+        if(settingsService.getAPI() == "ElabJournal") { getExperiments(); }
       }
     });
     
