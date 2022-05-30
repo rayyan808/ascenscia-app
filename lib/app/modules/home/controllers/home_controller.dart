@@ -307,12 +307,13 @@ class HomeController extends GetxController {
   }
   void resetPageData(){
     this.finalExperimentCollection = ExperimentCollection.fromExperimentList([]);
-    this.expiermentApi.resetPageData();
-    this.getExperiments();
+    expiermentApi.resetPageData();
+    getExperiments();
     update();
   }
   void incrementCurrentPage(){
-    this.expiermentApi.currentPage++;
+    print("Incrementing Page...");
+    expiermentApi.incrementCurrentPage();
   }
   void filterExperiments() async {
     // If the user types in 3 characters, start filtering

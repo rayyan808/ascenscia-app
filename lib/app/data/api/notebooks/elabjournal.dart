@@ -112,7 +112,7 @@ class ElabJournal implements NotebookInterface {
       
     @override
     void setQueryParameters(Map<dynamic, String> params) {
-      if(params['page'] != null) { currentPage = int.parse(params['page']!); print("New Page $currentPage"); }
+   //   if(params['page'] != null) { currentPage = int.parse(params['page']!); print("New Page $currentPage"); }
       if(params['group'] != null && params['group'] != currentGroup) {
         currentGroup = params['group'];
         dynamic newGroupID = groupRegister.entries.firstWhere((element) => element.value == currentGroup);
