@@ -6,6 +6,7 @@ import 'package:elementa/app/data/models/experiment_model.dart';
 import 'package:elementa/app/services/elementa_service.dart';
 import 'package:elementa/app/services/network_service.dart';
 import 'package:get/get.dart';
+import 'package:googleapis/identitytoolkit/v3.dart';
 import 'package:sprintf/sprintf.dart';
 class ElabJournal implements NotebookInterface {
     @override
@@ -80,7 +81,11 @@ class ElabJournal implements NotebookInterface {
       print("ASSIGNING NEW ACTIVE GROUP AS ${group.key}");
       var activationResponse = (await networkService.put(sprintf(AppApiUrl.activeGroups,[]),body: group.key
       ));
-      print("Assigned new group ID $groupID with response ${activationResponse.statusCode}");
+      if(activationResponse.statusCode == 204){
+        print("Assigned new group ID $groupID with response ${activationResponse.statusCode}");
+        getProjects();
+        getStudies();
+      }
     }
     /* Called by Home Controller when ElabJorunal API is active */
     Future<ExperimentCollection> getExperiments() async {
