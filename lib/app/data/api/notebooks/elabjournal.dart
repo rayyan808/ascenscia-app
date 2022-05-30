@@ -118,7 +118,7 @@ class ElabJournal implements NotebookInterface {
         dynamic newGroupID = groupRegister.entries.firstWhere((element) => element.value == currentGroup);
         setActiveGroup(newGroupID);
       }
-      if(params['project'] != null && params['project'] != currentProject) currentProject = params['project'];
+      if(params['project'] != null && params['project'] != currentProject) currentProject = projectRegister.entries.firstWhere((element) => element.value == params['project']).key;
       if(params['study'] != null && params['study'] != currentStudy) currentStudy = params['study'];
       experimentQuery = sprintf(experimentQuery, [currentPage, currentProject, currentStudy]);
     }

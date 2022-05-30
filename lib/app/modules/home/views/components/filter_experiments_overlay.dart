@@ -8,8 +8,9 @@ import 'package:get/get.dart';
 
 class FilterExperimentsOverlay extends StatelessWidget {
   final Function(Map<dynamic, String>) setQueryParameters;
+  final Function() resetPageData;
   final ExperimentCollection experimentCollection;
-  const FilterExperimentsOverlay({required this.setQueryParameters, required this.experimentCollection});
+  const FilterExperimentsOverlay({required this.setQueryParameters, required this.resetPageData, required this.experimentCollection});
 
   @override
   Widget build(BuildContext context) {
@@ -90,6 +91,7 @@ class FilterExperimentsOverlay extends StatelessWidget {
                               primary: UiConstants.primaryColor,
                             ),
                             onPressed: () {
+                              resetPageData();
                               Get.back();
                             },
                             child: Text(

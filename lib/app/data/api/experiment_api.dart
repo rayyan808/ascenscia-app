@@ -51,6 +51,10 @@ class ExperimentAPI extends GetxService {
        throw e;
      }
   }
+  void resetPageData(){
+    notebookInterface.experimentCollection = ExperimentCollection.fromExperimentList([]);
+    notebookInterface.currentPage = 0;
+  }
   void setQueryParameters(Map<dynamic, String> params){
     notebookInterface.setQueryParameters(params);
   }

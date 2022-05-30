@@ -305,6 +305,12 @@ class HomeController extends GetxController {
       update();
     }
   }
+  void resetPageData(){
+    this.finalExperimentCollection = ExperimentCollection.fromExperimentList([]);
+    this.expiermentApi.resetPageData();
+    this.getExperiments();
+    update();
+  }
   void incrementCurrentPage(){
     this.expiermentApi.currentPage++;
   }

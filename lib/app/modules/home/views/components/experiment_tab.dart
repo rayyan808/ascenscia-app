@@ -23,8 +23,9 @@ class ExperimentTab extends StatelessWidget {
   final Function() getExperiments;
   final Function(Map<dynamic, String>) setQueryParameters;
   final Function() incrementCurrentPage;
+  final Function() resetPageData;
   final LoadingState state;
-  const ExperimentTab({required this.setQueryParameters, required this.incrementCurrentPage, required this.experimentCollection, required this.onTap, required this.state, required this.getExperiments});
+  const ExperimentTab({required this.setQueryParameters, required this.resetPageData, required this.incrementCurrentPage, required this.experimentCollection, required this.onTap, required this.state, required this.getExperiments});
   
   @override
   Widget build(BuildContext context) {
@@ -101,7 +102,7 @@ class ExperimentTab extends StatelessWidget {
                 ),
                 child: IconButton(
                     onPressed: () {
-                      settingsService.currentSettings.currentAPI == "ElabJournal" ? Get.dialog(FilterExperimentsOverlay(experimentCollection: this.experimentCollection, setQueryParameters: this.setQueryParameters,))
+                      settingsService.currentSettings.currentAPI == "ElabJournal" ? Get.dialog(FilterExperimentsOverlay(resetPageData: this.resetPageData, experimentCollection: this.experimentCollection, setQueryParameters: this.setQueryParameters,))
                           : print('nothing happenend');},
                     icon: Icon(Icons.filter_list,
                       color: UiConstants.secondaryColor,)),
