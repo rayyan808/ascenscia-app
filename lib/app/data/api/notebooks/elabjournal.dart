@@ -34,8 +34,12 @@ class ElabJournal implements NotebookInterface {
     } 
     /* Obtain and store the users available studies */
     Future<bool> getStudies() async {
-      var studies = (await networkService.get(sprintf(AppApiUrl.studies, []))).data;
+      var query = AppApiUrl.studies;
+      if(currentProject != null) query += sprintf("?projectID=%s",[currentProject]);
+      var studies = (await networkService.get(query)).data;
+      print("Refreshing studies using projectID $currentProject");
       print(studies);
+      studyRegister.clear();
       for(var p in studies['data']){
         studyRegister.addAll({p['studyID']:p['name']});
       }
@@ -45,7 +49,10 @@ class ElabJournal implements NotebookInterface {
     }
     /* Obtain and store the users available projects */
     Future<bool> getProjects() async {
+      //var query = AppApiUrl.projects;
+      //if(currentStudy != null) query += sprintf("&projectID=%s",[currentStudy]);
       var projects =  (await networkService.get(sprintf(AppApiUrl.projects,[]))).data;
+      projectRegister = {};
       for(var p in projects['data']){
         projectRegister.addAll({p['projectID']:p['longName']});
       }
@@ -138,8 +145,8 @@ class ElabJournal implements NotebookInterface {
         dynamic newGroupID = groupRegister.entries.firstWhere((element) => element.value == currentGroup);
         setActiveGroup(newGroupID);
       }
-      if(params['project'] == 'Any') { currentProject = null; }
-      else if(params['project'] != null && params['project'] != currentProject) currentProject = projectRegister.entries.firstWhere((element) => element.value == params['project'], orElse: null).key;
+      if(params['project'] == 'Any') { currentProject = null; getStudies(); }
+      else if(params['project'] != null && params['project'] != currentProject) currentProject = projectRegister.entries.firstWhere((element) => element.value == params['project'], orElse: null).key; getStudies();
       if(params['study'] == 'Any') { currentStudy = null;}
       if(params['study'] != null && params['study'] != currentStudy) currentStudy = studyRegister.entries.firstWhere((element) => element.value == params['study'], orElse: null).key;
     //  experimentQuery = sprintf(experimentQuery, [currentPage, currentProject, currentStudy]);
