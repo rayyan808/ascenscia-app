@@ -9,7 +9,7 @@ abstract class NotebookInterface {
   late String experimentQuery;
   int currentPage = 0;
   void initialize(NetworkService x, ElementaService y, [dynamic args]);
-  void setQueryParameters(Map<dynamic, String> params);
+  Future<void> setQueryParameters(Map<dynamic, String> params);
   Future<ExperimentCollection> getExperiments();
   Future<bool> authenticate();
   void reportEvent(String eventName, Map<String, dynamic> params){

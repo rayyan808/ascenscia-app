@@ -42,8 +42,8 @@ class Drive implements NotebookInterface {
   
   
   @override
-  void setQueryParameters(Map<dynamic, String> params) {
-    // TODO: implement setQueryParameters
+  Future<void> setQueryParameters(Map<dynamic, String> params) {
+    throw("UNIMPLEMENTED");
   }
   
   @override
