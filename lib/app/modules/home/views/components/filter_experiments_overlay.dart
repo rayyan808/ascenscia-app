@@ -2,17 +2,25 @@ import 'package:elementa/app/data/api/experiment_api.dart';
 import 'package:elementa/app/data/models/experiment_collection.dart';
 import 'package:elementa/app/modules/home/controllers/home_controller.dart';
 import 'package:elementa/app/modules/home/views/components/dropdown_button.dart';
+import 'package:elementa/app/modules/home/views/components/dropdown_button_projects.dart';
+import 'package:elementa/app/modules/home/views/components/dropdown_button_studies.dart';
 import 'package:elementa/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-class FilterExperimentsOverlay extends StatelessWidget {
+class FilterExperimentsOverlay extends StatefulWidget {
   final ExperimentAPI experimentAPI;
   const FilterExperimentsOverlay({required this.experimentAPI});
 
   @override
+  State<FilterExperimentsOverlay> createState() => _FilterExperimentsOverlayState();
+}
+class _FilterExperimentsOverlayState extends State<FilterExperimentsOverlay> {
+  HomeController controller = Get.find<HomeController>();
+
+  @override
   Widget build(BuildContext context) {
-    ExperimentCollection experimentCollection = experimentAPI.getCollection();
+    ExperimentCollection experimentCollection = widget.experimentAPI.getCollection();
     HomeController homeController = Get.find<HomeController>();
     var projectList = ['Any']; projectList.addAll(List.from(experimentCollection.projects.values));
     var studyList = ['Any']; studyList.addAll(List.from(experimentCollection.studies.values));
@@ -64,21 +72,7 @@ class FilterExperimentsOverlay extends StatelessWidget {
                         .headline1!
                         .copyWith(color: Colors.white, fontSize: 18),
                   ),
-                  DropDownButtonFilter(dropDownitems: projectList, identifier: "project",),
-                  SizedBox(
-                    height: 20,
-                  ),
-                  Text(
-                    "Study",
-                    style: Theme.of(context)
-                        .textTheme
-                        .headline1!
-                        .copyWith(color: Colors.white, fontSize: 18),
-                  ),
-                  SizedBox(
-                    height: 5,
-                  ),
-                  DropDownButtonFilter(dropDownitems: studyList, identifier: "study",),
+                  DropdownButtonFilterProjects(dropDownitems: projectList, dropdownItemsStudies: studyList, identifier: "project",),
                   SizedBox(
                     height: 20,
                   ),

@@ -40,6 +40,8 @@ class HomeController extends GetxController {
   int languageIndex = 2;
   LoadingState loadingState = LoadingState.waiting;
   bool bluetoothToggleStatus = false;
+
+  bool lockStudy = true;
   //Future<bool?> bluetoothToggleStatus() => bluetoothService.attemptSwitch();
   AuthModel currrentUser() => settingsService.currentUser;
   String filter = "";
@@ -320,6 +322,7 @@ class HomeController extends GetxController {
   void resetPageData(){
     experimentApi.resetPageData();
     getExperiments();
+    update();
   }
   void incrementCurrentPage(){
     print("Incrementing Page...");

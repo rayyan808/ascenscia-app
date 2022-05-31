@@ -110,7 +110,7 @@ class ExperimentTab extends StatelessWidget {
           Expanded(
               child: AppStateHandler(
                   state: state,
-                  onRetry: () {  },
+                  onRetry: () { controller.resetPageData();  },
                   child: RefreshIndicator(
                     onRefresh: _pullRefresh,
                     child: ListView.builder(
