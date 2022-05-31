@@ -43,6 +43,7 @@ class _DropDownButtonFilterState extends State<DropDownButtonFilter> {
           if(newValue != null) { 
             dropdownValue = newValue;
             experimentAPI.setQueryParameters({widget.identifier: newValue});
+            this.reassemble();
           } else {
             print("NULL DROP DOWN VALUE.");
           }
