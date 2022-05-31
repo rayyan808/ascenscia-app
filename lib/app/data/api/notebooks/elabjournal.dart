@@ -159,6 +159,7 @@ class ElabJournal implements NotebookInterface {
     currentPage = 0;
     experimentCollection!.projects = {};
     experimentCollection!.studies = {};
+    experimentCollection!.data = [];
   }
     /* Use experiment studyID to obtain study name 
     Future<dynamic> getGroupName(dynamic studyID) async {

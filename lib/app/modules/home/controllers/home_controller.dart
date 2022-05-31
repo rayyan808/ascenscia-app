@@ -319,9 +319,7 @@ class HomeController extends GetxController {
   }
   void resetPageData(){
     experimentApi.resetPageData();
-    this.finalExperimentCollection = experimentApi.getCollection();
     getExperiments();
-    update();
   }
   void incrementCurrentPage(){
     print("Incrementing Page...");

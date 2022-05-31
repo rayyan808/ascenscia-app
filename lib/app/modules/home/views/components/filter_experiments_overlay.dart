@@ -1,5 +1,6 @@
 import 'package:elementa/app/data/api/experiment_api.dart';
 import 'package:elementa/app/data/models/experiment_collection.dart';
+import 'package:elementa/app/modules/home/controllers/home_controller.dart';
 import 'package:elementa/app/modules/home/views/components/dropdown_button.dart';
 import 'package:elementa/app/ui_constants.dart';
 import 'package:flutter/material.dart';
@@ -12,6 +13,7 @@ class FilterExperimentsOverlay extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     ExperimentCollection experimentCollection = experimentAPI.getCollection();
+    HomeController homeController = Get.find<HomeController>();
     var projectList = ['Any']; projectList.addAll(List.from(experimentCollection.projects.values));
     var studyList = ['Any']; studyList.addAll(List.from(experimentCollection.studies.values));
     List<String> groupList = []; groupList.addAll(List.from(experimentCollection.groups.values));
@@ -107,7 +109,7 @@ class FilterExperimentsOverlay extends StatelessWidget {
                               primary: UiConstants.primaryColor,
                             ),
                             onPressed: () {
-                              experimentAPI.resetPageData();
+                              homeController.resetPageData();
                               Get.back();
                             },
                             child: Text(

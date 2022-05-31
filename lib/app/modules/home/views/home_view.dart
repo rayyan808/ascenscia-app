@@ -123,11 +123,13 @@ class _HomeViewWithState extends State<HomeView> {
     //@TODO: Add lottie waiting symbol
     if (homeController.selectedIndex == 1) {
       print("[HOME VIEW] displaying Experiments Tab");
-      return ExperimentTab(
+      return AppStateHandler(
+        child:  ExperimentTab(
             getExperiments: homeController.getExperiments,
             onTap: homeController.onExperimentTap,
             state: homeController.loadingState,
-          );
+          ), state: homeController.loadingState, onRetry: homeController.resetPageData);
+
     } else if (homeController.selectedIndex == 0) {
       print("[HOME VIEW] displaying Settings Tab");
       return SettingsTab();
