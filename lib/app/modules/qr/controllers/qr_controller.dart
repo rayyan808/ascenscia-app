@@ -14,7 +14,7 @@ class QRLoginController extends GetxController {
   var authApi = Get.find<AuthApi>();
   SettingsService settingsService = Get.find();
   NetworkService networkService = Get.find();
-  ExperimentAPI experimentAPI = Get.find();
+  ExperimentAPI experimentAPI = Get.find<ExperimentAPI>();
   String username = "dev@elementalabs.com";
   String password = ":7LSHoA4";
   int userID = 0;
@@ -56,18 +56,20 @@ class QRLoginController extends GetxController {
       rootURL = "https://" + rootURL + "/api/v1/"; //Clean-up
       if (securityCheck(accessToken)) {
         settingsService.setCredentials("ElabJournal", accessToken, rootURL);
-        experimentAPI.loadAPI("ElabJournal");
-        var authenticated= await experimentAPI.notebookInterface.authenticate();
+        print("CALLING LOAD API..");
+        var authenticated = await experimentAPI.loadAPI("ElabJournal");
+        print("GOT AUITHENTICATED: $authenticated");
         if(authenticated){
           print("User credentials verified, storing session..");
           Get.snackbar("Success", "Credentials verified",
             backgroundColor: UiConstants.primaryColor, colorText: Colors.white);
           return true;
-        }
+        } else {
+          Get.snackbar("Error", "Credentials not verified.",
+            backgroundColor: UiConstants.redAccent, colorText: Colors.white);
+        } 
       }
         print("User credentials were not verified. Re-directing user back to QR Scan.");
-        Get.snackbar("Error", "Credentials not verified.",
-            backgroundColor: UiConstants.redAccent, colorText: Colors.white);
         Get.offAndToNamed(Routes.ELEMENTALOGIN);
         return false;
     } catch (ex) {

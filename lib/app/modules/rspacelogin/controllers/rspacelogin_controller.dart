@@ -25,8 +25,8 @@ class RSpaceLoginController extends GetxController {
     SettingsModel currentSettings = settingsService.loadSettings();
     settingsService.setCredentials("RSpace", token,"https://community.researchspace.com/api/v1/");
     try { 
-      experimentAPI.loadAPI("RSpace");
-      if(!await experimentAPI.notebookInterface.authenticate()) throw "UNAUTHORIZED";
+      var auth = await experimentAPI.loadAPI("RSpace");
+      if(!auth) throw "UNAUTHORIZED";
       var response = await networkService.get(sprintf(RSpaceApi.status,[]));
       print(response);
     } catch (e) {
