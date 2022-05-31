@@ -5,7 +5,6 @@ import 'package:elementa/app/data/api/notebooks/labfolder.dart';
 import 'package:elementa/app/data/api/notebooks/notebook_interface.dart';
 import 'package:elementa/app/data/api/notebooks/rspace.dart';
 import 'package:elementa/app/data/models/experiment_collection.dart';
-import 'package:elementa/app/modules/home/controllers/home_controller.dart';
 import 'package:elementa/app/services/elementa_service.dart';
 import 'package:elementa/app/services/network_service.dart';
 import 'package:elementa/app/services/settings_service.dart';
@@ -57,13 +56,13 @@ class ExperimentAPI extends GetxService {
   ExperimentCollection getCollection(){
     return notebookInterface.experimentCollection!;
   }
-  void resetPageData(){
+  void resetPageData() async {
     notebookInterface.resetPageData();
-    notebookInterface.setQueryParameters({'page': 'true'});
+    await notebookInterface.setQueryParameters({'page': 'true'});
    // homeController.getExperiments();
   }
-  void setQueryParameters(Map<dynamic, String> params){
-    notebookInterface.setQueryParameters(params);
+  Future<void> setQueryParameters(Map<dynamic, String> params) async {
+    await notebookInterface.setQueryParameters(params);
   }
   /* Serves as an abstract page toggler for API requests*/
   void incrementCurrentPage(){
