@@ -7,9 +7,8 @@ import 'package:get/get.dart';
 
 class DropdownButtonFilterProjects extends StatefulWidget {
   final List<String> dropDownitems;
-  List<String> dropdownItemsStudies;
   final String identifier;
-  DropdownButtonFilterProjects({Key? key, required this.dropDownitems, required this.dropdownItemsStudies,  required this.identifier}) : super(key: key);
+  DropdownButtonFilterProjects({Key? key, required this.dropDownitems,  required this.identifier}) : super(key: key);
 
   @override
   State<DropdownButtonFilterProjects> createState() => _DropdownButtonFilterProjectsState();
@@ -19,6 +18,7 @@ class DropdownButtonFilterProjects extends StatefulWidget {
 class _DropdownButtonFilterProjectsState extends State<DropdownButtonFilterProjects> {
   HomeController controller = Get.find<HomeController>();
   String dropdownValue = "";
+  List<String>? dropdownItemsStudies;
   bool showStudy = false;
   @override
   void initState() {
@@ -30,7 +30,6 @@ class _DropdownButtonFilterProjectsState extends State<DropdownButtonFilterProje
 
   @override
   Widget build(BuildContext context) {
-
     ExperimentAPI experimentAPI = Get.find<ExperimentAPI>();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -46,22 +45,22 @@ class _DropdownButtonFilterProjectsState extends State<DropdownButtonFilterProje
       //   height: 2,
       //   color: Colors.deepPurpleAccent,
       // ),
-      onChanged: (String? newValue) {
-        setState(() {
-          if(newValue != null) {
+      onChanged: (String? newValue) async {
+        if(newValue != null){
+        await experimentAPI.setQueryParameters({widget.identifier: newValue});
             dropdownValue = newValue;
-            experimentAPI.setQueryParameters({widget.identifier: newValue});
-            if(newValue.toString() != 'Any'){
-              print('Unblocking study dropdownfilter');
-              showStudy = true;
-            } else{
-              showStudy = false;
+            var newDrops = experimentAPI.getCollection().studies.values.toList();
+            if(newDrops.length > 0){
+              Future.delayed(Duration.zero, () => setState((){dropdownItemsStudies = newDrops;})).then((value) => 
+              print("Injecting studies \n $dropdownItemsStudies"));
+            } else {
+              Future.delayed(Duration.zero, () => setState((){dropdownItemsStudies = null;})).then((value) => 
+              print("NO STUDIES FOUND ASSINGING TO NULL"));
             }
-
           } else {
-            print("NULL DROP DOWN VALUE.");
+            throw("NULL DROP DOWN VALUE.");
           }
-        });
+        
       },
           isExpanded: true,
       items: widget.dropDownitems
@@ -79,14 +78,14 @@ class _DropdownButtonFilterProjectsState extends State<DropdownButtonFilterProje
           height: 20,
         ),
         Text(
-          "${!showStudy ? "Choose project first" : "Study"}",
+          "${dropdownItemsStudies == null ? "Choose project first" : "Study"}",
           style: Theme.of(context)
               .textTheme
               .headline1!
               .copyWith(color: Colors.white, fontSize: 18),
         ),
-        !showStudy ? Container() :
-        DropdownButtonFilterStudies(dropDownitems: experimentAPI.getCollection().studies.values.toList(), identifier: "study",),
+        dropdownItemsStudies == null ? Container() :
+        DropdownButtonFilterStudies(dropDownitems: dropdownItemsStudies!, identifier: "study",),
     ]);
   }
 }

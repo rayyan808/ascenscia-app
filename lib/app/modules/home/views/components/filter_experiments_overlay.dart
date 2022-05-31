@@ -72,7 +72,7 @@ class _FilterExperimentsOverlayState extends State<FilterExperimentsOverlay> {
                         .headline1!
                         .copyWith(color: Colors.white, fontSize: 18),
                   ),
-                  DropdownButtonFilterProjects(dropDownitems: projectList, dropdownItemsStudies: studyList, identifier: "project",),
+                  DropdownButtonFilterProjects(dropDownitems: projectList, identifier: "project",),
                   SizedBox(
                     height: 20,
                   ),
