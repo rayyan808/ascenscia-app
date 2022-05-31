@@ -17,15 +17,13 @@ import './notebooks/elabjournal.dart';
 
 class ExperimentAPI extends GetxService {
   SettingsService settingsService = Get.find<SettingsService>();
-  late HomeController homeController;
   late LoadingState loadingState;
   int currentPage = 0;
   late NotebookInterface notebookInterface;
   late ElabJournal elabJournal;
   
   /* Performs setup of independant API modules and returns an authentication check for verification*/
-  Future<bool> loadAPI(String api){
-    homeController = Get.find<HomeController>();
+  Future<bool> loadAPI(String api) async {
     switch (api) {
       case "ElabJournal":
         notebookInterface = ElabJournal();
@@ -62,7 +60,7 @@ class ExperimentAPI extends GetxService {
   void resetPageData(){
     notebookInterface.resetPageData();
     notebookInterface.setQueryParameters({'page': 'true'});
-    homeController.getExperiments();
+   // homeController.getExperiments();
   }
   void setQueryParameters(Map<dynamic, String> params){
     notebookInterface.setQueryParameters(params);

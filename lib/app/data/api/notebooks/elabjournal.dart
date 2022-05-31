@@ -5,8 +5,6 @@ import 'package:elementa/app/data/models/experiment_collection.dart';
 import 'package:elementa/app/data/models/experiment_model.dart';
 import 'package:elementa/app/services/elementa_service.dart';
 import 'package:elementa/app/services/network_service.dart';
-import 'package:get/get.dart';
-import 'package:googleapis/identitytoolkit/v3.dart';
 import 'package:sprintf/sprintf.dart';
 class ElabJournal implements NotebookInterface {
     @override
@@ -94,7 +92,6 @@ class ElabJournal implements NotebookInterface {
     /* Called by Home Controller when ElabJorunal API is active */
     Future<ExperimentCollection> getExperiments() async {
       print("Getting Experiments from ELABJOURNAL");
-      var networkService = Get.put(NetworkService());
       Map<String, dynamic> collectionResponse; 
       List<ExperimentModel> experimentList = [];
       buildQuery();
