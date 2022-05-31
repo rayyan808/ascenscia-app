@@ -40,6 +40,7 @@ class ElabJournal implements NotebookInterface {
         studyRegister.addAll({p['studyID']:p['name']});
       }
       experimentCollection!.studies = studyRegister;
+      print(experimentCollection!.studies);
       return studyRegister.entries.length > 0;
     }
     /* Obtain and store the users available projects */
@@ -141,7 +142,7 @@ class ElabJournal implements NotebookInterface {
       else if(params['project'] != null && params['project'] != currentProject) currentProject = projectRegister.entries.firstWhere((element) => element.value == params['project'], orElse: null).key;
       if(params['study'] == 'Any') { currentStudy = null;}
       if(params['study'] != null && params['study'] != currentStudy) currentStudy = studyRegister.entries.firstWhere((element) => element.value == params['study'], orElse: null).key;
-      experimentQuery = sprintf(experimentQuery, [currentPage, currentProject, currentStudy]);
+    //  experimentQuery = sprintf(experimentQuery, [currentPage, currentProject, currentStudy]);
     }
       
   void buildQuery(){
