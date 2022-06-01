@@ -49,7 +49,7 @@ class _DropdownButtonFilterProjectsState extends State<DropdownButtonFilterProje
         if(newValue != null){
         await experimentAPI.setQueryParameters({widget.identifier: newValue});
             dropdownValue = newValue;
-            var newDrops = experimentAPI.getCollection().studies.values.toList();
+            var newDrops = ['Any']; newDrops.addAll(experimentAPI.getCollection().studies.values.toList());
             if(newDrops.length > 0){
               Future.delayed(Duration.zero, () => setState((){dropdownItemsStudies = newDrops;})).then((value) => 
               print("Injecting studies \n $dropdownItemsStudies"));
@@ -85,7 +85,7 @@ class _DropdownButtonFilterProjectsState extends State<DropdownButtonFilterProje
               .copyWith(color: Colors.white, fontSize: 18),
         ),
         dropdownItemsStudies == null ? Container() :
-        DropdownButtonFilterStudies(dropDownitems: dropdownItemsStudies!, identifier: "study",),
+        DropdownButtonFilterStudies(dropDownitems: dropdownItemsStudies!, identifier: "study"),
     ]);
   }
 }
