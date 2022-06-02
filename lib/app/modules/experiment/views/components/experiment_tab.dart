@@ -1,6 +1,8 @@
-import 'package:animated_bottom_navigation_bar/animated_bottom_navigation_bar.dart';
+import 'dart:math';
+
 import 'package:elementa/app/app_enum.dart';
 import 'package:elementa/app/data/models/protocol_model.dart';
+import 'package:elementa/app/modules/experiment/controllers/experiment_controller.dart';
 import 'package:elementa/app/modules/experiment/views/components/mic_button.dart';
 import 'package:elementa/app/modules/experiment/views/components/protocol_card.dart';
 import 'package:elementa/app/ui_constants.dart';
@@ -8,8 +10,9 @@ import 'package:elementa/app/utilities/hex_color.dart';
 import 'package:elementa/app/widgets/advanced_transition.dart';
 import 'package:elementa/app/widgets/app_state_handler.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
-class ExperimentTab extends StatelessWidget {
+class ExperimentTab extends StatefulWidget {
   final List<ProtocolModel> protocols;
   final int selectedProtocol;
   final LoadingState loadingstate;
@@ -21,63 +24,193 @@ class ExperimentTab extends StatelessWidget {
       required this.loadingstate,
       required this.getProtocols,
       required this.overrideWakeword});
+
+  @override
+  State<StatefulWidget> createState() {
+    return _ExperimentTabWithState();
+  }
+}
+class _ExperimentTabWithState extends State<ExperimentTab>
+   with SingleTickerProviderStateMixin{
+  late AnimationController controller;
+  late Animation<double> animation;
+  double dragposition = 0;
+  bool isMultiView = true;
+  int millis = 500;
+
+  @override
+  void initState(){
+    super.initState();
+
+    controller =
+        AnimationController(duration: const Duration(milliseconds: 500),
+            vsync: this);
+    
+    controller.addListener(() {
+      setState(() {
+        dragposition = animation.value;
+        setSide();
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    controller.dispose();
+    super.dispose();
+  }
+
+
   @override
   Widget build(BuildContext context) {
+    ExperimentController experimentController = Get.find<ExperimentController>();
+    final angle = dragposition / 180 * pi;
+    final transform = Matrix4.identity()
+    ..setEntry(3, 2, 0.001)
+    ..rotateY(angle);
 
-    return Column(
-      children: [
-        Expanded(
-          child: Container(
-            padding: EdgeInsets.all(20),
-            child: Column(
+
+    return GestureDetector(
+        onHorizontalDragUpdate: (details) => setState(() {
+          dragposition -= details.delta.dx;
+          dragposition %= 360;
+          
+          setSide();
+        },),
+        onHorizontalDragEnd: (details) {
+          double end = isMultiView ? (dragposition > 180 ? 360 : 0 ) : 180;
+          animation = Tween<double>(
+            begin: dragposition,
+            end: end,
+          ).animate(controller);
+
+          controller.forward(from: 0);
+        },
+      child:
+          Transform(
+            transform: transform,
+            alignment: Alignment.center,
+            child: isMultiView ? Column(
               children: [
                 Expanded(
-                    child: AppStateHandler(
-                  state: loadingstate,
-                  onRetry: getProtocols,
                   child: Container(
                     padding: EdgeInsets.all(20),
-                    decoration: BoxDecoration(
-                        boxShadow: [
-                          BoxShadow(
-                              color: Colors.grey.withOpacity(0.6),
-                              spreadRadius: 1,
-                              blurRadius: 5)
-                        ],
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(10)),
-                    child: ListView.builder(
-                        itemCount: protocols.length,
-                        itemBuilder: (context, index) {
-                          return AdvancedTransition(
-                              child: ProtocolCard(
-                                  isActive: index == selectedProtocol,
-                                  protocol: protocols[index],
-                                  index: index));
-                        }
-                        ),
+                    child: Column(
+                      children: [
+                        Expanded(
+                            child: AppStateHandler(
+                              state: widget.loadingstate,
+                              onRetry: widget.getProtocols,
+                              child: Container(
+                                padding: EdgeInsets.all(20),
+                                decoration: BoxDecoration(
+                                    boxShadow: [
+                                      BoxShadow(
+                                          color: Colors.grey.withOpacity(0.6),
+                                          spreadRadius: 1,
+                                          blurRadius: 5)
+                                    ],
+                                    color: Colors.white,
+                                    borderRadius: BorderRadius.circular(10)),
+                                child: ListView.builder(
+                                    itemCount: widget.protocols.length,
+                                    itemBuilder: (context, index) {
+                                      return AdvancedTransition(
+                                          child: ProtocolCard(
+                                              isActive: index == widget.selectedProtocol,
+                                              protocol: widget.protocols[index],
+                                              index: index));
+                                    }
+                                ),
 
+                              ),
+                            )),
+                        SizedBox(
+                          height: 20,
+                        ),
+                        //MicButton(),
+                        // FloatingActionButton(
+                        // onPressed: () async{
+                        //   if (_micWorking) return;
+                        //   //overrideWakeword,
+                        // },
+                        // tooltip: 'mic',
+                        // backgroundColor: UiConstants.primaryColor,
+                        // child: _micWorking ? CircularProgressIndicator(color: Colors.white) : Icon(Icons.mic),
+                        // ),
+                      ],
+                    ),
                   ),
-                )),
-                SizedBox(
-                  height: 40,
+
                 ),
-                //MicButton(),
-                // FloatingActionButton(
-                // onPressed: () async{
-                //   if (_micWorking) return;
-                //   //overrideWakeword,
-                // },
-                // tooltip: 'mic',
-                // backgroundColor: UiConstants.primaryColor,
-                // child: _micWorking ? CircularProgressIndicator(color: Colors.white) : Icon(Icons.mic),
-                // ),
+              ],
+            ) : Transform(
+              transform: Matrix4.identity()..rotateY(pi),
+              alignment: Alignment.center,
+              child: Column(
+              children: [
+                Expanded(
+                  child: Container(
+                    padding: EdgeInsets.all(20),
+                    child: Column(
+                      children: [
+                        Expanded(
+                          child: AppStateHandler(
+                            state: widget.loadingstate,
+                            onRetry: widget.getProtocols,
+                            child: Container(
+                              padding: EdgeInsets.all(20),
+                              decoration: BoxDecoration(
+                                  boxShadow: [
+                                    BoxShadow(
+                                        color: Colors.grey.withOpacity(0.6),
+                                        spreadRadius: 1,
+                                        blurRadius: 5)
+                                  ],
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(10)),
+                              child: widget.selectedProtocol >= 0 ? Center(
+                                  child: Text(
+                                    '${widget.protocols[widget.selectedProtocol].description}',
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .headline1!
+                                        .copyWith(fontSize: 18),
+                                  )) : Text ("this is akward"),
+                            ),
+
+                          ),
+                        ),
+                        SizedBox(
+                          height: 20,
+                        ),
+                        //MicButton(),
+                        // FloatingActionButton(
+                        // onPressed: () async{
+                        //   if (_micWorking) return;
+                        //   //overrideWakeword,
+                        // },
+                        // tooltip: 'mic',
+                        // backgroundColor: UiConstants.primaryColor,
+                        // child: _micWorking ? CircularProgressIndicator(color: Colors.white) : Icon(Icons.mic),
+                        // ),
+                      ],
+                    ),
+                  ),
+
+                ),
               ],
             ),
-          ),
-
-        ),
-      ],
+          )
+          )
     );
+  }
+
+  void setSide() {
+    if (dragposition <= 90 || dragposition >= 270){
+      isMultiView = true;
+    } else{
+      isMultiView = false;
+    }
   }
 }

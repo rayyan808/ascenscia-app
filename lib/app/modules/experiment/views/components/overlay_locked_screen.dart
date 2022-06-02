@@ -1,3 +1,4 @@
+import 'package:elementa/app/modules/experiment/controllers/experiment_controller.dart';
 import 'package:elementa/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
@@ -6,7 +7,17 @@ import 'package:slide_to_act/slide_to_act.dart';
 import 'package:wakelock/wakelock.dart';
 
 
-class LockedScreenOverlay extends StatelessWidget {
+class LockedScreenOverlay extends StatefulWidget {
+
+  @override
+  State<StatefulWidget> createState() {
+    return _LockedScreenOverlayWithState();
+  }
+}
+
+  class _LockedScreenOverlayWithState extends State<LockedScreenOverlay> {
+  ExperimentController controller = Get.find<ExperimentController>();
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -32,6 +43,17 @@ class LockedScreenOverlay extends StatelessWidget {
                         .headline1!
                         .copyWith(color: Colors.grey, fontSize: 24),
                   ),
+                  SizedBox(
+                    height: 20,
+                  ),
+                  controller.selectedStep != -1 ?
+                  Text(
+                    'Current step: ${controller.protocols[controller.selectedStep].description}',
+                    style: Theme.of(context)
+                        .textTheme
+                        .headline1!
+                        .copyWith(color: Colors.grey, fontSize: 22),
+                  ): Container(),
                   SizedBox(
                     height: 20,
                   ),
