@@ -4,6 +4,7 @@ import 'package:elementa/app/modules/home/controllers/home_controller.dart';
 import 'package:elementa/app/modules/home/views/components/dropdown_button.dart';
 import 'package:elementa/app/modules/home/views/components/dropdown_button_projects.dart';
 import 'package:elementa/app/modules/home/views/components/dropdown_button_studies.dart';
+import 'package:elementa/app/modules/home/views/components/filter_experiments_overlay_projects_studies.dart';
 import 'package:elementa/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -65,17 +66,6 @@ class _FilterExperimentsOverlayState extends State<FilterExperimentsOverlay> {
                   SizedBox(
                     height: 20,
                   ),
-                  Text(
-                    "Project",
-                    style: Theme.of(context)
-                        .textTheme
-                        .headline1!
-                        .copyWith(color: Colors.white, fontSize: 18),
-                  ),
-                  DropdownButtonFilterProjects(dropDownitems: projectList, dropDownItemsStudies: studyList, identifier: "project",),
-                  SizedBox(
-                    height: 20,
-                  ),
                   SizedBox(
                     height: 30,
                   ),
@@ -103,11 +93,10 @@ class _FilterExperimentsOverlayState extends State<FilterExperimentsOverlay> {
                               primary: UiConstants.primaryColor,
                             ),
                             onPressed: () {
-                              homeController.resetPageData();
-                              Get.back();
+                              Get.dialog(FilterExperimentsOverlayProjectsStudies(experimentAPI: widget.experimentAPI));
                             },
                             child: Text(
-                              "Apply".toUpperCase(),
+                              "Next".toUpperCase(),
                               style: Theme.of(context).textTheme.button,
                             ),
                           )),
