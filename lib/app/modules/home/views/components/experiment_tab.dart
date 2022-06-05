@@ -97,7 +97,7 @@ class ExperimentTab extends StatelessWidget {
                 ),
                 child: IconButton(
                     onPressed: () {
-                      settingsService.currentSettings.currentAPI == "ElabJournal" ? Get.dialog(FilterExperimentsOverlay(experimentAPI: experimentAPI,))
+                      settingsService.getAPI() == "ElabJournal" ? Get.dialog(FilterExperimentsOverlay(experimentAPI: experimentAPI,))
                           : print('nothing happenend');},
                     icon: Icon(Icons.filter_list,
                       color: UiConstants.secondaryColor,)),
