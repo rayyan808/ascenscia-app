@@ -61,7 +61,12 @@ class ExperimentAPI extends GetxService {
      }
   }
   ExperimentCollection getCollection(){
-    return notebookInterface!.experimentCollection!;
+    try {
+      return notebookInterface!.experimentCollection!;
+    } catch (e){
+      print("ERROR DURING GET COLLECTION: $e");
+      return ExperimentCollection(data: []);
+    }
   }
   void resetPageData() async {
     notebookInterface!.resetPageData();
