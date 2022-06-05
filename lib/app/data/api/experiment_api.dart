@@ -18,7 +18,7 @@ class ExperimentAPI extends GetxService {
   SettingsService settingsService = Get.find<SettingsService>();
   late LoadingState loadingState;
   int currentPage = 0;
-  late NotebookInterface notebookInterface;
+  late NotebookInterface? notebookInterface;
   late ElabJournal elabJournal;
   
   /* Performs setup of independant API modules and returns an authentication check for verification
@@ -40,40 +40,46 @@ class ExperimentAPI extends GetxService {
       default:
         throw("[EXPERIMENT API] [ERROR] No matching API was found.");
     }
-    notebookInterface.initialize(Get.find<NetworkService>(), Get.find<ElementaService>());
-    return notebookInterface.authenticate();
+    notebookInterface?.initialize(Get.find<NetworkService>(), Get.find<ElementaService>(), params);
+    return notebookInterface!.authenticate();
+  }
+  /* CRITICAL FAILURE POSSIBLE. ONLY CALL IN A LOGICALLY ASSURED RE-INITIALIZATION CYCLE */
+  void nullifyToken() {
+    print("Nullifying Token..");
+    notebookInterface!.token = null;
   }
   /* Serves as an API Switch Router for Experiment Collections requests from Home Controller */
   Future<ExperimentCollection> getAll(LoadingState lS, [String? identifier]) async {
     loadingState = lS;
      try { 
-       return notebookInterface.getExperiments();
+       return await notebookInterface!.getExperiments();
      } on SocketException catch (e){
        throw e;
      } catch (e){
+       print("error caught during notebookinterface get experiments. $e");
        throw e;
      }
   }
   ExperimentCollection getCollection(){
-    return notebookInterface.experimentCollection!;
+    return notebookInterface!.experimentCollection!;
   }
   void resetPageData() async {
-    notebookInterface.resetPageData();
-    await notebookInterface.setQueryParameters({'page': 'true'});
+    notebookInterface!.resetPageData();
+    await notebookInterface!.setQueryParameters({'page': 'true'});
    // homeController.getExperiments();
   }
   Future<void> setQueryParameters(Map<dynamic, String> params) async {
-    await notebookInterface.setQueryParameters(params);
+    await notebookInterface!.setQueryParameters(params);
   }
   /* Serves as an abstract page toggler for API requests*/
   void incrementCurrentPage(){
-    this.notebookInterface.currentPage++;
+    this.notebookInterface!.currentPage++;
   }
   void decrementCurrentPage(){
-    this.notebookInterface.currentPage--;
+    this.notebookInterface!.currentPage--;
   }
   /* Serve the interfaces LATE assigned token */
   dynamic getToken(){
-    return this.notebookInterface.token;
+    return this.notebookInterface!.token;
   }
 }
