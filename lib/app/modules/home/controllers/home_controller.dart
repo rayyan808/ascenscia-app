@@ -20,6 +20,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_settings_screens/flutter_settings_screens.dart';
 import 'package:get/get.dart';
+import 'package:googleapis/identitytoolkit/v3.dart';
 
 class HomeController extends GetxController {
   static const bluetoothChannel = const MethodChannel('elementa.api/bluetooth');
@@ -34,7 +35,7 @@ class HomeController extends GetxController {
   BluetoothService bluetoothService = Get.find();
   PlatformService platformService = Get.find();
   ElementaService elementaService = Get.find();
-  ExperimentAPI experimentApi = Get.put(ExperimentAPI());
+  ExperimentAPI experimentApi = Get.find<ExperimentAPI>();
   ExperimentCollection finalExperimentCollection = ExperimentCollection.fromExperimentList([]);
   int selectedIndex = 1;
   int languageIndex = 2;
@@ -134,13 +135,17 @@ class HomeController extends GetxController {
     await setupExperimentAPI();
   }
   Future<void> setupExperimentAPI() async {
-    var success = await experimentApi.loadAPI(settingsService.getAPI());
-    if(!success) { //authentication failure
-      settingsService.setCredentials("empty", "empty", "empty");
-      Get.offAndToNamed(Routes.ELN);
-      Get.delete<HomeController>();
-    } else { //continue setup..
-      setupEnvironment();
+    var api = settingsService.getAPI();
+    //LabFolder is already setup at this point
+    if(api == "LabFolder") { setupEnvironment(); } else {
+      var success = await experimentApi.loadAPI(settingsService.getAPI());
+      if(!success) { //authentication failure
+        settingsService.setCredentials("empty", "empty", "empty");
+        Get.offAndToNamed(Routes.ELN);
+        Get.delete<HomeController>();
+      } else { //continue setup..
+        setupEnvironment();
+      }
     }
   }
   void setupEnvironment() async {

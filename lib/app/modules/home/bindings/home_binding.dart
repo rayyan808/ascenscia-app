@@ -8,8 +8,6 @@ class HomeBinding extends Bindings {
     Get.lazyPut<HomeController>(
       () => HomeController(),
     );
-    Get.lazyPut<ExperimentAPI>(
-      () => ExperimentAPI(),
-    );
+    Get.find<ExperimentAPI>();
   }
 }
