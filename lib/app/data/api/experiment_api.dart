@@ -21,8 +21,9 @@ class ExperimentAPI extends GetxService {
   late NotebookInterface notebookInterface;
   late ElabJournal elabJournal;
   
-  /* Performs setup of independant API modules and returns an authentication check for verification*/
-  Future<bool> loadAPI(String api) async {
+  /* Performs setup of independant API modules and returns an authentication check for verification
+  Overload: ELN specific Parameters for initialization & authentication */
+  Future<bool> loadAPI(String api, [Map<String, dynamic>? params]) async { //THROWABLE FUNCTION 
     switch (api) {
       case "ElabJournal":
         notebookInterface = ElabJournal();
@@ -70,5 +71,9 @@ class ExperimentAPI extends GetxService {
   }
   void decrementCurrentPage(){
     this.notebookInterface.currentPage--;
+  }
+  /* Serve the interfaces LATE assigned token */
+  dynamic getToken(){
+    return this.notebookInterface.token;
   }
 }
