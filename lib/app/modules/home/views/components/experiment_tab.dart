@@ -26,7 +26,6 @@ class ExperimentTab extends StatelessWidget {
     HomeController controller = Get.find<HomeController>();
     SettingsService settingsService = Get.find<SettingsService>();
     ExperimentAPI experimentAPI = Get.find<ExperimentAPI>();
-    ExperimentCollection experimentCollection = experimentAPI.getCollection();
     _scrollController.addListener(() {
       if(_scrollController.position.pixels >= _scrollController.position.maxScrollExtent){
         print('Reached end of the list. LOADING MORE EXPERIMENTS');
@@ -34,7 +33,6 @@ class ExperimentTab extends StatelessWidget {
         if(settingsService.getAPI() == "ElabJournal") { getExperiments(); }
       }
     });
-    
     return Container(
       padding: EdgeInsets.fromLTRB(20, 20, 20, 12),
       child: Column(
@@ -115,12 +113,12 @@ class ExperimentTab extends StatelessWidget {
                     onRefresh: _pullRefresh,
                     child: ListView.builder(
                       controller: _scrollController,
-                      itemCount: experimentCollection.data.length,
+                      itemCount: experimentAPI.getCollection().data.length,
                       itemBuilder: (context, index) {
                         return AdvancedTransition(
-                            child: (experimentCollection.data[index].visible) ? ExperimentCard(
+                            child: (experimentAPI.getCollection().data[index].visible) ? ExperimentCard(
                                 onTap: onTap,
-                                experiment: experimentCollection.data[index]) : SizedBox( height: 0)
+                                experiment: experimentAPI.getCollection().data[index]) : SizedBox( height: 0)
                         );
                         }
                         ),
