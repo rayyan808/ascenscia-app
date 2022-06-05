@@ -31,6 +31,7 @@ class ExperimentCollection {
     
     recordCount = listOfProjects.length; 
     listOfProjects.forEach((projectData) {
+      if(projectData['name'] == null){ projectData['name'] = "undefined";}
       projects.addAll({projectData['id'] : projectData['name']});
       print("Adding Project-Entry Mapping as Experiment Model..");
       recordCount++;
@@ -38,7 +39,9 @@ class ExperimentCollection {
 
       var entryTitle = mappedEntry['title']; //Assign the entry tiitle to var
       var entryID = mappedEntry['id']; //Assign the entry ID to var
-      data.add(new ExperimentModel.fromLabFolderJson(projectData, entryTitle, entryID));
+      if(entryTitle != null && entryID != null){
+        data.add(new ExperimentModel.fromLabFolderJson(projectData, entryTitle, entryID));
+      }
     });
   }
   ExperimentCollection.fromJson(Map<String, dynamic> json) {
