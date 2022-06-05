@@ -64,6 +64,7 @@ class ElnController extends GetxController {
 
 
   void choose() {
+    print("choose");
     settingsService.loadSettings();
     switch (index) {
       case 0://ElabJournal
@@ -84,14 +85,19 @@ class ElnController extends GetxController {
     }
   }
   void loginLabFolder() async {
-      print("Checking previous credentials..");
-      if(currentSettings.rootURL == "https://eln.labfolder.com/api/v2/" && currentSettings.accessToken != "empty"){
-        AppConfig.rootUrl = currentSettings.rootURL;
-        var auth = await experimentAPI.loadAPI("LabFolder");
+      if(settingsService.getRootURL() == "https://eln.labfolder.com/api/v2/" && settingsService.getToken() != "empty"){
+        print("Attempting to verify previous access token..");
+        AppConfig.rootUrl = settingsService.getRootURL();
+        var auth = await experimentAPI.loadAPI("LabFolder", {"token": settingsService.getToken()});
         if(auth){
+          print("Previous login success!");
           Get.offAndToNamed(Routes.HOME);
+          Get.delete<ElnController>();
+          return;
         }
-      } else {
+      } else { //Auto-login failure
+          experimentAPI.nullifyToken(); //Safe call within a logically assured re-initilization cycle
+          settingsService.setCredentials("empty", "empty", "empty");
           Get.offAndToNamed(Routes.LABFOLDERLOGIN);
         }
       // settingsService.setCredentials("LabFolder", "empty","https://eln.labfolder.com/api/v2/");

@@ -22,23 +22,27 @@ class LabFolder implements NotebookInterface {
   /*============= ELN Specific Parameters ==========*/
   late String username;
   late String password;
-  late dynamic token;
+  dynamic token;
   @override
   Future<bool> authenticate() async {
-    //var status = await networkService.get(sprintf(LabFolderApi.me, []));
-    //if(status.statusCode == 401) return false;
-    var params = {"user": username, "password": password};
-    try {
-      var response = await networkService.post(LabFolderApi.login,
+    if(token == null){ //Manual Login
+      var params = {"user": username, "password": password};
+      try {
+        var response = await networkService.post(LabFolderApi.login,
           body: jsonEncode(params));
-      if (response.data['token'] == null) {
-        throw "";
-      } else {
-        return true;
+        if (response.data['token'] == null) {
+          throw "";
+        } else {
+          token = response.data['token'];
+          return true;
+        }
+      } catch (e) {
+        reportEvent("authenticaton failure", params);
+        return false;
       }
-    } catch (e) {
-      reportEvent("authenticaton failure", params);
-      return false;
+    } else { //Auto-Login attempt 
+      var status = await networkService.get(sprintf(LabFolderApi.me, []));
+      return !(status.statusCode == 401);
     }
   }
 
@@ -46,20 +50,27 @@ class LabFolder implements NotebookInterface {
   Future<ExperimentCollection> getExperiments([String? identifier]) async {
     var listOfProjects = await networkService.get(sprintf(LabFolderApi.experiments, []));
     var listOfEntries = await networkService.get(sprintf(LabFolderApi.protocols, [""]));
-    print(listOfEntries.runtimeType);
+    print(listOfEntries.data);
     if(listOfProjects.data == null || listOfEntries.data == null){
       reportEvent("empty experiments", {"projects (raw)" : listOfProjects, "entries (raw)": listOfEntries});
-      return ExperimentCollection.fromExperimentList([]);
+      experimentCollection = ExperimentCollection.fromExperimentList([]);
+    } else {
+      experimentCollection = ExperimentCollection.fromLabFolderJson(listOfProjects.data, listOfEntries.data);
     }
-    return ExperimentCollection.fromLabFolderJson(listOfProjects.data, listOfEntries.data);
+    return experimentCollection!;
   }
 
   @override
   void initialize(NetworkService x, ElementaService y, [args]) {
     networkService = x;
     elementaService = y;
-    username = args['user']!; //Throwing null check contingency 
-    password = args['password']!;
+    if(args == null) throw "No Initialization Parameters";
+    if(args['token'] != null){
+      token = args['token'];
+    } else {
+      username = args['user']!; //Throwing null check contingency 
+      password = args['password']!;
+    }
   }
 
   @override
