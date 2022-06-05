@@ -7,12 +7,16 @@ import 'package:elementa/app/services/elementa_service.dart';
 import 'package:elementa/app/services/network_service.dart';
 import 'package:sprintf/sprintf.dart';
 class ElabJournal implements NotebookInterface {
+    /*=================== NOTEBOOK OVERRIDES =================*/
+    @override
+    late dynamic token;
     @override
     ExperimentCollection? experimentCollection = ExperimentCollection.fromExperimentList([]);
     @override
     late NetworkService networkService;
     @override
     late ElementaService elementaService;
+    /*============ ELN Specific ============*/
     int currentPage = 0;
     Map<dynamic, String> groupRegister = {};
     Map<dynamic, String> projectRegister = {};
@@ -21,6 +25,7 @@ class ElabJournal implements NotebookInterface {
     dynamic currentGroup; //Stringed Int
     dynamic currentStudy;
     String experimentQuery = AppApiUrl.experiments;
+
     @override
     void initialize(NetworkService x, ElementaService y, [args]) {
       networkService = x;

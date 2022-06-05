@@ -7,6 +7,7 @@ abstract class NotebookInterface {
   late NetworkService networkService;
   ElementaService elementaService = Get.find<ElementaService>();
   late String experimentQuery;
+  late dynamic token;
   int currentPage = 0;
   void initialize(NetworkService x, ElementaService y, [dynamic args]);
   Future<void> setQueryParameters(Map<dynamic, String> params);

@@ -6,6 +6,9 @@ import 'package:elementa/app/data/models/experiment_collection.dart';
 import 'package:sprintf/sprintf.dart';
 
 class RSpace implements NotebookInterface {
+  /*=================== NOTEBOOK OVERRIDES =================*/
+  @override
+  late dynamic token;
   @override
   ExperimentCollection? experimentCollection;
   @override

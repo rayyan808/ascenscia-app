@@ -5,6 +5,9 @@ import 'package:elementa/app/services/network_service.dart';
 import 'package:elementa/app/data/models/experiment_collection.dart';
 
 class Drive implements NotebookInterface {
+  /*=================== NOTEBOOK OVERRIDES =================*/
+  @override
+  late dynamic token;
   @override
   ExperimentCollection? experimentCollection;
   @override
@@ -16,9 +19,10 @@ class Drive implements NotebookInterface {
   @override
   late ElementaService elementaService;
   late GoogleService googleService;
+
   @override
   Future<bool> authenticate() async {
-    return false;
+    return googleService.signInWithGoogle();
   }
 
   @override
@@ -31,15 +35,12 @@ class Drive implements NotebookInterface {
     networkService = x;
     googleService = args['GoogleService'];
   }
-
   
   @override
   void reportEvent(String eventName, Map<String, dynamic> params) {
     params.addAll({'api':'Drive'});
     elementaService.createEvent(eventName, params);
   }
-  
-  
   
   @override
   Future<void> setQueryParameters(Map<dynamic, String> params) {
