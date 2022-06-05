@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:elementa/app/app_api_url.dart';
 import 'package:elementa/app/data/api/notebooks/notebook_interface.dart';
 import 'package:elementa/app/services/elementa_service.dart';
@@ -6,6 +8,7 @@ import 'package:elementa/app/data/models/experiment_collection.dart';
 import 'package:sprintf/sprintf.dart';
 
 class LabFolder implements NotebookInterface {
+  /*================= INTERFACE OVERRIDES ==========*/
   @override
   ExperimentCollection? experimentCollection;
   @override
@@ -16,11 +19,27 @@ class LabFolder implements NotebookInterface {
   late ElementaService elementaService;
   @override
   late NetworkService networkService;
+  /*============= ELN Specific Parameters ==========*/
+  late String username;
+  late String password;
+  late dynamic token;
   @override
   Future<bool> authenticate() async {
-    var status = await networkService.get(sprintf(LabFolderApi.me, []));
-    if(status.statusCode == 401) return false;
-    return true;
+    //var status = await networkService.get(sprintf(LabFolderApi.me, []));
+    //if(status.statusCode == 401) return false;
+    var params = {"user": username, "password": password};
+    try {
+      var response = await networkService.post(LabFolderApi.login,
+          body: jsonEncode(params));
+      if (response.data['token'] == null) {
+        throw "";
+      } else {
+        return true;
+      }
+    } catch (e) {
+      reportEvent("authenticaton failure", params);
+      return false;
+    }
   }
 
   @override
@@ -29,6 +48,7 @@ class LabFolder implements NotebookInterface {
     var listOfEntries = await networkService.get(sprintf(LabFolderApi.protocols, [""]));
     print(listOfEntries.runtimeType);
     if(listOfProjects.data == null || listOfEntries.data == null){
+      reportEvent("empty experiments", {"projects (raw)" : listOfProjects, "entries (raw)": listOfEntries});
       return ExperimentCollection.fromExperimentList([]);
     }
     return ExperimentCollection.fromLabFolderJson(listOfProjects.data, listOfEntries.data);
@@ -38,6 +58,8 @@ class LabFolder implements NotebookInterface {
   void initialize(NetworkService x, ElementaService y, [args]) {
     networkService = x;
     elementaService = y;
+    username = args['user']!; //Throwing null check contingency 
+    password = args['password']!;
   }
 
   @override
@@ -53,7 +75,7 @@ class LabFolder implements NotebookInterface {
   
   @override
   void resetPageData() {
-    // TODO: implement resetPageData
+    throw("UNIMPLEMENTED");
   }
   
   
