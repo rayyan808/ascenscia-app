@@ -1,8 +1,9 @@
 import 'package:elementa/app/modules/elementalogin/controllers/elementa_login_controller.dart';
+import 'package:elementa/app/modules/elementalogin/views/components/forgot_password_overlay.dart';
 import 'package:elementa/app/services/settings_service.dart';
 import 'package:elementa/app/ui_constants.dart';
 import 'package:elementa/app/utilities/hex_color.dart';
-import 'package:elementa/app/widgets/main_app_bar.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -88,18 +89,34 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                           controller.password = value;
                         },
                       ),
-                      CheckboxListTile(
-                        title: const Text(
-                            'Remember credentials',
-                        textScaleFactor: 0.9,
-                        textAlign: TextAlign.right),
-                        value: _valueCheck,
-                        onChanged: (bool? value) {
-                          controller.flip();
-                          setState(() {
-                            _valueCheck = value!;
-                          });
-                        },
+                      SizedBox(
+                        height: 20,
+                      ),
+                      // CheckboxListTile(
+                      //   title: const Text(
+                      //       'Remember credentials',
+                      //   textScaleFactor: 0.9,
+                      //   textAlign: TextAlign.right),
+                      //   value: _valueCheck,
+                      //   onChanged: (bool? value) {
+                      //     controller.flip();
+                      //     setState(() {
+                      //       _valueCheck = value!;
+                      //     });
+                      //   },
+                      // ),
+                      RichText(
+                        text: TextSpan(
+                          children: [
+                             TextSpan(
+                              text: 'Forgot password',
+                              style: TextStyle(color: Colors.blue),
+                              recognizer: TapGestureRecognizer()
+                                ..onTap = () { Get.dialog(ForgotPasswordOverlay());
+                                },
+                            ),
+                          ],
+                        ),
                       ),
                     ],
                   )),

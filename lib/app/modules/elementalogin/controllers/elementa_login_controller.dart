@@ -18,9 +18,11 @@ class ElementaLoginController extends GetxController {
   bool checkBox = false;
   bool spinnerStop = false;
   bool surveyVirgin = true;
-
+  late FirebaseAuth auth;
   @override
   void onInit() async {
+    auth  = FirebaseAuth.instance;
+    stateWatcher();
     surveyVirgin = settingsService.getSurveyVirgin();
     username = settingsService.getElementaUsername();
     password = settingsService.getElementaPassword();
@@ -30,45 +32,35 @@ class ElementaLoginController extends GetxController {
   flip() {
     checkBox = !checkBox;
   }
-
-  Future<void> login() async {
-    //@TODO: Intepret json  HEADER
-    if (username != "rayyanhasabigdick") {
-      try {
-        FirebaseAuth auth = FirebaseAuth.instance;
-        UserCredential _ = await FirebaseAuth.instance
-            .signInWithEmailAndPassword(email: username, password: password);
-        auth.authStateChanges().listen((User? user) {
+  void stateWatcher() {
+     auth.authStateChanges().listen((User? user) {
           if (user == null) {
             notifyClient('Success', 'You are logged out.', Colors.green);
           } else {
-            // SAVE USERNAME IF CHECKBOX IS TRUE
+            //User is signed in..
             if (checkBox) {
               settingsService.setElementaPassword(password); //@TODO: Horrible idea, use hashing or remove
               settingsService.setElementaUsername(username);
               settingsService.saveSettings();
-              print("Checkbox was checked, saving settings");
-              spinnerStop = true;
-              notifyClient('Success', 'You are logged in.', Colors.green);
-              if(surveyVirgin){
-                Get.offAndToNamed(Routes.SURVEY);
-              }
-              else{
-                Get.offAndToNamed(Routes.ELN);
-              }
             }
-            else{
-              notifyClient('Success', 'You are logged in.', Colors.green);
-              spinnerStop = true;
-              if(surveyVirgin){
-                Get.offAndToNamed(Routes.SURVEY);
-              }
-              else{
-                Get.offAndToNamed(Routes.ELN);
-              }
+            print("Checkbox was checked, saving settings");
+            spinnerStop = true;
+            notifyClient('Success', 'You are logged in.', Colors.green);
+            if(surveyVirgin){
+              Get.offAndToNamed(Routes.SURVEY);
+            } else{
+              Get.offAndToNamed(Routes.ELN);
             }
+            Get.delete<ElementaLoginController>();
           }
         });
+  }
+  Future<void> login() async {
+    //@TODO: Intepret json  HEADER
+    if (username != "rayyanhasabigdick") {
+      try {
+        UserCredential _ = await FirebaseAuth.instance
+            .signInWithEmailAndPassword(email: username, password: password);
       } on FirebaseAuthException catch (e) {
         if (e.code == 'user-not-found') {
           notifyClient(
@@ -92,7 +84,34 @@ class ElementaLoginController extends GetxController {
       }
     }
   }
-
+  void forgetPassword(String recoveryEmail) async {
+    bool err = false;
+    try {
+      await FirebaseAuth.instance.sendPasswordResetEmail(email: recoveryEmail);
+    } on FirebaseAuthException catch(e){
+        err = true;
+        notifyClient('Error', '${e.code}',Colors.redAccent);
+        throw e;
+    } finally {
+      if(!err){
+        //@TODO: Add Dialog Box here that takes user input of 'CODE' & 'NEW_PASSWORD'
+        String googleCode = "invalid"; String newPwd = "invalid";
+        try { 
+          await FirebaseAuth.instance.confirmPasswordReset(code: googleCode, newPassword: newPwd);
+        } on FirebaseAuthException catch (e){
+          //Invalid/Malicious attempt
+          notifyClient('Error', 'Invalid CODE',Colors.redAccent);
+          err = true;
+          throw e;
+        } finally {
+          if(!err){
+            notifyClient('Success', 'Password changed!', Colors.green);
+          }
+        }
+      }
+    }
+    
+  }
   void notifyClient(String category, String message, Color c) async {
     await Future.delayed(Duration(seconds: 1));
     Get.snackbar(

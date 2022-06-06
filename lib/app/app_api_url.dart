@@ -3,9 +3,13 @@ import 'package:elementa/app/app_config.dart';
 //@TODO: Abstract constants to allow switching between APIs
 class AppApiUrl {
   static final String login = AppConfig.rootUrl + "auth/user";
-  static final String experiments = AppConfig.rootUrl + "experiments";
-  static final String studies = AppConfig.rootUrl + "studies?studyID=%s";
-  static final String projects = AppConfig.rootUrl + "projects?projectID=%s";
+  static final String experiments = AppConfig.rootUrl + "experiments?\$records=10&\$page=%s";
+  static final String study = AppConfig.rootUrl + "studies?studyID=%s";
+  static final String studies = AppConfig.rootUrl + "studies";
+  static final String project = AppConfig.rootUrl + "projects?projectID=%s";
+  static final String projects = AppConfig.rootUrl + "projects";
+  static final String groups = AppConfig.rootUrl + "groups";
+  static final String activeGroups = AppConfig.rootUrl + "groups/active";
   static final String protocols = AppConfig.rootUrl + "protocols";
   static final String notes = AppConfig.rootUrl + "notes";
   static final String sections = AppConfig.rootUrl + "experiments/%s/sections";
@@ -17,6 +21,7 @@ class AppApiUrl {
 }
 class LabFolderApi{
   static final String login = AppConfig.rootUrl + "auth/login";
+  static final String me = AppConfig.rootUrl + "me";
   static final String experiments = AppConfig.rootUrl + "projects";
   static final String protocols = AppConfig.rootUrl + "entries?limit=50";
   static final String protocol = AppConfig.rootUrl + "entries?limit=50&title=%s";

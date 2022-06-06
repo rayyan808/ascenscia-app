@@ -1,7 +1,7 @@
 import 'package:elementa/app/app_api_url.dart';
 import 'package:elementa/app/app_enum.dart';
 import 'package:elementa/app/data/api/auth_api.dart';
-import 'package:elementa/app/app_config.dart';
+import 'package:elementa/app/data/api/experiment_api.dart';
 import 'package:elementa/app/data/models/settings_model.dart';
 import 'package:elementa/app/routes/app_pages.dart';
 import 'package:elementa/app/services/network_service.dart';
@@ -14,6 +14,7 @@ class QRLoginController extends GetxController {
   var authApi = Get.find<AuthApi>();
   SettingsService settingsService = Get.find();
   NetworkService networkService = Get.find();
+  ExperimentAPI experimentAPI = Get.find<ExperimentAPI>();
   String username = "dev@elementalabs.com";
   String password = ":7LSHoA4";
   int userID = 0;
@@ -46,7 +47,7 @@ class QRLoginController extends GetxController {
     }
   }
 
-  Future<bool> elementaLogin(String rawString) async {
+  Future<bool> qrLogin(String rawString) async {
     try {
       print("Recieved raw QR value: " + rawString);
       int midPoint = rawString.lastIndexOf(';');
@@ -54,24 +55,25 @@ class QRLoginController extends GetxController {
       String accessToken = rawString.substring(midPoint + 1, rawString.length);
       rootURL = "https://" + rootURL + "/api/v1/"; //Clean-up
       if (securityCheck(accessToken)) {
-        await Future.delayed(Duration(seconds: 2));
-        print("User credentials verified, storing session..");
-        Get.snackbar("Success", "Credentials verified",
-            backgroundColor: UiConstants.primaryColor, colorText: Colors.white);
         settingsService.setCredentials("ElabJournal", accessToken, rootURL);
-        // GET USER ID WITH ACCESSTOKEN
-        //userID = await getUserID(accessToken);
-
-        return true;
-      } else {
-        print(
-            "User credentials were not verified. Re-directing user back to QR Scan.");
-        Get.snackbar("Error", "Credentials not verified.",
+        print("CALLING LOAD API..");
+        var authenticated = await experimentAPI.loadAPI("ElabJournal");
+        print("GOT AUITHENTICATED: $authenticated");
+        if(authenticated){
+          print("User credentials verified, storing session..");
+          Get.snackbar("Success", "Credentials verified",
+            backgroundColor: UiConstants.primaryColor, colorText: Colors.white);
+          return true;
+        } else {
+          Get.snackbar("Error", "Credentials not verified.",
             backgroundColor: UiConstants.redAccent, colorText: Colors.white);
-        Get.offAndToNamed(Routes.ELEMENTALOGIN);
+        } 
       }
+        print("User credentials were not verified. Re-directing user back to QR Scan.");
+        Get.offAndToNamed(Routes.ELEMENTALOGIN);
+        return false;
     } catch (ex) {
-      Get.snackbar("Error", "Error LoginController/ElementaLogin",
+      Get.snackbar("Error", "Failed to read QR",
           backgroundColor: UiConstants.redAccent, colorText: Colors.white);
     }
     return false;

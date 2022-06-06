@@ -1,4 +1,5 @@
 import 'package:elementa/app/app_config.dart';
+import 'package:elementa/app/data/api/experiment_api.dart';
 import 'package:elementa/app/data/models/settings_model.dart';
 import 'package:elementa/app/routes/app_pages.dart';
 import 'package:elementa/app/services/network_service.dart';
@@ -12,6 +13,7 @@ class RSpaceLoginController extends GetxController {
   SettingsService settingsService = Get.find();
   NetworkService networkService = Get.find();
   NotificationService notificationService = Get.find();
+  ExperimentAPI experimentAPI = Get.find();
   var token = "";
 
   @override
@@ -23,6 +25,8 @@ class RSpaceLoginController extends GetxController {
     SettingsModel currentSettings = settingsService.loadSettings();
     settingsService.setCredentials("RSpace", token,"https://community.researchspace.com/api/v1/");
     try { 
+      var auth = await experimentAPI.loadAPI("RSpace");
+      if(!auth) throw "UNAUTHORIZED";
       var response = await networkService.get(sprintf(RSpaceApi.status,[]));
       print(response);
     } catch (e) {

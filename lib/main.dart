@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:elementa/app/app_theme.dart';
+import 'package:elementa/app/data/api/experiment_api.dart';
 import 'package:elementa/app/services/elementa_service.dart';
 import 'package:elementa/app/services/network_service.dart';
 import 'package:elementa/app/services/notification_service.dart';
@@ -6,32 +9,43 @@ import 'package:elementa/app/services/platform_service.dart';
 import 'package:elementa/app/services/settings_service.dart';
 import 'package:elementa/app/services/user_stats_service.dart';
 import 'package:elementa/app/ui_constants.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'app/routes/app_pages.dart';
 import 'package:firebase_core/firebase_core.dart';
-
+import 'firebase_options.dart';
 import 'app/services/bluetooth_service.dart';
 
 //@todo: Make all services go to elenta server then forward the to the correct intergation
 void main() async {
-  await GetStorage.init();
-  await initializeFlutterFire();
-  SystemChrome.setEnabledSystemUIMode(SystemUiMode.manual, overlays: []);
-  runApp(
-    GetMaterialApp(
-      debugShowCheckedModeBanner: false,
-      title: "Application",
-      initialRoute: AppPages.INITIAL,
-      getPages: AppPages.routes,
-      color: UiConstants.backgroundColor,
-      themeMode: ThemeMode.light,
-      theme: appMainTheme,
-    ),
-  );
-  //Initialize the Elementa service and permnanently assign to state management
+  await runZonedGuarded(() async {
+    try {
+
+  WidgetsFlutterBinding.ensureInitialized();
+    await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  } catch (e) {
+    print("Error during firebase_core setup: " + e.toString());
+    // Set `_error` state to true if Firebase initialization fails
+  }
+  
+    await GetStorage.init();
+    FlutterError.onError = FirebaseCrashlytics.instance.recordFlutterError;
+    SystemChrome.setEnabledSystemUIMode(SystemUiMode.manual, overlays: []);
+    runApp(
+      GetMaterialApp(
+        debugShowCheckedModeBanner: false,
+        title: "Application",
+        initialRoute: AppPages.INITIAL,
+        getPages: AppPages.routes,
+        color: UiConstants.backgroundColor,
+        themeMode: ThemeMode.light,
+        theme: appMainTheme,
+      ),
+    );
+    //Initialize the Elementa service and permnanently assign to state management
   Get.put<ElementaService>(ElementaService(), permanent: true);
   /* Won't be loaded into memory until called upon */
   Get.lazyPut(() => NetworkService());
@@ -43,6 +57,13 @@ void main() async {
   Get.lazyPut(() => BluetoothService());
   //Instantiate the Platform service and permanently assign to state management
   Get.put<PlatformService>(PlatformService(), permanent: true);
+  //Instantiate the ELN Switcher Permanently as it is responsible for all further functionality
+  Get.lazyPut<ExperimentAPI>(() => ExperimentAPI());
+  }, 
+  (error, stackTrace) => {
+    FirebaseCrashlytics.instance.recordError(error, stackTrace, fatal: true)
+  });
+  
 }
 
 Future<void> initializeFlutterFire() async {

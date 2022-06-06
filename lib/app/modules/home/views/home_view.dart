@@ -1,4 +1,3 @@
-import 'package:elementa/app/app_enum.dart';
 import 'package:elementa/app/modules/home/views/components/profile_tab.dart';
 import 'package:elementa/app/modules/home/views/components/settings_tab.dart';
 import 'package:elementa/app/ui_constants.dart';
@@ -8,7 +7,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:elementa/app/modules/home/controllers/home_controller.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:lottie/lottie.dart';
 import 'components/experiment_tab.dart';
 
 class HomeView extends StatefulWidget {
@@ -125,15 +123,11 @@ class _HomeViewWithState extends State<HomeView> {
     //@TODO: Add lottie waiting symbol
     if (homeController.selectedIndex == 1) {
       print("[HOME VIEW] displaying Experiments Tab");
-      return AppStateHandler(
-          child: ExperimentTab(
+      return ExperimentTab(
             getExperiments: homeController.getExperiments,
-            experimentCollection: homeController.finalExperimentCollection,
             onTap: homeController.onExperimentTap,
             state: homeController.loadingState,
-          ),
-          state: homeController.loadingState,
-          onRetry: () => homeController.getExperiments());
+          );
     } else if (homeController.selectedIndex == 0) {
       print("[HOME VIEW] displaying Settings Tab");
       return SettingsTab();

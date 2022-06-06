@@ -41,6 +41,7 @@ class NetworkService extends GetxService {
       options.headers.entries.forEach((element) { print(element); });
       options.queryParameters.forEach((key, value) { print("$key: $value"); });
       options.headers.forEach((key, value) {print(value);});
+      
     //  requestInfo.addAll({'url': options.path.toString()});
      // elementaService.createEvent("network_request", requestInfo);
       handler.next(options);

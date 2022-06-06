@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:elementa/app/app_config.dart';
 import 'package:elementa/app/app_enum.dart';
-import 'package:elementa/app/data/api/expierment_api.dart';
+import 'package:elementa/app/data/api/experiment_api.dart';
 import 'package:elementa/app/data/models/auth_model.dart';
 import 'package:elementa/app/data/models/experiment_collection.dart';
 import 'package:elementa/app/data/models/experiment_model.dart';
@@ -20,6 +20,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_settings_screens/flutter_settings_screens.dart';
 import 'package:get/get.dart';
+import 'package:googleapis/identitytoolkit/v3.dart';
 
 class HomeController extends GetxController {
   static const bluetoothChannel = const MethodChannel('elementa.api/bluetooth');
@@ -34,14 +35,14 @@ class HomeController extends GetxController {
   BluetoothService bluetoothService = Get.find();
   PlatformService platformService = Get.find();
   ElementaService elementaService = Get.find();
-  ExpiermentApi expiermentApi = Get.put(ExpiermentApi());
-  ExperimentCollection finalExperimentCollection =
-      ExperimentCollection.fromExperimentList([]);
-  late ExperimentCollection filteredCollection;
+  ExperimentAPI experimentApi = Get.find<ExperimentAPI>();
+  ExperimentCollection finalExperimentCollection = ExperimentCollection.fromExperimentList([]);
   int selectedIndex = 1;
   int languageIndex = 2;
   LoadingState loadingState = LoadingState.waiting;
   bool bluetoothToggleStatus = false;
+
+  bool lockStudy = true;
   //Future<bool?> bluetoothToggleStatus() => bluetoothService.attemptSwitch();
   AuthModel currrentUser() => settingsService.currentUser;
   String filter = "";
@@ -131,6 +132,23 @@ class HomeController extends GetxController {
   @override
   void onReady() async {
     super.onReady();
+    await setupExperimentAPI();
+  }
+  Future<void> setupExperimentAPI() async {
+    var api = settingsService.getAPI();
+    //LabFolder is already setup at this point
+    if(api == "LabFolder") { setupEnvironment(); } else {
+      var success = await experimentApi.loadAPI(settingsService.getAPI());
+      if(!success) { //authentication failure
+        settingsService.setCredentials("empty", "empty", "empty");
+        Get.offAndToNamed(Routes.ELN);
+        Get.delete<HomeController>();
+      } else { //continue setup..
+        setupEnvironment();
+      }
+    }
+  }
+  void setupEnvironment() async {
     elementaService.createEvent("enter_home", {});
     Settings.setValue('key-bt-connect', false);
     bluetoothChannel.setMethodCallHandler(bluetoothMethodCallHandler);
@@ -143,7 +161,6 @@ class HomeController extends GetxController {
       bluetoothManagerBooted = true;
     }
   }
-
   void getSettings() async {
     language = settingsService.getLanguage();
     languageIndex = UiConstants.languageEncodings.keys.firstWhere(
@@ -272,17 +289,19 @@ class HomeController extends GetxController {
     print("[Flutter] Low Pass $val");
     platformService.setLowPass(val * 0.01);
   }
-
+  void setQueryParameters(Map<dynamic, String> params){
+    experimentApi.setQueryParameters(params);
+    update();
+  }
   void getExperiments() async {
     loadingState = LoadingState.waiting;
     //Check for valid internet connection
     var str = await platformService.isInternetAvailable() ? "YES" : "NO";
     try {
-      Future<ExperimentCollection> experimentCollection =
-          expiermentApi.getAll(loadingState);
-      filteredCollection = await experimentCollection;
+      Future<ExperimentCollection> experimentCollection = experimentApi.getAll(loadingState);
+      finalExperimentCollection = await experimentCollection;
       experimentCollection.then((collection) => {
-            finalExperimentCollection = collection,
+            //finalExperimentCollection = collection,
             if ((collection.data.length) > 0)
               {
                 print(
@@ -301,10 +320,19 @@ class HomeController extends GetxController {
       loadingState = LoadingState.error;
       ErrorConfig.errorMessage = e.toString();
     } finally {
+      print("UPDATING..");
       update();
     }
   }
-
+  void resetPageData(){
+    experimentApi.resetPageData();
+    getExperiments();
+    update();
+  }
+  void incrementCurrentPage(){
+    print("Incrementing Page...");
+    experimentApi.incrementCurrentPage();
+  }
   void filterExperiments() async {
     // If the user types in 3 characters, start filtering
     //if(filter.length > 2){
@@ -351,7 +379,7 @@ class HomeController extends GetxController {
   }
 
   logOut() async {
-    print("Logging out..");
+    print("Logging out of ELN..");
     if (settingsService.getAPI() == "Google") {
       var googleService = Get.find<GoogleService>();
       googleService.signOut();
@@ -361,8 +389,12 @@ class HomeController extends GetxController {
     settingsService.saveSettings();
     if(settingsService.getAPI() == "Google"){
       var googleService = Get.find<GoogleService>();
-      googleService.signOut();
+      await googleService.signOut();
+      await Get.delete<GoogleService>();
     }
+    Get.offAndToNamed(Routes.ELN);
+  }
+  logoutElementa() async {
     await FirebaseAuth.instance.signOut();
     Get.offAndToNamed(Routes.ELEMENTALOGIN);
   }

@@ -68,6 +68,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
                         SizedBox(
                           height: 20,
                         ),
+                        buildLogoutEln(),
                         buildLogout(),
                       ],
                     )
@@ -109,10 +110,19 @@ class _SettingsTabWithState extends State<SettingsTab> {
   Widget buildLogout() =>  SimpleSettingsTile(
     title: 'Logout',
   subtitle: '',
-  leading:  Icon(Icons.logout, color: Colors.grey,),
+  leading:  Icon(Icons.logout, color: Colors.redAccent,),
   onTap: () => {
       controller.logOut(),
   });
+
+  Widget buildLogoutEln() =>  SimpleSettingsTile(
+      title: 'Logout from connection',
+      subtitle: '',
+      leading:  Icon(Icons.logout, color: Colors.grey,),
+      onTap: () => {
+        // @TODO: LOG OUT OF ELN FUNCTION HERE!
+        //controller.logOut(),
+      });
 
   Widget buildBTConnect() =>  SimpleSettingsTile(
       title: 'Bluetooth',
