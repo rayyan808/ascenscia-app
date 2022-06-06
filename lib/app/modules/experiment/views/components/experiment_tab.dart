@@ -175,8 +175,11 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                                     style: Theme.of(context)
                                         .textTheme
                                         .headline1!
-                                        .copyWith(fontSize: 18),
-                                  )) : Text ("this is akward"),
+                                        .copyWith(fontSize: 20),
+                                  )) : Center(child: Text ("Please start your protocol first", style: Theme.of(context)
+                                  .textTheme
+                                  .headline1!
+                                  .copyWith(fontSize: 20),),)
                             ),
 
                           ),
