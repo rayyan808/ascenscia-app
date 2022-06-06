@@ -3,6 +3,7 @@ import 'package:elementa/app/app_enum.dart';
 import 'package:elementa/app/modules/eln/controllers/eln_controller.dart';
 import 'package:elementa/app/services/settings_service.dart';
 import 'package:elementa/app/ui_constants.dart';
+import 'package:elementa/app/utilities/hex_color.dart';
 import 'package:elementa/app/widgets/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:elementa/app/app_constants.dart';
@@ -69,9 +70,11 @@ class _CarouselWithIndicatorState extends State<Carousel> {
 Widget buildImage(String connectionTitle, String connectionDescription, String connectionImage, int index) => Container(
   width: 300,
   child: Card(
+    color: index == 0 ? HexColor('#14ACAB') : Colors.white,
     child: Padding(
       padding: const EdgeInsets.all(20.0),
-      child: Column(
+      child: Container(
+        child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
@@ -87,7 +90,8 @@ Widget buildImage(String connectionTitle, String connectionDescription, String c
           ),
           Text(
               connectionTitle,
-              style: Theme.of(Get.context!).textTheme.headline1
+              style:  index == 0 ? Theme.of(Get.context!).textTheme.headline1!.copyWith(color: Colors.white) :
+              Theme.of(Get.context!).textTheme.headline1
           ),
           SizedBox(
             height: 10,
@@ -95,7 +99,7 @@ Widget buildImage(String connectionTitle, String connectionDescription, String c
           Text(
             connectionDescription,
             style: TextStyle(
-                color: UiConstants.informationTextColor, fontSize: 14),
+                color: index == 0 ? Colors.white :UiConstants.informationTextColor, fontSize: 14),
           ),
           SizedBox(
             height: 30,
@@ -104,4 +108,5 @@ Widget buildImage(String connectionTitle, String connectionDescription, String c
       ),
     ),
   ),
+  )
 );

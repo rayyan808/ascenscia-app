@@ -106,6 +106,7 @@ flutter:
     - assets/lottie/qrsuccess2.json
     - assets/images/connection_logos/drive.png
     - assets/images/connection_logos/elab.jpg
+    - assets/images/connection_logos/elabnext.jpg
     - assets/images/connection_logos/rspace.png
     - assets/images/connection_logos/labfolder.png
     - assets/images/experiment_image.jpg
