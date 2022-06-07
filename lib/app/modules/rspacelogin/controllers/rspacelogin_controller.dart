@@ -15,6 +15,7 @@ class RSpaceLoginController extends GetxController {
   NotificationService notificationService = Get.find();
   ExperimentAPI experimentAPI = Get.find();
   var token = "";
+  String url = "";
 
   @override
   void onInit(){

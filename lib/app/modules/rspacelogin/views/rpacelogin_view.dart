@@ -20,6 +20,7 @@ class _RSpaceLoginViewWithState extends State<RSpaceLoginView> {
   bool _valueCheck = false;
   final List<String> items = ['RSpace Community', 'Custom'];
   String dropdownValue = "";
+  String customUrlValue = "";
 
   @override
   void initState() {
@@ -118,6 +119,7 @@ class _RSpaceLoginViewWithState extends State<RSpaceLoginView> {
                             textInputAction: TextInputAction.done,
                             decoration: InputDecoration(hintText: "Custom RSpace URL"),
                             onChanged: (value) {
+                              controller.url = value;
                               // @TODO RAYYAN CHANGE ROOT URL WITH THE VALUE
                             },
                           ) : Container(),
