@@ -104,7 +104,9 @@ class _RSpaceLoginViewWithState extends State<RSpaceLoginView> {
                             onChanged: (String? newValue) { setState(() {
                                         if(newValue != null) {
                                         dropdownValue = newValue;
-                                        // @TODO RAYYAN CHANGE ROOT URL WITH THE VALUE
+                                        if(dropdownValue == "RSpace Community"){
+                                          customUrlValue = "";
+                                        }
                                         } else {
                                         print("NULL DROP DOWN VALUE.");
                                         }
@@ -119,7 +121,7 @@ class _RSpaceLoginViewWithState extends State<RSpaceLoginView> {
                             textInputAction: TextInputAction.done,
                             decoration: InputDecoration(hintText: "Custom RSpace URL"),
                             onChanged: (value) {
-                              controller.url = value;
+                              customUrlValue = value;
                               // @TODO RAYYAN CHANGE ROOT URL WITH THE VALUE
                             },
                           ) : Container(),
@@ -146,7 +148,13 @@ class _RSpaceLoginViewWithState extends State<RSpaceLoginView> {
                       style: ElevatedButton.styleFrom(shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12))),
                       onPressed: () {
-                        controller.login();
+                        if(dropdownValue == "Custom"){
+                          print('noice');
+                          controller.loginCustom(customUrlValue);
+                        }
+                        else{
+                          controller.login();
+                        }
                       },
                       child: Text(
                         "Login".toUpperCase(),
