@@ -41,7 +41,7 @@ class ExperimentTab extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Container(
-                width: MediaQuery.of(context).size.width * 0.72,
+                width: MediaQuery.of(context).orientation == Orientation.landscape ? MediaQuery.of(context).size.width * 0.87 :  MediaQuery.of(context).size.width * 0.72,
                 child:
                 TextFormField(
                   initialValue: "",
