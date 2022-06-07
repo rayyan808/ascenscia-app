@@ -18,7 +18,7 @@ class RSpaceLoginView extends StatefulWidget {
 class _RSpaceLoginViewWithState extends State<RSpaceLoginView> {
   RSpaceLoginController controller = Get.find();
   bool _valueCheck = false;
-  final List<String> items = ['RSpace Community', 'RSpace Enterprise', 'Custom'];
+  final List<String> items = ['RSpace Community', 'Custom'];
   String dropdownValue = "";
 
   @override
@@ -118,7 +118,7 @@ class _RSpaceLoginViewWithState extends State<RSpaceLoginView> {
                             textInputAction: TextInputAction.done,
                             decoration: InputDecoration(hintText: "Custom RSpace URL"),
                             onChanged: (value) {
-                              // @TODO RAYYAN CHANGE ROOT URL WITH THE VALUE 
+                              // @TODO RAYYAN CHANGE ROOT URL WITH THE VALUE
                             },
                           ) : Container(),
                           SizedBox(
