@@ -38,9 +38,10 @@ class ExperimentTab extends StatelessWidget {
       child: Column(
         children: [
           Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Container(
-                width: 260,
+                width: MediaQuery.of(context).size.width * 0.72,
                 child:
                 TextFormField(
                   initialValue: "",
