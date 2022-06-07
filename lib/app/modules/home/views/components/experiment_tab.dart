@@ -77,9 +77,9 @@ class ExperimentTab extends StatelessWidget {
                       )),
                 ),
               ),
-              SizedBox(
-                width: 10,
-              ),
+              // SizedBox(
+              //   width: 10,
+              // ),
               Container(
                 width: 50,
                 height: 60,
