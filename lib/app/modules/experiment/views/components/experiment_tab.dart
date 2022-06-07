@@ -47,9 +47,10 @@ class _ExperimentTabWithState extends State<ExperimentTab>
             vsync: this);
     
     controller.addListener(() {
+      var x = setSide();
       setState(() {
         dragposition = animation.value;
-        setSide();
+        isMultiView = x;
       });
     });
   }
@@ -63,7 +64,6 @@ class _ExperimentTabWithState extends State<ExperimentTab>
 
   @override
   Widget build(BuildContext context) {
-    ExperimentController experimentController = Get.find<ExperimentController>();
     final angle = dragposition / 180 * pi;
     final transform = Matrix4.identity()
     ..setEntry(3, 2, 0.001)
@@ -71,12 +71,12 @@ class _ExperimentTabWithState extends State<ExperimentTab>
 
 
     return GestureDetector(
-        onHorizontalDragUpdate: (details) => setState(() {
+        onHorizontalDragUpdate: (details) => {
+          setState(() {
           dragposition -= details.delta.dx;
           dragposition %= 360;
-          
-          setSide();
-        },),
+          isMultiView = setSide();
+        },)},
         onHorizontalDragEnd: (details) {
           double end = isMultiView ? (dragposition > 180 ? 360 : 0 ) : 180;
           animation = Tween<double>(
@@ -209,11 +209,7 @@ class _ExperimentTabWithState extends State<ExperimentTab>
     );
   }
 
-  void setSide() {
-    if (dragposition <= 90 || dragposition >= 270){
-      isMultiView = true;
-    } else{
-      isMultiView = false;
-    }
+  bool setSide() {
+    return dragposition <= 90 || dragposition >= 270;
   }
 }
