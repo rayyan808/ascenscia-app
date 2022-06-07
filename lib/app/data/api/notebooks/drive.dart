@@ -27,7 +27,8 @@ class Drive implements NotebookInterface {
 
   @override
   Future<ExperimentCollection> getExperiments([String? identifier]) async {
-    return ExperimentCollection.fromExperimentList(await googleService.getExperiments());
+    experimentCollection = ExperimentCollection.fromExperimentList(await googleService.getExperiments());
+    return experimentCollection!;
   }
   
   @override
