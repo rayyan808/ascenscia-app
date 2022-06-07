@@ -70,7 +70,7 @@ class _CarouselWithIndicatorState extends State<Carousel> {
 Widget buildImage(String connectionTitle, String connectionDescription, String connectionImage, int index) => Container(
   width: 300,
   child: Card(
-    color: index == 0 ? HexColor('#14ACAB') : Colors.white,
+    color: connectionTitle == "eLabJournal" ? HexColor('#14ACAB') : Colors.white,
     child: Padding(
       padding: const EdgeInsets.all(20.0),
       child: Container(
@@ -90,7 +90,7 @@ Widget buildImage(String connectionTitle, String connectionDescription, String c
           ),
           Text(
               connectionTitle,
-              style:  index == 0 ? Theme.of(Get.context!).textTheme.headline1!.copyWith(color: Colors.white) :
+              style:  connectionTitle == "eLabJournal" ? Theme.of(Get.context!).textTheme.headline1!.copyWith(color: Colors.white) :
               Theme.of(Get.context!).textTheme.headline1
           ),
           SizedBox(
@@ -99,7 +99,7 @@ Widget buildImage(String connectionTitle, String connectionDescription, String c
           Text(
             connectionDescription,
             style: TextStyle(
-                color: index == 0 ? Colors.white :UiConstants.informationTextColor, fontSize: 14),
+                color: connectionTitle == "eLabJournal" ? Colors.white :UiConstants.informationTextColor, fontSize: 14),
           ),
           SizedBox(
             height: 30,

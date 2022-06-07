@@ -18,6 +18,16 @@ class RSpaceLoginView extends StatefulWidget {
 class _RSpaceLoginViewWithState extends State<RSpaceLoginView> {
   RSpaceLoginController controller = Get.find();
   bool _valueCheck = false;
+  final List<String> items = ['RSpace Community', 'Custom'];
+  String dropdownValue = "";
+  String customUrlValue = "";
+
+  @override
+  void initState() {
+    super.initState();
+    dropdownValue = items[0];
+  }
+
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +38,7 @@ class _RSpaceLoginViewWithState extends State<RSpaceLoginView> {
           resizeToAvoidBottomInset: false,
           appBar: MainAppBAar(
             title: Text(
-              'RSpace API key',
+              'RSpace Log in',
               style: Theme.of(context).textTheme.headline1,
             ),
             leading: IconButton(
@@ -82,6 +92,40 @@ class _RSpaceLoginViewWithState extends State<RSpaceLoginView> {
                           SizedBox(
                             height: 20,
                           ),
+                          DropdownButton(items: items
+                              .map<DropdownMenuItem<String>>((String value) {
+                            return DropdownMenuItem<String>(
+                              value: value,
+                              child: Text(value),
+                            );
+                          }).toList(),
+                            style: Theme.of(Get.context!).textTheme.button!.copyWith(color: UiConstants.secondaryColor),
+                            value: dropdownValue,
+                            onChanged: (String? newValue) { setState(() {
+                                        if(newValue != null) {
+                                        dropdownValue = newValue;
+                                        if(dropdownValue == "RSpace Community"){
+                                          customUrlValue = "";
+                                        }
+                                        }
+                                        });
+                                      },
+                            isExpanded: true,),
+                          SizedBox(
+                            height: 10,
+                          ),
+                          dropdownValue == "Custom" ? TextFormField(
+                            initialValue: '',
+                            textInputAction: TextInputAction.done,
+                            decoration: InputDecoration(hintText: "Custom RSpace URL"),
+                            onChanged: (value) {
+                              customUrlValue = value;
+                              // @TODO RAYYAN CHANGE ROOT URL WITH THE VALUE
+                            },
+                          ) : Container(),
+                          SizedBox(
+                            height: 10,
+                          ),
                           TextFormField(
                             initialValue: '',
                             textInputAction: TextInputAction.done,
@@ -102,7 +146,7 @@ class _RSpaceLoginViewWithState extends State<RSpaceLoginView> {
                       style: ElevatedButton.styleFrom(shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12))),
                       onPressed: () {
-                        controller.login();
+                        controller.login(dropdownValue == "Custom" ? customUrlValue : null);
                       },
                       child: Text(
                         "Login".toUpperCase(),
