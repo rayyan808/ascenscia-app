@@ -132,7 +132,9 @@ class HomeController extends GetxController {
   @override
   void onReady() async {
     super.onReady();
-    await setupExperimentAPI();
+    print("Home Controller Ready with Experiment API notebook: ${experimentApi.notebookInterface.toString()}");
+   // await setupExperimentAPI();
+    setupEnvironment();
   }
   Future<void> setupExperimentAPI() async {
     var api = settingsService.getAPI();

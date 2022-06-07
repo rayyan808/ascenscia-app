@@ -43,7 +43,7 @@ class _ExperimentTabWithState extends State<ExperimentTab>
     super.initState();
 
     controller =
-        AnimationController(duration: const Duration(milliseconds: 500),
+        AnimationController(duration: const Duration(milliseconds: 200),
             vsync: this);
     
     controller.addListener(() {
@@ -115,11 +115,10 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                                 child: ListView.builder(
                                     itemCount: widget.protocols.length,
                                     itemBuilder: (context, index) {
-                                      return AdvancedTransition(
-                                          child: ProtocolCard(
+                                      return ProtocolCard(
                                               isActive: index == widget.selectedProtocol,
                                               protocol: widget.protocols[index],
-                                              index: index));
+                                              index: index);
                                     }
                                 ),
 

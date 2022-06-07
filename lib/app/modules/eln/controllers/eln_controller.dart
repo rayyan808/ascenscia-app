@@ -90,10 +90,7 @@ class ElnController extends GetxController {
         AppConfig.rootUrl = settingsService.getRootURL();
         var auth = await experimentAPI.loadAPI("LabFolder", {"token": settingsService.getToken()});
         if(auth){
-          print("Previous login success!");
-          Get.offAndToNamed(Routes.HOME);
-          Get.delete<ElnController>();
-          return;
+          disposeAndTransfer();
         }
       } else { //Auto-login failure
           experimentAPI.nullifyToken(); //Safe call within a logically assured re-initilization cycle
@@ -118,8 +115,11 @@ class ElnController extends GetxController {
           print("Attempting to verify previous credentials..");
           AppConfig.rootUrl = settingsService.getRootURL();
           var auth = await experimentAPI.loadAPI("ElabJournal");
-          if(auth)  Get.offAndToNamed(Routes.HOME);
-        }
+          if(auth) {
+            disposeAndTransfer();
+            return;
+          }
+        } //Wasn't verified at this point
         Get.offAndToNamed(Routes.QRLOGIN);
     }
 
@@ -129,10 +129,11 @@ class ElnController extends GetxController {
       // If user was logged in before
     if(currentSettings.rootURL == "https://community.researchspace.com/api/v1/" && currentSettings.accessToken != "empty"){
       AppConfig.rootUrl = currentSettings.rootURL;
-      var auth = await experimentAPI.loadAPI("ElabJournal");
-      if(auth)  Get.offAndToNamed(Routes.HOME);
+      var auth = await experimentAPI.loadAPI("RSpace");
+      if(auth) { disposeAndTransfer(); return; } 
     }
     Get.offAndToNamed(Routes.RSPACELOGIN);
+    
   }
 
   /*=============== GOOGLE ================*/
@@ -141,17 +142,19 @@ class ElnController extends GetxController {
     try {
       settingsService.setCredentials("Google", "empty", "empty");
       settingsService.saveSettings();
-      var googleService = Get.put(GoogleService());
-      var res = await googleService.signInWithGoogle();
-      res == true ? Get.offAndToNamed(Routes.HOME) : Get.offAndToNamed(Routes.ELN);
+      var auth = await experimentAPI.loadAPI("Google", {"GoogleService": Get.put<GoogleService>(GoogleService())});
+      if(auth) { disposeAndTransfer(); return; }
     } catch (error) {
       NotificationService notificationService = Get.put(NotificationService());
       notificationService.notifyClientError("Login failed.");
       print(error);
     }
+    Get.offAndToNamed(Routes.ELN); 
   }
-
-
+  void disposeAndTransfer(){
+    Get.offAndToNamed(Routes.HOME); 
+    Get.delete<ElnController>();
+  }
   @override
   void onReady() {}
 
