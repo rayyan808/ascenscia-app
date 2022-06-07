@@ -43,7 +43,7 @@ class _ExperimentTabWithState extends State<ExperimentTab>
     super.initState();
 
     controller =
-        AnimationController(duration: const Duration(milliseconds: 500),
+        AnimationController(duration: const Duration(milliseconds: 200),
             vsync: this);
     
     controller.addListener(() {
@@ -63,7 +63,6 @@ class _ExperimentTabWithState extends State<ExperimentTab>
 
   @override
   Widget build(BuildContext context) {
-    ExperimentController experimentController = Get.find<ExperimentController>();
     final angle = dragposition / 180 * pi;
     final transform = Matrix4.identity()
     ..setEntry(3, 2, 0.001)
@@ -74,7 +73,6 @@ class _ExperimentTabWithState extends State<ExperimentTab>
         onHorizontalDragUpdate: (details) => setState(() {
           dragposition -= details.delta.dx;
           dragposition %= 360;
-          
           setSide();
         },),
         onHorizontalDragEnd: (details) {
@@ -115,11 +113,10 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                                 child: ListView.builder(
                                     itemCount: widget.protocols.length,
                                     itemBuilder: (context, index) {
-                                      return AdvancedTransition(
-                                          child: ProtocolCard(
+                                      return ProtocolCard(
                                               isActive: index == widget.selectedProtocol,
                                               protocol: widget.protocols[index],
-                                              index: index));
+                                              index: index);
                                     }
                                 ),
 
