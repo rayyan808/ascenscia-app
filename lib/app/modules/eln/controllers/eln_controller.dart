@@ -129,7 +129,7 @@ class ElnController extends GetxController {
       // If user was logged in before
     if(currentSettings.rootURL == "https://community.researchspace.com/api/v1/" && currentSettings.accessToken != "empty"){
       AppConfig.rootUrl = currentSettings.rootURL;
-      var auth = await experimentAPI.loadAPI("ElabJournal");
+      var auth = await experimentAPI.loadAPI("RSpace");
       if(auth)  Get.offAndToNamed(Routes.HOME);
     }
     Get.offAndToNamed(Routes.RSPACELOGIN);
