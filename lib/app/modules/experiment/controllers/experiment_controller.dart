@@ -32,6 +32,7 @@ import 'package:elementa/app/routes/app_pages.dart';
 import 'package:get/get.dart';
 import 'package:elementa/app/services/network_service.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 
 class ExperimentController extends GetxController {
   UserStatsService userStatsService = Get.find<UserStatsService>();
@@ -63,6 +64,7 @@ class ExperimentController extends GetxController {
   late StateModel androidState = new StateModel(
       selectedStep: -1, didModifyExperiment: false, protocols: [], samples: []);
   late ExperimentModel experimentModel;
+  final ItemScrollController itemScrollController = ItemScrollController();
   LoadingState loadingState = LoadingState.waiting;
   LoadingState sendToElnState = LoadingState.done;
   LoadingState transcriptionState = LoadingState.waiting;
@@ -192,6 +194,7 @@ class ExperimentController extends GetxController {
     timelineService.updateTimeline(backendTimelineEvents);
     // Also update the state for saving
     androidState.selectedStep = selectedStep;
+    scrollToStep();
     update();
     List<dynamic> pendingNotes = decode['pendingNotes'];
     var len = pendingNotes.length;
@@ -856,6 +859,10 @@ class ExperimentController extends GetxController {
   void flipView(){
     singleView = !singleView;
     update();
+  }
+
+  void scrollToStep(){
+    itemScrollController.scrollTo(index: selectedStep, duration: Duration(milliseconds: 400));
   }
 
 // TAKES THE JSON AND FINDS AND CONVERTS THE STEP NR TO AN INT //

@@ -11,6 +11,7 @@ import 'package:elementa/app/widgets/advanced_transition.dart';
 import 'package:elementa/app/widgets/app_state_handler.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 
 class ExperimentTab extends StatefulWidget {
   final List<ProtocolModel> protocols;
@@ -34,6 +35,7 @@ class _ExperimentTabWithState extends State<ExperimentTab>
    with SingleTickerProviderStateMixin{
   late AnimationController controller;
   late Animation<double> animation;
+  ExperimentController experimentController = Get.find<ExperimentController>();
   double dragposition = 0;
   bool isMultiView = true;
   int millis = 500;
@@ -41,7 +43,6 @@ class _ExperimentTabWithState extends State<ExperimentTab>
   @override
   void initState(){
     super.initState();
-
     controller =
         AnimationController(duration: const Duration(milliseconds: 200),
             vsync: this);
@@ -112,7 +113,8 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                                     ],
                                     color: Colors.white,
                                     borderRadius: BorderRadius.circular(10)),
-                                child: ListView.builder(
+                                child: ScrollablePositionedList.builder(
+                                  itemScrollController: experimentController.itemScrollController,
                                     itemCount: widget.protocols.length,
                                     itemBuilder: (context, index) {
                                       return ProtocolCard(
