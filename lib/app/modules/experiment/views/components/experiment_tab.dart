@@ -37,7 +37,6 @@ class _ExperimentTabWithState extends State<ExperimentTab>
   late Animation<double> animation;
   ExperimentController experimentController = Get.find<ExperimentController>();
   double dragposition = 0;
-  bool isMultiView = true;
   int millis = 500;
 
   @override
@@ -51,7 +50,7 @@ class _ExperimentTabWithState extends State<ExperimentTab>
       var x = setSide();
       setState(() {
         dragposition = animation.value;
-        isMultiView = x;
+        experimentController.isMultiView = x;
       });
     });
   }
@@ -76,10 +75,10 @@ class _ExperimentTabWithState extends State<ExperimentTab>
           setState(() {
           dragposition -= details.delta.dx;
           dragposition %= 360;
-          isMultiView = setSide();
+          experimentController.isMultiView = setSide();
         },)},
         onHorizontalDragEnd: (details) {
-          double end = isMultiView ? (dragposition > 180 ? 360 : 0 ) : 180;
+          double end = experimentController.isMultiView ? (dragposition > 180 ? 360 : 0 ) : 180;
           animation = Tween<double>(
             begin: dragposition,
             end: end,
@@ -91,7 +90,7 @@ class _ExperimentTabWithState extends State<ExperimentTab>
           Transform(
             transform: transform,
             alignment: Alignment.center,
-            child: isMultiView ? Column(
+            child: experimentController.isMultiView ? Column(
               children: [
                 Expanded(
                   child: Container(
@@ -211,6 +210,7 @@ class _ExperimentTabWithState extends State<ExperimentTab>
   }
 
   bool setSide() {
+    print(experimentController.isMultiView);
     return dragposition <= 90 || dragposition >= 270;
   }
 }
