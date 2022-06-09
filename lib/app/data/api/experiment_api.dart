@@ -44,6 +44,11 @@ class ExperimentAPI extends GetxService {
     notebookInterface?.initialize(Get.find<NetworkService>(), Get.find<ElementaService>(), params);
     return notebookInterface!.authenticate();
   }
+  /* Invoked for disposal of Notebook Interface when ELN Logged out */
+  void dispose(){
+    nullifyToken();
+    notebookInterface = null;
+  }
   /* CRITICAL FAILURE POSSIBLE. ONLY CALL IN A LOGICALLY ASSURED RE-INITIALIZATION CYCLE */
   void nullifyToken() {
     print("Nullifying Token..");
