@@ -210,7 +210,6 @@ class _ExperimentTabWithState extends State<ExperimentTab>
   }
 
   bool setSide() {
-    print(experimentController.isMultiView);
     return dragposition <= 90 || dragposition >= 270;
   }
 }
