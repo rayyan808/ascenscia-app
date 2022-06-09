@@ -627,7 +627,7 @@ class ExperimentController extends GetxController {
               old + 1, selectedStep + 1, DateTime.now().toString())
           : timelineService.stepComplete(
               old, selectedStep, DateTime.now().toString());
-
+      scrollToStep();
       update();
       return protocols[selectedStep].description.toString();
     }
@@ -635,6 +635,7 @@ class ExperimentController extends GetxController {
 
   void onLongPressProtocolStep(int step) async{
     selectedStep = step;
+    scrollToStep();
     update();
     if (io.Platform.isAndroid) {
       androidState.selectedStep = step;
@@ -697,7 +698,8 @@ class ExperimentController extends GetxController {
               selectedStep + 1, DateTime.now().toString())
           : timelineService.stepComplete(
               selectedStep - 1, selectedStep, DateTime.now().toString());
-
+      scrollToStep();
+      update();
       return protocols[selectedStep].description.toString();
     }
   }
@@ -719,6 +721,7 @@ class ExperimentController extends GetxController {
               selectedStep + 1, DateTime.now().toString())
           : timelineService.stepComplete(
               selectedStep + 1, selectedStep, DateTime.now().toString());
+      scrollToStep();
       update();
       returnVal = protocols[selectedStep].description.toString();
     }
