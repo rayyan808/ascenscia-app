@@ -120,8 +120,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
       subtitle: '',
       leading:  Icon(Icons.logout, color: Colors.grey,),
       onTap: () => {
-        // @TODO: LOG OUT OF ELN FUNCTION HERE!
-        //controller.logOut(),
+        controller.logOut()
       });
 
   Widget buildBTConnect() =>  SimpleSettingsTile(
