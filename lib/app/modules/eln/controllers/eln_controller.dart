@@ -18,6 +18,7 @@ class ElnController extends GetxController {
   SettingsService settingsService = Get.find<SettingsService>();
   LoadingState loadingState = LoadingState.waiting;
   late SettingsModel currentSettings;
+
   @override
   void onInit() async {
     super.onInit();

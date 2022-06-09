@@ -1,5 +1,7 @@
+import 'package:elementa/app/app_enum.dart';
 import 'package:elementa/app/modules/eln/views/components/carousel.dart';
 import 'package:elementa/app/ui_constants.dart';
+import 'package:elementa/app/widgets/app_state_handler.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:elementa/app/modules/eln/controllers/eln_controller.dart';
@@ -8,7 +10,10 @@ class ElnView extends GetView<ElnController> {
   ElnController controller = Get.find<ElnController>();
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return AppStateHandler(
+      onRetry: () => {},
+      state: controller.loadingState,
+      child: Scaffold(
       body: Container(
         padding: EdgeInsets.all(20),
         width: double.infinity,
@@ -54,6 +59,7 @@ class ElnView extends GetView<ElnController> {
             ],
           ),
         ),
+      ),
       ),
     );
   }
