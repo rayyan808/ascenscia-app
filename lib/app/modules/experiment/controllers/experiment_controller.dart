@@ -32,6 +32,7 @@ import 'package:elementa/app/routes/app_pages.dart';
 import 'package:get/get.dart';
 import 'package:elementa/app/services/network_service.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 
 class ExperimentController extends GetxController {
   UserStatsService userStatsService = Get.find<UserStatsService>();
@@ -51,6 +52,7 @@ class ExperimentController extends GetxController {
   bool singleView = false;
   int timerTime = 0;
   String timerString = "";
+  bool isMultiView = true;
   double confidence = 0;
   bool available = false;
   late StreamSubscription<NoteModel> notesServiceStream;
@@ -63,6 +65,7 @@ class ExperimentController extends GetxController {
   late StateModel androidState = new StateModel(
       selectedStep: -1, didModifyExperiment: false, protocols: [], samples: []);
   late ExperimentModel experimentModel;
+  final ItemScrollController itemScrollController = ItemScrollController();
   LoadingState loadingState = LoadingState.waiting;
   LoadingState sendToElnState = LoadingState.done;
   LoadingState transcriptionState = LoadingState.waiting;
@@ -192,6 +195,7 @@ class ExperimentController extends GetxController {
     timelineService.updateTimeline(backendTimelineEvents);
     // Also update the state for saving
     androidState.selectedStep = selectedStep;
+    scrollToStep();
     update();
     List<dynamic> pendingNotes = decode['pendingNotes'];
     var len = pendingNotes.length;
@@ -624,7 +628,9 @@ class ExperimentController extends GetxController {
               old + 1, selectedStep + 1, DateTime.now().toString())
           : timelineService.stepComplete(
               old, selectedStep, DateTime.now().toString());
-
+      if(isMultiView == true){
+        scrollToStep();
+      }
       update();
       return protocols[selectedStep].description.toString();
     }
@@ -632,6 +638,9 @@ class ExperimentController extends GetxController {
 
   void onLongPressProtocolStep(int step) async{
     selectedStep = step;
+    if(isMultiView == true){
+      scrollToStep();
+    }
     update();
     if (io.Platform.isAndroid) {
       androidState.selectedStep = step;
@@ -694,7 +703,10 @@ class ExperimentController extends GetxController {
               selectedStep + 1, DateTime.now().toString())
           : timelineService.stepComplete(
               selectedStep - 1, selectedStep, DateTime.now().toString());
-
+      if(isMultiView == true){
+        scrollToStep();
+      }
+      update();
       return protocols[selectedStep].description.toString();
     }
   }
@@ -716,6 +728,9 @@ class ExperimentController extends GetxController {
               selectedStep + 1, DateTime.now().toString())
           : timelineService.stepComplete(
               selectedStep + 1, selectedStep, DateTime.now().toString());
+      if(isMultiView == true){
+        scrollToStep();
+      }
       update();
       returnVal = protocols[selectedStep].description.toString();
     }
@@ -856,6 +871,10 @@ class ExperimentController extends GetxController {
   void flipView(){
     singleView = !singleView;
     update();
+  }
+
+  void scrollToStep(){
+    itemScrollController.scrollTo(index: selectedStep, duration: Duration(milliseconds: 400));
   }
 
 // TAKES THE JSON AND FINDS AND CONVERTS THE STEP NR TO AN INT //

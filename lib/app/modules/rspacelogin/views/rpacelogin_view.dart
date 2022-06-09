@@ -146,7 +146,12 @@ class _RSpaceLoginViewWithState extends State<RSpaceLoginView> {
                       style: ElevatedButton.styleFrom(shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12))),
                       onPressed: () {
-                        controller.login(dropdownValue == "Custom" ? customUrlValue : null);
+                        if(dropdownValue == "Custom"){
+                          controller.loginCustom(customUrlValue);
+                        }
+                        else{
+                          controller.login();
+                        }
                       },
                       child: Text(
                         "Login".toUpperCase(),
