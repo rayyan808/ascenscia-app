@@ -147,7 +147,7 @@ class _RSpaceLoginViewWithState extends State<RSpaceLoginView> {
                           borderRadius: BorderRadius.circular(12))),
                       onPressed: () {
                         if(dropdownValue == "Custom"){
-                          controller.loginCustom(customUrlValue);
+                          controller.login(customUrlValue);
                         }
                         else{
                           controller.login();
