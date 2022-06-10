@@ -1,5 +1,6 @@
 import 'package:elementa/app/app_enum.dart';
 import 'package:elementa/app/modules/eln/views/components/carousel.dart';
+import 'package:elementa/app/services/settings_service.dart';
 import 'package:elementa/app/ui_constants.dart';
 import 'package:elementa/app/widgets/app_state_handler.dart';
 import 'package:flutter/material.dart';
