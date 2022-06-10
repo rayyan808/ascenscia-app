@@ -1,5 +1,6 @@
 
 import 'package:elementa/app/modules/autologin/controllers/autologin_controller.dart';
+import 'package:elementa/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
@@ -10,7 +11,7 @@ class AutoLoginView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.transparent,
+      backgroundColor: Colors.white,
       body: Container(
         width: double.infinity,
         height: double.infinity,
