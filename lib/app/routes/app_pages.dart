@@ -1,5 +1,7 @@
 import 'package:elementa/app/modules/agreement/bindings/agreement_binding.dart';
 import 'package:elementa/app/modules/agreement/views/agreement_view.dart';
+import 'package:elementa/app/modules/autologin/bindings/autologin_binding.dart';
+import 'package:elementa/app/modules/autologin/views/autologin_view.dart';
 import 'package:elementa/app/modules/elementalogin/bindings/elementa_login_binding.dart';
 import 'package:elementa/app/modules/elementalogin/views/elementa_login_view.dart';
 import 'package:elementa/app/modules/labfolderlogin/bindings/labfolderlogin_binding.dart';
@@ -60,6 +62,11 @@ class AppPages {
       name: Routes.SURVEY,
       page: () => surveyApp(),
       binding: SurveyBinding(),
+    ),
+    GetPage(
+      name: Routes.AUTOLOGIN,
+      page: () => AutoLoginView(),
+      binding: AutoLoginBinding(),
     ),
     GetPage(
       name: Routes.ELEMENTALOGIN,
