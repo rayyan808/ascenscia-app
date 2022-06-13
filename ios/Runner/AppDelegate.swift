@@ -313,14 +313,35 @@ GeneratedPluginRegistrant.register(with: self)
                 notePlayer?.delegate = self;
                 notePlayer?.prepareToPlay();
                 playAudio(notePlayer!);
+                timer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { [weak self] timer in
+                            if(notePlayer?.isPlaying){
+                                self?.updateDuration()
+                            } else {
+                                timer?.invalidate() //Invalidate timer?
+                            }
+                        }
             } catch let error {
                 print("Error during Play Note: " + error.localizedDescription);
+            }
+            break;
+        case "stopNote":
+            if(notePlayer?.isPlaying){
+                notePlayer?.stop();
+                notePlayer?.currentTime = 0; //AVAudioPlayer doesn't reset seek on stop
+            }
+            break;
+        case "pauseNote":
+            if(notePlayer?.isPlaying){
+                notePlayer?.pause();
             }
             break;
         default:
             print("Received invalid Call Method through Playback Channel")
             break;
         }
+    }
+    @objc private func updateDuration(){
+        playbackChannel?.invokeMethod("noteTimestamp", notePlayer?.currentTime);
     }
     /*==================== WAKEWORD HANDLER   ================================*/
     private func wakewordActivated(wakewordResult: SPXKeywordRecognitionResult) -> Void {
