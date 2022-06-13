@@ -106,9 +106,10 @@ class ElnController extends GetxController {
         var auth = await experimentAPI.loadAPI("LabFolder", {"token": settingsService.getToken()});
         if(auth){
           disposeAndTransfer();
+        } else { //Auto-login failure
+          experimentAPI.nullifyToken();
         }
-      } else { //Auto-login failure
-          experimentAPI.nullifyToken(); //Safe call within a logically assured re-initilization cycle
+      } else { //Auto-login not possible, continue to normal login
           settingsService.setCredentials("empty", "empty", "empty");
           Get.offAndToNamed(Routes.LABFOLDERLOGIN);
       }
