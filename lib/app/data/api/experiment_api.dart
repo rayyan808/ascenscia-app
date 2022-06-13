@@ -24,6 +24,7 @@ class ExperimentAPI extends GetxService {
   /* Performs setup of independant API modules and returns an authentication check for verification
   Overload: ELN specific Parameters for initialization & authentication */
   Future<bool> loadAPI(String api, [Map<String, dynamic>? params]) async { //THROWABLE FUNCTION 
+  print("Got params $params");
     switch (api) {
       case "ElabJournal":
         notebookInterface = ElabJournal();
@@ -42,6 +43,11 @@ class ExperimentAPI extends GetxService {
     }
     notebookInterface?.initialize(Get.find<NetworkService>(), Get.find<ElementaService>(), params);
     return notebookInterface!.authenticate();
+  }
+  /* Invoked for disposal of Notebook Interface when ELN Logged out */
+  void dispose(){
+    nullifyToken();
+    notebookInterface = null;
   }
   /* CRITICAL FAILURE POSSIBLE. ONLY CALL IN A LOGICALLY ASSURED RE-INITIALIZATION CYCLE */
   void nullifyToken() {
@@ -64,7 +70,7 @@ class ExperimentAPI extends GetxService {
     try {
       return notebookInterface!.experimentCollection!;
     } catch (e){
-      print("ERROR DURING GET COLLECTION: $e");
+      print("The Experiment Collection or Notebook Interface was not filled: $e");
       return ExperimentCollection(data: []);
     }
   }

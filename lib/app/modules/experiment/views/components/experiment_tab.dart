@@ -11,6 +11,7 @@ import 'package:elementa/app/widgets/advanced_transition.dart';
 import 'package:elementa/app/widgets/app_state_handler.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 
 class ExperimentTab extends StatefulWidget {
   final List<ProtocolModel> protocols;
@@ -34,22 +35,22 @@ class _ExperimentTabWithState extends State<ExperimentTab>
    with SingleTickerProviderStateMixin{
   late AnimationController controller;
   late Animation<double> animation;
+  ExperimentController experimentController = Get.find<ExperimentController>();
   double dragposition = 0;
-  bool isMultiView = true;
   int millis = 500;
 
   @override
   void initState(){
     super.initState();
-
     controller =
-        AnimationController(duration: const Duration(milliseconds: 500),
+        AnimationController(duration: const Duration(milliseconds: 200),
             vsync: this);
     
     controller.addListener(() {
+      var x = setSide();
       setState(() {
         dragposition = animation.value;
-        setSide();
+        experimentController.isMultiView = x;
       });
     });
   }
@@ -63,7 +64,6 @@ class _ExperimentTabWithState extends State<ExperimentTab>
 
   @override
   Widget build(BuildContext context) {
-    ExperimentController experimentController = Get.find<ExperimentController>();
     final angle = dragposition / 180 * pi;
     final transform = Matrix4.identity()
     ..setEntry(3, 2, 0.001)
@@ -71,14 +71,14 @@ class _ExperimentTabWithState extends State<ExperimentTab>
 
 
     return GestureDetector(
-        onHorizontalDragUpdate: (details) => setState(() {
+        onHorizontalDragUpdate: (details) => {
+          setState(() {
           dragposition -= details.delta.dx;
           dragposition %= 360;
-          
-          setSide();
-        },),
+          experimentController.isMultiView = setSide();
+        },)},
         onHorizontalDragEnd: (details) {
-          double end = isMultiView ? (dragposition > 180 ? 360 : 0 ) : 180;
+          double end = experimentController.isMultiView ? (dragposition > 180 ? 360 : 0 ) : 180;
           animation = Tween<double>(
             begin: dragposition,
             end: end,
@@ -90,7 +90,7 @@ class _ExperimentTabWithState extends State<ExperimentTab>
           Transform(
             transform: transform,
             alignment: Alignment.center,
-            child: isMultiView ? Column(
+            child: experimentController.isMultiView ? Column(
               children: [
                 Expanded(
                   child: Container(
@@ -112,14 +112,14 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                                     ],
                                     color: Colors.white,
                                     borderRadius: BorderRadius.circular(10)),
-                                child: ListView.builder(
+                                child: ScrollablePositionedList.builder(
+                                  itemScrollController: experimentController.itemScrollController,
                                     itemCount: widget.protocols.length,
                                     itemBuilder: (context, index) {
-                                      return AdvancedTransition(
-                                          child: ProtocolCard(
+                                      return ProtocolCard(
                                               isActive: index == widget.selectedProtocol,
                                               protocol: widget.protocols[index],
-                                              index: index));
+                                              index: index);
                                     }
                                 ),
 
@@ -209,11 +209,7 @@ class _ExperimentTabWithState extends State<ExperimentTab>
     );
   }
 
-  void setSide() {
-    if (dragposition <= 90 || dragposition >= 270){
-      isMultiView = true;
-    } else{
-      isMultiView = false;
-    }
+  bool setSide() {
+    return dragposition <= 90 || dragposition >= 270;
   }
 }

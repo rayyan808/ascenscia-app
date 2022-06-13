@@ -1,5 +1,6 @@
 
 import 'package:elementa/app/app_config.dart';
+import 'package:elementa/app/app_enum.dart';
 import 'package:elementa/app/data/api/experiment_api.dart';
 import 'package:elementa/app/data/models/settings_model.dart';
 import 'package:elementa/app/routes/app_pages.dart';
@@ -11,31 +12,41 @@ import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 class ElnController extends GetxController {
   int index = 0;
-  String previousAPI = "empty";
-  bool signedIn = false;
   final count = 0.obs;
   final box = GetStorage();
   ExperimentAPI experimentAPI = Get.find<ExperimentAPI>();
   SettingsService settingsService = Get.find<SettingsService>();
+  LoadingState loadingState = LoadingState.waiting;
   late SettingsModel currentSettings;
+
   @override
   void onInit() async {
     super.onInit();
+    var previousAPI = settingsService.getAPI();
     currentSettings = settingsService.currentSettings;
-    signedIn = await isAPISaved();
-    previousAPI = settingsService.getAPI();
-    index = UiConstants.elnTiles[previousAPI]!;
+    index = UiConstants.elnTiles[previousAPI]!; //Tile indexing
+    loadingState = LoadingState.done;
     update();
+    isAPISaved(settingsService.getAPI()).then((signedIn) {
+      if(!signedIn){
+        this.loadingState = LoadingState.done; //Done implies we show the Carousal normally
+        update();
+      } else {
+        this.disposeAndTransfer();
+      }
+    }); //Logical Indexing
   }
 
   void setIndex(int chosenIndex){
     index = chosenIndex;
   }
 
-  Future<bool> isAPISaved() async {
-    previousAPI = await settingsService.getAPI();
+  Future<bool> isAPISaved(String previousAPI) async {
     if(previousAPI != "empty"){
-      print('User was signed into $previousAPI, loading again..');
+      print('User was signed into $previousAPI, Attempting re-login..');
+      //invoke choose function manually
+      index = getIndexFromAPI(previousAPI);
+      await choose();
       return true;
     }
     else{
@@ -44,8 +55,8 @@ class ElnController extends GetxController {
     }
   }
 
-  int getIndexPrevAPI() {
-    switch (previousAPI) {
+  int getIndexFromAPI(String api) {
+    switch (api) {
       case "ElabJournal":
         index = 0;
         return index;
@@ -55,6 +66,9 @@ class ElnController extends GetxController {
       case "Google":
         index = 2;
         return index;
+      case "Labfolder":
+        index = 3;
+        return index;
       default:
         print("Logical error, getIndexPrevAPI went to default case");
         index = 0;
@@ -63,54 +77,47 @@ class ElnController extends GetxController {
   }
 
 
-  void choose() {
+  Future<void> choose() async {
     print("choose");
     settingsService.loadSettings();
     switch (index) {
       case 0://ElabJournal
-        loginElab();
+        await loginElab();
         break;
       case 1://RSpace
-        loginRSpace();
+        await loginRSpace();
         break;
       case 2://Google Drive
-        googleSignIn();
+        await googleSignIn();
         break;
       case 3://LabFolder
-        loginLabFolder();
+        await loginLabFolder();
         break;
       default:
         print("Default switch case was invoked in ELN controller!");
         return;
     }
+    return;
   }
-  void loginLabFolder() async {
+  Future<void> loginLabFolder() async {
       if(settingsService.getRootURL() == "https://eln.labfolder.com/api/v2/" && settingsService.getToken() != "empty"){
         print("Attempting to verify previous access token..");
         AppConfig.rootUrl = settingsService.getRootURL();
         var auth = await experimentAPI.loadAPI("LabFolder", {"token": settingsService.getToken()});
         if(auth){
-          print("Previous login success!");
-          Get.offAndToNamed(Routes.HOME);
-          Get.delete<ElnController>();
-          return;
+          disposeAndTransfer();
         }
       } else { //Auto-login failure
           experimentAPI.nullifyToken(); //Safe call within a logically assured re-initilization cycle
           settingsService.setCredentials("empty", "empty", "empty");
           Get.offAndToNamed(Routes.LABFOLDERLOGIN);
-        }
-      // settingsService.setCredentials("LabFolder", "empty","https://eln.labfolder.com/api/v2/");
-      // AppConfig.rootUrl = "https://eln.labfolder.com/api/v2/";
-      // var networkService = Get.put(NetworkService());
-      // var response = await networkService.post(LabFolderApi.login, body: jsonEncode({"user": "l.pinter@elementalabs.com", "password": "testtest"}));
-      // print(response.data['token']);
-      // settingsService.setCredentials("LabFolder", response.data['token'],"https://eln.labfolder.com/api/v2/");
-      // Get.offAndToNamed(Routes.HOME);
+      }
+      return;
+
   }
 
   //// LOG IN ELABJOURNAL ////
-  void loginElab() async {
+  Future<void> loginElab() async {
         bool rootContainsElab = settingsService.getAPI() == "ElabJournal";
         // If the accesstoken is not empty AND the rootURL contains elab (we should make it better later), use credentials
 
@@ -118,21 +125,28 @@ class ElnController extends GetxController {
           print("Attempting to verify previous credentials..");
           AppConfig.rootUrl = settingsService.getRootURL();
           var auth = await experimentAPI.loadAPI("ElabJournal");
-          if(auth)  Get.offAndToNamed(Routes.HOME);
-        }
+          if(auth) {
+            disposeAndTransfer();
+            return;
+          }
+        } //Wasn't verified at this point
         Get.offAndToNamed(Routes.QRLOGIN);
     }
 
   /*============= RSPACE LOGIN ================= */
-  void loginRSpace() async {
+  Future<void> loginRSpace() async {
     // if in currentsettings, the API is RSPace, the token is not empty and the rooturl is correct, go straight to home
       // If user was logged in before
     if(currentSettings.rootURL == "https://community.researchspace.com/api/v1/" && currentSettings.accessToken != "empty"){
       AppConfig.rootUrl = currentSettings.rootURL;
-      var auth = await experimentAPI.loadAPI("ElabJournal");
-      if(auth)  Get.offAndToNamed(Routes.HOME);
-    }
+      var auth = await experimentAPI.loadAPI("RSpace");
+      if(auth){
+        disposeAndTransfer();
+        return;
+      }
+    } //Wasn't verified at this point
     Get.offAndToNamed(Routes.RSPACELOGIN);
+    
   }
 
   /*=============== GOOGLE ================*/
@@ -141,17 +155,19 @@ class ElnController extends GetxController {
     try {
       settingsService.setCredentials("Google", "empty", "empty");
       settingsService.saveSettings();
-      var googleService = Get.put(GoogleService());
-      var res = await googleService.signInWithGoogle();
-      res == true ? Get.offAndToNamed(Routes.HOME) : Get.offAndToNamed(Routes.ELN);
+      var auth = await experimentAPI.loadAPI("Google", {"GoogleService": Get.put<GoogleService>(GoogleService())});
+      if(auth) { disposeAndTransfer(); return; }
     } catch (error) {
       NotificationService notificationService = Get.put(NotificationService());
       notificationService.notifyClientError("Login failed.");
       print(error);
     }
+    Get.offAndToNamed(Routes.ELN); 
   }
-
-
+  void disposeAndTransfer(){
+    Get.offAndToNamed(Routes.HOME); 
+    Get.delete<ElnController>();
+  }
   @override
   void onReady() {}
 

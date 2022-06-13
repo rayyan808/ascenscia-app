@@ -132,7 +132,9 @@ class HomeController extends GetxController {
   @override
   void onReady() async {
     super.onReady();
-    await setupExperimentAPI();
+    print("Home Controller Ready with Experiment API notebook: ${experimentApi.notebookInterface.toString()}");
+   // await setupExperimentAPI();
+    setupEnvironment();
   }
   Future<void> setupExperimentAPI() async {
     var api = settingsService.getAPI();
@@ -382,16 +384,13 @@ class HomeController extends GetxController {
     print("Logging out of ELN..");
     if (settingsService.getAPI() == "Google") {
       var googleService = Get.find<GoogleService>();
-      googleService.signOut();
+      await googleService.signOut();
+      await Get.delete<GoogleService>();
     }
     settingsService.setCredentials("empty", "empty", "empty");
     settingsService.unmakeAdmin();
     settingsService.saveSettings();
-    if(settingsService.getAPI() == "Google"){
-      var googleService = Get.find<GoogleService>();
-      await googleService.signOut();
-      await Get.delete<GoogleService>();
-    }
+    experimentApi.dispose();
     Get.offAndToNamed(Routes.ELN);
   }
   logoutElementa() async {

@@ -49,7 +49,12 @@ class ElementaLoginController extends GetxController {
             if(surveyVirgin){
               Get.offAndToNamed(Routes.SURVEY);
             } else{
-              Get.offAndToNamed(Routes.ELN);
+              if(settingsService.currentSettings.currentAPI == "empty"){
+                Get.offAndToNamed(Routes.ELN);
+              }
+              else{
+                Get.offAndToNamed(Routes.AUTOLOGIN);
+              }
             }
             Get.delete<ElementaLoginController>();
           }
