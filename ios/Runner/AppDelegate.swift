@@ -317,10 +317,10 @@ GeneratedPluginRegistrant.register(with: self)
                 notePlayer?.prepareToPlay();
                 playAudio(notePlayer!);
                 timer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { [weak self] timer in
-                            if(notePlayer?.isPlaying){
+                    if(self?.notePlayer?.isPlaying != nil && self?.notePlayer?.isPlaying == true){
                                 self?.updateDuration()
                             } else {
-                                timer?.invalidate() //Invalidate timer?
+                                timer.invalidate() //Invalidate timer?
                             }
                         }
             } catch let error {
@@ -328,13 +328,13 @@ GeneratedPluginRegistrant.register(with: self)
             }
             break;
         case "stopNote":
-            if(notePlayer?.isPlaying){
+            if(notePlayer?.isPlaying != nil && notePlayer?.isPlaying == true){
                 notePlayer?.stop();
                 notePlayer?.currentTime = 0; //AVAudioPlayer doesn't reset seek on stop
             }
             break;
         case "pauseNote":
-            if(notePlayer?.isPlaying){
+            if(notePlayer?.isPlaying != nil && notePlayer?.isPlaying == true){
                 notePlayer?.pause();
             }
             break;
@@ -344,7 +344,7 @@ GeneratedPluginRegistrant.register(with: self)
         }
     }
     @objc private func updateDuration(){
-        playbackChannel?.invokeMethod("noteTimestamp", notePlayer?.currentTime);
+        playbackChannel?.invokeMethod("noteTimestamp", arguments: notePlayer?.currentTime);
     }
     /*==================== WAKEWORD HANDLER   ================================*/
     private func wakewordActivated(wakewordResult: SPXKeywordRecognitionResult) -> Void {
