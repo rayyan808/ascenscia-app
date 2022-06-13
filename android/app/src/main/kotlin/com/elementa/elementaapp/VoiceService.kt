@@ -8,6 +8,7 @@ import android.content.Intent
 import android.icu.text.SimpleDateFormat
 import android.media.AudioManager
 import android.media.MediaPlayer
+import android.media.MediaTimestamp
 import android.media.ToneGenerator
 import android.net.Uri
 import android.net.wifi.WifiManager
@@ -39,6 +40,7 @@ import java.io.InputStream
 import java.time.LocalDateTime
 import java.util.*
 import kotlin.collections.HashMap
+import kotlin.concurrent.fixedRateTimer
 
 
 class VoiceService : AccessibilityService(), Player.Listener {
@@ -114,7 +116,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
         logger.i(logTag, "ACCESSABILITY SERVICE ONDESTROY() CALLED")
         microphoneReady.removeObserver(microphoneObserver)
         speechActive.removeObserver(speechActive_Observer)
-        NoteState.audioPath.removeObserver(audioPath_Observer)
+        audioPath.removeObserver(audioPath_Observer)
         NoteState.makingNote.removeObserver(makingNote_Observer)
         recorded.removeObserver(noteRecorded_Observer)
         super.onDestroy()
@@ -333,7 +335,11 @@ class VoiceService : AccessibilityService(), Player.Listener {
             if (call.method == "playNote") {
                 val uri = Uri.parse(call.arguments as String)
                 playAudio(uri)
-                result.success(null)
+                result.success(mediaPlayer?.duration)
+            } else if(call.method == "pauseAudio"){
+                pauseAudio()
+            } else if(call.method == "stopAudio"){
+                stopAudio()
             }
         }
         startObservers()
@@ -464,11 +470,11 @@ class VoiceService : AccessibilityService(), Player.Listener {
          noteRecorded_Observer = Observer<Boolean> { noteRecorded ->
             if (noteRecorded == true) {
                 speakText("Processing your note")
-                NoteState.recorded.postValue(false)
+                recorded.postValue(false)
                 updateStopButtonUI(false)
             }
         }
-        NoteState.recorded.observeForever(noteRecorded_Observer)
+        recorded.observeForever(noteRecorded_Observer)
         /*============== NOTE AUDIO SAVED ===============*/
          audioPath_Observer = Observer<String?> { newAudioPath ->
             if (newAudioPath is String) {
@@ -479,7 +485,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
                 logger.i(logTag, "Note Observer received non-string value")
             }
         }
-        NoteState.audioPath.observeForever(audioPath_Observer)
+        audioPath.observeForever(audioPath_Observer)
          makingNote_Observer =  Observer<Boolean?> { new ->
             makingNote = new
         }
@@ -599,7 +605,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
     /* This function is used to inject a TONE/WAV beep into the TTS-Intent command cycle
     */
     fun howCanIHelp() {
-        this.playBleep = 1; //Enter the onIsBeepFinished lifecycle
+        this.playBleep = 1 //Enter the onIsBeepFinished lifecycle
         positiveTone.startTone(ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD, 200) // 200 is duration in ms
         runBlocking {
             launch {
@@ -816,7 +822,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
 
                                 override fun onTick(millisUntilFinished: Long) {
                                     timeLeft = millisUntilFinished.toInt()
-                                    updateTimerUI();
+                                    updateTimerUI()
                                 }
 
 
@@ -913,7 +919,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
 
     private fun updateTimerUI(){
         if(attachedToUI){
-            activityChannel.invokeMethod("updateTimer", timeLeft/1000);
+            activityChannel.invokeMethod("updateTimer", timeLeft/1000)
         }
     }
     /* If user is currently attached to the UI, we simply push all data through the activity channel*/
@@ -954,6 +960,23 @@ class VoiceService : AccessibilityService(), Player.Listener {
         mediaPlayer?.setDataSource(uri.path)
 
         mediaPlayer?.prepare()
+        fixedRateTimer("Note Timestamp", daemon = false, initialDelay = 0.toLong(), period = 1000) {
+            if(mediaPlayer?.isPlaying == true) {
+                sendTimeStamp()
+            } else {
+                this.cancel()
+            }
+        }
+    }
+    private fun stopAudio(){
+        mediaPlayer?.stop()
+    }
+    private fun pauseAudio(){
+        mediaPlayer?.pause()
+    }
+    private fun sendTimeStamp() {
+        val pos = mediaPlayer?.currentPosition //duration in milliseconds
+        if(pos != null) exoPlayerChannel.invokeMethod("noteTimestamp", pos)
     }
     /*========================= LISTENER ===========================*/
     override fun onPlayerError(error: PlaybackException) {
