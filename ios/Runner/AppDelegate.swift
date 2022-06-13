@@ -217,10 +217,14 @@ GeneratedPluginRegistrant.register(with: self)
     /*============================== ACTIVITY CHANNEL API ==========================*/
     func activityHandler(call: FlutterMethodCall, result: @escaping FlutterResult) {
         switch call.method {
+        case "stopTTS":
+            try! synthesizer?.stopSpeaking()
+            break;
         case "setLanguage":
             let str = call.arguments as! String
             print("[iOS] Setting the language to \(str)")
             speechConfig!.speechRecognitionLanguage = str;
+            break;
         case "stopNote":
             audioQueueRecorder?.stopRecord()
             break;
@@ -241,6 +245,7 @@ GeneratedPluginRegistrant.register(with: self)
             print("Transcribing Note @ \(str)")
             let audioPath : URL = URL(fileURLWithPath: str, isDirectory: false)
             transcribeNote(audioPath: audioPath, flutterResult: result)
+            break;
         case "overrideWakeword":
             if(connectionStatus && ttsActive == false){
                 print("Manually overriding wakeword..");
