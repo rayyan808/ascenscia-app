@@ -547,7 +547,10 @@ class ExperimentController extends GetxController {
     update();
     activityChannel.invokeMethod("stopNote", null);
   }
-
+  void onStopTTSTap(){
+    activityChannel.invokeMethod("stopTTS", null);
+    update();
+  }
   void onNoteTap(NoteModel note) async {
     await Get.toNamed(Routes.NOTE, arguments: note);
     update();
