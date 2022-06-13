@@ -65,20 +65,12 @@ class NoteController extends GetxController {
 
   Future<void> stopNote() async {
     if(!note.isImage){
-      if (Platform.isAndroid) {
       exoPlayerChannel.invokeMethod("stopNote");
-    } else {
-      throw "UNIMPLEMENTED";
-    }
     }
   }
   Future<void> pauseNote() async {
     if(!note.isImage){
-      if (Platform.isAndroid) {
-        exoPlayerChannel.invokeMethod("pauseNote");
-    } else {
-      throw "UNIMPLEMENTED";
-    }
+      exoPlayerChannel.invokeMethod("pauseNote");
     }
   }
 
@@ -126,7 +118,7 @@ class NoteController extends GetxController {
   Future<dynamic> exoPlayerCallback(MethodCall call) async {
       switch (call.method) {
         case "noteTimestamp":
-          //@TODO: LIRRY -> Current position in MILLISECONDS 
+          //@TODO: LIRRY -> Current position in MILLISECONDS (Android) & SECONDS (iOS)
           break;
         default:
           throw "Uncaught exoplayer method in flutter";
