@@ -13,5 +13,5 @@ class ErrorConfig {
 }
 class LoadingConfig {
   static int itemNumber = 1;
-  static String msg = "";
+  static String msg = "Getting things ready";
 }

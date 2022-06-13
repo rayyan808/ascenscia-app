@@ -393,6 +393,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
         intentRecognizer!!.addIntent(intentModel, "secretSalsa", "secretSalsa")
         intentRecognizer!!.addIntent(intentModel, "sampleSearch", "sampleSearch")
         intentRecognizer!!.addIntent(intentModel, "timerUpdate", "timerUpdate")
+        intentRecognizer!!.addIntent(intentModel, "stopTimer", "stopTimer")
     }
     private fun notificationToDisplayServiceInfor(): Notification {
         createNotificationChannel()
@@ -837,17 +838,25 @@ class VoiceService : AccessibilityService(), Player.Listener {
                     speakText("There is already a timer running")
                 }
                 } else if (result.intentId!! == "timerUpdate") {
-                    if(timerRunning){
-                        val timeLeftinMinutes = (timeLeft / 1000) / 60
-                        val timeLeftinSeconds = (timeLeft / 1000) % 60
-                        if ( timeLeftinMinutes > 0) {
-                            speakText("There is $timeLeftinMinutes minutes & $timeLeftinSeconds seconds left")
-                        } else {
-                            speakText("There is $timeLeftinMinutes minutes & $timeLeftinSeconds seconds left")
-                        }
+                if(timerRunning){
+                    val timeLeftinMinutes = (timeLeft / 1000) / 60
+                    val timeLeftinSeconds = (timeLeft / 1000) % 60
+                    if ( timeLeftinMinutes > 0) {
+                        speakText("There is $timeLeftinMinutes minutes & $timeLeftinSeconds seconds left")
                     } else {
-                        speakText("There is no timer running")
+                        speakText("There is $timeLeftinMinutes minutes & $timeLeftinSeconds seconds left")
                     }
+                } else {
+                    speakText("There is no timer running")
+                }
+            } else if (result.intentId!! == "stopTimer") {
+                if(timerRunning){
+                    logger.i(logTag, "Stop timer called")
+                    // @TODO RAYYAN COULD YOU STOP THE TIMER HERE. ONE OF THE WAYS IS TO MAKE AN VAL WITH THE COUNTDOWNTIMER AND EXECUTE TIMER.CANCEL()
+                    updateTimerUI()
+                } else {
+                    speakText("There is no timer running")
+                }
             } else {
                 speakText("Sorry I didn't get that") //No intent recognized
             }

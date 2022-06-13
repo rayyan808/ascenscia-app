@@ -21,14 +21,12 @@ class RSpaceLoginController extends GetxController {
     super.onInit();
   }
 
-  Future<void> login() async {
-    SettingsModel currentSettings = settingsService.loadSettings();
-    settingsService.setCredentials("RSpace", token,"https://community.researchspace.com/api/v1/");
+  Future<void> login([String? url]) async {
+    url = url == null ? "https://community.researchspace.com/api/v1/" : url;
+    settingsService.setCredentials("RSpace", token,url);
     try { 
       var auth = await experimentAPI.loadAPI("RSpace");
       if(!auth) throw "UNAUTHORIZED";
-      var response = await networkService.get(sprintf(RSpaceApi.status,[]));
-      print(response);
     } catch (e) {
       print("CAUGHT: $e");
       notificationService.notifyClientError("Check API Credentials");
@@ -36,9 +34,11 @@ class RSpaceLoginController extends GetxController {
       settingsService.setAPI("empty");
       settingsService.saveSettings();
       Get.offAndToNamed(Routes.ELN);
+      Get.delete<RSpaceLoginController>();
       return;
     }
     Get.offAndToNamed(Routes.HOME);
+
   }
 
   void notifyClient(String category, String message, Color c) async {

@@ -18,11 +18,13 @@ import Network
     private var speechConfigNLU : SPXSpeechConfiguration?;
     private var audioConfiguration: SPXAudioConfiguration? = nil;
     private var wakewordModel: SPXKeywordRecognitionModel? = nil;
-    /*=============== ELEMENTA =======================*/
+    /*==================== ELEMENTA =======================*/
     private var transcriptionResult : FlutterResult? = nil;
     private var voiceActivityDetector : VoiceActivityDetector? = nil;
     private var timerActive :  Bool = false
     private var timerCount : Int = 0
+    private var ttsActive : Bool = false
+    /*=====================================================*/
     //Updates Flutter UI with Internet Connectivity
     let monitor = NWPathMonitor()
     let queue = DispatchQueue(label: "Monitor")
@@ -51,6 +53,7 @@ import Network
     private lazy var positiveBeep: AVAudioPlayer? = nil;
     private lazy var negativeBeep: AVAudioPlayer? = nil;
     private lazy var notePlayer: AVAudioPlayer? = nil;
+    
     override init() {
         super.init();
         observeWiFi()
@@ -239,7 +242,7 @@ GeneratedPluginRegistrant.register(with: self)
             let audioPath : URL = URL(fileURLWithPath: str, isDirectory: false)
             transcribeNote(audioPath: audioPath, flutterResult: result)
         case "overrideWakeword":
-            if(connectionStatus){
+            if(connectionStatus && ttsActive == false){
                 print("Manually overriding wakeword..");
                 if(listeningForWakeword == true){
                     print("Stopping wakeword...");
@@ -329,7 +332,7 @@ GeneratedPluginRegistrant.register(with: self)
             print("Wakeword was cancelled..");
             break;
         case SPXResultReason.recognizedKeyword:
-            if(listeningForWakeword == true){
+            if(listeningForWakeword == true && ttsActive == false){
                 if(connectionStatus){
                     print("Wakeword Activated.");
                     listeningForWakeword = false;
@@ -511,6 +514,7 @@ GeneratedPluginRegistrant.register(with: self)
     }
     /*============================== TEXT-TO-SPEECH ===========================*/
     func speakText(inputText: String) {
+        ttsActive = true;
         lastSpoken = inputText;
         print("Speaking: " + inputText);
         
@@ -531,8 +535,8 @@ GeneratedPluginRegistrant.register(with: self)
     var playBleep = 0;
     func synthesisCompletedEventHandler(recognizer: SPXSpeechSynthesizer, results: SPXSpeechSynthesisEventArgs){
         print("TTS Finished speaking.");
-        
-            try! synthesizer?.stopSpeaking();
+        try! synthesizer?.stopSpeaking();
+        ttsActive = false
         if(positivePhrases.contains(lastSpoken)){
             playBleep = 1;
             lastSpoken = "";

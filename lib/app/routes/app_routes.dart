@@ -14,4 +14,5 @@ abstract class Routes {
   static const AGREEMENT = '/agreement';
   static const RSPACELOGIN = '/rspacelogin';
   static const LABFOLDERLOGIN = '/labfolderlogin';
+  static const AUTOLOGIN = '/autologin';
 }
