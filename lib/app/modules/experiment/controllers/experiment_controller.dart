@@ -70,12 +70,15 @@ class ExperimentController extends GetxController {
   LoadingState sendToElnState = LoadingState.done;
   LoadingState transcriptionState = LoadingState.waiting;
   SelectingState selectingState = SelectingState.single;
+  /*=============== STATE VARIABLES ===========*/
   bool wasStepNote = false;
+  bool speechActive = false;
   bool didModifyExperiment = false;
   bool spinnerState = false;
   bool notesAreTranscribed = true;
   bool stopButton = false;
   int untranscribedNotesCount = 0;
+  /*==============================================*/
   var noteAudio;
   static const activityChannel = const MethodChannel('elementa.api/spokestack');
   static const bufferChannel = const BasicMessageChannel(
@@ -225,6 +228,11 @@ class ExperimentController extends GetxController {
           loadingState = LoadingState.done;
           update();
         }
+        break;
+      case "toggleSpeechActive":
+        var toggleVal = methodCall.arguments as bool;
+        speechActive = toggleVal;
+        update();
         break;
       case "toggleSpinner":
         var toggleVal = methodCall.arguments as bool;
