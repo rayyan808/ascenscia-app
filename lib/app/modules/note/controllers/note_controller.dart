@@ -13,12 +13,13 @@ class NoteController extends GetxController {
   static const exoPlayerChannel = const MethodChannel('elementa.api/exoplayer');
   NotesService notesService = Get.find<NotesService>();
   NoteState noteState = NoteState.normal;
+  int noteDuration = 0;
   late NoteModel note;
   String newNoteDescrption = "";
   String? _documentsPath;
   @override
   void onReady() {
-    //exoPlayerChannel.setMethodCallHandler(exoPlayerCallback);
+    exoPlayerChannel.setMethodCallHandler(exoPlayerCallback);
     //@TODO: Add callback for error management
     update();
   }
@@ -53,13 +54,32 @@ class NoteController extends GetxController {
         .substring(note.audioFile.lastIndexOf(Platform.pathSeparator));
     var absolutePath = _documentsPath! + Platform.pathSeparator + filename;
     if (Platform.isAndroid) {
-      exoPlayerChannel.invokeMethod("playNote", absolutePath);
+      noteDuration = await exoPlayerChannel.invokeMethod("playNote", absolutePath);
     } else {
-      exoPlayerChannel.invokeMethod("playNote", absolutePath.substring(1));
+      exoPlayerChannel.invokeMethod("playNote", absolutePath.substring(1)); //@TODO: iOS implementation of duration callback
       //audioPlayer.play(absolutePath, isLocal: true);
     }
     return success;
     } return false; //image file shouldnt be able to be played @TODO: Lirry implement UI fix
+  }
+
+  Future<void> stopNote() async {
+    if(!note.isImage){
+      if (Platform.isAndroid) {
+      exoPlayerChannel.invokeMethod("stopNote");
+    } else {
+      throw "UNIMPLEMENTED";
+    }
+    }
+  }
+  Future<void> pauseNote() async {
+    if(!note.isImage){
+      if (Platform.isAndroid) {
+        exoPlayerChannel.invokeMethod("pauseNote");
+    } else {
+      throw "UNIMPLEMENTED";
+    }
+    }
   }
 
   void shareNote() async {
@@ -101,5 +121,16 @@ class NoteController extends GetxController {
     newNoteDescrption = note.description;
     noteState = NoteState.edit;
     update();
+  }
+
+  Future<dynamic> exoPlayerCallback(MethodCall call) async {
+      switch (call.method) {
+        case "noteTimestamp":
+          //@TODO: LIRRY -> Current position in MILLISECONDS 
+          break;
+        default:
+          throw "Uncaught exoplayer method in flutter";
+      }
+      return;
   }
 }
