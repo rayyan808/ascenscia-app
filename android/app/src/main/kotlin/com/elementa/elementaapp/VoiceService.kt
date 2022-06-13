@@ -497,6 +497,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
         NoteState.makingNote.observeForever(makingNote_Observer)
          speechActive_Observer = Observer<Boolean> {
             talking ->
+             activityChannel.invokeMethod("toggleSpeechActive", talking)
             if(!talking){
                 //Check if timer notification is waiting
                 if(timerNotification){
