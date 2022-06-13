@@ -157,6 +157,10 @@ private func loadAudioQueueRecorder() throws -> Void {
             throw RuntimeError("Error during Intent Recognizer setup: " + error.localizedDescription)
         }
     }
+    private func toggleTTSActive(v: Bool){
+        ttsActive = v;
+        activityChannel?.invokeMethod("toggleSpeechActive", arguments: v)
+    }
     private var healthyCancel = true
     private var listeningForIntent = false
     private func releaseAzure() throws -> Void {
@@ -540,7 +544,7 @@ GeneratedPluginRegistrant.register(with: self)
     }
     /*============================== TEXT-TO-SPEECH ===========================*/
     func speakText(inputText: String) {
-        ttsActive = true;
+        toggleTTSActive(v: true)
         lastSpoken = inputText;
         print("Speaking: " + inputText);
         
@@ -562,7 +566,7 @@ GeneratedPluginRegistrant.register(with: self)
     func synthesisCompletedEventHandler(recognizer: SPXSpeechSynthesizer, results: SPXSpeechSynthesisEventArgs){
         print("TTS Finished speaking.");
         try! synthesizer?.stopSpeaking();
-        ttsActive = false
+        toggleTTSActive(v: false)
         if(positivePhrases.contains(lastSpoken)){
             playBleep = 1;
             lastSpoken = "";
