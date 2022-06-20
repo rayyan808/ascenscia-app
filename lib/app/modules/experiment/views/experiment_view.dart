@@ -54,9 +54,9 @@ class _ExperimentViewWithState extends State<ExperimentView> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      extendBody: true,
       floatingActionButton: _bottomNavIndex == 2 ? _fab() : _bottomNavIndex == 3? _shareButton() : _micButton(),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+      extendBody: true,
       bottomNavigationBar: _animatedNavBar(),
       appBar: ExperimentAppBar(
         title: Text(

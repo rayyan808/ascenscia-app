@@ -16,6 +16,7 @@ class NoteController extends GetxController {
   int noteDuration = 0;
   late NoteModel note;
   String newNoteDescrption = "";
+  int noteCurrentPlayBackTime = 0;
   String? _documentsPath;
   @override
   void onReady() {
@@ -65,12 +66,12 @@ class NoteController extends GetxController {
 
   Future<void> stopNote() async {
     if(!note.isImage){
-      exoPlayerChannel.invokeMethod("stopNote");
+      exoPlayerChannel.invokeMethod("stopAudio");
     }
   }
   Future<void> pauseNote() async {
     if(!note.isImage){
-      exoPlayerChannel.invokeMethod("pauseNote");
+      exoPlayerChannel.invokeMethod("pauseAudio");
     }
   }
 
@@ -118,6 +119,8 @@ class NoteController extends GetxController {
   Future<dynamic> exoPlayerCallback(MethodCall call) async {
       switch (call.method) {
         case "noteTimestamp":
+          noteCurrentPlayBackTime = call.arguments;
+          print(noteCurrentPlayBackTime);
           //@TODO: LIRRY -> Current position in MILLISECONDS (Android) & SECONDS (iOS)
           break;
         default:
