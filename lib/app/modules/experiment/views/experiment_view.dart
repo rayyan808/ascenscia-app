@@ -1,5 +1,4 @@
 import 'dart:io';
-
 import 'package:animated_bottom_navigation_bar/animated_bottom_navigation_bar.dart';
 import 'package:elementa/app/app_enum.dart';
 import 'package:elementa/app/modules/experiment/views/components/experiment_tab.dart';
@@ -282,9 +281,10 @@ class _ExperimentViewWithState extends State<ExperimentView> {
       backgroundColor: Colors.white,
       elevation: 5,
       child: Lottie.asset('assets/lottie/mic_.json'),
-      onPressed: () {},
-      //params
-    ) : FloatingActionButton(
+      onPressed: () {if(experimentController.speechActive == true){
+        experimentController.onStopTTSTap();
+      }}, //params
+    ) : FloatingActionButton (
       backgroundColor: Colors.white,
       elevation: 5,
       child: Icon(
