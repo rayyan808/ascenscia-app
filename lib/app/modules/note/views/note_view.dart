@@ -52,7 +52,16 @@ class NoteView extends GetView<NoteController> {
                       Container(
                         child: Row(
                           children: [
-                            !noteController.note.isImage ? FloatingActionButton(
+                            !noteController.note.isImage ?
+                            noteController.noteState == NoteState.playing ?
+                                FloatingActionButton(onPressed: noteController.pauseNote,
+                                        heroTag: 'pause',
+                                        tooltip: 'pause',
+                                        mini: true,
+                                        backgroundColor: UiConstants.primaryColor,
+                                        child: Icon(Icons.pause),)
+                                :
+                            FloatingActionButton(
                               heroTag: 'play',
                               onPressed: (noteController.playNote),
                               tooltip: 'play',
@@ -60,7 +69,7 @@ class NoteView extends GetView<NoteController> {
                               backgroundColor: UiConstants.primaryColor,
                               child: Icon(Icons.play_arrow),
                             ) : Container(),
-                            if (noteController.noteState == NoteState.normal) FloatingActionButton(
+                            FloatingActionButton(
                               heroTag: 'stop',
                               onPressed: (noteController.stopNote),
                               tooltip: 'stop',
@@ -71,17 +80,27 @@ class NoteView extends GetView<NoteController> {
                             Container(
                               child: Row(
                                 children: [
-                                  Container(
+                                  SizedBox(
                                     width: 180,
-                                    height: 8,
-                                    decoration: BoxDecoration(
-                                      color: UiConstants.primaryColorFaded,
-                                      borderRadius: BorderRadius.only(
-                                        topLeft: Radius.circular(10),
-                                        bottomLeft: Radius.circular(10),
-                                      ),
+                                    child:
+                                    LinearProgressIndicator(
+                                      backgroundColor: UiConstants.primaryColorFaded,
+                                      value: noteController.percentageProgress,
+                                      color: UiConstants.secondaryColor,
                                     ),
                                   ),
+
+                                  // Container(
+                                  //   width: 180,
+                                  //   height: 8,
+                                  //   decoration: BoxDecoration(
+                                  //     color: UiConstants.primaryColorFaded,
+                                  //     borderRadius: BorderRadius.only(
+                                  //       topLeft: Radius.circular(10),
+                                  //       bottomLeft: Radius.circular(10),
+                                  //     ),
+                                  //   ),
+                                  // ),
                                   Container(
                                     width: 40,
                                     height: 30,
@@ -90,7 +109,7 @@ class NoteView extends GetView<NoteController> {
                                       borderRadius: BorderRadius.circular(10),
                                     ),
                                     child:
-                                        Center(child:  Text('00:00',  style: TextStyle(
+                                        Center(child:  Text('${noteController.durationReadable(noteController.noteDuration)}s',  style: TextStyle(
                                             color: UiConstants.secondaryColor,
                                             fontSize: 12,
                                             fontWeight: FontWeight.bold),),)

@@ -112,17 +112,22 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                                     ],
                                     color: Colors.white,
                                     borderRadius: BorderRadius.circular(10)),
-                                child: ScrollablePositionedList.builder(
-                                  itemScrollController: experimentController.itemScrollController,
-                                    itemCount: widget.protocols.length,
-                                    itemBuilder: (context, index) {
-                                      return ProtocolCard(
+                                child: Stack(
+                                  alignment: AlignmentDirectional.bottomEnd,
+                                  children: [
+                                    Icon(Icons.swipe_left, color: Colors.grey.withOpacity(0.2),),
+                                    ScrollablePositionedList.builder(
+                                        itemScrollController: experimentController.itemScrollController,
+                                        itemCount: widget.protocols.length,
+                                        itemBuilder: (context, index) {
+                                          return ProtocolCard(
                                               isActive: index == widget.selectedProtocol,
                                               protocol: widget.protocols[index],
                                               index: index);
-                                    }
-                                ),
-
+                                        }
+                                    ),
+                                  ],
+                                )
                               ),
                             )),
                         SizedBox(

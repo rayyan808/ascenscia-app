@@ -1,5 +1,5 @@
 enum LoadingState { done, waiting, error, empty, noInternet }
-enum NoteState { normal, edit }
+enum NoteState { normal, edit, playing , paused}
 enum qrState { open, closed}
 enum NoteModelTranscriptState { failed, done, waiting, loading }
 enum NoteModelServerState { sent, unsent, failed }

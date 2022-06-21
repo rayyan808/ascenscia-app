@@ -17,6 +17,7 @@ class NoteController extends GetxController {
   late NoteModel note;
   String newNoteDescrption = "";
   int noteCurrentPlayBackTime = 0;
+  double percentageProgress = 0.0;
   String? _documentsPath;
   @override
   void onReady() {
@@ -58,7 +59,9 @@ class NoteController extends GetxController {
   Future<bool> playNote() async {
     if(!note.isImage){
       print("PLAYING NOTE @ ${note.audioFile}");
+      noteState = NoteState.playing;
       exoPlayerChannel.invokeMethod("playAudio");
+      update();
       return true;
     }
     return false;
@@ -66,11 +69,16 @@ class NoteController extends GetxController {
 
   Future<void> stopNote() async {
     if(!note.isImage){
+      noteState = NoteState.paused;
+      percentageProgress = 0.0;
+      update();
       exoPlayerChannel.invokeMethod("stopAudio");
     }
   }
   Future<void> pauseNote() async {
     if(!note.isImage){
+      noteState = NoteState.paused;
+      update();
       exoPlayerChannel.invokeMethod("pauseAudio");
     }
   }
@@ -116,15 +124,27 @@ class NoteController extends GetxController {
     update();
   }
 
+  int durationReadable(int durationRaw){
+    double rawSeconds = durationRaw/1000;
+    return rawSeconds.toInt();
+  }
+
   Future<dynamic> exoPlayerCallback(MethodCall methodCall) async {
       switch (methodCall.method) {
         case "noteTimestamp":
           print("noteTimestamp called at noteStamp");
           noteCurrentPlayBackTime = methodCall.arguments;
+          percentageProgress = durationReadable(noteCurrentPlayBackTime) / durationReadable(noteDuration);
           print(noteCurrentPlayBackTime);
+          update();
           //@TODO: LIRRY -> Current position in MILLISECONDS (Android) & SECONDS (iOS)
           break;
         case "audioFinished":
+          print('audio finshed');
+          noteCurrentPlayBackTime = 0;
+          percentageProgress = 0.0;
+          noteState = NoteState.normal;
+          update();
           //@TODO: LIRRY -> Do whatever u need here
           break;
         default:
