@@ -314,16 +314,20 @@ GeneratedPluginRegistrant.register(with: self)
     /*========================= PLAYBACK CHANNEL API =========================*/
     func playbackChannelHandler(call: FlutterMethodCall, result: @escaping FlutterResult) {
         switch call.method {
-        case "playNote":
+        case "loadAudio":
             let x = call.arguments as! String;
-            playingNote = true;
+            print("Parsing URL from Flutter: " + x);
+            let url : URL = URL(fileURLWithPath: x, isDirectory: false);
+            print("Setting up AVPlayer with url: " + url.absoluteString)
             do {
-                print("Parsing URL from Flutter: " + x);
-                let url : URL = URL(fileURLWithPath: x, isDirectory: false);
-                print("Setting up AVPlayer with url: " + url.absoluteString)
-                notePlayer = try AVAudioPlayer.init(contentsOf: url);
-                notePlayer?.delegate = self;
-                notePlayer?.prepareToPlay();
+            notePlayer = try AVAudioPlayer.init(contentsOf: url);
+            } catch let error {
+                print("Error during Play Note: " + error.localizedDescription);
+            }
+            notePlayer?.delegate = self;
+            notePlayer?.prepareToPlay();
+        case "playAudio":
+            playingNote = true;
                 playAudio(notePlayer!);
                 timer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { [weak self] timer in
                     if(self?.notePlayer?.isPlaying != nil && self?.notePlayer?.isPlaying == true){
@@ -331,18 +335,15 @@ GeneratedPluginRegistrant.register(with: self)
                             } else {
                                 timer.invalidate() //Invalidate timer?
                             }
-                        }
-            } catch let error {
-                print("Error during Play Note: " + error.localizedDescription);
-            }
+                    }
             break;
-        case "stopNote":
+        case "stopAudio":
             if(notePlayer?.isPlaying != nil && notePlayer?.isPlaying == true){
                 notePlayer?.stop();
                 notePlayer?.currentTime = 0; //AVAudioPlayer doesn't reset seek on stop
             }
             break;
-        case "pauseNote":
+        case "pauseAudio":
             if(notePlayer?.isPlaying != nil && notePlayer?.isPlaying == true){
                 notePlayer?.pause();
             }
