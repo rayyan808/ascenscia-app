@@ -25,6 +25,7 @@ class AudioEngine {
         }
         mediaPlayer?.setOnCompletionListener {
             logger.i(logTag, "[Audio Engine] Audio completion.")
+            exoPlayerChannel.invokeMethod("audioFinished", null)
 
         }
         mediaPlayer?.setOnPreparedListener {
