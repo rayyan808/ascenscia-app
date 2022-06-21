@@ -194,6 +194,14 @@ class NoteView extends GetView<NoteController> {
             }
         ),
         SpeedDialChild(
+            child: Icon(Icons.translate),
+            label: 'Translate note',
+            foregroundColor: UiConstants.secondaryColor,
+            onTap: () => {
+              controller.translate()
+            }
+        ),
+        SpeedDialChild(
             child: Icon(Icons.share),
             label: 'Share note',
             foregroundColor: UiConstants.secondaryColor,

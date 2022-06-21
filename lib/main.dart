@@ -7,6 +7,7 @@ import 'package:elementa/app/services/network_service.dart';
 import 'package:elementa/app/services/notification_service.dart';
 import 'package:elementa/app/services/platform_service.dart';
 import 'package:elementa/app/services/settings_service.dart';
+import 'package:elementa/app/services/translation_service.dart';
 import 'package:elementa/app/services/user_stats_service.dart';
 import 'package:elementa/app/ui_constants.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
@@ -50,6 +51,7 @@ void main() async {
   /* Won't be loaded into memory until called upon */
   Get.lazyPut(() => NetworkService());
   Get.lazyPut(() => UserStatsService());
+  Get.lazyPut(() => TranslationService());
   Get.put<NotificationService>(NotificationService(), permanent: true);
   //Instantiate an instance of SettingsService and permanently assign to state management
   Get.put<SettingsService>(SettingsService(), permanent: true);
