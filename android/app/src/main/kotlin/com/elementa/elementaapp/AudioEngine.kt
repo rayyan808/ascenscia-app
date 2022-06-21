@@ -23,6 +23,13 @@ class AudioEngine {
                 stopAudio()
             }
         }
+        mediaPlayer?.setOnCompletionListener {
+            logger.i(logTag, "[Audio Engine] Audio completion.")
+
+        }
+        mediaPlayer?.setOnPreparedListener {
+            logger.i(logTag, "[Audio Engine[ Audio prepared.")
+        }
     }
     fun release(){
         mediaPlayer?.release()
@@ -32,27 +39,29 @@ class AudioEngine {
         mediaPlayer?.start()
         fixedRateTimer("Note Timestamp", daemon = false, initialDelay = 0.toLong(), period = 1000) {
             if(mediaPlayer?.isPlaying == true) {
-                logger.i(logTag, "TIME STAMP SENDING..")
                 sendTimeStamp()
             } else {
                 this.cancel()
             }
         }
+        logger.i(logTag, "[Audio Engine] Playing Audio..")
     }
     /* IDLE ==> INITIALIZED ==> PREPARED */
     private fun loadAudio(uri: Uri): Int? {
         mediaPlayer?.reset() //STATE ==> IDLE
         mediaPlayer?.setDataSource(uri.path) //IDLE ==> INITIALIZED
         mediaPlayer?.prepare() //INITIALIZED ==> PREPARED
+        logger.i(logTag, "[Audio Engine] Loading Audio..")
         return mediaPlayer?.duration
     }
     private fun stopAudio(){
         mediaPlayer?.seekTo(0)
         mediaPlayer?.pause()
-        //mediaPlayer?.reset() //STATE ==> IDLE
+        logger.i(logTag, "[Audio Engine] Stopping Audio.")
     }
     private fun pauseAudio(){
         mediaPlayer?.pause() //STATE ==> PAUSED
+        logger.i(logTag, "[Audio Engine] Pausing Audio.")
     }
     private fun sendTimeStamp() {
         val pos = mediaPlayer?.currentPosition //duration in milliseconds
