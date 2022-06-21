@@ -39,6 +39,7 @@ class HomeController extends GetxController {
   ExperimentCollection finalExperimentCollection = ExperimentCollection.fromExperimentList([]);
   int selectedIndex = 1;
   int languageIndex = 2;
+  int translationIndex = 1;
   LoadingState loadingState = LoadingState.waiting;
   bool bluetoothToggleStatus = false;
 

@@ -122,7 +122,7 @@ class NoteController extends GetxController {
         body: [{"Text": "${note.description}"}]);
     print(response.data[0]['translations'][0]['text']);
     var translation = response.data[0]['translations'][0]['text'];
-    note.description = note.description + " TRANSLATION: " + translation.toString();
+    note.description = note.description + " \n TRANSLATION: " + translation.toString();
     update();
     return response.toString();
   }

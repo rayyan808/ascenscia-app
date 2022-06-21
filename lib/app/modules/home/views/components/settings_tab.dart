@@ -233,6 +233,23 @@ class _SettingsTabWithState extends State<SettingsTab> {
     },
   );
 
+  Widget buildTranslation() => DropDownSettingsTile<int>(
+    title: 'Translate to',
+    subtitle: 'For note taking',
+    settingKey: 'key-translation',
+    values: <int, String>{
+      2: 'English',
+      3: 'French',
+      4: 'German',
+      5: 'Japanese',
+    },
+    selected: controller.translationIndex,
+    onChange: (value) {
+     // TODO FIX THIS
+      debugPrint('Language : $value');
+    },
+  );
+
   Widget buildVADCuttoff() => DropDownSettingsTile<int>(
     title: 'Cut off',
     subtitle: 'Time it takes when finished speaking',
