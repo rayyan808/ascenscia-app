@@ -68,6 +68,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
     private var microphoneStream : MicrophoneStream? = null
     /*===================== SERVICE MANAGEMENT ====================*/
     private var connectionManager : ConnectionManager? = null
+    private var audioEngine : AudioEngine? = null
     /*================= AZURE SDK ====================*/
     private var synthesizer: SpeechSynthesizer? = null
     private var intentRecognizer: IntentRecognizer? = null
@@ -145,8 +146,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
             microphoneStream?.close()
             noteManager?.stop()
             noteManager = null
-            mediaPlayer?.release()
-            mediaPlayer = null
+            audioEngine?.release()
             this.stopForeground(STOP_FOREGROUND_REMOVE) //Remove ourselves from the notification bar
             this.disableSelf()
             this.stopSelf() //Remove ourselves from the RAM
@@ -235,12 +235,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
         positiveBeep = MediaItem.fromUri(first)
         negativeBeep = MediaItem.fromUri(second)
 
-        mediaPlayer?.setOnPreparedListener {
-            mediaPlayer?.start()
-        }
-        mediaPlayer?.setOnCompletionListener {
-            mediaPlayer?.reset()
-        }
+
         wakewordModel = KeywordRecognitionModel.fromFile(copyAssetToCacheAndGetFilePath("keyword.table")!!.path)
         speechConfig!!.enableAudioLogging()
         noteManager = NoteManager()
@@ -335,17 +330,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
 
         /*============================== EXOPLAYER  API ==========================*/
 
-        exoPlayerChannel.setMethodCallHandler { call, result ->
-            if (call.method == "playNote") {
-                val uri = Uri.parse(call.arguments as String)
-                playAudio(uri)
-                result.success(mediaPlayer?.duration)
-            } else if(call.method == "pauseAudio"){
-                pauseAudio()
-            } else if(call.method == "stopAudio"){
-                stopAudio()
-            }
-        }
+
         startObservers()
     }
     fun toggleUIAttachement(bool : Boolean){
@@ -968,30 +953,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
             activityChannel.invokeMethod("isInternetAvailable", available)
         }
     }
-    /*==================== PLAYBACK FUNCTIONS ===================*/
-    private var mediaPlayer: MediaPlayer? = MediaPlayer()
-    private fun playAudio(uri: Uri){
-        mediaPlayer?.setDataSource(uri.path)
 
-        mediaPlayer?.prepare()
-        fixedRateTimer("Note Timestamp", daemon = false, initialDelay = 0.toLong(), period = 1000) {
-            if(mediaPlayer?.isPlaying == true) {
-                sendTimeStamp()
-            } else {
-                this.cancel()
-            }
-        }
-    }
-    private fun stopAudio(){
-        mediaPlayer?.stop()
-    }
-    private fun pauseAudio(){
-        mediaPlayer?.pause()
-    }
-    private fun sendTimeStamp() {
-        val pos = mediaPlayer?.currentPosition //duration in milliseconds
-        if(pos != null) exoPlayerChannel.invokeMethod("noteTimestamp", pos)
-    }
     /*========================= LISTENER ===========================*/
     override fun onPlayerError(error: PlaybackException) {
         print("[EXOPLAYER] Error during Playback : $error")
@@ -1060,9 +1022,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
         }
         return Uri.fromFile(cacheFile)
     }
-    private fun runOnUiThread(runnable: Runnable) {
-        Handler(Looper.getMainLooper()).post(runnable)
-    }
+
     /* Passes string value directly to the Flutter notfiyClient function */
     fun notifyClient(message: String) {
         runOnUiThread {

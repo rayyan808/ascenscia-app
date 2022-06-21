@@ -26,8 +26,21 @@ class NoteController extends GetxController {
   }
 
   @override
-  void onInit() {
+  void onInit() async {
     note = Get.arguments as NoteModel;
+    final Directory? directory = Platform.isAndroid
+        ? await getExternalStorageDirectory()
+        : await getApplicationDocumentsDirectory();
+    _documentsPath = directory!.path; 
+    var filename = note.audioFile
+        .substring(note.audioFile.lastIndexOf(Platform.pathSeparator));
+    var absolutePath = _documentsPath! + Platform.pathSeparator + filename;
+    if (Platform.isAndroid) {
+      noteDuration = await exoPlayerChannel.invokeMethod("loadAudio", absolutePath); //@TODO: LIRRY loadAudio needs to be called when the note dialog loads, loadAudio returns noteduration
+    } else {
+      noteDuration = await exoPlayerChannel.invokeMethod("loadAudio", absolutePath.substring(1)); //@TODO: iOS implementation of duration callback
+      //audioPlayer.play(absolutePath, isLocal: true);
+    }
     super.onInit();
   }
 
@@ -44,24 +57,11 @@ class NoteController extends GetxController {
 
   Future<bool> playNote() async {
     if(!note.isImage){
-    var success = false;
-    final Directory? directory = Platform.isAndroid
-        ? await getExternalStorageDirectory()
-        : await getApplicationDocumentsDirectory();
-
-    _documentsPath = directory!.path;
-    print("PLAYING NOTE @ ${note.audioFile}");
-   var filename = note.audioFile
-        .substring(note.audioFile.lastIndexOf(Platform.pathSeparator));
-    var absolutePath = _documentsPath! + Platform.pathSeparator + filename;
-    if (Platform.isAndroid) {
-      noteDuration = await exoPlayerChannel.invokeMethod("playNote", absolutePath);
-    } else {
-      exoPlayerChannel.invokeMethod("playNote", absolutePath.substring(1)); //@TODO: iOS implementation of duration callback
-      //audioPlayer.play(absolutePath, isLocal: true);
+      print("PLAYING NOTE @ ${note.audioFile}");
+      exoPlayerChannel.invokeMethod("playAudio");
+      return true;
     }
-    return success;
-    } return false; //image file shouldnt be able to be played @TODO: Lirry implement UI fix
+    return false;
   }
 
   Future<void> stopNote() async {
@@ -116,10 +116,11 @@ class NoteController extends GetxController {
     update();
   }
 
-  Future<dynamic> exoPlayerCallback(MethodCall call) async {
-      switch (call.method) {
+  Future<dynamic> exoPlayerCallback(MethodCall methodCall) async {
+      switch (methodCall.method) {
         case "noteTimestamp":
-          noteCurrentPlayBackTime = call.arguments;
+          print("noteTimestamp called at noteStamp");
+          noteCurrentPlayBackTime = methodCall.arguments;
           print(noteCurrentPlayBackTime);
           //@TODO: LIRRY -> Current position in MILLISECONDS (Android) & SECONDS (iOS)
           break;

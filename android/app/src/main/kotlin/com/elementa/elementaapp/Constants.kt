@@ -1,13 +1,18 @@
 package com.elementa.elementaapp
 
 import android.media.MediaRecorder
+import android.os.Handler
+import android.os.Looper
 import androidx.lifecycle.MutableLiveData
 import com.konovalov.vad.VadConfig
 import io.flutter.plugin.common.MethodChannel
 import org.json.JSONObject
 
-const val DEBUG_MODE = false
+const val DEBUG_MODE = true
 val logger : Log = Log()
+fun runOnUiThread(runnable: Runnable) {
+    Handler(Looper.getMainLooper()).post(runnable)
+}
 /*================== FLUTTER API CHANNELS =====================*/
 lateinit var activityChannel: MethodChannel
 lateinit var bluetoothChannel : MethodChannel
