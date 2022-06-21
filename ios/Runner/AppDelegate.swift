@@ -320,12 +320,12 @@ GeneratedPluginRegistrant.register(with: self)
             let url : URL = URL(fileURLWithPath: x, isDirectory: false);
             print("Setting up AVPlayer with url: " + url.absoluteString)
             do {
-            notePlayer = try AVAudioPlayer.init(contentsOf: url);
+                notePlayer = try AVAudioPlayer.init(contentsOf: url);
+                notePlayer!.delegate = self;
+                notePlayer!.prepareToPlay();
             } catch let error {
                 print("Error during Play Note: " + error.localizedDescription);
             }
-            notePlayer?.delegate = self;
-            notePlayer?.prepareToPlay();
         case "playAudio":
             playingNote = true;
                 playAudio(notePlayer!);
@@ -921,8 +921,9 @@ GeneratedPluginRegistrant.register(with: self)
     
     func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
         if(playingNote){
-            print("Note finished playing.");
             playingNote = false;
+            playbackChannel?.invokeMethod("audioFinished", arguments: nil)
+            print("Note finished playing.");
             return;
         } else {
             print("Beep finished.");
