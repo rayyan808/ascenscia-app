@@ -124,6 +124,9 @@ class NoteController extends GetxController {
           print(noteCurrentPlayBackTime);
           //@TODO: LIRRY -> Current position in MILLISECONDS (Android) & SECONDS (iOS)
           break;
+        case "audioFinished":
+          //@TODO: LIRRY -> Do whatever u need here
+          break;
         default:
           throw "Uncaught exoplayer method in flutter";
       }
