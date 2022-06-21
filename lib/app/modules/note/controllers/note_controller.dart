@@ -134,10 +134,8 @@ class NoteController extends GetxController {
         case "noteTimestamp":
           print("noteTimestamp called at noteStamp");
           noteCurrentPlayBackTime = methodCall.arguments;
-          percentageProgress = durationReadable(noteCurrentPlayBackTime) / durationReadable(noteDuration);
-          print(noteCurrentPlayBackTime);
+          percentageProgress = noteCurrentPlayBackTime / noteDuration;
           update();
-          //@TODO: LIRRY -> Current position in MILLISECONDS (Android) & SECONDS (iOS)
           break;
         case "audioFinished":
           print('audio finshed');
@@ -145,7 +143,6 @@ class NoteController extends GetxController {
           percentageProgress = 0.0;
           noteState = NoteState.normal;
           update();
-          //@TODO: LIRRY -> Do whatever u need here
           break;
         default:
           throw "Uncaught exoplayer method in flutter";

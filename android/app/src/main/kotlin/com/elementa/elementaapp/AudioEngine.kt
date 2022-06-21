@@ -38,7 +38,7 @@ class AudioEngine {
     }
     private fun playAudio(){
         mediaPlayer?.start()
-        fixedRateTimer("Note Timestamp", daemon = false, initialDelay = 0.toLong(), period = 1000) {
+        fixedRateTimer("Note Timestamp", daemon = false, initialDelay = 0.toLong(), period = 200) {
             if(mediaPlayer?.isPlaying == true) {
                 sendTimeStamp()
             } else {
