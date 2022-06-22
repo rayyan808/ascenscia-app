@@ -66,6 +66,7 @@ class ConfirmEln extends StatelessWidget {
                               primary: UiConstants.primaryColor,
                             ),
                             onPressed: () {
+                              Get.back();
                               experimentController.willExitExperiment();
                             },
                             child: Text(
