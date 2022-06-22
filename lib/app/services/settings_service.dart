@@ -95,7 +95,6 @@ class SettingsService extends GetxService {
 
   void setTranslationLanguage(String lan){
     this.currentSettings.translationLanguage = lan;
-    notificationService.notifyClient("Translation language saved to $lan");
     box.write('translationLanguage', lan);
   }
 

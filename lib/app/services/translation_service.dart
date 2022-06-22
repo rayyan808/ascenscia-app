@@ -21,7 +21,6 @@ class TranslationService extends GetxService {
     _dio.interceptors.add(
         InterceptorsWrapper(
             onRequest: (RequestOptions options, handler) async {
-              options.queryParameters.addAll({'from' : settingsService.getLanguage()});
               options.queryParameters.addAll({'to' : settingsService.getTranslationLanguage()});
               options.queryParameters.addAll({'api-version' : '3.0'});
               Map<String, dynamic> requestInfo = options.headers;
