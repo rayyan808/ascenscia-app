@@ -42,9 +42,11 @@ class _NoteCardWithState extends State<NoteCard> {
       },
       child: Hero(
         tag: "note-card-${widget.note.id}",
-        child: Padding(
-          padding:
-              const EdgeInsets.only(bottom: 20.0, left: 2, right: 2, top: 2),
+        child: Material(
+          type: MaterialType.transparency,
+          child: Padding(
+            padding:
+                const EdgeInsets.only(bottom: 20.0, left: 2, right: 2, top: 2),
           child: Container(
             width: double.infinity,
             padding: EdgeInsets.all(30),
@@ -63,7 +65,9 @@ class _NoteCardWithState extends State<NoteCard> {
                   color: HexColor("#efefef"), spreadRadius: 1, blurRadius: 1)
             ], color: Colors.white, borderRadius: BorderRadius.circular(10)
             ),
-            child: Column(
+            child: Material(
+              type: MaterialType.transparency,
+              child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
@@ -74,7 +78,7 @@ class _NoteCardWithState extends State<NoteCard> {
                       child: Padding(
                         padding: const EdgeInsets.only(bottom: 20),
                         child: Container(
-                            height: 30,
+                            height: 24,
                             // padding: EdgeInsets.all(5),
                             decoration: BoxDecoration(
                                 color: UiConstants.informationTextColor,
@@ -94,7 +98,7 @@ class _NoteCardWithState extends State<NoteCard> {
                     Padding(
                       padding: const EdgeInsets.only(bottom: 20),
                       child: Container(
-                          height: 30,
+                          height: 24,
                           // padding: EdgeInsets.all(5),
                           decoration: BoxDecoration(
                               color: UiConstants.secondaryColor,
@@ -142,7 +146,9 @@ class _NoteCardWithState extends State<NoteCard> {
           ),
         ),
       ),
-    );
+    )
+      )
+      );
   }
 
   Widget _getBody(BuildContext context) {
