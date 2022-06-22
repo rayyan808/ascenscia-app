@@ -4,6 +4,7 @@ import 'package:image_picker/image_picker.dart';
 class NoteModel {
   //@TODO: Refactor attributes, Rami has alot of useless bullshit/repetition in here
   String description = "intial";
+  String translation = "";
   String audioFile = "initial";
   double confidence = 0;
   dynamic id = "initial";
@@ -21,6 +22,7 @@ class NoteModel {
       required this.description,
       this.confidence = 0.0,
       this.stepNumber = 0,
+        this.translation = "",
       this.isSelected: false,
       this.isStepNote: false,
         this.isMultiSelected: false,
@@ -35,6 +37,7 @@ class NoteModel {
   NoteModel.fromJson(Map<String, dynamic> json) {
     audioFile = json['audioFile'];
     description = json['description'];
+    translation = json['translation'];
     isImage = json['isImage'];
     confidence = json['confidence'];
     stepNumber = json['stepNumber'];
@@ -54,6 +57,7 @@ class NoteModel {
   NoteModel.fromNativeJson(Map<String, dynamic> json) {
     audioFile = json['audioFile'];
     description = json['description'];
+    translation = json['translation'];
     confidence = json['confidence']; 
     stepNumber = json['stepNumber'];
     isSelected = false;  //@TODO: add isSelected to native object
@@ -73,6 +77,7 @@ class NoteModel {
     return {
       "audioFile": this.audioFile,
       "description": description,
+      "translation": translation,
       "confidence": confidence,
       "stepNumber": stepNumber,
       "isSelected": isSelected,
@@ -89,6 +94,7 @@ class NoteModel {
      return {
       "audioFile": this.audioFile,
       "description": description,
+       "translation" : translation,
       "confidence": confidence,
       "stepNumber": stepNumber,
       "isSelected": isSelected,
@@ -107,6 +113,7 @@ class NoteModel {
     noteDescription += "Taken at: ${timeStamp.substring(0,16).replaceAll("T", " ")}\n";
     noteDescription += "Note:\n";
     noteDescription += description;
+    noteDescription += translation;
 
     return {"contents": noteDescription};
   }
@@ -120,6 +127,7 @@ class NoteModel {
     noteDescription += "Taken at: ${timeStamp.substring(0,16).replaceAll("T", " ")}\n";
     noteDescription += "Note:\n";
     noteDescription += description;
+    noteDescription += translation;
 
     return noteDescription;
   }

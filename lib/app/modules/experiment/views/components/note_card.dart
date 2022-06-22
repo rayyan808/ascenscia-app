@@ -35,7 +35,9 @@ class _NoteCardWithState extends State<NoteCard> {
           controller.multiSelectedNote(widget.note);
         }
         else{
-          widget.onTap.call(widget.note);
+          if(!widget.note.isImage){
+            widget.onTap.call(widget.note);
+          }
         }
       },
       child: Hero(
@@ -174,14 +176,27 @@ class _NoteCardWithState extends State<NoteCard> {
       return IntrinsicHeight(
         child: Stack(
           children: [
-            Text(
-              widget.note.description,
-              style:
-              Theme
-                  .of(context)
-                  .textTheme
-                  .headline1!
-                  .copyWith(fontSize: 16),
+            Column(
+              children :[
+                Text(
+                    widget.note.description,
+                      style:
+                      Theme
+                          .of(context)
+                          .textTheme
+                          .headline1!
+                          .copyWith(fontSize: 16),
+                    ),
+                if(widget.note.translation != "") Text(
+                  widget.note.translation,
+                  style:
+                  Theme
+                      .of(context)
+                      .textTheme
+                      .headline1!
+                      .copyWith(fontSize: 16),
+                ),
+              ]
             ),
             _getOverLay()
           ],
