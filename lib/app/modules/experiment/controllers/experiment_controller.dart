@@ -198,7 +198,9 @@ class ExperimentController extends GetxController {
     timelineService.updateTimeline(backendTimelineEvents);
     // Also update the state for saving
     androidState.selectedStep = selectedStep;
-    scrollToStep();
+    if(selectedStep > 0){
+      scrollToStep();
+    }
     update();
     List<dynamic> pendingNotes = decode['pendingNotes'];
     var len = pendingNotes.length;
