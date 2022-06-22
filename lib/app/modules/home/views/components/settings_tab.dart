@@ -60,6 +60,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
                     child: Column(
                       children: [
                         buildLanguage(),
+                        buildTranslation(),
                         Platform.isAndroid ? buildBTConnect() : Container(),
                         buildAudioData(),
                         buildLockButton(),
@@ -240,13 +241,13 @@ class _SettingsTabWithState extends State<SettingsTab> {
     values: <int, String>{
       2: 'English',
       3: 'French',
-      4: 'German',
-      5: 'Japanese',
+      4: 'Japanese',
+      5: 'German',
     },
     selected: controller.translationIndex,
     onChange: (value) {
-     // TODO FIX THIS
-      debugPrint('Language : $value');
+      controller.setTranslationLanguage(UiConstants.languageEncodingsTranslation[value]!);
+      debugPrint('Translation language : $value');
     },
   );
 

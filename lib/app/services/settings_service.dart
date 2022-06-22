@@ -17,7 +17,7 @@ class SettingsService extends GetxService {
           userID: 0, username: "", email: "", firstName: "", lastName: ""));
 
   late SettingsModel currentSettings = new SettingsModel(
-      surveyVirgin: true, isDataPrivate: false, elementaUsername: "username", elementaPassword: "password", accessToken: "empty", rootURL: "empty", currentAPI: "empty", language: "en-US", agreementSigned: false, showLockscreenOverlay: false);
+      surveyVirgin: true, isDataPrivate: false, elementaUsername: "username", elementaPassword: "password", accessToken: "empty", rootURL: "empty", currentAPI: "empty", language: "en-US", translationLanguage: "fr", agreementSigned: false, showLockscreenOverlay: false);
 
   SettingsModel loadSettings() {
     this.currentSettings.accessToken =
@@ -93,6 +93,16 @@ class SettingsService extends GetxService {
     return this.currentSettings.language;
   }
 
+  void setTranslationLanguage(String lan){
+    this.currentSettings.translationLanguage = lan;
+    notificationService.notifyClient("Translation language saved to $lan");
+    box.write('translationLanguage', lan);
+  }
+
+  String getTranslationLanguage() {
+    return this.currentSettings.translationLanguage;
+  }
+
   String getAPI() {
     return this.currentSettings.currentAPI == "empty" ? box.read('API') : this.currentSettings.currentAPI;
   }
@@ -105,6 +115,7 @@ class SettingsService extends GetxService {
     box.write('admin', this.currentSettings.admin);
     box.write('isDataPrivate', this.currentSettings.isDataPrivate);
     box.write('language', this.currentSettings.language);
+    box.write('translationLanguage', this.currentSettings.translationLanguage);
     box.write('agreementSigned', this.currentSettings.agreementSigned);
     box.write('showLockscreenOverlay', this.currentSettings.showLockscreenOverlay);
     saveCredentials();

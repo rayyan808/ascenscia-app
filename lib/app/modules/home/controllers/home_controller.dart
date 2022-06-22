@@ -39,7 +39,7 @@ class HomeController extends GetxController {
   ExperimentCollection finalExperimentCollection = ExperimentCollection.fromExperimentList([]);
   int selectedIndex = 1;
   int languageIndex = 2;
-  int translationIndex = 1;
+  int translationIndex = 3;
   LoadingState loadingState = LoadingState.waiting;
   bool bluetoothToggleStatus = false;
 
@@ -48,6 +48,7 @@ class HomeController extends GetxController {
   AuthModel currrentUser() => settingsService.currentUser;
   String filter = "";
   String language = "English";
+  String translationLanguage = "French";
   bool bluetoothManagerBooted = false;
 /*This function handles the Callback between Native Code and Dart  */
   Future<dynamic> bluetoothMethodCallHandler(MethodCall methodCall) async {
@@ -168,6 +169,9 @@ class HomeController extends GetxController {
     language = settingsService.getLanguage();
     languageIndex = UiConstants.languageEncodings.keys.firstWhere(
         (element) => UiConstants.languageEncodings[element] == language);
+    translationLanguage = settingsService.getTranslationLanguage();
+    translationIndex = UiConstants.languageEncodingsTranslation.keys.firstWhere(
+            (element) => UiConstants.languageEncodingsTranslation[element] == translationLanguage);
   }
 
   void setVADSensitivity(int index) {
@@ -245,6 +249,12 @@ class HomeController extends GetxController {
   void setLanguage(String encoding) {
     settingsService.setLanguage(encoding);
     settingsService.saveSettings();
+  }
+
+  void setTranslationLanguage(String encoding){
+    settingsService.setTranslationLanguage(encoding);
+    settingsService.saveCredentials();
+    notificationService.notifyClient("Translation language set to ${encoding}");
   }
 
   void setSelectedIndex(int index) {

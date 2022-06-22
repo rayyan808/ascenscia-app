@@ -5,6 +5,7 @@ import 'package:elementa/app/app_enum.dart';
 import 'package:elementa/app/data/models/note_model.dart';
 import 'package:elementa/app/modules/note/views/components/confirm_delete.dart';
 import 'package:elementa/app/services/notes_service.dart';
+import 'package:elementa/app/services/settings_service.dart';
 import 'package:elementa/app/services/translation_service.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -15,6 +16,7 @@ import 'package:sprintf/sprintf.dart';
 class NoteController extends GetxController {
   static const exoPlayerChannel = const MethodChannel('elementa.api/exoplayer');
   NotesService notesService = Get.find<NotesService>();
+  SettingsService settingsService = Get.find<SettingsService>();
   NoteState noteState = NoteState.normal;
   TranslationService translationService = Get.find<TranslationService>();
   int noteDuration = 0;
@@ -22,6 +24,7 @@ class NoteController extends GetxController {
   String newNoteDescrption = "";
   int noteCurrentPlayBackTime = 0;
   double percentageProgress = 0.0;
+  String translationLanguage = '';
   String? _documentsPath;
   @override
   void onReady() {
@@ -33,6 +36,8 @@ class NoteController extends GetxController {
   @override
   void onInit() async {
     note = Get.arguments as NoteModel;
+    translationLanguage = settingsService.getTranslationLanguage();
+    print(translationLanguage);
     final Directory? directory = Platform.isAndroid
         ? await getExternalStorageDirectory()
         : await getApplicationDocumentsDirectory();
