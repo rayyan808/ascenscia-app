@@ -81,7 +81,7 @@ class NoteView extends GetView<NoteController> {
                               child: Row(
                                 children: [
                                   SizedBox(
-                                    width: 180,
+                                    width: MediaQuery.of(context).orientation == Orientation.landscape ? MediaQuery.of(context).size.width * 0.77 :  MediaQuery.of(context).size.width * 0.51,
                                     child:
                                     LinearProgressIndicator(
                                       backgroundColor: UiConstants.primaryColorFaded,
