@@ -97,6 +97,10 @@ class ExperimentController extends GetxController {
           samples: []);
     }
     experimentModel = Get.arguments as ExperimentModel;
+    // Set the wakeword model
+    String wakeword = settingsService.getWakeword();
+    print(wakeword);
+    activityChannel.invokeMethod("setWakeword", wakeword);
     // Set the language through the activity channel to both iOS as android
     String lan = settingsService.getLanguage();
     print(lan);

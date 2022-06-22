@@ -8,6 +8,7 @@ class SettingsModel {
   String elementaUsername = "empty";
   String elementaPassword = "empty";
   String translationLanguage = "fr";
+  String wakeword = 'keyword.table';
   bool admin = false;
   String currentAPI = "empty";
   String language = "en-US";
@@ -20,6 +21,7 @@ class SettingsModel {
       required this.accessToken,
       required this.rootURL,
       required this.currentAPI,
+        required this.wakeword,
         required this.language,
         required this.translationLanguage,
         required this.agreementSigned,
@@ -32,6 +34,7 @@ class SettingsModel {
     this.accessToken = json['accessToken'];
     this.rootURL = json['rootURL'];
     this.currentAPI = json['API'];
+    this.wakeword = json['wakeword'];
     this.elementaPassword = json['elementaPassword'];
     this.language = json['language'];
     this.translationLanguage = json['translationLanguage'];
@@ -46,6 +49,7 @@ class SettingsModel {
     data['surveyVirgin'] = this.surveyVirgin;
     data['accessToken'] = this.accessToken;
     data['rootURL'] = this.rootURL;
+    data['wakeword'] = this.wakeword;
     data['API'] = this.currentAPI;
     data['elementaPassword'] = this.elementaPassword;
     data['language'] = this.language;

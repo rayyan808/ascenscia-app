@@ -17,7 +17,7 @@ class SettingsService extends GetxService {
           userID: 0, username: "", email: "", firstName: "", lastName: ""));
 
   late SettingsModel currentSettings = new SettingsModel(
-      surveyVirgin: true, isDataPrivate: false, elementaUsername: "username", elementaPassword: "password", accessToken: "empty", rootURL: "empty", currentAPI: "empty", language: "en-US", translationLanguage: "fr", agreementSigned: false, showLockscreenOverlay: false);
+      surveyVirgin: true, isDataPrivate: false, elementaUsername: "username", elementaPassword: "password", accessToken: "empty", rootURL: "empty", currentAPI: "empty", language: "en-US", translationLanguage: "fr", wakeword: 'keyword.table', agreementSigned: false, showLockscreenOverlay: false);
 
   SettingsModel loadSettings() {
     this.currentSettings.accessToken =
@@ -33,6 +33,8 @@ class SettingsService extends GetxService {
         box.read('API') != null ? box.read('API') : "empty";
     this.currentSettings.isDataPrivate = box.read('isDataPrivate') ?? false;
     this.currentSettings.language = box.read('language') ?? "en-US";
+    this.currentSettings.translationLanguage = box.read('translationLanguage') ?? "fr";
+    this.currentSettings.wakeword = box.read('wakeword') ?? 'keyword.table';
     this.currentSettings.agreementSigned = box.read('agreementSigned') ?? false;
     this.currentSettings.showLockscreenOverlay = box.read('showLockscreenOverlay') ?? false;
     return this.currentSettings;
@@ -102,6 +104,15 @@ class SettingsService extends GetxService {
     return this.currentSettings.translationLanguage;
   }
 
+  void setWakeword(String wakeword){
+    this.currentSettings.wakeword = wakeword;
+    box.write('wakeword', wakeword);
+  }
+
+  String getWakeword() {
+    return this.currentSettings.wakeword;
+  }
+
   String getAPI() {
     return this.currentSettings.currentAPI == "empty" ? box.read('API') : this.currentSettings.currentAPI;
   }
@@ -115,6 +126,7 @@ class SettingsService extends GetxService {
     box.write('isDataPrivate', this.currentSettings.isDataPrivate);
     box.write('language', this.currentSettings.language);
     box.write('translationLanguage', this.currentSettings.translationLanguage);
+    box.write('wakeword', this.currentSettings.wakeword);
     box.write('agreementSigned', this.currentSettings.agreementSigned);
     box.write('showLockscreenOverlay', this.currentSettings.showLockscreenOverlay);
     saveCredentials();

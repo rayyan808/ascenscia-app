@@ -295,6 +295,10 @@ class VoiceService : AccessibilityService(), Player.Listener {
                     togglePipeline(true)
              //   }
             }
+            else if(call.method == "setWakeword"){
+                val str = call.arguments as String
+                wakewordModel = KeywordRecognitionModel.fromFile(copyAssetToCacheAndGetFilePath(str)!!.path)
+            }
             else if(call.method == "setLanguage"){
                 val str = call.arguments as String
                 sourceLanguageConfig = SourceLanguageConfig.fromLanguage(str)
