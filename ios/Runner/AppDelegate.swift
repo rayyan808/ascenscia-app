@@ -236,6 +236,16 @@ GeneratedPluginRegistrant.register(with: self)
             print("Release Resource function is empty..")
             //try! synthesizer?.stopSpeaking()
             break;
+        case "setWakeword":
+            do {
+                let model = URL(fileURLWithPath:Bundle.main.path(forResource: "heyelly", ofType: "table")!);
+                wakewordModel = try SPXKeywordRecognitionModel(fromFile: model.path);
+                return true;
+            } catch let error {
+                print("Error during Custom wakeword set: " + error.localizedDescription);
+                return false;
+            }
+            break;
         case "startVoiceAssistant":
             togglePipeline(true);
             break;
