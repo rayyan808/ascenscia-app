@@ -241,10 +241,10 @@ GeneratedPluginRegistrant.register(with: self)
                 let str = (call.arguments as! String).components(separatedBy: ".")[0]
                 let model = URL(fileURLWithPath:Bundle.main.path(forResource: str, ofType: "table")!);
                 wakewordModel = try SPXKeywordRecognitionModel(fromFile: model.path);
-                return true;
+                result(true);
             } catch let error {
                 print("Error during Custom wakeword set: " + error.localizedDescription);
-                return false;
+                result(false);
             }
             break;
         case "startVoiceAssistant":
