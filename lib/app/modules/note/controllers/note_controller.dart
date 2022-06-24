@@ -4,6 +4,7 @@ import 'package:elementa/app/app_api_url.dart';
 import 'package:elementa/app/app_enum.dart';
 import 'package:elementa/app/data/models/note_model.dart';
 import 'package:elementa/app/modules/note/views/components/confirm_delete.dart';
+import 'package:elementa/app/services/elementa_service.dart';
 import 'package:elementa/app/services/network_service.dart';
 import 'package:elementa/app/services/notes_service.dart';
 import 'package:elementa/app/services/settings_service.dart';
@@ -17,6 +18,7 @@ class NoteController extends GetxController {
   static const exoPlayerChannel = const MethodChannel('elementa.api/exoplayer');
   NotesService notesService = Get.find<NotesService>();
   SettingsService settingsService = Get.find<SettingsService>();
+  ElementaService elementaService = Get.find<ElementaService>();
   NoteState noteState = NoteState.normal;
   NetworkService networkService = Get.find<NetworkService>();
   NoteState notePlayState = NoteState.normal;
@@ -120,6 +122,7 @@ class NoteController extends GetxController {
             Share.shareFiles([absolutePath], text: note.description, sharePositionOrigin: Rect.fromLTWH(0, 0, 2, 2 / 2));
           }
     }
+    elementaService.createEvent('share_note', {});
   }
 
   Future<String> translate() async{
@@ -130,6 +133,7 @@ class NoteController extends GetxController {
     var translation = response.data[0]['translations'][0]['text'];
     note.translation = "TRANSLATION :  \n" + translation.toString();
     update();
+    elementaService.createEvent('translate_note', {});
     return response.toString();
   }
 
@@ -142,6 +146,7 @@ class NoteController extends GetxController {
   void edit() {
     newNoteDescrption = note.description;
     noteState = NoteState.edit;
+    elementaService.createEvent('edit_note', {});
     update();
   }
 
