@@ -23,6 +23,9 @@ import com.elementa.elementaapp.NoteState.recorded
 import com.google.android.exoplayer2.MediaItem
 import com.google.android.exoplayer2.PlaybackException
 import com.google.android.exoplayer2.Player
+import com.google.firebase.analytics.FirebaseAnalytics
+import com.google.firebase.analytics.ktx.analytics
+import com.google.firebase.ktx.Firebase
 import com.google.gson.Gson
 import com.microsoft.cognitiveservices.speech.*
 import com.microsoft.cognitiveservices.speech.audio.AudioConfig
@@ -80,6 +83,8 @@ class VoiceService : AccessibilityService(), Player.Listener {
     private var audioConfiguration: AudioConfig? = null
     private var wakewordModel: KeywordRecognitionModel? = null
     private var sourceLanguageConfig : SourceLanguageConfig? = null
+    /*================= GOOGLE ===================== */
+    private lateinit var firebaseAnalytics: FirebaseAnalytics
     /*=============== ELEMENTA =======================*/
     var awaitingMicrophoneStreamReboot : Boolean = false
     private var noteManager : NoteManager? = null
@@ -209,6 +214,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
     private var dir: File? = null
     override fun onCreate() {
         super.onCreate()
+        firebaseAnalytics = Firebase.analytics
         incorrectClosure = false
         connectionManager = ConnectionManager(applicationContext)
         dir = applicationContext.getExternalFilesDir(null)
@@ -679,6 +685,10 @@ class VoiceService : AccessibilityService(), Player.Listener {
         wakewordOverride = false //No longer in a state of overriding
         val jsonResult = e.result.properties.getProperty(PropertyId.LanguageUnderstandingServiceResponse_JsonResult)
         val result: IntentRecognitionResult = e.result
+        val b : Bundle = Bundle()
+        b.putString("jsonResult", jsonResult)
+        b.putString("reason", result.reason.toString())
+        firebaseAnalytics.logEvent(result.intentId!!, b)
         //val timeStamp: String = SimpleDateFormat("yyyyMMdd_HHmmss").format(Date())
         //runOnUiThread(java.lang.Runnable {
             if(result.intentId!!  == "secretSalsa"){
