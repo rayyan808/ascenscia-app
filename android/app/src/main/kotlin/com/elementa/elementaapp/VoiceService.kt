@@ -299,10 +299,10 @@ class VoiceService : AccessibilityService(), Player.Listener {
                 val str = call.arguments as String
                 try {
                     wakewordModel = KeywordRecognitionModel.fromFile(copyAssetToCacheAndGetFilePath(str)!!.path)
-                    return true
+                    result.success(true)
                 }
-                catch (e){
-                    return false
+                catch (e : FlutterException){
+                    result.success(false)
                 }
             }
             else if(call.method == "setLanguage"){
