@@ -75,11 +75,10 @@ class NotesTab extends StatelessWidget {
             child: ListView.builder(
                 itemCount: notes.length,
                 itemBuilder: (context, index) {
-                  return AdvancedTransition(
-                      child: NoteCard(
+                  return NoteCard(
                     note: notes[index],
                     onTap: onTap,
-                  ));
+                  );
                 }),
           ))
         ],

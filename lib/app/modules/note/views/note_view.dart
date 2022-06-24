@@ -17,7 +17,7 @@ class NoteView extends GetView<NoteController> {
         bottomNavigationBar: _animatedNavBarNotes(),
           extendBody: true,
           floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-          floatingActionButton: _fab(),
+          floatingActionButton: noteController.noteState != NoteState.edit ? _fab() : _fabSave(),
           appBar: MainAppBAar(
             title: Text(
               'Note details',
@@ -81,7 +81,7 @@ class NoteView extends GetView<NoteController> {
                               child: Row(
                                 children: [
                                   SizedBox(
-                                    width: 180,
+                                    width: MediaQuery.of(context).orientation == Orientation.landscape ? MediaQuery.of(context).size.width * 0.77 :  MediaQuery.of(context).size.width * 0.51,
                                     child:
                                     LinearProgressIndicator(
                                       backgroundColor: UiConstants.primaryColorFaded,
@@ -136,14 +136,14 @@ class NoteView extends GetView<NoteController> {
                     height: 5,
                   ),
                   _getNoteByState(noteController),
-                  !noteController.note.isImage && noteController.noteState == NoteState.edit ? FloatingActionButton(
-                      heroTag: 'save',
-                      onPressed: (noteController.save),
-                      tooltip: 'save',
-                      mini: true,
-                      backgroundColor: UiConstants.primaryColor,
-                      child: Icon(Icons.save)
-                  ): Container(),
+                  // !noteController.note.isImage && noteController.noteState == NoteState.edit ? FloatingActionButton(
+                  //     heroTag: 'save',
+                  //     onPressed: (noteController.save),
+                  //     tooltip: 'save',
+                  //     mini: true,
+                  //     backgroundColor: UiConstants.primaryColor,
+                  //     child: Icon(Icons.save)
+                  // ): Container(),
                 ],
               ),
             ),
@@ -177,6 +177,14 @@ class NoteView extends GetView<NoteController> {
     );
   }
 
+  _fabSave() {
+    NoteController controller = Get.find<NoteController>();
+    return FloatingActionButton(
+        foregroundColor: UiConstants.secondaryColor,
+        backgroundColor: Colors.white,
+        child: Icon(Icons.save, color: UiConstants.secondaryColor,),
+        onPressed: controller.save);
+  }
 
   _fab() {
     NoteController controller = Get.find<NoteController>();
@@ -191,6 +199,14 @@ class NoteView extends GetView<NoteController> {
             foregroundColor: UiConstants.secondaryColor,
             onTap: () => {
                 controller.edit()
+            }
+        ),
+        SpeedDialChild(
+            child: Icon(Icons.translate),
+            label: 'Translate note',
+            foregroundColor: UiConstants.secondaryColor,
+            onTap: () => {
+              controller.translate()
             }
         ),
         SpeedDialChild(

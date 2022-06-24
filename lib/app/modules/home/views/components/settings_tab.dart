@@ -60,6 +60,8 @@ class _SettingsTabWithState extends State<SettingsTab> {
                     child: Column(
                       children: [
                         buildLanguage(),
+                        buildTranslation(),
+                        buildWakeword(),
                         Platform.isAndroid ? buildBTConnect() : Container(),
                         buildAudioData(),
                         buildLockButton(),
@@ -230,6 +232,38 @@ class _SettingsTabWithState extends State<SettingsTab> {
     onChange: (value) {
       controller.setLanguage(UiConstants.languageEncodings[value]!);
       debugPrint('Language : $value');
+    },
+  );
+
+  Widget buildWakeword() => DropDownSettingsTile<int>(
+    title: 'Wakeword',
+    subtitle: 'to activate commands',
+    settingKey: 'key-wakeword',
+    values: <int, String>{
+      2: 'Elementa',
+      3: 'Hey Elly',
+    },
+    selected: controller.wakewordIndex,
+    onChange: (value) {
+      controller.setWakeword(UiConstants.wakewordEncodings[value]!);
+      debugPrint('Wakeword : $value');
+    },
+  );
+
+  Widget buildTranslation() => DropDownSettingsTile<int>(
+    title: 'Translate to',
+    subtitle: 'For note taking',
+    settingKey: 'key-translation',
+    values: <int, String>{
+      2: 'English',
+      3: 'French',
+      4: 'Japanese',
+      5: 'German',
+    },
+    selected: controller.translationIndex,
+    onChange: (value) {
+      controller.setTranslationLanguage(UiConstants.languageEncodingsTranslation[value]!);
+      debugPrint('Translation language : $value');
     },
   );
 

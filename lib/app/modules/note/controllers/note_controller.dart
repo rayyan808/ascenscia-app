@@ -1,24 +1,31 @@
 import 'dart:io';
 import 'dart:ui';
+import 'package:elementa/app/app_api_url.dart';
 import 'package:elementa/app/app_enum.dart';
 import 'package:elementa/app/data/models/note_model.dart';
 import 'package:elementa/app/modules/note/views/components/confirm_delete.dart';
 import 'package:elementa/app/services/notes_service.dart';
+import 'package:elementa/app/services/settings_service.dart';
+import 'package:elementa/app/services/translation_service.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:sprintf/sprintf.dart';
 
 class NoteController extends GetxController {
   static const exoPlayerChannel = const MethodChannel('elementa.api/exoplayer');
   NotesService notesService = Get.find<NotesService>();
+  SettingsService settingsService = Get.find<SettingsService>();
   NoteState noteState = NoteState.normal;
+  TranslationService translationService = Get.find<TranslationService>();
   NoteState notePlayState = NoteState.normal;
   int noteDuration = 0;
   late NoteModel note;
   String newNoteDescrption = "";
   int noteCurrentPlayBackTime = 0;
   double percentageProgress = 0.0;
+  String translationLanguage = '';
   String? _documentsPath;
   @override
   void onReady() {
@@ -30,6 +37,8 @@ class NoteController extends GetxController {
   @override
   void onInit() async {
     note = Get.arguments as NoteModel;
+    translationLanguage = settingsService.getTranslationLanguage();
+    print(translationLanguage);
     final Directory? directory = Platform.isAndroid
         ? await getExternalStorageDirectory()
         : await getApplicationDocumentsDirectory();
@@ -111,6 +120,17 @@ class NoteController extends GetxController {
             Share.shareFiles([absolutePath], text: note.description, sharePositionOrigin: Rect.fromLTWH(0, 0, 2, 2 / 2));
           }
     }
+  }
+
+  Future<String> translate() async{
+    var response = await translationService.post(
+        sprintf(AzureTranslateUrl.translateUrl, []),
+        body: [{"Text": "${note.description}"}]);
+    print(response.data[0]['translations'][0]['text']);
+    var translation = response.data[0]['translations'][0]['text'];
+    note.translation = "TRANSLATION :  \n" + translation.toString();
+    update();
+    return response.toString();
   }
 
   void save() {

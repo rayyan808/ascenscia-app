@@ -39,6 +39,8 @@ class HomeController extends GetxController {
   ExperimentCollection finalExperimentCollection = ExperimentCollection.fromExperimentList([]);
   int selectedIndex = 1;
   int languageIndex = 2;
+  int translationIndex = 3;
+  int wakewordIndex = 2;
   LoadingState loadingState = LoadingState.waiting;
   bool bluetoothToggleStatus = false;
 
@@ -47,6 +49,8 @@ class HomeController extends GetxController {
   AuthModel currrentUser() => settingsService.currentUser;
   String filter = "";
   String language = "English";
+  String translationLanguage = "French";
+  String wakeword = "keyword.table";
   bool bluetoothManagerBooted = false;
 /*This function handles the Callback between Native Code and Dart  */
   Future<dynamic> bluetoothMethodCallHandler(MethodCall methodCall) async {
@@ -167,6 +171,12 @@ class HomeController extends GetxController {
     language = settingsService.getLanguage();
     languageIndex = UiConstants.languageEncodings.keys.firstWhere(
         (element) => UiConstants.languageEncodings[element] == language);
+    translationLanguage = settingsService.getTranslationLanguage();
+    translationIndex = UiConstants.languageEncodingsTranslation.keys.firstWhere(
+            (element) => UiConstants.languageEncodingsTranslation[element] == translationLanguage);
+    wakeword = settingsService.getWakeword();
+    wakewordIndex = UiConstants.wakewordEncodings.keys.firstWhere(
+            (element) => UiConstants.wakewordEncodings[element] == wakeword);
   }
 
   void setVADSensitivity(int index) {
@@ -244,6 +254,17 @@ class HomeController extends GetxController {
   void setLanguage(String encoding) {
     settingsService.setLanguage(encoding);
     settingsService.saveSettings();
+  }
+
+  void setWakeword(String encoding) {
+    settingsService.setWakeword(encoding);
+    settingsService.saveSettings();
+  }
+
+  void setTranslationLanguage(String encoding){
+    settingsService.setTranslationLanguage(encoding);
+    settingsService.saveSettings();
+    notificationService.notifyClient("Translation language set to ${encoding}");
   }
 
   void setSelectedIndex(int index) {
