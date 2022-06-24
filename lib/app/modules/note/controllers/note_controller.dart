@@ -4,9 +4,9 @@ import 'package:elementa/app/app_api_url.dart';
 import 'package:elementa/app/app_enum.dart';
 import 'package:elementa/app/data/models/note_model.dart';
 import 'package:elementa/app/modules/note/views/components/confirm_delete.dart';
+import 'package:elementa/app/services/network_service.dart';
 import 'package:elementa/app/services/notes_service.dart';
 import 'package:elementa/app/services/settings_service.dart';
-import 'package:elementa/app/services/translation_service.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:path_provider/path_provider.dart';
@@ -18,7 +18,7 @@ class NoteController extends GetxController {
   NotesService notesService = Get.find<NotesService>();
   SettingsService settingsService = Get.find<SettingsService>();
   NoteState noteState = NoteState.normal;
-  TranslationService translationService = Get.find<TranslationService>();
+  NetworkService networkService = Get.find<NetworkService>();
   NoteState notePlayState = NoteState.normal;
   int noteDuration = 0;
   late NoteModel note;
@@ -123,7 +123,7 @@ class NoteController extends GetxController {
   }
 
   Future<String> translate() async{
-    var response = await translationService.post(
+    var response = await networkService.postTranslation(
         sprintf(AzureTranslateUrl.translateUrl, []),
         body: [{"Text": "${note.description}"}]);
     print(response.data[0]['translations'][0]['text']);
