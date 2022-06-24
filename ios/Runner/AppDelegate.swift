@@ -238,7 +238,8 @@ GeneratedPluginRegistrant.register(with: self)
             break;
         case "setWakeword":
             do {
-                let model = URL(fileURLWithPath:Bundle.main.path(forResource: "heyelly", ofType: "table")!);
+                let str = (call.arguments as! String).components(separatedBy: ".")[0]
+                let model = URL(fileURLWithPath:Bundle.main.path(forResource: str, ofType: "table")!);
                 wakewordModel = try SPXKeywordRecognitionModel(fromFile: model.path);
                 return true;
             } catch let error {
