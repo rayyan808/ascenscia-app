@@ -11,6 +11,7 @@ import 'package:elementa/app/data/models/state_model.dart';
 import 'package:elementa/app/data/models/timeline_event_model.dart';
 import 'package:elementa/app/modules/experiment/views/components/photo_note_overlay.dart';
 import 'package:elementa/app/modules/home/controllers/home_controller.dart';
+import 'package:elementa/app/services/elementa_service.dart';
 import 'package:elementa/app/services/notification_service.dart';
 import 'package:elementa/app/services/platform_service.dart';
 import 'package:elementa/app/services/settings_service.dart';
@@ -43,6 +44,7 @@ class ExperimentController extends GetxController {
   SettingsService settingsService = Get.find<SettingsService>();
   TimelineService timelineService = Get.put(TimelineService());
   HomeController homeController = Get.find<HomeController>();
+  ElementaService elementaService = Get.find<ElementaService>();
   ProtocolApi protocolApi = Get.put(ProtocolApi());
   SamplesApi samplesApi = Get.put(SamplesApi());
   int selectedIndex = 0;
@@ -464,6 +466,7 @@ class ExperimentController extends GetxController {
       print(ex);
     } finally {
       sendToElnState = LoadingState.done;
+      elementaService.createEvent('send_to_eln', {});
       update();
     }
   }
@@ -477,6 +480,7 @@ class ExperimentController extends GetxController {
       notes.add(NoteModel.fromImage(response));
     }
     timelineService.photoTaken(DateTime.now().toString());
+    elementaService.createEvent('photo_note', {});
     update();
   }
 
@@ -556,12 +560,14 @@ class ExperimentController extends GetxController {
     spinnerState = true;
     update();
     activityChannel.invokeMethod("overrideWakeword", null);
+    elementaService.createEvent('override_wakeword', {});
   }
 
   void onStopButtonTap() {
     stopButton = false;
     update();
     activityChannel.invokeMethod("stopNote", null);
+    elementaService.createEvent('stop_note_manually', {});
   }
   void onStopTTSTap(){
     activityChannel.invokeMethod("stopTTS", null);
