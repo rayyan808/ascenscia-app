@@ -297,7 +297,13 @@ class VoiceService : AccessibilityService(), Player.Listener {
             }
             else if(call.method == "setWakeword"){
                 val str = call.arguments as String
-                wakewordModel = KeywordRecognitionModel.fromFile(copyAssetToCacheAndGetFilePath(str)!!.path)
+                try {
+                    wakewordModel = KeywordRecognitionModel.fromFile(copyAssetToCacheAndGetFilePath(str)!!.path)
+                    return true
+                }
+                catch (e){
+                    return false
+                }
             }
             else if(call.method == "setLanguage"){
                 val str = call.arguments as String
