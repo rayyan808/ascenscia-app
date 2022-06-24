@@ -193,6 +193,7 @@ private func loadAudioQueueRecorder() throws -> Void {
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
     FirebaseApp.configure()
+      
     /*=============================== API CHANNELS ==================================*/
     let controller : FlutterViewController = window?.rootViewController as! FlutterViewController
     activityChannel = FlutterMethodChannel(name: "elementa.api/spokestack",
@@ -624,6 +625,7 @@ GeneratedPluginRegistrant.register(with: self)
     func handleIntentRecognized(result: SPXIntentRecognitionResult){
         let intentID : String? = result.intentId;
         print("Intent Recognized: " + intentID! + "total text: " + result.text!);
+        Analytics.logEvent(intentID!, parameters: ["reason" : result.reason, "description": result.description])
         switch intentID! {
         case "startProtocol":
             DispatchQueue.main.async {
