@@ -19,6 +19,7 @@ class NoteController extends GetxController {
   SettingsService settingsService = Get.find<SettingsService>();
   NoteState noteState = NoteState.normal;
   TranslationService translationService = Get.find<TranslationService>();
+  NoteState notePlayState = NoteState.normal;
   int noteDuration = 0;
   late NoteModel note;
   String newNoteDescrption = "";
@@ -68,7 +69,7 @@ class NoteController extends GetxController {
   Future<bool> playNote() async {
     if(!note.isImage){
       print("PLAYING NOTE @ ${note.audioFile}");
-      noteState = NoteState.playing;
+      notePlayState = NoteState.playing;
       exoPlayerChannel.invokeMethod("playAudio");
       update();
       return true;
@@ -78,7 +79,7 @@ class NoteController extends GetxController {
 
   Future<void> stopNote() async {
     if(!note.isImage){
-      noteState = NoteState.paused;
+      notePlayState = NoteState.paused;
       percentageProgress = 0.0;
       update();
       exoPlayerChannel.invokeMethod("stopAudio");
@@ -86,7 +87,7 @@ class NoteController extends GetxController {
   }
   Future<void> pauseNote() async {
     if(!note.isImage){
-      noteState = NoteState.paused;
+      notePlayState  = NoteState.paused;
       update();
       exoPlayerChannel.invokeMethod("pauseAudio");
     }
@@ -161,7 +162,7 @@ class NoteController extends GetxController {
           print('audio finshed');
           noteCurrentPlayBackTime = 0;
           percentageProgress = 0.0;
-          noteState = NoteState.normal;
+          notePlayState  = NoteState.normal;
           update();
           break;
         default:

@@ -53,7 +53,7 @@ class NoteView extends GetView<NoteController> {
                         child: Row(
                           children: [
                             !noteController.note.isImage ?
-                            noteController.noteState == NoteState.playing ?
+                            noteController.notePlayState == NoteState.playing ?
                                 FloatingActionButton(onPressed: noteController.pauseNote,
                                         heroTag: 'pause',
                                         tooltip: 'pause',
