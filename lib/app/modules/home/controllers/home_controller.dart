@@ -263,7 +263,7 @@ class HomeController extends GetxController {
 
   void setTranslationLanguage(String encoding){
     settingsService.setTranslationLanguage(encoding);
-    settingsService.saveCredentials();
+    settingsService.saveSettings();
     notificationService.notifyClient("Translation language set to ${encoding}");
   }
 
