@@ -290,7 +290,7 @@ class ExperimentController extends GetxController {
         } else {
           //If user has an iOS device, the values are stored within the flutter variables
           currentNote.timeStamp = DateTime.now().toString();
-          currentNote.stepNumber = wasStepNote ? selectedStep + 1 : -2;
+          currentNote.stepNumber = wasStepNote ? selectedStep : -2;
           currentNote.isStepNote = wasStepNote;
         }
         print("GOT STEP NR: \n");
