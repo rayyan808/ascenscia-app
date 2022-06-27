@@ -7,6 +7,8 @@ class SettingsModel {
   String rootURL = "empty";
   String elementaUsername = "empty";
   String elementaPassword = "empty";
+  String translationLanguage = "fr";
+  String wakeword = 'keyword.table';
   bool admin = false;
   String currentAPI = "empty";
   String language = "en-US";
@@ -19,7 +21,9 @@ class SettingsModel {
       required this.accessToken,
       required this.rootURL,
       required this.currentAPI,
+        required this.wakeword,
         required this.language,
+        required this.translationLanguage,
         required this.agreementSigned,
         required this.showLockscreenOverlay
       });
@@ -30,8 +34,10 @@ class SettingsModel {
     this.accessToken = json['accessToken'];
     this.rootURL = json['rootURL'];
     this.currentAPI = json['API'];
+    this.wakeword = json['wakeword'];
     this.elementaPassword = json['elementaPassword'];
     this.language = json['language'];
+    this.translationLanguage = json['translationLanguage'];
     this.agreementSigned = json['agreementSigned'];
     this.showLockscreenOverlay = json['showLockscreenOverlay'];
     return;
@@ -43,9 +49,11 @@ class SettingsModel {
     data['surveyVirgin'] = this.surveyVirgin;
     data['accessToken'] = this.accessToken;
     data['rootURL'] = this.rootURL;
+    data['wakeword'] = this.wakeword;
     data['API'] = this.currentAPI;
     data['elementaPassword'] = this.elementaPassword;
     data['language'] = this.language;
+    data['translationLanguage'] = this.translationLanguage;
     data['agreementSigned'] = this.agreementSigned;
     data['showLockscreenOverlay'] = this.showLockscreenOverlay;
     return data;

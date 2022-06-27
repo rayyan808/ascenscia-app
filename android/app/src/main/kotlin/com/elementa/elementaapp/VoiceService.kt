@@ -8,6 +8,7 @@ import android.content.Intent
 import android.icu.text.SimpleDateFormat
 import android.media.AudioManager
 import android.media.MediaPlayer
+import android.media.MediaTimestamp
 import android.media.ToneGenerator
 import android.net.Uri
 import android.net.wifi.WifiManager
@@ -22,6 +23,9 @@ import com.elementa.elementaapp.NoteState.recorded
 import com.google.android.exoplayer2.MediaItem
 import com.google.android.exoplayer2.PlaybackException
 import com.google.android.exoplayer2.Player
+import com.google.firebase.analytics.FirebaseAnalytics
+import com.google.firebase.analytics.ktx.analytics
+import com.google.firebase.ktx.Firebase
 import com.google.gson.Gson
 import com.microsoft.cognitiveservices.speech.*
 import com.microsoft.cognitiveservices.speech.audio.AudioConfig
@@ -39,6 +43,7 @@ import java.io.InputStream
 import java.time.LocalDateTime
 import java.util.*
 import kotlin.collections.HashMap
+import kotlin.concurrent.fixedRateTimer
 
 
 class VoiceService : AccessibilityService(), Player.Listener {
@@ -66,6 +71,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
     private var microphoneStream : MicrophoneStream? = null
     /*===================== SERVICE MANAGEMENT ====================*/
     private var connectionManager : ConnectionManager? = null
+    private var audioEngine : AudioEngine? = null
     /*================= AZURE SDK ====================*/
     private var synthesizer: SpeechSynthesizer? = null
     private var intentRecognizer: IntentRecognizer? = null
@@ -77,6 +83,8 @@ class VoiceService : AccessibilityService(), Player.Listener {
     private var audioConfiguration: AudioConfig? = null
     private var wakewordModel: KeywordRecognitionModel? = null
     private var sourceLanguageConfig : SourceLanguageConfig? = null
+    /*================= GOOGLE ===================== */
+    private lateinit var firebaseAnalytics: FirebaseAnalytics
     /*=============== ELEMENTA =======================*/
     var awaitingMicrophoneStreamReboot : Boolean = false
     private var noteManager : NoteManager? = null
@@ -114,7 +122,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
         logger.i(logTag, "ACCESSABILITY SERVICE ONDESTROY() CALLED")
         microphoneReady.removeObserver(microphoneObserver)
         speechActive.removeObserver(speechActive_Observer)
-        NoteState.audioPath.removeObserver(audioPath_Observer)
+        audioPath.removeObserver(audioPath_Observer)
         NoteState.makingNote.removeObserver(makingNote_Observer)
         recorded.removeObserver(noteRecorded_Observer)
         super.onDestroy()
@@ -143,8 +151,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
             microphoneStream?.close()
             noteManager?.stop()
             noteManager = null
-            mediaPlayer?.release()
-            mediaPlayer = null
+            audioEngine?.release()
             this.stopForeground(STOP_FOREGROUND_REMOVE) //Remove ourselves from the notification bar
             this.disableSelf()
             this.stopSelf() //Remove ourselves from the RAM
@@ -207,6 +214,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
     private var dir: File? = null
     override fun onCreate() {
         super.onCreate()
+        firebaseAnalytics = Firebase.analytics
         incorrectClosure = false
         connectionManager = ConnectionManager(applicationContext)
         dir = applicationContext.getExternalFilesDir(null)
@@ -233,12 +241,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
         positiveBeep = MediaItem.fromUri(first)
         negativeBeep = MediaItem.fromUri(second)
 
-        mediaPlayer?.setOnPreparedListener {
-            mediaPlayer?.start()
-        }
-        mediaPlayer?.setOnCompletionListener {
-            mediaPlayer?.reset()
-        }
+
         wakewordModel = KeywordRecognitionModel.fromFile(copyAssetToCacheAndGetFilePath("keyword.table")!!.path)
         speechConfig!!.enableAudioLogging()
         noteManager = NoteManager()
@@ -260,6 +263,10 @@ class VoiceService : AccessibilityService(), Player.Listener {
                 result.success(connectionManager?.isOnline())
             } else if(call.method == "protocolStarted"){
                 experimentObject.selectedStep = 0
+            } else if(call.method == "stopTTS") {
+                if(speechActive.value == true){
+                    synthesizer?.StopSpeakingAsync()
+                }
             }
             else if (call.method == "loadState") {
                 jsonTokenizer = JSONTokener(call.arguments as String?)
@@ -293,6 +300,16 @@ class VoiceService : AccessibilityService(), Player.Listener {
                /// if(isInternetAvailable()) {
                     togglePipeline(true)
              //   }
+            }
+            else if(call.method == "setWakeword"){
+                val str = call.arguments as String
+                try {
+                    wakewordModel = KeywordRecognitionModel.fromFile(copyAssetToCacheAndGetFilePath(str)!!.path)
+                    result.success(true)
+                }
+                catch (e : FlutterException){
+                    result.success(false)
+                }
             }
             else if(call.method == "setLanguage"){
                 val str = call.arguments as String
@@ -329,13 +346,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
 
         /*============================== EXOPLAYER  API ==========================*/
 
-        exoPlayerChannel.setMethodCallHandler { call, result ->
-            if (call.method == "playNote") {
-                val uri = Uri.parse(call.arguments as String)
-                playAudio(uri)
-                result.success(null)
-            }
-        }
+
         startObservers()
     }
     fun toggleUIAttachement(bool : Boolean){
@@ -465,11 +476,11 @@ class VoiceService : AccessibilityService(), Player.Listener {
          noteRecorded_Observer = Observer<Boolean> { noteRecorded ->
             if (noteRecorded == true) {
                 speakText("Processing your note")
-                NoteState.recorded.postValue(false)
+                recorded.postValue(false)
                 updateStopButtonUI(false)
             }
         }
-        NoteState.recorded.observeForever(noteRecorded_Observer)
+        recorded.observeForever(noteRecorded_Observer)
         /*============== NOTE AUDIO SAVED ===============*/
          audioPath_Observer = Observer<String?> { newAudioPath ->
             if (newAudioPath is String) {
@@ -480,13 +491,14 @@ class VoiceService : AccessibilityService(), Player.Listener {
                 logger.i(logTag, "Note Observer received non-string value")
             }
         }
-        NoteState.audioPath.observeForever(audioPath_Observer)
+        audioPath.observeForever(audioPath_Observer)
          makingNote_Observer =  Observer<Boolean?> { new ->
             makingNote = new
         }
         NoteState.makingNote.observeForever(makingNote_Observer)
          speechActive_Observer = Observer<Boolean> {
             talking ->
+             activityChannel.invokeMethod("toggleSpeechActive", talking)
             if(!talking){
                 //Check if timer notification is waiting
                 if(timerNotification){
@@ -600,7 +612,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
     /* This function is used to inject a TONE/WAV beep into the TTS-Intent command cycle
     */
     fun howCanIHelp() {
-        this.playBleep = 1; //Enter the onIsBeepFinished lifecycle
+        this.playBleep = 1 //Enter the onIsBeepFinished lifecycle
         positiveTone.startTone(ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD, 200) // 200 is duration in ms
         runBlocking {
             launch {
@@ -673,6 +685,10 @@ class VoiceService : AccessibilityService(), Player.Listener {
         wakewordOverride = false //No longer in a state of overriding
         val jsonResult = e.result.properties.getProperty(PropertyId.LanguageUnderstandingServiceResponse_JsonResult)
         val result: IntentRecognitionResult = e.result
+        val b : Bundle = Bundle()
+        b.putString("jsonResult", jsonResult)
+        b.putString("reason", result.reason.toString())
+        firebaseAnalytics.logEvent(result.intentId!!, b)
         //val timeStamp: String = SimpleDateFormat("yyyyMMdd_HHmmss").format(Date())
         //runOnUiThread(java.lang.Runnable {
             if(result.intentId!!  == "secretSalsa"){
@@ -817,7 +833,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
 
                                 override fun onTick(millisUntilFinished: Long) {
                                     timeLeft = millisUntilFinished.toInt()
-                                    updateTimerUI();
+                                    updateTimerUI()
                                 }
 
 
@@ -922,7 +938,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
 
     private fun updateTimerUI(){
         if(attachedToUI){
-            activityChannel.invokeMethod("updateTimer", timeLeft/1000);
+            activityChannel.invokeMethod("updateTimer", timeLeft/1000)
         }
     }
     /* If user is currently attached to the UI, we simply push all data through the activity channel*/
@@ -957,13 +973,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
             activityChannel.invokeMethod("isInternetAvailable", available)
         }
     }
-    /*==================== PLAYBACK FUNCTIONS ===================*/
-    private var mediaPlayer: MediaPlayer? = MediaPlayer()
-    private fun playAudio(uri: Uri){
-        mediaPlayer?.setDataSource(uri.path)
 
-        mediaPlayer?.prepare()
-    }
     /*========================= LISTENER ===========================*/
     override fun onPlayerError(error: PlaybackException) {
         print("[EXOPLAYER] Error during Playback : $error")
@@ -1032,9 +1042,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
         }
         return Uri.fromFile(cacheFile)
     }
-    private fun runOnUiThread(runnable: Runnable) {
-        Handler(Looper.getMainLooper()).post(runnable)
-    }
+
     /* Passes string value directly to the Flutter notfiyClient function */
     fun notifyClient(message: String) {
         runOnUiThread {

@@ -157,6 +157,10 @@ private func loadAudioQueueRecorder() throws -> Void {
             throw RuntimeError("Error during Intent Recognizer setup: " + error.localizedDescription)
         }
     }
+    private func toggleTTSActive(v: Bool){
+        ttsActive = v;
+        activityChannel?.invokeMethod("toggleSpeechActive", arguments: v)
+    }
     private var healthyCancel = true
     private var listeningForIntent = false
     private func releaseAzure() throws -> Void {
@@ -189,6 +193,7 @@ private func loadAudioQueueRecorder() throws -> Void {
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
     FirebaseApp.configure()
+      
     /*=============================== API CHANNELS ==================================*/
     let controller : FlutterViewController = window?.rootViewController as! FlutterViewController
     activityChannel = FlutterMethodChannel(name: "elementa.api/spokestack",
@@ -217,16 +222,31 @@ GeneratedPluginRegistrant.register(with: self)
     /*============================== ACTIVITY CHANNEL API ==========================*/
     func activityHandler(call: FlutterMethodCall, result: @escaping FlutterResult) {
         switch call.method {
+        case "stopTTS":
+            try! synthesizer?.stopSpeaking()
+            break;
         case "setLanguage":
             let str = call.arguments as! String
             print("[iOS] Setting the language to \(str)")
             speechConfig!.speechRecognitionLanguage = str;
+            break;
         case "stopNote":
             audioQueueRecorder?.stopRecord()
             break;
         case "releaseResources":
             print("Release Resource function is empty..")
             //try! synthesizer?.stopSpeaking()
+            break;
+        case "setWakeword":
+            do {
+                let str = (call.arguments as! String).components(separatedBy: ".")[0]
+                let model = URL(fileURLWithPath:Bundle.main.path(forResource: str, ofType: "table")!);
+                wakewordModel = try SPXKeywordRecognitionModel(fromFile: model.path);
+                result(true);
+            } catch let error {
+                print("Error during Custom wakeword set: " + error.localizedDescription);
+                result(false);
+            }
             break;
         case "startVoiceAssistant":
             togglePipeline(true);
@@ -241,6 +261,7 @@ GeneratedPluginRegistrant.register(with: self)
             print("Transcribing Note @ \(str)")
             let audioPath : URL = URL(fileURLWithPath: str, isDirectory: false)
             transcribeNote(audioPath: audioPath, flutterResult: result)
+            break;
         case "overrideWakeword":
             if(connectionStatus && ttsActive == false){
                 print("Manually overriding wakeword..");
@@ -305,25 +326,47 @@ GeneratedPluginRegistrant.register(with: self)
     /*========================= PLAYBACK CHANNEL API =========================*/
     func playbackChannelHandler(call: FlutterMethodCall, result: @escaping FlutterResult) {
         switch call.method {
-        case "playNote":
+        case "loadAudio":
             let x = call.arguments as! String;
-            playingNote = true;
+            print("Parsing URL from Flutter: " + x);
+            let url : URL = URL(fileURLWithPath: x, isDirectory: false);
+            print("Setting up AVPlayer with url: " + url.absoluteString)
             do {
-                print("Parsing URL from Flutter: " + x);
-                let url : URL = URL(fileURLWithPath: x, isDirectory: false);
-                print("Setting up AVPlayer with url: " + url.absoluteString)
                 notePlayer = try AVAudioPlayer.init(contentsOf: url);
-                notePlayer?.delegate = self;
-                notePlayer?.prepareToPlay();
-                playAudio(notePlayer!);
+                notePlayer!.delegate = self;
+                notePlayer!.prepareToPlay();
             } catch let error {
                 print("Error during Play Note: " + error.localizedDescription);
+            }
+        case "playAudio":
+            playingNote = true;
+                playAudio(notePlayer!);
+                timer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { [weak self] timer in
+                    if(self?.notePlayer?.isPlaying != nil && self?.notePlayer?.isPlaying == true){
+                                self?.updateDuration()
+                            } else {
+                                timer.invalidate() //Invalidate timer?
+                            }
+                    }
+            break;
+        case "stopAudio":
+            if(notePlayer?.isPlaying != nil && notePlayer?.isPlaying == true){
+                notePlayer?.stop();
+                notePlayer?.currentTime = 0; //AVAudioPlayer doesn't reset seek on stop
+            }
+            break;
+        case "pauseAudio":
+            if(notePlayer?.isPlaying != nil && notePlayer?.isPlaying == true){
+                notePlayer?.pause();
             }
             break;
         default:
             print("Received invalid Call Method through Playback Channel")
             break;
         }
+    }
+    @objc private func updateDuration(){
+        playbackChannel?.invokeMethod("noteTimestamp", arguments: notePlayer?.currentTime);
     }
     /*==================== WAKEWORD HANDLER   ================================*/
     private func wakewordActivated(wakewordResult: SPXKeywordRecognitionResult) -> Void {
@@ -514,7 +557,7 @@ GeneratedPluginRegistrant.register(with: self)
     }
     /*============================== TEXT-TO-SPEECH ===========================*/
     func speakText(inputText: String) {
-        ttsActive = true;
+        toggleTTSActive(v: true)
         lastSpoken = inputText;
         print("Speaking: " + inputText);
         
@@ -536,7 +579,7 @@ GeneratedPluginRegistrant.register(with: self)
     func synthesisCompletedEventHandler(recognizer: SPXSpeechSynthesizer, results: SPXSpeechSynthesisEventArgs){
         print("TTS Finished speaking.");
         try! synthesizer?.stopSpeaking();
-        ttsActive = false
+        toggleTTSActive(v: false)
         if(positivePhrases.contains(lastSpoken)){
             playBleep = 1;
             lastSpoken = "";
@@ -582,6 +625,7 @@ GeneratedPluginRegistrant.register(with: self)
     func handleIntentRecognized(result: SPXIntentRecognitionResult){
         let intentID : String? = result.intentId;
         print("Intent Recognized: " + intentID! + "total text: " + result.text!);
+        Analytics.logEvent(intentID!, parameters: ["reason" : result.reason, "description": result.description])
         switch intentID! {
         case "startProtocol":
             DispatchQueue.main.async {
@@ -890,8 +934,9 @@ GeneratedPluginRegistrant.register(with: self)
     
     func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
         if(playingNote){
-            print("Note finished playing.");
             playingNote = false;
+            playbackChannel?.invokeMethod("audioFinished", arguments: nil)
+            print("Note finished playing.");
             return;
         } else {
             print("Beep finished.");

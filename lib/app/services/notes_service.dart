@@ -89,11 +89,11 @@ class NotesService extends GetxService {
       for (var note in notes) {
         // CHECK IF ITS A STEPNOTE, ADD STEP NUMBER
         if(note.isStepNote == true){
-          noteDescriptions.add("Note for step ${note.stepNumber}: ${note.description}");
+          noteDescriptions.add("Note for step ${note.stepNumber}: ${note.description} \n ${note.translation}");
         }
         // NORMAL NOTE
         else{
-          noteDescriptions.add(note.description);
+          noteDescriptions.add(note.description + note.translation);
         }
         // Add all the note descriptions together
         await notesApi.createNote(note, experimentID, noteDescriptions, resultsID).then((value) {

@@ -11,6 +11,7 @@ import 'package:elementa/app/data/models/state_model.dart';
 import 'package:elementa/app/data/models/timeline_event_model.dart';
 import 'package:elementa/app/modules/experiment/views/components/photo_note_overlay.dart';
 import 'package:elementa/app/modules/home/controllers/home_controller.dart';
+import 'package:elementa/app/services/elementa_service.dart';
 import 'package:elementa/app/services/notification_service.dart';
 import 'package:elementa/app/services/platform_service.dart';
 import 'package:elementa/app/services/settings_service.dart';
@@ -43,6 +44,7 @@ class ExperimentController extends GetxController {
   SettingsService settingsService = Get.find<SettingsService>();
   TimelineService timelineService = Get.put(TimelineService());
   HomeController homeController = Get.find<HomeController>();
+  ElementaService elementaService = Get.find<ElementaService>();
   ProtocolApi protocolApi = Get.put(ProtocolApi());
   SamplesApi samplesApi = Get.put(SamplesApi());
   int selectedIndex = 0;
@@ -70,12 +72,15 @@ class ExperimentController extends GetxController {
   LoadingState sendToElnState = LoadingState.done;
   LoadingState transcriptionState = LoadingState.waiting;
   SelectingState selectingState = SelectingState.single;
+  /*=============== STATE VARIABLES ===========*/
   bool wasStepNote = false;
+  bool speechActive = false;
   bool didModifyExperiment = false;
   bool spinnerState = false;
   bool notesAreTranscribed = true;
   bool stopButton = false;
   int untranscribedNotesCount = 0;
+  /*==============================================*/
   var noteAudio;
   static const activityChannel = const MethodChannel('elementa.api/spokestack');
   static const bufferChannel = const BasicMessageChannel(
@@ -94,6 +99,12 @@ class ExperimentController extends GetxController {
           samples: []);
     }
     experimentModel = Get.arguments as ExperimentModel;
+    // Set the wakeword model
+    String wakeword = settingsService.getWakeword();
+    var x = await activityChannel.invokeMethod("setWakeword", wakeword);
+    if(x == false){
+      notifyClient('Error loading wakeword, trigger with button only');
+    }
     // Set the language through the activity channel to both iOS as android
     String lan = settingsService.getLanguage();
     print(lan);
@@ -195,7 +206,9 @@ class ExperimentController extends GetxController {
     timelineService.updateTimeline(backendTimelineEvents);
     // Also update the state for saving
     androidState.selectedStep = selectedStep;
-    scrollToStep();
+    if(selectedStep > 0){
+      scrollToStep();
+    }
     update();
     List<dynamic> pendingNotes = decode['pendingNotes'];
     var len = pendingNotes.length;
@@ -225,6 +238,11 @@ class ExperimentController extends GetxController {
           loadingState = LoadingState.done;
           update();
         }
+        break;
+      case "toggleSpeechActive":
+        var toggleVal = methodCall.arguments as bool;
+        speechActive = toggleVal;
+        update();
         break;
       case "toggleSpinner":
         var toggleVal = methodCall.arguments as bool;
@@ -448,6 +466,7 @@ class ExperimentController extends GetxController {
       print(ex);
     } finally {
       sendToElnState = LoadingState.done;
+      elementaService.createEvent('send_to_eln', {});
       update();
     }
   }
@@ -461,6 +480,7 @@ class ExperimentController extends GetxController {
       notes.add(NoteModel.fromImage(response));
     }
     timelineService.photoTaken(DateTime.now().toString());
+    elementaService.createEvent('photo_note', {});
     update();
   }
 
@@ -540,14 +560,19 @@ class ExperimentController extends GetxController {
     spinnerState = true;
     update();
     activityChannel.invokeMethod("overrideWakeword", null);
+    elementaService.createEvent('override_wakeword', {});
   }
 
   void onStopButtonTap() {
     stopButton = false;
     update();
     activityChannel.invokeMethod("stopNote", null);
+    elementaService.createEvent('stop_note_manually', {});
   }
-
+  void onStopTTSTap(){
+    activityChannel.invokeMethod("stopTTS", null);
+    update();
+  }
   void onNoteTap(NoteModel note) async {
     await Get.toNamed(Routes.NOTE, arguments: note);
     update();

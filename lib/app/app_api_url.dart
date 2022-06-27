@@ -50,3 +50,8 @@ class RSpaceApi{
   static final String status = AppConfig.rootUrl + "status";
   static final String images = AppConfig.rootUrl + "files";
 }
+
+
+class AzureTranslateUrl{
+  static final String translateUrl = "https://api.cognitive.microsofttranslator.com/translate";
+}

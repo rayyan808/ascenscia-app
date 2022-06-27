@@ -22,7 +22,12 @@ class Drive implements NotebookInterface {
 
   @override
   Future<bool> authenticate() async {
+    try {
     return googleService.signInWithGoogle();
+    } catch (e) {
+      reportEvent("authentication failure (google)", {});
+      return false;
+    }
   }
 
   @override

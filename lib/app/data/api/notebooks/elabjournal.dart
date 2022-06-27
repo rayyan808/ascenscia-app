@@ -34,8 +34,13 @@ class ElabJournal implements NotebookInterface {
 
     /* ElabJournal provides no API status checking mechanism, so we use getGroups to validify */
     Future<bool> authenticate() async {
+      try {
       var authed = await getGroups();
       return authed ? await getProjects() && await getStudies() : false; 
+      } catch (e) { //Any sort of throw should cancel authentication process
+        reportEvent("authenticaton failure", {'token': token, 'error': e.toString()});
+        return false;
+      }
     } 
     /* Obtain and store the users available studies */
     Future<bool> getStudies() async {

@@ -132,4 +132,29 @@ class NetworkService extends GetxService {
     return await _dio.delete(url,
         queryParameters: query, options: Options(headers: headers));
   }
+
+  Future<Response> postTranslation(url, {body, headers, query}) async {
+    try {
+      _dio.options.headers.clear();
+      _dio.options.queryParameters.addAll({'to' : settingsService.getTranslationLanguage()});
+      _dio.options.queryParameters.addAll({'api-version' : '3.0'});
+      _dio.options.headers.addAll({"content-Type": "application/json"});
+      _dio.options.headers.addAll({"Ocp-Apim-Subscription-Key": "760f128f50534f95b28a624a78a6ed98"});
+      _dio.options.headers.addAll({"Ocp-Apim-Subscription-Region": "westeurope"});
+      return await _dio.post(url,
+          data: body, queryParameters: query, options: Options(headers: headers));
+    } catch(e){
+      if(e is DioError){
+        print(e.response);
+        // The request was made and the server responded with a status code
+        // that falls out of the range of 2xx and is also not 304.
+        throw Exception("${e.message}");
+      } else if(e is SocketException) {
+        // Error was caught during SEND/RETRIEVE CYCLE of Setup + Request (Network)
+        throw SocketException("Check your internet connection");
+      } else {
+        throw Exception("There was a generic networking error $e");
+      }
+    }
+  }
 }
