@@ -54,6 +54,7 @@ class ExperimentController extends GetxController {
   bool singleView = false;
   int timerTime = 0;
   String timerString = "";
+  String experimentName = "";
   bool isMultiView = true;
   double confidence = 0;
   bool available = false;
@@ -99,6 +100,7 @@ class ExperimentController extends GetxController {
           samples: []);
     }
     experimentModel = Get.arguments as ExperimentModel;
+    experimentName = experimentModel.name;
     // Set the wakeword model
     String wakeword = settingsService.getWakeword();
     var x = await activityChannel.invokeMethod("setWakeword", wakeword);

@@ -112,17 +112,13 @@ class _ExperimentViewWithState extends State<ExperimentView> {
           child: SafeArea(
             child: Column(
               children: [
-                SizedBox(
+                experimentController.timerTime != 0 ? SizedBox(
                   height: 5,
-                ),
-                Container(
+                ): Container(),
+                experimentController.timerTime != 0 ? Container(
                   alignment: Alignment.center,
                   padding: EdgeInsets.fromLTRB(10, 5, 10, 5),
                   decoration: BoxDecoration(
-                          boxShadow: [
-                              BoxShadow(
-                              color: Colors.grey, spreadRadius: 1)
-                          ],
                       color: experimentController.timerTime == 0 ? UiConstants.primaryColorFaded :UiConstants.primaryColor, borderRadius: BorderRadius.circular(10)
                       ),
                   width: 110,
@@ -141,7 +137,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                           color: Colors.white, fontSize: 20, fontWeight: FontWeight.w600)),
                       ],
                     ),
-                ),
+                ) : Container(),
 
                 // Divider(),
                 // DefaultTabController(
@@ -241,7 +237,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
               Share.share(timelineService.timelineText());
             }
             else{
-              Share.share("test", sharePositionOrigin: Rect.fromLTWH(0, 0, 2, 2 / 2));
+              Share.share(timelineService.timelineText(), sharePositionOrigin: Rect.fromLTWH(0, 0, 2, 2 / 2));
             }
           }, //params
         )
@@ -362,6 +358,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
   _getChild() {
     if (experimentController.selectedIndex == 0)
       return ExperimentTab(
+          experimentName : experimentController.experimentName,
           overrideWakeword : experimentController.onMicTap,
           protocols: Platform.isAndroid ? experimentController.androidState.protocols : experimentController.protocols,
           loadingstate: experimentController.loadingState,

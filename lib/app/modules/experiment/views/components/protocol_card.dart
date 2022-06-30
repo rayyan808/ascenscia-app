@@ -32,7 +32,7 @@ class ProtocolCard extends StatelessWidget {
                 width: 26,
                 decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(13),
-                    color: UiConstants.primaryColor),
+                    color: isActive? UiConstants.primaryColor : UiConstants.secondaryColor),
                 child: Center(
                     child: Text(
                       "${index + 1}",
