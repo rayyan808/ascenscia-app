@@ -1,11 +1,13 @@
 import 'package:elementa/app/modules/experiment/controllers/experiment_controller.dart';
 import 'package:elementa/app/ui_constants.dart';
+import 'package:flutter_rating_bar/flutter_rating_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 
 class ConfirmEln extends StatelessWidget {
   ExperimentController experimentController = Get.find<ExperimentController>();
+  String newText = "";
 
   @override
   Widget build(BuildContext context) {
@@ -22,11 +24,11 @@ class ConfirmEln extends StatelessWidget {
                   borderRadius: BorderRadius.circular(10),
                   color: UiConstants.modalBackground),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.center,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    "Nice!",
+                    "Your notes are sent!",
                     style: Theme.of(context)
                         .textTheme
                         .headline1!
@@ -36,11 +38,45 @@ class ConfirmEln extends StatelessWidget {
                     height: 20,
                   ),
                   Text(
-                    "I hope you had a productive session! Your progress is saved and can be continued when you had some well deserved rest.",
-                    style: TextStyle(color: Colors.white),
+                    "We hope you had a productive session with Elementa. How was your experience today?",
+                    style:  Theme.of(context)
+                        .textTheme
+                    .bodyText1!
+                        .copyWith(color: Colors.white, fontSize: 15),
                   ),
                   SizedBox(
-                    height: 30,
+                    height: 20,
+                  ),
+                  RatingBar.builder(
+                    initialRating: 3,
+                    minRating: 1,
+                    direction: Axis.horizontal,
+                    allowHalfRating: true,
+                    itemCount: 5,
+                    itemPadding: EdgeInsets.symmetric(horizontal: 4.0),
+                    itemBuilder: (context, _) => Icon(
+                      Icons.star,
+                      color: Colors.amber,
+                    ),
+                    onRatingUpdate: (rating) {
+                      print(rating);
+                    },
+                  ),
+                  SizedBox(
+                    height: 20,
+                  ),
+                  TextFormField(
+                    autofocus: false,
+                    minLines: 3,
+                    maxLines: 3,
+                    decoration: new InputDecoration(
+                        hintText: "If you have comments please share them here"),
+                    onChanged: (value) {
+                      newText = value;
+                    },
+                  ),
+                  SizedBox(
+                    height: 20,
                   ),
                   Row(
                     children: [
@@ -53,7 +89,7 @@ class ConfirmEln extends StatelessWidget {
                           Get.back();
                         },
                         child: Text(
-                          "Continue".toUpperCase(),
+                          "Skip".toUpperCase(),
                           style: Theme.of(context).textTheme.button,
                         ),
                       )),
@@ -70,7 +106,7 @@ class ConfirmEln extends StatelessWidget {
                               experimentController.willExitExperiment();
                             },
                             child: Text(
-                              "Exit".toUpperCase(),
+                              "Send & Exit".toUpperCase(),
                               style: Theme.of(context).textTheme.button,
                             ),
                           )),
