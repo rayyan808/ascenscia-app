@@ -255,7 +255,10 @@ class HomeController extends GetxController {
     settingsService.setLanguage(encoding);
     settingsService.saveSettings();
   }
-
+  void setTTSLanguage(String encoding){
+    settingsService.setTTSLanguage(encoding);
+    settingsService.saveSettings();
+  }
   void setWakeword(String encoding) {
     settingsService.setWakeword(encoding);
     settingsService.saveSettings();
