@@ -108,7 +108,7 @@ class ExperimentController extends GetxController {
       notifyClient('Error loading wakeword, trigger with button only');
     }
     // Set the language through the activity channel
-    activityChannel.invokeMethod("setLanguage", settingsService.getLanguage(););
+    activityChannel.invokeMethod("setLanguage", settingsService.getLanguage());
     activityChannel.invokeMapMethod("setTTSLanguage", settingsService.getTTSLanguage());
     await getSamples();
     loadExperiment();
