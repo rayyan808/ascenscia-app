@@ -75,7 +75,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
     /*================= AZURE SDK ====================*/
     private var synthesizer: SpeechSynthesizer? = null
     private var intentRecognizer: IntentRecognizer? = null
-    private val intentModel: LanguageUnderstandingModel? = LanguageUnderstandingModel.fromAppId("e76c5d71-abeb-4968-ac13-f92471a2a127")
+    private var intentModel: LanguageUnderstandingModel? = LanguageUnderstandingModel.fromAppId("e76c5d71-abeb-4968-ac13-f92471a2a127")
     private var listeningForIntents: Boolean = false
     private var wakewordRecognizer: KeywordRecognizer? = null
     private var speechConfig: SpeechConfig? = null
@@ -313,7 +313,12 @@ class VoiceService : AccessibilityService(), Player.Listener {
             }
             else if(call.method == "setLanguage"){
                 val str = call.arguments as String
-                sourceLanguageConfig = SourceLanguageConfig.fromLanguage(str)
+                intentModel = LanguageUnderstandingModel.fromAppId(LANGUAGE_APPIDS[str]!!)
+                speechConfig?.speechRecognitionLanguage = str
+                //  sourceLanguageConfig = SourceLanguageConfig.fromLanguage(str)
+            } else if(call.method == "setLanguageTTS"){
+                val str = call.arguments as String
+                speechConfig?.speechSynthesisLanguage = str;
             }
             else if(call.method == "transcribeNote"){
                 val str = call.arguments as String
