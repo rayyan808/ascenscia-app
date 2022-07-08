@@ -156,6 +156,17 @@ class UiConstants {
       "es-ES": "Inactivo",
       "fr-FR" : "Inactif"},
 
+    "add_photo_note" : {
+      "en-US" : "Add photo note",
+      "es-ES": "Añadir nota fotográfica",
+      "fr-FR" : "Ajoutez une note photo"},
+
+    "upload_notes" : {
+      "en-US" : "Upload notes",
+      "es-ES": "Subir notas",
+      "fr-FR" : "Télécharger des notes"},
+
+
     // Empty states
     "no_samples_found" : {
       "en-US" : "No samples found.",
@@ -167,6 +178,119 @@ class UiConstants {
       "es-ES": "No se han añadido notas.",
       "fr-FR" : "Aucune note ajoutée."},
 
+    // Overlays notes
+    "transcribing_notes" : {
+      "en-US" : "Transcribing notes",
+      "es-ES": "Transcribir notas",
+      "fr-FR" : "Transcription des notes"},
 
+    "sending_notes" : {
+      "en-US" : "Sending notes",
+      "es-ES": "Envío de notas",
+      "fr-FR" : "Envoi des notes"},
+
+    // Note details
+    "note_details" : {
+      "en-US" : "Note details",
+      "es-ES": "Detalles de la nota",
+      "fr-FR" : "Détails des notes"},
+
+
+    "delete_note" : {
+      "en-US" : "Delete note",
+      "es-ES": "borrar nota",
+      "fr-FR" : "Supprimer la note"},
+
+    "share_note" : {
+      "en-US" : "Share note",
+      "es-ES": "Compartir nota",
+      "fr-FR" : "Partager la note"},
+
+    "translate_note" : {
+      "en-US" : "Translate note",
+      "es-ES": "Traducir la nota",
+      "fr-FR" : "Traduire la note"},
+
+    "edit_note" : {
+      "en-US" : "Edit note",
+      "es-ES": "Editar nota",
+      "fr-FR" : "Modifier la note"},
+
+
+    // Timeline events
+    "protocol_started" : {
+      "en-US" : "Protocol started",
+      "es-ES": "Protocolo iniciado",
+      "fr-FR" : "Début du protocole"},
+
+    "note_taken" : {
+      "en-US" : "Note taken",
+      "es-ES": "Nota tomada",
+      "fr-FR" : "Note prise"},
+
+    "step_note_taken_at" : {
+      "en-US" : "Step note taken at ",
+      "es-ES": "Nota de paso tomada en",
+      "fr-FR" : "Note d'étape prise à"},
+
+    "you_traversed_from" : {
+      "en-US" : "You traversed from ",
+      "es-ES": "has cruzado de ",
+      "fr-FR" : "Vous avez traversé de "},
+
+    "to" : {
+      "en-US" : "to ",
+      "es-ES": "a ",
+      "fr-FR" : "à "},
+
+    "photo_note_added" : {
+      "en-US" : "Photo note added",
+      "es-ES": "Nota fotográfica añadida",
+      "fr-FR" : "Note de photo ajoutée"},
+
+    "asked_location" : {
+      "en-US" : "Asked location for sample ",
+      "es-ES": "Ubicación solicitada para la muestra ",
+      "fr-FR" : "Lieu demandé pour l'échantillon "},
+
+    "timer_set_for" : {
+      "en-US" : "Timer set for ",
+      "es-ES": "Temporizador ajustado para ",
+      "fr-FR" : "Minuterie réglée pour "},
+
+
+    // Save overlay
+    "are_you_sure" : {
+      "en-US" : "Are you sure?",
+      "es-ES": "¿Está seguro?",
+      "fr-FR" : "Vous êtes sûr?"},
+
+    "are_you_sure_msg" : {
+      "en-US" : "You are about to end this experiment. Do you want to save you progress and continue later?",
+      "es-ES": "Estás a punto de terminar este experimento. ¿Quieres guardar tu progreso y continuar más tarde?",
+      "fr-FR" : "Vous êtes sur le point de terminer cette expérience. Voulez-vous sauvegarder votre progression et continuer plus tard ?"},
+
+    "save" : {
+      "en-US" : "Save",
+      "es-ES": "Guardar",
+      "fr-FR" : "Enregistrer"},
+
+    "dont_save" : {
+      "en-US" : "Don't save",
+      "es-ES": "No guardar",
+      "fr-FR" : "Ne pas enregistrer"},
+
+    "cancel" : {
+      "en-US" : "cancel",
+      "es-ES": "Cancelar",
+      "fr-FR" : "Annuler"},
+
+    // TODO NOTES SEND OVERLAY
+
+    // TODO NOTIFICATIONS
+
+    // TODO SETTINGS
+
+    // TODO HELP
   };
 }
