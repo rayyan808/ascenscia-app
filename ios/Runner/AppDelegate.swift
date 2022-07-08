@@ -340,14 +340,19 @@ GeneratedPluginRegistrant.register(with: self)
             }
         case "playAudio":
             playingNote = true;
-                playAudio(notePlayer!);
+            playAudio(notePlayer!);
+            var time : Int = 0;
                 timer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { [weak self] timer in
                     if(self?.notePlayer?.isPlaying != nil && self?.notePlayer?.isPlaying == true){
-                                self?.updateDuration()
-                            } else {
-                                timer.invalidate() //Invalidate timer?
-                            }
+                        time += 1;
+                        print("Sending \(time)");
+                        DispatchQueue.main.async {
+                            playbackChannel?.invokeMethod("noteTimestamp", arguments: time);
+                        }
+                    } else {
+                        self?.timer.invalidate() //Invalidate timer?
                     }
+                }
             break;
         case "stopAudio":
             if(notePlayer?.isPlaying != nil && notePlayer?.isPlaying == true){
@@ -365,9 +370,12 @@ GeneratedPluginRegistrant.register(with: self)
             break;
         }
     }
-    @objc private func updateDuration(){
-        playbackChannel?.invokeMethod("noteTimestamp", arguments: notePlayer?.currentTime);
-    }
+ /*   private func updateDuration(){
+        let rawTime : TimeInterval = notePlayer!.currentTime!
+        let time : Float64 = CMTimeGetSeconds(rawTime)
+        print("Sending \(time)");
+        playbackChannel?.invokeMethod("noteTimestamp", arguments: time);
+    }*/
     /*==================== WAKEWORD HANDLER   ================================*/
     private func wakewordActivated(wakewordResult: SPXKeywordRecognitionResult) -> Void {
         switch wakewordResult.reason {
