@@ -107,10 +107,9 @@ class ExperimentController extends GetxController {
     if(x == false){
       notifyClient('Error loading wakeword, trigger with button only');
     }
-    // Set the language through the activity channel to both iOS as android
-    String lan = settingsService.getLanguage();
-    print(lan);
-    activityChannel.invokeMethod("setLanguage", lan);
+    // Set the language through the activity channel
+    activityChannel.invokeMethod("setLanguage", settingsService.getLanguage());
+    activityChannel.invokeMapMethod("setTTSLanguage", settingsService.getTTSLanguage());
     await getSamples();
     loadExperiment();
     getProtocols();

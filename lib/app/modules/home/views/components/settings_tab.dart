@@ -61,6 +61,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
                       children: [
                         buildLanguage(),
                         buildTranslation(),
+                        buildTTSLanguage(),
                         buildWakeword(),
                         Platform.isAndroid ? buildBTConnect() : Container(),
                         buildAudioData(),
@@ -227,6 +228,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
       3: 'French',
       4: 'German',
       5: 'Japanese',
+      6: 'Spanish',
     },
     selected: controller.languageIndex,
     onChange: (value) {
@@ -264,6 +266,24 @@ class _SettingsTabWithState extends State<SettingsTab> {
     onChange: (value) {
       controller.setTranslationLanguage(UiConstants.languageEncodingsTranslation[value]!);
       debugPrint('Translation language : $value');
+    },
+  );
+
+  Widget buildTTSLanguage() => DropDownSettingsTile<int>(
+    title: 'Protocol narration language',
+    subtitle: '',
+    settingKey: 'key-protocol-narration-language',
+    values: <int, String>{
+      2: 'English',
+      3: 'French',
+      4: 'German',
+      5: 'Japanese',
+      6: 'Spanish',
+    },
+    selected: 2,
+    onChange: (value) {
+      controller.setTTSLanguage(UiConstants.languageEncodings[value]!);
+      debugPrint('Protocol narration language : $value');
     },
   );
 

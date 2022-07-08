@@ -104,6 +104,7 @@ internal enum class BluetoothState {
 }
 var BLUETOOTH_MIC_PROFILE_MAP : Map<String, Int> = mapOf("Default" to MediaRecorder.AudioSource.DEFAULT, "Normal" to MediaRecorder.AudioSource.MIC, "Communication" to MediaRecorder.AudioSource.VOICE_COMMUNICATION, "Voice Recognition" to MediaRecorder.AudioSource.VOICE_RECOGNITION, "Voice Call" to MediaRecorder.AudioSource.VOICE_CALL, "Unprocessed" to MediaRecorder.AudioSource.UNPROCESSED)
 var BLUETOOTH_MIC_PROFILE : Int = BLUETOOTH_MIC_PROFILE_MAP["Communication"]!!
+var LANGUAGE_APPIDS : Map<String, String> = mapOf("en-US" to "e76c5d71-abeb-4968-ac13-f92471a2a127", "es-ES" to "6af0186a-41e4-4163-b14f-339058871941", "de-De" to "")
 
 var NOTE_CUTOFF : Int = 40
 var GAP_LIMIT : Int = 3
