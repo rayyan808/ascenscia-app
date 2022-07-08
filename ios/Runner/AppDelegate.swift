@@ -346,11 +346,13 @@ GeneratedPluginRegistrant.register(with: self)
                     if(self?.notePlayer?.isPlaying != nil && self?.notePlayer?.isPlaying == true){
                         time += 1;
                         print("Sending \(time)");
-                        playbackChannel?.invokeMethod("noteTimestamp", arguments: time);
-                            } else {
-                                self?.timer.invalidate() //Invalidate timer?
-                            }
+                        DispatchQueue.main.async {
+                            playbackChannel?.invokeMethod("noteTimestamp", arguments: time);
+                        }
+                    } else {
+                        self?.timer.invalidate() //Invalidate timer?
                     }
+                }
             break;
         case "stopAudio":
             if(notePlayer?.isPlaying != nil && notePlayer?.isPlaying == true){
