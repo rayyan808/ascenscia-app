@@ -95,6 +95,9 @@ class SettingsService extends GetxService {
     notificationService.notifyClient("TTS Language saved to $lan");
     box.write('ttsLanguage', lan);
   }
+  String getTTSLanguage(){
+    return this.currentSettings.ttsLanguage;
+  }
   String getLanguage() {
     return this.currentSettings.language;
   }
