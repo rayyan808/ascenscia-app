@@ -228,6 +228,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
       3: 'French',
       4: 'German',
       5: 'Japanese',
+      6: 'Spanish',
     },
     selected: controller.languageIndex,
     onChange: (value) {
