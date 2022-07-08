@@ -273,12 +273,15 @@ class _SettingsTabWithState extends State<SettingsTab> {
     subtitle: '',
     settingKey: 'key-protocol-narration-language',
     values: <int, String>{
-      2: 'en-EN',
-      3: 'es-ES',
+      2: 'English',
+      3: 'French',
+      4: 'German',
+      5: 'Japanese',
+      6: 'Spanish',
     },
     selected: 2,
     onChange: (value) {
-      controller.setTTSLanguage(UiConstants.protocolNarrationLanguageEncoding[value]!);
+      controller.setTTSLanguage(UiConstants.languageEncodings[value]!);
       debugPrint('Protocol narration language : $value');
     },
   );
