@@ -28,7 +28,6 @@ class UiConstants {
   // UI Mappings for timeline CHECK WITH TIMELINE SERVICE WHICH BELONGS TO WHICH
   static final Map<int, IconData> timeLineIcons = {0 : Icons.check, 1: Icons.rate_review, 2 : Icons.search, 3 : Icons.timer, 4: Icons.photo};
   static final Map<int, Color> timeLineColors = {0 : Colors.green, 1: Colors.lightGreen, 2 : UiConstants.primaryColor, 3 : Colors.yellow};
-
   static final Map<String, dynamic> UIElementsLanguage = {
 
     // Logging in and experiments screen
@@ -484,10 +483,29 @@ class UiConstants {
       "fr-FR" : "Déconnexion de la connexion"},
 
 
+    // Locked screen overlay
+    "locked_screen_mode" : {
+      "en-US" : "Locked screen mode",
+      "es-ES": "Modo de pantalla cerrada",
+      "fr-FR" : "Mode écran verrouillé"},
+
+    "current_step" : {
+      "en-US" : "Current step: ",
+      "es-ES": "Paso actual: ",
+      "fr-FR" : "Étape actuelle: "},
+
+    "tip_locked_screen_msg" : {
+      "en-US" : "Tip: lower your screen brightness to save more battery",
+      "es-ES": "Consejo: baja el brillo de la pantalla para ahorrar más batería",
+      "fr-FR" : "Conseil : réduisez la luminosité de votre écran pour économiser davantage de batterie"},
+
+    "slide_to_unlock" : {
+      "en-US" : "Slide to unlock",
+      "es-ES": "Deslizar para desbloquear",
+      "fr-FR" : "Glisser pour déverrouiller"},
 
     // TODO NOTIFICATIONS
 
-    // TODO LOCK SCREEN OVERLAY
 
     // TODO HELP
 
