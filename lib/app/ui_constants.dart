@@ -504,10 +504,34 @@ class UiConstants {
       "es-ES": "Deslizar para desbloquear",
       "fr-FR" : "Glisser pour déverrouiller"},
 
-    // TODO NOTIFICATIONS
-
 
     // TODO HELP
+    "wake_me_up_by_saying" : {
+      "en-US" : "Wake me up by saying",
+      "es-ES": "Despiértame diciendo",
+      "fr-FR" : "Réveillez-moi en disant"},
+
+    "and_then_say_your_command" : {
+      "en-US" : "And then say your command after the beep",
+      "es-ES": "Y luego decir su comando después de la señal",
+      "fr-FR" : "Et puis dites votre commande après le bip"},
+
+    "wake_me_up_by_saying" : {
+      "en-US" : "Wake me up by saying",
+      "es-ES": "Despiértame diciendo",
+      "fr-FR" : "Réveillez-moi en disant"},
+
+    "start_your_protocol_by_saying" : {
+      "en-US" : "Start your protocol by saying",
+      "es-ES": "Comience su protocolo diciendo",
+      "fr-FR" : "Commencez votre protocole en disant"},
+
+    
+
+
+
+
+    // TODO NOTIFICATIONS
 
   };
 }
