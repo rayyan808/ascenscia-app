@@ -285,12 +285,211 @@ class UiConstants {
       "es-ES": "Cancelar",
       "fr-FR" : "Annuler"},
 
-    // TODO NOTES SEND OVERLAY
+    // Send overlay
+    "your_notes_are_sent" : {
+      "en-US" : "Your notes are sent!",
+      "es-ES": "Sus notas son enviadas!",
+      "fr-FR" : "Vos notes sont envoyées!"},
 
-    // TODO NOTIFICATIONS
+    "notes_sent_msg" : {
+      "en-US" : "We hope you had a productive session with Elementa. How was your experience today?",
+      "es-ES": "Esperamos que haya tenido una sesión productiva con Elementa. Cómo ha sido su experiencia hoy?",
+      "fr-FR" : "Nous espérons que vous avez eu une session productive avec Elementa. Comment s'est déroulée votre expérience aujourd'hui ?"},
+
+    "if_you_have_any_comments" : {
+      "en-US" : "If you have comments please share them here",
+      "es-ES": "Si tiene comentarios, compártalos aquí",
+      "fr-FR" : "Si vous avez des commentaires, veuillez les partager ici"},
+
+    "skip" : {
+      "en-US" : "Skip",
+      "es-ES": "Omitir",
+      "fr-FR" : "Sauter"},
+
+    "send_exit" : {
+      "en-US" : "send & exit",
+      "es-ES": "Enviar y salir",
+      "fr-FR" : "Envoyer et quitter"},
 
     // TODO SETTINGS
 
+    "language" : {
+      "en-US" : "Language",
+      "es-ES": "Idioma",
+      "fr-FR" : "Langue"},
+
+    "translation_language" : {
+      "en-US" : "Translation language",
+      "es-ES": "Idioma de traducción",
+      "fr-FR" : "Langue de traduction"},
+
+    "wakeword" : {
+      "en-US" : "Wakeword",
+      "es-ES": "Wakeword",
+      "fr-FR" : "Wakeword"},
+
+    "to_activate_commands" : {
+      "en-US" : "To activate commands",
+      "es-ES": "Para activar los comandos",
+      "fr-FR" : "Pour activer les commandes"},
+
+    "bluetooth" : {
+      "en-US" : "Bluetooth",
+      "es-ES": "Bluetooth",
+      "fr-FR" : "Bluetooth"},
+
+    "available" : {
+      "en-US" : "Available",
+      "es-ES": "Disponible",
+      "fr-FR" : "Disponible"},
+
+    "unavailable" : {
+      "en-US" : "Unavailable",
+      "es-ES": "Indisponible",
+      "fr-FR" : "Indisponible"},
+
+    "connected" : {
+      "en-US" : "Connected",
+      "es-ES": "Conectado",
+      "fr-FR" : "Connecté"},
+
+    "audio_data" : {
+      "en-US" : "Audio data",
+      "es-ES": "Datos de audio",
+      "fr-FR" : "Données audio"},
+
+    "send_anonymous_data_msg" : {
+      "en-US" : "Send anonymous audio data to help improving our service",
+      "es-ES": "Enviar datos de audio anónimos para ayudar a mejorar nuestro servicio",
+      "fr-FR" : "Envoyer des données audio anonymes pour aider à améliorer notre service"},
+
+    "lock_screen_btn" : {
+      "en-US" : "Show lock screen button",
+      "es-ES": "Mostrar el botón de la pantalla de bloqueo",
+      "fr-FR" : "Afficher le bouton de l'écran de verrouillage"},
+
+    "lock_screen_btn_msg" : {
+      "en-US" : "Alternative to locking your screen",
+      "es-ES": "Alternativa al bloqueo de la pantalla",
+      "fr-FR" : "Alternative au verrouillage de l'écran"},
+
+    "voice" : {
+      "en-US" : "Voice",
+      "es-ES": "Voz",
+      "fr-FR" : "Voix"},
+
+    "sensitivity_cut_off_gap" : {
+      "en-US" : "Sensitivity, Cut off, Gap",
+      "es-ES": "Sensibilidad, Corte, Brecha",
+      "fr-FR" : "Sensibilité, Coupure, Ecart"},
+
+    "cut_off" : {
+      "en-US" : "Cut off",
+      "es-ES": "Corte",
+      "fr-FR" : "Coupure"},
+
+    "voice_settings" : {
+      "en-US" : "Voice Settings",
+      "es-ES": "Configuración de la voz",
+      "fr-FR" : "Paramètres de la voix"},
+
+    "how_strict_the_engine_is" : {
+      "en-US" : "How strict the engine is in detecting speech",
+      "es-ES": "Cómo de estricto es el motor en la detección del habla",
+      "fr-FR" : "La rigueur du moteur dans la détection de la parole"},
+
+    "time_it_takes_cut_off" : {
+      "en-US" : "Time it takes to cut off when finished speaking",
+      "es-ES": "Tiempo que tarda en cortarse al terminar de hablar",
+      "fr-FR" : "Le temps qu'il faut pour couper la parole quand on a fini de parler"},
+
+    "time_it_takes_silence" : {
+      "en-US" : "Time it takes to reset silence count",
+      "es-ES": "Tiempo que tarda en restablecerse el recuento de silencios",
+      "fr-FR" : "Temps nécessaire pour réinitialiser le compte des silences"},
+
+    "strict" : {
+      "en-US" : "Strict",
+      "es-ES": "Estricto",
+      "fr-FR" : "Stricte"},
+
+    "very_strict" : {
+      "en-US" : "Very strict",
+      "es-ES": "Muy estricto",
+      "fr-FR" : "très stricte"},
+
+    "very_sensitive" : {
+      "en-US" : "Very sensitive",
+      "es-ES": "Muy sensible",
+      "fr-FR" : "très sensible"},
+
+    "sensitive" : {
+      "en-US" : "Sensitive",
+      "es-ES": "Sensible",
+      "fr-FR" : "Sensible"},
+
+    "medium" : {
+      "en-US" : "Medium",
+      "es-ES": "Medio",
+      "fr-FR" : "Moyen"},
+
+    "very_slow" : {
+      "en-US" : "Very slow",
+      "es-ES": "Muy lento",
+      "fr-FR" : "Très lent"},
+
+    "slow" : {
+      "en-US" : "Slow",
+      "es-ES": "Lento",
+      "fr-FR" : "Lent"},
+
+    "very_fast" : {
+      "en-US" : "Very fast",
+      "es-ES": "Muy rápido",
+      "fr-FR" : "Très rapide"},
+
+    "fast" : {
+      "en-US" : "Fast",
+      "es-ES": "Rápido",
+      "fr-FR" : "Rapide"},
+
+    "gap" : {
+      "en-US" : "Gap",
+      "es-ES": "Brecha",
+      "fr-FR" : "Ecart"},
+
+    "sensitivity" : {
+      "en-US" : "Sensitivity",
+      "es-ES": "Sensibilidad",
+      "fr-FR" : "Sensibilité"},
+
+    "bluetooth_advanced" : {
+      "en-US" : "Bluetooth advanced",
+      "es-ES": "Bluetooth avanzado",
+      "fr-FR" : "Bluetooth avancé"},
+
+    "logout" : {
+      "en-US" : "Logout",
+      "es-ES": "Cierre de sesión",
+      "fr-FR" : "Déconnexion"},
+
+    "mode" : {
+      "en-US" : "Mode",
+      "es-ES": "Modo",
+      "fr-FR" : "Mode"},
+
+    "logout_from_connection" : {
+      "en-US" : "Logout from connection",
+      "es-ES": "Cierre de la conexión",
+      "fr-FR" : "Déconnexion de la connexion"},
+
+
+
+    // TODO NOTIFICATIONS
+
+    // TODO LOCK SCREEN OVERLAY
+
     // TODO HELP
+
   };
 }
