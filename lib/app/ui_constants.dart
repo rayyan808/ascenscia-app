@@ -482,6 +482,7 @@ class UiConstants {
       "fr-FR" : "Déconnexion de la connexion"},
 
 
+
     // Locked screen overlay
     "locked_screen_mode" : {
       "en-US" : "Locked screen mode",
@@ -505,6 +506,11 @@ class UiConstants {
 
 
     //Help
+    "help" : {
+      "en-US" : "Help",
+      "es-ES": "Ayuda",
+      "fr-FR" : "Aide"},
+
     "wake_me_up_by_saying" : {
       "en-US" : "Wake me up by saying",
       "es-ES": "Despiértame diciendo",
@@ -584,10 +590,5 @@ class UiConstants {
       "en-US" : "feedback",
       "es-ES": "comentarios",
       "fr-FR" : "feedback"},
-
-    
-
-    // TODO NOTIFICATIONS
-
   };
 }
