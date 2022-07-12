@@ -310,8 +310,7 @@ class UiConstants {
       "es-ES": "Enviar y salir",
       "fr-FR" : "Envoyer et quitter"},
 
-    // TODO SETTINGS
-
+    //Settings
     "language" : {
       "en-US" : "Language",
       "es-ES": "Idioma",
@@ -505,7 +504,7 @@ class UiConstants {
       "fr-FR" : "Glisser pour déverrouiller"},
 
 
-    // TODO HELP
+    //Help
     "wake_me_up_by_saying" : {
       "en-US" : "Wake me up by saying",
       "es-ES": "Despiértame diciendo",
@@ -516,20 +515,77 @@ class UiConstants {
       "es-ES": "Y luego decir su comando después de la señal",
       "fr-FR" : "Et puis dites votre commande après le bip"},
 
-    "wake_me_up_by_saying" : {
-      "en-US" : "Wake me up by saying",
-      "es-ES": "Despiértame diciendo",
-      "fr-FR" : "Réveillez-moi en disant"},
-
     "start_your_protocol_by_saying" : {
       "en-US" : "Start your protocol by saying",
       "es-ES": "Comience su protocolo diciendo",
       "fr-FR" : "Commencez votre protocole en disant"},
 
+    "start_protocol" : {
+      "en-US" : "Start protocol",
+      "es-ES": "Inicio protocolo",
+      "fr-FR" : "Démarrer le protocole"},
+
+    "navigate_your_protocl_by_saying" : {
+      "en-US" : "Navigate your protocol by saying",
+      "es-ES": "Navegue por su protocolo diciendo",
+      "fr-FR" : "Naviguez dans votre protocole en disant"},
+
+    "next_previous_repeat_or_jump" : {
+      "en-US" : "'Next', 'Previous', 'Repeat' or 'Jump to ..'",
+      "es-ES": "'Siguiente', 'Anterior', 'Repetir' o 'Saltar a ..'",
+      "fr-FR" : "'Suivant', 'Précédent','Répéter' ou 'Passer à ..'"},
+
+    "make_a_note_by_saying" : {
+      "en-US" : "Make a note by saying",
+      "es-ES": "Tome nota diciendo",
+      "fr-FR" : "Prenez une note en disant"},
+
+    "make_a_note" : {
+      "en-US" : "Make a note",
+      "es-ES": "Toma nota",
+      "fr-FR" : "Prenez note"},
+
+    "if_you_want_to_make_a_note_step" : {
+      "en-US" : "If you want to make a note for a certain step say",
+      "es-ES": "Tomar una nota para un determinado paso diciendo",
+      "fr-FR" : "Prendre une note pour une certaine étape en disant"},
+
+    "make_a_step_note" : {
+      "en-US" : "Make a step note",
+      "es-ES": "Toma nota del paso",
+      "fr-FR" : "Prendre note de l'étape"},
+
+    "find_your_samples_by_saying" : {
+      "en-US" : "Find your samples by saying",
+      "es-ES": "Localiza tus muestras diciendo",
+      "fr-FR" : "Trouvez vos échantillons en disant"},
+
+    "find_sample" : {
+      "en-US" : "Find sample ..",
+      "es-ES": "Encuentra la muestra ..",
+      "fr-FR" : "Trouvez l'échantillon .."},
+
+    "with_the_sample_number" : {
+      "en-US" : "With the sample number displayed in the samples section",
+      "es-ES": "Con el número de muestra que aparece en la sección de muestras",
+      "fr-FR" : "Avec le numéro de l'échantillon affiché dans la section des échantillons"},
+
+    "set_a_timer_by_saying" : {
+      "en-US" : "Set a timer by saying",
+      "es-ES": "Se pone en marcha un temporizador diciendo",
+      "fr-FR" : "Vous réglez une minuterie en disant"},
+
+    "set_a_timer" : {
+      "en-US" : "Set a timer for .. minutes",
+      "es-ES": "Establezca un temporizador para .. minutos",
+      "fr-FR" : "Réglez une minuterie pour .. minutes"},
+
+    "feedback" : {
+      "en-US" : "feedback",
+      "es-ES": "comentarios",
+      "fr-FR" : "feedback"},
+
     
-
-
-
 
     // TODO NOTIFICATIONS
 
