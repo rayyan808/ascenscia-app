@@ -614,7 +614,7 @@ class ExperimentController extends GetxController {
     }
     if (index > -1 && index <= samples.length) {
       timelineService.sampleSearched(index, DateTime.now().toString());
-      return "Your sample is in ${samples[index].location}, ${samples[index].locationBox}, ${samples[index].locationDrawer}, position ${samples[index].locationPosition}";
+      return "Your sample with name ${samples[index].name} is in ${samples[index].location}, ${samples[index].locationBox}, ${samples[index].locationDrawer}, position ${samples[index].locationPosition}";
     } else {
       return "Invalid sample number";
     }
