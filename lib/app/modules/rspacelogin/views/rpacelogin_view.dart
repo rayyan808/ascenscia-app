@@ -20,13 +20,13 @@ class _RSpaceLoginViewWithState extends State<RSpaceLoginView> {
   bool _valueCheck = false;
   final List<String> items = ['RSpace Community', 'Custom'];
   String dropdownValue = "";
-  String customUrlValue = "";
+  String? customUrlValue;
 
   @override
   void initState() {
     super.initState();
     dropdownValue = items[0];
-    customUrlValue = "";
+    customUrlValue = null;
   }
 
 
@@ -106,7 +106,7 @@ class _RSpaceLoginViewWithState extends State<RSpaceLoginView> {
                                         if(newValue != null) {
                                         dropdownValue = newValue;
                                         if(dropdownValue == "RSpace Community"){
-                                          customUrlValue = "";
+                                          customUrlValue = null;
                                         }
                                         }
                                         });
@@ -149,12 +149,12 @@ class _RSpaceLoginViewWithState extends State<RSpaceLoginView> {
                       style: ElevatedButton.styleFrom(shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12))),
                       onPressed: () {
-                        if(dropdownValue == "Custom"){
+                        if(dropdownValue == "Custom" && customUrlValue != null){ //&& customUrlValue 
                           print('selected custom!');
                           print(customUrlValue);
                           controller.login(customUrlValue);
                         }
-                        else{
+                        else if(dropdownValue == "RSpace Community") {
                           controller.login();
                         }
                       },
