@@ -315,7 +315,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
                 val str = call.arguments as String
                 intentModel = LanguageUnderstandingModel.fromAppId(LANGUAGE_APPIDS[str]!!)
                 speechConfig?.speechRecognitionLanguage = str
-                //  sourceLanguageConfig = SourceLanguageConfig.fromLanguage(str)
+                //sourceLanguageConfig = SourceLanguageConfig.fromLanguage(str)
             } else if(call.method == "setLanguageTTS"){
                 val str = call.arguments as String
                 speechConfig?.speechSynthesisLanguage = str;
@@ -813,11 +813,12 @@ class VoiceService : AccessibilityService(), Player.Listener {
                 if ( x != null  && x > -1 && x < experimentObject.sampleCount) {
                          experimentObject.timelineEvents = experimentObject.timelineEvents.plus(Pair(result.intentId!!, "Searched for sample $x | ${LocalDateTime.now()}"))
                         updateUI()
-                        var finalStr = "Your sample with name ${experimentObject.samples[x].name} is located in"
-                    if(experimentObject.samples[x].location != "Location undefined") { finalStr += experimentObject.samples[x].location }
-                        if(experimentObject.samples[x].locationDrawer != "Drawer undefined") { finalStr += experimentObject.samples[x].locationDrawer }
-                        if(experimentObject.samples[x].locationBox != "Box undefined") { finalStr += experimentObject.samples[x].locationBox }
-                        if(experimentObject.samples[x].locationPosition != -1) { finalStr += "Position ${experimentObject.samples[x].locationPosition}" }
+                        var comma = ", "
+                        var finalStr = "Your sample with name: ${experimentObject.samples[x].name} is located in "
+                    if(experimentObject.samples[x].location != "Location undefined") { finalStr += "${experimentObject.samples[x].location} .. "}
+                        if(experimentObject.samples[x].locationDrawer != "Drawer undefined") { finalStr += "${experimentObject.samples[x].locationDrawer} .. "}
+                        if(experimentObject.samples[x].locationBox != "Box undefined") { finalStr += "${experimentObject.samples[x].locationBox} .. " }
+                        if(experimentObject.samples[x].locationPosition != -1) { finalStr += "Position ${experimentObject.samples[x].locationPosition}." }
                         speakText(finalStr) //Non-Nuetral phrase restarts lifecycle
                     } else {
                         speakText("Invalid sample number")
