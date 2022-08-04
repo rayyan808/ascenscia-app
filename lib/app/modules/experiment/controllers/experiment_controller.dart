@@ -109,7 +109,7 @@ class ExperimentController extends GetxController {
     }
     // Set the language through the activity channel
     activityChannel.invokeMethod("setLanguage", settingsService.getLanguage());
-    activityChannel.invokeMapMethod("setTTSLanguage", settingsService.getTTSLanguage());
+    activityChannel.invokeMapMethod("setLanguageTTS", settingsService.getTTSLanguage());
     await getSamples();
     loadExperiment();
     getProtocols();
