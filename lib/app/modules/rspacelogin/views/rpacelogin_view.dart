@@ -26,6 +26,7 @@ class _RSpaceLoginViewWithState extends State<RSpaceLoginView> {
   void initState() {
     super.initState();
     dropdownValue = items[0];
+    customUrlValue = "";
   }
 
 
@@ -119,7 +120,9 @@ class _RSpaceLoginViewWithState extends State<RSpaceLoginView> {
                             textInputAction: TextInputAction.done,
                             decoration: InputDecoration(hintText: "Custom RSpace URL"),
                             onChanged: (value) {
-                              customUrlValue = value;
+                              setState(() {
+                                customUrlValue = value;
+                              });
                               // @TODO RAYYAN CHANGE ROOT URL WITH THE VALUE
                             },
                           ) : Container(),
@@ -147,6 +150,8 @@ class _RSpaceLoginViewWithState extends State<RSpaceLoginView> {
                           borderRadius: BorderRadius.circular(12))),
                       onPressed: () {
                         if(dropdownValue == "Custom"){
+                          print('selected custom!');
+                          print(customUrlValue);
                           controller.login(customUrlValue);
                         }
                         else{
