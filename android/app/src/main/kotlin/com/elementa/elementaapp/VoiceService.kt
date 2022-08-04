@@ -234,6 +234,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
         sourceLanguageConfig = SourceLanguageConfig.fromLanguage("en-US")
         speechConfig = SpeechConfig.fromSubscription("8a490f415de745bd86b0ba8edb8b1e6e", "westeurope")
         speechConfigNLU = SpeechConfig.fromSubscription("580ca395d1d84ed09b6a2ea92b942bf3", "westeurope")
+        speechConfig?.setSpeechSynthesisVoiceName("en-US-JennyNeural");
         val logFile = File(dir, "logfile_speech.txt")
         speechConfig?.setProperty(PropertyId.Speech_LogFilename, logFile.absolutePath)
         val first = Uri.parse("asset:///positive-beep.wav")
@@ -314,11 +315,12 @@ class VoiceService : AccessibilityService(), Player.Listener {
             else if(call.method == "setLanguage"){
                 val str = call.arguments as String
                 intentModel = LanguageUnderstandingModel.fromAppId(LANGUAGE_APPIDS[str]!!)
-                speechConfig?.speechRecognitionLanguage = str
+                CURRENT_LANGUAGE = str;
+                speechConfigNLU?.speechRecognitionLanguage = str
                 //  sourceLanguageConfig = SourceLanguageConfig.fromLanguage(str)
             } else if(call.method == "setLanguageTTS"){
                 val str = call.arguments as String
-                speechConfig?.speechSynthesisLanguage = str;
+                CURRENT_TTS_LANGUAGE = str;
             }
             else if(call.method == "transcribeNote"){
                 val str = call.arguments as String
@@ -393,6 +395,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
         wakewordRecognizer!!.canceled.addEventListener { _, e -> this.wakewordCancelled(e) }
     }
     private fun initializeIntentRecognizer(){
+        speechConfigNLU?.speechRecognitionLanguage = CURRENT_LANGUAGE
         intentRecognizer = IntentRecognizer(speechConfigNLU, audioConfiguration)
         intentRecognizer!!.recognized.addEventListener { _, e -> handleIntentRecognized(e) }
         intentRecognizer!!.canceled.addEventListener { _, e -> handleIntentCancelled(e) }
@@ -602,10 +605,14 @@ class VoiceService : AccessibilityService(), Player.Listener {
     }
 
     /*============================== TEXT-TO-SPEECH ===========================*/
-    fun speakText(s: String) {
+ fun speakText(s: String) {
         speechActive.postValue(true)
         currentSpeech = s
+            speechConfig?.setSpeechSynthesisLanguage(CURRENT_TTS_LANGUAGE)
+            speechConfig?.setSpeechSynthesisVoiceName(LANGUAGE_SPEAKER[CURRENT_TTS_LANGUAGE]!!)
             synthesizer = SpeechSynthesizer(speechConfig)
+           // val fut = synthesizer?.getVoicesAsync().await()
+               // logger.i(logTag, fut.toString())
             synthesizer!!.SynthesisCompleted.addEventListener { _, _ ->
                 synthesisCompletedEventHandler()
             }
@@ -813,11 +820,12 @@ class VoiceService : AccessibilityService(), Player.Listener {
                 if ( x != null  && x > -1 && x < experimentObject.sampleCount) {
                          experimentObject.timelineEvents = experimentObject.timelineEvents.plus(Pair(result.intentId!!, "Searched for sample $x | ${LocalDateTime.now()}"))
                         updateUI()
-                        var finalStr = "Your sample is located in "
-                        if(experimentObject.samples[x].location != "Location undefined") { finalStr += experimentObject.samples[x].location }
-                        if(experimentObject.samples[x].locationDrawer != "Drawer undefined") { finalStr += experimentObject.samples[x].locationDrawer }
-                        if(experimentObject.samples[x].locationBox != "Box undefined") { finalStr += experimentObject.samples[x].locationBox }
-                        if(experimentObject.samples[x].locationPosition != -1) { finalStr += "Position ${experimentObject.samples[x].locationPosition}" }
+                        var comma = ", "
+                        var finalStr = "Your sample with name: ${experimentObject.samples[x].name} is located in "
+                    if(experimentObject.samples[x].location != "Location undefined") { finalStr += "${experimentObject.samples[x].location} .. "}
+                        if(experimentObject.samples[x].locationDrawer != "Drawer undefined") { finalStr += "${experimentObject.samples[x].locationDrawer} .. "}
+                        if(experimentObject.samples[x].locationBox != "Box undefined") { finalStr += "${experimentObject.samples[x].locationBox} .. " }
+                        if(experimentObject.samples[x].locationPosition != -1) { finalStr += "Position ${experimentObject.samples[x].locationPosition}." }
                         speakText(finalStr) //Non-Nuetral phrase restarts lifecycle
                     } else {
                         speakText("Invalid sample number")

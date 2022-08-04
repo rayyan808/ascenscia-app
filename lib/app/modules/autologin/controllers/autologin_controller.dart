@@ -135,7 +135,7 @@ class AutoLoginController extends GetxController {
   Future<void> loginRSpace() async {
     // if in currentsettings, the API is RSPace, the token is not empty and the rooturl is correct, go straight to home
       // If user was logged in before
-    if(currentSettings.rootURL == "https://community.researchspace.com/api/v1/" && currentSettings.accessToken != "empty"){
+    if(currentSettings.rootURL.contains("researchspace") && currentSettings.accessToken != "empty"){
       AppConfig.rootUrl = currentSettings.rootURL;
       var auth = await experimentAPI.loadAPI("RSpace");
       if(auth){

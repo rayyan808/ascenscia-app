@@ -109,7 +109,7 @@ class ExperimentController extends GetxController {
     }
     // Set the language through the activity channel
     activityChannel.invokeMethod("setLanguage", settingsService.getLanguage());
-    activityChannel.invokeMapMethod("setTTSLanguage", settingsService.getTTSLanguage());
+    activityChannel.invokeMapMethod("setLanguageTTS", settingsService.getTTSLanguage());
     await getSamples();
     loadExperiment();
     getProtocols();
@@ -581,7 +581,7 @@ class ExperimentController extends GetxController {
 
   /* Experiment View toggles the selected experiment
   * Index 0 => Experiment
-  * Index 1 => Notes */
+  * Index 2 => Notes */
   Future<void> changeTab(int index) async {
     selectedIndex = index;
     update();
@@ -590,6 +590,8 @@ class ExperimentController extends GetxController {
       activityChannel.invokeMethod("startVoiceAssistant", null);
       //@TODO: Add callback/result.succcess callbacks for confirmation + Throw
     } else if (selectedIndex == 2) {
+      isMultiView = true;
+      update();
       untranscribedNotesBadge = 0;
       print("Stopping Voice Assisant..");
       activityChannel.invokeMethod("stopVoiceAssistant", null);
@@ -602,7 +604,9 @@ class ExperimentController extends GetxController {
         transcriptionState = LoadingState.done;
       }
       //@TODO: Add callback/result.succcess callbacks for confirmation + Throw
-    } else if (selectedIndex == 3) {
+    } else if (selectedIndex == 1 || selectedIndex == 3) {
+      isMultiView = true;
+      update();
       //willExitExperiment();
     }
   }
@@ -614,7 +618,7 @@ class ExperimentController extends GetxController {
     }
     if (index > -1 && index <= samples.length) {
       timelineService.sampleSearched(index, DateTime.now().toString());
-      return "Your sample is in ${samples[index].location}, ${samples[index].locationBox}, ${samples[index].locationDrawer}, position ${samples[index].locationPosition}";
+      return "Your sample with name ${samples[index].name} is in ${samples[index].location}, ${samples[index].locationBox}, ${samples[index].locationDrawer}, position ${samples[index].locationPosition}";
     } else {
       return "Invalid sample number";
     }
