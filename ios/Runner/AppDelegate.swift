@@ -358,11 +358,13 @@ GeneratedPluginRegistrant.register(with: self)
             if(notePlayer?.isPlaying != nil && notePlayer?.isPlaying == true){
                 notePlayer?.stop();
                 notePlayer?.currentTime = 0; //AVAudioPlayer doesn't reset seek on stop
+                playingNote = false
             }
             break;
         case "pauseAudio":
             if(notePlayer?.isPlaying != nil && notePlayer?.isPlaying == true){
                 notePlayer?.pause();
+                playingNote = false
             }
             break;
         default:
