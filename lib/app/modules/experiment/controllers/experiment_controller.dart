@@ -581,7 +581,7 @@ class ExperimentController extends GetxController {
 
   /* Experiment View toggles the selected experiment
   * Index 0 => Experiment
-  * Index 1 => Notes */
+  * Index 2 => Notes */
   Future<void> changeTab(int index) async {
     selectedIndex = index;
     update();
@@ -590,6 +590,8 @@ class ExperimentController extends GetxController {
       activityChannel.invokeMethod("startVoiceAssistant", null);
       //@TODO: Add callback/result.succcess callbacks for confirmation + Throw
     } else if (selectedIndex == 2) {
+      isMultiView = true;
+      update();
       untranscribedNotesBadge = 0;
       print("Stopping Voice Assisant..");
       activityChannel.invokeMethod("stopVoiceAssistant", null);
@@ -602,7 +604,9 @@ class ExperimentController extends GetxController {
         transcriptionState = LoadingState.done;
       }
       //@TODO: Add callback/result.succcess callbacks for confirmation + Throw
-    } else if (selectedIndex == 3) {
+    } else if (selectedIndex == 1 || selectedIndex == 3) {
+      isMultiView = true;
+      update();
       //willExitExperiment();
     }
   }
