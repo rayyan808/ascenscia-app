@@ -1,0 +1,88 @@
+import 'package:elementa/app/data/models/experiment_model.dart';
+import 'package:elementa/app/data/models/nested_protocols_model.dart';
+import 'package:elementa/app/data/models/protocol_model.dart';
+import 'package:elementa/app/data/models/settings_model.dart';
+import 'package:elementa/app/modules/home/controllers/home_controller.dart';
+import 'package:elementa/app/modules/protocols/controllers/protocols_controller.dart';
+import 'package:elementa/app/services/settings_service.dart';
+import 'package:elementa/app/ui_constants.dart';
+import 'package:elementa/app/utilities/hex_color.dart';
+import 'package:elementa/app/widgets/cached_network_image.dart';
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+
+class NestedProtocolCard extends StatelessWidget {
+  final SettingsService settingsService = Get.find<SettingsService>();
+  final NestedProtocolsModel nestedProtocol;
+  final String expJournalID;
+  final ProtocolsController controller = Get.find<ProtocolsController>();
+  NestedProtocolCard({required this.nestedProtocol, required this.expJournalID});
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+        onTap: () => controller.onExperimentTap(expJournalID),
+        child: Container(
+          padding: EdgeInsets.only(bottom: 20),
+          child: Stack(
+              children: [
+                Container(
+                  child: Container(
+                    width: double.infinity,
+                    padding: EdgeInsets.fromLTRB(20, 20, 20, 20),
+                    decoration: BoxDecoration(
+                        boxShadow: [
+                          BoxShadow(
+                              color: HexColor("#EFEFEf"),
+                              blurRadius: 0.5,
+                              spreadRadius: 0.5,
+                              offset: Offset(1, 1))
+                        ],
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(20)
+                    ),
+                    child:
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Column(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              SizedBox(width: 250,
+                                child: Text(
+                                  "${nestedProtocol.name}",
+                                  maxLines: 3,
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .headline1!
+                                      .copyWith(fontSize: 16),
+                                ),
+                              ),
+                              SizedBox(height: 5,),
+                              SizedBox(width: 250,
+                                child: Text(
+                                  "${nestedProtocol.expJournalID}",
+                                  maxLines: 3,
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .headline1!
+                                      .copyWith(fontSize: 16),
+                                ),
+                              ),
+                            ]
+                        ),
+                        // Image.asset(
+                        //   "assets/images/elementa-icon.png",
+                        //   fit: BoxFit.contain,
+                        //   height: 40,
+                        //   width: 40,
+                        // ),
+                      ],
+                    ),
+                  ),
+                ),
+              ]
+          ),
+        )
+    );
+  }
+}

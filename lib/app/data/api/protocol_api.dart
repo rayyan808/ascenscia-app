@@ -18,13 +18,13 @@ ElabJournal ==> NetworkService => API GET
 GoogleDrive ==> GoogleService =>  */
 class ProtocolApi extends GetxService {
   /* Called by Experiment Controller to retrieve */
-  Future<List<ProtocolModel>> getAll(ExperimentModel experimentModel) async {
+  Future<List<ProtocolModel>> getAll(ExperimentModel experimentModel, [dynamic expJournalID]) async {
    SettingsService settingsService = Get.find<SettingsService>();
    var api = await settingsService.getAPI();
     try { 
     switch (api) {
       case "ElabJournal":
-        return getProtocolsElabJournal(experimentModel.experimentID);
+        return getProtocolsElabJournal(experimentModel.experimentID, expJournalID);
       case "Google":
         return getProtocolsGoogleDrive(experimentModel);
       case "RSpace":
@@ -80,21 +80,21 @@ class ProtocolApi extends GetxService {
     return protocols.sublist(1);
   }
 
-  Future<List<ProtocolModel>> getProtocolsElabJournal(experimentID) async {
+  Future<List<ProtocolModel>> getProtocolsElabJournal(experimentID, [dynamic expJournalID]) async {
 
     NetworkService networkService = Get.find<NetworkService>();
     print("[PROTOCOL API] Getting all protocols for experiment $experimentID");
      
-    var response =
-        await networkService.get(sprintf(AppApiUrl.sections, [experimentID]));
-
-    var sections = response.data["data"] as List;
-    var section = sections.firstWhere(
-        (element) => element["sectionType"] == "PROCEDURE",
-        orElse: () => null);
-    if (section == null) return [];
-    var expJournalID = section["expJournalID"];
-    response = await networkService
+    // var response =
+    //     await networkService.get(sprintf(AppApiUrl.sections, [experimentID]));
+    //
+    // var sections = response.data["data"] as List;
+    // var section = sections.firstWhere(
+    //     (element) => element["sectionType"] == "PROCEDURE",
+    //     orElse: () => null);
+    // if (section == null) return [];
+    // var expJournalID = section["expJournalID"];
+    var response = await networkService
         .get(sprintf(AppApiUrl.sectionContent, [expJournalID]));
     if (response.data["contents"] != null) {
       List<ProtocolModel> protocols =

@@ -377,15 +377,20 @@ class HomeController extends GetxController {
 
   onExperimentTap(ExperimentModel experimentModel) async {
     bool safeContinue = false;
+    var apiString = settingsService.getAPI();
     if (Platform.isAndroid) {
       safeContinue = await platformService.checkAccessibilityPermission();
       !safeContinue
           ? await Get.dialog(AccesibilityOverlay())
           : Get.delete<ExperimentController>().whenComplete(
-              () => Get.toNamed(Routes.EXPERIMENT, arguments: experimentModel));
+              () => apiString == "ElabJournal"?
+                Get.toNamed(Routes.PROTOCOLS, arguments: experimentModel) :
+              Get.toNamed(Routes.EXPERIMENT, arguments: experimentModel));
     } else {
       Get.delete<ExperimentController>().whenComplete(
-          () => Get.toNamed(Routes.EXPERIMENT, arguments: experimentModel));
+          () => apiString == "ElabJournal" ?
+          Get.toNamed(Routes.PROTOCOLS, arguments: experimentModel) :
+          Get.toNamed(Routes.EXPERIMENT, arguments: experimentModel));
     }
   }
 

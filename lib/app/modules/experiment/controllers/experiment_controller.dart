@@ -55,6 +55,7 @@ class ExperimentController extends GetxController {
   int timerTime = 0;
   String timerString = "";
   String experimentName = "";
+  String expJournalID = "";
   bool isMultiView = true;
   double confidence = 0;
   bool available = false;
@@ -100,6 +101,8 @@ class ExperimentController extends GetxController {
           samples: []);
     }
     experimentModel = Get.arguments as ExperimentModel;
+    expJournalID = Get.parameters['expJournalID'].toString();
+    print(expJournalID);
     experimentName = experimentModel.name;
     // Set the wakeword model
     String wakeword = settingsService.getWakeword();
@@ -162,7 +165,7 @@ class ExperimentController extends GetxController {
     update();
     print("Grabbing Protocols for ${experimentModel.name}");
     protocolApi
-        .getAll(experimentModel)
+        .getAll(experimentModel, expJournalID)
         .then(
             (value) => {
                   if (value.length > 0)
@@ -497,12 +500,12 @@ class ExperimentController extends GetxController {
         await saveExperiment();
         stopVoiceAssisant();
         releaseExperimentResources();
-        Get.back();
+        Get.offAndToNamed(Routes.HOME);
       } else if (result == false) {
         //Exit
         stopVoiceAssisant();
         releaseExperimentResources();
-        Get.back();
+        Get.offAndToNamed(Routes.HOME);
       } else {
         //Cancel
         loadingState = LoadingState.done;
