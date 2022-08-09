@@ -12,7 +12,7 @@ class ProtocolsController extends GetxController {
   late ExperimentModel experimentModel;
   List<ProtocolModel> nestedProtocols = [];
   ElementaService elementaService = Get.find<ElementaService>();
-  ProtocolApi protocolApi = Get.put<ProtocolApi>();
+  ProtocolApi protocolApi = Get.put(ProtocolApi());
 
   @override
   void onInit() {
