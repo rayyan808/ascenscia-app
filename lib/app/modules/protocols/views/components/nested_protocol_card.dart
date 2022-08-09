@@ -15,12 +15,13 @@ class NestedProtocolCard extends StatelessWidget {
   final SettingsService settingsService = Get.find<SettingsService>();
   final ProtocolModel nestedProtocol;
   final String expJournalID;
+  final int index;
   final ProtocolsController controller = Get.find<ProtocolsController>();
-  NestedProtocolCard({required this.nestedProtocol, required this.expJournalID});
+  NestedProtocolCard({required this.nestedProtocol, required this.expJournalID, required this.index});
   @override
   Widget build(BuildContext context) {
     return InkWell(
-        onTap: () => controller.onExperimentTap(expJournalID),
+        onTap: () => controller.onProtocolTap(index),
         child: Container(
           padding: EdgeInsets.only(bottom: 20),
           child: Stack(

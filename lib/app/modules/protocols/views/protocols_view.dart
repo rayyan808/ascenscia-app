@@ -46,6 +46,7 @@ class ProtocolsView extends GetView<ProtocolsController> {
                     itemBuilder: (context, index) {
                       return AdvancedTransition(
                           child: NestedProtocolCard(
+                              index : index,
                               expJournalID: controller.nestedProtocols[index].expJournalID,
                               nestedProtocol: controller.nestedProtocols[index])
                       );
