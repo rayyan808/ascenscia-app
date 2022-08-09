@@ -6,10 +6,10 @@ import 'package:get/get.dart';
 
 class ProtocolCard extends StatelessWidget {
   final int index;
-  final ProtocolModel protocol;
+  final String protocolStep;
   final bool isActive;
   ProtocolCard(
-      {required this.index, required this.protocol, required this.isActive});
+      {required this.index, required this.protocolStep, required this.isActive});
   @override
   Widget build(BuildContext context) {
     ExperimentController controller = Get.find<ExperimentController>();
@@ -47,7 +47,7 @@ class ProtocolCard extends StatelessWidget {
               ),
               Expanded(
                 child: Text(
-                  protocol.description,
+                  protocolStep,
                   style: Theme.of(context)
                       .textTheme
                       .headline1!

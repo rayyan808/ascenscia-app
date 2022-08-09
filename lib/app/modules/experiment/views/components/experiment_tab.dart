@@ -15,14 +15,14 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 
 class ExperimentTab extends StatefulWidget {
-  final List<ProtocolModel> protocols;
+  final ProtocolModel protocol;
   final int selectedProtocol;
   final LoadingState loadingstate;
   final Function() getProtocols;
   final Function() overrideWakeword;
   final String experimentName;
   ExperimentTab(
-      {required this.protocols,
+      {required this.protocol,
       required this.selectedProtocol,
       required this.loadingstate,
       required this.getProtocols,
@@ -143,11 +143,11 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                                     Icon(Icons.swipe_left, color: Colors.grey.withOpacity(0.2),),
                                     ScrollablePositionedList.builder(
                                         itemScrollController: experimentController.itemScrollController,
-                                        itemCount: widget.protocols.length,
+                                        itemCount: widget.protocol.descriptions.length,
                                         itemBuilder: (context, index) {
                                           return ProtocolCard(
                                               isActive: index == widget.selectedProtocol,
-                                              protocol: widget.protocols[index],
+                                              protocolStep: widget.protocol.descriptions[index],
                                               index: index);
                                         }
                                     ),
@@ -201,7 +201,7 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                                   borderRadius: BorderRadius.circular(10)),
                               child: widget.selectedProtocol >= 0 ? Center(
                                   child: Text(
-                                    '${widget.protocols[widget.selectedProtocol].description}',
+                                    '${widget.protocol.descriptions[widget.selectedProtocol]}',
                                     style: Theme.of(context)
                                         .textTheme
                                         .headline1!

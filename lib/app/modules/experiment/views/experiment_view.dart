@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:animated_bottom_navigation_bar/animated_bottom_navigation_bar.dart';
 import 'package:elementa/app/app_enum.dart';
+import 'package:elementa/app/data/models/protocol_model.dart';
 import 'package:elementa/app/modules/experiment/views/components/experiment_tab.dart';
 import 'package:elementa/app/modules/experiment/views/components/mic_button.dart';
 import 'package:elementa/app/modules/experiment/views/components/notes_tab.dart';
@@ -360,7 +361,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
       return ExperimentTab(
           experimentName : experimentController.experimentName,
           overrideWakeword : experimentController.onMicTap,
-          protocols: Platform.isAndroid ? experimentController.androidState.protocols : experimentController.protocolModel.descriptions,
+          protocol: Platform.isAndroid ? experimentController.androidState.protocols as ProtocolModel : experimentController.protocolModel,
           loadingstate: experimentController.loadingState,
           getProtocols: experimentController.getProtocols, //@TODO: confirm application still works after moving to state model
           selectedProtocol: experimentController.selectedStep);

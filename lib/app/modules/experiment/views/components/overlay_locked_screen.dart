@@ -48,7 +48,7 @@ class LockedScreenOverlay extends StatefulWidget {
                   ),
                   controller.selectedStep != -1 ?
                   Text(
-                    'Current step: ${controller.protocols[controller.selectedStep].description}',
+                    'Current step: ${controller.protocolModel.descriptions[controller.selectedStep]}',
                     style: Theme.of(context)
                         .textTheme
                         .headline1!
