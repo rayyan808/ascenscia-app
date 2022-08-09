@@ -23,6 +23,7 @@ class ProtcolHtmlToListConverter {
           string = string.replaceAll(RegExp("\<(.*?)\>"), "");
           string = string.replaceAll("\n", "");
           string = string.replaceAll("&nbsp;", " ");
+          string = string.replaceAll("&amp;", "&");
           protocols.add(new ProtocolModel(description: string));
         }
       });
