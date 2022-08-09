@@ -183,11 +183,6 @@ class ExperimentController extends GetxController {
                         protocolModel = value,
                         // LANGUAGE SETTINGS
                         initVoiceAssistant(value)
-                      } else if(experimentModel.protocols.length > 0){ //new use case where elab returns empty protocolModel and instead stores inside the experimentModel sent by reference
-                        loadingState = LoadingState.done,
-                        protocolModel = experimentModel.protocols[0],
-                        // LANGUAGE SETTINGS
-                        initVoiceAssistant(value)
                       }
                     else
                       {loadingState = LoadingState.empty}

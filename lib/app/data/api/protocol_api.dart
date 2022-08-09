@@ -1,7 +1,4 @@
-import 'dart:convert';
-import 'dart:ffi';
 import 'dart:io';
-import 'dart:typed_data';
 import 'package:elementa/app/app_api_url.dart';
 import 'package:elementa/app/data/converters/protocol_html_to_list_converter.dart';
 import 'package:elementa/app/data/models/experiment_model.dart';
@@ -18,13 +15,13 @@ ElabJournal ==> NetworkService => API GET
 GoogleDrive ==> GoogleService =>  */
 class ProtocolApi extends GetxService {
   /* Called by Experiment Controller to retrieve */
-  Future<ProtocolModel> getAll(ExperimentModel experimentModel, [dynamic expJournalID]) async {
+  Future<ProtocolModel> getAll(ExperimentModel experimentModel) async {
    SettingsService settingsService = Get.find<SettingsService>();
    var api = settingsService.getAPI();
     try { 
     switch (api) {
       case "ElabJournal":
-        return getProtocolsElabJournal(experimentModel, expJournalID);
+        return getProtocolsElabJournal(experimentModel);
       case "Google":
         return getProtocolsGoogleDrive(experimentModel);
       case "RSpace":
@@ -81,7 +78,7 @@ class ProtocolApi extends GetxService {
     return new ProtocolModel(descriptions: steps);
   }
 
-  Future<ProtocolModel> getProtocolsElabJournal(ExperimentModel experimentModel, [dynamic expJournalID]) async {
+  Future<ProtocolModel> getProtocolsElabJournal(ExperimentModel experimentModel) async {
 
     NetworkService networkService = Get.find<NetworkService>();
     print("[PROTOCOL API] Getting all protocols for experiment ${experimentModel.experimentID}");
@@ -98,7 +95,7 @@ class ProtocolApi extends GetxService {
         ProtocolModel y = ProtocolModel(descriptions: steps);
         y.name = element['sectionHeader'];
         y.expJournalID = element['expJournalID'].toString();
-        experimentModel.addProtocol(y);
+        if(!experimentModel.protocols.contains(y)) experimentModel.addProtocol(y);
       }
     });
     return new ProtocolModel(descriptions: []);
