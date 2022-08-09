@@ -37,9 +37,8 @@ class ProtocolsController extends GetxController {
     super.onReady();
   }
 
-  onExperimentTap(dynamic expJournalID) async {
-    print(expJournalID);
-    Get.toNamed(Routes.EXPERIMENT, arguments: experimentModel, parameters: {'expJournalID' : expJournalID});
+  onProtocolTap(int index) async {
+    Get.toNamed(Routes.EXPERIMENT, arguments: experimentModel, parameters: {'index' : index.toString()});
   }
 
   @override
