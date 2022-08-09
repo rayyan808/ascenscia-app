@@ -85,7 +85,8 @@ class ProtocolApi extends GetxService {
 
     NetworkService networkService = Get.find<NetworkService>();
     print("[PROTOCOL API] Getting all protocols for experiment ${experimentModel.experimentID}");
-     
+    //Reset the experiment models protocols
+    experimentModel.protocols = [];
     var response = await networkService.get(sprintf(AppApiUrl.sections, [experimentModel.experimentID]));
     var sections = response.data["data"] as List;
     var protocolSections = sections.where((element) => element['sectionType'] == "PROCEDURE");

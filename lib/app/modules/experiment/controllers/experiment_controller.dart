@@ -55,7 +55,7 @@ class ExperimentController extends GetxController {
   int timerTime = 0;
   String timerString = "";
   String experimentName = "";
-  String expJournalID = "";
+  int? protocolIndex = null;
   bool isMultiView = true;
   double confidence = 0;
   bool available = false;
@@ -94,8 +94,8 @@ class ExperimentController extends GetxController {
     activityChannel.setMethodCallHandler(activityMethodCallHandler);
     
     experimentModel = Get.arguments as ExperimentModel;
-    expJournalID = Get.parameters['expJournalID'].toString();
-    print(expJournalID);
+    protocolIndex = int.parse(Get.parameters['index']!);
+    print("LOADED INDEX: $protocolIndex");
     experimentName = experimentModel.name;
     // Set the wakeword model
     String wakeword = settingsService.getWakeword();
@@ -108,7 +108,7 @@ class ExperimentController extends GetxController {
     activityChannel.invokeMapMethod("setLanguageTTS", settingsService.getTTSLanguage());
     await getSamples();
     loadExperiment();
-    getProtocols();
+    getProtocols(protocolIndex);
     if (io.Platform.isAndroid) {
       platformService.startService();
       androidState = StateModel(
@@ -161,36 +161,45 @@ class ExperimentController extends GetxController {
     }
   }
 
-  void getProtocols() async {
+  void getProtocols([int? index]) async {
     loadingState = LoadingState.waiting;
     update();
-    print("Grabbing Protocols for ${experimentModel.name}");
-    protocolApi
-        .getAll(experimentModel, expJournalID)
-        .then(
-            (value) => {
-                  if (value.descriptions.length > 0)
-                    {
-                      loadingState = LoadingState.done,
-                      protocolModel = value,
-                      // LANGUAGE SETTINGS
-                      initVoiceAssistant(value)
-                    } else if(experimentModel.protocols.length > 0){ //new use case where elab returns empty protocolModel and instead stores inside the experimentModel sent by reference
-                      loadingState = LoadingState.done,
-                      protocolModel = experimentModel.protocols[0],
-                      // LANGUAGE SETTINGS
-                      initVoiceAssistant(value)
-                    }
-                  else
-                    {loadingState = LoadingState.empty}
-                },
-            onError: (error) => {
-                  loadingState = error is io.SocketException
-                      ? LoadingState.noInternet
-                      : LoadingState.error,
-                  ErrorConfig.errorMessage = error.toString()
-                })
-        .whenComplete(() => update());
+    if(index != null){
+      //We entered the controller through multi-protocol selection
+      print("Grabbing Protocol at index $index for ${experimentModel.name}");
+      protocolModel = experimentModel.protocols[index];
+      loadingState = LoadingState.done;
+      initVoiceAssistant(protocolModel);
+      update();
+    } else {
+      //We entered the controller through singular protocol selection
+      protocolApi
+          .getAll(experimentModel)
+          .then(
+              (value) => {
+                    if (value.descriptions.length > 0) //Protocol API returned a valid model
+                      {
+                        loadingState = LoadingState.done,
+                        protocolModel = value,
+                        // LANGUAGE SETTINGS
+                        initVoiceAssistant(value)
+                      } else if(experimentModel.protocols.length > 0){ //new use case where elab returns empty protocolModel and instead stores inside the experimentModel sent by reference
+                        loadingState = LoadingState.done,
+                        protocolModel = experimentModel.protocols[0],
+                        // LANGUAGE SETTINGS
+                        initVoiceAssistant(value)
+                      }
+                    else
+                      {loadingState = LoadingState.empty}
+                  },
+              onError: (error) => {
+                    loadingState = error is io.SocketException
+                        ? LoadingState.noInternet
+                        : LoadingState.error,
+                    ErrorConfig.errorMessage = error.toString()
+                  })
+          .whenComplete(() => update());
+    }
   }
 
   void saveableQueryExecuted(bool value) {
@@ -521,7 +530,7 @@ class ExperimentController extends GetxController {
       //Exit
       stopVoiceAssisant();
       releaseExperimentResources();
-      Get.back();
+      Get.offAndToNamed(Routes.HOME);
     }
   }
 
