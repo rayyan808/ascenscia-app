@@ -18,13 +18,13 @@ ElabJournal ==> NetworkService => API GET
 GoogleDrive ==> GoogleService =>  */
 class ProtocolApi extends GetxService {
   /* Called by Experiment Controller to retrieve */
-  Future<List<ProtocolModel>> getAll(ExperimentModel experimentModel, [dynamic expJournalID]) async {
+  Future<ProtocolModel> getAll(ExperimentModel experimentModel, [dynamic expJournalID]) async {
    SettingsService settingsService = Get.find<SettingsService>();
-   var api = await settingsService.getAPI();
+   var api = settingsService.getAPI();
     try { 
     switch (api) {
       case "ElabJournal":
-        return getProtocolsElabJournal(experimentModel.experimentID, expJournalID);
+        return getProtocolsElabJournal(experimentModel, expJournalID);
       case "Google":
         return getProtocolsGoogleDrive(experimentModel);
       case "RSpace":
@@ -33,7 +33,7 @@ class ProtocolApi extends GetxService {
         return getProtocolsLabFolder(experimentModel);
       default:
         print("[PROTOCOL API] [ERROR] No valid API selected.");
-        return [];
+        return ProtocolModel(descriptions: []);
     }
     } on SocketException catch (e){
       throw e;
@@ -43,7 +43,7 @@ class ProtocolApi extends GetxService {
   }
   /* //@TODO: Verify hash checksum */
 
-  Future<List<ProtocolModel>> getProtocolsLabFolder(ExperimentModel experimentModel) async {
+  Future<ProtocolModel> getProtocolsLabFolder(ExperimentModel experimentModel) async {
     NetworkService networkService = Get.find<NetworkService>();
         List<ProtocolModel> protocols = [];
     var experimentID = experimentModel.studyID;
@@ -70,45 +70,44 @@ class ProtocolApi extends GetxService {
         var dataTable = dump2;
         Map<String, dynamic> x; 
         Map<String, dynamic> y; 
+        List<String> steps = [];
         dataTable.forEach((key, value) => {
             //Each value is in turn a Mapping
             x = value,
             y = x.entries.first.value,
-            protocols.add(new ProtocolModel.fromRawtext(y.entries.first.value))
+            steps.add(y.entries.first.value)
         });
-    
-    return protocols.sublist(1);
+        
+    return new ProtocolModel(descriptions: steps);
   }
 
-  Future<List<ProtocolModel>> getProtocolsElabJournal(experimentID, [dynamic expJournalID]) async {
+  Future<ProtocolModel> getProtocolsElabJournal(ExperimentModel experimentModel, [dynamic expJournalID]) async {
 
     NetworkService networkService = Get.find<NetworkService>();
-    print("[PROTOCOL API] Getting all protocols for experiment $experimentID");
+    print("[PROTOCOL API] Getting all protocols for experiment ${experimentModel.experimentID}");
      
-    // var response =
-    //     await networkService.get(sprintf(AppApiUrl.sections, [experimentID]));
-    //
-    // var sections = response.data["data"] as List;
-    // var section = sections.firstWhere(
-    //     (element) => element["sectionType"] == "PROCEDURE",
-    //     orElse: () => null);
-    // if (section == null) return [];
-    // var expJournalID = section["expJournalID"];
-    var response = await networkService
-        .get(sprintf(AppApiUrl.sectionContent, [expJournalID]));
-    if (response.data["contents"] != null) {
-      List<ProtocolModel> protocols =
-          ProtcolHtmlToListConverter.convert(response.data["contents"]);
-      return protocols;
-    }
-    return [];
+    var response = await networkService.get(sprintf(AppApiUrl.sections, [experimentModel.experimentID]));
+    var sections = response.data["data"] as List;
+    var protocolSections = sections.where((element) => element['sectionType'] == "PROCEDURE");
+    protocolSections.forEach((element) async {
+      var expJournalID = element["expJournalID"];
+      var response = await networkService.get(sprintf(AppApiUrl.sectionContent, [expJournalID]));
+      if (response.data["contents"] != null) {
+        List<String> steps  = ProtcolHtmlToListConverter.convert(response.data["contents"]);
+        ProtocolModel y = ProtocolModel(descriptions: steps);
+        y.name = element['sectionHeader'];
+        y.expJournalID = element['expJournalID'].toString();
+        experimentModel.addProtocol(y);
+      }
+    });
+    return new ProtocolModel(descriptions: []);
   }
   /* Called by Experiment Controller when Google Drive API is active. 
   Input: Experiment tag name
   Process: Retrieve Protocol list from XML Parser */
-  Future<List<ProtocolModel>> getProtocolsGoogleDrive(ExperimentModel model) async {
+  Future<ProtocolModel> getProtocolsGoogleDrive(ExperimentModel model) async {
     GoogleService googleService = Get.find<GoogleService>();
-    List<ProtocolModel> protocols = [];
+    List<String> steps = [];
     List<int> excelBytes;
     Future<File> file;
     try { 
@@ -126,28 +125,28 @@ class ProtocolApi extends GetxService {
         for (int i = 1; i < experimentSheet.maxRows; i++) {
             var currRow = experimentSheet.row(i);
             if(currRow[0] == null) { throw FormatException("Invalid value at row($i)"); }
-            protocols.add(ProtocolModel.fromRawtext(currRow[0]?.value));
+            steps.add(currRow[0]?.value);
        }
     } on FormatException catch(f) {
       throw Exception("Your protocol was not in a valid syntax. <{$f}>");
     } catch(e) {
       throw Exception("Generic error: $e");
     }
-    return protocols;
+    return new ProtocolModel(descriptions: steps);
   }
 
   //RSPACE
   //Only documents with a 'method' field are loaded as protocols
-   Future<List<ProtocolModel>> getProtocolsRSpace(experimentID) async {
+   Future<ProtocolModel> getProtocolsRSpace(experimentID) async {
     NetworkService networkService = Get.find<NetworkService>();
-    List<ProtocolModel> protocols = [];
+    List<String> steps = [];
     var x = await networkService.get(sprintf(RSpaceApi.protocols, [experimentID]));
     // Go to "method" section in protocol, split steps by delimiter and put in to protocol steps for Elementa
     x.data['fields'][2]['content'].toString().split("||").forEach( (value) => {
         if(value != " "){
-      protocols.add(new ProtocolModel.fromRawtext(value.replaceAll(RegExp(r'<[^>]*>|&[^;]+;'), '')))
+      steps.add(value.replaceAll(RegExp(r'<[^>]*>|&[^;]+;'), ''))
     }}
         );
-    return protocols;
+    return new ProtocolModel(descriptions: steps);
   }
 }

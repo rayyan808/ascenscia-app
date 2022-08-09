@@ -1,9 +1,8 @@
 import 'package:elementa/app/app_config.dart';
 import 'package:elementa/app/app_enum.dart';
-import 'package:elementa/app/data/api/nested_protocols_api.dart';
+import 'package:elementa/app/data/api/protocol_api.dart';
 import 'package:elementa/app/data/models/experiment_model.dart';
-import 'package:elementa/app/data/models/nested_protocols_model.dart';
-import 'package:elementa/app/modules/help/views/components/feedback_dialog.dart';
+import 'package:elementa/app/data/models/protocol_model.dart';
 import 'package:elementa/app/routes/app_pages.dart';
 import 'package:elementa/app/services/elementa_service.dart';
 import 'package:get/get.dart';
@@ -11,9 +10,9 @@ import 'package:get/get.dart';
 class ProtocolsController extends GetxController {
   LoadingState loadingState = LoadingState.waiting;
   late ExperimentModel experimentModel;
-  List<NestedProtocolsModel> nestedProtocols = [];
+  List<ProtocolModel> nestedProtocols = [];
   ElementaService elementaService = Get.find<ElementaService>();
-  NestedProtocolsApi nestedProtocolApi = Get.put(NestedProtocolsApi());
+  ProtocolApi protocolApi = Get.find<ProtocolApi>();
 
   @override
   void onInit() {
@@ -38,15 +37,14 @@ class ProtocolsController extends GetxController {
     loadingState = LoadingState.waiting;
     update();
     print("Grabbing Protocols for ${experimentModel.name}");
-    nestedProtocolApi
+    protocolApi
         .getAll(experimentModel)
-        .then(
-            (value) => {
-              print(value),
-          if (value.length > 0)
+        .then((_) => {
+              print(experimentModel.protocols.length),
+          if (experimentModel.protocols.length > 0)
             {
               loadingState = LoadingState.done,
-              nestedProtocols = value,
+              nestedProtocols = experimentModel.protocols,
             }
           else
             {loadingState = LoadingState.empty}

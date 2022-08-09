@@ -13,7 +13,7 @@ import 'package:get/get.dart';
 
 class NestedProtocolCard extends StatelessWidget {
   final SettingsService settingsService = Get.find<SettingsService>();
-  final NestedProtocolsModel nestedProtocol;
+  final ProtocolModel nestedProtocol;
   final String expJournalID;
   final ProtocolsController controller = Get.find<ProtocolsController>();
   NestedProtocolCard({required this.nestedProtocol, required this.expJournalID});

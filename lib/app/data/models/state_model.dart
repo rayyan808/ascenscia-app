@@ -9,7 +9,7 @@ class StateModel {
     bool didModifyExperiment = false;
     /* The user makes notes that will be sent to the back-end once UI reconnects*/
     List<NoteModel> pendingNotes = [];
-    List<ProtocolModel> protocols = [];
+    List<String> protocols = [];
     List<SampleModel> samples = [];
     /* State strictly requires index location and modification state.  */
     StateModel({required this.selectedStep, required this.didModifyExperiment, required this.protocols, required this.samples});
@@ -41,7 +41,7 @@ class StateModel {
       data['selectedStep'] = this.selectedStep;
       data['didModifyExperiment'] = this.didModifyExperiment;
       data['pendingNotes'] = this.pendingNotes.map((v) => v.toNativeJson()).toList();
-      data['protocols'] = this.protocols.map((v) => v.toJson()).toList();
+      data['protocols'] = this.protocols;
       data['samples'] = this.samples.map((v) => v.toJson()).toList();
       return data;
   }

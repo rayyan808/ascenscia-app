@@ -1,10 +1,7 @@
-import 'package:elementa/app/data/models/protocol_model.dart';
-import 'package:elementa/app/modules/home/views/components/experiment_card.dart';
 import 'package:elementa/app/modules/protocols/controllers/protocols_controller.dart';
 import 'package:elementa/app/modules/protocols/views/components/nested_protocol_card.dart';
 import 'package:elementa/app/ui_constants.dart';
 import 'package:elementa/app/widgets/advanced_transition.dart';
-import 'package:elementa/app/widgets/app_state_handler.dart';
 import 'package:elementa/app/widgets/main_app_bar.dart';
 import 'package:flutter/material.dart';
 

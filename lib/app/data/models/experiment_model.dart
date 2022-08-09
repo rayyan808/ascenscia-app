@@ -1,5 +1,7 @@
 import 'dart:math';
 
+import 'package:elementa/app/data/models/protocol_model.dart';
+
 class ExperimentModel {
   dynamic studyID = "0"; //ElabJournal: Study-ID, Google-Drive: FileID
   dynamic projectID = 0; //
@@ -9,6 +11,7 @@ class ExperimentModel {
   String name = "";
   bool visible = true;
   Map<String, String> labFolderMap = {};
+  List<ProtocolModel> protocols = [];
   /*Abstract constructor to allow different model types*/
   ExperimentModel({required this.studyID, required this.projectID, required this.experimentID, required this.name});
   ExperimentModel.fromGoogleDrive(String id, String googleDriveName, String? parentFolderName){
@@ -50,6 +53,9 @@ class ExperimentModel {
     data['groupID'] = this.groupID;
     data['groupName'] = this.groupName;
     return data;
+  }
+  void addProtocol(ProtocolModel x){
+    this.protocols.add(x);
   }
   void printDetails()
   {

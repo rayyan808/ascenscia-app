@@ -13,13 +13,13 @@ class XMLParser {
   void parseXMLAsModels(String rawXML){
     final document = XmlDocument.parse(rawXML);
     var experimentName = document.getElement("elementa-experiment")?.attributes.first.value;
-    List<ProtocolModel> protocols = []; 
+    List<String> protocols = []; 
     List<NoteModel> notes = [];
 
     document.findAllElements("step").map((e) => {
       
       print("STEP TEXT: $e.text"),
-      protocols.add(ProtocolModel(description: e.text)),
+      protocols.add(e.text),
       e.children.map((stepNote) => {
         print("STEP NOTE: $stepNote.text"),
         notes.add(NoteModel.fromXML(stepNote.text, true, stepNote.attributes.first.value as int, stepNote.text))
@@ -52,18 +52,18 @@ class XMLParser {
 
 
   /* Called by Protocol API Switch Router when an XML based API is active */
-  Future<List<ProtocolModel>> getProtocols(String rawXML) async {
+  Future<ProtocolModel> getProtocols(String rawXML) async {
     print("[XML PARSER] Parsing XML..");
-    List<ProtocolModel> protocols = []; 
+    List<String> protocols = []; 
 
     final document = XmlDocument.parse(rawXML);
     document.findAllElements("step").map((e) => {
       print("[XML PARSER] Found Protocol.."),
       print("[XML PARSER] TEXT: $e.text"),
-      protocols.add(ProtocolModel(description: e.text)),
+      protocols.add(e.text),
     });
     print("Protocols found: ${protocols.length}");
-    return protocols;
+    return new ProtocolModel(descriptions: protocols);
   }
 
 

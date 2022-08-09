@@ -62,7 +62,7 @@ class ExperimentController extends GetxController {
   late StreamSubscription<NoteModel> notesServiceStream;
   late String targetAudioFilePath;
   List<NoteModel> get notes => notesService.notes;
-  List<ProtocolModel> protocols = [];
+  late ProtocolModel protocolModel;
   List<SampleModel> samples = [];
   late NoteModel currentNote = new NoteModel(
       audioFile: "initial", description: "initial", confidence: 0);
@@ -168,10 +168,15 @@ class ExperimentController extends GetxController {
         .getAll(experimentModel, expJournalID)
         .then(
             (value) => {
-                  if (value.length > 0)
+                  if (value.descriptions.length > 0)
                     {
                       loadingState = LoadingState.done,
-                      protocols = value,
+                      protocolModel = value,
+                      // LANGUAGE SETTINGS
+                      initVoiceAssistant(value)
+                    } else if(experimentModel.protocols.length > 0){ //new use case where elab returns empty protocolModel and instead stores inside the experimentModel sent by reference
+                      loadingState = LoadingState.done,
+                      protocolModel = experimentModel.protocols[0],
                       // LANGUAGE SETTINGS
                       initVoiceAssistant(value)
                     }
@@ -375,12 +380,12 @@ class ExperimentController extends GetxController {
 
   /*=============================================================================================================================================*/
   /*  Start up assisant */
-  Future<void> initVoiceAssistant(List<ProtocolModel> procs) async {
+  Future<void> initVoiceAssistant(ProtocolModel procs) async {
     try {
       if (io.Platform.isAndroid) {
         androidState = StateModel(
             didModifyExperiment: false,
-            protocols: procs,
+            protocols: procs.descriptions,
             selectedStep: selectedStep,
             samples: samples);
         var json = androidState.toJson();
@@ -388,7 +393,7 @@ class ExperimentController extends GetxController {
         activityChannel.invokeMethod("loadState", jsonEncode(json));
       } else {
         print("Loading Protocol Models..");
-        protocols = procs;
+        protocolModel = procs;
         samples = samples;
       }
       activityChannel.invokeMethod("startVoiceAssistant");
@@ -645,7 +650,7 @@ class ExperimentController extends GetxController {
   Future<String> _performJump(int? slotValue) async {
     saveableQueryExecuted(true);
     var old = selectedStep;
-    int len = protocols.length;
+    int len = protocolModel.descriptions.length;
     if (slotValue == null) {
       return "I can't recognize this number.";
     } else {
@@ -665,7 +670,7 @@ class ExperimentController extends GetxController {
         scrollToStep();
       }
       update();
-      return protocols[selectedStep].description.toString();
+      return protocolModel.descriptions[selectedStep];
     }
   }
 
@@ -708,10 +713,10 @@ class ExperimentController extends GetxController {
   Future<String> _performProtocolCommand() async {
     saveableQueryExecuted(true);
     selectedStep = 0;
-    if (protocols.isNotEmpty) {
+    if (protocolModel.descriptions.isNotEmpty) {
       timelineService.protocolStarted(DateTime.now().toString());
       activityChannel.invokeMethod("protocolStarted");
-      return protocols[selectedStep].description.toString();
+      return protocolModel.descriptions[selectedStep];
     } else {
       notifyClient("This experiment doesn't have a protocol.");
       return "This experiment doesn't have a protocol.";
@@ -727,8 +732,8 @@ class ExperimentController extends GetxController {
     selectedStep++;
     userStatsService.addProtocolStepCount();
     update();
-    if (selectedStep >= protocols.length) {
-      selectedStep = protocols.length - 1;
+    if (selectedStep >= protocolModel.descriptions.length) {
+      selectedStep = protocolModel.descriptions.length - 1;
       return "There are no steps after this one.";
     } else {
       io.Platform.isIOS
@@ -740,7 +745,7 @@ class ExperimentController extends GetxController {
         scrollToStep();
       }
       update();
-      return protocols[selectedStep].description.toString();
+      return protocolModel.descriptions[selectedStep];
     }
   }
 
@@ -765,7 +770,7 @@ class ExperimentController extends GetxController {
         scrollToStep();
       }
       update();
-      returnVal = protocols[selectedStep].description.toString();
+      returnVal = protocolModel.descriptions[selectedStep];
     }
     return returnVal;
   }
@@ -775,7 +780,7 @@ class ExperimentController extends GetxController {
     if (selectedStep < 0) {
       return "You did not start the protocol yet.";
     }
-    return protocols[selectedStep].description.toString();
+    return protocolModel.descriptions[selectedStep];
   }
 
   /*======= HELP COMMAND =============*/
