@@ -7,6 +7,7 @@ import 'package:elementa/app/services/google_service.dart';
 import 'package:elementa/app/services/network_service.dart';
 import 'package:elementa/app/services/settings_service.dart';
 import 'package:get/get.dart';
+import 'package:html/parser.dart';
 import 'package:sprintf/sprintf.dart';
 import 'package:excel/excel.dart';
 /*============================================ PROTOCOL API SWITCH ROUTER ==========================================================*/
@@ -15,28 +16,33 @@ ElabJournal ==> NetworkService => API GET
 GoogleDrive ==> GoogleService =>  */
 class ProtocolApi extends GetxService {
   /* Called by Experiment Controller to retrieve */
-  Future<ProtocolModel> getAll(ExperimentModel experimentModel) async {
+  Future<void> getAll(ExperimentModel experimentModel) async {
    SettingsService settingsService = Get.find<SettingsService>();
    var api = settingsService.getAPI();
     try { 
     switch (api) {
       case "ElabJournal":
-        return getProtocolsElabJournal(experimentModel);
+         await getProtocolsElabJournal(experimentModel);
+         break;
       case "Google":
-        return getProtocolsGoogleDrive(experimentModel);
+         await getProtocolsGoogleDrive(experimentModel);
+         break;
       case "RSpace":
-        return getProtocolsRSpace(experimentModel.experimentID);
+         await getProtocolsRSpace(experimentModel);
+         break;
       case "LabFolder":
-        return getProtocolsLabFolder(experimentModel);
+        await getProtocolsLabFolder(experimentModel);
+        break;
       default:
         print("[PROTOCOL API] [ERROR] No valid API selected.");
-        return ProtocolModel(descriptions: []);
+        throw "NO API";
     }
     } on SocketException catch (e){
       throw e;
     } catch (e) {
       throw e;
     }
+    return;
   }
   /* //@TODO: Verify hash checksum */
 
@@ -78,7 +84,7 @@ class ProtocolApi extends GetxService {
     return new ProtocolModel(descriptions: steps);
   }
 
-  Future<ProtocolModel> getProtocolsElabJournal(ExperimentModel experimentModel) async {
+  Future<void> getProtocolsElabJournal(ExperimentModel experimentModel) async {
 
     NetworkService networkService = Get.find<NetworkService>();
     print("[PROTOCOL API] Getting all protocols for experiment ${experimentModel.experimentID}");
@@ -87,23 +93,27 @@ class ProtocolApi extends GetxService {
     var response = await networkService.get(sprintf(AppApiUrl.sections, [experimentModel.experimentID]));
     var sections = response.data["data"] as List;
     var protocolSections = sections.where((element) => element['sectionType'] == "PROCEDURE");
-    protocolSections.forEach((element) async {
+    var listedProcs = protocolSections.toList();
+    for(int i=0; i< protocolSections.length; i++){
+      var element = listedProcs[i];
       var expJournalID = element["expJournalID"];
       var response = await networkService.get(sprintf(AppApiUrl.sectionContent, [expJournalID]));
       if (response.data["contents"] != null) {
-        List<String> steps  = await ProtcolHtmlToListConverter.convert(response.data["contents"]);
+        print("PARSING PROTOCOL");
+        List<String> steps  = await convert(response.data["contents"]);
         ProtocolModel y = ProtocolModel(descriptions: steps);
         y.name = element['sectionHeader'];
         y.expJournalID = element['expJournalID'].toString();
-        if(!experimentModel.protocols.contains(y)) experimentModel.addProtocol(y);
+        experimentModel.addProtocol(y);
       }
-    });
-    return new ProtocolModel(descriptions: []);
+    }
+    print("RETURNING HERE");
+    return;
   }
   /* Called by Experiment Controller when Google Drive API is active. 
   Input: Experiment tag name
   Process: Retrieve Protocol list from XML Parser */
-  Future<ProtocolModel> getProtocolsGoogleDrive(ExperimentModel model) async {
+  Future<void> getProtocolsGoogleDrive(ExperimentModel model) async {
     GoogleService googleService = Get.find<GoogleService>();
     List<String> steps = [];
     List<int> excelBytes;
@@ -130,12 +140,14 @@ class ProtocolApi extends GetxService {
     } catch(e) {
       throw Exception("Generic error: $e");
     }
-    return new ProtocolModel(descriptions: steps);
+    model.addProtocol(new ProtocolModel(descriptions: steps));
+    return;
   }
 
   //RSPACE
   //Only documents with a 'method' field are loaded as protocols
-   Future<ProtocolModel> getProtocolsRSpace(experimentID) async {
+   Future<void> getProtocolsRSpace(ExperimentModel model) async {
+    dynamic experimentID = model.experimentID;
     NetworkService networkService = Get.find<NetworkService>();
     List<String> steps = [];
     var x = await networkService.get(sprintf(RSpaceApi.protocols, [experimentID]));
@@ -145,6 +157,32 @@ class ProtocolApi extends GetxService {
       steps.add(value.replaceAll(RegExp(r'<[^>]*>|&[^;]+;'), ''))
     }}
         );
-    return new ProtocolModel(descriptions: steps);
+    model.addProtocol(new ProtocolModel(descriptions: steps));
+    return;
+  }
+  Future<List<String>> convert(contents) async {
+    print('contents: '+ contents);
+    var document = parse(contents);
+    var steps = document.getElementsByClassName("step");
+    print(steps);
+    List<String> protocols = [];
+    steps.forEach((element) {
+       // IF THE STEP IS AN ATTACHMENT, IT DOES NOT HAVE A STEP TITLE
+        var checkIfNotAttachement = element.getElementsByClassName(
+            'stepTitle'
+        ).length > 0;
+        if(checkIfNotAttachement == true){
+          var string = element.getElementsByClassName("stepTitle")[0].innerHtml;
+          print(string);
+          string +=
+              " " + element.getElementsByClassName("stepContents")[0].innerHtml;
+          string = string.replaceAll(RegExp("\<(.*?)\>"), "");
+          string = string.replaceAll("\n", "");
+          string = string.replaceAll("&nbsp;", " ");
+          string = string.replaceAll("&amp;", "&");
+          protocols.add(string);
+        }
+      });
+    return protocols;   
   }
 }

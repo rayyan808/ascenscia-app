@@ -55,7 +55,7 @@ class ExperimentController extends GetxController {
   int timerTime = 0;
   String timerString = "";
   String experimentName = "";
-  int? protocolIndex = null;
+  int? protocolIndex;
   bool isMultiView = true;
   double confidence = 0;
   bool available = false;
@@ -94,8 +94,10 @@ class ExperimentController extends GetxController {
     activityChannel.setMethodCallHandler(activityMethodCallHandler);
     
     experimentModel = Get.arguments as ExperimentModel;
-    protocolIndex = int.parse(Get.parameters['index']!);
+    if(Get.parameters['index'] != null){
+      protocolIndex = int.parse(Get.parameters['index']!);
     print("LOADED INDEX: $protocolIndex");
+    }
     experimentName = experimentModel.name;
     // Set the wakeword model
     String wakeword = settingsService.getWakeword();
@@ -108,15 +110,8 @@ class ExperimentController extends GetxController {
     activityChannel.invokeMapMethod("setLanguageTTS", settingsService.getTTSLanguage());
     await getSamples();
     loadExperiment();
-    getProtocols(protocolIndex);
-    if (io.Platform.isAndroid) {
-      platformService.startService();
-      androidState = StateModel(
-          selectedStep: -1,
-          didModifyExperiment: false,
-          protocol: protocolModel,
-          samples: []);
-    }
+    loadProtocol(protocolIndex);
+    
     notesServiceStream = notesService.controller.stream.listen((event) {
       update();
     });
@@ -160,18 +155,29 @@ class ExperimentController extends GetxController {
       print("Samples loaded!");
     }
   }
-
-  void getProtocols([int? index]) async {
+  /* Traverse through the ExperimentModel to obtain the correct Protocol, either the first (and only) element or at the index provided*/
+  void loadProtocol([int? index]) async {
     loadingState = LoadingState.waiting;
     update();
     if(index != null){
       //We entered the controller through multi-protocol selection
       print("Grabbing Protocol at index $index for ${experimentModel.name}");
       protocolModel = experimentModel.protocols[index];
-      loadingState = LoadingState.done;
-      initVoiceAssistant(protocolModel);
-      update();
     } else {
+      protocolModel = experimentModel.protocols[0];
+    }
+    loadingState = LoadingState.done;
+    initVoiceAssistant(protocolModel);
+    update(); 
+    if (io.Platform.isAndroid) {
+      platformService.startService();
+      androidState = StateModel(
+          selectedStep: -1,
+          didModifyExperiment: false,
+          protocol: protocolModel,
+          samples: []);
+    }
+    /*else {
       //We entered the controller through singular protocol selection
       protocolApi
           .getAll(experimentModel)
@@ -194,7 +200,7 @@ class ExperimentController extends GetxController {
                     ErrorConfig.errorMessage = error.toString()
                   })
           .whenComplete(() => update());
-    }
+    }*/
   }
 
   void saveableQueryExecuted(bool value) {
@@ -531,6 +537,7 @@ class ExperimentController extends GetxController {
 
   void releaseExperimentResources() {
     timelineService.reset();
+    experimentModel.protocols = [];
   }
 
   //@TODO: Add native callback confirmation on resource release

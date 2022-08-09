@@ -28,6 +28,7 @@ class ProtocolsController extends GetxController {
       nestedProtocols = experimentModel.protocols;
       update();
     } else {
+      print("Entered controller with empty protocol model list");
       await protocolApi.getAll(experimentModel);
       performCheck();
     }
@@ -39,6 +40,7 @@ class ProtocolsController extends GetxController {
 
   onProtocolTap(int index) async {
     Get.toNamed(Routes.EXPERIMENT, arguments: experimentModel, parameters: {'index' : index.toString()});
+    Get.delete<ProtocolsController>();
   }
 
   @override

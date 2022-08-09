@@ -2,7 +2,7 @@
 import 'package:html/parser.dart';
 
 class ProtcolHtmlToListConverter {
-  static convert(contents) async {
+    Future<List<String>> convert(contents) async {
     print('contents: '+ contents);
     var document = parse(contents);
     var steps = document.getElementsByClassName("step");
@@ -25,7 +25,6 @@ class ProtcolHtmlToListConverter {
           protocols.add(string);
         }
       });
-
-    return protocols;
+    return protocols;   
   }
 }

@@ -3,9 +3,11 @@ import 'dart:io';
 import 'package:elementa/app/app_config.dart';
 import 'package:elementa/app/app_enum.dart';
 import 'package:elementa/app/data/api/experiment_api.dart';
+import 'package:elementa/app/data/api/protocol_api.dart';
 import 'package:elementa/app/data/models/auth_model.dart';
 import 'package:elementa/app/data/models/experiment_collection.dart';
 import 'package:elementa/app/data/models/experiment_model.dart';
+import 'package:elementa/app/data/models/protocol_model.dart';
 import 'package:elementa/app/modules/experiment/controllers/experiment_controller.dart';
 import 'package:elementa/app/modules/home/views/components/accessibility_overlay.dart';
 import 'package:elementa/app/routes/app_pages.dart';
@@ -36,6 +38,7 @@ class HomeController extends GetxController {
   PlatformService platformService = Get.find();
   ElementaService elementaService = Get.find();
   ExperimentAPI experimentApi = Get.find<ExperimentAPI>();
+  ProtocolApi protocolApi = Get.put(ProtocolApi());
   ExperimentCollection finalExperimentCollection = ExperimentCollection.fromExperimentList([]);
   int selectedIndex = 1;
   int languageIndex = 2;
@@ -377,20 +380,27 @@ class HomeController extends GetxController {
 
   onExperimentTap(ExperimentModel experimentModel) async {
     bool safeContinue = false;
+    experimentModel.protocols = [];
+    await protocolApi.getAll(experimentModel);
     var multiProtocol = experimentModel.protocols.length > 0;
-    if (Platform.isAndroid) {
-      safeContinue = await platformService.checkAccessibilityPermission();
-      !safeContinue
-          ? await Get.dialog(AccesibilityOverlay())
-          : Get.delete<ExperimentController>().whenComplete(
-              () => multiProtocol?
-                Get.toNamed(Routes.PROTOCOLS, arguments: experimentModel) :
-              Get.toNamed(Routes.EXPERIMENT, arguments: experimentModel));
+    if(experimentModel.protocols.length == 0){
+      //Empty/Bad Syntax
+      loadingState = LoadingState.error;
+      ErrorConfig.errorMessage = "Invalid Protocol/Bad Syntax/Empty";
+      update();
+      return;
     } else {
-      Get.delete<ExperimentController>().whenComplete(
-          () => multiProtocol?
-          Get.toNamed(Routes.PROTOCOLS, arguments: experimentModel) :
-          Get.toNamed(Routes.EXPERIMENT, arguments: experimentModel));
+      print("MULTI PROTOCOL IS $multiProtocol");
+      if (Platform.isAndroid) {
+        safeContinue = await platformService.checkAccessibilityPermission();
+        !safeContinue
+            ? await Get.dialog(AccesibilityOverlay())
+            : Get.delete<ExperimentController>().whenComplete(
+                () => Get.toNamed(Routes.PROTOCOLS, arguments: experimentModel));
+      } else {
+            Get.delete<ExperimentController>().whenComplete(
+                () => Get.toNamed(Routes.PROTOCOLS, arguments: experimentModel));
+      }
     }
   }
 
