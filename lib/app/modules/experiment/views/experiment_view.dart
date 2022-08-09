@@ -361,7 +361,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
       return ExperimentTab(
           experimentName : experimentController.experimentName,
           overrideWakeword : experimentController.onMicTap,
-          protocol: Platform.isAndroid ? experimentController.androidState.protocols as ProtocolModel : experimentController.protocolModel,
+          protocol: Platform.isAndroid ? experimentController.androidState.protocol : experimentController.protocolModel,
           loadingstate: experimentController.loadingState,
           getProtocols: experimentController.getProtocols, //@TODO: confirm application still works after moving to state model
           selectedProtocol: experimentController.selectedStep);

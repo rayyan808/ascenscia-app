@@ -67,7 +67,7 @@ class ExperimentController extends GetxController {
   late NoteModel currentNote = new NoteModel(
       audioFile: "initial", description: "initial", confidence: 0);
   late StateModel androidState = new StateModel(
-      selectedStep: -1, didModifyExperiment: false, protocols: [], samples: []);
+      selectedStep: -1, didModifyExperiment: false, protocol: new ProtocolModel(descriptions: []), samples: []);
   late ExperimentModel experimentModel;
   final ItemScrollController itemScrollController = ItemScrollController();
   LoadingState loadingState = LoadingState.waiting;
@@ -92,14 +92,7 @@ class ExperimentController extends GetxController {
     notesService.reset();
     // timelineService.reset()
     activityChannel.setMethodCallHandler(activityMethodCallHandler);
-    if (io.Platform.isAndroid) {
-      platformService.startService();
-      androidState = StateModel(
-          selectedStep: -1,
-          didModifyExperiment: false,
-          protocols: [],
-          samples: []);
-    }
+    
     experimentModel = Get.arguments as ExperimentModel;
     expJournalID = Get.parameters['expJournalID'].toString();
     print(expJournalID);
@@ -116,6 +109,14 @@ class ExperimentController extends GetxController {
     await getSamples();
     loadExperiment();
     getProtocols();
+    if (io.Platform.isAndroid) {
+      platformService.startService();
+      androidState = StateModel(
+          selectedStep: -1,
+          didModifyExperiment: false,
+          protocol: protocolModel,
+          samples: []);
+    }
     notesServiceStream = notesService.controller.stream.listen((event) {
       update();
     });
@@ -123,7 +124,7 @@ class ExperimentController extends GetxController {
 
   @override
   void onClose() {
-    notesServiceStream.cancel();
+    notesServiceStream.cancel(); //@TODO: Add check to see if notesServiceStream was initialized, otherwise no need to cancel null object
     super.onClose();
   }
 
@@ -385,7 +386,7 @@ class ExperimentController extends GetxController {
       if (io.Platform.isAndroid) {
         androidState = StateModel(
             didModifyExperiment: false,
-            protocols: procs.descriptions,
+            protocol: procs,
             selectedStep: selectedStep,
             samples: samples);
         var json = androidState.toJson();

@@ -2,7 +2,7 @@
 import 'package:html/parser.dart';
 
 class ProtcolHtmlToListConverter {
-  static convert(contents) {
+  static convert(contents) async {
     print('contents: '+ contents);
     var document = parse(contents);
     var steps = document.getElementsByClassName("step");

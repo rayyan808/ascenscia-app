@@ -291,7 +291,9 @@ class VoiceService : AccessibilityService(), Player.Listener {
                 experimentObject.protocols = arrayOf()
                 experimentObject.protocolCount = protocolArray.length()
                 for (i in 0 until protocolArray.length()) {
-                    str = protocolArray.getJSONObject(i).getString("description")
+                    str = protocolArray[i] as String
+                   // val x = protocolArray.getJSONObject(i)
+                  //  str = x.getString("")
                     experimentObject.protocols = experimentObject.protocols.plusElement(str)
                 }
                 

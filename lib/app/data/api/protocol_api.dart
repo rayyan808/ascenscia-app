@@ -93,7 +93,7 @@ class ProtocolApi extends GetxService {
       var expJournalID = element["expJournalID"];
       var response = await networkService.get(sprintf(AppApiUrl.sectionContent, [expJournalID]));
       if (response.data["contents"] != null) {
-        List<String> steps  = ProtcolHtmlToListConverter.convert(response.data["contents"]);
+        List<String> steps  = await ProtcolHtmlToListConverter.convert(response.data["contents"]);
         ProtocolModel y = ProtocolModel(descriptions: steps);
         y.name = element['sectionHeader'];
         y.expJournalID = element['expJournalID'].toString();
