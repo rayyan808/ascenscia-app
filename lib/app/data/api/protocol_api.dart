@@ -145,21 +145,31 @@ class ProtocolApi extends GetxService {
   }
 
   //RSPACE
-  //Only documents with a 'method' field are loaded as protocols
-   Future<void> getProtocolsRSpace(ExperimentModel model) async {
-    dynamic experimentID = model.experimentID;
+  //Only documents with the Elementa Template are loaded as protocols
+   Future<void> getProtocolsRSpace(ExperimentModel experimentModel) async {
+    dynamic experimentID = experimentModel.experimentID;
     NetworkService networkService = Get.find<NetworkService>();
     List<String> steps = [];
     var x = await networkService.get(sprintf(RSpaceApi.protocols, [experimentID]));
-    // Go to "method" section in protocol, split steps by delimiter and put in to protocol steps for Elementa
-    x.data['fields'][2]['content'].toString().split("||").forEach( (value) => {
-        if(value != " "){
-      steps.add(value.replaceAll(RegExp(r'<[^>]*>|&[^;]+;'), ''))
-    }}
-        );
-    model.addProtocol(new ProtocolModel(descriptions: steps));
+    // Find the right fields that contain the 'protocol step' title, and convert them in to protocol steps
+    // print('data from this experiment: ' + x.data.toString());
+    var sections = x.data['fields'];
+    // print('fields are: ' + sections.toString());
+    var protocolSections = sections.where((element) => element['name'].toString().contains('Protocol Step'));
+    print('protocol sections are: ' + protocolSections.toString());
+    var listedProcs = protocolSections.toList();
+    for(int i=0; i< protocolSections.length; i++) {
+      var element = listedProcs[i];
+      // print(element['content'].replaceAll(RegExp(r'<[^>]*>|&[^;]+;'), ''));
+      var step = element['content'].replaceAll("&amp;", "&").replaceAll(RegExp(r'<[^>]*>|&[^;]+;'), '');
+      steps.add(step);
+    }
+    //print(steps);
+    experimentModel.addProtocol(new ProtocolModel(descriptions: steps));
     return;
   }
+
+
   Future<List<String>> convert(contents) async {
     print('contents: '+ contents);
     var document = parse(contents);
