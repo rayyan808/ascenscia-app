@@ -158,7 +158,6 @@ class NoteController extends GetxController {
   Future<dynamic> exoPlayerCallback(MethodCall methodCall) async {
       switch (methodCall.method) {
         case "noteTimestamp":
-          print("noteTimestamp called at noteStamp");
           noteCurrentPlayBackTime = methodCall.arguments;
           percentageProgress = noteCurrentPlayBackTime / noteDuration;
           update();

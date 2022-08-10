@@ -2,6 +2,7 @@ package com.elementa.elementaapp
 
 import android.media.MediaPlayer
 import android.net.Uri
+import android.provider.MediaStore
 import kotlin.concurrent.fixedRateTimer
 
 class AudioEngine {
@@ -16,7 +17,7 @@ class AudioEngine {
                 val uri = Uri.parse(call.arguments as String)
                 result.success(loadAudio(uri))
             } else if (call.method == "playAudio") { //Possible States => STOPPED, PLAYING, PAUSED
-                playAudio()
+                playNote()
             } else if(call.method == "pauseAudio"){
                 pauseAudio()
             } else if(call.method == "stopAudio"){
@@ -36,7 +37,7 @@ class AudioEngine {
         mediaPlayer?.release()
         mediaPlayer = null
     }
-    private fun playAudio(){
+    private fun playNote(){
         mediaPlayer?.start()
         fixedRateTimer("Note Timestamp", daemon = false, initialDelay = 0.toLong(), period = 200) {
             if(mediaPlayer?.isPlaying == true) {
@@ -46,6 +47,13 @@ class AudioEngine {
             }
         }
         logger.i(logTag, "[Audio Engine] Playing Audio..")
+    }
+    fun playAudio(uri: Uri) {
+        loadAudio(uri)
+        mediaPlayer?.start()
+    }
+    fun getPlayer() : MediaPlayer {
+        return mediaPlayer!!
     }
     /* IDLE ==> INITIALIZED ==> PREPARED */
     private fun loadAudio(uri: Uri): Int? {

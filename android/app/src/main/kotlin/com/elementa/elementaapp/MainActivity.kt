@@ -73,8 +73,9 @@ class MainActivity: FlutterActivity() {
             /*val binder = iBinder as VoiceService.MyBinder
             voiceService =iBinder.instance*/
             if(voiceService != null) {
-                logger.i(logTag, "ACCESSABILITY SERVICE IS NOT NULL YAY")
+                logger.i(logTag, "Bound to accessability service...pushing AudioEngine")
                 voiceServiceBound = true
+                voiceService!!.initializeAudioEngine(audioEngine!!)
             } else {
                 logger.i(logTag, "ACCESSABILITY SERVICE WAS NULL!")
                 voiceServiceBound = false //Zombie instance was still running and we couldn't latch
