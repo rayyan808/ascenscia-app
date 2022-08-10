@@ -696,6 +696,7 @@ class ExperimentController extends GetxController {
     selectedStep = step;
     if(isMultiView == true){
       scrollToStep();
+      saveableQueryExecuted(true);
     }
     update();
     if (io.Platform.isAndroid) {
