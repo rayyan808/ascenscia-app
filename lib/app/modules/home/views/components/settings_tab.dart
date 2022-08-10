@@ -221,7 +221,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
 
   Widget buildLanguage() => DropDownSettingsTile<int>(
     title: 'Language',
-    subtitle: 'For note taking',
+    subtitle: 'For speech recognition and commands',
     settingKey: 'key-language',
     values: <int, String>{
       2: 'English',
@@ -253,8 +253,8 @@ class _SettingsTabWithState extends State<SettingsTab> {
   );
 
   Widget buildTranslation() => DropDownSettingsTile<int>(
-    title: 'Translate to',
-    subtitle: 'For note taking',
+    title: 'Translation language',
+    subtitle: 'Language to translate your notes',
     settingKey: 'key-translation',
     values: <int, String>{
       2: 'English',
@@ -270,8 +270,8 @@ class _SettingsTabWithState extends State<SettingsTab> {
   );
 
   Widget buildTTSLanguage() => DropDownSettingsTile<int>(
-    title: 'Protocol narration language',
-    subtitle: '',
+    title: 'Protocol language',
+    subtitle: 'Text-to-speech language',
     settingKey: 'key-protocol-narration-language',
     values: <int, String>{
       2: 'English',
