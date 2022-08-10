@@ -601,8 +601,14 @@ class ExperimentController extends GetxController {
 
   /* Experiment View toggles the selected experiment
   * Index 0 => Experiment
-  * Index 2 => Notes */
+  * Index 1 => Samples
+  * Index 2 => Notes
+  * Index 3 => Timeline */
   Future<void> changeTab(int index) async {
+    if(selectedIndex == 2 && index != selectedIndex){
+      //Exiting notes
+      AppConstants.exoPlayerChannel.invokeMethod("stopAudio");
+    }
     selectedIndex = index;
     update();
     if (selectedIndex == 0) {

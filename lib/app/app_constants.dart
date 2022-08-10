@@ -1,4 +1,7 @@
+import 'package:flutter/services.dart';
+
 class AppConstants {
+  static const exoPlayerChannel = const MethodChannel('elementa.api/exoplayer');
   static List<String> sentences = [
     "yes",
     "under your command",

@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:ui';
 import 'package:elementa/app/app_api_url.dart';
+import 'package:elementa/app/app_constants.dart';
 import 'package:elementa/app/app_enum.dart';
 import 'package:elementa/app/data/models/note_model.dart';
 import 'package:elementa/app/modules/note/views/components/confirm_delete.dart';
@@ -15,7 +16,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:sprintf/sprintf.dart';
 
 class NoteController extends GetxController {
-  static const exoPlayerChannel = const MethodChannel('elementa.api/exoplayer');
+  
   NotesService notesService = Get.find<NotesService>();
   SettingsService settingsService = Get.find<SettingsService>();
   ElementaService elementaService = Get.find<ElementaService>();
@@ -31,7 +32,7 @@ class NoteController extends GetxController {
   String? _documentsPath;
   @override
   void onReady() {
-    exoPlayerChannel.setMethodCallHandler(exoPlayerCallback);
+    AppConstants.exoPlayerChannel.setMethodCallHandler(exoPlayerCallback);
     //@TODO: Add callback for error management
     update();
   }
@@ -49,9 +50,9 @@ class NoteController extends GetxController {
         .substring(note.audioFile.lastIndexOf(Platform.pathSeparator));
     var absolutePath = _documentsPath! + Platform.pathSeparator + filename;
     if (Platform.isAndroid) {
-      noteDuration = await exoPlayerChannel.invokeMethod("loadAudio", absolutePath); //@TODO: LIRRY loadAudio needs to be called when the note dialog loads, loadAudio returns noteduration
+      noteDuration = await AppConstants.exoPlayerChannel.invokeMethod("loadAudio", absolutePath); //@TODO: LIRRY loadAudio needs to be called when the note dialog loads, loadAudio returns noteduration
     } else {
-      noteDuration = await exoPlayerChannel.invokeMethod("loadAudio", absolutePath.substring(1)); //@TODO: iOS implementation of duration callback
+      noteDuration = await AppConstants.exoPlayerChannel.invokeMethod("loadAudio", absolutePath.substring(1)); //@TODO: iOS implementation of duration callback
       //audioPlayer.play(absolutePath, isLocal: true);
     }
     super.onInit();
@@ -72,7 +73,7 @@ class NoteController extends GetxController {
     if(!note.isImage){
       print("PLAYING NOTE @ ${note.audioFile}");
       notePlayState = NoteState.playing;
-      exoPlayerChannel.invokeMethod("playAudio");
+      AppConstants.exoPlayerChannel.invokeMethod("playAudio");
       update();
       return true;
     }
@@ -84,14 +85,14 @@ class NoteController extends GetxController {
       notePlayState = NoteState.paused;
       percentageProgress = 0.0;
       update();
-      exoPlayerChannel.invokeMethod("stopAudio");
+      AppConstants.exoPlayerChannel.invokeMethod("stopAudio");
     }
   }
   Future<void> pauseNote() async {
     if(!note.isImage){
       notePlayState  = NoteState.paused;
       update();
-      exoPlayerChannel.invokeMethod("pauseAudio");
+      AppConstants.exoPlayerChannel.invokeMethod("pauseAudio");
     }
   }
 
