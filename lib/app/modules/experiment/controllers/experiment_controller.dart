@@ -462,7 +462,7 @@ class ExperimentController extends GetxController {
       switch (await settingsService.getAPI()) {
         case "RSpace":
           bool jobDone = await notesService
-              .sendToServerRSpace(experimentModel.experimentID);
+              .sendNotesToServerRSpace(experimentModel.experimentID);
           if (jobDone == true) Get.dialog(ConfirmEln());
           break;
         case "ElabJournal":
@@ -696,6 +696,7 @@ class ExperimentController extends GetxController {
     selectedStep = step;
     if(isMultiView == true){
       scrollToStep();
+      saveableQueryExecuted(true);
     }
     update();
     if (io.Platform.isAndroid) {
