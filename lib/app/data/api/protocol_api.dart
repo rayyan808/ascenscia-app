@@ -193,6 +193,8 @@ class ProtocolApi extends GetxService {
           string = string.replaceAll("\n", "");
           string = string.replaceAll("&nbsp;", " ");
           string = string.replaceAll("&amp;", "&");
+          string = string.replaceAll("&gt;", ">");
+          string = string.replaceAll("&lt;", "<");
           protocols.add(string);
         }
       });
