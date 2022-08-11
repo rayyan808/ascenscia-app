@@ -81,7 +81,7 @@ class NotesService extends GetxService {
     }
   }
 
-  Future<bool> sendStepNoteToServerRSpace(experimentID) async {
+  Future<bool> sendNotesToServerRSpace(experimentID) async {
     // Current ids and their contents are retrieved, index of normal notes is 0
     List originalHTMLText = await notesApi.getOriginalHtmlStepsRSpace(
         experimentID);
@@ -99,16 +99,17 @@ class NotesService extends GetxService {
 
     try {
     for (var note in notes) {
+      if (note.serverState != NoteModelServerState.sent){
       if (note.isStepNote == true) {
         print("the original html text for this step: " +
             originalHTMLText[note.stepNumber].toString());
 
-        // Get the id of the step note, and the original content
+        // THE THE ID OF THE STEPNOTE AND THE ORIGINAL CONTENT (WE ADD THE PLUS 1 BECAUSE THE 0th INDEX IS FOR NORMAL NOTES)
         var id = originalHTMLText[note.stepNumber + 1]['id'].toString();
         String content = originalHTMLText[note.stepNumber + 1]['content']
             .toString();
 
-        // Add the step note to the content
+        // ADD THE CONTENT
         content = content +
             ''' \n <p><strong><span style="color: #e03e2d;"> Elementa step note taken at ${note
                 .timeStamp.substring(0, 17).replaceAll("T", " ")} ${note
@@ -119,6 +120,7 @@ class NotesService extends GetxService {
         var mapping = new Map();
         mapping['id'] = id;
         mapping['content'] = content;
+
         // SEND TO API
         await notesApi.createNote(note, experimentID, mapping, 0).then((value) {
           note.serverState = NoteModelServerState.sent;
@@ -131,28 +133,36 @@ class NotesService extends GetxService {
 
         // IF ITS A NORMAL NOTE, KEEP ADDING UNTIL WE HAVE THE LAST NORMAL NOTE, THEN SEND TO SERVER
       } else {
-        // Add the step note to the content
+        // ADD THE GENERAL NOTE TO THE CONTENT
         generalNotesContent = generalNotesContent +
             ''' \n <p><strong><span style="color: #e03e2d;"> Note taken at ${note
                 .timeStamp.substring(0, 17).replaceAll("T", " ")}  ${note.description} ${note
                 .translation} </span></strong></p>''';
+
         sendingNormalNotesCount++;
+
         // LAST NORMAL NOTE WAS ADDED, SENDING TO API
-        if(sendingNormalNotesCount == normalNotesLen){
+        if(sendingNormalNotesCount == normalNotesLen) {
           print('normal notes count reached + ' + generalNotesContent);
           // Make a new json
           var mapping = new Map();
           mapping['id'] = generalNotesID;
           mapping['content'] = generalNotesContent;
-          await notesApi.createNote(note, experimentID, mapping, 0).then((value) {
-            note.serverState = NoteModelServerState.sent;
-            controller.add(note);
+          await notesApi.createNote(note, experimentID, mapping, 0).then((
+              value) {
+            // SET ALL GENERAL NOTES TO SENT
+            for (note in notes) {
+              if (note.isStepNote == false) {
+                note.serverState = NoteModelServerState.sent;
+                controller.add(note);
+              }
+            }
           }).catchError((onError) {
             note.serverState = NoteModelServerState.failed;
             controller.add(note);
             throw new Exception();
           });
-
+        }
         }
       }}
         return true;

@@ -462,7 +462,7 @@ class ExperimentController extends GetxController {
       switch (await settingsService.getAPI()) {
         case "RSpace":
           bool jobDone = await notesService
-              .sendStepNoteToServerRSpace(experimentModel.experimentID);
+              .sendNotesToServerRSpace(experimentModel.experimentID);
           if (jobDone == true) Get.dialog(ConfirmEln());
           break;
         case "ElabJournal":
