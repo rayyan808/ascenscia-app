@@ -426,11 +426,14 @@ class HomeController extends GetxController {
       await googleService.signOut();
       await Get.delete<GoogleService>();
     }
+    Get.delete<ProtocolApi>();
+    Get.delete<ExperimentController>();
     settingsService.setCredentials("empty", "empty", "empty");
     settingsService.unmakeAdmin();
     settingsService.saveSettings();
     experimentApi.dispose();
     Get.offAndToNamed(Routes.ELN);
+    Get.delete<HomeController>();
   }
   logoutElementa() async {
     await FirebaseAuth.instance.signOut();
