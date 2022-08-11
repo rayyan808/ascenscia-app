@@ -100,7 +100,18 @@ class NotesService extends GetxService {
     try {
     for (var note in notes) {
       if (note.serverState != NoteModelServerState.sent){
-      if (note.isStepNote == true) {
+        if(note.isImage == true){
+          var img = 'img';
+          await notesApi.createNote(note, experimentID, img, 0).then((value) {
+            note.serverState = NoteModelServerState.sent;
+            controller.add(note);
+          }).catchError((onError) {
+            note.serverState = NoteModelServerState.failed;
+            controller.add(note);
+            throw new Exception();
+          });
+        }
+      else if (note.isStepNote == true) {
         print("the original html text for this step: " +
             originalHTMLText[note.stepNumber].toString());
 

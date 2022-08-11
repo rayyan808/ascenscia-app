@@ -27,7 +27,7 @@ class NotesApi extends GetxService {
         }
       case "RSpace":
         if(note.isImage){
-          return await createPhotoNote_RSPace(note);
+          return createPhotoNote_RSPace(note);
         }
         else if(note.isStepNote){
           return  createStepNote_RSPace(experimentID, noteDescriptions);
