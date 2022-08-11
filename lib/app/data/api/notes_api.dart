@@ -1,4 +1,5 @@
 
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:elementa/app/app_api_url.dart';
@@ -14,7 +15,7 @@ class NotesApi extends GetxService {
   NetworkService networkService = Get.find<NetworkService>();
   SettingsService settingsService = Get.find<SettingsService>();
 
-  Future<bool> createNote(NoteModel note, experimentID, noteDescriptions, resultsID) async {
+  Future<bool> createNote(NoteModel note, experimentID, noteDescriptions, sendBool) async {
      var api = settingsService.getAPI();
     switch (api) {
       case "ElabJournal":
@@ -28,8 +29,11 @@ class NotesApi extends GetxService {
         if(note.isImage){
           return await createPhotoNote_RSPace(note);
         }
+        else if(note.isStepNote){
+          return  createStepNote_RSPace(experimentID, noteDescriptions);
+        }
         else{
-          return  createNote_RSPace(note, experimentID, noteDescriptions, resultsID);
+          return  createNote_RSPace(experimentID, noteDescriptions, sendBool);
         }
       case "LabFolder":
         return await createNote_LabFolder(note, experimentID); //noteDescription overloaded with projectID
@@ -115,18 +119,43 @@ class NotesApi extends GetxService {
   }
 
   /* Called when RSpace API is active */
-  Future<bool> createNote_RSPace(NoteModel note, experimentID, noteDescriptions, resultsID) async {
-    // GET DOCUMENT FOR THE RESULTS ID
-    // TODO CREATE NOTE COLLECTION SO ONLY ONE API CALL IS NEEDED
-    // USE RESULTS ID FOR PUT
-    var response2 = await networkService.put(
+  Future<bool> createStepNote_RSPace(experimentID, updateNotes) async {
+    print('we are now in the put command');
+    var notes = json.encode(updateNotes);
+    var decoded = json.decode(notes);
+    print(notes);
+    String id = decoded['id'];
+    String content = decoded['content'];
+    var response = await networkService.put(
         sprintf(RSpaceApi.protocols, [experimentID]),
         body:  {"fields": [
           {
-            "id": resultsID,
-            "content": note.toServerRSpace(noteDescriptions),
+            'id' : id,
+            'content' : content
           }
         ]});
+    print(response);
+    return true;
+  }
+
+  Future<bool> createNote_RSPace(experimentID, updateNotes, sendBool) async {
+    print('we are now in the put command');
+    print('normal notes');
+    var notes = json.encode(updateNotes);
+    var decoded = json.decode(notes);
+    print(notes);
+    String id = decoded['id'];
+    String content = decoded['content'];
+
+    var response = await networkService.put(
+        sprintf(RSpaceApi.protocols, [experimentID]),
+        body:  {"fields": [
+          {
+            'id' : id,
+            'content' : content
+          }
+        ]});
+    print(response);
     return true;
   }
 
@@ -140,21 +169,48 @@ class NotesApi extends GetxService {
     return true;
   }
 
-  Future<int>getRSpaceResultsID(experimentID) async{
-    // TODO DONT DO THIS API CALL FOR EVERY NOTE
-    var response = await networkService.get(sprintf(RSpaceApi.protocols, [experimentID]));
-    // SAVE ID
-    var resultsID = response.data['fields'][3]['id'] as int;
-    return resultsID;
-}
+//   Future<int>getRSpaceResultsID(experimentID) async{
+//     // TODO DONT DO THIS API CALL FOR EVERY NOTE
+//     var response = await networkService.get(sprintf(RSpaceApi.protocols, [experimentID]));
+//     // SAVE ID
+//     var resultsID = response.data['fields'][3]['id'] as int;
+//     return resultsID;
+// }
 
-  Future<String> getNotesRSpace(experimentID) async {
-    NetworkService networkService = Get.find<NetworkService>();
-    String originalNotes;
+  // Future<String> getNotesRSpace(experimentID) async {
+  //   NetworkService networkService = Get.find<NetworkService>();
+  //   String originalNotes;
+  //   var x = await networkService.get(sprintf(RSpaceApi.protocols, [experimentID]));
+  //   originalNotes = x.data['fields'][3]['content'].toString();
+  //   return originalNotes;
+  // }
+
+  Future<List<Map<dynamic,dynamic>>> getOriginalHtmlStepsRSpace(experimentID) async {
+    var htmlStepsWithFieldID = <Map>[];
+    // GET ALL ORIGINAL STEPS IN HTML AND PUT IN LIST
     var x = await networkService.get(sprintf(RSpaceApi.protocols, [experimentID]));
-    originalNotes = x.data['fields'][3]['content'].toString();
-    return originalNotes;
+    var sections = x.data['fields'];
+    var protocolSections = sections.where((element) => element['name'].toString().contains('Protocol Step'));
+
+    // GET GENERAL NOTE SECTION AND ADD AT INDEX 0
+    var noteSection = sections.where((element) => element['name'].toString() == "Elementa Notes").toList();
+    var generalMapping = new Map();
+    generalMapping['id'] = noteSection[0]['id'];
+    generalMapping['content'] = noteSection[0]['content'];
+    htmlStepsWithFieldID.add(generalMapping);
+
+    // LOOP OVER PROTOCOL STEPS AND ADD TO HTMLSTEPS
+    var listedProcs = protocolSections.toList();
+    for(int i=0; i< protocolSections.length; i++) {
+      var element = listedProcs[i];
+      var mapping = new Map();
+      mapping['id'] = element['id'];
+      mapping['content'] = element['content'];
+      htmlStepsWithFieldID.add(mapping);
+    }
+    return htmlStepsWithFieldID;
   }
+
 
   Future<bool> createNote_Google(List<NoteModel> notes, String experimentName, dynamic experimentID) async {
     GoogleService googleService = Get.find<GoogleService>();
