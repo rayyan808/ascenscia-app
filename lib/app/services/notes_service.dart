@@ -85,7 +85,7 @@ class NotesService extends GetxService {
     // Current ids and their contents are retrieved, index of normal notes is 0
     List originalHTMLText = await notesApi.getOriginalHtmlStepsRSpace(
         experimentID);
-    print('original html text + ' + originalHTMLText.toString());
+    // print('original html text + ' + originalHTMLText.toString());
 
     // Get id of the the general notes section, and the original content
     String generalNotesContent = originalHTMLText[0]['content'].toString();
@@ -94,7 +94,7 @@ class NotesService extends GetxService {
     // Sending normal notes count is used to check if it is the last normal note
     int sendingNormalNotesCount = 0;
     int normalNotesLen = checkLengthGeneralNotesRSpace();
-    print('normal notes count = ' + normalNotesLen.toString());
+    // print('normal notes count = ' + normalNotesLen.toString());
 
 
     try {
@@ -112,8 +112,8 @@ class NotesService extends GetxService {
           });
         }
       else if (note.isStepNote == true) {
-        print("the original html text for this step: " +
-            originalHTMLText[note.stepNumber].toString());
+        // print("the original html text for this step: " +
+        //     originalHTMLText[note.stepNumber].toString());
 
         // THE THE ID OF THE STEPNOTE AND THE ORIGINAL CONTENT (WE ADD THE PLUS 1 BECAUSE THE 0th INDEX IS FOR NORMAL NOTES)
         var id = originalHTMLText[note.stepNumber + 1]['id'].toString();
@@ -154,7 +154,7 @@ class NotesService extends GetxService {
 
         // LAST NORMAL NOTE WAS ADDED, SENDING TO API
         if(sendingNormalNotesCount == normalNotesLen) {
-          print('normal notes count reached + ' + generalNotesContent);
+          // print('normal notes count reached + ' + generalNotesContent);
           // Make a new json
           var mapping = new Map();
           mapping['id'] = generalNotesID;
@@ -186,8 +186,8 @@ class NotesService extends GetxService {
   int checkLengthGeneralNotesRSpace(){
     var count = 0;
     for (var note in notes){
-      if (note.isStepNote == false) {
-        print('normal note found');
+      if (note.isStepNote == false && note.isImage == false) {
+        // print('normal note found');
         count++;
       }
     }

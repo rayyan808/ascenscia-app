@@ -169,21 +169,6 @@ class NotesApi extends GetxService {
     return true;
   }
 
-//   Future<int>getRSpaceResultsID(experimentID) async{
-//     // TODO DONT DO THIS API CALL FOR EVERY NOTE
-//     var response = await networkService.get(sprintf(RSpaceApi.protocols, [experimentID]));
-//     // SAVE ID
-//     var resultsID = response.data['fields'][3]['id'] as int;
-//     return resultsID;
-// }
-
-  // Future<String> getNotesRSpace(experimentID) async {
-  //   NetworkService networkService = Get.find<NetworkService>();
-  //   String originalNotes;
-  //   var x = await networkService.get(sprintf(RSpaceApi.protocols, [experimentID]));
-  //   originalNotes = x.data['fields'][3]['content'].toString();
-  //   return originalNotes;
-  // }
 
   Future<List<Map<dynamic,dynamic>>> getOriginalHtmlStepsRSpace(experimentID) async {
     var htmlStepsWithFieldID = <Map>[];
