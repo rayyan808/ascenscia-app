@@ -55,7 +55,7 @@ class ExperimentController extends GetxController {
   int timerTime = 0;
   String timerString = "";
   String experimentName = "";
-  int? protocolIndex;
+  int protocolIndex = 0;
   bool isMultiView = true;
   double confidence = 0;
   bool available = false;
@@ -92,12 +92,9 @@ class ExperimentController extends GetxController {
     notesService.reset();
     // timelineService.reset()
     activityChannel.setMethodCallHandler(activityMethodCallHandler);
-    
     experimentModel = Get.arguments as ExperimentModel;
-    if(Get.parameters['index'] != null){
-      protocolIndex = int.parse(Get.parameters['index']!);
-    print("LOADED INDEX: $protocolIndex");
-    }
+    protocolModel = experimentModel.protocols[protocolIndex];
+    loadProtocol(protocolIndex);
     experimentName = experimentModel.name;
     // Set the wakeword model
     String wakeword = settingsService.getWakeword();
@@ -110,8 +107,6 @@ class ExperimentController extends GetxController {
     activityChannel.invokeMapMethod("setLanguageTTS", settingsService.getTTSLanguage());
     await getSamples();
     loadExperiment();
-    loadProtocol(protocolIndex);
-    
     notesServiceStream = notesService.controller.stream.listen((event) {
       update();
     });
@@ -159,13 +154,11 @@ class ExperimentController extends GetxController {
   void loadProtocol([int? index]) async {
     loadingState = LoadingState.waiting;
     update();
-    if(index != null){
-      //We entered the controller through multi-protocol selection
-      print("Grabbing Protocol at index $index for ${experimentModel.name}");
-      protocolModel = experimentModel.protocols[index];
-    } else {
-      protocolModel = experimentModel.protocols[0];
+    if(Get.parameters['index'] != null){
+      protocolIndex = int.parse(Get.parameters['index']!);
+      print("LOADED INDEX: $protocolIndex");
     }
+    protocolModel = experimentModel.protocols[protocolIndex];
     loadingState = LoadingState.done;
     initVoiceAssistant(protocolModel);
     update(); 
