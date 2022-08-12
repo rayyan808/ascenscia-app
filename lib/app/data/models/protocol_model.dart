@@ -1,6 +1,6 @@
 class ProtocolModel {
   List<String> descriptions = [""];
-  String name = "";
+  String name = "Unnamed Protocol";
   dynamic expJournalID = "";
   ProtocolModel({
     required this.descriptions,
