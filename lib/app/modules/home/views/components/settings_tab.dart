@@ -11,9 +11,6 @@ import 'dart:io' as io;
 import 'package:flutter_settings_screens/flutter_settings_screens.dart';
 
 class SettingsTab extends StatefulWidget {
-  // final AuthModel user;
-  // final SettingsModel currentSettings;
-  // const SettingsTab({required this.user, required this.currentSettings});
 
   @override
   State<StatefulWidget> createState() {
@@ -23,7 +20,6 @@ class SettingsTab extends StatefulWidget {
 
 class _SettingsTabWithState extends State<SettingsTab> {
   SettingsService settingsService = Get.find();
-  NotificationService notificationService = Get.find();
   HomeController controller = Get.find();
 
 
