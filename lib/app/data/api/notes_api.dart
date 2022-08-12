@@ -23,7 +23,7 @@ class NotesApi extends GetxService {
           return await createPhotoNote_ElabJournal(note, experimentID);
         }
         else{
-          return createNote_ElabJournal(note, experimentID);
+          return createNote_ElabJournal(note, experimentID, noteDescriptions);
         }
       case "RSpace":
         if(note.isImage){
@@ -43,14 +43,15 @@ class NotesApi extends GetxService {
     }
   }
   /* Called when ElabJournal API is active */
-  Future<bool> createNote_ElabJournal(NoteModel note, experimentID) async {
+  Future<bool> createNote_ElabJournal(NoteModel note, experimentID, descriptions) async {
+    print('the descriptions are' + descriptions);
     var response = await networkService.post(
         sprintf(AppApiUrl.sections, [experimentID]),
-        body: {"sectionType": "PARAGRAPH", "sectionHeader": "Elementa Note"});
+        body: {"sectionType": "PARAGRAPH", "sectionHeader": "Elementa Notes"});
     var expJournalID = response.data;
     response = await networkService.put(
         sprintf(AppApiUrl.sectionContent, [expJournalID]),
-        body: note.toServer());
+        body: {"contents" : descriptions.toString()});
     return true;
   }
 

@@ -39,20 +39,50 @@ class NotesService extends GetxService {
   }
   Future<void> sendToElementa(filePath, transcript) async {
     elementaService.uploadNoteAudio(filePath, transcript);
-  } 
+  }
   Future<bool> sendToServer(expirmentId) async {
     List noteDescriptions = [];
     int resultsID = 0;
+
+    // Sending notes count is used to check if it is the last note
+    int sendingNotesCount = 0;
+    int notesLen = checkLengthNotesElab();
+    String notesDescriptions = "";
     try {
       for (var note in notes) {
-        await notesApi.createNote(note, expirmentId, noteDescriptions, resultsID).then((value) {
-          note.serverState = NoteModelServerState.sent;
-          controller.add(note);
-        }).catchError((onError) {
-          note.serverState = NoteModelServerState.failed;
-          controller.add(note);
-          throw new Exception();
-        });
+        if (note.serverState != NoteModelServerState.sent) {
+          if (note.isImage == true) {
+            await notesApi.createNote(
+                note, expirmentId, notesDescriptions, resultsID).then((value) {
+              note.serverState = NoteModelServerState.sent;
+              controller.add(note);
+            }).catchError((onError) {
+              note.serverState = NoteModelServerState.failed;
+              controller.add(note);
+              throw new Exception();
+            });
+          }
+          else {
+            // ADD DESCRIPTION TO ONE STRING
+            notesDescriptions = notesDescriptions + note.elabFormatting();
+            print(notesDescriptions);
+            sendingNotesCount++;
+            if (sendingNotesCount == notesLen) {
+              await notesApi.createNote(
+                  note, expirmentId, notesDescriptions, resultsID).then((
+                  value) {
+                for (note in notes) {
+                  note.serverState = NoteModelServerState.sent;
+                  controller.add(note);
+                }
+              }).catchError((onError) {
+                note.serverState = NoteModelServerState.failed;
+                controller.add(note);
+                throw new Exception();
+              });
+            }
+          }
+        }
       }
       return true;
     } on PlatformException catch (ex) {
@@ -183,6 +213,7 @@ class NotesService extends GetxService {
       }
   }
 
+  // ALL NORMAL NOTES
   int checkLengthGeneralNotesRSpace(){
     var count = 0;
     for (var note in notes){
@@ -193,6 +224,19 @@ class NotesService extends GetxService {
     }
     return count;
   }
+
+  // ALL NOTES BUT THE IMG NOTES
+  int checkLengthNotesElab(){
+    var count = 0;
+    for (var note in notes){
+      if (note.isImage == false) {
+        count++;
+      }
+    }
+    return count;
+  }
+
+
 
 
   Future<bool> sendToServerGoogleDrive(ExperimentModel experiment) async {

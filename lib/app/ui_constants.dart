@@ -20,9 +20,9 @@ class UiConstants {
   static final modalBackground = HexColor("#2A2E43");
   static final Map<String, int> elnTiles = {"ElabJournal" : 0, "empty": 0, "RSpace" : 1, "Google" : 2, "LabFolder": 3};
   static final Map<int, String> languageEncodingsTranslation = {2 : "en", 3 : "fr", 4 : "ja", 5 : "de"};
-  static final Map<int, String> languageEncodings = {2 : "en-US", 3: "fr-FR", 4 : "de-DE", 5 : "ja-JP", 6: "es-ES"};
+  static final Map<int, String> languageEncodings = {2 : "en-US", 3: "fr-FR", 5 : "es-ES"};
   static final Map<int, String> wakewordEncodings = {2 : "keyword.table", 3: "heyelly.table"};
-  static final Map<String, String> encodingsToLanguage = {"en-US" : "English", "fr-FR": "French", "de-DE" : "German", "ja-JP" : "Japanese"};
+  // static final Map<String, String> encodingsToLanguage = {"en-US" : "English", "fr-FR": "French", "ja-JP" : "Japanese"};
   static final Map<int, String> bluetoothProfiles = {2: "Normal", 3: "Communication",4 : "Voice Recognition", 5 : "Voice Call", 6 : "Default", 7 : "Unprocessed"};
 
   // UI Mappings for timeline CHECK WITH TIMELINE SERVICE WHICH BELONGS TO WHICH
