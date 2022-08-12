@@ -222,9 +222,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
     values: <int, String>{
       2: 'English',
       3: 'French',
-      4: 'German',
-      5: 'Japanese',
-      6: 'Spanish',
+      4: 'Spanish',
     },
     selected: controller.languageIndex,
     onChange: (value) {
@@ -272,9 +270,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
     values: <int, String>{
       2: 'English',
       3: 'French',
-      4: 'German',
-      5: 'Japanese',
-      6: 'Spanish',
+      4: 'Spanish',
     },
     selected: 2,
     onChange: (value) {
