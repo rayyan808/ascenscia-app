@@ -1,4 +1,5 @@
 import 'package:elementa/app/modules/experiment/controllers/experiment_controller.dart';
+import 'package:elementa/app/services/elementa_service.dart';
 import 'package:elementa/app/ui_constants.dart';
 import 'package:flutter_rating_bar/flutter_rating_bar.dart';
 import 'package:flutter/material.dart';
@@ -7,7 +8,9 @@ import 'package:get/get.dart';
 
 class ConfirmEln extends StatelessWidget {
   ExperimentController experimentController = Get.find<ExperimentController>();
+  ElementaService elementaService = Get.find<ElementaService>();
   String newText = "";
+  String feedbackRating = "";
 
   @override
   Widget build(BuildContext context) {
@@ -59,6 +62,7 @@ class ConfirmEln extends StatelessWidget {
                       color: Colors.amber,
                     ),
                     onRatingUpdate: (rating) {
+                      feedbackRating = rating.toString();
                       print(rating);
                     },
                   ),
@@ -102,6 +106,9 @@ class ConfirmEln extends StatelessWidget {
                               primary: UiConstants.primaryColor,
                             ),
                             onPressed: () {
+                              // SEND TO ELEMENTA
+                              String feedback = newText + feedbackRating;
+                              elementaService.uploadString(feedback, "Feedback");
                               Get.back();
                               experimentController.willExitExperiment();
                             },
