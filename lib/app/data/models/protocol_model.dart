@@ -1,19 +1,14 @@
 class ProtocolModel {
-  String description = "";
-
+  List<String> descriptions = [""];
+  String name = "Unnamed Protocol";
+  dynamic expJournalID = "";
   ProtocolModel({
-    required this.description,
+    required this.descriptions,
   });
 
-  ProtocolModel.fromJson(Map<String, dynamic> json) {
-    description = json['description'];
-  }
-  ProtocolModel.fromRawtext(String text){
-    description = text;
-  }
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();
-    data['description'] = this.description;
+    data['description'] = this.descriptions;
     return data;
   }
 }

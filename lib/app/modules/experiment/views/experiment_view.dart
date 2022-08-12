@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:animated_bottom_navigation_bar/animated_bottom_navigation_bar.dart';
 import 'package:elementa/app/app_enum.dart';
+import 'package:elementa/app/data/models/protocol_model.dart';
 import 'package:elementa/app/modules/experiment/views/components/experiment_tab.dart';
 import 'package:elementa/app/modules/experiment/views/components/mic_button.dart';
 import 'package:elementa/app/modules/experiment/views/components/notes_tab.dart';
@@ -112,17 +113,13 @@ class _ExperimentViewWithState extends State<ExperimentView> {
           child: SafeArea(
             child: Column(
               children: [
-                SizedBox(
+                experimentController.timerTime != 0 ? SizedBox(
                   height: 5,
-                ),
-                Container(
+                ): Container(),
+                experimentController.timerTime != 0 ? Container(
                   alignment: Alignment.center,
                   padding: EdgeInsets.fromLTRB(10, 5, 10, 5),
                   decoration: BoxDecoration(
-                          boxShadow: [
-                              BoxShadow(
-                              color: Colors.grey, spreadRadius: 1)
-                          ],
                       color: experimentController.timerTime == 0 ? UiConstants.primaryColorFaded :UiConstants.primaryColor, borderRadius: BorderRadius.circular(10)
                       ),
                   width: 110,
@@ -141,7 +138,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                           color: Colors.white, fontSize: 20, fontWeight: FontWeight.w600)),
                       ],
                     ),
-                ),
+                ) : Container(),
 
                 // Divider(),
                 // DefaultTabController(
@@ -241,7 +238,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
               Share.share(timelineService.timelineText());
             }
             else{
-              Share.share("test", sharePositionOrigin: Rect.fromLTWH(0, 0, 2, 2 / 2));
+              Share.share(timelineService.timelineText(), sharePositionOrigin: Rect.fromLTWH(0, 0, 2, 2 / 2));
             }
           }, //params
         )
@@ -362,10 +359,11 @@ class _ExperimentViewWithState extends State<ExperimentView> {
   _getChild() {
     if (experimentController.selectedIndex == 0)
       return ExperimentTab(
+          experimentName : experimentController.experimentName,
           overrideWakeword : experimentController.onMicTap,
-          protocols: Platform.isAndroid ? experimentController.androidState.protocols : experimentController.protocols,
+          protocol: Platform.isAndroid ? experimentController.androidState.protocol : experimentController.protocolModel,
           loadingstate: experimentController.loadingState,
-          getProtocols: experimentController.getProtocols, //@TODO: confirm application still works after moving to state model
+          getProtocols: experimentController.loadProtocol, //@TODO: confirm application still works after moving to state model
           selectedProtocol: experimentController.selectedStep);
     else if (experimentController.selectedIndex == 1){
       return SamplesTab(

@@ -17,7 +17,7 @@ class SettingsService extends GetxService {
           userID: 0, username: "", email: "", firstName: "", lastName: ""));
 
   late SettingsModel currentSettings = new SettingsModel(
-      surveyVirgin: true, isDataPrivate: false, elementaUsername: "username", elementaPassword: "password", accessToken: "empty", rootURL: "empty", currentAPI: "empty", language: "en-US", translationLanguage: "fr", wakeword: 'keyword.table', agreementSigned: false, showLockscreenOverlay: false);
+      surveyVirgin: true, isDataPrivate: false, elementaUsername: "username", elementaPassword: "password", accessToken: "empty", rootURL: "empty", currentAPI: "empty", language: "en-US", translationLanguage: "fr", ttsLanguage: "en-US",wakeword: 'keyword.table', agreementSigned: false, showLockscreenOverlay: false);
 
   SettingsModel loadSettings() {
     this.currentSettings.accessToken =
@@ -90,7 +90,14 @@ class SettingsService extends GetxService {
     notificationService.notifyClient("Language saved to $lan");
     box.write('language', lan);
   }
-
+  void setTTSLanguage(String lan){
+    this.currentSettings.ttsLanguage = lan;
+    notificationService.notifyClient("TTS Language saved to $lan");
+    box.write('ttsLanguage', lan);
+  }
+  String getTTSLanguage(){
+    return this.currentSettings.ttsLanguage;
+  }
   String getLanguage() {
     return this.currentSettings.language;
   }

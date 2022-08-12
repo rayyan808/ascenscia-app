@@ -9,10 +9,10 @@ class StateModel {
     bool didModifyExperiment = false;
     /* The user makes notes that will be sent to the back-end once UI reconnects*/
     List<NoteModel> pendingNotes = [];
-    List<ProtocolModel> protocols = [];
+    late ProtocolModel protocol;
     List<SampleModel> samples = [];
     /* State strictly requires index location and modification state.  */
-    StateModel({required this.selectedStep, required this.didModifyExperiment, required this.protocols, required this.samples});
+    StateModel({required this.selectedStep, required this.didModifyExperiment, required this.protocol, required this.samples});
     /*
     {"didModifyExperiment":true,"experimentStarted":false,
     "pendingNotes":[
@@ -23,6 +23,7 @@ class StateModel {
 */
     /* Constructs a State Model from a RAW MAPPING provided by NATIVE IFF note added */
     StateModel.fromJSON(Map<String, dynamic> settings){
+        protocol = new ProtocolModel(descriptions: settings['protocols']);
         selectedStep = settings['selectedIStep'];
         didModifyExperiment = settings['didModifyExperiment'];
         pendingNotes = [];
@@ -41,7 +42,7 @@ class StateModel {
       data['selectedStep'] = this.selectedStep;
       data['didModifyExperiment'] = this.didModifyExperiment;
       data['pendingNotes'] = this.pendingNotes.map((v) => v.toNativeJson()).toList();
-      data['protocols'] = this.protocols.map((v) => v.toJson()).toList();
+      data['protocols'] = this.protocol.descriptions;
       data['samples'] = this.samples.map((v) => v.toJson()).toList();
       return data;
   }

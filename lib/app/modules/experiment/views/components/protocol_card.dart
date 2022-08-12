@@ -6,10 +6,10 @@ import 'package:get/get.dart';
 
 class ProtocolCard extends StatelessWidget {
   final int index;
-  final ProtocolModel protocol;
+  final String protocolStep;
   final bool isActive;
   ProtocolCard(
-      {required this.index, required this.protocol, required this.isActive});
+      {required this.index, required this.protocolStep, required this.isActive});
   @override
   Widget build(BuildContext context) {
     ExperimentController controller = Get.find<ExperimentController>();
@@ -32,7 +32,7 @@ class ProtocolCard extends StatelessWidget {
                 width: 26,
                 decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(13),
-                    color: UiConstants.primaryColor),
+                    color: isActive? UiConstants.primaryColor : UiConstants.secondaryColor),
                 child: Center(
                     child: Text(
                       "${index + 1}",
@@ -47,7 +47,7 @@ class ProtocolCard extends StatelessWidget {
               ),
               Expanded(
                 child: Text(
-                  protocol.description,
+                  protocolStep,
                   style: Theme.of(context)
                       .textTheme
                       .headline1!

@@ -49,6 +49,8 @@ class RSpaceApi{
   static final String protocols = AppConfig.rootUrl + "documents/%s";
   static final String status = AppConfig.rootUrl + "status";
   static final String images = AppConfig.rootUrl + "files";
+  // INVENTORY FOR SAMPLES
+  static final String samples = "https://demos.researchspace.com/api/inventory/v1/listOfMaterials/forDocument/%s";
 }
 
 

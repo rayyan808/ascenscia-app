@@ -11,20 +11,23 @@ import 'package:elementa/app/widgets/advanced_transition.dart';
 import 'package:elementa/app/widgets/app_state_handler.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 
 class ExperimentTab extends StatefulWidget {
-  final List<ProtocolModel> protocols;
+  final ProtocolModel protocol;
   final int selectedProtocol;
   final LoadingState loadingstate;
   final Function() getProtocols;
   final Function() overrideWakeword;
+  final String experimentName;
   ExperimentTab(
-      {required this.protocols,
+      {required this.protocol,
       required this.selectedProtocol,
       required this.loadingstate,
       required this.getProtocols,
-      required this.overrideWakeword});
+      required this.overrideWakeword,
+      required this.experimentName});
 
   @override
   State<StatefulWidget> createState() {
@@ -97,6 +100,25 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                     padding: EdgeInsets.all(20),
                     child: Column(
                       children: [
+                        Container(
+                            child: Container(
+                                width: double.infinity,
+                                padding: EdgeInsets.all(10),
+                                decoration: BoxDecoration(
+                                    boxShadow: [
+                                      BoxShadow(
+                                          color: Colors.grey.withOpacity(0.6),
+                                          spreadRadius: 1,
+                                          blurRadius: 5)
+                                    ],
+                                    color: UiConstants.secondaryColor,
+                                    borderRadius: BorderRadius.only(
+                                topRight: Radius.circular(10),
+                                      topLeft: Radius.circular(10)
+                                       )),
+                                child: Text('${widget.experimentName}', style: GoogleFonts.karla(
+                                    color: Colors.white, fontSize: 15, fontWeight: FontWeight.w600),)
+                            )),
                         Expanded(
                             child: AppStateHandler(
                               state: widget.loadingstate,
@@ -111,18 +133,21 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                                           blurRadius: 5)
                                     ],
                                     color: Colors.white,
-                                    borderRadius: BorderRadius.circular(10)),
+                                    borderRadius: BorderRadius.only(
+                                        bottomLeft: Radius.circular(10),
+                                        bottomRight: Radius.circular(10)
+                                        )),
                                 child: Stack(
                                   alignment: AlignmentDirectional.bottomEnd,
                                   children: [
                                     Icon(Icons.swipe_left, color: Colors.grey.withOpacity(0.2),),
                                     ScrollablePositionedList.builder(
                                         itemScrollController: experimentController.itemScrollController,
-                                        itemCount: widget.protocols.length,
+                                        itemCount: widget.protocol.descriptions.length,
                                         itemBuilder: (context, index) {
                                           return ProtocolCard(
                                               isActive: index == widget.selectedProtocol,
-                                              protocol: widget.protocols[index],
+                                              protocolStep: widget.protocol.descriptions[index],
                                               index: index);
                                         }
                                     ),
@@ -176,7 +201,7 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                                   borderRadius: BorderRadius.circular(10)),
                               child: widget.selectedProtocol >= 0 ? Center(
                                   child: Text(
-                                    '${widget.protocols[widget.selectedProtocol].description}',
+                                    '${widget.protocol.descriptions[widget.selectedProtocol]}',
                                     style: Theme.of(context)
                                         .textTheme
                                         .headline1!

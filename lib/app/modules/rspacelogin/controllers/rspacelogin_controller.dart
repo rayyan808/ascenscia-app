@@ -22,8 +22,11 @@ class RSpaceLoginController extends GetxController {
   }
 
   Future<void> login([String? url]) async {
-    url = url == null ? "https://community.researchspace.com/api/v1/" : url;
-    settingsService.setCredentials("RSpace", token,url);
+    var sendUrl = url == null ? "https://community.researchspace.com/api/v1/" : url;
+    print('the url in the login function is' + sendUrl);
+    print('the token in the login function is ' + token);
+    settingsService.setCredentials("RSpace", token, sendUrl);
+    settingsService.saveCredentials();
     try { 
       var auth = await experimentAPI.loadAPI("RSpace");
       if(!auth) throw "UNAUTHORIZED";

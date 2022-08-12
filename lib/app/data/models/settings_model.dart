@@ -13,6 +13,7 @@ class SettingsModel {
   String currentAPI = "empty";
   String language = "en-US";
   String researchField = "empty";
+  String ttsLanguage = "en-US";
   SettingsModel(
       {required this.surveyVirgin,
       required this.isDataPrivate,
@@ -23,6 +24,7 @@ class SettingsModel {
       required this.currentAPI,
         required this.wakeword,
         required this.language,
+        required this.ttsLanguage,
         required this.translationLanguage,
         required this.agreementSigned,
         required this.showLockscreenOverlay
@@ -38,6 +40,7 @@ class SettingsModel {
     this.elementaPassword = json['elementaPassword'];
     this.language = json['language'];
     this.translationLanguage = json['translationLanguage'];
+    this.ttsLanguage = json['ttsLanguage'];
     this.agreementSigned = json['agreementSigned'];
     this.showLockscreenOverlay = json['showLockscreenOverlay'];
     return;
@@ -54,6 +57,7 @@ class SettingsModel {
     data['elementaPassword'] = this.elementaPassword;
     data['language'] = this.language;
     data['translationLanguage'] = this.translationLanguage;
+    data['ttsLanguage'] = this.ttsLanguage;
     data['agreementSigned'] = this.agreementSigned;
     data['showLockscreenOverlay'] = this.showLockscreenOverlay;
     return data;

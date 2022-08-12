@@ -6,6 +6,8 @@ import 'package:elementa/app/modules/elementalogin/bindings/elementa_login_bindi
 import 'package:elementa/app/modules/elementalogin/views/elementa_login_view.dart';
 import 'package:elementa/app/modules/labfolderlogin/bindings/labfolderlogin_binding.dart';
 import 'package:elementa/app/modules/labfolderlogin/views/labfolderlogin_view.dart';
+import 'package:elementa/app/modules/protocols/bindings/protocols_binding.dart';
+import 'package:elementa/app/modules/protocols/views/protocols_view.dart';
 import 'package:elementa/app/modules/rspacelogin/bindings/rspacelogin_binding.dart';
 import 'package:elementa/app/modules/rspacelogin/views/rpacelogin_view.dart';
 import 'package:elementa/app/modules/survey/bindings/survey_binding.dart';
@@ -62,6 +64,11 @@ class AppPages {
       name: Routes.SURVEY,
       page: () => surveyApp(),
       binding: SurveyBinding(),
+    ),
+    GetPage(
+      name: Routes.PROTOCOLS,
+      page: () => ProtocolsView(),
+      binding: ProtocolsBinding(),
     ),
     GetPage(
       name: Routes.AUTOLOGIN,

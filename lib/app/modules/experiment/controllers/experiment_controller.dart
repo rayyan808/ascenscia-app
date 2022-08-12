@@ -54,18 +54,20 @@ class ExperimentController extends GetxController {
   bool singleView = false;
   int timerTime = 0;
   String timerString = "";
+  String experimentName = "";
+  int protocolIndex = 0;
   bool isMultiView = true;
   double confidence = 0;
   bool available = false;
   late StreamSubscription<NoteModel> notesServiceStream;
   late String targetAudioFilePath;
   List<NoteModel> get notes => notesService.notes;
-  List<ProtocolModel> protocols = [];
+  late ProtocolModel protocolModel;
   List<SampleModel> samples = [];
   late NoteModel currentNote = new NoteModel(
       audioFile: "initial", description: "initial", confidence: 0);
   late StateModel androidState = new StateModel(
-      selectedStep: -1, didModifyExperiment: false, protocols: [], samples: []);
+      selectedStep: -1, didModifyExperiment: false, protocol: new ProtocolModel(descriptions: []), samples: []);
   late ExperimentModel experimentModel;
   final ItemScrollController itemScrollController = ItemScrollController();
   LoadingState loadingState = LoadingState.waiting;
@@ -90,28 +92,21 @@ class ExperimentController extends GetxController {
     notesService.reset();
     // timelineService.reset()
     activityChannel.setMethodCallHandler(activityMethodCallHandler);
-    if (io.Platform.isAndroid) {
-      platformService.startService();
-      androidState = StateModel(
-          selectedStep: -1,
-          didModifyExperiment: false,
-          protocols: [],
-          samples: []);
-    }
     experimentModel = Get.arguments as ExperimentModel;
+    protocolModel = experimentModel.protocols[protocolIndex];
+    loadProtocol(protocolIndex);
+    experimentName = experimentModel.name;
     // Set the wakeword model
     String wakeword = settingsService.getWakeword();
     var x = await activityChannel.invokeMethod("setWakeword", wakeword);
     if(x == false){
       notifyClient('Error loading wakeword, trigger with button only');
     }
-    // Set the language through the activity channel to both iOS as android
-    String lan = settingsService.getLanguage();
-    print(lan);
-    activityChannel.invokeMethod("setLanguage", lan);
+    // Set the language through the activity channel
+    activityChannel.invokeMethod("setLanguage", settingsService.getLanguage());
+    activityChannel.invokeMapMethod("setLanguageTTS", settingsService.getTTSLanguage());
     await getSamples();
     loadExperiment();
-    getProtocols();
     notesServiceStream = notesService.controller.stream.listen((event) {
       update();
     });
@@ -119,7 +114,7 @@ class ExperimentController extends GetxController {
 
   @override
   void onClose() {
-    notesServiceStream.cancel();
+    notesServiceStream.cancel(); //@TODO: Add check to see if notesServiceStream was initialized, otherwise no need to cancel null object
     super.onClose();
   }
 
@@ -155,32 +150,50 @@ class ExperimentController extends GetxController {
       print("Samples loaded!");
     }
   }
-
-  void getProtocols() async {
+  /* Traverse through the ExperimentModel to obtain the correct Protocol, either the first (and only) element or at the index provided*/
+  void loadProtocol([int? index]) async {
     loadingState = LoadingState.waiting;
     update();
-    print("Grabbing Protocols for ${experimentModel.name}");
-    protocolApi
-        .getAll(experimentModel)
-        .then(
-            (value) => {
-                  if (value.length > 0)
-                    {
-                      loadingState = LoadingState.done,
-                      protocols = value,
-                      // LANGUAGE SETTINGS
-                      initVoiceAssistant(value)
-                    }
-                  else
-                    {loadingState = LoadingState.empty}
-                },
-            onError: (error) => {
-                  loadingState = error is io.SocketException
-                      ? LoadingState.noInternet
-                      : LoadingState.error,
-                  ErrorConfig.errorMessage = error.toString()
-                })
-        .whenComplete(() => update());
+    if(Get.parameters['index'] != null){
+      protocolIndex = int.parse(Get.parameters['index']!);
+      print("LOADED INDEX: $protocolIndex");
+    }
+    protocolModel = experimentModel.protocols[protocolIndex];
+    loadingState = LoadingState.done;
+    initVoiceAssistant(protocolModel);
+    update(); 
+    if (io.Platform.isAndroid) {
+      platformService.startService();
+      androidState = StateModel(
+          selectedStep: -1,
+          didModifyExperiment: false,
+          protocol: protocolModel,
+          samples: []);
+    }
+    /*else {
+      //We entered the controller through singular protocol selection
+      protocolApi
+          .getAll(experimentModel)
+          .then(
+              (value) => {
+                    if (value.descriptions.length > 0) //Protocol API returned a valid model
+                      {
+                        loadingState = LoadingState.done,
+                        protocolModel = value,
+                        // LANGUAGE SETTINGS
+                        initVoiceAssistant(value)
+                      }
+                    else
+                      {loadingState = LoadingState.empty}
+                  },
+              onError: (error) => {
+                    loadingState = error is io.SocketException
+                        ? LoadingState.noInternet
+                        : LoadingState.error,
+                    ErrorConfig.errorMessage = error.toString()
+                  })
+          .whenComplete(() => update());
+    }*/
   }
 
   void saveableQueryExecuted(bool value) {
@@ -371,12 +384,12 @@ class ExperimentController extends GetxController {
 
   /*=============================================================================================================================================*/
   /*  Start up assisant */
-  Future<void> initVoiceAssistant(List<ProtocolModel> procs) async {
+  Future<void> initVoiceAssistant(ProtocolModel procs) async {
     try {
       if (io.Platform.isAndroid) {
         androidState = StateModel(
             didModifyExperiment: false,
-            protocols: procs,
+            protocol: procs,
             selectedStep: selectedStep,
             samples: samples);
         var json = androidState.toJson();
@@ -384,7 +397,7 @@ class ExperimentController extends GetxController {
         activityChannel.invokeMethod("loadState", jsonEncode(json));
       } else {
         print("Loading Protocol Models..");
-        protocols = procs;
+        protocolModel = procs;
         samples = samples;
       }
       activityChannel.invokeMethod("startVoiceAssistant");
@@ -442,7 +455,7 @@ class ExperimentController extends GetxController {
       switch (await settingsService.getAPI()) {
         case "RSpace":
           bool jobDone = await notesService
-              .sendToServerRSpace(experimentModel.experimentID);
+              .sendNotesToServerRSpace(experimentModel.experimentID);
           if (jobDone == true) Get.dialog(ConfirmEln());
           break;
         case "ElabJournal":
@@ -496,12 +509,12 @@ class ExperimentController extends GetxController {
         await saveExperiment();
         stopVoiceAssisant();
         releaseExperimentResources();
-        Get.back();
+        Get.offAndToNamed(Routes.HOME);
       } else if (result == false) {
         //Exit
         stopVoiceAssisant();
         releaseExperimentResources();
-        Get.back();
+        Get.offAndToNamed(Routes.HOME);
       } else {
         //Cancel
         loadingState = LoadingState.done;
@@ -511,12 +524,13 @@ class ExperimentController extends GetxController {
       //Exit
       stopVoiceAssisant();
       releaseExperimentResources();
-      Get.back();
+      Get.offAndToNamed(Routes.HOME);
     }
   }
 
   void releaseExperimentResources() {
     timelineService.reset();
+    experimentModel.protocols = [];
   }
 
   //@TODO: Add native callback confirmation on resource release
@@ -580,8 +594,14 @@ class ExperimentController extends GetxController {
 
   /* Experiment View toggles the selected experiment
   * Index 0 => Experiment
-  * Index 1 => Notes */
+  * Index 1 => Samples
+  * Index 2 => Notes
+  * Index 3 => Timeline */
   Future<void> changeTab(int index) async {
+    if(selectedIndex == 2 && index != selectedIndex){
+      //Exiting notes
+      AppConstants.exoPlayerChannel.invokeMethod("stopAudio");
+    }
     selectedIndex = index;
     update();
     if (selectedIndex == 0) {
@@ -589,6 +609,8 @@ class ExperimentController extends GetxController {
       activityChannel.invokeMethod("startVoiceAssistant", null);
       //@TODO: Add callback/result.succcess callbacks for confirmation + Throw
     } else if (selectedIndex == 2) {
+      isMultiView = true;
+      update();
       untranscribedNotesBadge = 0;
       print("Stopping Voice Assisant..");
       activityChannel.invokeMethod("stopVoiceAssistant", null);
@@ -601,7 +623,9 @@ class ExperimentController extends GetxController {
         transcriptionState = LoadingState.done;
       }
       //@TODO: Add callback/result.succcess callbacks for confirmation + Throw
-    } else if (selectedIndex == 3) {
+    } else if (selectedIndex == 1 || selectedIndex == 3) {
+      isMultiView = true;
+      update();
       //willExitExperiment();
     }
   }
@@ -613,7 +637,7 @@ class ExperimentController extends GetxController {
     }
     if (index > -1 && index <= samples.length) {
       timelineService.sampleSearched(index, DateTime.now().toString());
-      return "Your sample is in ${samples[index].location}, ${samples[index].locationBox}, ${samples[index].locationDrawer}, position ${samples[index].locationPosition}";
+      return "Your sample with name ${samples[index].name} is in ${samples[index].location}, ${samples[index].locationBox}, ${samples[index].locationDrawer}, position ${samples[index].locationPosition}";
     } else {
       return "Invalid sample number";
     }
@@ -637,7 +661,7 @@ class ExperimentController extends GetxController {
   Future<String> _performJump(int? slotValue) async {
     saveableQueryExecuted(true);
     var old = selectedStep;
-    int len = protocols.length;
+    int len = protocolModel.descriptions.length;
     if (slotValue == null) {
       return "I can't recognize this number.";
     } else {
@@ -657,7 +681,7 @@ class ExperimentController extends GetxController {
         scrollToStep();
       }
       update();
-      return protocols[selectedStep].description.toString();
+      return protocolModel.descriptions[selectedStep];
     }
   }
 
@@ -665,6 +689,7 @@ class ExperimentController extends GetxController {
     selectedStep = step;
     if(isMultiView == true){
       scrollToStep();
+      saveableQueryExecuted(true);
     }
     update();
     if (io.Platform.isAndroid) {
@@ -700,10 +725,10 @@ class ExperimentController extends GetxController {
   Future<String> _performProtocolCommand() async {
     saveableQueryExecuted(true);
     selectedStep = 0;
-    if (protocols.isNotEmpty) {
+    if (protocolModel.descriptions.isNotEmpty) {
       timelineService.protocolStarted(DateTime.now().toString());
       activityChannel.invokeMethod("protocolStarted");
-      return protocols[selectedStep].description.toString();
+      return protocolModel.descriptions[selectedStep];
     } else {
       notifyClient("This experiment doesn't have a protocol.");
       return "This experiment doesn't have a protocol.";
@@ -719,8 +744,8 @@ class ExperimentController extends GetxController {
     selectedStep++;
     userStatsService.addProtocolStepCount();
     update();
-    if (selectedStep >= protocols.length) {
-      selectedStep = protocols.length - 1;
+    if (selectedStep >= protocolModel.descriptions.length) {
+      selectedStep = protocolModel.descriptions.length - 1;
       return "There are no steps after this one.";
     } else {
       io.Platform.isIOS
@@ -732,7 +757,7 @@ class ExperimentController extends GetxController {
         scrollToStep();
       }
       update();
-      return protocols[selectedStep].description.toString();
+      return protocolModel.descriptions[selectedStep];
     }
   }
 
@@ -757,7 +782,7 @@ class ExperimentController extends GetxController {
         scrollToStep();
       }
       update();
-      returnVal = protocols[selectedStep].description.toString();
+      returnVal = protocolModel.descriptions[selectedStep];
     }
     return returnVal;
   }
@@ -767,7 +792,7 @@ class ExperimentController extends GetxController {
     if (selectedStep < 0) {
       return "You did not start the protocol yet.";
     }
-    return protocols[selectedStep].description.toString();
+    return protocolModel.descriptions[selectedStep];
   }
 
   /*======= HELP COMMAND =============*/

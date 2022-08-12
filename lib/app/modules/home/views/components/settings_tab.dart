@@ -11,9 +11,6 @@ import 'dart:io' as io;
 import 'package:flutter_settings_screens/flutter_settings_screens.dart';
 
 class SettingsTab extends StatefulWidget {
-  // final AuthModel user;
-  // final SettingsModel currentSettings;
-  // const SettingsTab({required this.user, required this.currentSettings});
 
   @override
   State<StatefulWidget> createState() {
@@ -23,7 +20,6 @@ class SettingsTab extends StatefulWidget {
 
 class _SettingsTabWithState extends State<SettingsTab> {
   SettingsService settingsService = Get.find();
-  NotificationService notificationService = Get.find();
   HomeController controller = Get.find();
 
 
@@ -61,6 +57,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
                       children: [
                         buildLanguage(),
                         buildTranslation(),
+                        buildTTSLanguage(),
                         buildWakeword(),
                         Platform.isAndroid ? buildBTConnect() : Container(),
                         buildAudioData(),
@@ -220,13 +217,12 @@ class _SettingsTabWithState extends State<SettingsTab> {
 
   Widget buildLanguage() => DropDownSettingsTile<int>(
     title: 'Language',
-    subtitle: 'For note taking',
+    subtitle: 'For speech recognition and commands',
     settingKey: 'key-language',
     values: <int, String>{
       2: 'English',
       3: 'French',
-      4: 'German',
-      5: 'Japanese',
+      4: 'Spanish',
     },
     selected: controller.languageIndex,
     onChange: (value) {
@@ -251,8 +247,8 @@ class _SettingsTabWithState extends State<SettingsTab> {
   );
 
   Widget buildTranslation() => DropDownSettingsTile<int>(
-    title: 'Translate to',
-    subtitle: 'For note taking',
+    title: 'Translation language',
+    subtitle: 'Language to translate your notes',
     settingKey: 'key-translation',
     values: <int, String>{
       2: 'English',
@@ -264,6 +260,22 @@ class _SettingsTabWithState extends State<SettingsTab> {
     onChange: (value) {
       controller.setTranslationLanguage(UiConstants.languageEncodingsTranslation[value]!);
       debugPrint('Translation language : $value');
+    },
+  );
+
+  Widget buildTTSLanguage() => DropDownSettingsTile<int>(
+    title: 'Protocol language',
+    subtitle: 'Text-to-speech language',
+    settingKey: 'key-protocol-narration-language',
+    values: <int, String>{
+      2: 'English',
+      3: 'French',
+      4: 'Spanish',
+    },
+    selected: 2,
+    onChange: (value) {
+      controller.setTTSLanguage(UiConstants.languageEncodings[value]!);
+      debugPrint('Protocol narration language : $value');
     },
   );
 
