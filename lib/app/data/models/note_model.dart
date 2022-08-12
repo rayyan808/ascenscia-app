@@ -104,18 +104,24 @@ class NoteModel {
        "timeStamp" : timeStamp,
     };
   }
-  toServer() {
+  toServer(descriptions) {
+    String noteDescription = descriptions.toString();
+    return {"contents": noteDescription};
+  }
+
+  elabFormatting() {
     String noteDescription = "";
     if (isStepNote) {
-      noteDescription += "Original step ${stepNumber + 1}\n";
+      noteDescription += "Step note taken for step  ${stepNumber + 1}\n";
       noteDescription += "$stepDescription\n\n";
     }
     noteDescription += "Taken at: ${timeStamp.substring(0,16).replaceAll("T", " ")}\n";
     noteDescription += "Note:\n";
     noteDescription += description;
     noteDescription += translation;
+    noteDescription += "\n";
 
-    return {"contents": noteDescription};
+    return noteDescription;
   }
 
   toServerLabFolder() {
