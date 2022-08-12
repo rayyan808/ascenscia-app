@@ -100,8 +100,8 @@ class VoiceService : AccessibilityService(), Player.Listener {
     private var nuetralPhrases: Set<String> = setOf("Your note was added","Your timer has ended")
     private var lastSpoken = ""
     private val logTag = javaClass.simpleName
-    private var positiveBeep: Uri? = null
-    private var negativeBeep: Uri? = null
+    private var positiveBeep: MediaItem? = null
+    private var negativeBeep: MediaItem? = null
     private var isWakewordActive: Boolean = false
     private var wakewordWaiting : Boolean = false
     private var wakewordOverride : Boolean = false
@@ -117,13 +117,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
         startVoiceAssisant()
         return START_NOT_STICKY
     }
-    fun initializeAudioEngine(aud : AudioEngine){
-        this.audioEngine = aud
-        val player = audioEngine!!.getPlayer()
-        player.setOnCompletionListener {
-            onIsBeepFinished()
-        }
-    }
+
     override fun onDestroy() {
         logger.i(logTag, "ACCESSABILITY SERVICE ONDESTROY() CALLED")
         microphoneReady.removeObserver(microphoneObserver)
@@ -243,8 +237,10 @@ class VoiceService : AccessibilityService(), Player.Listener {
         speechConfig?.setSpeechSynthesisVoiceName("en-US-JennyNeural");
         val logFile = File(dir, "logfile_speech.txt")
         speechConfig?.setProperty(PropertyId.Speech_LogFilename, logFile.absolutePath)
-        positiveBeep = copyAssetToCacheAndGetFilePath("positive-beep.wav")
-        negativeBeep = copyAssetToCacheAndGetFilePath("negative-beep.wav")
+        val first = Uri.parse("asset:///positive-beep.wav")
+        val second = Uri.parse("asset:///negative-beep.wav")
+        positiveBeep = MediaItem.fromUri(first)
+        negativeBeep = MediaItem.fromUri(second)
 
 
         wakewordModel = KeywordRecognitionModel.fromFile(copyAssetToCacheAndGetFilePath("keyword.table")!!.path)
@@ -631,15 +627,13 @@ class VoiceService : AccessibilityService(), Player.Listener {
     */
     fun howCanIHelp() {
         this.playBleep = 1 //Enter the onIsBeepFinished lifecycle
-        //Play positive beep
-        audioEngine!!.playAudio(positiveBeep!!)
-      /*  positiveTone.startTone(ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD, 200) // 200 is duration in ms
+        positiveTone.startTone(ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD, 200) // 200 is duration in ms
         runBlocking {
             launch {
                 delay(210) //@TODO: Note ms duration of Tone OR attach mediaPlayer completion callback for .WAV
                 onIsBeepFinished()
             }
-        }*/
+        }
     }
     private var playBleep = 0
     private var currentSpeech = ""
@@ -653,27 +647,25 @@ class VoiceService : AccessibilityService(), Player.Listener {
             positivePhrases.contains(lastSpoken) -> {
                 this.playBleep = 1
                 lastSpoken = ""
-                audioEngine!!.playAudio(positiveBeep!!)
-               /* positiveTone.startTone(ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD, 200) // 200 is duration in ms
+                positiveTone.startTone(ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD, 200) // 200 is duration in ms
                 runBlocking {
                     launch {
                         delay(250)
                         onIsBeepFinished()
                     }
-                }*/
+                }
                 lastSpoken = ""
                 return
             }
             negativePhrases.contains(lastSpoken) -> {
                 this.playBleep = -1
-                audioEngine!!.playAudio(negativeBeep!!)
-                /*negativeTone.startTone(ToneGenerator.TONE_CDMA_NETWORK_BUSY_ONE_SHOT, 200) // 200 is duration in ms
+                negativeTone.startTone(ToneGenerator.TONE_CDMA_NETWORK_BUSY_ONE_SHOT, 200) // 200 is duration in ms
                 runBlocking {
                     launch {
                         delay(250)
                         onIsBeepFinished()
                     }
-                }*/
+                }
                 lastSpoken = ""
                 return
             }
