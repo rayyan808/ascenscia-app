@@ -116,10 +116,11 @@ class ExperimentTab extends StatelessWidget {
                       controller: _scrollController,
                       itemCount: experimentAPI.getCollection().data.length,
                       itemBuilder: (context, index) {
+                        int reverseIndex = experimentAPI.getCollection().data.length - 1 - index;
                         return AdvancedTransition(
-                            child: (experimentAPI.getCollection().data[index].visible) ? ExperimentCard(
+                            child: (experimentAPI.getCollection().data[reverseIndex].visible) ? ExperimentCard(
                                 onTap: onTap,
-                                experiment: experimentAPI.getCollection().data[index]) : SizedBox( height: 0)
+                                experiment: experimentAPI.getCollection().data[reverseIndex]) : SizedBox( height: 0)
                         );
                         }
                         ),
