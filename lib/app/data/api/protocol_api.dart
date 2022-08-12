@@ -104,6 +104,7 @@ class ProtocolApi extends GetxService {
         ProtocolModel y = ProtocolModel(descriptions: steps);
         y.name = element['sectionHeader'];
         y.expJournalID = element['expJournalID'].toString();
+        print('adding protocol');
         experimentModel.addProtocol(y);
       }
     }
@@ -186,16 +187,20 @@ class ProtocolApi extends GetxService {
         ).length > 0;
         if(checkIfNotAttachement == true){
           var string = element.getElementsByClassName("stepTitle")[0].innerHtml;
-          print(string);
-          string +=
-              " " + element.getElementsByClassName("stepContents")[0].innerHtml;
-          string = string.replaceAll(RegExp("\<(.*?)\>"), "");
-          string = string.replaceAll("\n", "");
-          string = string.replaceAll("&nbsp;", " ");
-          string = string.replaceAll("&amp;", "&");
-          string = string.replaceAll("&gt;", ">");
-          string = string.replaceAll("&lt;", "<");
-          protocols.add(string);
+          var stepName = element.getElementsByClassName("stepName")[0].innerHtml;
+          if(stepName.toString().contains('Step')){
+            print('stepname' + stepName.toString());
+            print(string);
+            string +=
+                " " + element.getElementsByClassName("stepContents")[0].innerHtml;
+            string = string.replaceAll(RegExp("\<(.*?)\>"), "");
+            string = string.replaceAll("\n", "");
+            string = string.replaceAll("&nbsp;", " ");
+            string = string.replaceAll("&amp;", "&");
+            string = string.replaceAll("&gt;", ">");
+            string = string.replaceAll("&lt;", "<");
+            protocols.add(string);
+          }
         }
       });
     return protocols;   
