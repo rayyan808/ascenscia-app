@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:elementa/app/data/api/auth_api.dart';
 import 'package:elementa/app/data/models/settings_model.dart';
 import 'package:elementa/app/routes/app_pages.dart';
+import 'package:elementa/app/services/elementa_service.dart';
 import 'package:elementa/app/services/platform_service.dart';
 import 'package:elementa/app/services/settings_service.dart';
 import 'package:flutter/material.dart';
@@ -13,6 +14,7 @@ class ElementaLoginController extends GetxController {
   var authApi = Get.find<AuthApi>();
   PlatformService platformService = Get.find();
   SettingsService settingsService = Get.find();
+  ElementaService elementaService= Get.find();
   String username = "";
   String password = "";
   bool checkBox = false;
@@ -37,6 +39,8 @@ class ElementaLoginController extends GetxController {
           if (user == null) {
             notifyClient('Success', 'You are logged out.', Colors.green);
           } else {
+            elementaService.createEvent("auto-login", {'email': auth.currentUser?.email});
+            print("Sending login event for ${auth.currentUser?.email}");
             //User is signed in..
             if (checkBox) {
               settingsService.setElementaPassword(password); //@TODO: Horrible idea, use hashing or remove
