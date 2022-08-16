@@ -21,9 +21,15 @@ class RSpace implements NotebookInterface {
   late ElementaService elementaService;
   @override
   Future<bool> authenticate() async {
-    var statusResponse = await networkService.get(sprintf(RSpaceApi.status, []));
-    if(statusResponse.statusCode != 200){
-      reportEvent("AUTHORIZATION FAILED", {'api': 'RSpace'});
+    try {
+      var statusResponse =
+          await networkService.get(sprintf(RSpaceApi.status, []));
+
+      if (statusResponse.statusCode != 200) {
+        reportEvent("AUTHORIZATION FAILED", {'api': 'RSpace'});
+        return false;
+      }
+    } catch (_) {
       return false;
     }
     return true;
@@ -31,41 +37,35 @@ class RSpace implements NotebookInterface {
 
   @override
   Future<ExperimentCollection> getExperiments([String? identifier]) async {
-    var response = await networkService.get(sprintf(RSpaceApi.experiments,[]));
-    if(experimentCollection == null){
+    var response = await networkService.get(sprintf(RSpaceApi.experiments, []));
+    if (experimentCollection == null) {
       experimentCollection = ExperimentCollection.fromRSpaceJson(response.data);
     } else {
-      experimentCollection!.addPage(ExperimentCollection.fromRSpaceJson(response.data).data);
+      experimentCollection!
+          .addPage(ExperimentCollection.fromRSpaceJson(response.data).data);
     }
     return experimentCollection!;
   }
-  
+
   @override
   void initialize(NetworkService x, ElementaService y, [args]) {
     networkService = x;
     elementaService = y;
   }
 
-
   @override
   void reportEvent(String eventName, Map<String, dynamic> params) {
-    params.addAll({'api':'RSpace'});
+    params.addAll({'api': 'RSpace'});
     elementaService.createEvent(eventName, params);
   }
-  
-  
-  
+
   @override
   Future<void> setQueryParameters(Map<dynamic, String> params) {
-    throw("UNIMPLEMENTED");
+    throw ("UNIMPLEMENTED");
   }
-  
+
   @override
   void resetPageData() {
     // TODO: implement resetPageData
   }
-  
-  
-
-  
 }

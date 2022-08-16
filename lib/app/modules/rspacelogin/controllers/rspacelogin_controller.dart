@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:elementa/app/app_api_url.dart';
 import 'package:sprintf/sprintf.dart';
+
 class RSpaceLoginController extends GetxController {
   SettingsService settingsService = Get.find();
   NetworkService networkService = Get.find();
@@ -17,19 +18,21 @@ class RSpaceLoginController extends GetxController {
   var token = "";
 
   @override
-  void onInit(){
+  void onInit() {
     super.onInit();
   }
 
   Future<void> login([String? url]) async {
-    var sendUrl = url == null ? "https://community.researchspace.com/api/v1/" : url;
+    var sendUrl =
+        url == null ? "https://community.researchspace.com/api/v1/" : url;
     print('the url in the login function is' + sendUrl);
     print('the token in the login function is ' + token);
     settingsService.setCredentials("RSpace", token, sendUrl);
     settingsService.saveCredentials();
-    try { 
+    AppConfig.rootUrl = sendUrl;
+    try {
       var auth = await experimentAPI.loadAPI("RSpace");
-      if(!auth) throw "UNAUTHORIZED";
+      if (!auth) throw "UNAUTHORIZED";
     } catch (e) {
       print("CAUGHT: $e");
       notificationService.notifyClientError("Check API Credentials");
@@ -41,7 +44,6 @@ class RSpaceLoginController extends GetxController {
       return;
     }
     Get.offAndToNamed(Routes.HOME);
-
   }
 
   void notifyClient(String category, String message, Color c) async {
