@@ -18,15 +18,15 @@ class RSpaceLoginView extends StatefulWidget {
 class _RSpaceLoginViewWithState extends State<RSpaceLoginView> {
   RSpaceLoginController controller = Get.find();
   bool _valueCheck = false;
-  final List<String> items = ['RSpace Community', 'Custom'];
+  final List<String> items = ['RSpace Enterprise', 'RSpace Community' 'Custom'];
   String dropdownValue = "";
-  String? customUrlValue;
+  String customUrlValue = "";
 
   @override
   void initState() {
     super.initState();
     dropdownValue = items[0];
-    customUrlValue = null;
+    customUrlValue = "";
   }
 
 
@@ -106,7 +106,7 @@ class _RSpaceLoginViewWithState extends State<RSpaceLoginView> {
                                         if(newValue != null) {
                                         dropdownValue = newValue;
                                         if(dropdownValue == "RSpace Community"){
-                                          customUrlValue = null;
+                                          customUrlValue = "";
                                         }
                                         }
                                         });
@@ -155,7 +155,10 @@ class _RSpaceLoginViewWithState extends State<RSpaceLoginView> {
                           controller.login(customUrlValue);
                         }
                         else if(dropdownValue == "RSpace Community") {
-                          controller.login();
+                          controller.login('https://community.researchspace.com/api/v1/');
+                        }
+                        else if(dropdownValue == "RSpace Enterprise"){
+                          controller.login('https://demos.researchspace.com/api/v1/');
                         }
                       },
                       child: Text(

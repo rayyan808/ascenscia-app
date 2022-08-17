@@ -3,7 +3,7 @@ import 'dart:convert' as JSON;
 import 'dart:convert';
 import 'dart:io' as io;
 import 'dart:math';
-import 'package:elementa/app/app_config.dart';
+import '/app/app_config.dart';
 import 'package:elementa/app/data/api/samples_api.dart';
 import 'package:elementa/app/data/models/protocol_model.dart';
 import 'package:elementa/app/data/models/sample_model.dart';

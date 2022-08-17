@@ -1,4 +1,4 @@
-import 'package:elementa/app/app_config.dart';
+import '/app/app_config.dart';
 import 'package:elementa/app/data/api/experiment_api.dart';
 import 'package:elementa/app/routes/app_pages.dart';
 import 'package:elementa/app/services/network_service.dart';

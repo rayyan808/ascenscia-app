@@ -1,4 +1,4 @@
-import 'package:elementa/app/app_config.dart';
+import '/app/app_config.dart';
 import 'package:elementa/app/data/models/auth_model.dart';
 import 'package:elementa/app/data/models/settings_model.dart';
 import 'package:elementa/app/data/models/user_model.dart';

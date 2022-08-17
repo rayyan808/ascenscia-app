@@ -1,4 +1,4 @@
-import 'package:elementa/app/app_config.dart';
+import 'app_config.dart';
 
 //@TODO: Abstract constants to allow switching between APIs
 class AppApiUrl {
@@ -54,13 +54,13 @@ class ElemetaApiUrl {
 }
 
 class RSpaceApi {
-  static final String experiments = AppConfig.rootUrl +
+  static String experiments = AppConfig.rootUrl +
       "documents"; //@TODO: All RSpace users should add 'elementa' in their 'tags' of each desired document.
-  static final String protocols = AppConfig.rootUrl + "documents/%s";
-  static final String status = AppConfig.rootUrl + "status";
-  static final String images = AppConfig.rootUrl + "files";
+  static String protocols = AppConfig.rootUrl + "documents/%s";
+  static String status = AppConfig.rootUrl + "status";
+  static String images = AppConfig.rootUrl + "files";
   // INVENTORY FOR SAMPLES
-  static final String samples =
+  static String samples =
       "https://demos.researchspace.com/api/inventory/v1/listOfMaterials/forDocument/%s";
 }
 

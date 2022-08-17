@@ -1,9 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
-
 import 'package:dio/dio.dart';
-import 'package:elementa/app/app_config.dart';
 import 'package:elementa/app/services/elementa_service.dart';
 import 'package:elementa/app/services/settings_service.dart';
 import 'package:get/get.dart' hide Response, MultipartFile, FormData;
@@ -22,6 +20,8 @@ class NetworkService extends GetxService {
         InterceptorsWrapper(onRequest: (RequestOptions options, handler) async {
       if (settingsService.currentSettings.accessToken != "empty") {
         var tok = settingsService.getAPI();
+        var rootURL = settingsService.getRootURL();
+        print('ROOT URL IN WRAPPER IS: ' + rootURL);
         print("CURRENT TOK $tok");
         switch (tok) {
           case "RSpace":

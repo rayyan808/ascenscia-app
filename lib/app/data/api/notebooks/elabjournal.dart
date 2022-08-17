@@ -1,5 +1,5 @@
-import 'package:elementa/app/app_api_url.dart';
-import 'package:elementa/app/app_config.dart';
+import '/app/app_api_url.dart';
+import '/app/app_config.dart';
 import 'package:elementa/app/data/api/notebooks/notebook_interface.dart';
 import 'package:elementa/app/data/models/experiment_collection.dart';
 import 'package:elementa/app/data/models/experiment_model.dart';
