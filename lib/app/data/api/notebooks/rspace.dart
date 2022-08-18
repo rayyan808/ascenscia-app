@@ -22,6 +22,7 @@ class RSpace implements NotebookInterface {
   @override
   Future<bool> authenticate() async {
     try {
+      print("Requesting to ${RSpaceApi.status}");
       var statusResponse =
           await networkService.get(sprintf(RSpaceApi.status, []));
 
