@@ -6,6 +6,7 @@ import 'package:elementa/app/services/elementa_service.dart';
 import 'package:elementa/app/services/settings_service.dart';
 import 'package:get/get.dart' hide Response, MultipartFile, FormData;
 import 'package:http_parser/http_parser.dart';
+import '../app_config.dart';
 
 class NetworkService extends GetxService {
   SettingsService settingsService = Get.find<SettingsService>();

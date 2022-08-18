@@ -3,7 +3,6 @@ import 'dart:io';
 import '/app/app_config.dart';
 import 'package:elementa/app/app_enum.dart';
 import 'package:elementa/app/data/api/notebook_api.dart';
-import 'package:elementa/app/data/api/protocol_api.dart';
 import 'package:elementa/app/data/models/auth_model.dart';
 import 'package:elementa/app/data/models/experiment_collection.dart';
 import 'package:elementa/app/data/models/experiment_model.dart';
@@ -39,7 +38,6 @@ class HomeController extends GetxController {
   PlatformService platformService = Get.find();
   ElementaService elementaService = Get.find();
   NotebookAPI notebookAPI = Get.find<NotebookAPI>();
-  ProtocolApi protocolApi = Get.put(ProtocolApi());
   ExperimentCollection finalExperimentCollection =
       ExperimentCollection.fromExperimentList([]);
   int selectedIndex = 1;
@@ -401,7 +399,8 @@ class HomeController extends GetxController {
   onExperimentTap(ExperimentModel experimentModel) async {
     bool safeContinue = false;
     experimentModel.protocols = [];
-    await protocolApi.getAll(experimentModel);
+    await notebookAPI.notebookInterface!.getProtocols(experimentModel);
+    //await protocolApi.getAll(experimentModel);
     var multiProtocol = experimentModel.protocols.length > 0;
     if (experimentModel.protocols.length == 0) {
       //Empty/Bad Syntax
@@ -447,7 +446,6 @@ class HomeController extends GetxController {
       await Get.delete<GoogleService>();
     }
     await Get.delete<NetworkService>();
-    Get.delete<ProtocolApi>();
     Get.delete<ExperimentController>();
     settingsService.setCredentials("empty", "empty", "empty");
     settingsService.unmakeAdmin();

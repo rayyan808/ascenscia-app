@@ -1,3 +1,6 @@
+import 'package:html/parser.dart';
+
+import '../../models/protocol_model.dart';
 import '/app/app_api_url.dart';
 import '/app/app_config.dart';
 import 'package:elementa/app/data/api/notebooks/notebook_interface.dart';
@@ -169,6 +172,37 @@ class ElabJournal implements NotebookInterface {
   }
 
   @override
+  Future<void> getProtocols(ExperimentModel experimentModel) async {
+    print(
+        "[PROTOCOL API] Getting all protocols for experiment ${experimentModel.experimentID}");
+    //Reset the experiment models protocols
+    experimentModel.protocols = [];
+    var response = await networkService
+        .get(sprintf(AppApiUrl.sections, [experimentModel.experimentID]));
+    var sections = response.data["data"] as List;
+    var protocolSections =
+        sections.where((element) => element['sectionType'] == "PROCEDURE");
+    var listedProcs = protocolSections.toList();
+    for (int i = 0; i < protocolSections.length; i++) {
+      var element = listedProcs[i];
+      var expJournalID = element["expJournalID"];
+      var response = await networkService
+          .get(sprintf(AppApiUrl.sectionContent, [expJournalID]));
+      if (response.data["contents"] != null) {
+        print("PARSING PROTOCOL");
+        List<String> steps = await convert(response.data["contents"]);
+        ProtocolModel y = ProtocolModel(descriptions: steps);
+        y.name = element['sectionHeader'];
+        y.expJournalID = element['expJournalID'].toString();
+        print('adding protocol');
+        experimentModel.addProtocol(y);
+      }
+    }
+    print("RETURNING HERE");
+    return;
+  }
+
+  @override
   Future<List<SampleModel>> getSamples(ExperimentModel model) async {
     var experimentID = model.experimentID;
     var response =
@@ -250,9 +284,40 @@ class ElabJournal implements NotebookInterface {
     experimentCollection!.studies = {};
     experimentCollection!.data = [];
   }
+
+  Future<List<String>> convert(contents) async {
+    print('contents: ' + contents);
+    var document = parse(contents);
+    var steps = document.getElementsByClassName("step");
+    print(steps);
+    List<String> protocols = [];
+    steps.forEach((element) {
+      // IF THE STEP IS AN ATTACHMENT, IT DOES NOT HAVE A STEP TITLE
+      var checkIfNotAttachement =
+          element.getElementsByClassName('stepTitle').length > 0;
+      if (checkIfNotAttachement == true) {
+        var string = element.getElementsByClassName("stepTitle")[0].innerHtml;
+        var stepName = element.getElementsByClassName("stepName")[0].innerHtml;
+        if (stepName.toString().contains('Step')) {
+          print('stepname' + stepName.toString());
+          print(string);
+          string +=
+              " " + element.getElementsByClassName("stepContents")[0].innerHtml;
+          string = string.replaceAll(RegExp("\<(.*?)\>"), "");
+          string = string.replaceAll("\n", "");
+          string = string.replaceAll("&nbsp;", " ");
+          string = string.replaceAll("&amp;", "&");
+          string = string.replaceAll("&gt;", ">");
+          string = string.replaceAll("&lt;", "<");
+          protocols.add(string);
+        }
+      }
+    });
+    return protocols;
+  }
+}
   /* Use experiment studyID to obtain study name 
     Future<dynamic> getGroupName(dynamic studyID) async {
       var studyResponse = await networkService.get(sprintf(AppApiUrl.studies,[studyID]));
       return studyResponse.data['data'][0]['name'];
     }*/
-}

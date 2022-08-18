@@ -1,6 +1,5 @@
-import '/app/app_config.dart';
+import 'package:elementa/app/data/api/notebook_api.dart';
 import 'package:elementa/app/app_enum.dart';
-import 'package:elementa/app/data/api/protocol_api.dart';
 import 'package:elementa/app/data/models/experiment_model.dart';
 import 'package:elementa/app/data/models/protocol_model.dart';
 import 'package:elementa/app/routes/app_pages.dart';
@@ -12,7 +11,7 @@ class ProtocolsController extends GetxController {
   late ExperimentModel experimentModel;
   List<ProtocolModel> nestedProtocols = [];
   ElementaService elementaService = Get.find<ElementaService>();
-  ProtocolApi protocolApi = Get.put(ProtocolApi());
+  NotebookAPI notebookAPI = Get.put(NotebookAPI());
 
   @override
   void onInit() async {
@@ -22,24 +21,27 @@ class ProtocolsController extends GetxController {
     performCheck();
     super.onInit();
   }
+
   void performCheck() async {
-    if(experimentModel.protocols.isNotEmpty){
+    if (experimentModel.protocols.isNotEmpty) {
       loadingState = LoadingState.done;
       nestedProtocols = experimentModel.protocols;
       update();
     } else {
       print("Entered controller with empty protocol model list");
-      await protocolApi.getAll(experimentModel);
+      await notebookAPI.notebookInterface!.getProtocols(experimentModel);
       performCheck();
     }
   }
+
   @override
   void onReady() {
     super.onReady();
   }
 
   onProtocolTap(int index) async {
-    Get.toNamed(Routes.EXPERIMENT, arguments: experimentModel, parameters: {'index' : index.toString()});
+    Get.toNamed(Routes.EXPERIMENT,
+        arguments: experimentModel, parameters: {'index': index.toString()});
     Get.delete<ProtocolsController>();
   }
 

@@ -17,6 +17,7 @@ abstract class NotebookInterface {
       [dynamic args]);
   Future<void> setQueryParameters(Map<dynamic, String> params);
   Future<ExperimentCollection> getExperiments();
+  Future<void> getProtocols(ExperimentModel model);
   Future<List<SampleModel>> getSamples(ExperimentModel experimentID);
   Future<bool> authenticate();
   void reportEvent(String eventName, Map<String, dynamic> params) {

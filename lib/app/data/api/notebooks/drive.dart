@@ -8,6 +8,7 @@ import 'package:elementa/app/data/models/experiment_collection.dart';
 import 'package:excel/excel.dart';
 
 import '../../models/experiment_model.dart';
+import '../../models/protocol_model.dart';
 import '../../models/sample_model.dart';
 
 class Drive implements NotebookInterface {
@@ -41,6 +42,41 @@ class Drive implements NotebookInterface {
     experimentCollection = ExperimentCollection.fromExperimentList(
         await googleService.getExperiments());
     return experimentCollection!;
+  }
+
+  @override
+  Future<void> getProtocols(ExperimentModel model) async {
+    List<String> steps = [];
+    List<int> excelBytes;
+    Future<File> file;
+    try {
+      file = googleService.getProtocols(model);
+    } on SocketException catch (e) {
+      throw e;
+    } catch (e) {
+      throw Exception("Generic error: $e");
+    }
+    try {
+      Excel decoded = Excel.decodeBytes(
+          (await file).readAsBytesSync()); //@TODO: Change to excel
+      Sheet experimentSheet = decoded.sheets.entries.first.value;
+      print(experimentSheet.toString());
+
+      /// Iterating and changing values to desired type
+      for (int i = 1; i < experimentSheet.maxRows; i++) {
+        var currRow = experimentSheet.row(i);
+        if (currRow[0] == null) {
+          throw FormatException("Invalid value at row($i)");
+        }
+        steps.add(currRow[0]?.value);
+      }
+    } on FormatException catch (f) {
+      throw Exception("Your protocol was not in a valid syntax. <{$f}>");
+    } catch (e) {
+      throw Exception("Generic error: $e");
+    }
+    model.addProtocol(new ProtocolModel(descriptions: steps));
+    return;
   }
 
   @override

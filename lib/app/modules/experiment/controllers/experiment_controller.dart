@@ -20,7 +20,6 @@ import 'package:elementa/app/services/user_stats_service.dart';
 import 'package:flutter/services.dart';
 import 'package:elementa/app/app_constants.dart';
 import 'package:elementa/app/app_enum.dart';
-import 'package:elementa/app/data/api/protocol_api.dart';
 import 'package:elementa/app/data/models/experiment_model.dart';
 import 'package:elementa/app/services/notes_service.dart';
 import 'package:elementa/app/ui_constants.dart';
@@ -46,7 +45,6 @@ class ExperimentController extends GetxController {
   HomeController homeController = Get.find<HomeController>();
   ElementaService elementaService = Get.find<ElementaService>();
   NotebookAPI notebookAPI = Get.find<NotebookAPI>();
-  ProtocolApi protocolApi = Get.put(ProtocolApi());
   int selectedIndex = 0;
   int selectedStep = -1;
   int transcribeCount = 1;

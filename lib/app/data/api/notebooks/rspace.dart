@@ -1,3 +1,4 @@
+import '../../models/protocol_model.dart';
 import '/app/app_api_url.dart';
 import 'package:elementa/app/data/api/notebooks/notebook_interface.dart';
 import 'package:elementa/app/services/elementa_service.dart';
@@ -49,6 +50,36 @@ class RSpace implements NotebookInterface {
           .addPage(ExperimentCollection.fromRSpaceJson(response.data).data);
     }
     return experimentCollection!;
+  }
+
+  @override
+  Future<void> getProtocols(ExperimentModel experimentModel) async {
+    dynamic experimentID = experimentModel.experimentID;
+    List<String> steps = [];
+    List<String> htmlSteps = [];
+    var x =
+        await networkService.get(sprintf(RSpaceApi.protocols, [experimentID]));
+    // Find the right fields that contain the 'protocol step' title, and convert them in to protocol steps
+    // print('data from this experiment: ' + x.data.toString());
+    var sections = x.data['fields'];
+    // print('fields are: ' + sections.toString());
+    var protocolSections = sections.where(
+        (element) => element['name'].toString().contains('Protocol Step'));
+    print('protocol sections are: ' + protocolSections.toString());
+    var listedProcs = protocolSections.toList();
+    // Convert the protocol steps, add to list of protocol steps. Additionally, add the raw html steps to another list to use as stepnotes
+    for (int i = 0; i < protocolSections.length; i++) {
+      var element = listedProcs[i];
+      // Add clean step to list
+      var step = element['content']
+          .replaceAll("&amp;", "&")
+          .replaceAll(RegExp(r'<[^>]*>|&[^;]+;'), '');
+      steps.add(step);
+    }
+    //print(steps);
+    print(htmlSteps);
+    experimentModel.addProtocol(new ProtocolModel(descriptions: steps));
+    return;
   }
 
   @override
