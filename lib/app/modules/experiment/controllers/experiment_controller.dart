@@ -4,7 +4,7 @@ import 'dart:convert';
 import 'dart:io' as io;
 import 'dart:math';
 import 'package:elementa/app/app_config.dart';
-import 'package:elementa/app/data/api/samples_api.dart';
+import 'package:elementa/app/data/api/notebook_api.dart';
 import 'package:elementa/app/data/models/protocol_model.dart';
 import 'package:elementa/app/data/models/sample_model.dart';
 import 'package:elementa/app/data/models/state_model.dart';
@@ -45,8 +45,8 @@ class ExperimentController extends GetxController {
   TimelineService timelineService = Get.put(TimelineService());
   HomeController homeController = Get.find<HomeController>();
   ElementaService elementaService = Get.find<ElementaService>();
+  NotebookAPI notebookAPI = Get.find<NotebookAPI>();
   ProtocolApi protocolApi = Get.put(ProtocolApi());
-  SamplesApi samplesApi = Get.put(SamplesApi());
   int selectedIndex = 0;
   int selectedStep = -1;
   int transcribeCount = 1;
@@ -67,7 +67,10 @@ class ExperimentController extends GetxController {
   late NoteModel currentNote = new NoteModel(
       audioFile: "initial", description: "initial", confidence: 0);
   late StateModel androidState = new StateModel(
-      selectedStep: -1, didModifyExperiment: false, protocol: new ProtocolModel(descriptions: []), samples: []);
+      selectedStep: -1,
+      didModifyExperiment: false,
+      protocol: new ProtocolModel(descriptions: []),
+      samples: []);
   late ExperimentModel experimentModel;
   final ItemScrollController itemScrollController = ItemScrollController();
   LoadingState loadingState = LoadingState.waiting;
@@ -99,12 +102,13 @@ class ExperimentController extends GetxController {
     // Set the wakeword model
     String wakeword = settingsService.getWakeword();
     var x = await activityChannel.invokeMethod("setWakeword", wakeword);
-    if(x == false){
+    if (x == false) {
       notifyClient('Error loading wakeword, trigger with button only');
     }
     // Set the language through the activity channel
     activityChannel.invokeMethod("setLanguage", settingsService.getLanguage());
-    activityChannel.invokeMapMethod("setLanguageTTS", settingsService.getTTSLanguage());
+    activityChannel.invokeMapMethod(
+        "setLanguageTTS", settingsService.getTTSLanguage());
     await getSamples();
     loadExperiment();
     notesServiceStream = notesService.controller.stream.listen((event) {
@@ -114,7 +118,8 @@ class ExperimentController extends GetxController {
 
   @override
   void onClose() {
-    notesServiceStream.cancel(); //@TODO: Add check to see if notesServiceStream was initialized, otherwise no need to cancel null object
+    notesServiceStream
+        .cancel(); //@TODO: Add check to see if notesServiceStream was initialized, otherwise no need to cancel null object
     super.onClose();
   }
 
@@ -136,11 +141,16 @@ class ExperimentController extends GetxController {
 
   getSamples() async {
     try {
-      samples = await samplesApi.getAll(experimentModel);
+      samples =
+          await notebookAPI.notebookInterface!.getSamples(experimentModel);
     } on FormatException catch (e) {
       loadingState = LoadingState.error;
       ErrorConfig.errorMessage = e.message;
     } on Exception catch (e) {
+      loadingState = LoadingState.empty;
+      ErrorConfig.errorMessage = e.toString();
+      notifyClient(e.toString());
+    } catch (_) {
       loadingState = LoadingState.empty;
       ErrorConfig.errorMessage = e.toString();
       notifyClient(e.toString());
@@ -150,18 +160,19 @@ class ExperimentController extends GetxController {
       print("Samples loaded!");
     }
   }
+
   /* Traverse through the ExperimentModel to obtain the correct Protocol, either the first (and only) element or at the index provided*/
   void loadProtocol([int? index]) async {
     loadingState = LoadingState.waiting;
     update();
-    if(Get.parameters['index'] != null){
+    if (Get.parameters['index'] != null) {
       protocolIndex = int.parse(Get.parameters['index']!);
       print("LOADED INDEX: $protocolIndex");
     }
     protocolModel = experimentModel.protocols[protocolIndex];
     loadingState = LoadingState.done;
     initVoiceAssistant(protocolModel);
-    update(); 
+    update();
     if (io.Platform.isAndroid) {
       platformService.startService();
       androidState = StateModel(
@@ -219,7 +230,7 @@ class ExperimentController extends GetxController {
     timelineService.updateTimeline(backendTimelineEvents);
     // Also update the state for saving
     androidState.selectedStep = selectedStep;
-    if(selectedStep > 0){
+    if (selectedStep > 0) {
       scrollToStep();
     }
     update();
@@ -583,10 +594,12 @@ class ExperimentController extends GetxController {
     activityChannel.invokeMethod("stopNote", null);
     elementaService.createEvent('stop_note_manually', {});
   }
-  void onStopTTSTap(){
+
+  void onStopTTSTap() {
     activityChannel.invokeMethod("stopTTS", null);
     update();
   }
+
   void onNoteTap(NoteModel note) async {
     await Get.toNamed(Routes.NOTE, arguments: note);
     update();
@@ -598,7 +611,7 @@ class ExperimentController extends GetxController {
   * Index 2 => Notes
   * Index 3 => Timeline */
   Future<void> changeTab(int index) async {
-    if(selectedIndex == 2 && index != selectedIndex){
+    if (selectedIndex == 2 && index != selectedIndex) {
       //Exiting notes
       AppConstants.exoPlayerChannel.invokeMethod("stopAudio");
     }
@@ -677,7 +690,7 @@ class ExperimentController extends GetxController {
               old + 1, selectedStep + 1, DateTime.now().toString())
           : timelineService.stepComplete(
               old, selectedStep, DateTime.now().toString());
-      if(isMultiView == true){
+      if (isMultiView == true) {
         scrollToStep();
       }
       update();
@@ -685,9 +698,9 @@ class ExperimentController extends GetxController {
     }
   }
 
-  void onLongPressProtocolStep(int step) async{
+  void onLongPressProtocolStep(int step) async {
     selectedStep = step;
-    if(isMultiView == true){
+    if (isMultiView == true) {
       scrollToStep();
       saveableQueryExecuted(true);
     }
@@ -696,7 +709,6 @@ class ExperimentController extends GetxController {
       androidState.selectedStep = step;
       await activityChannel.invokeMethod(
           "loadState", jsonEncode(androidState.toJson()));
-
     }
     // TODO: WHEN ITS ANDROID, LET THE STATEMODEL KNOW
     update();
@@ -753,7 +765,7 @@ class ExperimentController extends GetxController {
               selectedStep + 1, DateTime.now().toString())
           : timelineService.stepComplete(
               selectedStep - 1, selectedStep, DateTime.now().toString());
-      if(isMultiView == true){
+      if (isMultiView == true) {
         scrollToStep();
       }
       update();
@@ -778,7 +790,7 @@ class ExperimentController extends GetxController {
               selectedStep + 1, DateTime.now().toString())
           : timelineService.stepComplete(
               selectedStep + 1, selectedStep, DateTime.now().toString());
-      if(isMultiView == true){
+      if (isMultiView == true) {
         scrollToStep();
       }
       update();
@@ -903,7 +915,6 @@ class ExperimentController extends GetxController {
     update();
   }
 
-
   void cancelMultiSelect() {
     for (var note in notes) {
       note.isMultiSelected = false;
@@ -918,13 +929,14 @@ class ExperimentController extends GetxController {
     update();
   }
 
-  void flipView(){
+  void flipView() {
     singleView = !singleView;
     update();
   }
 
-  void scrollToStep(){
-    itemScrollController.scrollTo(index: selectedStep, duration: Duration(milliseconds: 400));
+  void scrollToStep() {
+    itemScrollController.scrollTo(
+        index: selectedStep, duration: Duration(milliseconds: 400));
   }
 
 // TAKES THE JSON AND FINDS AND CONVERTS THE STEP NR TO AN INT //

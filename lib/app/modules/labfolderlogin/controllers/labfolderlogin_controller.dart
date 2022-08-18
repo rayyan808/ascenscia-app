@@ -1,5 +1,5 @@
 import 'package:elementa/app/app_config.dart';
-import 'package:elementa/app/data/api/experiment_api.dart';
+import 'package:elementa/app/data/api/notebook_api.dart';
 import 'package:elementa/app/routes/app_pages.dart';
 import 'package:elementa/app/services/network_service.dart';
 import 'package:elementa/app/services/notification_service.dart';
@@ -8,7 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class LabFolderController extends GetxController {
-  ExperimentAPI experimentAPI = Get.find<ExperimentAPI>();
+  NotebookAPI notebookAPI = Get.find<NotebookAPI>();
   SettingsService settingsService = Get.find();
   NetworkService networkService = Get.find();
   NotificationService notificationService = Get.find();
@@ -24,12 +24,13 @@ class LabFolderController extends GetxController {
     settingsService.setCredentials(
         "LabFolder", "empty", "https://eln.labfolder.com/api/v2/");
     AppConfig.rootUrl = "https://eln.labfolder.com/api/v2/";
-    var res = await experimentAPI.loadAPI("LabFolder", {"user": username, "password": password});
-    if(res){
-        settingsService.setCredentials("LabFolder", experimentAPI.getToken(),
-            "https://eln.labfolder.com/api/v2/");
-        Get.offAndToNamed(Routes.HOME); 
-        Get.delete<LabFolderController>(); 
+    var res = await notebookAPI
+        .loadAPI("LabFolder", {"user": username, "password": password});
+    if (res) {
+      settingsService.setCredentials("LabFolder", notebookAPI.getToken(),
+          "https://eln.labfolder.com/api/v2/");
+      Get.offAndToNamed(Routes.HOME);
+      Get.delete<LabFolderController>();
     } else {
       notificationService.notifyClientError("Login Failed.");
       settingsService.setCredentials("empty", "empty", "empty");

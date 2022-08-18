@@ -1,6 +1,6 @@
 import 'package:elementa/app/app_config.dart';
 import 'package:elementa/app/app_enum.dart';
-import 'package:elementa/app/data/api/experiment_api.dart';
+import 'package:elementa/app/data/api/notebook_api.dart';
 import 'package:elementa/app/data/models/settings_model.dart';
 import 'package:elementa/app/routes/app_pages.dart';
 import 'package:elementa/app/services/google_service.dart';
@@ -14,7 +14,7 @@ class AutoLoginController extends GetxController {
   int index = 0;
   final count = 0.obs;
   final box = GetStorage();
-  ExperimentAPI experimentAPI = Get.find<ExperimentAPI>();
+  NotebookAPI notebookAPI = Get.find<NotebookAPI>();
   SettingsService settingsService = Get.find<SettingsService>();
   LoadingState loadingState = LoadingState.waiting;
   late SettingsModel currentSettings;
@@ -102,14 +102,14 @@ class AutoLoginController extends GetxController {
         settingsService.getToken() != "empty") {
       print("Attempting to verify previous access token..");
       AppConfig.rootUrl = settingsService.getRootURL();
-      var auth = await experimentAPI
+      var auth = await notebookAPI
           .loadAPI("LabFolder", {"token": settingsService.getToken()});
       if (auth) {
         disposeAndTransfer();
       }
     } else {
       //Auto-login failure
-      experimentAPI
+      notebookAPI
           .nullifyToken(); //Safe call within a logically assured re-initilization cycle
       settingsService.setCredentials("empty", "empty", "empty");
       Get.offAndToNamed(Routes.LABFOLDERLOGIN);
@@ -126,7 +126,7 @@ class AutoLoginController extends GetxController {
     if (rootContainsElab && currentSettings.accessToken != "empty") {
       print("Attempting to verify previous credentials..");
       AppConfig.rootUrl = settingsService.getRootURL();
-      var auth = await experimentAPI.loadAPI("ElabJournal");
+      var auth = await notebookAPI.loadAPI("ElabJournal");
       if (auth) {
         disposeAndTransfer();
         return;
@@ -143,7 +143,7 @@ class AutoLoginController extends GetxController {
     if (currentSettings.rootURL.contains("researchspace") &&
         currentSettings.accessToken != "empty") {
       AppConfig.rootUrl = currentSettings.rootURL;
-      var auth = await experimentAPI.loadAPI("RSpace");
+      var auth = await notebookAPI.loadAPI("RSpace");
       if (auth) {
         disposeAndTransfer();
         return;
@@ -159,7 +159,7 @@ class AutoLoginController extends GetxController {
     try {
       settingsService.setCredentials("Google", "empty", "empty");
       settingsService.saveSettings();
-      var auth = await experimentAPI.loadAPI(
+      var auth = await notebookAPI.loadAPI(
           "Google", {"GoogleService": Get.put<GoogleService>(GoogleService())});
       if (auth) {
         disposeAndTransfer();

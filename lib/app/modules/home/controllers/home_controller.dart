@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:elementa/app/app_config.dart';
 import 'package:elementa/app/app_enum.dart';
-import 'package:elementa/app/data/api/experiment_api.dart';
+import 'package:elementa/app/data/api/notebook_api.dart';
 import 'package:elementa/app/data/api/protocol_api.dart';
 import 'package:elementa/app/data/models/auth_model.dart';
 import 'package:elementa/app/data/models/experiment_collection.dart';
@@ -14,6 +14,7 @@ import 'package:elementa/app/routes/app_pages.dart';
 import 'package:elementa/app/services/bluetooth_service.dart';
 import 'package:elementa/app/services/elementa_service.dart';
 import 'package:elementa/app/services/google_service.dart';
+import 'package:elementa/app/services/network_service.dart';
 import 'package:elementa/app/services/notification_service.dart';
 import 'package:elementa/app/services/platform_service.dart';
 import 'package:elementa/app/services/settings_service.dart';
@@ -37,9 +38,10 @@ class HomeController extends GetxController {
   BluetoothService bluetoothService = Get.find();
   PlatformService platformService = Get.find();
   ElementaService elementaService = Get.find();
-  ExperimentAPI experimentApi = Get.find<ExperimentAPI>();
+  NotebookAPI notebookAPI = Get.find<NotebookAPI>();
   ProtocolApi protocolApi = Get.put(ProtocolApi());
-  ExperimentCollection finalExperimentCollection = ExperimentCollection.fromExperimentList([]);
+  ExperimentCollection finalExperimentCollection =
+      ExperimentCollection.fromExperimentList([]);
   int selectedIndex = 1;
   int languageIndex = 2;
   int translationIndex = 3;
@@ -139,24 +141,31 @@ class HomeController extends GetxController {
   @override
   void onReady() async {
     super.onReady();
-    print("Home Controller Ready with Experiment API notebook: ${experimentApi.notebookInterface.toString()}");
-   // await setupExperimentAPI();
+    print(
+        "Home Controller Ready with Experiment API notebook: ${notebookAPI.notebookInterface.toString()}");
+    // await setupNotebookAPI();
     setupEnvironment();
   }
-  Future<void> setupExperimentAPI() async {
+
+  Future<void> setupNotebookAPI() async {
     var api = settingsService.getAPI();
     //LabFolder is already setup at this point
-    if(api == "LabFolder") { setupEnvironment(); } else {
-      var success = await experimentApi.loadAPI(settingsService.getAPI());
-      if(!success) { //authentication failure
+    if (api == "LabFolder") {
+      setupEnvironment();
+    } else {
+      var success = await notebookAPI.loadAPI(settingsService.getAPI());
+      if (!success) {
+        //authentication failure
         settingsService.setCredentials("empty", "empty", "empty");
         Get.offAndToNamed(Routes.ELN);
         Get.delete<HomeController>();
-      } else { //continue setup..
+      } else {
+        //continue setup..
         setupEnvironment();
       }
     }
   }
+
   void setupEnvironment() async {
     elementaService.createEvent("enter_home", {});
     Settings.setValue('key-bt-connect', false);
@@ -170,16 +179,19 @@ class HomeController extends GetxController {
       bluetoothManagerBooted = true;
     }
   }
+
   void getSettings() async {
     language = settingsService.getLanguage();
     languageIndex = UiConstants.languageEncodings.keys.firstWhere(
         (element) => UiConstants.languageEncodings[element] == language);
     translationLanguage = settingsService.getTranslationLanguage();
     translationIndex = UiConstants.languageEncodingsTranslation.keys.firstWhere(
-            (element) => UiConstants.languageEncodingsTranslation[element] == translationLanguage);
+        (element) =>
+            UiConstants.languageEncodingsTranslation[element] ==
+            translationLanguage);
     wakeword = settingsService.getWakeword();
     wakewordIndex = UiConstants.wakewordEncodings.keys.firstWhere(
-            (element) => UiConstants.wakewordEncodings[element] == wakeword);
+        (element) => UiConstants.wakewordEncodings[element] == wakeword);
   }
 
   void setVADSensitivity(int index) {
@@ -258,16 +270,18 @@ class HomeController extends GetxController {
     settingsService.setLanguage(encoding);
     settingsService.saveSettings();
   }
-  void setTTSLanguage(String encoding){
+
+  void setTTSLanguage(String encoding) {
     settingsService.setTTSLanguage(encoding);
     settingsService.saveSettings();
   }
+
   void setWakeword(String encoding) {
     settingsService.setWakeword(encoding);
     settingsService.saveSettings();
   }
 
-  void setTranslationLanguage(String encoding){
+  void setTranslationLanguage(String encoding) {
     settingsService.setTranslationLanguage(encoding);
     settingsService.saveSettings();
     notificationService.notifyClient("Translation language set to ${encoding}");
@@ -318,16 +332,19 @@ class HomeController extends GetxController {
     print("[Flutter] Low Pass $val");
     platformService.setLowPass(val * 0.01);
   }
-  void setQueryParameters(Map<dynamic, String> params){
-    experimentApi.setQueryParameters(params);
+
+  void setQueryParameters(Map<dynamic, String> params) {
+    notebookAPI.setQueryParameters(params);
     update();
   }
+
   void getExperiments() async {
     loadingState = LoadingState.waiting;
     //Check for valid internet connection
     var str = await platformService.isInternetAvailable() ? "YES" : "NO";
     try {
-      Future<ExperimentCollection> experimentCollection = experimentApi.getAll(loadingState);
+      Future<ExperimentCollection> experimentCollection =
+          notebookAPI.getAll(loadingState);
       finalExperimentCollection = await experimentCollection;
       experimentCollection.then((collection) => {
             //finalExperimentCollection = collection,
@@ -353,15 +370,18 @@ class HomeController extends GetxController {
       update();
     }
   }
-  void resetPageData(){
-    experimentApi.resetPageData();
+
+  void resetPageData() {
+    notebookAPI.resetPageData();
     getExperiments();
     update();
   }
-  void incrementCurrentPage(){
+
+  void incrementCurrentPage() {
     print("Incrementing Page...");
-    experimentApi.incrementCurrentPage();
+    notebookAPI.incrementCurrentPage();
   }
+
   void filterExperiments() async {
     // If the user types in 3 characters, start filtering
     //if(filter.length > 2){
@@ -383,7 +403,7 @@ class HomeController extends GetxController {
     experimentModel.protocols = [];
     await protocolApi.getAll(experimentModel);
     var multiProtocol = experimentModel.protocols.length > 0;
-    if(experimentModel.protocols.length == 0){
+    if (experimentModel.protocols.length == 0) {
       //Empty/Bad Syntax
       loadingState = LoadingState.error;
       ErrorConfig.errorMessage = "Invalid Protocol/Bad Syntax/Empty";
@@ -395,11 +415,11 @@ class HomeController extends GetxController {
         safeContinue = await platformService.checkAccessibilityPermission();
         !safeContinue
             ? await Get.dialog(AccesibilityOverlay())
-            : Get.delete<ExperimentController>().whenComplete(
-                () => Get.toNamed(Routes.PROTOCOLS, arguments: experimentModel));
+            : Get.delete<ExperimentController>().whenComplete(() =>
+                Get.toNamed(Routes.PROTOCOLS, arguments: experimentModel));
       } else {
-            Get.delete<ExperimentController>().whenComplete(
-                () => Get.toNamed(Routes.PROTOCOLS, arguments: experimentModel));
+        Get.delete<ExperimentController>().whenComplete(
+            () => Get.toNamed(Routes.PROTOCOLS, arguments: experimentModel));
       }
     }
   }
@@ -426,15 +446,18 @@ class HomeController extends GetxController {
       await googleService.signOut();
       await Get.delete<GoogleService>();
     }
+    await Get.delete<NetworkService>();
     Get.delete<ProtocolApi>();
     Get.delete<ExperimentController>();
     settingsService.setCredentials("empty", "empty", "empty");
     settingsService.unmakeAdmin();
     settingsService.saveSettings();
-    experimentApi.dispose();
+    notebookAPI.dispose();
+    await Get.delete<NotebookAPI>();
     Get.offAndToNamed(Routes.ELN);
     Get.delete<HomeController>();
   }
+
   logoutElementa() async {
     await FirebaseAuth.instance.signOut();
     Get.offAndToNamed(Routes.ELEMENTALOGIN);

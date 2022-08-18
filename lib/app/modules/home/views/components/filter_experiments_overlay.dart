@@ -1,4 +1,4 @@
-import 'package:elementa/app/data/api/experiment_api.dart';
+import 'package:elementa/app/data/api/notebook_api.dart';
 import 'package:elementa/app/data/models/experiment_collection.dart';
 import 'package:elementa/app/modules/home/controllers/home_controller.dart';
 import 'package:elementa/app/modules/home/views/components/dropdown_button.dart';
@@ -10,23 +10,31 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class FilterExperimentsOverlay extends StatefulWidget {
-  final ExperimentAPI experimentAPI;
-  const FilterExperimentsOverlay({required this.experimentAPI});
+  final NotebookAPI notebookAPI;
+  const FilterExperimentsOverlay({required this.notebookAPI});
 
   @override
-  State<FilterExperimentsOverlay> createState() => _FilterExperimentsOverlayState();
+  State<FilterExperimentsOverlay> createState() =>
+      _FilterExperimentsOverlayState();
 }
+
 class _FilterExperimentsOverlayState extends State<FilterExperimentsOverlay> {
   HomeController controller = Get.find<HomeController>();
 
   @override
   Widget build(BuildContext context) {
-    ExperimentCollection experimentCollection = widget.experimentAPI.getCollection();
+    ExperimentCollection experimentCollection =
+        widget.notebookAPI.getCollection();
     HomeController homeController = Get.find<HomeController>();
-    var projectList = ['Any']; projectList.addAll(List.from(experimentCollection.projects.values));
-    var studyList = ['Any']; studyList.addAll(List.from(experimentCollection.studies.values));
-    List<String> groupList = []; groupList.addAll(List.from(experimentCollection.groups.values));
-    if(groupList.length < 1) { throw("NO GROUPS FOUND FOR USER.."); }
+    var projectList = ['Any'];
+    projectList.addAll(List.from(experimentCollection.projects.values));
+    var studyList = ['Any'];
+    studyList.addAll(List.from(experimentCollection.studies.values));
+    List<String> groupList = [];
+    groupList.addAll(List.from(experimentCollection.groups.values));
+    if (groupList.length < 1) {
+      throw ("NO GROUPS FOUND FOR USER..");
+    }
     print(groupList);
 
     return Scaffold(
@@ -62,7 +70,10 @@ class _FilterExperimentsOverlayState extends State<FilterExperimentsOverlay> {
                         .headline1!
                         .copyWith(color: Colors.white, fontSize: 18),
                   ),
-                  DropDownButtonFilter(dropDownitems: groupList, identifier: "group",),
+                  DropDownButtonFilter(
+                    dropDownitems: groupList,
+                    identifier: "group",
+                  ),
                   SizedBox(
                     height: 20,
                   ),
@@ -73,33 +84,34 @@ class _FilterExperimentsOverlayState extends State<FilterExperimentsOverlay> {
                     children: [
                       Expanded(
                           child: ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              primary: UiConstants.secondaryColor,
-                            ),
-                            onPressed: () {
-                              Get.back();
-                            },
-                            child: Text(
-                              "Back".toUpperCase(),
-                              style: Theme.of(context).textTheme.button,
-                            ),
-                          )),
+                        style: ElevatedButton.styleFrom(
+                          primary: UiConstants.secondaryColor,
+                        ),
+                        onPressed: () {
+                          Get.back();
+                        },
+                        child: Text(
+                          "Back".toUpperCase(),
+                          style: Theme.of(context).textTheme.button,
+                        ),
+                      )),
                       SizedBox(
                         width: 5,
                       ),
                       Expanded(
                           child: ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              primary: UiConstants.primaryColor,
-                            ),
-                            onPressed: () {
-                              Get.dialog(FilterExperimentsOverlayProjectsStudies(experimentAPI: widget.experimentAPI));
-                            },
-                            child: Text(
-                              "Next".toUpperCase(),
-                              style: Theme.of(context).textTheme.button,
-                            ),
-                          )),
+                        style: ElevatedButton.styleFrom(
+                          primary: UiConstants.primaryColor,
+                        ),
+                        onPressed: () {
+                          Get.dialog(FilterExperimentsOverlayProjectsStudies(
+                              notebookAPI: widget.notebookAPI));
+                        },
+                        child: Text(
+                          "Next".toUpperCase(),
+                          style: Theme.of(context).textTheme.button,
+                        ),
+                      )),
                     ],
                   )
                 ],

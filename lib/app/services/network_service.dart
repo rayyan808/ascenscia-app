@@ -12,14 +12,44 @@ import 'package:http_parser/http_parser.dart';
 class NetworkService extends GetxService {
   SettingsService settingsService = Get.find<SettingsService>();
   ElementaService elementaService = Get.find();
-  Dio _dio = Dio(BaseOptions(
+  Dio? _dio = Dio(BaseOptions(
+      baseUrl: AppConfig.rootUrl,
       connectTimeout: 60 * 1000, // 60 seconds
       receiveTimeout: 60 * 1000 // 60 seconds
       ));
+  void resetDIO() {
+    _dio?.interceptors.clear();
+    _dio?.close();
+    _dio = null;
+    _dio = new Dio(BaseOptions(
+        baseUrl: AppConfig.rootUrl,
+        connectTimeout: 60 * 1000, // 60 seconds
+        receiveTimeout: 60 * 1000 // 60 seconds
+        ));
+  }
+
+  void destroy() {
+    _dio?.close();
+    _dio = null;
+  }
 
   NetworkService() {
-    _dio.interceptors.add(
+    ini();
+  }
+  @override
+  void onClose() {
+    print("Network Service closed.");
+    _dio?.close(force: true);
+    _dio = null;
+    super.onClose();
+  }
+
+  void ini() {
+    resetDIO();
+    _dio?.interceptors.add(
         InterceptorsWrapper(onRequest: (RequestOptions options, handler) async {
+      //options.path = AppConfig.rootUrl;
+
       if (settingsService.currentSettings.accessToken != "empty") {
         var tok = settingsService.getAPI();
         print("CURRENT TOK $tok");
@@ -53,10 +83,13 @@ class NetworkService extends GetxService {
         print(value);
       });
       print("Requesting ${options.path.toString()}");
+      print("Base url: ${options.baseUrl}");
+      print(options.method);
       //  requestInfo.addAll({'url': options.path.toString()});
       // elementaService.createEvent("network_request", requestInfo);
       handler.next(options);
     }));
+    print(_dio?.interceptors.length);
   }
 
   String getRandString(int len) {
@@ -67,8 +100,8 @@ class NetworkService extends GetxService {
 
   Future<Response> post(url, {body, headers, query}) async {
     try {
-      _dio.options.headers.addAll({"content-Type": "application/json"});
-      return await _dio.post(url,
+      _dio!.options.headers.addAll({"content-Type": "application/json"});
+      return await _dio!.post(url,
           data: body,
           queryParameters: query,
           options: Options(headers: headers));
@@ -89,9 +122,9 @@ class NetworkService extends GetxService {
 
   Future<Response> postImg(url, {body, headers, query}) async {
     try {
-      _dio.options.headers.addAll({"content-Type": "image/jpeg"});
+      _dio?.options.headers.addAll({"content-Type": "image/jpeg"});
 
-      return await _dio.post(url,
+      return await _dio!.post(url,
           data: body,
           queryParameters: query,
           options: Options(headers: {'Content-Type': 'image/jpeg'}));
@@ -119,21 +152,21 @@ class NetworkService extends GetxService {
           filename: img.split('/').last,
           contentType: new MediaType("image", "jpeg"))
     });
-    return await _dio.post(url,
+    return await _dio!.post(url,
         data: formData,
         queryParameters: query,
         options: Options(headers: {'Content-Type': 'image/jpeg'}));
   }
 
   Future<Response> put(url, {body, headers, query}) async {
-    return await _dio.put(url,
+    return await _dio!.put(url,
         data: body, queryParameters: query, options: Options(headers: headers));
   }
 
   Future<Response> get(url, {headers, query}) async {
     try {
-      return await _dio.get(url,
-          queryParameters: query, options: Options(headers: headers));
+      return await _dio!
+          .get(url, queryParameters: query, options: Options(headers: headers));
     } catch (e) {
       if (e is DioError) {
         // The request was made and the server responded with a status code
@@ -149,22 +182,22 @@ class NetworkService extends GetxService {
   }
 
   Future<Response> delete(url, {headers, query}) async {
-    return await _dio.delete(url,
+    return await _dio!.delete(url,
         queryParameters: query, options: Options(headers: headers));
   }
 
   Future<Response> postTranslation(url, {body, headers, query}) async {
     try {
-      _dio.options.headers.clear();
-      _dio.options.queryParameters
+      _dio?.options.headers.clear();
+      _dio?.options.queryParameters
           .addAll({'to': settingsService.getTranslationLanguage()});
-      _dio.options.queryParameters.addAll({'api-version': '3.0'});
-      _dio.options.headers.addAll({"content-Type": "application/json"});
-      _dio.options.headers.addAll(
+      _dio?.options.queryParameters.addAll({'api-version': '3.0'});
+      _dio?.options.headers.addAll({"content-Type": "application/json"});
+      _dio?.options.headers.addAll(
           {"Ocp-Apim-Subscription-Key": "760f128f50534f95b28a624a78a6ed98"});
-      _dio.options.headers
+      _dio?.options.headers
           .addAll({"Ocp-Apim-Subscription-Region": "westeurope"});
-      return await _dio.post(url,
+      return await _dio!.post(url,
           data: body,
           queryParameters: query,
           options: Options(headers: headers));

@@ -7,6 +7,9 @@ import 'package:elementa/app/services/network_service.dart';
 import 'package:elementa/app/data/models/experiment_collection.dart';
 import 'package:sprintf/sprintf.dart';
 
+import '../../models/experiment_model.dart';
+import '../../models/sample_model.dart';
+
 class LabFolder implements NotebookInterface {
   /*================= INTERFACE OVERRIDES ==========*/
   @override
@@ -22,14 +25,16 @@ class LabFolder implements NotebookInterface {
   /*============= ELN Specific Parameters ==========*/
   late String username;
   late String password;
+  late String rootUrl;
   dynamic token;
   @override
   Future<bool> authenticate() async {
-    if(token == null){ //Manual Login
+    if (token == null) {
+      //Manual Login
       var params = {"user": username, "password": password};
       try {
         var response = await networkService.post(LabFolderApi.login,
-          body: jsonEncode(params));
+            body: jsonEncode(params));
         if (response.data['token'] == null) {
           throw "";
         } else {
@@ -40,7 +45,8 @@ class LabFolder implements NotebookInterface {
         reportEvent("authenticaton failure", params);
         return false;
       }
-    } else { //Auto-Login attempt 
+    } else {
+      //Auto-Login attempt
       var status = await networkService.get(sprintf(LabFolderApi.me, []));
       return !(status.statusCode == 401);
     }
@@ -48,49 +54,54 @@ class LabFolder implements NotebookInterface {
 
   @override
   Future<ExperimentCollection> getExperiments([String? identifier]) async {
-    var listOfProjects = await networkService.get(sprintf(LabFolderApi.experiments, []));
-    var listOfEntries = await networkService.get(sprintf(LabFolderApi.protocols, [""]));
+    var listOfProjects =
+        await networkService.get(sprintf(LabFolderApi.experiments, []));
+    var listOfEntries =
+        await networkService.get(sprintf(LabFolderApi.protocols, [""]));
     print(listOfEntries.data);
-    if(listOfProjects.data == null || listOfEntries.data == null){
-      reportEvent("empty experiments", {"projects (raw)" : listOfProjects, "entries (raw)": listOfEntries});
+    if (listOfProjects.data == null || listOfEntries.data == null) {
+      reportEvent("empty experiments",
+          {"projects (raw)": listOfProjects, "entries (raw)": listOfEntries});
       experimentCollection = ExperimentCollection.fromExperimentList([]);
     } else {
-      experimentCollection = ExperimentCollection.fromLabFolderJson(listOfProjects.data, listOfEntries.data);
+      experimentCollection = ExperimentCollection.fromLabFolderJson(
+          listOfProjects.data, listOfEntries.data);
     }
     return experimentCollection!;
   }
 
   @override
-  void initialize(NetworkService x, ElementaService y, [args]) {
+  Future<List<SampleModel>> getSamples(ExperimentModel model) async {
+    return await [];
+  }
+
+  @override
+  void initialize(NetworkService x, ElementaService y, String root, [args]) {
     networkService = x;
     elementaService = y;
-    if(args == null) throw "No Initialization Parameters";
-    if(args['token'] != null){
+    rootUrl = root;
+    if (args == null) throw "No Initialization Parameters";
+    if (args['token'] != null) {
       token = args['token'];
     } else {
-      username = args['user']!; //Throwing null check contingency 
+      username = args['user']!; //Throwing null check contingency
       password = args['password']!;
     }
   }
 
   @override
   void reportEvent(String eventName, Map<String, dynamic> params) {
-    params.addAll({'api':'LabFolder'});
+    params.addAll({'api': 'LabFolder'});
     elementaService.createEvent(eventName, params);
   }
-  
+
   @override
   Future<void> setQueryParameters(Map<dynamic, String> params) {
-    throw("UNIMPLEMENTED");
+    throw ("UNIMPLEMENTED");
   }
-  
+
   @override
   void resetPageData() {
-    throw("UNIMPLEMENTED");
+    throw ("UNIMPLEMENTED");
   }
-  
-  
-  
-  
-  
 }

@@ -5,6 +5,9 @@ import 'package:elementa/app/services/network_service.dart';
 import 'package:elementa/app/data/models/experiment_collection.dart';
 import 'package:sprintf/sprintf.dart';
 
+import '../../models/experiment_model.dart';
+import '../../models/sample_model.dart';
+
 class RSpace implements NotebookInterface {
   /*=================== NOTEBOOK OVERRIDES =================*/
   @override
@@ -19,12 +22,12 @@ class RSpace implements NotebookInterface {
   late NetworkService networkService;
   @override
   late ElementaService elementaService;
-  @override
+  late String rootUrl;
   Future<bool> authenticate() async {
     try {
-      print("Requesting to ${RSpaceApi.status}");
+      print("Requesting to ${rootUrl + 'status'}");
       var statusResponse =
-          await networkService.get(sprintf(RSpaceApi.status, []));
+          await networkService.get(sprintf(rootUrl + 'status', []));
 
       if (statusResponse.statusCode != 200) {
         reportEvent("AUTHORIZATION FAILED", {'api': 'RSpace'});
@@ -38,7 +41,7 @@ class RSpace implements NotebookInterface {
 
   @override
   Future<ExperimentCollection> getExperiments([String? identifier]) async {
-    var response = await networkService.get(sprintf(RSpaceApi.experiments, []));
+    var response = await networkService.get(sprintf(rootUrl + 'documents', []));
     if (experimentCollection == null) {
       experimentCollection = ExperimentCollection.fromRSpaceJson(response.data);
     } else {
@@ -49,9 +52,81 @@ class RSpace implements NotebookInterface {
   }
 
   @override
-  void initialize(NetworkService x, ElementaService y, [args]) {
+  Future<List<SampleModel>> getSamples(ExperimentModel model) async {
+    var experimentID = model.experimentID;
+    print("the experiment id = $experimentID");
+    var position = "";
+    var result =
+        await networkService.get(sprintf(RSpaceApi.samples, [experimentID]));
+    List<SampleModel> samples = [];
+    // CHECK IF THERE IS NO SAMPLE SECTION
+    if (result.data.toString() == '[]') {
+      print('No sample section found!');
+      return [];
+    } else {
+      print('Sample section found, getting samples');
+      // CHECK IF SAMPLE SECTION EXISTS BUT IS EMPTY
+      if (result.data[0]['materials'] != null) {
+        result.data[0]['materials'].forEach((sample) async {
+          // CHECK IF THERE IS NESTED CONTAINERS
+          if (sample['invRec']['parentContainers'][0]['parentContainers']
+                  .toString() !=
+              '[]') {
+            print("This sample has a nested parent container");
+            print(
+                'Container is ${sample['invRec']['parentContainers'][0]['parentContainers']}');
+            var name = sample['invRec']['name'];
+            var location = sample['invRec']['parentContainers'][0]
+                ['parentContainers'][0]['name'];
+            var locationDrawer =
+                sample['invRec']['parentContainers'][0]['name'];
+
+            // CHECK IF THE CTYPE IS A GRID, SO WE CAN GET A POSITION
+            print(sample['invRec']['parentContainers'][0]['cType']);
+            if (sample['invRec']['parentContainers'][0]['cType'] == "GRID") {
+              print('Found a grid in the nested container');
+              print(sample['invRec']['parentLocation']);
+              var columnPosition = sample['invRec']['parentLocation']['coordX'];
+              var rowPosition = sample['invRec']['parentLocation']['coordY'];
+              position = "Column $columnPosition, Row $rowPosition";
+            }
+            SampleModel sampleModel = new SampleModel(
+                name: name,
+                location: location,
+                locationDrawer: locationDrawer,
+                locationBox: position);
+            samples.add(sampleModel);
+          } else {
+            print('this sample has no nested parent container');
+            var name = sample['invRec']['name'];
+            var location = sample['invRec']['parentContainers'][0]['name'];
+            print(sample['invRec']['parentContainers'][0]['cType']);
+
+            // CHECK IF THE CTYPE IS A GRID, SO WE CAN GET A POSITION
+            if (sample['invRec']['parentContainers'][0]['cType'] == "GRID") {
+              print('Found a grid in the single container');
+              print(sample['invRec']['parentLocation']);
+              var columnPosition = sample['invRec']['parentLocation']['coordX'];
+              var rowPosition = sample['invRec']['parentLocation']['coordY'];
+              position = "Column $columnPosition, Row $rowPosition";
+            }
+            SampleModel sampleModel = new SampleModel(
+                name: name, location: location, locationBox: position);
+            samples.add(sampleModel);
+          }
+        });
+        return samples;
+      }
+      print('No samples found in sample section!');
+      return [];
+    }
+  }
+
+  @override
+  void initialize(NetworkService x, ElementaService y, String root, [args]) {
     networkService = x;
     elementaService = y;
+    rootUrl = root;
   }
 
   @override

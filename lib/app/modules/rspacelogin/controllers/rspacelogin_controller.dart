@@ -1,5 +1,5 @@
 import 'package:elementa/app/app_config.dart';
-import 'package:elementa/app/data/api/experiment_api.dart';
+import 'package:elementa/app/data/api/notebook_api.dart';
 import 'package:elementa/app/routes/app_pages.dart';
 import 'package:elementa/app/services/notification_service.dart';
 import 'package:elementa/app/services/settings_service.dart';
@@ -9,7 +9,7 @@ import 'package:get/get.dart';
 class RSpaceLoginController extends GetxController {
   SettingsService settingsService = Get.find();
   NotificationService notificationService = Get.find();
-  ExperimentAPI experimentAPI = Get.find();
+  NotebookAPI notebookAPI = Get.find();
   var token = "";
   @override
   void onInit() {
@@ -24,7 +24,7 @@ class RSpaceLoginController extends GetxController {
     AppConfig.rootUrl = sendUrl;
     print("new root url: ${AppConfig.rootUrl}");
     try {
-      var auth = await experimentAPI.loadAPI("RSpace");
+      var auth = await notebookAPI.loadAPI("RSpace");
       if (!auth) throw "UNAUTHORIZED";
     } catch (e) {
       print("CAUGHT: $e");

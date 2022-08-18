@@ -1,6 +1,6 @@
 import 'package:elementa/app/app_api_url.dart';
 import 'package:elementa/app/app_enum.dart';
-import 'package:elementa/app/data/api/experiment_api.dart';
+import 'package:elementa/app/data/api/notebook_api.dart';
 import 'package:elementa/app/data/models/settings_model.dart';
 import 'package:elementa/app/routes/app_pages.dart';
 import 'package:elementa/app/services/network_service.dart';
@@ -12,7 +12,7 @@ import 'package:get/get.dart';
 class QRLoginController extends GetxController {
   SettingsService settingsService = Get.find();
   NetworkService networkService = Get.find();
-  ExperimentAPI experimentAPI = Get.find<ExperimentAPI>();
+  NotebookAPI notebookAPI = Get.find<NotebookAPI>();
   String username = "dev@elementalabs.com";
   String password = ":7LSHoA4";
   int userID = 0;
@@ -54,7 +54,7 @@ class QRLoginController extends GetxController {
       if (securityCheck(accessToken)) {
         settingsService.setCredentials("ElabJournal", accessToken, rootURL);
         print("CALLING LOAD API..");
-        var authenticated = await experimentAPI.loadAPI("ElabJournal");
+        var authenticated = await notebookAPI.loadAPI("ElabJournal");
         print("GOT AUITHENTICATED: $authenticated");
         if (authenticated) {
           print("User credentials verified, storing session..");

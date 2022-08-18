@@ -1,8 +1,14 @@
+import 'dart:io';
+
 import 'package:elementa/app/data/api/notebooks/notebook_interface.dart';
 import 'package:elementa/app/services/elementa_service.dart';
 import 'package:elementa/app/services/google_service.dart';
 import 'package:elementa/app/services/network_service.dart';
 import 'package:elementa/app/data/models/experiment_collection.dart';
+import 'package:excel/excel.dart';
+
+import '../../models/experiment_model.dart';
+import '../../models/sample_model.dart';
 
 class Drive implements NotebookInterface {
   /*=================== NOTEBOOK OVERRIDES =================*/
@@ -19,11 +25,11 @@ class Drive implements NotebookInterface {
   @override
   late ElementaService elementaService;
   late GoogleService googleService;
-
+  late String rootUrl;
   @override
   Future<bool> authenticate() async {
     try {
-    return googleService.signInWithGoogle();
+      return googleService.signInWithGoogle();
     } catch (e) {
       reportEvent("authentication failure (google)", {});
       return false;
@@ -32,34 +38,79 @@ class Drive implements NotebookInterface {
 
   @override
   Future<ExperimentCollection> getExperiments([String? identifier]) async {
-    experimentCollection = ExperimentCollection.fromExperimentList(await googleService.getExperiments());
+    experimentCollection = ExperimentCollection.fromExperimentList(
+        await googleService.getExperiments());
     return experimentCollection!;
   }
-  
+
   @override
-  void initialize(NetworkService x, ElementaService y, [dynamic args]) {
+  Future<List<SampleModel>> getSamples(ExperimentModel model) async {
+    List<SampleModel> materials = [];
+    List<int> excelBytes;
+    Future<File> file;
+    try {
+      file = googleService.getProtocols(model);
+    } on SocketException catch (e) {
+      throw e;
+    } catch (e) {
+      throw Exception("Generic error: $e");
+    }
+    try {
+      Excel decoded = Excel.decodeBytes(
+          (await file).readAsBytesSync()); //@TODO: Change to excel
+      print("DECODED EXCEL FILE [${decoded.sheets.entries.first}]");
+      Sheet experimentSheet = decoded.sheets.entries.first.value;
+      print("Valid user columns: ${experimentSheet.maxCols}");
+      print("Valid user rows: ${experimentSheet.maxRows}");
+      print(experimentSheet.toString());
+
+      /// Iterating and changing values to desired type
+      for (int i = 1; i < experimentSheet.maxRows; i++) {
+        var currRow = experimentSheet.row(i);
+        if (currRow.isEmpty)
+          throw Exception("Your spreadsheet contains empty row values.");
+        currRow.forEach((element) {
+          if (element == null) {
+            throw FormatException("Invalid syntax");
+          }
+        });
+        print("Current Row: $currRow \n Current Cell: ${currRow[1]?.value}");
+        if (currRow[0] == null) {
+          throw FormatException("Invalid value at row($i)");
+        }
+        if (currRow[1]?.value != "-") {
+          materials.add(new SampleModel(name: currRow[1]?.value));
+        }
+      }
+    } on FormatException catch (f) {
+      throw FormatException("Your protocol was not in a valid syntax.");
+    } catch (e) {
+      throw Exception("$e");
+    }
+    return materials;
+  }
+
+  @override
+  void initialize(NetworkService x, ElementaService y, String root,
+      [dynamic args]) {
     networkService = x;
+    rootUrl = root;
     googleService = args['GoogleService'];
   }
-  
+
   @override
   void reportEvent(String eventName, Map<String, dynamic> params) {
-    params.addAll({'api':'Drive'});
+    params.addAll({'api': 'Drive'});
     elementaService.createEvent(eventName, params);
   }
-  
+
   @override
   Future<void> setQueryParameters(Map<dynamic, String> params) {
-    throw("UNIMPLEMENTED");
+    throw ("UNIMPLEMENTED");
   }
-  
+
   @override
   void resetPageData() {
     // TODO: implement resetPageData
   }
-  
-  
-
-  
-  
 }
