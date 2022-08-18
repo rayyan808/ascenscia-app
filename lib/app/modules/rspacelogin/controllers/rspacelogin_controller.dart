@@ -28,6 +28,7 @@ class RSpaceLoginController extends GetxController {
       if (!auth) throw "UNAUTHORIZED";
     } catch (e) {
       print("CAUGHT: $e");
+      AppConfig.rootUrl = "";
       notificationService.notifyClientError("Check API Credentials");
       settingsService.setCredentials("empty", "empty", "empty");
       settingsService.setAPI("empty");

@@ -1,4 +1,4 @@
-import 'package:elementa/app/app_config.dart';
+import '/app/app_config.dart';
 import 'package:elementa/app/app_enum.dart';
 import 'package:elementa/app/data/api/protocol_api.dart';
 import 'package:elementa/app/data/models/experiment_model.dart';

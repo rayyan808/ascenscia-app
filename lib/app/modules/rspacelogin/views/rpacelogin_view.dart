@@ -19,13 +19,13 @@ class _RSpaceLoginViewWithState extends State<RSpaceLoginView> {
   bool _valueCheck = false;
   final List<String> items = ['RSpace Community', 'RSpace Demos', 'Custom'];
   String dropdownValue = "";
-  String? customUrlValue;
+  String customUrlValue = "";
 
   @override
   void initState() {
     super.initState();
     dropdownValue = items[0];
-    customUrlValue = null;
+    customUrlValue = "";
   }
 
   @override
@@ -109,9 +109,6 @@ class _RSpaceLoginViewWithState extends State<RSpaceLoginView> {
                           setState(() {
                             if (newValue != null) {
                               dropdownValue = newValue;
-                              if (dropdownValue == "RSpace Community") {
-                                customUrlValue = null;
-                              }
                             }
                           });
                         },

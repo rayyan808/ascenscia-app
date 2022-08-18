@@ -1,4 +1,4 @@
-import 'package:elementa/app/app_api_url.dart';
+import '/app/app_api_url.dart';
 import 'package:elementa/app/data/api/notebooks/notebook_interface.dart';
 import 'package:elementa/app/services/elementa_service.dart';
 import 'package:elementa/app/services/network_service.dart';
