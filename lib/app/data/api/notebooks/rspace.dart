@@ -42,6 +42,7 @@ class RSpace implements NotebookInterface {
 
   @override
   Future<ExperimentCollection> getExperiments([String? identifier]) async {
+    print("Requesting to ${rootUrl + 'documents'}");
     var response = await networkService.get(sprintf(rootUrl + 'documents', []));
     if (experimentCollection == null) {
       experimentCollection = ExperimentCollection.fromRSpaceJson(response.data);
@@ -58,7 +59,7 @@ class RSpace implements NotebookInterface {
     List<String> steps = [];
     List<String> htmlSteps = [];
     var x =
-        await networkService.get(sprintf(RSpaceApi.protocols, [experimentID]));
+        await networkService.get(sprintf(rootUrl + 'documents/%s', [experimentID]));
     // Find the right fields that contain the 'protocol step' title, and convert them in to protocol steps
     // print('data from this experiment: ' + x.data.toString());
     var sections = x.data['fields'];
@@ -88,7 +89,7 @@ class RSpace implements NotebookInterface {
     print("the experiment id = $experimentID");
     var position = "";
     var result =
-        await networkService.get(sprintf(RSpaceApi.samples, [experimentID]));
+        await networkService.get(sprintf(rootUrl.substring(0, rootUrl.length-3) + 'inventory/v1/listOfMaterials/forDocument/%s', [experimentID]));
     List<SampleModel> samples = [];
     // CHECK IF THERE IS NO SAMPLE SECTION
     if (result.data.toString() == '[]') {
