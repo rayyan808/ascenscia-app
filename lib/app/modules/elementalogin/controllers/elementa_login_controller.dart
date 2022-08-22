@@ -24,7 +24,6 @@ class ElementaLoginController extends GetxController {
     stateWatcher();
     surveyVirgin = settingsService.getSurveyVirgin();
     username = settingsService.getElementaUsername();
-    password = settingsService.getElementaPassword();
     if (Platform.isAndroid)
       platformService
           .checkAllPermissions(); //@TODO: Add confirmation callback for iOS
@@ -45,8 +44,6 @@ class ElementaLoginController extends GetxController {
         print("Sending login event for ${auth.currentUser?.email}");
         //User is signed in..
         if (checkBox) {
-          settingsService.setElementaPassword(
-              password); //@TODO: Horrible idea, use hashing or remove
           settingsService.setElementaUsername(username);
           settingsService.saveSettings();
         }

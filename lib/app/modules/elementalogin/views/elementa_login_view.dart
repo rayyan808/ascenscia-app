@@ -81,7 +81,7 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                         height: 20,
                       ),
                       TextFormField(
-                        initialValue: settingsService.getElementaPassword(),
+                        initialValue: "",
                         textInputAction: TextInputAction.done,
                         obscureText: true,
                         decoration: InputDecoration(hintText: "Password"),

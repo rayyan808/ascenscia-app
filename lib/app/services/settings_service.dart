@@ -43,17 +43,9 @@ class SettingsService extends GetxService {
   void setElementaUsername(String str){
     this.currentSettings.elementaUsername = str;
   }
-//@TODO: Either hash the password or remove this feature completely!
-  void setElementaPassword(String str){
-    this.currentSettings.elementaPassword = str;
-  }
   String getElementaUsername() {
      var mem = box.read('elementaUsername');
      return mem == null ? "" : this.currentSettings.elementaUsername;
-  }
-  String getElementaPassword() {
-    var mem = box.read('elementaPassword');
-     return mem == null ? "" : this.currentSettings.elementaPassword;
   }
   void makeAdmin() {
     this.currentSettings.admin = true;
