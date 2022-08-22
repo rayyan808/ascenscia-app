@@ -68,6 +68,7 @@ class RSpace implements NotebookInterface {
         (element) => element['name'].toString().contains('Protocol Step'));
     print('protocol sections are: ' + protocolSections.toString());
     var listedProcs = protocolSections.toList();
+    if(listedProcs.length == 0) throw "No protocols found";
     // Convert the protocol steps, add to list of protocol steps. Additionally, add the raw html steps to another list to use as stepnotes
     for (int i = 0; i < protocolSections.length; i++) {
       var element = listedProcs[i];

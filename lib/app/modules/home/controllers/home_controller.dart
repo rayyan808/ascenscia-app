@@ -399,7 +399,14 @@ class HomeController extends GetxController {
   onExperimentTap(ExperimentModel experimentModel) async {
     bool safeContinue = false;
     experimentModel.protocols = [];
-    await notebookAPI.notebookInterface!.getProtocols(experimentModel);
+    try { 
+      await notebookAPI.notebookInterface!.getProtocols(experimentModel);
+    } catch (_){
+      loadingState = LoadingState.error;
+      ErrorConfig.errorMessage = "Invalid Protocol/Bad Syntax/Empty";
+      update();
+      return;
+    }
     //await protocolApi.getAll(experimentModel);
     var multiProtocol = experimentModel.protocols.length > 0;
     if (experimentModel.protocols.length == 0) {
