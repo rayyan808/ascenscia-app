@@ -22,7 +22,6 @@ class RSpaceLoginController extends GetxController {
     settingsService.setCredentials("RSpace", token, sendUrl);
     settingsService.saveCredentials();
     AppConfig.rootUrl = sendUrl;
-    print("new root url: ${AppConfig.rootUrl}");
     try {
       var auth = await notebookAPI.loadAPI("RSpace");
       if (!auth) throw "UNAUTHORIZED";

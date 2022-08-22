@@ -70,6 +70,7 @@ class Drive implements NotebookInterface {
         }
         steps.add(currRow[0]?.value);
       }
+      if(steps.length == 0) return;
     } on FormatException catch (f) {
       throw Exception("Your protocol was not in a valid syntax. <{$f}>");
     } catch (e) {

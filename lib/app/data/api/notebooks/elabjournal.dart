@@ -183,6 +183,7 @@ class ElabJournal implements NotebookInterface {
     var protocolSections =
         sections.where((element) => element['sectionType'] == "PROCEDURE");
     var listedProcs = protocolSections.toList();
+    if(listedProcs.length == 0) return;
     for (int i = 0; i < protocolSections.length; i++) {
       var element = listedProcs[i];
       var expJournalID = element["expJournalID"];

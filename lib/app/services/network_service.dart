@@ -51,8 +51,6 @@ class NetworkService extends GetxService {
 
       if (settingsService.currentSettings.accessToken != "empty") {
         var tok = settingsService.getAPI();
-        var rootURL = settingsService.getRootURL();
-        print('ROOT URL IN WRAPPER IS: ' + rootURL);
         print("CURRENT TOK $tok");
         switch (tok) {
           case "RSpace":

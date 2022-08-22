@@ -401,9 +401,9 @@ class HomeController extends GetxController {
     experimentModel.protocols = [];
     try { 
       await notebookAPI.notebookInterface!.getProtocols(experimentModel);
-    } catch (_){
+    } catch (e){
       loadingState = LoadingState.error;
-      ErrorConfig.errorMessage = "Invalid Protocol/Bad Syntax/Empty";
+      ErrorConfig.errorMessage = e.toString();
       update();
       return;
     }
@@ -411,8 +411,8 @@ class HomeController extends GetxController {
     var multiProtocol = experimentModel.protocols.length > 0;
     if (experimentModel.protocols.length == 0) {
       //Empty/Bad Syntax
-      loadingState = LoadingState.error;
-      ErrorConfig.errorMessage = "Invalid Protocol/Bad Syntax/Empty";
+      loadingState = LoadingState.error; //@TODO: LIRRY convert this away from error into no protocols logo like in samples page
+      ErrorConfig.errorMessage = "No Protocols found";
       update();
       return;
     } else {
