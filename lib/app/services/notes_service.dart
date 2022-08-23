@@ -50,7 +50,10 @@ class NotesService extends GetxService {
     String notesDescriptions = "";
     try {
       for (var note in notes) {
-        if (note.serverState != NoteModelServerState.sent) {
+        if (note.serverState == NoteModelServerState.sent) {
+          print('note that was sent found!');
+        }
+        else {
           if (note.isImage == true) {
             await notesApi.createNote(
                 note, expirmentId, notesDescriptions, resultsID).then((value) {
