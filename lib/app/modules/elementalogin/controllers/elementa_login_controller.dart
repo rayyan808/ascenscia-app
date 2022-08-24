@@ -40,7 +40,7 @@ class ElementaLoginController extends GetxController {
         notifyClient('Success', 'You are logged out.', Colors.green);
       } else {
         elementaService
-            .createEvent("auto-login", {'email': auth.currentUser?.email});
+            .createEvent("auto_login", {'email': auth.currentUser?.email});
         print("Sending login event for ${auth.currentUser?.email}");
         //User is signed in..
         if (checkBox) {
