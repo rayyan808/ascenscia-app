@@ -193,7 +193,6 @@ class RSpace implements NotebookInterface {
       }
       else{
         if(note.isImage == true){
-          var img = 'img';
           await createImageNote(note).then((value) {
             note.serverState = NoteModelServerState.sent;
             controller.add(note);
@@ -255,7 +254,7 @@ class RSpace implements NotebookInterface {
               value) {
             // SET ALL GENERAL NOTES TO SENT
             for (note in notes) {
-              if (note.isStepNote == false) {
+              if (note.isStepNote == false && note.isImage == false) {
                 note.serverState = NoteModelServerState.sent;
                 controller.add(note);
               }
