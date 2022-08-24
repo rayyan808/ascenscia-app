@@ -129,10 +129,10 @@ class _NoteCardWithState extends State<NoteCard> {
 
   Widget _getBody(BuildContext context) {
     ExperimentController controller = Get.find<ExperimentController>();
-    if (widget.note.isImage){
-      print('found an image!');
-      return Image.file(File(widget.note.audioFile));
-    }
+    // if (widget.note.isImage){
+    //   print('found an image!');
+    //   return Image.file(File(widget.note.audioFile));
+    // }
     if (widget.note.transcriptState == NoteModelTranscriptState.waiting) {
       return SizedBox(
           width: double.infinity,
@@ -160,6 +160,7 @@ class _NoteCardWithState extends State<NoteCard> {
           children: [
             Column(
               children :[
+                widget.note.isImage ? Image.file(File(widget.note.audioFile)) :
                 Text(
                     widget.note.description,
                       style:
