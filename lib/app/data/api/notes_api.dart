@@ -45,9 +45,10 @@ class NotesApi extends GetxService {
   /* Called when ElabJournal API is active */
   Future<bool> createNote_ElabJournal(NoteModel note, experimentID, descriptions) async {
     print('the descriptions are' + descriptions);
+    var time = DateTime.now().toString().substring(0, 16).replaceAll('T', ' ');
     var response = await networkService.post(
         sprintf(AppApiUrl.sections, [experimentID]),
-        body: {"sectionType": "PARAGRAPH", "sectionHeader": "Elementa Notes"});
+        body: {"sectionType": "PARAGRAPH", "sectionHeader": "Elementa Notes @ $time"});
     var expJournalID = response.data;
     response = await networkService.put(
         sprintf(AppApiUrl.sectionContent, [expJournalID]),
