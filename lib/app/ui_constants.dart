@@ -50,8 +50,8 @@ class UiConstants {
     7: "Unprocessed"
   };
   static final Map<String, String> rspaceURLs = {
-    "RSpace Community": "http://community.researchspace.com/api/v1/",
-    "RSpace Demos": "http://demos.researchspace.com/api/v1/"
+    "RSpace Community": "https://community.researchspace.com/api/v1/",
+    "RSpace Demos": "https://demos.researchspace.com/api/v1/"
   };
   // UI Mappings for timeline CHECK WITH TIMELINE SERVICE WHICH BELONGS TO WHICH
   static final Map<int, IconData> timeLineIcons = {

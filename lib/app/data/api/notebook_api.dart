@@ -7,6 +7,7 @@ import 'package:elementa/app/data/api/notebooks/rspace.dart';
 import 'package:elementa/app/data/models/experiment_collection.dart';
 import 'package:elementa/app/services/elementa_service.dart';
 import 'package:elementa/app/services/network_service.dart';
+import 'package:elementa/app/services/notes_service.dart';
 import 'package:elementa/app/services/settings_service.dart';
 import 'package:get/get.dart';
 import '../../app_config.dart';
@@ -16,6 +17,7 @@ import './notebooks/elabjournal.dart';
 
 class NotebookAPI extends GetxService {
   SettingsService settingsService = Get.find<SettingsService>();
+  NotesService notesService = Get.put(NotesService());
   late LoadingState loadingState;
   int currentPage = 0;
   late NotebookInterface? notebookInterface;
@@ -46,7 +48,7 @@ class NotebookAPI extends GetxService {
     networkService.destroy();
     networkService.ini();
     notebookInterface?.initialize(
-        networkService, Get.find<ElementaService>(), AppConfig.rootUrl, params);
+        networkService, Get.find<ElementaService>(), Get.find<NotesService>(), AppConfig.rootUrl, params);
     return notebookInterface!.authenticate();
   }
 

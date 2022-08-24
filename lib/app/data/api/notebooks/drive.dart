@@ -1,11 +1,14 @@
 import 'dart:io';
 
 import 'package:elementa/app/data/api/notebooks/notebook_interface.dart';
+import 'package:elementa/app/data/models/note_model.dart';
 import 'package:elementa/app/services/elementa_service.dart';
 import 'package:elementa/app/services/google_service.dart';
 import 'package:elementa/app/services/network_service.dart';
 import 'package:elementa/app/data/models/experiment_collection.dart';
+import 'package:elementa/app/services/notes_service.dart';
 import 'package:excel/excel.dart';
+import 'package:googleapis/keep/v1.dart';
 
 import '../../models/experiment_model.dart';
 import '../../models/protocol_model.dart';
@@ -27,6 +30,9 @@ class Drive implements NotebookInterface {
   late ElementaService elementaService;
   late GoogleService googleService;
   late String rootUrl;
+  @override
+  late NotesService notesService;
+  List<NoteModel> get notes => notesService.notes;
   @override
   Future<bool> authenticate() async {
     try {
@@ -126,12 +132,18 @@ class Drive implements NotebookInterface {
     }
     return materials;
   }
-
+  Future<bool> sendNotesToServer(ExperimentModel experimentModel) async {
+    return await googleService.saveNotes(notes, experimentModel.name, experimentModel.experimentID);
+  }
+  Future<bool> createNote(List<NoteModel> notes, String experimentName, dynamic experimentID) async {
+    return await googleService.saveNotes(notes, experimentName, experimentID);
+  }
   @override
-  void initialize(NetworkService x, ElementaService y, String root,
+  void initialize(NetworkService x, ElementaService y, NotesService z, String root,
       [dynamic args]) {
     networkService = x;
     rootUrl = root;
+    notesService = z;
     googleService = args['GoogleService'];
   }
 

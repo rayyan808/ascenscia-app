@@ -1,4 +1,5 @@
 import 'package:elementa/app/app_enum.dart';
+import 'package:elementa/app/data/api/notebook_api.dart';
 import 'dart:io' as io;
 import 'package:elementa/app/data/models/note_model.dart';
 import 'package:elementa/app/modules/experiment/controllers/experiment_controller.dart';
@@ -9,6 +10,7 @@ import 'package:elementa/app/services/elementa_service.dart';
 import 'package:elementa/app/services/notes_service.dart';
 import 'package:elementa/app/services/settings_service.dart';
 import 'package:elementa/app/services/timeline_service.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -16,6 +18,7 @@ class NotesHandler {
   SettingsService settingsService = Get.find<SettingsService>();
   ElementaService elementaService = Get.find<ElementaService>();
   TimelineService timelineService = Get.find<TimelineService>();
+  NotebookAPI notebookAPI = Get.find<NotebookAPI>();
   late ExperimentController experimentController;
   NotesService notesService = Get.find<NotesService>();
   List<NoteModel> get notes => notesService.notes;
@@ -27,31 +30,15 @@ class NotesHandler {
     try {
       experimentController.sendToElnState = LoadingState.waiting;
       experimentController.update();
-      switch (await settingsService.getAPI()) {
-        case "RSpace":
-          bool jobDone = await notesService
-              .sendNotesToServerRSpace(experimentController.experimentModel.experimentID);
-          if (jobDone == true) Get.dialog(ConfirmEln());
-          break;
-        case "ElabJournal":
-          bool jobDone =
-              await notesService.sendToServer(experimentController.experimentModel.experimentID);
-          if (jobDone == true) Get.dialog(ConfirmEln());
-          break;
-        case "LabFolder":
-          bool jobDone =
-              await notesService.sendToServerLabFolder(experimentController.experimentModel);
-          if (jobDone == true) Get.dialog(ConfirmEln());
-          break;
-        case "Google":
-          bool jobDone =
-              await notesService.sendToServerGoogleDrive(experimentController.experimentModel);
-          if (jobDone == true) Get.dialog(ConfirmEln());
-          break;
-        default:
+      bool jobDone = await notebookAPI.notebookInterface!.sendNotesToServer(experimentController.experimentModel);
+      if(jobDone == true) {
+        Get.dialog(ConfirmEln());
+      } else {
+        print("Failed to upload..");
       }
-    } catch (ex) {
-      print(ex.toString());
+    } on PlatformException catch(ex) {
+      print(ex.message);
+
     } finally {
       experimentController.sendToElnState = LoadingState.done;
       elementaService.createEvent('send_to_eln', {});

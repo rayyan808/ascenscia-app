@@ -1,3 +1,10 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:elementa/app/app_enum.dart';
+import 'package:elementa/app/data/models/note_model.dart';
+import 'package:elementa/app/services/notes_service.dart';
+import 'package:flutter/services.dart';
 import 'package:html/parser.dart';
 
 import '../../models/protocol_model.dart';
@@ -23,6 +30,12 @@ class ElabJournal implements NotebookInterface {
   late NetworkService networkService;
   @override
   late ElementaService elementaService;
+  /*======== NOTE MANAGEMENT ======*/
+  @override
+  late NotesService notesService;
+  List<NoteModel> get notes => notesService.notes;
+  StreamController<NoteModel> controller = StreamController<NoteModel>.broadcast();
+  /*==============================*/
   /*============ ELN Specific ============*/
   int currentPage = 0;
   Map<dynamic, String> groupRegister = {};
@@ -34,8 +47,9 @@ class ElabJournal implements NotebookInterface {
   String experimentQuery = AppApiUrl.experiments;
   late String rootUrl;
   @override
-  void initialize(NetworkService x, ElementaService y, String root, [args]) {
+  void initialize(NetworkService x, ElementaService y, NotesService z, String root, [args]) {
     networkService = x;
+    notesService = z;
     rootUrl = root;
     elementaService = y;
   }
@@ -232,13 +246,95 @@ class ElabJournal implements NotebookInterface {
     print('No samples found for this experiment!');
     return [];
   }
-
+  Future<bool> sendNotesToServer(ExperimentModel experimentModel) async {
+    dynamic experimentID = experimentModel.experimentID;
+    // Sending notes count is used to check if it is the last note
+    int sendingNotesCount = 0;
+    int notesLen = checkLengthNotesElab();
+    String notesDescriptions = "";
+    try {
+      for (var note in notes) {
+        if (note.serverState == NoteModelServerState.sent) {
+          print('note that was sent found!');
+        }
+        else {
+          if (note.isImage == true) {
+            print("Image note found, throwing through notes api..");
+            await createImageNote(
+                note, experimentID).then((value) {
+              note.serverState = NoteModelServerState.sent;
+              controller.add(note);
+            }).catchError((onError) {
+              note.serverState = NoteModelServerState.failed;
+              controller.add(note);
+              throw new Exception();
+            });
+          }
+          else {
+            // ADD DESCRIPTION TO ONE STRING
+            notesDescriptions = notesDescriptions + note.elabFormatting();
+            print(notesDescriptions);
+            sendingNotesCount++;
+            if (sendingNotesCount == notesLen) {
+              await createNote(
+                  note, experimentID, notesDescriptions).then((
+                  value) {
+                for (note in notes) {
+                  note.serverState = NoteModelServerState.sent;
+                  controller.add(note);
+                }
+              }).catchError((onError) {
+                note.serverState = NoteModelServerState.failed;
+                controller.add(note);
+                throw new Exception();
+              });
+            }
+          }
+        }
+      }
+      return true;
+    } on PlatformException catch (ex) {
+      print(ex.message);
+      return false;
+    }
+  }
+  Future<bool> createNote(NoteModel note, experimentID, descriptions) async {
+    print('the descriptions are' + descriptions);
+    var response = await networkService.post(
+        sprintf(AppApiUrl.sections, [experimentID]),
+        body: {"sectionType": "PARAGRAPH", "sectionHeader": "Elementa Notes"});
+    var expJournalID = response.data;
+    response = await networkService.put(
+        sprintf(AppApiUrl.sectionContent, [expJournalID]),
+        body: {"contents" : descriptions.toString()});
+    return true;
+  }
   @override
   void reportEvent(String eventName, Map<String, dynamic> params) {
     params.addAll({'api': 'ElabJournal'});
     elementaService.createEvent(eventName, params);
   }
-
+  Future<bool> createImageNote(NoteModel note, experimentID) async {
+    List<int> postData = File(note.audioFile).readAsBytesSync();
+    var response2 = await 
+    networkService.post(
+        sprintf(AppApiUrl.sections, [experimentID]),
+        body: {"sectionType": "IMAGE", "sectionHeader": "Elementa Photo Note"},
+        headers: {"contentType" : 'application/json'}).then((response) => {
+          print('first response: $response'),
+        networkService.postImg(
+  sprintf(AppApiUrl.images, [response.data, note.audioFile.substring(note.audioFile.lastIndexOf('/')+1)]),
+  body: Stream.fromIterable(postData.map((e) => [e])), //create a Stream<List<int>>
+  headers:{
+      "contentType" : 'image/jpeg', // set content-length 
+    },
+  ).then((value) => {
+    print('the reponse after image upload was: $value')
+  }).whenComplete(() => {print("FINALLY.")})
+  });
+    
+    return true;
+  }
   @override
   Future<void> setQueryParameters(Map<dynamic, String> params) async {
     //   if(params['page'] != null) { currentPage = int.parse(params['page']!); print("New Page $currentPage"); }
@@ -315,6 +411,15 @@ class ElabJournal implements NotebookInterface {
       }
     });
     return protocols;
+  }
+  int checkLengthNotesElab(){
+    var count = 0;
+    for (var note in notes){
+      if (note.isImage == false && note.serverState != NoteModelServerState.sent) {
+        count++;
+      }
+    }
+    return count;
   }
 }
   /* Use experiment studyID to obtain study name 
