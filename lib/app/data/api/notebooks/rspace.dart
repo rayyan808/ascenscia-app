@@ -188,7 +188,10 @@ class RSpace implements NotebookInterface {
 
     try {
     for (var note in notes) {
-      if (note.serverState != NoteModelServerState.sent){
+      if (note.serverState == NoteModelServerState.sent) {
+        print('note that was sent found!');
+      }
+      else{
         if(note.isImage == true){
           var img = 'img';
           await createImageNote(note).then((value) {
@@ -368,7 +371,7 @@ class RSpace implements NotebookInterface {
   int checkLengthGeneralNotes(){
     var count = 0;
     for (var note in notes){
-      if (note.isStepNote == false && note.isImage == false) {
+      if (note.isStepNote == false && note.isImage == false && note.serverState != NoteModelServerState.sent) {
         // print('normal note found');
         count++;
       }
