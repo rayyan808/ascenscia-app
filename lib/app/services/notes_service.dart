@@ -55,6 +55,7 @@ class NotesService extends GetxService {
         }
         else {
           if (note.isImage == true) {
+            print("Image note found, throwing through notes api..");
             await notesApi.createNote(
                 note, expirmentId, notesDescriptions, resultsID).then((value) {
               note.serverState = NoteModelServerState.sent;

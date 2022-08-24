@@ -1,9 +1,7 @@
 import 'dart:io';
 import 'package:animated_bottom_navigation_bar/animated_bottom_navigation_bar.dart';
 import 'package:elementa/app/app_enum.dart';
-import 'package:elementa/app/data/models/protocol_model.dart';
 import 'package:elementa/app/modules/experiment/views/components/experiment_tab.dart';
-import 'package:elementa/app/modules/experiment/views/components/mic_button.dart';
 import 'package:elementa/app/modules/experiment/views/components/notes_tab.dart';
 import 'package:elementa/app/modules/experiment/views/components/overlay_locked_screen.dart';
 import 'package:elementa/app/modules/experiment/views/components/samples_tab.dart';
@@ -13,8 +11,6 @@ import 'package:elementa/app/services/settings_service.dart';
 import 'package:elementa/app/services/timeline_service.dart';
 import 'package:elementa/app/ui_constants.dart';
 import 'package:elementa/app/widgets/experiment_app_bar.dart';
-import 'package:elementa/app/widgets/main_app_bar.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_speed_dial/flutter_speed_dial.dart';
 import 'package:get/get.dart';
@@ -25,7 +21,6 @@ import 'package:lottie/lottie.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:wakelock/wakelock.dart';
 
-import '../../../utilities/hex_color.dart';
 
 
 class ExperimentView extends StatefulWidget {
@@ -207,8 +202,8 @@ class _ExperimentViewWithState extends State<ExperimentView> {
           label: 'Upload notes',
           foregroundColor: UiConstants.secondaryColor,
           onTap: () => {
-          if (experimentController.notes.length != 0 && experimentController.selectingState != SelectingState.multi){
-            experimentController.sendToEln()
+          if (experimentController.notesHandler.notes.length != 0 && experimentController.selectingState != SelectingState.multi){
+            experimentController.notesHandler.sendToEln()
           }
           }
         ),
@@ -217,7 +212,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
             label: 'Add photo note',
           foregroundColor: UiConstants.secondaryColor,
           onTap: () => {
-    experimentController.willMakePhoto()
+    experimentController.notesHandler.willMakePhoto()
           }
         )
       ],
@@ -253,13 +248,13 @@ class _ExperimentViewWithState extends State<ExperimentView> {
       backgroundColor: Colors.white,
       elevation: 5,
       child: Icon(
-        Icons.cloud_upload_outlined, color: experimentController.notes.length == 0 || experimentController.selectingState == SelectingState.multi ? Colors.grey :UiConstants.secondaryColor, size: 30,),
+        Icons.cloud_upload_outlined, color: experimentController.notesHandler.notes.length == 0 || experimentController.selectingState == SelectingState.multi ? Colors.grey :UiConstants.secondaryColor, size: 30,),
       onPressed: () {
-        if (experimentController.notes.length == 0 || experimentController.selectingState == SelectingState.multi){
+        if (experimentController.notesHandler.notes.length == 0 || experimentController.selectingState == SelectingState.multi){
           return null;
         }
         else{
-          experimentController.sendToEln();
+          experimentController.notesHandler.sendToEln();
         }
         },
       //params
@@ -373,10 +368,10 @@ class _ExperimentViewWithState extends State<ExperimentView> {
     }
     else if(experimentController.selectedIndex == 2){
       return NotesTab(
-        notes: experimentController.notes,
-        onTap: experimentController.onNoteTap,
-        onSendToEln: experimentController.sendToEln,
-        onTranscribeAllNotes: experimentController.transcribeAllNotes,
+        notes: experimentController.notesHandler.notes,
+        onTap: experimentController.notesHandler.onNoteTap,
+        onSendToEln: experimentController.notesHandler.sendToEln,
+        onTranscribeAllNotes: experimentController.notesHandler.transcribeAllNotes,
         sendToElnState: experimentController.sendToElnState,
         transcriptionState: experimentController.transcriptionState,
         selectingState: experimentController.selectingState,

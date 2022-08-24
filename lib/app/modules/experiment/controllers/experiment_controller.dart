@@ -9,7 +9,7 @@ import 'package:elementa/app/data/models/protocol_model.dart';
 import 'package:elementa/app/data/models/sample_model.dart';
 import 'package:elementa/app/data/models/state_model.dart';
 import 'package:elementa/app/data/models/timeline_event_model.dart';
-import 'package:elementa/app/modules/experiment/views/components/photo_note_overlay.dart';
+import 'package:elementa/app/modules/experiment/controllers/notes_handler.dart';
 import 'package:elementa/app/modules/home/controllers/home_controller.dart';
 import 'package:elementa/app/services/elementa_service.dart';
 import 'package:elementa/app/services/notification_service.dart';
@@ -26,12 +26,10 @@ import 'package:elementa/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:elementa/app/data/models/note_model.dart';
-import 'package:elementa/app/modules/experiment/views/components/confirm_eln.dart';
 import 'package:elementa/app/modules/experiment/views/components/confirm_go_back.dart';
 import 'package:elementa/app/routes/app_pages.dart';
 import 'package:get/get.dart';
 import 'package:elementa/app/services/network_service.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 
 class ExperimentController extends GetxController {
@@ -47,7 +45,6 @@ class ExperimentController extends GetxController {
   NotebookAPI notebookAPI = Get.find<NotebookAPI>();
   int selectedIndex = 0;
   int selectedStep = -1;
-  int transcribeCount = 1;
   int untranscribedNotesBadge = 0;
   bool singleView = false;
   int timerTime = 0;
@@ -59,7 +56,7 @@ class ExperimentController extends GetxController {
   bool available = false;
   late StreamSubscription<NoteModel> notesServiceStream;
   late String targetAudioFilePath;
-  List<NoteModel> get notes => notesService.notes;
+  NotesHandler notesHandler = new NotesHandler();
   late ProtocolModel protocolModel;
   List<SampleModel> samples = [];
   late NoteModel currentNote = new NoteModel(
@@ -71,10 +68,6 @@ class ExperimentController extends GetxController {
       samples: []);
   late ExperimentModel experimentModel;
   final ItemScrollController itemScrollController = ItemScrollController();
-  LoadingState loadingState = LoadingState.waiting;
-  LoadingState sendToElnState = LoadingState.done;
-  LoadingState transcriptionState = LoadingState.waiting;
-  SelectingState selectingState = SelectingState.single;
   /*=============== STATE VARIABLES ===========*/
   bool wasStepNote = false;
   bool speechActive = false;
@@ -84,12 +77,20 @@ class ExperimentController extends GetxController {
   bool stopButton = false;
   int untranscribedNotesCount = 0;
   /*==============================================*/
+  /*================= LOADING STAES =============*/
+
+  LoadingState loadingState = LoadingState.waiting;
+  LoadingState sendToElnState = LoadingState.done;
+  LoadingState transcriptionState = LoadingState.waiting;
+  SelectingState selectingState = SelectingState.single;
+  /*===============================================*/
   var noteAudio;
   static const activityChannel = const MethodChannel('elementa.api/spokestack');
   static const bufferChannel = const BasicMessageChannel(
       'elementa.api/audioBuffer', const BinaryCodec());
   @override
   void onReady() async {
+    notesHandler.experimentController = this;
     notesService.reset();
     // timelineService.reset()
     activityChannel.setMethodCallHandler(activityMethodCallHandler);
@@ -179,30 +180,6 @@ class ExperimentController extends GetxController {
           protocol: protocolModel,
           samples: []);
     }
-    /*else {
-      //We entered the controller through singular protocol selection
-      protocolApi
-          .getAll(experimentModel)
-          .then(
-              (value) => {
-                    if (value.descriptions.length > 0) //Protocol API returned a valid model
-                      {
-                        loadingState = LoadingState.done,
-                        protocolModel = value,
-                        // LANGUAGE SETTINGS
-                        initVoiceAssistant(value)
-                      }
-                    else
-                      {loadingState = LoadingState.empty}
-                  },
-              onError: (error) => {
-                    loadingState = error is io.SocketException
-                        ? LoadingState.noInternet
-                        : LoadingState.error,
-                    ErrorConfig.errorMessage = error.toString()
-                  })
-          .whenComplete(() => update());
-    }*/
   }
 
   void saveableQueryExecuted(bool value) {
@@ -425,87 +402,6 @@ class ExperimentController extends GetxController {
     final secondsString = '$seconds'.padLeft(2, '0');
     return '$minutesString:$secondsString';
   }
-
-  transcribeAllNotes() async {
-    transcribeCount = 1;
-    // var untranscribedNotes = notes
-    //     .where((note) => note.transcriptState != NoteModelTranscriptState.done);
-    // untranscribedNotesCount = untranscribedNotes.length;
-    for (var i = 0; i < notes.length; i++) {
-      if (notes[i].isImage == false) {
-        if (notes[i].transcriptState != NoteModelTranscriptState.done) {
-          print(notes[i]);
-          print('note ${i}');
-          await getNoteTranscript(notes[i]);
-        }
-      }
-    }
-    // untranscribedNotes.forEach((element) async {
-    //   await getNoteTranscript(element);
-    // });
-  }
-
-  Future<bool> checkIfNotesAreTranscribed() async {
-    for (var note in notes) {
-      if (note.isImage == false) {
-        if (note.transcriptState == NoteModelTranscriptState.waiting) {
-          print('some notes are not transcribed yet..');
-          return false;
-        }
-      }
-    }
-    return true;
-  }
-
-  void sendToEln() async {
-    try {
-      sendToElnState = LoadingState.waiting;
-      update();
-      switch (await settingsService.getAPI()) {
-        case "RSpace":
-          bool jobDone = await notesService
-              .sendNotesToServerRSpace(experimentModel.experimentID);
-          if (jobDone == true) Get.dialog(ConfirmEln());
-          break;
-        case "ElabJournal":
-          bool jobDone =
-              await notesService.sendToServer(experimentModel.experimentID);
-          if (jobDone == true) Get.dialog(ConfirmEln());
-          break;
-        case "LabFolder":
-          bool jobDone =
-              await notesService.sendToServerLabFolder(experimentModel);
-          if (jobDone == true) Get.dialog(ConfirmEln());
-          break;
-        case "Google":
-          bool jobDone =
-              await notesService.sendToServerGoogleDrive(experimentModel);
-          if (jobDone == true) Get.dialog(ConfirmEln());
-          break;
-        default:
-      }
-    } catch (ex) {
-      print(ex);
-    } finally {
-      sendToElnState = LoadingState.done;
-      elementaService.createEvent('send_to_eln', {});
-      update();
-    }
-  }
-
-  Future<void> willMakePhoto() async {
-    var response = await Get.dialog(
-        PhotoNoteOverlay()); //Confirm Return value syntax of getm.dialog
-    if (response != "fail") {
-      print("Picture captured.");
-      didModifyExperiment = true;
-      notes.add(NoteModel.fromImage(response));
-    }
-    timelineService.photoTaken(DateTime.now().toString());
-    elementaService.createEvent('photo_note', {});
-    update();
-  }
-
   Future<void> willExitExperiment() async {
     loadingState = LoadingState.waiting;
     update();
@@ -550,34 +446,7 @@ class ExperimentController extends GetxController {
         : activityChannel.invokeMethod("releaseResources", null);
   }
 
-  Future<void> getNoteTranscript(NoteModel noteModel) async {
-    io.Platform.isAndroid
-        ? androidState.didModifyExperiment = true
-        : didModifyExperiment = true;
-    noteModel.transcriptState = NoteModelTranscriptState.loading;
-    var audioPath = noteModel.audioFile;
-    if (io.Platform.isIOS) {
-      final io.Directory? directory = await getApplicationDocumentsDirectory();
-      var filename = noteModel.audioFile.substring(
-          noteModel.audioFile.lastIndexOf(io.Platform.pathSeparator));
-      audioPath = directory!.path + io.Platform.pathSeparator + filename;
-      audioPath = audioPath.substring(1);
-    }
-    var result =
-        await activityChannel.invokeMethod("transcribeNote", audioPath);
-    print("Note Transcription Response.");
-    untranscribedNotesCount--;
-    var x = result as String;
-    noteModel.description = x;
-    noteModel.transcriptState = NoteModelTranscriptState.done;
-    notesService.sendToElementa(noteModel.audioFile, noteModel.description);
-    if (notesService.notes.last.transcriptState ==
-        NoteModelTranscriptState.done) {
-      transcriptionState = LoadingState.done;
-    }
-    transcribeCount++;
-    update();
-  }
+  
 
   void onMicTap() {
     spinnerState = true;
@@ -598,10 +467,7 @@ class ExperimentController extends GetxController {
     update();
   }
 
-  void onNoteTap(NoteModel note) async {
-    await Get.toNamed(Routes.NOTE, arguments: note);
-    update();
-  }
+
 
   /* Experiment View toggles the selected experiment
   * Index 0 => Experiment
@@ -625,10 +491,10 @@ class ExperimentController extends GetxController {
       untranscribedNotesBadge = 0;
       print("Stopping Voice Assisant..");
       activityChannel.invokeMethod("stopVoiceAssistant", null);
-      notesAreTranscribed = await checkIfNotesAreTranscribed();
+      notesAreTranscribed = await notesHandler.checkIfNotesAreTranscribed();
       if (notesAreTranscribed == false) {
         transcriptionState = LoadingState.waiting;
-        await transcribeAllNotes();
+        await notesHandler.transcribeAllNotes();
         notesAreTranscribed = true;
       } else {
         transcriptionState = LoadingState.done;
@@ -869,7 +735,7 @@ class ExperimentController extends GetxController {
         ? experimentModel.studyID
         : experimentModel.experimentID;
     GetStorage box = GetStorage();
-    var notesJson = notes.map((e) {
+    var notesJson = notesHandler.notes.map((e) {
       return e.toJson();
     }).toList();
     var timelineJson = timelineService.events.map((e) {
@@ -914,15 +780,9 @@ class ExperimentController extends GetxController {
   }
 
   void cancelMultiSelect() {
-    for (var note in notes) {
+    for (var note in notesHandler.notes) {
       note.isMultiSelected = false;
     }
-    selectingState = SelectingState.single;
-    update();
-  }
-
-  void deleteMultipleNotes() {
-    notes.removeWhere((element) => element.isMultiSelected);
     selectingState = SelectingState.single;
     update();
   }

@@ -108,7 +108,7 @@ class NotesApi extends GetxService {
   sprintf(AppApiUrl.images, [response.data, note.audioFile.substring(note.audioFile.lastIndexOf('/')+1)]),
   body: Stream.fromIterable(postData.map((e) => [e])), //create a Stream<List<int>>
   headers:{
-      "contentType" : 'image/jpeg', // set content-length
+      "contentType" : 'image/jpeg', // set content-length 
     },
   ).then((value) => {
     print('the reponse after image upload was: $value')
