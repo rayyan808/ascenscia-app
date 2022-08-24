@@ -232,7 +232,7 @@ class NotesService extends GetxService {
   int checkLengthNotesElab(){
     var count = 0;
     for (var note in notes){
-      if (note.isImage == false) {
+      if (note.isImage == false && note.serverState != NoteModelServerState.sent) {
         count++;
       }
     }
