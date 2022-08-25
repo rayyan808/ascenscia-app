@@ -111,7 +111,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
   subtitle: '',
   leading:  Icon(Icons.logout, color: Colors.redAccent,),
   onTap: () => {
-      controller.logOut(),
+      controller.logOut(true)
   });
 
   Widget buildLogoutEln() =>  SimpleSettingsTile(
@@ -119,7 +119,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
       subtitle: '',
       leading:  Icon(Icons.logout, color: Colors.grey,),
       onTap: () => {
-        controller.logOut()
+        controller.logOut(false)
       });
 
   Widget buildBTConnect() =>  SimpleSettingsTile(

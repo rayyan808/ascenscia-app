@@ -445,7 +445,7 @@ class HomeController extends GetxController {
         as Future<bool>;
   }
 
-  logOut() async {
+  logOut(bool elementaLogout) async {
     print("Logging out of ELN..");
     if (settingsService.getAPI() == "Google") {
       var googleService = Get.find<GoogleService>();
@@ -459,12 +459,13 @@ class HomeController extends GetxController {
     settingsService.saveSettings();
     notebookAPI.dispose();
     await Get.delete<NotebookAPI>();
-    Get.offAndToNamed(Routes.ELN);
+    if(elementaLogout == true){
+      await FirebaseAuth.instance.signOut();
+      Get.offAndToNamed(Routes.ELEMENTALOGIN);
+    }
+    else{
+      Get.offAndToNamed(Routes.ELN);
+    }
     Get.delete<HomeController>();
-  }
-
-  logoutElementa() async {
-    await FirebaseAuth.instance.signOut();
-    Get.offAndToNamed(Routes.ELEMENTALOGIN);
   }
 }
