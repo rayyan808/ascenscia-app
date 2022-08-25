@@ -114,7 +114,6 @@ class ElementaLoginController extends GetxController {
             notifyClient('Success', 'Reset email sent!', Colors.green);
       }
     }
-    }
   }
 
   void notifyClient(String category, String message, Color c) async {
