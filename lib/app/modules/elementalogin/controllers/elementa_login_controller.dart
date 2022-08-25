@@ -16,6 +16,7 @@ class ElementaLoginController extends GetxController {
   String password = "";
   bool checkBox = false;
   bool spinnerStop = false;
+  bool passwordSpinner = false;
   bool surveyVirgin = true;
   late FirebaseAuth auth;
   @override
@@ -95,12 +96,16 @@ class ElementaLoginController extends GetxController {
   }
 
   void forgetPassword(String recoveryEmail) async {
+    passwordSpinner = true;
+    update();
     bool err = false;
     try {
       await FirebaseAuth.instance.sendPasswordResetEmail(email: recoveryEmail);
     } on FirebaseAuthException catch (e) {
       err = true;
       notifyClient('Error', '${e.code}', Colors.redAccent);
+      passwordSpinner = false;
+      update();
       throw e;
     } finally {
       if (!err) {
@@ -111,12 +116,16 @@ class ElementaLoginController extends GetxController {
           await FirebaseAuth.instance
               .confirmPasswordReset(code: googleCode, newPassword: newPwd);
         } on FirebaseAuthException catch (e) {
+          passwordSpinner = false;
+          update();
           //Invalid/Malicious attempt
           notifyClient('Error', 'Invalid CODE', Colors.redAccent);
           err = true;
           throw e;
         } finally {
           if (!err) {
+            passwordSpinner = false;
+            update();
             notifyClient('Success', 'Password changed!', Colors.green);
           }
         }
