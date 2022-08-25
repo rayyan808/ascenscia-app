@@ -109,27 +109,11 @@ class ElementaLoginController extends GetxController {
       throw e;
     } finally {
       if (!err) {
-        //@TODO: Add Dialog Box here that takes user input of 'CODE' & 'NEW_PASSWORD'
-        String googleCode = "invalid";
-        String newPwd = "invalid";
-        try {
-          await FirebaseAuth.instance
-              .confirmPasswordReset(code: googleCode, newPassword: newPwd);
-        } on FirebaseAuthException catch (e) {
-          passwordSpinner = false;
-          update();
-          //Invalid/Malicious attempt
-          notifyClient('Error', 'Invalid CODE', Colors.redAccent);
-          err = true;
-          throw e;
-        } finally {
-          if (!err) {
             passwordSpinner = false;
             update();
-            notifyClient('Success', 'Password changed!', Colors.green);
-          }
-        }
+            notifyClient('Success', 'Reset email sent!', Colors.green);
       }
+    }
     }
   }
 
