@@ -1,4 +1,4 @@
-import 'package:elementa/app/app_config.dart';
+import '/app/app_config.dart';
 import 'package:elementa/app/app_enum.dart';
 import 'package:elementa/app/ui_constants.dart';
 import 'package:flutter/material.dart';

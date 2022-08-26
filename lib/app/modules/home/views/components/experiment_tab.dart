@@ -1,6 +1,5 @@
-
 import 'package:elementa/app/app_enum.dart';
-import 'package:elementa/app/data/api/experiment_api.dart';
+import 'package:elementa/app/data/api/notebook_api.dart';
 import 'package:elementa/app/data/models/experiment_collection.dart';
 import 'package:elementa/app/data/models/experiment_model.dart';
 import 'package:elementa/app/modules/home/controllers/home_controller.dart';
@@ -18,19 +17,23 @@ class ExperimentTab extends StatelessWidget {
   final Function(ExperimentModel) onTap;
   final Function() getExperiments;
   final LoadingState state;
-  const ExperimentTab({required this.onTap, required this.state, required this.getExperiments});
-  
+  const ExperimentTab(
+      {required this.onTap, required this.state, required this.getExperiments});
+
   @override
   Widget build(BuildContext context) {
     final ScrollController _scrollController = ScrollController();
     HomeController controller = Get.find<HomeController>();
     SettingsService settingsService = Get.find<SettingsService>();
-    ExperimentAPI experimentAPI = Get.find<ExperimentAPI>();
+    NotebookAPI notebookAPI = Get.find<NotebookAPI>();
     _scrollController.addListener(() {
-      if(_scrollController.position.pixels >= _scrollController.position.maxScrollExtent){
+      if (_scrollController.position.pixels >=
+          _scrollController.position.maxScrollExtent) {
         print('Reached end of the list. LOADING MORE EXPERIMENTS');
-        experimentAPI.incrementCurrentPage();
-        if(settingsService.getAPI() == "ElabJournal") { getExperiments(); }
+        notebookAPI.incrementCurrentPage();
+        if (settingsService.getAPI() == "ElabJournal") {
+          getExperiments();
+        }
       }
     });
     return Container(
@@ -41,9 +44,11 @@ class ExperimentTab extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Container(
-                width: MediaQuery.of(context).orientation == Orientation.landscape ? MediaQuery.of(context).size.width * 0.87 :  MediaQuery.of(context).size.width * 0.72,
-                child:
-                TextFormField(
+                width:
+                    MediaQuery.of(context).orientation == Orientation.landscape
+                        ? MediaQuery.of(context).size.width * 0.87
+                        : MediaQuery.of(context).size.width * 0.72,
+                child: TextFormField(
                   initialValue: "",
                   onChanged: (value) {
                     controller.filter = value;
@@ -52,7 +57,8 @@ class ExperimentTab extends StatelessWidget {
                   decoration: InputDecoration(
                       focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.all(Radius.circular(5.0)),
-                          borderSide: BorderSide(color: UiConstants.primaryColor)),
+                          borderSide:
+                              BorderSide(color: UiConstants.primaryColor)),
                       hintText: "Search name",
                       prefixIcon: Container(
                         padding: EdgeInsets.only(left: 10),
@@ -92,14 +98,19 @@ class ExperimentTab extends StatelessWidget {
                           offset: Offset(1, 1))
                     ],
                     color: Colors.white,
-                    borderRadius: BorderRadius.circular(10)
-                ),
+                    borderRadius: BorderRadius.circular(10)),
                 child: IconButton(
                     onPressed: () {
-                      settingsService.getAPI() == "ElabJournal" ? Get.dialog(FilterExperimentsOverlay(experimentAPI: experimentAPI,))
-                          : print('nothing happenend');},
-                    icon: Icon(Icons.filter_list,
-                      color: UiConstants.secondaryColor,)),
+                      settingsService.getAPI() == "ElabJournal"
+                          ? Get.dialog(FilterExperimentsOverlay(
+                              notebookAPI: notebookAPI,
+                            ))
+                          : print('nothing happenend');
+                    },
+                    icon: Icon(
+                      Icons.filter_list,
+                      color: UiConstants.secondaryColor,
+                    )),
               ),
             ],
           ),
@@ -109,22 +120,32 @@ class ExperimentTab extends StatelessWidget {
           Expanded(
               child: AppStateHandler(
                   state: state,
-                  onRetry: () { controller.resetPageData();  },
+                  onRetry: () {
+                    controller.resetPageData();
+                  },
                   child: RefreshIndicator(
                     onRefresh: _pullRefresh,
                     child: ListView.builder(
-                      controller: _scrollController,
-                      itemCount: experimentAPI.getCollection().data.length,
-                      itemBuilder: (context, index) {
-                        int reverseIndex = experimentAPI.getCollection().data.length - 1 - index;
-                        return AdvancedTransition(
-                            child: (experimentAPI.getCollection().data[reverseIndex].visible) ? ExperimentCard(
-                                onTap: onTap,
-                                experiment: experimentAPI.getCollection().data[reverseIndex]) : SizedBox( height: 0)
-                        );
-                        }
-                        ),
-              )))
+                        controller: _scrollController,
+                        itemCount: notebookAPI.getCollection().data.length,
+                        itemBuilder: (context, index) {
+                          int reverseIndex =
+                              notebookAPI.getCollection().data.length -
+                                  1 -
+                                  index;
+                          return AdvancedTransition(
+                              child: (notebookAPI
+                                      .getCollection()
+                                      .data[reverseIndex]
+                                      .visible)
+                                  ? ExperimentCard(
+                                      onTap: onTap,
+                                      experiment: notebookAPI
+                                          .getCollection()
+                                          .data[reverseIndex])
+                                  : SizedBox(height: 0));
+                        }),
+                  )))
         ],
       ),
     );

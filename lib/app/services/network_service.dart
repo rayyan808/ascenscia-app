@@ -1,53 +1,95 @@
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
-
 import 'package:dio/dio.dart';
-import 'package:elementa/app/app_config.dart';
 import 'package:elementa/app/services/elementa_service.dart';
 import 'package:elementa/app/services/settings_service.dart';
 import 'package:get/get.dart' hide Response, MultipartFile, FormData;
 import 'package:http_parser/http_parser.dart';
+import '../app_config.dart';
+
 class NetworkService extends GetxService {
   SettingsService settingsService = Get.find<SettingsService>();
   ElementaService elementaService = Get.find();
-  Dio _dio = Dio(BaseOptions(
-    baseUrl: AppConfig.rootUrl,
-    connectTimeout: 60*1000, // 60 seconds
-    receiveTimeout: 60*1000 // 60 seconds
-  ));
-
-  NetworkService() {
-  
-    _dio.interceptors.add(
-        InterceptorsWrapper(
-          onRequest: (RequestOptions options, handler) async {
-      if (settingsService.currentSettings.accessToken != "empty"){ 
-        var tok = settingsService.getAPI();
-        print("CURRENT TOK $tok");
-        switch(tok){
-          case "RSpace":
-            options.headers.addAll({'apiKey': settingsService.currentSettings.accessToken}); 
-            break;
-          case "ElabJournal":
-            options.headers.addAll({'Authorization': settingsService.currentSettings.accessToken});
-            break;
-          case "LabFolder":
-            options.headers.addAll({'Authorization': 'Token ' + settingsService.currentSettings.accessToken});
-            break;
-        }
-      } else { print("USER TRIED LOGGING IN WITH NO ACCESS TOKEN SET"); }
-      Map<String, dynamic> requestInfo = options.headers;
-      options.headers.entries.forEach((element) { print(element); });
-      options.queryParameters.forEach((key, value) { print("$key: $value"); });
-      options.headers.forEach((key, value) {print(value);});
-      
-    //  requestInfo.addAll({'url': options.path.toString()});
-     // elementaService.createEvent("network_request", requestInfo);
-      handler.next(options);
-    }));
+  Dio? _dio = Dio(BaseOptions(
+      baseUrl: AppConfig.rootUrl,
+      connectTimeout: 60 * 1000, // 60 seconds
+      receiveTimeout: 60 * 1000 // 60 seconds
+      ));
+  void resetDIO() {
+    _dio?.interceptors.clear();
+    _dio?.close();
+    _dio = null;
+    _dio = new Dio(BaseOptions(
+        baseUrl: AppConfig.rootUrl,
+        connectTimeout: 60 * 1000, // 60 seconds
+        receiveTimeout: 60 * 1000 // 60 seconds
+        ));
   }
 
+  void destroy() {
+    _dio?.close();
+    _dio = null;
+  }
+
+  NetworkService() {
+    ini();
+  }
+  @override
+  void onClose() {
+    print("Network Service closed.");
+    _dio?.close(force: true);
+    _dio = null;
+    super.onClose();
+  }
+
+  void ini() {
+    resetDIO();
+    _dio?.interceptors.add(
+        InterceptorsWrapper(onRequest: (RequestOptions options, handler) async {
+      //options.path = AppConfig.rootUrl;
+
+      if (settingsService.currentSettings.accessToken != "empty") {
+        var tok = settingsService.getAPI();
+        print("CURRENT TOK $tok");
+        switch (tok) {
+          case "RSpace":
+            options.headers.addAll(
+                {'apiKey': settingsService.currentSettings.accessToken});
+            break;
+          case "ElabJournal":
+            options.headers.addAll(
+                {'Authorization': settingsService.currentSettings.accessToken});
+            break;
+          case "LabFolder":
+            options.headers.addAll({
+              'Authorization':
+                  'Token ' + settingsService.currentSettings.accessToken
+            });
+            break;
+        }
+      } else {
+        print("USER TRIED LOGGING IN WITH NO ACCESS TOKEN SET");
+      }
+      Map<String, dynamic> requestInfo = options.headers;
+      options.headers.entries.forEach((element) {
+        print(element);
+      });
+      options.queryParameters.forEach((key, value) {
+        print("$key: $value");
+      });
+      options.headers.forEach((key, value) {
+        print(value);
+      });
+      print("Requesting ${options.path.toString()}");
+      print("Base url: ${options.baseUrl}");
+      print(options.method);
+      //  requestInfo.addAll({'url': options.path.toString()});
+      // elementaService.createEvent("network_request", requestInfo);
+      handler.next(options);
+    }));
+    print(_dio?.interceptors.length);
+  }
 
   String getRandString(int len) {
     var random = Random.secure();
@@ -57,99 +99,114 @@ class NetworkService extends GetxService {
 
   Future<Response> post(url, {body, headers, query}) async {
     try {
-       _dio.options.headers.addAll({"content-Type": "application/json"});
-      return await _dio.post(url,
-        data: body, queryParameters: query, options: Options(headers: headers));
-    } catch(e){
-         if(e is DioError){
-           print(e.response);
+      _dio!.options.headers.addAll({"content-Type": "application/json"});
+      return await _dio!.post(url,
+          data: body,
+          queryParameters: query,
+          options: Options(headers: headers));
+    } catch (e) {
+      if (e is DioError) {
+        print(e.response);
         // The request was made and the server responded with a status code
         // that falls out of the range of 2xx and is also not 304.
         throw Exception("${e.message}");
-      } else if(e is SocketException) {
-          // Error was caught during SEND/RETRIEVE CYCLE of Setup + Request (Network)
-          throw SocketException("Check your internet connection");
+      } else if (e is SocketException) {
+        // Error was caught during SEND/RETRIEVE CYCLE of Setup + Request (Network)
+        throw SocketException("Check your internet connection");
       } else {
         throw Exception("There was a generic networking error $e");
-      }  
+      }
     }
   }
 
   Future<Response> postImg(url, {body, headers, query}) async {
     try {
-      _dio.options.headers.addAll({"content-Type": "image/jpeg"});
+      _dio?.options.headers.addAll({"content-Type": "image/jpeg"});
 
-      return await _dio.post(url,
-        data: body, queryParameters: query, options: Options(headers: {'Content-Type': 'image/jpeg'}));
-    } catch(e){
-         if(e is DioError){
-           print(e.response);
+      return await _dio!.post(url,
+          data: body,
+          queryParameters: query,
+          options: Options(headers: {'Content-Type': 'image/jpeg'}));
+    } catch (e) {
+      if (e is DioError) {
+        print(e.response);
         // The request was made and the server responded with a status code
         // that falls out of the range of 2xx and is also not 304.
         throw Exception("${e.message}");
-      } else if(e is SocketException) {
-          // Error was caught during SEND/RETRIEVE CYCLE of Setup + Request (Network)
-          throw SocketException("Check your internet connection");
+      } else if (e is SocketException) {
+        // Error was caught during SEND/RETRIEVE CYCLE of Setup + Request (Network)
+        throw SocketException("Check your internet connection");
       } else {
         throw Exception("There was a generic networking error $e");
-      }  
+      }
     }
   }
-    Future<Response> postMultiPart(url, String img, {body, headers, query}) async {
+
+  Future<Response> postMultiPart(url, String img,
+      {body, headers, query}) async {
     print("POST IMG=-ING...: $query");
     print("url: $url");
     var formData = FormData.fromMap({
-      'file': await MultipartFile.fromFile(img, filename: img.split('/').last, contentType: new MediaType("image", "jpeg"))
-  
+      'file': await MultipartFile.fromFile(img,
+          filename: img.split('/').last,
+          contentType: new MediaType("image", "jpeg"))
     });
-    return await _dio.post(url,
-        data: formData, queryParameters: query, options: Options(headers: {'Content-Type': 'image/jpeg'}));
+    return await _dio!.post(url,
+        data: formData,
+        queryParameters: query,
+        options: Options(headers: {'Content-Type': 'image/jpeg'}));
   }
+
   Future<Response> put(url, {body, headers, query}) async {
-    return await _dio.put(url,
+    return await _dio!.put(url,
         data: body, queryParameters: query, options: Options(headers: headers));
   }
 
   Future<Response> get(url, {headers, query}) async {
-    try { 
-      return await _dio.get(url,
-        queryParameters: query, options: Options(headers: headers));
+    try {
+      return await _dio!
+          .get(url, queryParameters: query, options: Options(headers: headers));
     } catch (e) {
-      if(e is DioError){
+      if (e is DioError) {
         // The request was made and the server responded with a status code
         // that falls out of the range of 2xx and is also not 304.
         throw Exception("${e.message}");
-      } else if(e is SocketException) {
-          // Error was caught during SEND/RETRIEVE CYCLE of Setup + Request (Network)
-          throw SocketException("Check your internet connection");
+      } else if (e is SocketException) {
+        // Error was caught during SEND/RETRIEVE CYCLE of Setup + Request (Network)
+        throw SocketException("Check your internet connection");
       } else {
         throw Exception("There was a generic networking error $e");
-      }  
+      }
     }
   }
 
   Future<Response> delete(url, {headers, query}) async {
-    return await _dio.delete(url,
+    return await _dio!.delete(url,
         queryParameters: query, options: Options(headers: headers));
   }
 
   Future<Response> postTranslation(url, {body, headers, query}) async {
     try {
-      _dio.options.headers.clear();
-      _dio.options.queryParameters.addAll({'to' : settingsService.getTranslationLanguage()});
-      _dio.options.queryParameters.addAll({'api-version' : '3.0'});
-      _dio.options.headers.addAll({"content-Type": "application/json"});
-      _dio.options.headers.addAll({"Ocp-Apim-Subscription-Key": "760f128f50534f95b28a624a78a6ed98"});
-      _dio.options.headers.addAll({"Ocp-Apim-Subscription-Region": "westeurope"});
-      return await _dio.post(url,
-          data: body, queryParameters: query, options: Options(headers: headers));
-    } catch(e){
-      if(e is DioError){
+      _dio?.options.headers.clear();
+      _dio?.options.queryParameters
+          .addAll({'to': settingsService.getTranslationLanguage()});
+      _dio?.options.queryParameters.addAll({'api-version': '3.0'});
+      _dio?.options.headers.addAll({"content-Type": "application/json"});
+      _dio?.options.headers.addAll(
+          {"Ocp-Apim-Subscription-Key": "760f128f50534f95b28a624a78a6ed98"});
+      _dio?.options.headers
+          .addAll({"Ocp-Apim-Subscription-Region": "westeurope"});
+      return await _dio!.post(url,
+          data: body,
+          queryParameters: query,
+          options: Options(headers: headers));
+    } catch (e) {
+      if (e is DioError) {
         print(e.response);
         // The request was made and the server responded with a status code
         // that falls out of the range of 2xx and is also not 304.
         throw Exception("${e.message}");
-      } else if(e is SocketException) {
+      } else if (e is SocketException) {
         // Error was caught during SEND/RETRIEVE CYCLE of Setup + Request (Network)
         throw SocketException("Check your internet connection");
       } else {

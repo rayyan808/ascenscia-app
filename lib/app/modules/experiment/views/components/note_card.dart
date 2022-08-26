@@ -116,30 +116,6 @@ class _NoteCardWithState extends State<NoteCard> {
                     )
                   ],
                 ),
-
-                // Padding(
-                //   padding: const EdgeInsets.only(bottom: 20),
-                //   child: Container(
-                //       height: 30,
-                //       // padding: EdgeInsets.all(5),
-                //       decoration: BoxDecoration(
-                //           //color: note.confidence < 0.7 ? UiConstants.redAccent : Colors.green,
-                //           color:
-                //           note.confidence < 0.6 ? Colors.redAccent.withOpacity(0.8)
-                //               : note.confidence < 0.9 ? Colors.amber.withOpacity(0.7)
-                //               : Colors.green.withOpacity(0.8),
-                //           borderRadius: BorderRadius.circular(5)),
-                //       child: Center(
-                //         widthFactor: 1.5,
-                //         child: Text(
-                //           "Confidence: " + note.confidence.toString(),
-                //           style: TextStyle(
-                //               color: Colors.white,
-                //               fontSize: 12,
-                //               fontWeight: FontWeight.bold),
-                //         ),
-                //       )),
-                // ),
                 _getBody(context),
               ],
             ),
@@ -153,10 +129,10 @@ class _NoteCardWithState extends State<NoteCard> {
 
   Widget _getBody(BuildContext context) {
     ExperimentController controller = Get.find<ExperimentController>();
-    if (widget.note.isImage){
-      print('found an image!');
-      return Image.file(File(widget.note.audioFile));
-    }
+    // if (widget.note.isImage){
+    //   print('found an image!');
+    //   return Image.file(File(widget.note.audioFile));
+    // }
     if (widget.note.transcriptState == NoteModelTranscriptState.waiting) {
       return SizedBox(
           width: double.infinity,
@@ -168,7 +144,7 @@ class _NoteCardWithState extends State<NoteCard> {
               setState(() {
                 _trancribingLoadingState = true;
               });
-              controller.getNoteTranscript(widget.note);
+              controller.notesHandler.getNoteTranscript(widget.note);
             },
             child: Text(
               "get transcription".toUpperCase(),
@@ -184,6 +160,7 @@ class _NoteCardWithState extends State<NoteCard> {
           children: [
             Column(
               children :[
+                widget.note.isImage ? Image.file(File(widget.note.audioFile)) :
                 Text(
                     widget.note.description,
                       style:

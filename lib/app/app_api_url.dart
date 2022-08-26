@@ -1,9 +1,10 @@
-import 'package:elementa/app/app_config.dart';
+import 'app_config.dart';
 
 //@TODO: Abstract constants to allow switching between APIs
 class AppApiUrl {
   static final String login = AppConfig.rootUrl + "auth/user";
-  static final String experiments = AppConfig.rootUrl + "experiments?\$records=10&\$page=%s";
+  static final String experiments =
+      AppConfig.rootUrl + "experiments?\$records=10&\$page=%s";
   static final String study = AppConfig.rootUrl + "studies?studyID=%s";
   static final String studies = AppConfig.rootUrl + "studies";
   static final String project = AppConfig.rootUrl + "projects?projectID=%s";
@@ -15,21 +16,28 @@ class AppApiUrl {
   static final String sections = AppConfig.rootUrl + "experiments/%s/sections";
   static final String sectionContent =
       AppConfig.rootUrl + "experiments/sections/%s/content";
-  static final String images = AppConfig.rootUrl + "experiments/sections/%s/images?fileName=%s";
-  static final String samples = AppConfig.rootUrl + "experiments/sections/%s/samples";
-  static final String samplesFromBarcodes = AppConfig.rootUrl + "samples/forBarcodes?barcodes=%s&\$expand=location";
+  static final String images =
+      AppConfig.rootUrl + "experiments/sections/%s/images?fileName=%s";
+  static final String samples =
+      AppConfig.rootUrl + "experiments/sections/%s/samples";
+  static final String samplesFromBarcodes =
+      AppConfig.rootUrl + "samples/forBarcodes?barcodes=%s&\$expand=location";
 }
-class LabFolderApi{
+
+class LabFolderApi {
   static final String login = AppConfig.rootUrl + "auth/login";
   static final String me = AppConfig.rootUrl + "me";
   static final String experiments = AppConfig.rootUrl + "projects";
   static final String protocols = AppConfig.rootUrl + "entries?limit=50";
-  static final String protocol = AppConfig.rootUrl + "entries?limit=50&title=%s";
+  static final String protocol =
+      AppConfig.rootUrl + "entries?limit=50&title=%s";
   static final String table = AppConfig.rootUrl + "elements/table/%s";
-  static final String newEntry = AppConfig.rootUrl +  "entries"; 
-  static final String notes = AppConfig.rootUrl +  "elements/text";
-  static final String noteImage = AppConfig.rootUrl + "elements/file?entry_id=%s&file_name=%s";
+  static final String newEntry = AppConfig.rootUrl + "entries";
+  static final String notes = AppConfig.rootUrl + "elements/text";
+  static final String noteImage =
+      AppConfig.rootUrl + "elements/file?entry_id=%s&file_name=%s";
 }
+
 class GoogleApi {
   static final String rootUrl = "https://www.googleapis.com/auth/drive/";
   static final String experiments = rootUrl + "experiments";
@@ -39,21 +47,24 @@ class GoogleApi {
   static final String sectionContent =
       AppConfig.rootUrl + "experiments/sections/%s/content";
 }
+
 class ElemetaApiUrl {
   static final String login = AppConfig.elementaRootUrl + "auth/user";
   static final String audioSocket = AppConfig.elementaRootUrl + "audio/";
 }
 
-class RSpaceApi{
-  static final String experiments = AppConfig.rootUrl + "documents"; //@TODO: All RSpace users should add 'elementa' in their 'tags' of each desired document. 
-  static final String protocols = AppConfig.rootUrl + "documents/%s";
-  static final String status = AppConfig.rootUrl + "status";
-  static final String images = AppConfig.rootUrl + "files";
+class RSpaceApi {
+  static String experiments = AppConfig.rootUrl +
+      "documents"; //@TODO: All RSpace users should add 'elementa' in their 'tags' of each desired document.
+  static String protocols = AppConfig.rootUrl + "documents/%s";
+  static String status = AppConfig.rootUrl + "status";
+  static String images = AppConfig.rootUrl + "files";
   // INVENTORY FOR SAMPLES
-  static final String samples = "https://demos.researchspace.com/api/inventory/v1/listOfMaterials/forDocument/%s";
+  static String samples =
+      "https://demos.researchspace.com/api/inventory/v1/listOfMaterials/forDocument/%s";
 }
 
-
-class AzureTranslateUrl{
-  static final String translateUrl = "https://api.cognitive.microsofttranslator.com/translate";
+class AzureTranslateUrl {
+  static final String translateUrl =
+      "https://api.cognitive.microsofttranslator.com/translate";
 }

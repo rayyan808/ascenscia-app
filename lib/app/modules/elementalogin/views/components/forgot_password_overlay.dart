@@ -18,6 +18,7 @@ class ForgotPasswordOverlay extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
+            controller.passwordSpinner ? CircularProgressIndicator(color: Colors.white) :
             Container(
               padding: EdgeInsets.all(20),
               decoration: BoxDecoration(

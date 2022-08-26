@@ -5,9 +5,7 @@ import 'package:elementa/app/modules/experiment/controllers/experiment_controlle
 import 'package:elementa/app/modules/experiment/views/components/note_card.dart';
 import 'package:elementa/app/modules/experiment/views/components/sending_notes.dart';
 import 'package:elementa/app/modules/experiment/views/components/transcribing_notes.dart';
-import 'package:elementa/app/services/notes_service.dart';
 import 'package:elementa/app/ui_constants.dart';
-import 'package:elementa/app/widgets/advanced_transition.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -157,7 +155,7 @@ class NotesTab extends StatelessWidget {
                 shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12))),
             onPressed: () {
-              experimentController.deleteMultipleNotes();
+              experimentController.notesHandler.deleteMultipleNotes();
             },
             child: Text(
               "Delete".toUpperCase(),

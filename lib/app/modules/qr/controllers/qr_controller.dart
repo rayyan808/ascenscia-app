@@ -1,7 +1,6 @@
 import 'package:elementa/app/app_api_url.dart';
 import 'package:elementa/app/app_enum.dart';
-import 'package:elementa/app/data/api/auth_api.dart';
-import 'package:elementa/app/data/api/experiment_api.dart';
+import 'package:elementa/app/data/api/notebook_api.dart';
 import 'package:elementa/app/data/models/settings_model.dart';
 import 'package:elementa/app/routes/app_pages.dart';
 import 'package:elementa/app/services/network_service.dart';
@@ -11,10 +10,9 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class QRLoginController extends GetxController {
-  var authApi = Get.find<AuthApi>();
   SettingsService settingsService = Get.find();
   NetworkService networkService = Get.find();
-  ExperimentAPI experimentAPI = Get.find<ExperimentAPI>();
+  NotebookAPI notebookAPI = Get.find<NotebookAPI>();
   String username = "dev@elementalabs.com";
   String password = ":7LSHoA4";
   int userID = 0;
@@ -35,8 +33,7 @@ class QRLoginController extends GetxController {
     update();
   }
 
-
-  void login() async {
+  /*void login() async {
     try {
       var auth = await authApi.login(username, password);
       settingsService.currentUser = auth;
@@ -45,7 +42,7 @@ class QRLoginController extends GetxController {
       Get.snackbar("Error", "Check your email and password",
           backgroundColor: UiConstants.redAccent, colorText: Colors.white);
     }
-  }
+  }*/
 
   Future<bool> qrLogin(String rawString) async {
     try {
@@ -57,21 +54,23 @@ class QRLoginController extends GetxController {
       if (securityCheck(accessToken)) {
         settingsService.setCredentials("ElabJournal", accessToken, rootURL);
         print("CALLING LOAD API..");
-        var authenticated = await experimentAPI.loadAPI("ElabJournal");
+        var authenticated = await notebookAPI.loadAPI("ElabJournal");
         print("GOT AUITHENTICATED: $authenticated");
-        if(authenticated){
+        if (authenticated) {
           print("User credentials verified, storing session..");
           Get.snackbar("Success", "Credentials verified",
-            backgroundColor: UiConstants.primaryColor, colorText: Colors.white);
+              backgroundColor: UiConstants.primaryColor,
+              colorText: Colors.white);
           return true;
         } else {
           Get.snackbar("Error", "Credentials not verified.",
-            backgroundColor: UiConstants.redAccent, colorText: Colors.white);
-        } 
+              backgroundColor: UiConstants.redAccent, colorText: Colors.white);
+        }
       }
-        print("User credentials were not verified. Re-directing user back to QR Scan.");
-        Get.offAndToNamed(Routes.ELEMENTALOGIN);
-        return false;
+      print(
+          "User credentials were not verified. Re-directing user back to QR Scan.");
+      Get.offAndToNamed(Routes.ELEMENTALOGIN);
+      return false;
     } catch (ex) {
       Get.snackbar("Error", "Failed to read QR",
           backgroundColor: UiConstants.redAccent, colorText: Colors.white);
@@ -90,9 +89,9 @@ class QRLoginController extends GetxController {
     }
   }
 
-  Future<int> getUserID (String token) async {
-    var response = await networkService.get(AppApiUrl.login,
-        headers: {"Authorization": token});
+  Future<int> getUserID(String token) async {
+    var response = await networkService
+        .get(AppApiUrl.login, headers: {"Authorization": token});
     var userID = response.data['user']['userID'];
     return userID;
   }

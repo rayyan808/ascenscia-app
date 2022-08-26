@@ -1,4 +1,4 @@
-import 'package:elementa/app/data/api/experiment_api.dart';
+import 'package:elementa/app/data/api/notebook_api.dart';
 import 'package:get/get.dart';
 import 'package:elementa/app/modules/home/controllers/home_controller.dart';
 
@@ -8,6 +8,6 @@ class HomeBinding extends Bindings {
     Get.lazyPut<HomeController>(
       () => HomeController(),
     );
-    Get.find<ExperimentAPI>();
+    Get.find<NotebookAPI>();
   }
 }
