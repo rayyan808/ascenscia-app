@@ -110,7 +110,6 @@ var LANGUAGE_SPEAKER : Map<String, String> = mapOf("en-US" to "en-US-JennyNeural
 
 // Different responses for different langs
 var SORRY_I_DIDNT_GET_THAT : Map<String, String> = mapOf("en-US" to "Sorry, I didn't get that", "es-ES" to "Perdón, no lo entendí", "de-DE" to "Entschuldigung, das habe ich nicht verstanden.", "fr-FR" to "Désolé, je n'ai pas compris.")
-var SORRY_I_DIDNT_GET_THAT : Map<String, String> = mapOf("en-US" to "Sorry, I didn't get that", "es-ES" to "Perdón, no lo entendí", "de-DE" to "Entschuldigung, das habe ich nicht verstanden.", "fr-FR" to "Désolé, je n'ai pas compris.")
 
 
 var CURRENT_TTS_LANGUAGE = "en-US"
