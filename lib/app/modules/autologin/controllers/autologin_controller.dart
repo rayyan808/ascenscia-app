@@ -98,7 +98,7 @@ class AutoLoginController extends GetxController {
   }
 
   Future<void> loginLabFolder() async {
-    if (settingsService.getRootURL() == "https://eln.labfolder.com/api/v2/" &&
+    if (settingsService.getRootURL() == "https://labfolder.labforward.app/api/v2/" &&
         settingsService.getToken() != "empty") {
       print("Attempting to verify previous access token..");
       AppConfig.rootUrl = settingsService.getRootURL();

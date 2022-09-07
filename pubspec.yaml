@@ -23,16 +23,16 @@ environment:
 dependencies:
   url_launcher: ^6.1.2
   flutter_rating_bar: ^4.0.1
-  animated_bottom_navigation_bar: ^0.3.2
-  flutter_speed_dial: ^5.0.0+1
+  animated_bottom_navigation_bar: ^1.1.0
+  flutter_speed_dial: ^6.0.0
   wakelock: ^0.6.1+1
   scrollable_positioned_list: ^0.3.2
   timeline_tile: ^2.0.0
   image_picker: ^0.8.4+11
   slide_to_act: ^2.0.1
   badges: ^2.0.2
-  google_fonts: ^2.1.0
-  survey_kit: ^0.0.12
+  google_fonts: ^3.0.1
+  survey_kit: ^0.1.1
   get: ^4.6.5
   flutter_swiper: ^1.1.6
   path_provider: ^2.0.1
@@ -69,11 +69,11 @@ dependencies:
   firebase_analytics: ^9.1.8
   firebase_crashlytics: ^2.8.0
   excel: ^2.0.0-null-safety-3
-  mobile_scanner: ^1.1.0
+  mobile_scanner: ^2.0.0
 
 
 dev_dependencies:
-  flutter_launcher_icons: ^0.9.0
+  flutter_launcher_icons: ^0.10.0
   flutter_test:
     sdk: flutter
 
