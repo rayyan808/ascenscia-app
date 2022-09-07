@@ -49,7 +49,7 @@ class NetworkService extends GetxService {
         InterceptorsWrapper(onRequest: (RequestOptions options, handler) async {
       //options.path = AppConfig.rootUrl;
 
-      if (settingsService.currentSettings.accessToken != "empty") {
+     // if (settingsService.currentSettings.accessToken != "empty") {
         var tok = settingsService.getAPI();
         print("CURRENT TOK $tok");
         switch (tok) {
@@ -68,9 +68,9 @@ class NetworkService extends GetxService {
             });
             break;
         }
-      } else {
-        print("USER TRIED LOGGING IN WITH NO ACCESS TOKEN SET");
-      }
+     // } else {
+     //   print("USER TRIED LOGGING IN WITH NO ACCESS TOKEN SET");
+    //  }
       Map<String, dynamic> requestInfo = options.headers;
       options.headers.entries.forEach((element) {
         print(element);

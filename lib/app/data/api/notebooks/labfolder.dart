@@ -43,27 +43,29 @@ class LabFolder implements NotebookInterface {
   dynamic token;
   @override
   Future<bool> authenticate() async {
-    if (token == null) {
-      //Manual Login
-      var params = {"user": username, "password": password};
-      try {
-        var response = await networkService.post(LabFolderApi.login,
-            body: jsonEncode(params));
-        if (response.data['token'] == null) {
-          throw "";
-        } else {
-          token = response.data['token'];
-          return true;
-        }
-      } catch (e) {
-        reportEvent("authenticaton failure", params);
+    try {
+      if (token == null) {
+        //Manual Login
+        var params = {"user": username, "password": password};
+      
+          var response = await networkService.post(LabFolderApi.login,
+              body: jsonEncode(params));
+          if (response.data['token'] == null) {
+            throw "";
+          } else {
+            token = response.data['token'];
+            return true;
+          }
+        
+      } else {
+        //Auto-Login attempt
+        var status = await networkService.get(sprintf(LabFolderApi.me, []));
+        return status.statusCode == 200;
+      }
+    } catch (e) {
+        reportEvent("authenticaton-failure", {"Error": e.toString()});
         return false;
       }
-    } else {
-      //Auto-Login attempt
-      var status = await networkService.get(sprintf(LabFolderApi.me, []));
-      return !(status.statusCode == 401);
-    }
   }
 
   @override

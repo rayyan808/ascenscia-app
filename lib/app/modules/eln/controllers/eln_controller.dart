@@ -112,6 +112,8 @@ class ElnController extends GetxController {
       } else {
         //Auto-login failure
         notebookAPI.nullifyToken();
+        settingsService.setCredentials("empty", "empty", "empty");
+        Get.offAndToNamed(Routes.LABFOLDERLOGIN);
       }
     } else {
       //Auto-login not possible, continue to normal login
