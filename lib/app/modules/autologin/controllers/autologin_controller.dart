@@ -64,7 +64,7 @@ class AutoLoginController extends GetxController {
       case "Google":
         index = 2;
         return index;
-      case "Labfolder":
+      case "LabFolder":
         index = 3;
         return index;
       default:
