@@ -88,9 +88,14 @@ class RSpace implements NotebookInterface {
     for (int i = 0; i < protocolSections.length; i++) {
       var element = listedProcs[i];
       // Add clean step to list
-      var step = element['content']
+      String step = element['content']
           .replaceAll("&amp;", "&")
           .replaceAll(RegExp(r'<[^>]*>|&[^;]+;'), '');
+      if(step.contains("Elementa step")){
+        print('found a step with a stepnote!');
+        String result = step.substring(0, step.indexOf('Elementa'));
+        step = result;
+      }
       steps.add(step);
     }
     //print(steps);
