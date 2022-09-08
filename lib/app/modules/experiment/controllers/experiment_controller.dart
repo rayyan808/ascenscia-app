@@ -797,6 +797,10 @@ class ExperimentController extends GetxController {
         index: selectedStep, duration: Duration(milliseconds: 400));
   }
 
+  void manuallyStopIntentRecognizer() {
+    //TODO: RAYYAN RESTART THE VOICE ASSISTANT
+  }
+
 // TAKES THE JSON AND FINDS AND CONVERTS THE STEP NR TO AN INT //
 
   int? extractJumpValue(argument) {
