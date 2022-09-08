@@ -70,27 +70,62 @@ class LabFolder implements NotebookInterface {
 
   @override
   Future<ExperimentCollection> getExperiments([String? identifier]) async {
-    var listOfProjects =
-        await networkService.get(sprintf(LabFolderApi.experiments, []));
-    var listOfEntries =
-        await networkService.get(sprintf(LabFolderApi.protocols, [""]));
-    print(listOfEntries.data);
-    if (listOfProjects.data == null || listOfEntries.data == null) {
-      reportEvent("empty experiments",
-          {"projects (raw)": listOfProjects, "entries (raw)": listOfEntries});
-      experimentCollection = ExperimentCollection.fromExperimentList([]);
-    } else {
-      experimentCollection = ExperimentCollection.fromLabFolderJson(
-          listOfProjects.data, listOfEntries.data);
-    }
+    dynamic listOfProjects =
+        await networkService.get(sprintf(LabFolderApi.projects, []));
+    List<dynamic> list = listOfProjects.data;
+    //Obtain a list of experiments and form an Experiment collection
+    experimentCollection = /*listOfProjects == null ? ExperimentCollection.fromExperimentList([]) :*/ ExperimentCollection.fromLabFolderJson(list);
     return experimentCollection!;
   }
+  Future<void> getProtocols(ExperimentModel experimentModel) async {
+    //Query all entries with studyID and add all protocols inside the project
+    print("Getting protocols inside project ${experimentModel.studyID}");
+    dynamic listOfEntries = await networkService.get(sprintf(LabFolderApi.protocols, ["${experimentModel.studyID}"]));
+    ProtocolModel protocolModel;
+    print(listOfEntries);
+      listOfEntries.data.forEach((entry) => { //Every ENTRY is a protocol
+        entry['elements'].forEach((element) => { //Strictly if it contains a DATA element
+          if(element['type'] == "DATA"){
+            protocolModel = new ProtocolModel(descriptions: []),
+            protocolModel.expJournalID = element['id'],
+            protocolModel.name = entry['title'],
+            experimentModel.protocols.add(protocolModel)
+          }
+        }),
+      });
+    /* 
+    {"entry_id":"11983191","id":"e2f2de7ed599894b5b690ac03d67a78394983c1a","version_id":"9685006","creation_date":"2022-09-07T12:57:31.000+0000","version_date":"2022-09-07T13:00:34.000+0000","owner_id":"47546","element_type":"DATA",
+      "data_elements":[
+        {"type":"DATA_ELEMENT_GROUP","title":"Protocol",
+          "children":[
+            {"type":"DESCRIPTIVE_DATA_ELEMENT","title":"Step 1","description":"Ja"},
+            {"type":"DESCRIPTIVE_DATA_ELEMENT","title":"Step 2","description":"Yes"},
+            {"type":"DESCRIPTIVE_DATA_ELEMENT","title":"Step 3","description":"Si"}
+          ]
+        }
+      ]
+    }
 
-  @override
+    */
+    experimentModel.protocols.forEach((protocol) async { 
+      print("${protocol.name} : ${protocol.expJournalID}");
+      dynamic dataElement = await networkService.get(sprintf(LabFolderApi.protocol, ["${protocol.expJournalID}"]));
+      print(dataElement);
+      dataElement.data['data_elements'].forEach((dataE) => {
+        protocol.name = dataE['title'],//{type, title}
+        dataE['children'].forEach((step) => {
+            protocol.descriptions.add(step['description']) //{type, title, descript}
+        })
+      });
+    });
+  }
+ /* @override
   Future<void> getProtocols(ExperimentModel experimentModel) async {
     List<ProtocolModel> protocols = [];
     var experimentID = experimentModel.studyID;
+    
     var entryTitle = experimentModel.labFolderMap[experimentID];
+    print("Getting studyID ${experimentModel.labFolderMap}");
     //To obtain protocol data, refer to entryID stored inside the relevant experimentModel
     print(
         "[PROTOCOL API] Parsing experiment model $experimentID for $entryTitle");
@@ -120,7 +155,7 @@ class LabFolder implements NotebookInterface {
           steps.add(y.entries.first.value)
         });
     experimentModel.addProtocol(new ProtocolModel(descriptions: steps));
-  }
+  }*/
 
   @override
   Future<List<SampleModel>> getSamples(ExperimentModel model) async {
