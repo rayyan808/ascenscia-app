@@ -269,16 +269,16 @@ class _ExperimentViewWithState extends State<ExperimentView> {
           child: Icon(
             Icons.stop, color: UiConstants.secondaryColor, size: 30,),
         ) :
-    InkWell(
+    experimentController.spinnerState ? InkWell(
       onLongPress: () => experimentController.manuallyStopIntentRecognizer(),
-      child: experimentController.spinnerState ?  FloatingActionButton(
+      child: FloatingActionButton(
         backgroundColor: Colors.white,
         elevation: 5,
         child: Lottie.asset('assets/lottie/mic_.json'),
         onPressed: () {if(experimentController.speechActive == true){
           experimentController.onStopTTSTap();
         }}, //params
-      ) : FloatingActionButton (
+      )) : FloatingActionButton (
       backgroundColor: Colors.white,
       elevation: 5,
       child: Icon(
@@ -286,7 +286,6 @@ class _ExperimentViewWithState extends State<ExperimentView> {
       onPressed: () { experimentController.onMicTap(); },
       //params
     ),
-    )
     );
   }
 

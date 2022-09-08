@@ -799,6 +799,7 @@ class ExperimentController extends GetxController {
 
   void manuallyStopIntentRecognizer() {
     //TODO: RAYYAN RESTART THE VOICE ASSISTANT
+    print('this works');
   }
 
 // TAKES THE JSON AND FINDS AND CONVERTS THE STEP NR TO AN INT //
