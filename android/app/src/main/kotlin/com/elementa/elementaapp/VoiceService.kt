@@ -348,6 +348,8 @@ class VoiceService : AccessibilityService(), Player.Listener {
             } else if (call.method == "TTS") {
                 val transcript = call.arguments
                 speakText(transcript.toString())
+            } else if(call.method == "stopASR") {
+                intentRecognizer!!.stopContinuousRecognitionAsync()
             } else {
                 result.notImplemented()
             }
