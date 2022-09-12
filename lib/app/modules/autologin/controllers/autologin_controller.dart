@@ -109,8 +109,7 @@ class AutoLoginController extends GetxController {
       }
     } else {
       //Auto-login failure
-      notebookAPI
-          .nullifyToken(); //Safe call within a logically assured re-initilization cycle
+     // notebookAPI.nullifyToken(); //UNSAFE call within a logically assured re-initilization cycle (Interface is not initialized)
       settingsService.setCredentials("empty", "empty", "empty");
       Get.offAndToNamed(Routes.LABFOLDERLOGIN);
       Get.delete<AutoLoginController>();
