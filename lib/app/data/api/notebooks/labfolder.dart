@@ -128,16 +128,21 @@ class LabFolder implements NotebookInterface {
   Future<bool> sendNotesToServer(ExperimentModel experimentModel) async {
     try {
       for (var note in notes) {
+        if (note.serverState == NoteModelServerState.sent) {
+          print('note that was sent found!');
+        }
+        else {
           var entryID = experimentModel.studyID;
-        await createNote(note, entryID).then((value) {
-          note.serverState = NoteModelServerState.sent;
-          controller.add(note);
-        });/*.catchError((onError) {
+          await createNote(note, entryID).then((value) {
+            note.serverState = NoteModelServerState.sent;
+            controller.add(note);
+          }); /*.catchError((onError) {
           
           note.serverState = NoteModelServerState.failed;
           controller.add(note);
           throw new Exception("Error during note upload to ELN");
         });*/
+        }
       }
       return true;
     } on PlatformException catch (ex) {
