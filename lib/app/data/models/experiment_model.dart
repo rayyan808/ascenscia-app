@@ -22,7 +22,7 @@ class ExperimentModel {
   }
   ExperimentModel.fromLabFolderJson(String projectName, dynamic projectID){
     this.name = projectName;
-    this.studyID = projectID;
+    this.projectID = projectID;
   }
   ExperimentModel.fromJson(Map<String, dynamic> json) {
     studyID = json['studyID'];

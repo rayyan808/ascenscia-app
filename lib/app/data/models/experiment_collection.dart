@@ -39,7 +39,7 @@ class ExperimentCollection {
       data.add(new ExperimentModel.fromLabFolderJson(projectData['title'], projectData['id']));
     });
     data.forEach((element) {
-      print(" ${element.name} : ${element.studyID}");
+      print(" ${element.name} : ${element.projectID}");
     });
   }
   ExperimentCollection.fromJson(Map<String, dynamic> json) {
