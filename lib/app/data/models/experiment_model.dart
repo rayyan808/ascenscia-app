@@ -3,7 +3,7 @@ import 'dart:math';
 import 'package:elementa/app/data/models/protocol_model.dart';
 
 class ExperimentModel {
-  dynamic studyID = "0"; //ElabJournal: Study-ID, Google-Drive: FileID
+  dynamic studyID = "0"; //ElabJournal: Study-ID, Google-Drive: FileID, LabFolder: projectID
   dynamic projectID = 0; //
   int groupID = 1;
   int experimentID = 0;
@@ -20,14 +20,9 @@ class ExperimentModel {
     projectID = parentFolderName == null ? -1 : parentFolderName; 
     experimentID = Random().nextInt(5000);
   }
-  ExperimentModel.fromLabFolderJson(Map<String, dynamic> json, String entryTitle, dynamic entryID){
-    print("EXTRACTING JSON... \n");
-    print(json);
-    studyID = entryID;
-    name = json['title'];
-    projectID = json['id'];
-    labFolderMap.addAll({'$projectID':'$entryTitle'});
-    print("Experiment Model created with linkage between $projectID & $entryTitle");
+  ExperimentModel.fromLabFolderJson(String projectName, dynamic projectID){
+    this.name = projectName;
+    this.projectID = projectID;
   }
   ExperimentModel.fromJson(Map<String, dynamic> json) {
     studyID = json['studyID'];

@@ -93,6 +93,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
     private var timerNotification : Boolean = false
     private var timeLeft : Int = 0
     private var timerRunning : Boolean = false
+    private var intentOverride : Boolean = false
     //private var errorMessages = setOf<String>("Sorry I didn't get that", "You can't make a step note until you start the protocol.", "I can't recognize this number.", "I can't find a step with this number", "This experiment doesn't have a protocol", "There are no steps before this one.", "There are no steps after this one.", "Sorry I didn't get that")
     private var positivePhrases : Set<String> =
         setOf("How can I help?", "What is your note?", "What is your step note?")
@@ -348,6 +349,10 @@ class VoiceService : AccessibilityService(), Player.Listener {
             } else if (call.method == "TTS") {
                 val transcript = call.arguments
                 speakText(transcript.toString())
+            } else if(call.method == "stopASR") {
+                intentOverride = true
+                logger.i(logTag, "Stop ASR called")
+                intentRecognizer!!.stopContinuousRecognitionAsync()
             } else {
                 result.notImplemented()
             }
@@ -889,7 +894,19 @@ class VoiceService : AccessibilityService(), Player.Listener {
                     speakText("There is no timer running")
                 }
             } else {
-                speakText("Sorry I didn't get that") //No intent recognized
+                if(intentOverride){ //Manual override deems lifecycle restart
+                    intentOverride = false
+                    this.playBleep = -1
+                    negativeTone.startTone(ToneGenerator.TONE_CDMA_NETWORK_BUSY_ONE_SHOT, 200) // 200 is duration in ms
+                    runBlocking {
+                        launch {
+                            delay(250)
+                            onIsBeepFinished()
+                        }
+                    }
+                } else {
+                    speakText("Sorry I didn't get that") //No intent recognized
+                }
             }
         //}) //End of UI Thread
     } //End of Classify

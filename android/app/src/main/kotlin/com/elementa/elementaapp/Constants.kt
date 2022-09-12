@@ -104,8 +104,13 @@ internal enum class BluetoothState {
 }
 var BLUETOOTH_MIC_PROFILE_MAP : Map<String, Int> = mapOf("Default" to MediaRecorder.AudioSource.DEFAULT, "Normal" to MediaRecorder.AudioSource.MIC, "Communication" to MediaRecorder.AudioSource.VOICE_COMMUNICATION, "Voice Recognition" to MediaRecorder.AudioSource.VOICE_RECOGNITION, "Voice Call" to MediaRecorder.AudioSource.VOICE_CALL, "Unprocessed" to MediaRecorder.AudioSource.UNPROCESSED)
 var BLUETOOTH_MIC_PROFILE : Int = BLUETOOTH_MIC_PROFILE_MAP["Communication"]!!
-var LANGUAGE_APPIDS : Map<String, String> = mapOf("en-US" to "e76c5d71-abeb-4968-ac13-f92471a2a127", "es-ES" to "6af0186a-41e4-4163-b14f-339058871941", "fr-FR" to "7b1fc786-75c9-499d-a196-177cab0500f1")
-var LANGUAGE_SPEAKER : Map<String, String> = mapOf("en-US" to "en-US-JennyNeural", "es-ES" to "es-ES-ElviraNeural", "de-De" to "de-DE-ElkeNeural", "fr-FR" to "fr-FR-DeniseNeural")
+var LANGUAGE_APPIDS : Map<String, String> = mapOf("en-US" to "e76c5d71-abeb-4968-ac13-f92471a2a127", "es-ES" to "6af0186a-41e4-4163-b14f-339058871941", "fr-FR" to "7b1fc786-75c9-499d-a196-177cab0500f1", "de-DE" to "946146cf-dfa3-4434-ac31-249b649c9a7e")
+var LANGUAGE_SPEAKER : Map<String, String> = mapOf("en-US" to "en-US-JennyNeural", "es-ES" to "es-ES-ElviraNeural", "de-DE" to "de-DE-ElkeNeural", "fr-FR" to "fr-FR-DeniseNeural")
+
+
+// Different responses for different langs
+var SORRY_I_DIDNT_GET_THAT : Map<String, String> = mapOf("en-US" to "Sorry, I didn't get that", "es-ES" to "Perdón, no lo entendí", "de-DE" to "Entschuldigung, das habe ich nicht verstanden.", "fr-FR" to "Désolé, je n'ai pas compris.")
+
 
 var CURRENT_TTS_LANGUAGE = "en-US"
 var CURRENT_LANGUAGE = "en-US"

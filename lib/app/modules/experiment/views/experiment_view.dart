@@ -269,14 +269,16 @@ class _ExperimentViewWithState extends State<ExperimentView> {
           child: Icon(
             Icons.stop, color: UiConstants.secondaryColor, size: 30,),
         ) :
-    experimentController.spinnerState ? FloatingActionButton(
-      backgroundColor: Colors.white,
-      elevation: 5,
-      child: Lottie.asset('assets/lottie/mic_.json'),
-      onPressed: () {if(experimentController.speechActive == true){
-        experimentController.onStopTTSTap();
-      }}, //params
-    ) : FloatingActionButton (
+    experimentController.spinnerState ? InkWell(
+      onLongPress: () => experimentController.manuallyStopIntentRecognizer(),
+      child: FloatingActionButton(
+        backgroundColor: Colors.white,
+        elevation: 5,
+        child: Lottie.asset('assets/lottie/mic_.json'),
+        onPressed: () {if(experimentController.speechActive == true){
+          experimentController.onStopTTSTap();
+        }}, //params
+      )) : FloatingActionButton (
       backgroundColor: Colors.white,
       elevation: 5,
       child: Icon(

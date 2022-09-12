@@ -1,6 +1,7 @@
 class ProtocolModel {
   List<String> descriptions = [""];
   String name = "Unnamed Protocol";
+  dynamic containerID = null; //Used by LabFolder to identify data element within entryID==expJournalID
   dynamic expJournalID = "";
   ProtocolModel({
     required this.descriptions,
