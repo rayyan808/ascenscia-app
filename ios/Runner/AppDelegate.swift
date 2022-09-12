@@ -227,6 +227,7 @@ GeneratedPluginRegistrant.register(with: self)
             try! synthesizer?.stopSpeaking()
             break;
         case "stopASR":
+            print("Stop ASR called")
             intentOverride = true
             try! intentRecognizer?.stopContinuousRecognition()
             break;
@@ -803,7 +804,15 @@ GeneratedPluginRegistrant.register(with: self)
             }
         break;
     default:
-        speakText(inputText: "Sorry I didn't get that");
+            if(intentOverride){
+                intentOverride = false
+                playBleep = -1;
+                print("Playing Negative Beep..");
+                playAudio(negativeBeep!);
+                lastSpoken = "";
+            }else {
+                speakText(inputText: "Sorry I didn't get that");
+            }
         break;
         }
     }
