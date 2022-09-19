@@ -494,13 +494,10 @@ class ExperimentController extends GetxController {
         index: selectedStep, duration: Duration(milliseconds: 400));
   }
 
-<<<<<<< Updated upstream
-=======
   void manuallyStopIntentRecognizer() {
     activityService.invokeMethod("stopASR");
   }
 
->>>>>>> Stashed changes
 // TAKES THE JSON AND FINDS AND CONVERTS THE STEP NR TO AN INT //
 
   int? extractJumpValue(argument) {
