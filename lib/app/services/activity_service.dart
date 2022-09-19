@@ -1,0 +1,49 @@
+import 'package:elementa/app/modules/experiment/controllers/experiment_controller.dart';
+import 'package:elementa/app/services/notes_service.dart';
+import 'package:elementa/app/services/timeline_service.dart';
+import 'package:elementa/app/services/user_stats_service.dart';
+import 'package:flutter/services.dart';
+import 'package:get/get.dart';
+import './service_helpers.dart/activity_helper.dart';
+class ActivityService extends GetxService {
+  late NotesService notesService;
+  late UserStatsService userStatsService;
+  late TimelineService timelineService;
+  static const activityChannel = const MethodChannel('elementa.api/spokestack');
+  late ExperimentController experimentController;
+
+  Future<T?> invokeMethod<T>(String method, [dynamic arguments]){
+   // activityChannel.invokeMap
+    return ActivityService.activityChannel.invokeMethod(method, arguments);
+  }
+  Future<Map<K, V>?> invokeMapMethod<K, V>(String method, [dynamic arguments]){
+    return ActivityService.activityChannel.invokeMapMethod(method, arguments);
+  }
+  void startVoiceAssisant(){
+    ActivityService.activityChannel.invokeMethod("startVoiceAssistant");
+  }
+  void latchExperimentController(){
+    experimentController =  Get.find<ExperimentController>();
+    timelineService = Get.find<TimelineService>();
+    userStatsService = Get.find<UserStatsService>();
+    notesService = Get.find<NotesService>();
+  }
+  @override
+  void onReady() {
+    print("Activity Service Spooling..");
+    ActivityService.activityChannel.setMethodCallHandler(activityMethodCallHandler);
+    super.onReady();
+  }
+  @override
+  void onInit() {
+    super.onInit();
+    
+
+  }
+  @override
+  void onClose() {
+    // TODO: implement onClose
+    super.onClose();
+  }
+
+}

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:elementa/app/app_theme.dart';
 import 'package:elementa/app/data/api/notebook_api.dart';
+import 'package:elementa/app/services/activity_service.dart';
 import 'package:elementa/app/services/elementa_service.dart';
 import 'package:elementa/app/services/network_service.dart';
 import 'package:elementa/app/services/notification_service.dart';
@@ -47,6 +48,8 @@ void main() async {
     );
     //Initialize the Elementa service and permnanently assign to state management
     Get.put<ElementaService>(ElementaService(), permanent: true);
+    //Initialize the Native Communication Service and permanentaly assign to state management
+    Get.put<ActivityService>(ActivityService(), permanent: true);
     /* Won't be loaded into memory until called upon */
     Get.lazyPut(() => NetworkService());
     Get.lazyPut(() => UserStatsService());

@@ -11,6 +11,7 @@ import 'package:elementa/app/data/models/state_model.dart';
 import 'package:elementa/app/data/models/timeline_event_model.dart';
 import 'package:elementa/app/modules/experiment/controllers/notes_handler.dart';
 import 'package:elementa/app/modules/home/controllers/home_controller.dart';
+import 'package:elementa/app/services/activity_service.dart';
 import 'package:elementa/app/services/elementa_service.dart';
 import 'package:elementa/app/services/notification_service.dart';
 import 'package:elementa/app/services/platform_service.dart';
@@ -33,6 +34,7 @@ import 'package:elementa/app/services/network_service.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 
 class ExperimentController extends GetxController {
+  ActivityService activityService = Get.find<ActivityService>();
   UserStatsService userStatsService = Get.find<UserStatsService>();
   PlatformService platformService = Get.find<PlatformService>();
   NotesService notesService = Get.find<NotesService>();
@@ -85,7 +87,6 @@ class ExperimentController extends GetxController {
   SelectingState selectingState = SelectingState.single;
   /*===============================================*/
   var noteAudio;
-  static const activityChannel = const MethodChannel('elementa.api/spokestack');
   static const bufferChannel = const BasicMessageChannel(
       'elementa.api/audioBuffer', const BinaryCodec());
   @override
@@ -93,20 +94,21 @@ class ExperimentController extends GetxController {
     notesHandler.experimentController = this;
     notesService.reset();
     // timelineService.reset()
-    activityChannel.setMethodCallHandler(activityMethodCallHandler);
+    
     experimentModel = Get.arguments as ExperimentModel;
     protocolModel = experimentModel.protocols[protocolIndex];
     loadProtocol(protocolIndex);
     experimentName = experimentModel.name;
     // Set the wakeword model
     String wakeword = settingsService.getWakeword();
-    var x = await activityChannel.invokeMethod("setWakeword", wakeword);
+    activityService.latchExperimentController();
+    var x = await activityService.invokeMethod("setWakeword", wakeword);
     if (x == false) {
       notifyClient('Error loading wakeword, trigger with button only');
     }
     // Set the language through the activity channel
-    activityChannel.invokeMethod("setLanguage", settingsService.getLanguage());
-    activityChannel.invokeMapMethod(
+    activityService.invokeMethod("setLanguage", settingsService.getLanguage());
+    activityService.invokeMapMethod(
         "setLanguageTTS", settingsService.getTTSLanguage());
     await getSamples();
     loadExperiment();
@@ -124,7 +126,7 @@ class ExperimentController extends GetxController {
 
   void speakTTS(String s) async {
     try {
-      activityChannel.invokeMethod("TTS", s);
+      activityService.invokeMethod("TTS", s);
     } on PlatformException catch (e) {
       print("[TTS] ERROR INVOKING TTS CHANNEL: " + e.message.toString());
     }
@@ -190,7 +192,7 @@ class ExperimentController extends GetxController {
     androidState.selectedStep = selectedStep;
     androidState.pendingNotes = [];
     androidState.didModifyExperiment = didModifyExperiment;
-    await activityChannel.invokeMethod(
+    await activityService.invokeMethod(
         "loadState", jsonEncode(androidState.toJson()));
   }
 
@@ -223,152 +225,7 @@ class ExperimentController extends GetxController {
     resetBackend();
   }
 
-  /*================================================= METHOD HANDLERS FOR API ========================================================== */
-  /*This function handles the Callback between Native Code and Dart  */
-  Future<dynamic> activityMethodCallHandler(MethodCall methodCall) async {
-    switch (methodCall.method) {
-      case "isInternetAvailable":
-        var val = methodCall.arguments as bool;
-        if (val == false) {
-          loadingState = LoadingState.noInternet;
-          ErrorConfig.errorMessage = "You are not connected to the internet";
-          update();
-        } else {
-          loadingState = LoadingState.done;
-          update();
-        }
-        break;
-      case "toggleSpeechActive":
-        var toggleVal = methodCall.arguments as bool;
-        speechActive = toggleVal;
-        update();
-        break;
-      case "toggleSpinner":
-        var toggleVal = methodCall.arguments as bool;
-        spinnerState = toggleVal;
-        update();
-        break;
-      case "toggleStopButton":
-        var toggleVal = methodCall.arguments as bool;
-        stopButton = toggleVal;
-        update();
-        break;
-      case "updateTimer":
-        timerTime = methodCall.arguments as int;
-        timerString = formatMinutesSeconds(timerTime);
-        update();
-        break;
-      case "getNoteText":
-        var data = methodCall.arguments as String;
-        currentNote.description = data;
-        break;
-      case "notifyClient":
-        notifyClient(methodCall.arguments.toString());
-        break;
-      case "selectedStep":
-        var old = selectedStep;
-        selectedStep = methodCall.arguments;
-        if (io.Platform.isAndroid) androidState.selectedStep = selectedStep;
-        didModifyExperiment = true;
-        userStatsService.addProtocolStepCount();
-        update();
-        break;
-      case "makeNoteWithAudioPath":
-        currentNote.audioFile = methodCall.arguments["audioFile"] as String;
-        print("HJBFwiufkaj0");
-        if (io.Platform.isAndroid) {
-          //If user has an android device, the values are passed from the backend state object
-          bool? isStepVal = methodCall.arguments["isStepNote"];
-          currentNote.timeStamp = methodCall.arguments["timeStamp"];
-          if (isStepVal != null && isStepVal == true) {
-            currentNote.isStepNote = isStepVal;
-            currentNote.stepNumber = methodCall.arguments["stepNumber"];
-          } else {
-            currentNote.stepNumber = -2;
-          }
-        } else {
-          //If user has an iOS device, the values are stored within the flutter variables
-          currentNote.timeStamp = DateTime.now().toString();
-          currentNote.stepNumber = wasStepNote ? selectedStep : -2;
-          currentNote.isStepNote = wasStepNote;
-        }
-        print("GOT STEP NR: \n");
-        print(" ${currentNote.stepNumber}");
-        currentNote.description = "";
-        currentNote.transcriptState = NoteModelTranscriptState.waiting;
-        notesService.addNote(currentNote);
-        untranscribedNotesBadge++;
-        io.Platform.isIOS
-            ? timelineService.noteComplete(
-                currentNote.stepNumber, currentNote.timeStamp)
-            : timelineService.noteComplete(
-                currentNote.stepNumber + 1, currentNote.timeStamp);
-        update();
-        resetNote();
-        break;
-      case "sampleSearch": //iOS only
-        return _performSampleSearch(methodCall.arguments as int);
-      case "updateTranscript":
-        var x = methodCall.arguments["description"] as String;
-        var path = methodCall.arguments["audioFile"] as String;
-        print("Updating transcript of $path with $x");
-        NoteModel y = notesService.notes
-            .firstWhere((element) => element.audioFile == path);
-        y.description = x;
-        y.transcriptState = NoteModelTranscriptState.done;
-        notesService.sendToElementa(y.audioFile, y.description);
-        if (notesService.notes.last.transcriptState ==
-            NoteModelTranscriptState.done) {
-          transcriptionState = LoadingState.done;
-        }
-        update();
-        break;
-      case "updateState":
-        updateState(methodCall.arguments);
-        break;
-      case "startProtocol":
-        return _performProtocolCommand();
-      case "getNoteAudioPath":
-        currentNote.audioFile = methodCall.arguments;
-        io.Platform.isAndroid
-            ? androidState.didModifyExperiment = true
-            : didModifyExperiment = true;
-        break;
-      case "finishNote":
-        return addNote();
-      case "getConf":
-        if (methodCall.arguments.toString() != "iOS") {
-          getNoteConfidence(methodCall.arguments.toString());
-          currentNote.confidence = confidence;
-        } else {
-          currentNote.confidence = 0.8;
-        }
-        break;
-      case "makeANote":
-        return _performMakeANote();
-      case "makeAStepNote":
-        return _performMakeAStepNote();
-      case "jump":
-        return _performJump(extractJumpValue(methodCall.arguments as String));
-      case "next":
-        return _performNextStep();
-      case "help":
-        return _performHelp();
-      case "previous":
-        return _performPreviousStep();
-      case "repeat":
-        return _performRepeatStep();
-      case "setTimer":
-        return _performSetTimer(
-            extractJumpValue(methodCall.arguments as String));
-      case "fallback":
-        return "Nothing";
-      default:
-        return "Nothing";
-    }
-  }
-
-  /*=============================================================================================================================================*/
+    /*=============================================================================================================================================*/
   /*  Start up assisant */
   Future<void> initVoiceAssistant(ProtocolModel procs) async {
     try {
@@ -380,27 +237,35 @@ class ExperimentController extends GetxController {
             samples: samples);
         var json = androidState.toJson();
         print("Loading State Model..");
-        activityChannel.invokeMethod("loadState", jsonEncode(json));
+        activityService.invokeMethod("loadState", jsonEncode(json));
       } else {
         print("Loading Protocol Models..");
         protocolModel = procs;
         samples = samples;
       }
-      activityChannel.invokeMethod("startVoiceAssistant");
+      activityService.startVoiceAssisant();
+      activityService.invokeMethod("startVoiceAssistant");
     } on PlatformException catch (err) {
       print(err.message);
       notifyClient(err.message!);
     }
   }
 
-  String formatMinutesSeconds(int totalSeconds) {
-    final duration = Duration(seconds: totalSeconds);
-    final minutes = duration.inMinutes;
-    final seconds = totalSeconds % 60;
-
-    final minutesString = '$minutes'.padLeft(2, '0');
-    final secondsString = '$seconds'.padLeft(2, '0');
-    return '$minutesString:$secondsString';
+  void onLongPressProtocolStep(int step) async {
+    selectedStep = step;
+    if (isMultiView == true) {
+      scrollToStep();
+      saveableQueryExecuted(true);
+    }
+    update();
+    if (io.Platform.isAndroid) {
+      androidState.selectedStep = step;
+      await activityService.invokeMethod(
+          "loadState", jsonEncode(androidState.toJson()));
+    }
+    // TODO: WHEN ITS ANDROID, LET THE STATEMODEL KNOW
+    update();
+    print(step);
   }
   Future<void> willExitExperiment() async {
     loadingState = LoadingState.waiting;
@@ -440,10 +305,10 @@ class ExperimentController extends GetxController {
 
   //@TODO: Add native callback confirmation on resource release
   void stopVoiceAssisant() async {
-    activityChannel.invokeMethod("stopVoiceAssistant", null);
+    activityService.invokeMethod("stopVoiceAssistant", null);
     io.Platform.isAndroid
-        ? activityChannel.invokeMethod("releaseAzure", null)
-        : activityChannel.invokeMethod("releaseResources", null);
+        ? activityService.invokeMethod("releaseAzure", null)
+        : activityService.invokeMethod("releaseResources", null);
   }
 
   
@@ -451,19 +316,19 @@ class ExperimentController extends GetxController {
   void onMicTap() {
     spinnerState = true;
     update();
-    activityChannel.invokeMethod("overrideWakeword", null);
+    activityService.invokeMethod("overrideWakeword", null);
     elementaService.createEvent('override_wakeword', {});
   }
 
   void onStopButtonTap() {
     stopButton = false;
     update();
-    activityChannel.invokeMethod("stopNote", null);
+    activityService.invokeMethod("stopNote", null);
     elementaService.createEvent('stop_note_manually', {});
   }
 
   void onStopTTSTap() {
-    activityChannel.invokeMethod("stopTTS", null);
+    activityService.invokeMethod("stopTTS", null);
     update();
   }
 
@@ -483,14 +348,14 @@ class ExperimentController extends GetxController {
     update();
     if (selectedIndex == 0) {
       print("Starting Voice Assistant..");
-      activityChannel.invokeMethod("startVoiceAssistant", null);
+      activityService.invokeMethod("startVoiceAssistant", null);
       //@TODO: Add callback/result.succcess callbacks for confirmation + Throw
     } else if (selectedIndex == 2) {
       isMultiView = true;
       update();
       untranscribedNotesBadge = 0;
       print("Stopping Voice Assisant..");
-      activityChannel.invokeMethod("stopVoiceAssistant", null);
+      activityService.invokeMethod("stopVoiceAssistant", null);
       notesAreTranscribed = await notesHandler.checkIfNotesAreTranscribed();
       if (notesAreTranscribed == false) {
         transcriptionState = LoadingState.waiting;
@@ -507,175 +372,7 @@ class ExperimentController extends GetxController {
     }
   }
 
-  /*============== SAMPLE SEARCH ==============*/
-  Future<String> _performSampleSearch(int index) async {
-    if (samples.length == 0) {
-      return "I can't find any samples for this experiment";
-    }
-    if (index > -1 && index <= samples.length) {
-      timelineService.sampleSearched(index, DateTime.now().toString());
-      return "Your sample with name ${samples[index].name} is in ${samples[index].location}, ${samples[index].locationBox}, ${samples[index].locationDrawer}, position ${samples[index].locationPosition}";
-    } else {
-      return "Invalid sample number";
-    }
-  }
-
-  /*============== MAKE A NOTE ================*/
-  Future<String> _performMakeANote() async {
-    return "What is your note?";
-  }
-
-  /*============== MAKE A STEP NOTE ================*/
-  Future<String> _performMakeAStepNote() async {
-    if (selectedStep < 0) {
-      return "You can't make a step note until you start the protocol.";
-    }
-    wasStepNote = true;
-    return "What is your step note?";
-  }
-
-  /*================ PERFORM JUMP TO STEP ===================*/
-  Future<String> _performJump(int? slotValue) async {
-    saveableQueryExecuted(true);
-    var old = selectedStep;
-    int len = protocolModel.descriptions.length;
-    if (slotValue == null) {
-      return "I can't recognize this number.";
-    } else {
-      if (slotValue > len || slotValue - 1 < 0) {
-        return "I can't find a step with this number";
-      } else if (selectedStep < 0) {
-        return "You did not start the protocol yet.";
-      }
-      selectedStep = slotValue - 1;
-      userStatsService.addProtocolStepCount();
-      io.Platform.isIOS
-          ? timelineService.stepComplete(
-              old + 1, selectedStep + 1, DateTime.now().toString())
-          : timelineService.stepComplete(
-              old, selectedStep, DateTime.now().toString());
-      if (isMultiView == true) {
-        scrollToStep();
-      }
-      update();
-      return protocolModel.descriptions[selectedStep];
-    }
-  }
-
-  void onLongPressProtocolStep(int step) async {
-    selectedStep = step;
-    if (isMultiView == true) {
-      scrollToStep();
-      saveableQueryExecuted(true);
-    }
-    update();
-    if (io.Platform.isAndroid) {
-      androidState.selectedStep = step;
-      await activityChannel.invokeMethod(
-          "loadState", jsonEncode(androidState.toJson()));
-    }
-    // TODO: WHEN ITS ANDROID, LET THE STATEMODEL KNOW
-    update();
-    print(step);
-  }
-
-  /*================ PERFORM SET TIMER iOS ONLY ===================*/
-  Future<String> _performSetTimer(int? slotValue) async {
-    if (slotValue == null) {
-      return "I can't recognize this number.";
-    } else {
-      timelineService.timerSet(
-          "Timer set for $slotValue", DateTime.now().toString());
-      var alarm = await countDown(slotValue);
-      return alarm;
-    }
-  }
-
-  Future<String> countDown(int timerSeconds) {
-    // Imagine that this function is more complex and slow.
-    return Future.delayed(
-        Duration(minutes: timerSeconds), () => 'Your timer has finished');
-  }
-
-  // This is for the startProtocol intent (so basically starting the experiment)
-  Future<String> _performProtocolCommand() async {
-    saveableQueryExecuted(true);
-    selectedStep = 0;
-    if (protocolModel.descriptions.isNotEmpty) {
-      timelineService.protocolStarted(DateTime.now().toString());
-      activityChannel.invokeMethod("protocolStarted");
-      return protocolModel.descriptions[selectedStep];
-    } else {
-      notifyClient("This experiment doesn't have a protocol.");
-      return "This experiment doesn't have a protocol.";
-    }
-  }
-
-  /*======= NAVIGATE TO NEXT STEP IN PROTOCOL iOS ONLY =============*/
-  Future<String> _performNextStep() async {
-    if (selectedStep < 0) {
-      return "You did not start the protocol yet.";
-    }
-    saveableQueryExecuted(true);
-    selectedStep++;
-    userStatsService.addProtocolStepCount();
-    update();
-    if (selectedStep >= protocolModel.descriptions.length) {
-      selectedStep = protocolModel.descriptions.length - 1;
-      return "There are no steps after this one.";
-    } else {
-      io.Platform.isIOS
-          ? timelineService.stepComplete((selectedStep + 1) - 1,
-              selectedStep + 1, DateTime.now().toString())
-          : timelineService.stepComplete(
-              selectedStep - 1, selectedStep, DateTime.now().toString());
-      if (isMultiView == true) {
-        scrollToStep();
-      }
-      update();
-      return protocolModel.descriptions[selectedStep];
-    }
-  }
-
-  /*======= NAVIGATE TO PREVIOUS STEP IN PROTOCOL iOS ONLY =============*/
-  Future<String> _performPreviousStep() async {
-    if (selectedStep < 0) {
-      return "You did not start the protocol yet.";
-    }
-    saveableQueryExecuted(true);
-    var returnVal = "";
-    if (selectedStep == 0) {
-      returnVal = "There are no steps before this one.";
-    } else {
-      selectedStep--;
-      userStatsService.addProtocolStepCount();
-      io.Platform.isIOS
-          ? timelineService.stepComplete((selectedStep + 1) + 1,
-              selectedStep + 1, DateTime.now().toString())
-          : timelineService.stepComplete(
-              selectedStep + 1, selectedStep, DateTime.now().toString());
-      if (isMultiView == true) {
-        scrollToStep();
-      }
-      update();
-      returnVal = protocolModel.descriptions[selectedStep];
-    }
-    return returnVal;
-  }
-
-  /*======= REPEAT STEP IN PROTOCOL =============*/
-  Future<String> _performRepeatStep() async {
-    if (selectedStep < 0) {
-      return "You did not start the protocol yet.";
-    }
-    return protocolModel.descriptions[selectedStep];
-  }
-
-  /*======= HELP COMMAND =============*/
-  Future<String> _performHelp() async {
-    return "I can help you in a lot of ways.. First you have to start your experiment by saying Start Protocol.. Navigate your protocol with the commands Next Previous and Repeat.. You can also jump to a step by saying Jump to.. followed by the step you want to navigate to.. Make notes by saying Make a note... or Make a note on a certain step by saying make a step note..   You can always check the help section, which is on the top right of this screen. I hope you have a wonderful experiment!";
-  }
-
+  
   /* Append the current note into list of notes iOS ONLY */
   Future<String> addNote() async {
     saveableQueryExecuted(true);
@@ -797,6 +494,13 @@ class ExperimentController extends GetxController {
         index: selectedStep, duration: Duration(milliseconds: 400));
   }
 
+<<<<<<< Updated upstream
+=======
+  void manuallyStopIntentRecognizer() {
+    activityService.invokeMethod("stopASR");
+  }
+
+>>>>>>> Stashed changes
 // TAKES THE JSON AND FINDS AND CONVERTS THE STEP NR TO AN INT //
 
   int? extractJumpValue(argument) {

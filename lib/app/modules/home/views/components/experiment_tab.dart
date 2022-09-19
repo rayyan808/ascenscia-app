@@ -152,7 +152,7 @@ class ExperimentTab extends StatelessWidget {
   }
 
   Future<void> _pullRefresh() async {
-    await Future.delayed(Duration(seconds: 1));
+   // await Future.delayed(Duration(seconds: 1));
     getExperiments();
   }
 }

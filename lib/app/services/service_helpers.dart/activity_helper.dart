@@ -1,0 +1,314 @@
+import 'package:elementa/app/app_config.dart';
+import 'package:elementa/app/app_enum.dart';
+import 'package:elementa/app/data/models/note_model.dart';
+import 'package:elementa/app/services/activity_service.dart';
+import 'package:flutter/services.dart';
+import 'dart:io' as io;
+extension ActivityHelper on ActivityService { 
+    /*================================================= METHOD HANDLERS FOR API ========================================================== */
+  /*This function handles the Callback between Native Code and Dart  */
+  Future<dynamic> activityMethodCallHandler(MethodCall methodCall) async {
+    switch (methodCall.method) {
+      case "isInternetAvailable":
+        var val = methodCall.arguments as bool;
+        if (val == false) {
+          experimentController.loadingState = LoadingState.noInternet;
+          ErrorConfig.errorMessage = "You are not connected to the internet";
+          experimentController.update();
+        } else {
+          experimentController.loadingState = LoadingState.done;
+          experimentController.update();
+        }
+        break;
+      case "toggleSpeechActive":
+        var toggleVal = methodCall.arguments as bool;
+        experimentController.speechActive = toggleVal;
+        experimentController.update();
+        break;
+      case "toggleSpinner":
+        var toggleVal = methodCall.arguments as bool;
+        experimentController.spinnerState = toggleVal;
+        experimentController.update();
+        break;
+      case "toggleStopButton":
+        var toggleVal = methodCall.arguments as bool;
+        experimentController.stopButton = toggleVal;
+        experimentController.update();
+        break;
+      case "updateTimer":
+        experimentController.timerTime = methodCall.arguments as int;
+        experimentController.timerString = formatMinutesSeconds(experimentController.timerTime);
+        experimentController.update();
+        break;
+      case "getNoteText":
+        var data = methodCall.arguments as String;
+        experimentController.currentNote.description = data;
+        break;
+      case "notifyClient":
+        experimentController.notifyClient(methodCall.arguments.toString());
+        break;
+      case "selectedStep":
+        var old = experimentController.selectedStep;
+        experimentController.selectedStep = methodCall.arguments;
+        if (io.Platform.isAndroid) experimentController.androidState.selectedStep = experimentController.selectedStep;
+        experimentController.didModifyExperiment = true;
+        userStatsService.addProtocolStepCount();
+        experimentController.update();
+        break;
+      case "makeNoteWithAudioPath":
+        experimentController.currentNote.audioFile = methodCall.arguments["audioFile"] as String;
+        print("HJBFwiufkaj0");
+        if (io.Platform.isAndroid) {
+          //If user has an android device, the values are passed from the backend state object
+          bool? isStepVal = methodCall.arguments["isStepNote"];
+          experimentController.currentNote.timeStamp = methodCall.arguments["timeStamp"];
+          if (isStepVal != null && isStepVal == true) {
+            experimentController.currentNote.isStepNote = isStepVal;
+            experimentController.currentNote.stepNumber = methodCall.arguments["stepNumber"];
+          } else {
+            experimentController.currentNote.stepNumber = -2;
+          }
+        } else {
+          //If user has an iOS device, the values are stored within the flutter variables
+          experimentController.currentNote.timeStamp = DateTime.now().toString();
+          experimentController.currentNote.stepNumber = experimentController.wasStepNote ? experimentController.selectedStep : -2;
+          experimentController.currentNote.isStepNote = experimentController.wasStepNote;
+        }
+        print("GOT STEP NR: \n");
+        print(" ${experimentController.currentNote.stepNumber}");
+        experimentController.currentNote.description = "";
+        experimentController.currentNote.transcriptState = NoteModelTranscriptState.waiting;
+        notesService.addNote(experimentController.currentNote);
+        experimentController.untranscribedNotesBadge++;
+        io.Platform.isIOS
+            ? timelineService.noteComplete(
+                experimentController.currentNote.stepNumber, experimentController.currentNote.timeStamp)
+            : timelineService.noteComplete(
+                experimentController.currentNote.stepNumber + 1, experimentController.currentNote.timeStamp);
+        experimentController.update();
+        experimentController.resetNote();
+        break;
+      case "sampleSearch": //iOS only
+        return _performSampleSearch(methodCall.arguments as int);
+      case "updateTranscript":
+        var x = methodCall.arguments["description"] as String;
+        var path = methodCall.arguments["audioFile"] as String;
+        print("Updating transcript of $path with $x");
+        NoteModel y = notesService.notes
+            .firstWhere((element) => element.audioFile == path);
+        y.description = x;
+        y.transcriptState = NoteModelTranscriptState.done;
+        notesService.sendToElementa(y.audioFile, y.description);
+        if (notesService.notes.last.transcriptState ==
+            NoteModelTranscriptState.done) {
+          experimentController.transcriptionState = LoadingState.done;
+        }
+        experimentController.update();
+        break;
+      case "updateState":
+        experimentController.updateState(methodCall.arguments);
+        break;
+      case "startProtocol":
+        return _performProtocolCommand();
+      case "getNoteAudioPath":
+        experimentController.currentNote.audioFile = methodCall.arguments;
+        io.Platform.isAndroid
+            ? experimentController.androidState.didModifyExperiment = true
+            : experimentController.didModifyExperiment = true;
+        break;
+      case "finishNote":
+        return experimentController.addNote();
+      case "getConf":
+        if (methodCall.arguments.toString() != "iOS") {
+          experimentController.getNoteConfidence(methodCall.arguments.toString());
+          experimentController.currentNote.confidence = experimentController.confidence;
+        } else {
+          experimentController.currentNote.confidence = 0.8;
+        }
+        break;
+      case "makeANote":
+        return _performMakeANote();
+      case "makeAStepNote":
+        return _performMakeAStepNote();
+      case "jump":
+        return _performJump(experimentController.extractJumpValue(methodCall.arguments as String));
+      case "next":
+        return _performNextStep();
+      case "help":
+        return _performHelp();
+      case "previous":
+        return _performPreviousStep();
+      case "repeat":
+        return _performRepeatStep();
+      case "setTimer":
+        return _performSetTimer(
+            experimentController.extractJumpValue(methodCall.arguments as String));
+      case "fallback":
+        return "Nothing";
+      default:
+        return "Nothing";
+    }
+  }
+   
+  /*============== SAMPLE SEARCH ==============*/
+  Future<String> _performSampleSearch(int index) async {
+    if (experimentController.samples.length == 0) {
+      return "I can't find any samples for this experiment";
+    }
+    if (index > -1 && index <= experimentController.samples.length) {
+      timelineService.sampleSearched(index, DateTime.now().toString());
+      return "Your sample with name ${experimentController.samples[index].name} is in ${experimentController.samples[index].location}, ${experimentController.samples[index].locationBox}, ${experimentController.samples[index].locationDrawer}, position ${experimentController.samples[index].locationPosition}";
+    } else {
+      return "Invalid sample number";
+    }
+  }
+
+  /*============== MAKE A NOTE ================*/
+  Future<String> _performMakeANote() async {
+    return "What is your note?";
+  }
+
+  /*============== MAKE A STEP NOTE ================*/
+  Future<String> _performMakeAStepNote() async {
+    if (experimentController.selectedStep < 0) {
+      return "You can't make a step note until you start the protocol.";
+    }
+    experimentController.wasStepNote = true;
+    return "What is your step note?";
+  }
+
+  /*================ PERFORM JUMP TO STEP ===================*/
+  Future<String> _performJump(int? slotValue) async {
+    experimentController.saveableQueryExecuted(true);
+    var old = experimentController.selectedStep;
+    int len = experimentController.protocolModel.descriptions.length;
+    if (slotValue == null) {
+      return "I can't recognize this number.";
+    } else {
+      if (slotValue > len || slotValue - 1 < 0) {
+        return "I can't find a step with this number";
+      } else if (experimentController.selectedStep < 0) {
+        return "You did not start the protocol yet.";
+      }
+      experimentController.selectedStep = slotValue - 1;
+      userStatsService.addProtocolStepCount();
+      io.Platform.isIOS
+          ? timelineService.stepComplete(
+              old + 1, experimentController.selectedStep + 1, DateTime.now().toString())
+          : timelineService.stepComplete(
+              old, experimentController.selectedStep, DateTime.now().toString());
+      if (experimentController.isMultiView == true) {
+        experimentController.scrollToStep();
+      }
+      experimentController.update();
+      return experimentController.protocolModel.descriptions[experimentController.selectedStep];
+    }
+  }
+
+  
+  String formatMinutesSeconds(int totalSeconds) {
+    final duration = Duration(seconds: totalSeconds);
+    final minutes = duration.inMinutes;
+    final seconds = totalSeconds % 60;
+
+    final minutesString = '$minutes'.padLeft(2, '0');
+    final secondsString = '$seconds'.padLeft(2, '0');
+    return '$minutesString:$secondsString';
+  }
+  /*================ PERFORM SET TIMER iOS ONLY ===================*/
+  Future<String> _performSetTimer(int? slotValue) async {
+    if (slotValue == null) {
+      return "I can't recognize this number.";
+    } else {
+      timelineService.timerSet(
+          "Timer set for $slotValue", DateTime.now().toString());
+      var alarm = await countDown(slotValue);
+      return alarm;
+    }
+  }
+
+  Future<String> countDown(int timerSeconds) {
+    // Imagine that this function is more complex and slow.
+    return Future.delayed(
+        Duration(minutes: timerSeconds), () => 'Your timer has finished');
+  }
+  // This is for the startProtocol intent (so basically starting the experiment)
+  Future<String> _performProtocolCommand() async {
+    experimentController.saveableQueryExecuted(true);
+    experimentController.selectedStep = 0;
+    if (experimentController.protocolModel.descriptions.isNotEmpty) {
+      timelineService.protocolStarted(DateTime.now().toString());
+      ActivityService.activityChannel.invokeMethod("protocolStarted");
+      return experimentController.protocolModel.descriptions[experimentController.selectedStep];
+    } else {
+      experimentController.notifyClient("This experiment doesn't have a protocol.");
+      return "This experiment doesn't have a protocol.";
+    }
+  }
+
+  /*======= NAVIGATE TO NEXT STEP IN PROTOCOL iOS ONLY =============*/
+  Future<String> _performNextStep() async {
+    if (experimentController.selectedStep < 0) {
+      return "You did not start the protocol yet.";
+    }
+    experimentController.saveableQueryExecuted(true);
+    experimentController.selectedStep++;
+    experimentController.userStatsService.addProtocolStepCount();
+    experimentController.update();
+    if (experimentController.selectedStep >= experimentController.protocolModel.descriptions.length) {
+      experimentController.selectedStep = experimentController.protocolModel.descriptions.length - 1;
+      return "There are no steps after this one.";
+    } else {
+      io.Platform.isIOS
+          ? timelineService.stepComplete((experimentController.selectedStep + 1) - 1,
+              experimentController.selectedStep + 1, DateTime.now().toString())
+          : timelineService.stepComplete(
+              experimentController.selectedStep - 1, experimentController.selectedStep, DateTime.now().toString());
+      if (experimentController.isMultiView == true) {
+        experimentController.scrollToStep();
+      }
+      experimentController.update();
+      return experimentController.protocolModel.descriptions[experimentController.selectedStep];
+    }
+  }
+
+  /*======= NAVIGATE TO PREVIOUS STEP IN PROTOCOL iOS ONLY =============*/
+  Future<String> _performPreviousStep() async {
+    if (experimentController.selectedStep < 0) {
+      return "You did not start the protocol yet.";
+    }
+    experimentController.saveableQueryExecuted(true);
+    var returnVal = "";
+    if (experimentController.selectedStep == 0) {
+      returnVal = "There are no steps before this one.";
+    } else {
+      experimentController.selectedStep--;
+      userStatsService.addProtocolStepCount();
+      io.Platform.isIOS
+          ? timelineService.stepComplete((experimentController.selectedStep + 1) + 1,
+              experimentController.selectedStep + 1, DateTime.now().toString())
+          : timelineService.stepComplete(
+              experimentController.selectedStep + 1, experimentController.selectedStep, DateTime.now().toString());
+      if (experimentController.isMultiView == true) {
+        experimentController.scrollToStep();
+      }
+      experimentController.update();
+      returnVal = experimentController.protocolModel.descriptions[experimentController.selectedStep];
+    }
+    return returnVal;
+  }
+
+  /*======= REPEAT STEP IN PROTOCOL =============*/
+  Future<String> _performRepeatStep() async {
+    if (experimentController.selectedStep < 0) {
+      return "You did not start the protocol yet.";
+    }
+    return experimentController.protocolModel.descriptions[experimentController.selectedStep];
+  }
+
+  /*======= HELP COMMAND =============*/
+  Future<String> _performHelp() async {
+    return "I can help you in a lot of ways.. First you have to start your experiment by saying Start Protocol.. Navigate your protocol with the commands Next Previous and Repeat.. You can also jump to a step by saying Jump to.. followed by the step you want to navigate to.. Make notes by saying Make a note... or Make a note on a certain step by saying make a step note..   You can always check the help section, which is on the top right of this screen. I hope you have a wonderful experiment!";
+  }
+  
+}
