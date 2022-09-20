@@ -118,14 +118,6 @@ extension ActivityHelper on ActivityService {
         break;
       case "finishNote":
         return experimentController.addNote();
-      case "getConf":
-        if (methodCall.arguments.toString() != "iOS") {
-          experimentController.getNoteConfidence(methodCall.arguments.toString());
-          experimentController.currentNote.confidence = experimentController.confidence;
-        } else {
-          experimentController.currentNote.confidence = 0.8;
-        }
-        break;
       case "makeANote":
         return _performMakeANote();
       case "makeAStepNote":

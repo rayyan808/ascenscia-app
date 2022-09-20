@@ -54,7 +54,6 @@ class ExperimentController extends GetxController {
   String experimentName = "";
   int protocolIndex = 0;
   bool isMultiView = true;
-  double confidence = 0;
   bool available = false;
   late StreamSubscription<NoteModel> notesServiceStream;
   late String targetAudioFilePath;
@@ -62,7 +61,7 @@ class ExperimentController extends GetxController {
   late ProtocolModel protocolModel;
   List<SampleModel> samples = [];
   late NoteModel currentNote = new NoteModel(
-      audioFile: "initial", description: "initial", confidence: 0);
+      audioFile: "initial", description: "initial");
   late StateModel androidState = new StateModel(
       selectedStep: -1,
       didModifyExperiment: false,
@@ -376,8 +375,6 @@ class ExperimentController extends GetxController {
   /* Append the current note into list of notes iOS ONLY */
   Future<String> addNote() async {
     saveableQueryExecuted(true);
-    print("in the add note statement the confidence was" +
-        currentNote.confidence.toString());
     currentNote.isStepNote = wasStepNote;
     //currentNote.stepNumber = androidState.selectedStep;
     notesService.addNote(currentNote);
@@ -389,7 +386,7 @@ class ExperimentController extends GetxController {
 
   resetNote() {
     currentNote = new NoteModel(
-        audioFile: "initial", description: "initial", confidence: 0);
+        audioFile: "initial", description: "initial");
     wasStepNote = false;
   }
 
@@ -398,34 +395,6 @@ class ExperimentController extends GetxController {
     update();
   }
 
-  getNoteConfidence(String? rawString) {
-    Map<String, dynamic> jsonConf = JSON.jsonDecode(rawString!);
-    var conf1 = jsonConf['NBest'][0]['Confidence'];
-    var conf2 = jsonConf['NBest'][1]['Confidence'];
-    var conf3 = jsonConf['NBest'][2]['Confidence'];
-    var conf4 = jsonConf['NBest'][3]['Confidence'];
-    var conf5 = jsonConf['NBest'][4]['Confidence'];
-    var conf = roundDouble(((conf1 + conf2 + conf3 + conf4 + conf5) / 5), 3);
-    confidence = conf;
-    print("in the note confidence,the value of confidence is" +
-        confidence.toString());
-    update();
-    return conf;
-  }
-
-  // Used to keep the decimals to 3 max in the confidence levels
-  double roundDouble(double value, int places) {
-    num mod = pow(10.0, places);
-    return ((value * mod).round().toDouble() / mod);
-  }
-
-  // IF INDEX OF NOTES IS INCREASED, OR PROTOCOL STEPS HAVE CHANGED IN COMPARISON TO THE START SET TO TRUE
-  // bool didModifyExperiment(){
-  //   if (){
-  //     return true;
-  //   }
-  //   return false;
-  // }
 
   Future<void> saveExperiment() async {
     var experimentReference = await settingsService.getAPI() == "Google"

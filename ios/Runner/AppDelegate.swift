@@ -514,7 +514,6 @@ GeneratedPluginRegistrant.register(with: self)
        // try! noteRecognizer?.stopContinuousRecognition()
         DispatchQueue.main.async {
             activityChannel?.invokeMethod("getNoteText", arguments: self.currentNoteTranscriptConcat);
-            activityChannel?.invokeMethod("getConf", arguments: "iOS");
             self.process+=1;
             self.checkProcess();
         }
@@ -537,7 +536,6 @@ GeneratedPluginRegistrant.register(with: self)
             
             DispatchQueue.main.async {
                 activityChannel?.invokeMethod("getNoteText", arguments: x);
-                activityChannel?.invokeMethod("getConf", arguments: "iOS");
                 self.process+=1;
                 self.checkProcess();
             }
