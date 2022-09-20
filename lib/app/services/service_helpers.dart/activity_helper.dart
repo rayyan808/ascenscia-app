@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:elementa/app/app_config.dart';
 import 'package:elementa/app/app_enum.dart';
 import 'package:elementa/app/data/models/note_model.dart';
@@ -9,6 +11,9 @@ extension ActivityHelper on ActivityService {
   /*This function handles the Callback between Native Code and Dart  */
   Future<dynamic> activityMethodCallHandler(MethodCall methodCall) async {
     switch (methodCall.method) {
+      case "wakewordActivated":
+        //@TODO: Lirry [Callback for when wakeword is activated whilst wakewordCatch = true]
+        break;
       case "isInternetAvailable":
         var val = methodCall.arguments as bool;
         if (val == false) {
@@ -123,7 +128,7 @@ extension ActivityHelper on ActivityService {
       case "makeAStepNote":
         return _performMakeAStepNote();
       case "jump":
-        return _performJump(experimentController.extractJumpValue(methodCall.arguments as String));
+        return _performJump(extractJumpValue(methodCall.arguments as String));
       case "next":
         return _performNextStep();
       case "help":
@@ -134,7 +139,7 @@ extension ActivityHelper on ActivityService {
         return _performRepeatStep();
       case "setTimer":
         return _performSetTimer(
-            experimentController.extractJumpValue(methodCall.arguments as String));
+            extractJumpValue(methodCall.arguments as String));
       case "fallback":
         return "Nothing";
       default:
@@ -302,5 +307,10 @@ extension ActivityHelper on ActivityService {
   Future<String> _performHelp() async {
     return "I can help you in a lot of ways.. First you have to start your experiment by saying Start Protocol.. Navigate your protocol with the commands Next Previous and Repeat.. You can also jump to a step by saying Jump to.. followed by the step you want to navigate to.. Make notes by saying Make a note... or Make a note on a certain step by saying make a step note..   You can always check the help section, which is on the top right of this screen. I hope you have a wonderful experiment!";
   }
-  
+  int? extractJumpValue(argument) {
+    final body = json.decode(argument);
+    var stepNrString = body['entities'][0]['resolution']['value'].toString();
+    var stepNr = int.parse(stepNrString);
+    return stepNr;
+  }
 }

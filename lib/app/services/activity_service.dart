@@ -19,6 +19,14 @@ class ActivityService extends GetxService {
   Future<Map<K, V>?> invokeMapMethod<K, V>(String method, [dynamic arguments]){
     return ActivityService.activityChannel.invokeMapMethod(method, arguments);
   }
+  /* Notifies Intent Recognizer to only accept _intent */
+  void setIntentFilter(String _intent){
+    ActivityService.activityChannel.invokeMethod("filterIntent", _intent);
+  }
+  /* Notifies Wakeword Recognizer to abort lifecycle trigger after Wakeword Recognition */
+  void setWakewordCatcher(bool _val){
+    ActivityService.activityChannel.invokeMethod("catchWakeword", _val);
+  }
   void startVoiceAssisant(){
     ActivityService.activityChannel.invokeMethod("startVoiceAssistant");
   }

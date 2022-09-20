@@ -86,6 +86,8 @@ class VoiceService : AccessibilityService(), Player.Listener {
     /*================= GOOGLE ===================== */
     private lateinit var firebaseAnalytics: FirebaseAnalytics
     /*=============== ELEMENTA =======================*/
+    private var intentFilter : String? = null
+    private var catchWakeword : Boolean = false
     var awaitingMicrophoneStreamReboot : Boolean = false
     private var noteManager : NoteManager? = null
     private var makingNote = false
@@ -96,7 +98,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
     //private var errorMessages = setOf<String>("Sorry I didn't get that", "You can't make a step note until you start the protocol.", "I can't recognize this number.", "I can't find a step with this number", "This experiment doesn't have a protocol", "There are no steps before this one.", "There are no steps after this one.", "Sorry I didn't get that")
     private var positivePhrases : Set<String> =
         setOf("How can I help?", "What is your note?", "What is your step note?")
-    private var negativePhrases : Set<String> = setOf("Sorry I didn't get that", "Starting timer", "Processing your note", "Invalid sample number", "There is already a timer running")
+    private var negativePhrases : Set<String> = setOf("Sorry I didn't get that", "This was not the intent you should speak.", "Starting timer", "Processing your note", "Invalid sample number", "There is already a timer running")
     private var nuetralPhrases: Set<String> = setOf("Your note was added","Your timer has ended")
     private var lastSpoken = ""
     private val logTag = javaClass.simpleName
@@ -268,6 +270,11 @@ class VoiceService : AccessibilityService(), Player.Listener {
                 if(speechActive.value == true){
                     synthesizer?.StopSpeakingAsync()
                 }
+            }
+            else if(call.method == "filterIntent"){
+                intentFilter = call.arguments as String
+            } else if(call.method == "catchWakeword"){
+                catchWakeword = call.arguments as Boolean
             }
             else if (call.method == "loadState") {
                 jsonTokenizer = JSONTokener(call.arguments as String?)
@@ -557,7 +564,12 @@ class VoiceService : AccessibilityService(), Player.Listener {
             wakewordWaiting = false
             updateSpinnerUI(true)
             //speakText("How can I help?")
-            howCanIHelp()
+            if(catchWakeword){
+                catchWakeword = false;
+                activityChannel.invokeMethod("wakewordActivated", null)
+            } else {
+                howCanIHelp()
+            }
         } else {
             sendInternetToFlutter(connectionManager!!.isOnline())
             updateSpinnerUI(false)
@@ -705,7 +717,16 @@ class VoiceService : AccessibilityService(), Player.Listener {
         firebaseAnalytics.logEvent(result.intentId!!, b)
         //val timeStamp: String = SimpleDateFormat("yyyyMMdd_HHmmss").format(Date())
         //runOnUiThread(java.lang.Runnable {
-            if(result.intentId!!  == "secretSalsa"){
+            if(intentFilter != null){
+                if(result.intentId!! != intentFilter) {
+                    //Filter is enabled and the intent was NOT valid, utilize empty-block to restart lifecycle
+                    speakText("This was not the intent you should speak.") //No intent recognized
+                } else {
+                    //Filter is enabled and the intent was valid
+                    intentFilter = null
+                }
+            }
+            else if(result.intentId!!  == "secretSalsa"){
                 speakText("Everybody say way hoe. way hoe")
             }
             else if(result.intentId!!  == "test"){

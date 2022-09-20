@@ -330,9 +330,6 @@ class ExperimentController extends GetxController {
     activityService.invokeMethod("stopTTS", null);
     update();
   }
-
-
-
   /* Experiment View toggles the selected experiment
   * Index 0 => Experiment
   * Index 1 => Samples
@@ -369,9 +366,7 @@ class ExperimentController extends GetxController {
       update();
       //willExitExperiment();
     }
-  }
-
-  
+  } 
   /* Append the current note into list of notes iOS ONLY */
   Future<String> addNote() async {
     saveableQueryExecuted(true);
@@ -394,7 +389,6 @@ class ExperimentController extends GetxController {
     notesService.clearAllNotes();
     update();
   }
-
 
   Future<void> saveExperiment() async {
     var experimentReference = await settingsService.getAPI() == "Google"
@@ -465,14 +459,5 @@ class ExperimentController extends GetxController {
 
   void manuallyStopIntentRecognizer() {
     activityService.invokeMethod("stopASR");
-  }
-
-// TAKES THE JSON AND FINDS AND CONVERTS THE STEP NR TO AN INT //
-
-  int? extractJumpValue(argument) {
-    final body = json.decode(argument);
-    var stepNrString = body['entities'][0]['resolution']['value'].toString();
-    var stepNr = int.parse(stepNrString);
-    return stepNr;
   }
 }

@@ -24,6 +24,8 @@ import Network
     private var timerActive :  Bool = false
     private var timerCount : Int = 0
     private var ttsActive : Bool = false
+    private var intentFilter : String? = nil
+    private var catchWakeword : Bool  = false
     /*=====================================================*/
     //Updates Flutter UI with Internet Connectivity
     let monitor = NWPathMonitor()
@@ -44,7 +46,7 @@ import Network
     private var playingNote = false;
     private var process = 0;
     private var errorMessages = ["Sorry I didn't get that", "You can't make a step note until you start the protocol.","I can't recognize this number.","I can't find a step with this number","This experiment doesn't have a protocol","There are no steps before this one.","There are no steps after this one.",
-                                 "Sorry I didn't get that", "You did not start the protocol yet.","You did not start a timer.","You already have a timer active"];
+                                 "This was not the intent you should speak.", "You did not start the protocol yet.","You did not start a timer.","You already have a timer active"];
     private var positivePhrases = ["How can I help?","What is your note?","What is your step note?"];
     private var negativePhrases = ["Sorry I didn't get that","Processing your Note"];
     private var nuetralPhrases = ["Your note was added", "Your timer has finished"]
@@ -222,6 +224,12 @@ GeneratedPluginRegistrant.register(with: self)
     /*============================== ACTIVITY CHANNEL API ==========================*/
     func activityHandler(call: FlutterMethodCall, result: @escaping FlutterResult) {
         switch call.method {
+        case "catchWakeword":
+            catchWakeword = call.arguments as! Bool
+            break;
+        case "filterIntent":
+            intentFilter = call.arguments as! String
+            break;
         case "stopTTS":
             try! synthesizer?.stopSpeaking()
             break;
@@ -386,6 +394,10 @@ GeneratedPluginRegistrant.register(with: self)
             break;
         case SPXResultReason.recognizedKeyword:
             if(listeningForWakeword == true && ttsActive == false){
+                if(catchWakeword){
+                    catchWakeword = false;
+                    activityChannel.invokeMethod("wakewordActivated");
+                }
                 if(connectionStatus){
                     print("Wakeword Activated.");
                     listeningForWakeword = false;
@@ -634,6 +646,15 @@ GeneratedPluginRegistrant.register(with: self)
         let intentID : String? = result.intentId;
         print("Intent Recognized: " + intentID! + "total text: " + result.text!);
         Analytics.logEvent(intentID!, parameters: ["reason" : result.reason, "description": result.description])
+        if(intentFilter != nil){
+            if(result.intentID! != intentFilter){
+            //Filter is enabled and the intent given was invalid
+            speakText("This was not the intent you should speak.");
+            } else {
+            //Filter is enabled and the intent is valid
+            intentFilter = nil;
+            }
+        }
         switch intentID! {
         case "startProtocol":
             DispatchQueue.main.async {
