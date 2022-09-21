@@ -123,13 +123,7 @@ class ExperimentController extends GetxController {
     super.onClose();
   }
 
-  void speakTTS(String s) async {
-    try {
-      activityService.invokeMethod("TTS", s);
-    } on PlatformException catch (e) {
-      print("[TTS] ERROR INVOKING TTS CHANNEL: " + e.message.toString());
-    }
-  }
+  
 
   void notifyClient(String s) async {
     await Future.delayed(Duration(seconds: 1));

@@ -19,6 +19,14 @@ class ActivityService extends GetxService {
   Future<Map<K, V>?> invokeMapMethod<K, V>(String method, [dynamic arguments]){
     return ActivityService.activityChannel.invokeMapMethod(method, arguments);
   }
+
+  void speakTTS(String s) async {
+    try {
+      ActivityService.activityChannel.invokeMethod("TTS", s);
+    } on PlatformException catch (e) {
+      print("[TTS] ERROR INVOKING TTS CHANNEL: " + e.message.toString());
+    }
+  }
   /* Notifies Intent Recognizer to only accept _intent */
   void setIntentFilter(String _intent){
     ActivityService.activityChannel.invokeMethod("filterIntent", _intent);
