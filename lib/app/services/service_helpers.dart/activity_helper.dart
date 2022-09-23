@@ -13,6 +13,11 @@ extension ActivityHelper on ActivityService {
     switch (methodCall.method) {
       case "wakewordActivated":
         //@TODO: Lirry [Callback for when wakeword is activated whilst wakewordCatch = true]
+      print('activated');
+        var toggleVal = methodCall.arguments as bool;
+        if (toggleVal == true){
+          print('activated!');
+        }
         break;
       case "isInternetAvailable":
         var val = methodCall.arguments as bool;

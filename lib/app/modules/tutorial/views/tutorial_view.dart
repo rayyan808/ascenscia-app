@@ -1,0 +1,21 @@
+import 'package:elementa/app/modules/tutorial/views/components/firstStep.dart';
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import '../controllers/tutorial_controller.dart';
+import 'package:intro_slider/intro_slider.dart';
+
+
+
+class TutorialView extends GetView<TutorialController> {
+
+
+
+  @override
+  Widget build(BuildContext context) {
+    return IntroSlider(
+      scrollable: false,
+      slides: controller.slides,
+      onDonePress: controller.onDonePress,
+    );
+  }
+}

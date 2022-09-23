@@ -12,6 +12,8 @@ import 'package:elementa/app/modules/rspacelogin/bindings/rspacelogin_binding.da
 import 'package:elementa/app/modules/rspacelogin/views/rpacelogin_view.dart';
 import 'package:elementa/app/modules/survey/bindings/survey_binding.dart';
 import 'package:elementa/app/modules/survey/views/survey_view.dart';
+import 'package:elementa/app/modules/tutorial/bindings/tutorial_binding.dart';
+import 'package:elementa/app/modules/tutorial/views/tutorial_view.dart';
 import 'package:get/get.dart';
 
 import 'package:elementa/app/modules/eln/bindings/eln_binding.dart';
@@ -105,6 +107,11 @@ class AppPages {
       name: Routes.HELP,
       page: () => HelpView(),
       binding: HelpBinding(),
+    ),
+    GetPage(
+      name: Routes.TUTORIAL,
+      page: () => TutorialView(),
+      binding: TutorialBinding(),
     ),
   ];
 }

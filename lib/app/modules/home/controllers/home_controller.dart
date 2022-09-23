@@ -445,6 +445,10 @@ class HomeController extends GetxController {
         as Future<bool>;
   }
 
+  tutorial() {
+    Get.offAndToNamed(Routes.TUTORIAL);
+  }
+
   logOut(bool elementaLogout) async {
     print("Logging out of ELN..");
     if (settingsService.getAPI() == "Google") {

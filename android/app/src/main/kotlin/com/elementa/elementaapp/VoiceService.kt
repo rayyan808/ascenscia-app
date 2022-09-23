@@ -275,6 +275,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
                 intentFilter = call.arguments as String
             } else if(call.method == "catchWakeword"){
                 catchWakeword = call.arguments as Boolean
+                logger.i(logTag, "catch wakeword ${catchWakeword}")
             }
             else if (call.method == "loadState") {
                 jsonTokenizer = JSONTokener(call.arguments as String?)
@@ -565,6 +566,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
             updateSpinnerUI(true)
             //speakText("How can I help?")
             if(catchWakeword){
+                logger.i(logTag, "Catched wakeword!")
                 catchWakeword = false;
                 activityChannel.invokeMethod("wakewordActivated", null)
             } else {

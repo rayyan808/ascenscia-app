@@ -67,6 +67,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
                         SizedBox(
                           height: 20,
                         ),
+                        buildTutorial(),
                         buildLogoutEln(),
                         buildLogout(),
                       ],
@@ -113,6 +114,14 @@ class _SettingsTabWithState extends State<SettingsTab> {
   onTap: () => {
       controller.logOut(true)
   });
+
+  Widget buildTutorial() =>  SimpleSettingsTile(
+      title: 'Tutorial',
+      subtitle: '',
+      leading:  Icon(Icons.help),
+      onTap: () => {
+        controller.tutorial()
+      });
 
   Widget buildLogoutEln() =>  SimpleSettingsTile(
       title: 'Logout from connection',
