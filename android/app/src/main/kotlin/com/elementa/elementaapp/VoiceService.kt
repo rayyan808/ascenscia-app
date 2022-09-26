@@ -565,9 +565,11 @@ class VoiceService : AccessibilityService(), Player.Listener {
             wakewordWaiting = false
             updateSpinnerUI(true)
             //speakText("How can I help?")
-            if(catchWakeword){
+            if(catchWakeword) {
                 logger.i(logTag, "Catched wakeword!")
-                activityChannel.invokeMethod("wakewordActivated", null)
+                runOnUiThread {
+                    activityChannel.invokeMethod("wakewordActivated", null)
+                }
                 catchWakeword = false;
             } else {
                 howCanIHelp()
