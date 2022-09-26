@@ -572,6 +572,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
                     activityChannel.invokeMethod("wakewordActivated", null)
                 }
                 catchWakeword = false;
+                wakewordWaiting = true;
             } else {
                 howCanIHelp()
             }
