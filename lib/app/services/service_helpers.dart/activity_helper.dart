@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:elementa/app/app_config.dart';
 import 'package:elementa/app/app_enum.dart';
 import 'package:elementa/app/data/models/note_model.dart';
+import 'package:elementa/app/modules/tutorial/views/components/firstStep.dart';
 import 'package:elementa/app/services/activity_service.dart';
 import 'package:flutter/services.dart';
 import 'dart:io' as io;
@@ -12,8 +13,9 @@ extension ActivityHelper on ActivityService {
   Future<dynamic> activityMethodCallHandler(MethodCall methodCall) async {
     switch (methodCall.method) {
       case "wakewordActivated":
-        //@TODO: Lirry [Callback for when wakeword is activated whilst wakewordCatch = true]
         print('activated wakeword for tutorial');
+        tutorialController.firstStepSuccess = true;
+        tutorialController.update();
         break;
       case "isInternetAvailable":
         var val = methodCall.arguments as bool;

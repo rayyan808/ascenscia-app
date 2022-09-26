@@ -1,13 +1,16 @@
 import 'dart:ui';
 import 'package:elementa/app/modules/tutorial/views/components/firstStep.dart';
 import 'package:elementa/app/routes/app_pages.dart';
+import 'package:elementa/app/services/activity_service.dart';
 import 'package:elementa/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intro_slider/intro_slider.dart';
 
 class TutorialController extends GetxController {
+  ActivityService activityService = Get.find<ActivityService>();
   List<Slide> slides = [];
+  bool firstStepSuccess = false;
 
   @override
   void onInit() {
@@ -49,9 +52,15 @@ class TutorialController extends GetxController {
     Get.offAndToNamed(Routes.HOME);
   }
 
+  void firstStepComplete(){
+    print('this works!');
+    update();
+  }
+
   @override
   void onReady() {
     super.onReady();
+    activityService.latchTutorialController();
   }
 
   @override
