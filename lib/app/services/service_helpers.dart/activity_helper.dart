@@ -14,6 +14,7 @@ extension ActivityHelper on ActivityService {
     switch (methodCall.method) {
       case "wakewordActivated":
         print('activated wakeword for tutorial');
+        print('THE TUTORIAL INDEX IS NOW ${tutorialController.currentIndex}');
         if (tutorialController.currentIndex == 1){
           tutorialController.firstStepSuccess = true;
           tutorialController.update();
@@ -23,17 +24,26 @@ extension ActivityHelper on ActivityService {
         }
         else if (tutorialController.currentIndex == 2){
           print('we are in the second step');
+          tutorialController.succesFullActivations++;
           if(tutorialController.succesFullActivations == 1){
             tutorialController.secondStepFirstActivation = true;
-            setWakewordCatcher(true);
+            speakTTS('${tutorialController.succesFullActivations.toString()}');
             tutorialController.update();
+            setWakewordCatcher(false);
+            setWakewordCatcher(true);
           } else if (tutorialController.succesFullActivations == 2) {
+            print('second was fired');
             tutorialController.secondStepSecondActivation = true;
+            speakTTS('${tutorialController.succesFullActivations.toString()}');
+            tutorialController.update();
+            setWakewordCatcher(false);
             setWakewordCatcher(true);
-            tutorialController.update();
           } else{
+            print('else was fired bitch');
             tutorialController.secondStepThirdActivation = true;
+            setWakewordCatcher(false);
             tutorialController.update();
+            tutorialController.goToTab(3);
           }
         }
         break;

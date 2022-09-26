@@ -1,6 +1,7 @@
 import 'dart:ui';
 import 'package:elementa/app/modules/tutorial/views/components/firstStep.dart';
 import 'package:elementa/app/modules/tutorial/views/components/secondStep.dart';
+import 'package:elementa/app/modules/tutorial/views/components/thirdStep.dart';
 import 'package:elementa/app/routes/app_pages.dart';
 import 'package:elementa/app/services/activity_service.dart';
 import 'package:elementa/app/ui_constants.dart';
@@ -50,6 +51,15 @@ class TutorialController extends GetxController {
         styleTitle: TextStyle(color: UiConstants.secondaryColor,  fontWeight: FontWeight.bold,
           fontSize: 30.0,),
         centerWidget: secondStep(),
+        backgroundColor: Colors.white,
+      ),
+    );
+    slides.add(
+      Slide(
+        title: "Nice!",
+        styleTitle: TextStyle(color: UiConstants.secondaryColor,  fontWeight: FontWeight.bold,
+          fontSize: 30.0,),
+        centerWidget: thirdStep(),
         backgroundColor: Colors.white,
       ),
     );
