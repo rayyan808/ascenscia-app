@@ -567,8 +567,8 @@ class VoiceService : AccessibilityService(), Player.Listener {
             //speakText("How can I help?")
             if(catchWakeword){
                 logger.i(logTag, "Catched wakeword!")
-                catchWakeword = false;
                 activityChannel.invokeMethod("wakewordActivated", null)
+                catchWakeword = false;
             } else {
                 howCanIHelp()
             }

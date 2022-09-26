@@ -39,7 +39,7 @@ Widget build(BuildContext context) {
             decoration: BoxDecoration(
               color: Colors.white,
                borderRadius: BorderRadius.circular(10)),
-        child: widget.success ? Lottie.asset('assets/lottie/qrsuccess2.json', repeat: false)  : Column(
+        child:  Column(
           children: [
               Image.asset(
               "assets/images/robot.png",
@@ -73,17 +73,19 @@ Widget build(BuildContext context) {
                   fontWeight: FontWeight.w500,
                   fontSize: 16),),
             SizedBox(
-              height: 5,
+              height: 20,
             ),
-            ElevatedButton(
-            style: ElevatedButton.styleFrom(shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12))),
-                child: Text('Press me'),
-                onPressed: () =>
-                setState(() {
-                widget.success = true;
-                })
-  )
+            widget.success ? Lottie.asset('assets/lottie/qrsuccess2.json', repeat: false)  :
+            Lottie.asset('assets/lottie/mic_pulse.json', repeat: true)
+  //           ElevatedButton(
+  //           style: ElevatedButton.styleFrom(shape: RoundedRectangleBorder(
+  //           borderRadius: BorderRadius.circular(12))),
+  //               child: Text('Press me'),
+  //               onPressed: () =>
+  //               setState(() {
+  //               widget.success = true;
+  //               })
+  // )
         ]))
     );
 }
