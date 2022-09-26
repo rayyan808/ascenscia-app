@@ -67,6 +67,10 @@ class TutorialController extends GetxController {
     update();
   }
 
+  void onSkipPress(){
+    goToTab(currentIndex + 1);
+  }
+
   @override
   void onReady() {
     super.onReady();
