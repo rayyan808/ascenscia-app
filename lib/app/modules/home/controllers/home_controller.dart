@@ -445,8 +445,14 @@ class HomeController extends GetxController {
         as Future<bool>;
   }
 
-  tutorial() {
-    Get.offAndToNamed(Routes.TUTORIAL);
+  tutorial() async {
+    bool safeContinue = false;
+    if (Platform.isAndroid) {
+      safeContinue = await platformService.checkAccessibilityPermission();
+      !safeContinue
+          ? await Get.dialog(AccesibilityOverlay())
+          : Get.offAndToNamed(Routes.TUTORIAL);
+    }
   }
 
   logOut(bool elementaLogout) async {
