@@ -29,9 +29,6 @@ class secondStepState extends State<secondStep>{
     widget.activityService.speakTTS("Good job! Let's try that 3 more times");
   }
 
-  // void success(){
-  //   widget.success = true;
-  // }
 
   @override
   Widget build(BuildContext context) { return GetBuilder<TutorialController>(
@@ -92,15 +89,15 @@ class secondStepState extends State<secondStep>{
                         Row(
                           children: [
                             Expanded(
-                              child:   tutorialController.secondStepSuccess ? Lottie.asset('assets/lottie/qrsuccess2.json', repeat: false, width: 150)  :
+                              child:   tutorialController.secondStepThirdActivation ? Lottie.asset('assets/lottie/qrsuccess2.json', repeat: false, width: 150)  :
                               Lottie.asset('assets/lottie/mic_pulse.json', repeat: true, width: 150),
                             ),
                             Expanded(
-                              child:   tutorialController.secondStepSuccess ? Lottie.asset('assets/lottie/qrsuccess2.json', repeat: false, width: 150)  :
+                              child:   tutorialController.secondStepSecondActivation ? Lottie.asset('assets/lottie/qrsuccess2.json', repeat: false, width: 150)  :
                               Lottie.asset('assets/lottie/mic_pulse.json', repeat: true, width: 150),
                             ),
                             Expanded(
-                              child:   tutorialController.secondStepSuccess ? Lottie.asset('assets/lottie/qrsuccess2.json', repeat: false, width: 150)  :
+                              child:   tutorialController.secondStepFirstActivation ? Lottie.asset('assets/lottie/qrsuccess2.json', repeat: false, width: 150)  :
                               Lottie.asset('assets/lottie/mic_pulse.json', repeat: true, width: 150),
                             ),
                           ],

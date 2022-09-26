@@ -20,12 +20,17 @@ extension ActivityHelper on ActivityService {
         }
         else if (tutorialController.currentIndex == 2){
           print('we are in the second step');
-          if(tutorialController.succesFullActivations == 3){
-            print('All of them done!');
-          } else {
-            tutorialController.succesFullActivations ++;
-            tutorialController.update();
+          if(tutorialController.succesFullActivations == 1){
+            tutorialController.secondStepFirstActivation = true;
             setWakewordCatcher(true);
+            tutorialController.update();
+          } else if (tutorialController.succesFullActivations == 2) {
+            tutorialController.secondStepSecondActivation = true;
+            setWakewordCatcher(true);
+            tutorialController.update();
+          } else{
+            tutorialController.secondStepThirdActivation = true;
+            tutorialController.update();
           }
         }
         break;
