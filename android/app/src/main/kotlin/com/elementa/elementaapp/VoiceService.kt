@@ -567,6 +567,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
             //speakText("How can I help?")
             if(catchWakeword) {
                 logger.i(logTag, "Catched wakeword!")
+                positiveTone.startTone(ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD, 200) // 200 is duration in ms
                 runOnUiThread {
                     activityChannel.invokeMethod("wakewordActivated", null)
                 }
