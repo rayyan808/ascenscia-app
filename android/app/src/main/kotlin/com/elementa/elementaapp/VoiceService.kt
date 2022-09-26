@@ -567,12 +567,18 @@ class VoiceService : AccessibilityService(), Player.Listener {
             //speakText("How can I help?")
             if(catchWakeword) {
                 logger.i(logTag, "Catched wakeword!")
-                positiveTone.startTone(ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD, 200) // 200 is duration in ms
+                negativeTone.startTone(ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD, 200) // 200 is duration in ms
+                this.playBleep = -1
                 runOnUiThread {
                     activityChannel.invokeMethod("wakewordActivated", null)
                 }
+                runBlocking {
+                    launch {
+                        delay(210) //@TODO: Note ms duration of Tone OR attach mediaPlayer completion callback for .WAV
+                        onIsBeepFinished()
+                    }
+                }
                 catchWakeword = false;
-                wakewordWaiting = true;
             } else {
                 howCanIHelp()
             }
@@ -582,22 +588,39 @@ class VoiceService : AccessibilityService(), Player.Listener {
         }
     }
     private fun wakewordCancelled(event: SpeechRecognitionCanceledEventArgs) {
-        logger.i(logTag, "Wakeword was cancelled. ${event.reason} ${event.errorDetails} ${event.errorCode}")
-        isWakewordActive = false
-        //Unless we attempted a shutdown or overrided the wakeword, attempt to restart
-        when {
-            incorrectClosure -> {
-                wakewordRecognizer?.close()
+        logger.i(
+            logTag,
+            "Wakeword was cancelled. ${event.reason} ${event.errorDetails} ${event.errorCode}"
+        )
+        if(catchWakeword){
+            logger.i(
+                logTag,
+                "Wakeword WAS CATCHED AND NOW HUH"
+            )
+            listeningForIntents = false
+            wakewordWaiting = true
+            verifyMicrophoneStream();
+        } else {
+            logger.i(
+                logTag,
+                "SOME NORMAL SHIT GOING ON"
+            )
+            isWakewordActive = false
+            //Unless we attempted a shutdown or overrided the wakeword, attempt to restart
+            when {
+                incorrectClosure -> {
+                    wakewordRecognizer?.close()
 
-            }
-            wakewordOverride -> {
-                //User switched screen off after override
-                listeningForIntents = true
-                verifyMicrophoneStream()
-            }
-            else -> {
-                wakewordWaiting = true
-                verifyMicrophoneStream()
+                }
+                wakewordOverride -> {
+                    //User switched screen off after override
+                    listeningForIntents = true
+                    verifyMicrophoneStream()
+                }
+                else -> {
+                    wakewordWaiting = true
+                    verifyMicrophoneStream()
+                }
             }
         }
     }
@@ -1032,6 +1055,8 @@ class VoiceService : AccessibilityService(), Player.Listener {
     }
     private fun onIsBeepFinished() {
             if(this.playBleep == -1) {
+                logger.i(logTag, "WTF MAN ON BEEP IS FINISHED")
+                listeningForIntents = false;
                 this.playBleep = 0
                 logger.i(logTag, "${this.playBleep}")
                 wakewordWaiting = true
