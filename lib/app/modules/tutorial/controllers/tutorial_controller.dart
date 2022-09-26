@@ -1,5 +1,6 @@
 import 'dart:ui';
 import 'package:elementa/app/modules/tutorial/views/components/firstStep.dart';
+import 'package:elementa/app/modules/tutorial/views/components/secondStep.dart';
 import 'package:elementa/app/routes/app_pages.dart';
 import 'package:elementa/app/services/activity_service.dart';
 import 'package:elementa/app/ui_constants.dart';
@@ -11,6 +12,12 @@ class TutorialController extends GetxController {
   ActivityService activityService = Get.find<ActivityService>();
   List<Slide> slides = [];
   bool firstStepSuccess = false;
+  bool secondStepSuccess = false;
+  int currentIndex = 0;
+  int succesFullActivations = 0;
+  bool secondStepFirstActivation = false;
+  bool secondStepSecondActivation = false;
+  bool secondStepThirdActivation = false;
 
   @override
   void onInit() {
@@ -44,12 +51,26 @@ class TutorialController extends GetxController {
           backgroundColor: Colors.white,
         ),
       );
+    slides.add(
+      Slide(
+        title: "Waking me up",
+        styleTitle: TextStyle(color: UiConstants.secondaryColor,  fontWeight: FontWeight.bold,
+          fontSize: 30.0,),
+        centerWidget: secondStep(),
+        backgroundColor: Colors.white,
+      ),
+    );
   }
 
   void onDonePress() {
     // Do what you want
     print("End of slides");
     Get.offAndToNamed(Routes.HOME);
+  }
+
+  void tabChanged(int? index) {
+    print(index);
+    currentIndex = index!;
   }
 
   void firstStepComplete(){

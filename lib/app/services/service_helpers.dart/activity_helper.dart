@@ -14,8 +14,20 @@ extension ActivityHelper on ActivityService {
     switch (methodCall.method) {
       case "wakewordActivated":
         print('activated wakeword for tutorial');
-        tutorialController.firstStepSuccess = true;
-        tutorialController.update();
+        if (tutorialController.currentIndex == 1){
+          tutorialController.firstStepSuccess = true;
+          tutorialController.update();
+        }
+        else if (tutorialController.currentIndex == 2){
+          print('we are in the second step');
+          if(tutorialController.succesFullActivations == 3){
+            print('All of them done!');
+          } else {
+            tutorialController.succesFullActivations ++;
+            tutorialController.update();
+            setWakewordCatcher(true);
+          }
+        }
         break;
       case "isInternetAvailable":
         var val = methodCall.arguments as bool;

@@ -16,6 +16,7 @@ class TutorialView extends GetView<TutorialController> {
       scrollable: false,
       slides: controller.slides,
       onDonePress: controller.onDonePress,
+      onTabChangeCompleted: controller.tabChanged,
     );
   }
 }

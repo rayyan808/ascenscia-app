@@ -25,9 +25,8 @@ class firstStepState extends State<firstStep>{
   void initState() {
     super.initState();
     print('noice');
-    // widget.activityService.startVoiceAssisant();
-    widget.activityService.setWakewordCatcher(true);
     widget.activityService.speakTTS("Before every command, just say my name to activate me. It is Elementa. Could you try to activate me?");
+    widget.activityService.setWakewordCatcher(true);
   }
 
   // void success(){
@@ -90,8 +89,8 @@ Widget build(BuildContext context) { return GetBuilder<TutorialController>(
             SizedBox(
               height: 20,
             ),
-            tutorialController.firstStepSuccess ? Lottie.asset('assets/lottie/qrsuccess2.json', repeat: false)  :
-            Lottie.asset('assets/lottie/mic_pulse.json', repeat: true)
+            tutorialController.firstStepSuccess ? Lottie.asset('assets/lottie/qrsuccess2.json', repeat: false, width: 150)  :
+            Lottie.asset('assets/lottie/mic_pulse.json', repeat: true, width: 150)
   //           ElevatedButton(
   //           style: ElevatedButton.styleFrom(shape: RoundedRectangleBorder(
   //           borderRadius: BorderRadius.circular(12))),
