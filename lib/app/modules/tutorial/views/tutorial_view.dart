@@ -17,6 +17,9 @@ class TutorialView extends GetView<TutorialController> {
       slides: controller.slides,
       onDonePress: controller.onDonePress,
       onTabChangeCompleted: controller.tabChanged,
+      refFuncGoToTab: (refFunc) {
+        controller.goToTab = refFunc;
+      },
     );
   }
 }

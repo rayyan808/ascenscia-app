@@ -17,6 +17,9 @@ extension ActivityHelper on ActivityService {
         if (tutorialController.currentIndex == 1){
           tutorialController.firstStepSuccess = true;
           tutorialController.update();
+          await Future.delayed(Duration(seconds: 2));
+          tutorialController.goToTab(2);
+          tutorialController.update();
         }
         else if (tutorialController.currentIndex == 2){
           print('we are in the second step');

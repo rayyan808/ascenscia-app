@@ -18,11 +18,11 @@ class TutorialController extends GetxController {
   bool secondStepFirstActivation = false;
   bool secondStepSecondActivation = false;
   bool secondStepThirdActivation = false;
+  late Function goToTab;
 
   @override
   void onInit() {
     super.onInit();
-
       slides.add(
         Slide(
           title: "Introduction",
@@ -35,13 +35,6 @@ class TutorialController extends GetxController {
           backgroundColor: Colors.white,
         ),
       );
-      // slides.add(
-      //   Slide(
-      //     title: "Waking me up",
-      //     centerWidget: firstStep(),
-      //     backgroundColor: UiConstants.secondaryColor,
-      //   ),
-      // );
       slides.add(
         Slide(
           title: "Waking me up",
@@ -71,10 +64,6 @@ class TutorialController extends GetxController {
   void tabChanged(int? index) {
     print(index);
     currentIndex = index!;
-  }
-
-  void firstStepComplete(){
-    print('this works!');
     update();
   }
 
@@ -84,7 +73,7 @@ class TutorialController extends GetxController {
     activityService.latchTutorialController();
   }
 
+
   @override
   void onClose() {}
-
 }
