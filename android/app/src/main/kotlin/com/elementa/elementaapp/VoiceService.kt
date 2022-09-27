@@ -748,10 +748,15 @@ class VoiceService : AccessibilityService(), Player.Listener {
         //runOnUiThread(java.lang.Runnable {
             if(intentFilter != null){
                 if(result.intentId!! != intentFilter) {
+                    logger.i(logTag, "ENABLED BUT NO INTENT FOUND")
                     //Filter is enabled and the intent was NOT valid, utilize empty-block to restart lifecycle
                     speakText("This was not the intent you should speak.") //No intent recognized
                 } else {
                     //Filter is enabled and the intent was valid
+                    logger.i(logTag, "THE INTENT WAS FOUND")
+                    runOnUiThread {
+                        activityChannel.invokeMethod("intentCaught", null);
+                    }
                     intentFilter = null
                 }
             }

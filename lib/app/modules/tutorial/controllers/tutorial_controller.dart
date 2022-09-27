@@ -1,5 +1,6 @@
 import 'dart:ui';
 import 'package:elementa/app/modules/tutorial/views/components/firstStep.dart';
+import 'package:elementa/app/modules/tutorial/views/components/fourthStep.dart';
 import 'package:elementa/app/modules/tutorial/views/components/secondStep.dart';
 import 'package:elementa/app/modules/tutorial/views/components/thirdStep.dart';
 import 'package:elementa/app/routes/app_pages.dart';
@@ -12,13 +13,17 @@ import 'package:intro_slider/intro_slider.dart';
 class TutorialController extends GetxController {
   ActivityService activityService = Get.find<ActivityService>();
   List<Slide> slides = [];
+
   bool firstStepSuccess = false;
   bool secondStepSuccess = false;
   int currentIndex = 0;
   int succesFullActivations = 0;
+
   bool secondStepFirstActivation = false;
   bool secondStepSecondActivation = false;
   bool secondStepThirdActivation = false;
+
+  bool fourthStepSuccess = false;
   late Function goToTab;
 
   @override
@@ -60,6 +65,15 @@ class TutorialController extends GetxController {
         styleTitle: TextStyle(color: UiConstants.secondaryColor,  fontWeight: FontWeight.bold,
           fontSize: 30.0,),
         centerWidget: thirdStep(),
+        backgroundColor: Colors.white,
+      ),
+    );
+    slides.add(
+      Slide(
+        title: "Take a note",
+        styleTitle: TextStyle(color: UiConstants.secondaryColor,  fontWeight: FontWeight.bold,
+          fontSize: 30.0,),
+        centerWidget: fourthStep(),
         backgroundColor: Colors.white,
       ),
     );

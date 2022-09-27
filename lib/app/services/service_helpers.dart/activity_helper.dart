@@ -47,6 +47,13 @@ extension ActivityHelper on ActivityService {
           }
         }
         break;
+      case "intentCaught":
+        print('intent caught!');
+        if(tutorialController.currentIndex == 4){
+          tutorialController.fourthStepSuccess = true;
+          tutorialController.update();
+        }
+        break;
       case "isInternetAvailable":
         var val = methodCall.arguments as bool;
         if (val == false) {

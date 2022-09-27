@@ -24,7 +24,8 @@ class thirdStepState extends State<thirdStep>{
   @override
   void initState() {
     super.initState();
-    widget.activityService.speakTTS("You are really getting the hang of this!");
+    widget.activityService.speakTTS("You are really getting the hang of this! Lets do some commands now!");
+    tutorialController.goToTab(4);
   }
 
   // void success(){
@@ -51,7 +52,7 @@ class thirdStepState extends State<thirdStep>{
                                 margin: BubbleEdges.only(top: 10),
                                 nip: BubbleNip.rightTop,
                                 color: UiConstants.primaryColorFaded,
-                                child: Text("You are really getting the hang of this!",
+                                child: Text("You are really getting the hang of this! \n Let's do some commands now!",
                                     textAlign: TextAlign.center, style: TextStyle(
                                         color: UiConstants.secondaryColor,
                                         fontWeight: FontWeight.w500,
@@ -72,17 +73,6 @@ class thirdStepState extends State<thirdStep>{
                           height: 10,
                         ), SizedBox(
                           height: 10,
-                        ),
-                        Bubble(
-                            margin: BubbleEdges.only(top: 10),
-                            nip: BubbleNip.no,
-                            alignment: Alignment.center,
-                            color: UiConstants.primaryColor,
-                            child: Text("Lets do some commands!",
-                                textAlign: TextAlign.center, style: TextStyle(
-                                    color: UiConstants.backgroundColor,
-                                    fontWeight: FontWeight.w500,
-                                    fontSize: 16))
                         ),
                         SizedBox(
                           height: 20,
