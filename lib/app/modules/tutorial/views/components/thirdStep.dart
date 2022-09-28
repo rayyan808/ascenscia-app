@@ -22,8 +22,9 @@ class thirdStepState extends State<thirdStep>{
   TutorialController tutorialController = Get.find<TutorialController>();
 
   @override
-  void initState() {
+  void initState() async {
     super.initState();
+    await Future.delayed(Duration(seconds: 3));
     widget.activityService.speakTTS("You are really getting the hang of this! Lets do some commands now!");
     tutorialController.goToTab(4);
   }

@@ -41,6 +41,9 @@ extension ActivityHelper on ActivityService {
           } else{
             print('else was fired bitch');
             tutorialController.secondStepThirdActivation = true;
+            speakTTS('${tutorialController.succesFullActivations.toString()}');
+            tutorialController.update();
+            await Future.delayed(Duration(seconds: 2));
             setWakewordCatcher(false);
             tutorialController.update();
             tutorialController.goToTab(3);
@@ -51,6 +54,19 @@ extension ActivityHelper on ActivityService {
         print('intent caught!');
         if(tutorialController.currentIndex == 4){
           tutorialController.fourthStepSuccess = true;
+          tutorialController.fourthStepSelectedStep = 0;
+          speakTTS('Awesome! Now I will narrate your first protocol step to you. In this case that would be "Practice with Elementa"');
+          await Future.delayed(Duration(seconds: 3));
+          setWakewordCatcher(false);
+          tutorialController.goToTab(5);
+          tutorialController.update();
+        } else if (tutorialController.currentIndex == 5){
+          tutorialController.fifthStepSuccess = true;
+          tutorialController.fifthStepSelectedStep = 1;
+          speakTTS('Amazing! In a real experiment I would say: Step 2: Learn more commands');
+          await Future.delayed(Duration(seconds: 2));
+          setWakewordCatcher(false);
+          tutorialController.goToTab(5);
           tutorialController.update();
         }
         break;

@@ -1,4 +1,5 @@
 import 'dart:ui';
+import 'package:elementa/app/modules/tutorial/views/components/fifthStep.dart';
 import 'package:elementa/app/modules/tutorial/views/components/firstStep.dart';
 import 'package:elementa/app/modules/tutorial/views/components/fourthStep.dart';
 import 'package:elementa/app/modules/tutorial/views/components/secondStep.dart';
@@ -24,6 +25,11 @@ class TutorialController extends GetxController {
   bool secondStepThirdActivation = false;
 
   bool fourthStepSuccess = false;
+  int fourthStepSelectedStep = -1;
+
+  bool fifthStepSuccess = false;
+  int fifthStepSelectedStep = 0;
+
   late Function goToTab;
 
   @override
@@ -74,6 +80,15 @@ class TutorialController extends GetxController {
         styleTitle: TextStyle(color: UiConstants.secondaryColor,  fontWeight: FontWeight.bold,
           fontSize: 30.0,),
         centerWidget: fourthStep(),
+        backgroundColor: Colors.white,
+      ),
+    );
+    slides.add(
+      Slide(
+        title: "Protocol Navigation",
+        styleTitle: TextStyle(color: UiConstants.secondaryColor,  fontWeight: FontWeight.bold,
+          fontSize: 30.0,),
+        centerWidget: fifthStep(),
         backgroundColor: Colors.white,
       ),
     );
