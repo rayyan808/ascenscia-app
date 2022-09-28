@@ -70,7 +70,7 @@ class TutorialController extends GetxController {
     );
     slides.add(
       Slide(
-        title: "Take a note",
+        title: "Protocol Navigation",
         styleTitle: TextStyle(color: UiConstants.secondaryColor,  fontWeight: FontWeight.bold,
           fontSize: 30.0,),
         centerWidget: fourthStep(),
