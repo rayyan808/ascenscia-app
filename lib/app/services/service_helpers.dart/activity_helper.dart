@@ -55,14 +55,16 @@ extension ActivityHelper on ActivityService {
         if(tutorialController.currentIndex == 4){
           tutorialController.fourthStepSuccess = true;
           tutorialController.fourthStepSelectedStep = 0;
+          tutorialController.update();
           speakTTS('Awesome! Now I will narrate your first protocol step to you. In this case that would be "Practice with Elementa"');
-          await Future.delayed(Duration(seconds: 3));
+          await Future.delayed(Duration(seconds: 5));
           setWakewordCatcher(false);
           tutorialController.goToTab(5);
           tutorialController.update();
         } else if (tutorialController.currentIndex == 5){
           tutorialController.fifthStepSuccess = true;
           tutorialController.fifthStepSelectedStep = 1;
+          tutorialController.update();
           speakTTS('Amazing! In a real experiment I would say: Step 2: Learn more commands');
           await Future.delayed(Duration(seconds: 2));
           setWakewordCatcher(false);

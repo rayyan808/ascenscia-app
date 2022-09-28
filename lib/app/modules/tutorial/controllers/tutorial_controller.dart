@@ -40,10 +40,21 @@ class TutorialController extends GetxController {
           title: "Introduction",
           styleTitle: TextStyle(color: UiConstants.secondaryColor,  fontWeight: FontWeight.bold,
             fontSize: 30.0,),
-          description:
-          "For this tutorial, please turn on your sound settings",
-          styleDescription: TextStyle(color: UiConstants.secondaryColor,  fontWeight: FontWeight.w500,
-            fontSize: 16,),
+          centerWidget: Column(
+            children: [
+              Text(
+                "For this tutorial, please turn on your sound settings",
+                style: TextStyle(color: UiConstants.secondaryColor,  fontWeight: FontWeight.w500,
+                  fontSize: 16,),
+              ),
+              SizedBox(
+                height: 20
+              ),
+              ElevatedButton
+                (onPressed: onSkipPress,
+                child: Text('Start tutorial'),),
+            ],
+          ),
           backgroundColor: Colors.white,
         ),
       );
@@ -104,6 +115,11 @@ class TutorialController extends GetxController {
     print(index);
     currentIndex = index!;
     update();
+  }
+
+  void navigateWithDelay(int step, int time) async{
+    await Future.delayed(Duration(seconds: time));
+    goToTab(step);
   }
 
   void onSkipPress(){
