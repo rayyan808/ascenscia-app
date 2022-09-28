@@ -198,8 +198,7 @@ class ExperimentController extends GetxController {
     selectedStep = decode['selectedStep'];
     var newStep = selectedStep;
     if (oldStep != newStep){
-      print('there was a change in steps!');
-          userStatsService.addProtocolStepCount();
+      userStatsService.addProtocolStepCount();
     }
     print("DECODING BACKEND TIMELINE EVENTS..");
     dynamic backendTimelineEvents = decode['timelineEvents'];
