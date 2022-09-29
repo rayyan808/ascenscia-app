@@ -3,6 +3,8 @@ import 'package:elementa/app/modules/tutorial/views/components/fifthStep.dart';
 import 'package:elementa/app/modules/tutorial/views/components/firstStep.dart';
 import 'package:elementa/app/modules/tutorial/views/components/fourthStep.dart';
 import 'package:elementa/app/modules/tutorial/views/components/secondStep.dart';
+import 'package:elementa/app/modules/tutorial/views/components/seventhStep.dart';
+import 'package:elementa/app/modules/tutorial/views/components/sixthStep.dart';
 import 'package:elementa/app/modules/tutorial/views/components/thirdStep.dart';
 import 'package:elementa/app/routes/app_pages.dart';
 import 'package:elementa/app/services/activity_service.dart';
@@ -30,6 +32,9 @@ class TutorialController extends GetxController {
   bool fifthStepSuccess = false;
   int fifthStepSelectedStep = 0;
 
+  bool sixthStepSuccess = false;
+  int sixthStepSelectedStep = 1;
+
   late Function goToTab;
 
   @override
@@ -43,7 +48,7 @@ class TutorialController extends GetxController {
           centerWidget: Column(
             children: [
               Text(
-                "For this tutorial, please turn on your sound settings",
+                "For this tutorial, please turn on your sound settings", textAlign: TextAlign.center,
                 style: TextStyle(color: UiConstants.secondaryColor,  fontWeight: FontWeight.w500,
                   fontSize: 16,),
               ),
@@ -100,6 +105,24 @@ class TutorialController extends GetxController {
         styleTitle: TextStyle(color: UiConstants.secondaryColor,  fontWeight: FontWeight.bold,
           fontSize: 30.0,),
         centerWidget: fifthStep(),
+        backgroundColor: Colors.white,
+      ),
+    );
+    slides.add(
+      Slide(
+        title: "Protocol Navigation",
+        styleTitle: TextStyle(color: UiConstants.secondaryColor,  fontWeight: FontWeight.bold,
+          fontSize: 30.0,),
+        centerWidget: sixthStep(),
+        backgroundColor: Colors.white,
+      ),
+    );
+    slides.add(
+      Slide(
+        title: "Protocol Navigation",
+        styleTitle: TextStyle(color: UiConstants.secondaryColor,  fontWeight: FontWeight.bold,
+          fontSize: 30.0,),
+        centerWidget: seventhStep(),
         backgroundColor: Colors.white,
       ),
     );

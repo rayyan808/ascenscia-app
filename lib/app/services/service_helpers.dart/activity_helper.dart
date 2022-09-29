@@ -66,9 +66,18 @@ extension ActivityHelper on ActivityService {
           tutorialController.fifthStepSelectedStep = 1;
           tutorialController.update();
           speakTTS('Amazing! In a real experiment I would say: Step 2: Learn more commands');
-          await Future.delayed(Duration(seconds: 2));
+          await Future.delayed(Duration(seconds: 3));
           setWakewordCatcher(false);
-          tutorialController.goToTab(5);
+          tutorialController.goToTab(6);
+          tutorialController.update();
+        }  else if (tutorialController.currentIndex == 6){
+          tutorialController.sixthStepSuccess = true;
+          tutorialController.sixthStepSelectedStep = 2;
+          tutorialController.update();
+          speakTTS('You rock! In a real experiment I would say: Step 3: Make my life in the lab easy!');
+          await Future.delayed(Duration(seconds: 4));
+          setWakewordCatcher(false);
+          tutorialController.goToTab(7);
           tutorialController.update();
         }
         break;
