@@ -27,8 +27,8 @@ class ninthStepState extends State<ninthStep>{
   @override
   void initState() {
     super.initState();
-    widget.activityService.speakTTS("First I will show you how the you work with the buttons. The mic button will do the same thing as saying my name, which is waking me up!");
-    widget.activityService.setWakewordCatcher(true);
+    widget.activityService.speakTTS("The take a note command is a bit different than the navigation commands. After you give the take a note command, I will respond with a confirmation and a beep. After the beep you can start your note. Try it out!");
+    widget.activityService.setIntentFilter('makeANote');
   }
 
   @override
@@ -51,7 +51,7 @@ class ninthStepState extends State<ninthStep>{
                                 margin: BubbleEdges.only(top: 10),
                                 nip: BubbleNip.rightTop,
                                 color: UiConstants.primaryColorFaded,
-                                child: Text("Click the button to wake me up!",
+                                child: Text("Wake me up, say 'take a note', then start talking after me asking what your note is.",
                                     textAlign: TextAlign.center, style: TextStyle(
                                         color: UiConstants.secondaryColor,
                                         fontWeight: FontWeight.w500,

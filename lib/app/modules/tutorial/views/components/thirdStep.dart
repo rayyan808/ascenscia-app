@@ -25,7 +25,6 @@ class thirdStepState extends State<thirdStep>{
   void initState() {
     super.initState();
     widget.activityService.speakTTS("You are really getting the hang of this! Another way to wake me up is by pressing the mic button.");
-    widget.activityService.setWakewordCatcher(false);
   }
 
   // void success(){
@@ -70,12 +69,7 @@ class thirdStepState extends State<thirdStep>{
                           ],
                         ),
                         SizedBox(
-                          height: 10,
-                        ), SizedBox(
-                          height: 10,
-                        ),
-                        SizedBox(
-                          height: 20,
+                          height: 80,
                         ),
                         FloatingActionButton(
                           backgroundColor: Colors.white,
@@ -88,7 +82,7 @@ class thirdStepState extends State<thirdStep>{
                         SizedBox(
                           height: 20,
                         ),
-                        tutorialController.thirdStepSuccess ? Lottie.asset('assets/lottie/qrsuccess2.json', repeat: false, width: 80)  :
+                        tutorialController.thirdStepSuccess ? Lottie.asset('assets/lottie/qrsuccess2.json', repeat: false, width: 60)  :
                         Lottie.asset('assets/lottie/mic_pulse.json', repeat: true, width: 60)
                         //           ElevatedButton(
                         //           style: ElevatedButton.styleFrom(shape: RoundedRectangleBorder(

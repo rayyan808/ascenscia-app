@@ -195,7 +195,7 @@ class TutorialController extends GetxController {
     update();
     activityService.setWakewordCatcher(false);
     activityService.speakTTS("Allright, I think you know enough to take a note!");
-    //navigateWithDelay(4, 10);
+    navigateWithDelay(9, 4);
   }
 
   @override

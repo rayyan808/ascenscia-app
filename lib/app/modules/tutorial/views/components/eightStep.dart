@@ -69,7 +69,7 @@ class eightStepState extends State<eightStep>{
                           ],
                         ),
                         SizedBox(
-                          height: 40,
+                          height: 80,
                         ),
                         FloatingActionButton(
                           backgroundColor: Colors.white,
@@ -82,7 +82,7 @@ class eightStepState extends State<eightStep>{
                         SizedBox(
                           height: 10,
                         ),
-                        tutorialController.eightStepSuccess ? Lottie.asset('assets/lottie/qrsuccess2.json', repeat: false, width: 80)  :
+                        tutorialController.eightStepSuccess ? Lottie.asset('assets/lottie/qrsuccess2.json', repeat: false, width: 60)  :
                         Lottie.asset('assets/lottie/mic_pulse.json', repeat: true, width: 60)
                         //           ElevatedButton(
                         //           style: ElevatedButton.styleFrom(shape: RoundedRectangleBorder(
