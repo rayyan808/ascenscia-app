@@ -1,7 +1,12 @@
 import 'dart:ui';
+import 'package:elementa/app/modules/tutorial/views/components/eightStep.dart';
+import 'package:elementa/app/modules/tutorial/views/components/fifthStep.dart';
 import 'package:elementa/app/modules/tutorial/views/components/firstStep.dart';
 import 'package:elementa/app/modules/tutorial/views/components/fourthStep.dart';
+import 'package:elementa/app/modules/tutorial/views/components/ninthStep.dart';
 import 'package:elementa/app/modules/tutorial/views/components/secondStep.dart';
+import 'package:elementa/app/modules/tutorial/views/components/seventhStep.dart';
+import 'package:elementa/app/modules/tutorial/views/components/sixthStep.dart';
 import 'package:elementa/app/modules/tutorial/views/components/thirdStep.dart';
 import 'package:elementa/app/routes/app_pages.dart';
 import 'package:elementa/app/services/activity_service.dart';
@@ -23,7 +28,24 @@ class TutorialController extends GetxController {
   bool secondStepSecondActivation = false;
   bool secondStepThirdActivation = false;
 
+  bool thirdStepSuccess = false;
+  bool spinnerState = false;
+
   bool fourthStepSuccess = false;
+  int fourthStepSelectedStep = -1;
+
+  bool fifthStepSuccess = false;
+  int fifthStepSelectedStep = 0;
+
+  bool sixthStepSuccess = false;
+  int sixthStepSelectedStep = 1;
+
+  bool eightStepSuccess = false;
+  bool eightSpinnerState = false;
+
+  bool ninthStepSuccess = false;
+
+
   late Function goToTab;
 
   @override
@@ -34,10 +56,21 @@ class TutorialController extends GetxController {
           title: "Introduction",
           styleTitle: TextStyle(color: UiConstants.secondaryColor,  fontWeight: FontWeight.bold,
             fontSize: 30.0,),
-          description:
-          "For this tutorial, please turn on your sound settings",
-          styleDescription: TextStyle(color: UiConstants.secondaryColor,  fontWeight: FontWeight.w500,
-            fontSize: 16,),
+          centerWidget: Column(
+            children: [
+              Text(
+                "For this tutorial, please turn on your sound settings", textAlign: TextAlign.center,
+                style: TextStyle(color: UiConstants.secondaryColor,  fontWeight: FontWeight.w500,
+                  fontSize: 16,),
+              ),
+              SizedBox(
+                height: 20
+              ),
+              ElevatedButton
+                (onPressed: onSkipPress,
+                child: Text('Start tutorial'),),
+            ],
+          ),
           backgroundColor: Colors.white,
         ),
       );
@@ -61,7 +94,7 @@ class TutorialController extends GetxController {
     );
     slides.add(
       Slide(
-        title: "Nice!",
+        title: "Waking me up",
         styleTitle: TextStyle(color: UiConstants.secondaryColor,  fontWeight: FontWeight.bold,
           fontSize: 30.0,),
         centerWidget: thirdStep(),
@@ -70,10 +103,55 @@ class TutorialController extends GetxController {
     );
     slides.add(
       Slide(
-        title: "Take a note",
+        title: "Protocol Navigation",
         styleTitle: TextStyle(color: UiConstants.secondaryColor,  fontWeight: FontWeight.bold,
           fontSize: 30.0,),
         centerWidget: fourthStep(),
+        backgroundColor: Colors.white,
+      ),
+    );
+    slides.add(
+      Slide(
+        title: "Protocol Navigation",
+        styleTitle: TextStyle(color: UiConstants.secondaryColor,  fontWeight: FontWeight.bold,
+          fontSize: 30.0,),
+        centerWidget: fifthStep(),
+        backgroundColor: Colors.white,
+      ),
+    );
+    slides.add(
+      Slide(
+        title: "Protocol Navigation",
+        styleTitle: TextStyle(color: UiConstants.secondaryColor,  fontWeight: FontWeight.bold,
+          fontSize: 30.0,),
+        centerWidget: sixthStep(),
+        backgroundColor: Colors.white,
+      ),
+    );
+    slides.add(
+      Slide(
+        title: "Summary",
+        styleTitle: TextStyle(color: UiConstants.secondaryColor,  fontWeight: FontWeight.bold,
+          fontSize: 30.0,),
+        centerWidget: seventhStep(),
+        backgroundColor: Colors.white,
+      ),
+    );
+    slides.add(
+      Slide(
+        title: "Take a note",
+        styleTitle: TextStyle(color: UiConstants.secondaryColor,  fontWeight: FontWeight.bold,
+          fontSize: 30.0,),
+        centerWidget: eightStep(),
+        backgroundColor: Colors.white,
+      ),
+    );
+    slides.add(
+      Slide(
+        title: "Take a note",
+        styleTitle: TextStyle(color: UiConstants.secondaryColor,  fontWeight: FontWeight.bold,
+          fontSize: 30.0,),
+        centerWidget: ninthStep(),
         backgroundColor: Colors.white,
       ),
     );
@@ -91,8 +169,33 @@ class TutorialController extends GetxController {
     update();
   }
 
+  void navigateWithDelay(int step, int time) async{
+    await Future.delayed(Duration(seconds: time));
+    goToTab(step);
+  }
+
   void onSkipPress(){
     goToTab(currentIndex + 1);
+  }
+
+  void onMicTap() {
+    spinnerState = true;
+    thirdStepSuccess = true;
+    update();
+    activityService.setWakewordCatcher(true);
+    activityService.invokeMethod("overrideWakeword", null);
+    activityService.speakTTS("Great! Since you can hear the beep, you know I am listening for commands! Lets move on to do some commands!");
+    activityService.setWakewordCatcher(false);
+    navigateWithDelay(4, 9);
+  }
+
+  void onStopTap() {
+    eightSpinnerState = true;
+    eightStepSuccess = true;
+    update();
+    activityService.setWakewordCatcher(false);
+    activityService.speakTTS("Allright, I think you know enough to take a note!");
+    navigateWithDelay(9, 4);
   }
 
   @override

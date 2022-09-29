@@ -192,9 +192,14 @@ class ExperimentController extends GetxController {
   /* State Management Front-End Updater ANDROID ONLY
   Recieves the current state model from the back-end and updates the UI state accordingly. */
   void updateState(state) {
+    var oldStep = selectedStep;
     var decode = jsonDecode(state);
     didModifyExperiment = decode['didModifyExperiment'];
     selectedStep = decode['selectedStep'];
+    var newStep = selectedStep;
+    if (oldStep != newStep){
+      userStatsService.addProtocolStepCount();
+    }
     print("DECODING BACKEND TIMELINE EVENTS..");
     dynamic backendTimelineEvents = decode['timelineEvents'];
     timelineService.updateTimeline(backendTimelineEvents);

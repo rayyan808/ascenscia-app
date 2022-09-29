@@ -1,15 +1,20 @@
 import 'package:bubble/bubble.dart';
+import 'package:elementa/app/modules/experiment/views/components/protocol_card.dart';
 import 'package:elementa/app/modules/tutorial/controllers/tutorial_controller.dart';
+import 'package:elementa/app/modules/tutorial/views/components/tutorialProtocolCard.dart';
 import 'package:elementa/app/services/activity_service.dart';
 import 'package:elementa/app/services/service_helpers.dart/activity_helper.dart';
 import 'package:elementa/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:lottie/lottie.dart';
+import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 
 class fourthStep extends StatefulWidget{
   ActivityService activityService = Get.find<ActivityService>();
   bool success = false;
+  List steps = ['Practice with Elementa', 'Learn more commands', 'Make my life in the lab easy!'];
 
   @override
   State<StatefulWidget> createState() {
@@ -24,7 +29,8 @@ class fourthStepState extends State<fourthStep>{
   @override
   void initState() {
     super.initState();
-    widget.activityService.speakTTS("Every time I am activated, you will hear a beep. After this beep you can tell me your command. Lets start our protocol first!");
+    widget.activityService.setWakewordCatcher(false);
+    widget.activityService.speakTTS("Every time I am activated, you will hear a beep. After this beep you can tell me your command. Lets start your protocol! Remember, first activate me, then wait for the beep. After the beep you can say your command.");
     widget.activityService.setIntentFilter("startProtocol");
     widget.activityService.startVoiceAssisant();
   }
@@ -49,7 +55,7 @@ class fourthStepState extends State<fourthStep>{
                                 margin: BubbleEdges.only(top: 10),
                                 nip: BubbleNip.rightTop,
                                 color: UiConstants.primaryColorFaded,
-                                child: Text("Let's start your protocol",
+                                child: Text("Wake me up, and then say 'start protocol'",
                                     textAlign: TextAlign.center, style: TextStyle(
                                         color: UiConstants.secondaryColor,
                                         fontWeight: FontWeight.w500,
@@ -71,22 +77,79 @@ class fourthStepState extends State<fourthStep>{
                         ), SizedBox(
                           height: 10,
                         ),
-                        Bubble(
-                            margin: BubbleEdges.only(top: 10),
-                            nip: BubbleNip.no,
-                            alignment: Alignment.center,
-                            color: UiConstants.primaryColor,
-                            child: Text("Wake me up and say 'start protocol'.",
-                                textAlign: TextAlign.center, style: TextStyle(
-                                    color: UiConstants.backgroundColor,
-                                    fontWeight: FontWeight.w500,
-                                    fontSize: 16))
-                        ),
-                        SizedBox(
-                          height: 20,
-                        ),
-                        tutorialController.fourthStepSuccess ? Lottie.asset('assets/lottie/qrsuccess2.json', repeat: false, width: 150)  :
-                        Lottie.asset('assets/lottie/mic_pulse.json', repeat: true, width: 150)
+                        // Bubble(
+                        //     margin: BubbleEdges.only(top: 10),
+                        //     nip: BubbleNip.no,
+                        //     alignment: Alignment.center,
+                        //     color: UiConstants.primaryColor,
+                        //     child: Text("Wake me up and say 'start protocol'.",
+                        //         textAlign: TextAlign.center, style: TextStyle(
+                        //             color: UiConstants.backgroundColor,
+                        //             fontWeight: FontWeight.w500,
+                        //             fontSize: 16))
+                        // ),
+                        // SizedBox(
+                        //   height: 20,
+                        // ),
+                        Column(
+                          children:[
+                          Container(
+                      padding: EdgeInsets.all(0),
+                      child: Column(
+                            children: [
+                            Container(
+                            child: Container(
+                            width: double.infinity,
+                            padding: EdgeInsets.all(10),
+                            decoration: BoxDecoration(
+                            boxShadow: [
+                            BoxShadow(
+                            color: Colors.grey.withOpacity(0.6),
+                            spreadRadius: 1,
+                            blurRadius: 5)
+                      ],
+                      color: UiConstants.secondaryColor,
+                      borderRadius: BorderRadius.only(
+                      topRight: Radius.circular(10),
+                      topLeft: Radius.circular(10)
+                      )),
+                      child: Text('Tutorial Experiment', style: GoogleFonts.karla(
+                      color: Colors.white, fontSize: 15, fontWeight: FontWeight.w600),)
+                      )),
+                              Container(
+                                height: 250,
+                      padding: EdgeInsets.all(20),
+                      decoration: BoxDecoration(
+                      boxShadow: [
+                      BoxShadow(
+                      color: Colors.grey.withOpacity(0.6),
+                      spreadRadius: 1,
+                      blurRadius: 5)
+                        ],
+                        color: Colors.white,
+                        borderRadius: BorderRadius.only(
+                        bottomLeft: Radius.circular(10),
+                        bottomRight: Radius.circular(10)
+                        )),
+                        // ),
+                        // ],
+                        // )
+                            child:  ListView.builder(
+                                itemCount: widget.steps.length,
+                                itemBuilder: (context, index) {
+                                  return TutorialProtocolCard(
+                                      isActive: index == tutorialController.fourthStepSelectedStep,
+                                      protocolStep: widget.steps[index],
+                                      index: index);
+                                }
+                            ),
+                          )
+
+
+                        ]),)],
+  ),
+                        tutorialController.fourthStepSuccess ? Lottie.asset('assets/lottie/qrsuccess2.json', repeat: false, width: 80)  :
+                        Lottie.asset('assets/lottie/mic_pulse.json', repeat: true, width: 80)
                         //           ElevatedButton(
                         //           style: ElevatedButton.styleFrom(shape: RoundedRectangleBorder(
                         //           borderRadius: BorderRadius.circular(12))),
