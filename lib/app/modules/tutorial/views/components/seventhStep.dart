@@ -69,87 +69,101 @@ class seventhStepState extends State<seventhStep>{
                           ],
                         ),
                         SizedBox(
-                          height: 40,
-                        ),
-                        RichText(
-                            textAlign: TextAlign.center,
-                            text: TextSpan(children: [
-                              TextSpan(
-                                  text: 'Wake me up by saying "',
-                                  style: TextStyle(
-                                      color: UiConstants.secondaryColor,
-                                      fontSize: 18)),
-                              TextSpan(
-                                  text: "Elementa",
-                                  style: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      color: UiConstants.secondaryColor,
-                                      fontSize: 18)),
-                              TextSpan(
-                                  text: '" and then say your command after the beep',
-                                  style: TextStyle(
-                                      color: UiConstants.secondaryColor,
-                                      fontSize: 18)),
-                            ])),
-                        SizedBox(
                           height: 20,
                         ),
-                        RichText(
-                            textAlign: TextAlign.center,
-                            text: TextSpan(children: [
-                              TextSpan(
-                                  text: 'Start your protocol by saying "',
-                                  style: TextStyle(
-                                      color: UiConstants.secondaryColor,
-                                      fontSize: 18)),
-                              TextSpan(
-                                  text: "Start protocol",
-                                  style: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      color: UiConstants.secondaryColor,
-                                      fontSize: 18)),
-                              TextSpan(
-                                  text: '"',
-                                  style: TextStyle(
-                                      color: UiConstants.secondaryColor,
-                                      fontSize: 18)),
-                            ])),
-                        SizedBox(
-                          height: 20,
+                        Container(
+                          padding: EdgeInsets.all(10),
+                          child: Column(
+                            children: [
+                              RichText(
+                                  textAlign: TextAlign.left,
+                                  text: TextSpan(children: [
+                                    TextSpan(
+                                        text: '● Wake me up by saying "',
+                                        style: TextStyle(
+                                            color: UiConstants.secondaryColor,
+                                            fontSize: 18)),
+                                    TextSpan(
+                                        text: "Elementa",
+                                        style: TextStyle(
+                                            fontWeight: FontWeight.bold,
+                                            color: UiConstants.secondaryColor,
+                                            fontSize: 18)),
+                                    TextSpan(
+                                        text: '" and then say your command after the beep',
+                                        style: TextStyle(
+                                            color: UiConstants.secondaryColor,
+                                            fontSize: 18)),
+                                  ])),
+                              SizedBox(
+                                height: 20,
+                              ),
+                              RichText(
+                                  textAlign: TextAlign.left,
+                                  text: TextSpan(children: [
+                                    TextSpan(
+                                        text: '● Start your protocol by saying "',
+                                        style: TextStyle(
+                                            color: UiConstants.secondaryColor,
+                                            fontSize: 18)),
+                                    TextSpan(
+                                        text: "Start protocol",
+                                        style: TextStyle(
+                                            fontWeight: FontWeight.bold,
+                                            color: UiConstants.secondaryColor,
+                                            fontSize: 18)),
+                                    TextSpan(
+                                        text: '"',
+                                        style: TextStyle(
+                                            color: UiConstants.secondaryColor,
+                                            fontSize: 18)),
+                                  ])),
+                              SizedBox(
+                                height: 20,
+                              ),
+                              RichText(
+                                  textAlign: TextAlign.left,
+                                  text: TextSpan(children: [
+                                    TextSpan(
+                                        text: '● Navigate your protocol by saying"',
+                                        style: TextStyle(
+                                            color: UiConstants.secondaryColor,
+                                            fontSize: 18)),
+                                    TextSpan(
+                                        text: "Next",
+                                        style: TextStyle(
+                                            fontWeight: FontWeight.bold,
+                                            color: UiConstants.secondaryColor,
+                                            fontSize: 18)),
+                                    TextSpan(
+                                        text: ", \"Previous\"",
+                                        style: TextStyle(
+                                            fontWeight: FontWeight.bold,
+                                            color: UiConstants.secondaryColor,
+                                            fontSize: 18)),
+                                    TextSpan(
+                                        text: ", \"Repeat\" ",
+                                        style: TextStyle(
+                                            fontWeight: FontWeight.bold,
+                                            color: UiConstants.secondaryColor,
+                                            fontSize: 18)),
+                                    TextSpan(
+                                        text: "or \"Jump to ..\". ",
+                                        style: TextStyle(
+                                            fontWeight: FontWeight.bold,
+                                            color: UiConstants.secondaryColor,
+                                            fontSize: 18)),
+                                  ])),
+                            ],
+                          ),
                         ),
-                        RichText(
-                            textAlign: TextAlign.center,
-                            text: TextSpan(children: [
-                              TextSpan(
-                                  text: 'Navigate your protocol by saying\n"',
-                                  style: TextStyle(
-                                      color: UiConstants.secondaryColor,
-                                      fontSize: 18)),
-                              TextSpan(
-                                  text: "Next",
-                                  style: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      color: UiConstants.secondaryColor,
-                                      fontSize: 18)),
-                              TextSpan(
-                                  text: ", \"Previous\"",
-                                  style: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      color: UiConstants.secondaryColor,
-                                      fontSize: 18)),
-                              TextSpan(
-                                  text: ", \"Repeat\" ",
-                                  style: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      color: UiConstants.secondaryColor,
-                                      fontSize: 18)),
-                              TextSpan(
-                                  text: "or \"Jump to ..\". ",
-                                  style: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      color: UiConstants.secondaryColor,
-                                      fontSize: 18)),
-                            ])),
+                        SizedBox(
+                          height: 30,
+                        ),
+
+                        ElevatedButton
+                          (onPressed: tutorialController.onSkipPress,
+                          child: Text("Let's make a note!"),),
                         //           ElevatedButton(
                         //           style: ElevatedButton.styleFrom(shape: RoundedRectangleBorder(
                         //           borderRadius: BorderRadius.circular(12))),

@@ -29,6 +29,7 @@ class fourthStepState extends State<fourthStep>{
   @override
   void initState() {
     super.initState();
+    widget.activityService.setWakewordCatcher(false);
     widget.activityService.speakTTS("Every time I am activated, you will hear a beep. After this beep you can tell me your command. Lets start your protocol! Remember, first activate me, then wait for the beep. After the beep you can say your command.");
     widget.activityService.setIntentFilter("startProtocol");
     widget.activityService.startVoiceAssisant();

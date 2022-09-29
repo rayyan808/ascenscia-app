@@ -57,7 +57,7 @@ extension ActivityHelper on ActivityService {
           tutorialController.fourthStepSelectedStep = 0;
           tutorialController.update();
           speakTTS('Awesome! Now I will narrate your first protocol step to you. In this case that would be "Practice with Elementa"');
-          await Future.delayed(Duration(seconds: 5));
+          await Future.delayed(Duration(seconds: 8));
           setWakewordCatcher(false);
           tutorialController.goToTab(5);
           tutorialController.update();
@@ -66,7 +66,7 @@ extension ActivityHelper on ActivityService {
           tutorialController.fifthStepSelectedStep = 1;
           tutorialController.update();
           speakTTS('Amazing! In a real experiment I would say: Step 2: Learn more commands');
-          await Future.delayed(Duration(seconds: 3));
+          await Future.delayed(Duration(seconds: 7));
           setWakewordCatcher(false);
           tutorialController.goToTab(6);
           tutorialController.update();
@@ -75,7 +75,7 @@ extension ActivityHelper on ActivityService {
           tutorialController.sixthStepSelectedStep = 2;
           tutorialController.update();
           speakTTS('You rock! In a real experiment I would say: Step 3: Make my life in the lab easy!');
-          await Future.delayed(Duration(seconds: 4));
+          await Future.delayed(Duration(seconds: 7));
           setWakewordCatcher(false);
           tutorialController.goToTab(7);
           tutorialController.update();
