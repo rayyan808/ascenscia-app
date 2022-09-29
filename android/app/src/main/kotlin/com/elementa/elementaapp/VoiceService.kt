@@ -751,6 +751,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
                     logger.i(logTag, "ENABLED BUT NO INTENT FOUND")
                     //Filter is enabled and the intent was NOT valid, utilize empty-block to restart lifecycle
                     speakText("This was not the intent you should speak.") //No intent recognized
+                    return; //Exit routine
                 } else {
                     //Filter is enabled and the intent was valid
                     logger.i(logTag, "THE INTENT WAS FOUND")
@@ -760,7 +761,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
                     intentFilter = null
                 }
             }
-            else if(result.intentId!!  == "secretSalsa"){
+            if(result.intentId!!  == "secretSalsa"){
                 speakText("Everybody say way hoe. way hoe")
             }
             else if(result.intentId!!  == "test"){
