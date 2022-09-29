@@ -758,9 +758,6 @@ class VoiceService : AccessibilityService(), Player.Listener {
                     runOnUiThread {
                         activityChannel.invokeMethod("intentCaught", null);
                     }
-                    if(intentFilter == "makeANote"){
-                        // @TODO RAYYAN WE ACTUALLY NEED TO MAKE A NOTE HERE
-                    }
                     intentFilter = null
                 }
             }
