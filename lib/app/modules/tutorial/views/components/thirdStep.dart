@@ -24,7 +24,7 @@ class thirdStepState extends State<thirdStep>{
   @override
   void initState() {
     super.initState();
-    widget.activityService.speakTTS("You are really getting the hang of this! Another way to wake me up is by pressing the mic button.");
+    widget.activityService.speakTTS("You are really getting the hang of this! Another way to wake me up is by pressing the mic button. Try it out!");
   }
 
   // void success(){
