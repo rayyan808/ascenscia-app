@@ -396,7 +396,7 @@ GeneratedPluginRegistrant.register(with: self)
             if(listeningForWakeword == true && ttsActive == false){
                 if(catchWakeword){
                     catchWakeword = false;
-                    activityChannel.invokeMethod("wakewordActivated");
+                    activityChannel?.invokeMethod("wakewordActivated", arguments: nil);
                 }
                 if(connectionStatus){
                     print("Wakeword Activated.");
@@ -647,12 +647,13 @@ GeneratedPluginRegistrant.register(with: self)
         print("Intent Recognized: " + intentID! + "total text: " + result.text!);
         Analytics.logEvent(intentID!, parameters: ["reason" : result.reason, "description": result.description])
         if(intentFilter != nil){
-            if(result.intentID! != intentFilter){
-            //Filter is enabled and the intent given was invalid
-            speakText("This was not the intent you should speak.");
+            if(intentID! != intentFilter){
+                //Filter is enabled and the intent given was invalid
+                speakText(inputText: "This was not the intent you should speak.");
+                return; //exit routine
             } else {
-            //Filter is enabled and the intent is valid
-            intentFilter = nil;
+                //Filter is enabled and the intent is valid
+                intentFilter = nil;
             }
         }
         switch intentID! {
