@@ -452,6 +452,8 @@ class HomeController extends GetxController {
       !safeContinue
           ? await Get.dialog(AccesibilityOverlay())
           : Get.offAndToNamed(Routes.TUTORIAL);
+    } else {
+      Get.offAndToNamed(Routes.TUTORIAL);
     }
   }
 
