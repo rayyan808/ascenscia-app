@@ -396,6 +396,7 @@ GeneratedPluginRegistrant.register(with: self)
             if(listeningForWakeword == true && ttsActive == false){
                 if(catchWakeword){
                     catchWakeword = false;
+                    listeningForWakeword = false;
                     activityChannel?.invokeMethod("wakewordActivated", arguments: nil);
                     return;
                 }
