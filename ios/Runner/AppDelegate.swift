@@ -397,6 +397,7 @@ GeneratedPluginRegistrant.register(with: self)
                 if(catchWakeword){
                     catchWakeword = false;
                     activityChannel?.invokeMethod("wakewordActivated", arguments: nil);
+                    return;
                 }
                 if(connectionStatus){
                     print("Wakeword Activated.");
