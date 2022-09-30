@@ -79,6 +79,9 @@ extension ActivityHelper on ActivityService {
           setWakewordCatcher(false);
           tutorialController.goToTab(7);
           tutorialController.update();
+        } else if (tutorialController.currentIndex == 9){
+          tutorialController.showNoteStopButton = true;
+          tutorialController.update();
         }
         break;
       case "isInternetAvailable":
@@ -128,37 +131,60 @@ extension ActivityHelper on ActivityService {
         experimentController.update();
         break;
       case "makeNoteWithAudioPath":
-        experimentController.currentNote.audioFile = methodCall.arguments["audioFile"] as String;
-        print("HJBFwiufkaj0");
-        if (io.Platform.isAndroid) {
-          //If user has an android device, the values are passed from the backend state object
-          bool? isStepVal = methodCall.arguments["isStepNote"];
-          experimentController.currentNote.timeStamp = methodCall.arguments["timeStamp"];
-          if (isStepVal != null && isStepVal == true) {
-            experimentController.currentNote.isStepNote = isStepVal;
-            experimentController.currentNote.stepNumber = methodCall.arguments["stepNumber"];
+        if(tutorialController.currentIndex == 9){
+          print('we got a note from the tutorial');
+          tutorialController.tutorialNote.audioFile =
+          methodCall.arguments["audioFile"] as String;
+          await tutorialController.getNoteTranscript(tutorialController.tutorialNote);
+          tutorialController.ninthStepSuccess = true;
+          tutorialController.update();
+          speakTTS("Success! Your note is transcribed and ready to see! Just click the button to continue.");
+          tutorialController.audioPathReady = true;
+          tutorialController.update();
+        }else {
+          experimentController.currentNote.audioFile =
+          methodCall.arguments["audioFile"] as String;
+          print("HJBFwiufkaj0");
+          if (io.Platform.isAndroid) {
+            //If user has an android device, the values are passed from the backend state object
+            bool? isStepVal = methodCall.arguments["isStepNote"];
+            experimentController.currentNote.timeStamp =
+            methodCall.arguments["timeStamp"];
+            if (isStepVal != null && isStepVal == true) {
+              experimentController.currentNote.isStepNote = isStepVal;
+              experimentController.currentNote.stepNumber =
+              methodCall.arguments["stepNumber"];
+            } else {
+              experimentController.currentNote.stepNumber = -2;
+            }
           } else {
-            experimentController.currentNote.stepNumber = -2;
+            //If user has an iOS device, the values are stored within the flutter variables
+            experimentController.currentNote.timeStamp =
+                DateTime.now().toString();
+            experimentController.currentNote.stepNumber =
+            experimentController.wasStepNote
+                ? experimentController.selectedStep
+                : -2;
+            experimentController.currentNote.isStepNote =
+                experimentController.wasStepNote;
           }
-        } else {
-          //If user has an iOS device, the values are stored within the flutter variables
-          experimentController.currentNote.timeStamp = DateTime.now().toString();
-          experimentController.currentNote.stepNumber = experimentController.wasStepNote ? experimentController.selectedStep : -2;
-          experimentController.currentNote.isStepNote = experimentController.wasStepNote;
+          print("GOT STEP NR: \n");
+          print(" ${experimentController.currentNote.stepNumber}");
+          experimentController.currentNote.description = "";
+          experimentController.currentNote.transcriptState =
+              NoteModelTranscriptState.waiting;
+          notesService.addNote(experimentController.currentNote);
+          experimentController.untranscribedNotesBadge++;
+          io.Platform.isIOS
+              ? timelineService.noteComplete(
+              experimentController.currentNote.stepNumber,
+              experimentController.currentNote.timeStamp)
+              : timelineService.noteComplete(
+              experimentController.currentNote.stepNumber + 1,
+              experimentController.currentNote.timeStamp);
+          experimentController.update();
+          experimentController.resetNote();
         }
-        print("GOT STEP NR: \n");
-        print(" ${experimentController.currentNote.stepNumber}");
-        experimentController.currentNote.description = "";
-        experimentController.currentNote.transcriptState = NoteModelTranscriptState.waiting;
-        notesService.addNote(experimentController.currentNote);
-        experimentController.untranscribedNotesBadge++;
-        io.Platform.isIOS
-            ? timelineService.noteComplete(
-                experimentController.currentNote.stepNumber, experimentController.currentNote.timeStamp)
-            : timelineService.noteComplete(
-                experimentController.currentNote.stepNumber + 1, experimentController.currentNote.timeStamp);
-        experimentController.update();
-        experimentController.resetNote();
         break;
       case "sampleSearch": //iOS only
         return _performSampleSearch(methodCall.arguments as int);

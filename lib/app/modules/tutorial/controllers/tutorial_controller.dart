@@ -1,4 +1,7 @@
 import 'dart:ui';
+import 'dart:io' as io;
+import 'package:elementa/app/app_enum.dart';
+import 'package:elementa/app/data/models/note_model.dart';
 import 'package:elementa/app/modules/tutorial/views/components/eightStep.dart';
 import 'package:elementa/app/modules/tutorial/views/components/fifthStep.dart';
 import 'package:elementa/app/modules/tutorial/views/components/firstStep.dart';
@@ -7,6 +10,7 @@ import 'package:elementa/app/modules/tutorial/views/components/ninthStep.dart';
 import 'package:elementa/app/modules/tutorial/views/components/secondStep.dart';
 import 'package:elementa/app/modules/tutorial/views/components/seventhStep.dart';
 import 'package:elementa/app/modules/tutorial/views/components/sixthStep.dart';
+import 'package:elementa/app/modules/tutorial/views/components/tenthStep.dart';
 import 'package:elementa/app/modules/tutorial/views/components/thirdStep.dart';
 import 'package:elementa/app/routes/app_pages.dart';
 import 'package:elementa/app/services/activity_service.dart';
@@ -14,6 +18,7 @@ import 'package:elementa/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intro_slider/intro_slider.dart';
+import 'package:path_provider/path_provider.dart';
 
 class TutorialController extends GetxController {
   ActivityService activityService = Get.find<ActivityService>();
@@ -44,6 +49,16 @@ class TutorialController extends GetxController {
   bool eightSpinnerState = false;
 
   bool ninthStepSuccess = false;
+
+  late NoteModel tutorialNote = new NoteModel(
+      audioFile: "initial", description: "initial");
+  String newNoteDescrption = "";
+
+  NoteState noteState = NoteState.normal;
+  NoteState notePlayState = NoteState.normal;
+
+  bool audioPathReady = false;
+  bool showNoteStopButton = false;
 
 
   late Function goToTab;
@@ -155,11 +170,21 @@ class TutorialController extends GetxController {
         backgroundColor: Colors.white,
       ),
     );
+    slides.add(
+      Slide(
+        title: "Take a note",
+        styleTitle: TextStyle(color: UiConstants.secondaryColor,  fontWeight: FontWeight.bold,
+          fontSize: 30.0,),
+        centerWidget: tenthStep(),
+        backgroundColor: Colors.white,
+      ),
+    );
   }
 
   void onDonePress() {
     // Do what you want
     print("End of slides");
+    currentIndex = 0;
     Get.offAndToNamed(Routes.HOME);
   }
 
@@ -202,6 +227,26 @@ class TutorialController extends GetxController {
   void onReady() {
     super.onReady();
     activityService.latchTutorialController();
+  }
+
+  Future<void> getNoteTranscript(NoteModel noteModel) async {
+    noteModel.transcriptState = NoteModelTranscriptState.loading;
+    var audioPath = noteModel.audioFile;
+    if (io.Platform.isIOS) {
+      final io.Directory? directory = await getApplicationDocumentsDirectory();
+      var filename = noteModel.audioFile.substring(
+          noteModel.audioFile.lastIndexOf(io.Platform.pathSeparator));
+      audioPath = directory!.path + io.Platform.pathSeparator + filename;
+      audioPath = audioPath.substring(1);
+    }
+    var result =
+    await activityService.invokeMethod("transcribeNote", audioPath);
+    print("Note Transcription Response.");
+    print(result);
+    var x = result as String;
+    noteModel.description = x;
+    noteModel.transcriptState = NoteModelTranscriptState.done;
+    update();
   }
 
 

@@ -21,6 +21,7 @@ class TutorialView extends GetView<TutorialController> {
         controller.goToTab = refFunc;
       },
       showNextBtn: false,
+      sizeDot: 6,
       onSkipPress: controller.onSkipPress,
     );
   }

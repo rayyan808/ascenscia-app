@@ -75,7 +75,13 @@ class ninthStepState extends State<ninthStep>{
                           height: 10,
                         ),
                         tutorialController.ninthStepSuccess ? Lottie.asset('assets/lottie/qrsuccess2.json', repeat: false, width: 80)  :
-                        Lottie.asset('assets/lottie/mic_pulse.json', repeat: true, width: 80)
+                        Lottie.asset('assets/lottie/mic_pulse.json', repeat: true, width: 80),
+                        SizedBox(
+                          height: 10,
+                        ),
+                        tutorialController.audioPathReady ? ElevatedButton
+                          (onPressed: () => tutorialController.onSkipPress(),
+                          child: Text("Go to my note!"),) : Container(),
                         //           ElevatedButton(
                         //           style: ElevatedButton.styleFrom(shape: RoundedRectangleBorder(
                         //           borderRadius: BorderRadius.circular(12))),
