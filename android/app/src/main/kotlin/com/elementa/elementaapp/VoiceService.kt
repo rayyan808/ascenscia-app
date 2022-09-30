@@ -758,6 +758,9 @@ class VoiceService : AccessibilityService(), Player.Listener {
                     runOnUiThread {
                         activityChannel.invokeMethod("intentCaught", null);
                     }
+                    if(intentFilter == "makeANote"){
+                        makeANote()
+                    }
                     intentFilter = null
                 }
             }
@@ -767,16 +770,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
             else if(result.intentId!!  == "test"){
                 speakText("This is a test, it is supposed to be relatively long to catch any buffer overflows or limits in transcription. The speech service should be able to interact with the phone on sleep as we have acquired a wake lock. This should be enough for now I guess, I'm not sure how long that ladies speech was. I think it was almost as long as I've been talking by now. So I'll stop talking.")
             } else if (result.intentId!! == "makeANote") {
-                NoteState.makingNote.postValue(true)
-                currentNote = NoteObject()
-                currentNote.isStepNote = false
-                currentNote.stepNumber = -1
-                experimentObject.pendingNoteCount++
-                experimentObject.didModifyExperiment = true
-
-                speakText("What is your note?")
-                updateStopButtonUI(true)
-                updateUI()
+                makeANote()
             } else if (result.intentId!! == "startProtocol") {
                 if(experimentObject.protocolCount > 0) {
                     experimentObject.selectedStep = 0
@@ -1011,6 +1005,18 @@ class VoiceService : AccessibilityService(), Player.Listener {
         if(attachedToUI){
             activityChannel.invokeMethod("updateTimer", timeLeft/1000)
         }
+    }
+    /* Start Note Making lifecycle via Intent Trigger */
+    private fun makeANote(){
+        NoteState.makingNote.postValue(true)
+        currentNote = NoteObject()
+        currentNote.isStepNote = false
+        currentNote.stepNumber = -1
+        experimentObject.pendingNoteCount++
+        experimentObject.didModifyExperiment = true
+        speakText("What is your note?")
+        updateStopButtonUI(true)
+        updateUI()
     }
     /* If user is currently attached to the UI, we simply push all data through the activity channel*/
     private fun updateNotesUI() {
