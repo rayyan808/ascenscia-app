@@ -650,11 +650,17 @@ GeneratedPluginRegistrant.register(with: self)
             if(intentID! != intentFilter){
                 //Filter is enabled and the intent given was invalid
                 speakText(inputText: "This was not the intent you should speak.");
-                return; //exit routine
             } else {
+                DispatchQueue.main.async {
+                    activityChannel?.invokeMethod("intentCaught", arguments: nil)
+                }
                 //Filter is enabled and the intent is valid
+                if(intentFilter == "makeANote"){
+                    makeANote();
+                }
                 intentFilter = nil;
             }
+            return; //Exit routine
         }
         switch intentID! {
         case "startProtocol":
@@ -799,11 +805,7 @@ GeneratedPluginRegistrant.register(with: self)
         break;
         /* =============== INENT: MAKE A NOTE ===============*/
     case "makeANote":
-        print("[INTENT] Make a Note");
-        allocateVAD()
-        self.updateStopNoteButton(value: true)
-        makingNote = true;
-        speakText(inputText: "What is your note?");
+        makeANote();
         break;
         /* ================ BASE CASE INTENT NOT RECOGNIZED =============*/
     case "None":
@@ -856,6 +858,13 @@ GeneratedPluginRegistrant.register(with: self)
          DispatchQueue.main.async {
                 activityChannel?.invokeMethod("isInternetAvailable", arguments: value);
             }
+    }
+    private func makeANote(){
+        print("[INTENT] Make a Note");
+        allocateVAD()
+        self.updateStopNoteButton(value: true)
+        makingNote = true;
+        speakText(inputText: "What is your note?");
     }
     /*===================== OBSERVER PATTERNS ===========================*/
     /* Recieve notifications when the audio path has been assigned. */
