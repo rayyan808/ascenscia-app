@@ -273,7 +273,12 @@ GeneratedPluginRegistrant.register(with: self)
         case "overrideWakeword":
             if(connectionStatus && ttsActive == false){
                 print("Manually overriding wakeword..");
-                if(listeningForWakeword == true){
+                if(catchWakeword == true){
+                    catchWakeword = false;
+                    listeningForWakeword = false;
+                    activityChannel?.invokeMethod("wakewordActivated", arguments: nil);
+                }
+                else if(listeningForWakeword == true){
                     print("Stopping wakeword...");
                     listeningForWakeword = false;
                     self.healthyCancel = true
@@ -396,7 +401,9 @@ GeneratedPluginRegistrant.register(with: self)
             if(listeningForWakeword == true && ttsActive == false){
                 if(catchWakeword){
                     catchWakeword = false;
+                    listeningForWakeword = false;
                     activityChannel?.invokeMethod("wakewordActivated", arguments: nil);
+                    return;
                 }
                 if(connectionStatus){
                     print("Wakeword Activated.");
