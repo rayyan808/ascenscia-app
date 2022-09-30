@@ -215,12 +215,16 @@ class TutorialController extends GetxController {
   }
 
   void onStopTap() {
-    eightSpinnerState = true;
-    eightStepSuccess = true;
-    update();
-    activityService.setWakewordCatcher(false);
-    activityService.speakTTS("Allright, I think you know enough to take a note!");
-    navigateWithDelay(9, 4);
+    if(currentIndex == 8){
+      eightSpinnerState = true;
+      eightStepSuccess = true;
+      update();
+      activityService.setWakewordCatcher(false);
+      activityService.speakTTS("Allright, I think you know enough to take a note!");
+      navigateWithDelay(9, 4);
+    } else{
+      activityService.invokeMethod("stopNote", null);
+    }
   }
 
   @override

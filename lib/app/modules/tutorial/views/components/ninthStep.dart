@@ -74,6 +74,13 @@ class ninthStepState extends State<ninthStep>{
                         SizedBox(
                           height: 10,
                         ),
+                        tutorialController.showNoteStopButton ? FloatingActionButton(
+                          backgroundColor: Colors.white,
+                          elevation: 5,
+                          child: Icon(Icons.stop, color: UiConstants.secondaryColor, size: 30,),
+                          onPressed: () { tutorialController.onStopTap();
+                          }, //params
+                        ) : Container(),
                         tutorialController.ninthStepSuccess ? Lottie.asset('assets/lottie/qrsuccess2.json', repeat: false, width: 80)  :
                         Lottie.asset('assets/lottie/mic_pulse.json', repeat: true, width: 80),
                         SizedBox(
