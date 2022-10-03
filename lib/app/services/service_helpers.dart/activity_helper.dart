@@ -137,6 +137,7 @@ extension ActivityHelper on ActivityService {
           methodCall.arguments["audioFile"] as String;
           await tutorialController.getNoteTranscript(tutorialController.tutorialNote);
           tutorialController.ninthStepSuccess = true;
+          tutorialController.showNoteStopButton = false;
           tutorialController.update();
           speakTTS("Success! Your note is transcribed and ready to see! Just click the button to continue.");
           tutorialController.audioPathReady = true;
