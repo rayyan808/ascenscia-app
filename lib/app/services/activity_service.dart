@@ -40,6 +40,9 @@ class ActivityService extends GetxService {
   void startVoiceAssisant(){
     ActivityService.activityChannel.invokeMethod("startVoiceAssistant");
   }
+  void stopVoiceAssistant(){
+    ActivityService.activityChannel.invokeMethod("stopVoiceAssistant");
+  }
   void latchExperimentController(){
     experimentController =  Get.find<ExperimentController>();
     timelineService = Get.find<TimelineService>();

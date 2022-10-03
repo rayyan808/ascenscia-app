@@ -761,7 +761,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
         firebaseAnalytics.logEvent(result.intentId!!, b)
         //val timeStamp: String = SimpleDateFormat("yyyyMMdd_HHmmss").format(Date())
         //runOnUiThread(java.lang.Runnable {
-            if(intentFilter != null){
+            if(intentFilter != null || intentFilter != "empty"){
                 if(result.intentId!! != intentFilter) {
                     logger.i(logTag, "ENABLED BUT NO INTENT FOUND")
                     //Filter is enabled and the intent was NOT valid, utilize empty-block to restart lifecycle

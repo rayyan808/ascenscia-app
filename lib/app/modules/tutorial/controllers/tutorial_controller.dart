@@ -21,6 +21,7 @@ import 'package:elementa/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:intro_slider/intro_slider.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -202,6 +203,7 @@ class TutorialController extends GetxController {
   }
 
   void onDonePress() {
+    activityService.stopVoiceAssistant();
     // Do what you want
     print("End of slides");
     currentIndex = 0;
@@ -365,10 +367,16 @@ class TutorialController extends GetxController {
 
 
   Widget renderDoneBtn() {
-    return Text(
-      "EXIT",
-      style: TextStyle(color: UiConstants.primaryColor, fontSize: 16),
-    );
+    return ElevatedButton(
+        style: ElevatedButton.styleFrom(
+          primary: UiConstants.redAccent,
+        ),
+    onPressed: () => willExitTutorial(),
+      child: Text(
+          "EXIT",
+          style: TextStyle(color: Colors.white, fontSize: 16
+      )
+    ));
   }
 
   Widget renderSkipBtn() {
@@ -378,8 +386,49 @@ class TutorialController extends GetxController {
       );
   }
 
+  Widget titleWidget(String title) {
+    return Container(
+      width: double.infinity,
+      child: Row(
+        // mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Expanded(
+            flex: 4,
+              child: Container()),
+          Expanded(
+              flex:10,
+              child:  Text(
+                title,
+                style: TextStyle(color: UiConstants.secondaryColor, fontSize: 30, fontWeight: FontWeight.bold),),),
+          Expanded(
+            flex: 2,
+              child: IconButton(onPressed: () => willExitTutorial(), icon: Icon(Icons.exit_to_app))),
+        ],
+      )
+
+    );
+  }
+
+  Future<void> willExitTutorial() async {
+    activityService.setWakewordCatcher(false);
+    activityService.setIntentFilter("empty");
+    stopVoiceAssisant();
+    Get.offAndToNamed(Routes.HOME);
+  }
+
+  void stopVoiceAssisant() async {
+    activityService.invokeMethod("stopVoiceAssistant", null);
+    io.Platform.isAndroid
+        ? activityService.invokeMethod("releaseAzure", null)
+        : activityService.invokeMethod("releaseResources", null);
+  }
+
 
 
   @override
-  void onClose() {}
+  void onClose() {
+    activityService.stopVoiceAssistant();
+  }
+
+
 }
