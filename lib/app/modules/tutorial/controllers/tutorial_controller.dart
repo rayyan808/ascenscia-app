@@ -1,8 +1,11 @@
+import 'dart:io';
 import 'dart:ui';
 import 'dart:io' as io;
+import 'package:elementa/app/app_constants.dart';
 import 'package:elementa/app/app_enum.dart';
 import 'package:elementa/app/data/models/note_model.dart';
 import 'package:elementa/app/modules/tutorial/views/components/eightStep.dart';
+import 'package:elementa/app/modules/tutorial/views/components/eleventhStep.dart';
 import 'package:elementa/app/modules/tutorial/views/components/fifthStep.dart';
 import 'package:elementa/app/modules/tutorial/views/components/firstStep.dart';
 import 'package:elementa/app/modules/tutorial/views/components/fourthStep.dart';
@@ -16,6 +19,7 @@ import 'package:elementa/app/routes/app_pages.dart';
 import 'package:elementa/app/services/activity_service.dart';
 import 'package:elementa/app/ui_constants.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:intro_slider/intro_slider.dart';
 import 'package:path_provider/path_provider.dart';
@@ -60,6 +64,13 @@ class TutorialController extends GetxController {
   bool audioPathReady = false;
   bool showNoteStopButton = false;
 
+  int noteCurrentPlayBackTime = 0;
+  double percentageProgress = 0.0;
+  int noteDuration = 0;
+  String? _documentsPath;
+
+  bool playBackNote = false;
+  bool editNote = false;
 
   late Function goToTab;
 
@@ -179,6 +190,15 @@ class TutorialController extends GetxController {
         backgroundColor: Colors.white,
       ),
     );
+    slides.add(
+      Slide(
+        title: "Summary",
+        styleTitle: TextStyle(color: UiConstants.secondaryColor,  fontWeight: FontWeight.bold,
+          fontSize: 30.0,),
+        centerWidget: eleventhStep(),
+        backgroundColor: Colors.white,
+      ),
+    );
   }
 
   void onDonePress() {
@@ -251,7 +271,98 @@ class TutorialController extends GetxController {
     noteModel.description = x;
     noteModel.transcriptState = NoteModelTranscriptState.done;
     update();
+
+    // LOAD IN AUDIO
+    final Directory? directory = Platform.isAndroid
+        ? await getExternalStorageDirectory()
+        : await getApplicationDocumentsDirectory();
+    _documentsPath = directory!.path;
+    var filename = tutorialNote.audioFile
+        .substring(tutorialNote.audioFile.lastIndexOf(Platform.pathSeparator));
+    var absolutePath = _documentsPath! + Platform.pathSeparator + filename;
+    if (Platform.isAndroid) {
+      noteDuration = await AppConstants.exoPlayerChannel.invokeMethod("loadAudio", absolutePath); //@TODO: LIRRY loadAudio needs to be called when the note dialog loads, loadAudio returns noteduration
+    } else {
+      noteDuration = await AppConstants.exoPlayerChannel.invokeMethod("loadAudio", absolutePath.substring(1)); //@TODO: iOS implementation of duration callback
+      //audioPlayer.play(absolutePath, isLocal: true);
+    }
   }
+
+  void edit() {
+    newNoteDescrption = tutorialNote.description;
+    noteState = NoteState.edit;
+    update();
+  }
+  void save() {
+    noteState = NoteState.normal;
+    tutorialNote.description = newNoteDescrption;
+    editNote = true;
+    update();
+    finished();
+  }
+
+  Future<bool> playNote() async {
+    if(!tutorialNote.isImage){
+      playBackNote = true;
+      print("PLAYING NOTE @ ${tutorialNote.audioFile}");
+      notePlayState = NoteState.playing;
+      AppConstants.exoPlayerChannel.invokeMethod("playAudio");
+      update();
+      finished();
+      return true;
+    }
+    return false;
+  }
+
+  void finished(){
+    if(playBackNote == true && editNote == true){
+      activityService.speakTTS("I see you learned a lot! There is a lot of other commands I can do");
+      navigateWithDelay(11, 5);
+    }
+  }
+
+  Future<void> stopNote() async {
+    if(!tutorialNote.isImage){
+      notePlayState = NoteState.paused;
+      percentageProgress = 0.0;
+      update();
+      AppConstants.exoPlayerChannel.invokeMethod("stopAudio");
+    }
+  }
+  Future<void> pauseNote() async {
+    if(!tutorialNote.isImage){
+      notePlayState  = NoteState.paused;
+      update();
+      AppConstants.exoPlayerChannel.invokeMethod("pauseAudio");
+    }
+  }
+
+  int durationReadable(int durationRaw){
+    double rawSeconds = durationRaw/1000;
+    return rawSeconds.toInt();
+  }
+
+  Future<dynamic> exoPlayerCallback(MethodCall methodCall) async {
+    switch (methodCall.method) {
+      case "noteTimestamp":
+        print("noteTimestamp called at noteStamp");
+        noteCurrentPlayBackTime = methodCall.arguments;
+        percentageProgress = noteCurrentPlayBackTime / noteDuration;
+        update();
+        break;
+      case "audioFinished":
+        print('audio finshed');
+        noteCurrentPlayBackTime = 0;
+        percentageProgress = 0.0;
+        notePlayState  = NoteState.normal;
+        update();
+        break;
+      default:
+        throw "Uncaught exoplayer method in flutter";
+    }
+    return;
+  }
+
 
 
   @override

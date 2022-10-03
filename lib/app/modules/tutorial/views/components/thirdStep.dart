@@ -25,6 +25,7 @@ class thirdStepState extends State<thirdStep>{
   void initState() {
     super.initState();
     widget.activityService.speakTTS("You are really getting the hang of this! Another way to wake me up is by pressing the mic button. Try it out!");
+    widget.activityService.setWakewordCatcher(true);
   }
 
   // void success(){

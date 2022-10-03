@@ -27,7 +27,7 @@ class eightStepState extends State<eightStep>{
   @override
   void initState() {
     super.initState();
-    widget.activityService.speakTTS("Remember the mic button? When you are making a note you can use it to stop your note. If you don't press it I will wait until you finished speaking");
+    widget.activityService.speakTTS("Remember the mic button? When you are making a note you can use it to stop your note. If you don't press it I will wait until you finished speaking. Let's try it out!");
     widget.activityService.setWakewordCatcher(true);
   }
 

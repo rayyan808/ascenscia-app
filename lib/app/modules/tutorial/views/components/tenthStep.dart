@@ -31,7 +31,7 @@ class tenthStepState extends State<tenthStep> {
   @override
   void initState() {
     super.initState();
-    widget.activityService.speakTTS("");
+    widget.activityService.speakTTS("Here is the note you just took! I hope I transcribed it correctly, if not you can always listen your note back and edit it accordingly. Try both out now!");
   }
 
   @override
@@ -58,7 +58,7 @@ class tenthStepState extends State<tenthStep> {
                                   margin: BubbleEdges.only(top: 10),
                                   nip: BubbleNip.rightTop,
                                   color: UiConstants.primaryColorFaded,
-                                  child: Text("",
+                                  child: Text("Listen back your note with the play button, and edit it with the edit button.",
                                       textAlign: TextAlign.center,
                                       style: TextStyle(
                                           color: UiConstants.secondaryColor,
@@ -77,15 +77,123 @@ class tenthStepState extends State<tenthStep> {
                             ],
                           ),
                           SizedBox(
-                            height: 40,
+                            height: 20,
+                          ),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Container(
+                                child:   tutorialController.playBackNote ? Lottie.asset('assets/lottie/qrsuccess2.json', repeat: false, width: 60)  :
+                                Lottie.asset('assets/lottie/mic_pulse.json', repeat: true, width: 60),
+                              ),
+                              Container(
+                                child:   tutorialController.editNote ? Lottie.asset('assets/lottie/qrsuccess2.json', repeat: false, width: 60)  :
+                                Lottie.asset('assets/lottie/mic_pulse.json', repeat: true, width: 60),
+                              ),
+                            ],
+                          ),
+                          SizedBox(
+                            height: 30,
                           ),
                           SizedBox(
                             height: 10,
                           ),
-                          SizedBox(
-                            height: 10,
-                          ),
-                          _getNoteByState(tutorialController)
+                            Column(
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                // Only show delete when edit is not active
+                                Container(
+                                child: Row(
+                                children: [
+                                !tutorialController.tutorialNote.isImage ?
+                                tutorialController.notePlayState == NoteState.playing ?
+                                FloatingActionButton(onPressed:tutorialController.pauseNote,
+                                heroTag: 'pause',
+                                tooltip: 'pause',
+                                mini: true,
+                                backgroundColor: UiConstants.primaryColor,
+                                child: Icon(Icons.pause),)
+                                    :
+                                FloatingActionButton(
+                                heroTag: 'play',
+                                onPressed: (tutorialController.playNote),
+                                tooltip: 'play',
+                                mini: true,
+                                backgroundColor: UiConstants.primaryColor,
+                                child: Icon(Icons.play_arrow),
+                                ) : Container(),
+                                FloatingActionButton(
+                                heroTag: 'stop',
+                                onPressed: (tutorialController.stopNote),
+                                tooltip: 'stop',
+                                backgroundColor: UiConstants.redAccent,
+                                mini: true,
+                                child: Icon(Icons.stop),
+                                ),
+                                Container(
+                                child: Row(
+                                children: [
+                                SizedBox(
+                                width: MediaQuery.of(context).orientation == Orientation.landscape ? MediaQuery.of(context).size.width * 0.77 :  MediaQuery.of(context).size.width * 0.35,
+                                child:
+                                LinearProgressIndicator(
+                                backgroundColor: UiConstants.primaryColorFaded,
+                                value:tutorialController.percentageProgress,
+                                color: UiConstants.secondaryColor,
+                                ),
+                                ),
+                                Container(
+                                width: 40,
+                                height: 30,
+                                decoration: BoxDecoration(
+                                color: UiConstants.primaryColorFaded,
+                                borderRadius: BorderRadius.circular(10),
+                                ),
+                                child:
+                                Center(child:  Text('${tutorialController.durationReadable(tutorialController.noteDuration)}s',  style: TextStyle(
+                                color: UiConstants.secondaryColor,
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold),),)
+                                ),
+
+                                ],
+                                ),
+                                )
+
+                                ],
+                                ),
+                                ),
+                                // if (noteController.noteState == NoteState.normal) FloatingActionButton(
+                                //   heroTag: 'share',
+                                //   onPressed: (noteController.shareNote),
+                                //   tooltip: 'share',
+                                //   mini: true,
+                                //   backgroundColor: UiConstants.primaryColor,
+                                //   child: Icon(Icons.share),
+                                // ),
+                                ],
+                                ),
+                                SizedBox(
+                              height: 5,
+                              ),
+                                                    _getNoteByState(tutorialController),
+                                SizedBox(
+                                  height: 20,
+                                ),
+                                tutorialController.noteState == NoteState.edit ? Container() :
+                                FloatingActionButton(
+                                  backgroundColor: Colors.white,
+                                  elevation: 5,
+                                  child: Icon(Icons.edit, color: UiConstants.secondaryColor, size: 30,),
+                                  onPressed: () { tutorialController.edit();
+                                  }, //params
+                                ),
+
+                            ])
                           
                           //           ElevatedButton(
                           //           style: ElevatedButton.styleFrom(shape: RoundedRectangleBorder(
@@ -102,20 +210,29 @@ class tenthStepState extends State<tenthStep> {
 
   _getNoteByState(TutorialController tutorialController) {
     if (tutorialController.noteState == NoteState.edit)
-      return Padding(
-        padding: EdgeInsets.only(bottom: 20),
-        child: Container(
-          width: double.infinity,
-          child: TextFormField(
-            autofocus: true,
-            minLines: 3,
-            maxLines: 10,
-            initialValue: tutorialController.tutorialNote.description,
-            onChanged: (value) {
-             tutorialController.newNoteDescrption = value;
-            },
-          ),
-        ),
+      return Column(
+        children: [
+      Padding(
+      padding: EdgeInsets.only(bottom: 20),
+    child: Container(
+    width: double.infinity,
+    child: TextFormField(
+    autofocus: true,
+    minLines: 3,
+    maxLines: 8,
+    initialValue: tutorialController.tutorialNote.description,
+    onChanged: (value) {
+    tutorialController.newNoteDescrption = value;
+    },
+    ),
+    ),
+      ),
+          FloatingActionButton(
+              foregroundColor: UiConstants.secondaryColor,
+              backgroundColor: Colors.white,
+              child: Icon(Icons.save, color: UiConstants.secondaryColor,),
+              onPressed: tutorialController.save)
+        ],
       );
     else
       return Container(

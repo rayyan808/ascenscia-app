@@ -342,11 +342,26 @@ class VoiceService : AccessibilityService(), Player.Listener {
                 stopSelf()
             }
             else if (call.method == "overrideWakeword") {
+                if(catchWakeword) {
+                    logger.i(logTag, "Catched wakeword!")
+                    negativeTone.startTone(ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD, 200) // 200 is duration in ms
+                    this.playBleep = -1
+                    runOnUiThread {
+                        activityChannel.invokeMethod("wakewordActivated", null)
+                    }
+                    runBlocking {
+                        launch {
+                            delay(210) //@TODO: Note ms duration of Tone OR attach mediaPlayer completion callback for .WAV
+                            onIsBeepFinished()
+                        }
+                    }
+                    catchWakeword = false;
+                } else{
                 wakewordOverride = true
                 wakewordRecognizer?.stopRecognitionAsync()
                 if (connectionManager?.isOnline() == true) {
                     wakewordActivated()
-                }
+                }}
             }
             else if (call.method == "stopNote") {
                 manuallyStopNote()
