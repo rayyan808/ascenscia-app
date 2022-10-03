@@ -364,6 +364,21 @@ class TutorialController extends GetxController {
   }
 
 
+  Widget renderDoneBtn() {
+    return Text(
+      "EXIT",
+      style: TextStyle(color: UiConstants.primaryColor, fontSize: 16),
+    );
+  }
+
+  Widget renderSkipBtn() {
+      return Text(
+        "SKIP",
+        style: TextStyle(color: UiConstants.primaryColor, fontSize: 16),
+      );
+  }
+
+
 
   @override
   void onClose() {}
