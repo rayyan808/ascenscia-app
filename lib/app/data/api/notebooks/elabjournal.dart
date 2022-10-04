@@ -246,6 +246,35 @@ class ElabJournal implements NotebookInterface {
     print('No samples found for this experiment!');
     return [];
   }
+
+
+  @override
+  Future<List<List>> getTables(ExperimentModel model) async {
+    var experimentID = model.experimentID;
+    var response =
+    await networkService.get(sprintf(AppApiUrl.sections, [experimentID]));
+
+    var sections = response.data["data"] as List;
+    var section = sections.firstWhere(
+            (element) => element["sectionType"] == "DATATABLE",
+        orElse: () => null);
+    if (section == null) return [];
+    var expJournalID = section["expJournalID"];
+    response =
+    await networkService.get(sprintf(AppApiUrl.tables, [expJournalID]));
+    if (response.data != null) {
+      List<List> table = [];
+      print('${response.data}');
+      response.data.forEach((row) => {
+        print(row),
+        table.add(row.toList())
+      });
+      return table;
+      }
+    print('No table found for this experiment!');
+    return [];
+  }
+
   Future<bool> sendNotesToServer(ExperimentModel experimentModel) async {
     dynamic experimentID = experimentModel.experimentID;
     // Sending notes count is used to check if it is the last note

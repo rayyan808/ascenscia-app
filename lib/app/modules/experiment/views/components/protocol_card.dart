@@ -18,7 +18,7 @@ class ProtocolCard extends StatelessWidget {
         controller.onLongPressProtocolStep(index),
       },
       child: Padding(
-        padding: const EdgeInsets.only(bottom: 20),
+        padding: const EdgeInsets.only(bottom: 10),
         child: Container(
           padding: EdgeInsets.all(10),
           decoration: BoxDecoration(

@@ -55,6 +55,8 @@ class ExperimentController extends GetxController {
   int protocolIndex = 0;
   bool isMultiView = true;
   bool available = false;
+  bool hasTables = false;
+  List<List> tables = [[]];
   late StreamSubscription<NoteModel> notesServiceStream;
   late String targetAudioFilePath;
   NotesHandler notesHandler = new NotesHandler();
@@ -110,6 +112,7 @@ class ExperimentController extends GetxController {
     activityService.invokeMapMethod(
         "setLanguageTTS", settingsService.getTTSLanguage());
     await getSamples();
+    await getTables();
     loadExperiment();
     notesServiceStream = notesService.controller.stream.listen((event) {
       update();
@@ -152,6 +155,29 @@ class ExperimentController extends GetxController {
     if (samples.length > 0) {
       androidState.samples = samples;
       print("Samples loaded!");
+    }
+  }
+
+  getTables() async {
+    try {
+      tables =
+      await notebookAPI.notebookInterface!.getTables(experimentModel);
+    } on FormatException catch (e) {
+      loadingState = LoadingState.error;
+      ErrorConfig.errorMessage = e.message;
+    } on Exception catch (e) {
+      loadingState = LoadingState.empty;
+      ErrorConfig.errorMessage = e.toString();
+      notifyClient(e.toString());
+    } catch (_) {
+      loadingState = LoadingState.empty;
+      ErrorConfig.errorMessage = e.toString();
+      notifyClient(e.toString());
+    }
+    if (tables.length > 0) {
+      print("tables loaded!");
+      hasTables = true;
+      update();
     }
   }
 
