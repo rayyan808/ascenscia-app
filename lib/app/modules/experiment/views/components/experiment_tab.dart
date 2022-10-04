@@ -14,6 +14,8 @@ import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 
+import 'datatable_overlay.dart';
+
 class ExperimentTab extends StatefulWidget {
   final ProtocolModel protocol;
   final int selectedProtocol;
@@ -232,7 +234,7 @@ class _ExperimentTabWithState extends State<ExperimentTab>
     primary: Colors.white,
         //side: BorderSide(width: 2.0, color: UiConstants.secondaryColor,)
     ),
-            onPressed: () => print('test'),
+            onPressed: () => Get.dialog(DataTableOverlay()),
             icon: Icon(Icons.table_view_outlined, color: UiConstants.secondaryColor,), label: Text('Tables', style: TextStyle(color: UiConstants.secondaryColor),),
 
           ),
