@@ -402,6 +402,8 @@ GeneratedPluginRegistrant.register(with: self)
                 if(catchWakeword){
                     catchWakeword = false;
                     listeningForWakeword = false;
+                    playAudio(positiveBeep!) //Play a Positive Beep, but use the lifecycle flow of Negative
+                    playBleep = -1 //Allows us to restart the wakeword without affecting lifecycle
                     activityChannel?.invokeMethod("wakewordActivated", arguments: nil);
                     return;
                 }
