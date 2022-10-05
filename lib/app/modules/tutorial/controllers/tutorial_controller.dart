@@ -285,7 +285,7 @@ class TutorialController extends GetxController {
     if (Platform.isAndroid) {
       noteDuration = await AppConstants.exoPlayerChannel.invokeMethod("loadAudio", absolutePath); //@TODO: LIRRY loadAudio needs to be called when the note dialog loads, loadAudio returns noteduration
     } else {
-      noteDuration = await AppConstants.exoPlayerChannel.invokeMethod("loadAudio", absolutePath.substring(1)); //@TODO: iOS implementation of duration callback
+      AppConstants.exoPlayerChannel.invokeMethod("loadAudio", absolutePath.substring(1)); //@TODO: iOS implementation of duration callback
       //audioPlayer.play(absolutePath, isLocal: true);
     }
   }

@@ -124,6 +124,11 @@ class LabFolder implements NotebookInterface {
   Future<List<SampleModel>> getSamples(ExperimentModel model) async {
     return await [];
   }
+
+  @override
+  Future<List<List>> getTables(ExperimentModel model) async {
+    return await [];
+  }
   Future<bool> sendNotesToServer(ExperimentModel experimentModel) async {
     try {
       for (var note in notes) {

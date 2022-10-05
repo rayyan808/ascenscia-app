@@ -14,6 +14,8 @@ import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 
+import 'datatable_overlay.dart';
+
 class ExperimentTab extends StatefulWidget {
   final ProtocolModel protocol;
   final int selectedProtocol;
@@ -73,7 +75,11 @@ class _ExperimentTabWithState extends State<ExperimentTab>
     ..rotateY(angle);
 
 
-    return GestureDetector(
+    return Column( children: [
+      Expanded(
+        flex: 7,
+        child:
+      GestureDetector(
         onHorizontalDragUpdate: (details) => {
           setState(() {
           dragposition -= details.delta.dx;
@@ -155,24 +161,14 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                                 )
                               ),
                             )),
-                        SizedBox(
-                          height: 20,
-                        ),
-                        //MicButton(),
-                        // FloatingActionButton(
-                        // onPressed: () async{
-                        //   if (_micWorking) return;
-                        //   //overrideWakeword,
-                        // },
-                        // tooltip: 'mic',
-                        // backgroundColor: UiConstants.primaryColor,
-                        // child: _micWorking ? CircularProgressIndicator(color: Colors.white) : Icon(Icons.mic),
-                        // ),
                       ],
                     ),
                   ),
 
                 ),
+                !experimentController.hasTables ? SizedBox(
+                  height: 20,
+                ): Container(),
               ],
             ) : Transform(
               transform: Matrix4.identity()..rotateY(pi),
@@ -214,19 +210,9 @@ class _ExperimentTabWithState extends State<ExperimentTab>
 
                           ),
                         ),
-                        SizedBox(
+                        !experimentController.hasTables ? SizedBox(
                           height: 20,
-                        ),
-                        //MicButton(),
-                        // FloatingActionButton(
-                        // onPressed: () async{
-                        //   if (_micWorking) return;
-                        //   //overrideWakeword,
-                        // },
-                        // tooltip: 'mic',
-                        // backgroundColor: UiConstants.primaryColor,
-                        // child: _micWorking ? CircularProgressIndicator(color: Colors.white) : Icon(Icons.mic),
-                        // ),
+                        ): Container(),
                       ],
                     ),
                   ),
@@ -236,7 +222,24 @@ class _ExperimentTabWithState extends State<ExperimentTab>
             ),
           )
           )
-    );
+    )),
+    experimentController.hasTables? Expanded(
+      flex: 1,
+      child: Container(
+        alignment: Alignment.centerLeft,
+          padding: EdgeInsets.fromLTRB(20, 0, 20, 40),
+          child: ElevatedButton.icon(
+    style: ElevatedButton.styleFrom(
+      elevation: 5,
+    primary: Colors.white,
+        //side: BorderSide(width: 2.0, color: UiConstants.secondaryColor,)
+    ),
+            onPressed: () => Get.dialog(DataTableOverlay()),
+            icon: Icon(Icons.table_view_outlined, color: UiConstants.secondaryColor,), label: Text('Tables', style: TextStyle(color: UiConstants.secondaryColor),),
+
+          ),
+      )): Container(),
+    ]);
   }
 
   bool setSide() {
