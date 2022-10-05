@@ -13,11 +13,37 @@ class DataTableOverlay extends StatefulWidget {
 
 class  _DataTableOverlayState extends State<DataTableOverlay>{
 
+  Widget createTable() {
+    List<List> tableData = widget.experimentController.tables;
+    List<TableRow> rows = [];
+    tableData.forEach((row) {
+     rows.add(createRow(row));
+    });
+    return Container(
+      child: Table(
+      border: TableBorder.all(),
+        children: rows));
+  }
+
+  TableRow createRow(List<dynamic> row) {
+    List<Padding> cells = [];
+    row.forEach((cell) {
+      cells.add(Padding(
+          padding: const EdgeInsets.all(5),
+          child: Center
+            (
+              child: Text(cell.toString())
+          )
+          ));
+    });
+  return TableRow(children: cells);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.black.withOpacity(0.7),
-      body: Padding(
+      body: SingleChildScrollView( child: Padding(
         padding: const EdgeInsets.all(20.0),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -26,7 +52,7 @@ class  _DataTableOverlayState extends State<DataTableOverlay>{
               padding: EdgeInsets.all(20),
               decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(10),
-                  color: UiConstants.modalBackground),
+                  color: Colors.white),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -37,13 +63,12 @@ class  _DataTableOverlayState extends State<DataTableOverlay>{
                   SizedBox(
                     height: 20,
                   ),
-                  DataTable(rows: [],
-                    columns: [
-                    ],
-
-                  ),
-                  SizedBox(
-                    height: 20,
+                  SingleChildScrollView(
+                      scrollDirection: Axis.vertical,
+                    child: Container(
+                      child:
+                        createTable(),
+                    )
                   ),
                   SizedBox(
                     height: 20,
@@ -59,23 +84,7 @@ class  _DataTableOverlayState extends State<DataTableOverlay>{
                               Get.back();
                             },
                             child: Text(
-                              "Skip".toUpperCase(),
-                              style: Theme.of(context).textTheme.button,
-                            ),
-                          )),
-                      SizedBox(
-                        width: 5,
-                      ),
-                      Expanded(
-                          child: ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              primary: UiConstants.primaryColor,
-                            ),
-                            onPressed: () {
-                              Get.back();
-                            },
-                            child: Text(
-                              "Send & Exit".toUpperCase(),
+                              "Back".toUpperCase(),
                               style: Theme.of(context).textTheme.button,
                             ),
                           )),
@@ -86,7 +95,7 @@ class  _DataTableOverlayState extends State<DataTableOverlay>{
             ),
           ],
         ),
-      ),
+      ),)
     );
   }
 }
