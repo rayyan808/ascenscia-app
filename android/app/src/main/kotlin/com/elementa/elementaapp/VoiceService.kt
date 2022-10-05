@@ -272,7 +272,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
                 }
             }
             else if(call.method == "filterIntent"){
-                intentFilter = call.arguments as String
+                intentFilter = call.arguments as? String
             } else if(call.method == "catchWakeword"){
                 catchWakeword = call.arguments as Boolean
                 logger.i(logTag, "catch wakeword ${catchWakeword}")
@@ -761,7 +761,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
         firebaseAnalytics.logEvent(result.intentId!!, b)
         //val timeStamp: String = SimpleDateFormat("yyyyMMdd_HHmmss").format(Date())
         //runOnUiThread(java.lang.Runnable {
-            if(intentFilter != null || intentFilter != "empty"){
+            if(intentFilter != null){
                 if(result.intentId!! != intentFilter) {
                     logger.i(logTag, "ENABLED BUT NO INTENT FOUND")
                     //Filter is enabled and the intent was NOT valid, utilize empty-block to restart lifecycle
