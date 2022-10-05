@@ -228,7 +228,7 @@ GeneratedPluginRegistrant.register(with: self)
             catchWakeword = call.arguments as! Bool
             break;
         case "filterIntent":
-            intentFilter = call.arguments as! String
+            intentFilter = call.arguments as? String
             break;
         case "stopTTS":
             try! synthesizer?.stopSpeaking()
