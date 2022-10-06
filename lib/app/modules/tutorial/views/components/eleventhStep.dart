@@ -95,21 +95,21 @@ class eleventhStepState extends State<eleventhStep>{
                                         text: '● Make a note by saying "',
                                         style: TextStyle(
                                             color: UiConstants.secondaryColor,
-                                            fontSize: 18)),
+                                            fontSize: 16)),
                                     TextSpan(
                                         text: "Take a note",
                                         style: TextStyle(
                                             fontWeight: FontWeight.bold,
                                             color: UiConstants.secondaryColor,
-                                            fontSize: 18)),
+                                            fontSize: 16)),
                                     TextSpan(
                                         text: '" and then say your note after the confirmation and the beep',
                                         style: TextStyle(
                                             color: UiConstants.secondaryColor,
-                                            fontSize: 18)),
+                                            fontSize: 16)),
                                   ])),
                               SizedBox(
-                                height: 20,
+                                height: 10,
                               ),
                               RichText(
                                   textAlign: TextAlign.left,
@@ -118,18 +118,18 @@ class eleventhStepState extends State<eleventhStep>{
                                         text: '● Press the stop button to manually stop the note',
                                         style: TextStyle(
                                             color: UiConstants.secondaryColor,
-                                            fontSize: 18)),
+                                            fontSize: 16)),
                                     TextSpan(
                                         text: " or stop speaking and wait for me to stop the note.",
                                         style: TextStyle(
                                             color: UiConstants.secondaryColor,
-                                            fontSize: 18)),
+                                            fontSize: 16)),
                                   ])),
                             ],
                           ),
                         ),
                         SizedBox(
-                          height: 30,
+                          height: 20,
                         ),
 
                         ElevatedButton

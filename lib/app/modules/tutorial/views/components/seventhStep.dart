@@ -96,7 +96,7 @@ class seventhStepState extends State<seventhStep>{
                                             fontSize: 16)),
                                   ])),
                               SizedBox(
-                                height: 20,
+                                height: 10,
                               ),
                               RichText(
                                   textAlign: TextAlign.left,
@@ -119,7 +119,7 @@ class seventhStepState extends State<seventhStep>{
                                             fontSize: 16)),
                                   ])),
                               SizedBox(
-                                height: 20,
+                                height: 10,
                               ),
                               RichText(
                                   textAlign: TextAlign.left,
@@ -158,7 +158,7 @@ class seventhStepState extends State<seventhStep>{
                           ),
                         ),
                         SizedBox(
-                          height: 30,
+                          height: 20,
                         ),
 
                         ElevatedButton
