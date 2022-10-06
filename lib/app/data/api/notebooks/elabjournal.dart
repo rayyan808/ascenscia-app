@@ -468,6 +468,9 @@ class ElabJournal implements NotebookInterface {
     var response = await networkService
         .get(sprintf(AppApiUrl.protocolVersion, [protVersion]));
     print('RESPONSE FROM PROTVERSION: ${response.data["appViewURL"]}');
+
+    //@TODO RAYYAN HERE WE NEED TO DECIDE HOW WE GOING TO USE THE CALCULATED VALUES
+    
     if(response.data != null){
       return true;
     } else{
