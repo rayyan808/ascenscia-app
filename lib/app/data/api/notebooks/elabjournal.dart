@@ -203,6 +203,18 @@ class ElabJournal implements NotebookInterface {
       var expJournalID = element["expJournalID"];
       var response = await networkService
           .get(sprintf(AppApiUrl.sectionContent, [expJournalID]));
+
+      // CHECK FOR CALULATED VALUES AND GET ORIGINAL PROTOCOL FOR VALUES
+
+      var checkIfContainsCalculatedValues = response.data.toString().contains('protVar');
+      if(checkIfContainsCalculatedValues){
+        print('THIS EXPERIMENT HAS CALCULATED VALUES ${checkIfContainsCalculatedValues}');
+        var protVersionID = response.data["meta"][0]['val'];
+        print('prot version ID = $protVersionID');
+      }
+
+      // PARSING TEXT PROTOCOL FOR VOICE ASSISTANT
+
       if (response.data["contents"] != null) {
         print("PARSING PROTOCOL");
         List<String> steps = await convert(response.data["contents"]);
@@ -449,6 +461,10 @@ class ElabJournal implements NotebookInterface {
       }
     }
     return count;
+  }
+
+  void getCalculatedValuesProtocol(){
+
   }
 }
   /* Use experiment studyID to obtain study name 
