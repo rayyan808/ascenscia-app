@@ -411,7 +411,7 @@ class TutorialController extends GetxController {
 
   Future<void> willExitTutorial() async {
     activityService.setWakewordCatcher(false);
-    activityService.setIntentFilter("empty");
+    ActivityService.activityChannel.invokeMethod("filterIntent", null);
     stopVoiceAssisant();
     Get.offAndToNamed(Routes.HOME);
   }

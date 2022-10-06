@@ -82,18 +82,18 @@ class seventhStepState extends State<seventhStep>{
                                         text: '● Wake me up by saying "',
                                         style: TextStyle(
                                             color: UiConstants.secondaryColor,
-                                            fontSize: 18)),
+                                            fontSize: 16)),
                                     TextSpan(
                                         text: "Elementa",
                                         style: TextStyle(
                                             fontWeight: FontWeight.bold,
                                             color: UiConstants.secondaryColor,
-                                            fontSize: 18)),
+                                            fontSize: 16)),
                                     TextSpan(
                                         text: '" and then say your command after the beep',
                                         style: TextStyle(
                                             color: UiConstants.secondaryColor,
-                                            fontSize: 18)),
+                                            fontSize: 16)),
                                   ])),
                               SizedBox(
                                 height: 20,
@@ -105,18 +105,18 @@ class seventhStepState extends State<seventhStep>{
                                         text: '● Start your protocol by saying "',
                                         style: TextStyle(
                                             color: UiConstants.secondaryColor,
-                                            fontSize: 18)),
+                                            fontSize: 16)),
                                     TextSpan(
                                         text: "Start protocol",
                                         style: TextStyle(
                                             fontWeight: FontWeight.bold,
                                             color: UiConstants.secondaryColor,
-                                            fontSize: 18)),
+                                            fontSize: 16)),
                                     TextSpan(
                                         text: '"',
                                         style: TextStyle(
                                             color: UiConstants.secondaryColor,
-                                            fontSize: 18)),
+                                            fontSize: 16)),
                                   ])),
                               SizedBox(
                                 height: 20,
@@ -128,31 +128,31 @@ class seventhStepState extends State<seventhStep>{
                                         text: '● Navigate your protocol by saying"',
                                         style: TextStyle(
                                             color: UiConstants.secondaryColor,
-                                            fontSize: 18)),
+                                            fontSize: 16)),
                                     TextSpan(
                                         text: "Next",
                                         style: TextStyle(
                                             fontWeight: FontWeight.bold,
                                             color: UiConstants.secondaryColor,
-                                            fontSize: 18)),
+                                            fontSize: 16)),
                                     TextSpan(
                                         text: ", \"Previous\"",
                                         style: TextStyle(
                                             fontWeight: FontWeight.bold,
                                             color: UiConstants.secondaryColor,
-                                            fontSize: 18)),
+                                            fontSize: 16)),
                                     TextSpan(
                                         text: ", \"Repeat\" ",
                                         style: TextStyle(
                                             fontWeight: FontWeight.bold,
                                             color: UiConstants.secondaryColor,
-                                            fontSize: 18)),
+                                            fontSize: 16)),
                                     TextSpan(
                                         text: "or \"Jump to ..\". ",
                                         style: TextStyle(
                                             fontWeight: FontWeight.bold,
                                             color: UiConstants.secondaryColor,
-                                            fontSize: 18)),
+                                            fontSize: 16)),
                                   ])),
                             ],
                           ),

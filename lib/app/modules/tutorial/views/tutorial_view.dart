@@ -15,13 +15,13 @@ class TutorialView extends GetView<TutorialController> {
     return IntroSlider(
       scrollable: false,
       slides: controller.slides,
-      onDonePress: controller.onDonePress,
+      onDonePress: controller.willExitTutorial,
       onTabChangeCompleted: controller.tabChanged,
       refFuncGoToTab: (refFunc) {
         controller.goToTab = refFunc;
       },
       showNextBtn: true,
-      onNextPress: controller.onDonePress,
+      onNextPress: controller.willExitTutorial,
       showDoneBtn: false,
       renderNextBtn: controller.renderDoneBtn(),
       renderSkipBtn: controller.renderSkipBtn(),
