@@ -56,6 +56,8 @@ class ExperimentController extends GetxController {
   bool isMultiView = true;
   bool available = false;
   bool hasTables = false;
+  bool hasCalculatedValues = false;
+  String originalProtocolUrl = "";
   List<List> tables = [[]];
   late StreamSubscription<NoteModel> notesServiceStream;
   late String targetAudioFilePath;
@@ -113,6 +115,7 @@ class ExperimentController extends GetxController {
         "setLanguageTTS", settingsService.getTTSLanguage());
     await getSamples();
     await getTables();
+    await getOriginalUrl();
     loadExperiment();
     notesServiceStream = notesService.controller.stream.listen((event) {
       update();
@@ -177,6 +180,30 @@ class ExperimentController extends GetxController {
     if (tables.length > 0) {
       print("tables loaded!");
       hasTables = true;
+      update();
+    }
+  }
+
+
+  getOriginalUrl() async {
+    try {
+      originalProtocolUrl =
+      await notebookAPI.notebookInterface!.getOriginalProtocol(experimentModel);
+    } on FormatException catch (e) {
+      loadingState = LoadingState.error;
+      ErrorConfig.errorMessage = e.message;
+    } on Exception catch (e) {
+      loadingState = LoadingState.empty;
+      ErrorConfig.errorMessage = e.toString();
+      notifyClient(e.toString());
+    } catch (_) {
+      loadingState = LoadingState.empty;
+      ErrorConfig.errorMessage = e.toString();
+      notifyClient(e.toString());
+    }
+    if (originalProtocolUrl != "") {
+      print("Url loaded");
+      hasCalculatedValues = true;
       update();
     }
   }

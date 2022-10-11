@@ -126,6 +126,11 @@ class LabFolder implements NotebookInterface {
   }
 
   @override
+  Future<String> getOriginalProtocol(ExperimentModel model) async {
+    return await "";
+  }
+
+  @override
   Future<List<List>> getTables(ExperimentModel model) async {
     return await [];
   }

@@ -1,12 +1,16 @@
 import 'dart:async';
 import 'dart:io';
+import 'package:elementa/app/modules/experiment/controllers/experiment_controller.dart';
+import 'package:elementa/app/services/settings_service.dart';
 import 'package:elementa/app/ui_constants.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
+import 'package:get/get.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class WebViewer extends StatefulWidget {
+  ExperimentController experimentController = Get.find<ExperimentController>();
+  SettingsService settingsService = Get.find<SettingsService>();
   @override
   _WebViewerState createState() => new _WebViewerState();
 }
@@ -84,8 +88,8 @@ class _WebViewerState extends State<WebViewer> {
                     InAppWebView(
                       key: webViewKey,
                       initialUrlRequest:
-                      URLRequest(url: Uri.parse("https://sandbox.elabjournal.com/members/protocol/appView/?protID=133&protVersionID=103"),
-                          headers: {"Authorization" : "a606a7fec1117ca144c3b6dc620df353"}),
+                      URLRequest(url: Uri.parse(widget.experimentController.originalProtocolUrl),
+                          headers: {"Authorization" : widget.settingsService.currentSettings.accessToken}),
                       initialOptions: options,
                       pullToRefreshController: pullToRefreshController,
                       onWebViewCreated: (controller) {
@@ -157,19 +161,22 @@ class _WebViewerState extends State<WebViewer> {
               ButtonBar(
                 alignment: MainAxisAlignment.center,
                 children: <Widget>[
+                  // ElevatedButton(
+                  //   child: Icon(Icons.arrow_back),
+                  //   onPressed: () {
+                  //     webViewController?.goBack();
+                  //   },
+                  // ),
+                  // ElevatedButton(
+                  //   child: Icon(Icons.arrow_forward),
+                  //   onPressed: () {
+                  //     webViewController?.goForward();
+                  //   },
+                  // ),
                   ElevatedButton(
-                    child: Icon(Icons.arrow_back),
-                    onPressed: () {
-                      webViewController?.goBack();
-                    },
-                  ),
-                  ElevatedButton(
-                    child: Icon(Icons.arrow_forward),
-                    onPressed: () {
-                      webViewController?.goForward();
-                    },
-                  ),
-                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      primary: UiConstants.secondaryColor,
+                    ),
                     child: Icon(Icons.refresh),
                     onPressed: () {
                       webViewController?.reload();

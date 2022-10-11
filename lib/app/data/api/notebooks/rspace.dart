@@ -100,6 +100,11 @@ class RSpace implements NotebookInterface {
   }
 
   @override
+  Future<String> getOriginalProtocol(ExperimentModel model) async {
+    return await "";
+  }
+
+  @override
   Future<List<SampleModel>> getSamples(ExperimentModel model) async {
     var experimentID = model.experimentID;
     print("the experiment id = $experimentID");

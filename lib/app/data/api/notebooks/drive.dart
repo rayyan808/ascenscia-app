@@ -51,6 +51,11 @@ class Drive implements NotebookInterface {
   }
 
   @override
+  Future<String> getOriginalProtocol(ExperimentModel model) async {
+    return "";
+  }
+
+  @override
   Future<void> getProtocols(ExperimentModel model) async {
     List<String> steps = [];
     List<int> excelBytes;

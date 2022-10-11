@@ -262,6 +262,41 @@ class ElabJournal implements NotebookInterface {
 
 
   @override
+  Future<String> getOriginalProtocol(ExperimentModel model) async {
+    print(
+        "[PROTOCOL API] Getting origina protocol for experiment ${model.experimentID}");
+    //Reset the experiment models protocols
+    model.protocols = [];
+    String url = "";
+    var response = await networkService
+        .get(sprintf(AppApiUrl.sections, [model.experimentID]));
+    var sections = response.data["data"] as List;
+    var protocolSections =
+    sections.where((element) => element['sectionType'] == "PROCEDURE");
+    var listedProcs = protocolSections.toList();
+    if(listedProcs.length == 0) return "";
+    for (int i = 0; i < protocolSections.length; i++) {
+      var element = listedProcs[i];
+      var expJournalID = element["expJournalID"];
+      var response = await networkService
+          .get(sprintf(AppApiUrl.sectionContent, [expJournalID]));
+
+      // CHECK FOR CALULATED VALUES AND GET ORIGINAL PROTOCOL FOR VALUES
+      var checkIfContainsCalculatedValues = response.data.toString().contains('protVar');
+      if(checkIfContainsCalculatedValues){
+        print('THIS EXPERIMENT HAS CALCULATED VALUES ${checkIfContainsCalculatedValues}');
+        var protVersionID = response.data["meta"][0]['val'];
+        print('prot version ID = $protVersionID');
+        url = await getCalculatedValuesProtocol(protVersionID);
+        return url;
+      }
+    }
+    print('No calculated protocol found!');
+    return "";
+  }
+
+
+  @override
   Future<List<List>> getTables(ExperimentModel model) async {
     var experimentID = model.experimentID;
     var response =
@@ -464,17 +499,15 @@ class ElabJournal implements NotebookInterface {
     return count;
   }
 
-  Future<bool> getCalculatedValuesProtocol(protVersion) async{
+  Future<String> getCalculatedValuesProtocol(protVersion) async{
     var response = await networkService
         .get(sprintf(AppApiUrl.protocolVersion, [protVersion]));
     print('RESPONSE FROM PROTVERSION: ${response.data["appViewURL"]}');
 
-    //@TODO RAYYAN HERE WE NEED TO DECIDE HOW WE GOING TO USE THE CALCULATED VALUES
-    
     if(response.data != null){
-      return true;
+      return response.data["appViewURL"];
     } else{
-      return false;
+      return "";
     }
   }
 }

@@ -167,7 +167,7 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                   ),
 
                 ),
-                !experimentController.hasTables ? SizedBox(
+                (!experimentController.hasTables && !experimentController.hasCalculatedValues)  ? SizedBox(
                   height: 20,
                 ): Container(),
               ],
@@ -211,7 +211,7 @@ class _ExperimentTabWithState extends State<ExperimentTab>
 
                           ),
                         ),
-                        !experimentController.hasTables ? SizedBox(
+                        !experimentController.hasTables && !experimentController.hasCalculatedValues ? SizedBox(
                           height: 20,
                         ): Container(),
                       ],
@@ -237,12 +237,12 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                   primary: Colors.white,
                   //side: BorderSide(width: 2.0, color: UiConstants.secondaryColor,)
                 ),
-                onPressed: () => Get.dialog(WebViewer()),
+                onPressed: () => Get.dialog(DataTableOverlay()),
                 icon: Icon(Icons.table_view_outlined, color: UiConstants.secondaryColor,), label: Text('Tables', style: TextStyle(color: UiConstants.secondaryColor),),
 
               ),
             )): Container(),
-        experimentController.hasTables? Expanded(
+        experimentController.hasCalculatedValues ? Expanded(
             flex: 1,
             child: Container(
               alignment: Alignment.centerLeft,
@@ -254,7 +254,7 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                   //side: BorderSide(width: 2.0, color: UiConstants.secondaryColor,)
                 ),
                 onPressed: () => Get.dialog(WebViewer()),
-                icon: Icon(Icons.table_view_outlined, color: UiConstants.secondaryColor,), label: Text('Tables', style: TextStyle(color: UiConstants.secondaryColor),),
+                icon: Icon(Icons.calculate, color: UiConstants.secondaryColor,), label: Text('Calculate', style: TextStyle(color: UiConstants.secondaryColor),),
 
               ),
             )): Container(),
