@@ -278,7 +278,7 @@ GeneratedPluginRegistrant.register(with: self)
                     listeningForWakeword = false;
                     activityChannel?.invokeMethod("wakewordActivated", arguments: nil);
                     playBleep = -1;
-                    playAudio(positiveBeep);
+                    playAudio(positiveBeep!);
                 }
                 else if(listeningForWakeword == true){
                     print("Stopping wakeword...");
