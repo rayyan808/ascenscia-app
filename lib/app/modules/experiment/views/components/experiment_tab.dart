@@ -5,6 +5,7 @@ import 'package:elementa/app/data/models/protocol_model.dart';
 import 'package:elementa/app/modules/experiment/controllers/experiment_controller.dart';
 import 'package:elementa/app/modules/experiment/views/components/mic_button.dart';
 import 'package:elementa/app/modules/experiment/views/components/protocol_card.dart';
+import 'package:elementa/app/modules/experiment/views/components/protocol_webview.dart';
 import 'package:elementa/app/ui_constants.dart';
 import 'package:elementa/app/utilities/hex_color.dart';
 import 'package:elementa/app/widgets/advanced_transition.dart';
@@ -223,22 +224,43 @@ class _ExperimentTabWithState extends State<ExperimentTab>
           )
           )
     )),
-    experimentController.hasTables? Expanded(
-      flex: 1,
-      child: Container(
-        alignment: Alignment.centerLeft,
-          padding: EdgeInsets.fromLTRB(20, 0, 20, 40),
-          child: ElevatedButton.icon(
-    style: ElevatedButton.styleFrom(
-      elevation: 5,
-    primary: Colors.white,
-        //side: BorderSide(width: 2.0, color: UiConstants.secondaryColor,)
-    ),
-            onPressed: () => Get.dialog(DataTableOverlay()),
-            icon: Icon(Icons.table_view_outlined, color: UiConstants.secondaryColor,), label: Text('Tables', style: TextStyle(color: UiConstants.secondaryColor),),
+    Row(
+      children: [
+        experimentController.hasTables? Expanded(
+            flex: 1,
+            child: Container(
+              alignment: Alignment.centerLeft,
+              padding: EdgeInsets.fromLTRB(20, 0, 20, 40),
+              child: ElevatedButton.icon(
+                style: ElevatedButton.styleFrom(
+                  elevation: 5,
+                  primary: Colors.white,
+                  //side: BorderSide(width: 2.0, color: UiConstants.secondaryColor,)
+                ),
+                onPressed: () => Get.dialog(WebViewer()),
+                icon: Icon(Icons.table_view_outlined, color: UiConstants.secondaryColor,), label: Text('Tables', style: TextStyle(color: UiConstants.secondaryColor),),
 
-          ),
-      )): Container(),
+              ),
+            )): Container(),
+        experimentController.hasTables? Expanded(
+            flex: 1,
+            child: Container(
+              alignment: Alignment.centerLeft,
+              padding: EdgeInsets.fromLTRB(20, 0, 20, 40),
+              child: ElevatedButton.icon(
+                style: ElevatedButton.styleFrom(
+                  elevation: 5,
+                  primary: Colors.white,
+                  //side: BorderSide(width: 2.0, color: UiConstants.secondaryColor,)
+                ),
+                onPressed: () => Get.dialog(WebViewer()),
+                icon: Icon(Icons.table_view_outlined, color: UiConstants.secondaryColor,), label: Text('Tables', style: TextStyle(color: UiConstants.secondaryColor),),
+
+              ),
+            )): Container(),
+      ],
+    ),
+
     ]);
   }
 

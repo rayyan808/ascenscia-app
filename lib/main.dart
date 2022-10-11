@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:elementa/app/app_theme.dart';
 import 'package:elementa/app/data/api/notebook_api.dart';
@@ -13,6 +14,7 @@ import 'package:elementa/app/ui_constants.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'app/routes/app_pages.dart';
@@ -31,6 +33,12 @@ void main() async {
       print("Error during firebase_core setup: " + e.toString());
       // Set `_error` state to true if Firebase initialization fails
     }
+
+    // FOR WEBVIEWER
+    if (Platform.isAndroid) {
+      await AndroidInAppWebViewController.setWebContentsDebuggingEnabled(true);
+    }
+
 
     await GetStorage.init();
     FlutterError.onError = FirebaseCrashlytics.instance.recordFlutterError;
