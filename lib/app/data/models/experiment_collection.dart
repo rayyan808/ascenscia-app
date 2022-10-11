@@ -1,4 +1,5 @@
 import 'package:elementa/app/data/models/experiment_model.dart';
+import 'package:elementa/app/data/models/protocol_model.dart';
 
 class ExperimentCollection {
   int recordCount = 0;
@@ -27,21 +28,18 @@ class ExperimentCollection {
   List<ExperimentModel> toExperimentList()  {
     return data;
   }
-  ExperimentCollection.fromLabFolderJson(List<dynamic> listOfProjects, List<dynamic> listOfEntries){
-    
-    recordCount = listOfProjects.length; 
-    listOfProjects.forEach((projectData) {
-      if(projectData['name'] == null){ projectData['name'] = "undefined";}
-      projects.addAll({projectData['id'] : projectData['name']});
-      print("Adding Project-Entry Mapping as Experiment Model..");
-      recordCount++;
-      var mappedEntry = listOfEntries.firstWhere((entry) => entry['project_id'] == projectData['id']); //Find the first match between entry's project id and actual project id
-
-      var entryTitle = mappedEntry['title']; //Assign the entry tiitle to var
-      var entryID = mappedEntry['id']; //Assign the entry ID to var
-      if(entryTitle != null && entryID != null){
-        data.add(new ExperimentModel.fromLabFolderJson(projectData, entryTitle, entryID));
-      }
+  //From a list of Projects, retrieve and store a list of each entry
+  ExperimentCollection.fromLabFolderJson(List<dynamic> listOfProjects){
+    //Cast dynamic to List<dynamic>
+  //  List<dynamic> listOfProjects = projectsCombined as List<dynamic>;
+  print(listOfProjects);
+    recordCount = listOfProjects.length;
+    listOfProjects.forEach((projectData) { 
+      //if(projectData['title'] == ""){ projectData['title'] = "undefined";}
+      data.add(new ExperimentModel.fromLabFolderJson(projectData['title'], projectData['id']));
+    });
+    data.forEach((element) {
+      print(" ${element.name} : ${element.projectID}");
     });
   }
   ExperimentCollection.fromJson(Map<String, dynamic> json) {

@@ -1,3 +1,4 @@
+import 'package:elementa/app/app_enum.dart';
 import 'package:elementa/app/data/api/notebook_api.dart';
 import 'package:elementa/app/modules/home/controllers/home_controller.dart';
 import 'package:elementa/app/modules/home/views/components/dropdown_button_studies.dart';
@@ -6,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class DropdownButtonFilterProjects extends StatefulWidget {
+  HomeController homeController = Get.find();
   final List<String> dropDownitems;
   List<String> dropDownItemsStudies;
   final String identifier;
@@ -23,16 +25,18 @@ class DropdownButtonFilterProjects extends StatefulWidget {
 
 class _DropdownButtonFilterProjectsState
     extends State<DropdownButtonFilterProjects> {
-  HomeController controller = Get.find<HomeController>();
+  HomeController homeController = Get.find<HomeController>();
   String dropdownValue = "";
   String dropdownValueStudies = "";
   bool showStudy = false;
+  LoadingState studiesLoadingState = LoadingState.empty;
 
   @override
   void initState() {
     super.initState();
     dropdownValue = widget.dropDownitems[0];
     dropdownValueStudies = widget.dropDownItemsStudies[0];
+    studiesLoadingState = LoadingState.empty;
   }
 
   @override
@@ -51,6 +55,7 @@ class _DropdownButtonFilterProjectsState
             //   color: Colors.deepPurpleAccent,
             // ),
             onChanged: (String? newValue) async {
+              studiesLoadingState = LoadingState.waiting;
               if (newValue != null) {
                 await notebookAPI
                     .setQueryParameters({widget.identifier: newValue});
@@ -67,12 +72,14 @@ class _DropdownButtonFilterProjectsState
                       "Injecting studies \n ${widget.dropDownItemsStudies}"));
                   setState(() {
                     dropdownValueStudies = widget.dropDownItemsStudies[0];
+                    studiesLoadingState = LoadingState.done;
                   });
                 } else {
                   Future.delayed(
                       Duration.zero,
                       () => setState(() {
                             widget.dropDownItemsStudies = [];
+                            studiesLoadingState = LoadingState.done;
                           })).then(
                       (value) => print("NO STUDIES FOUND ASSINGING TO NULL"));
                 }
@@ -106,7 +113,8 @@ class _DropdownButtonFilterProjectsState
           ? Container()
           : Container(
               padding: EdgeInsets.all(2),
-              child: DropdownButton<String>(
+              child: studiesLoadingState == LoadingState.waiting ? CircularProgressIndicator(color: Colors.white,) :
+              DropdownButton<String>(
                 dropdownColor: UiConstants.secondaryColor,
                 value: dropdownValueStudies,
                 //icon: Icon(Icons.menu_book),
@@ -119,7 +127,7 @@ class _DropdownButtonFilterProjectsState
                   setState(() {
                     if (newValue != null) {
                       setState(() {
-                        dropdownValue = widget.dropDownitems[0];
+                        //dropdownValue = widget.dropDownitems[0];
                       });
                       dropdownValueStudies = newValue;
                       notebookAPI.setQueryParameters({'study': newValue});

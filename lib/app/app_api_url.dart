@@ -29,10 +29,10 @@ class AppApiUrl {
 class LabFolderApi {
   static final String login = AppConfig.rootUrl + "auth/login";
   static final String me = AppConfig.rootUrl + "me";
-  static final String experiments = AppConfig.rootUrl + "projects";
-  static final String protocols = AppConfig.rootUrl + "entries?limit=50";
+  static final String projects = AppConfig.rootUrl + "projects"; //Every project is an Experiment
+  static final String protocols = AppConfig.rootUrl + "entries?limit=50&project_ids=%s"; //Every project contains multiple entries
   static final String protocol =
-      AppConfig.rootUrl + "entries?limit=50&title=%s";
+      AppConfig.rootUrl + "elements/data/%s";
   static final String table = AppConfig.rootUrl + "elements/table/%s";
   static final String newEntry = AppConfig.rootUrl + "entries";
   static final String notes = AppConfig.rootUrl + "elements/text";

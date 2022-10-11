@@ -26,6 +26,7 @@ import Network
     private var ttsActive : Bool = false
     private var intentFilter : String? = nil
     private var catchWakeword : Bool  = false
+    private var intentOverride : Bool = false
     /*=====================================================*/
     //Updates Flutter UI with Internet Connectivity
     let monitor = NWPathMonitor()
@@ -232,6 +233,11 @@ GeneratedPluginRegistrant.register(with: self)
             break;
         case "stopTTS":
             try! synthesizer?.stopSpeaking()
+            break;
+        case "stopASR":
+            print("Stop ASR called")
+            intentOverride = true
+            try! intentRecognizer?.stopContinuousRecognition()
             break;
         case "setLanguage":
             let str = call.arguments as! String
@@ -820,10 +826,26 @@ GeneratedPluginRegistrant.register(with: self)
         break;
         /* ================ BASE CASE INTENT NOT RECOGNIZED =============*/
     case "None":
-        speakText(inputText: "Sorry I didn't get that");
+            if(intentOverride){
+                intentOverride = false
+                playBleep = -1;
+                print("Playing Negative Beep..");
+                playAudio(negativeBeep!);
+                lastSpoken = "";
+            }else {
+                speakText(inputText: "Sorry I didn't get that");
+            }
         break;
     default:
-        speakText(inputText: "Sorry I didn't get that");
+            if(intentOverride){
+                intentOverride = false
+                playBleep = -1;
+                print("Playing Negative Beep..");
+                playAudio(negativeBeep!);
+                lastSpoken = "";
+            }else {
+                speakText(inputText: "Sorry I didn't get that");
+            }
         break;
         }
     }

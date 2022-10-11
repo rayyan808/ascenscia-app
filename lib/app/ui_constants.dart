@@ -34,7 +34,8 @@ class UiConstants {
   static final Map<int, String> languageEncodings = {
     2: "en-US",
     3: "fr-FR",
-    4: "es-ES"
+    4: "es-ES",
+    5: "de-DE"
   };
   static final Map<int, String> wakewordEncodings = {
     2: "keyword.table",

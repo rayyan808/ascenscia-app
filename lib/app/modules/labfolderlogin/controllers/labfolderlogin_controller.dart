@@ -22,13 +22,13 @@ class LabFolderController extends GetxController {
 
   void login() async {
     settingsService.setCredentials(
-        "LabFolder", "empty", "https://eln.labfolder.com/api/v2/");
-    AppConfig.rootUrl = "https://eln.labfolder.com/api/v2/";
+        "LabFolder", "empty", "https://labfolder.labforward.app/api/v2/");
+    AppConfig.rootUrl = "https://labfolder.labforward.app/api/v2/";
     var res = await notebookAPI
         .loadAPI("LabFolder", {"user": username, "password": password});
     if (res) {
       settingsService.setCredentials("LabFolder", notebookAPI.getToken(),
-          "https://eln.labfolder.com/api/v2/");
+          "https://labfolder.labforward.app/api/v2/");
       Get.offAndToNamed(Routes.HOME);
       Get.delete<LabFolderController>();
     } else {

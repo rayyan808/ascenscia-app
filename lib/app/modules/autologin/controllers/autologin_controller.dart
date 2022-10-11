@@ -64,7 +64,7 @@ class AutoLoginController extends GetxController {
       case "Google":
         index = 2;
         return index;
-      case "Labfolder":
+      case "LabFolder":
         index = 3;
         return index;
       default:
@@ -98,7 +98,7 @@ class AutoLoginController extends GetxController {
   }
 
   Future<void> loginLabFolder() async {
-    if (settingsService.getRootURL() == "https://eln.labfolder.com/api/v2/" &&
+    if (settingsService.getRootURL() == "https://labfolder.labforward.app/api/v2/" &&
         settingsService.getToken() != "empty") {
       print("Attempting to verify previous access token..");
       AppConfig.rootUrl = settingsService.getRootURL();
@@ -109,8 +109,7 @@ class AutoLoginController extends GetxController {
       }
     } else {
       //Auto-login failure
-      notebookAPI
-          .nullifyToken(); //Safe call within a logically assured re-initilization cycle
+     // notebookAPI.nullifyToken(); //UNSAFE call within a logically assured re-initilization cycle (Interface is not initialized)
       settingsService.setCredentials("empty", "empty", "empty");
       Get.offAndToNamed(Routes.LABFOLDERLOGIN);
       Get.delete<AutoLoginController>();

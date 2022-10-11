@@ -4,6 +4,7 @@ import 'package:elementa/app/data/models/experiment_model.dart';
 import 'package:elementa/app/data/models/protocol_model.dart';
 import 'package:elementa/app/routes/app_pages.dart';
 import 'package:elementa/app/services/elementa_service.dart';
+import 'package:elementa/app/services/settings_service.dart';
 import 'package:get/get.dart';
 
 class ProtocolsController extends GetxController {
@@ -11,6 +12,7 @@ class ProtocolsController extends GetxController {
   late ExperimentModel experimentModel;
   List<ProtocolModel> nestedProtocols = [];
   ElementaService elementaService = Get.find<ElementaService>();
+  SettingsService settingsService = Get.find<SettingsService>();
   NotebookAPI notebookAPI = Get.put(NotebookAPI());
 
   @override
@@ -40,6 +42,9 @@ class ProtocolsController extends GetxController {
   }
 
   onProtocolTap(int index) async {
+    if(settingsService.getAPI() == "LabFolder"){
+      experimentModel.studyID = experimentModel.protocols[index].expJournalID;
+    }
     Get.toNamed(Routes.EXPERIMENT,
         arguments: experimentModel, parameters: {'index': index.toString()});
     Get.delete<ProtocolsController>();
