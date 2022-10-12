@@ -510,7 +510,7 @@ class ExperimentController extends GetxController {
   }
 
   void manuallyStopIntentRecognizer() {
-    activityService.invokeMethod("stopASR");
+    ActivityService.activityChannel.invokeMethod("stopASR");
   }
 
 // TAKES THE JSON AND FINDS AND CONVERTS THE STEP NR TO AN INT //
