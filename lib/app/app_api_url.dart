@@ -22,6 +22,8 @@ class AppApiUrl {
       AppConfig.rootUrl + "experiments/sections/%s/samples";
   static final String samplesFromBarcodes =
       AppConfig.rootUrl + "samples/forBarcodes?barcodes=%s&\$expand=location";
+  static final String tables = AppConfig.rootUrl + "experiments/sections/%s/datatable";
+  static final String protocolVersion = AppConfig.rootUrl + "protocols/version/%s?&\$expand=vars";
 }
 
 class LabFolderApi {

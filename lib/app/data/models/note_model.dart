@@ -6,7 +6,6 @@ class NoteModel {
   String description = "intial";
   String translation = "";
   String audioFile = "initial";
-  double confidence = 0;
   dynamic id = "initial";
   String timeStamp = "";
   bool isSelected = false;
@@ -20,7 +19,6 @@ class NoteModel {
   NoteModel(
       {required this.audioFile,
       required this.description,
-      this.confidence = 0.0,
       this.stepNumber = 0,
         this.translation = "",
       this.isSelected: false,
@@ -39,7 +37,6 @@ class NoteModel {
     description = json['description'];
     translation = json['translation'];
     isImage = json['isImage'];
-    confidence = json['confidence'];
     stepNumber = json['stepNumber'];
     isSelected = json['isSelected'];
     isStepNote = json['isStepNote'];
@@ -58,7 +55,6 @@ class NoteModel {
     audioFile = json['audioFile'];
     description = json['description'];
     translation = json['translation'];
-    confidence = json['confidence']; 
     stepNumber = json['stepNumber'];
     isSelected = false;  //@TODO: add isSelected to native object
     isStepNote = json['isStepNote'];
@@ -78,7 +74,6 @@ class NoteModel {
       "audioFile": this.audioFile,
       "description": description,
       "translation": translation,
-      "confidence": confidence,
       "stepNumber": stepNumber,
       "isSelected": isSelected,
       "isStepNote": isStepNote,
@@ -95,7 +90,6 @@ class NoteModel {
       "audioFile": this.audioFile,
       "description": description,
        "translation" : translation,
-      "confidence": confidence,
       "stepNumber": stepNumber,
       "isSelected": isSelected,
       "isImage": isImage,

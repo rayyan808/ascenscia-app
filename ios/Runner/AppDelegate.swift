@@ -24,6 +24,8 @@ import Network
     private var timerActive :  Bool = false
     private var timerCount : Int = 0
     private var ttsActive : Bool = false
+    private var intentFilter : String? = nil
+    private var catchWakeword : Bool  = false
     private var intentOverride : Bool = false
     /*=====================================================*/
     //Updates Flutter UI with Internet Connectivity
@@ -45,7 +47,7 @@ import Network
     private var playingNote = false;
     private var process = 0;
     private var errorMessages = ["Sorry I didn't get that", "You can't make a step note until you start the protocol.","I can't recognize this number.","I can't find a step with this number","This experiment doesn't have a protocol","There are no steps before this one.","There are no steps after this one.",
-                                 "Sorry I didn't get that", "You did not start the protocol yet.","You did not start a timer.","You already have a timer active"];
+                                 "This was not the intent you should speak.", "You did not start the protocol yet.","You did not start a timer.","You already have a timer active"];
     private var positivePhrases = ["How can I help?","What is your note?","What is your step note?"];
     private var negativePhrases = ["Sorry I didn't get that","Processing your Note"];
     private var nuetralPhrases = ["Your note was added", "Your timer has finished"]
@@ -223,6 +225,12 @@ GeneratedPluginRegistrant.register(with: self)
     /*============================== ACTIVITY CHANNEL API ==========================*/
     func activityHandler(call: FlutterMethodCall, result: @escaping FlutterResult) {
         switch call.method {
+        case "catchWakeword":
+            catchWakeword = call.arguments as! Bool
+            break;
+        case "filterIntent":
+            intentFilter = call.arguments as? String
+            break;
         case "stopTTS":
             try! synthesizer?.stopSpeaking()
             break;
@@ -271,7 +279,14 @@ GeneratedPluginRegistrant.register(with: self)
         case "overrideWakeword":
             if(connectionStatus && ttsActive == false){
                 print("Manually overriding wakeword..");
-                if(listeningForWakeword == true){
+                if(catchWakeword == true){
+                    catchWakeword = false;
+                    listeningForWakeword = false;
+                    activityChannel?.invokeMethod("wakewordActivated", arguments: nil);
+                    playBleep = -1;
+                    playAudio(positiveBeep!);
+                }
+                else if(listeningForWakeword == true){
                     print("Stopping wakeword...");
                     listeningForWakeword = false;
                     self.healthyCancel = true
@@ -392,6 +407,14 @@ GeneratedPluginRegistrant.register(with: self)
             break;
         case SPXResultReason.recognizedKeyword:
             if(listeningForWakeword == true && ttsActive == false){
+                if(catchWakeword){
+                    catchWakeword = false;
+                    listeningForWakeword = false;
+                    playAudio(positiveBeep!) //Play a Positive Beep, but use the lifecycle flow of Negative
+                    playBleep = -1 //Allows us to restart the wakeword without affecting lifecycle
+                    activityChannel?.invokeMethod("wakewordActivated", arguments: nil);
+                    return;
+                }
                 if(connectionStatus){
                     print("Wakeword Activated.");
                     listeningForWakeword = false;
@@ -520,7 +543,6 @@ GeneratedPluginRegistrant.register(with: self)
        // try! noteRecognizer?.stopContinuousRecognition()
         DispatchQueue.main.async {
             activityChannel?.invokeMethod("getNoteText", arguments: self.currentNoteTranscriptConcat);
-            activityChannel?.invokeMethod("getConf", arguments: "iOS");
             self.process+=1;
             self.checkProcess();
         }
@@ -543,7 +565,6 @@ GeneratedPluginRegistrant.register(with: self)
             
             DispatchQueue.main.async {
                 activityChannel?.invokeMethod("getNoteText", arguments: x);
-                activityChannel?.invokeMethod("getConf", arguments: "iOS");
                 self.process+=1;
                 self.checkProcess();
             }
@@ -642,6 +663,22 @@ GeneratedPluginRegistrant.register(with: self)
         let intentID : String? = result.intentId;
         print("Intent Recognized: " + intentID! + "total text: " + result.text!);
         Analytics.logEvent(intentID!, parameters: ["reason" : result.reason, "description": result.description])
+        if(intentFilter != nil){
+            if(intentID! != intentFilter){
+                //Filter is enabled and the intent given was invalid
+                speakText(inputText: "This was not the intent you should speak.");
+            } else {
+                DispatchQueue.main.async {
+                    activityChannel?.invokeMethod("intentCaught", arguments: nil)
+                }
+                //Filter is enabled and the intent is valid
+                if(intentFilter == "makeANote"){
+                    makeANote();
+                }
+                intentFilter = nil;
+            }
+            return; //Exit routine
+        }
         switch intentID! {
         case "startProtocol":
             DispatchQueue.main.async {
@@ -785,11 +822,7 @@ GeneratedPluginRegistrant.register(with: self)
         break;
         /* =============== INENT: MAKE A NOTE ===============*/
     case "makeANote":
-        print("[INTENT] Make a Note");
-        allocateVAD()
-        self.updateStopNoteButton(value: true)
-        makingNote = true;
-        speakText(inputText: "What is your note?");
+        makeANote();
         break;
         /* ================ BASE CASE INTENT NOT RECOGNIZED =============*/
     case "None":
@@ -858,6 +891,13 @@ GeneratedPluginRegistrant.register(with: self)
          DispatchQueue.main.async {
                 activityChannel?.invokeMethod("isInternetAvailable", arguments: value);
             }
+    }
+    private func makeANote(){
+        print("[INTENT] Make a Note");
+        allocateVAD()
+        self.updateStopNoteButton(value: true)
+        makingNote = true;
+        speakText(inputText: "What is your note?");
     }
     /*===================== OBSERVER PATTERNS ===========================*/
     /* Recieve notifications when the audio path has been assigned. */

@@ -1,7 +1,9 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:elementa/app/app_theme.dart';
 import 'package:elementa/app/data/api/notebook_api.dart';
+import 'package:elementa/app/services/activity_service.dart';
 import 'package:elementa/app/services/elementa_service.dart';
 import 'package:elementa/app/services/network_service.dart';
 import 'package:elementa/app/services/notification_service.dart';
@@ -12,6 +14,7 @@ import 'package:elementa/app/ui_constants.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'app/routes/app_pages.dart';
@@ -31,6 +34,12 @@ void main() async {
       // Set `_error` state to true if Firebase initialization fails
     }
 
+    // FOR WEBVIEWER
+    if (Platform.isAndroid) {
+      await AndroidInAppWebViewController.setWebContentsDebuggingEnabled(true);
+    }
+
+
     await GetStorage.init();
     FlutterError.onError = FirebaseCrashlytics.instance.recordFlutterError;
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.manual, overlays: []);
@@ -47,6 +56,8 @@ void main() async {
     );
     //Initialize the Elementa service and permnanently assign to state management
     Get.put<ElementaService>(ElementaService(), permanent: true);
+    //Initialize the Native Communication Service and permanentaly assign to state management
+    Get.put<ActivityService>(ActivityService(), permanent: true);
     /* Won't be loaded into memory until called upon */
     Get.lazyPut(() => NetworkService());
     Get.lazyPut(() => UserStatsService());

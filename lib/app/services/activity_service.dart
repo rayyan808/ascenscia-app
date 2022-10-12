@@ -1,0 +1,74 @@
+import 'package:elementa/app/modules/experiment/controllers/experiment_controller.dart';
+import 'package:elementa/app/modules/tutorial/controllers/tutorial_controller.dart';
+import 'package:elementa/app/services/notes_service.dart';
+import 'package:elementa/app/services/timeline_service.dart';
+import 'package:elementa/app/services/user_stats_service.dart';
+import 'package:flutter/services.dart';
+import 'package:get/get.dart';
+import './service_helpers.dart/activity_helper.dart';
+class ActivityService extends GetxService {
+  late NotesService notesService;
+  late UserStatsService userStatsService;
+  late TimelineService timelineService;
+  static const activityChannel = const MethodChannel('elementa.api/spokestack');
+  late ExperimentController experimentController;
+  late TutorialController tutorialController;
+
+  Future<T?> invokeMethod<T>(String method, [dynamic arguments]){
+   // activityChannel.invokeMap
+    return ActivityService.activityChannel.invokeMethod(method, arguments);
+  }
+  Future<Map<K, V>?> invokeMapMethod<K, V>(String method, [dynamic arguments]){
+    return ActivityService.activityChannel.invokeMapMethod(method, arguments);
+  }
+
+  void speakTTS(String s) async {
+    try {
+      ActivityService.activityChannel.invokeMethod("TTS", s);
+    } on PlatformException catch (e) {
+      print("[TTS] ERROR INVOKING TTS CHANNEL: " + e.message.toString());
+    }
+  }
+  /* Notifies Intent Recognizer to only accept _intent */
+  void setIntentFilter(String _intent){
+    ActivityService.activityChannel.invokeMethod("filterIntent", _intent);
+  }
+  /* Notifies Wakeword Recognizer to abort lifecycle trigger after Wakeword Recognition */
+  void setWakewordCatcher(bool _val){
+    ActivityService.activityChannel.invokeMethod("catchWakeword", _val);
+  }
+  void startVoiceAssisant(){
+    ActivityService.activityChannel.invokeMethod("startVoiceAssistant");
+  }
+  void stopVoiceAssistant(){
+    ActivityService.activityChannel.invokeMethod("stopVoiceAssistant");
+  }
+  void latchExperimentController(){
+    experimentController =  Get.find<ExperimentController>();
+    timelineService = Get.find<TimelineService>();
+    userStatsService = Get.find<UserStatsService>();
+    notesService = Get.find<NotesService>();
+  }
+
+  void latchTutorialController(){
+    tutorialController = Get.find<TutorialController>();
+  }
+  @override
+  void onReady() {
+    print("Activity Service Spooling..");
+    ActivityService.activityChannel.setMethodCallHandler(activityMethodCallHandler);
+    super.onReady();
+  }
+  @override
+  void onInit() {
+    super.onInit();
+    
+
+  }
+  @override
+  void onClose() {
+    // TODO: implement onClose
+    super.onClose();
+  }
+
+}

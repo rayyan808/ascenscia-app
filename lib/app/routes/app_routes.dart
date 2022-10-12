@@ -16,4 +16,5 @@ abstract class Routes {
   static const LABFOLDERLOGIN = '/labfolderlogin';
   static const AUTOLOGIN = '/autologin';
   static const PROTOCOLS = '/protocols';
+  static const TUTORIAL = '/tutorial';
 }

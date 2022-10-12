@@ -105,6 +105,11 @@ class RSpace implements NotebookInterface {
   }
 
   @override
+  Future<String> getOriginalProtocol(ExperimentModel model) async {
+    return await "";
+  }
+
+  @override
   Future<List<SampleModel>> getSamples(ExperimentModel model) async {
     var experimentID = model.experimentID;
     print("the experiment id = $experimentID");
@@ -174,6 +179,12 @@ class RSpace implements NotebookInterface {
       return [];
     }
   }
+
+  @override
+  Future<List<List>> getTables(ExperimentModel model) async {
+    return await [];
+  }
+
   Future<bool> sendNotesToServer(ExperimentModel experimentModel) async {
     dynamic experimentID = experimentModel.experimentID;
     // Current ids and their contents are retrieved, index of normal notes is 0

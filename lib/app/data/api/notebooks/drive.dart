@@ -51,6 +51,11 @@ class Drive implements NotebookInterface {
   }
 
   @override
+  Future<String> getOriginalProtocol(ExperimentModel model) async {
+    return "";
+  }
+
+  @override
   Future<void> getProtocols(ExperimentModel model) async {
     List<String> steps = [];
     List<int> excelBytes;
@@ -132,6 +137,12 @@ class Drive implements NotebookInterface {
     }
     return materials;
   }
+
+  @override
+  Future<List<List>> getTables(ExperimentModel model) async {
+    return await [];
+  }
+
   Future<bool> sendNotesToServer(ExperimentModel experimentModel) async {
     return await googleService.saveNotes(notes, experimentModel.name, experimentModel.experimentID);
   }

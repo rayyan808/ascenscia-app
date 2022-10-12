@@ -203,6 +203,19 @@ class ElabJournal implements NotebookInterface {
       var expJournalID = element["expJournalID"];
       var response = await networkService
           .get(sprintf(AppApiUrl.sectionContent, [expJournalID]));
+
+      // CHECK FOR CALULATED VALUES AND GET ORIGINAL PROTOCOL FOR VALUES
+
+      var checkIfContainsCalculatedValues = response.data.toString().contains('protVar');
+      if(checkIfContainsCalculatedValues){
+        print('THIS EXPERIMENT HAS CALCULATED VALUES ${checkIfContainsCalculatedValues}');
+        var protVersionID = response.data["meta"][0]['val'];
+        print('prot version ID = $protVersionID');
+        await getCalculatedValuesProtocol(protVersionID);
+      }
+
+      // PARSING TEXT PROTOCOL FOR VOICE ASSISTANT
+
       if (response.data["contents"] != null) {
         print("PARSING PROTOCOL");
         List<String> steps = await convert(response.data["contents"]);
@@ -246,6 +259,70 @@ class ElabJournal implements NotebookInterface {
     print('No samples found for this experiment!');
     return [];
   }
+
+
+  @override
+  Future<String> getOriginalProtocol(ExperimentModel model) async {
+    print(
+        "[PROTOCOL API] Getting origina protocol for experiment ${model.experimentID}");
+    //Reset the experiment models protocols
+    model.protocols = [];
+    String url = "";
+    var response = await networkService
+        .get(sprintf(AppApiUrl.sections, [model.experimentID]));
+    var sections = response.data["data"] as List;
+    var protocolSections =
+    sections.where((element) => element['sectionType'] == "PROCEDURE");
+    var listedProcs = protocolSections.toList();
+    if(listedProcs.length == 0) return "";
+    for (int i = 0; i < protocolSections.length; i++) {
+      var element = listedProcs[i];
+      var expJournalID = element["expJournalID"];
+      var response = await networkService
+          .get(sprintf(AppApiUrl.sectionContent, [expJournalID]));
+
+      // CHECK FOR CALULATED VALUES AND GET ORIGINAL PROTOCOL FOR VALUES
+      var checkIfContainsCalculatedValues = response.data.toString().contains('protVar');
+      if(checkIfContainsCalculatedValues){
+        print('THIS EXPERIMENT HAS CALCULATED VALUES ${checkIfContainsCalculatedValues}');
+        var protVersionID = response.data["meta"][0]['val'];
+        print('prot version ID = $protVersionID');
+        url = await getCalculatedValuesProtocol(protVersionID);
+        return url;
+      }
+    }
+    print('No calculated protocol found!');
+    return "";
+  }
+
+
+  @override
+  Future<List<List>> getTables(ExperimentModel model) async {
+    var experimentID = model.experimentID;
+    var response =
+    await networkService.get(sprintf(AppApiUrl.sections, [experimentID]));
+
+    var sections = response.data["data"] as List;
+    var section = sections.firstWhere(
+            (element) => element["sectionType"] == "DATATABLE",
+        orElse: () => null);
+    if (section == null) return [];
+    var expJournalID = section["expJournalID"];
+    response =
+    await networkService.get(sprintf(AppApiUrl.tables, [expJournalID]));
+    if (response.data != null) {
+      List<List> table = [];
+      print('${response.data}');
+      response.data.forEach((row) => {
+        print(row),
+        table.add(row.toList())
+      });
+      return table;
+      }
+    print('No table found for this experiment!');
+    return [];
+  }
+
   Future<bool> sendNotesToServer(ExperimentModel experimentModel) async {
     dynamic experimentID = experimentModel.experimentID;
     // Sending notes count is used to check if it is the last note
@@ -420,6 +497,18 @@ class ElabJournal implements NotebookInterface {
       }
     }
     return count;
+  }
+
+  Future<String> getCalculatedValuesProtocol(protVersion) async{
+    var response = await networkService
+        .get(sprintf(AppApiUrl.protocolVersion, [protVersion]));
+    print('RESPONSE FROM PROTVERSION: ${response.data["appViewURL"]}');
+
+    if(response.data != null){
+      return response.data["appViewURL"];
+    } else{
+      return "";
+    }
   }
 }
   /* Use experiment studyID to obtain study name 

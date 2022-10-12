@@ -6,6 +6,7 @@ import 'package:elementa/app/modules/experiment/controllers/experiment_controlle
 import 'package:elementa/app/modules/experiment/views/components/confirm_eln.dart';
 import 'package:elementa/app/modules/experiment/views/components/photo_note_overlay.dart';
 import 'package:elementa/app/routes/app_pages.dart';
+import 'package:elementa/app/services/activity_service.dart';
 import 'package:elementa/app/services/elementa_service.dart';
 import 'package:elementa/app/services/notes_service.dart';
 import 'package:elementa/app/services/settings_service.dart';
@@ -19,6 +20,7 @@ class NotesHandler {
   ElementaService elementaService = Get.find<ElementaService>();
   TimelineService timelineService = Get.find<TimelineService>();
   NotebookAPI notebookAPI = Get.find<NotebookAPI>();
+  ActivityService activityService = Get.find<ActivityService>();
   late ExperimentController experimentController;
   NotesService notesService = Get.find<NotesService>();
   List<NoteModel> get notes => notesService.notes;
@@ -77,7 +79,7 @@ class NotesHandler {
       audioPath = audioPath.substring(1);
     }
     var result =
-        await ExperimentController.activityChannel.invokeMethod("transcribeNote", audioPath);
+        await activityService.invokeMethod("transcribeNote", audioPath);
     print("Note Transcription Response.");
     experimentController.untranscribedNotesCount--;
     var x = result as String;
