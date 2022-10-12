@@ -73,14 +73,20 @@ class ninthStepState extends State<ninthStep>{
                         ),
                         SizedBox(
                           height: 10,
-                        ),
+                        ), //params
                         tutorialController.showNoteStopButton ? FloatingActionButton(
                           backgroundColor: Colors.white,
                           elevation: 5,
                           child: Icon(Icons.stop, color: UiConstants.secondaryColor, size: 30,),
                           onPressed: () { tutorialController.onStopTap();
                           }, //params
-                        ) : Container(),
+                        ) : tutorialController.ninthStepShowMicButton ? FloatingActionButton(
+                            backgroundColor: Colors.white,
+                            elevation: 5,
+                            child: !tutorialController.spinnerStateNote ? Icon(
+                              Icons.mic, color: UiConstants.secondaryColor, size: 30,) : Lottie.asset('assets/lottie/mic_.json'),
+                            onPressed: () { tutorialController.onMicTapNote();
+                            }): Container(),
                         tutorialController.ninthStepSuccess ? Lottie.asset('assets/lottie/qrsuccess2.json', repeat: false, width: 80)  :
                         Lottie.asset('assets/lottie/mic_pulse.json', repeat: true, width: 80),
                         SizedBox(
