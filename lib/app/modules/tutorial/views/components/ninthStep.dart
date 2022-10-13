@@ -85,7 +85,7 @@ class ninthStepState extends State<ninthStep>{
                             elevation: 5,
                             child: !tutorialController.spinnerStateNote ? Icon(
                               Icons.mic, color: UiConstants.secondaryColor, size: 30,) : Lottie.asset('assets/lottie/mic_.json'),
-                            onPressed: () { tutorialController.onMicTapNote();
+                            onPressed: () { !tutorialController.spinnerStateNote ? tutorialController.onMicTapNote() : print('already activated');
                             }): Container(),
                         tutorialController.ninthStepSuccess ? Lottie.asset('assets/lottie/qrsuccess2.json', repeat: false, width: 80)  :
                         Lottie.asset('assets/lottie/mic_pulse.json', repeat: true, width: 80),
