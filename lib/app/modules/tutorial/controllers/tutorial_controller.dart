@@ -54,6 +54,8 @@ class TutorialController extends GetxController {
   bool eightSpinnerState = false;
 
   bool ninthStepSuccess = false;
+  bool ninthStepShowMicButton = true;
+  bool spinnerStateNote = false;
 
   late NoteModel tutorialNote = new NoteModel(
       audioFile: "initial", description: "initial");
@@ -234,6 +236,12 @@ class TutorialController extends GetxController {
     activityService.speakTTS("Great! Since you can hear the beep, you know I am listening for commands! Lets move on to do some commands!");
     activityService.setWakewordCatcher(false);
     navigateWithDelay(4, 9);
+  }
+
+  void onMicTapNote() {
+    spinnerStateNote = true;
+    activityService.invokeMethod("overrideWakeword", null);
+    update();
   }
 
   void onStopTap() {
