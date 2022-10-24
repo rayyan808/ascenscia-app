@@ -3,10 +3,12 @@ import 'dart:convert';
 import 'package:elementa/app/app_config.dart';
 import 'package:elementa/app/app_enum.dart';
 import 'package:elementa/app/data/models/note_model.dart';
-import 'package:elementa/app/modules/tutorial/views/components/firstStep.dart';
+import 'package:elementa/app/modules/tutorial/controllers/tutorial_controller.dart';
 import 'package:elementa/app/services/activity_service.dart';
 import 'package:flutter/services.dart';
 import 'dart:io' as io;
+
+import 'package:get/get.dart';
 extension ActivityHelper on ActivityService { 
     /*================================================= METHOD HANDLERS FOR API ========================================================== */
   /*This function handles the Callback between Native Code and Dart  */
@@ -131,7 +133,8 @@ extension ActivityHelper on ActivityService {
         experimentController.update();
         break;
       case "makeNoteWithAudioPath":
-        if(tutorialController.currentIndex == 9){
+        bool tutorial = Get.isRegistered<TutorialController>();
+        if(tutorial && tutorialController.currentIndex == 9){
           print('we got a note from the tutorial');
           tutorialController.tutorialNote.audioFile =
           methodCall.arguments["audioFile"] as String;
@@ -142,7 +145,7 @@ extension ActivityHelper on ActivityService {
           speakTTS("Success! Your note is transcribed and ready to see! Just click the button to continue.");
           tutorialController.audioPathReady = true;
           tutorialController.update();
-        }else {
+        } else {
           experimentController.currentNote.audioFile =
           methodCall.arguments["audioFile"] as String;
           print("HJBFwiufkaj0");
