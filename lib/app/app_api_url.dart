@@ -22,17 +22,35 @@ class AppApiUrl {
       AppConfig.rootUrl + "experiments/sections/%s/samples";
   static final String samplesFromBarcodes =
       AppConfig.rootUrl + "samples/forBarcodes?barcodes=%s&\$expand=location";
-  static final String tables = AppConfig.rootUrl + "experiments/sections/%s/datatable";
-  static final String protocolVersion = AppConfig.rootUrl + "protocols/version/%s?&\$expand=vars";
+  static final String tables =
+      AppConfig.rootUrl + "experiments/sections/%s/datatable";
+  static final String protocolVersion =
+      AppConfig.rootUrl + "protocols/version/%s?&\$expand=vars";
 }
 
 class LabFolderApi {
   static final String login = AppConfig.rootUrl + "auth/login";
   static final String me = AppConfig.rootUrl + "me";
-  static final String projects = AppConfig.rootUrl + "projects"; //Every project is an Experiment
-  static final String protocols = AppConfig.rootUrl + "entries?limit=50&project_ids=%s"; //Every project contains multiple entries
-  static final String protocol =
-      AppConfig.rootUrl + "elements/data/%s";
+  static final String projects =
+      AppConfig.rootUrl + "projects"; //Every project is an Experiment
+  static final String protocols = AppConfig.rootUrl +
+      "entries?limit=50&project_ids=%s"; //Every project contains multiple entries
+  static final String protocol = AppConfig.rootUrl + "elements/data/%s";
+  static final String table = AppConfig.rootUrl + "elements/table/%s";
+  static final String newEntry = AppConfig.rootUrl + "entries";
+  static final String notes = AppConfig.rootUrl + "elements/text";
+  static final String noteImage =
+      AppConfig.rootUrl + "elements/file?entry_id=%s&file_name=%s";
+}
+
+class LabOperatorApi {
+  static final String login = AppConfig.rootUrl + "oauth/token";
+  static final String me = AppConfig.rootUrl + "me";
+  static final String projects =
+      AppConfig.rootUrl + "projects"; //Every project is an Experiment
+  static final String protocols = AppConfig.rootUrl +
+      "entries?limit=50&project_ids=%s"; //Every project contains multiple entries
+  static final String protocol = AppConfig.rootUrl + "elements/data/%s";
   static final String table = AppConfig.rootUrl + "elements/table/%s";
   static final String newEntry = AppConfig.rootUrl + "entries";
   static final String notes = AppConfig.rootUrl + "elements/text";

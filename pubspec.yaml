@@ -114,6 +114,7 @@ flutter:
     - assets/images/connection_logos/elabnext.jpg
     - assets/images/connection_logos/rspace.png
     - assets/images/connection_logos/labfolder.png
+    - assets/images/connection_logos/laboperator.png
     - assets/images/experiment_image.jpg
     - assets/images/splashpretty.gif
     - assets/images/ElementaAvatar.png

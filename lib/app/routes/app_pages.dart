@@ -6,6 +6,8 @@ import 'package:elementa/app/modules/elementalogin/bindings/elementa_login_bindi
 import 'package:elementa/app/modules/elementalogin/views/elementa_login_view.dart';
 import 'package:elementa/app/modules/labfolderlogin/bindings/labfolderlogin_binding.dart';
 import 'package:elementa/app/modules/labfolderlogin/views/labfolderlogin_view.dart';
+import 'package:elementa/app/modules/laboperatorlogin/bindings/laboperatorlogin_binding.dart';
+import 'package:elementa/app/modules/laboperatorlogin/views/laboperatorlogin_view.dart';
 import 'package:elementa/app/modules/protocols/bindings/protocols_binding.dart';
 import 'package:elementa/app/modules/protocols/views/protocols_view.dart';
 import 'package:elementa/app/modules/rspacelogin/bindings/rspacelogin_binding.dart';
@@ -51,6 +53,11 @@ class AppPages {
       name: Routes.LABFOLDERLOGIN,
       page: () => LabFolderLoginView(),
       binding: LabFolderLoginBinding(),
+    ),
+    GetPage(
+      name: Routes.LABOPERATORLOGIN,
+      page: () => LabOperatorLoginView(),
+      binding: LabOperatorLoginBinding(),
     ),
     GetPage(
       name: Routes.HOME,
