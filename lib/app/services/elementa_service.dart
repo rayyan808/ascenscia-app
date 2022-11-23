@@ -1,25 +1,47 @@
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
+import 'package:elementa/app/prisma/activitySchema.dart';
+import 'package:elementa/app/prisma/timelineSchema.dart';
 import 'package:elementa/app/services/settings_service.dart';
 import 'package:firebase_storage/firebase_storage.dart' as firebase_storage;
 import 'package:get/get.dart';
 import 'package:path_provider/path_provider.dart';
 import '/app/app_config.dart';
 import 'package:firebase_analytics/firebase_analytics.dart';
+import 'package:mongo_dart/mongo_dart.dart';
 
 class ElementaService extends GetxService {
   firebase_storage.FirebaseStorage? storage;
   FirebaseAnalytics? analytics;
+  DbCollection? activityCollection;
+  DbCollection? userCollection;
+
   @override
   void onInit() {
     super.onInit();
     iniFirebase();
+    iniMongo();
+  }
+
+  void iniMongo() async {
+    var db = await Db.create(
+        "mongodb+srv://elementa69:elementa69@serverlessinstance0.mj7ib.mongodb.net/test");
+    await db.open();
+    activityCollection = db.collection("Activities");
+    userCollection = db.collection("userCollection");
+    if (userCollection == null) throw "User Collection Null!";
+    if (activityCollection == null) throw "Activity Collection Null!";
+    print(userCollection?.find().toList());
   }
 
   void iniFirebase() {
     storage = firebase_storage.FirebaseStorage.instance;
     analytics = FirebaseAnalytics.instance;
+  }
+
+  void uploadActivity(ActivitySchema activity) async {
+    await activityCollection?.insert(activity.toJson());
   }
 
   void createEvent(String eventName, Map<String, dynamic> params) {
