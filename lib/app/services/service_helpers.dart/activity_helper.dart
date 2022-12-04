@@ -9,25 +9,25 @@ import 'package:flutter/services.dart';
 import 'dart:io' as io;
 
 import 'package:get/get.dart';
-extension ActivityHelper on ActivityService { 
-    /*================================================= METHOD HANDLERS FOR API ========================================================== */
+
+extension ActivityHelper on ActivityService {
+  /*================================================= METHOD HANDLERS FOR API ========================================================== */
   /*This function handles the Callback between Native Code and Dart  */
   Future<dynamic> activityMethodCallHandler(MethodCall methodCall) async {
     switch (methodCall.method) {
       case "wakewordActivated":
         print('activated wakeword for tutorial');
         print('THE TUTORIAL INDEX IS NOW ${tutorialController.currentIndex}');
-        if (tutorialController.currentIndex == 1){
+        if (tutorialController.currentIndex == 1) {
           tutorialController.firstStepSuccess = true;
           tutorialController.update();
           await Future.delayed(Duration(seconds: 2));
           tutorialController.goToTab(2);
           tutorialController.update();
-        }
-        else if (tutorialController.currentIndex == 2){
+        } else if (tutorialController.currentIndex == 2) {
           print('we are in the second step');
           tutorialController.succesFullActivations++;
-          if(tutorialController.succesFullActivations == 1){
+          if (tutorialController.succesFullActivations == 1) {
             tutorialController.secondStepFirstActivation = true;
             speakTTS('${tutorialController.succesFullActivations.toString()}');
             tutorialController.update();
@@ -40,7 +40,7 @@ extension ActivityHelper on ActivityService {
             tutorialController.update();
             setWakewordCatcher(false);
             setWakewordCatcher(true);
-          } else{
+          } else {
             print('else was fired bitch');
             tutorialController.secondStepThirdActivation = true;
             speakTTS('${tutorialController.succesFullActivations.toString()}');
@@ -54,34 +54,37 @@ extension ActivityHelper on ActivityService {
         break;
       case "intentCaught":
         print('intent caught!');
-        if(tutorialController.currentIndex == 4){
+        if (tutorialController.currentIndex == 4) {
           tutorialController.fourthStepSuccess = true;
           tutorialController.fourthStepSelectedStep = 0;
           tutorialController.update();
-          speakTTS('Awesome! Now I will narrate your first protocol step to you. In this case that would be "Practice with Elementa"');
+          speakTTS(
+              'Awesome! Now I will narrate your first protocol step to you. In this case that would be "Practice with Elementa"');
           await Future.delayed(Duration(seconds: 8));
           setWakewordCatcher(false);
           tutorialController.goToTab(5);
           tutorialController.update();
-        } else if (tutorialController.currentIndex == 5){
+        } else if (tutorialController.currentIndex == 5) {
           tutorialController.fifthStepSuccess = true;
           tutorialController.fifthStepSelectedStep = 1;
           tutorialController.update();
-          speakTTS('Amazing! In a real experiment I would say: Step 2: Learn more commands');
+          speakTTS(
+              'Amazing! In a real experiment I would say: Step 2: Learn more commands');
           await Future.delayed(Duration(seconds: 7));
           setWakewordCatcher(false);
           tutorialController.goToTab(6);
           tutorialController.update();
-        }  else if (tutorialController.currentIndex == 6){
+        } else if (tutorialController.currentIndex == 6) {
           tutorialController.sixthStepSuccess = true;
           tutorialController.sixthStepSelectedStep = 2;
           tutorialController.update();
-          speakTTS('You rock! In a real experiment I would say: Step 3: Make my life in the lab easy!');
+          speakTTS(
+              'You rock! In a real experiment I would say: Step 3: Make my life in the lab easy!');
           await Future.delayed(Duration(seconds: 7));
           setWakewordCatcher(false);
           tutorialController.goToTab(7);
           tutorialController.update();
-        } else if (tutorialController.currentIndex == 9){
+        } else if (tutorialController.currentIndex == 9) {
           tutorialController.showNoteStopButton = true;
           tutorialController.update();
         }
@@ -114,7 +117,8 @@ extension ActivityHelper on ActivityService {
         break;
       case "updateTimer":
         experimentController.timerTime = methodCall.arguments as int;
-        experimentController.timerString = formatMinutesSeconds(experimentController.timerTime);
+        experimentController.timerString =
+            formatMinutesSeconds(experimentController.timerTime);
         experimentController.update();
         break;
       case "getNoteText":
@@ -127,37 +131,41 @@ extension ActivityHelper on ActivityService {
       case "selectedStep":
         var old = experimentController.selectedStep;
         experimentController.selectedStep = methodCall.arguments;
-        if (io.Platform.isAndroid) experimentController.androidState.selectedStep = experimentController.selectedStep;
+        if (io.Platform.isAndroid)
+          experimentController.androidState.selectedStep =
+              experimentController.selectedStep;
         experimentController.didModifyExperiment = true;
         userStatsService.addProtocolStepCount();
         experimentController.update();
         break;
       case "makeNoteWithAudioPath":
         bool tutorial = Get.isRegistered<TutorialController>();
-        if(tutorial && tutorialController.currentIndex == 9){
+        if (tutorial && tutorialController.currentIndex == 9) {
           print('we got a note from the tutorial');
           tutorialController.tutorialNote.audioFile =
-          methodCall.arguments["audioFile"] as String;
-          await tutorialController.getNoteTranscript(tutorialController.tutorialNote);
+              methodCall.arguments["audioFile"] as String;
+          await tutorialController
+              .getNoteTranscript(tutorialController.tutorialNote);
           tutorialController.ninthStepSuccess = true;
           tutorialController.showNoteStopButton = false;
           tutorialController.update();
-          speakTTS("Success! Your note is transcribed and ready to see! Just click the button to continue.");
+          speakTTS(
+              "Success! Your note is transcribed and ready to see! Just click the button to continue.");
           tutorialController.audioPathReady = true;
           tutorialController.update();
         } else {
           experimentController.currentNote.audioFile =
-          methodCall.arguments["audioFile"] as String;
+              methodCall.arguments["audioFile"] as String;
           print("HJBFwiufkaj0");
           if (io.Platform.isAndroid) {
             //If user has an android device, the values are passed from the backend state object
             bool? isStepVal = methodCall.arguments["isStepNote"];
             experimentController.currentNote.timeStamp =
-            methodCall.arguments["timeStamp"];
+                methodCall.arguments["timeStamp"];
             if (isStepVal != null && isStepVal == true) {
               experimentController.currentNote.isStepNote = isStepVal;
               experimentController.currentNote.stepNumber =
-              methodCall.arguments["stepNumber"];
+                  methodCall.arguments["stepNumber"];
             } else {
               experimentController.currentNote.stepNumber = -2;
             }
@@ -166,9 +174,9 @@ extension ActivityHelper on ActivityService {
             experimentController.currentNote.timeStamp =
                 DateTime.now().toString();
             experimentController.currentNote.stepNumber =
-            experimentController.wasStepNote
-                ? experimentController.selectedStep
-                : -2;
+                experimentController.wasStepNote
+                    ? experimentController.selectedStep
+                    : -2;
             experimentController.currentNote.isStepNote =
                 experimentController.wasStepNote;
           }
@@ -181,11 +189,11 @@ extension ActivityHelper on ActivityService {
           experimentController.untranscribedNotesBadge++;
           io.Platform.isIOS
               ? timelineService.noteComplete(
-              experimentController.currentNote.stepNumber,
-              experimentController.currentNote.timeStamp)
+                  experimentController.currentNote.stepNumber,
+                  experimentController.currentNote.timeStamp)
               : timelineService.noteComplete(
-              experimentController.currentNote.stepNumber + 1,
-              experimentController.currentNote.timeStamp);
+                  experimentController.currentNote.stepNumber + 1,
+                  experimentController.currentNote.timeStamp);
           experimentController.update();
           experimentController.resetNote();
         }
@@ -237,13 +245,17 @@ extension ActivityHelper on ActivityService {
       case "setTimer":
         return _performSetTimer(
             extractJumpValue(methodCall.arguments as String));
+      case "labOperatorCommand":
+        print('command was called from channel!');
+        String command = methodCall.arguments;
+        return experimentController.performLabOperatorCommand(command);
       case "fallback":
         return "Nothing";
       default:
         return "Nothing";
     }
   }
-   
+
   /*============== SAMPLE SEARCH ==============*/
   Future<String> _performSampleSearch(int index) async {
     if (experimentController.samples.length == 0) {
@@ -287,19 +299,19 @@ extension ActivityHelper on ActivityService {
       experimentController.selectedStep = slotValue - 1;
       userStatsService.addProtocolStepCount();
       io.Platform.isIOS
-          ? timelineService.stepComplete(
-              old + 1, experimentController.selectedStep + 1, DateTime.now().toString())
-          : timelineService.stepComplete(
-              old, experimentController.selectedStep, DateTime.now().toString());
+          ? timelineService.stepComplete(old + 1,
+              experimentController.selectedStep + 1, DateTime.now().toString())
+          : timelineService.stepComplete(old, experimentController.selectedStep,
+              DateTime.now().toString());
       if (experimentController.isMultiView == true) {
         experimentController.scrollToStep();
       }
       experimentController.update();
-      return experimentController.protocolModel.descriptions[experimentController.selectedStep];
+      return experimentController
+          .protocolModel.descriptions[experimentController.selectedStep];
     }
   }
 
-  
   String formatMinutesSeconds(int totalSeconds) {
     final duration = Duration(seconds: totalSeconds);
     final minutes = duration.inMinutes;
@@ -309,6 +321,7 @@ extension ActivityHelper on ActivityService {
     final secondsString = '$seconds'.padLeft(2, '0');
     return '$minutesString:$secondsString';
   }
+
   /*================ PERFORM SET TIMER iOS ONLY ===================*/
   Future<String> _performSetTimer(int? slotValue) async {
     if (slotValue == null) {
@@ -326,6 +339,7 @@ extension ActivityHelper on ActivityService {
     return Future.delayed(
         Duration(minutes: timerSeconds), () => 'Your timer has finished');
   }
+
   // This is for the startProtocol intent (so basically starting the experiment)
   Future<String> _performProtocolCommand() async {
     experimentController.saveableQueryExecuted(true);
@@ -333,9 +347,11 @@ extension ActivityHelper on ActivityService {
     if (experimentController.protocolModel.descriptions.isNotEmpty) {
       timelineService.protocolStarted(DateTime.now().toString());
       ActivityService.activityChannel.invokeMethod("protocolStarted");
-      return experimentController.protocolModel.descriptions[experimentController.selectedStep];
+      return experimentController
+          .protocolModel.descriptions[experimentController.selectedStep];
     } else {
-      experimentController.notifyClient("This experiment doesn't have a protocol.");
+      experimentController
+          .notifyClient("This experiment doesn't have a protocol.");
       return "This experiment doesn't have a protocol.";
     }
   }
@@ -349,20 +365,25 @@ extension ActivityHelper on ActivityService {
     experimentController.selectedStep++;
     experimentController.userStatsService.addProtocolStepCount();
     experimentController.update();
-    if (experimentController.selectedStep >= experimentController.protocolModel.descriptions.length) {
-      experimentController.selectedStep = experimentController.protocolModel.descriptions.length - 1;
+    if (experimentController.selectedStep >=
+        experimentController.protocolModel.descriptions.length) {
+      experimentController.selectedStep =
+          experimentController.protocolModel.descriptions.length - 1;
       return "There are no steps after this one.";
     } else {
       io.Platform.isIOS
-          ? timelineService.stepComplete((experimentController.selectedStep + 1) - 1,
-              experimentController.selectedStep + 1, DateTime.now().toString())
-          : timelineService.stepComplete(
-              experimentController.selectedStep - 1, experimentController.selectedStep, DateTime.now().toString());
+          ? timelineService.stepComplete(
+              (experimentController.selectedStep + 1) - 1,
+              experimentController.selectedStep + 1,
+              DateTime.now().toString())
+          : timelineService.stepComplete(experimentController.selectedStep - 1,
+              experimentController.selectedStep, DateTime.now().toString());
       if (experimentController.isMultiView == true) {
         experimentController.scrollToStep();
       }
       experimentController.update();
-      return experimentController.protocolModel.descriptions[experimentController.selectedStep];
+      return experimentController
+          .protocolModel.descriptions[experimentController.selectedStep];
     }
   }
 
@@ -379,15 +400,18 @@ extension ActivityHelper on ActivityService {
       experimentController.selectedStep--;
       userStatsService.addProtocolStepCount();
       io.Platform.isIOS
-          ? timelineService.stepComplete((experimentController.selectedStep + 1) + 1,
-              experimentController.selectedStep + 1, DateTime.now().toString())
-          : timelineService.stepComplete(
-              experimentController.selectedStep + 1, experimentController.selectedStep, DateTime.now().toString());
+          ? timelineService.stepComplete(
+              (experimentController.selectedStep + 1) + 1,
+              experimentController.selectedStep + 1,
+              DateTime.now().toString())
+          : timelineService.stepComplete(experimentController.selectedStep + 1,
+              experimentController.selectedStep, DateTime.now().toString());
       if (experimentController.isMultiView == true) {
         experimentController.scrollToStep();
       }
       experimentController.update();
-      returnVal = experimentController.protocolModel.descriptions[experimentController.selectedStep];
+      returnVal = experimentController
+          .protocolModel.descriptions[experimentController.selectedStep];
     }
     return returnVal;
   }
@@ -397,13 +421,15 @@ extension ActivityHelper on ActivityService {
     if (experimentController.selectedStep < 0) {
       return "You did not start the protocol yet.";
     }
-    return experimentController.protocolModel.descriptions[experimentController.selectedStep];
+    return experimentController
+        .protocolModel.descriptions[experimentController.selectedStep];
   }
 
   /*======= HELP COMMAND =============*/
   Future<String> _performHelp() async {
     return "I can help you in a lot of ways.. First you have to start your experiment by saying Start Protocol.. Navigate your protocol with the commands Next Previous and Repeat.. You can also jump to a step by saying Jump to.. followed by the step you want to navigate to.. Make notes by saying Make a note... or Make a note on a certain step by saying make a step note..   You can always check the help section, which is on the top right of this screen. I hope you have a wonderful experiment!";
   }
+
   int? extractJumpValue(argument) {
     final body = json.decode(argument);
     var stepNrString = body['entities'][0]['resolution']['value'].toString();

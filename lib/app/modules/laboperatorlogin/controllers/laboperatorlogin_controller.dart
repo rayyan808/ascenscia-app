@@ -30,6 +30,9 @@ class LabOperatorController extends GetxController {
       settingsService.setCredentials("LabOperator", notebookAPI.getToken(),
           "https://laboperator.labforward.app/");
       print('TOKEN! ${notebookAPI.getToken()}');
+
+      // SET NEW ROOT URL BECAUSE WE LOGGED IN SUCCESFULLY
+      AppConfig.rootUrl = "https://laboperator.labforward.app/api/v2/elementa";
       Get.offAndToNamed(Routes.HOME);
       Get.delete<LabOperatorController>();
     } else {
