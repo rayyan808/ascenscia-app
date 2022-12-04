@@ -93,9 +93,11 @@ class VoiceService : AccessibilityService(), Player.Listener {
     private var makingNote = false
     private var speechActive : MutableLiveData<Boolean> = MutableLiveData(false)
     private var timerNotification : Boolean = false
+    private var labOperatorMode : Boolean = false
     private var timeLeft : Int = 0
     private var timerRunning : Boolean = false
     private var intentOverride : Boolean = false
+    //private var abbreviationsList : List<String> = listOf("A1", "A2", "A3", "A4", "A5", "A6", "A6", "A7", "A8", "A9", "A10", "A11", "A12", "B1", "B2", " B3", "B4", "B5", "B6", "B7", "B8", "B9", "B10", "B11", "B12", "C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9", "C10", "C11", "C12", "D1", "D2", "D3", "D4", "D5", "D6", "D7", "D8", "D9", "D10", "D11", "D12", "E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8", "E9", "E10", "E11", "E12", "F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "F12", "G1", "G2", "G3", "G4", "G5", "G6", "G7", "G8", "G9", "G10", "G11", "G12", "H1", "H2", "H3", "H4", "H5", "H6", "H7", "H8", "H9", "H10", "H11", "H12")
     //private var errorMessages = setOf<String>("Sorry I didn't get that", "You can't make a step note until you start the protocol.", "I can't recognize this number.", "I can't find a step with this number", "This experiment doesn't have a protocol", "There are no steps before this one.", "There are no steps after this one.", "Sorry I didn't get that")
     private var positivePhrases : Set<String> =
         setOf("How can I help?", "What is your note?", "What is your step note?")
@@ -329,6 +331,10 @@ class VoiceService : AccessibilityService(), Player.Listener {
                 CURRENT_LANGUAGE = str;
                 speechConfigNLU?.speechRecognitionLanguage = str
                 //  sourceLanguageConfig = SourceLanguageConfig.fromLanguage(str)
+            // @TODO Rayyan if you want to refactor this is where i places the code
+            }else if(call.method == "setLabOperatorMode"){
+                intentModel = LanguageUnderstandingModel.fromAppId("c1e635ef-e5ab-4a5c-a2f8-c2683fbfd1cd");
+                labOperatorMode = true
             } else if(call.method == "setLanguageTTS"){
                 val str = call.arguments as String
                 CURRENT_TTS_LANGUAGE = str;
@@ -429,6 +435,16 @@ class VoiceService : AccessibilityService(), Player.Listener {
         intentRecognizer = IntentRecognizer(speechConfigNLU, audioConfiguration)
         intentRecognizer!!.recognized.addEventListener { _, e -> handleIntentRecognized(e) }
         intentRecognizer!!.canceled.addEventListener { _, e -> handleIntentCancelled(e) }
+
+        // @TODO Rayyan if you want to refactor this is where i places the code
+        if(labOperatorMode){
+            intentRecognizer!!.addIntent("confirm", "confirm")
+            intentRecognizer!!.addIntent("continue", "continue")
+            intentRecognizer!!.addIntent("done", "done")
+            intentRecognizer!!.addIntent("tare", "tare")
+            intentRecognizer!!.addIntent("print", "print")
+            intentRecognizer!!.addIntent("eln", "eln")
+        }else{
         intentRecognizer!!.addIntent("Test", "test")
         intentRecognizer!!.addIntent(intentModel,"makeANote","makeANote")
         intentRecognizer!!.addIntent(intentModel,"makeAStepNote", "makeAStepNote")
@@ -443,6 +459,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
         intentRecognizer!!.addIntent(intentModel, "sampleSearch", "sampleSearch")
         intentRecognizer!!.addIntent(intentModel, "timerUpdate", "timerUpdate")
         intentRecognizer!!.addIntent(intentModel, "stopTimer", "stopTimer")
+        }
     }
     private fun notificationToDisplayServiceInfor(): Notification {
         createNotificationChannel()
@@ -652,6 +669,10 @@ class VoiceService : AccessibilityService(), Player.Listener {
         val audioConfig: AudioConfig = AudioConfig.fromWavFileInput(audioPath)
         try {
             val noteRecognizer = SpeechRecognizer(speechConfig!!, sourceLanguageConfig, audioConfig)
+            // val phraseList: PhraseListGrammar = PhraseListGrammar.fromRecognizer(noteRecognizer)
+            // for (s in abbreviationsList) {
+            //     phraseList.addPhrase(s)
+            // }
             noteRecognizer.recognized.addEventListener { _, e ->
                 currentNoteTranscriptConcat += e.result.text
             }
@@ -791,7 +812,41 @@ class VoiceService : AccessibilityService(), Player.Listener {
                 speakText("This is a test, it is supposed to be relatively long to catch any buffer overflows or limits in transcription. The speech service should be able to interact with the phone on sleep as we have acquired a wake lock. This should be enough for now I guess, I'm not sure how long that ladies speech was. I think it was almost as long as I've been talking by now. So I'll stop talking.")
             } else if (result.intentId!! == "makeANote") {
                 makeANote()
-            } else if (result.intentId!! == "startProtocol") {
+            } 
+            // LABOPERATOR COMMANDS
+            // @TODO Rayyan if you want to refactor this is where i places the code
+
+            else if (result.intentId!! == "continue") {
+                speakText("performing continue command for this substep")
+                runOnUiThread {
+                        activityChannel.invokeMethod("labOperatorCommand", "continue")
+                }
+            }
+            else if (result.intentId!! == "confirm") {
+                speakText("performing confirm command for this substep")
+                runOnUiThread {
+                        activityChannel.invokeMethod("labOperatorCommand", "confirm")
+                }
+            }
+            else if (result.intentId!! == "done") {
+                speakText("performing done command for this substep")
+                runOnUiThread {
+                        activityChannel.invokeMethod("labOperatorCommand", "done")
+                }
+            }
+            else if (result.intentId!! == "tare") {
+                speakText("performing tare command for this substep")
+                runOnUiThread {
+                        activityChannel.invokeMethod("labOperatorCommand", "set_zero")
+                }
+            }
+            else if (result.intentId!! == "print") {
+                speakText("performing print command for this substep")
+                   runOnUiThread {
+                        activityChannel.invokeMethod("labOperatorCommand", "print")
+                }
+            }
+            else if (result.intentId!! == "startProtocol") {
                 if(experimentObject.protocolCount > 0) {
                     experimentObject.selectedStep = 0
                     experimentObject.timelineEvents = experimentObject.timelineEvents.plus(Pair(result.intentId!!, "| ${LocalDateTime.now()}"))
