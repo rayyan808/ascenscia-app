@@ -70,8 +70,6 @@ class ElementaService extends GetxService {
   void addTimelineToActivity(List<TimelineEventModel> timeline) {
     TimelineSchema timelineSchema =
         new TimelineSchema(events: timeline.map((e) => f(e)).toList());
-    //convert timeline to timelineSchema
-    print(timelineSchema);
     currentActivity?.timelines.add(timelineSchema);
   }
 
@@ -81,7 +79,6 @@ class ElementaService extends GetxService {
     Map<String, dynamic> json = currentActivity!.spread();
     print(json);
     await activityCollection?.legacyInsert(json);
-    //await activityCollection?.insertOne(json, bypassDocumentValidation: true);
   }
 
   void createEvent(String eventName, Map<String, dynamic> params) {
