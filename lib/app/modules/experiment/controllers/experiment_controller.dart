@@ -64,8 +64,8 @@ class ExperimentController extends GetxController {
   NotesHandler notesHandler = new NotesHandler();
   late ProtocolModel protocolModel;
   List<SampleModel> samples = [];
-  late NoteModel currentNote = new NoteModel(
-      audioFile: "initial", description: "initial");
+  late NoteModel currentNote =
+      new NoteModel(audioFile: "initial", description: "initial");
   late StateModel androidState = new StateModel(
       selectedStep: -1,
       didModifyExperiment: false,
@@ -97,7 +97,7 @@ class ExperimentController extends GetxController {
     notesHandler.experimentController = this;
     notesService.reset();
     // timelineService.reset()
-    
+
     experimentModel = Get.arguments as ExperimentModel;
     protocolModel = experimentModel.protocols[protocolIndex];
     loadProtocol(protocolIndex);
@@ -128,8 +128,6 @@ class ExperimentController extends GetxController {
         .cancel(); //@TODO: Add check to see if notesServiceStream was initialized, otherwise no need to cancel null object
     super.onClose();
   }
-
-  
 
   void notifyClient(String s) async {
     await Future.delayed(Duration(seconds: 1));
@@ -163,8 +161,7 @@ class ExperimentController extends GetxController {
 
   getTables() async {
     try {
-      tables =
-      await notebookAPI.notebookInterface!.getTables(experimentModel);
+      tables = await notebookAPI.notebookInterface!.getTables(experimentModel);
     } on FormatException catch (e) {
       loadingState = LoadingState.error;
       ErrorConfig.errorMessage = e.message;
@@ -184,11 +181,10 @@ class ExperimentController extends GetxController {
     }
   }
 
-
   getOriginalUrl() async {
     try {
-      originalProtocolUrl =
-      await notebookAPI.notebookInterface!.getOriginalProtocol(experimentModel);
+      originalProtocolUrl = await notebookAPI.notebookInterface!
+          .getOriginalProtocol(experimentModel);
     } on FormatException catch (e) {
       loadingState = LoadingState.error;
       ErrorConfig.errorMessage = e.message;
@@ -250,7 +246,7 @@ class ExperimentController extends GetxController {
     didModifyExperiment = decode['didModifyExperiment'];
     selectedStep = decode['selectedStep'];
     var newStep = selectedStep;
-    if (oldStep != newStep){
+    if (oldStep != newStep) {
       userStatsService.addProtocolStepCount();
     }
     print("DECODING BACKEND TIMELINE EVENTS..");
@@ -276,7 +272,7 @@ class ExperimentController extends GetxController {
     resetBackend();
   }
 
-    /*=============================================================================================================================================*/
+  /*=============================================================================================================================================*/
   /*  Start up assisant */
   Future<void> initVoiceAssistant(ProtocolModel procs) async {
     try {
@@ -318,10 +314,12 @@ class ExperimentController extends GetxController {
     update();
     print(step);
   }
+
   Future<void> willExitExperiment() async {
     loadingState = LoadingState.waiting;
     update();
-
+    elementaService.addTimelineToActivity(timelineService.events);
+    elementaService.uploadActivity();
     if (androidState.didModifyExperiment || didModifyExperiment) {
       var result = await Get.dialog(
           ConfirmGoBack()); //Confirm Return value syntax of getm.dialog
@@ -341,6 +339,7 @@ class ExperimentController extends GetxController {
         loadingState = LoadingState.done;
         update();
       }
+      //@TODO:
     } else {
       //Exit
       stopVoiceAssisant();
@@ -362,8 +361,6 @@ class ExperimentController extends GetxController {
         : activityService.invokeMethod("releaseResources", null);
   }
 
-  
-
   void onMicTap() {
     spinnerState = true;
     update();
@@ -382,6 +379,7 @@ class ExperimentController extends GetxController {
     activityService.invokeMethod("stopTTS", null);
     update();
   }
+
   /* Experiment View toggles the selected experiment
   * Index 0 => Experiment
   * Index 1 => Samples
@@ -418,7 +416,8 @@ class ExperimentController extends GetxController {
       update();
       //willExitExperiment();
     }
-  } 
+  }
+
   /* Append the current note into list of notes iOS ONLY */
   Future<String> addNote() async {
     saveableQueryExecuted(true);
@@ -432,8 +431,7 @@ class ExperimentController extends GetxController {
   }
 
   resetNote() {
-    currentNote = new NoteModel(
-        audioFile: "initial", description: "initial");
+    currentNote = new NoteModel(audioFile: "initial", description: "initial");
     wasStepNote = false;
   }
 

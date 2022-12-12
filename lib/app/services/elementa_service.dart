@@ -1,8 +1,11 @@
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
+import 'package:elementa/app/data/models/timeline_event_model.dart';
 import 'package:elementa/app/prisma/activitySchema.dart';
+import 'package:elementa/app/prisma/timelineEventSchema.dart';
 import 'package:elementa/app/prisma/timelineSchema.dart';
+import 'package:elementa/app/prisma/userSchema.dart';
 import 'package:elementa/app/services/settings_service.dart';
 import 'package:firebase_storage/firebase_storage.dart' as firebase_storage;
 import 'package:get/get.dart';
@@ -16,6 +19,8 @@ class ElementaService extends GetxService {
   FirebaseAnalytics? analytics;
   DbCollection? activityCollection;
   DbCollection? userCollection;
+  ActivitySchema? currentActivity;
+  UserSchema? user;
 
   @override
   void onInit() {
@@ -25,14 +30,40 @@ class ElementaService extends GetxService {
   }
 
   void iniMongo() async {
-    var db = await Db.create(
-        "mongodb+srv://elementa69:elementa69@serverlessinstance0.mj7ib.mongodb.net/test");
-    await db.open();
-    activityCollection = db.collection("Activities");
-    userCollection = db.collection("userCollection");
+    Db db;
+    try {
+      db = await Db.create(
+          "mongodb+srv://elementa69:elementa69@serverlessinstance0.mj7ib.mongodb.net/dummy_organization");
+      await db.open();
+      activityCollection = db.collection("Activities");
+      userCollection = db.collection("Users");
+    } catch (e) {
+      throw e;
+    }
     if (userCollection == null) throw "User Collection Null!";
     if (activityCollection == null) throw "Activity Collection Null!";
-    print(userCollection?.find().toList());
+    var x = await userCollection
+        ?.findOne(where.eq('email', 'r.jafri@elementalabs.com'));
+    user = UserSchema.fromJson(x!);
+    user?.logAttributes();
+    var y = await activityCollection?.insertOne({
+      'user_id': user?.id,
+      'experiment_views': 0,
+      'complete': true,
+      'timelines': [
+        {'events': []}
+      ]
+    });
+    print(y);
+    //currentActivity = ActivitySchema.fromJson(await activityCollection?.findOne(where.eq(fieldName, value)))
+    /* currentActivity = ActivitySchema.fromJson({
+      'user_id': user?.id,
+      'experiment_views': 0,
+      'complete': true,
+      'timelines': [
+        {'events': []}
+      ]
+    });*/
   }
 
   void iniFirebase() {
@@ -40,8 +71,26 @@ class ElementaService extends GetxService {
     analytics = FirebaseAnalytics.instance;
   }
 
-  void uploadActivity(ActivitySchema activity) async {
-    await activityCollection?.insert(activity.toJson());
+  TimelineEventSchema f(TimelineEventModel e) {
+    return new TimelineEventSchema(
+//I/flutter (32598):  2022-12-12T13:40:29.052Z
+
+        event: e.eventString,
+        timestamp: e.timeStamp);
+  }
+
+  void addTimelineToActivity(List<TimelineEventModel> timeline) {
+    TimelineSchema timelineSchema =
+        new TimelineSchema(events: timeline.map((e) => f(e)).toList());
+    //convert timeline to timelineSchema
+    print(timelineSchema);
+    currentActivity?.timelines.add(timelineSchema);
+  }
+
+  void uploadActivity() async {
+    var json = currentActivity?.toJson();
+    print(json);
+    await activityCollection?.insert(json);
   }
 
   void createEvent(String eventName, Map<String, dynamic> params) {
