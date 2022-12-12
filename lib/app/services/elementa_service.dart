@@ -46,24 +46,11 @@ class ElementaService extends GetxService {
         ?.findOne(where.eq('email', 'r.jafri@elementalabs.com'));
     user = UserSchema.fromJson(x!);
     user?.logAttributes();
-    var y = await activityCollection?.insertOne({
-      'user_id': user?.id,
-      'experiment_views': 0,
-      'complete': true,
-      'timelines': [
-        {'events': []}
-      ]
-    });
-    print(y);
-    //currentActivity = ActivitySchema.fromJson(await activityCollection?.findOne(where.eq(fieldName, value)))
-    /* currentActivity = ActivitySchema.fromJson({
-      'user_id': user?.id,
-      'experiment_views': 0,
-      'complete': true,
-      'timelines': [
-        {'events': []}
-      ]
-    });*/
+    currentActivity = new ActivitySchema(
+        user_id: user!.id,
+        timelines: [],
+        complete: false,
+        created_at: DateTime.now());
   }
 
   void iniFirebase() {
@@ -73,10 +60,11 @@ class ElementaService extends GetxService {
 
   TimelineEventSchema f(TimelineEventModel e) {
     return new TimelineEventSchema(
-//I/flutter (32598):  2022-12-12T13:40:29.052Z
-
         event: e.eventString,
-        timestamp: e.timeStamp);
+        //           2022-12-12 14:48:07.000
+        timestamp: DateTime.parse("1974-03-20 00:00:00.000"));
+    //timestamp: DateTime.parse(
+    //  e.timeStamp.replaceAll("T", " ").substring(0, 21) + '000'));
   }
 
   void addTimelineToActivity(List<TimelineEventModel> timeline) {
@@ -88,9 +76,12 @@ class ElementaService extends GetxService {
   }
 
   void uploadActivity() async {
-    var json = currentActivity?.toJson();
+    currentActivity?.complete = true;
+    currentActivity?.ended_at = DateTime.now();
+    Map<String, dynamic> json = currentActivity!.spread();
     print(json);
-    await activityCollection?.insert(json);
+    await activityCollection?.legacyInsert(json);
+    //await activityCollection?.insertOne(json, bypassDocumentValidation: true);
   }
 
   void createEvent(String eventName, Map<String, dynamic> params) {

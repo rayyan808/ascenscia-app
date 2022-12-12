@@ -11,12 +11,10 @@ class ActivitySchema {
   late DateTime ended_at;
 
   ActivitySchema(
-      {required this.id,
-      required this.user_id,
+      {required this.user_id,
       required this.timelines,
       required this.complete,
-      required this.created_at,
-      required this.ended_at});
+      required this.created_at});
 
   ActivitySchema.fromJson(Map<String, dynamic> data) {
     data['id'] = this.id;
@@ -29,12 +27,22 @@ class ActivitySchema {
   }
   toJson() {
     Map<String, dynamic> data = {};
-    data['id'] = this.id;
+
     data['user_id'] = this.user_id;
     data['timelines'] = this.timelines;
     data['complete'] = this.complete;
     data['created_at'] = this.created_at;
     data['ended_at'] = this.ended_at;
     return data;
+  }
+
+  Map<String, dynamic> spread() {
+    return {
+      'user_id': this.user_id,
+      'timelines': this.timelines.map((e) => e.spread()).toList(),
+      'complete': this.complete,
+      'created_at': this.created_at,
+      'ended_at': this.ended_at
+    };
   }
 }
