@@ -3,7 +3,8 @@ import 'dart:math';
 import 'package:elementa/app/data/models/protocol_model.dart';
 
 class ExperimentModel {
-  dynamic studyID = "0"; //ElabJournal: Study-ID, Google-Drive: FileID, LabFolder: projectID
+  dynamic studyID =
+      "0"; //ElabJournal: Study-ID, Google-Drive: FileID, LabFolder: projectID
   dynamic projectID = 0; //
   int groupID = 1;
   int experimentID = 0;
@@ -13,14 +14,23 @@ class ExperimentModel {
   Map<String, String> labFolderMap = {};
   List<ProtocolModel> protocols = [];
   /*Abstract constructor to allow different model types*/
-  ExperimentModel({required this.studyID, required this.projectID, required this.experimentID, required this.name});
-  ExperimentModel.fromGoogleDrive(String id, String googleDriveName, String? parentFolderName){
+  ExperimentModel(
+      {required this.studyID,
+      required this.projectID,
+      required this.experimentID,
+      required this.name});
+  ExperimentModel.fromGoogleDrive(
+      String id, String googleDriveName, String? parentFolderName) {
     name = googleDriveName;
     studyID = id;
-    projectID = parentFolderName == null ? -1 : parentFolderName; 
+    projectID = parentFolderName == null ? -1 : parentFolderName;
     experimentID = Random().nextInt(5000);
   }
-  ExperimentModel.fromLabFolderJson(String projectName, dynamic projectID){
+  ExperimentModel.fromLabFolderJson(String projectName, dynamic projectID) {
+    this.name = projectName;
+    this.projectID = projectID;
+  }
+  ExperimentModel.fromLabOperatorJson(String projectName, dynamic projectID) {
     this.name = projectName;
     this.projectID = projectID;
   }
@@ -32,7 +42,7 @@ class ExperimentModel {
     experimentID = json['experimentID'];
     name = json['name'];
   }
-  ExperimentModel.fromRSpaceJson(Map<String, dynamic> json){
+  ExperimentModel.fromRSpaceJson(Map<String, dynamic> json) {
     studyID = json['id'];
     name = json['name'];
     projectID = -1;
@@ -43,17 +53,19 @@ class ExperimentModel {
     /* Add a safe value injection */
     data['studyID'] = this.studyID;
     data['projectID'] = this.projectID;
-    data['experimentID'] =this.experimentID;
+    data['experimentID'] = this.experimentID;
     data['name'] = this.name;
     data['groupID'] = this.groupID;
     data['groupName'] = this.groupName;
     return data;
   }
-  void addProtocol(ProtocolModel x){
+
+  void addProtocol(ProtocolModel x) {
     this.protocols.add(x);
   }
-  void printDetails()
-  {
-    print("studyID: ${this.studyID} |  projectID: ${this.projectID}  experimentID ${this.experimentID}  name ${this.name}");
+
+  void printDetails() {
+    print(
+        "studyID: ${this.studyID} |  projectID: ${this.projectID}  experimentID ${this.experimentID}  name ${this.name}");
   }
 }

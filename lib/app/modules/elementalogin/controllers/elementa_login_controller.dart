@@ -57,6 +57,7 @@ class ElementaLoginController extends GetxController {
           if (settingsService.currentSettings.currentAPI == "empty") {
             Get.offAndToNamed(Routes.ELN);
           } else {
+            // REMOVE AFTER FURTHER DEV OF LABOPERATOR, NOW BROKEN
             Get.offAndToNamed(Routes.AUTOLOGIN);
           }
         }
@@ -109,9 +110,9 @@ class ElementaLoginController extends GetxController {
       throw e;
     } finally {
       if (!err) {
-            passwordSpinner = false;
-            update();
-            notifyClient('Success', 'Reset email sent!', Colors.green);
+        passwordSpinner = false;
+        update();
+        notifyClient('Success', 'Reset email sent!', Colors.green);
       }
     }
   }
