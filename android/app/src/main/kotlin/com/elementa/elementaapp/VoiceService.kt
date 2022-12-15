@@ -334,7 +334,7 @@ class VoiceService : AccessibilityService(), Player.Listener {
             // @TODO Rayyan if you want to refactor this is where i places the code
             }else if(call.method == "setLabOperatorMode"){
                 intentModel = LanguageUnderstandingModel.fromAppId("c1e635ef-e5ab-4a5c-a2f8-c2683fbfd1cd");
-                labOperatorMode = true
+                labOperatorMode = call.arguments as Boolean
             } else if(call.method == "setLanguageTTS"){
                 val str = call.arguments as String
                 CURRENT_TTS_LANGUAGE = str;

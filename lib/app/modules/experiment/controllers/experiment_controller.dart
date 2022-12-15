@@ -125,7 +125,7 @@ class ExperimentController extends GetxController {
     // When we open the experiment it should sync with the step active in laboperator, and then make a call to the backend to get the laboperator intents
     if (settingsService.getAPI() == "LabOperator") {
       updateStepLabOperator();
-      activityService.invokeMethod("setLabOperatorMode", null);
+      await activityService.invokeMethod("setLabOperatorMode", true);
     }
     notesServiceStream = notesService.controller.stream.listen((event) {
       update();
@@ -194,6 +194,7 @@ class ExperimentController extends GetxController {
   // @TODO: Rayyan if you want to refactor this is where i places the code
   // This is where we sync with laboperator, so we know which step is active to send the trigger to
   updateStepLabOperator() async {
+    await Future.delayed(Duration(seconds: 3));
     dynamic rawResponse = await networkService.get(
         sprintf(LabOperatorApi.workflow, ["${experimentModel.projectID}"]));
     // inside response(workflow steps -> data) --> loop over list, take all 'id's and find the highest, this is the last step

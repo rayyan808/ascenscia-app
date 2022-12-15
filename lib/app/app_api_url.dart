@@ -47,7 +47,7 @@ class LabOperatorApi {
   static final String login = AppConfig.rootUrl + "oauth/token";
   static final String me = AppConfig.rootUrl + "me";
   static final String workflows =
-      "https://laboperator.labforward.app/api/v2/elementa/workflow_runs"; //Every project is an Experiment
+      "https://laboperator.labforward.app/api/v2/elementa/workflow_runs?page[workflow_runs][size]=9999"; //Every project is an Experiment
   static final String workflow =
       "https://laboperator.labforward.app/api/v2/elementa/workflow_runs/%s?template=true";
   static final String workflow_step =
