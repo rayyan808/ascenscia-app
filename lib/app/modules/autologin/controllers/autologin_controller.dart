@@ -1,3 +1,5 @@
+import 'package:firebase_auth/firebase_auth.dart';
+
 import '/app/app_config.dart';
 import 'package:elementa/app/app_enum.dart';
 import 'package:elementa/app/data/api/notebook_api.dart';
@@ -203,6 +205,28 @@ class AutoLoginController extends GetxController {
   void disposeAndTransfer() {
     Get.offAndToNamed(Routes.HOME);
     Get.delete<AutoLoginController>();
+  }
+
+// @TODO: Rayyan refactor here
+  void logOut(bool elementaLogout) async {
+    print("Logging out of ELN..");
+    if (settingsService.getAPI() == "Google") {
+      var googleService = Get.find<GoogleService>();
+      await googleService.signOut();
+      await Get.delete<GoogleService>();
+    }
+    settingsService.setCredentials("empty", "empty", "empty");
+    settingsService.unmakeAdmin();
+    settingsService.saveSettings();
+    notebookAPI.dispose();
+    await Get.delete<NotebookAPI>();
+    if (elementaLogout == true) {
+      await FirebaseAuth.instance.signOut();
+      Get.offAndToNamed(Routes.ELEMENTALOGIN);
+    } else {
+      Get.offAndToNamed(Routes.ELN);
+    }
+    await Get.delete<AutoLoginController>();
   }
 
   @override

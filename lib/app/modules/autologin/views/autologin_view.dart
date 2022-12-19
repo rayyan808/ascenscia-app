@@ -28,6 +28,18 @@ class AutoLoginView extends StatelessWidget {
             height: 250,
             width: 250,
             child: Lottie.asset('assets/lottie/loading.json'),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              primary: UiConstants.secondaryColor,
+            ),
+            onPressed: () {
+              controller.logOut(true);
+            },
+            child: Text(
+              "Return to login".toUpperCase(),
+              style: Theme.of(context).textTheme.button,
+            ),
           )
         ]),
       ),
