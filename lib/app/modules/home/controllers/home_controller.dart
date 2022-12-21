@@ -399,9 +399,9 @@ class HomeController extends GetxController {
   onExperimentTap(ExperimentModel experimentModel) async {
     bool safeContinue = false;
     experimentModel.protocols = [];
-    try { 
+    try {
       await notebookAPI.notebookInterface!.getProtocols(experimentModel);
-    } catch (e){
+    } catch (e) {
       loadingState = LoadingState.error;
       ErrorConfig.errorMessage = e.toString();
       update();
@@ -411,22 +411,15 @@ class HomeController extends GetxController {
     var multiProtocol = experimentModel.protocols.length > 0;
     if (experimentModel.protocols.length == 0) {
       //Empty/Bad Syntax
-      loadingState = LoadingState.error; //@TODO: LIRRY convert this away from error into no protocols logo like in samples page
+      loadingState = LoadingState
+          .error; //@TODO: LIRRY convert this away from error into no protocols logo like in samples page
       ErrorConfig.errorMessage = "No Protocols found";
       update();
       return;
     } else {
       print("MULTI PROTOCOL IS $multiProtocol");
-      if (Platform.isAndroid) {
-        safeContinue = await platformService.checkAccessibilityPermission();
-        !safeContinue
-            ? await Get.dialog(AccesibilityOverlay())
-            : Get.delete<ExperimentController>().whenComplete(() =>
-                Get.toNamed(Routes.PROTOCOLS, arguments: experimentModel));
-      } else {
-        Get.delete<ExperimentController>().whenComplete(
-            () => Get.toNamed(Routes.PROTOCOLS, arguments: experimentModel));
-      }
+      Get.delete<ExperimentController>().whenComplete(
+          () => Get.toNamed(Routes.PROTOCOLS, arguments: experimentModel));
     }
   }
 
@@ -446,15 +439,7 @@ class HomeController extends GetxController {
   }
 
   tutorial() async {
-    bool safeContinue = false;
-    if (Platform.isAndroid) {
-      safeContinue = await platformService.checkAccessibilityPermission();
-      !safeContinue
-          ? await Get.dialog(AccesibilityOverlay())
-          : Get.offAndToNamed(Routes.TUTORIAL);
-    } else {
-      Get.offAndToNamed(Routes.TUTORIAL);
-    }
+    Get.offAndToNamed(Routes.TUTORIAL);
   }
 
   logOut(bool elementaLogout) async {
@@ -471,11 +456,10 @@ class HomeController extends GetxController {
     settingsService.saveSettings();
     notebookAPI.dispose();
     await Get.delete<NotebookAPI>();
-    if(elementaLogout == true){
+    if (elementaLogout == true) {
       await FirebaseAuth.instance.signOut();
       Get.offAndToNamed(Routes.ELEMENTALOGIN);
-    }
-    else{
+    } else {
       Get.offAndToNamed(Routes.ELN);
     }
     Get.delete<HomeController>();
