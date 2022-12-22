@@ -11,7 +11,6 @@ import 'dart:io' as io;
 import 'package:flutter_settings_screens/flutter_settings_screens.dart';
 
 class SettingsTab extends StatefulWidget {
-
   @override
   State<StatefulWidget> createState() {
     return _SettingsTabWithState();
@@ -22,7 +21,6 @@ class _SettingsTabWithState extends State<SettingsTab> {
   SettingsService settingsService = Get.find();
   HomeController controller = Get.find();
 
-
   var _isSelected = false;
   var _isDisabled = false;
   var _nightMode = false;
@@ -31,24 +29,23 @@ class _SettingsTabWithState extends State<SettingsTab> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    backgroundColor: UiConstants.backgroundColor,
+      backgroundColor: UiConstants.backgroundColor,
       body: SafeArea(
         child: ListView(
           padding: EdgeInsets.fromLTRB(20, 0, 20, 0),
           children: [
             SettingsGroup(
-                title: '',
-                children: <Widget>[
-                  Container(
+              title: '',
+              children: <Widget>[
+                Container(
                     padding: EdgeInsets.all(10),
                     decoration: BoxDecoration(
                       boxShadow: [
                         BoxShadow(
-                                color: HexColor("#EFEFEf"),
-                                blurRadius: 0.5,
-                                spreadRadius: 0.5,
-                                offset: Offset(1, 1)
-                        )
+                            color: HexColor("#EFEFEf"),
+                            blurRadius: 0.5,
+                            spreadRadius: 0.5,
+                            offset: Offset(1, 1))
                       ],
                       borderRadius: BorderRadius.circular(20),
                       color: HexColor("#FAFAFA"),
@@ -61,7 +58,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
                         buildWakeword(),
                         Platform.isAndroid ? buildBTConnect() : Container(),
                         buildAudioData(),
-                        buildLockButton(),
+                        //buildLockButton(),
                         buildVoice(),
                         buildBTAdvanced(),
                         SizedBox(
@@ -71,129 +68,153 @@ class _SettingsTabWithState extends State<SettingsTab> {
                         buildLogoutEln(),
                         buildLogout(),
                       ],
-                    )
-                  )
+                    ))
               ],
             ),
           ],
         ),
-      )
-    );
+      ));
 
-
-
-  Widget buildBTAdvanced() =>  SimpleSettingsTile(
+  Widget buildBTAdvanced() => SimpleSettingsTile(
       title: 'Bluetooth advanced',
       subtitle: 'Mode, profile',
-      leading:  Icon(Icons.bluetooth, color: Colors.grey,),
+      leading: Icon(
+        Icons.bluetooth,
+        color: Colors.grey,
+      ),
       child: SettingsScreen(
         title: 'Bluetooth Advanced',
-        children: <Widget> [
+        children: <Widget>[
           buildBluetoothAudio(),
           buildBTProfile(),
         ],
       ));
 
-  Widget buildVoice() =>  SimpleSettingsTile(
+  Widget buildVoice() => SimpleSettingsTile(
       title: 'Voice',
       subtitle: 'Sensitivity, Cut off, Gap',
-      leading:  Icon(Icons.keyboard_voice, color: Colors.grey,),
+      leading: Icon(
+        Icons.keyboard_voice,
+        color: Colors.grey,
+      ),
       child: SettingsScreen(
         title: 'Voice settings',
-        children: <Widget> [
+        children: <Widget>[
           buildVADSensitivity(),
           buildVADCuttoff(),
           buildVADReactivation()
         ],
       ));
 
-  Widget buildLogout() =>  SimpleSettingsTile(
-    title: 'Logout',
-  subtitle: '',
-  leading:  Icon(Icons.logout, color: Colors.redAccent,),
-  onTap: () => {
-      controller.logOut(true)
-  });
+  Widget buildLogout() => SimpleSettingsTile(
+      title: 'Logout',
+      subtitle: '',
+      leading: Icon(
+        Icons.logout,
+        color: Colors.redAccent,
+      ),
+      onTap: () => {controller.logOut(true)});
 
-  Widget buildTutorial() =>  SimpleSettingsTile(
+  Widget buildTutorial() => SimpleSettingsTile(
       title: 'Tutorial',
       subtitle: '',
-      leading:  Icon(Icons.help),
-      onTap: () => {
-        controller.tutorial()
-      });
+      leading: Icon(Icons.help),
+      onTap: () => {controller.tutorial()});
 
-  Widget buildLogoutEln() =>  SimpleSettingsTile(
+  Widget buildLogoutEln() => SimpleSettingsTile(
       title: 'Logout from connection',
       subtitle: '',
-      leading:  Icon(Icons.logout, color: Colors.grey,),
-      onTap: () => {
-        controller.logOut(false)
-      });
+      leading: Icon(
+        Icons.logout,
+        color: Colors.grey,
+      ),
+      onTap: () => {controller.logOut(false)});
 
-  Widget buildBTConnect() =>  SimpleSettingsTile(
+  Widget buildBTConnect() => SimpleSettingsTile(
       title: 'Bluetooth',
-      subtitle:  controller.bluetoothAvailable ? 'Available' : 'Not available', //@TODO Variable for paired add connected to the list of possbilities
-      leading:  Icon(Icons.bluetooth, color: Colors.grey,),
+      subtitle: controller.bluetoothAvailable
+          ? 'Available'
+          : 'Not available', //@TODO Variable for paired add connected to the list of possbilities
+      leading: Icon(
+        Icons.bluetooth,
+        color: Colors.grey,
+      ),
       onTap: () => {
-        // GO TO SETTINGS,
-      controller.redirectToBluetoothSettings(),
-      });
+            // GO TO SETTINGS,
+            controller.redirectToBluetoothSettings(),
+          });
 
-
-  Widget buildBluetoothConnect() => controller.bluetoothToggleStatus == false ? SwitchSettingsTile(
-    title: 'BT Headset connect',
-    subtitle: controller.bluetoothAvailable ? 'Use BT Microphone' : 'BT turned off',
-    leading:  Icon(Icons.bluetooth, color: Colors.grey,),
-    enabled: controller.bluetoothAvailable,
-    defaultValue: false,
-    enabledLabel: 'Enabled',
-    disabledLabel: 'Disabled',
-    settingKey: 'key-bt-connect',
-    onChange: (value) async {
-        controller.redirectToBluetoothSettings();
-        setState(() {
-          Settings.setValue('key-bt-connect', value);
-      });
-    },) :
-  SwitchSettingsTile(
-    title: 'BT Headset connect',
-    subtitle: controller.bluetoothAvailable ? 'Use BT Microphone' : 'BT turned off',
-    leading:  Icon(Icons.bluetooth, color: Colors.grey,),
-    enabled: controller.bluetoothAvailable,
-    defaultValue: true,
-    enabledLabel: 'Enabled',
-    disabledLabel: 'Disabled',
-    settingKey: 'key-bt-connect',
-    onChange: (value) async {
-      //value = await controller.attemptSwitch();
-      controller.redirectToBluetoothSettings();
-      setState(() {
-        Settings.setValue('key-bt-connect', value);
-      });
-    },);
-
+  Widget buildBluetoothConnect() => controller.bluetoothToggleStatus == false
+      ? SwitchSettingsTile(
+          title: 'BT Headset connect',
+          subtitle: controller.bluetoothAvailable
+              ? 'Use BT Microphone'
+              : 'BT turned off',
+          leading: Icon(
+            Icons.bluetooth,
+            color: Colors.grey,
+          ),
+          enabled: controller.bluetoothAvailable,
+          defaultValue: false,
+          enabledLabel: 'Enabled',
+          disabledLabel: 'Disabled',
+          settingKey: 'key-bt-connect',
+          onChange: (value) async {
+            controller.redirectToBluetoothSettings();
+            setState(() {
+              Settings.setValue('key-bt-connect', value);
+            });
+          },
+        )
+      : SwitchSettingsTile(
+          title: 'BT Headset connect',
+          subtitle: controller.bluetoothAvailable
+              ? 'Use BT Microphone'
+              : 'BT turned off',
+          leading: Icon(
+            Icons.bluetooth,
+            color: Colors.grey,
+          ),
+          enabled: controller.bluetoothAvailable,
+          defaultValue: true,
+          enabledLabel: 'Enabled',
+          disabledLabel: 'Disabled',
+          settingKey: 'key-bt-connect',
+          onChange: (value) async {
+            //value = await controller.attemptSwitch();
+            controller.redirectToBluetoothSettings();
+            setState(() {
+              Settings.setValue('key-bt-connect', value);
+            });
+          },
+        );
 
   Widget buildAudioData() => SwitchSettingsTile(
-    title: 'Audio data',
-    subtitle: 'Send anonymous audio data to help improving our service',
-    leading:  Icon(Icons.construction, color: Colors.grey,),
-    enabled: true,
-    defaultValue: true,
-    enabledLabel: 'Enabled',
-    disabledLabel: 'Disabled',
-    settingKey: 'key-audio-data',
-    onChange: (value) async {
-      setState(() {
-        Settings.setValue('key-audio-data', value);
-        settingsService.setDataPrivacy(!value);
+      title: 'Audio data',
+      subtitle: 'Send anonymous audio data to help improving our service',
+      leading: Icon(
+        Icons.construction,
+        color: Colors.grey,
+      ),
+      enabled: true,
+      defaultValue: true,
+      enabledLabel: 'Enabled',
+      disabledLabel: 'Disabled',
+      settingKey: 'key-audio-data',
+      onChange: (value) async {
+        setState(() {
+          Settings.setValue('key-audio-data', value);
+          settingsService.setDataPrivacy(!value);
+        });
       });
-    });
 
   Widget buildLockButton() => SwitchSettingsTile(
       title: 'Show lock screen button',
       subtitle: 'Alternative to user locking their screen',
-      leading:  Icon(Icons.lock, color: Colors.grey,),
+      leading: Icon(
+        Icons.lock,
+        color: Colors.grey,
+      ),
       enabled: true,
       defaultValue: settingsService.getLockscreenOverlay(),
       settingKey: 'key-lock-button',
@@ -205,158 +226,153 @@ class _SettingsTabWithState extends State<SettingsTab> {
         });
       });
 
-  
-
   Widget buildVADSensitivity() => DropDownSettingsTile<int>(
-    title: 'Sensitivty',
-    subtitle: 'How strict the engine is in detecting speech',
-    settingKey: 'key-vad',
-    values: <int, String>{
-      2: 'Very strict',
-      3: 'Strict',
-      4: 'Sensitive',
-      5: 'Very sensitive',
-          },
-      selected: 2,
-       onChange: (value) {
+        title: 'Sensitivty',
+        subtitle: 'How strict the engine is in detecting speech',
+        settingKey: 'key-vad',
+        values: <int, String>{
+          2: 'Very strict',
+          3: 'Strict',
+          4: 'Sensitive',
+          5: 'Very sensitive',
+        },
+        selected: 2,
+        onChange: (value) {
           controller.setVADSensitivity(value);
           debugPrint('VAD Sensitivity : $value');
-          },
-        );
+        },
+      );
 
   Widget buildLanguage() => DropDownSettingsTile<int>(
-    title: 'Language',
-    subtitle: 'For speech recognition and commands',
-    settingKey: 'key-language',
-    values: <int, String>{
-      2: 'English',
-      3: 'French',
-      4: 'Spanish',
-      5: 'German'
-    },
-    selected: controller.languageIndex,
-    onChange: (value) {
-      controller.setLanguage(UiConstants.languageEncodings[value]!);
-      debugPrint('Language : $value');
-    },
-  );
+        title: 'Language',
+        subtitle: 'For speech recognition and commands',
+        settingKey: 'key-language',
+        values: <int, String>{
+          2: 'English',
+          3: 'French',
+          4: 'Spanish',
+          5: 'German'
+        },
+        selected: controller.languageIndex,
+        onChange: (value) {
+          controller.setLanguage(UiConstants.languageEncodings[value]!);
+          debugPrint('Language : $value');
+        },
+      );
 
   Widget buildWakeword() => DropDownSettingsTile<int>(
-    title: 'Wakeword',
-    subtitle: 'to activate commands',
-    settingKey: 'key-wakeword',
-    values: <int, String>{
-      2: 'Elementa',
-      3: 'Hey Elly',
-    },
-    selected: controller.wakewordIndex,
-    onChange: (value) {
-      controller.setWakeword(UiConstants.wakewordEncodings[value]!);
-      debugPrint('Wakeword : $value');
-    },
-  );
+        title: 'Wakeword',
+        subtitle: 'to activate commands',
+        settingKey: 'key-wakeword',
+        values: <int, String>{
+          2: 'Elementa',
+          3: 'Hey Elly',
+        },
+        selected: controller.wakewordIndex,
+        onChange: (value) {
+          controller.setWakeword(UiConstants.wakewordEncodings[value]!);
+          debugPrint('Wakeword : $value');
+        },
+      );
 
   Widget buildTranslation() => DropDownSettingsTile<int>(
-    title: 'Translation language',
-    subtitle: 'Language to translate your notes',
-    settingKey: 'key-translation',
-    values: <int, String>{
-      2: 'English',
-      3: 'French',
-      4: 'Japanese',
-      5: 'German',
-    },
-    selected: controller.translationIndex,
-    onChange: (value) {
-      controller.setTranslationLanguage(UiConstants.languageEncodingsTranslation[value]!);
-      debugPrint('Translation language : $value');
-    },
-  );
+        title: 'Translation language',
+        subtitle: 'Language to translate your notes',
+        settingKey: 'key-translation',
+        values: <int, String>{
+          2: 'English',
+          3: 'French',
+          4: 'Japanese',
+          5: 'German',
+        },
+        selected: controller.translationIndex,
+        onChange: (value) {
+          controller.setTranslationLanguage(
+              UiConstants.languageEncodingsTranslation[value]!);
+          debugPrint('Translation language : $value');
+        },
+      );
 
   Widget buildTTSLanguage() => DropDownSettingsTile<int>(
-    title: 'Protocol language',
-    subtitle: 'Text-to-speech language',
-    settingKey: 'key-protocol-narration-language',
-    values: <int, String>{
-      2: 'English',
-      3: 'French',
-      4: 'Spanish',
-      5: 'German'
-    },
-    selected: 2,
-    onChange: (value) {
-      controller.setTTSLanguage(UiConstants.languageEncodings[value]!);
-      debugPrint('Protocol narration language : $value');
-    },
-  );
+        title: 'Protocol language',
+        subtitle: 'Text-to-speech language',
+        settingKey: 'key-protocol-narration-language',
+        values: <int, String>{
+          2: 'English',
+          3: 'French',
+          4: 'Spanish',
+          5: 'German'
+        },
+        selected: 2,
+        onChange: (value) {
+          controller.setTTSLanguage(UiConstants.languageEncodings[value]!);
+          debugPrint('Protocol narration language : $value');
+        },
+      );
 
   Widget buildVADCuttoff() => DropDownSettingsTile<int>(
-    title: 'Cut off',
-    subtitle: 'Time it takes when finished speaking',
-    settingKey: 'key-cutt-off',
-    values: <int, String>{
-      2: 'Very slow',
-      3: 'Slow',
-      4: 'Medium',
-      5: 'Fast',
-      6: 'Very fast'
-    },
-    selected: 4,
-    onChange: (value) {
-      controller.setVADCutOff(value);
-      debugPrint('Cut off set to : $value');
-    },
-  );
+        title: 'Cut off',
+        subtitle: 'Time it takes when finished speaking',
+        settingKey: 'key-cutt-off',
+        values: <int, String>{
+          2: 'Very slow',
+          3: 'Slow',
+          4: 'Medium',
+          5: 'Fast',
+          6: 'Very fast'
+        },
+        selected: 4,
+        onChange: (value) {
+          controller.setVADCutOff(value);
+          debugPrint('Cut off set to : $value');
+        },
+      );
 
   Widget buildVADReactivation() => DropDownSettingsTile<int>(
-    title: 'Reactivation',
-    subtitle: 'Time it takes to reset silence count',
-    settingKey: 'key-vad-reactivation',
-    values: <int, String>{
-      2: 'Very slow',
-      3: 'Slow',
-      4: 'Medium',
-      5: 'Fast',
-      6: 'Very fast'
-    },
-    selected: 4,
-    onChange: (value) {
-      controller.setVADReactivation(value);
-      debugPrint('VAD reactivation set to : $value');
-    },
-  );
-
-
+        title: 'Reactivation',
+        subtitle: 'Time it takes to reset silence count',
+        settingKey: 'key-vad-reactivation',
+        values: <int, String>{
+          2: 'Very slow',
+          3: 'Slow',
+          4: 'Medium',
+          5: 'Fast',
+          6: 'Very fast'
+        },
+        selected: 4,
+        onChange: (value) {
+          controller.setVADReactivation(value);
+          debugPrint('VAD reactivation set to : $value');
+        },
+      );
 
   Widget buildBluetoothAudio() => DropDownSettingsTile<int>(
-    title: 'BT Mode',
-    settingKey: 'key-bt-mode',
-    values: UiConstants.bluetoothProfiles,
-    selected: 2,
-    onChange: (value) {
-      debugPrint('BT Mode set to : $value');
-      controller.setBluetoothProfile(UiConstants.bluetoothProfiles[value]!);
-    },
-  );
+        title: 'BT Mode',
+        settingKey: 'key-bt-mode',
+        values: UiConstants.bluetoothProfiles,
+        selected: 2,
+        onChange: (value) {
+          debugPrint('BT Mode set to : $value');
+          controller.setBluetoothProfile(UiConstants.bluetoothProfiles[value]!);
+        },
+      );
 
   Widget buildBTProfile() => DropDownSettingsTile<int>(
-    title: 'BT Profile',
-    subtitle: 'Advanced',
-    settingKey: 'key-bt-profile',
-    values: <int, String>{
-      2: 'Headset',
-      3: 'Hearing Aid',
-      4: 'AD2P',
-      5: 'GATT',
-      6: 'HID Device',
-      7: 'SAP',
-      8: 'GATT Server'
-    },
-    selected: 2,
-    onChange: (value) {
-      debugPrint('The BT profile set to : $value');
-    },
-  );
-
-
-  }
+        title: 'BT Profile',
+        subtitle: 'Advanced',
+        settingKey: 'key-bt-profile',
+        values: <int, String>{
+          2: 'Headset',
+          3: 'Hearing Aid',
+          4: 'AD2P',
+          5: 'GATT',
+          6: 'HID Device',
+          7: 'SAP',
+          8: 'GATT Server'
+        },
+        selected: 2,
+        onChange: (value) {
+          debugPrint('The BT profile set to : $value');
+        },
+      );
+}
