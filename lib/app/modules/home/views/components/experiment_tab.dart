@@ -36,6 +36,14 @@ class ExperimentTab extends StatelessWidget {
         }
       }
     });
+
+    Future<void> _pullRefresh() async {
+      // await Future.delayed(Duration(seconds: 1));
+      notebookAPI.resetPageData();
+      getExperiments();
+    }
+
+    ;
     return Container(
       padding: EdgeInsets.fromLTRB(20, 20, 20, 12),
       child: Column(
@@ -149,10 +157,5 @@ class ExperimentTab extends StatelessWidget {
         ],
       ),
     );
-  }
-
-  Future<void> _pullRefresh() async {
-   // await Future.delayed(Duration(seconds: 1));
-    getExperiments();
   }
 }
