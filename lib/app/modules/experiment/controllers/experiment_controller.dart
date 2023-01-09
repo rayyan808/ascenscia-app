@@ -190,7 +190,7 @@ class ExperimentController extends GetxController {
       update();
     }
   }
-
+  
   // @TODO: Rayyan if you want to refactor this is where i places the code
   // This is where we sync with laboperator, so we know which step is active to send the trigger to
   updateStepLabOperator() async {
@@ -241,6 +241,7 @@ class ExperimentController extends GetxController {
     updateStepLabOperator();
   }
 
+
   getOriginalUrl() async {
     try {
       originalProtocolUrl = await notebookAPI.notebookInterface!
@@ -284,6 +285,8 @@ class ExperimentController extends GetxController {
           protocol: protocolModel,
           samples: []);
     }
+
+    update();
   }
 
   void saveableQueryExecuted(bool value) {

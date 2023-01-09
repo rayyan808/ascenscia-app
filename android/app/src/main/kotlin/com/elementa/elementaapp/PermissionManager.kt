@@ -29,7 +29,6 @@ class PermissionManager(ctx: Context, act: Activity) : EasyPermissions.Permissio
     fun checkAllPermissions(): Boolean {
         val perms =
             arrayOf(
-                Manifest.permission.BIND_ACCESSIBILITY_SERVICE,
                 Manifest.permission.READ_EXTERNAL_STORAGE,
                 Manifest.permission.WRITE_EXTERNAL_STORAGE,
                 Manifest.permission.MANAGE_EXTERNAL_STORAGE,
