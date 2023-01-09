@@ -14,10 +14,12 @@ class NoteView extends GetView<NoteController> {
   Widget build(BuildContext context) {
     return GetBuilder<NoteController>(
       builder: (noteController) => Scaffold(
-        bottomNavigationBar: _animatedNavBarNotes(),
+          bottomNavigationBar: _animatedNavBarNotes(),
           extendBody: true,
-          floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-          floatingActionButton: noteController.noteState != NoteState.edit ? _fab() : _fabSave(),
+          floatingActionButtonLocation:
+              FloatingActionButtonLocation.centerDocked,
+          floatingActionButton:
+              noteController.noteState != NoteState.edit ? _fab() : _fabSave(),
           appBar: MainAppBAar(
             title: Text(
               'Note details',
@@ -52,23 +54,28 @@ class NoteView extends GetView<NoteController> {
                       Container(
                         child: Row(
                           children: [
-                            !noteController.note.isImage ?
-                            noteController.notePlayState == NoteState.playing ?
-                                FloatingActionButton(onPressed: noteController.pauseNote,
+                            !noteController.note.isImage
+                                ? noteController.notePlayState ==
+                                        NoteState.playing
+                                    ? FloatingActionButton(
+                                        onPressed: noteController.pauseNote,
                                         heroTag: 'pause',
                                         tooltip: 'pause',
                                         mini: true,
-                                        backgroundColor: UiConstants.primaryColor,
-                                        child: Icon(Icons.pause),)
-                                :
-                            FloatingActionButton(
-                              heroTag: 'play',
-                              onPressed: (noteController.playNote),
-                              tooltip: 'play',
-                              mini: true,
-                              backgroundColor: UiConstants.primaryColor,
-                              child: Icon(Icons.play_arrow),
-                            ) : Container(),
+                                        backgroundColor:
+                                            UiConstants.primaryColor,
+                                        child: Icon(Icons.pause),
+                                      )
+                                    : FloatingActionButton(
+                                        heroTag: 'play',
+                                        onPressed: (noteController.playNote),
+                                        tooltip: 'play',
+                                        mini: true,
+                                        backgroundColor:
+                                            UiConstants.primaryColor,
+                                        child: Icon(Icons.play_arrow),
+                                      )
+                                : Container(),
                             FloatingActionButton(
                               heroTag: 'stop',
                               onPressed: (noteController.stopNote),
@@ -81,10 +88,15 @@ class NoteView extends GetView<NoteController> {
                               child: Row(
                                 children: [
                                   SizedBox(
-                                    width: MediaQuery.of(context).orientation == Orientation.landscape ? MediaQuery.of(context).size.width * 0.77 :  MediaQuery.of(context).size.width * 0.51,
-                                    child:
-                                    LinearProgressIndicator(
-                                      backgroundColor: UiConstants.primaryColorFaded,
+                                    width: MediaQuery.of(context).orientation ==
+                                            Orientation.landscape
+                                        ? MediaQuery.of(context).size.width *
+                                            0.77
+                                        : MediaQuery.of(context).size.width *
+                                            0.51,
+                                    child: LinearProgressIndicator(
+                                      backgroundColor:
+                                          UiConstants.primaryColorFaded,
                                       value: noteController.percentageProgress,
                                       color: UiConstants.secondaryColor,
                                     ),
@@ -102,23 +114,24 @@ class NoteView extends GetView<NoteController> {
                                   //   ),
                                   // ),
                                   Container(
-                                    width: 40,
-                                    height: 30,
-                                    decoration: BoxDecoration(
-                                      color: UiConstants.primaryColorFaded,
-                                      borderRadius: BorderRadius.circular(10),
-                                    ),
-                                    child:
-                                        Center(child:  Text('${noteController.durationReadable(noteController.noteDuration)}s',  style: TextStyle(
-                                            color: UiConstants.secondaryColor,
-                                            fontSize: 12,
-                                            fontWeight: FontWeight.bold),),)
-                                  ),
-
+                                      width: 40,
+                                      height: 30,
+                                      decoration: BoxDecoration(
+                                        color: UiConstants.primaryColorFaded,
+                                        borderRadius: BorderRadius.circular(10),
+                                      ),
+                                      child: Center(
+                                        child: Text(
+                                          '${noteController.durationReadable(noteController.noteDuration)}s',
+                                          style: TextStyle(
+                                              color: UiConstants.secondaryColor,
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.bold),
+                                        ),
+                                      )),
                                 ],
                               ),
                             )
-
                           ],
                         ),
                       ),
@@ -151,13 +164,14 @@ class NoteView extends GetView<NoteController> {
     );
   }
 
-
   _animatedNavBarNotes() {
     return GetBuilder<NoteController>(
       builder: (controller) => AnimatedBottomNavigationBar.builder(
         splashColor: UiConstants.backgroundColor,
         tabBuilder: (int index, bool isActive) {
-          final color = isActive ? UiConstants.primaryColor : UiConstants.informationTextColor.withOpacity(0.5);
+          final color = isActive
+              ? UiConstants.primaryColor
+              : UiConstants.informationTextColor.withOpacity(0.5);
           return Column(
             mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
@@ -171,7 +185,7 @@ class NoteView extends GetView<NoteController> {
         activeIndex: 0,
         gapLocation: GapLocation.center,
         notchSmoothness: NotchSmoothness.defaultEdge,
-        itemCount: 4, onTap: (int ) { },
+        itemCount: 4, onTap: (int) {},
         //other params
       ),
     );
@@ -182,7 +196,10 @@ class NoteView extends GetView<NoteController> {
     return FloatingActionButton(
         foregroundColor: UiConstants.secondaryColor,
         backgroundColor: Colors.white,
-        child: Icon(Icons.save, color: UiConstants.secondaryColor,),
+        child: Icon(
+          Icons.save,
+          color: UiConstants.secondaryColor,
+        ),
         onPressed: controller.save);
   }
 
@@ -197,42 +214,30 @@ class NoteView extends GetView<NoteController> {
             child: Icon(Icons.edit),
             label: 'Edit note',
             foregroundColor: UiConstants.secondaryColor,
-            onTap: () => {
-                controller.edit()
-            }
-        ),
+            onTap: () => {controller.edit()}),
         SpeedDialChild(
             child: Icon(Icons.translate),
             label: 'Translate note',
             foregroundColor: UiConstants.secondaryColor,
-            onTap: () => {
-              controller.translate()
-            }
-        ),
+            onTap: () => {controller.translate()}),
         SpeedDialChild(
             child: Icon(Icons.share),
             label: 'Share note',
             foregroundColor: UiConstants.secondaryColor,
-            onTap: () => {
-                controller.shareNote()
-            }
-        ),
+            onTap: () => {controller.shareNote()}),
         SpeedDialChild(
             child: Icon(Icons.delete),
             label: 'Delete note',
             foregroundColor: UiConstants.redAccent,
-            onTap: () => {
-              controller.deleteNote()
-            }
-        ),
+            onTap: () => {controller.deleteNote()}),
       ],
     );
   }
 
   _getNoteByState(NoteController noteController) {
     if (noteController.noteState == NoteState.edit)
-      return Padding(
-        padding: EdgeInsets.only(bottom: 20),
+      return Expanded(
+        // padding: EdgeInsets.only(bottom: 20),
         child: Container(
           width: double.infinity,
           child: TextFormField(
@@ -248,10 +253,12 @@ class NoteView extends GetView<NoteController> {
       );
     else
       return Container(
-        width: double.infinity,
-        child: NoteCard(
-          note: noteController.note, onTap: (NoteModel ) {   },
-        ),
+        height: 500,
+        child: SingleChildScrollView(
+            child: NoteCard(
+          note: noteController.note,
+          onTap: (NoteModel) {},
+        )),
       );
   }
 }

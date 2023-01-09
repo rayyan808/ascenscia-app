@@ -16,32 +16,64 @@ class ExperimentCollection {
       this.currentPage: 0,
       this.maxRecords: 0,
       this.totalRecords: 0,
-
       required this.data});
 
-  ExperimentCollection.fromExperimentList(List<ExperimentModel> experiments){
+  ExperimentCollection.fromExperimentList(List<ExperimentModel> experiments) {
     experiments.forEach((e) => data.add(e));
   }
-  void addPage(List<ExperimentModel> pageData){
+  void addPage(List<ExperimentModel> pageData) {
     data.addAll(pageData);
   }
-  List<ExperimentModel> toExperimentList()  {
+
+  List<ExperimentModel> toExperimentList() {
     return data;
   }
+
   //From a list of Projects, retrieve and store a list of each entry
-  ExperimentCollection.fromLabFolderJson(List<dynamic> listOfProjects){
+  ExperimentCollection.fromLabFolderJson(List<dynamic> listOfProjects) {
     //Cast dynamic to List<dynamic>
-  //  List<dynamic> listOfProjects = projectsCombined as List<dynamic>;
-  print(listOfProjects);
+    //  List<dynamic> listOfProjects = projectsCombined as List<dynamic>;
+    print(listOfProjects);
     recordCount = listOfProjects.length;
-    listOfProjects.forEach((projectData) { 
+    listOfProjects.forEach((projectData) {
       //if(projectData['title'] == ""){ projectData['title'] = "undefined";}
-      data.add(new ExperimentModel.fromLabFolderJson(projectData['title'], projectData['id']));
+      data.add(new ExperimentModel.fromLabFolderJson(
+          projectData['title'], projectData['id']));
     });
     data.forEach((element) {
       print(" ${element.name} : ${element.projectID}");
     });
   }
+
+  //From a list of Projects, retrieve and store a list of each entry
+  ExperimentCollection.fromLabOperatorJson(List<dynamic> listOfProjects) {
+    //Cast dynamic to List<dynamic>
+    //  List<dynamic> listOfProjects = projectsCombined as List<dynamic>;
+    print('we are now in the experiment collections');
+    print(listOfProjects);
+    recordCount = listOfProjects.length;
+
+    // ITERATE OVER LIST, CHECK WHERE THE WORKFLOW IS ACTIVE
+    listOfProjects.forEach((workflowRun) => {
+          print(workflowRun['attributes']['state']),
+          if (workflowRun['attributes']['state'] == 'active')
+            {
+              print('This one is active! $workflowRun'),
+              // ADD TO 'EXPERIMENTS'
+              data.add(new ExperimentModel.fromLabOperatorJson(
+                  workflowRun['attributes']['title'], workflowRun['id']))
+            }
+        });
+    // listOfProjects.forEach((projectData) {
+    //   //if(projectData['title'] == ""){ projectData['title'] = "undefined";}
+    //   data.add(new ExperimentModel.fromLabFolderJson(
+    //       projectData['title'], projectData['id']));
+    // });
+    // data.forEach((element) {
+    //   print(" ${element.name} : ${element.projectID}");
+    // });
+  }
+
   ExperimentCollection.fromJson(Map<String, dynamic> json) {
     print("Extracting Experiment Collection..");
     recordCount = json['recordCount'] ?? 0;
@@ -52,24 +84,22 @@ class ExperimentCollection {
       data = [];
       json['data'].forEach((v) {
         data.add(new ExperimentModel.fromJson(v));
-
       });
     } else {
       data = [];
     }
-    print("[EXPERIMENT COLLECTION] Experiment Collection length: ${data.length}");
+    print(
+        "[EXPERIMENT COLLECTION] Experiment Collection length: ${data.length}");
   }
-  ExperimentCollection.fromRSpaceJson(Map<String, dynamic> json){
-     totalRecords = json['totalHits'] ?? 0;
+  ExperimentCollection.fromRSpaceJson(Map<String, dynamic> json) {
+    totalRecords = json['totalHits'] ?? 0;
     if (json['documents'] != null) {
       data = [];
       json['documents'].forEach((v) {
-
         data.add(new ExperimentModel.fromRSpaceJson(v));
-        
       });
     } else {
-       print("[Experiment API] RSpace response data was empty.");
+      print("[Experiment API] RSpace response data was empty.");
       data = [];
     }
   }

@@ -1,25 +1,84 @@
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
+import 'package:elementa/app/data/models/timeline_event_model.dart';
+import 'package:elementa/app/prisma/activitySchema.dart';
+import 'package:elementa/app/prisma/timelineEventSchema.dart';
+import 'package:elementa/app/prisma/timelineSchema.dart';
+import 'package:elementa/app/prisma/userSchema.dart';
 import 'package:elementa/app/services/settings_service.dart';
 import 'package:firebase_storage/firebase_storage.dart' as firebase_storage;
 import 'package:get/get.dart';
 import 'package:path_provider/path_provider.dart';
 import '/app/app_config.dart';
 import 'package:firebase_analytics/firebase_analytics.dart';
+import 'package:mongo_dart/mongo_dart.dart';
 
 class ElementaService extends GetxService {
   firebase_storage.FirebaseStorage? storage;
   FirebaseAnalytics? analytics;
+  DbCollection? activityCollection;
+  DbCollection? userCollection;
+  ActivitySchema? currentActivity;
+  UserSchema? user;
+
   @override
   void onInit() {
     super.onInit();
     iniFirebase();
+    iniMongo();
+  }
+
+  void iniMongo() async {
+    Db db;
+    try {
+      db = await Db.create(
+          "mongodb+srv://elementa69:elementa69@serverlessinstance0.mj7ib.mongodb.net/dummy_organization");
+      await db.open();
+      activityCollection = db.collection("Activities");
+      userCollection = db.collection("Users");
+    } catch (e) {
+      throw e;
+    }
+    if (userCollection == null) throw "User Collection Null!";
+    if (activityCollection == null) throw "Activity Collection Null!";
+    var x = await userCollection
+        ?.findOne(where.eq('email', 'r.jafri@elementalabs.com'));
+    user = UserSchema.fromJson(x!);
+    user?.logAttributes();
+    currentActivity = new ActivitySchema(
+        user_id: user!.id,
+        timelines: [],
+        complete: false,
+        created_at: DateTime.now());
   }
 
   void iniFirebase() {
     storage = firebase_storage.FirebaseStorage.instance;
     analytics = FirebaseAnalytics.instance;
+  }
+
+  TimelineEventSchema f(TimelineEventModel e) {
+    return new TimelineEventSchema(
+        event: e.eventString,
+        //           2022-12-12 14:48:07.000
+        timestamp: DateTime.parse("1974-03-20 00:00:00.000"));
+    //timestamp: DateTime.parse(
+    //  e.timeStamp.replaceAll("T", " ").substring(0, 21) + '000'));
+  }
+
+  void addTimelineToActivity(List<TimelineEventModel> timeline) {
+    TimelineSchema timelineSchema =
+        new TimelineSchema(events: timeline.map((e) => f(e)).toList());
+    currentActivity?.timelines.add(timelineSchema);
+  }
+
+  void uploadActivity() async {
+    currentActivity?.complete = true;
+    currentActivity?.ended_at = DateTime.now();
+    Map<String, dynamic> json = currentActivity!.spread();
+    print(json);
+    await activityCollection?.legacyInsert(json);
   }
 
   void createEvent(String eventName, Map<String, dynamic> params) {

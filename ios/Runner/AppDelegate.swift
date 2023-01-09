@@ -22,6 +22,7 @@ import Network
     private var transcriptionResult : FlutterResult? = nil;
     private var voiceActivityDetector : VoiceActivityDetector? = nil;
     private var timerActive :  Bool = false
+    private var labOperatorMode : Bool = false
     private var timerCount : Int = 0
     private var ttsActive : Bool = false
     private var intentFilter : String? = nil
@@ -143,6 +144,16 @@ private func loadAudioQueueRecorder() throws -> Void {
     private func loadIntentRecognizer() throws -> Void {
         do {
         intentRecognizer = try SPXIntentRecognizer(speechConfiguration: speechConfigNLU!, audioConfiguration: audioConfiguration!);
+        if(labOperatorMode == true){
+        let intentModel = SPXLanguageUnderstandingModel.init(appId: "c1e635ef-e5ab-4a5c-a2f8-c2683fbfd1cd");
+            intentRecognizer!.addIntent("continue", from: intentModel!, mappingToId: "continue")
+            intentRecognizer!.addIntent("confirm", from: intentModel!, mappingToId: "confirm")
+            intentRecognizer!.addIntent("update", from: intentModel!, mappingToId: "update")
+            intentRecognizer!.addIntent("done", from: intentModel!, mappingToId: "done")
+            intentRecognizer!.addIntent("tare", from: intentModel!, mappingToId: "tare")
+            intentRecognizer!.addIntent("print", from: intentModel!, mappingToId: "print")
+            intentRecognizer!.addIntent("eln", from: intentModel!, mappingToId: "eln")
+        } else{
         let intentModel = SPXLanguageUnderstandingModel.init(appId: "e76c5d71-abeb-4968-ac13-f92471a2a127");
             intentRecognizer!.addIntent("makeANote", from: intentModel!, mappingToId: "makeANote")
             intentRecognizer!.addIntent("help", from: intentModel!, mappingToId: "help")
@@ -155,6 +166,7 @@ private func loadAudioQueueRecorder() throws -> Void {
             intentRecognizer!.addIntent("startProtocol", from: intentModel!, mappingToId: "startProtocol")
             intentRecognizer!.addIntent("sampleSearch", from: intentModel!, mappingToId: "sampleSearch")
             intentRecognizer!.addIntent("timerUpdate", from: intentModel!, mappingToId: "timerUpdate")
+            }
 	
         } catch let error {
             throw RuntimeError("Error during Intent Recognizer setup: " + error.localizedDescription)
@@ -230,6 +242,9 @@ GeneratedPluginRegistrant.register(with: self)
             break;
         case "filterIntent":
             intentFilter = call.arguments as? String
+            break;
+        case "setLabOperatorMode":
+            labOperatorMode = call.arguments as! Bool
             break;
         case "stopTTS":
             try! synthesizer?.stopSpeaking()
@@ -698,6 +713,50 @@ GeneratedPluginRegistrant.register(with: self)
                                 "Make a step note.. You can always check the help section, which is on the top right of this screen." +
                         "I hope you have a wonderful experiment!");
             break;
+        /* ============= LAB OPERATOR COMMANDS ==================*/
+        case "continue":
+            speakText(inputText: "performing continue command for this substep");
+            DispatchQueue.main.async {
+                    activityChannel?.invokeMethod("labOperatorCommand", arguments: "continue")
+                }
+            break;
+        case "confirm":
+            speakText(inputText: "performing confirm command for this substep");
+            DispatchQueue.main.async {
+                    activityChannel?.invokeMethod("labOperatorCommand", arguments: "confirm")
+                }
+            break;
+        case "tare":
+            speakText(inputText: "performing tare command for this substep");
+            DispatchQueue.main.async {
+                    activityChannel?.invokeMethod("labOperatorCommand", arguments: "set_zero")
+                }
+            break;
+        case "done":
+            speakText(inputText: "performing done command for this substep");
+            DispatchQueue.main.async {
+                    activityChannel?.invokeMethod("labOperatorCommand", arguments: "done")
+                }
+            break;
+        case "eln":
+            speakText(inputText: "sending to notebook");
+            DispatchQueue.main.async {
+                    activityChannel?.invokeMethod("labOperatorCommand", arguments: "eln")
+                }
+            break;
+        case "print":
+            speakText(inputText: "performing print command for this substep");
+            DispatchQueue.main.async {
+                    activityChannel?.invokeMethod("labOperatorCommand", arguments: "print")
+                }
+            break;
+        case "update":
+            speakText(inputText: "syncing with laboperator");
+            DispatchQueue.main.async {
+                    activityChannel?.invokeMethod("laboperatorSync", arguments: "print")
+                }
+            break;
+
         case "setTimer":
             if(!timerActive){
             if let res = extractIntentValue(result:result) as? Int {

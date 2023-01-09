@@ -1,3 +1,5 @@
+import 'package:firebase_auth/firebase_auth.dart';
+
 import '/app/app_config.dart';
 import 'package:elementa/app/app_enum.dart';
 import 'package:elementa/app/data/api/notebook_api.dart';
@@ -67,6 +69,9 @@ class AutoLoginController extends GetxController {
       case "LabFolder":
         index = 3;
         return index;
+      case "LabOperator":
+        index = 4;
+        return index;
       default:
         print("Logical error, getIndexPrevAPI went to default case");
         index = 0;
@@ -90,6 +95,9 @@ class AutoLoginController extends GetxController {
       case 3: //LabFolder
         await loginLabFolder();
         break;
+      case 4: //LabOperator
+        await loginLabOperator();
+        break;
       default:
         print("Default switch case was invoked in ELN controller!");
         return;
@@ -97,8 +105,29 @@ class AutoLoginController extends GetxController {
     return;
   }
 
+  Future<void> loginLabOperator() async {
+    if (settingsService.getRootURL().contains('laboperator') &&
+        settingsService.getToken() != "empty") {
+      print("Attempting to verify previous access token..");
+      AppConfig.rootUrl = settingsService.getRootURL();
+      var auth = await notebookAPI
+          .loadAPI("LabOperator", {"token": settingsService.getToken()});
+      if (auth) {
+        disposeAndTransfer();
+      }
+    } else {
+      //Auto-login failure
+      // notebookAPI.nullifyToken(); //UNSAFE call within a logically assured re-initilization cycle (Interface is not initialized)
+      settingsService.setCredentials("empty", "empty", "empty");
+      Get.offAndToNamed(Routes.LABFOLDERLOGIN);
+      Get.delete<AutoLoginController>();
+    }
+    return;
+  }
+
   Future<void> loginLabFolder() async {
-    if (settingsService.getRootURL() == "https://labfolder.labforward.app/api/v2/" &&
+    if (settingsService.getRootURL() ==
+            "https://labfolder.labforward.app/api/v2/" &&
         settingsService.getToken() != "empty") {
       print("Attempting to verify previous access token..");
       AppConfig.rootUrl = settingsService.getRootURL();
@@ -109,7 +138,7 @@ class AutoLoginController extends GetxController {
       }
     } else {
       //Auto-login failure
-     // notebookAPI.nullifyToken(); //UNSAFE call within a logically assured re-initilization cycle (Interface is not initialized)
+      // notebookAPI.nullifyToken(); //UNSAFE call within a logically assured re-initilization cycle (Interface is not initialized)
       settingsService.setCredentials("empty", "empty", "empty");
       Get.offAndToNamed(Routes.LABFOLDERLOGIN);
       Get.delete<AutoLoginController>();
@@ -176,6 +205,28 @@ class AutoLoginController extends GetxController {
   void disposeAndTransfer() {
     Get.offAndToNamed(Routes.HOME);
     Get.delete<AutoLoginController>();
+  }
+
+// @TODO: Rayyan refactor here
+  void logOut(bool elementaLogout) async {
+    print("Logging out of ELN..");
+    if (settingsService.getAPI() == "Google") {
+      var googleService = Get.find<GoogleService>();
+      await googleService.signOut();
+      await Get.delete<GoogleService>();
+    }
+    settingsService.setCredentials("empty", "empty", "empty");
+    settingsService.unmakeAdmin();
+    settingsService.saveSettings();
+    notebookAPI.dispose();
+    await Get.delete<NotebookAPI>();
+    if (elementaLogout == true) {
+      await FirebaseAuth.instance.signOut();
+      Get.offAndToNamed(Routes.ELEMENTALOGIN);
+    } else {
+      Get.offAndToNamed(Routes.ELN);
+    }
+    await Get.delete<AutoLoginController>();
   }
 
   @override

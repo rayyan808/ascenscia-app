@@ -23,7 +23,8 @@ class UiConstants {
     "empty": 0,
     "RSpace": 1,
     "Google": 2,
-    "LabFolder": 3
+    "LabFolder": 3,
+    "LabOperator": 4
   };
   static final Map<int, String> languageEncodingsTranslation = {
     2: "en",

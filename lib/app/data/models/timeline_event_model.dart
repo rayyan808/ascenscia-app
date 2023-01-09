@@ -11,34 +11,38 @@ class TimelineEventModel {
 
   TimelineEventModel(
       {required this.timeStamp,
-        required this.eventString,
-        required this.eventType,
-        required this.eventIcon,
-        required this.eventColor,
-        required this.id
-      });
+      required this.eventString,
+      required this.eventType,
+      required this.eventIcon,
+      required this.eventColor,
+      required this.id});
 
   TimelineEventModel.fromJson(Map<String, dynamic> json) {
-
-    print("Loading timeline with vals: ${UiConstants.timeLineIcons[json['eventIcon']]!} & ${UiConstants.timeLineIcons[json['eventIcon']]!} ");
+    print(
+        "Loading timeline with vals: ${UiConstants.timeLineIcons[json['eventIcon']]!} & ${UiConstants.timeLineIcons[json['eventIcon']]!} ");
     timeStamp = json['timeStamp'];
     eventString = json['eventString'];
     eventType = json['eventType'];
     eventIcon = UiConstants.timeLineIcons[json['eventIcon']]!;
-    eventColor = UiConstants.timeLineColors[json['eventColor']]!; //Map key to actual Color/Icon Data
+    eventColor = UiConstants.timeLineColors[
+        json['eventColor']]!; //Map key to actual Color/Icon Data
     id = json['id'];
   }
 
   Map<String, dynamic> toJson() {
-    var eIcon =  UiConstants.timeLineIcons.entries.firstWhere((element) => element.value == this.eventIcon).key;
-    var eColor = UiConstants.timeLineColors.entries.firstWhere((element) => element.value == this.eventColor).key;
+    var eIcon = UiConstants.timeLineIcons.entries
+        .firstWhere((element) => element.value == this.eventIcon)
+        .key;
+    var eColor = UiConstants.timeLineColors.entries
+        .firstWhere((element) => element.value == this.eventColor)
+        .key;
     print("Saving timeline values: $eIcon & $eColor");
     final Map<String, dynamic> data = new Map<String, dynamic>();
     data['timeStamp'] = this.timeStamp;
     data['eventString'] = this.eventString;
     data['eventType'] = this.eventType;
     data['eventIcon'] = eIcon;
-    data['eventColor'] =  eColor;
+    data['eventColor'] = eColor;
     data['id'] = this.id;
     return data;
   }

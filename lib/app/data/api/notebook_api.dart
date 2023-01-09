@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:elementa/app/app_enum.dart';
 import 'package:elementa/app/data/api/notebooks/drive.dart';
 import 'package:elementa/app/data/api/notebooks/labfolder.dart';
+import 'package:elementa/app/data/api/notebooks/laboperator.dart';
 import 'package:elementa/app/data/api/notebooks/notebook_interface.dart';
 import 'package:elementa/app/data/api/notebooks/rspace.dart';
 import 'package:elementa/app/data/models/experiment_collection.dart';
@@ -41,14 +42,17 @@ class NotebookAPI extends GetxService {
       case "LabFolder":
         notebookInterface = LabFolder();
         break;
+      case "LabOperator":
+        notebookInterface = LabOperator();
+        break;
       default:
         throw ("[EXPERIMENT API] [ERROR] No matching API was found.");
     }
     var networkService = Get.find<NetworkService>();
     networkService.destroy();
     networkService.ini();
-    notebookInterface?.initialize(
-        networkService, Get.find<ElementaService>(), Get.find<NotesService>(), AppConfig.rootUrl, params);
+    notebookInterface?.initialize(networkService, Get.find<ElementaService>(),
+        Get.find<NotesService>(), AppConfig.rootUrl, params);
     return notebookInterface!.authenticate();
   }
 
