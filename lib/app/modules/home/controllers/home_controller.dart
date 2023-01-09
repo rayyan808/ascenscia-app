@@ -439,6 +439,7 @@ class HomeController extends GetxController {
   }
 
   tutorial() async {
+    selectedIndex = 1;
     Get.offAndToNamed(Routes.TUTORIAL);
   }
 

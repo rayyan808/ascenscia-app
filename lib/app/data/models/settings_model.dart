@@ -1,5 +1,5 @@
 class SettingsModel {
-  bool surveyVirgin = true;
+  bool tutorialVirgin = true;
   bool isDataPrivate = false;
   bool agreementSigned = false;
   bool showLockscreenOverlay = false;
@@ -15,23 +15,22 @@ class SettingsModel {
   String researchField = "empty";
   String ttsLanguage = "en-US";
   SettingsModel(
-      {required this.surveyVirgin,
+      {required this.tutorialVirgin,
       required this.isDataPrivate,
-        required this.elementaUsername,
-        required this.elementaPassword,
+      required this.elementaUsername,
+      required this.elementaPassword,
       required this.accessToken,
       required this.rootURL,
       required this.currentAPI,
-        required this.wakeword,
-        required this.language,
-        required this.ttsLanguage,
-        required this.translationLanguage,
-        required this.agreementSigned,
-        required this.showLockscreenOverlay
-      });
+      required this.wakeword,
+      required this.language,
+      required this.ttsLanguage,
+      required this.translationLanguage,
+      required this.agreementSigned,
+      required this.showLockscreenOverlay});
 
   SettingsModel.fromJson(Map<String, dynamic> json) {
-    this.surveyVirgin = json['surveyVirgin'];
+    this.tutorialVirgin = json['tutorialVirgin'];
     this.elementaUsername = json['elementaUsername'];
     this.accessToken = json['accessToken'];
     this.rootURL = json['rootURL'];
@@ -45,11 +44,11 @@ class SettingsModel {
     this.showLockscreenOverlay = json['showLockscreenOverlay'];
     return;
   }
-  
+
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();
     data['elementaUsername'] = this.elementaUsername;
-    data['surveyVirgin'] = this.surveyVirgin;
+    data['tutorialVirgin'] = this.tutorialVirgin;
     data['accessToken'] = this.accessToken;
     data['rootURL'] = this.rootURL;
     data['wakeword'] = this.wakeword;
