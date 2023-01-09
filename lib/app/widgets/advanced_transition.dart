@@ -21,7 +21,7 @@ class _AdvancedTransitionState extends State<AdvancedTransition>
   void initState() {
     _controller =
         AnimationController(vsync: this, duration: Duration(milliseconds: 300));
-    _animation = Tween(begin: Offset(1.0, 0.0), end: Offset(0.0, 0.0))
+    _animation = Tween(begin: Offset(0.0, 0.0), end: Offset(0.0, 0.0))
         .animate(_controller);
     super.initState();
   }

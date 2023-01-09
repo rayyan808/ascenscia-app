@@ -11,6 +11,7 @@ import 'package:elementa/app/utilities/hex_color.dart';
 import 'package:elementa/app/widgets/advanced_transition.dart';
 import 'package:elementa/app/widgets/app_state_handler.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/physics.dart';
 import 'package:get/get.dart';
 
 class ExperimentTab extends StatelessWidget {
@@ -29,9 +30,9 @@ class ExperimentTab extends StatelessWidget {
     _scrollController.addListener(() {
       if (_scrollController.position.pixels >=
           _scrollController.position.maxScrollExtent) {
-        print('Reached end of the list. LOADING MORE EXPERIMENTS');
         notebookAPI.incrementCurrentPage();
         if (settingsService.getAPI() == "ElabJournal") {
+          print('Reached end of the list. LOADING MORE EXPERIMENTS');
           getExperiments();
         }
       }
@@ -134,6 +135,7 @@ class ExperimentTab extends StatelessWidget {
                   child: RefreshIndicator(
                     onRefresh: _pullRefresh,
                     child: ListView.builder(
+                        physics: ClampingScrollPhysics(),
                         controller: _scrollController,
                         itemCount: notebookAPI.getCollection().data.length,
                         itemBuilder: (context, index) {
