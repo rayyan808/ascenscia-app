@@ -17,13 +17,13 @@ class ElementaLoginController extends GetxController {
   bool checkBox = false;
   bool spinnerStop = false;
   bool passwordSpinner = false;
-  bool surveyVirgin = true;
+  bool tutorialVirgin = true;
   late FirebaseAuth auth;
   @override
   void onInit() async {
     auth = FirebaseAuth.instance;
     stateWatcher();
-    surveyVirgin = settingsService.getSurveyVirgin();
+    tutorialVirgin = settingsService.gettutorialVirgin();
     username = settingsService.getElementaUsername();
     if (Platform.isAndroid)
       platformService
@@ -51,8 +51,8 @@ class ElementaLoginController extends GetxController {
         print("Checkbox was checked, saving settings");
         spinnerStop = true;
         notifyClient('Success', 'You are logged in.', Colors.green);
-        if (surveyVirgin) {
-          Get.offAndToNamed(Routes.SURVEY);
+        if (tutorialVirgin) {
+          Get.offAndToNamed(Routes.TUTORIAL);
         } else {
           if (settingsService.currentSettings.currentAPI == "empty") {
             Get.offAndToNamed(Routes.ELN);
@@ -88,7 +88,7 @@ class ElementaLoginController extends GetxController {
       settingsService.makeAdmin();
       notifyClient('Success', 'Hey big daddy.', Colors.green);
       spinnerStop = true;
-      if (surveyVirgin) {
+      if (tutorialVirgin) {
         Get.offAndToNamed(Routes.SURVEY);
       } else {
         Get.offAndToNamed(Routes.ELN);

@@ -4,12 +4,7 @@ import 'package:get/get.dart';
 import '../controllers/tutorial_controller.dart';
 import 'package:intro_slider/intro_slider.dart';
 
-
-
 class TutorialView extends GetView<TutorialController> {
-
-
-
   @override
   Widget build(BuildContext context) {
     return IntroSlider(
