@@ -62,10 +62,14 @@ class NetworkService extends GetxService {
               {'Authorization': settingsService.currentSettings.accessToken});
           break;
         case "LabFolder":
-          options.headers.addAll({
-            'Authorization':
-                'Token ' + settingsService.currentSettings.accessToken
-          });
+          // ONLY ADD AUTHORIZATION HEADER WHEN LOGGED IN
+          if (settingsService.currentSettings.accessToken != 'empty') {
+            options.headers.addAll({
+              'Authorization':
+                  'Token ' + settingsService.currentSettings.accessToken
+            });
+          }
+
           break;
         case "LabOperator":
           options.headers.addAll({
