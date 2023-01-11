@@ -166,6 +166,7 @@ private func loadAudioQueueRecorder() throws -> Void {
             intentRecognizer!.addIntent("startProtocol", from: intentModel!, mappingToId: "startProtocol")
             intentRecognizer!.addIntent("sampleSearch", from: intentModel!, mappingToId: "sampleSearch")
             intentRecognizer!.addIntent("timerUpdate", from: intentModel!, mappingToId: "timerUpdate")
+            intentRecognizer!.addIntent("None", from: intentModel!, mappingToId: "None")
             }
 	
         } catch let error {
@@ -695,6 +696,9 @@ GeneratedPluginRegistrant.register(with: self)
             return; //Exit routine
         }
         switch intentID! {
+       case "None":
+           speakText(inputText: "Sorry, I didn't get that.");
+            break;
         case "startProtocol":
             DispatchQueue.main.async {
                 activityChannel?.invokeMethod("startProtocol", arguments: nil, result: {(result:Any?) -> () in

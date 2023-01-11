@@ -451,6 +451,7 @@ class VoiceService : Service(), Player.Listener {
         intentRecognizer!!.addIntent(intentModel, "sampleSearch", "sampleSearch")
         intentRecognizer!!.addIntent(intentModel, "timerUpdate", "timerUpdate")
         intentRecognizer!!.addIntent(intentModel, "stopTimer", "stopTimer")
+        intentRecognizer!!.addIntent(intentModel, "None", "None")
         }
     }
     private fun notificationToDisplayServiceInfor(): Notification {
@@ -799,6 +800,9 @@ class VoiceService : Service(), Player.Listener {
             }
             if(result.intentId!!  == "secretSalsa"){
                 speakText("Everybody say way hoe. way hoe")
+            }
+            else if(result.intentId!!  == "None"){
+                speakText("Sorry, I didn't get that.")
             }
             else if(result.intentId!!  == "test"){
                 speakText("This is a test, it is supposed to be relatively long to catch any buffer overflows or limits in transcription. The speech service should be able to interact with the phone on sleep as we have acquired a wake lock. This should be enough for now I guess, I'm not sure how long that ladies speech was. I think it was almost as long as I've been talking by now. So I'll stop talking.")
