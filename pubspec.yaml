@@ -41,16 +41,16 @@ dependencies:
   html: ^0.15.0
   http: ^0.13.3
   page_indicator: ^0.4.1
-  flutter_inappwebview: 5.4.3+8
+  flutter_inappwebview: ^5.7.2+3
   transformer_page_view:
   carousel_slider: ^4.0.0
-  sprintf: ^6.0.0
+  sprintf: ^7.0.0
   google_speech: ^2.0.1
   dio: ^4.0.0
   get_storage: ^2.0.2
-  firebase_auth: ^3.3.18
-  firebase_storage: ^10.2.16
-  firebase_core: ^1.17.0
+  firebase_auth: ^4.2.5
+  firebase_storage: ^11.0.10
+  firebase_core: ^2.4.1
   lottie: ^1.1.0
   flutter_settings_screens:
     git: https://github.com/elementa-labs/flutter_settings_screens
@@ -63,21 +63,21 @@ dependencies:
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.0
   flutter_swiper_null_safety: ^1.0.2
-  share_plus: ^4.0.3
+  share_plus: ^6.3.0
   googleapis: any
   google_sign_in: any
   ##xml: ^6.0.1
   extension_google_sign_in_as_googleapis_auth: any
   # FIREBASE PRODUCTS
-  firebase_analytics: ^9.1.8
-  firebase_crashlytics: ^2.8.0
+  firebase_analytics: ^10.1.0
+  firebase_crashlytics: ^3.0.9
   excel: ^2.0.0-null-safety-3
   mobile_scanner: ^2.0.0
   mongo_dart: ^0.8.2
 
 
 dev_dependencies:
-  flutter_launcher_icons: ^0.10.0
+  flutter_launcher_icons: ^0.11.0
   flutter_test:
     sdk: flutter
 

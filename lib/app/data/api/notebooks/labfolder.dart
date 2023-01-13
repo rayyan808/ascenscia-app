@@ -33,7 +33,7 @@ class LabFolder implements NotebookInterface {
   @override
   late NotesService notesService;
   List<NoteModel> get notes => notesService.notes;
-   StreamController<NoteModel> controller =
+  StreamController<NoteModel> controller =
       StreamController<NoteModel>.broadcast();
   /*==============================*/
   /*============= ELN Specific Parameters ==========*/
@@ -47,25 +47,24 @@ class LabFolder implements NotebookInterface {
       if (token == null) {
         //Manual Login
         var params = {"user": username, "password": password};
-      
-          var response = await networkService.post(LabFolderApi.login,
-              body: jsonEncode(params));
-          if (response.data['token'] == null) {
-            throw "";
-          } else {
-            token = response.data['token'];
-            return true;
-          }
-        
+
+        var response = await networkService.post(LabFolderApi.login,
+            body: jsonEncode(params));
+        if (response.data['token'] == null) {
+          throw "";
+        } else {
+          token = response.data['token'];
+          return true;
+        }
       } else {
         //Auto-Login attempt
         var status = await networkService.get(sprintf(LabFolderApi.me, []));
         return status.statusCode == 200;
       }
     } catch (e) {
-        reportEvent("authenticaton-failure", {"Error": e.toString()});
-        return false;
-      }
+      reportEvent("authenticaton-failure", {"Error": e.toString()});
+      return false;
+    }
   }
 
   @override
@@ -74,9 +73,11 @@ class LabFolder implements NotebookInterface {
         await networkService.get(sprintf(LabFolderApi.projects, []));
     List<dynamic> list = listOfProjects.data;
     //Obtain a list of experiments and form an Experiment collection
-    experimentCollection = /*listOfProjects == null ? ExperimentCollection.fromExperimentList([]) :*/ ExperimentCollection.fromLabFolderJson(list);
+    experimentCollection = /*listOfProjects == null ? ExperimentCollection.fromExperimentList([]) :*/ ExperimentCollection
+        .fromLabFolderJson(list);
     return experimentCollection!;
   }
+
   /* 
     {"entry_id":"11983191","id":"e2f2de7ed599894b5b690ac03d67a78394983c1a","version_id":"9685006","creation_date":"2022-09-07T12:57:31.000+0000","version_date":"2022-09-07T13:00:34.000+0000","owner_id":"47546","element_type":"DATA",
       "data_elements":[
@@ -94,30 +95,36 @@ class LabFolder implements NotebookInterface {
   Future<void> getProtocols(ExperimentModel experimentModel) async {
     //Query all entries with studyID and add all protocols inside the project
     print("Getting protocols inside project ${experimentModel.projectID}");
-    dynamic listOfEntries = await networkService.get(sprintf(LabFolderApi.protocols, ["${experimentModel.projectID}"]));
+    dynamic listOfEntries = await networkService
+        .get(sprintf(LabFolderApi.protocols, ["${experimentModel.projectID}"]));
     ProtocolModel protocolModel;
     print(listOfEntries);
-      listOfEntries.data.forEach((entry) => { //Every ENTRY is a protocol
-        entry['elements'].forEach((element) => { //Strictly if it contains a DATA element
-          if(element['type'] == "DATA"){
-            protocolModel = new ProtocolModel(descriptions: []),
-            protocolModel.expJournalID = entry['id'], 
-            protocolModel.containerID = element['id'],
-            protocolModel.name = entry['title'],
-            experimentModel.protocols.add(protocolModel)
-          }
-        }),
-      });   
-    experimentModel.protocols.forEach((protocol) async { 
+    listOfEntries.data.forEach((entry) => {
+          //Every ENTRY is a protocol
+          entry['elements'].forEach((element) => {
+                print(element), //Strictly if it contains a DATA element
+                if (element['type'] == "DATA")
+                  {
+                    protocolModel = new ProtocolModel(descriptions: []),
+                    protocolModel.expJournalID = entry['id'],
+                    protocolModel.containerID = element['id'],
+                    protocolModel.name = entry['title'],
+                    experimentModel.protocols.add(protocolModel)
+                  }
+              }),
+        });
+    experimentModel.protocols.forEach((protocol) async {
       print("${protocol.name} : ${protocol.containerID}");
-      dynamic dataElement = await networkService.get(sprintf(LabFolderApi.protocol, ["${protocol.containerID}"]));
+      dynamic dataElement = await networkService
+          .get(sprintf(LabFolderApi.protocol, ["${protocol.containerID}"]));
       print(dataElement);
       dataElement.data['data_elements'].forEach((dataE) => {
-        protocol.name = dataE['title'],//{type, title}
-        dataE['children'].forEach((step) => {
-            protocol.descriptions.add(step['description']) //{type, title, descript}
-        })
-      });
+            protocol.name = dataE['title'], //{type, title}
+            dataE['children'].forEach((step) => {
+                  protocol.descriptions
+                      .add(step['description']) //{type, title, descript}
+                })
+          });
     });
   }
 
@@ -135,13 +142,13 @@ class LabFolder implements NotebookInterface {
   Future<List<List>> getTables(ExperimentModel model) async {
     return await [];
   }
+
   Future<bool> sendNotesToServer(ExperimentModel experimentModel) async {
     try {
       for (var note in notes) {
         if (note.serverState == NoteModelServerState.sent) {
           print('note that was sent found!');
-        }
-        else {
+        } else {
           var entryID = experimentModel.studyID;
           await createNote(note, entryID).then((value) {
             note.serverState = NoteModelServerState.sent;
@@ -160,30 +167,37 @@ class LabFolder implements NotebookInterface {
       return false;
     }
   }
+
   Future<bool> createNote(NoteModel note, entryID) async {
     //Utilize entryID to append a note
     print("Adding note to $entryID");
     var response;
-    if(!note.isImage){
-        response = await networkService.post( 
-        sprintf(LabFolderApi.notes, []), //elements/text
-        body: {"entry_id": entryID, "content": note.toServerLabFolder()});
+    if (!note.isImage) {
+      response = await networkService
+          .post(sprintf(LabFolderApi.notes, []), //elements/text
+              body: {"entry_id": entryID, "content": note.toServerLabFolder()});
     } else {
-      var requestUrl = sprintf(LabFolderApi.noteImage, [entryID.toString(), note.audioFile.substring(note.audioFile.lastIndexOf('/')+1)]);
+      var requestUrl = sprintf(LabFolderApi.noteImage, [
+        entryID.toString(),
+        note.audioFile.substring(note.audioFile.lastIndexOf('/') + 1)
+      ]);
       print(requestUrl);
       List<int> fileData = File(note.audioFile).readAsBytesSync();
       response = await networkService.postImg(requestUrl,
-      body: Stream.fromIterable(fileData.map((e) => [e])),
-      //query: {"entry_id": entryID.toString()}, //create a Stream<List<int>>
-      headers:{
-        "contentType" : 'image/jpeg', // set content-length
-      });
+          body: Stream.fromIterable(fileData.map((e) => [e])),
+          //query: {"entry_id": entryID.toString()}, //create a Stream<List<int>>
+          headers: {
+            "contentType": 'image/jpeg', // set content-length
+          });
     }
     print("Status code for note creation: ${response.statusCode}");
     return true;
   }
+
   @override
-  void initialize(NetworkService x, ElementaService y, NotesService z, String root, [args]) {
+  void initialize(
+      NetworkService x, ElementaService y, NotesService z, String root,
+      [args]) {
     networkService = x;
     elementaService = y;
     notesService = z;

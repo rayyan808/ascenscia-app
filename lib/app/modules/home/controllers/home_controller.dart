@@ -403,11 +403,13 @@ class HomeController extends GetxController {
       await notebookAPI.notebookInterface!.getProtocols(experimentModel);
     } catch (e) {
       loadingState = LoadingState.error;
+      print('THERE WAS AN ERROR!');
       ErrorConfig.errorMessage = e.toString();
       update();
       return;
     }
     //await protocolApi.getAll(experimentModel);
+
     var multiProtocol = experimentModel.protocols.length > 0;
     if (experimentModel.protocols.length == 0) {
       //Empty/Bad Syntax
