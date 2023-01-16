@@ -104,6 +104,14 @@ class ExperimentController extends GetxController {
 
     experimentModel = Get.arguments as ExperimentModel;
     protocolModel = experimentModel.protocols[protocolIndex];
+    if (io.Platform.isAndroid) {
+      platformService.startService();
+      androidState = StateModel(
+          selectedStep: -1,
+          didModifyExperiment: false,
+          protocol: protocolModel,
+          samples: []);
+    }
     loadProtocol(protocolIndex);
     experimentName = experimentModel.name;
     // Set the wakeword model
@@ -276,15 +284,6 @@ class ExperimentController extends GetxController {
     protocolModel = experimentModel.protocols[protocolIndex];
     loadingState = LoadingState.done;
     initVoiceAssistant(protocolModel);
-    update();
-    if (io.Platform.isAndroid) {
-      platformService.startService();
-      androidState = StateModel(
-          selectedStep: -1,
-          didModifyExperiment: false,
-          protocol: protocolModel,
-          samples: []);
-    }
 
     update();
   }
@@ -346,7 +345,7 @@ class ExperimentController extends GetxController {
             selectedStep: selectedStep,
             samples: samples);
         var json = androidState.toJson();
-        print("Loading State Model..");
+        print("Loading State Model.."); //@todo this should await service start
         activityService.invokeMethod("loadState", jsonEncode(json));
       } else {
         print("Loading Protocol Models..");
