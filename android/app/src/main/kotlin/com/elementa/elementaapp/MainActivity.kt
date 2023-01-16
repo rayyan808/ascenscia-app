@@ -192,17 +192,23 @@ class MainActivity: FlutterActivity() {
             // Note: this method is invoked on the main thread.
                 call, result ->
             if(call.method == "startService"){
-                voiceAssisantActivated = true
-                startActivity(
-                    Intent(
-                        Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse(
-                            "package:$packageName"
+                try {
+                    voiceAssisantActivated = true
+                    startActivity(
+                        Intent(
+                            Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse(
+                                "package:$packageName"
+                            )
                         )
                     )
-                )
-                permissionManager.checkBluetoothPermissions() //Check Bluetooth Perms before launching service
-                startService()
-                bindService()
+                    permissionManager.checkBluetoothPermissions() //Check Bluetooth Perms before launching service
+                    startService()
+                    bindService()
+                    result.success(true)
+                } catch (e: Throwable){
+                    logger.e(logTag, e.toString())
+                    result.success(false)
+                }
             } else if(call.method == "startBluetoothManager"){
                 logger.i(logTag, "Flutter invoked startBluetoothManager")
                 result.success(bluetoothManager.configureAdapter(applicationContext))
