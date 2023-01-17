@@ -168,6 +168,7 @@ class SettingsService extends GetxService {
   }
 
   Future<void> saveCredentials() async {
+    box.write('elementaUsername', this.currentSettings.elementaUsername);
     box.write('accessToken', this.currentSettings.accessToken);
     box.write('rootURL', this.currentSettings.rootURL);
     box.write('API', this.currentSettings.currentAPI);

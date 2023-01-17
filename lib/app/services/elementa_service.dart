@@ -96,7 +96,7 @@ class ElementaService extends GetxService {
   Future<bool> validate(String username, String accessToken) async {
     var x = await userCollection?.findOne(where.eq('username', username));
     var user = UserSchema.fromJson(x!);
-    print(user);
+    print("Got user object from DB: $user");
     return Future(() => user.access_token == accessToken ? true : false);
   }
 

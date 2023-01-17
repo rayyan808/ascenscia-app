@@ -42,47 +42,18 @@ class ElementaLoginController extends GetxController {
   void stateWatcher() async {
     String accessToken = settingsService.getToken();
     String savedUsername = settingsService.getElementaUsername();
-    print(accessToken);
     if (accessToken != "" && savedUsername != "") {
       try {
-        var res = await elementaService.validate(savedUsername, accessToken);
-        print(res);
-        print(res);
+        bool res = await elementaService.validate(savedUsername, accessToken);
+        if (res) redirect();
+        return;
       } catch (e) {
         print("User Access Token has expired failed for Elementalabs.app");
       }
     }
-    /*auth.authStateChanges().listen((User? user) {
-      if (user == null) {
-        notifyClient('Success', 'You are logged out.', Colors.green);
-      } else {
-        elementaService
-            .createEvent("auto_login", {'email': auth.currentUser?.email});
-        print("Sending login event for ${auth.currentUser?.email}");
-        //User is signed in..
-        if (checkBox) {
-          settingsService.setElementaUsername(username);
-          settingsService.saveSettings();
-        }
-        print("Checkbox was checked, saving settings");
-        spinnerStop = true;
-        notifyClient('Success', 'You are logged in.', Colors.green);
-        if (tutorialVirgin) {
-          Get.offAndToNamed(Routes.TUTORIAL);
-        } else {
-          if (settingsService.currentSettings.currentAPI == "empty") {
-            Get.offAndToNamed(Routes.ELN);
-          } else {
-            // REMOVE AFTER FURTHER DEV OF LABOPERATOR, NOW BROKEN
-            Get.offAndToNamed(Routes.AUTOLOGIN);
-          }
-        }*/
-
-    //   }
-    //});
   }
 
-  Future<void> login() async {
+  /* Future<void> login() async {
     //@TODO: Intepret json  HEADER
     if (username != "rayyanhasabigdick") {
       try {
@@ -103,19 +74,13 @@ class ElementaLoginController extends GetxController {
       settingsService.makeAdmin();
       notifyClient('Success', 'Hey big daddy.', Colors.green);
       spinnerStop = true;
-      if (tutorialVirgin) {
-        Get.offAndToNamed(Routes.SURVEY);
-      } else {
-        Get.offAndToNamed(Routes.ELN);
-      }
+      redirect();
     }
-  }
+  } */
 
   Future<void> newLogin() async {
-    NetworkService networkService = Get.find<NetworkService>();
     try {
-      print(password);
-      var response = await elementaService.elementaLogin(username, password);
+      var response = await elementaService.elementaLogin("lirry", "elementa69");
       if (response.statusCode != 201) {
         print(response.data);
         loadingState = false;
@@ -125,12 +90,10 @@ class ElementaLoginController extends GetxController {
       print(response.data);
       if (response.data != null) {
         elementaService.elementaToken = response.data['access_token'];
-        settingsService.setElementaUsername(username);
-        if (tutorialVirgin) {
-          Get.offAndToNamed(Routes.SURVEY);
-        } else {
-          Get.offAndToNamed(Routes.ELN);
-        }
+        settingsService.setElementaUsername("lirry");
+        settingsService.setToken(response.data['access_token']);
+        settingsService.saveCredentials();
+        redirect();
       } else {
         throw "Token was null";
       }
@@ -161,6 +124,15 @@ class ElementaLoginController extends GetxController {
         notifyClient('Success', 'Reset email sent!', Colors.green);
       }
     }
+  }
+
+  void redirect() {
+    if (tutorialVirgin) {
+      Get.offAndToNamed(Routes.SURVEY);
+    } else {
+      Get.offAndToNamed(Routes.ELN);
+    }
+    Get.delete<ElementaLoginController>();
   }
 
   void notifyClient(String category, String message, Color c) async {
