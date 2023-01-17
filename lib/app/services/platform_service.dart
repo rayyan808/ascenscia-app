@@ -24,8 +24,9 @@ class PlatformService extends GetxService {
     }
   }
 
-  void startService() {
-    platformChannel.invokeMethod("startService");
+  Future<bool> startService() async {
+    print("Starting Android Service..");
+    return await platformChannel.invokeMethod("startService");
   }
 
   Future<bool> checkAllPermissions() async {

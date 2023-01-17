@@ -134,6 +134,7 @@ class VoiceService : Service(), Player.Listener {
     }
 
     override fun onBind(p0: Intent?): IBinder? {
+        logger.i(logTag, "ON BIND CALLED")
         return mBinder;
     }
 
@@ -219,7 +220,6 @@ class VoiceService : Service(), Player.Listener {
 
         microphoneStream?.initMic()
         //audioConfiguration?.impl.
-        logger.i(logTag, "SERVICE CREATED")
         val pm : PowerManager = getSystemService(Context.POWER_SERVICE) as PowerManager
         this.mWakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "elementa:wakelock")
         this.mWakeLock?.acquire(10*60*1000L)
@@ -383,6 +383,8 @@ class VoiceService : Service(), Player.Listener {
 
 
         startObservers()
+
+        logger.i(logTag, "SERVICE CREATED")
     }
     fun toggleUIAttachement(bool : Boolean){
         attachedToUI = bool

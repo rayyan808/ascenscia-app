@@ -105,12 +105,16 @@ class ExperimentController extends GetxController {
     experimentModel = Get.arguments as ExperimentModel;
     protocolModel = experimentModel.protocols[protocolIndex];
     if (io.Platform.isAndroid) {
-      platformService.startService();
+      bool serviceStarted = await platformService.startService();
+      if (!serviceStarted) {
+        throw "Service failed to start.";
+      }
       androidState = StateModel(
           selectedStep: -1,
           didModifyExperiment: false,
           protocol: protocolModel,
           samples: []);
+      print("Platform service await complete.");
     }
     loadProtocol(protocolIndex);
     experimentName = experimentModel.name;
@@ -198,7 +202,7 @@ class ExperimentController extends GetxController {
       update();
     }
   }
-  
+
   // @TODO: Rayyan if you want to refactor this is where i places the code
   // This is where we sync with laboperator, so we know which step is active to send the trigger to
   updateStepLabOperator() async {
@@ -248,7 +252,6 @@ class ExperimentController extends GetxController {
     // UPDATE STEP ON ELEMENTA SIDE
     updateStepLabOperator();
   }
-
 
   getOriginalUrl() async {
     try {

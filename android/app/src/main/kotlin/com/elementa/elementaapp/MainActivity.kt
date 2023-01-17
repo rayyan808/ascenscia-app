@@ -14,6 +14,7 @@ import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import pub.devrel.easypermissions.EasyPermissions
+import java.lang.reflect.Method
 
 class MainActivity: FlutterActivity() {
 
@@ -21,6 +22,7 @@ class MainActivity: FlutterActivity() {
     var voiceService : VoiceService? = null
     var voiceServiceBound : Boolean = false
     var voiceAssisantActivated : Boolean = false
+    private lateinit var serviceSetupResult : MethodChannel.Result;
     private val logTag = javaClass.simpleName
     private val connectionManager : ConnectionManager = ConnectionManager(this.context)
     private val permissionManager : PermissionManager = PermissionManager(this.context, this)
@@ -46,7 +48,8 @@ class MainActivity: FlutterActivity() {
                 this.bindService(intent, serviceConnection, BIND_AUTO_CREATE) //0 = BIND_AUTO_CREATE
             }
         } else {
-            logger.e(logTag, "ERROR: Attempting to bind a bounded service")
+            logger.e(logTag, "INFO: Service is already binded, skipping..")
+            serviceSetupResult.success(true)
         }
     }
 
@@ -74,9 +77,11 @@ class MainActivity: FlutterActivity() {
             if(voiceService != null) {
                 logger.i(logTag, "ACCESSABILITY SERVICE IS NOT NULL YAY")
                 voiceServiceBound = true
+                serviceSetupResult.success(true)
             } else {
                 logger.i(logTag, "ACCESSABILITY SERVICE WAS NULL!")
                 voiceServiceBound = false //Zombie instance was still running and we couldn't latch
+                serviceSetupResult.error("N-S","Service was null (Couldn't bind properly)","");
             }
         }
 
@@ -84,6 +89,12 @@ class MainActivity: FlutterActivity() {
             logger.i(logTag, "ServiceConnection: disconnected from service.")
             voiceServiceBound = false
             voiceAssisantActivated = false
+        }
+
+        override fun onNullBinding(name: ComponentName?) {
+            super.onNullBinding(name)
+            logger.e(logTag, "ServiceConnection: onBind returned null (no Binding)")
+            throw Throwable("$name.toString() : On NULL BINDING");
         }
     }
 
@@ -193,6 +204,7 @@ class MainActivity: FlutterActivity() {
                 call, result ->
             if(call.method == "startService"){
                 try {
+                    serviceSetupResult = result;
                     voiceAssisantActivated = true
                     startActivity(
                         Intent(
@@ -204,7 +216,6 @@ class MainActivity: FlutterActivity() {
                     permissionManager.checkBluetoothPermissions() //Check Bluetooth Perms before launching service
                     startService()
                     bindService()
-                    result.success(true)
                 } catch (e: Throwable){
                     logger.e(logTag, e.toString())
                     result.success(false)
