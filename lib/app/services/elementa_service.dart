@@ -126,6 +126,11 @@ class ElementaService extends GetxService {
     Map<String, dynamic> json = currentActivity!.spread();
     print(json);
     await activityCollection?.legacyInsert(json);
+    new ActivitySchema(
+        user_id: user!.id,
+        timelines: [],
+        complete: false,
+        created_at: DateTime.now());
   }
 
   void createEvent(String eventName, Map<String, dynamic> params) {
@@ -203,5 +208,9 @@ class ElementaService extends GetxService {
     var random = Random.secure();
     var values = List<int>.generate(len, (i) => random.nextInt(255));
     return base64UrlEncode(values);
+  }
+
+  void incrementExperimentViews() {
+    currentActivity!.experiment_views++;
   }
 }

@@ -1,3 +1,5 @@
+import 'dart:ffi';
+
 import 'package:googleapis/analyticsreporting/v4.dart';
 import 'package:mongo_dart/mongo_dart.dart';
 import './timelineSchema.dart';
@@ -9,7 +11,7 @@ class ActivitySchema {
   late bool complete;
   late DateTime created_at;
   late DateTime ended_at;
-
+  int experiment_views = 0;
   ActivitySchema(
       {required this.user_id,
       required this.timelines,
@@ -23,6 +25,7 @@ class ActivitySchema {
     data['complete'] = this.complete;
     data['created_at'] = this.created_at;
     data['ended_at'] = this.ended_at;
+    data['experiment_views'] = this.experiment_views;
     //return data;
   }
   toJson() {
@@ -33,6 +36,7 @@ class ActivitySchema {
     data['complete'] = this.complete;
     data['created_at'] = this.created_at;
     data['ended_at'] = this.ended_at;
+    data['experiment_views'] = this.experiment_views;
     return data;
   }
 

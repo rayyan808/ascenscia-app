@@ -101,7 +101,7 @@ class ExperimentController extends GetxController {
     notesHandler.experimentController = this;
     notesService.reset();
     // timelineService.reset()
-
+    elementaService.incrementExperimentViews();
     experimentModel = Get.arguments as ExperimentModel;
     protocolModel = experimentModel.protocols[protocolIndex];
     if (io.Platform.isAndroid) {
