@@ -24,6 +24,7 @@ class ElementaService extends GetxService {
   DbCollection? activityCollection;
   DbCollection? userCollection;
   ActivitySchema? currentActivity;
+  String? elementaToken;
   UserSchema? user;
   Dio? _dio = Dio(BaseOptions(
       baseUrl: AppConfig.elementaRootUrl,

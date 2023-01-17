@@ -115,7 +115,7 @@ class ElementaLoginController extends GetxController {
     NetworkService networkService = Get.find<NetworkService>();
     try {
       print(password);
-      var response = await elementaService.elementaLogin("lirry", "elementa69");
+      var response = await elementaService.elementaLogin(username, password);
       if (response.statusCode != 201) {
         print(response.data);
         loadingState = false;
@@ -124,7 +124,7 @@ class ElementaLoginController extends GetxController {
       print(response.statusCode);
       print(response.data);
       if (response.data != null) {
-        networkService.elementaToken = response.data['access_token'];
+        elementaService.elementaToken = response.data['access_token'];
         settingsService.setElementaUsername(username);
         if (tutorialVirgin) {
           Get.offAndToNamed(Routes.SURVEY);
