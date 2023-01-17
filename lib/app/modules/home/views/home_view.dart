@@ -26,10 +26,15 @@ class _HomeViewWithState extends State<HomeView> {
         onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
         child: Scaffold(
           appBar: MainAppBAar(
-            title: Text(
-              homeController.appbarTitle,
-              style: Theme.of(context).textTheme.headline1,
-            ),
+            title: homeController.settingsService.getAPI() == "LabOperator"
+                ? Text(
+                    "Active workflow runs",
+                    style: Theme.of(context).textTheme.headline1,
+                  )
+                : Text(
+                    homeController.appbarTitle,
+                    style: Theme.of(context).textTheme.headline1,
+                  ),
             leading: Text(""),
             actions: [],
           ),
@@ -124,10 +129,10 @@ class _HomeViewWithState extends State<HomeView> {
     if (homeController.selectedIndex == 1) {
       print("[HOME VIEW] displaying Experiments Tab");
       return ExperimentTab(
-            getExperiments: homeController.getExperiments,
-            onTap: homeController.onExperimentTap,
-            state: homeController.loadingState,
-          );
+        getExperiments: homeController.getExperiments,
+        onTap: homeController.onExperimentTap,
+        state: homeController.loadingState,
+      );
     } else if (homeController.selectedIndex == 0) {
       print("[HOME VIEW] displaying Settings Tab");
       return SettingsTab();

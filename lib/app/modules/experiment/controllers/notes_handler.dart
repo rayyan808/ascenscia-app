@@ -25,30 +25,30 @@ class NotesHandler {
   NotesService notesService = Get.find<NotesService>();
   List<NoteModel> get notes => notesService.notes;
   int transcribeCount = 1;
-  void ini(){
-    
-  }
+  void ini() {}
   void sendToEln() async {
     try {
       experimentController.sendToElnState = LoadingState.waiting;
       experimentController.update();
-      bool jobDone = await notebookAPI.notebookInterface!.sendNotesToServer(experimentController.experimentModel);
-      if(jobDone == true) {
+      bool jobDone = await notebookAPI.notebookInterface!
+          .sendNotesToServer(experimentController.experimentModel);
+      if (jobDone == true) {
         Get.dialog(ConfirmEln());
       } else {
         print("Failed to upload..");
       }
-    } on PlatformException catch(ex) {
+    } on PlatformException catch (ex) {
       print(ex.message);
-
     } finally {
       experimentController.sendToElnState = LoadingState.done;
-      elementaService.createEvent('send_to_eln', {});
       experimentController.update();
+      elementaService.createEvent('send_to_eln', {});
+      timelineService.noteSent(DateTime.now().toString());
     }
   }
+
   transcribeAllNotes() async {
-   // transcribeCount = 1;
+    // transcribeCount = 1;
     // var untranscribedNotes = notes
     //     .where((note) => note.transcriptState != NoteModelTranscriptState.done);
     // untranscribedNotesCount = untranscribedNotes.length;
@@ -65,6 +65,7 @@ class NotesHandler {
     //   await getNoteTranscript(element);
     // });
   }
+
   Future<void> getNoteTranscript(NoteModel noteModel) async {
     io.Platform.isAndroid
         ? experimentController.androidState.didModifyExperiment = true
@@ -88,7 +89,7 @@ class NotesHandler {
     notesService.sendToElementa(noteModel.audioFile, noteModel.description);
     if (notesService.notes.last.transcriptState ==
         NoteModelTranscriptState.done) {
-        experimentController.transcriptionState = LoadingState.done;
+      experimentController.transcriptionState = LoadingState.done;
     }
     transcribeCount++;
     experimentController.update();
@@ -106,7 +107,8 @@ class NotesHandler {
     elementaService.createEvent('photo_note', {});
     experimentController.update();
   }
-    Future<bool> checkIfNotesAreTranscribed() async {
+
+  Future<bool> checkIfNotesAreTranscribed() async {
     for (var note in notes) {
       if (note.isImage == false) {
         if (note.transcriptState == NoteModelTranscriptState.waiting) {
@@ -117,11 +119,13 @@ class NotesHandler {
     }
     return true;
   }
+
   /*=================== VIEW LINKAGES ==============*/
-    void onNoteTap(NoteModel note) async {
+  void onNoteTap(NoteModel note) async {
     await Get.toNamed(Routes.NOTE, arguments: note);
     experimentController.update();
   }
+
   void deleteMultipleNotes() {
     notes.removeWhere((element) => element.isMultiSelected);
     experimentController.selectingState = SelectingState.single;

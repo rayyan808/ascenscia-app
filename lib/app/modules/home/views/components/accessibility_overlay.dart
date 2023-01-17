@@ -36,7 +36,7 @@ class AccesibilityOverlay extends StatelessWidget {
                   ),
                   Text(
                     "For Elementa to work properly you need to give it accessibility rights. We ask this so you can even turn off your screen while "
-                        "working! This way you save valuable battery life ;) \n Make sure you turn on accessibility for 'elementavoiceservice'",
+                    "working! This way you save valuable battery life ;) \n Make sure you turn on accessibility for 'elementavoiceservice'",
                     style: TextStyle(color: Colors.white),
                   ),
                   SizedBox(
@@ -46,18 +46,17 @@ class AccesibilityOverlay extends StatelessWidget {
                     children: [
                       Expanded(
                           child: ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              primary: UiConstants.primaryColor,
-                            ),
-                            onPressed: () async {
-                              platformService.navigateToAccessibility();
-                              Get.back();
-                            },
-                            child: Text(
-                              "Go to settings".toUpperCase(),
-                              style: Theme.of(context).textTheme.button,
-                            ),
-                          )),
+                        style: ElevatedButton.styleFrom(
+                          primary: UiConstants.primaryColor,
+                        ),
+                        onPressed: () async {
+                          Get.back();
+                        },
+                        child: Text(
+                          "Go to settings".toUpperCase(),
+                          style: Theme.of(context).textTheme.button,
+                        ),
+                      )),
                     ],
                   )
                 ],

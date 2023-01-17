@@ -3,6 +3,7 @@ import 'dart:convert' as JSON;
 import 'dart:convert';
 import 'dart:io' as io;
 import 'dart:math';
+import 'package:elementa/app/app_api_url.dart';
 import 'package:elementa/app/app_config.dart';
 import 'package:elementa/app/data/api/notebook_api.dart';
 import 'package:elementa/app/data/models/protocol_model.dart';
@@ -32,6 +33,7 @@ import 'package:elementa/app/routes/app_pages.dart';
 import 'package:get/get.dart';
 import 'package:elementa/app/services/network_service.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
+import 'package:sprintf/sprintf.dart';
 
 class ExperimentController extends GetxController {
   ActivityService activityService = Get.find<ActivityService>();
@@ -59,13 +61,15 @@ class ExperimentController extends GetxController {
   bool hasCalculatedValues = false;
   String originalProtocolUrl = "";
   List<List> tables = [[]];
+  String currentStepID = "";
+  int currentSubStep = 0;
   late StreamSubscription<NoteModel> notesServiceStream;
   late String targetAudioFilePath;
   NotesHandler notesHandler = new NotesHandler();
   late ProtocolModel protocolModel;
   List<SampleModel> samples = [];
-  late NoteModel currentNote = new NoteModel(
-      audioFile: "initial", description: "initial");
+  late NoteModel currentNote =
+      new NoteModel(audioFile: "initial", description: "initial");
   late StateModel androidState = new StateModel(
       selectedStep: -1,
       didModifyExperiment: false,
@@ -97,9 +101,21 @@ class ExperimentController extends GetxController {
     notesHandler.experimentController = this;
     notesService.reset();
     // timelineService.reset()
-    
+
     experimentModel = Get.arguments as ExperimentModel;
     protocolModel = experimentModel.protocols[protocolIndex];
+    if (io.Platform.isAndroid) {
+      bool serviceStarted = await platformService.startService();
+      if (!serviceStarted) {
+        throw "Service failed to start.";
+      }
+      androidState = StateModel(
+          selectedStep: -1,
+          didModifyExperiment: false,
+          protocol: protocolModel,
+          samples: []);
+      print("Platform service await complete.");
+    }
     loadProtocol(protocolIndex);
     experimentName = experimentModel.name;
     // Set the wakeword model
@@ -117,6 +133,12 @@ class ExperimentController extends GetxController {
     await getTables();
     await getOriginalUrl();
     loadExperiment();
+    // @TODO: Rayyan if you want to refactor this is where i places the code
+    // When we open the experiment it should sync with the step active in laboperator, and then make a call to the backend to get the laboperator intents
+    if (settingsService.getAPI() == "LabOperator") {
+      updateStepLabOperator();
+      await activityService.invokeMethod("setLabOperatorMode", true);
+    }
     notesServiceStream = notesService.controller.stream.listen((event) {
       update();
     });
@@ -128,8 +150,6 @@ class ExperimentController extends GetxController {
         .cancel(); //@TODO: Add check to see if notesServiceStream was initialized, otherwise no need to cancel null object
     super.onClose();
   }
-
-  
 
   void notifyClient(String s) async {
     await Future.delayed(Duration(seconds: 1));
@@ -163,8 +183,7 @@ class ExperimentController extends GetxController {
 
   getTables() async {
     try {
-      tables =
-      await notebookAPI.notebookInterface!.getTables(experimentModel);
+      tables = await notebookAPI.notebookInterface!.getTables(experimentModel);
     } on FormatException catch (e) {
       loadingState = LoadingState.error;
       ErrorConfig.errorMessage = e.message;
@@ -184,11 +203,60 @@ class ExperimentController extends GetxController {
     }
   }
 
+  // @TODO: Rayyan if you want to refactor this is where i places the code
+  // This is where we sync with laboperator, so we know which step is active to send the trigger to
+  updateStepLabOperator() async {
+    await Future.delayed(Duration(seconds: 3));
+    dynamic rawResponse = await networkService.get(
+        sprintf(LabOperatorApi.workflow, ["${experimentModel.projectID}"]));
+    // inside response(workflow steps -> data) --> loop over list, take all 'id's and find the highest, this is the last step
+    var idList = [];
+    rawResponse.data['data']['relationships']['workflow_steps']['data'].forEach(
+        (element) => {idList.add(element['id']), print(element['id'])});
+    idList.sort((b, a) => a.compareTo(b));
+    print('the id list is $idList');
+    currentStepID = idList[0];
+    print('The current step id is: $currentStepID');
+
+    // USE THE WORKFLOW STEP ID TO GET THE CURRENT SUBSTEP
+    dynamic response = await networkService
+        .get(sprintf(LabOperatorApi.workflow_step, ["${currentStepID}"]));
+    print(
+        'the current step is ${idList.length} and the current substep is: ${response.data['data']['attributes']['current_substep']}');
+    currentSubStep = response.data['data']['attributes']['current_substep'];
+    String currentStep =
+        '${idList.length}.${response.data['data']['attributes']['current_substep'] + 1}';
+
+    var newStep = protocolModel.descriptions.indexOf(currentStep);
+    selectedStep = newStep;
+    update();
+    if (io.Platform.isAndroid) {
+      androidState.selectedStep = selectedStep;
+      await activityService.invokeMethod(
+          "loadState", jsonEncode(androidState.toJson()));
+    }
+    update();
+  }
+
+  // @TODO: Rayyan if you want to refactor this is where i places the code
+  // Here we send the trigger to laboperator to execute the command
+  performLabOperatorCommand(String command) async {
+    print('final api call');
+    // SEND API REQUEST WITH THE COMMAND
+    var response = await networkService.post(
+        sprintf(LabOperatorApi.workflow_step_trigger, [currentStepID]),
+        body: {
+          "data": {"type": "manual", "substep": currentSubStep, "key": command}
+        });
+    print(response);
+    // UPDATE STEP ON ELEMENTA SIDE
+    updateStepLabOperator();
+  }
 
   getOriginalUrl() async {
     try {
-      originalProtocolUrl =
-      await notebookAPI.notebookInterface!.getOriginalProtocol(experimentModel);
+      originalProtocolUrl = await notebookAPI.notebookInterface!
+          .getOriginalProtocol(experimentModel);
     } on FormatException catch (e) {
       loadingState = LoadingState.error;
       ErrorConfig.errorMessage = e.message;
@@ -219,15 +287,8 @@ class ExperimentController extends GetxController {
     protocolModel = experimentModel.protocols[protocolIndex];
     loadingState = LoadingState.done;
     initVoiceAssistant(protocolModel);
+
     update();
-    if (io.Platform.isAndroid) {
-      platformService.startService();
-      androidState = StateModel(
-          selectedStep: -1,
-          didModifyExperiment: false,
-          protocol: protocolModel,
-          samples: []);
-    }
   }
 
   void saveableQueryExecuted(bool value) {
@@ -250,7 +311,7 @@ class ExperimentController extends GetxController {
     didModifyExperiment = decode['didModifyExperiment'];
     selectedStep = decode['selectedStep'];
     var newStep = selectedStep;
-    if (oldStep != newStep){
+    if (oldStep != newStep) {
       userStatsService.addProtocolStepCount();
     }
     print("DECODING BACKEND TIMELINE EVENTS..");
@@ -276,7 +337,7 @@ class ExperimentController extends GetxController {
     resetBackend();
   }
 
-    /*=============================================================================================================================================*/
+  /*=============================================================================================================================================*/
   /*  Start up assisant */
   Future<void> initVoiceAssistant(ProtocolModel procs) async {
     try {
@@ -287,7 +348,7 @@ class ExperimentController extends GetxController {
             selectedStep: selectedStep,
             samples: samples);
         var json = androidState.toJson();
-        print("Loading State Model..");
+        print("Loading State Model.."); //@todo this should await service start
         activityService.invokeMethod("loadState", jsonEncode(json));
       } else {
         print("Loading Protocol Models..");
@@ -318,10 +379,12 @@ class ExperimentController extends GetxController {
     update();
     print(step);
   }
+
   Future<void> willExitExperiment() async {
     loadingState = LoadingState.waiting;
     update();
-
+    elementaService.addTimelineToActivity(timelineService.events);
+    elementaService.uploadActivity();
     if (androidState.didModifyExperiment || didModifyExperiment) {
       var result = await Get.dialog(
           ConfirmGoBack()); //Confirm Return value syntax of getm.dialog
@@ -341,6 +404,7 @@ class ExperimentController extends GetxController {
         loadingState = LoadingState.done;
         update();
       }
+      //@TODO:
     } else {
       //Exit
       stopVoiceAssisant();
@@ -362,8 +426,6 @@ class ExperimentController extends GetxController {
         : activityService.invokeMethod("releaseResources", null);
   }
 
-  
-
   void onMicTap() {
     spinnerState = true;
     update();
@@ -382,6 +444,7 @@ class ExperimentController extends GetxController {
     activityService.invokeMethod("stopTTS", null);
     update();
   }
+
   /* Experiment View toggles the selected experiment
   * Index 0 => Experiment
   * Index 1 => Samples
@@ -418,7 +481,8 @@ class ExperimentController extends GetxController {
       update();
       //willExitExperiment();
     }
-  } 
+  }
+
   /* Append the current note into list of notes iOS ONLY */
   Future<String> addNote() async {
     saveableQueryExecuted(true);
@@ -432,8 +496,7 @@ class ExperimentController extends GetxController {
   }
 
   resetNote() {
-    currentNote = new NoteModel(
-        audioFile: "initial", description: "initial");
+    currentNote = new NoteModel(audioFile: "initial", description: "initial");
     wasStepNote = false;
   }
 

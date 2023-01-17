@@ -18,11 +18,11 @@ class SurveyController extends GetxController {
 
   @override
   void onClose() {}
-  
+
   Future<void> uploadSurvey(List<String?> surveyResults) async {
     elementaService.uploadString(surveyResults.toString(), "Surveys");
     print("User is no longer a survey virgin.");
-    settingsService.setSurveyVirgin(false);
+    settingsService.settutorialVirgin(false);
     settingsService.setResearchField(surveyResults[2]!);
     settingsService.saveSettings();
     Get.offAndToNamed(Routes.ELN);

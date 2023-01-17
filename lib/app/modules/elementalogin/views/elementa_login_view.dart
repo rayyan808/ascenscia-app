@@ -8,7 +8,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class ElementaLoginView extends StatefulWidget {
-
   @override
   State<StatefulWidget> createState() {
     return _ElementaLoginViewWithState();
@@ -16,10 +15,10 @@ class ElementaLoginView extends StatefulWidget {
 }
 
 class _ElementaLoginViewWithState extends State<ElementaLoginView> {
-  final ElementaLoginController controller = Get.find<ElementaLoginController>();
+  final ElementaLoginController controller =
+      Get.find<ElementaLoginController>();
   SettingsService settingsService = Get.find();
   bool _valueCheck = false;
-  bool _loadingState = false;
 
   @override
   Widget build(BuildContext context) {
@@ -52,26 +51,25 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                         height: 40,
                       ),
                       Container(
-                        //padding: EdgeInsets.all(20),
-                        decoration: BoxDecoration(
-                            border: Border.all(
-                                width: 1.0, color: HexColor("#E1E1E1")),
-                            borderRadius: BorderRadius.circular(10)),
-                        height: 150,
-                        width: 150,
-                        child:
-                        Image.asset(
-                          "assets/images/elementa-icon.png",
-                          fit: BoxFit.cover,
-                          height: double.infinity,
-                          width: double.infinity,
-                        )),
+                          //padding: EdgeInsets.all(20),
+                          decoration: BoxDecoration(
+                              border: Border.all(
+                                  width: 1.0, color: HexColor("#E1E1E1")),
+                              borderRadius: BorderRadius.circular(10)),
+                          height: 150,
+                          width: 150,
+                          child: Image.asset(
+                            "assets/images/elementa-icon.png",
+                            fit: BoxFit.cover,
+                            height: double.infinity,
+                            width: double.infinity,
+                          )),
                       SizedBox(
                         height: 20,
                       ),
                       TextFormField(
                         initialValue: settingsService.getElementaUsername(),
-                          textInputAction: TextInputAction.next,
+                        textInputAction: TextInputAction.next,
                         decoration: InputDecoration(hintText: "Username"),
                         onChanged: (value) {
                           controller.username = value;
@@ -108,11 +106,12 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                       RichText(
                         text: TextSpan(
                           children: [
-                             TextSpan(
+                            TextSpan(
                               text: 'Forgot password',
                               style: TextStyle(color: Colors.blue),
                               recognizer: TapGestureRecognizer()
-                                ..onTap = () { Get.dialog(ForgotPasswordOverlay());
+                                ..onTap = () {
+                                  Get.dialog(ForgotPasswordOverlay());
                                 },
                             ),
                           ],
@@ -124,24 +123,18 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                     height: 45,
                     width: MediaQuery.of(context).size.width * 0.7,
                     child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12))),
+                      style: ElevatedButton.styleFrom(
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12))),
                       onPressed: () async {
-                        if (_loadingState) return;
-                        setState(() {
-                            _loadingState = true;
-                        });
-                        await controller.login();
-                        if(controller.spinnerStop = true) {
-                          setState(() {
-                            _loadingState = false;
-                          });
-                        }
+                        await controller.newLogin();
                       },
-                      child: _loadingState ? CircularProgressIndicator(color: Colors.white) : Text(
-                        "Login".toUpperCase(),
-                        style: Theme.of(Get.context!).textTheme.button,
-                      ),
+                      child: controller.loadingState
+                          ? CircularProgressIndicator(color: Colors.white)
+                          : Text(
+                              "Login".toUpperCase(),
+                              style: Theme.of(Get.context!).textTheme.button,
+                            ),
                     ),
                   ),
                   SizedBox(

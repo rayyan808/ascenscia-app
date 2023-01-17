@@ -35,7 +35,7 @@ class RSpace implements NotebookInterface {
   @override
   late NotesService notesService;
   List<NoteModel> get notes => notesService.notes;
-   StreamController<NoteModel> controller =
+  StreamController<NoteModel> controller =
       StreamController<NoteModel>.broadcast();
   /*==============================*/
   late String rootUrl;
@@ -73,8 +73,8 @@ class RSpace implements NotebookInterface {
     dynamic experimentID = experimentModel.experimentID;
     List<String> steps = [];
     List<String> htmlSteps = [];
-    var x =
-        await networkService.get(sprintf(rootUrl + 'documents/%s', [experimentID]));
+    var x = await networkService
+        .get(sprintf(rootUrl + 'documents/%s', [experimentID]));
     // Find the right fields that contain the 'protocol step' title, and convert them in to protocol steps
     // print('data from this experiment: ' + x.data.toString());
     var sections = x.data['fields'];
@@ -83,7 +83,7 @@ class RSpace implements NotebookInterface {
         (element) => element['name'].toString().contains('Protocol Step'));
     print('protocol sections are: ' + protocolSections.toString());
     var listedProcs = protocolSections.toList();
-    if(listedProcs.length == 0) return;
+    if (listedProcs.length == 0) return;
     // Convert the protocol steps, add to list of protocol steps. Additionally, add the raw html steps to another list to use as stepnotes
     for (int i = 0; i < protocolSections.length; i++) {
       var element = listedProcs[i];
@@ -91,7 +91,7 @@ class RSpace implements NotebookInterface {
       String step = element['content']
           .replaceAll("&amp;", "&")
           .replaceAll(RegExp(r'<[^>]*>|&[^;]+;'), '');
-      if(step.contains("Elementa step")){
+      if (step.contains("Elementa step")) {
         print('found a step with a stepnote!');
         String result = step.substring(0, step.indexOf('Elementa'));
         step = result;
@@ -114,8 +114,10 @@ class RSpace implements NotebookInterface {
     var experimentID = model.experimentID;
     print("the experiment id = $experimentID");
     var position = "";
-    var result =
-        await networkService.get(sprintf(rootUrl.substring(0, rootUrl.length-3) + 'inventory/v1/listOfMaterials/forDocument/%s', [experimentID]));
+    var result = await networkService.get(sprintf(
+        rootUrl.substring(0, rootUrl.length - 3) +
+            'inventory/v1/listOfMaterials/forDocument/%s',
+        [experimentID]));
     List<SampleModel> samples = [];
     // CHECK IF THERE IS NO SAMPLE SECTION
     if (result.data.toString() == '[]') {
@@ -188,8 +190,7 @@ class RSpace implements NotebookInterface {
   Future<bool> sendNotesToServer(ExperimentModel experimentModel) async {
     dynamic experimentID = experimentModel.experimentID;
     // Current ids and their contents are retrieved, index of normal notes is 0
-    List originalHTMLText = await getOriginalHtmlSteps(
-        experimentID);
+    List originalHTMLText = await getOriginalHtmlSteps(experimentID);
     // print('original html text + ' + originalHTMLText.toString());
 
     // Get id of the the general notes section, and the original content
@@ -201,95 +202,88 @@ class RSpace implements NotebookInterface {
     int normalNotesLen = checkLengthGeneralNotes();
     // print('normal notes count = ' + normalNotesLen.toString());
 
-
     try {
-    for (var note in notes) {
-      if (note.serverState == NoteModelServerState.sent) {
-        print('note that was sent found!');
-      }
-      else{
-        if(note.isImage == true){
-          await createImageNote(note).then((value) {
-            note.serverState = NoteModelServerState.sent;
-            controller.add(note);
-          }).catchError((onError) {
-            note.serverState = NoteModelServerState.failed;
-            controller.add(note);
-            throw new Exception();
-          });
-        }
-      else if (note.isStepNote == true) {
-        // print("the original html text for this step: " +
-        //     originalHTMLText[note.stepNumber].toString());
+      for (var note in notes) {
+        if (note.serverState == NoteModelServerState.sent) {
+          print('note that was sent found!');
+        } else {
+          if (note.isImage == true) {
+            await createImageNote(note).then((value) {
+              note.serverState = NoteModelServerState.sent;
+              controller.add(note);
+            }).catchError((onError) {
+              note.serverState = NoteModelServerState.failed;
+              controller.add(note);
+              throw new Exception();
+            });
+          } else if (note.isStepNote == true) {
+            // print("the original html text for this step: " +
+            //     originalHTMLText[note.stepNumber].toString());
 
-        // THE THE ID OF THE STEPNOTE AND THE ORIGINAL CONTENT (WE ADD THE PLUS 1 BECAUSE THE 0th INDEX IS FOR NORMAL NOTES)
-        var id = originalHTMLText[note.stepNumber + 1]['id'].toString();
-        String content = originalHTMLText[note.stepNumber + 1]['content']
-            .toString();
+            // THE THE ID OF THE STEPNOTE AND THE ORIGINAL CONTENT (WE ADD THE PLUS 1 BECAUSE THE 0th INDEX IS FOR NORMAL NOTES)
+            var id = originalHTMLText[note.stepNumber + 1]['id'].toString();
+            String content =
+                originalHTMLText[note.stepNumber + 1]['content'].toString();
 
-        // ADD THE CONTENT
-        content = content +
-            ''' \n <p><strong><span style="color: #e03e2d;"> Elementa step note taken at ${note
-                .timeStamp.substring(0, 17).replaceAll("T", " ")} ${note
-                .description} ${note
-                .translation} </span></strong></p>''';
+            // ADD THE CONTENT
+            content = content +
+                ''' \n <p><strong><span style="color: #e03e2d;"> Elementa step note taken at ${note.timeStamp.substring(0, 17).replaceAll("T", " ")} ${note.description} ${note.translation} </span></strong></p>''';
 
-        // MAKE A NEW JSON
-        var combinedNotes = new Map();
-        combinedNotes['id'] = id;
-        combinedNotes['content'] = content;
+            // MAKE A NEW JSON
+            var combinedNotes = new Map();
+            combinedNotes['id'] = id;
+            combinedNotes['content'] = content;
 
-        // SEND TO API
-        await createStepNote(experimentID, combinedNotes).then((value) {
-          note.serverState = NoteModelServerState.sent;
-          controller.add(note);
-        }).catchError((onError) {
-          note.serverState = NoteModelServerState.failed;
-          controller.add(note);
-          throw new Exception();
-        });
+            // SEND TO API
+            await createStepNote(experimentID, combinedNotes).then((value) {
+              note.serverState = NoteModelServerState.sent;
+              controller.add(note);
+            }).catchError((onError) {
+              note.serverState = NoteModelServerState.failed;
+              controller.add(note);
+              throw new Exception();
+            });
 
-        // IF ITS A NORMAL NOTE, KEEP ADDING UNTIL WE HAVE THE LAST NORMAL NOTE, THEN SEND TO SERVER
-      } else {
-        // ADD THE GENERAL NOTE TO THE CONTENT
-        generalNotesContent = generalNotesContent +
-            ''' \n <p><strong><span style="color: #e03e2d;"> Note taken at ${note
-                .timeStamp.substring(0, 17).replaceAll("T", " ")}  ${note.description} ${note
-                .translation} </span></strong></p>''';
+            // IF ITS A NORMAL NOTE, KEEP ADDING UNTIL WE HAVE THE LAST NORMAL NOTE, THEN SEND TO SERVER
+          } else {
+            // ADD THE GENERAL NOTE TO THE CONTENT
+            generalNotesContent = generalNotesContent +
+                ''' \n <p><strong><span style="color: #e03e2d;"> Note taken at ${note.timeStamp.substring(0, 17).replaceAll("T", " ")}  ${note.description} ${note.translation} </span></strong></p>''';
 
-        sendingNormalNotesCount++;
+            sendingNormalNotesCount++;
 
-        // LAST NORMAL NOTE WAS ADDED, SENDING TO API
-        if(sendingNormalNotesCount == normalNotesLen) {
-          // print('normal notes count reached + ' + generalNotesContent);
-          // Make a new json
-          var combinedNotes = new Map();
-          combinedNotes['id'] = generalNotesID;
-          combinedNotes['content'] = generalNotesContent;
-          await createNote(experimentID, combinedNotes).then((
-              value) {
-            // SET ALL GENERAL NOTES TO SENT
-            for (note in notes) {
-              if (note.isStepNote == false && note.isImage == false) {
-                note.serverState = NoteModelServerState.sent;
+            // LAST NORMAL NOTE WAS ADDED, SENDING TO API
+            if (sendingNormalNotesCount == normalNotesLen) {
+              // print('normal notes count reached + ' + generalNotesContent);
+              // Make a new json
+              var combinedNotes = new Map();
+              combinedNotes['id'] = generalNotesID;
+              combinedNotes['content'] = generalNotesContent;
+              await createNote(experimentID, combinedNotes).then((value) {
+                // SET ALL GENERAL NOTES TO SENT
+                for (note in notes) {
+                  if (note.isStepNote == false && note.isImage == false) {
+                    note.serverState = NoteModelServerState.sent;
+                    controller.add(note);
+                  }
+                }
+              }).catchError((onError) {
+                note.serverState = NoteModelServerState.failed;
                 controller.add(note);
-              }
+                throw onError.toString();
+              });
             }
-          }).catchError((onError) {
-            note.serverState = NoteModelServerState.failed;
-            controller.add(note);
-            throw onError.toString();
-          });
+          }
         }
-        }
-      }}
-        return true;
-      } on PlatformException catch (ex) {
-        print(ex.message);
-        return false;
       }
+      return true;
+    } on PlatformException catch (ex) {
+      print(ex.message);
+      return false;
+    }
   }
-    Future<bool> createNote(experimentID, combinedNotes) async {
+
+  Future<bool> createNote(experimentID, combinedNotes) async {
     print('we are now in the put command');
     print('normal notes');
     var notes = json.encode(combinedNotes);
@@ -298,17 +292,16 @@ class RSpace implements NotebookInterface {
     String id = decoded['id'];
     String content = decoded['content'];
 
-    var response = await networkService.put(
-        sprintf(rootUrl + 'documents/%s', [experimentID]),
-        body:  {"fields": [
-          {
-            'id' : id,
-            'content' : content
-          }
-        ]});
+    var response = await networkService
+        .put(sprintf(rootUrl + 'documents/%s', [experimentID]), body: {
+      "fields": [
+        {'id': id, 'content': content}
+      ]
+    });
     print(response);
     return true;
   }
+
   Future<bool> createStepNote(experimentID, updateNotes) async {
     print('we are now in the put command');
     var notes = json.encode(updateNotes);
@@ -316,17 +309,16 @@ class RSpace implements NotebookInterface {
     print(notes);
     String id = decoded['id'];
     String content = decoded['content'];
-    var response = await networkService.put(
-        sprintf(rootUrl + 'documents/%s', [experimentID]),
-        body:  {"fields": [
-          {
-            'id' : id,
-            'content' : content
-          }
-        ]});
+    var response = await networkService
+        .put(sprintf(rootUrl + 'documents/%s', [experimentID]), body: {
+      "fields": [
+        {'id': id, 'content': content}
+      ]
+    });
     print(response);
     return true;
   }
+
   Future<bool> createImageNote(NoteModel note) async {
     print('uploading photo to RSPace');
     print('${note.audioFile}');
@@ -335,8 +327,11 @@ class RSpace implements NotebookInterface {
     print(response);
     return true;
   }
+
   @override
-  void initialize(NetworkService x, ElementaService y, NotesService z, String root, [args]) {
+  void initialize(
+      NetworkService x, ElementaService y, NotesService z, String root,
+      [args]) {
     networkService = x;
     elementaService = y;
     notesService = z;
@@ -356,17 +351,22 @@ class RSpace implements NotebookInterface {
 
   @override
   void resetPageData() {
-    // TODO: implement resetPageData
+    experimentCollection!.data = [];
   }
-  Future<List<Map<dynamic,dynamic>>> getOriginalHtmlSteps(experimentID) async {
+
+  Future<List<Map<dynamic, dynamic>>> getOriginalHtmlSteps(experimentID) async {
     var htmlStepsWithFieldID = <Map>[];
     // GET ALL ORIGINAL STEPS IN HTML AND PUT IN LIST
-    var x = await networkService.get(sprintf(rootUrl + 'documents/%s', [experimentID]));
+    var x = await networkService
+        .get(sprintf(rootUrl + 'documents/%s', [experimentID]));
     var sections = x.data['fields'];
-    var protocolSections = sections.where((element) => element['name'].toString().contains('Protocol Step'));
+    var protocolSections = sections.where(
+        (element) => element['name'].toString().contains('Protocol Step'));
 
     // GET GENERAL NOTE SECTION AND ADD AT INDEX 0
-    var noteSection = sections.where((element) => element['name'].toString() == "Elementa Notes").toList();
+    var noteSection = sections
+        .where((element) => element['name'].toString() == "Elementa Notes")
+        .toList();
     var generalMapping = new Map();
     generalMapping['id'] = noteSection[0]['id'];
     generalMapping['content'] = noteSection[0]['content'];
@@ -374,7 +374,7 @@ class RSpace implements NotebookInterface {
 
     // LOOP OVER PROTOCOL STEPS AND ADD TO HTMLSTEPS
     var listedProcs = protocolSections.toList();
-    for(int i=0; i< protocolSections.length; i++) {
+    for (int i = 0; i < protocolSections.length; i++) {
       var element = listedProcs[i];
       var mapping = new Map();
       mapping['id'] = element['id'];
@@ -383,10 +383,13 @@ class RSpace implements NotebookInterface {
     }
     return htmlStepsWithFieldID;
   }
-  int checkLengthGeneralNotes(){
+
+  int checkLengthGeneralNotes() {
     var count = 0;
-    for (var note in notes){
-      if (note.isStepNote == false && note.isImage == false && note.serverState != NoteModelServerState.sent) {
+    for (var note in notes) {
+      if (note.isStepNote == false &&
+          note.isImage == false &&
+          note.serverState != NoteModelServerState.sent) {
         // print('normal note found');
         count++;
       }

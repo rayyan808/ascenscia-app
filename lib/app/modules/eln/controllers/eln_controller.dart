@@ -93,6 +93,10 @@ class ElnController extends GetxController {
       case 3: //LabFolder
         await loginLabFolder();
         break;
+      case 4: //LabOperator
+        await loginLabOperator();
+        // TODO MAKE AUTHENTICATION FOR OPERATOR
+        break;
       default:
         print("Default switch case was invoked in ELN controller!");
         return;
@@ -101,7 +105,8 @@ class ElnController extends GetxController {
   }
 
   Future<void> loginLabFolder() async {
-    if (settingsService.getRootURL() == "https://labfolder.labforward.app/api/v2/" &&
+    if (settingsService.getRootURL() ==
+            "https://labfolder.labforward.app/api/v2/" &&
         settingsService.getToken() != "empty") {
       print("Attempting to verify previous access token..");
       AppConfig.rootUrl = settingsService.getRootURL();
@@ -119,6 +124,29 @@ class ElnController extends GetxController {
       //Auto-login not possible, continue to normal login
       settingsService.setCredentials("empty", "empty", "empty");
       Get.offAndToNamed(Routes.LABFOLDERLOGIN);
+    }
+    return;
+  }
+
+  Future<void> loginLabOperator() async {
+    if (settingsService.getRootURL() == "https://laboperator.labforward.app/" &&
+        settingsService.getToken() != "empty") {
+      print("Attempting to verify previous access token..");
+      AppConfig.rootUrl = settingsService.getRootURL();
+      var auth = await notebookAPI
+          .loadAPI("LabOperator", {"token": settingsService.getToken()});
+      if (auth) {
+        disposeAndTransfer();
+      } else {
+        //Auto-login failure
+        notebookAPI.nullifyToken();
+        settingsService.setCredentials("empty", "empty", "empty");
+        Get.offAndToNamed(Routes.LABOPERATORLOGIN);
+      }
+    } else {
+      //Auto-login not possible, continue to normal login
+      settingsService.setCredentials("empty", "empty", "empty");
+      Get.offAndToNamed(Routes.LABOPERATORLOGIN);
     }
     return;
   }

@@ -1,5 +1,4 @@
 import 'dart:io';
-import 'dart:ui';
 import 'dart:io' as io;
 import 'package:elementa/app/app_constants.dart';
 import 'package:elementa/app/app_enum.dart';
@@ -17,6 +16,7 @@ import 'package:elementa/app/modules/tutorial/views/components/tenthStep.dart';
 import 'package:elementa/app/modules/tutorial/views/components/thirdStep.dart';
 import 'package:elementa/app/routes/app_pages.dart';
 import 'package:elementa/app/services/activity_service.dart';
+import 'package:elementa/app/services/settings_service.dart';
 import 'package:elementa/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -27,6 +27,7 @@ import 'package:path_provider/path_provider.dart';
 
 class TutorialController extends GetxController {
   ActivityService activityService = Get.find<ActivityService>();
+  SettingsService settingsService = Get.find<SettingsService>();
   List<Slide> slides = [];
 
   bool firstStepSuccess = false;
@@ -57,8 +58,8 @@ class TutorialController extends GetxController {
   bool ninthStepShowMicButton = true;
   bool spinnerStateNote = false;
 
-  late NoteModel tutorialNote = new NoteModel(
-      audioFile: "initial", description: "initial");
+  late NoteModel tutorialNote =
+      new NoteModel(audioFile: "initial", description: "initial");
   String newNoteDescrption = "";
 
   NoteState noteState = NoteState.normal;
@@ -80,43 +81,57 @@ class TutorialController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-      slides.add(
-        Slide(
-          title: "Introduction",
-          styleTitle: TextStyle(color: UiConstants.secondaryColor,  fontWeight: FontWeight.bold,
-            fontSize: 30.0,),
-          centerWidget: Column(
-            children: [
-              Text(
-                "For this tutorial, please turn on your sound settings", textAlign: TextAlign.center,
-                style: TextStyle(color: UiConstants.secondaryColor,  fontWeight: FontWeight.w500,
-                  fontSize: 16,),
-              ),
-              SizedBox(
-                height: 20
-              ),
-              ElevatedButton
-                (onPressed: onSkipPress,
-                child: Text('Start tutorial'),),
-            ],
-          ),
-          backgroundColor: Colors.white,
+    slides.add(
+      Slide(
+        title: "Tutorial",
+        styleTitle: TextStyle(
+          color: UiConstants.secondaryColor,
+          fontWeight: FontWeight.bold,
+          fontSize: 30.0,
         ),
-      );
-      slides.add(
-        Slide(
-          title: "Waking me up",
-          styleTitle: TextStyle(color: UiConstants.secondaryColor,  fontWeight: FontWeight.bold,
-            fontSize: 30.0,),
-          centerWidget: firstStep(),
-          backgroundColor: Colors.white,
-        ),
-      );
+        centerWidget: Padding(
+            padding: EdgeInsets.all(10),
+            child: Column(
+              children: [
+                Text(
+                  "Welcome to Elementa! This is a tutorial to help you use the voice assistant. Press exit if you do not feel like it right now.\n \n For this tutorial to work, please turn up your sound!",
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: UiConstants.secondaryColor,
+                    fontWeight: FontWeight.w400,
+                    fontSize: 16,
+                  ),
+                ),
+                SizedBox(height: 20),
+                ElevatedButton(
+                  onPressed: onSkipPress,
+                  child: Text('Start tutorial'),
+                ),
+              ],
+            )),
+        backgroundColor: Colors.white,
+      ),
+    );
     slides.add(
       Slide(
         title: "Waking me up",
-        styleTitle: TextStyle(color: UiConstants.secondaryColor,  fontWeight: FontWeight.bold,
-          fontSize: 30.0,),
+        styleTitle: TextStyle(
+          color: UiConstants.secondaryColor,
+          fontWeight: FontWeight.bold,
+          fontSize: 30.0,
+        ),
+        centerWidget: firstStep(),
+        backgroundColor: Colors.white,
+      ),
+    );
+    slides.add(
+      Slide(
+        title: "Waking me up",
+        styleTitle: TextStyle(
+          color: UiConstants.secondaryColor,
+          fontWeight: FontWeight.bold,
+          fontSize: 30.0,
+        ),
         centerWidget: secondStep(),
         backgroundColor: Colors.white,
       ),
@@ -124,8 +139,11 @@ class TutorialController extends GetxController {
     slides.add(
       Slide(
         title: "Waking me up",
-        styleTitle: TextStyle(color: UiConstants.secondaryColor,  fontWeight: FontWeight.bold,
-          fontSize: 30.0,),
+        styleTitle: TextStyle(
+          color: UiConstants.secondaryColor,
+          fontWeight: FontWeight.bold,
+          fontSize: 30.0,
+        ),
         centerWidget: thirdStep(),
         backgroundColor: Colors.white,
       ),
@@ -133,8 +151,11 @@ class TutorialController extends GetxController {
     slides.add(
       Slide(
         title: "Protocol Navigation",
-        styleTitle: TextStyle(color: UiConstants.secondaryColor,  fontWeight: FontWeight.bold,
-          fontSize: 30.0,),
+        styleTitle: TextStyle(
+          color: UiConstants.secondaryColor,
+          fontWeight: FontWeight.bold,
+          fontSize: 30.0,
+        ),
         centerWidget: fourthStep(),
         backgroundColor: Colors.white,
       ),
@@ -142,8 +163,11 @@ class TutorialController extends GetxController {
     slides.add(
       Slide(
         title: "Protocol Navigation",
-        styleTitle: TextStyle(color: UiConstants.secondaryColor,  fontWeight: FontWeight.bold,
-          fontSize: 30.0,),
+        styleTitle: TextStyle(
+          color: UiConstants.secondaryColor,
+          fontWeight: FontWeight.bold,
+          fontSize: 30.0,
+        ),
         centerWidget: fifthStep(),
         backgroundColor: Colors.white,
       ),
@@ -151,8 +175,11 @@ class TutorialController extends GetxController {
     slides.add(
       Slide(
         title: "Protocol Navigation",
-        styleTitle: TextStyle(color: UiConstants.secondaryColor,  fontWeight: FontWeight.bold,
-          fontSize: 30.0,),
+        styleTitle: TextStyle(
+          color: UiConstants.secondaryColor,
+          fontWeight: FontWeight.bold,
+          fontSize: 30.0,
+        ),
         centerWidget: sixthStep(),
         backgroundColor: Colors.white,
       ),
@@ -160,8 +187,11 @@ class TutorialController extends GetxController {
     slides.add(
       Slide(
         title: "Summary",
-        styleTitle: TextStyle(color: UiConstants.secondaryColor,  fontWeight: FontWeight.bold,
-          fontSize: 30.0,),
+        styleTitle: TextStyle(
+          color: UiConstants.secondaryColor,
+          fontWeight: FontWeight.bold,
+          fontSize: 30.0,
+        ),
         centerWidget: seventhStep(),
         backgroundColor: Colors.white,
       ),
@@ -169,8 +199,11 @@ class TutorialController extends GetxController {
     slides.add(
       Slide(
         title: "Take a note",
-        styleTitle: TextStyle(color: UiConstants.secondaryColor,  fontWeight: FontWeight.bold,
-          fontSize: 30.0,),
+        styleTitle: TextStyle(
+          color: UiConstants.secondaryColor,
+          fontWeight: FontWeight.bold,
+          fontSize: 30.0,
+        ),
         centerWidget: eightStep(),
         backgroundColor: Colors.white,
       ),
@@ -178,8 +211,11 @@ class TutorialController extends GetxController {
     slides.add(
       Slide(
         title: "Take a note",
-        styleTitle: TextStyle(color: UiConstants.secondaryColor,  fontWeight: FontWeight.bold,
-          fontSize: 30.0,),
+        styleTitle: TextStyle(
+          color: UiConstants.secondaryColor,
+          fontWeight: FontWeight.bold,
+          fontSize: 30.0,
+        ),
         centerWidget: ninthStep(),
         backgroundColor: Colors.white,
       ),
@@ -187,8 +223,11 @@ class TutorialController extends GetxController {
     slides.add(
       Slide(
         title: "Take a note",
-        styleTitle: TextStyle(color: UiConstants.secondaryColor,  fontWeight: FontWeight.bold,
-          fontSize: 30.0,),
+        styleTitle: TextStyle(
+          color: UiConstants.secondaryColor,
+          fontWeight: FontWeight.bold,
+          fontSize: 30.0,
+        ),
         centerWidget: tenthStep(),
         backgroundColor: Colors.white,
       ),
@@ -196,8 +235,11 @@ class TutorialController extends GetxController {
     slides.add(
       Slide(
         title: "Summary",
-        styleTitle: TextStyle(color: UiConstants.secondaryColor,  fontWeight: FontWeight.bold,
-          fontSize: 30.0,),
+        styleTitle: TextStyle(
+          color: UiConstants.secondaryColor,
+          fontWeight: FontWeight.bold,
+          fontSize: 30.0,
+        ),
         centerWidget: eleventhStep(),
         backgroundColor: Colors.white,
       ),
@@ -218,12 +260,12 @@ class TutorialController extends GetxController {
     update();
   }
 
-  void navigateWithDelay(int step, int time) async{
+  void navigateWithDelay(int step, int time) async {
     await Future.delayed(Duration(seconds: time));
     goToTab(step);
   }
 
-  void onSkipPress(){
+  void onSkipPress() {
     goToTab(currentIndex + 1);
   }
 
@@ -233,7 +275,8 @@ class TutorialController extends GetxController {
     update();
     activityService.setWakewordCatcher(true);
     activityService.invokeMethod("overrideWakeword", null);
-    activityService.speakTTS("Great! Since you can hear the beep, you know I am listening for commands! Lets move on to do some commands!");
+    activityService.speakTTS(
+        "Great! Since you can hear the beep, you know I am listening for commands! Lets move on to do some commands!");
     activityService.setWakewordCatcher(false);
     navigateWithDelay(4, 9);
   }
@@ -245,14 +288,15 @@ class TutorialController extends GetxController {
   }
 
   void onStopTap() {
-    if(currentIndex == 8){
+    if (currentIndex == 8) {
       eightSpinnerState = true;
       eightStepSuccess = true;
       update();
       activityService.setWakewordCatcher(false);
-      activityService.speakTTS("Allright, I think you know enough to take a note!");
+      activityService
+          .speakTTS("Allright, I think you know enough to take a note!");
       navigateWithDelay(9, 4);
-    } else{
+    } else {
       activityService.invokeMethod("stopNote", null);
     }
   }
@@ -274,7 +318,7 @@ class TutorialController extends GetxController {
       audioPath = audioPath.substring(1);
     }
     var result =
-    await activityService.invokeMethod("transcribeNote", audioPath);
+        await activityService.invokeMethod("transcribeNote", audioPath);
     print("Note Transcription Response.");
     print(result);
     var x = result as String;
@@ -291,9 +335,14 @@ class TutorialController extends GetxController {
         .substring(tutorialNote.audioFile.lastIndexOf(Platform.pathSeparator));
     var absolutePath = _documentsPath! + Platform.pathSeparator + filename;
     if (Platform.isAndroid) {
-      noteDuration = await AppConstants.exoPlayerChannel.invokeMethod("loadAudio", absolutePath); //@TODO: LIRRY loadAudio needs to be called when the note dialog loads, loadAudio returns noteduration
+      noteDuration = await AppConstants.exoPlayerChannel.invokeMethod(
+          "loadAudio",
+          absolutePath); //@TODO: LIRRY loadAudio needs to be called when the note dialog loads, loadAudio returns noteduration
     } else {
-      AppConstants.exoPlayerChannel.invokeMethod("loadAudio", absolutePath.substring(1)); //@TODO: iOS implementation of duration callback
+      AppConstants.exoPlayerChannel.invokeMethod(
+          "loadAudio",
+          absolutePath
+              .substring(1)); //@TODO: iOS implementation of duration callback
       //audioPlayer.play(absolutePath, isLocal: true);
     }
   }
@@ -303,6 +352,7 @@ class TutorialController extends GetxController {
     noteState = NoteState.edit;
     update();
   }
+
   void save() {
     noteState = NoteState.normal;
     tutorialNote.description = newNoteDescrption;
@@ -312,7 +362,7 @@ class TutorialController extends GetxController {
   }
 
   Future<bool> playNote() async {
-    if(!tutorialNote.isImage){
+    if (!tutorialNote.isImage) {
       playBackNote = true;
       print("PLAYING NOTE @ ${tutorialNote.audioFile}");
       notePlayState = NoteState.playing;
@@ -324,31 +374,33 @@ class TutorialController extends GetxController {
     return false;
   }
 
-  void finished(){
-    if(playBackNote == true && editNote == true){
-      activityService.speakTTS("I see you learned a lot! There is a lot of other commands I can do");
+  void finished() {
+    if (playBackNote == true && editNote == true) {
+      activityService.speakTTS(
+          "I see you learned a lot! There is a lot of other commands I can do");
       navigateWithDelay(11, 5);
     }
   }
 
   Future<void> stopNote() async {
-    if(!tutorialNote.isImage){
+    if (!tutorialNote.isImage) {
       notePlayState = NoteState.paused;
       percentageProgress = 0.0;
       update();
       AppConstants.exoPlayerChannel.invokeMethod("stopAudio");
     }
   }
+
   Future<void> pauseNote() async {
-    if(!tutorialNote.isImage){
-      notePlayState  = NoteState.paused;
+    if (!tutorialNote.isImage) {
+      notePlayState = NoteState.paused;
       update();
       AppConstants.exoPlayerChannel.invokeMethod("pauseAudio");
     }
   }
 
-  int durationReadable(int durationRaw){
-    double rawSeconds = durationRaw/1000;
+  int durationReadable(int durationRaw) {
+    double rawSeconds = durationRaw / 1000;
     return rawSeconds.toInt();
   }
 
@@ -364,7 +416,7 @@ class TutorialController extends GetxController {
         print('audio finshed');
         noteCurrentPlayBackTime = 0;
         percentageProgress = 0.0;
-        notePlayState  = NoteState.normal;
+        notePlayState = NoteState.normal;
         update();
         break;
       default:
@@ -373,55 +425,61 @@ class TutorialController extends GetxController {
     return;
   }
 
-
   Widget renderDoneBtn() {
     return ElevatedButton(
         style: ElevatedButton.styleFrom(
           primary: UiConstants.redAccent,
         ),
-    onPressed: () => willExitTutorial(),
-      child: Text(
-          "EXIT",
-          style: TextStyle(color: Colors.white, fontSize: 16
-      )
-    ));
+        onPressed: () => willExitTutorial(),
+        child:
+            Text("EXIT", style: TextStyle(color: Colors.white, fontSize: 16)));
   }
 
   Widget renderSkipBtn() {
-      return Text(
-        "SKIP",
-        style: TextStyle(color: UiConstants.primaryColor, fontSize: 16),
-      );
+    return Text(
+      "SKIP STEP",
+      style: TextStyle(color: UiConstants.primaryColor, fontSize: 14),
+    );
   }
 
   Widget titleWidget(String title) {
     return Container(
-      width: double.infinity,
-      child: Row(
-        // mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Expanded(
-            flex: 4,
-              child: Container()),
-          Expanded(
-              flex:10,
-              child:  Text(
+        width: double.infinity,
+        child: Row(
+          // mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Expanded(flex: 4, child: Container()),
+            Expanded(
+              flex: 10,
+              child: Text(
                 title,
-                style: TextStyle(color: UiConstants.secondaryColor, fontSize: 30, fontWeight: FontWeight.bold),),),
-          Expanded(
-            flex: 2,
-              child: IconButton(onPressed: () => willExitTutorial(), icon: Icon(Icons.exit_to_app))),
-        ],
-      )
-
-    );
+                style: TextStyle(
+                    color: UiConstants.secondaryColor,
+                    fontSize: 30,
+                    fontWeight: FontWeight.bold),
+              ),
+            ),
+            Expanded(
+                flex: 2,
+                child: IconButton(
+                    onPressed: () => willExitTutorial(),
+                    icon: Icon(Icons.exit_to_app))),
+          ],
+        ));
   }
 
   Future<void> willExitTutorial() async {
     activityService.setWakewordCatcher(false);
     ActivityService.activityChannel.invokeMethod("filterIntent", null);
     stopVoiceAssisant();
-    Get.offAndToNamed(Routes.HOME);
+    bool virg = await settingsService.gettutorialVirgin();
+    if (virg == true) {
+      settingsService.currentSettings.tutorialVirgin = false;
+      settingsService.saveSettings();
+      Get.offAndToNamed(Routes.ELN);
+    } else {
+      Get.offAndToNamed(Routes.HOME);
+    }
   }
 
   void stopVoiceAssisant() async {
@@ -431,12 +489,8 @@ class TutorialController extends GetxController {
         : activityService.invokeMethod("releaseResources", null);
   }
 
-
-
   @override
   void onClose() {
     activityService.stopVoiceAssistant();
   }
-
-
 }

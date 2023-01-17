@@ -23,19 +23,22 @@ class AppConstants {
     "assets/images/connection_logos/rspace.png",
     "assets/images/connection_logos/drive.png",
     "assets/images/connection_logos/labfolder.png",
+    "assets/images/connection_logos/laboperator.png",
   ];
 
   static List<String> elnTitles = [
     "eLabJournal",
     "RSpace",
-     "Drive",
+    "Drive",
     "LabFolder",
+    "LabOperator",
   ];
 
   static List<String> elnDescriptions = [
     "by Bio-ITech",
     "by Research Space",
     "by Google",
+    "by LabForward",
     "by LabForward",
   ];
 

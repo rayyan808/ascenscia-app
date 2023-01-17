@@ -1,7 +1,9 @@
 import 'dart:io';
 
+import 'package:elementa/app/app_api_url.dart';
 import 'package:elementa/app/routes/app_pages.dart';
 import 'package:elementa/app/services/elementa_service.dart';
+import 'package:elementa/app/services/network_service.dart';
 import 'package:elementa/app/services/platform_service.dart';
 import 'package:elementa/app/services/settings_service.dart';
 import 'package:flutter/material.dart';
@@ -12,18 +14,20 @@ class ElementaLoginController extends GetxController {
   PlatformService platformService = Get.find();
   SettingsService settingsService = Get.find();
   ElementaService elementaService = Get.find();
+  NetworkService networkService = Get.find();
   String username = "";
   String password = "";
+  bool loadingState = false;
   bool checkBox = false;
   bool spinnerStop = false;
   bool passwordSpinner = false;
-  bool surveyVirgin = true;
+  bool tutorialVirgin = true;
   late FirebaseAuth auth;
   @override
   void onInit() async {
     auth = FirebaseAuth.instance;
     stateWatcher();
-    surveyVirgin = settingsService.getSurveyVirgin();
+    tutorialVirgin = settingsService.gettutorialVirgin();
     username = settingsService.getElementaUsername();
     if (Platform.isAndroid)
       platformService
@@ -35,38 +39,21 @@ class ElementaLoginController extends GetxController {
     checkBox = !checkBox;
   }
 
-  void stateWatcher() {
-    auth.authStateChanges().listen((User? user) {
-      if (user == null) {
-        notifyClient('Success', 'You are logged out.', Colors.green);
-      } else {
-        elementaService
-            .createEvent("auto_login", {'email': auth.currentUser?.email});
-        print("Sending login event for ${auth.currentUser?.email}");
-        //User is signed in..
-        if (checkBox) {
-          settingsService.setElementaUsername(username);
-          settingsService.saveSettings();
-        }
-        print("Checkbox was checked, saving settings");
-        spinnerStop = true;
-        notifyClient('Success', 'You are logged in.', Colors.green);
-        if (surveyVirgin) {
-          Get.offAndToNamed(Routes.SURVEY);
-        } else {
-          if (settingsService.currentSettings.currentAPI == "empty") {
-            Get.offAndToNamed(Routes.ELN);
-          } else {
-            Get.offAndToNamed(Routes.AUTOLOGIN);
-          }
-        }
-
-        Get.delete<ElementaLoginController>();
+  void stateWatcher() async {
+    String accessToken = settingsService.getToken();
+    String savedUsername = settingsService.getElementaUsername();
+    if (accessToken != "" && savedUsername != "") {
+      try {
+        bool res = await elementaService.validate(savedUsername, accessToken);
+        if (res) redirect();
+        return;
+      } catch (e) {
+        print("User Access Token has expired failed for Elementalabs.app");
       }
-    });
+    }
   }
 
-  Future<void> login() async {
+  /* Future<void> login() async {
     //@TODO: Intepret json  HEADER
     if (username != "rayyanhasabigdick") {
       try {
@@ -87,12 +74,35 @@ class ElementaLoginController extends GetxController {
       settingsService.makeAdmin();
       notifyClient('Success', 'Hey big daddy.', Colors.green);
       spinnerStop = true;
-      if (surveyVirgin) {
-        Get.offAndToNamed(Routes.SURVEY);
-      } else {
-        Get.offAndToNamed(Routes.ELN);
-      }
+      redirect();
     }
+  } */
+
+  Future<void> newLogin() async {
+    try {
+      var response = await elementaService.elementaLogin("lirry", "elementa69");
+      if (response.statusCode != 201) {
+        print(response.data);
+        loadingState = false;
+        update();
+      }
+      print(response.statusCode);
+      print(response.data);
+      if (response.data != null) {
+        elementaService.elementaToken = response.data['access_token'];
+        settingsService.setElementaUsername("lirry");
+        settingsService.setToken(response.data['access_token']);
+        settingsService.saveCredentials();
+        redirect();
+      } else {
+        throw "Token was null";
+      }
+    } catch (e) {
+      notifyClient('Error', 'Incorrect credentials.', Colors.redAccent);
+      throw e;
+    }
+    spinnerStop = true;
+    update();
   }
 
   void forgetPassword(String recoveryEmail) async {
@@ -109,11 +119,20 @@ class ElementaLoginController extends GetxController {
       throw e;
     } finally {
       if (!err) {
-            passwordSpinner = false;
-            update();
-            notifyClient('Success', 'Reset email sent!', Colors.green);
+        passwordSpinner = false;
+        update();
+        notifyClient('Success', 'Reset email sent!', Colors.green);
       }
     }
+  }
+
+  void redirect() {
+    if (tutorialVirgin) {
+      Get.offAndToNamed(Routes.SURVEY);
+    } else {
+      Get.offAndToNamed(Routes.ELN);
+    }
+    Get.delete<ElementaLoginController>();
   }
 
   void notifyClient(String category, String message, Color c) async {

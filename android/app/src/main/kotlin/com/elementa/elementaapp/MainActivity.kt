@@ -14,6 +14,7 @@ import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import pub.devrel.easypermissions.EasyPermissions
+import java.lang.reflect.Method
 
 class MainActivity: FlutterActivity() {
 
@@ -21,7 +22,7 @@ class MainActivity: FlutterActivity() {
     var voiceService : VoiceService? = null
     var voiceServiceBound : Boolean = false
     var voiceAssisantActivated : Boolean = false
-    var accessibilityEnabled = 0
+    private lateinit var serviceSetupResult : MethodChannel.Result;
     private val logTag = javaClass.simpleName
     private val connectionManager : ConnectionManager = ConnectionManager(this.context)
     private val permissionManager : PermissionManager = PermissionManager(this.context, this)
@@ -47,7 +48,8 @@ class MainActivity: FlutterActivity() {
                 this.bindService(intent, serviceConnection, BIND_AUTO_CREATE) //0 = BIND_AUTO_CREATE
             }
         } else {
-            logger.e(logTag, "ERROR: Attempting to bind a bounded service")
+            logger.e(logTag, "INFO: Service is already binded, skipping..")
+            serviceSetupResult.success(true)
         }
     }
 
@@ -69,24 +71,30 @@ class MainActivity: FlutterActivity() {
         override fun onServiceConnected(className: ComponentName, iBinder: IBinder) {
             logger.i(logTag, "ServiceConnection: connected to service.")
             // We've bound to VoiceService, cast the IBinder and get MyBinder instance
-            voiceService = VoiceService.getSharedInstance();
-            /*val binder = iBinder as VoiceService.MyBinder
-            voiceService =iBinder.instance*/
+            val binder = iBinder as VoiceService.MyBinder
+            voiceService = binder.service;
+            voiceServiceBound = true
             if(voiceService != null) {
                 logger.i(logTag, "ACCESSABILITY SERVICE IS NOT NULL YAY")
                 voiceServiceBound = true
+                serviceSetupResult.success(true)
             } else {
                 logger.i(logTag, "ACCESSABILITY SERVICE WAS NULL!")
                 voiceServiceBound = false //Zombie instance was still running and we couldn't latch
-                navigateToAccessability()
+                serviceSetupResult.error("N-S","Service was null (Couldn't bind properly)","");
             }
-            //getRandomNumberFromService() // return a random number from the service
         }
 
         override fun onServiceDisconnected(arg0: ComponentName) {
             logger.i(logTag, "ServiceConnection: disconnected from service.")
             voiceServiceBound = false
             voiceAssisantActivated = false
+        }
+
+        override fun onNullBinding(name: ComponentName?) {
+            super.onNullBinding(name)
+            logger.e(logTag, "ServiceConnection: onBind returned null (no Binding)")
+            throw Throwable("$name.toString() : On NULL BINDING");
         }
     }
 
@@ -194,23 +202,24 @@ class MainActivity: FlutterActivity() {
         platformChannel.setMethodCallHandler {
             // Note: this method is invoked on the main thread.
                 call, result ->
-            if(call.method == "checkAccessibilityPermission"){
-                result.success(isAccessibilitySettingsOn(applicationContext))
-            } else if(call.method == "navigateToAccessibility") {
-               navigateToAccessability()
-            }
-            else if(call.method == "startService"){
-                voiceAssisantActivated = true
-                startActivity(
-                    Intent(
-                        Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse(
-                            "package:$packageName"
+            if(call.method == "startService"){
+                try {
+                    serviceSetupResult = result;
+                    voiceAssisantActivated = true
+                    startActivity(
+                        Intent(
+                            Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse(
+                                "package:$packageName"
+                            )
                         )
                     )
-                )
-                permissionManager.checkBluetoothPermissions() //Check Bluetooth Perms before launching service
-                startService()
-                bindService()
+                    permissionManager.checkBluetoothPermissions() //Check Bluetooth Perms before launching service
+                    startService()
+                    bindService()
+                } catch (e: Throwable){
+                    logger.e(logTag, e.toString())
+                    result.success(false)
+                }
             } else if(call.method == "startBluetoothManager"){
                 logger.i(logTag, "Flutter invoked startBluetoothManager")
                 result.success(bluetoothManager.configureAdapter(applicationContext))
@@ -256,41 +265,5 @@ class MainActivity: FlutterActivity() {
         registerReceiver(bluetoothManager, bluetoothFilters)
     }
 
-    // To check if service is enabled
-    private fun isAccessibilitySettingsOn(mContext: Context): Boolean {
-        val service = packageName + "/" + VoiceService::class.java.canonicalName
-        try {
-            accessibilityEnabled = Settings.Secure.getInt(
-                mContext.applicationContext.contentResolver,
-                Settings.Secure.ACCESSIBILITY_ENABLED
-            )
-            logger.i(logTag, "accessibilityEnabled = $accessibilityEnabled")
-        } catch (e: Settings.SettingNotFoundException) {
-            logger.i(logTag, "Error finding setting, default accessibility to not found: ")
-        }
-        if (accessibilityEnabled == 1) {
-            logger.i(logTag, "***ACCESSIBILITY IS ENABLED***")
-            val settingValue: String = Settings.Secure.getString(
-                mContext.applicationContext.contentResolver,
-                Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES
-            )
-            if (settingValue != null) {
-                val mStringColonSplitter: TextUtils.SimpleStringSplitter =
-                    TextUtils.SimpleStringSplitter(':')
-                mStringColonSplitter.setString(settingValue)
-                while (mStringColonSplitter.hasNext()) {
-                    val accessibilityService: String = mStringColonSplitter.next()
-                    logger.i(logTag, "-------------- > accessibilityService :: $accessibilityService $service")
-                    if (accessibilityService.equals(service, ignoreCase = true)) {
-                        logger.i(logTag, "We've found the correct setting - accessibility is switched on!")
-                        return true
-                    }
-                }
-            }
-        } else {
-            logger.i(logTag, "***ACCESSIBILITY IS DISABLED***")
-        }
-        return false
-    }
 }
 
