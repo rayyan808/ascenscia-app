@@ -74,6 +74,16 @@ class TimelineService extends GetxService {
         id: 1));
   }
 
+  void noteSent(String timeStamp) {
+    events.add(new TimelineEventModel(
+        timeStamp: timeStamp,
+        eventString: "Note uploaded to ELN",
+        eventType: 2,
+        eventIcon: Icons.rate_review,
+        eventColor: UiConstants.primaryColor,
+        id: 1));
+  }
+
   void stepCompleteNative(String nativeString, String timeStamp) {
     events.add(new TimelineEventModel(
         timeStamp: timeStamp,
