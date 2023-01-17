@@ -72,8 +72,10 @@ class GoogleApi {
       AppConfig.rootUrl + "experiments/sections/%s/content";
 }
 
-class ElemetaApiUrl {
-  static final String login = AppConfig.elementaRootUrl + "auth/user";
+class ElementaApi {
+  static final String login = AppConfig.elementaRootUrl + "api/auth/login";
+  static final String validate =
+      AppConfig.elementaRootUrl + "api/auth/validate";
   static final String audioSocket = AppConfig.elementaRootUrl + "audio/";
 }
 

@@ -1,6 +1,10 @@
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
+import 'package:dio/adapter.dart';
+import 'package:dio/dio.dart' as network;
+import 'package:dio/dio.dart';
+import 'package:elementa/app/app_api_url.dart';
 import 'package:elementa/app/data/models/timeline_event_model.dart';
 import 'package:elementa/app/prisma/activitySchema.dart';
 import 'package:elementa/app/prisma/timelineEventSchema.dart';
@@ -21,12 +25,22 @@ class ElementaService extends GetxService {
   DbCollection? userCollection;
   ActivitySchema? currentActivity;
   UserSchema? user;
-
+  Dio? _dio = Dio(BaseOptions(
+      baseUrl: AppConfig.elementaRootUrl,
+      connectTimeout: 60 * 1000, // 60 seconds
+      receiveTimeout: 60 * 1000 // 60 seconds
+      ));
   @override
   void onInit() {
     super.onInit();
     iniFirebase();
     iniMongo();
+    (_dio!.httpClientAdapter as DefaultHttpClientAdapter).onHttpClientCreate =
+        (HttpClient client) {
+      client.badCertificateCallback =
+          (X509Certificate cert, String host, int port) => true;
+      return client;
+    };
   }
 
   void iniMongo() async {
@@ -51,6 +65,38 @@ class ElementaService extends GetxService {
         timelines: [],
         complete: false,
         created_at: DateTime.now());
+  }
+
+  Future<network.Response> elementaLogin(String email, String password) async {
+    Map<String, String> body = {"username": email, "password": password};
+    try {
+      _dio!.options.headers.addAll({
+        "Accept": "application/json",
+        "Content-Type": 'application/json',
+        "Access-Control-Allow-Origin": '*'
+      });
+      return await _dio!
+          .post(ElementaApi.login, data: body, queryParameters: null);
+    } catch (e) {
+      if (e is DioError) {
+        print(e.response);
+        // The request was made and the server responded with a status code
+        // that falls out of the range of 2xx and is also not 304.
+        throw Exception("${e.message}");
+      } else if (e is SocketException) {
+        // Error was caught during SEND/RETRIEVE CYCLE of Setup + Request (Network)
+        throw SocketException("Check your internet connection");
+      } else {
+        throw Exception("There was a generic networking error $e");
+      }
+    }
+  }
+
+  Future<bool> validate(String username, String accessToken) async {
+    var x = await userCollection?.findOne(where.eq('username', username));
+    var user = UserSchema.fromJson(x!);
+    print(user);
+    return Future(() => user.access_token == accessToken ? true : false);
   }
 
   void iniFirebase() {

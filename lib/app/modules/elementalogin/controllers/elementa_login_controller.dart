@@ -1,7 +1,9 @@
 import 'dart:io';
 
+import 'package:elementa/app/app_api_url.dart';
 import 'package:elementa/app/routes/app_pages.dart';
 import 'package:elementa/app/services/elementa_service.dart';
+import 'package:elementa/app/services/network_service.dart';
 import 'package:elementa/app/services/platform_service.dart';
 import 'package:elementa/app/services/settings_service.dart';
 import 'package:flutter/material.dart';
@@ -12,8 +14,10 @@ class ElementaLoginController extends GetxController {
   PlatformService platformService = Get.find();
   SettingsService settingsService = Get.find();
   ElementaService elementaService = Get.find();
+  NetworkService networkService = Get.find();
   String username = "";
   String password = "";
+  bool loadingState = false;
   bool checkBox = false;
   bool spinnerStop = false;
   bool passwordSpinner = false;
@@ -35,8 +39,20 @@ class ElementaLoginController extends GetxController {
     checkBox = !checkBox;
   }
 
-  void stateWatcher() {
-    auth.authStateChanges().listen((User? user) {
+  void stateWatcher() async {
+    String accessToken = settingsService.getToken();
+    String savedUsername = settingsService.getElementaUsername();
+    print(accessToken);
+    if (accessToken != "" && savedUsername != "") {
+      try {
+        var res = await elementaService.validate(savedUsername, accessToken);
+        print(res);
+        print(res);
+      } catch (e) {
+        print("User Access Token has expired failed for Elementalabs.app");
+      }
+    }
+    /*auth.authStateChanges().listen((User? user) {
       if (user == null) {
         notifyClient('Success', 'You are logged out.', Colors.green);
       } else {
@@ -60,11 +76,10 @@ class ElementaLoginController extends GetxController {
             // REMOVE AFTER FURTHER DEV OF LABOPERATOR, NOW BROKEN
             Get.offAndToNamed(Routes.AUTOLOGIN);
           }
-        }
+        }*/
 
-        Get.delete<ElementaLoginController>();
-      }
-    });
+    //   }
+    //});
   }
 
   Future<void> login() async {
@@ -94,6 +109,37 @@ class ElementaLoginController extends GetxController {
         Get.offAndToNamed(Routes.ELN);
       }
     }
+  }
+
+  Future<void> newLogin() async {
+    NetworkService networkService = Get.find<NetworkService>();
+    try {
+      print(password);
+      var response = await elementaService.elementaLogin("lirry", "elementa69");
+      if (response.statusCode != 201) {
+        print(response.data);
+        loadingState = false;
+        update();
+      }
+      print(response.statusCode);
+      print(response.data);
+      if (response.data != null) {
+        networkService.elementaToken = response.data['access_token'];
+        settingsService.setElementaUsername(username);
+        if (tutorialVirgin) {
+          Get.offAndToNamed(Routes.SURVEY);
+        } else {
+          Get.offAndToNamed(Routes.ELN);
+        }
+      } else {
+        throw "Token was null";
+      }
+    } catch (e) {
+      notifyClient('Error', 'Incorrect credentials.', Colors.redAccent);
+      throw e;
+    }
+    spinnerStop = true;
+    update();
   }
 
   void forgetPassword(String recoveryEmail) async {
