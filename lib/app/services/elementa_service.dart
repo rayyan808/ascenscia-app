@@ -124,7 +124,7 @@ class ElementaService extends GetxService {
         //                         2022-12-12 14:48:07.000
         //  timestamp: DateTime.parse(e.timeStamp),
         type: e.eventType,
-        timestamp: DateTime.parse(e.timeStamp));
+        timestamp: e.timeStamp);
   }
 
   void uploadActivity() async {
@@ -147,7 +147,7 @@ class ElementaService extends GetxService {
     print("Elementa API responsed with code: ${res.statusCode}");
     print("Uploaded correctly: ${res.data}");
 
-    new ActivitySchema(
+    currentActivity = new ActivitySchema(
         user_id: user!.id.$oid,
         timelines: [],
         complete: false,

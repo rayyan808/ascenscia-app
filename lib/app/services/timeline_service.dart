@@ -50,8 +50,8 @@ class TimelineService extends GetxService {
     });
   }
 
-  String getISOTime() {
-    return DateTime.now().toIso8601String();
+  DateTime getISOTime() {
+    return DateTime.now();
   }
 
   void protocolStarted() {
@@ -150,7 +150,8 @@ class TimelineService extends GetxService {
   String timelineText() {
     var timelineText = [];
     events.forEach((element) {
-      var text = element.eventString + " @ " + element.timeStamp;
+      var text =
+          element.eventString + " @ " + element.timeStamp.toIso8601String();
       timelineText.add(text);
     });
     return timelineText.toString();

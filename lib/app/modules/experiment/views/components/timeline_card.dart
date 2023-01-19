@@ -31,22 +31,18 @@ class _TimelineCardWithState extends State<TimelineCard> {
       isFirst: widget.firstOrLast == 0 ? true : false,
       alignment: TimelineAlign.manual,
       lineXY: 0.25,
-      afterLineStyle: LineStyle(
-          color: UiConstants.primaryColorFaded
-      ),
-      beforeLineStyle: LineStyle(
-          color: UiConstants.primaryColorFaded
-      ),
+      afterLineStyle: LineStyle(color: UiConstants.primaryColorFaded),
+      beforeLineStyle: LineStyle(color: UiConstants.primaryColorFaded),
       indicatorStyle: IndicatorStyle(
-        width: 32,
-        iconStyle: IconStyle(iconData: widget.event.eventIcon, color: Colors.white),
-          padding: EdgeInsets.fromLTRB(10,0,10,0),
-          color: widget.event.eventColor
-      ),
+          width: 32,
+          iconStyle:
+              IconStyle(iconData: widget.event.eventIcon, color: Colors.white),
+          padding: EdgeInsets.fromLTRB(10, 0, 10, 0),
+          color: widget.event.eventColor),
       startChild: SizedBox(
         width: 10,
         child: Text(
-          "${widget.event.timeStamp.replaceAll("T", " ")}",
+          "${widget.event.timeStamp.toIso8601String().replaceAll("T", " ")}",
           style: TextStyle(
               color: UiConstants.secondaryColor,
               fontSize: 12,
@@ -57,34 +53,35 @@ class _TimelineCardWithState extends State<TimelineCard> {
         child: Hero(
             tag: "event-card-${widget.event.timeStamp}",
             child: Padding(
-              padding:
-              const EdgeInsets.only(bottom: 20.0, left: 2, right: 2, top: 2),
+              padding: const EdgeInsets.only(
+                  bottom: 20.0, left: 2, right: 2, top: 2),
               child: Container(
                 width: double.infinity,
                 padding: EdgeInsets.all(30),
-                decoration:
-                BoxDecoration(
+                decoration: BoxDecoration(
                     boxShadow: [
                       BoxShadow(
-                          color: HexColor("#efefef"), spreadRadius: 1, blurRadius: 1)
-                    ], color: Colors.white, borderRadius: BorderRadius.circular(10)
-                ),
+                          color: HexColor("#efefef"),
+                          spreadRadius: 1,
+                          blurRadius: 1)
+                    ],
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(10)),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                        Text(
-                        "${widget.event.eventString}",
-                          style: TextStyle(
-                              color: UiConstants.secondaryColor,
-                              fontSize: 12,
-                              fontWeight: FontWeight.bold),
-                        ),
+                    Text(
+                      "${widget.event.eventString}",
+                      style: TextStyle(
+                          color: UiConstants.secondaryColor,
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold),
+                    ),
                     //_getBody(context),
                   ],
                 ),
               ),
-            )
-        ),
+            )),
       ),
     );
   }

@@ -2,7 +2,7 @@ import 'package:elementa/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 
 class TimelineEventModel {
-  String timeStamp = "";
+  late DateTime timeStamp;
   String eventString = "";
   String eventType = "";
   IconData eventIcon = Icons.check;
@@ -20,7 +20,7 @@ class TimelineEventModel {
   TimelineEventModel.fromJson(Map<String, dynamic> json) {
     print(
         "Loading timeline with vals: ${UiConstants.timeLineIcons[json['eventIcon']]!} & ${UiConstants.timeLineIcons[json['eventIcon']]!} ");
-    timeStamp = json['timeStamp'];
+    timeStamp = DateTime.parse(json['timeStamp']);
     eventString = json['eventString'];
     eventType = json['eventType'];
     eventIcon = UiConstants.timeLineIcons[json['eventIcon']]!;
@@ -38,7 +38,7 @@ class TimelineEventModel {
         .key;
     print("Saving timeline values: $eIcon & $eColor");
     final Map<String, dynamic> data = new Map<String, dynamic>();
-    data['timeStamp'] = this.timeStamp;
+    data['timeStamp'] = this.timeStamp.toIso8601String();
     data['eventString'] = this.eventString;
     data['eventType'] = this.eventType;
     data['eventIcon'] = eIcon;
