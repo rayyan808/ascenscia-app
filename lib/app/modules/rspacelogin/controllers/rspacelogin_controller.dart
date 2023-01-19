@@ -17,7 +17,6 @@ class RSpaceLoginController extends GetxController {
   }
 
   Future<void> login(String sendUrl) async {
-    token = "eBimq6tgtiqginYmya5hvIYQWexfjw3V";
     print('the url in the login function is' + sendUrl);
     print('the token in the login function is ' + token);
     settingsService.setCredentials("RSpace", token, sendUrl);
