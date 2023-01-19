@@ -20,7 +20,7 @@ class SettingsService extends GetxService {
       tutorialVirgin: true,
       isDataPrivate: false,
       elementaUsername: "username",
-      elementaPassword: "password",
+      elementaToken: "",
       accessToken: "empty",
       rootURL: "empty",
       currentAPI: "empty",
@@ -32,6 +32,8 @@ class SettingsService extends GetxService {
       showLockscreenOverlay: false);
 
   SettingsModel loadSettings() {
+    this.currentSettings.accessToken =
+        box.read('elementaToken') != null ? box.read('elementaToken') : "";
     this.currentSettings.accessToken =
         box.read('accessToken') != null ? box.read('accessToken') : "empty";
     this.currentSettings.elementaUsername = box.read('elementaUsername') != null
@@ -153,8 +155,6 @@ class SettingsService extends GetxService {
 
   Future<void> saveSettings() async {
     print("Writing Settings file..");
-    box.write('elementaUsername', this.currentSettings.elementaUsername);
-    box.write('elementaPassword', this.currentSettings.elementaPassword);
     box.write('tutorialVirgin', this.currentSettings.tutorialVirgin);
     box.write('admin', this.currentSettings.admin);
     box.write('isDataPrivate', this.currentSettings.isDataPrivate);
@@ -170,6 +170,7 @@ class SettingsService extends GetxService {
   Future<void> saveCredentials() async {
     box.write('elementaUsername', this.currentSettings.elementaUsername);
     box.write('accessToken', this.currentSettings.accessToken);
+    box.write('elementaToken', this.currentSettings.elementaToken);
     box.write('rootURL', this.currentSettings.rootURL);
     box.write('API', this.currentSettings.currentAPI);
   }
@@ -205,6 +206,14 @@ class SettingsService extends GetxService {
 
   String getToken() {
     return this.currentSettings.accessToken;
+  }
+
+  void setElementaToken(String v) {
+    this.currentSettings.elementaToken = v;
+  }
+
+  String getElementaToken() {
+    return this.currentSettings.elementaToken;
   }
 
   void setResearchField(String researchField) {

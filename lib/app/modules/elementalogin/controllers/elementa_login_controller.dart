@@ -91,7 +91,7 @@ class ElementaLoginController extends GetxController {
       if (response.data != null) {
         elementaService.initializeToken(response.data['access_token']);
         settingsService.setElementaUsername("lirry");
-        settingsService.setToken(response.data['access_token']);
+        settingsService.setElementaToken(response.data['access_token']);
         settingsService.saveCredentials();
         redirect();
       } else {
