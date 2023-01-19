@@ -43,7 +43,7 @@ class ExperimentController extends GetxController {
   NetworkService networkService = Get.find<NetworkService>();
   NotificationService notificationService = Get.find<NotificationService>();
   SettingsService settingsService = Get.find<SettingsService>();
-  TimelineService timelineService = Get.put(TimelineService());
+  TimelineService timelineService = Get.find<TimelineService>();
   HomeController homeController = Get.find<HomeController>();
   ElementaService elementaService = Get.find<ElementaService>();
   NotebookAPI notebookAPI = Get.find<NotebookAPI>();
