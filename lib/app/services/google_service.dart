@@ -74,9 +74,9 @@ class GoogleService extends GetxService {
     dir = await getApplicationDocumentsDirectory();
     experimentsPath = dir.path;
     print("[GOOGLE SERVICE] Triggering Google Sign-In..");
-    
+
     signIn.GoogleSignInAccount? account = await googleSignIn.signInSilently();
-    if(account == null){ 
+    if (account == null) {
       account = await googleSignIn.signIn();
     }
     if (account != null) {
@@ -88,10 +88,9 @@ class GoogleService extends GetxService {
           await userAccount!.authentication;
 
       var accessToken = "none";
-       if (signInAuthentication.accessToken != null) {
+      if (signInAuthentication.accessToken != null) {
         accessToken = signInAuthentication.accessToken as String;
       } else {
-       
         print("[GOOGLE SERVICE] Server AuthCode was null, assigning 'none'..");
         elementaService.analytics?.logEvent(
             name: "API ERROR: account.serverAuthCode",
@@ -137,12 +136,12 @@ class GoogleService extends GetxService {
         }
       });
     } catch (e) {
-      notificationService.notifyClientSuccess("Shared/Workspace Drive found!");
+      notificationService.notifyClient("Shared/Workspace Drive found!");
       return;
     }
     if (elementaDriveID == null) {
       //No shared Drive found
-      notificationService.notifyClientNegative(
+      notificationService.notifyClient(
           "Shared Drive could not be found, storing in root drive!");
       elementaDriveID = 'root';
       return;

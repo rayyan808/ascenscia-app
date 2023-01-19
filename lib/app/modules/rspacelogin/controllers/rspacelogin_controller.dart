@@ -38,17 +38,4 @@ class RSpaceLoginController extends GetxController {
     }
     Get.offAndToNamed(Routes.HOME);
   }
-
-  void notifyClient(String category, String message, Color c) async {
-    await Future.delayed(Duration(seconds: 1));
-    Get.snackbar(
-      category, message,
-      backgroundColor: c,
-      colorText: Colors.white,
-      snackPosition: SnackPosition.TOP,
-      shouldIconPulse: true,
-      duration: (Duration(seconds: 2)),
-      //animationDuration: (Duration(seconds: 1))
-    );
-  }
 }

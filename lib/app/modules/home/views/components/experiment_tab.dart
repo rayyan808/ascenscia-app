@@ -5,6 +5,7 @@ import 'package:elementa/app/data/models/experiment_model.dart';
 import 'package:elementa/app/modules/home/controllers/home_controller.dart';
 import 'package:elementa/app/modules/home/views/components/experiment_card.dart';
 import 'package:elementa/app/modules/home/views/components/filter_experiments_overlay.dart';
+import 'package:elementa/app/services/notification_service.dart';
 import 'package:elementa/app/services/settings_service.dart';
 import 'package:elementa/app/ui_constants.dart';
 import 'package:elementa/app/utilities/hex_color.dart';
@@ -26,6 +27,7 @@ class ExperimentTab extends StatelessWidget {
     final ScrollController _scrollController = ScrollController();
     HomeController controller = Get.find<HomeController>();
     SettingsService settingsService = Get.find<SettingsService>();
+    NotificationService notificationService = Get.find<NotificationService>();
     NotebookAPI notebookAPI = Get.find<NotebookAPI>();
     _scrollController.addListener(() {
       if (_scrollController.position.pixels >=
@@ -114,7 +116,7 @@ class ExperimentTab extends StatelessWidget {
                           ? Get.dialog(FilterExperimentsOverlay(
                               notebookAPI: notebookAPI,
                             ))
-                          : print('nothing happenend');
+                          : print('nothing happened');
                     },
                     icon: Icon(
                       Icons.filter_list,
