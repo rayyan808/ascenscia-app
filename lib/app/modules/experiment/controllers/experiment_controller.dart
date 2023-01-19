@@ -167,7 +167,7 @@ class ExperimentController extends GetxController {
       loadingState = LoadingState.error;
       ErrorConfig.errorMessage = e.message;
     } on Exception catch (e) {
-      loadingState = LoadingState.empty;
+      //loadingState = LoadingState.empty;
       ErrorConfig.errorMessage = e.toString();
       notifyClient(e.toString());
     } catch (_) {
@@ -192,7 +192,7 @@ class ExperimentController extends GetxController {
       ErrorConfig.errorMessage = e.toString();
       notifyClient(e.toString());
     } catch (_) {
-      loadingState = LoadingState.empty;
+      //loadingState = LoadingState.empty;
       ErrorConfig.errorMessage = e.toString();
       notifyClient(e.toString());
     }
@@ -261,7 +261,7 @@ class ExperimentController extends GetxController {
       loadingState = LoadingState.error;
       ErrorConfig.errorMessage = e.message;
     } on Exception catch (e) {
-      loadingState = LoadingState.empty;
+      //loadingState = LoadingState.empty;
       ErrorConfig.errorMessage = e.toString();
       notifyClient(e.toString());
     } catch (_) {
@@ -278,7 +278,7 @@ class ExperimentController extends GetxController {
 
   /* Traverse through the ExperimentModel to obtain the correct Protocol, either the first (and only) element or at the index provided*/
   void loadProtocol([int? index]) async {
-    loadingState = LoadingState.waiting;
+    // loadingState = LoadingState.waiting;
     update();
     if (Get.parameters['index'] != null) {
       protocolIndex = int.parse(Get.parameters['index']!);
