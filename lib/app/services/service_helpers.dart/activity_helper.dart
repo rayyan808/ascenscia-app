@@ -7,6 +7,7 @@ import 'package:elementa/app/services/activity_service.dart';
 import 'package:flutter/services.dart';
 import 'dart:io' as io;
 import 'package:get/get.dart';
+import 'package:just_audio/just_audio.dart';
 
 extension ActivityHelper on ActivityService {
   /*================================================= METHOD HANDLERS FOR API ========================================================== */
@@ -155,13 +156,16 @@ extension ActivityHelper on ActivityService {
           experimentController.currentNote.audioFile =
               methodCall.arguments["audioFile"] as String;
           print("READING AUDIO FILE FOR LENGTH..");
+          final player = AudioPlayer(); // Create a player
+          final duration = await player.setUrl(// Load a URL
+              experimentController.currentNote.audioFile);
           //   var temp = File(experimentController.currentNote.audioFile)
           //     ..createSync();
           print("TRACKING MEDIA INFO");
           //  var durationInMs =
           //      (await MediaInfo().getMediaInfo(temp.path))['durationMs'];
-          print("NOTE LENGTH DUMMY VALUE: 1337");
-          experimentController.currentNote.audioLength = "1337";
+          print("NOTE LENGTH DUMMY VALUE: $duration");
+          experimentController.currentNote.audioLength = duration.toString();
           if (io.Platform.isAndroid) {
             //If user has an android device, the values are passed from the backend state object
             bool? isStepVal = methodCall.arguments["isStepNote"];
