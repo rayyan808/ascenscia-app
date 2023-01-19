@@ -22,38 +22,42 @@ class TimelineService extends GetxService {
       print(value);
       switch (key) {
         case "makeANote":
-          noteComplete(-1, timeStamp);
+          noteComplete(-1);
           break;
         case "next":
-          stepCompleteNative(value, timeStamp);
+          stepCompleteNative(value);
           break;
         case "previous":
-          stepCompleteNative(value, timeStamp);
+          stepCompleteNative(value);
           break;
         case "makeAStepNote":
-          noteComplete(int.parse(value), timeStamp);
+          noteComplete(int.parse(value));
           break;
         case "setTimer":
-          timerSet(value, timeStamp);
+          timerSet(value);
           break;
         case "jump":
-          jumpComplete(value, timeStamp);
+          jumpComplete(value);
           break;
         case "startProtocol":
-          protocolStarted(timeStamp);
+          protocolStarted();
           break;
         case "sampleSearch":
-          sampleSearched(int.parse(value), timeStamp);
+          sampleSearched(int.parse(value));
           break;
         default:
       }
     });
   }
 
-  void protocolStarted(String timeStamp) {
+  String getISOTime() {
+    return DateTime.now().toIso8601String();
+  }
+
+  void protocolStarted() {
     //@TODO: Implement Stub
     events.add(new TimelineEventModel(
-        timeStamp: timeStamp,
+        timeStamp: getISOTime(),
         eventString: "Protocol started.",
         eventType: TIMELINE_EVENT_TYPE.INTENT.name,
         eventIcon: Icons.check,
@@ -61,10 +65,10 @@ class TimelineService extends GetxService {
         id: 1));
   }
 
-  void noteComplete(int stepNr, String timeStamp) {
+  void noteComplete(int stepNr) {
     String str = stepNr <= -1 ? "Note taken." : "Step-note taken at $stepNr";
     events.add(new TimelineEventModel(
-        timeStamp: timeStamp,
+        timeStamp: getISOTime(),
         eventString: str,
         eventType: TIMELINE_EVENT_TYPE.EXPERIMENT_ACTION.name,
         eventIcon: Icons.rate_review,
@@ -72,9 +76,9 @@ class TimelineService extends GetxService {
         id: 1));
   }
 
-  void noteSent(String noteLength, String timeStamp) {
+  void noteSent(String noteLength) {
     events.add(new TimelineEventModel(
-        timeStamp: timeStamp,
+        timeStamp: getISOTime(),
         eventString: "Note uploaded to ELN ($noteLength)",
         eventType: TIMELINE_EVENT_TYPE.UPLOAD.name,
         eventIcon: Icons.rate_review,
@@ -82,9 +86,9 @@ class TimelineService extends GetxService {
         id: 1));
   }
 
-  void stepCompleteNative(String nativeString, String timeStamp) {
+  void stepCompleteNative(String nativeString) {
     events.add(new TimelineEventModel(
-        timeStamp: timeStamp,
+        timeStamp: getISOTime(),
         eventString: nativeString,
         eventType: TIMELINE_EVENT_TYPE.EXPERIMENT_ACTION.name,
         eventIcon: Icons.check,
@@ -92,9 +96,9 @@ class TimelineService extends GetxService {
         id: 1));
   }
 
-  void stepComplete(int origin, int dest, String timeStamp) {
+  void stepComplete(int origin, int dest) {
     events.add(new TimelineEventModel(
-        timeStamp: timeStamp,
+        timeStamp: getISOTime(),
         eventString: "You traversed from $origin to $dest",
         eventType: TIMELINE_EVENT_TYPE.INTENT.name,
         eventIcon: Icons.check,
@@ -102,9 +106,9 @@ class TimelineService extends GetxService {
         id: 1));
   }
 
-  void jumpComplete(String nativeString, String timeStamp) {
+  void jumpComplete(String nativeString) {
     events.add(new TimelineEventModel(
-        timeStamp: timeStamp,
+        timeStamp: getISOTime(),
         eventString: nativeString,
         eventType: TIMELINE_EVENT_TYPE.INTENT.name,
         eventIcon: Icons.check,
@@ -112,9 +116,9 @@ class TimelineService extends GetxService {
         id: 1));
   }
 
-  void sampleSearched(int sampleNr, String timeStamp) {
+  void sampleSearched(int sampleNr) {
     events.add(new TimelineEventModel(
-        timeStamp: timeStamp,
+        timeStamp: getISOTime(),
         eventString: "Asked location for sample ${sampleNr + 1}.",
         eventType: TIMELINE_EVENT_TYPE.INTENT.name,
         eventIcon: Icons.search,
@@ -122,9 +126,9 @@ class TimelineService extends GetxService {
         id: 1));
   }
 
-  void timerSet(String params, String timeStamp) {
+  void timerSet(String params) {
     events.add(new TimelineEventModel(
-        timeStamp: timeStamp,
+        timeStamp: getISOTime(),
         eventString: params,
         eventType: TIMELINE_EVENT_TYPE.INTENT.name,
         eventIcon: Icons.timer,
@@ -132,9 +136,9 @@ class TimelineService extends GetxService {
         id: 1));
   }
 
-  void photoTaken(String timeStamp) {
+  void photoTaken() {
     events.add(new TimelineEventModel(
-        timeStamp: timeStamp,
+        timeStamp: getISOTime(),
         eventString: "Photo note added",
         eventType: TIMELINE_EVENT_TYPE.MEDIA_RECORD.name,
         eventIcon: Icons.photo,
