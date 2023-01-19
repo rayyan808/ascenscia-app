@@ -569,6 +569,17 @@ class ExperimentController extends GetxController {
     ActivityService.activityChannel.invokeMethod("stopASR");
   }
 
+// THIS IS ONLY USED BY THE ACTIVITY SERVICE
+  void notifyClient(String s) async {
+    Get.snackbar("Message: ", s,
+        duration: Duration(seconds: 2),
+        margin: EdgeInsets.all(10),
+        backgroundColor: UiConstants.primaryColor,
+        colorText: Colors.white,
+        forwardAnimationCurve: Curves.bounceIn,
+        snackPosition: SnackPosition.TOP);
+  }
+
 // TAKES THE JSON AND FINDS AND CONVERTS THE STEP NR TO AN INT //
 
   int? extractJumpValue(argument) {
