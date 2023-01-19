@@ -400,7 +400,25 @@ class HomeController extends GetxController {
     bool safeContinue = false;
     experimentModel.protocols = [];
     try {
-      await notebookAPI.notebookInterface!.getProtocols(experimentModel);
+      ProtocolModel protocol =
+          await notebookAPI.notebookInterface!.getProtocols(experimentModel);
+      print("[HOME CONTROLLER] Got protocol: \ ${protocol.toJson()}");
+      var multiProtocol = experimentModel.protocols.length > 0;
+      if (protocol.descriptions.length == 0) {
+        //Empty/Bad Syntax
+        loadingState = LoadingState
+            .error; //@TODO: LIRRY convert this away from error into no protocols logo like in samples page
+        ErrorConfig.errorMessage = "No Protocols found";
+        update();
+        return;
+      } else {
+        print("MULTI PROTOCOL IS $multiProtocol");
+        loadingState = LoadingState.done;
+        experimentModel.addProtocol(protocol);
+        Get.delete<ExperimentController>().whenComplete(
+            () => Get.toNamed(Routes.PROTOCOLS, arguments: experimentModel));
+        return;
+      }
     } catch (e) {
       loadingState = LoadingState.error;
       print('THERE WAS AN ERROR!');
@@ -409,20 +427,6 @@ class HomeController extends GetxController {
       return;
     }
     //await protocolApi.getAll(experimentModel);
-
-    var multiProtocol = experimentModel.protocols.length > 0;
-    if (experimentModel.protocols.length == 0) {
-      //Empty/Bad Syntax
-      loadingState = LoadingState
-          .error; //@TODO: LIRRY convert this away from error into no protocols logo like in samples page
-      ErrorConfig.errorMessage = "No Protocols found";
-      update();
-      return;
-    } else {
-      print("MULTI PROTOCOL IS $multiProtocol");
-      Get.delete<ExperimentController>().whenComplete(
-          () => Get.toNamed(Routes.PROTOCOLS, arguments: experimentModel));
-    }
   }
 
   setBluetoothToggle(bool val) async {

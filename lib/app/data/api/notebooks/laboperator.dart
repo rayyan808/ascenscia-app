@@ -88,7 +88,7 @@ class LabOperator implements NotebookInterface {
     return experimentCollection!;
   }
 
-  Future<void> getProtocols(ExperimentModel experimentModel) async {
+  Future<ProtocolModel> getProtocols(ExperimentModel experimentModel) async {
     ProtocolModel protocolModel;
     List<String> stepsList = [];
     //Query all entries with studyID and add all protocols inside the project
@@ -124,7 +124,7 @@ class LabOperator implements NotebookInterface {
     protocolModel.expJournalID = 'test';
     protocolModel.containerID = 'test';
     protocolModel.name = 'test';
-    experimentModel.protocols.add(protocolModel);
+    return protocolModel;
   }
 
   @override

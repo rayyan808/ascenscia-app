@@ -1,4 +1,5 @@
 import 'package:elementa/app/data/models/experiment_collection.dart';
+import 'package:elementa/app/data/models/protocol_model.dart';
 import 'package:elementa/app/services/elementa_service.dart';
 import 'package:elementa/app/services/network_service.dart';
 import 'package:elementa/app/services/notes_service.dart';
@@ -15,11 +16,12 @@ abstract class NotebookInterface {
   late String experimentQuery;
   late dynamic token;
   int currentPage = 0;
-  void initialize(NetworkService x, ElementaService y, NotesService z, String rootUrl,
+  void initialize(
+      NetworkService x, ElementaService y, NotesService z, String rootUrl,
       [dynamic args]);
   Future<void> setQueryParameters(Map<dynamic, String> params);
   Future<ExperimentCollection> getExperiments();
-  Future<void> getProtocols(ExperimentModel model);
+  Future<ProtocolModel> getProtocols(ExperimentModel model);
   Future<List<SampleModel>> getSamples(ExperimentModel experimentID);
   Future<List<List>> getTables(ExperimentModel experimentModel);
   Future<String> getOriginalProtocol(ExperimentModel experimentModel);

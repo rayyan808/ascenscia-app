@@ -56,7 +56,7 @@ class Drive implements NotebookInterface {
   }
 
   @override
-  Future<void> getProtocols(ExperimentModel model) async {
+  Future<ProtocolModel> getProtocols(ExperimentModel model) async {
     List<String> steps = [];
     List<int> excelBytes;
     Future<File> file;
@@ -81,14 +81,13 @@ class Drive implements NotebookInterface {
         }
         steps.add(currRow[0]?.value);
       }
-      if(steps.length == 0) return;
+      if (steps.length == 0) throw "Could not find steps in this protocol";
     } on FormatException catch (f) {
       throw Exception("Your protocol was not in a valid syntax. <{$f}>");
     } catch (e) {
       throw Exception("Generic error: $e");
     }
-    model.addProtocol(new ProtocolModel(descriptions: steps));
-    return;
+    return new ProtocolModel(descriptions: steps);
   }
 
   @override
@@ -144,13 +143,18 @@ class Drive implements NotebookInterface {
   }
 
   Future<bool> sendNotesToServer(ExperimentModel experimentModel) async {
-    return await googleService.saveNotes(notes, experimentModel.name, experimentModel.experimentID);
+    return await googleService.saveNotes(
+        notes, experimentModel.name, experimentModel.experimentID);
   }
-  Future<bool> createNote(List<NoteModel> notes, String experimentName, dynamic experimentID) async {
+
+  Future<bool> createNote(List<NoteModel> notes, String experimentName,
+      dynamic experimentID) async {
     return await googleService.saveNotes(notes, experimentName, experimentID);
   }
+
   @override
-  void initialize(NetworkService x, ElementaService y, NotesService z, String root,
+  void initialize(
+      NetworkService x, ElementaService y, NotesService z, String root,
       [dynamic args]) {
     networkService = x;
     rootUrl = root;
