@@ -1,10 +1,8 @@
 import 'package:elementa/app/app_constants.dart';
 import 'package:elementa/app/data/models/timeline_event_model.dart';
 import 'package:elementa/app/ui_constants.dart';
-import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:get/state_manager.dart';
-import 'package:get_storage/get_storage.dart';
 
 class TimelineService extends GetxService {
   List<TimelineEventModel> events = [];
@@ -57,7 +55,7 @@ class TimelineService extends GetxService {
     events.add(new TimelineEventModel(
         timeStamp: timeStamp,
         eventString: "Protocol started.",
-        eventType: 2,
+        eventType: TIMELINE_EVENT_TYPE.INTENT.name,
         eventIcon: Icons.check,
         eventColor: Colors.green,
         id: 1));
@@ -68,7 +66,7 @@ class TimelineService extends GetxService {
     events.add(new TimelineEventModel(
         timeStamp: timeStamp,
         eventString: str,
-        eventType: 2,
+        eventType: TIMELINE_EVENT_TYPE.EXPERIMENT_ACTION.name,
         eventIcon: Icons.rate_review,
         eventColor: UiConstants.primaryColor,
         id: 1));
@@ -78,7 +76,7 @@ class TimelineService extends GetxService {
     events.add(new TimelineEventModel(
         timeStamp: timeStamp,
         eventString: "Note uploaded to ELN ($noteLength)",
-        eventType: 2,
+        eventType: TIMELINE_EVENT_TYPE.UPLOAD.name,
         eventIcon: Icons.rate_review,
         eventColor: UiConstants.primaryColor,
         id: 1));
@@ -88,7 +86,7 @@ class TimelineService extends GetxService {
     events.add(new TimelineEventModel(
         timeStamp: timeStamp,
         eventString: nativeString,
-        eventType: 1,
+        eventType: TIMELINE_EVENT_TYPE.EXPERIMENT_ACTION.name,
         eventIcon: Icons.check,
         eventColor: Colors.lightGreen,
         id: 1));
@@ -98,7 +96,7 @@ class TimelineService extends GetxService {
     events.add(new TimelineEventModel(
         timeStamp: timeStamp,
         eventString: "You traversed from $origin to $dest",
-        eventType: 1,
+        eventType: TIMELINE_EVENT_TYPE.INTENT.name,
         eventIcon: Icons.check,
         eventColor: Colors.lightGreen,
         id: 1));
@@ -108,7 +106,7 @@ class TimelineService extends GetxService {
     events.add(new TimelineEventModel(
         timeStamp: timeStamp,
         eventString: nativeString,
-        eventType: 1,
+        eventType: TIMELINE_EVENT_TYPE.INTENT.name,
         eventIcon: Icons.check,
         eventColor: Colors.lightGreen,
         id: 1));
@@ -118,7 +116,7 @@ class TimelineService extends GetxService {
     events.add(new TimelineEventModel(
         timeStamp: timeStamp,
         eventString: "Asked location for sample ${sampleNr + 1}.",
-        eventType: 2,
+        eventType: TIMELINE_EVENT_TYPE.INTENT.name,
         eventIcon: Icons.search,
         eventColor: UiConstants.primaryColor,
         id: 1));
@@ -128,7 +126,7 @@ class TimelineService extends GetxService {
     events.add(new TimelineEventModel(
         timeStamp: timeStamp,
         eventString: params,
-        eventType: 2,
+        eventType: TIMELINE_EVENT_TYPE.INTENT.name,
         eventIcon: Icons.timer,
         eventColor: Colors.yellow,
         id: 1));
@@ -138,7 +136,7 @@ class TimelineService extends GetxService {
     events.add(new TimelineEventModel(
         timeStamp: timeStamp,
         eventString: "Photo note added",
-        eventType: 2,
+        eventType: TIMELINE_EVENT_TYPE.MEDIA_RECORD.name,
         eventIcon: Icons.photo,
         eventColor: Colors.yellow,
         id: 1));

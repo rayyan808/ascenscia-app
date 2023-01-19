@@ -1,6 +1,4 @@
 import 'dart:convert';
-import 'dart:io';
-
 import 'package:elementa/app/app_config.dart';
 import 'package:elementa/app/app_enum.dart';
 import 'package:elementa/app/data/models/note_model.dart';
@@ -8,7 +6,6 @@ import 'package:elementa/app/modules/tutorial/controllers/tutorial_controller.da
 import 'package:elementa/app/services/activity_service.dart';
 import 'package:flutter/services.dart';
 import 'dart:io' as io;
-import 'package:media_info/media_info.dart';
 import 'package:get/get.dart';
 
 extension ActivityHelper on ActivityService {

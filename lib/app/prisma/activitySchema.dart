@@ -1,12 +1,9 @@
 import 'dart:ffi';
-
-import 'package:googleapis/analyticsreporting/v4.dart';
-import 'package:mongo_dart/mongo_dart.dart';
 import './timelineSchema.dart';
 
 class ActivitySchema {
-  late ObjectId id;
-  late ObjectId user_id;
+  late String id;
+  late String user_id;
   late List<TimelineSchema> timelines;
   late bool complete;
   late DateTime started_at;
@@ -19,7 +16,8 @@ class ActivitySchema {
       required this.timelines,
       required this.complete,
       required this.started_at,
-      required this.access_token});
+      required this.access_token,
+      required experiment_views});
 
   ActivitySchema.fromJson(Map<String, dynamic> data) {
     data['id'] = this.id;
@@ -52,7 +50,8 @@ class ActivitySchema {
       'timelines': this.timelines.map((e) => e.spread()).toList(),
       'complete': this.complete,
       'started_at': this.started_at.toIso8601String(),
-      'ended_at': this.ended_at.toIso8601String()
+      'ended_at': this.ended_at.toIso8601String(),
+      'experiment_views': this.experiment_views
     };
   }
 }

@@ -62,11 +62,12 @@ class ElementaService extends GetxService {
     user = UserSchema.fromJson(x!);
     user?.logAttributes();
     currentActivity = new ActivitySchema(
-        user_id: user!.id,
+        user_id: user!.id.$oid,
         timelines: [],
         complete: false,
         started_at: DateTime.now(),
-        access_token: "");
+        access_token: "",
+        experiment_views: 0);
   }
 
   Future<network.Response> elementaLogin(String email, String password) async {
@@ -121,7 +122,8 @@ class ElementaService extends GetxService {
     return new TimelineEventSchema(
         event: e.eventString, //@TODO: FIX 1974 TIMESTAMP
         //           2022-12-12 14:48:07.000
-        timestamp: DateTime.parse("1974-03-20 00:00:00.000"));
+        timestamp: DateTime.parse("1974-03-20 00:00:00.000"),
+        type: e.eventType);
     //timestamp: DateTime.parse(
     //  e.timeStamp.replaceAll("T", " ").substring(0, 21) + '000'));
   }
@@ -142,16 +144,17 @@ class ElementaService extends GetxService {
     print("UPLOADING ACTIVITIY...\n");
     print(json);
     var res = await _dio!.post(ElementaApi.uploadActivity,
-        data: jsonEncode(currentActivity!.spread()), queryParameters: null);
+        data: currentActivity!.spread(), queryParameters: null);
     print(res.statusCode);
     print(res.data);
     //print(await activityCollection?.legacyInsert(json));
     new ActivitySchema(
-        user_id: user!.id,
+        user_id: user!.id.$oid,
         timelines: [],
         complete: false,
         started_at: DateTime.now(),
-        access_token: elementaToken!);
+        access_token: elementaToken!,
+        experiment_views: 0);
   }
 
   void createEvent(String eventName, Map<String, dynamic> params) {

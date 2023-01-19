@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'package:elementa/app/services/timeline_service.dart';
+
 import '/app/app_config.dart';
 import 'package:elementa/app/app_enum.dart';
 import 'package:elementa/app/data/api/notebook_api.dart';
@@ -33,6 +35,7 @@ class HomeController extends GetxController {
   bool bluetoothAvailable = false;
   String appbarTitle = "My experiments";
   String imgUrl = "";
+
   SettingsService settingsService = Get.find();
   BluetoothService bluetoothService = Get.find();
   PlatformService platformService = Get.find();
@@ -40,14 +43,16 @@ class HomeController extends GetxController {
   NotebookAPI notebookAPI = Get.find<NotebookAPI>();
   ExperimentCollection finalExperimentCollection =
       ExperimentCollection.fromExperimentList([]);
+
   int selectedIndex = 1;
   int languageIndex = 2;
   int translationIndex = 3;
   int wakewordIndex = 2;
+
   LoadingState loadingState = LoadingState.waiting;
   bool bluetoothToggleStatus = false;
-
   bool lockStudy = true;
+
   //Future<bool?> bluetoothToggleStatus() => bluetoothService.attemptSwitch();
   AuthModel currrentUser() => settingsService.currentUser;
   String filter = "";
@@ -55,6 +60,7 @@ class HomeController extends GetxController {
   String translationLanguage = "French";
   String wakeword = "keyword.table";
   bool bluetoothManagerBooted = false;
+
 /*This function handles the Callback between Native Code and Dart  */
   Future<dynamic> bluetoothMethodCallHandler(MethodCall methodCall) async {
     switch (methodCall.method) {
