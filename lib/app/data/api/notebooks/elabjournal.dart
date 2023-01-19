@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:elementa/app/app_enum.dart';
 import 'package:elementa/app/data/models/note_model.dart';
 import 'package:elementa/app/services/notes_service.dart';
+import 'package:elementa/app/services/timeline_service.dart';
 import 'package:flutter/services.dart';
 import 'package:html/parser.dart';
 
@@ -27,6 +28,8 @@ class ElabJournal implements NotebookInterface {
   ExperimentCollection? experimentCollection =
       ExperimentCollection.fromExperimentList([]);
   @override
+  late TimelineService timelineService;
+  @override
   late NetworkService networkService;
   @override
   late ElementaService elementaService;
@@ -48,9 +51,10 @@ class ElabJournal implements NotebookInterface {
   String experimentQuery = AppApiUrl.experiments;
   late String rootUrl;
   @override
-  void initialize(
-      NetworkService x, ElementaService y, NotesService z, String root,
+  void initialize(TimelineService t, NetworkService x, ElementaService y,
+      NotesService z, String root,
       [args]) {
+    timelineService = t;
     networkService = x;
     notesService = z;
     rootUrl = root;
@@ -366,7 +370,9 @@ class ElabJournal implements NotebookInterface {
             }
           }
         }
+        timelineService.noteSent(note.audioLength, DateTime.now().toString());
       }
+      elementaService.createEvent('send_to_eln', {});
       return true;
     } on PlatformException catch (ex) {
       print(ex.message);

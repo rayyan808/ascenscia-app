@@ -11,6 +11,7 @@ import 'package:elementa/app/services/elementa_service.dart';
 import 'package:elementa/app/services/network_service.dart';
 import 'package:elementa/app/data/models/experiment_collection.dart';
 import 'package:elementa/app/services/notes_service.dart';
+import 'package:elementa/app/services/timeline_service.dart';
 import 'package:flutter/services.dart';
 import 'package:sprintf/sprintf.dart';
 
@@ -26,6 +27,9 @@ class LabOperator implements NotebookInterface {
   int currentPage = 0;
   @override
   late String experimentQuery;
+
+  @override
+  late TimelineService timelineService;
   @override
   late ElementaService elementaService;
   @override
@@ -159,7 +163,9 @@ class LabOperator implements NotebookInterface {
           throw new Exception("Error during note upload to ELN");
         });*/
         }
+        timelineService.noteSent(note.audioLength, DateTime.now().toString());
       }
+      elementaService.createEvent('send_to_eln', {});
       return true;
     } on PlatformException catch (ex) {
       print(ex.message);
@@ -191,9 +197,10 @@ class LabOperator implements NotebookInterface {
   }
 
   @override
-  void initialize(
-      NetworkService x, ElementaService y, NotesService z, String root,
+  void initialize(TimelineService t, NetworkService x, ElementaService y,
+      NotesService z, String root,
       [args]) {
+    timelineService = t;
     networkService = x;
     elementaService = y;
     notesService = z;

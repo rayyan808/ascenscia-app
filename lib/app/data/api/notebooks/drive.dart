@@ -7,8 +7,8 @@ import 'package:elementa/app/services/google_service.dart';
 import 'package:elementa/app/services/network_service.dart';
 import 'package:elementa/app/data/models/experiment_collection.dart';
 import 'package:elementa/app/services/notes_service.dart';
+import 'package:elementa/app/services/timeline_service.dart';
 import 'package:excel/excel.dart';
-import 'package:googleapis/keep/v1.dart';
 
 import '../../models/experiment_model.dart';
 import '../../models/protocol_model.dart';
@@ -24,6 +24,8 @@ class Drive implements NotebookInterface {
   int currentPage = 0;
   @override
   String experimentQuery = "NA";
+  @override
+  late TimelineService timelineService;
   @override
   late NetworkService networkService;
   @override
@@ -143,6 +145,7 @@ class Drive implements NotebookInterface {
   }
 
   Future<bool> sendNotesToServer(ExperimentModel experimentModel) async {
+    //@todo: Integrate send notes timeline for G-Drive
     return await googleService.saveNotes(
         notes, experimentModel.name, experimentModel.experimentID);
   }
@@ -153,9 +156,10 @@ class Drive implements NotebookInterface {
   }
 
   @override
-  void initialize(
-      NetworkService x, ElementaService y, NotesService z, String root,
+  void initialize(TimelineService t, NetworkService x, ElementaService y,
+      NotesService z, String root,
       [dynamic args]) {
+    timelineService = t;
     networkService = x;
     rootUrl = root;
     notesService = z;

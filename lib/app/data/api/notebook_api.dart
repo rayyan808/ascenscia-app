@@ -10,6 +10,7 @@ import 'package:elementa/app/services/elementa_service.dart';
 import 'package:elementa/app/services/network_service.dart';
 import 'package:elementa/app/services/notes_service.dart';
 import 'package:elementa/app/services/settings_service.dart';
+import 'package:elementa/app/services/timeline_service.dart';
 import 'package:get/get.dart';
 import '../../app_config.dart';
 import './notebooks/elabjournal.dart';
@@ -51,8 +52,13 @@ class NotebookAPI extends GetxService {
     var networkService = Get.find<NetworkService>();
     networkService.destroy();
     networkService.ini();
-    notebookInterface?.initialize(networkService, Get.find<ElementaService>(),
-        Get.find<NotesService>(), AppConfig.rootUrl, params);
+    notebookInterface?.initialize(
+        Get.put(TimelineService()),
+        networkService,
+        Get.find<ElementaService>(),
+        Get.find<NotesService>(),
+        AppConfig.rootUrl,
+        params);
     return notebookInterface!.authenticate();
   }
 
