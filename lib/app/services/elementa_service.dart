@@ -119,7 +119,7 @@ class ElementaService extends GetxService {
 
   TimelineEventSchema f(TimelineEventModel e) {
     return new TimelineEventSchema(
-        event: e.eventString,
+        event: e.eventString, //@TODO: FIX 1974 TIMESTAMP
         //           2022-12-12 14:48:07.000
         timestamp: DateTime.parse("1974-03-20 00:00:00.000"));
     //timestamp: DateTime.parse(
@@ -127,8 +127,10 @@ class ElementaService extends GetxService {
   }
 
   void uploadActivity() async {
+    //@TODO: Check if elementaToken is still valid, if it isn't then send user to elementa login and pass in the activity
+    //Reauthorize and then send
     _dio!.options.headers.addAll({
-      "Authorization": elementaToken,
+      "Authorization": 'Bearer ' + elementaToken!,
       "Accept": "application/json",
       "Content-Type": 'application/json',
       "Access-Control-Allow-Origin": '*'
@@ -136,11 +138,11 @@ class ElementaService extends GetxService {
 
     currentActivity?.complete = true;
     currentActivity?.ended_at = DateTime.now();
-    Map<String, dynamic> json = currentActivity!.spread();
+    dynamic json = currentActivity!.spread();
     print("UPLOADING ACTIVITIY...\n");
     print(json);
-    var res = await _dio!
-        .post(ElementaApi.uploadActivity, data: json, queryParameters: null);
+    var res = await _dio!.post(ElementaApi.uploadActivity,
+        data: jsonEncode(currentActivity!.spread()), queryParameters: null);
     print(res.statusCode);
     print(res.data);
     //print(await activityCollection?.legacyInsert(json));

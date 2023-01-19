@@ -51,8 +51,8 @@ class ActivitySchema {
       'user_id': this.user_id,
       'timelines': this.timelines.map((e) => e.spread()).toList(),
       'complete': this.complete,
-      'started_at': this.started_at,
-      'ended_at': this.ended_at
+      'started_at': this.started_at.toIso8601String(),
+      'ended_at': this.ended_at.toIso8601String()
     };
   }
 }
