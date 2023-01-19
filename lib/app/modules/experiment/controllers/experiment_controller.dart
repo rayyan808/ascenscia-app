@@ -384,7 +384,8 @@ class ExperimentController extends GetxController {
     loadingState = LoadingState.waiting;
     update();
     elementaService.addTimelineToActivity(timelineService.events);
-    elementaService.uploadActivity();
+    elementaService
+        .uploadActivity(); //@todo: move this trigger to home controller or settings tab in homecontroller
     if (androidState.didModifyExperiment || didModifyExperiment) {
       var result = await Get.dialog(
           ConfirmGoBack()); //Confirm Return value syntax of getm.dialog
@@ -513,14 +514,14 @@ class ExperimentController extends GetxController {
     var notesJson = notesHandler.notes.map((e) {
       return e.toJson();
     }).toList();
-    var timelineJson = timelineService.events.map((e) {
+    /*   var timelineJson = timelineService.events.map((e) {
       return e.toJson();
-    }).toList();
+    }).toList();*/
     await box.write("${AppConstants.expirementStorage}-$experimentReference", {
       "protocolStep":
           io.Platform.isAndroid ? androidState.selectedStep : selectedStep,
       "notes": notesJson,
-      "timeline": timelineJson
+      // "timeline": timelineJson
     });
   }
 
@@ -539,9 +540,9 @@ class ExperimentController extends GetxController {
       notesService.notes = (experiment["notes"] as List)
           .map((e) => NoteModel.fromJson(e))
           .toList();
-      timelineService.events = (experiment["timeline"] as List)
+      /* timelineService.events = (experiment["timeline"] as List)
           .map((e) => TimelineEventModel.fromJson(e))
-          .toList();
+          .toList();*/
       update();
     } else {
       print("Experiment has never been saved before");
