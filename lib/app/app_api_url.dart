@@ -77,6 +77,8 @@ class ElementaApi {
   static final String validate =
       AppConfig.elementaRootUrl + "api/auth/validate";
   static final String audioSocket = AppConfig.elementaRootUrl + "audio/";
+  static final String uploadActivity =
+      AppConfig.elementaRootUrl + "/api/activities/upload";
 }
 
 class RSpaceApi {

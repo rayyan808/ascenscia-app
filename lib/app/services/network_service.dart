@@ -51,7 +51,6 @@ class NetworkService extends GetxService {
 
       // if (settingsService.currentSettings.accessToken != "empty") {
       var tok = settingsService.getAPI();
-      print("CURRENT TOK $tok");
       switch (tok) {
         case "RSpace":
           options.headers

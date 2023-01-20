@@ -7,8 +7,8 @@ import 'package:elementa/app/services/google_service.dart';
 import 'package:elementa/app/services/network_service.dart';
 import 'package:elementa/app/data/models/experiment_collection.dart';
 import 'package:elementa/app/services/notes_service.dart';
+import 'package:elementa/app/services/timeline_service.dart';
 import 'package:excel/excel.dart';
-import 'package:googleapis/keep/v1.dart';
 
 import '../../models/experiment_model.dart';
 import '../../models/protocol_model.dart';
@@ -24,6 +24,8 @@ class Drive implements NotebookInterface {
   int currentPage = 0;
   @override
   String experimentQuery = "NA";
+  @override
+  late TimelineService timelineService;
   @override
   late NetworkService networkService;
   @override
@@ -56,7 +58,7 @@ class Drive implements NotebookInterface {
   }
 
   @override
-  Future<void> getProtocols(ExperimentModel model) async {
+  Future<ProtocolModel> getProtocols(ExperimentModel model) async {
     List<String> steps = [];
     List<int> excelBytes;
     Future<File> file;
@@ -81,14 +83,13 @@ class Drive implements NotebookInterface {
         }
         steps.add(currRow[0]?.value);
       }
-      if(steps.length == 0) return;
+      if (steps.length == 0) throw "Could not find steps in this protocol";
     } on FormatException catch (f) {
       throw Exception("Your protocol was not in a valid syntax. <{$f}>");
     } catch (e) {
       throw Exception("Generic error: $e");
     }
-    model.addProtocol(new ProtocolModel(descriptions: steps));
-    return;
+    return new ProtocolModel(descriptions: steps);
   }
 
   @override
@@ -144,14 +145,21 @@ class Drive implements NotebookInterface {
   }
 
   Future<bool> sendNotesToServer(ExperimentModel experimentModel) async {
-    return await googleService.saveNotes(notes, experimentModel.name, experimentModel.experimentID);
+    //@todo: Integrate send notes timeline for G-Drive
+    return await googleService.saveNotes(
+        notes, experimentModel.name, experimentModel.experimentID);
   }
-  Future<bool> createNote(List<NoteModel> notes, String experimentName, dynamic experimentID) async {
+
+  Future<bool> createNote(List<NoteModel> notes, String experimentName,
+      dynamic experimentID) async {
     return await googleService.saveNotes(notes, experimentName, experimentID);
   }
+
   @override
-  void initialize(NetworkService x, ElementaService y, NotesService z, String root,
+  void initialize(TimelineService t, NetworkService x, ElementaService y,
+      NotesService z, String root,
       [dynamic args]) {
+    timelineService = t;
     networkService = x;
     rootUrl = root;
     notesService = z;

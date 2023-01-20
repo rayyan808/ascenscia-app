@@ -1,10 +1,8 @@
 import 'package:elementa/app/app_constants.dart';
 import 'package:elementa/app/data/models/timeline_event_model.dart';
 import 'package:elementa/app/ui_constants.dart';
-import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:get/state_manager.dart';
-import 'package:get_storage/get_storage.dart';
 
 class TimelineService extends GetxService {
   List<TimelineEventModel> events = [];
@@ -24,121 +22,125 @@ class TimelineService extends GetxService {
       print(value);
       switch (key) {
         case "makeANote":
-          noteComplete(-1, timeStamp);
+          noteComplete(-1);
           break;
         case "next":
-          stepCompleteNative(value, timeStamp);
+          stepCompleteNative(value);
           break;
         case "previous":
-          stepCompleteNative(value, timeStamp);
+          stepCompleteNative(value);
           break;
         case "makeAStepNote":
-          noteComplete(int.parse(value), timeStamp);
+          noteComplete(int.parse(value));
           break;
         case "setTimer":
-          timerSet(value, timeStamp);
+          timerSet(value);
           break;
         case "jump":
-          jumpComplete(value, timeStamp);
+          jumpComplete(value);
           break;
         case "startProtocol":
-          protocolStarted(timeStamp);
+          protocolStarted();
           break;
         case "sampleSearch":
-          sampleSearched(int.parse(value), timeStamp);
+          sampleSearched(int.parse(value));
           break;
         default:
       }
     });
   }
 
-  void protocolStarted(String timeStamp) {
+  DateTime getISOTime() {
+    return DateTime.now();
+  }
+
+  void protocolStarted() {
     //@TODO: Implement Stub
     events.add(new TimelineEventModel(
-        timeStamp: timeStamp,
+        timeStamp: getISOTime(),
         eventString: "Protocol started.",
-        eventType: 2,
+        eventType: TIMELINE_EVENT_TYPE.INTENT.name,
         eventIcon: Icons.check,
         eventColor: Colors.green,
         id: 1));
   }
 
-  void noteComplete(int stepNr, String timeStamp) {
+  void noteComplete(int stepNr) {
     String str = stepNr <= -1 ? "Note taken." : "Step-note taken at $stepNr";
     events.add(new TimelineEventModel(
-        timeStamp: timeStamp,
+        timeStamp: getISOTime(),
         eventString: str,
-        eventType: 2,
+        eventType: TIMELINE_EVENT_TYPE.EXPERIMENT_ACTION.name,
         eventIcon: Icons.rate_review,
         eventColor: UiConstants.primaryColor,
         id: 1));
   }
 
-  void noteSent(String timeStamp) {
+  void noteSent(String noteLength) {
     events.add(new TimelineEventModel(
-        timeStamp: timeStamp,
-        eventString: "Note uploaded to ELN",
-        eventType: 2,
+        timeStamp: getISOTime(),
+        eventString: "Note uploaded to ELN ($noteLength)",
+        eventType: TIMELINE_EVENT_TYPE.UPLOAD.name,
         eventIcon: Icons.rate_review,
         eventColor: UiConstants.primaryColor,
         id: 1));
   }
 
-  void stepCompleteNative(String nativeString, String timeStamp) {
+  void stepCompleteNative(String nativeString) {
     events.add(new TimelineEventModel(
-        timeStamp: timeStamp,
+        timeStamp: getISOTime(),
         eventString: nativeString,
-        eventType: 1,
+        eventType: TIMELINE_EVENT_TYPE.EXPERIMENT_ACTION.name,
         eventIcon: Icons.check,
         eventColor: Colors.lightGreen,
         id: 1));
   }
 
-  void stepComplete(int origin, int dest, String timeStamp) {
+  void stepComplete(int origin, int dest) {
     events.add(new TimelineEventModel(
-        timeStamp: timeStamp,
+        timeStamp: getISOTime(),
         eventString: "You traversed from $origin to $dest",
-        eventType: 1,
+        eventType: TIMELINE_EVENT_TYPE.INTENT.name,
         eventIcon: Icons.check,
         eventColor: Colors.lightGreen,
         id: 1));
   }
 
-  void jumpComplete(String nativeString, String timeStamp) {
+  void jumpComplete(String nativeString) {
     events.add(new TimelineEventModel(
-        timeStamp: timeStamp,
+        timeStamp: getISOTime(),
         eventString: nativeString,
-        eventType: 1,
+        eventType: TIMELINE_EVENT_TYPE.INTENT.name,
         eventIcon: Icons.check,
         eventColor: Colors.lightGreen,
         id: 1));
   }
 
-  void sampleSearched(int sampleNr, String timeStamp) {
+  void sampleSearched(int sampleNr) {
     events.add(new TimelineEventModel(
-        timeStamp: timeStamp,
+        timeStamp: getISOTime(),
         eventString: "Asked location for sample ${sampleNr + 1}.",
-        eventType: 2,
+        eventType: TIMELINE_EVENT_TYPE.INTENT.name,
         eventIcon: Icons.search,
         eventColor: UiConstants.primaryColor,
         id: 1));
   }
 
-  void timerSet(String params, String timeStamp) {
+  void timerSet(String params) {
     events.add(new TimelineEventModel(
-        timeStamp: timeStamp,
+        timeStamp: getISOTime(),
         eventString: params,
-        eventType: 2,
+        eventType: TIMELINE_EVENT_TYPE.INTENT.name,
         eventIcon: Icons.timer,
         eventColor: Colors.yellow,
         id: 1));
   }
 
-  void photoTaken(String timeStamp) {
+  void photoTaken() {
     events.add(new TimelineEventModel(
-        timeStamp: timeStamp,
+        timeStamp: getISOTime(),
         eventString: "Photo note added",
-        eventType: 2,
+        eventType: TIMELINE_EVENT_TYPE.MEDIA_RECORD.name,
         eventIcon: Icons.photo,
         eventColor: Colors.yellow,
         id: 1));
@@ -148,7 +150,8 @@ class TimelineService extends GetxService {
   String timelineText() {
     var timelineText = [];
     events.forEach((element) {
-      var text = element.eventString + " @ " + element.timeStamp;
+      var text =
+          element.eventString + " @ " + element.timeStamp.toIso8601String();
       timelineText.add(text);
     });
     return timelineText.toString();

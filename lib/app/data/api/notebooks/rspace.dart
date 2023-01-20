@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:elementa/app/app_enum.dart';
 import 'package:elementa/app/data/models/note_model.dart';
 import 'package:elementa/app/services/notes_service.dart';
+import 'package:elementa/app/services/timeline_service.dart';
 import 'package:flutter/services.dart';
 
 import '../../models/protocol_model.dart';
@@ -31,6 +32,8 @@ class RSpace implements NotebookInterface {
   late NetworkService networkService;
   @override
   late ElementaService elementaService;
+  @override
+  late TimelineService timelineService;
   /*======== NOTE MANAGEMENT ======*/
   @override
   late NotesService notesService;
@@ -69,7 +72,7 @@ class RSpace implements NotebookInterface {
   }
 
   @override
-  Future<void> getProtocols(ExperimentModel experimentModel) async {
+  Future<ProtocolModel> getProtocols(ExperimentModel experimentModel) async {
     dynamic experimentID = experimentModel.experimentID;
     List<String> steps = [];
     List<String> htmlSteps = [];
@@ -83,7 +86,7 @@ class RSpace implements NotebookInterface {
         (element) => element['name'].toString().contains('Protocol Step'));
     print('protocol sections are: ' + protocolSections.toString());
     var listedProcs = protocolSections.toList();
-    if (listedProcs.length == 0) return;
+    if (listedProcs.length == 0) return new ProtocolModel(descriptions: []);
     // Convert the protocol steps, add to list of protocol steps. Additionally, add the raw html steps to another list to use as stepnotes
     for (int i = 0; i < protocolSections.length; i++) {
       var element = listedProcs[i];
@@ -100,8 +103,7 @@ class RSpace implements NotebookInterface {
     }
     //print(steps);
     print(htmlSteps);
-    experimentModel.addProtocol(new ProtocolModel(descriptions: steps));
-    return;
+    return new ProtocolModel(descriptions: steps);
   }
 
   @override
@@ -211,6 +213,8 @@ class RSpace implements NotebookInterface {
             await createImageNote(note).then((value) {
               note.serverState = NoteModelServerState.sent;
               controller.add(note);
+              elementaService.createEvent('send_to_eln', {});
+              timelineService.noteSent("Image");
             }).catchError((onError) {
               note.serverState = NoteModelServerState.failed;
               controller.add(note);
@@ -275,7 +279,9 @@ class RSpace implements NotebookInterface {
             }
           }
         }
+        timelineService.noteSent(note.audioLength);
       }
+      elementaService.createEvent('send_to_eln', {});
       return true;
     } on PlatformException catch (ex) {
       print(ex.message);
@@ -329,9 +335,10 @@ class RSpace implements NotebookInterface {
   }
 
   @override
-  void initialize(
-      NetworkService x, ElementaService y, NotesService z, String root,
+  void initialize(TimelineService t, NetworkService x, ElementaService y,
+      NotesService z, String root,
       [args]) {
+    timelineService = t;
     networkService = x;
     elementaService = y;
     notesService = z;

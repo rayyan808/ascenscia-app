@@ -42,8 +42,6 @@ class NotesHandler {
     } finally {
       experimentController.sendToElnState = LoadingState.done;
       experimentController.update();
-      elementaService.createEvent('send_to_eln', {});
-      timelineService.noteSent(DateTime.now().toString());
     }
   }
 
@@ -103,7 +101,7 @@ class NotesHandler {
       experimentController.didModifyExperiment = true;
       notes.add(NoteModel.fromImage(response));
     }
-    timelineService.photoTaken(DateTime.now().toString());
+    timelineService.photoTaken();
     elementaService.createEvent('photo_note', {});
     experimentController.update();
   }

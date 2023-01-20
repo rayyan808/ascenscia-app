@@ -18,9 +18,6 @@ class ProtocolsController extends GetxController {
   @override
   void onInit() async {
     experimentModel = Get.arguments as ExperimentModel;
-    print('experiment model is: ' + experimentModel.toString());
-    //getProtocols();
-    performCheck();
     super.onInit();
   }
 
@@ -38,11 +35,17 @@ class ProtocolsController extends GetxController {
 
   @override
   void onReady() {
+    print('experiment model is: ' + experimentModel.toString());
+    loadingState = LoadingState.done;
+    nestedProtocols = experimentModel.protocols;
+    update();
+    //getProtocols();
+    // performCheck();
     super.onReady();
   }
 
   onProtocolTap(int index) async {
-    if(settingsService.getAPI() == "LabFolder"){
+    if (settingsService.getAPI() == "LabFolder") {
       experimentModel.studyID = experimentModel.protocols[index].expJournalID;
     }
     Get.toNamed(Routes.EXPERIMENT,
