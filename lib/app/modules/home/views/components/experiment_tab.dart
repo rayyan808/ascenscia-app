@@ -116,7 +116,7 @@ class ExperimentTab extends StatelessWidget {
                           ? Get.dialog(FilterExperimentsOverlay(
                               notebookAPI: notebookAPI,
                             ))
-                          : print('nothing happened');
+                          : print('No filters available for this connection');
                     },
                     icon: Icon(
                       Icons.filter_list,
