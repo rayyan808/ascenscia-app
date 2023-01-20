@@ -141,12 +141,12 @@ class GoogleService extends GetxService {
         }
       });
     } catch (e) {
-      notificationService.notifyClientSuccess("Shared/Workspace Drive found!");
+      notificationService.notifyClient("Shared/Workspace Drive found!");
       return;
     }
     if (elementaDriveID == null) {
       //No shared Drive found
-      notificationService.notifyClientNegative(
+      notificationService.notifyClient(
           "Shared Drive could not be found, storing in root drive!");
       elementaDriveID = 'root';
       return;

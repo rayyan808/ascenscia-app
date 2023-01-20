@@ -123,7 +123,8 @@ class ExperimentController extends GetxController {
     activityService.latchExperimentController();
     var x = await activityService.invokeMethod("setWakeword", wakeword);
     if (x == false) {
-      notifyClient('Error loading wakeword, trigger with button only');
+      notificationService
+          .notifyClient('Error loading wakeword, trigger with button only');
     }
     // Set the language through the activity channel
     activityService.invokeMethod("setLanguage", settingsService.getLanguage());
@@ -151,14 +152,6 @@ class ExperimentController extends GetxController {
     super.onClose();
   }
 
-  void notifyClient(String s) async {
-    await Future.delayed(Duration(seconds: 1));
-    Get.snackbar("Elementa info", s,
-        backgroundColor: UiConstants.primaryColor,
-        colorText: Colors.white,
-        snackPosition: SnackPosition.BOTTOM);
-  }
-
   getSamples() async {
     try {
       samples =
@@ -169,11 +162,11 @@ class ExperimentController extends GetxController {
     } on Exception catch (e) {
       //loadingState = LoadingState.empty;
       ErrorConfig.errorMessage = e.toString();
-      notifyClient(e.toString());
+      notificationService.notifyClient(e.toString());
     } catch (_) {
       loadingState = LoadingState.empty;
       ErrorConfig.errorMessage = e.toString();
-      notifyClient(e.toString());
+      notificationService.notifyClient(e.toString());
     }
     if (samples.length > 0) {
       androidState.samples = samples;
@@ -190,11 +183,11 @@ class ExperimentController extends GetxController {
     } on Exception catch (e) {
       loadingState = LoadingState.empty;
       ErrorConfig.errorMessage = e.toString();
-      notifyClient(e.toString());
+      notificationService.notifyClient(e.toString());
     } catch (_) {
       //loadingState = LoadingState.empty;
       ErrorConfig.errorMessage = e.toString();
-      notifyClient(e.toString());
+      notificationService.notifyClient(e.toString());
     }
     if (tables.length > 0) {
       print("tables loaded!");
@@ -263,11 +256,11 @@ class ExperimentController extends GetxController {
     } on Exception catch (e) {
       //loadingState = LoadingState.empty;
       ErrorConfig.errorMessage = e.toString();
-      notifyClient(e.toString());
+      notificationService.notifyClient(e.toString());
     } catch (_) {
       loadingState = LoadingState.empty;
       ErrorConfig.errorMessage = e.toString();
-      notifyClient(e.toString());
+      notificationService.notifyClient(e.toString());
     }
     if (originalProtocolUrl != "") {
       print("Url loaded");
@@ -359,7 +352,7 @@ class ExperimentController extends GetxController {
       activityService.invokeMethod("startVoiceAssistant");
     } on PlatformException catch (err) {
       print(err.message);
-      notifyClient(err.message!);
+      notificationService.notifyClient(err.message!);
     }
   }
 
@@ -575,6 +568,17 @@ class ExperimentController extends GetxController {
 
   void manuallyStopIntentRecognizer() {
     ActivityService.activityChannel.invokeMethod("stopASR");
+  }
+
+// THIS IS ONLY USED BY THE ACTIVITY SERVICE
+  void notifyClient(String s) async {
+    Get.snackbar("Message: ", s,
+        duration: Duration(seconds: 2),
+        margin: EdgeInsets.all(10),
+        backgroundColor: UiConstants.primaryColor,
+        colorText: Colors.white,
+        forwardAnimationCurve: Curves.bounceIn,
+        snackPosition: SnackPosition.TOP);
   }
 
 // TAKES THE JSON AND FINDS AND CONVERTS THE STEP NR TO AN INT //
