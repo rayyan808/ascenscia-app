@@ -214,7 +214,7 @@ class RSpace implements NotebookInterface {
               note.serverState = NoteModelServerState.sent;
               controller.add(note);
               elementaService.createEvent('send_to_eln', {});
-              timelineService.noteSent("Image", DateTime.now().toString());
+              timelineService.noteSent("Image");
             }).catchError((onError) {
               note.serverState = NoteModelServerState.failed;
               controller.add(note);
@@ -279,7 +279,7 @@ class RSpace implements NotebookInterface {
             }
           }
         }
-        timelineService.noteSent(note.audioLength, DateTime.now().toString());
+        timelineService.noteSent(note.audioLength);
       }
       elementaService.createEvent('send_to_eln', {});
       return true;

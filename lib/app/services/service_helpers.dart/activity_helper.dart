@@ -7,6 +7,7 @@ import 'package:elementa/app/services/activity_service.dart';
 import 'package:flutter/services.dart';
 import 'dart:io' as io;
 import 'package:get/get.dart';
+import 'package:just_audio/just_audio.dart';
 
 extension ActivityHelper on ActivityService {
   /*================================================= METHOD HANDLERS FOR API ========================================================== */
@@ -155,13 +156,16 @@ extension ActivityHelper on ActivityService {
           experimentController.currentNote.audioFile =
               methodCall.arguments["audioFile"] as String;
           print("READING AUDIO FILE FOR LENGTH..");
+          final player = AudioPlayer(); // Create a player
+          final duration = await player.setUrl(// Load a URL
+              experimentController.currentNote.audioFile);
           //   var temp = File(experimentController.currentNote.audioFile)
           //     ..createSync();
           print("TRACKING MEDIA INFO");
           //  var durationInMs =
           //      (await MediaInfo().getMediaInfo(temp.path))['durationMs'];
-          print("NOTE LENGTH DUMMY VALUE: 1337");
-          experimentController.currentNote.audioLength = "1337";
+          print("NOTE LENGTH DUMMY VALUE: $duration");
+          experimentController.currentNote.audioLength = duration.toString();
           if (io.Platform.isAndroid) {
             //If user has an android device, the values are passed from the backend state object
             bool? isStepVal = methodCall.arguments["isStepNote"];
@@ -194,12 +198,10 @@ extension ActivityHelper on ActivityService {
           notesService.addNote(experimentController.currentNote);
           experimentController.untranscribedNotesBadge++;
           io.Platform.isIOS
-              ? timelineService.noteComplete(
-                  experimentController.currentNote.stepNumber,
-                  experimentController.currentNote.timeStamp)
+              ? timelineService
+                  .noteComplete(experimentController.currentNote.stepNumber)
               : timelineService.noteComplete(
-                  experimentController.currentNote.stepNumber + 1,
-                  experimentController.currentNote.timeStamp);
+                  experimentController.currentNote.stepNumber + 1);
           experimentController.update();
           experimentController.resetNote();
         }
@@ -268,7 +270,7 @@ extension ActivityHelper on ActivityService {
       return "I can't find any samples for this experiment";
     }
     if (index > -1 && index <= experimentController.samples.length) {
-      timelineService.sampleSearched(index, DateTime.now().toString());
+      timelineService.sampleSearched(index);
       return "Your sample with name ${experimentController.samples[index].name} is in ${experimentController.samples[index].location}, ${experimentController.samples[index].locationBox}, ${experimentController.samples[index].locationDrawer}, position ${experimentController.samples[index].locationPosition}";
     } else {
       return "Invalid sample number";
@@ -305,10 +307,10 @@ extension ActivityHelper on ActivityService {
       experimentController.selectedStep = slotValue - 1;
       userStatsService.addProtocolStepCount();
       io.Platform.isIOS
-          ? timelineService.stepComplete(old + 1,
-              experimentController.selectedStep + 1, DateTime.now().toString())
-          : timelineService.stepComplete(old, experimentController.selectedStep,
-              DateTime.now().toString());
+          ? timelineService.stepComplete(
+              old + 1, experimentController.selectedStep + 1)
+          : timelineService.stepComplete(
+              old, experimentController.selectedStep);
       if (experimentController.isMultiView == true) {
         experimentController.scrollToStep();
       }
@@ -333,8 +335,7 @@ extension ActivityHelper on ActivityService {
     if (slotValue == null) {
       return "I can't recognize this number.";
     } else {
-      timelineService.timerSet(
-          "Timer set for $slotValue", DateTime.now().toString());
+      timelineService.timerSet("Timer set for $slotValue");
       var alarm = await countDown(slotValue);
       return alarm;
     }
@@ -351,7 +352,7 @@ extension ActivityHelper on ActivityService {
     experimentController.saveableQueryExecuted(true);
     experimentController.selectedStep = 0;
     if (experimentController.protocolModel.descriptions.isNotEmpty) {
-      timelineService.protocolStarted(DateTime.now().toString());
+      timelineService.protocolStarted();
       ActivityService.activityChannel.invokeMethod("protocolStarted");
       return experimentController
           .protocolModel.descriptions[experimentController.selectedStep];
@@ -380,10 +381,9 @@ extension ActivityHelper on ActivityService {
       io.Platform.isIOS
           ? timelineService.stepComplete(
               (experimentController.selectedStep + 1) - 1,
-              experimentController.selectedStep + 1,
-              DateTime.now().toString())
+              experimentController.selectedStep + 1)
           : timelineService.stepComplete(experimentController.selectedStep - 1,
-              experimentController.selectedStep, DateTime.now().toString());
+              experimentController.selectedStep);
       if (experimentController.isMultiView == true) {
         experimentController.scrollToStep();
       }
@@ -408,10 +408,9 @@ extension ActivityHelper on ActivityService {
       io.Platform.isIOS
           ? timelineService.stepComplete(
               (experimentController.selectedStep + 1) + 1,
-              experimentController.selectedStep + 1,
-              DateTime.now().toString())
+              experimentController.selectedStep + 1)
           : timelineService.stepComplete(experimentController.selectedStep + 1,
-              experimentController.selectedStep, DateTime.now().toString());
+              experimentController.selectedStep);
       if (experimentController.isMultiView == true) {
         experimentController.scrollToStep();
       }

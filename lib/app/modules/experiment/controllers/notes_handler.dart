@@ -101,7 +101,7 @@ class NotesHandler {
       experimentController.didModifyExperiment = true;
       notes.add(NoteModel.fromImage(response));
     }
-    timelineService.photoTaken(DateTime.now().toString());
+    timelineService.photoTaken();
     elementaService.createEvent('photo_note', {});
     experimentController.update();
   }

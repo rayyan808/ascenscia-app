@@ -370,7 +370,7 @@ class ElabJournal implements NotebookInterface {
             }
           }
         }
-        timelineService.noteSent(note.audioLength, DateTime.now().toString());
+        timelineService.noteSent(note.audioLength);
       }
       elementaService.createEvent('send_to_eln', {});
       return true;

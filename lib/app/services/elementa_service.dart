@@ -121,11 +121,10 @@ class ElementaService extends GetxService {
   TimelineEventSchema f(TimelineEventModel e) {
     return new TimelineEventSchema(
         event: e.eventString, //@TODO: FIX 1974 TIMESTAMP
-        //           2022-12-12 14:48:07.000
-        timestamp: DateTime.parse("1974-03-20 00:00:00.000"),
-        type: e.eventType);
-    //timestamp: DateTime.parse(
-    //  e.timeStamp.replaceAll("T", " ").substring(0, 21) + '000'));
+        //                         2022-12-12 14:48:07.000
+        //  timestamp: DateTime.parse(e.timeStamp),
+        type: e.eventType,
+        timestamp: e.timeStamp);
   }
 
   void uploadActivity() async {
@@ -141,14 +140,14 @@ class ElementaService extends GetxService {
     currentActivity?.complete = true;
     currentActivity?.ended_at = DateTime.now();
     dynamic json = currentActivity!.spread();
-    print("UPLOADING ACTIVITIY...\n");
-    print(json);
+    print("UPLOADING ACTIVITIY...\n $json");
     var res = await _dio!.post(ElementaApi.uploadActivity,
         data: currentActivity!.spread(), queryParameters: null);
-    print(res.statusCode);
-    print(res.data);
-    //print(await activityCollection?.legacyInsert(json));
-    new ActivitySchema(
+
+    print("Elementa API responsed with code: ${res.statusCode}");
+    print("Uploaded correctly: ${res.data}");
+
+    currentActivity = new ActivitySchema(
         user_id: user!.id.$oid,
         timelines: [],
         complete: false,

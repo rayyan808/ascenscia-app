@@ -163,7 +163,7 @@ class LabOperator implements NotebookInterface {
           throw new Exception("Error during note upload to ELN");
         });*/
         }
-        timelineService.noteSent(note.audioLength, DateTime.now().toString());
+        timelineService.noteSent(note.audioLength);
       }
       elementaService.createEvent('send_to_eln', {});
       return true;
