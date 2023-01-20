@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'package:elementa/app/services/timeline_service.dart';
+
 import '/app/app_config.dart';
 import 'package:elementa/app/app_enum.dart';
 import 'package:elementa/app/data/api/notebook_api.dart';
@@ -33,6 +35,7 @@ class HomeController extends GetxController {
   bool bluetoothAvailable = false;
   String appbarTitle = "My experiments";
   String imgUrl = "";
+
   SettingsService settingsService = Get.find();
   BluetoothService bluetoothService = Get.find();
   PlatformService platformService = Get.find();
@@ -40,14 +43,16 @@ class HomeController extends GetxController {
   NotebookAPI notebookAPI = Get.find<NotebookAPI>();
   ExperimentCollection finalExperimentCollection =
       ExperimentCollection.fromExperimentList([]);
+
   int selectedIndex = 1;
   int languageIndex = 2;
   int translationIndex = 3;
   int wakewordIndex = 2;
+
   LoadingState loadingState = LoadingState.waiting;
   bool bluetoothToggleStatus = false;
-
   bool lockStudy = true;
+
   //Future<bool?> bluetoothToggleStatus() => bluetoothService.attemptSwitch();
   AuthModel currrentUser() => settingsService.currentUser;
   String filter = "";
@@ -55,6 +60,7 @@ class HomeController extends GetxController {
   String translationLanguage = "French";
   String wakeword = "keyword.table";
   bool bluetoothManagerBooted = false;
+
 /*This function handles the Callback between Native Code and Dart  */
   Future<dynamic> bluetoothMethodCallHandler(MethodCall methodCall) async {
     switch (methodCall.method) {
@@ -400,7 +406,25 @@ class HomeController extends GetxController {
     bool safeContinue = false;
     experimentModel.protocols = [];
     try {
-      await notebookAPI.notebookInterface!.getProtocols(experimentModel);
+      ProtocolModel protocol =
+          await notebookAPI.notebookInterface!.getProtocols(experimentModel);
+      print("[HOME CONTROLLER] Got protocol: \ ${protocol.toJson()}");
+      var multiProtocol = experimentModel.protocols.length > 0;
+      if (protocol.descriptions.length == 0) {
+        //Empty/Bad Syntax
+        loadingState = LoadingState
+            .error; //@TODO: LIRRY convert this away from error into no protocols logo like in samples page
+        ErrorConfig.errorMessage = "No Protocols found";
+        update();
+        return;
+      } else {
+        print("MULTI PROTOCOL IS $multiProtocol");
+        loadingState = LoadingState.done;
+        experimentModel.addProtocol(protocol);
+        Get.delete<ExperimentController>().whenComplete(
+            () => Get.toNamed(Routes.PROTOCOLS, arguments: experimentModel));
+        return;
+      }
     } catch (e) {
       loadingState = LoadingState.error;
       print('THERE WAS AN ERROR!');
@@ -409,20 +433,6 @@ class HomeController extends GetxController {
       return;
     }
     //await protocolApi.getAll(experimentModel);
-
-    var multiProtocol = experimentModel.protocols.length > 0;
-    if (experimentModel.protocols.length == 0) {
-      //Empty/Bad Syntax
-      loadingState = LoadingState
-          .error; //@TODO: LIRRY convert this away from error into no protocols logo like in samples page
-      ErrorConfig.errorMessage = "No Protocols found";
-      update();
-      return;
-    } else {
-      print("MULTI PROTOCOL IS $multiProtocol");
-      Get.delete<ExperimentController>().whenComplete(
-          () => Get.toNamed(Routes.PROTOCOLS, arguments: experimentModel));
-    }
   }
 
   setBluetoothToggle(bool val) async {

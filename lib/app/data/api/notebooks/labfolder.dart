@@ -10,6 +10,7 @@ import 'package:elementa/app/services/elementa_service.dart';
 import 'package:elementa/app/services/network_service.dart';
 import 'package:elementa/app/data/models/experiment_collection.dart';
 import 'package:elementa/app/services/notes_service.dart';
+import 'package:elementa/app/services/timeline_service.dart';
 import 'package:flutter/services.dart';
 import 'package:sprintf/sprintf.dart';
 
@@ -25,6 +26,9 @@ class LabFolder implements NotebookInterface {
   int currentPage = 0;
   @override
   late String experimentQuery;
+
+  @override
+  late TimelineService timelineService;
   @override
   late ElementaService elementaService;
   @override
@@ -92,40 +96,44 @@ class LabFolder implements NotebookInterface {
     }
 
     */
-  Future<void> getProtocols(ExperimentModel experimentModel) async {
+  Future<ProtocolModel> getProtocols(ExperimentModel experimentModel) async {
     //Query all entries with studyID and add all protocols inside the project
     print("Getting protocols inside project ${experimentModel.projectID}");
     dynamic listOfEntries = await networkService
         .get(sprintf(LabFolderApi.protocols, ["${experimentModel.projectID}"]));
-    ProtocolModel protocolModel;
+    ProtocolModel protocolModel = new ProtocolModel(descriptions: []);
     print(listOfEntries);
-    listOfEntries.data.forEach((entry) => {
-          //Every ENTRY is a protocol
-          entry['elements'].forEach((element) => {
-                print(element), //Strictly if it contains a DATA element
-                if (element['type'] == "DATA")
-                  {
-                    protocolModel = new ProtocolModel(descriptions: []),
-                    protocolModel.expJournalID = entry['id'],
-                    protocolModel.containerID = element['id'],
-                    protocolModel.name = entry['title'],
-                    experimentModel.protocols.add(protocolModel)
-                  }
-              }),
+    for (var i = 0; i < listOfEntries.data.length; i++) {
+      var entry = listOfEntries.data[i];
+      //Every ENTRY is a protocol
+      for (var j = 0; j < entry['elements'].length; j++) {
+        var element = entry['elements'][j];
+        print(element); //Strictly if it contains a DATA element
+        if (element['type'] == "DATA") {
+          protocolModel = new ProtocolModel(descriptions: []);
+          protocolModel.expJournalID = entry['id'];
+          protocolModel.containerID = element['id'];
+          protocolModel.name = entry['title'];
+          protocolModel = await fillProtocolInformation(protocolModel);
+        }
+      }
+    }
+    return protocolModel;
+  }
+
+  Future<ProtocolModel> fillProtocolInformation(ProtocolModel protocol) async {
+    print("${protocol.name} : ${protocol.containerID}");
+    dynamic dataElement = await networkService
+        .get(sprintf(LabFolderApi.protocol, ["${protocol.containerID}"]));
+    print(dataElement);
+    dataElement.data['data_elements'].forEach((dataE) => {
+          protocol.name = dataE['title'], //{type, title}
+          dataE['children'].forEach((step) => {
+                protocol.descriptions
+                    .add(step['description']) //{type, title, descript}
+              })
         });
-    experimentModel.protocols.forEach((protocol) async {
-      print("${protocol.name} : ${protocol.containerID}");
-      dynamic dataElement = await networkService
-          .get(sprintf(LabFolderApi.protocol, ["${protocol.containerID}"]));
-      print(dataElement);
-      dataElement.data['data_elements'].forEach((dataE) => {
-            protocol.name = dataE['title'], //{type, title}
-            dataE['children'].forEach((step) => {
-                  protocol.descriptions
-                      .add(step['description']) //{type, title, descript}
-                })
-          });
-    });
+    return protocol;
   }
 
   @override
@@ -160,7 +168,9 @@ class LabFolder implements NotebookInterface {
           throw new Exception("Error during note upload to ELN");
         });*/
         }
+        timelineService.noteSent(note.audioLength, DateTime.now().toString());
       }
+      elementaService.createEvent('send_to_eln', {});
       return true;
     } on PlatformException catch (ex) {
       print(ex.message);
@@ -195,9 +205,10 @@ class LabFolder implements NotebookInterface {
   }
 
   @override
-  void initialize(
-      NetworkService x, ElementaService y, NotesService z, String root,
+  void initialize(TimelineService t, NetworkService x, ElementaService y,
+      NotesService z, String root,
       [args]) {
+    timelineService = t;
     networkService = x;
     elementaService = y;
     notesService = z;

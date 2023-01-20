@@ -14,16 +14,17 @@ class NoteModel {
   bool isStepNote = false;
   int stepNumber = 0;
   String stepDescription = "";
+  String audioLength = "unmeasured";
   NoteModelTranscriptState transcriptState = NoteModelTranscriptState.waiting;
   NoteModelServerState serverState = NoteModelServerState.unsent;
   NoteModel(
       {required this.audioFile,
       required this.description,
       this.stepNumber = 0,
-        this.translation = "",
+      this.translation = "",
       this.isSelected: false,
       this.isStepNote: false,
-        this.isMultiSelected: false,
+      this.isMultiSelected: false,
       this.stepDescription: "",
       this.transcriptState: NoteModelTranscriptState.waiting,
       this.serverState: NoteModelServerState.unsent}) {
@@ -31,13 +32,15 @@ class NoteModel {
     this.timeStamp = "?";
     this.isImage;
   }
-  NoteModel.fromXML(String description, bool isStep, int number, String? stepDescription);
+  NoteModel.fromXML(
+      String description, bool isStep, int number, String? stepDescription);
   NoteModel.fromJson(Map<String, dynamic> json) {
     audioFile = json['audioFile'];
     description = json['description'];
     translation = json['translation'];
     isImage = json['isImage'];
     stepNumber = json['stepNumber'];
+    audioLength = json['audioLength'];
     isSelected = json['isSelected'];
     isStepNote = json['isStepNote'];
     stepDescription = json['stepDescription'];
@@ -56,22 +59,24 @@ class NoteModel {
     description = json['description'];
     translation = json['translation'];
     stepNumber = json['stepNumber'];
-    isSelected = false;  //@TODO: add isSelected to native object
+    audioLength = json['audioLength'];
+    isSelected = false; //@TODO: add isSelected to native object
     isStepNote = json['isStepNote'];
     stepDescription = description;
     id = json['id'];
     timeStamp = json['timeStamp'];
   }
-  NoteModel.fromImage(String imgPath){
+  NoteModel.fromImage(String imgPath) {
     audioFile = imgPath;
     description = "This is an Image Note.";
     isImage = true;
     transcriptState = NoteModelTranscriptState.done;
-    timeStamp = DateTime.now().toString().substring(0,16).replaceAll("T", " ");
+    timeStamp = DateTime.now().toString().substring(0, 16).replaceAll("T", " ");
   }
   Map<String, dynamic> toJson() {
     return {
       "audioFile": this.audioFile,
+      "audioLength": this.audioLength,
       "description": description,
       "translation": translation,
       "stepNumber": stepNumber,
@@ -82,22 +87,25 @@ class NoteModel {
       "transcriptState": transcriptState.index,
       "serverState": serverState.index,
       "id": id,
-      "timeStamp" : timeStamp,
+      "timeStamp": timeStamp,
     };
   }
+
   Map<String, dynamic> toNativeJson() {
-     return {
+    return {
       "audioFile": this.audioFile,
+      "audioLength": this.audioLength,
       "description": description,
-       "translation" : translation,
+      "translation": translation,
       "stepNumber": stepNumber,
       "isSelected": isSelected,
       "isImage": isImage,
       "isStepNote": isStepNote,
       "id": id,
-       "timeStamp" : timeStamp,
+      "timeStamp": timeStamp,
     };
   }
+
   toServer(descriptions) {
     String noteDescription = descriptions.toString();
     return {"contents": noteDescription};
@@ -109,7 +117,8 @@ class NoteModel {
       noteDescription += "Step note taken for step  ${stepNumber + 1}\n";
       noteDescription += "$stepDescription\n\n";
     }
-    noteDescription += "Taken at: ${timeStamp.substring(0,16).replaceAll("T", " ")}\n";
+    noteDescription +=
+        "Taken at: ${timeStamp.substring(0, 16).replaceAll("T", " ")}\n";
     noteDescription += "Note:\n";
     noteDescription += description;
     noteDescription += translation;
@@ -124,20 +133,22 @@ class NoteModel {
       noteDescription += "Original step ${stepNumber + 1}\n";
       noteDescription += "$stepDescription\n\n";
     }
-    noteDescription += "Taken at: ${timeStamp.substring(0,16).replaceAll("T", " ")}\n";
+    noteDescription +=
+        "Taken at: ${timeStamp.substring(0, 16).replaceAll("T", " ")}\n";
     noteDescription += "Note:\n";
     noteDescription += description;
     noteDescription += translation;
 
     return noteDescription;
   }
-  toServerPhoto(){
-    return{"description:" : "test"};
+
+  toServerPhoto() {
+    return {"description:": "test"};
   }
 
   toServerRSpace(List descriptions) {
     String rspaceResult = "";
-    for( var i = 0 ; i < descriptions.length; i++ ) {
+    for (var i = 0; i < descriptions.length; i++) {
       // TODO Step note for RSpace
       // String noteDescription = "";
       // if (isStepNote) {
@@ -154,6 +165,4 @@ class NoteModel {
 
     return rspaceResult;
   }
-
-  
 }

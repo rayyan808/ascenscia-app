@@ -42,8 +42,6 @@ class NotesHandler {
     } finally {
       experimentController.sendToElnState = LoadingState.done;
       experimentController.update();
-      elementaService.createEvent('send_to_eln', {});
-      timelineService.noteSent(DateTime.now().toString());
     }
   }
 

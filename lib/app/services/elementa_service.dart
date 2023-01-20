@@ -62,10 +62,12 @@ class ElementaService extends GetxService {
     user = UserSchema.fromJson(x!);
     user?.logAttributes();
     currentActivity = new ActivitySchema(
-        user_id: user!.id,
+        user_id: user!.id.$oid,
         timelines: [],
         complete: false,
-        created_at: DateTime.now());
+        started_at: DateTime.now(),
+        access_token: "",
+        experiment_views: 0);
   }
 
   Future<network.Response> elementaLogin(String email, String password) async {
@@ -105,13 +107,9 @@ class ElementaService extends GetxService {
     analytics = FirebaseAnalytics.instance;
   }
 
-  TimelineEventSchema f(TimelineEventModel e) {
-    return new TimelineEventSchema(
-        event: e.eventString,
-        //           2022-12-12 14:48:07.000
-        timestamp: DateTime.parse("1974-03-20 00:00:00.000"));
-    //timestamp: DateTime.parse(
-    //  e.timeStamp.replaceAll("T", " ").substring(0, 21) + '000'));
+  void initializeToken(String token) {
+    this.elementaToken = token;
+    this.currentActivity!.access_token = token;
   }
 
   void addTimelineToActivity(List<TimelineEventModel> timeline) {
@@ -120,12 +118,43 @@ class ElementaService extends GetxService {
     currentActivity?.timelines.add(timelineSchema);
   }
 
+  TimelineEventSchema f(TimelineEventModel e) {
+    return new TimelineEventSchema(
+        event: e.eventString, //@TODO: FIX 1974 TIMESTAMP
+        //           2022-12-12 14:48:07.000
+        timestamp: DateTime.parse("1974-03-20 00:00:00.000"),
+        type: e.eventType);
+    //timestamp: DateTime.parse(
+    //  e.timeStamp.replaceAll("T", " ").substring(0, 21) + '000'));
+  }
+
   void uploadActivity() async {
+    //@TODO: Check if elementaToken is still valid, if it isn't then send user to elementa login and pass in the activity
+    //Reauthorize and then send
+    _dio!.options.headers.addAll({
+      "Authorization": 'Bearer ' + elementaToken!,
+      "Accept": "application/json",
+      "Content-Type": 'application/json',
+      "Access-Control-Allow-Origin": '*'
+    });
+
     currentActivity?.complete = true;
     currentActivity?.ended_at = DateTime.now();
-    Map<String, dynamic> json = currentActivity!.spread();
+    dynamic json = currentActivity!.spread();
+    print("UPLOADING ACTIVITIY...\n");
     print(json);
-    await activityCollection?.legacyInsert(json);
+    var res = await _dio!.post(ElementaApi.uploadActivity,
+        data: currentActivity!.spread(), queryParameters: null);
+    print(res.statusCode);
+    print(res.data);
+    //print(await activityCollection?.legacyInsert(json));
+    new ActivitySchema(
+        user_id: user!.id.$oid,
+        timelines: [],
+        complete: false,
+        started_at: DateTime.now(),
+        access_token: elementaToken!,
+        experiment_views: 0);
   }
 
   void createEvent(String eventName, Map<String, dynamic> params) {
@@ -203,5 +232,10 @@ class ElementaService extends GetxService {
     var random = Random.secure();
     var values = List<int>.generate(len, (i) => random.nextInt(255));
     return base64UrlEncode(values);
+  }
+
+  void incrementExperimentViews() {
+    print("incrementing exp views from ${currentActivity!.experiment_views++}");
+    currentActivity!.experiment_views++;
   }
 }

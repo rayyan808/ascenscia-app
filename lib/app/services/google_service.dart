@@ -74,12 +74,14 @@ class GoogleService extends GetxService {
     dir = await getApplicationDocumentsDirectory();
     experimentsPath = dir.path;
     print("[GOOGLE SERVICE] Triggering Google Sign-In..");
-    
+
     signIn.GoogleSignInAccount? account = await googleSignIn.signInSilently();
-    if(account == null){ 
+    if (account == null) {
+      print("[GOOGLE SERVICE] Silent login failed, Performing Manual..");
       account = await googleSignIn.signIn();
     }
     if (account != null) {
+      print("[GOOGLE SERVICE] Received defined account");
       userAccount = account;
       Map<String, String>? authHeaders = await account.authHeaders;
       var authenticateClient = GoogleAuthClient(authHeaders);
@@ -88,10 +90,10 @@ class GoogleService extends GetxService {
           await userAccount!.authentication;
 
       var accessToken = "none";
-       if (signInAuthentication.accessToken != null) {
+      if (signInAuthentication.accessToken != null) {
         accessToken = signInAuthentication.accessToken as String;
+        print("[GOOGLE SERVICE] Access Token receieved: $accessToken");
       } else {
-       
         print("[GOOGLE SERVICE] Server AuthCode was null, assigning 'none'..");
         elementaService.analytics?.logEvent(
             name: "API ERROR: account.serverAuthCode",
@@ -101,11 +103,13 @@ class GoogleService extends GetxService {
             });
         return false;
       }
+
       settingsService.setCredentials("Google", accessToken, GoogleApi.rootUrl);
       notificationService.notifyClientSuccess("Google Sign-In success!");
       await setupSharedDrive();
       return true;
     } else {
+      print("[GOOGLE SERVICE] Manual and Silent login failed!");
       settingsService.setAPI("empty");
       settingsService.saveSettings();
       print("[GOOGLE SERVICE] User credentials not verified.");

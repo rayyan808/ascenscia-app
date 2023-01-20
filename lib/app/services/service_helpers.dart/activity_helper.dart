@@ -1,5 +1,4 @@
 import 'dart:convert';
-
 import 'package:elementa/app/app_config.dart';
 import 'package:elementa/app/app_enum.dart';
 import 'package:elementa/app/data/models/note_model.dart';
@@ -7,7 +6,6 @@ import 'package:elementa/app/modules/tutorial/controllers/tutorial_controller.da
 import 'package:elementa/app/services/activity_service.dart';
 import 'package:flutter/services.dart';
 import 'dart:io' as io;
-
 import 'package:get/get.dart';
 
 extension ActivityHelper on ActivityService {
@@ -156,7 +154,14 @@ extension ActivityHelper on ActivityService {
         } else {
           experimentController.currentNote.audioFile =
               methodCall.arguments["audioFile"] as String;
-          print("HJBFwiufkaj0");
+          print("READING AUDIO FILE FOR LENGTH..");
+          //   var temp = File(experimentController.currentNote.audioFile)
+          //     ..createSync();
+          print("TRACKING MEDIA INFO");
+          //  var durationInMs =
+          //      (await MediaInfo().getMediaInfo(temp.path))['durationMs'];
+          print("NOTE LENGTH DUMMY VALUE: 1337");
+          experimentController.currentNote.audioLength = "1337";
           if (io.Platform.isAndroid) {
             //If user has an android device, the values are passed from the backend state object
             bool? isStepVal = methodCall.arguments["isStepNote"];
@@ -171,6 +176,7 @@ extension ActivityHelper on ActivityService {
             }
           } else {
             //If user has an iOS device, the values are stored within the flutter variables
+
             experimentController.currentNote.timeStamp =
                 DateTime.now().toString();
             experimentController.currentNote.stepNumber =

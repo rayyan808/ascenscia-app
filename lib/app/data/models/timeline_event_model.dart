@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 class TimelineEventModel {
   String timeStamp = "";
   String eventString = "";
-  int eventType = 0;
+  String eventType = "";
   IconData eventIcon = Icons.check;
   Color eventColor = Colors.green;
   int id = 0;

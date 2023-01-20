@@ -43,7 +43,7 @@ class ExperimentController extends GetxController {
   NetworkService networkService = Get.find<NetworkService>();
   NotificationService notificationService = Get.find<NotificationService>();
   SettingsService settingsService = Get.find<SettingsService>();
-  TimelineService timelineService = Get.put(TimelineService());
+  TimelineService timelineService = Get.find<TimelineService>();
   HomeController homeController = Get.find<HomeController>();
   ElementaService elementaService = Get.find<ElementaService>();
   NotebookAPI notebookAPI = Get.find<NotebookAPI>();
@@ -101,7 +101,7 @@ class ExperimentController extends GetxController {
     notesHandler.experimentController = this;
     notesService.reset();
     // timelineService.reset()
-
+    elementaService.incrementExperimentViews();
     experimentModel = Get.arguments as ExperimentModel;
     protocolModel = experimentModel.protocols[protocolIndex];
     if (io.Platform.isAndroid) {
@@ -167,7 +167,7 @@ class ExperimentController extends GetxController {
       loadingState = LoadingState.error;
       ErrorConfig.errorMessage = e.message;
     } on Exception catch (e) {
-      loadingState = LoadingState.empty;
+      //loadingState = LoadingState.empty;
       ErrorConfig.errorMessage = e.toString();
       notifyClient(e.toString());
     } catch (_) {
@@ -192,7 +192,7 @@ class ExperimentController extends GetxController {
       ErrorConfig.errorMessage = e.toString();
       notifyClient(e.toString());
     } catch (_) {
-      loadingState = LoadingState.empty;
+      //loadingState = LoadingState.empty;
       ErrorConfig.errorMessage = e.toString();
       notifyClient(e.toString());
     }
@@ -261,7 +261,7 @@ class ExperimentController extends GetxController {
       loadingState = LoadingState.error;
       ErrorConfig.errorMessage = e.message;
     } on Exception catch (e) {
-      loadingState = LoadingState.empty;
+      //loadingState = LoadingState.empty;
       ErrorConfig.errorMessage = e.toString();
       notifyClient(e.toString());
     } catch (_) {
@@ -278,7 +278,7 @@ class ExperimentController extends GetxController {
 
   /* Traverse through the ExperimentModel to obtain the correct Protocol, either the first (and only) element or at the index provided*/
   void loadProtocol([int? index]) async {
-    loadingState = LoadingState.waiting;
+    // loadingState = LoadingState.waiting;
     update();
     if (Get.parameters['index'] != null) {
       protocolIndex = int.parse(Get.parameters['index']!);
@@ -384,7 +384,8 @@ class ExperimentController extends GetxController {
     loadingState = LoadingState.waiting;
     update();
     elementaService.addTimelineToActivity(timelineService.events);
-    elementaService.uploadActivity();
+    elementaService
+        .uploadActivity(); //@todo: move this trigger to home controller or settings tab in homecontroller
     if (androidState.didModifyExperiment || didModifyExperiment) {
       var result = await Get.dialog(
           ConfirmGoBack()); //Confirm Return value syntax of getm.dialog
@@ -513,14 +514,14 @@ class ExperimentController extends GetxController {
     var notesJson = notesHandler.notes.map((e) {
       return e.toJson();
     }).toList();
-    var timelineJson = timelineService.events.map((e) {
+    /*   var timelineJson = timelineService.events.map((e) {
       return e.toJson();
-    }).toList();
+    }).toList();*/
     await box.write("${AppConstants.expirementStorage}-$experimentReference", {
       "protocolStep":
           io.Platform.isAndroid ? androidState.selectedStep : selectedStep,
       "notes": notesJson,
-      "timeline": timelineJson
+      // "timeline": timelineJson
     });
   }
 
@@ -539,9 +540,9 @@ class ExperimentController extends GetxController {
       notesService.notes = (experiment["notes"] as List)
           .map((e) => NoteModel.fromJson(e))
           .toList();
-      timelineService.events = (experiment["timeline"] as List)
+      /* timelineService.events = (experiment["timeline"] as List)
           .map((e) => TimelineEventModel.fromJson(e))
-          .toList();
+          .toList();*/
       update();
     } else {
       print("Experiment has never been saved before");

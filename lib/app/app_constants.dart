@@ -1,7 +1,25 @@
 import 'package:flutter/services.dart';
 
+enum TIMELINE_EVENT_TYPE { INTENT, UPLOAD, MEDIA_RECORD, EXPERIMENT_ACTION }
+
+extension TimelineTypeExtension on TIMELINE_EVENT_TYPE {
+  String get name {
+    switch (this) {
+      case TIMELINE_EVENT_TYPE.INTENT:
+        return 'Intent';
+      case TIMELINE_EVENT_TYPE.MEDIA_RECORD:
+        return 'Media Recording';
+      case TIMELINE_EVENT_TYPE.UPLOAD:
+        return 'Upload';
+      case TIMELINE_EVENT_TYPE.EXPERIMENT_ACTION:
+        return 'Action';
+    }
+  }
+}
+
 class AppConstants {
   static const exoPlayerChannel = const MethodChannel('elementa.api/exoplayer');
+
   static List<String> sentences = [
     "yes",
     "under your command",
