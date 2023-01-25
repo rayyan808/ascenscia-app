@@ -208,6 +208,28 @@ extension ActivityHelper on ActivityService {
         break;
       case "sampleSearch": //iOS only
         return _performSampleSearch(methodCall.arguments as int);
+      case 'sendTimestamps':
+        var x = methodCall.arguments as String;
+        print('got some new word level timestamps!');
+        List<dynamic> entries = [];
+        var data = jsonDecode(x);
+        print(data['NBest'][0]['Words']);
+        List<dynamic> words = data['NBest'][0]['Words'];
+
+        // Add each word
+        words.forEach((word) => {
+              entries.add({
+                "word": word['Word'].toString(),
+                "offset": word['Offset'].toString(),
+                "duration": word['Duration'].toString()
+              }),
+            });
+        print(entries);
+        print(notesService.notes[0].description);
+        var len = notesService.notes.length - 1;
+        notesService.notes[len].wordTimestamps = entries;
+        print(experimentController.currentNote.wordTimestamps);
+        break;
       case "updateTranscript":
         var x = methodCall.arguments["description"] as String;
         var path = methodCall.arguments["audioFile"] as String;
@@ -216,7 +238,7 @@ extension ActivityHelper on ActivityService {
             .firstWhere((element) => element.audioFile == path);
         y.description = x;
         y.transcriptState = NoteModelTranscriptState.done;
-        notesService.sendToElementa(y.audioFile, y.description);
+        //notesService.sendToElementa(y.audioFile, y.description);
         if (notesService.notes.last.transcriptState ==
             NoteModelTranscriptState.done) {
           experimentController.transcriptionState = LoadingState.done;

@@ -662,6 +662,7 @@ class VoiceService : Service(), Player.Listener {
     private fun getTextFromWav(audioPath: String, result: MethodChannel.Result) {
         var currentNoteTranscriptConcat = ""
         val audioConfig: AudioConfig = AudioConfig.fromWavFileInput(audioPath)
+        speechConfig!!.requestWordLevelTimestamps()
         try {
             val noteRecognizer = SpeechRecognizer(speechConfig!!, sourceLanguageConfig, audioConfig)
             // val phraseList: PhraseListGrammar = PhraseListGrammar.fromRecognizer(noteRecognizer)
@@ -670,6 +671,10 @@ class VoiceService : Service(), Player.Listener {
             // }
             noteRecognizer.recognized.addEventListener { _, e ->
                 currentNoteTranscriptConcat += e.result.text
+                runOnUiThread {
+                   activityChannel.invokeMethod("sendTimestamps", e.result.properties.getProperty(PropertyId.SpeechServiceResponse_JsonResult).toString());
+                }
+                //logger.i(logTag, "${e.result.properties.getProperty(PropertyId.SpeechServiceResponse_JsonResult)}")
             }
             noteRecognizer.speechEndDetected.addEventListener { _, _ ->
                 logger.i(logTag, "Speech end has been detected. Total concat: $currentNoteTranscriptConcat")
