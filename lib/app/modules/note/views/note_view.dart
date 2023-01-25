@@ -230,6 +230,11 @@ class NoteView extends GetView<NoteController> {
             label: 'Delete note',
             foregroundColor: UiConstants.redAccent,
             onTap: () => {controller.deleteNote()}),
+        SpeedDialChild(
+            child: Icon(Icons.data_object_outlined),
+            label: 'Show meta-data',
+            foregroundColor: UiConstants.secondaryColor,
+            onTap: () => {controller.showTable()}),
       ],
     );
   }
