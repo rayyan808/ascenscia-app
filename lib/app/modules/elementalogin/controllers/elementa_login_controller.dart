@@ -8,7 +8,6 @@ import 'package:elementa/app/services/platform_service.dart';
 import 'package:elementa/app/services/settings_service.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 
 class ElementaLoginController extends GetxController {
   PlatformService platformService = Get.find();
@@ -22,10 +21,8 @@ class ElementaLoginController extends GetxController {
   bool spinnerStop = false;
   bool passwordSpinner = false;
   bool tutorialVirgin = true;
-  late FirebaseAuth auth;
   @override
   void onInit() async {
-    auth = FirebaseAuth.instance;
     stateWatcher();
     tutorialVirgin = settingsService.gettutorialVirgin();
     username = settingsService.getElementaUsername();
@@ -103,27 +100,6 @@ class ElementaLoginController extends GetxController {
     }
     spinnerStop = true;
     update();
-  }
-
-  void forgetPassword(String recoveryEmail) async {
-    passwordSpinner = true;
-    update();
-    bool err = false;
-    try {
-      await FirebaseAuth.instance.sendPasswordResetEmail(email: recoveryEmail);
-    } on FirebaseAuthException catch (e) {
-      err = true;
-      notifyClient('Error', '${e.code}', Colors.redAccent);
-      passwordSpinner = false;
-      update();
-      throw e;
-    } finally {
-      if (!err) {
-        passwordSpinner = false;
-        update();
-        notifyClient('Success', 'Reset email sent!', Colors.green);
-      }
-    }
   }
 
   void redirect() {

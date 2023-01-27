@@ -20,7 +20,6 @@ import 'package:elementa/app/services/notification_service.dart';
 import 'package:elementa/app/services/platform_service.dart';
 import 'package:elementa/app/services/settings_service.dart';
 import 'package:elementa/app/ui_constants.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_settings_screens/flutter_settings_screens.dart';
 import 'package:get/get.dart';
@@ -456,6 +455,7 @@ class HomeController extends GetxController {
   }
 
   logOut(bool elementaLogout) async {
+    throw "Unimplemented";
     print("Logging out of ELN..");
     if (settingsService.getAPI() == "Google") {
       var googleService = Get.find<GoogleService>();
@@ -470,7 +470,6 @@ class HomeController extends GetxController {
     notebookAPI.dispose();
     await Get.delete<NotebookAPI>();
     if (elementaLogout == true) {
-      await FirebaseAuth.instance.signOut();
       Get.offAndToNamed(Routes.ELEMENTALOGIN);
     } else {
       Get.offAndToNamed(Routes.ELN);
