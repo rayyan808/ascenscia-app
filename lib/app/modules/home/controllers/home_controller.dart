@@ -455,7 +455,6 @@ class HomeController extends GetxController {
   }
 
   logOut(bool elementaLogout) async {
-    throw "Unimplemented";
     print("Logging out of ELN..");
     if (settingsService.getAPI() == "Google") {
       var googleService = Get.find<GoogleService>();
@@ -466,14 +465,16 @@ class HomeController extends GetxController {
     Get.delete<ExperimentController>();
     settingsService.setCredentials("empty", "empty", "empty");
     settingsService.unmakeAdmin();
-    settingsService.saveSettings();
     notebookAPI.dispose();
     await Get.delete<NotebookAPI>();
     if (elementaLogout == true) {
+      settingsService.setElementaToken("empty");
       Get.offAndToNamed(Routes.ELEMENTALOGIN);
     } else {
       Get.offAndToNamed(Routes.ELN);
     }
+
+    settingsService.saveSettings();
     Get.delete<HomeController>();
   }
 }
