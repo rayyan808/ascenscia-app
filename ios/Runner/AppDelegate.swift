@@ -248,7 +248,7 @@ GeneratedPluginRegistrant.register(with: self)
             labOperatorMode = call.arguments as! Bool
             break;
         case "stopTTS":
-            try! synthesizer?.stopSpeaking()
+            result(try! synthesizer?.stopSpeaking())
             break;
         case "stopASR":
             print("Stop ASR called")

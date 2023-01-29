@@ -15,7 +15,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_speed_dial/flutter_speed_dial.dart';
 import 'package:get/get.dart';
 import 'package:elementa/app/modules/experiment/controllers/experiment_controller.dart';
-import 'package:badges/badges.dart';
+import 'package:badges/badges.dart' as badges;
 import 'package:google_fonts/google_fonts.dart';
 import 'package:lottie/lottie.dart';
 import 'package:share_plus/share_plus.dart';
@@ -330,7 +330,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               index == 2 && experimentController.untranscribedNotesBadge > 0
-                  ? Badge(
+                  ? badges.Badge(
                       showBadge:
                           experimentController.untranscribedNotesBadge == 0
                               ? false
@@ -342,14 +342,14 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                                   .toString(),
                           style: const TextStyle(
                               color: Colors.white, fontSize: 8)),
-                      animationType: BadgeAnimationType.scale,
+                      animationType: badges.BadgeAnimationType.scale,
                       child: Icon(
                         iconList[index],
                         size: 24,
                         color: color,
                       ),
                       animationDuration: Duration(milliseconds: 100),
-                      position: BadgePosition.topEnd(),
+                      position: badges.BadgePosition.topEnd(),
                     )
                   : Container(),
               index != 2 || experimentController.untranscribedNotesBadge == 0
