@@ -11,7 +11,6 @@ import 'package:elementa/app/prisma/timelineEventSchema.dart';
 import 'package:elementa/app/prisma/timelineSchema.dart';
 import 'package:elementa/app/prisma/userSchema.dart';
 import 'package:elementa/app/services/settings_service.dart';
-import 'package:firebase_storage/firebase_storage.dart' as firebase_storage;
 import 'package:get/get.dart';
 import 'package:path_provider/path_provider.dart';
 import '/app/app_config.dart';
@@ -19,7 +18,6 @@ import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:mongo_dart/mongo_dart.dart';
 
 class ElementaService extends GetxService {
-  firebase_storage.FirebaseStorage? storage;
   FirebaseAnalytics? analytics;
   DbCollection? activityCollection;
   DbCollection? userCollection;
@@ -103,7 +101,6 @@ class ElementaService extends GetxService {
   }
 
   void iniFirebase() {
-    storage = firebase_storage.FirebaseStorage.instance;
     analytics = FirebaseAnalytics.instance;
   }
 
@@ -162,6 +159,7 @@ class ElementaService extends GetxService {
   }
 
   Future<void> uploadNoteAudio(String filePath, String transcript) async {
+    throw "unimplemented"; /*
     SettingsService settingsService = Get.find();
     if (settingsService.getDataPrivacy() ||
         settingsService.getElementaUsername() == "username") return;
@@ -199,10 +197,11 @@ class ElementaService extends GetxService {
       }
     } else {
       print("The File doesn't exist. (incorrect URL?)");
-    }
+    }*/
   }
 
   Future<void> uploadString(String str, String folder) async {
+    throw "unimplemented"; /*
     String date = DateTime.now().toString();
     SettingsService settingsService = Get.find();
     try {
@@ -211,11 +210,12 @@ class ElementaService extends GetxService {
           .putString(str, format: firebase_storage.PutStringFormat.raw);
     } catch (e) {
       print("[Elementa Service] Error whilst uploading String Data to $folder");
-    }
+    }*/
   }
 
   Future<void> uploadRatingFeedback(
       String str, String rating, String folder) async {
+    throw "unimplemented"; /*
     SettingsService settingsService = Get.find();
     try {
       await firebase_storage.FirebaseStorage.instance
@@ -224,7 +224,7 @@ class ElementaService extends GetxService {
               format: firebase_storage.PutStringFormat.raw);
     } catch (e) {
       print("[Elementa Service] Error whilst uploading String Data to $folder");
-    }
+    }*/
   }
 
   String getRandString(int len) {

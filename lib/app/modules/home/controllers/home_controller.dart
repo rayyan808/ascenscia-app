@@ -20,7 +20,6 @@ import 'package:elementa/app/services/notification_service.dart';
 import 'package:elementa/app/services/platform_service.dart';
 import 'package:elementa/app/services/settings_service.dart';
 import 'package:elementa/app/ui_constants.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_settings_screens/flutter_settings_screens.dart';
 import 'package:get/get.dart';
@@ -466,15 +465,16 @@ class HomeController extends GetxController {
     Get.delete<ExperimentController>();
     settingsService.setCredentials("empty", "empty", "empty");
     settingsService.unmakeAdmin();
-    settingsService.saveSettings();
     notebookAPI.dispose();
     await Get.delete<NotebookAPI>();
     if (elementaLogout == true) {
-      await FirebaseAuth.instance.signOut();
+      settingsService.setElementaToken("empty");
       Get.offAndToNamed(Routes.ELEMENTALOGIN);
     } else {
       Get.offAndToNamed(Routes.ELN);
     }
+
+    settingsService.saveSettings();
     Get.delete<HomeController>();
   }
 }

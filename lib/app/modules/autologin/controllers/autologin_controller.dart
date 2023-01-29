@@ -1,5 +1,3 @@
-import 'package:firebase_auth/firebase_auth.dart';
-
 import '/app/app_config.dart';
 import 'package:elementa/app/app_enum.dart';
 import 'package:elementa/app/data/api/notebook_api.dart';
@@ -217,15 +215,15 @@ class AutoLoginController extends GetxController {
     }
     settingsService.setCredentials("empty", "empty", "empty");
     settingsService.unmakeAdmin();
-    settingsService.saveSettings();
     notebookAPI.dispose();
     await Get.delete<NotebookAPI>();
     if (elementaLogout == true) {
-      await FirebaseAuth.instance.signOut();
+      settingsService.setElementaToken("empty");
       Get.offAndToNamed(Routes.ELEMENTALOGIN);
     } else {
       Get.offAndToNamed(Routes.ELN);
     }
+    settingsService.saveSettings();
     await Get.delete<AutoLoginController>();
   }
 
