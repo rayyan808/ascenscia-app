@@ -19,7 +19,7 @@ class SettingsService extends GetxService {
   late SettingsModel currentSettings = new SettingsModel(
       tutorialVirgin: true,
       isDataPrivate: false,
-      elementaUsername: "username",
+      elementaUsername: "",
       elementaToken: "",
       accessToken: "empty",
       rootURL: "empty",
