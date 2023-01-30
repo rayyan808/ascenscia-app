@@ -4,6 +4,7 @@ import 'package:elementa/app/app_api_url.dart';
 import 'package:elementa/app/routes/app_pages.dart';
 import 'package:elementa/app/services/elementa_service.dart';
 import 'package:elementa/app/services/network_service.dart';
+import 'package:elementa/app/services/notification_service.dart';
 import 'package:elementa/app/services/platform_service.dart';
 import 'package:elementa/app/services/settings_service.dart';
 import 'package:flutter/material.dart';
@@ -14,6 +15,7 @@ class ElementaLoginController extends GetxController {
   SettingsService settingsService = Get.find();
   ElementaService elementaService = Get.find();
   NetworkService networkService = Get.find();
+  NotificationService notificationService = Get.find<NotificationService>();
   String username = "";
   String password = "";
   bool loadingState = false;
@@ -77,7 +79,7 @@ class ElementaLoginController extends GetxController {
 
   Future<void> newLogin() async {
     try {
-      var response = await elementaService.elementaLogin("lirry", "elementa69");
+      var response = await elementaService.elementaLogin(username, password);
       if (response.statusCode != 201) {
         print(response.data);
         loadingState = false;
@@ -87,7 +89,7 @@ class ElementaLoginController extends GetxController {
       print(response.data);
       if (response.data != null) {
         elementaService.initializeToken(response.data['access_token']);
-        settingsService.setElementaUsername("lirry");
+        settingsService.setElementaUsername(username);
         settingsService.setElementaToken(response.data['access_token']);
         settingsService.saveCredentials();
         redirect();
@@ -95,7 +97,7 @@ class ElementaLoginController extends GetxController {
         throw "Token was null";
       }
     } catch (e) {
-      notifyClient('Error', 'Incorrect credentials.', Colors.redAccent);
+      notificationService.notifyClientError('Incorrect credentials.');
       throw e;
     }
     spinnerStop = true;
