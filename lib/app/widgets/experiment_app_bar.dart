@@ -6,15 +6,16 @@ class ExperimentAppBar extends StatelessWidget implements PreferredSizeWidget {
   final Widget title;
   final Widget leading;
   final List<Widget> actions;
-  ExperimentAppBar({required this.title, required this.leading, required this.actions});
+  ExperimentAppBar(
+      {required this.title, required this.leading, required this.actions});
   @override
   Widget build(BuildContext context) {
     return AppBar(
       centerTitle: true,
       title: title,
       actions: this.actions,
-      leadingWidth: 200,
-      leading: leading ,
+      leadingWidth: 120,
+      leading: leading,
       backgroundColor: HexColor("#F2F3F9"),
       systemOverlayStyle: SystemUiOverlayStyle.light,
       flexibleSpace: null,
