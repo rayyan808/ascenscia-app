@@ -37,7 +37,7 @@ class ElementaLoginController extends GetxController {
   }
 
   void stateWatcher() async {
-    String accessToken = settingsService.getToken();
+    String accessToken = settingsService.getElementaToken();
     String savedUsername = settingsService.getElementaUsername();
     if (accessToken != "" && savedUsername != "") {
       try {
@@ -77,7 +77,7 @@ class ElementaLoginController extends GetxController {
 
   Future<void> newLogin() async {
     try {
-      var response = await elementaService.elementaLogin("lirry", "elementa69");
+      var response = await elementaService.elementaLogin(username, password);
       if (response.statusCode != 201) {
         print(response.data);
         loadingState = false;
@@ -87,7 +87,8 @@ class ElementaLoginController extends GetxController {
       print(response.data);
       if (response.data != null) {
         elementaService.initializeToken(response.data['access_token']);
-        settingsService.setElementaUsername("lirry");
+        elementaService.setUser(username);
+        settingsService.setElementaUsername(username);
         settingsService.setElementaToken(response.data['access_token']);
         settingsService.saveCredentials();
         redirect();
