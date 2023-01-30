@@ -6,6 +6,7 @@ import 'package:elementa/app/data/models/note_model.dart';
 import 'package:elementa/app/services/notes_service.dart';
 import 'package:elementa/app/services/timeline_service.dart';
 import 'package:flutter/services.dart';
+import 'package:googleapis/androidpublisher/v3.dart';
 import 'package:html/parser.dart';
 
 import '../../models/protocol_model.dart';
@@ -335,6 +336,8 @@ class ElabJournal implements NotebookInterface {
     int sendingNotesCount = 0;
     int notesLen = checkLengthNotesElab();
     String notesDescriptions = "";
+
+    /// FIRST SEND THE IMAGE NOTES
     try {
       for (var note in notes) {
         if (note.serverState == NoteModelServerState.sent) {
@@ -350,26 +353,38 @@ class ElabJournal implements NotebookInterface {
               controller.add(note);
               throw new Exception();
             });
-          } else {
-            // ADD DESCRIPTION TO ONE STRING
-            notesDescriptions = notesDescriptions + note.elabFormatting();
-            print(notesDescriptions);
-            sendingNotesCount++;
-            if (sendingNotesCount == notesLen) {
-              await createNote(note, experimentID, notesDescriptions)
-                  .then((value) {
-                for (note in notes) {
-                  note.serverState = NoteModelServerState.sent;
-                  controller.add(note);
-                }
-              }).catchError((onError) {
-                note.serverState = NoteModelServerState.failed;
-                controller.add(note);
-                throw new Exception();
-              });
-            }
           }
         }
+      }
+    } on PlatformException catch (ex) {
+      print(ex.message);
+    }
+
+    // FOR THE REMAINING TEXT NOTES, COMBINE THEM TOGETHER
+    try {
+      for (var note in notes) {
+        if (note.serverState == NoteModelServerState.sent) {
+          print('note that was sent found!');
+        } else {
+          // ADD DESCRIPTION TO ONE STRING
+          notesDescriptions = notesDescriptions + note.elabFormatting();
+          print(notesDescriptions);
+          sendingNotesCount++;
+          if (sendingNotesCount == notesLen) {
+            await createNote(note, experimentID, notesDescriptions)
+                .then((value) {
+              for (note in notes) {
+                note.serverState = NoteModelServerState.sent;
+                controller.add(note);
+              }
+            }).catchError((onError) {
+              note.serverState = NoteModelServerState.failed;
+              controller.add(note);
+              throw new Exception();
+            });
+          }
+        }
+
         timelineService.noteSent(note.audioLength);
       }
       elementaService.createEvent('send_to_eln', {});
@@ -515,6 +530,7 @@ class ElabJournal implements NotebookInterface {
         count++;
       }
     }
+    print('the count is $count');
     return count;
   }
 

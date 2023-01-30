@@ -4,6 +4,7 @@ import 'package:elementa/app/data/api/notebook_api.dart';
 import 'package:elementa/app/data/models/settings_model.dart';
 import 'package:elementa/app/routes/app_pages.dart';
 import 'package:elementa/app/services/network_service.dart';
+import 'package:elementa/app/services/notification_service.dart';
 import 'package:elementa/app/services/settings_service.dart';
 import 'package:elementa/app/ui_constants.dart';
 import 'package:flutter/material.dart';
@@ -13,6 +14,7 @@ class QRLoginController extends GetxController {
   SettingsService settingsService = Get.find();
   NetworkService networkService = Get.find();
   NotebookAPI notebookAPI = Get.find<NotebookAPI>();
+  NotificationService notificationService = Get.find<NotificationService>();
   String username = "dev@elementalabs.com";
   String password = ":7LSHoA4";
   int userID = 0;
@@ -58,13 +60,11 @@ class QRLoginController extends GetxController {
         print("GOT AUITHENTICATED: $authenticated");
         if (authenticated) {
           print("User credentials verified, storing session..");
-          Get.snackbar("Success", "Credentials verified",
-              backgroundColor: UiConstants.primaryColor,
-              colorText: Colors.white);
+          notificationService.notifyClientSuccess("Log in success!");
           return true;
         } else {
-          Get.snackbar("Error", "Credentials not verified.",
-              backgroundColor: UiConstants.redAccent, colorText: Colors.white);
+          notificationService
+              .notifyClientError("Error: Credentials not verified");
         }
       }
       print(
