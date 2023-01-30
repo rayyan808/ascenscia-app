@@ -135,6 +135,9 @@ private func loadAudioQueueRecorder() throws -> Void {
     }
     private func loadWakeword() throws -> Void {
         do {
+            let str = WAKEWORD_MODEL.components(separatedBy: ".")[0]
+            let model = URL(fileURLWithPath:Bundle.main.path(forResource: str, ofType: "table")!);
+            wakewordModel = try SPXKeywordRecognitionModel(fromFile: model.path);
             wakewordRecognizer = try SPXKeywordRecognizer(audioConfiguration!);
             wakewordRecognizer?.addCanceledEventHandler(wakewordCancelled)
         } catch let error{
@@ -269,6 +272,7 @@ GeneratedPluginRegistrant.register(with: self)
             break;
         case "setWakeword":
             do {
+                WAKEWORD_MODEL = call.arguments as! String
                 let str = (call.arguments as! String).components(separatedBy: ".")[0]
                 let model = URL(fileURLWithPath:Bundle.main.path(forResource: str, ofType: "table")!);
                 wakewordModel = try SPXKeywordRecognitionModel(fromFile: model.path);
