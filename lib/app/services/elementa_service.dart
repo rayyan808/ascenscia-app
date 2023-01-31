@@ -109,6 +109,12 @@ class ElementaService extends GetxService {
     this.currentActivity!.access_token = token;
   }
 
+  void setUser(String username) async {
+    var x = await userCollection?.findOne(where.eq('username', username));
+    var user = UserSchema.fromJson(x!);
+    this.currentActivity!.user_id = user!.id.$oid;
+  }
+
   void addTimelineToActivity(List<TimelineEventModel> timeline) {
     TimelineSchema timelineSchema =
         new TimelineSchema(events: timeline.map((e) => f(e)).toList());

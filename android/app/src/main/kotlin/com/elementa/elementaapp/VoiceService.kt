@@ -311,6 +311,7 @@ class VoiceService : Service(), Player.Listener {
                 val str = call.arguments as String
                 try {
                     wakewordModel = KeywordRecognitionModel.fromFile(copyAssetToCacheAndGetFilePath(str)!!.path)
+                    CURRENT_WAKEWORD = str
                     result.success(true)
                 }
                 catch (e : FlutterException){
@@ -419,6 +420,7 @@ class VoiceService : Service(), Player.Listener {
 
     }
     private fun initializeWakewordRecognizer(){
+        wakewordModel = KeywordRecognitionModel.fromFile(copyAssetToCacheAndGetFilePath(CURRENT_WAKEWORD)!!.path)
         wakewordRecognizer = KeywordRecognizer(audioConfiguration)
 
         wakewordRecognizer!!.recognized.addEventListener { _, _ -> this.wakewordActivated() }

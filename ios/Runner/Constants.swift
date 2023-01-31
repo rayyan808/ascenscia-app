@@ -47,3 +47,4 @@ var GAP_LIMIT: Int = 3 //How many 1's needed to break a silenceCount streak
 var NOTE_CUTOFF: Int = 7 //How many zeroes till the note ends
 var VAD_AGGRESSION: String = "veryAggressive"
 var VAD_AGGRESSION_MAP : [String:VoiceActivityDetector.DetectionAggressiveness] = ["quality":VoiceActivityDetector.DetectionAggressiveness.quality, "aggressive":VoiceActivityDetector.DetectionAggressiveness.aggressive,"lowBitRate":VoiceActivityDetector.DetectionAggressiveness.lowBitRate, "veryAggressive":VoiceActivityDetector.DetectionAggressiveness.veryAggressive]
+var WAKEWORD_MODEL : String = "keyword.table"

@@ -114,6 +114,7 @@ var SORRY_I_DIDNT_GET_THAT : Map<String, String> = mapOf("en-US" to "Sorry, I di
 
 var CURRENT_TTS_LANGUAGE = "en-US"
 var CURRENT_LANGUAGE = "en-US"
+var CURRENT_WAKEWORD = "keyword.table"
 var NOTE_CUTOFF : Int = 40
 var GAP_LIMIT : Int = 3
 var VAD_AGGRESSION : String = "veryAggressive"

@@ -468,12 +468,13 @@ class HomeController extends GetxController {
     notebookAPI.dispose();
     await Get.delete<NotebookAPI>();
     if (elementaLogout == true) {
-      settingsService.setElementaToken("empty");
+      settingsService.setElementaToken("");
+      settingsService.setElementaUsername("");
+      settingsService.saveSettings();
       Get.offAndToNamed(Routes.ELEMENTALOGIN);
     } else {
       Get.offAndToNamed(Routes.ELN);
     }
-
     settingsService.saveSettings();
     Get.delete<HomeController>();
   }
