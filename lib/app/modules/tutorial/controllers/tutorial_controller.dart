@@ -246,12 +246,19 @@ class TutorialController extends GetxController {
     );
   }
 
-  void onDonePress() {
+  void onDonePress() async {
     activityService.stopVoiceAssistant();
     // Do what you want
     print("End of slides");
     currentIndex = 0;
-    Get.offAndToNamed(Routes.HOME);
+    bool virg = await settingsService.gettutorialVirgin();
+    if (virg == true) {
+      settingsService.currentSettings.tutorialVirgin = false;
+      settingsService.saveSettings();
+      Get.offAndToNamed(Routes.ELN);
+    } else {
+      Get.offAndToNamed(Routes.HOME);
+    }
   }
 
   void tabChanged(int? index) {
