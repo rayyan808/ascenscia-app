@@ -22,9 +22,9 @@ class UiConstants {
     "ElabJournal": 0,
     "empty": 0,
     "RSpace": 1,
-    "Google": 2,
-    "LabFolder": 3,
-    "LabOperator": 4
+    // "Google": 2,
+    "LabFolder": 2,
+    "LabOperator": 3
   };
   static final Map<int, String> languageEncodingsTranslation = {
     2: "en",
