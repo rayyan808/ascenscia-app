@@ -113,74 +113,81 @@ class RSpace implements NotebookInterface {
 
   @override
   Future<List<SampleModel>> getSamples(ExperimentModel model) async {
-    var experimentID = model.experimentID;
-    print("the experiment id = $experimentID");
-    var position = "";
-    var result = await networkService.get(sprintf(
-        rootUrl.substring(0, rootUrl.length - 3) +
-            'inventory/v1/listOfMaterials/forDocument/%s',
-        [experimentID]));
-    List<SampleModel> samples = [];
-    // CHECK IF THERE IS NO SAMPLE SECTION
-    if (result.data.toString() == '[]') {
-      print('No sample section found!');
+    if (rootUrl.contains('community')) {
+      print("no samples for community version");
       return [];
     } else {
-      print('Sample section found, getting samples');
-      // CHECK IF SAMPLE SECTION EXISTS BUT IS EMPTY
-      if (result.data[0]['materials'] != null) {
-        result.data[0]['materials'].forEach((sample) async {
-          // CHECK IF THERE IS NESTED CONTAINERS
-          if (sample['invRec']['parentContainers'][0]['parentContainers']
-                  .toString() !=
-              '[]') {
-            print("This sample has a nested parent container");
-            print(
-                'Container is ${sample['invRec']['parentContainers'][0]['parentContainers']}');
-            var name = sample['invRec']['name'];
-            var location = sample['invRec']['parentContainers'][0]
-                ['parentContainers'][0]['name'];
-            var locationDrawer =
-                sample['invRec']['parentContainers'][0]['name'];
+      var experimentID = model.experimentID;
+      print("the experiment id = $experimentID");
+      var position = "";
+      var result = await networkService.get(sprintf(
+          rootUrl.substring(0, rootUrl.length - 3) +
+              'inventory/v1/listOfMaterials/forDocument/%s',
+          [experimentID]));
+      List<SampleModel> samples = [];
+      // CHECK IF THERE IS NO SAMPLE SECTION
+      if (result.data.toString() == '[]') {
+        print('No sample section found!');
+        return [];
+      } else {
+        print('Sample section found, getting samples');
+        // CHECK IF SAMPLE SECTION EXISTS BUT IS EMPTY
+        if (result.data[0]['materials'] != null) {
+          result.data[0]['materials'].forEach((sample) async {
+            // CHECK IF THERE IS NESTED CONTAINERS
+            if (sample['invRec']['parentContainers'][0]['parentContainers']
+                    .toString() !=
+                '[]') {
+              print("This sample has a nested parent container");
+              print(
+                  'Container is ${sample['invRec']['parentContainers'][0]['parentContainers']}');
+              var name = sample['invRec']['name'];
+              var location = sample['invRec']['parentContainers'][0]
+                  ['parentContainers'][0]['name'];
+              var locationDrawer =
+                  sample['invRec']['parentContainers'][0]['name'];
 
-            // CHECK IF THE CTYPE IS A GRID, SO WE CAN GET A POSITION
-            print(sample['invRec']['parentContainers'][0]['cType']);
-            if (sample['invRec']['parentContainers'][0]['cType'] == "GRID") {
-              print('Found a grid in the nested container');
-              print(sample['invRec']['parentLocation']);
-              var columnPosition = sample['invRec']['parentLocation']['coordX'];
-              var rowPosition = sample['invRec']['parentLocation']['coordY'];
-              position = "Column $columnPosition, Row $rowPosition";
-            }
-            SampleModel sampleModel = new SampleModel(
-                name: name,
-                location: location,
-                locationDrawer: locationDrawer,
-                locationBox: position);
-            samples.add(sampleModel);
-          } else {
-            print('this sample has no nested parent container');
-            var name = sample['invRec']['name'];
-            var location = sample['invRec']['parentContainers'][0]['name'];
-            print(sample['invRec']['parentContainers'][0]['cType']);
+              // CHECK IF THE CTYPE IS A GRID, SO WE CAN GET A POSITION
+              print(sample['invRec']['parentContainers'][0]['cType']);
+              if (sample['invRec']['parentContainers'][0]['cType'] == "GRID") {
+                print('Found a grid in the nested container');
+                print(sample['invRec']['parentLocation']);
+                var columnPosition =
+                    sample['invRec']['parentLocation']['coordX'];
+                var rowPosition = sample['invRec']['parentLocation']['coordY'];
+                position = "Column $columnPosition, Row $rowPosition";
+              }
+              SampleModel sampleModel = new SampleModel(
+                  name: name,
+                  location: location,
+                  locationDrawer: locationDrawer,
+                  locationBox: position);
+              samples.add(sampleModel);
+            } else {
+              print('this sample has no nested parent container');
+              var name = sample['invRec']['name'];
+              var location = sample['invRec']['parentContainers'][0]['name'];
+              print(sample['invRec']['parentContainers'][0]['cType']);
 
-            // CHECK IF THE CTYPE IS A GRID, SO WE CAN GET A POSITION
-            if (sample['invRec']['parentContainers'][0]['cType'] == "GRID") {
-              print('Found a grid in the single container');
-              print(sample['invRec']['parentLocation']);
-              var columnPosition = sample['invRec']['parentLocation']['coordX'];
-              var rowPosition = sample['invRec']['parentLocation']['coordY'];
-              position = "Column $columnPosition, Row $rowPosition";
+              // CHECK IF THE CTYPE IS A GRID, SO WE CAN GET A POSITION
+              if (sample['invRec']['parentContainers'][0]['cType'] == "GRID") {
+                print('Found a grid in the single container');
+                print(sample['invRec']['parentLocation']);
+                var columnPosition =
+                    sample['invRec']['parentLocation']['coordX'];
+                var rowPosition = sample['invRec']['parentLocation']['coordY'];
+                position = "Column $columnPosition, Row $rowPosition";
+              }
+              SampleModel sampleModel = new SampleModel(
+                  name: name, location: location, locationBox: position);
+              samples.add(sampleModel);
             }
-            SampleModel sampleModel = new SampleModel(
-                name: name, location: location, locationBox: position);
-            samples.add(sampleModel);
-          }
-        });
-        return samples;
+          });
+          return samples;
+        }
+        print('No samples found in sample section!');
+        return [];
       }
-      print('No samples found in sample section!');
-      return [];
     }
   }
 
