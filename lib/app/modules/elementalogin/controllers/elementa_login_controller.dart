@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'dart:io' as io;
 
 import 'package:elementa/app/app_api_url.dart';
 import 'package:elementa/app/routes/app_pages.dart';
@@ -28,7 +28,7 @@ class ElementaLoginController extends GetxController {
     stateWatcher();
     tutorialVirgin = settingsService.gettutorialVirgin();
     username = settingsService.getElementaUsername();
-    if (Platform.isAndroid)
+    if (io.Platform.isAndroid)
       platformService
           .checkAllPermissions(); //@TODO: Add confirmation callback for iOS
     super.onInit();
@@ -108,7 +108,11 @@ class ElementaLoginController extends GetxController {
 
   void redirect() {
     if (tutorialVirgin) {
-      Get.offAndToNamed(Routes.TUTORIAL);
+      if (io.Platform.isAndroid) {
+        Get.offAndToNamed(Routes.ELN);
+      } else {
+        Get.offAndToNamed(Routes.TUTORIAL);
+      }
     } else {
       Get.offAndToNamed(Routes.ELN);
     }
