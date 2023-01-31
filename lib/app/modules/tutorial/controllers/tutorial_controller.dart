@@ -253,12 +253,13 @@ class TutorialController extends GetxController {
     currentIndex = 0;
     bool virg = await settingsService.gettutorialVirgin();
     if (virg == true) {
-      settingsService.currentSettings.tutorialVirgin = false;
+      settingsService.settutorialVirgin(false);
       settingsService.saveSettings();
       Get.offAndToNamed(Routes.ELN);
     } else {
       Get.offAndToNamed(Routes.HOME);
     }
+    Get.delete<TutorialController>();
   }
 
   void tabChanged(int? index) {
@@ -487,6 +488,7 @@ class TutorialController extends GetxController {
     } else {
       Get.offAndToNamed(Routes.HOME);
     }
+    Get.delete<TutorialController>();
   }
 
   void stopVoiceAssisant() async {
