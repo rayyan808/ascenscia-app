@@ -88,8 +88,9 @@ class ElementaLoginController extends GetxController {
       print(response.statusCode);
       print(response.data);
       if (response.data != null) {
-        elementaService.initializeToken(response.data['access_token']);
+        print('came till here!');
         elementaService.setUser(username);
+        elementaService.initializeToken(response.data['access_token']);
         settingsService.setElementaUsername(username);
         settingsService.setElementaToken(response.data['access_token']);
         settingsService.saveCredentials();
@@ -107,11 +108,20 @@ class ElementaLoginController extends GetxController {
 
   void redirect() {
     if (tutorialVirgin) {
-      Get.offAndToNamed(Routes.SURVEY);
+      Get.offAndToNamed(Routes.TUTORIAL);
     } else {
       Get.offAndToNamed(Routes.ELN);
     }
     Get.delete<ElementaLoginController>();
+  }
+
+  Future<void> changeOrganization(String orgString) async {
+    try {
+      elementaService.reiniMongo(orgString);
+      print('noice');
+    } catch (e) {
+      print('ERROR + $e');
+    }
   }
 
   void notifyClient(String category, String message, Color c) async {

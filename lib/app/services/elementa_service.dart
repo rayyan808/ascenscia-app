@@ -12,6 +12,7 @@ import 'package:elementa/app/prisma/timelineSchema.dart';
 import 'package:elementa/app/prisma/userSchema.dart';
 import 'package:elementa/app/services/settings_service.dart';
 import 'package:get/get.dart';
+import 'package:googleapis/shared.dart';
 import 'package:path_provider/path_provider.dart';
 import '/app/app_config.dart';
 import 'package:firebase_analytics/firebase_analytics.dart';
@@ -55,17 +56,33 @@ class ElementaService extends GetxService {
     }
     if (userCollection == null) throw "User Collection Null!";
     if (activityCollection == null) throw "Activity Collection Null!";
-    var x = await userCollection
-        ?.findOne(where.eq('email', 'r.jafri@elementalabs.com'));
-    user = UserSchema.fromJson(x!);
-    user?.logAttributes();
     currentActivity = new ActivitySchema(
-        user_id: user!.id.$oid,
+        user_id: 'empty',
         timelines: [],
         complete: false,
         started_at: DateTime.now(),
         access_token: "",
         experiment_views: 0);
+  }
+
+  void reiniMongo(String dbName) async {
+    print(dbName);
+    Db db;
+    try {
+      db = await Db.create(
+          "mongodb+srv://elementa69:elementa69@serverlessinstance0.mj7ib.mongodb.net/$dbName");
+      await db.open();
+      activityCollection = db.collection("Activities");
+      userCollection = db.collection("Users");
+    } catch (e) {
+      throw e;
+    }
+    print('got new dB!');
+    if (userCollection == null) throw "User Collection Null!";
+    if (activityCollection == null) throw "Activity Collection Null!";
+    var x = await userCollection
+        ?.findOne(where.eq('email', 'r.jafri@elementalabs.com'));
+    print(x);
   }
 
   Future<network.Response> elementaLogin(String email, String password) async {
@@ -111,7 +128,9 @@ class ElementaService extends GetxService {
 
   void setUser(String username) async {
     var x = await userCollection?.findOne(where.eq('username', username));
+    print('1.. set user is $x');
     var user = UserSchema.fromJson(x!);
+    print('2.. set user is $user');
     this.currentActivity!.user_id = user!.id.$oid;
   }
 

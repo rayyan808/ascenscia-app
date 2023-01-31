@@ -1,5 +1,6 @@
 import 'package:elementa/app/modules/elementalogin/controllers/elementa_login_controller.dart';
 import 'package:elementa/app/modules/elementalogin/views/components/forgot_password_overlay.dart';
+import 'package:elementa/app/services/elementa_service.dart';
 import 'package:elementa/app/services/settings_service.dart';
 import 'package:elementa/app/ui_constants.dart';
 import 'package:elementa/app/utilities/hex_color.dart';
@@ -18,7 +19,15 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
   final ElementaLoginController controller =
       Get.find<ElementaLoginController>();
   SettingsService settingsService = Get.find();
+  final List<String> items = ['001', '002', '003', '004', '005', '006', '007'];
+  String dropdownValue = "";
   bool _valueCheck = false;
+
+  @override
+  void initState() {
+    super.initState();
+    dropdownValue = items[0];
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -76,7 +85,7 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                         },
                       ),
                       SizedBox(
-                        height: 20,
+                        height: 10,
                       ),
                       TextFormField(
                         initialValue: "",
@@ -90,19 +99,41 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                       SizedBox(
                         height: 20,
                       ),
-                      // CheckboxListTile(
-                      //   title: const Text(
-                      //       'Remember credentials',
-                      //   textScaleFactor: 0.9,
-                      //   textAlign: TextAlign.right),
-                      //   value: _valueCheck,
-                      //   onChanged: (bool? value) {
-                      //     controller.flip();
-                      //     setState(() {
-                      //       _valueCheck = value!;
-                      //     });
-                      //   },
-                      // ),
+                      // @TODO: RAYYAN JUST UNCOMMENT
+                      // Container(
+                      //     padding: EdgeInsets.all(10),
+                      //     decoration: BoxDecoration(
+                      //       borderRadius: new BorderRadius.circular(10.0),
+                      //       color: Colors.white,
+                      //     ),
+                      //     child: DropdownButton(
+                      //       underline: SizedBox(),
+                      //       items: items
+                      //           .map<DropdownMenuItem<String>>((String value) {
+                      //         return DropdownMenuItem<String>(
+                      //           value: value,
+                      //           child: Text(value),
+                      //         );
+                      //       }).toList(),
+                      //       // style: Theme.of(Get.context!)
+                      //       //     .textTheme
+                      //       //     .button!
+                      //       //     .copyWith(color: UiConstants.secondaryColor),
+                      //       value: dropdownValue,
+                      //       isExpanded: true,
+                      //       onChanged: (String? newValue) {
+                      //         controller.changeOrganization(
+                      //             UiConstants.orgMappings[newValue]!);
+                      //         setState(() {
+                      //           if (newValue != null) {
+                      //             dropdownValue = newValue;
+                      //           }
+                      //         });
+                      //       },
+                      //     )),
+                      SizedBox(
+                        height: 20,
+                      ),
                       RichText(
                         text: TextSpan(
                           children: [

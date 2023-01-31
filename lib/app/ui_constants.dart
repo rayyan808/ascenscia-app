@@ -69,6 +69,17 @@ class UiConstants {
     2: UiConstants.primaryColor,
     3: Colors.yellow
   };
+
+  static final Map<String, String> orgMappings = {
+    "001": "dummy_organization",
+    "002": "UNI_NEW_SOUTH_WALES",
+    "003": "UNI_TWENTE",
+    "004": "UNI_SOUTHHAMPTON",
+    "005": "UNI_GOTTINGEN",
+    "006": "UNI_FRITZ_LIPMANN_LEIBNIZ",
+    "007": "UNI_GENEVA"
+  };
+
   static final Map<String, dynamic> UIElementsLanguage = {
     // Logging in and experiments screen
     'logging_you_in': {
