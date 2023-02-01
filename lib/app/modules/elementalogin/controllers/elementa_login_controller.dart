@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io' as io;
 
 import 'package:elementa/app/app_api_url.dart';
@@ -125,6 +126,19 @@ class ElementaLoginController extends GetxController {
       print('noice');
     } catch (e) {
       print('ERROR + $e');
+    }
+  }
+
+  void resetPassword(String email) async {
+    var params = {
+      "email": email,
+    };
+    try {
+      var response = await networkService.post(ElementaApi.requestPassword,
+          body: jsonEncode(params));
+      print(response);
+    } catch (e) {
+      print(e);
     }
   }
 
