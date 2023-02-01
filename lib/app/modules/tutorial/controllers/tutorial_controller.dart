@@ -246,22 +246,6 @@ class TutorialController extends GetxController {
     );
   }
 
-  void onDonePress() async {
-    activityService.stopVoiceAssistant();
-    // Do what you want
-    print("End of slides");
-    currentIndex = 0;
-    bool virg = await settingsService.gettutorialVirgin();
-    if (virg == true) {
-      settingsService.settutorialVirgin(false);
-      settingsService.saveSettings();
-      Get.offAndToNamed(Routes.ELN);
-    } else {
-      Get.offAndToNamed(Routes.HOME);
-    }
-    Get.delete<TutorialController>();
-  }
-
   void tabChanged(int? index) {
     print(index);
     currentIndex = index!;
@@ -480,9 +464,27 @@ class TutorialController extends GetxController {
     activityService.setWakewordCatcher(false);
     ActivityService.activityChannel.invokeMethod("filterIntent", null);
     stopVoiceAssisant();
+    currentIndex = 0;
     bool virg = await settingsService.gettutorialVirgin();
     if (virg == true) {
       settingsService.currentSettings.tutorialVirgin = false;
+      settingsService.saveSettings();
+      Get.offAndToNamed(Routes.ELN);
+    } else {
+      Get.offAndToNamed(Routes.HOME);
+    }
+    Get.delete<TutorialController>();
+  }
+
+  void onDonePress() async {
+    activityService.setWakewordCatcher(false);
+    ActivityService.activityChannel.invokeMethod("filterIntent", null);
+    stopVoiceAssisant();
+    print("End of slides");
+    currentIndex = 0;
+    bool virg = await settingsService.gettutorialVirgin();
+    if (virg == true) {
+      settingsService.settutorialVirgin(false);
       settingsService.saveSettings();
       Get.offAndToNamed(Routes.ELN);
     } else {
