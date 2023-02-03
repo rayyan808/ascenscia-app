@@ -76,6 +76,8 @@ class ElementaApi {
   static final String login = AppConfig.elementaRootUrl + "api/auth/login";
   static final String validate =
       AppConfig.elementaRootUrl + "api/auth/validate";
+  static final String requestPassword =
+      AppConfig.elementaRootUrl + "api/auth/requestReset";
   static final String audioSocket = AppConfig.elementaRootUrl + "audio/";
   static final String uploadActivity =
       AppConfig.elementaRootUrl + "/api/activities/upload";

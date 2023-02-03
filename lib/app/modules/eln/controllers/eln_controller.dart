@@ -64,10 +64,13 @@ class ElnController extends GetxController {
       case "RSpace":
         index = 1;
         return index;
-      case "Google":
+      // case "Google":
+      //   index = 2;
+      //   return index;
+      case "LabFolder":
         index = 2;
         return index;
-      case "LabFolder":
+      case "LabOperator":
         index = 3;
         return index;
       default:
@@ -87,13 +90,13 @@ class ElnController extends GetxController {
       case 1: //RSpace
         await loginRSpace();
         break;
-      case 2: //Google Drive
-        await googleSignIn();
-        break;
-      case 3: //LabFolder
+      // case 2: //Google Drive
+      //   await googleSignIn();
+      //   break;
+      case 2: //LabFolder
         await loginLabFolder();
         break;
-      case 4: //LabOperator
+      case 3: //LabOperator
         await loginLabOperator();
         // TODO MAKE AUTHENTICATION FOR OPERATOR
         break;

@@ -82,7 +82,7 @@ class ForgotPasswordOverlay extends StatelessWidget {
                                 primary: UiConstants.primaryColor,
                               ),
                               onPressed: () {
-                                //controller.forgetPassword(recoveryEmail);
+                                controller.resetPassword(recoveryEmail);
                                 Get.back();
                               },
                               child: Text(

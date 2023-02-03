@@ -1,5 +1,6 @@
 import 'package:elementa/app/modules/elementalogin/controllers/elementa_login_controller.dart';
 import 'package:elementa/app/modules/elementalogin/views/components/forgot_password_overlay.dart';
+import 'package:elementa/app/services/elementa_service.dart';
 import 'package:elementa/app/services/settings_service.dart';
 import 'package:elementa/app/ui_constants.dart';
 import 'package:elementa/app/utilities/hex_color.dart';
@@ -19,6 +20,11 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
       Get.find<ElementaLoginController>();
   SettingsService settingsService = Get.find();
   bool _valueCheck = false;
+
+  @override
+  void initState() {
+    super.initState();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -76,11 +82,11 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                         },
                       ),
                       SizedBox(
-                        height: 20,
+                        height: 10,
                       ),
                       TextFormField(
                         initialValue: "",
-                        textInputAction: TextInputAction.done,
+                        textInputAction: TextInputAction.next,
                         obscureText: true,
                         decoration: InputDecoration(hintText: "Password"),
                         onChanged: (value) {
@@ -88,21 +94,23 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                         },
                       ),
                       SizedBox(
+                        height: 10,
+                      ),
+                      TextFormField(
+                        initialValue: "",
+                        textInputAction: TextInputAction.done,
+                        decoration:
+                            InputDecoration(hintText: "Organization code"),
+                        onChanged: (value) {
+                          controller.organization = value;
+                        },
+                      ),
+                      SizedBox(
                         height: 20,
                       ),
-                      // CheckboxListTile(
-                      //   title: const Text(
-                      //       'Remember credentials',
-                      //   textScaleFactor: 0.9,
-                      //   textAlign: TextAlign.right),
-                      //   value: _valueCheck,
-                      //   onChanged: (bool? value) {
-                      //     controller.flip();
-                      //     setState(() {
-                      //       _valueCheck = value!;
-                      //     });
-                      //   },
-                      // ),
+                      SizedBox(
+                        height: 20,
+                      ),
                       RichText(
                         text: TextSpan(
                           children: [

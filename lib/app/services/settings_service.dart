@@ -224,7 +224,7 @@ class SettingsService extends GetxService {
     return this.currentSettings.researchField;
   }
 
-  void settutorialVirgin(bool val) {
+  void setTutorialVirgin(bool val) {
     this.currentSettings.tutorialVirgin = val;
   }
 

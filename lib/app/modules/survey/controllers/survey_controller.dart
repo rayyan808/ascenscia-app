@@ -22,7 +22,7 @@ class SurveyController extends GetxController {
   Future<void> uploadSurvey(List<String?> surveyResults) async {
     elementaService.uploadString(surveyResults.toString(), "Surveys");
     print("User is no longer a survey virgin.");
-    settingsService.settutorialVirgin(false);
+    settingsService.setTutorialVirgin(false);
     settingsService.setResearchField(surveyResults[2]!);
     settingsService.saveSettings();
     Get.offAndToNamed(Routes.ELN);

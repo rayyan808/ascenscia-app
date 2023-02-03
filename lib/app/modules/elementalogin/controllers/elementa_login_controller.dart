@@ -1,4 +1,5 @@
-import 'dart:io';
+import 'dart:convert';
+import 'dart:io' as io;
 
 import 'package:elementa/app/app_api_url.dart';
 import 'package:elementa/app/routes/app_pages.dart';
@@ -18,6 +19,7 @@ class ElementaLoginController extends GetxController {
   NotificationService notificationService = Get.find<NotificationService>();
   String username = "";
   String password = "";
+  String organization = "";
   bool loadingState = false;
   bool checkBox = false;
   bool spinnerStop = false;
@@ -28,7 +30,7 @@ class ElementaLoginController extends GetxController {
     stateWatcher();
     tutorialVirgin = settingsService.gettutorialVirgin();
     username = settingsService.getElementaUsername();
-    if (Platform.isAndroid)
+    if (io.Platform.isAndroid)
       platformService
           .checkAllPermissions(); //@TODO: Add confirmation callback for iOS
     super.onInit();
@@ -88,8 +90,9 @@ class ElementaLoginController extends GetxController {
       print(response.statusCode);
       print(response.data);
       if (response.data != null) {
-        elementaService.initializeToken(response.data['access_token']);
+        print('came till here!');
         elementaService.setUser(username);
+        elementaService.initializeToken(response.data['access_token']);
         settingsService.setElementaUsername(username);
         settingsService.setElementaToken(response.data['access_token']);
         settingsService.saveCredentials();
@@ -107,11 +110,28 @@ class ElementaLoginController extends GetxController {
 
   void redirect() {
     if (tutorialVirgin) {
-      Get.offAndToNamed(Routes.SURVEY);
+      if (io.Platform.isAndroid) {
+        Get.offAndToNamed(Routes.ELN);
+      } else {
+        Get.offAndToNamed(Routes.TUTORIAL);
+      }
     } else {
       Get.offAndToNamed(Routes.ELN);
     }
     Get.delete<ElementaLoginController>();
+  }
+
+  void resetPassword(String email) async {
+    var params = {
+      "email": email,
+    };
+    try {
+      var response = await networkService.post(ElementaApi.requestPassword,
+          body: jsonEncode(params));
+      print(response);
+    } catch (e) {
+      print(e);
+    }
   }
 
   void notifyClient(String category, String message, Color c) async {
