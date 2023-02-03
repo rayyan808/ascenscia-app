@@ -124,7 +124,6 @@ class ElementaLoginController extends GetxController {
   Future<void> changeOrganization(String orgString) async {
     try {
       elementaService.reiniMongo(orgString);
-      print('noice');
     } catch (e) {
       print('ERROR + $e');
     }
