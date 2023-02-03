@@ -65,26 +65,6 @@ class ElementaService extends GetxService {
         experiment_views: 0);
   }
 
-  void reiniMongo(String dbName) async {
-    print(dbName);
-    Db db;
-    try {
-      db = await Db.create(
-          "mongodb+srv://elementa69:elementa69@serverlessinstance0.mj7ib.mongodb.net/$dbName");
-      await db.open();
-      activityCollection = db.collection("Activities");
-      userCollection = db.collection("Users");
-    } catch (e) {
-      throw e;
-    }
-    print('got new dB!');
-    if (userCollection == null) throw "User Collection Null!";
-    if (activityCollection == null) throw "Activity Collection Null!";
-    var x = await userCollection
-        ?.findOne(where.eq('email', 'r.jafri@elementalabs.com'));
-    print(x);
-  }
-
   Future<network.Response> elementaLogin(String email, String password) async {
     Map<String, String> body = {"username": email, "password": password};
     try {

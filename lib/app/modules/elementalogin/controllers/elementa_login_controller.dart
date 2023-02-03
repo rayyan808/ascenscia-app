@@ -121,14 +121,6 @@ class ElementaLoginController extends GetxController {
     Get.delete<ElementaLoginController>();
   }
 
-  Future<void> changeOrganization(String orgString) async {
-    try {
-      elementaService.reiniMongo(orgString);
-    } catch (e) {
-      print('ERROR + $e');
-    }
-  }
-
   void resetPassword(String email) async {
     var params = {
       "email": email,
