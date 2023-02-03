@@ -484,7 +484,7 @@ class TutorialController extends GetxController {
     currentIndex = 0;
     bool virg = await settingsService.gettutorialVirgin();
     if (virg == true) {
-      settingsService.settutorialVirgin(false);
+      settingsService.setTutorialVirgin(false);
       settingsService.saveSettings();
       Get.offAndToNamed(Routes.ELN);
     } else {
