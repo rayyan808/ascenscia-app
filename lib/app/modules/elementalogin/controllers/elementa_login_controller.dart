@@ -19,6 +19,7 @@ class ElementaLoginController extends GetxController {
   NotificationService notificationService = Get.find<NotificationService>();
   String username = "";
   String password = "";
+  String organization = "";
   bool loadingState = false;
   bool checkBox = false;
   bool spinnerStop = false;

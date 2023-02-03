@@ -19,14 +19,11 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
   final ElementaLoginController controller =
       Get.find<ElementaLoginController>();
   SettingsService settingsService = Get.find();
-  final List<String> items = ['001', '002', '003', '004', '005', '006', '007'];
-  String dropdownValue = "";
   bool _valueCheck = false;
 
   @override
   void initState() {
     super.initState();
-    dropdownValue = items[0];
   }
 
   @override
@@ -89,7 +86,7 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                       ),
                       TextFormField(
                         initialValue: "",
-                        textInputAction: TextInputAction.done,
+                        textInputAction: TextInputAction.next,
                         obscureText: true,
                         decoration: InputDecoration(hintText: "Password"),
                         onChanged: (value) {
@@ -97,40 +94,20 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                         },
                       ),
                       SizedBox(
+                        height: 10,
+                      ),
+                      TextFormField(
+                        initialValue: "",
+                        textInputAction: TextInputAction.done,
+                        decoration:
+                            InputDecoration(hintText: "Organization code"),
+                        onChanged: (value) {
+                          controller.organization = value;
+                        },
+                      ),
+                      SizedBox(
                         height: 20,
                       ),
-                      // @TODO: RAYYAN JUST UNCOMMENT
-                      // Container(
-                      //     padding: EdgeInsets.all(10),
-                      //     decoration: BoxDecoration(
-                      //       borderRadius: new BorderRadius.circular(10.0),
-                      //       color: Colors.white,
-                      //     ),
-                      //     child: DropdownButton(
-                      //       underline: SizedBox(),
-                      //       items: items
-                      //           .map<DropdownMenuItem<String>>((String value) {
-                      //         return DropdownMenuItem<String>(
-                      //           value: value,
-                      //           child: Text(value),
-                      //         );
-                      //       }).toList(),
-                      //       // style: Theme.of(Get.context!)
-                      //       //     .textTheme
-                      //       //     .button!
-                      //       //     .copyWith(color: UiConstants.secondaryColor),
-                      //       value: dropdownValue,
-                      //       isExpanded: true,
-                      //       onChanged: (String? newValue) {
-                      //         controller.changeOrganization(
-                      //             UiConstants.orgMappings[newValue]!);
-                      //         setState(() {
-                      //           if (newValue != null) {
-                      //             dropdownValue = newValue;
-                      //           }
-                      //         });
-                      //       },
-                      //     )),
                       SizedBox(
                         height: 20,
                       ),
