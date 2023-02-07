@@ -335,8 +335,9 @@ class RSpace implements NotebookInterface {
   Future<bool> createImageNote(NoteModel note) async {
     print('uploading photo to RSPace');
     print('${note.audioFile}');
+    print('${note.imageCaption}');
     var response = await networkService.postMultiPart(
-        sprintf(rootUrl + 'files', []), note.audioFile);
+        sprintf(rootUrl + 'files', []), note.audioFile, note.imageCaption);
     print(response);
     return true;
   }
