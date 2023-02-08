@@ -77,8 +77,8 @@ class LabFolder implements NotebookInterface {
         await networkService.get(sprintf(LabFolderApi.projects, []));
     List<dynamic> list = listOfProjects.data;
     //Obtain a list of experiments and form an Experiment collection
-    experimentCollection = /*listOfProjects == null ? ExperimentCollection.fromExperimentList([]) :*/ ExperimentCollection
-        .fromLabFolderJson(list);
+    experimentCollection = /*listOfProjects == null ? ExperimentCollection.fromExperimentList([]) :*/
+        ExperimentCollection.fromLabFolderJson(list);
     return experimentCollection!;
   }
 
@@ -187,10 +187,8 @@ class LabFolder implements NotebookInterface {
           .post(sprintf(LabFolderApi.notes, []), //elements/text
               body: {"entry_id": entryID, "content": note.toServerLabFolder()});
     } else {
-      var requestUrl = sprintf(LabFolderApi.noteImage, [
-        entryID.toString(),
-        note.audioFile.substring(note.audioFile.lastIndexOf('/') + 1)
-      ]);
+      var requestUrl = sprintf(
+          LabFolderApi.noteImage, [entryID.toString(), note.imageCaption]);
       print(requestUrl);
       List<int> fileData = File(note.audioFile).readAsBytesSync();
       response = await networkService.postImg(requestUrl,
