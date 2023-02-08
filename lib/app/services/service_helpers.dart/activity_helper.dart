@@ -271,7 +271,29 @@ extension ActivityHelper on ActivityService {
     }
     if (index > -1 && index <= experimentController.samples.length) {
       timelineService.sampleSearched(index);
-      return "Your sample with name ${experimentController.samples[index].name} is in ${experimentController.samples[index].location}, ${experimentController.samples[index].locationBox}, ${experimentController.samples[index].locationDrawer}, position ${experimentController.samples[index].locationPosition}";
+      String nameString = 'Your sample with name ' +
+          experimentController.samples[index].name +
+          " is located in ";
+      String locationString =
+          experimentController.samples[index].location != "Location undefined"
+              ? experimentController.samples[index].location
+              : " ";
+      String locationDrawerString =
+          experimentController.samples[index].locationDrawer !=
+                  "Drawer undefined"
+              ? experimentController.samples[index].locationDrawer
+              : " ";
+      String locationBoxString =
+          experimentController.samples[index].locationBox != "Box undefined"
+              ? experimentController.samples[index].locationBox
+              : " ";
+      dynamic locationPositionString =
+          experimentController.samples[index].locationPosition != -1
+              ? " postition " +
+                  experimentController.samples[index].locationPosition
+                      .toString()
+              : "";
+      return "$nameString $locationString $locationDrawerString $locationBoxString ${locationPositionString.toString()}";
     } else {
       return "Invalid sample number";
     }
