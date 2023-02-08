@@ -73,6 +73,7 @@ dependencies:
   mobile_scanner: ^2.1.0
   mongo_dart: ^0.8.2
   just_audio: ^0.9.31
+  package_info_plus: ^3.0.2
 
 
 dev_dependencies:

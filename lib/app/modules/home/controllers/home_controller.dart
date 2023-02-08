@@ -24,10 +24,15 @@ import 'package:flutter/services.dart';
 import 'package:flutter_settings_screens/flutter_settings_screens.dart';
 import 'package:get/get.dart';
 import 'package:googleapis/identitytoolkit/v3.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 class HomeController extends GetxController {
   static const bluetoothChannel = const MethodChannel('elementa.api/bluetooth');
   NotificationService notificationService = Get.find();
+
+  String version = "";
+  String buildNumber = "";
+
   bool deviceSupported = true;
   bool isAdapterReady = false;
   bool isHeadsetReady = false;
@@ -80,6 +85,14 @@ class HomeController extends GetxController {
         break;
     }
     update();
+  }
+
+  @override
+  void onInit() async {
+    PackageInfo packageInfo = await PackageInfo.fromPlatform();
+    version = packageInfo.version;
+    buildNumber = packageInfo.buildNumber;
+    super.onInit();
   }
 
   void handleStatusChange(String value) {
