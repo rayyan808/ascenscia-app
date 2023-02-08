@@ -16,8 +16,8 @@ class AppApiUrl {
   static final String sections = AppConfig.rootUrl + "experiments/%s/sections";
   static final String sectionContent =
       AppConfig.rootUrl + "experiments/sections/%s/content";
-  static final String images =
-      AppConfig.rootUrl + "experiments/sections/%s/images?fileName=%s";
+  static final String images = AppConfig.rootUrl +
+      "experiments/sections/%s/images?fileName=%s&description=%s";
   static final String samples =
       AppConfig.rootUrl + "experiments/sections/%s/samples";
   static final String samplesFromBarcodes =

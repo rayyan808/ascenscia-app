@@ -428,7 +428,8 @@ class ElabJournal implements NotebookInterface {
                     sprintf(AppApiUrl.images, [
                       response.data,
                       note.audioFile
-                          .substring(note.audioFile.lastIndexOf('/') + 1)
+                          .substring(note.audioFile.lastIndexOf('/') + 1),
+                      note.imageCaption
                     ]),
                     body: Stream.fromIterable(
                         postData.map((e) => [e])), //create a Stream<List<int>>
