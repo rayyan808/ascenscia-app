@@ -26,7 +26,7 @@ dependencies:
   url_launcher: ^6.1.2
   flutter_rating_bar: ^4.0.1
   animated_bottom_navigation_bar: ^1.1.0
-  flutter_speed_dial: ^6.0.0
+  flutter_speed_dial: ^6.2.0
   wakelock: ^0.6.1+1
   scrollable_positioned_list: ^0.3.2
   timeline_tile: ^2.0.0
