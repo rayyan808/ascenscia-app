@@ -478,7 +478,11 @@ class HomeController extends GetxController {
     Get.delete<ExperimentController>();
     settingsService.setCredentials("empty", "empty", "empty");
     settingsService.unmakeAdmin();
-    notebookAPI.dispose();
+    try {
+      notebookAPI.dispose();
+    } catch (e) {
+      print('ERROR IN DISPOSAL: $e');
+    }
     await Get.delete<NotebookAPI>();
     if (elementaLogout == true) {
       settingsService.setElementaToken("");
