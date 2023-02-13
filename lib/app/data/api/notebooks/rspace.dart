@@ -90,16 +90,19 @@ class RSpace implements NotebookInterface {
     // Convert the protocol steps, add to list of protocol steps. Additionally, add the raw html steps to another list to use as stepnotes
     for (int i = 0; i < protocolSections.length; i++) {
       var element = listedProcs[i];
-      // Add clean step to list
-      String step = element['content']
-          .replaceAll("&amp;", "&")
-          .replaceAll(RegExp(r'<[^>]*>|&[^;]+;'), '');
-      if (step.contains("Elementa step")) {
-        print('found a step with a stepnote!');
-        String result = step.substring(0, step.indexOf('Elementa'));
-        step = result;
+      if (element['content'] != "") {
+        // Add clean step to list
+        String step = element['content']
+            .replaceAll("&amp;", "&")
+            .replaceAll(RegExp(r'<[^>]*>|&[^;]+;'), '');
+        if (step.contains("Elementa step")) {
+          print('found a step with a stepnote!');
+          String result = step.substring(0, step.indexOf('Elementa'));
+          step = result;
+        }
+
+        steps.add(step);
       }
-      steps.add(step);
     }
     //print(steps);
     print(htmlSteps);
