@@ -505,19 +505,19 @@ class ElabJournal implements NotebookInterface {
       if (checkIfNotAttachement == true) {
         var string = element.getElementsByClassName("stepTitle")[0].innerHtml;
         var stepName = element.getElementsByClassName("stepName")[0].innerHtml;
-        if (stepName.toString().contains('Step')) {
-          print('stepname' + stepName.toString());
-          print(string);
-          string +=
-              " " + element.getElementsByClassName("stepContents")[0].innerHtml;
-          string = string.replaceAll(RegExp("\<(.*?)\>"), "");
-          string = string.replaceAll("\n", "");
-          string = string.replaceAll("&nbsp;", " ");
-          string = string.replaceAll("&amp;", "&");
-          string = string.replaceAll("&gt;", ">");
-          string = string.replaceAll("&lt;", "<");
-          protocols.add(string);
-        }
+        // if (stepName.toString().contains('Step')) {
+        print('stepname' + stepName.toString());
+        print(string);
+        string +=
+            " " + element.getElementsByClassName("stepContents")[0].innerHtml;
+        string = string.replaceAll(RegExp("\<(.*?)\>"), "");
+        string = string.replaceAll("\n", "");
+        string = string.replaceAll("&nbsp;", " ");
+        string = string.replaceAll("&amp;", "&");
+        string = string.replaceAll("&gt;", ">");
+        string = string.replaceAll("&lt;", "<");
+        protocols.add(string);
+        // }
       }
     });
     return protocols;
