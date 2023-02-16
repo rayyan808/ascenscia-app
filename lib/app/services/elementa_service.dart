@@ -239,7 +239,7 @@ class ElementaService extends GetxService {
   }
 
   void incrementExperimentViews() {
-    print("incrementing exp views from ${currentActivity!.experiment_views++}");
+    print("incrementing exp views from ${currentActivity!.experiment_views}");
     currentActivity!.experiment_views++;
   }
 }
