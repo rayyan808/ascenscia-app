@@ -221,6 +221,17 @@ class ElnController extends GetxController {
     Get.delete<ElnController>();
   }
 
+  void logOut(bool elementaLogout) async {
+    settingsService.setCredentials("empty", "empty", "empty");
+    settingsService.unmakeAdmin();
+    if (elementaLogout == true) {
+      settingsService.setElementaToken("empty");
+      Get.offAndToNamed(Routes.ELEMENTALOGIN);
+    }
+    settingsService.saveSettings();
+    await Get.delete<ElnController>();
+  }
+
   @override
   void onReady() {}
 
