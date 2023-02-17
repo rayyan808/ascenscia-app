@@ -40,8 +40,8 @@ android {
         applicationId "com.elementa.elementaapp"
         minSdkVersion 30
         targetSdkVersion 31
-        versionCode 46
-        versionName "2.0.1"
+        versionCode 47
+        versionName "2.0.2"
         multiDexEnabled true
     }
 
