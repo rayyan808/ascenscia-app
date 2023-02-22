@@ -50,7 +50,7 @@ import Network
     private var errorMessages = ["Sorry I didn't get that", "You can't make a step note until you start the protocol.","I can't recognize this number.","I can't find a step with this number","This experiment doesn't have a protocol","There are no steps before this one.","There are no steps after this one.",
                                  "This was not the intent you should speak.", "You did not start the protocol yet.","You did not start a timer.","You already have a timer active"];
     private var positivePhrases = ["How can I help?","What is your note?","What is your step note?"];
-    private var negativePhrases = ["Sorry I didn't get that","Processing your Note"];
+    private var negativePhrases = ["Sorry I didn't get that","Your note has been saved"];
     private var nuetralPhrases = ["Your note was added", "Your timer has finished"]
     private var lastSpoken = "";
     /*=============== EARCON SOUNDS   ======================*/
@@ -1003,7 +1003,7 @@ GeneratedPluginRegistrant.register(with: self)
             updateStopNoteButton(value: !recorded)
             if(recorded){
                 print("Processing your Note..");
-                speakText(inputText: "Processing your Note")
+                speakText(inputText: "Your note has been saved")
             }
         }
     }
