@@ -58,6 +58,7 @@ class ExperimentController extends GetxController {
   bool isMultiView = true;
   bool available = false;
   bool hasTables = false;
+  bool emptyProtocol = false;
   bool hasCalculatedValues = false;
   String originalProtocolUrl = "";
   List<List> tables = [[]];
@@ -104,6 +105,18 @@ class ExperimentController extends GetxController {
     elementaService.incrementExperimentViews();
     experimentModel = Get.arguments as ExperimentModel;
     protocolModel = experimentModel.protocols[protocolIndex];
+
+    // IF THERE IS NO PROTOCOL SECTION
+
+    if (protocolModel.descriptions[0] == "NO PROTOCOL FOUND") {
+      emptyProtocol = true;
+      activityService.invokeMethod("setNoProtocolMode", true);
+      update();
+    } else {
+      emptyProtocol = false;
+      activityService.invokeMethod("setNoProtocolMode", false);
+    }
+
     if (io.Platform.isAndroid) {
       bool serviceStarted = await platformService.startService();
       if (!serviceStarted) {

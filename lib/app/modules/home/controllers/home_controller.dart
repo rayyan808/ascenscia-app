@@ -424,10 +424,10 @@ class HomeController extends GetxController {
       var multiProtocol = experimentModel.protocols.length > 0;
       if (protocol.descriptions.length == 0) {
         //Empty/Bad Syntax
-        loadingState = LoadingState
-            .error; //@TODO: LIRRY convert this away from error into no protocols logo like in samples page
-        ErrorConfig.errorMessage = "No Protocols found";
-        update();
+        // loadingState = LoadingState
+        //     .error; //@TODO: LIRRY convert this away from error into no protocols logo like in samples page
+        // ErrorConfig.errorMessage = "No Protocols found";
+        // update();
         return;
       } else {
         print("MULTI PROTOCOL IS $multiProtocol");

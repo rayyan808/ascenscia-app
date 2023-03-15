@@ -23,6 +23,7 @@ import Network
     private var voiceActivityDetector : VoiceActivityDetector? = nil;
     private var timerActive :  Bool = false
     private var labOperatorMode : Bool = false
+    private var noProtocolMode : Bool = false
     private var timerCount : Int = 0
     private var ttsActive : Bool = false
     private var intentFilter : String? = nil
@@ -156,6 +157,14 @@ private func loadAudioQueueRecorder() throws -> Void {
             intentRecognizer!.addIntent("tare", from: intentModel!, mappingToId: "tare")
             intentRecognizer!.addIntent("print", from: intentModel!, mappingToId: "print")
             intentRecognizer!.addIntent("eln", from: intentModel!, mappingToId: "eln")
+        } else if(noProtocolMode == true){
+        let intentModel = SPXLanguageUnderstandingModel.init(appId: "e76c5d71-abeb-4968-ac13-f92471a2a127");
+            intentRecognizer!.addIntent("makeANote", from: intentModel!, mappingToId: "makeANote")
+            intentRecognizer!.addIntent("help", from: intentModel!, mappingToId: "help")
+            intentRecognizer!.addIntent("setTimer", from: intentModel!, mappingToId: "setTimer")
+            intentRecognizer!.addIntent("sampleSearch", from: intentModel!, mappingToId: "sampleSearch")
+            intentRecognizer!.addIntent("timerUpdate", from: intentModel!, mappingToId: "timerUpdate")
+            intentRecognizer!.addIntent("None", from: intentModel!, mappingToId: "None")
         } else{
         let intentModel = SPXLanguageUnderstandingModel.init(appId: "e76c5d71-abeb-4968-ac13-f92471a2a127");
             intentRecognizer!.addIntent("makeANote", from: intentModel!, mappingToId: "makeANote")
@@ -249,6 +258,9 @@ GeneratedPluginRegistrant.register(with: self)
             break;
         case "setLabOperatorMode":
             labOperatorMode = call.arguments as! Bool
+            break;
+        case "setNoProtocolMode":
+            noProtocolMode = call.arguments as! Bool
             break;
         case "stopTTS":
             result(try! synthesizer?.stopSpeaking())

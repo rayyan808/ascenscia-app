@@ -93,6 +93,7 @@ class VoiceService : Service(), Player.Listener {
     private var speechActive : MutableLiveData<Boolean> = MutableLiveData(false)
     private var timerNotification : Boolean = false
     private var labOperatorMode : Boolean = false
+    private var noProtocolMode : Boolean = false
     private var timeLeft : Int = 0
     private var timerRunning : Boolean = false
     private var intentOverride : Boolean = false
@@ -328,7 +329,10 @@ class VoiceService : Service(), Player.Listener {
             }else if(call.method == "setLabOperatorMode"){
                 intentModel = LanguageUnderstandingModel.fromAppId("c1e635ef-e5ab-4a5c-a2f8-c2683fbfd1cd");
                 labOperatorMode = call.arguments as Boolean
-            } else if(call.method == "setLanguageTTS"){
+            } 
+            else if(call.method == "setNoProtocolMode"){
+                noProtocolMode = call.arguments as Boolean
+            }else if(call.method == "setLanguageTTS"){
                 val str = call.arguments as String
                 CURRENT_TTS_LANGUAGE = str;
             }
@@ -440,6 +444,14 @@ class VoiceService : Service(), Player.Listener {
             intentRecognizer!!.addIntent("tare", "tare")
             intentRecognizer!!.addIntent("print", "print")
             intentRecognizer!!.addIntent("eln", "eln")
+        }else if (noProtocolMode){
+        intentRecognizer!!.addIntent(intentModel,"makeANote","makeANote")
+        intentRecognizer!!.addIntent(intentModel, "setTimer", "setTimer")
+        intentRecognizer!!.addIntent(intentModel, "help", "help")
+        intentRecognizer!!.addIntent(intentModel, "sampleSearch", "sampleSearch")
+        intentRecognizer!!.addIntent(intentModel, "timerUpdate", "timerUpdate")
+        intentRecognizer!!.addIntent(intentModel, "stopTimer", "stopTimer")
+        intentRecognizer!!.addIntent(intentModel, "None", "None")
         }else{
         intentRecognizer!!.addIntent("Test", "test")
         intentRecognizer!!.addIntent(intentModel,"makeANote","makeANote")

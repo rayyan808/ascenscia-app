@@ -205,13 +205,18 @@ class ElabJournal implements NotebookInterface {
     var protocolSections =
         sections.where((element) => element['sectionType'] == "PROCEDURE");
     var listedProcs = protocolSections.toList();
-    if (listedProcs.length == 0) throw "Could not find steps in this protocol";
-    for (int i = 0; i < protocolSections.length; i++) {
-      var element = listedProcs[i];
+
+    // IF THERE ARE NO PROCEDURE SECTIONS
+
+    if (listedProcs.length == 0) {
+      ProtocolModel y = ProtocolModel(descriptions: ["NO PROTOCOL FOUND"]);
+      return y;
+    }
+    for (var element in listedProcs) {
+      // var element = listedProcs[i];
       var expJournalID = element["expJournalID"];
       var response = await networkService
           .get(sprintf(AppApiUrl.sectionContent, [expJournalID]));
-
       // CHECK FOR CALULATED VALUES AND GET ORIGINAL PROTOCOL FOR VALUES
 
       var checkIfContainsCalculatedValues =
