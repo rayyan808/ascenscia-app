@@ -39,9 +39,6 @@ class _ExcelPreviewOverlayState extends State<ExcelPreviewOverlay> {
                       SizedBox(
                         height: 20,
                       ),
-                      SizedBox(
-                        height: 20,
-                      ),
                       SingleChildScrollView(
                         scrollDirection: Axis.vertical,
                         child: Container(
