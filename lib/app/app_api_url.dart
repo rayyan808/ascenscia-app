@@ -24,6 +24,8 @@ class AppApiUrl {
       AppConfig.rootUrl + "samples/forBarcodes?barcodes=%s&\$expand=location";
   static final String tables =
       AppConfig.rootUrl + "experiments/sections/%s/datatable";
+  static final String excelPreview =
+      AppConfig.rootUrl + "experiments/sections/%s/excel/preview";
   static final String protocolVersion =
       AppConfig.rootUrl + "protocols/version/%s?&\$expand=vars";
 }

@@ -115,6 +115,11 @@ class RSpace implements NotebookInterface {
   }
 
   @override
+  Future<List<String>> getCustomSections(ExperimentModel model) async {
+    return await [];
+  }
+
+  @override
   Future<List<SampleModel>> getSamples(ExperimentModel model) async {
     if (rootUrl.contains('community')) {
       print("no samples for community version");

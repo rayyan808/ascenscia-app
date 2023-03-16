@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:elementa/app/app_enum.dart';
 import 'package:elementa/app/data/models/protocol_model.dart';
 import 'package:elementa/app/modules/experiment/controllers/experiment_controller.dart';
+import 'package:elementa/app/modules/experiment/views/components/excel_preview_overlay.dart';
 import 'package:elementa/app/modules/experiment/views/components/mic_button.dart';
 import 'package:elementa/app/modules/experiment/views/components/protocol_card.dart';
 import 'package:elementa/app/modules/experiment/views/components/protocol_webview.dart';
@@ -79,29 +80,31 @@ class _ExperimentTabWithState extends State<ExperimentTab>
     return Column(children: [
       // CHECK IF EMPTY PROTOCOL
       widget.emptyProtocol
-          ? Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              // mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                SizedBox(
-                  height: 120,
-                ),
-                Container(
-                    padding: EdgeInsets.all(5),
-                    child: Icon(
-                      Icons.list,
-                      color: UiConstants.informationTextColor,
-                      size: 40,
-                    )),
-                SizedBox(
-                  height: 20,
-                ),
-                Text(
-                  "Elementa is not able to read this protocol.",
-                  style: TextStyle(color: UiConstants.informationTextColor),
-                ),
-              ],
-            )
+          ? Expanded(
+              flex: 7,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                // mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  SizedBox(
+                    height: 120,
+                  ),
+                  Container(
+                      padding: EdgeInsets.all(5),
+                      child: Icon(
+                        Icons.list,
+                        color: UiConstants.informationTextColor,
+                        size: 40,
+                      )),
+                  SizedBox(
+                    height: 20,
+                  ),
+                  Text(
+                    "Elementa is not able to read this protocol.",
+                    style: TextStyle(color: UiConstants.informationTextColor),
+                  ),
+                ],
+              ))
           : Expanded(
               flex: 7,
               child: GestureDetector(
@@ -350,6 +353,30 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                       ),
                       label: Text(
                         'Calculate',
+                        style: TextStyle(color: UiConstants.secondaryColor),
+                      ),
+                    ),
+                  ))
+              : Container(),
+          experimentController.hasCustomSections
+              ? Expanded(
+                  flex: 1,
+                  child: Container(
+                    alignment: Alignment.centerLeft,
+                    padding: EdgeInsets.fromLTRB(20, 0, 20, 40),
+                    child: ElevatedButton.icon(
+                      style: ElevatedButton.styleFrom(
+                        elevation: 5,
+                        primary: Colors.white,
+                        //side: BorderSide(width: 2.0, color: UiConstants.secondaryColor,)
+                      ),
+                      onPressed: () => Get.dialog(ExcelPreviewOverlay()),
+                      icon: Icon(
+                        Icons.calculate,
+                        color: UiConstants.secondaryColor,
+                      ),
+                      label: Text(
+                        'Custom',
                         style: TextStyle(color: UiConstants.secondaryColor),
                       ),
                     ),

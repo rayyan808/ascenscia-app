@@ -58,10 +58,12 @@ class ExperimentController extends GetxController {
   bool isMultiView = true;
   bool available = false;
   bool hasTables = false;
+  bool hasCustomSections = false;
   bool emptyProtocol = false;
   bool hasCalculatedValues = false;
   String originalProtocolUrl = "";
   List<List> tables = [[]];
+  List<String> excelExpJournalID = [];
   String currentStepID = "";
   int currentSubStep = 0;
   late StreamSubscription<NoteModel> notesServiceStream;
@@ -146,6 +148,7 @@ class ExperimentController extends GetxController {
     await getSamples();
     await getTables();
     await getOriginalUrl();
+    await getCustomSections();
     loadExperiment();
     // @TODO: Rayyan if you want to refactor this is where i places the code
     // When we open the experiment it should sync with the step active in laboperator, and then make a call to the backend to get the laboperator intents
@@ -207,6 +210,37 @@ class ExperimentController extends GetxController {
       hasTables = true;
       update();
     }
+  }
+
+  getCustomSections() async {
+    try {
+      excelExpJournalID = await notebookAPI.notebookInterface!
+          .getCustomSections(experimentModel);
+    } on FormatException catch (e) {
+      loadingState = LoadingState.error;
+      ErrorConfig.errorMessage = e.message;
+    } on Exception catch (e) {
+      loadingState = LoadingState.empty;
+      ErrorConfig.errorMessage = e.toString();
+      notificationService.notifyClient(e.toString());
+    } catch (_) {
+      //loadingState = LoadingState.empty;
+      ErrorConfig.errorMessage = e.toString();
+      notificationService.notifyClient(e.toString());
+    }
+    if (excelExpJournalID.length > 0) {
+      print("custom excel loaded!");
+      print(excelExpJournalID);
+      hasCustomSections = true;
+      update();
+    }
+  }
+
+  getExcelPreview(int expJournalID) async {
+    var response = await networkService
+        .get(sprintf(AppApiUrl.excelPreview, [expJournalID]));
+    print(response.data);
+    return response.data;
   }
 
   // @TODO: Rayyan if you want to refactor this is where i places the code

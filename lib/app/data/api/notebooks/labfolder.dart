@@ -151,6 +151,11 @@ class LabFolder implements NotebookInterface {
     return await [];
   }
 
+  @override
+  Future<List<String>> getCustomSections(ExperimentModel model) async {
+    return await [];
+  }
+
   Future<bool> sendNotesToServer(ExperimentModel experimentModel) async {
     try {
       for (var note in notes) {

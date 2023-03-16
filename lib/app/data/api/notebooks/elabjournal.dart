@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:math';
 
 import 'package:elementa/app/app_enum.dart';
 import 'package:elementa/app/data/models/note_model.dart';
@@ -333,6 +334,47 @@ class ElabJournal implements NotebookInterface {
     }
     print('No table found for this experiment!');
     return [];
+  }
+
+  // @override
+  // Future<Image> getExcel(ExperimentModel model) async {
+  //   var experimentID = model.experimentID;
+  //   var response =
+  //       await networkService.get(sprintf(AppApiUrl.sections, [experimentID]));
+  //   var sections = response.data["data"] as List;
+  //   var section = sections.firstWhere(
+  //       (element) => element["sectionType"] == "CUSTOM",
+  //       orElse: () => null);
+  //   if (section == null) return [];
+  //   var expJournalID = section["expJournalID"];
+  //   response = await networkService
+  //       .get(sprintf(AppApiUrl.excelPreview, [expJournalID]));
+  //   if (response.data != null) {
+  //     return response.data;
+  //   }
+  //   print('No excel found for this experiment!');
+  //   return;
+  // }
+
+  @override
+  Future<List<String>> getCustomSections(ExperimentModel model) async {
+    var experimentID = model.experimentID;
+    List<String> expJournalIDList = [];
+    var response =
+        await networkService.get(sprintf(AppApiUrl.sections, [experimentID]));
+    var sections = response.data["data"] as List;
+    //print('SECTIONS ARE');
+    //print(sections);
+    var customSections =
+        sections.where((element) => element["sectionType"] == "CUSTOM");
+    var list = customSections.toList();
+    if (list.length == 0) return [];
+    for (int i = 0; i < list.length; i++) {
+      var expID = list[i]["expJournalID"].toString();
+      expJournalIDList.add(expID);
+    }
+    print(customSections);
+    return expJournalIDList;
   }
 
   Future<bool> sendNotesToServer(ExperimentModel experimentModel) async {
