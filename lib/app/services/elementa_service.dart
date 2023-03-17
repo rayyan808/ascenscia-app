@@ -66,7 +66,11 @@ class ElementaService extends GetxService {
   }
 
   Future<network.Response> elementaLogin(String email, String password) async {
-    Map<String, String> body = {"username": email, "password": password};
+    Map<String, String> body = {
+      "username": email,
+      "password": password,
+      "organization": "DUMMY"
+    };
     try {
       _dio!.options.headers.addAll({
         "Accept": "application/json",
