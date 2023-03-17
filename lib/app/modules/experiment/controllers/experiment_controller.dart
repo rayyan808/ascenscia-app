@@ -131,6 +131,7 @@ class ExperimentController extends GetxController {
           samples: []);
       print("Platform service await complete.");
     }
+    await getSamples();
     loadProtocol(protocolIndex);
     experimentName = experimentModel.name;
     // Set the wakeword model
@@ -145,7 +146,6 @@ class ExperimentController extends GetxController {
     activityService.invokeMethod("setLanguage", settingsService.getLanguage());
     activityService.invokeMapMethod(
         "setLanguageTTS", settingsService.getTTSLanguage());
-    await getSamples();
     await getTables();
     await getOriginalUrl();
     await getCustomSections();
