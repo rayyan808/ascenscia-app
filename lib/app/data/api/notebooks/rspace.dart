@@ -86,7 +86,11 @@ class RSpace implements NotebookInterface {
         (element) => element['name'].toString().contains('Protocol Step'));
     print('protocol sections are: ' + protocolSections.toString());
     var listedProcs = protocolSections.toList();
-    if (listedProcs.length == 0) return new ProtocolModel(descriptions: []);
+    if (listedProcs.length == 0) {
+      print('no protocol found');
+      ProtocolModel y = ProtocolModel(descriptions: []);
+      return y;
+    }
     // Convert the protocol steps, add to list of protocol steps. Additionally, add the raw html steps to another list to use as stepnotes
     for (int i = 0; i < protocolSections.length; i++) {
       var element = listedProcs[i];
@@ -100,11 +104,14 @@ class RSpace implements NotebookInterface {
           String result = step.substring(0, step.indexOf('Elementa'));
           step = result;
         }
-
         steps.add(step);
       }
     }
-    //print(steps);
+    if (steps.length == 0) {
+      print('all steps are empty');
+      return new ProtocolModel(descriptions: ["NO PROTOCOL FOUND"]);
+    }
+    print('finished loading rspace protocol');
     print(htmlSteps);
     return new ProtocolModel(descriptions: steps);
   }
