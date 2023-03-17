@@ -100,7 +100,14 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                     height: 20,
                   ),
                   Text(
-                    "Elementa is not able to read this protocol.",
+                    "This experiment doesnt contain protocol steps",
+                    style: TextStyle(color: UiConstants.informationTextColor),
+                  ),
+                  SizedBox(
+                    height: 5,
+                  ),
+                  Text(
+                    "You can still make notes!",
                     style: TextStyle(color: UiConstants.informationTextColor),
                   ),
                 ],
