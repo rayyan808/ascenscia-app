@@ -4,8 +4,10 @@ import 'dart:convert';
 import 'package:elementa/app/app_enum.dart';
 import 'package:elementa/app/data/models/note_model.dart';
 import 'package:elementa/app/services/notes_service.dart';
+import 'package:elementa/app/services/notification_service.dart';
 import 'package:elementa/app/services/timeline_service.dart';
 import 'package:flutter/services.dart';
+import 'package:get/get.dart';
 
 import '../../models/protocol_model.dart';
 import '/app/app_api_url.dart';
@@ -19,6 +21,7 @@ import '../../models/experiment_model.dart';
 import '../../models/sample_model.dart';
 
 class RSpace implements NotebookInterface {
+  NotificationService notificationService = Get.find<NotificationService>();
   /*=================== NOTEBOOK OVERRIDES =================*/
   @override
   late dynamic token;
@@ -89,6 +92,8 @@ class RSpace implements NotebookInterface {
     if (listedProcs.length == 0) {
       print('no protocol found');
       ProtocolModel y = ProtocolModel(descriptions: []);
+      notificationService
+          .notifyClientError('This experiment is not formatted for Elementa');
       return y;
     }
     // Convert the protocol steps, add to list of protocol steps. Additionally, add the raw html steps to another list to use as stepnotes
