@@ -3,7 +3,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 class AppConfig {
   static String rootUrl = "https://elabjournal.com/api/v1/";
   static String rootUrlProduction = "https://elabjournal.com/api";
-  static String elementaRootUrl = dotenv.env['VAR_NAME'];
+  static String elementaRootUrl = dotenv.env['ELEMENTA_DASHBOARD_URL']!;
   static String researchField = "empty";
 }
 

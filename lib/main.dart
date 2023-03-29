@@ -24,7 +24,7 @@ import 'app/services/bluetooth_service.dart';
 
 //@todo: Make all services go to elenta server then forward the to the correct intergation
 void main() async {
-  await dotenv.load(fileName: ".env");
+  await dotenv.load(fileName: ".public.env");
   await runZonedGuarded(() async {
     try {
       WidgetsFlutterBinding.ensureInitialized();
