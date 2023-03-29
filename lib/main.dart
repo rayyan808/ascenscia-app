@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'dart:io';
-
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:elementa/app/app_theme.dart';
 import 'package:elementa/app/data/api/notebook_api.dart';
 import 'package:elementa/app/services/activity_service.dart';
@@ -24,6 +24,7 @@ import 'app/services/bluetooth_service.dart';
 
 //@todo: Make all services go to elenta server then forward the to the correct intergation
 void main() async {
+  await dotenv.load(fileName: ".env");
   await runZonedGuarded(() async {
     try {
       WidgetsFlutterBinding.ensureInitialized();
@@ -38,7 +39,6 @@ void main() async {
     if (Platform.isAndroid) {
       await AndroidInAppWebViewController.setWebContentsDebuggingEnabled(true);
     }
-
 
     await GetStorage.init();
     FlutterError.onError = FirebaseCrashlytics.instance.recordFlutterError;
