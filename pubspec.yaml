@@ -73,6 +73,7 @@ dependencies:
   mobile_scanner: ^2.1.0
   mongo_dart: ^0.8.2
   just_audio: ^0.9.31
+  flutter_dotenv: ^5.0.2
 
 
 dev_dependencies:
@@ -120,6 +121,7 @@ flutter:
     - assets/images/ElementaAvatar.png
     - assets/images/elementa-icon.png
     - assets/elementa-d5d50-bb8f3755618b.json
+    - .env
 
 fonts:
   family: Rubik
