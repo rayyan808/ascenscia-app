@@ -75,6 +75,7 @@ dependencies:
   just_audio: ^0.9.31
   package_info_plus: ^3.0.2
   flutter_dotenv: ^5.0.2
+  dropdown_search: ^5.0.6
 
 
 dev_dependencies:
