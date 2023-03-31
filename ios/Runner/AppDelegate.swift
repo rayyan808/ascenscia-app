@@ -491,7 +491,6 @@ GeneratedPluginRegistrant.register(with: self)
         switch eventArg.reason {
         case SPXCancellationReason.error:
             print("Error during Wakeword Listen: " + eventArg.errorDetails!);
-            try! throwableFunction(str: "SPXCancellation: Defined error recieved: " + eventArg.errorDetails!);
             try! startWakeword();
             break;
         case SPXCancellationReason.cancelledByUser:
@@ -501,15 +500,14 @@ GeneratedPluginRegistrant.register(with: self)
         case SPXCancellationReason.endOfStream:
             print("Wakeword Recognizer read endOfStream.");
             if(!self.healthyCancel) {
-                try! throwableFunction(str: "SPXCancellation (Unhealthy Cancellation): EOF Error on Wakeword Recognizer Stream");
                 notifyClient(toast: "Error: Restarting Wakeword Engine..")
                 try! startWakeword();
                 healthyCancel = true;
             }
             break;
         default:
-            print("wakewordCancelled received invalid SPXCancellationReason");
-            try! throwableFunction(str: "SPXCancellation: Unrecognized variant of SPXCancellation thrown on wakewordCancelled");
+            print("wakewordCancelled default..restarting wakeword cycle")
+            notifyClient(toast: "Error: Restarting Wakeword Engine..")
             try! startWakeword();
             break;
         }
