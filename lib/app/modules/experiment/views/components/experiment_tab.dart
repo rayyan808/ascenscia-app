@@ -355,11 +355,11 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                       ),
                       onPressed: () => Get.dialog(WebViewer()),
                       icon: Icon(
-                        Icons.calculate,
+                        Icons.inventory_sharp,
                         color: UiConstants.secondaryColor,
                       ),
                       label: Text(
-                        'Calculate',
+                        'Original protocol',
                         style: TextStyle(color: UiConstants.secondaryColor),
                       ),
                     ),

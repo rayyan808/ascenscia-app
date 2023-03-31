@@ -297,8 +297,8 @@ class ElabJournal implements NotebookInterface {
           .get(sprintf(AppApiUrl.sectionContent, [expJournalID]));
 
       // CHECK FOR CALULATED VALUES AND GET ORIGINAL PROTOCOL FOR VALUES
-      var checkIfContainsCalculatedValues =
-          response.data.toString().contains('protVar');
+      var checkIfContainsCalculatedValues = true;
+      //response.data.toString().contains('protVar');
       if (checkIfContainsCalculatedValues) {
         print(
             'THIS EXPERIMENT HAS CALCULATED VALUES ${checkIfContainsCalculatedValues}');
