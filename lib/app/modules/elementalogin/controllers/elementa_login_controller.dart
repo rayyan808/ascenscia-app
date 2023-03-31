@@ -81,7 +81,8 @@ class ElementaLoginController extends GetxController {
 
   Future<void> newLogin() async {
     try {
-      var response = await elementaService.elementaLogin(username, password);
+      var response = await elementaService.elementaLogin(
+          username.replaceAll(' ', ''), password);
       if (response.statusCode != 201) {
         print(response.data);
         loadingState = false;

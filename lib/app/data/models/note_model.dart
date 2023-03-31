@@ -8,6 +8,7 @@ class NoteModel {
   String audioFile = "initial";
   dynamic id = "initial";
   String timeStamp = "";
+  String imageCaption = "";
   bool isSelected = false;
   bool isImage = false;
   bool isMultiSelected = false;
@@ -24,6 +25,7 @@ class NoteModel {
       this.translation = "",
       this.isSelected: false,
       this.isStepNote: false,
+      this.imageCaption = "",
       this.isMultiSelected: false,
       this.stepDescription: "",
       this.transcriptState: NoteModelTranscriptState.waiting,
@@ -37,6 +39,7 @@ class NoteModel {
   NoteModel.fromJson(Map<String, dynamic> json) {
     audioFile = json['audioFile'];
     description = json['description'];
+    imageCaption = json['imageCaption'];
     translation = json['translation'];
     isImage = json['isImage'];
     stepNumber = json['stepNumber'];
@@ -58,6 +61,7 @@ class NoteModel {
     audioFile = json['audioFile'];
     description = json['description'];
     translation = json['translation'];
+    imageCaption = json['imageCaption'];
     stepNumber = json['stepNumber'];
     audioLength = json['audioLength'];
     isSelected = false; //@TODO: add isSelected to native object
@@ -66,9 +70,10 @@ class NoteModel {
     id = json['id'];
     timeStamp = json['timeStamp'];
   }
-  NoteModel.fromImage(String imgPath) {
-    audioFile = imgPath;
+  NoteModel.fromImage(List imgData) {
+    audioFile = imgData[0];
     description = "This is an Image Note.";
+    imageCaption = imgData[1];
     isImage = true;
     transcriptState = NoteModelTranscriptState.done;
     timeStamp = DateTime.now().toString().substring(0, 16).replaceAll("T", " ");
@@ -82,6 +87,7 @@ class NoteModel {
       "stepNumber": stepNumber,
       "isSelected": isSelected,
       "isStepNote": isStepNote,
+      "imageCaption": imageCaption,
       "isImage": isImage,
       "stepDescription": stepDescription,
       "transcriptState": transcriptState.index,
@@ -98,6 +104,7 @@ class NoteModel {
       "description": description,
       "translation": translation,
       "stepNumber": stepNumber,
+      "imageCaption": imageCaption,
       "isSelected": isSelected,
       "isImage": isImage,
       "isStepNote": isStepNote,

@@ -127,7 +127,6 @@ class _RSpaceLoginViewWithState extends State<RSpaceLoginView> {
                                 setState(() {
                                   customUrlValue = value;
                                 });
-                              
                               },
                             )
                           : Container(),
@@ -161,10 +160,11 @@ class _RSpaceLoginViewWithState extends State<RSpaceLoginView> {
                           //&& customUrlValue
                           print('selected custom!');
                           print(customUrlValue);
-                          controller.login(customUrlValue!);
+                          controller.login(customUrlValue!.replaceAll(' ', ''));
                         } else {
-                          controller
-                              .login(UiConstants.rspaceURLs[dropdownValue]!);
+                          controller.login(UiConstants
+                              .rspaceURLs[dropdownValue]!
+                              .replaceAll(' ', ''));
                         }
                       },
                       child: Text(

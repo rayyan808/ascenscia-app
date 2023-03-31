@@ -57,6 +57,7 @@ class ElementaService extends GetxService {
     if (userCollection == null) throw "User Collection Null!";
     if (activityCollection == null) throw "Activity Collection Null!";
     currentActivity = new ActivitySchema(
+        organization: "DUMMY",
         user_id: 'empty',
         timelines: [],
         complete: false,
@@ -66,7 +67,11 @@ class ElementaService extends GetxService {
   }
 
   Future<network.Response> elementaLogin(String email, String password) async {
-    Map<String, String> body = {"username": email, "password": password};
+    Map<String, String> body = {
+      "username": email,
+      "password": password,
+      "organization": "DUMMY"
+    };
     try {
       _dio!.options.headers.addAll({
         "Accept": "application/json",
@@ -136,9 +141,9 @@ class ElementaService extends GetxService {
       "Authorization": 'Bearer ' + elementaToken!,
       "Accept": "application/json",
       "Content-Type": 'application/json',
-      "Access-Control-Allow-Origin": '*'
+      "Access-Control-Allow-Origin": '*',
     });
-
+    currentActivity?.organization = "DUMMY";
     currentActivity?.complete = true;
     currentActivity?.ended_at = DateTime.now();
     dynamic json = currentActivity!.spread();
@@ -150,6 +155,7 @@ class ElementaService extends GetxService {
     print("Uploaded correctly: ${res.data}");
 
     currentActivity = new ActivitySchema(
+        organization: "DUMMY",
         user_id: user!.id.$oid,
         timelines: [],
         complete: false,
@@ -239,7 +245,7 @@ class ElementaService extends GetxService {
   }
 
   void incrementExperimentViews() {
-    print("incrementing exp views from ${currentActivity!.experiment_views++}");
+    print("incrementing exp views from ${currentActivity!.experiment_views}");
     currentActivity!.experiment_views++;
   }
 }

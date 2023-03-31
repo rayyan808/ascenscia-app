@@ -34,6 +34,12 @@ class _SettingsTabWithState extends State<SettingsTab> {
         child: ListView(
           padding: EdgeInsets.fromLTRB(20, 0, 20, 0),
           children: [
+            SizedBox(
+              height: 5,
+            ),
+            Center(
+              child: Text("Version number: ${controller.version}"),
+            ),
             SettingsGroup(
               title: '',
               children: <Widget>[

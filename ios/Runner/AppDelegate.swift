@@ -23,6 +23,7 @@ import Network
     private var voiceActivityDetector : VoiceActivityDetector? = nil;
     private var timerActive :  Bool = false
     private var labOperatorMode : Bool = false
+    private var noProtocolMode : Bool = false
     private var timerCount : Int = 0
     private var ttsActive : Bool = false
     private var intentFilter : String? = nil
@@ -50,7 +51,7 @@ import Network
     private var errorMessages = ["Sorry I didn't get that", "You can't make a step note until you start the protocol.","I can't recognize this number.","I can't find a step with this number","This experiment doesn't have a protocol","There are no steps before this one.","There are no steps after this one.",
                                  "This was not the intent you should speak.", "You did not start the protocol yet.","You did not start a timer.","You already have a timer active"];
     private var positivePhrases = ["How can I help?","What is your note?","What is your step note?"];
-    private var negativePhrases = ["Sorry I didn't get that","Processing your Note"];
+    private var negativePhrases = ["Sorry I didn't get that","Your note has been saved"];
     private var nuetralPhrases = ["Your note was added", "Your timer has finished"]
     private var lastSpoken = "";
     /*=============== EARCON SOUNDS   ======================*/
@@ -156,6 +157,14 @@ private func loadAudioQueueRecorder() throws -> Void {
             intentRecognizer!.addIntent("tare", from: intentModel!, mappingToId: "tare")
             intentRecognizer!.addIntent("print", from: intentModel!, mappingToId: "print")
             intentRecognizer!.addIntent("eln", from: intentModel!, mappingToId: "eln")
+        } else if(noProtocolMode == true){
+        let intentModel = SPXLanguageUnderstandingModel.init(appId: "e76c5d71-abeb-4968-ac13-f92471a2a127");
+            intentRecognizer!.addIntent("makeANote", from: intentModel!, mappingToId: "makeANote")
+            intentRecognizer!.addIntent("help", from: intentModel!, mappingToId: "help")
+            intentRecognizer!.addIntent("setTimer", from: intentModel!, mappingToId: "setTimer")
+            intentRecognizer!.addIntent("sampleSearch", from: intentModel!, mappingToId: "sampleSearch")
+            intentRecognizer!.addIntent("timerUpdate", from: intentModel!, mappingToId: "timerUpdate")
+            intentRecognizer!.addIntent("None", from: intentModel!, mappingToId: "None")
         } else{
         let intentModel = SPXLanguageUnderstandingModel.init(appId: "e76c5d71-abeb-4968-ac13-f92471a2a127");
             intentRecognizer!.addIntent("makeANote", from: intentModel!, mappingToId: "makeANote")
@@ -249,6 +258,9 @@ GeneratedPluginRegistrant.register(with: self)
             break;
         case "setLabOperatorMode":
             labOperatorMode = call.arguments as! Bool
+            break;
+        case "setNoProtocolMode":
+            noProtocolMode = call.arguments as! Bool
             break;
         case "stopTTS":
             result(try! synthesizer?.stopSpeaking())
@@ -479,7 +491,6 @@ GeneratedPluginRegistrant.register(with: self)
         switch eventArg.reason {
         case SPXCancellationReason.error:
             print("Error during Wakeword Listen: " + eventArg.errorDetails!);
-            try! throwableFunction(str: "SPXCancellation: Defined error recieved: " + eventArg.errorDetails!);
             try! startWakeword();
             break;
         case SPXCancellationReason.cancelledByUser:
@@ -489,15 +500,14 @@ GeneratedPluginRegistrant.register(with: self)
         case SPXCancellationReason.endOfStream:
             print("Wakeword Recognizer read endOfStream.");
             if(!self.healthyCancel) {
-                try! throwableFunction(str: "SPXCancellation (Unhealthy Cancellation): EOF Error on Wakeword Recognizer Stream");
                 notifyClient(toast: "Error: Restarting Wakeword Engine..")
                 try! startWakeword();
                 healthyCancel = true;
             }
             break;
         default:
-            print("wakewordCancelled received invalid SPXCancellationReason");
-            try! throwableFunction(str: "SPXCancellation: Unrecognized variant of SPXCancellation thrown on wakewordCancelled");
+            print("wakewordCancelled default..restarting wakeword cycle")
+            notifyClient(toast: "Error: Restarting Wakeword Engine..")
             try! startWakeword();
             break;
         }
@@ -1003,7 +1013,7 @@ GeneratedPluginRegistrant.register(with: self)
             updateStopNoteButton(value: !recorded)
             if(recorded){
                 print("Processing your Note..");
-                speakText(inputText: "Processing your Note")
+                speakText(inputText: "Your note has been saved")
             }
         }
     }

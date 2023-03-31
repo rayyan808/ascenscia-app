@@ -394,6 +394,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
   _getChild() {
     if (experimentController.selectedIndex == 0)
       return ExperimentTab(
+          emptyProtocol: experimentController.emptyProtocol,
           experimentName: experimentController.experimentName,
           overrideWakeword: experimentController.onMicTap,
           protocol: Platform.isAndroid
