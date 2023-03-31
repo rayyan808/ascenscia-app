@@ -24,10 +24,15 @@ import 'package:flutter/services.dart';
 import 'package:flutter_settings_screens/flutter_settings_screens.dart';
 import 'package:get/get.dart';
 import 'package:googleapis/identitytoolkit/v3.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 class HomeController extends GetxController {
   static const bluetoothChannel = const MethodChannel('elementa.api/bluetooth');
   NotificationService notificationService = Get.find();
+
+  String version = "";
+  String buildNumber = "";
+
   bool deviceSupported = true;
   bool isAdapterReady = false;
   bool isHeadsetReady = false;
@@ -80,6 +85,14 @@ class HomeController extends GetxController {
         break;
     }
     update();
+  }
+
+  @override
+  void onInit() async {
+    PackageInfo packageInfo = await PackageInfo.fromPlatform();
+    version = packageInfo.version;
+    buildNumber = packageInfo.buildNumber;
+    super.onInit();
   }
 
   void handleStatusChange(String value) {
@@ -411,10 +424,10 @@ class HomeController extends GetxController {
       var multiProtocol = experimentModel.protocols.length > 0;
       if (protocol.descriptions.length == 0) {
         //Empty/Bad Syntax
-        loadingState = LoadingState
-            .error; //@TODO: LIRRY convert this away from error into no protocols logo like in samples page
-        ErrorConfig.errorMessage = "No Protocols found";
-        update();
+        // loadingState = LoadingState
+        //     .error; //@TODO: LIRRY convert this away from error into no protocols logo like in samples page
+        // ErrorConfig.errorMessage = "No Protocols found";
+        // update();
         return;
       } else {
         print("MULTI PROTOCOL IS $multiProtocol");
@@ -465,7 +478,11 @@ class HomeController extends GetxController {
     Get.delete<ExperimentController>();
     settingsService.setCredentials("empty", "empty", "empty");
     settingsService.unmakeAdmin();
-    notebookAPI.dispose();
+    try {
+      notebookAPI.dispose();
+    } catch (e) {
+      print('ERROR IN DISPOSAL: $e');
+    }
     await Get.delete<NotebookAPI>();
     if (elementaLogout == true) {
       settingsService.setElementaToken("");

@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:math';
 
 import 'package:elementa/app/app_enum.dart';
 import 'package:elementa/app/data/models/note_model.dart';
@@ -205,13 +206,18 @@ class ElabJournal implements NotebookInterface {
     var protocolSections =
         sections.where((element) => element['sectionType'] == "PROCEDURE");
     var listedProcs = protocolSections.toList();
-    if (listedProcs.length == 0) throw "Could not find steps in this protocol";
-    for (int i = 0; i < protocolSections.length; i++) {
-      var element = listedProcs[i];
+
+    // IF THERE ARE NO PROCEDURE SECTIONS
+
+    if (listedProcs.length == 0) {
+      ProtocolModel y = ProtocolModel(descriptions: ["NO PROTOCOL FOUND"]);
+      return y;
+    }
+    for (var element in listedProcs) {
+      // var element = listedProcs[i];
       var expJournalID = element["expJournalID"];
       var response = await networkService
           .get(sprintf(AppApiUrl.sectionContent, [expJournalID]));
-
       // CHECK FOR CALULATED VALUES AND GET ORIGINAL PROTOCOL FOR VALUES
 
       var checkIfContainsCalculatedValues =
@@ -330,6 +336,47 @@ class ElabJournal implements NotebookInterface {
     return [];
   }
 
+  // @override
+  // Future<Image> getExcel(ExperimentModel model) async {
+  //   var experimentID = model.experimentID;
+  //   var response =
+  //       await networkService.get(sprintf(AppApiUrl.sections, [experimentID]));
+  //   var sections = response.data["data"] as List;
+  //   var section = sections.firstWhere(
+  //       (element) => element["sectionType"] == "CUSTOM",
+  //       orElse: () => null);
+  //   if (section == null) return [];
+  //   var expJournalID = section["expJournalID"];
+  //   response = await networkService
+  //       .get(sprintf(AppApiUrl.excelPreview, [expJournalID]));
+  //   if (response.data != null) {
+  //     return response.data;
+  //   }
+  //   print('No excel found for this experiment!');
+  //   return;
+  // }
+
+  @override
+  Future<List<String>> getCustomSections(ExperimentModel model) async {
+    var experimentID = model.experimentID;
+    List<String> expJournalIDList = [];
+    var response =
+        await networkService.get(sprintf(AppApiUrl.sections, [experimentID]));
+    var sections = response.data["data"] as List;
+    //print('SECTIONS ARE');
+    //print(sections);
+    var customSections =
+        sections.where((element) => element["sectionType"] == "CUSTOM");
+    var list = customSections.toList();
+    if (list.length == 0) return [];
+    for (int i = 0; i < list.length; i++) {
+      var expID = list[i]["expJournalID"].toString();
+      expJournalIDList.add(expID);
+    }
+    print(customSections);
+    return expJournalIDList;
+  }
+
   Future<bool> sendNotesToServer(ExperimentModel experimentModel) async {
     dynamic experimentID = experimentModel.experimentID;
     // Sending notes count is used to check if it is the last note
@@ -428,7 +475,8 @@ class ElabJournal implements NotebookInterface {
                     sprintf(AppApiUrl.images, [
                       response.data,
                       note.audioFile
-                          .substring(note.audioFile.lastIndexOf('/') + 1)
+                          .substring(note.audioFile.lastIndexOf('/') + 1),
+                      note.imageCaption
                     ]),
                     body: Stream.fromIterable(
                         postData.map((e) => [e])), //create a Stream<List<int>>
@@ -504,19 +552,19 @@ class ElabJournal implements NotebookInterface {
       if (checkIfNotAttachement == true) {
         var string = element.getElementsByClassName("stepTitle")[0].innerHtml;
         var stepName = element.getElementsByClassName("stepName")[0].innerHtml;
-        if (stepName.toString().contains('Step')) {
-          print('stepname' + stepName.toString());
-          print(string);
-          string +=
-              " " + element.getElementsByClassName("stepContents")[0].innerHtml;
-          string = string.replaceAll(RegExp("\<(.*?)\>"), "");
-          string = string.replaceAll("\n", "");
-          string = string.replaceAll("&nbsp;", " ");
-          string = string.replaceAll("&amp;", "&");
-          string = string.replaceAll("&gt;", ">");
-          string = string.replaceAll("&lt;", "<");
-          protocols.add(string);
-        }
+        // if (stepName.toString().contains('Step')) {
+        print('stepname' + stepName.toString());
+        print(string);
+        string +=
+            " " + element.getElementsByClassName("stepContents")[0].innerHtml;
+        string = string.replaceAll(RegExp("\<(.*?)\>"), "");
+        string = string.replaceAll("\n", "");
+        string = string.replaceAll("&nbsp;", " ");
+        string = string.replaceAll("&amp;", "&");
+        string = string.replaceAll("&gt;", ">");
+        string = string.replaceAll("&lt;", "<");
+        protocols.add(string);
+        // }
       }
     });
     return protocols;

@@ -16,14 +16,16 @@ class AppApiUrl {
   static final String sections = AppConfig.rootUrl + "experiments/%s/sections";
   static final String sectionContent =
       AppConfig.rootUrl + "experiments/sections/%s/content";
-  static final String images =
-      AppConfig.rootUrl + "experiments/sections/%s/images?fileName=%s";
+  static final String images = AppConfig.rootUrl +
+      "experiments/sections/%s/images?fileName=%s&description=%s";
   static final String samples =
       AppConfig.rootUrl + "experiments/sections/%s/samples";
   static final String samplesFromBarcodes =
       AppConfig.rootUrl + "samples/forBarcodes?barcodes=%s&\$expand=location";
   static final String tables =
       AppConfig.rootUrl + "experiments/sections/%s/datatable";
+  static final String excelPreview =
+      AppConfig.rootUrl + "experiments/sections/%s/excel/preview";
   static final String protocolVersion =
       AppConfig.rootUrl + "protocols/version/%s?&\$expand=vars";
 }

@@ -8,19 +8,20 @@ import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:path/path.dart' as Path;
-class PhotoNoteOverlay extends StatefulWidget{
 
+class PhotoNoteOverlay extends StatefulWidget {
   @override
   State<StatefulWidget> createState() {
     return _PhotoNoteOverlayWithState();
   }
 }
 
-class _PhotoNoteOverlayWithState extends State<PhotoNoteOverlay>{
+class _PhotoNoteOverlayWithState extends State<PhotoNoteOverlay> {
   File? image;
+  String caption = "No caption";
 
-  Future pickImage(ImageSource source) async{
-    try{
+  Future pickImage(ImageSource source) async {
+    try {
       final XFile? image = await ImagePicker().pickImage(source: source);
       if (image == null) return;
       final String path = (await getApplicationDocumentsDirectory()).path;
@@ -30,172 +31,189 @@ class _PhotoNoteOverlayWithState extends State<PhotoNoteOverlay>{
       setState(() {
         this.image = persistentImage;
       });
-    }
-    on PlatformException catch(e){
+    } on PlatformException catch (e) {
       print('failed to pick image $e');
       return "fail";
     }
   }
 
-
-  Future<String> imgPath() async{
-  print('${this.image!.absolute.path}');
-  return this.image!.absolute.path;
-}
-
+  Future<String> imgPath() async {
+    print('${this.image!.absolute.path}');
+    return this.image!.absolute.path;
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.black.withOpacity(0.7),
-      body: Padding(
-        padding: const EdgeInsets.all(20.0),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              padding: EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(10),
-                  color: UiConstants.modalBackground),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  image != null ? Column(
+        backgroundColor: Colors.black.withOpacity(0.7),
+        body: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.all(20.0),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Container(
+                  padding: EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(10),
+                      color: UiConstants.modalBackground),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Text(
-                        "Selected image",
-                        style: Theme.of(context)
-                            .textTheme
-                            .headline1!
-                            .copyWith(color: Colors.white, fontSize: 24),
-                      ),
-                      SizedBox(
-                        height: 20,
-                      ),
-                      Image.file(image!,
-                            width: 300,
-                            height: 300,
-                            frameBuilder: (BuildContext context, Widget child, int? frame,
-                            bool wasSynchronouslyLoaded) {
-                              if (wasSynchronouslyLoaded) {
-                                return child;
-                              }
-                              return AnimatedOpacity(
-                                opacity: frame == null ? 0 : 1,
-                                duration: const Duration(seconds: 1),
-                                curve: Curves.easeOut,
-                                child: child,
-                              );
-                            }
-                      ),
-                      SizedBox(
-                        height: 20,
-                      ),
-                      Row(
-                        children: <Widget>[
-                          Expanded(
-                              child: ElevatedButton(
-                                style: ElevatedButton.styleFrom(
-                                  primary: UiConstants.secondaryColor,
+                      image != null
+                          ? Column(
+                              children: [
+                                Text(
+                                  "Selected image",
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .headline1!
+                                      .copyWith(
+                                          color: Colors.white, fontSize: 24),
                                 ),
-                                onPressed: () {
-                                  Get.back();
-                                },
-                                child: Text(
-                                  "Cancel".toUpperCase(),
-                                  style: Theme.of(context).textTheme.button,
+                                SizedBox(
+                                  height: 20,
                                 ),
-                              )),
-                         SizedBox(
-                           width: 10,
-                         ),
-                         Expanded(
-                              child: ElevatedButton(
-                                style: ElevatedButton.styleFrom(
-                                  primary: UiConstants.primaryColor
+                                Image.file(image!, width: 300, height: 300,
+                                    frameBuilder: (BuildContext context,
+                                        Widget child,
+                                        int? frame,
+                                        bool wasSynchronouslyLoaded) {
+                                  if (wasSynchronouslyLoaded) {
+                                    return child;
+                                  }
+                                  return AnimatedOpacity(
+                                    opacity: frame == null ? 0 : 1,
+                                    duration: const Duration(seconds: 1),
+                                    curve: Curves.easeOut,
+                                    child: child,
+                                  );
+                                }),
+                                SizedBox(
+                                  height: 20,
                                 ),
-                                onPressed: () {
-                                  Get.back(result: image!.path);
-                                },
-                                child: Text(
-                                  "Use".toUpperCase(),
-                                  style: Theme.of(context).textTheme.button,
+                                TextFormField(
+                                  initialValue: '',
+                                  textInputAction: TextInputAction.done,
+                                  decoration: InputDecoration(
+                                      hintText: "Caption (optional)"),
+                                  onChanged: (value) {
+                                    caption = value;
+                                  },
                                 ),
-                              ))
-                        ],
-                      )
+                                SizedBox(
+                                  height: 20,
+                                ),
+                                Row(
+                                  children: <Widget>[
+                                    Expanded(
+                                        child: ElevatedButton(
+                                      style: ElevatedButton.styleFrom(
+                                        primary: UiConstants.secondaryColor,
+                                      ),
+                                      onPressed: () {
+                                        Get.back();
+                                      },
+                                      child: Text(
+                                        "Cancel".toUpperCase(),
+                                        style:
+                                            Theme.of(context).textTheme.button,
+                                      ),
+                                    )),
+                                    SizedBox(
+                                      width: 10,
+                                    ),
+                                    Expanded(
+                                        child: ElevatedButton(
+                                      style: ElevatedButton.styleFrom(
+                                          primary: UiConstants.primaryColor),
+                                      onPressed: () {
+                                        Get.back(
+                                            result: [image!.path, caption]);
+                                      },
+                                      child: Text(
+                                        "Use".toUpperCase(),
+                                        style:
+                                            Theme.of(context).textTheme.button,
+                                      ),
+                                    ))
+                                  ],
+                                )
+                              ],
+                            )
+                          : Column(
+                              children: [
+                                Text(
+                                  "Choose source of image",
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .headline1!
+                                      .copyWith(
+                                          color: Colors.white, fontSize: 24),
+                                ),
+                                SizedBox(
+                                  height: 20,
+                                ),
+                                SizedBox(
+                                  height: 30,
+                                ),
+                                SizedBox(
+                                    width: double.infinity,
+                                    child: ElevatedButton(
+                                      style: ElevatedButton.styleFrom(
+                                        primary: UiConstants.primaryColor,
+                                      ),
+                                      onPressed: () {
+                                        pickImage(ImageSource.camera);
+                                      },
+                                      child: Text(
+                                        "From camera".toUpperCase(),
+                                        style:
+                                            Theme.of(context).textTheme.button,
+                                      ),
+                                    )),
+                                SizedBox(
+                                    width: double.infinity,
+                                    child: ElevatedButton(
+                                      style: ElevatedButton.styleFrom(
+                                        primary: UiConstants.primaryColor,
+                                      ),
+                                      onPressed: () async {
+                                        pickImage(ImageSource.gallery);
+                                      },
+                                      child: Text(
+                                        "From gallery".toUpperCase(),
+                                        style:
+                                            Theme.of(context).textTheme.button,
+                                      ),
+                                    )),
+                                SizedBox(
+                                  height: 20,
+                                ),
+                                SizedBox(
+                                    width: double.infinity,
+                                    child: ElevatedButton(
+                                      style: ElevatedButton.styleFrom(
+                                        primary: UiConstants.secondaryColor,
+                                      ),
+                                      onPressed: () {
+                                        Get.back();
+                                      },
+                                      child: Text(
+                                        "Cancel".toUpperCase(),
+                                        style:
+                                            Theme.of(context).textTheme.button,
+                                      ),
+                                    )),
+                              ],
+                            ),
                     ],
-                  ) :
-                  Column(
-                  children: [
-                                    Text(
-                                    "Choose source of image",
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .headline1!
-                                          .copyWith(color: Colors.white, fontSize: 24),
-                                    ),
-                              SizedBox(
-                                height: 20,
-                              ),
-                              SizedBox(
-                                height: 30,
-                              ),
-                              SizedBox(
-                                  width: double.infinity,
-                                  child: ElevatedButton(
-                                    style: ElevatedButton.styleFrom(
-                                      primary: UiConstants.primaryColor,
-                                    ),
-                                    onPressed: () {
-                                      pickImage(ImageSource.camera);
-                                    },
-                                    child: Text(
-                                      "From camera".toUpperCase(),
-                                      style: Theme.of(context).textTheme.button,
-                                    ),
-                                  )),
-                              SizedBox(
-                                  width: double.infinity,
-                                  child: ElevatedButton(
-                                    style: ElevatedButton.styleFrom(
-                                      primary: UiConstants.primaryColor,
-                                    ),
-                                    onPressed: () async {
-                                      pickImage(ImageSource.gallery);
-                                    },
-                                    child: Text(
-                                      "From gallery".toUpperCase(),
-                                      style: Theme.of(context).textTheme.button,
-                                    ),
-                                  )),
-                              SizedBox(
-                                height: 20,
-                              ),
-                    SizedBox(
-                        width: double.infinity,
-                        child: ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            primary: UiConstants.secondaryColor,
-                          ),
-                          onPressed: () {
-                            Get.back();
-                          },
-                          child: Text(
-                            "Cancel".toUpperCase(),
-                            style: Theme.of(context).textTheme.button,
-                          ),
-                        )),
-                ],
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-          ],
-        ),
-      ),
-    );
+          ),
+        ));
   }
 }

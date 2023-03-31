@@ -209,6 +209,7 @@ class NoteView extends GetView<NoteController> {
       animatedIcon: AnimatedIcons.menu_close,
       foregroundColor: UiConstants.secondaryColor,
       backgroundColor: Colors.white,
+      renderOverlay: false,
       children: [
         SpeedDialChild(
             child: Icon(Icons.edit),

@@ -38,6 +38,10 @@ class ProtocolsController extends GetxController {
     print('experiment model is: ' + experimentModel.toString());
     loadingState = LoadingState.done;
     nestedProtocols = experimentModel.protocols;
+    if (nestedProtocols.length == 1) {
+      print('only one protocol!');
+      //RonProtocolTap(0);
+    }
     update();
     //getProtocols();
     // performCheck();

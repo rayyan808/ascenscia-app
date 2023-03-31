@@ -151,11 +151,12 @@ class NetworkService extends GetxService {
     }
   }
 
-  Future<Response> postMultiPart(url, String img,
+  Future<Response> postMultiPart(url, String img, String caption,
       {body, headers, query}) async {
     print("POST IMG=-ING...: $query");
     print("url: $url");
     var formData = FormData.fromMap({
+      'caption': caption,
       'file': await MultipartFile.fromFile(img,
           filename: img.split('/').last,
           contentType: new MediaType("image", "jpeg"))

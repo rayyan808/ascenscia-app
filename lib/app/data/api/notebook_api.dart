@@ -64,14 +64,22 @@ class NotebookAPI extends GetxService {
 
   /* Invoked for disposal of Notebook Interface when ELN Logged out */
   void dispose() {
-    nullifyToken();
-    notebookInterface = null;
+    try {
+      nullifyToken();
+      notebookInterface = null;
+    } catch (e) {
+      print('THERE WAS AN ERROR IN DISPOSE $e');
+    }
   }
 
   /* CRITICAL FAILURE POSSIBLE. ONLY CALL IN A LOGICALLY ASSURED RE-INITIALIZATION CYCLE */
   void nullifyToken() {
-    print("Nullifying Token..");
-    notebookInterface!.token = null;
+    try {
+      print("Nullifying Token..");
+      notebookInterface!.token = null;
+    } catch (e) {
+      print('THERE WAS AN ERROR IN NULLIFY TOKEN $e');
+    }
   }
 
   /* Serves as an API Switch Router for Experiment Collections requests from Home Controller */

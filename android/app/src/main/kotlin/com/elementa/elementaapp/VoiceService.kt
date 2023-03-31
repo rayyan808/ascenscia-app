@@ -93,6 +93,7 @@ class VoiceService : Service(), Player.Listener {
     private var speechActive : MutableLiveData<Boolean> = MutableLiveData(false)
     private var timerNotification : Boolean = false
     private var labOperatorMode : Boolean = false
+    private var noProtocolMode : Boolean = false
     private var timeLeft : Int = 0
     private var timerRunning : Boolean = false
     private var intentOverride : Boolean = false
@@ -100,7 +101,7 @@ class VoiceService : Service(), Player.Listener {
     //private var errorMessages = setOf<String>("Sorry I didn't get that", "You can't make a step note until you start the protocol.", "I can't recognize this number.", "I can't find a step with this number", "This experiment doesn't have a protocol", "There are no steps before this one.", "There are no steps after this one.", "Sorry I didn't get that")
     private var positivePhrases : Set<String> =
         setOf("How can I help?", "What is your note?", "What is your step note?")
-    private var negativePhrases : Set<String> = setOf("Sorry I didn't get that", "This was not the intent you should speak.", "Starting timer", "Processing your note", "Invalid sample number", "There is already a timer running")
+    private var negativePhrases : Set<String> = setOf("Sorry I didn't get that", "This was not the intent you should speak.", "Starting timer", "Your note has been saved", "Invalid sample number", "There is already a timer running")
     private var nuetralPhrases: Set<String> = setOf("Your note was added","Your timer has ended")
     private var lastSpoken = ""
     private val logTag = javaClass.simpleName
@@ -328,7 +329,10 @@ class VoiceService : Service(), Player.Listener {
             }else if(call.method == "setLabOperatorMode"){
                 intentModel = LanguageUnderstandingModel.fromAppId("c1e635ef-e5ab-4a5c-a2f8-c2683fbfd1cd");
                 labOperatorMode = call.arguments as Boolean
-            } else if(call.method == "setLanguageTTS"){
+            } 
+            else if(call.method == "setNoProtocolMode"){
+                noProtocolMode = call.arguments as Boolean
+            }else if(call.method == "setLanguageTTS"){
                 val str = call.arguments as String
                 CURRENT_TTS_LANGUAGE = str;
             }
@@ -440,6 +444,14 @@ class VoiceService : Service(), Player.Listener {
             intentRecognizer!!.addIntent("tare", "tare")
             intentRecognizer!!.addIntent("print", "print")
             intentRecognizer!!.addIntent("eln", "eln")
+        }else if (noProtocolMode){
+        intentRecognizer!!.addIntent(intentModel,"makeANote","makeANote")
+        intentRecognizer!!.addIntent(intentModel, "setTimer", "setTimer")
+        intentRecognizer!!.addIntent(intentModel, "help", "help")
+        intentRecognizer!!.addIntent(intentModel, "sampleSearch", "sampleSearch")
+        intentRecognizer!!.addIntent(intentModel, "timerUpdate", "timerUpdate")
+        intentRecognizer!!.addIntent(intentModel, "stopTimer", "stopTimer")
+        intentRecognizer!!.addIntent(intentModel, "None", "None")
         }else{
         intentRecognizer!!.addIntent("Test", "test")
         intentRecognizer!!.addIntent(intentModel,"makeANote","makeANote")
@@ -527,7 +539,7 @@ class VoiceService : Service(), Player.Listener {
         /*============== NOTE RECORDED TO BUFFER ===========*/
          noteRecorded_Observer = Observer<Boolean> { noteRecorded ->
             if (noteRecorded == true) {
-                speakText("Processing your note")
+                speakText("Your note has been saved")
                 recorded.postValue(false)
                 updateStopButtonUI(false)
             }

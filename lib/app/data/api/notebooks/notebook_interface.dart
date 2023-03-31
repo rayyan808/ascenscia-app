@@ -30,6 +30,7 @@ abstract class NotebookInterface {
   Future<List<List>> getTables(ExperimentModel experimentModel);
   Future<String> getOriginalProtocol(ExperimentModel experimentModel);
   Future<bool> sendNotesToServer(ExperimentModel experimentModel);
+  Future<List<String>> getCustomSections(ExperimentModel experimentModel);
   Future<bool> authenticate();
   void reportEvent(String eventName, Map<String, dynamic> params) {
     elementaService.createEvent(eventName, params);

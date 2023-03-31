@@ -144,6 +144,11 @@ class Drive implements NotebookInterface {
     return await [];
   }
 
+  @override
+  Future<List<String>> getCustomSections(ExperimentModel model) async {
+    return await [];
+  }
+
   Future<bool> sendNotesToServer(ExperimentModel experimentModel) async {
     //@todo: Integrate send notes timeline for G-Drive
     return await googleService.saveNotes(
