@@ -84,6 +84,15 @@ class RSpace implements NotebookInterface {
     // Find the right fields that contain the 'protocol step' title, and convert them in to protocol steps
     // print('data from this experiment: ' + x.data.toString());
     var sections = x.data['fields'];
+    print(sections);
+
+    // IF IT IS BASED ON A NORMAL DOCUMENT, LOAD WITHOUT PROTOCOL
+
+    if (sections[0]['name'] == 'Data') {
+      print('only data section found!');
+      return new ProtocolModel(descriptions: ['NO PROTOCOL FOUND']);
+    }
+
     // print('fields are: ' + sections.toString());
     var protocolSections = sections.where(
         (element) => element['name'].toString().contains('Protocol Step'));
@@ -91,7 +100,7 @@ class RSpace implements NotebookInterface {
     var listedProcs = protocolSections.toList();
     if (listedProcs.length == 0) {
       print('no protocol found');
-      ProtocolModel y = ProtocolModel(descriptions: []);
+      ProtocolModel y = new ProtocolModel(descriptions: steps);
       notificationService
           .notifyClientError('This experiment is not formatted for Elementa');
       return y;
@@ -399,13 +408,21 @@ class RSpace implements NotebookInterface {
         (element) => element['name'].toString().contains('Protocol Step'));
 
     // GET GENERAL NOTE SECTION AND ADD AT INDEX 0
-    var noteSection = sections
-        .where((element) => element['name'].toString() == "Elementa Notes")
-        .toList();
-    var generalMapping = new Map();
-    generalMapping['id'] = noteSection[0]['id'];
-    generalMapping['content'] = noteSection[0]['content'];
-    htmlStepsWithFieldID.add(generalMapping);
+    if (sections[0]['name'] == 'Data') {
+      print('only data section found, sending notes there');
+      var generalMapping = new Map();
+      generalMapping['id'] = sections[0]['id'];
+      generalMapping['content'] = sections[0]['content'];
+      htmlStepsWithFieldID.add(generalMapping);
+    } else {
+      var noteSection = sections
+          .where((element) => element['name'].toString() == "Elementa Notes")
+          .toList();
+      var generalMapping = new Map();
+      generalMapping['id'] = noteSection[0]['id'];
+      generalMapping['content'] = noteSection[0]['content'];
+      htmlStepsWithFieldID.add(generalMapping);
+    }
 
     // LOOP OVER PROTOCOL STEPS AND ADD TO HTMLSTEPS
     var listedProcs = protocolSections.toList();
