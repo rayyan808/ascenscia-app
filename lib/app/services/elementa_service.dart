@@ -10,18 +10,13 @@ import 'package:elementa/app/prisma/activitySchema.dart';
 import 'package:elementa/app/prisma/timelineEventSchema.dart';
 import 'package:elementa/app/prisma/timelineSchema.dart';
 import 'package:elementa/app/prisma/userSchema.dart';
-import 'package:elementa/app/services/settings_service.dart';
 import 'package:get/get.dart';
-import 'package:googleapis/shared.dart';
-import 'package:path_provider/path_provider.dart';
+import 'package:sprintf/sprintf.dart';
 import '/app/app_config.dart';
 import 'package:firebase_analytics/firebase_analytics.dart';
-import 'package:mongo_dart/mongo_dart.dart';
 
 class ElementaService extends GetxService {
   FirebaseAnalytics? analytics;
-  DbCollection? activityCollection;
-  DbCollection? userCollection;
   ActivitySchema? currentActivity;
   String? elementaToken;
   UserSchema? user;
@@ -44,18 +39,6 @@ class ElementaService extends GetxService {
   }
 
   void iniMongo() async {
-    Db db;
-    try {
-      db = await Db.create(
-          "mongodb+srv://elementa69:elementa69@serverlessinstance0.mj7ib.mongodb.net/dummy_organization");
-      await db.open();
-      activityCollection = db.collection("Activities");
-      userCollection = db.collection("Users");
-    } catch (e) {
-      throw e;
-    }
-    if (userCollection == null) throw "User Collection Null!";
-    if (activityCollection == null) throw "Activity Collection Null!";
     currentActivity = new ActivitySchema(
         organization: "DUMMY",
         user_id: 'empty',
@@ -95,11 +78,39 @@ class ElementaService extends GetxService {
     }
   }
 
-  Future<bool> validate(String username, String accessToken) async {
-    var x = await userCollection?.findOne(where.eq('username', username));
-    var user = UserSchema.fromJson(x!);
-    print("Got user object from DB: $user");
-    return Future(() => user.access_token == accessToken ? true : false);
+  Future<bool> validate(
+      String username, String organization, String accessToken) async {
+    try {
+      _dio!.options.headers.addAll({
+        "Authorization": 'Bearer ' + elementaToken!,
+        "Accept": "application/json",
+        "Content-Type": 'application/json',
+        "Access-Control-Allow-Origin": '*',
+      });
+      Map<String, String> body = {
+        "username": username,
+        "accessToken": accessToken,
+        "organization": organization
+      };
+      var res = await _dio!
+          .post(ElementaApi.validateToken, data: body, queryParameters: null);
+      if (res.statusCode != 200) {
+        throw "Login failed";
+      }
+      return true;
+    } catch (e) {
+      if (e is DioError) {
+        print(e.response);
+        // The request was made and the server responded with a status code
+        // that falls out of the range of 2xx and is also not 304.
+        throw Exception("${e.message}");
+      } else if (e is SocketException) {
+        // Error was caught during SEND/RETRIEVE CYCLE of Setup + Request (Network)
+        throw SocketException("Check your internet connection");
+      } else {
+        throw Exception("Error during validate: $e");
+      }
+    }
   }
 
   void iniFirebase() {
@@ -111,12 +122,16 @@ class ElementaService extends GetxService {
     this.currentActivity!.access_token = token;
   }
 
-  void setUser(String username) async {
-    var x = await userCollection?.findOne(where.eq('username', username));
-    print('1.. set user is $x');
-    var user = UserSchema.fromJson(x!);
-    print('2.. set user is $user');
-    this.currentActivity!.user_id = user!.id.$oid;
+  void setUser(String username, String organization) async {
+    try {
+      var res = await _dio!.get(
+          sprintf(ElementaApi.getUserByUsername, [organization, username]));
+      print(res.data!);
+      var user = UserSchema.fromJson(res.data!);
+      this.currentActivity!.user_id = user.id.$oid;
+    } catch (e) {
+      print(e);
+    }
   }
 
   void addTimelineToActivity(List<TimelineEventModel> timeline) {

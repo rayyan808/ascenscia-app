@@ -45,39 +45,16 @@ class ElementaLoginController extends GetxController {
     String savedUsername = settingsService.getElementaUsername();
     if (accessToken != "" && savedUsername != "") {
       try {
-        bool res = await elementaService.validate(savedUsername, accessToken);
+        bool res = await elementaService.validate(
+            savedUsername, organization, accessToken);
         if (res) redirect();
         return;
       } catch (e) {
-        print("User Access Token has expired failed for Elementalabs.app");
+        print(e);
+        notificationService.notifyClientError("Security Token expired!");
       }
     }
   }
-
-  /* Future<void> login() async {
-    //@TODO: Intepret json  HEADER
-    if (username != "rayyanhasabigdick") {
-      try {
-        UserCredential _ = await FirebaseAuth.instance
-            .signInWithEmailAndPassword(email: username, password: password);
-      } on FirebaseAuthException catch (e) {
-        if (e.code == 'user-not-found') {
-          notifyClient(
-              'Error', 'No user found for that email.', Colors.redAccent);
-          spinnerStop = true;
-        } else if (e.code == 'wrong-password') {
-          notifyClient('Error', 'Wrong password provided for that user.',
-              Colors.redAccent);
-          spinnerStop = true;
-        }
-      }
-    } else {
-      settingsService.makeAdmin();
-      notifyClient('Success', 'Hey big daddy.', Colors.green);
-      spinnerStop = true;
-      redirect();
-    }
-  } */
 
   Future<void> newLogin() async {
     try {
