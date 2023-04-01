@@ -43,47 +43,58 @@ class ElementaLoginController extends GetxController {
   void stateWatcher() async {
     String accessToken = settingsService.getElementaToken();
     String savedUsername = settingsService.getElementaUsername();
+    String savedOrganization = settingsService.getOrganization();
+    print("Tok ${accessToken} user ${savedUsername} org ${savedOrganization}");
     if (accessToken != "" && savedUsername != "") {
       try {
+        print("Attempting to Auto-Login with saved Access Token..");
+        elementaService.initializeToken(
+            accessToken); //Must provide the service with its own copy
         bool res = await elementaService.validate(
-            savedUsername, organization, accessToken);
+            savedUsername, savedOrganization, accessToken);
         if (res) redirect();
         return;
       } catch (e) {
         print(e);
         notificationService.notifyClientError("Security Token expired!");
       }
+    } else {
+      print("User didnt have saved accesstoken username combo");
     }
   }
 
   Future<void> newLogin() async {
     try {
       var response = await elementaService.elementaLogin(
-          username.replaceAll(' ', ''), password);
+          username.replaceAll(' ', ''), organization, password); //Throwable
       if (response.statusCode != 201) {
         print(response.data);
         loadingState = false;
+        update();
+        throw Exception("Server Auth failed");
+      } else {
+        spinnerStop = true;
         update();
       }
       print(response.statusCode);
       print(response.data);
       if (response.data != null) {
-        print('came till here!');
-        elementaService.setUser(username);
-        elementaService.initializeToken(response.data['access_token']);
+        var accessToken = response.data['access_token']!;
+        print("Access Token: ${accessToken}");
+        elementaService.setUser(username, organization);
+        elementaService.initializeToken(accessToken);
         settingsService.setElementaUsername(username);
-        settingsService.setElementaToken(response.data['access_token']);
+        settingsService.setElementaToken(accessToken);
+        settingsService.setOrganization(organization);
         settingsService.saveCredentials();
         redirect();
       } else {
-        throw "Token was null";
+        throw Exception("Server responded with null");
       }
     } catch (e) {
       notificationService.notifyClientError('Incorrect credentials.');
-      throw e;
+      notificationService.notifyClientError(e.toString());
     }
-    spinnerStop = true;
-    update();
   }
 
   void redirect() {

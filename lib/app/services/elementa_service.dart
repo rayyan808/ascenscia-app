@@ -36,6 +36,7 @@ class ElementaService extends GetxService {
           (X509Certificate cert, String host, int port) => true;
       return client;
     };
+    print("Created DIO for Elementa Service");
   }
 
   void iniMongo() async {
@@ -49,11 +50,12 @@ class ElementaService extends GetxService {
         experiment_views: 0);
   }
 
-  Future<network.Response> elementaLogin(String email, String password) async {
+  Future<network.Response> elementaLogin(
+      String email, String organization, String password) async {
     Map<String, String> body = {
       "username": email,
       "password": password,
-      "organization": "DUMMY"
+      "organization": organization
     };
     try {
       _dio!.options.headers.addAll({
@@ -81,8 +83,9 @@ class ElementaService extends GetxService {
   Future<bool> validate(
       String username, String organization, String accessToken) async {
     try {
+      print("Adding dio headers..");
       _dio!.options.headers.addAll({
-        "Authorization": 'Bearer ' + elementaToken!,
+        //"Authorization": 'Bearer ' + elementaToken!,
         "Accept": "application/json",
         "Content-Type": 'application/json',
         "Access-Control-Allow-Origin": '*',
@@ -92,9 +95,9 @@ class ElementaService extends GetxService {
         "accessToken": accessToken,
         "organization": organization
       };
-      var res = await _dio!
-          .post(ElementaApi.validateToken, data: body, queryParameters: null);
-      if (res.statusCode != 200) {
+      print(ElementaApi.validateToken);
+      var res = await _dio!.post(ElementaApi.validateToken, data: body);
+      if (res.statusCode != 201) {
         throw "Login failed";
       }
       return true;

@@ -96,15 +96,15 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                       SizedBox(
                         height: 10,
                       ),
-                      // TextFormField(
-                      //   initialValue: "",
-                      //   textInputAction: TextInputAction.done,
-                      //   decoration:
-                      //       InputDecoration(hintText: "Organization code"),
-                      //   onChanged: (value) {
-                      //     controller.organization = value;
-                      //   },
-                      // ),
+                      TextFormField(
+                        initialValue: "",
+                        textInputAction: TextInputAction.done,
+                        decoration:
+                            InputDecoration(hintText: "Organization code"),
+                        onChanged: (value) {
+                          controller.organization = value;
+                        },
+                      ),
                       SizedBox(
                         height: 20,
                       ),

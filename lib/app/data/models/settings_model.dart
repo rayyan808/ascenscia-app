@@ -7,7 +7,7 @@ class SettingsModel {
   String elementaToken = "empty";
   String rootURL = "empty";
   String elementaUsername = "empty";
-  String elementaPassword = "empty";
+  String organization = "empty";
   String translationLanguage = "fr";
   String wakeword = 'keyword.table';
   bool admin = false;
@@ -28,12 +28,14 @@ class SettingsModel {
       required this.ttsLanguage,
       required this.translationLanguage,
       required this.agreementSigned,
-      required this.showLockscreenOverlay});
+      required this.showLockscreenOverlay,
+      required this.organization});
 
   SettingsModel.fromJson(Map<String, dynamic> json) {
     this.tutorialVirgin = json['tutorialVirgin'];
     this.elementaUsername = json['elementaUsername'];
     this.accessToken = json['accessToken'];
+    this.organization = json['organization'];
     this.rootURL = json['rootURL'];
     this.currentAPI = json['API'];
     this.wakeword = json['wakeword'];
@@ -51,6 +53,7 @@ class SettingsModel {
     data['elementaUsername'] = this.elementaUsername;
     data['tutorialVirgin'] = this.tutorialVirgin;
     data['accessToken'] = this.accessToken;
+    data['organization'] = this.organization;
     data['rootURL'] = this.rootURL;
     data['wakeword'] = this.wakeword;
     data['API'] = this.currentAPI;
