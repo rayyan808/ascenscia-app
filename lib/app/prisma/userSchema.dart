@@ -16,13 +16,14 @@ class UserSchema {
       required this.organization});
 
   UserSchema.fromJson(Map<String, dynamic> mongoJson) {
-    this.id = mongoJson['_id'];
+    this.id = mongoJson['id'];
     this.username = mongoJson['username'];
     this.access_token = mongoJson['access_token'];
     this.email = mongoJson['email'];
     this.password = mongoJson['password'];
     this.role = mongoJson['role'];
     this.organization = mongoJson['organization'];
+    logAttributes();
   }
 
   logAttributes() {

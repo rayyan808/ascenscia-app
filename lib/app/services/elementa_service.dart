@@ -79,7 +79,6 @@ class ElementaService extends GetxService {
   Future<bool> validate(
       String username, String organization, String accessToken) async {
     try {
-      print("Adding dio headers..");
       _dio!.options.headers.addAll({
         //"Authorization": 'Bearer ' + elementaToken!,
         "Accept": "application/json",
@@ -91,7 +90,6 @@ class ElementaService extends GetxService {
         "accessToken": accessToken,
         "organization": organization
       };
-      print(ElementaApi.validateToken);
       var res = await _dio!.post(ElementaApi.validateToken, data: body);
       if (res.statusCode != 201) {
         throw "Login failed";
@@ -132,9 +130,9 @@ class ElementaService extends GetxService {
         "Access-Control-Allow-Origin": '*',
       });
       print("[Elementa Service-setUser] Getting User Data Model..");
-      var res = await _dio!.get(
-          sprintf(ElementaApi.getUserByUsername, [organization, username]));
-      print(res.data!);
+      var queryUrl =
+          sprintf(ElementaApi.getUserByUsername, [organization, username]);
+      var res = await _dio!.get(queryUrl);
       print("Parsing Data Model into Schema");
       var user = UserSchema.fromJson(res.data!);
       this.currentActivity!.user_id = user.id;
@@ -176,15 +174,14 @@ class ElementaService extends GetxService {
         data: currentActivity!.spread(), queryParameters: null);
 
     print("Elementa API responsed with code: ${res.statusCode}");
-    print("Uploaded correctly: ${res.data}");
 
     currentActivity = new ActivitySchema(
-        organization: organization!,
-        user_id: user!.id,
+        organization: currentActivity!.organization,
+        user_id: currentActivity!.user_id,
         timelines: [],
         complete: false,
         started_at: DateTime.now(),
-        access_token: elementaToken!,
+        access_token: currentActivity!.access_token,
         experiment_views: 0);
   }
 

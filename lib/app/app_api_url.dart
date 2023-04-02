@@ -84,9 +84,9 @@ class ElementaApi {
       AppConfig.elementaRootUrl + "api/auth/requestReset";
   static final String audioSocket = AppConfig.elementaRootUrl + "audio/";
   static final String uploadActivity =
-      AppConfig.elementaRootUrl + "/api/activities/upload";
+      AppConfig.elementaRootUrl + "api/activities/upload";
   static final String getUserByUsername = AppConfig.elementaRootUrl +
-      "/api/users/%s/username/%s"; //organization//username
+      "api/users/%s/username/%s"; //organization//username
 }
 
 class RSpaceApi {

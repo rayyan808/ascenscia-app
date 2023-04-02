@@ -74,11 +74,11 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                         height: 20,
                       ),
                       TextFormField(
-                        initialValue: settingsService.getElementaUsername(),
+                        initialValue: "",
                         textInputAction: TextInputAction.next,
                         decoration: InputDecoration(hintText: "Username"),
                         onChanged: (value) {
-                          controller.username = value;
+                          controller.inputUsername = value;
                         },
                       ),
                       SizedBox(
@@ -90,7 +90,7 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                         obscureText: true,
                         decoration: InputDecoration(hintText: "Password"),
                         onChanged: (value) {
-                          controller.password = value;
+                          controller.inputPassword = value;
                         },
                       ),
                       SizedBox(
@@ -102,7 +102,7 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                         decoration:
                             InputDecoration(hintText: "Organization code"),
                         onChanged: (value) {
-                          controller.organization = value;
+                          controller.inputOrganization = value;
                         },
                       ),
                       SizedBox(
