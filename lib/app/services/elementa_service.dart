@@ -19,6 +19,7 @@ class ElementaService extends GetxService {
   FirebaseAnalytics? analytics;
   ActivitySchema? currentActivity;
   String? elementaToken;
+  String? organization;
   UserSchema? user;
   Dio? _dio = Dio(BaseOptions(
       baseUrl: AppConfig.elementaRootUrl,
@@ -29,25 +30,21 @@ class ElementaService extends GetxService {
   void onInit() {
     super.onInit();
     iniFirebase();
-    iniMongo();
-    (_dio!.httpClientAdapter as DefaultHttpClientAdapter).onHttpClientCreate =
-        (HttpClient client) {
-      client.badCertificateCallback =
-          (X509Certificate cert, String host, int port) => true;
-      return client;
-    };
-    print("Created DIO for Elementa Service");
-  }
-
-  void iniMongo() async {
     currentActivity = new ActivitySchema(
-        organization: "DUMMY",
+        organization: "empty",
         user_id: 'empty',
         timelines: [],
         complete: false,
         started_at: DateTime.now(),
         access_token: "",
         experiment_views: 0);
+
+    (_dio!.httpClientAdapter as DefaultHttpClientAdapter).onHttpClientCreate =
+        (HttpClient client) {
+      client.badCertificateCallback =
+          (X509Certificate cert, String host, int port) => true;
+      return client;
+    };
   }
 
   Future<network.Response> elementaLogin(
@@ -119,9 +116,11 @@ class ElementaService extends GetxService {
     analytics = FirebaseAnalytics.instance;
   }
 
-  void initializeToken(String token) {
+  void initializeElementaConfig(String token, String organization) {
     this.elementaToken = token;
+    this.organization = organization;
     this.currentActivity!.access_token = token;
+    this.currentActivity!.organization = organization;
   }
 
   void fillUserSchema(String username, String organization) async {
@@ -135,11 +134,10 @@ class ElementaService extends GetxService {
       print("[Elementa Service-setUser] Getting User Data Model..");
       var res = await _dio!.get(
           sprintf(ElementaApi.getUserByUsername, [organization, username]));
-      print(res);
       print(res.data!);
       print("Parsing Data Model into Schema");
       var user = UserSchema.fromJson(res.data!);
-      this.currentActivity!.user_id = user.id.$oid;
+      this.currentActivity!.user_id = user.id;
     } catch (e) {
       print(e);
     }
@@ -169,11 +167,11 @@ class ElementaService extends GetxService {
       "Content-Type": 'application/json',
       "Access-Control-Allow-Origin": '*',
     });
-    currentActivity?.organization = "DUMMY";
     currentActivity?.complete = true;
     currentActivity?.ended_at = DateTime.now();
     dynamic json = currentActivity!.spread();
     print("UPLOADING ACTIVITIY...\n $json");
+
     var res = await _dio!.post(ElementaApi.uploadActivity,
         data: currentActivity!.spread(), queryParameters: null);
 
@@ -181,8 +179,8 @@ class ElementaService extends GetxService {
     print("Uploaded correctly: ${res.data}");
 
     currentActivity = new ActivitySchema(
-        organization: "DUMMY",
-        user_id: user!.id.$oid,
+        organization: organization!,
+        user_id: user!.id,
         timelines: [],
         complete: false,
         started_at: DateTime.now(),
@@ -196,72 +194,16 @@ class ElementaService extends GetxService {
   }
 
   Future<void> uploadNoteAudio(String filePath, String transcript) async {
-    throw "unimplemented"; /*
-    SettingsService settingsService = Get.find();
-    if (settingsService.getDataPrivacy() ||
-        settingsService.getElementaUsername() == "username") return;
-    print("[Network Service] Uploading audio data to ELEMENTA storage:  " +
-        filePath);
-    final Directory? directory = Platform.isAndroid
-        ? await getExternalStorageDirectory()
-        : await getApplicationDocumentsDirectory();
-
-    var _documentsPath = directory!.path;
-    var filename =
-        filePath.substring(filePath.lastIndexOf(Platform.pathSeparator));
-    var absolutePath = _documentsPath + Platform.pathSeparator + filename;
-    File file = File(absolutePath);
-    if (file.existsSync()) {
-      String filename = getRandString(64) + ".wav";
-      // Create your custom metadata.
-      firebase_storage.SettableMetadata metadata =
-          firebase_storage.SettableMetadata(
-        cacheControl: 'max-age=60',
-        customMetadata: <String, String>{
-          'transcript': transcript,
-          'research': AppConfig.researchField,
-        },
-      );
-
-      try {
-        await firebase_storage.FirebaseStorage.instance
-            .ref(filename)
-            .putFile(file, metadata);
-      } on firebase_storage.FirebaseException catch (e) {
-        print(e.toString());
-      } catch (e) {
-        print(e.toString());
-      }
-    } else {
-      print("The File doesn't exist. (incorrect URL?)");
-    }*/
+    throw "unimplemented";
   }
 
   Future<void> uploadString(String str, String folder) async {
-    throw "unimplemented"; /*
-    String date = DateTime.now().toString();
-    SettingsService settingsService = Get.find();
-    try {
-      await firebase_storage.FirebaseStorage.instance
-          .ref('$folder/${date}.txt')
-          .putString(str, format: firebase_storage.PutStringFormat.raw);
-    } catch (e) {
-      print("[Elementa Service] Error whilst uploading String Data to $folder");
-    }*/
+    throw "unimplemented";
   }
 
   Future<void> uploadRatingFeedback(
       String str, String rating, String folder) async {
-    throw "unimplemented"; /*
-    SettingsService settingsService = Get.find();
-    try {
-      await firebase_storage.FirebaseStorage.instance
-          .ref('$folder/${settingsService.getElementaUsername()}.txt')
-          .putString(str + rating,
-              format: firebase_storage.PutStringFormat.raw);
-    } catch (e) {
-      print("[Elementa Service] Error whilst uploading String Data to $folder");
-    }*/
+    throw "unimplemented";
   }
 
   String getRandString(int len) {

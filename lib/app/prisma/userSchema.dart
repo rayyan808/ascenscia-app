@@ -1,7 +1,5 @@
-import 'package:mongo_dart/mongo_dart.dart';
-
 class UserSchema {
-  late ObjectId id;
+  late String id;
   late String username;
   late String access_token;
   late String email;

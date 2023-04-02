@@ -48,8 +48,8 @@ class ElementaLoginController extends GetxController {
     if (accessToken != "" && savedUsername != "") {
       try {
         print("Attempting to Auto-Login with saved Access Token..");
-        elementaService.initializeToken(
-            accessToken); //Must provide the service with its own copy
+        elementaService.initializeElementaConfig(accessToken,
+            organization); //Must provide the service with its own copy
         bool res = await elementaService.validate(
             savedUsername, savedOrganization, accessToken);
         if (res) redirect();
@@ -77,7 +77,7 @@ class ElementaLoginController extends GetxController {
         if (response.data != null) {
           var accessToken = response.data['access_token']!;
           print("Access Token: $accessToken");
-          elementaService.initializeToken(accessToken);
+          elementaService.initializeElementaConfig(accessToken, organization);
           settingsService.setElementaUsername(username);
           settingsService.setElementaToken(accessToken);
           settingsService.setOrganization(organization);

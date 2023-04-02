@@ -18,7 +18,7 @@ class NotificationService extends GetxService {
   void notifyClientError(String s) async {
     print("Notfying client: " + s);
     Get.snackbar("Message: ", s,
-        duration: Duration(seconds: 2),
+        duration: Duration(seconds: 3),
         backgroundColor: Colors.red,
         margin: EdgeInsets.all(10),
         instantInit: true,
