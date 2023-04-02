@@ -38,7 +38,6 @@ class ExperimentModel {
     studyID = json['studyID'];
     projectID = json['projectID'];
     groupID = json['groupID'];
-    print("Model with $studyID & $projectID added from Group $groupID");
     experimentID = json['experimentID'];
     name = json['name'];
   }

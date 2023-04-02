@@ -67,15 +67,14 @@ class ElementaService extends GetxService {
           .post(ElementaApi.login, data: body, queryParameters: null);
     } catch (e) {
       if (e is DioError) {
-        print(e.response);
         // The request was made and the server responded with a status code
         // that falls out of the range of 2xx and is also not 304.
-        throw Exception("${e.message}");
+        throw e;
       } else if (e is SocketException) {
         // Error was caught during SEND/RETRIEVE CYCLE of Setup + Request (Network)
         throw SocketException("Check your internet connection");
       } else {
-        throw Exception("There was a generic networking error $e");
+        throw Exception("Error during validate: $e");
       }
     }
   }
@@ -125,11 +124,20 @@ class ElementaService extends GetxService {
     this.currentActivity!.access_token = token;
   }
 
-  void setUser(String username, String organization) async {
+  void fillUserSchema(String username, String organization) async {
     try {
+      _dio!.options.headers.addAll({
+        "Authorization": 'Bearer ' + elementaToken!,
+        "Accept": "application/json",
+        "Content-Type": 'application/json',
+        "Access-Control-Allow-Origin": '*',
+      });
+      print("[Elementa Service-setUser] Getting User Data Model..");
       var res = await _dio!.get(
           sprintf(ElementaApi.getUserByUsername, [organization, username]));
+      print(res);
       print(res.data!);
+      print("Parsing Data Model into Schema");
       var user = UserSchema.fromJson(res.data!);
       this.currentActivity!.user_id = user.id.$oid;
     } catch (e) {

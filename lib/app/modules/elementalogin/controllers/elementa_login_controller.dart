@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io' as io;
 
+import 'package:dio/dio.dart';
 import 'package:elementa/app/app_api_url.dart';
 import 'package:elementa/app/routes/app_pages.dart';
 import 'package:elementa/app/services/elementa_service.dart';
@@ -44,7 +45,6 @@ class ElementaLoginController extends GetxController {
     String accessToken = settingsService.getElementaToken();
     String savedUsername = settingsService.getElementaUsername();
     String savedOrganization = settingsService.getOrganization();
-    print("Tok ${accessToken} user ${savedUsername} org ${savedOrganization}");
     if (accessToken != "" && savedUsername != "") {
       try {
         print("Attempting to Auto-Login with saved Access Token..");
@@ -65,35 +65,40 @@ class ElementaLoginController extends GetxController {
 
   Future<void> newLogin() async {
     try {
+      //bubbles up a DioError for Notifications
       var response = await elementaService.elementaLogin(
           username.replaceAll(' ', ''), organization, password); //Throwable
       if (response.statusCode != 201) {
-        print(response.data);
-        loadingState = false;
-        update();
-        throw Exception("Server Auth failed");
+        return;
       } else {
         spinnerStop = true;
         update();
-      }
-      print(response.statusCode);
-      print(response.data);
-      if (response.data != null) {
-        var accessToken = response.data['access_token']!;
-        print("Access Token: ${accessToken}");
-        elementaService.setUser(username, organization);
-        elementaService.initializeToken(accessToken);
-        settingsService.setElementaUsername(username);
-        settingsService.setElementaToken(accessToken);
-        settingsService.setOrganization(organization);
-        settingsService.saveCredentials();
-        redirect();
-      } else {
-        throw Exception("Server responded with null");
+        print(response.data);
+        if (response.data != null) {
+          var accessToken = response.data['access_token']!;
+          print("Access Token: $accessToken");
+          elementaService.initializeToken(accessToken);
+          settingsService.setElementaUsername(username);
+          settingsService.setElementaToken(accessToken);
+          settingsService.setOrganization(organization);
+          settingsService.saveCredentials();
+          elementaService.fillUserSchema(username, organization);
+          redirect();
+        } else {
+          throw Exception("Server responded with null data");
+        }
       }
     } catch (e) {
-      notificationService.notifyClientError('Incorrect credentials.');
-      notificationService.notifyClientError(e.toString());
+      switch (e.runtimeType) {
+        case DioError:
+          notificationService
+              .notifyClientError("${(e as DioError).response!.data!}");
+          break;
+        default:
+          print(e);
+          notificationService.notifyClientError(e.toString());
+          break;
+      }
     }
   }
 
