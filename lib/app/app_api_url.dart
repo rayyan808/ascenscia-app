@@ -78,11 +78,15 @@ class ElementaApi {
   static final String login = AppConfig.elementaRootUrl + "api/auth/login";
   static final String validate =
       AppConfig.elementaRootUrl + "api/auth/validate";
+  static final String validateToken =
+      AppConfig.elementaRootUrl + "api/auth/validateToken";
   static final String requestPassword =
       AppConfig.elementaRootUrl + "api/auth/requestReset";
   static final String audioSocket = AppConfig.elementaRootUrl + "audio/";
   static final String uploadActivity =
-      AppConfig.elementaRootUrl + "/api/activities/upload";
+      AppConfig.elementaRootUrl + "api/activities/upload";
+  static final String getUserByUsername = AppConfig.elementaRootUrl +
+      "api/users/%s/username/%s"; //organization//username
 }
 
 class RSpaceApi {

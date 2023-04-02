@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io' as io;
 
+import 'package:dio/dio.dart';
 import 'package:elementa/app/app_api_url.dart';
 import 'package:elementa/app/routes/app_pages.dart';
 import 'package:elementa/app/services/elementa_service.dart';
@@ -8,7 +9,6 @@ import 'package:elementa/app/services/network_service.dart';
 import 'package:elementa/app/services/notification_service.dart';
 import 'package:elementa/app/services/platform_service.dart';
 import 'package:elementa/app/services/settings_service.dart';
-import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class ElementaLoginController extends GetxController {
@@ -17,19 +17,21 @@ class ElementaLoginController extends GetxController {
   ElementaService elementaService = Get.find();
   NetworkService networkService = Get.find();
   NotificationService notificationService = Get.find<NotificationService>();
-  String username = "";
-  String password = "";
-  String organization = "";
+
+  String inputUsername = "";
+  String inputPassword = "";
+  String inputOrganization = "";
+
   bool loadingState = false;
   bool checkBox = false;
   bool spinnerStop = false;
   bool passwordSpinner = false;
   bool tutorialVirgin = true;
+
   @override
   void onInit() async {
     stateWatcher();
     tutorialVirgin = settingsService.gettutorialVirgin();
-    username = settingsService.getElementaUsername();
     if (io.Platform.isAndroid)
       platformService
           .checkAllPermissions(); //@TODO: Add confirmation callback for iOS
@@ -43,70 +45,72 @@ class ElementaLoginController extends GetxController {
   void stateWatcher() async {
     String accessToken = settingsService.getElementaToken();
     String savedUsername = settingsService.getElementaUsername();
-    if (accessToken != "" && savedUsername != "") {
+    String savedOrganization = settingsService.getOrganization();
+
+    if (accessToken != "" && savedUsername != "" && savedOrganization != "") {
       try {
-        bool res = await elementaService.validate(savedUsername, accessToken);
-        if (res) redirect();
+        print("Attempting to Auto-Login with saved Access Token..");
+        elementaService.initializeElementaConfig(accessToken,
+            savedOrganization); //Must provide the service with its own copy
+        bool res = await elementaService.validate(
+            savedUsername, savedOrganization, accessToken);
+        if (res) {
+          loadConfig(accessToken, savedUsername, savedOrganization);
+          redirect();
+        }
         return;
       } catch (e) {
-        print("User Access Token has expired failed for Elementalabs.app");
+        print(e);
+        notificationService.notifyClientError("Security Token expired!");
+      }
+    } else {
+      print("User didnt have saved accesstoken username org combo");
+    }
+  }
+
+  Future<void> newLogin() async {
+    try {
+      //bubbles up a DioError for Notifications
+      var response = await elementaService.elementaLogin(
+          inputUsername.replaceAll(' ', ''),
+          inputOrganization,
+          inputPassword); //Throwable
+      if (response.statusCode != 201) {
+        return;
+      } else {
+        spinnerStop = true;
+        update();
+        print(response.data);
+        if (response.data != null) {
+          var accessToken = response.data['access_token']!;
+          print("Access Token: $accessToken");
+          loadConfig(accessToken, inputUsername, inputOrganization);
+          redirect();
+        } else {
+          throw Exception("Server responded with null data");
+        }
+      }
+    } catch (e) {
+      switch (e.runtimeType) {
+        case DioError:
+          notificationService
+              .notifyClientError("${(e as DioError).response!.data!}");
+          break;
+        default:
+          print(e);
+          notificationService.notifyClientError(e.toString());
+          break;
       }
     }
   }
 
-  /* Future<void> login() async {
-    //@TODO: Intepret json  HEADER
-    if (username != "rayyanhasabigdick") {
-      try {
-        UserCredential _ = await FirebaseAuth.instance
-            .signInWithEmailAndPassword(email: username, password: password);
-      } on FirebaseAuthException catch (e) {
-        if (e.code == 'user-not-found') {
-          notifyClient(
-              'Error', 'No user found for that email.', Colors.redAccent);
-          spinnerStop = true;
-        } else if (e.code == 'wrong-password') {
-          notifyClient('Error', 'Wrong password provided for that user.',
-              Colors.redAccent);
-          spinnerStop = true;
-        }
-      }
-    } else {
-      settingsService.makeAdmin();
-      notifyClient('Success', 'Hey big daddy.', Colors.green);
-      spinnerStop = true;
-      redirect();
-    }
-  } */
-
-  Future<void> newLogin() async {
-    try {
-      var response = await elementaService.elementaLogin(
-          username.replaceAll(' ', ''), password);
-      if (response.statusCode != 201) {
-        print(response.data);
-        loadingState = false;
-        update();
-      }
-      print(response.statusCode);
-      print(response.data);
-      if (response.data != null) {
-        print('came till here!');
-        elementaService.setUser(username);
-        elementaService.initializeToken(response.data['access_token']);
-        settingsService.setElementaUsername(username);
-        settingsService.setElementaToken(response.data['access_token']);
-        settingsService.saveCredentials();
-        redirect();
-      } else {
-        throw "Token was null";
-      }
-    } catch (e) {
-      notificationService.notifyClientError('Incorrect credentials.');
-      throw e;
-    }
-    spinnerStop = true;
-    update();
+  void loadConfig(String accessToken, String username, String organization) {
+    elementaService.initializeElementaConfig(accessToken, organization);
+    settingsService.setElementaUsername(username);
+    settingsService.setElementaToken(accessToken);
+    settingsService.setOrganization(organization);
+    settingsService.saveCredentials();
+    elementaService.fillUserSchema(username, organization);
   }
 
   void redirect() {
@@ -133,18 +137,5 @@ class ElementaLoginController extends GetxController {
     } catch (e) {
       print(e);
     }
-  }
-
-  void notifyClient(String category, String message, Color c) async {
-    await Future.delayed(Duration(seconds: 1));
-    Get.snackbar(
-      category, message,
-      backgroundColor: c,
-      colorText: Colors.white,
-      snackPosition: SnackPosition.TOP,
-      shouldIconPulse: true,
-      duration: (Duration(seconds: 1)),
-      //animationDuration: (Duration(seconds: 1))
-    );
   }
 }

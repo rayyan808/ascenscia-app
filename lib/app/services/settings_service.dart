@@ -22,6 +22,7 @@ class SettingsService extends GetxService {
       elementaUsername: "",
       elementaToken: "",
       accessToken: "empty",
+      organization: "empty",
       rootURL: "empty",
       currentAPI: "empty",
       language: "en-US",
@@ -32,16 +33,15 @@ class SettingsService extends GetxService {
       showLockscreenOverlay: false);
 
   SettingsModel loadSettings() {
-    this.currentSettings.accessToken =
+    this.currentSettings.elementaToken =
         box.read('elementaToken') != null ? box.read('elementaToken') : "";
     this.currentSettings.accessToken =
         box.read('accessToken') != null ? box.read('accessToken') : "empty";
     this.currentSettings.elementaUsername = box.read('elementaUsername') != null
         ? box.read('elementaUsername')
         : "";
-    this.currentSettings.elementaPassword = box.read('elementaPassword') != null
-        ? box.read('elementaPassword')
-        : "";
+    this.currentSettings.organization =
+        box.read('organization') != null ? box.read('organization') : "";
     this.currentSettings.rootURL =
         box.read('rootURL') != null ? box.read('rootURL') : "empty";
     this.currentSettings.tutorialVirgin = box.read('tutorialVirgin') ?? true;
@@ -107,6 +107,15 @@ class SettingsService extends GetxService {
 
   bool getDataPrivacy() {
     return this.currentSettings.isDataPrivate;
+  }
+
+  void setOrganization(String org) {
+    this.currentSettings.organization = org;
+    box.write('organization', org);
+  }
+
+  String getOrganization() {
+    return this.currentSettings.organization;
   }
 
   void setLanguage(String lan) {
@@ -213,7 +222,8 @@ class SettingsService extends GetxService {
   }
 
   String getElementaToken() {
-    return this.currentSettings.elementaToken;
+    var mem = box.read('elementaToken');
+    return mem == null ? "" : this.currentSettings.elementaToken;
   }
 
   void setResearchField(String researchField) {

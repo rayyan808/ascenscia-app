@@ -10,20 +10,16 @@ import 'package:elementa/app/prisma/activitySchema.dart';
 import 'package:elementa/app/prisma/timelineEventSchema.dart';
 import 'package:elementa/app/prisma/timelineSchema.dart';
 import 'package:elementa/app/prisma/userSchema.dart';
-import 'package:elementa/app/services/settings_service.dart';
 import 'package:get/get.dart';
-import 'package:googleapis/shared.dart';
-import 'package:path_provider/path_provider.dart';
+import 'package:sprintf/sprintf.dart';
 import '/app/app_config.dart';
 import 'package:firebase_analytics/firebase_analytics.dart';
-import 'package:mongo_dart/mongo_dart.dart';
 
 class ElementaService extends GetxService {
   FirebaseAnalytics? analytics;
-  DbCollection? activityCollection;
-  DbCollection? userCollection;
   ActivitySchema? currentActivity;
   String? elementaToken;
+  String? organization;
   UserSchema? user;
   Dio? _dio = Dio(BaseOptions(
       baseUrl: AppConfig.elementaRootUrl,
@@ -34,7 +30,15 @@ class ElementaService extends GetxService {
   void onInit() {
     super.onInit();
     iniFirebase();
-    iniMongo();
+    currentActivity = new ActivitySchema(
+        organization: "empty",
+        user_id: 'empty',
+        timelines: [],
+        complete: false,
+        started_at: DateTime.now(),
+        access_token: "",
+        experiment_views: 0);
+
     (_dio!.httpClientAdapter as DefaultHttpClientAdapter).onHttpClientCreate =
         (HttpClient client) {
       client.badCertificateCallback =
@@ -43,34 +47,12 @@ class ElementaService extends GetxService {
     };
   }
 
-  void iniMongo() async {
-    Db db;
-    try {
-      db = await Db.create(
-          "mongodb+srv://elementa69:elementa69@serverlessinstance0.mj7ib.mongodb.net/dummy_organization");
-      await db.open();
-      activityCollection = db.collection("Activities");
-      userCollection = db.collection("Users");
-    } catch (e) {
-      throw e;
-    }
-    if (userCollection == null) throw "User Collection Null!";
-    if (activityCollection == null) throw "Activity Collection Null!";
-    currentActivity = new ActivitySchema(
-        organization: "DUMMY",
-        user_id: 'empty',
-        timelines: [],
-        complete: false,
-        started_at: DateTime.now(),
-        access_token: "",
-        experiment_views: 0);
-  }
-
-  Future<network.Response> elementaLogin(String email, String password) async {
+  Future<network.Response> elementaLogin(
+      String email, String organization, String password) async {
     Map<String, String> body = {
       "username": email,
       "password": password,
-      "organization": "DUMMY"
+      "organization": organization
     };
     try {
       _dio!.options.headers.addAll({
@@ -82,6 +64,39 @@ class ElementaService extends GetxService {
           .post(ElementaApi.login, data: body, queryParameters: null);
     } catch (e) {
       if (e is DioError) {
+        // The request was made and the server responded with a status code
+        // that falls out of the range of 2xx and is also not 304.
+        throw e;
+      } else if (e is SocketException) {
+        // Error was caught during SEND/RETRIEVE CYCLE of Setup + Request (Network)
+        throw SocketException("Check your internet connection");
+      } else {
+        throw Exception("Error during validate: $e");
+      }
+    }
+  }
+
+  Future<bool> validate(
+      String username, String organization, String accessToken) async {
+    try {
+      _dio!.options.headers.addAll({
+        //"Authorization": 'Bearer ' + elementaToken!,
+        "Accept": "application/json",
+        "Content-Type": 'application/json',
+        "Access-Control-Allow-Origin": '*',
+      });
+      Map<String, String> body = {
+        "username": username,
+        "accessToken": accessToken,
+        "organization": organization
+      };
+      var res = await _dio!.post(ElementaApi.validateToken, data: body);
+      if (res.statusCode != 201) {
+        throw "Login failed";
+      }
+      return true;
+    } catch (e) {
+      if (e is DioError) {
         print(e.response);
         // The request was made and the server responded with a status code
         // that falls out of the range of 2xx and is also not 304.
@@ -90,33 +105,40 @@ class ElementaService extends GetxService {
         // Error was caught during SEND/RETRIEVE CYCLE of Setup + Request (Network)
         throw SocketException("Check your internet connection");
       } else {
-        throw Exception("There was a generic networking error $e");
+        throw Exception("Error during validate: $e");
       }
     }
-  }
-
-  Future<bool> validate(String username, String accessToken) async {
-    var x = await userCollection?.findOne(where.eq('username', username));
-    var user = UserSchema.fromJson(x!);
-    print("Got user object from DB: $user");
-    return Future(() => user.access_token == accessToken ? true : false);
   }
 
   void iniFirebase() {
     analytics = FirebaseAnalytics.instance;
   }
 
-  void initializeToken(String token) {
+  void initializeElementaConfig(String token, String organization) {
     this.elementaToken = token;
+    this.organization = organization;
     this.currentActivity!.access_token = token;
+    this.currentActivity!.organization = organization;
   }
 
-  void setUser(String username) async {
-    var x = await userCollection?.findOne(where.eq('username', username));
-    print('1.. set user is $x');
-    var user = UserSchema.fromJson(x!);
-    print('2.. set user is $user');
-    this.currentActivity!.user_id = user!.id.$oid;
+  void fillUserSchema(String username, String organization) async {
+    try {
+      _dio!.options.headers.addAll({
+        "Authorization": 'Bearer ' + elementaToken!,
+        "Accept": "application/json",
+        "Content-Type": 'application/json',
+        "Access-Control-Allow-Origin": '*',
+      });
+      print("[Elementa Service-setUser] Getting User Data Model..");
+      var queryUrl =
+          sprintf(ElementaApi.getUserByUsername, [organization, username]);
+      var res = await _dio!.get(queryUrl);
+      print("Parsing Data Model into Schema");
+      var user = UserSchema.fromJson(res.data!);
+      this.currentActivity!.user_id = user.id;
+    } catch (e) {
+      print(e);
+    }
   }
 
   void addTimelineToActivity(List<TimelineEventModel> timeline) {
@@ -143,24 +165,23 @@ class ElementaService extends GetxService {
       "Content-Type": 'application/json',
       "Access-Control-Allow-Origin": '*',
     });
-    currentActivity?.organization = "DUMMY";
     currentActivity?.complete = true;
     currentActivity?.ended_at = DateTime.now();
     dynamic json = currentActivity!.spread();
     print("UPLOADING ACTIVITIY...\n $json");
+
     var res = await _dio!.post(ElementaApi.uploadActivity,
         data: currentActivity!.spread(), queryParameters: null);
 
     print("Elementa API responsed with code: ${res.statusCode}");
-    print("Uploaded correctly: ${res.data}");
 
     currentActivity = new ActivitySchema(
-        organization: "DUMMY",
-        user_id: user!.id.$oid,
+        organization: currentActivity!.organization,
+        user_id: currentActivity!.user_id,
         timelines: [],
         complete: false,
         started_at: DateTime.now(),
-        access_token: elementaToken!,
+        access_token: currentActivity!.access_token,
         experiment_views: 0);
   }
 
@@ -170,72 +191,16 @@ class ElementaService extends GetxService {
   }
 
   Future<void> uploadNoteAudio(String filePath, String transcript) async {
-    throw "unimplemented"; /*
-    SettingsService settingsService = Get.find();
-    if (settingsService.getDataPrivacy() ||
-        settingsService.getElementaUsername() == "username") return;
-    print("[Network Service] Uploading audio data to ELEMENTA storage:  " +
-        filePath);
-    final Directory? directory = Platform.isAndroid
-        ? await getExternalStorageDirectory()
-        : await getApplicationDocumentsDirectory();
-
-    var _documentsPath = directory!.path;
-    var filename =
-        filePath.substring(filePath.lastIndexOf(Platform.pathSeparator));
-    var absolutePath = _documentsPath + Platform.pathSeparator + filename;
-    File file = File(absolutePath);
-    if (file.existsSync()) {
-      String filename = getRandString(64) + ".wav";
-      // Create your custom metadata.
-      firebase_storage.SettableMetadata metadata =
-          firebase_storage.SettableMetadata(
-        cacheControl: 'max-age=60',
-        customMetadata: <String, String>{
-          'transcript': transcript,
-          'research': AppConfig.researchField,
-        },
-      );
-
-      try {
-        await firebase_storage.FirebaseStorage.instance
-            .ref(filename)
-            .putFile(file, metadata);
-      } on firebase_storage.FirebaseException catch (e) {
-        print(e.toString());
-      } catch (e) {
-        print(e.toString());
-      }
-    } else {
-      print("The File doesn't exist. (incorrect URL?)");
-    }*/
+    throw "unimplemented";
   }
 
   Future<void> uploadString(String str, String folder) async {
-    throw "unimplemented"; /*
-    String date = DateTime.now().toString();
-    SettingsService settingsService = Get.find();
-    try {
-      await firebase_storage.FirebaseStorage.instance
-          .ref('$folder/${date}.txt')
-          .putString(str, format: firebase_storage.PutStringFormat.raw);
-    } catch (e) {
-      print("[Elementa Service] Error whilst uploading String Data to $folder");
-    }*/
+    throw "unimplemented";
   }
 
   Future<void> uploadRatingFeedback(
       String str, String rating, String folder) async {
-    throw "unimplemented"; /*
-    SettingsService settingsService = Get.find();
-    try {
-      await firebase_storage.FirebaseStorage.instance
-          .ref('$folder/${settingsService.getElementaUsername()}.txt')
-          .putString(str + rating,
-              format: firebase_storage.PutStringFormat.raw);
-    } catch (e) {
-      print("[Elementa Service] Error whilst uploading String Data to $folder");
-    }*/
+    throw "unimplemented";
   }
 
   String getRandString(int len) {
