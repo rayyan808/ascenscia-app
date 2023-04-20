@@ -64,7 +64,8 @@ class RSpace implements NotebookInterface {
   @override
   Future<ExperimentCollection> getExperiments([String? identifier]) async {
     print("Requesting to ${rootUrl + 'documents'}");
-    var response = await networkService.get(sprintf(rootUrl + 'documents', []));
+    var response =
+        await networkService.get(sprintf(RSpaceApi.experiments, [currentPage]));
     if (experimentCollection == null) {
       experimentCollection = ExperimentCollection.fromRSpaceJson(response.data);
     } else {
@@ -395,6 +396,7 @@ class RSpace implements NotebookInterface {
 
   @override
   void resetPageData() {
+    currentPage = 0;
     experimentCollection!.data = [];
   }
 

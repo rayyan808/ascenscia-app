@@ -33,7 +33,8 @@ class ExperimentTab extends StatelessWidget {
       if (_scrollController.position.pixels >=
           _scrollController.position.maxScrollExtent) {
         notebookAPI.incrementCurrentPage();
-        if (settingsService.getAPI() == "ElabJournal") {
+        if (settingsService.getAPI() == "ElabJournal" ||
+            settingsService.getAPI() == "RSpace") {
           print('Reached end of the list. LOADING MORE EXPERIMENTS');
           getExperiments();
         }
@@ -62,8 +63,10 @@ class ExperimentTab extends StatelessWidget {
                 child: TextFormField(
                   initialValue: "",
                   onChanged: (value) {
-                    controller.filter = value;
-                    controller.filterExperiments();
+                    if (value.length > 2) {
+                      controller.filter = value;
+                      controller.filterExperiments();
+                    }
                   },
                   decoration: InputDecoration(
                       focusedBorder: OutlineInputBorder(
