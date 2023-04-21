@@ -76,6 +76,15 @@ class RSpace implements NotebookInterface {
   }
 
   @override
+  Future<ExperimentCollection> searchExperiments(String query) async {
+    print("Searching for experiment at to ${rootUrl + 'documents'}");
+    var response = await networkService.get(sprintf(RSpaceApi.search, [query]));
+    print(response.data);
+    experimentCollection = ExperimentCollection.fromRSpaceJson(response.data);
+    return experimentCollection!;
+  }
+
+  @override
   Future<ProtocolModel> getProtocols(ExperimentModel experimentModel) async {
     dynamic experimentID = experimentModel.experimentID;
     List<String> steps = [];

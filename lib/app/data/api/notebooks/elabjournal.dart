@@ -194,6 +194,46 @@ class ElabJournal implements NotebookInterface {
     return experimentCollection!;
   }
 
+  /* DOESNT WORK, TODO */
+  Future<ExperimentCollection> searchExperiments(String query) async {
+    print("Getting Experiments from ELABJOURNAL");
+    Map<String, dynamic> collectionResponse;
+    List<ExperimentModel> experimentList = [];
+    buildQuery();
+    var res1 =
+        await networkService.get(sprintf(experimentQuery, [currentPage]));
+    collectionResponse = res1.data;
+    for (var v in collectionResponse['data']) {
+      if (!experimentList
+          .any((element) => element.experimentID == v['experimentID'])) {
+        LoadingConfig.msg = "Experiment ${v['name']}";
+        v['projectID'] = projectRegister[v['projectID']];
+        var groupID = v['groupID'];
+        v['studyID'] = studyRegister[v[
+            'studyID']]; //Assign the study ID's name from register ///getGroupName(v['studyID']);
+        ExperimentModel m = ExperimentModel.fromJson(v);
+        m.groupName = groupRegister[m.groupID]!;
+        experimentList.add(m);
+        // print("Added Experiment with ${experimentList.last.projectID} and  ${experimentList.last.studyID} inside Group ${m.groupName}");
+      }
+      //  print('the experiment with name ${v['name']} has the projectname ${projectResponse.data['data'][0]['longName']} and the study name ${studyResponse.data['data'][0]['name']} ');
+    }
+    if (experimentCollection == null) {
+      //First Page = 0
+      experimentCollection =
+          ExperimentCollection.fromExperimentList(experimentList);
+    } else {
+      print("Adding Page $currentPage to pre-existing Experiment Collection");
+      experimentCollection!.addPage(
+          ExperimentCollection.fromExperimentList(experimentList).data);
+    }
+    experimentCollection!.groups = groupRegister;
+    experimentCollection!.projects = projectRegister;
+    experimentCollection!.studies = studyRegister;
+    print("RETURNING..,.");
+    return experimentCollection!;
+  }
+
   @override
   Future<ProtocolModel> getProtocols(ExperimentModel experimentModel) async {
     print(

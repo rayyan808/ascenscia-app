@@ -92,6 +92,19 @@ class LabOperator implements NotebookInterface {
     return experimentCollection!;
   }
 
+  // DOESNT WORK!
+  @override
+  Future<ExperimentCollection> searchExperiments([String? identifier]) async {
+    dynamic listOfProjectsRaw =
+        await networkService.get(sprintf(LabOperatorApi.workflows, []));
+    //print(listOfProjectsRaw.data['data']);
+    List<dynamic> listOfProjects = listOfProjectsRaw.data['data'];
+    //Obtain a list of experiments and form an Experiment collection
+    experimentCollection = /*listOfProjects == null ? ExperimentCollection.fromExperimentList([]) :*/
+        ExperimentCollection.fromLabOperatorJson(listOfProjects);
+    return experimentCollection!;
+  }
+
   Future<ProtocolModel> getProtocols(ExperimentModel experimentModel) async {
     ProtocolModel protocolModel;
     List<String> stepsList = [];

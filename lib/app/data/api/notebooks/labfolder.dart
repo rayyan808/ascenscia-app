@@ -82,6 +82,18 @@ class LabFolder implements NotebookInterface {
     return experimentCollection!;
   }
 
+  // DOESNT WORK!
+  @override
+  Future<ExperimentCollection> searchExperiments([String? identifier]) async {
+    dynamic listOfProjects =
+        await networkService.get(sprintf(LabFolderApi.projects, []));
+    List<dynamic> list = listOfProjects.data;
+    //Obtain a list of experiments and form an Experiment collection
+    experimentCollection = /*listOfProjects == null ? ExperimentCollection.fromExperimentList([]) :*/
+        ExperimentCollection.fromLabFolderJson(list);
+    return experimentCollection!;
+  }
+
   /* 
     {"entry_id":"11983191","id":"e2f2de7ed599894b5b690ac03d67a78394983c1a","version_id":"9685006","creation_date":"2022-09-07T12:57:31.000+0000","version_date":"2022-09-07T13:00:34.000+0000","owner_id":"47546","element_type":"DATA",
       "data_elements":[

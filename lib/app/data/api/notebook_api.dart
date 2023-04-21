@@ -96,6 +96,20 @@ class NotebookAPI extends GetxService {
     }
   }
 
+  /* Serves as an API Switch Router for Experiment Collections requests from Home Controller */
+  Future<ExperimentCollection> searchAll(LoadingState lS, String query,
+      [String? identifier]) async {
+    loadingState = lS;
+    try {
+      return await notebookInterface!.searchExperiments(query);
+    } on SocketException catch (e) {
+      throw e;
+    } catch (e) {
+      print("error caught during notebookinterface get experiments. $e");
+      throw e;
+    }
+  }
+
   ExperimentCollection getCollection() {
     try {
       return notebookInterface!.experimentCollection!;
