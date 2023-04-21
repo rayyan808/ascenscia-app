@@ -25,6 +25,7 @@ class _HomeViewWithState extends State<HomeView> {
     return GestureDetector(
         onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
         child: Scaffold(
+          resizeToAvoidBottomInset: false,
           appBar: MainAppBAar(
             title: homeController.settingsService.getAPI() == "LabOperator"
                 ? Text(

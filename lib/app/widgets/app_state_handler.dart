@@ -9,7 +9,8 @@ class AppStateHandler extends StatelessWidget {
   final Widget child;
   final LoadingState state;
   final String errorMsg = "";
-  AppStateHandler({required this.child, required this.state, required this.onRetry});
+  AppStateHandler(
+      {required this.child, required this.state, required this.onRetry});
   @override
   Widget build(BuildContext context) {
     if (state == LoadingState.waiting) {
@@ -53,7 +54,7 @@ class LoadingStateWidget extends StatelessWidget {
           style: Theme.of(context).textTheme.headline1,
         ),
         Text("${LoadingConfig.msg}",
-        style: Theme.of(context).textTheme.bodySmall)
+            style: Theme.of(context).textTheme.bodySmall)
       ],
     );
   }
