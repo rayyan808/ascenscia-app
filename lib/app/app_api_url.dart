@@ -4,7 +4,9 @@ import 'app_config.dart';
 class AppApiUrl {
   static final String login = AppConfig.rootUrl + "auth/user";
   static final String experiments =
-      AppConfig.rootUrl + "experiments?\$records=10&\$page=%s";
+      AppConfig.rootUrl + "experiments?\$records=20&\$page=%s";
+  static final String search =
+      AppConfig.rootUrl + "experiments?\$page=%s&\$records=20&searchName=%s";
   static final String study = AppConfig.rootUrl + "studies?studyID=%s";
   static final String studies = AppConfig.rootUrl + "studies";
   static final String project = AppConfig.rootUrl + "projects?projectID=%s";

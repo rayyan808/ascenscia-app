@@ -51,6 +51,7 @@ class ElabJournal implements NotebookInterface {
   dynamic currentGroup; //Stringed Int
   dynamic currentStudy;
   String experimentQuery = AppApiUrl.experiments;
+  String searchQuery = AppApiUrl.search;
   late String rootUrl;
   @override
   void initialize(TimelineService t, NetworkService x, ElementaService y,
@@ -201,8 +202,9 @@ class ElabJournal implements NotebookInterface {
     List<ExperimentModel> experimentList = [];
     buildQuery();
     var res1 =
-        await networkService.get(sprintf(experimentQuery, [currentPage]));
+        await networkService.get(sprintf(searchQuery, [currentPage, query]));
     collectionResponse = res1.data;
+    print(collectionResponse);
     for (var v in collectionResponse['data']) {
       if (!experimentList
           .any((element) => element.experimentID == v['experimentID'])) {
@@ -218,15 +220,10 @@ class ElabJournal implements NotebookInterface {
       }
       //  print('the experiment with name ${v['name']} has the projectname ${projectResponse.data['data'][0]['longName']} and the study name ${studyResponse.data['data'][0]['name']} ');
     }
-    if (experimentCollection == null) {
-      //First Page = 0
-      experimentCollection =
-          ExperimentCollection.fromExperimentList(experimentList);
-    } else {
-      print("Adding Page $currentPage to pre-existing Experiment Collection");
-      experimentCollection!.addPage(
-          ExperimentCollection.fromExperimentList(experimentList).data);
-    }
+
+    experimentCollection =
+        ExperimentCollection.fromExperimentList(experimentList);
+
     experimentCollection!.groups = groupRegister;
     experimentCollection!.projects = projectRegister;
     experimentCollection!.studies = studyRegister;
