@@ -30,6 +30,7 @@ class ElementaLoginController extends GetxController {
 
   @override
   void onInit() async {
+    loadingState = true;
     stateWatcher();
     tutorialVirgin = settingsService.gettutorialVirgin();
     if (io.Platform.isAndroid)
@@ -57,14 +58,20 @@ class ElementaLoginController extends GetxController {
         if (res) {
           loadConfig(accessToken, savedUsername, savedOrganization);
           redirect();
+          loadingState = false;
         }
         return;
       } catch (e) {
+        loadingState = false;
+        update();
         print(e);
-        notificationService.notifyClientError("Security Token expired!");
+        notificationService
+            .notifyClientError("Security Token expired! $loadingState");
       }
     } else {
+      loadingState = false;
       print("User didnt have saved accesstoken username org combo");
+      update();
     }
   }
 
@@ -129,6 +136,7 @@ class ElementaLoginController extends GetxController {
   void resetPassword(String email) async {
     var params = {
       "email": email,
+      "organization": "DUMMY",
     };
     try {
       var response = await networkService.post(ElementaApi.requestPassword,
