@@ -48,7 +48,7 @@ class ElementaService extends GetxService {
   }
 
   Future<network.Response> elementaLogin(
-      String email, String organization, String password) async {
+      String email, String organization, String password, String url) async {
     Map<String, String> body = {
       "username": email,
       "password": password,

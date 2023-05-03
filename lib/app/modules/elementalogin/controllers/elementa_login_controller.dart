@@ -3,6 +3,7 @@ import 'dart:io' as io;
 
 import 'package:dio/dio.dart';
 import 'package:elementa/app/app_api_url.dart';
+import 'package:elementa/app/app_config.dart';
 import 'package:elementa/app/routes/app_pages.dart';
 import 'package:elementa/app/services/elementa_service.dart';
 import 'package:elementa/app/services/network_service.dart';
@@ -21,7 +22,9 @@ class ElementaLoginController extends GetxController {
   String inputUsername = "";
   String inputPassword = "";
   String inputOrganization = "";
-  String inputUrl = "";
+  String inputUrl = "https://elementalabs.app/";
+  final List<String> options = ['Cloud', 'Local'];
+  String switcherValue = 'Cloud';
 
   bool loadingState = false;
   bool checkBox = false;
@@ -47,6 +50,7 @@ class ElementaLoginController extends GetxController {
     String accessToken = settingsService.getElementaToken();
     String savedUsername = settingsService.getElementaUsername();
     String savedOrganization = settingsService.getOrganization();
+    String savedUrl = settingsService.getElementaUrl();
 
     if (accessToken != "" && savedUsername != "" && savedOrganization != "") {
       try {
@@ -56,7 +60,7 @@ class ElementaLoginController extends GetxController {
         bool res = await elementaService.validate(
             savedUsername, savedOrganization, accessToken);
         if (res) {
-          loadConfig(accessToken, savedUsername, savedOrganization);
+          loadConfig(accessToken, savedUsername, savedOrganization, savedUrl);
           redirect();
         }
         return;
@@ -70,12 +74,18 @@ class ElementaLoginController extends GetxController {
   }
 
   Future<void> newLogin() async {
+    if (switcherValue == 'Cloud') {
+      inputUrl = 'https://elementalabs.app/';
+    }
+    print('INPUT URL: $inputUrl');
+    AppConfig.elementaRootUrl = inputUrl;
     try {
       //bubbles up a DioError for Notifications
       var response = await elementaService.elementaLogin(
           inputUsername.replaceAll(' ', ''),
           inputOrganization,
-          inputPassword); //Throwable
+          inputPassword,
+          inputUrl); //Throwable
       if (response.statusCode != 201) {
         return;
       } else {
@@ -85,7 +95,7 @@ class ElementaLoginController extends GetxController {
         if (response.data != null) {
           var accessToken = response.data['access_token']!;
           print("Access Token: $accessToken");
-          loadConfig(accessToken, inputUsername, inputOrganization);
+          loadConfig(accessToken, inputUsername, inputOrganization, inputUrl);
           redirect();
         } else {
           throw Exception("Server responded with null data");
@@ -105,11 +115,13 @@ class ElementaLoginController extends GetxController {
     }
   }
 
-  void loadConfig(String accessToken, String username, String organization) {
+  void loadConfig(
+      String accessToken, String username, String organization, String url) {
     elementaService.initializeElementaConfig(accessToken, organization);
     settingsService.setElementaUsername(username);
     settingsService.setElementaToken(accessToken);
     settingsService.setOrganization(organization);
+    settingsService.setElementaUrl(url);
     settingsService.saveCredentials();
     elementaService.fillUserSchema(username, organization);
   }

@@ -21,7 +21,7 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
       Get.find<ElementaLoginController>();
   SettingsService settingsService = Get.find();
   bool _valueCheck = false;
-  String switcherValue = 'Cloud';
+
   String inputUrl = '';
   int initialLabelIndex = 0;
   final List<String> options = ['Cloud', 'Local'];
@@ -96,9 +96,10 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                           print('switched to: $index');
                           setState(() {
                             initialLabelIndex = index!;
-                            switcherValue = options[index!];
+                            controller.switcherValue =
+                                controller.options[index!];
                           });
-                          print(switcherValue);
+                          print(controller.switcherValue);
                         },
                       ),
                       SizedBox(
@@ -139,7 +140,7 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                       SizedBox(
                         height: 10,
                       ),
-                      switcherValue == "Local"
+                      controller.switcherValue == "Local"
                           ? TextFormField(
                               initialValue: "",
                               textInputAction: TextInputAction.done,
