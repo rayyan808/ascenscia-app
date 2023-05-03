@@ -6,6 +6,7 @@ import 'package:elementa/app/ui_constants.dart';
 import 'package:elementa/app/utilities/hex_color.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:toggle_switch/toggle_switch.dart';
 import 'package:get/get.dart';
 
 class ElementaLoginView extends StatefulWidget {
@@ -20,9 +21,10 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
       Get.find<ElementaLoginController>();
   SettingsService settingsService = Get.find();
   bool _valueCheck = false;
-  String dropdownValue = 'Cloud';
+  String switcherValue = 'Cloud';
   String inputUrl = '';
-  final List<String> items = ['Cloud', 'On-premise'];
+  int initialLabelIndex = 0;
+  final List<String> options = ['Cloud', 'Local'];
 
   @override
   void initState() {
@@ -76,30 +78,31 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                       SizedBox(
                         height: 20,
                       ),
-                      DropdownButton(
-                        items:
-                            items.map<DropdownMenuItem<String>>((String value) {
-                          return DropdownMenuItem<String>(
-                            value: value,
-                            child: Text(value),
-                          );
-                        }).toList(),
-                        style: Theme.of(Get.context!)
-                            .textTheme
-                            .button!
-                            .copyWith(color: UiConstants.secondaryColor),
-                        value: dropdownValue,
-                        onChanged: (String? newValue) {
+                      ToggleSwitch(
+                        minWidth: 100.0,
+                        initialLabelIndex: initialLabelIndex,
+                        cornerRadius: 20.0,
+                        activeFgColor: Colors.white,
+                        inactiveBgColor: Color.fromARGB(255, 201, 201, 201),
+                        inactiveFgColor: Colors.white,
+                        totalSwitches: 2,
+                        labels: ['Cloud', 'Local'],
+                        icons: [Icons.cloud, Icons.home],
+                        activeBgColors: [
+                          [UiConstants.secondaryColor],
+                          [UiConstants.secondaryColor]
+                        ],
+                        onToggle: (index) {
+                          print('switched to: $index');
                           setState(() {
-                            if (newValue != null) {
-                              dropdownValue = newValue;
-                            }
+                            initialLabelIndex = index!;
+                            switcherValue = options[index!];
                           });
+                          print(switcherValue);
                         },
-                        isExpanded: true,
                       ),
                       SizedBox(
-                        height: 10,
+                        height: 20,
                       ),
                       TextFormField(
                         initialValue: "",
@@ -136,12 +139,12 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                       SizedBox(
                         height: 10,
                       ),
-                      dropdownValue == "On-premise"
+                      switcherValue == "Local"
                           ? TextFormField(
                               initialValue: "",
                               textInputAction: TextInputAction.done,
                               decoration:
-                                  InputDecoration(hintText: "On-premise URL"),
+                                  InputDecoration(hintText: "Local URL"),
                               onChanged: (value) {
                                 inputUrl = value;
                               },
@@ -193,4 +196,15 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
           )),
     );
   }
+
+  final MaterialStateProperty<Icon?> thumbIcon =
+      MaterialStateProperty.resolveWith<Icon?>(
+    (Set<MaterialState> states) {
+      // Thumb icon when the switch is selected.
+      if (states.contains(MaterialState.selected)) {
+        return const Icon(Icons.check);
+      }
+      return const Icon(Icons.close);
+    },
+  );
 }
