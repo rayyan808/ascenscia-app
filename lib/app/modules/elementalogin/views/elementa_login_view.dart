@@ -20,6 +20,9 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
       Get.find<ElementaLoginController>();
   SettingsService settingsService = Get.find();
   bool _valueCheck = false;
+  String dropdownValue = 'Cloud';
+  String inputUrl = '';
+  final List<String> items = ['Cloud', 'On-premise'];
 
   @override
   void initState() {
@@ -45,10 +48,10 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                   SizedBox(
                     height: 20,
                   ),
-                  Text(
-                    'Log in',
-                    style: Theme.of(context).textTheme.headline1,
-                  ),
+                  // Text(
+                  //   'Log in',
+                  //   style: Theme.of(context).textTheme.headline1,
+                  // ),
                   Expanded(
                       child: Column(
                     crossAxisAlignment: CrossAxisAlignment.center,
@@ -62,8 +65,8 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                               border: Border.all(
                                   width: 1.0, color: HexColor("#E1E1E1")),
                               borderRadius: BorderRadius.circular(10)),
-                          height: 150,
-                          width: 150,
+                          height: 100,
+                          width: 100,
                           child: Image.asset(
                             "assets/images/elementa-icon.png",
                             fit: BoxFit.cover,
@@ -72,6 +75,31 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                           )),
                       SizedBox(
                         height: 20,
+                      ),
+                      DropdownButton(
+                        items:
+                            items.map<DropdownMenuItem<String>>((String value) {
+                          return DropdownMenuItem<String>(
+                            value: value,
+                            child: Text(value),
+                          );
+                        }).toList(),
+                        style: Theme.of(Get.context!)
+                            .textTheme
+                            .button!
+                            .copyWith(color: UiConstants.secondaryColor),
+                        value: dropdownValue,
+                        onChanged: (String? newValue) {
+                          setState(() {
+                            if (newValue != null) {
+                              dropdownValue = newValue;
+                            }
+                          });
+                        },
+                        isExpanded: true,
+                      ),
+                      SizedBox(
+                        height: 10,
                       ),
                       TextFormField(
                         initialValue: "",
@@ -106,8 +134,19 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                         },
                       ),
                       SizedBox(
-                        height: 20,
+                        height: 10,
                       ),
+                      dropdownValue == "On-premise"
+                          ? TextFormField(
+                              initialValue: "",
+                              textInputAction: TextInputAction.done,
+                              decoration:
+                                  InputDecoration(hintText: "On-premise URL"),
+                              onChanged: (value) {
+                                inputUrl = value;
+                              },
+                            )
+                          : Container(),
                       SizedBox(
                         height: 20,
                       ),
