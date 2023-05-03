@@ -21,6 +21,7 @@ class ElementaLoginController extends GetxController {
   String inputUsername = "";
   String inputPassword = "";
   String inputOrganization = "";
+  String inputUrl = "";
 
   bool loadingState = false;
   bool checkBox = false;

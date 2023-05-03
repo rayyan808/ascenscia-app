@@ -146,7 +146,7 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                               decoration:
                                   InputDecoration(hintText: "Local URL"),
                               onChanged: (value) {
-                                inputUrl = value;
+                                controller.inputUrl = value;
                               },
                             )
                           : Container(),
