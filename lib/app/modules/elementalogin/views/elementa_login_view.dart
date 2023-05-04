@@ -25,10 +25,41 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
   String inputUrl = '';
   int initialLabelIndex = 0;
   final List<String> options = ['Cloud', 'Local'];
+  bool _isVisible = true;
+
+  final List<FocusNode> _focusNodes = [
+    FocusNode(),
+    FocusNode(),
+    FocusNode(),
+    FocusNode()
+  ];
 
   @override
   void initState() {
     super.initState();
+
+    _focusNodes.forEach((element) {
+      element.addListener(() {
+        if (element.hasFocus) {
+          setState(() {
+            _isVisible = false;
+            print(_isVisible);
+          });
+        } else {
+          setState(() {
+            _isVisible = true;
+          });
+        }
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    for (var node in _focusNodes) {
+      node.dispose();
+    }
+    super.dispose();
   }
 
   @override
@@ -59,22 +90,25 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       SizedBox(
-                        height: 40,
+                        height: 20,
                       ),
-                      Container(
-                          //padding: EdgeInsets.all(20),
-                          decoration: BoxDecoration(
-                              border: Border.all(
-                                  width: 1.0, color: HexColor("#E1E1E1")),
-                              borderRadius: BorderRadius.circular(10)),
-                          height: 100,
-                          width: 100,
-                          child: Image.asset(
-                            "assets/images/elementa-icon.png",
-                            fit: BoxFit.cover,
-                            height: double.infinity,
-                            width: double.infinity,
-                          )),
+                      Visibility(
+                        visible: _isVisible,
+                        child: Container(
+                            //padding: EdgeInsets.all(20),
+                            decoration: BoxDecoration(
+                                border: Border.all(
+                                    width: 1.0, color: HexColor("#E1E1E1")),
+                                borderRadius: BorderRadius.circular(10)),
+                            height: 100,
+                            width: 100,
+                            child: Image.asset(
+                              "assets/images/elementa-icon.png",
+                              fit: BoxFit.cover,
+                              height: double.infinity,
+                              width: double.infinity,
+                            )),
+                      ),
                       SizedBox(
                         height: 20,
                       ),
@@ -106,6 +140,7 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                         height: 20,
                       ),
                       TextFormField(
+                        focusNode: _focusNodes[0],
                         initialValue: "",
                         textInputAction: TextInputAction.next,
                         decoration: InputDecoration(hintText: "Username"),
@@ -117,6 +152,7 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                         height: 10,
                       ),
                       TextFormField(
+                        focusNode: _focusNodes[1],
                         initialValue: "",
                         textInputAction: TextInputAction.next,
                         obscureText: true,
@@ -129,8 +165,11 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                         height: 10,
                       ),
                       TextFormField(
+                        focusNode: _focusNodes[2],
                         initialValue: "",
-                        textInputAction: TextInputAction.done,
+                        textInputAction: controller.switcherValue == "Local"
+                            ? TextInputAction.next
+                            : TextInputAction.done,
                         decoration:
                             InputDecoration(hintText: "Organization code"),
                         onChanged: (value) {
@@ -142,6 +181,7 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                       ),
                       controller.switcherValue == "Local"
                           ? TextFormField(
+                              focusNode: _focusNodes[3],
                               initialValue: "",
                               textInputAction: TextInputAction.done,
                               decoration:
