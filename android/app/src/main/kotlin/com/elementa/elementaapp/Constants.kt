@@ -119,3 +119,9 @@ var NOTE_CUTOFF : Int = 40
 var GAP_LIMIT : Int = 3
 var VAD_AGGRESSION : String = "veryAggressive"
 var VAD_AGGRESSION_MAP : Map<String, VadConfig.Mode> = mapOf("quality" to VadConfig.Mode.NORMAL, "aggressive" to VadConfig.Mode.AGGRESSIVE,"veryAggressive" to VadConfig.Mode.VERY_AGGRESSIVE,"lowBitRate" to VadConfig.Mode.LOW_BITRATE)
+
+
+
+var INTENTS_LABOPERATORMODE : List<String> = listOf("confirm", "continue", "done", "tare", "print", "eln")
+var INTENTS_PROTOCOLMODE : List<String> = listOf("Test","makeANote", "makeAStepNote", "startProtocol", "next", "previous", "jump", "repeat", "setTimer", "help", "secretSalsa", "sampleSearch", "timerUpdate", "stopTimer", "None")
+var INTENTS_NOPROTOCOLMODE : List<String> = listOf("makeANote", "setTimer", "help", "sampleSearch", "timerUpdate", "stopTimer", "None")
