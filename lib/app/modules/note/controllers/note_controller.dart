@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:ui';
 import 'package:elementa/app/app_api_url.dart';
@@ -16,7 +17,6 @@ import 'package:share_plus/share_plus.dart';
 import 'package:sprintf/sprintf.dart';
 
 class NoteController extends GetxController {
-  
   NotesService notesService = Get.find<NotesService>();
   SettingsService settingsService = Get.find<SettingsService>();
   ElementaService elementaService = Get.find<ElementaService>();
@@ -30,6 +30,7 @@ class NoteController extends GetxController {
   double percentageProgress = 0.0;
   String translationLanguage = '';
   String? _documentsPath;
+  LoadingState loadingState = LoadingState.waiting;
   @override
   void onReady() {
     AppConstants.exoPlayerChannel.setMethodCallHandler(exoPlayerCallback);
@@ -45,14 +46,19 @@ class NoteController extends GetxController {
     final Directory? directory = Platform.isAndroid
         ? await getExternalStorageDirectory()
         : await getApplicationDocumentsDirectory();
-    _documentsPath = directory!.path; 
+    _documentsPath = directory!.path;
     var filename = note.audioFile
         .substring(note.audioFile.lastIndexOf(Platform.pathSeparator));
     var absolutePath = _documentsPath! + Platform.pathSeparator + filename;
     if (Platform.isAndroid) {
-      noteDuration = await AppConstants.exoPlayerChannel.invokeMethod("loadAudio", absolutePath); //@TODO: LIRRY loadAudio needs to be called when the note dialog loads, loadAudio returns noteduration
+      noteDuration = await AppConstants.exoPlayerChannel.invokeMethod(
+          "loadAudio",
+          absolutePath); //@TODO: LIRRY loadAudio needs to be called when the note dialog loads, loadAudio returns noteduration
     } else {
-      noteDuration = await AppConstants.exoPlayerChannel.invokeMethod("loadAudio", absolutePath.substring(1)); //@TODO: iOS implementation of duration callback
+      noteDuration = await AppConstants.exoPlayerChannel.invokeMethod(
+          "loadAudio",
+          absolutePath
+              .substring(1)); //@TODO: iOS implementation of duration callback
       //audioPlayer.play(absolutePath, isLocal: true);
     }
     super.onInit();
@@ -60,17 +66,16 @@ class NoteController extends GetxController {
 
   void deleteNote() async {
     var result = await Get.dialog(ConfirmDelete());
-    if (result == true){
+    if (result == true) {
       notesService.deleteNote(note);
       Get.back();
-    }
-    else{
+    } else {
       Get.back();
     }
   }
 
   Future<bool> playNote() async {
-    if(!note.isImage){
+    if (!note.isImage) {
       print("PLAYING NOTE @ ${note.audioFile}");
       notePlayState = NoteState.playing;
       AppConstants.exoPlayerChannel.invokeMethod("playAudio");
@@ -81,16 +86,17 @@ class NoteController extends GetxController {
   }
 
   Future<void> stopNote() async {
-    if(!note.isImage){
+    if (!note.isImage) {
       notePlayState = NoteState.paused;
       percentageProgress = 0.0;
       update();
       AppConstants.exoPlayerChannel.invokeMethod("stopAudio");
     }
   }
+
   Future<void> pauseNote() async {
-    if(!note.isImage){
-      notePlayState  = NoteState.paused;
+    if (!note.isImage) {
+      notePlayState = NoteState.paused;
       update();
       AppConstants.exoPlayerChannel.invokeMethod("pauseAudio");
     }
@@ -106,36 +112,67 @@ class NoteController extends GetxController {
         .substring(note.audioFile.lastIndexOf(Platform.pathSeparator));
     var absolutePath = _documentsPath! + Platform.pathSeparator + filename;
     // IMAGE NOTE
-    if(note.isImage){
-      if (Platform.isAndroid){
+    if (note.isImage) {
+      if (Platform.isAndroid) {
         Share.shareFiles([note.audioFile], text: "Photo taken with Elementa");
-      }
-      else{
-        Share.shareFiles([note.audioFile], text: "Photo taken with Elementa", sharePositionOrigin: Rect.fromLTWH(0, 0, 2, 2 / 2));
+      } else {
+        Share.shareFiles([note.audioFile],
+            text: "Photo taken with Elementa",
+            sharePositionOrigin: Rect.fromLTWH(0, 0, 2, 2 / 2));
       }
     }
     // AUDIO/TEXT NOTE
-    else{
-          if (Platform.isAndroid){
-            Share.shareFiles([absolutePath], text: note.description);
-          }
-          else{
-            Share.shareFiles([absolutePath], text: note.description, sharePositionOrigin: Rect.fromLTWH(0, 0, 2, 2 / 2));
-          }
+    else {
+      if (Platform.isAndroid) {
+        Share.shareFiles([absolutePath], text: note.description);
+      } else {
+        Share.shareFiles([absolutePath],
+            text: note.description,
+            sharePositionOrigin: Rect.fromLTWH(0, 0, 2, 2 / 2));
+      }
     }
     elementaService.createEvent('share_note', {});
   }
 
-  Future<String> translate() async{
-    var response = await networkService.postTranslation(
-        sprintf(AzureTranslateUrl.translateUrl, []),
-        body: [{"Text": "${note.description}"}]);
+  Future<String> translate() async {
+    var response = await networkService
+        .postTranslation(sprintf(AzureTranslateUrl.translateUrl, []), body: [
+      {"Text": "${note.description}"}
+    ]);
     print(response.data[0]['translations'][0]['text']);
     var translation = response.data[0]['translations'][0]['text'];
     note.translation = "TRANSLATION :  \n" + translation.toString();
     update();
     elementaService.createEvent('translate_note', {});
     return response.toString();
+  }
+
+  Future<void> protocolizeNote() async {
+    noteState = NoteState.loading;
+    update();
+    var data = {
+      "prompt":
+          'You will now act as a protocol generator for lab research. I will give you some raw text, and you will split it up in bulletpoints to make a step by step protocol. The text is : ${note.description}',
+      "temperature": 0.5,
+      "max_tokens": 1000,
+      "top_p": 1,
+      "n": 1,
+      "stop": ["Protocol:"],
+      "model": "text-davinci-003"
+    };
+    var response = await networkService.postOpenAIRequest({}, body: data);
+    if (response.statusCode == 200) {
+      var jsonResponse = json.decode(response.body);
+      var protocol = jsonResponse["choices"][0]["text"].toString().trim();
+      print(protocol);
+      note.description = protocol;
+      noteState = NoteState.normal;
+      update();
+    } else {
+      throw Exception("Failed to generate protocol");
+      noteState = NoteState.normal;
+      update();
+    }
   }
 
   void save() {
@@ -151,29 +188,29 @@ class NoteController extends GetxController {
     update();
   }
 
-  int durationReadable(int durationRaw){
-    double rawSeconds = durationRaw/1000;
+  int durationReadable(int durationRaw) {
+    double rawSeconds = durationRaw / 1000;
     return rawSeconds.toInt();
   }
 
   Future<dynamic> exoPlayerCallback(MethodCall methodCall) async {
-      switch (methodCall.method) {
-        case "noteTimestamp":
-          print("noteTimestamp called at noteStamp");
-          noteCurrentPlayBackTime = methodCall.arguments;
-          percentageProgress = noteCurrentPlayBackTime / noteDuration;
-          update();
-          break;
-        case "audioFinished":
-          print('audio finshed');
-          noteCurrentPlayBackTime = 0;
-          percentageProgress = 0.0;
-          notePlayState  = NoteState.normal;
-          update();
-          break;
-        default:
-          throw "Uncaught exoplayer method in flutter";
-      }
-      return;
+    switch (methodCall.method) {
+      case "noteTimestamp":
+        print("noteTimestamp called at noteStamp");
+        noteCurrentPlayBackTime = methodCall.arguments;
+        percentageProgress = noteCurrentPlayBackTime / noteDuration;
+        update();
+        break;
+      case "audioFinished":
+        print('audio finshed');
+        noteCurrentPlayBackTime = 0;
+        percentageProgress = 0.0;
+        notePlayState = NoteState.normal;
+        update();
+        break;
+      default:
+        throw "Uncaught exoplayer method in flutter";
+    }
+    return;
   }
 }
