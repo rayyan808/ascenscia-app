@@ -104,3 +104,7 @@ class AzureTranslateUrl {
   static final String translateUrl =
       "https://api.cognitive.microsofttranslator.com/translate";
 }
+
+class OpenAIUrl {
+  static final String openAIUrl = "https://api.openai.com/v1/completions";
+}
