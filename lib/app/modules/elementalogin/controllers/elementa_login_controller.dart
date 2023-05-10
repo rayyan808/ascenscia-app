@@ -133,10 +133,10 @@ class ElementaLoginController extends GetxController {
     Get.delete<ElementaLoginController>();
   }
 
-  void resetPassword(String email) async {
+  void resetPassword(String email, String organization) async {
     var params = {
       "email": email,
-      "organization": "DUMMY",
+      "organization": organization,
     };
     try {
       var response = await networkService.post(ElementaApi.requestPassword,
