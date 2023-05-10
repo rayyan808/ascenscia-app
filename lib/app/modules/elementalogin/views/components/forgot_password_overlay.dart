@@ -10,6 +10,7 @@ class ForgotPasswordOverlay extends StatelessWidget {
       Get.find<ElementaLoginController>();
   String recoveryEmail = '';
   String recoveryOrganization = '';
+  String recoveryUrl = 'https://elementalabs.app/';
 
   @override
   Widget build(BuildContext context) {
@@ -68,6 +69,17 @@ class ForgotPasswordOverlay extends StatelessWidget {
                           },
                         ),
                         SizedBox(
+                          height: 10,
+                        ),
+                        TextFormField(
+                          initialValue: recoveryUrl,
+                          textInputAction: TextInputAction.done,
+                          decoration: InputDecoration(hintText: "Url"),
+                          onChanged: (value) {
+                            recoveryUrl = value;
+                          },
+                        ),
+                        SizedBox(
                           height: 30,
                         ),
                         Row(
@@ -94,8 +106,8 @@ class ForgotPasswordOverlay extends StatelessWidget {
                                 primary: UiConstants.primaryColor,
                               ),
                               onPressed: () {
-                                controller.resetPassword(
-                                    recoveryEmail, recoveryOrganization);
+                                controller.resetPassword(recoveryEmail,
+                                    recoveryOrganization, recoveryUrl);
                                 Get.back();
                               },
                               child: Text(
