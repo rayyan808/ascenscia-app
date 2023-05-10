@@ -17,7 +17,8 @@ class ElementaLoginView extends StatefulWidget {
 }
 
 class _ElementaLoginViewWithState extends State<ElementaLoginView> {
-  ElementaLoginController controller = Get.find<ElementaLoginController>();
+  final ElementaLoginController controller =
+      Get.find<ElementaLoginController>();
   SettingsService settingsService = Get.find();
   bool _valueCheck = false;
 
