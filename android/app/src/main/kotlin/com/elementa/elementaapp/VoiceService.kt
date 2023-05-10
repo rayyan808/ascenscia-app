@@ -436,38 +436,20 @@ class VoiceService : Service(), Player.Listener {
         intentRecognizer!!.recognized.addEventListener { _, e -> handleIntentRecognized(e) }
         intentRecognizer!!.canceled.addEventListener { _, e -> handleIntentCancelled(e) }
 
-        // @TODO Rayyan if you want to refactor this is where i places the code
+        // LOAD IN THE INTENTS FROM THE CONSTANTS
         if(labOperatorMode){
-            intentRecognizer!!.addIntent("confirm", "confirm")
-            intentRecognizer!!.addIntent("continue", "continue")
-            intentRecognizer!!.addIntent("done", "done")
-            intentRecognizer!!.addIntent("tare", "tare")
-            intentRecognizer!!.addIntent("print", "print")
-            intentRecognizer!!.addIntent("eln", "eln")
+            for(i in 0 until INTENTS_LABOPERATORMODE.size){
+                    intentRecognizer!!.addIntent(intentModel, INTENTS_LABOPERATORMODE[i], INTENTS_LABOPERATORMODE[i])
+            }
         }else if (noProtocolMode){
-        intentRecognizer!!.addIntent(intentModel,"makeANote","makeANote")
-        intentRecognizer!!.addIntent(intentModel, "setTimer", "setTimer")
-        intentRecognizer!!.addIntent(intentModel, "help", "help")
-        intentRecognizer!!.addIntent(intentModel, "sampleSearch", "sampleSearch")
-        intentRecognizer!!.addIntent(intentModel, "timerUpdate", "timerUpdate")
-        intentRecognizer!!.addIntent(intentModel, "stopTimer", "stopTimer")
-        intentRecognizer!!.addIntent(intentModel, "None", "None")
+            for(i in 0 until INTENTS_NOPROTOCOLMODE.size){
+                    intentRecognizer!!.addIntent(intentModel, INTENTS_NOPROTOCOLMODE[i], INTENTS_NOPROTOCOLMODE[i])
+            }
         }else{
-        intentRecognizer!!.addIntent("Test", "test")
-        intentRecognizer!!.addIntent(intentModel,"makeANote","makeANote")
-        intentRecognizer!!.addIntent(intentModel,"makeAStepNote", "makeAStepNote")
-        intentRecognizer!!.addIntent(intentModel,"startProtocol",  "startProtocol")
-        intentRecognizer!!.addIntent(intentModel,"next",  "next")
-        intentRecognizer!!.addIntent(intentModel,"previous",  "previous")
-        intentRecognizer!!.addIntent(intentModel,"jump", "jump")
-        intentRecognizer!!.addIntent(intentModel, "repeat", "repeat")
-        intentRecognizer!!.addIntent(intentModel, "setTimer", "setTimer")
-        intentRecognizer!!.addIntent(intentModel, "help", "help")
-        intentRecognizer!!.addIntent(intentModel, "secretSalsa", "secretSalsa")
-        intentRecognizer!!.addIntent(intentModel, "sampleSearch", "sampleSearch")
-        intentRecognizer!!.addIntent(intentModel, "timerUpdate", "timerUpdate")
-        intentRecognizer!!.addIntent(intentModel, "stopTimer", "stopTimer")
-        intentRecognizer!!.addIntent(intentModel, "None", "None")
+            for(i in 0 until INTENTS_PROTOCOLMODE.size){
+                    intentRecognizer!!.addIntent(intentModel, INTENTS_PROTOCOLMODE[i], INTENTS_PROTOCOLMODE[i])
+            }
+        
         }
     }
     private fun notificationToDisplayServiceInfor(): Notification {
