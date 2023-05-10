@@ -5,6 +5,7 @@ import 'package:dio/adapter.dart';
 import 'package:dio/dio.dart' as network;
 import 'package:dio/dio.dart';
 import 'package:elementa/app/app_api_url.dart';
+import 'package:elementa/app/app_config.dart';
 import 'package:elementa/app/data/models/timeline_event_model.dart';
 import 'package:elementa/app/prisma/activitySchema.dart';
 import 'package:elementa/app/prisma/timelineEventSchema.dart';
@@ -12,7 +13,6 @@ import 'package:elementa/app/prisma/timelineSchema.dart';
 import 'package:elementa/app/prisma/userSchema.dart';
 import 'package:get/get.dart';
 import 'package:sprintf/sprintf.dart';
-import '/app/app_config.dart';
 import 'package:firebase_analytics/firebase_analytics.dart';
 
 class ElementaService extends GetxService {
@@ -60,8 +60,9 @@ class ElementaService extends GetxService {
         "Content-Type": 'application/json',
         "Access-Control-Allow-Origin": '*'
       });
-      return await _dio!
-          .post(ElementaApi.login, data: body, queryParameters: null);
+      print("URL : ${AppConfig.elementaRootUrl}");
+      return await _dio!.post(AppConfig.elementaRootUrl + ElementaApi.login,
+          data: body, queryParameters: null);
     } catch (e) {
       if (e is DioError) {
         // The request was made and the server responded with a status code
@@ -76,8 +77,8 @@ class ElementaService extends GetxService {
     }
   }
 
-  Future<bool> validate(
-      String username, String organization, String accessToken) async {
+  Future<bool> validate(String username, String organization,
+      String accessToken, String url) async {
     try {
       _dio!.options.headers.addAll({
         //"Authorization": 'Bearer ' + elementaToken!,
@@ -90,7 +91,7 @@ class ElementaService extends GetxService {
         "accessToken": accessToken,
         "organization": organization
       };
-      var res = await _dio!.post(ElementaApi.validateToken, data: body);
+      var res = await _dio!.post(url + ElementaApi.validateToken, data: body);
       if (res.statusCode != 201) {
         throw "Login failed";
       }
@@ -130,8 +131,9 @@ class ElementaService extends GetxService {
         "Access-Control-Allow-Origin": '*',
       });
       print("[Elementa Service-setUser] Getting User Data Model..");
-      var queryUrl =
-          sprintf(ElementaApi.getUserByUsername, [organization, username]);
+      var queryUrl = sprintf(
+          AppConfig.elementaRootUrl + ElementaApi.getUserByUsername,
+          [organization, username]);
       var res = await _dio!.get(queryUrl);
       print("Parsing Data Model into Schema");
       var user = UserSchema.fromJson(res.data!);
@@ -170,8 +172,10 @@ class ElementaService extends GetxService {
     dynamic json = currentActivity!.spread();
     print("UPLOADING ACTIVITIY...\n $json");
 
-    var res = await _dio!.post(ElementaApi.uploadActivity,
-        data: currentActivity!.spread(), queryParameters: null);
+    var res = await _dio!.post(
+        AppConfig.elementaRootUrl + ElementaApi.uploadActivity,
+        data: currentActivity!.spread(),
+        queryParameters: null);
 
     print("Elementa API responsed with code: ${res.statusCode}");
 

@@ -58,7 +58,7 @@ class ElementaLoginController extends GetxController {
         elementaService.initializeElementaConfig(accessToken,
             savedOrganization); //Must provide the service with its own copy
         bool res = await elementaService.validate(
-            savedUsername, savedOrganization, accessToken);
+            savedUsername, savedOrganization, accessToken, savedUrl);
         if (res) {
           loadConfig(accessToken, savedUsername, savedOrganization, savedUrl);
           redirect();
@@ -101,6 +101,7 @@ class ElementaLoginController extends GetxController {
         }
       }
     } catch (e) {
+      print(e);
       switch (e.runtimeType) {
         case DioError:
           notificationService
