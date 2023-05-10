@@ -49,6 +49,7 @@ dependencies:
   dio: ^4.0.0
   get_storage: ^2.0.2
   firebase_core: ^2.4.1
+  toggle_switch: ^2.1.0
   lottie: ^1.1.0
   flutter_settings_screens:
     git: https://github.com/elementa-labs/flutter_settings_screens

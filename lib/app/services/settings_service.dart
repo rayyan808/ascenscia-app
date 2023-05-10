@@ -21,6 +21,7 @@ class SettingsService extends GetxService {
       isDataPrivate: false,
       elementaUsername: "",
       elementaToken: "",
+      elementaUrl: "",
       accessToken: "empty",
       organization: "empty",
       rootURL: "empty",
@@ -42,6 +43,8 @@ class SettingsService extends GetxService {
         : "";
     this.currentSettings.organization =
         box.read('organization') != null ? box.read('organization') : "";
+    this.currentSettings.elementaUrl =
+        box.read('elementaUrl') != null ? box.read('elementaUrl') : "";
     this.currentSettings.rootURL =
         box.read('rootURL') != null ? box.read('rootURL') : "empty";
     this.currentSettings.tutorialVirgin = box.read('tutorialVirgin') ?? true;
@@ -114,8 +117,17 @@ class SettingsService extends GetxService {
     box.write('organization', org);
   }
 
+  void setElementaUrl(String url) {
+    this.currentSettings.elementaUrl = url;
+    box.write('elementaUrl', url);
+  }
+
   String getOrganization() {
     return this.currentSettings.organization;
+  }
+
+  String getElementaUrl() {
+    return this.currentSettings.elementaUrl;
   }
 
   void setLanguage(String lan) {
@@ -180,6 +192,7 @@ class SettingsService extends GetxService {
     box.write('elementaUsername', this.currentSettings.elementaUsername);
     box.write('accessToken', this.currentSettings.accessToken);
     box.write('elementaToken', this.currentSettings.elementaToken);
+    box.write('elementaUrl', this.currentSettings.elementaUrl);
     box.write('rootURL', this.currentSettings.rootURL);
     box.write('API', this.currentSettings.currentAPI);
   }

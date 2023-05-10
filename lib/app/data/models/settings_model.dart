@@ -4,6 +4,7 @@ class SettingsModel {
   bool agreementSigned = false;
   bool showLockscreenOverlay = false;
   String accessToken = "empty";
+  String elementaUrl = "empty";
   String elementaToken = "empty";
   String rootURL = "empty";
   String elementaUsername = "empty";
@@ -20,6 +21,7 @@ class SettingsModel {
       required this.isDataPrivate,
       required this.elementaUsername,
       required this.elementaToken,
+      required this.elementaUrl,
       required this.accessToken,
       required this.rootURL,
       required this.currentAPI,
@@ -36,6 +38,7 @@ class SettingsModel {
     this.elementaUsername = json['elementaUsername'];
     this.accessToken = json['accessToken'];
     this.organization = json['organization'];
+    this.elementaUrl = json['elementaUrl'];
     this.rootURL = json['rootURL'];
     this.currentAPI = json['API'];
     this.wakeword = json['wakeword'];
@@ -54,6 +57,7 @@ class SettingsModel {
     data['tutorialVirgin'] = this.tutorialVirgin;
     data['accessToken'] = this.accessToken;
     data['organization'] = this.organization;
+    data['elementaUrl'] = this.elementaUrl;
     data['rootURL'] = this.rootURL;
     data['wakeword'] = this.wakeword;
     data['API'] = this.currentAPI;
