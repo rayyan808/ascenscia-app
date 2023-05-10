@@ -77,7 +77,6 @@ class ElementaLoginController extends GetxController {
     if (switcherValue == 'Cloud') {
       inputUrl = 'https://elementalabs.app/';
     }
-    print('INPUT URL: $inputUrl');
     AppConfig.elementaRootUrl = inputUrl;
     try {
       //bubbles up a DioError for Notifications
