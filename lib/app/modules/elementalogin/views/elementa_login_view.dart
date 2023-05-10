@@ -8,6 +8,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:toggle_switch/toggle_switch.dart';
 import 'package:get/get.dart';
+import 'package:lottie/lottie.dart';
 
 class ElementaLoginView extends StatefulWidget {
   @override
@@ -227,15 +228,8 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                               style: Theme.of(Get.context!).textTheme.button,
                             ),
                     ),
-                  ),
-                  SizedBox(
-                    height: 20,
-                  ),
-                ],
-              ),
-            ),
-          )),
-    );
+                  )),
+            ));
   }
 
   final MaterialStateProperty<Icon?> thumbIcon =
