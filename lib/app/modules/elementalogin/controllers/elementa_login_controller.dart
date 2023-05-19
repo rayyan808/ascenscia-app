@@ -64,6 +64,7 @@ class ElementaLoginController extends GetxController {
           loadConfig(accessToken, savedUsername, savedOrganization, savedUrl);
           redirect();
           loadingState = false;
+          update();
         }
         return;
       } catch (e) {
