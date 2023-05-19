@@ -108,17 +108,6 @@ class ExperimentController extends GetxController {
     experimentModel = Get.arguments as ExperimentModel;
     protocolModel = experimentModel.protocols[protocolIndex];
 
-    // IF THERE IS NO PROTOCOL SECTION
-
-    if (protocolModel.descriptions[0] == "NO PROTOCOL FOUND") {
-      emptyProtocol = true;
-      activityService.invokeMethod("setNoProtocolMode", true);
-      update();
-    } else {
-      emptyProtocol = false;
-      activityService.invokeMethod("setNoProtocolMode", false);
-    }
-
     if (io.Platform.isAndroid) {
       bool serviceStarted = await platformService.startService();
       if (!serviceStarted) {
@@ -144,6 +133,16 @@ class ExperimentController extends GetxController {
     }
     // Set the language through the activity channel
     activityService.invokeMethod("setLanguage", settingsService.getLanguage());
+    // IF THERE IS NO PROTOCOL SECTION
+
+    if (protocolModel.descriptions[0] == "NO PROTOCOL FOUND") {
+      emptyProtocol = true;
+      activityService.invokeMethod("setNoProtocolMode", true);
+      update();
+    } else {
+      emptyProtocol = false;
+      activityService.invokeMethod("setNoProtocolMode", false);
+    }
     activityService.invokeMapMethod(
         "setLanguageTTS", settingsService.getTTSLanguage());
     await getTables();
