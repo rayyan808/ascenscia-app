@@ -234,7 +234,7 @@ class NetworkService extends GetxService {
       var headers = {
         "Content-Type": "application/json",
         "Authorization":
-            "Bearer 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",
+            "Bearer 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",
       };
       return await http.post(Uri.parse(OpenAIUrl.openAIUrl),
           headers: headers, body: json.encode(body));
