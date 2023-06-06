@@ -55,7 +55,8 @@ class NoteView extends GetView<NoteController> {
                         child: noteController.noteState != NoteState.loading
                             ? Row(
                                 children: [
-                                  !noteController.note.isImage
+                                  !noteController.note.isImage ||
+                                          !noteController.note.isTextOnly
                                       ? noteController.notePlayState ==
                                               NoteState.playing
                                           ? FloatingActionButton(
