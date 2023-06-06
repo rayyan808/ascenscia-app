@@ -138,11 +138,11 @@ class ExperimentController extends GetxController {
     if (protocolModel.descriptions[0] == "NO PROTOCOL FOUND") {
       emptyProtocol = true;
       activityService.invokeMethod("setNoProtocolMode", true);
-      update();
     } else {
       emptyProtocol = false;
       activityService.invokeMethod("setNoProtocolMode", false);
     }
+    update();
     activityService.invokeMapMethod(
         "setLanguageTTS", settingsService.getTTSLanguage());
     await getTables();
