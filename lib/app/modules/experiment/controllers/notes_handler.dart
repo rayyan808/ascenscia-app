@@ -139,16 +139,16 @@ class NotesHandler {
       "stop": ["Summary:"],
       "model": "text-davinci-003"
     };
-    var response = await networkService.postOpenAIRequest({}, body: data);
-    if (response.statusCode == 200) {
+    try {
+      var response = await networkService.postOpenAIRequest({}, body: data);
       var jsonResponse = json.decode(response.body);
       var summary = jsonResponse["choices"][0]["text"].toString().trim();
-      print(summary);
       notes.add(NoteModel.fromText("SUMMARY OF NOTES: $summary"));
+    } catch (e) {
+      throw Exception("Failed to summarize");
+    } finally {
       experimentController.summarizingState = LoadingState.done;
       experimentController.update();
-    } else {
-      throw Exception("Failed to summarize");
     }
   }
 
