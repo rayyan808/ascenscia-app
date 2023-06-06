@@ -165,17 +165,17 @@ class NoteController extends GetxController {
       "stop": ["Protocol:"],
       "model": "text-davinci-003"
     };
-    var response = await networkService.postOpenAIRequest(data);
-    if (response.statusCode == 200) {
+    try {
+      var response = await networkService.postOpenAIRequest(data);
       var jsonResponse = json.decode(response.body);
       var protocol = jsonResponse["choices"][0]["text"].toString().trim();
       note.description = protocol;
       noteState = NoteState.normal;
-      update();
-    } else {
+    } catch (e) {
+      throw Exception("Failed to generate protocol");
+    } finally {
       noteState = NoteState.normal;
       update();
-      throw Exception("Failed to generate protocol");
     }
   }
 
