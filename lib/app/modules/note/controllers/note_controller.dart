@@ -169,7 +169,6 @@ class NoteController extends GetxController {
     if (response.statusCode == 200) {
       var jsonResponse = json.decode(response.body);
       var protocol = jsonResponse["choices"][0]["text"].toString().trim();
-      print(protocol);
       note.description = protocol;
       noteState = NoteState.normal;
       update();
