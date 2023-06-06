@@ -26,8 +26,6 @@ class ElnController extends GetxController {
     var previousAPI = settingsService.getAPI();
     currentSettings = settingsService.currentSettings;
     index = UiConstants.elnTiles[previousAPI]!; //Tile indexing
-    loadingState = LoadingState.done;
-    update();
     isAPISaved(settingsService.getAPI()).then((signedIn) {
       if (!signedIn) {
         this.loadingState =

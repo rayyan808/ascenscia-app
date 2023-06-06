@@ -3,6 +3,7 @@ import 'dart:io' as io;
 
 import 'package:dio/dio.dart';
 import 'package:elementa/app/app_api_url.dart';
+import 'package:elementa/app/app_config.dart';
 import 'package:elementa/app/routes/app_pages.dart';
 import 'package:elementa/app/services/elementa_service.dart';
 import 'package:elementa/app/services/network_service.dart';
@@ -21,6 +22,9 @@ class ElementaLoginController extends GetxController {
   String inputUsername = "";
   String inputPassword = "";
   String inputOrganization = "";
+  String inputUrl = "https://elementalabs.app/";
+  final List<String> options = ['Cloud', 'Local'];
+  String switcherValue = 'Cloud';
 
   bool loadingState = false;
   bool checkBox = false;
@@ -30,6 +34,7 @@ class ElementaLoginController extends GetxController {
 
   @override
   void onInit() async {
+    loadingState = true;
     stateWatcher();
     tutorialVirgin = settingsService.gettutorialVirgin();
     if (io.Platform.isAndroid)
@@ -46,6 +51,7 @@ class ElementaLoginController extends GetxController {
     String accessToken = settingsService.getElementaToken();
     String savedUsername = settingsService.getElementaUsername();
     String savedOrganization = settingsService.getOrganization();
+    String savedUrl = settingsService.getElementaUrl();
 
     if (accessToken != "" && savedUsername != "" && savedOrganization != "") {
       try {
@@ -53,28 +59,40 @@ class ElementaLoginController extends GetxController {
         elementaService.initializeElementaConfig(accessToken,
             savedOrganization); //Must provide the service with its own copy
         bool res = await elementaService.validate(
-            savedUsername, savedOrganization, accessToken);
+            savedUsername, savedOrganization, accessToken, savedUrl);
         if (res) {
-          loadConfig(accessToken, savedUsername, savedOrganization);
+          loadConfig(accessToken, savedUsername, savedOrganization, savedUrl);
           redirect();
+          loadingState = false;
+          update();
         }
         return;
       } catch (e) {
+        loadingState = false;
+        update();
         print(e);
-        notificationService.notifyClientError("Security Token expired!");
+        notificationService
+            .notifyClientError("Security Token expired! $loadingState");
       }
     } else {
+      loadingState = false;
       print("User didnt have saved accesstoken username org combo");
+      update();
     }
   }
 
   Future<void> newLogin() async {
+    if (switcherValue == 'Cloud') {
+      inputUrl = 'https://elementalabs.app/';
+    }
+    AppConfig.elementaRootUrl = inputUrl;
     try {
       //bubbles up a DioError for Notifications
       var response = await elementaService.elementaLogin(
           inputUsername.replaceAll(' ', ''),
           inputOrganization,
-          inputPassword); //Throwable
+          inputPassword,
+          inputUrl); //Throwable
       if (response.statusCode != 201) {
         return;
       } else {
@@ -84,13 +102,14 @@ class ElementaLoginController extends GetxController {
         if (response.data != null) {
           var accessToken = response.data['access_token']!;
           print("Access Token: $accessToken");
-          loadConfig(accessToken, inputUsername, inputOrganization);
+          loadConfig(accessToken, inputUsername, inputOrganization, inputUrl);
           redirect();
         } else {
           throw Exception("Server responded with null data");
         }
       }
     } catch (e) {
+      print(e);
       switch (e.runtimeType) {
         case DioError:
           notificationService
@@ -104,11 +123,13 @@ class ElementaLoginController extends GetxController {
     }
   }
 
-  void loadConfig(String accessToken, String username, String organization) {
+  void loadConfig(
+      String accessToken, String username, String organization, String url) {
     elementaService.initializeElementaConfig(accessToken, organization);
     settingsService.setElementaUsername(username);
     settingsService.setElementaToken(accessToken);
     settingsService.setOrganization(organization);
+    settingsService.setElementaUrl(url);
     settingsService.saveCredentials();
     elementaService.fillUserSchema(username, organization);
   }
@@ -126,13 +147,14 @@ class ElementaLoginController extends GetxController {
     Get.delete<ElementaLoginController>();
   }
 
-  void resetPassword(String email) async {
+  void resetPassword(String email, String organization, String url) async {
     var params = {
       "email": email,
+      "organization": organization,
     };
     try {
-      var response = await networkService.post(ElementaApi.requestPassword,
-          body: jsonEncode(params));
+      var response = await networkService
+          .post(url + ElementaApi.requestPassword, body: jsonEncode(params));
       print(response);
     } catch (e) {
       print(e);

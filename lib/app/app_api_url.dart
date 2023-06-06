@@ -1,4 +1,4 @@
-import 'app_config.dart';
+import 'package:elementa/app/app_config.dart';
 
 //@TODO: Abstract constants to allow switching between APIs
 class AppApiUrl {
@@ -75,17 +75,13 @@ class GoogleApi {
 }
 
 class ElementaApi {
-  static final String login = AppConfig.elementaRootUrl + "api/auth/login";
-  static final String validate =
-      AppConfig.elementaRootUrl + "api/auth/validate";
-  static final String validateToken =
-      AppConfig.elementaRootUrl + "api/auth/validateToken";
-  static final String requestPassword =
-      AppConfig.elementaRootUrl + "api/auth/requestReset";
-  static final String audioSocket = AppConfig.elementaRootUrl + "audio/";
-  static final String uploadActivity =
-      AppConfig.elementaRootUrl + "api/activities/upload";
-  static final String getUserByUsername = AppConfig.elementaRootUrl +
+  static final String login = "api/auth/login";
+  static final String validate = "api/auth/validate";
+  static final String validateToken = "api/auth/validateToken";
+  static final String requestPassword = "api/auth/requestReset";
+  static final String audioSocket = "audio/";
+  static final String uploadActivity = "api/activities/upload";
+  static final String getUserByUsername =
       "api/users/%s/username/%s"; //organization//username
 }
 
