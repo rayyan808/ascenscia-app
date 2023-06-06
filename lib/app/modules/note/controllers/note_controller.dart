@@ -29,6 +29,7 @@ class NoteController extends GetxController {
   int noteCurrentPlayBackTime = 0;
   double percentageProgress = 0.0;
   String translationLanguage = '';
+  bool showNotePlayControls = true;
   String? _documentsPath;
   LoadingState loadingState = LoadingState.waiting;
   @override
@@ -41,6 +42,10 @@ class NoteController extends GetxController {
   @override
   void onInit() async {
     note = Get.arguments as NoteModel;
+    if (note.isTextOnly == true) {
+      showNotePlayControls = false;
+      update();
+    }
     translationLanguage = settingsService.getTranslationLanguage();
     print(translationLanguage);
     final Directory? directory = Platform.isAndroid

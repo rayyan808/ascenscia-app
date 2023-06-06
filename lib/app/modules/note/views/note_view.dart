@@ -53,101 +53,103 @@ class NoteView extends GetView<NoteController> {
                       // Only show delete when edit is not active
                       Container(
                         child: noteController.noteState != NoteState.loading
-                            ? Row(
-                                children: [
-                                  !noteController.note.isImage ||
-                                          !noteController.note.isTextOnly
-                                      ? noteController.notePlayState ==
-                                              NoteState.playing
-                                          ? FloatingActionButton(
-                                              onPressed:
-                                                  noteController.pauseNote,
-                                              heroTag: 'pause',
-                                              tooltip: 'pause',
-                                              mini: true,
-                                              backgroundColor:
-                                                  UiConstants.primaryColor,
-                                              child: Icon(Icons.pause),
-                                            )
-                                          : FloatingActionButton(
-                                              heroTag: 'play',
-                                              onPressed:
-                                                  (noteController.playNote),
-                                              tooltip: 'play',
-                                              mini: true,
-                                              backgroundColor:
-                                                  UiConstants.primaryColor,
-                                              child: Icon(Icons.play_arrow),
-                                            )
-                                      : Container(),
-                                  FloatingActionButton(
-                                    heroTag: 'stop',
-                                    onPressed: (noteController.stopNote),
-                                    tooltip: 'stop',
-                                    backgroundColor: UiConstants.redAccent,
-                                    mini: true,
-                                    child: Icon(Icons.stop),
-                                  ),
-                                  Container(
-                                    child: Row(
-                                      children: [
-                                        SizedBox(
-                                          width: MediaQuery.of(context)
-                                                      .orientation ==
-                                                  Orientation.landscape
-                                              ? MediaQuery.of(context)
-                                                      .size
-                                                      .width *
-                                                  0.77
-                                              : MediaQuery.of(context)
-                                                      .size
-                                                      .width *
-                                                  0.51,
-                                          child: LinearProgressIndicator(
-                                            backgroundColor:
-                                                UiConstants.primaryColorFaded,
-                                            value: noteController
-                                                .percentageProgress,
-                                            color: UiConstants.secondaryColor,
-                                          ),
-                                        ),
-
-                                        // Container(
-                                        //   width: 180,
-                                        //   height: 8,
-                                        //   decoration: BoxDecoration(
-                                        //     color: UiConstants.primaryColorFaded,
-                                        //     borderRadius: BorderRadius.only(
-                                        //       topLeft: Radius.circular(10),
-                                        //       bottomLeft: Radius.circular(10),
-                                        //     ),
-                                        //   ),
-                                        // ),
-                                        Container(
-                                            width: 40,
-                                            height: 30,
-                                            decoration: BoxDecoration(
-                                              color:
-                                                  UiConstants.primaryColorFaded,
-                                              borderRadius:
-                                                  BorderRadius.circular(10),
-                                            ),
-                                            child: Center(
-                                              child: Text(
-                                                '${noteController.durationReadable(noteController.noteDuration)}s',
-                                                style: TextStyle(
-                                                    color: UiConstants
-                                                        .secondaryColor,
-                                                    fontSize: 12,
-                                                    fontWeight:
-                                                        FontWeight.bold),
+                            ? noteController.showNotePlayControls
+                                ? Row(
+                                    children: [
+                                      !noteController.note.isImage
+                                          ? noteController.notePlayState ==
+                                                  NoteState.playing
+                                              ? FloatingActionButton(
+                                                  onPressed:
+                                                      noteController.pauseNote,
+                                                  heroTag: 'pause',
+                                                  tooltip: 'pause',
+                                                  mini: true,
+                                                  backgroundColor:
+                                                      UiConstants.primaryColor,
+                                                  child: Icon(Icons.pause),
+                                                )
+                                              : FloatingActionButton(
+                                                  heroTag: 'play',
+                                                  onPressed:
+                                                      (noteController.playNote),
+                                                  tooltip: 'play',
+                                                  mini: true,
+                                                  backgroundColor:
+                                                      UiConstants.primaryColor,
+                                                  child: Icon(Icons.play_arrow),
+                                                )
+                                          : Container(),
+                                      FloatingActionButton(
+                                        heroTag: 'stop',
+                                        onPressed: (noteController.stopNote),
+                                        tooltip: 'stop',
+                                        backgroundColor: UiConstants.redAccent,
+                                        mini: true,
+                                        child: Icon(Icons.stop),
+                                      ),
+                                      Container(
+                                        child: Row(
+                                          children: [
+                                            SizedBox(
+                                              width: MediaQuery.of(context)
+                                                          .orientation ==
+                                                      Orientation.landscape
+                                                  ? MediaQuery.of(context)
+                                                          .size
+                                                          .width *
+                                                      0.77
+                                                  : MediaQuery.of(context)
+                                                          .size
+                                                          .width *
+                                                      0.51,
+                                              child: LinearProgressIndicator(
+                                                backgroundColor: UiConstants
+                                                    .primaryColorFaded,
+                                                value: noteController
+                                                    .percentageProgress,
+                                                color:
+                                                    UiConstants.secondaryColor,
                                               ),
-                                            )),
-                                      ],
-                                    ),
+                                            ),
+
+                                            // Container(
+                                            //   width: 180,
+                                            //   height: 8,
+                                            //   decoration: BoxDecoration(
+                                            //     color: UiConstants.primaryColorFaded,
+                                            //     borderRadius: BorderRadius.only(
+                                            //       topLeft: Radius.circular(10),
+                                            //       bottomLeft: Radius.circular(10),
+                                            //     ),
+                                            //   ),
+                                            // ),
+                                            Container(
+                                                width: 40,
+                                                height: 30,
+                                                decoration: BoxDecoration(
+                                                  color: UiConstants
+                                                      .primaryColorFaded,
+                                                  borderRadius:
+                                                      BorderRadius.circular(10),
+                                                ),
+                                                child: Center(
+                                                  child: Text(
+                                                    '${noteController.durationReadable(noteController.noteDuration)}s',
+                                                    style: TextStyle(
+                                                        color: UiConstants
+                                                            .secondaryColor,
+                                                        fontSize: 12,
+                                                        fontWeight:
+                                                            FontWeight.bold),
+                                                  ),
+                                                )),
+                                          ],
+                                        ),
+                                      )
+                                    ],
                                   )
-                                ],
-                              )
+                                : Container()
                             : Container(),
                       ),
                       // if (noteController.noteState == NoteState.normal) FloatingActionButton(
