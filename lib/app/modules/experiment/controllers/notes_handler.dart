@@ -127,10 +127,8 @@ class NotesHandler {
     experimentController.update();
     var notedescriptions = "";
     for (var note in notes) {
-      print(note.description);
       notedescriptions = notedescriptions + note.description;
     }
-    print(notedescriptions);
     var data = {
       "prompt":
           'You are a summarizer of text for lab researchers notes. The text is : $notedescriptions',
