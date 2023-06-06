@@ -173,9 +173,9 @@ class NoteController extends GetxController {
       noteState = NoteState.normal;
       update();
     } else {
-      throw Exception("Failed to generate protocol");
       noteState = NoteState.normal;
       update();
+      throw Exception("Failed to generate protocol");
     }
   }
 

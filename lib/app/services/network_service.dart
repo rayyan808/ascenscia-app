@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
 import 'package:dio/dio.dart';
 import 'package:elementa/app/app_api_url.dart';
@@ -233,8 +234,7 @@ class NetworkService extends GetxService {
 
       var headers = {
         "Content-Type": "application/json",
-        "Authorization":
-            "Bearer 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",
+        "Authorization": dotenv.env['OPEN_AI_TOKEN'].toString(),
       };
       return await http.post(Uri.parse(OpenAIUrl.openAIUrl),
           headers: headers, body: json.encode(body));
