@@ -191,13 +191,11 @@ class ElabJournal implements NotebookInterface {
     experimentCollection!.groups = groupRegister;
     experimentCollection!.projects = projectRegister;
     experimentCollection!.studies = studyRegister;
-    print("RETURNING..,.");
     return experimentCollection!;
   }
 
   /* DOESNT WORK, TODO */
   Future<ExperimentCollection> searchExperiments(String query) async {
-    print("Getting Experiments from ELABJOURNAL");
     Map<String, dynamic> collectionResponse;
     List<ExperimentModel> experimentList = [];
     buildQuery();
@@ -216,9 +214,7 @@ class ElabJournal implements NotebookInterface {
         ExperimentModel m = ExperimentModel.fromJson(v);
         m.groupName = groupRegister[m.groupID]!;
         experimentList.add(m);
-        // print("Added Experiment with ${experimentList.last.projectID} and  ${experimentList.last.studyID} inside Group ${m.groupName}");
       }
-      //  print('the experiment with name ${v['name']} has the projectname ${projectResponse.data['data'][0]['longName']} and the study name ${studyResponse.data['data'][0]['name']} ');
     }
 
     experimentCollection =
@@ -227,7 +223,6 @@ class ElabJournal implements NotebookInterface {
     experimentCollection!.groups = groupRegister;
     experimentCollection!.projects = projectRegister;
     experimentCollection!.studies = studyRegister;
-    print("RETURNING..,.");
     return experimentCollection!;
   }
 

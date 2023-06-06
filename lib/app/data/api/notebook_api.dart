@@ -97,7 +97,8 @@ class NotebookAPI extends GetxService {
   }
 
   /* Serves as an API Switch Router for Experiment Collections requests from Home Controller */
-  Future<ExperimentCollection> searchAll(LoadingState lS, String query,
+  Future<ExperimentCollection> searchAllExperiments(
+      LoadingState lS, String query,
       [String? identifier]) async {
     loadingState = lS;
     try {

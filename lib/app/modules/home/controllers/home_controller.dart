@@ -422,13 +422,12 @@ class HomeController extends GetxController {
     var str = await platformService.isInternetAvailable() ? "YES" : "NO";
     try {
       Future<ExperimentCollection> experimentCollection =
-          notebookAPI.searchAll(loadingState, query);
+          notebookAPI.searchAllExperiments(loadingState, query);
       finalExperimentCollection = await experimentCollection;
       experimentCollection.then((collection) => {
             finalExperimentCollection = collection,
             if ((collection.data.length) > 0)
               {
-                print(collection.data.length),
                 print(
                     "[HOME CONTROLLER] Experiment API has formulated experiments. Loading State: done"),
                 loadingState = LoadingState.done

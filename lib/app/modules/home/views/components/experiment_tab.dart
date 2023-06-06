@@ -74,7 +74,6 @@ class _ExperimentTabState extends State<ExperimentTab> {
                   onChanged: (value) {
                     if (value.length > 3) {
                       controller.filter = value;
-                      print(value);
                       if (settingsService.getAPI() == 'RSpace' ||
                           settingsService.getAPI() == 'ElabJournal') {
                         controller.searchExperiments(value);
@@ -88,15 +87,6 @@ class _ExperimentTabState extends State<ExperimentTab> {
                     }
                   },
                   decoration: InputDecoration(
-                      // suffixIcon: IconButton(
-                      //   // onPressed: searchController.clear,
-                      //   onPressed: () => {
-                      //     //widget.textEditingController.clear(),
-                      //     controller.filter = "",
-                      //     FocusManager.instance.primaryFocus?.unfocus()
-                      //   },
-                      //   icon: Icon(Icons.clear),
-                      // ),
                       hintText: "Search name",
                       prefixIcon: Container(
                         padding: EdgeInsets.only(left: 10),

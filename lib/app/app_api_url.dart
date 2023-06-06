@@ -92,8 +92,8 @@ class ElementaApi {
 }
 
 class RSpaceApi {
-  static String experiments = AppConfig.rootUrl +
-      "documents?pageNumber=%s&pageSize=20"; //@TODO: All RSpace users should add 'elementa' in their 'tags' of each desired document.
+  static String experiments =
+      AppConfig.rootUrl + "documents?pageNumber=%s&pageSize=20";
   static String search = AppConfig.rootUrl + "documents?query=%s";
   static String protocols = AppConfig.rootUrl + "documents/%s";
   static String status = AppConfig.rootUrl + "status";
