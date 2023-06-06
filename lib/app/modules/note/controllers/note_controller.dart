@@ -165,7 +165,7 @@ class NoteController extends GetxController {
       "stop": ["Protocol:"],
       "model": "text-davinci-003"
     };
-    var response = await networkService.postOpenAIRequest({}, body: data);
+    var response = await networkService.postOpenAIRequest(data);
     if (response.statusCode == 200) {
       var jsonResponse = json.decode(response.body);
       var protocol = jsonResponse["choices"][0]["text"].toString().trim();

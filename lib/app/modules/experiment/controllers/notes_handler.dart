@@ -140,7 +140,7 @@ class NotesHandler {
       "model": "text-davinci-003"
     };
     try {
-      var response = await networkService.postOpenAIRequest({}, body: data);
+      var response = await networkService.postOpenAIRequest(data);
       var jsonResponse = json.decode(response.body);
       var summary = jsonResponse["choices"][0]["text"].toString().trim();
       notes.add(NoteModel.fromText("SUMMARY OF NOTES: $summary"));

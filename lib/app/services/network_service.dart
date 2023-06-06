@@ -227,7 +227,7 @@ class NetworkService extends GetxService {
     }
   }
 
-  Future<dynamic> postOpenAIRequest(url, {body, headers, query}) async {
+  Future<dynamic> postOpenAIRequest(body) async {
     try {
       _dio?.options.headers.clear();
 
