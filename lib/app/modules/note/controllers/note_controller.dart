@@ -141,11 +141,11 @@ class NoteController extends GetxController {
 
   Future<String> translate() async {
     var response = await networkService
-        .postTranslation(sprintf(AzureTranslateUrl.translateUrl, []), body: [
-      {"Text": "${note.description}"}
-    ]);
-    print(response.data[0]['translations'][0]['text']);
-    var translation = response.data[0]['translations'][0]['text'];
+        .postTranslation(sprintf(DeeplTranslateUrl.translateUrl, []), body: {
+      "text": ["${note.description}"],
+      "target_lang": settingsService.getTranslationLanguage().toString()
+    });
+    var translation = response.data['translations'][0]['text'];
     note.translation = "TRANSLATION :  \n" + translation.toString();
     update();
     elementaService.createEvent('translate_note', {});

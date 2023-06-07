@@ -201,14 +201,11 @@ class NetworkService extends GetxService {
   Future<Response> postTranslation(url, {body, headers, query}) async {
     try {
       _dio?.options.headers.clear();
-      _dio?.options.queryParameters
-          .addAll({'to': settingsService.getTranslationLanguage()});
-      _dio?.options.queryParameters.addAll({'api-version': '3.0'});
-      _dio?.options.headers.addAll({"content-Type": "application/json"});
-      _dio?.options.headers.addAll(
-          {"Ocp-Apim-Subscription-Key": "760f128f50534f95b28a624a78a6ed98"});
-      _dio?.options.headers
-          .addAll({"Ocp-Apim-Subscription-Region": "westeurope"});
+      // _dio?.options.headers.addAll({"content-Type": "application/json"});
+      _dio?.options.headers.addAll({
+        "Authorization":
+            "DeepL-Auth-Key 972d1381-a87b-4bf7-a3ef-ae667d5057e2:fx"
+      });
       return await _dio!.post(url,
           data: body,
           queryParameters: query,
