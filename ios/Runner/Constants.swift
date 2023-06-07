@@ -48,3 +48,7 @@ var NOTE_CUTOFF: Int = 7 //How many zeroes till the note ends
 var VAD_AGGRESSION: String = "veryAggressive"
 var VAD_AGGRESSION_MAP : [String:VoiceActivityDetector.DetectionAggressiveness] = ["quality":VoiceActivityDetector.DetectionAggressiveness.quality, "aggressive":VoiceActivityDetector.DetectionAggressiveness.aggressive,"lowBitRate":VoiceActivityDetector.DetectionAggressiveness.lowBitRate, "veryAggressive":VoiceActivityDetector.DetectionAggressiveness.veryAggressive]
 var WAKEWORD_MODEL : String = "keyword.table"
+
+var INTENTS_LABOPERATORMODE : [String] = ["confirm", "continue", "done", "tare", "print", "eln"]
+var INTENTS_PROTOCOLMODE : [String] = ["Test","makeANote", "makeAStepNote", "startProtocol", "next", "previous", "jump", "repeat", "setTimer", "help", "secretSalsa", "sampleSearch", "timerUpdate", "stopTimer", "None"]
+var INTENTS_NOPROTOCOLMODE : [String] = ["makeANote", "setTimer", "help", "sampleSearch", "timerUpdate", "stopTimer", "None"]

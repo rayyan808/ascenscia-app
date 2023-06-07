@@ -145,41 +145,27 @@ private func loadAudioQueueRecorder() throws -> Void {
             throw RuntimeError("Error during Wakeword Load: " + error.localizedDescription)
         }
     }
+
+    // LOAD IN INTENTS FROM CONSTANTS
     private func loadIntentRecognizer() throws -> Void {
         do {
         intentRecognizer = try SPXIntentRecognizer(speechConfiguration: speechConfigNLU!, audioConfiguration: audioConfiguration!);
         if(labOperatorMode == true){
         let intentModel = SPXLanguageUnderstandingModel.init(appId: "c1e635ef-e5ab-4a5c-a2f8-c2683fbfd1cd");
-            intentRecognizer!.addIntent("continue", from: intentModel!, mappingToId: "continue")
-            intentRecognizer!.addIntent("confirm", from: intentModel!, mappingToId: "confirm")
-            intentRecognizer!.addIntent("update", from: intentModel!, mappingToId: "update")
-            intentRecognizer!.addIntent("done", from: intentModel!, mappingToId: "done")
-            intentRecognizer!.addIntent("tare", from: intentModel!, mappingToId: "tare")
-            intentRecognizer!.addIntent("print", from: intentModel!, mappingToId: "print")
-            intentRecognizer!.addIntent("eln", from: intentModel!, mappingToId: "eln")
+            for intent in  INTENTS_LABOPERATORMODE{
+                    intentRecognizer!.addIntent(intent, from: intentModel!, mappingToId: intent)
+            }
         } else if(noProtocolMode == true){
         let intentModel = SPXLanguageUnderstandingModel.init(appId: "e76c5d71-abeb-4968-ac13-f92471a2a127");
-            intentRecognizer!.addIntent("makeANote", from: intentModel!, mappingToId: "makeANote")
-            intentRecognizer!.addIntent("help", from: intentModel!, mappingToId: "help")
-            intentRecognizer!.addIntent("setTimer", from: intentModel!, mappingToId: "setTimer")
-            intentRecognizer!.addIntent("sampleSearch", from: intentModel!, mappingToId: "sampleSearch")
-            intentRecognizer!.addIntent("timerUpdate", from: intentModel!, mappingToId: "timerUpdate")
-            intentRecognizer!.addIntent("None", from: intentModel!, mappingToId: "None")
-        } else{
-        let intentModel = SPXLanguageUnderstandingModel.init(appId: "e76c5d71-abeb-4968-ac13-f92471a2a127");
-            intentRecognizer!.addIntent("makeANote", from: intentModel!, mappingToId: "makeANote")
-            intentRecognizer!.addIntent("help", from: intentModel!, mappingToId: "help")
-            intentRecognizer!.addIntent("makeAStepNote", from: intentModel!, mappingToId: "makeAStepNote")
-            intentRecognizer!.addIntent("jump", from: intentModel!, mappingToId: "jump")
-            intentRecognizer!.addIntent("next", from: intentModel!, mappingToId: "next")
-            intentRecognizer!.addIntent("previous", from: intentModel!, mappingToId: "previous")
-            intentRecognizer!.addIntent("repeat", from: intentModel!, mappingToId: "repeat")
-            intentRecognizer!.addIntent("setTimer", from: intentModel!, mappingToId: "setTimer")
-            intentRecognizer!.addIntent("startProtocol", from: intentModel!, mappingToId: "startProtocol")
-            intentRecognizer!.addIntent("sampleSearch", from: intentModel!, mappingToId: "sampleSearch")
-            intentRecognizer!.addIntent("timerUpdate", from: intentModel!, mappingToId: "timerUpdate")
-            intentRecognizer!.addIntent("None", from: intentModel!, mappingToId: "None")
+             for intent in  INTENTS_NOPROTOCOLMODE{
+                    intentRecognizer!.addIntent(intent, from: intentModel!, mappingToId: intent)
             }
+        } else{
+            let intentModel = SPXLanguageUnderstandingModel.init(appId: "e76c5d71-abeb-4968-ac13-f92471a2a127");
+            for intent in  INTENTS_PROTOCOLMODE{
+                    intentRecognizer!.addIntent(intent, from: intentModel!, mappingToId: intent)
+            }
+        }
 	
         } catch let error {
             throw RuntimeError("Error during Intent Recognizer setup: " + error.localizedDescription)
