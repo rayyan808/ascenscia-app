@@ -81,7 +81,6 @@ class LabFolder implements NotebookInterface {
     return experimentCollection!;
   }
 
-  // @TODO, Add real search functionality later
   @override
   Future<ExperimentCollection> searchExperiments([String? identifier]) async {
     dynamic listOfProjects =
