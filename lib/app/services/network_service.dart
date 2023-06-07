@@ -202,10 +202,8 @@ class NetworkService extends GetxService {
     try {
       _dio?.options.headers.clear();
       // _dio?.options.headers.addAll({"content-Type": "application/json"});
-      _dio?.options.headers.addAll({
-        "Authorization":
-            "DeepL-Auth-Key 972d1381-a87b-4bf7-a3ef-ae667d5057e2:fx"
-      });
+      _dio?.options.headers
+          .addAll({"Authorization": dotenv.env['DEEPL_TOKEN'].toString()});
       return await _dio!.post(url,
           data: body,
           queryParameters: query,
