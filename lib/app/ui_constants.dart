@@ -27,10 +27,10 @@ class UiConstants {
     "LabOperator": 3
   };
   static final Map<int, String> languageEncodingsTranslation = {
-    2: "en",
-    3: "fr",
-    4: "ja",
-    5: "de"
+    2: "EN",
+    3: "FR",
+    4: "JA",
+    5: "DE"
   };
   static final Map<int, String> languageEncodings = {
     2: "en-US",

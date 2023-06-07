@@ -96,7 +96,10 @@ class RSpaceApi {
       "https://demos.researchspace.com/api/inventory/v1/listOfMaterials/forDocument/%s";
 }
 
-class AzureTranslateUrl {
-  static final String translateUrl =
-      "https://api.cognitive.microsofttranslator.com/translate";
+class DeeplTranslateUrl {
+  static final String translateUrl = "https://api-free.deepl.com/v2/translate";
+}
+
+class OpenAIUrl {
+  static final String openAIUrl = "https://api.openai.com/v1/completions";
 }

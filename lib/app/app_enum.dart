@@ -1,8 +1,15 @@
 enum LoadingState { done, waiting, error, empty, noInternet }
-enum NoteState { normal, edit, playing , paused}
-enum qrState { open, closed}
+
+enum NoteState { normal, edit, playing, paused, loading }
+
+enum qrState { open, closed }
+
 enum NoteModelTranscriptState { failed, done, waiting, loading }
+
 enum NoteModelServerState { sent, unsent, failed }
-enum SelectingState { multi, single}
+
+enum SelectingState { multi, single }
+
 enum FeedbackState { normal, edit }
-enum ChosenConnection {elab, rspace, drive}
+
+enum ChosenConnection { elab, rspace, drive }

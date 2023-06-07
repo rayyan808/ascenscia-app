@@ -221,7 +221,12 @@ class _ExperimentViewWithState extends State<ExperimentView> {
             child: Icon(Icons.camera_alt),
             label: 'Add photo note',
             foregroundColor: UiConstants.secondaryColor,
-            onTap: () => {experimentController.notesHandler.willMakePhoto()})
+            onTap: () => {experimentController.notesHandler.willMakePhoto()}),
+        SpeedDialChild(
+            child: Icon(Icons.star),
+            label: 'Summarize notes',
+            foregroundColor: UiConstants.secondaryColor,
+            onTap: () => {experimentController.notesHandler.summarizeNotes()})
       ],
     );
   }
@@ -431,6 +436,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
         sendToElnState: experimentController.sendToElnState,
         transcriptionState: experimentController.transcriptionState,
         selectingState: experimentController.selectingState,
+        summarizingState: experimentController.summarizingState,
         cancelMultiSelect: experimentController.cancelMultiSelect,
       );
     }

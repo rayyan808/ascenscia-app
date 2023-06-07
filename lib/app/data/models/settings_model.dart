@@ -9,7 +9,7 @@ class SettingsModel {
   String rootURL = "empty";
   String elementaUsername = "empty";
   String organization = "empty";
-  String translationLanguage = "fr";
+  String translationLanguage = "FR";
   String wakeword = 'keyword.table';
   bool admin = false;
   String currentAPI = "empty";
