@@ -51,6 +51,7 @@ class ElabJournal implements NotebookInterface {
   dynamic currentGroup; //Stringed Int
   dynamic currentStudy;
   String experimentQuery = AppApiUrl.experiments;
+  String searchQuery = AppApiUrl.search;
   late String rootUrl;
   @override
   void initialize(TimelineService t, NetworkService x, ElementaService y,
@@ -190,7 +191,38 @@ class ElabJournal implements NotebookInterface {
     experimentCollection!.groups = groupRegister;
     experimentCollection!.projects = projectRegister;
     experimentCollection!.studies = studyRegister;
-    print("RETURNING..,.");
+    return experimentCollection!;
+  }
+
+  /* DOESNT WORK, TODO */
+  Future<ExperimentCollection> searchExperiments(String query) async {
+    Map<String, dynamic> collectionResponse;
+    List<ExperimentModel> experimentList = [];
+    buildQuery();
+    var res1 =
+        await networkService.get(sprintf(searchQuery, [currentPage, query]));
+    collectionResponse = res1.data;
+    print(collectionResponse);
+    for (var v in collectionResponse['data']) {
+      if (!experimentList
+          .any((element) => element.experimentID == v['experimentID'])) {
+        LoadingConfig.msg = "Experiment ${v['name']}";
+        v['projectID'] = projectRegister[v['projectID']];
+        var groupID = v['groupID'];
+        v['studyID'] = studyRegister[v[
+            'studyID']]; //Assign the study ID's name from register ///getGroupName(v['studyID']);
+        ExperimentModel m = ExperimentModel.fromJson(v);
+        m.groupName = groupRegister[m.groupID]!;
+        experimentList.add(m);
+      }
+    }
+
+    experimentCollection =
+        ExperimentCollection.fromExperimentList(experimentList);
+
+    experimentCollection!.groups = groupRegister;
+    experimentCollection!.projects = projectRegister;
+    experimentCollection!.studies = studyRegister;
     return experimentCollection!;
   }
 

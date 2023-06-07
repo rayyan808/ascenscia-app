@@ -14,14 +14,24 @@ import 'package:elementa/app/widgets/app_state_handler.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
 
-class ExperimentTab extends StatelessWidget {
+class ExperimentTab extends StatefulWidget {
   final Function(ExperimentModel) onTap;
   final Function() getExperiments;
   final LoadingState state;
-  const ExperimentTab(
-      {required this.onTap, required this.state, required this.getExperiments});
 
+  const ExperimentTab({
+    required this.onTap,
+    required this.state,
+    required this.getExperiments,
+  });
+
+  @override
+  State<ExperimentTab> createState() => _ExperimentTabState();
+}
+
+class _ExperimentTabState extends State<ExperimentTab> {
   @override
   Widget build(BuildContext context) {
     final ScrollController _scrollController = ScrollController();
@@ -33,9 +43,10 @@ class ExperimentTab extends StatelessWidget {
       if (_scrollController.position.pixels >=
           _scrollController.position.maxScrollExtent) {
         notebookAPI.incrementCurrentPage();
-        if (settingsService.getAPI() == "ElabJournal") {
+        if (settingsService.getAPI() == "ElabJournal" ||
+            settingsService.getAPI() == "RSpace") {
           print('Reached end of the list. LOADING MORE EXPERIMENTS');
-          getExperiments();
+          widget.getExperiments();
         }
       }
     });
@@ -43,7 +54,7 @@ class ExperimentTab extends StatelessWidget {
     Future<void> _pullRefresh() async {
       // await Future.delayed(Duration(seconds: 1));
       notebookAPI.resetPageData();
-      getExperiments();
+      widget.getExperiments();
     }
 
     ;
@@ -59,17 +70,23 @@ class ExperimentTab extends StatelessWidget {
                     MediaQuery.of(context).orientation == Orientation.landscape
                         ? MediaQuery.of(context).size.width * 0.87
                         : MediaQuery.of(context).size.width * 0.72,
-                child: TextFormField(
-                  initialValue: "",
+                child: TextField(
                   onChanged: (value) {
-                    controller.filter = value;
-                    controller.filterExperiments();
+                    if (value.length > 3) {
+                      controller.filter = value;
+                      if (settingsService.getAPI() == 'RSpace' ||
+                          settingsService.getAPI() == 'ElabJournal') {
+                        controller.searchExperiments(value);
+                      } else {
+                        controller.filterExperiments();
+                      }
+                    }
+                    if (value.length == 0) {
+                      notebookAPI.resetPageData();
+                      controller.getExperiments();
+                    }
                   },
                   decoration: InputDecoration(
-                      focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.all(Radius.circular(5.0)),
-                          borderSide:
-                              BorderSide(color: UiConstants.primaryColor)),
                       hintText: "Search name",
                       prefixIcon: Container(
                         padding: EdgeInsets.only(left: 10),
@@ -130,7 +147,7 @@ class ExperimentTab extends StatelessWidget {
           ),
           Expanded(
               child: AppStateHandler(
-                  state: state,
+                  state: widget.state,
                   onRetry: () {
                     controller.resetPageData();
                   },
@@ -151,7 +168,7 @@ class ExperimentTab extends StatelessWidget {
                                       .data[index]
                                       .visible)
                                   ? ExperimentCard(
-                                      onTap: onTap,
+                                      onTap: widget.onTap,
                                       experiment: notebookAPI
                                           .getCollection()
                                           .data[index])

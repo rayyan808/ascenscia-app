@@ -77,8 +77,17 @@ class LabFolder implements NotebookInterface {
         await networkService.get(sprintf(LabFolderApi.projects, []));
     List<dynamic> list = listOfProjects.data;
     //Obtain a list of experiments and form an Experiment collection
-    experimentCollection = /*listOfProjects == null ? ExperimentCollection.fromExperimentList([]) :*/
-        ExperimentCollection.fromLabFolderJson(list);
+    experimentCollection = ExperimentCollection.fromLabFolderJson(list);
+    return experimentCollection!;
+  }
+
+  @override
+  Future<ExperimentCollection> searchExperiments([String? identifier]) async {
+    dynamic listOfProjects =
+        await networkService.get(sprintf(LabFolderApi.projects, []));
+    List<dynamic> list = listOfProjects.data;
+    //Obtain a list of experiments and form an Experiment collection
+    experimentCollection = ExperimentCollection.fromLabFolderJson(list);
     return experimentCollection!;
   }
 

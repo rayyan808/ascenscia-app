@@ -414,6 +414,41 @@ class HomeController extends GetxController {
     //}
   }
 
+  void searchExperiments(String query) async {
+    finalExperimentCollection = ExperimentCollection.fromExperimentList([]);
+    update();
+    loadingState = LoadingState.waiting;
+    //Check for valid internet connection
+    var str = await platformService.isInternetAvailable() ? "YES" : "NO";
+    try {
+      Future<ExperimentCollection> experimentCollection =
+          notebookAPI.searchAllExperiments(loadingState, query);
+      finalExperimentCollection = await experimentCollection;
+      experimentCollection.then((collection) => {
+            finalExperimentCollection = collection,
+            if ((collection.data.length) > 0)
+              {
+                print(
+                    "[HOME CONTROLLER] Experiment API has formulated experiments. Loading State: done"),
+                loadingState = LoadingState.done
+              }
+            else
+              {
+                print(
+                    "[HOME CONTROLLER] Experiment API returned no data object. Loading State: empty"),
+                loadingState = LoadingState.empty,
+              }
+          });
+    } catch (e) {
+      print("Error during Experiment Collection retrieval. $e");
+      loadingState = LoadingState.error;
+      ErrorConfig.errorMessage = e.toString();
+    } finally {
+      print("UPDATING..");
+      update();
+    }
+  }
+
   onExperimentTap(ExperimentModel experimentModel) async {
     bool safeContinue = false;
     experimentModel.protocols = [];
