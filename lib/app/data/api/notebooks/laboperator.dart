@@ -92,7 +92,6 @@ class LabOperator implements NotebookInterface {
     return experimentCollection!;
   }
 
-  // DOESNT WORK!
   @override
   Future<ExperimentCollection> searchExperiments([String? identifier]) async {
     dynamic listOfProjectsRaw =
