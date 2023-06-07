@@ -1,9 +1,9 @@
-
 import 'package:elementa/app/app_enum.dart';
 import 'package:elementa/app/data/models/note_model.dart';
 import 'package:elementa/app/modules/experiment/controllers/experiment_controller.dart';
 import 'package:elementa/app/modules/experiment/views/components/note_card.dart';
 import 'package:elementa/app/modules/experiment/views/components/sending_notes.dart';
+import 'package:elementa/app/modules/experiment/views/components/summarizing_notes.dart';
 import 'package:elementa/app/modules/experiment/views/components/transcribing_notes.dart';
 import 'package:elementa/app/ui_constants.dart';
 import 'package:flutter/material.dart';
@@ -19,24 +19,32 @@ class NotesTab extends StatelessWidget {
   final LoadingState transcriptionState;
   final SelectingState selectingState;
   final LoadingState sendToElnState;
-  NotesTab({required this.notes, required this.onTap, required this.onSendToEln, required this.sendToElnState,
-    required this.onTranscribeAllNotes, required this.transcriptionState, required this.selectingState, required this.cancelMultiSelect});
+  final LoadingState summarizingState;
+  NotesTab(
+      {required this.notes,
+      required this.onTap,
+      required this.onSendToEln,
+      required this.sendToElnState,
+      required this.onTranscribeAllNotes,
+      required this.transcriptionState,
+      required this.selectingState,
+      required this.summarizingState,
+      required this.cancelMultiSelect});
   @override
   Widget build(BuildContext context) {
-    if (sendToElnState == LoadingState.waiting){
+    if (sendToElnState == LoadingState.waiting) {
       return Container(
-        child:
-        SendingNotesOverlay(),
+        child: SendingNotesOverlay(),
       );
-    }
-    else if (transcriptionState == LoadingState.waiting) {
+    } else if (transcriptionState == LoadingState.waiting) {
       return Container(
-        child:
-          TranscribingNotesOverlay(),
+        child: TranscribingNotesOverlay(),
       );
-    }
-    else {
-
+    } else if (summarizingState == LoadingState.waiting) {
+      return Container(
+        child: SummarizingNotesOverlay(),
+      );
+    } else {
       return Column(
         children: [
           Expanded(
@@ -46,15 +54,14 @@ class NotesTab extends StatelessWidget {
             ),
           ),
           SizedBox(height: 10),
-          Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                _getMultiSelectButtons(),
-                SizedBox(width: 10,),
-                //_getSendToElnButton(),
-                // SizedBox(width: 10),
-              ]
-          ),
+          Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            _getMultiSelectButtons(),
+            SizedBox(
+              width: 10,
+            ),
+            //_getSendToElnButton(),
+            // SizedBox(width: 10),
+          ]),
           SizedBox(
             height: 20,
           )
@@ -106,13 +113,14 @@ class NotesTab extends StatelessWidget {
     );
   }
 
-
   _getSendToElnButton() {
-    if (notes.length == 0 || selectingState == SelectingState.multi) return Container();
+    if (notes.length == 0 || selectingState == SelectingState.multi)
+      return Container();
     if (sendToElnState == LoadingState.done)
       return ElevatedButton(
-        style: ElevatedButton.styleFrom(shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12))),
+        style: ElevatedButton.styleFrom(
+            shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12))),
         onPressed: () {
           onSendToEln();
         },
@@ -128,66 +136,58 @@ class NotesTab extends StatelessWidget {
 
   _getMultiSelectButtons() {
     if (selectingState == SelectingState.multi) {
-      return Row(
-        children: [
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-                primary: UiConstants.informationTextColor,
-                shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12))),
+      return Row(children: [
+        ElevatedButton(
+          style: ElevatedButton.styleFrom(
+              primary: UiConstants.informationTextColor,
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12))),
           onPressed: () {
-              cancelMultiSelect();
+            cancelMultiSelect();
           },
           child: Text(
-              "Cancel".toUpperCase(),
-                style: Theme
-              .of(Get.context!)
-              .textTheme
-              .button,
-            ),
+            "Cancel".toUpperCase(),
+            style: Theme.of(Get.context!).textTheme.button,
           ),
-          SizedBox(
-            width: 30,
+        ),
+        SizedBox(
+          width: 30,
+        ),
+        ElevatedButton(
+          style: ElevatedButton.styleFrom(
+              primary: UiConstants.redAccent,
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12))),
+          onPressed: () {
+            experimentController.notesHandler.deleteMultipleNotes();
+          },
+          child: Text(
+            "Delete".toUpperCase(),
+            style: Theme.of(Get.context!).textTheme.button,
           ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-                primary: UiConstants.redAccent,
-                shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12))),
-            onPressed: () {
-              experimentController.notesHandler.deleteMultipleNotes();
-            },
-            child: Text(
-              "Delete".toUpperCase(),
-              style: Theme
-                  .of(Get.context!)
-                  .textTheme
-                  .button,
-            ),
-          ),
-          // ),
-          // SizedBox(
-          //   width: 10,
-          // ),
-          // ElevatedButton(
-          //   style: ElevatedButton.styleFrom(
-          //       primary: UiConstants.primaryColor,
-          //       shape: RoundedRectangleBorder(
-          //       borderRadius: BorderRadius.circular(12))),
-          //   onPressed: () {
-          //     cancelMultiSelect();
-          //   },
-          //   child: Text(
-          //     "Send".toUpperCase(),
-          //     style: Theme
-          //         .of(Get.context!)
-          //         .textTheme
-          //         .button,
-          //   ),
-          // ),
-        ]);
-    }
-    else{
+        ),
+        // ),
+        // SizedBox(
+        //   width: 10,
+        // ),
+        // ElevatedButton(
+        //   style: ElevatedButton.styleFrom(
+        //       primary: UiConstants.primaryColor,
+        //       shape: RoundedRectangleBorder(
+        //       borderRadius: BorderRadius.circular(12))),
+        //   onPressed: () {
+        //     cancelMultiSelect();
+        //   },
+        //   child: Text(
+        //     "Send".toUpperCase(),
+        //     style: Theme
+        //         .of(Get.context!)
+        //         .textTheme
+        //         .button,
+        //   ),
+        // ),
+      ]);
+    } else {
       return Container();
     }
   }

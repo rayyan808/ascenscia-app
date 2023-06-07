@@ -94,6 +94,7 @@ class ExperimentController extends GetxController {
   LoadingState loadingState = LoadingState.waiting;
   LoadingState sendToElnState = LoadingState.done;
   LoadingState transcriptionState = LoadingState.waiting;
+  LoadingState summarizingState = LoadingState.done;
   SelectingState selectingState = SelectingState.single;
   /*===============================================*/
   var noteAudio;

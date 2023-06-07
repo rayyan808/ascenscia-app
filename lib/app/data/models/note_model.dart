@@ -13,6 +13,7 @@ class NoteModel {
   bool isImage = false;
   bool isMultiSelected = false;
   bool isStepNote = false;
+  bool isTextOnly = false;
   int stepNumber = 0;
   String stepDescription = "";
   String audioLength = "unmeasured";
@@ -33,6 +34,7 @@ class NoteModel {
     this.id = DateTime.now().millisecondsSinceEpoch.toString();
     this.timeStamp = "?";
     this.isImage;
+    this.isTextOnly;
   }
   NoteModel.fromXML(
       String description, bool isStep, int number, String? stepDescription);
@@ -78,6 +80,13 @@ class NoteModel {
     transcriptState = NoteModelTranscriptState.done;
     timeStamp = DateTime.now().toString().substring(0, 16).replaceAll("T", " ");
   }
+  NoteModel.fromText(String text) {
+    audioFile = "";
+    description = text;
+    isTextOnly = true;
+    transcriptState = NoteModelTranscriptState.done;
+    timeStamp = DateTime.now().toString().substring(0, 16).replaceAll("T", " ");
+  }
   Map<String, dynamic> toJson() {
     return {
       "audioFile": this.audioFile,
@@ -89,6 +98,7 @@ class NoteModel {
       "isStepNote": isStepNote,
       "imageCaption": imageCaption,
       "isImage": isImage,
+      "isTextOnly": isTextOnly,
       "stepDescription": stepDescription,
       "transcriptState": transcriptState.index,
       "serverState": serverState.index,
@@ -107,6 +117,7 @@ class NoteModel {
       "imageCaption": imageCaption,
       "isSelected": isSelected,
       "isImage": isImage,
+      "isTextOnly": isTextOnly,
       "isStepNote": isStepNote,
       "id": id,
       "timeStamp": timeStamp,

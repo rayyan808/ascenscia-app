@@ -1,7 +1,10 @@
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:http/http.dart' as http;
 import 'package:dio/dio.dart';
+import 'package:elementa/app/app_api_url.dart';
 import 'package:elementa/app/services/elementa_service.dart';
 import 'package:elementa/app/services/settings_service.dart';
 import 'package:get/get.dart' hide Response, MultipartFile, FormData;
@@ -207,6 +210,31 @@ class NetworkService extends GetxService {
           data: body,
           queryParameters: query,
           options: Options(headers: headers));
+    } catch (e) {
+      if (e is DioError) {
+        print(e.response);
+        // The request was made and the server responded with a status code
+        // that falls out of the range of 2xx and is also not 304.
+        throw Exception("${e.message}");
+      } else if (e is SocketException) {
+        // Error was caught during SEND/RETRIEVE CYCLE of Setup + Request (Network)
+        throw SocketException("Check your internet connection");
+      } else {
+        throw Exception("There was a generic networking error $e");
+      }
+    }
+  }
+
+  Future<dynamic> postOpenAIRequest(body) async {
+    try {
+      _dio?.options.headers.clear();
+
+      var headers = {
+        "Content-Type": "application/json",
+        "Authorization": dotenv.env['OPEN_AI_TOKEN'].toString(),
+      };
+      return await http.post(Uri.parse(OpenAIUrl.openAIUrl),
+          headers: headers, body: json.encode(body));
     } catch (e) {
       if (e is DioError) {
         print(e.response);

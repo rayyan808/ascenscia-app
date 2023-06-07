@@ -99,3 +99,7 @@ class RSpaceApi {
 class DeeplTranslateUrl {
   static final String translateUrl = "https://api-free.deepl.com/v2/translate";
 }
+
+class OpenAIUrl {
+  static final String openAIUrl = "https://api.openai.com/v1/completions";
+}
