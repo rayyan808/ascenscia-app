@@ -579,9 +579,10 @@ class ExperimentController extends GetxController {
       notesService.notes = (experiment["notes"] as List)
           .map((e) => NoteModel.fromJson(e))
           .toList();
-      /* timelineService.events = (experiment["timeline"] as List)
+      print(experiment["timeline"]);
+      timelineService.events = (experiment["timeline"] as List)
           .map((e) => TimelineEventModel.fromJson(e))
-          .toList();*/
+          .toList();
       update();
     } else {
       print("Experiment has never been saved before");
