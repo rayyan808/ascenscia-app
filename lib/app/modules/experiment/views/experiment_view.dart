@@ -228,22 +228,34 @@ class _ExperimentViewWithState extends State<ExperimentView> {
 
   _shareButton() {
     return GetBuilder<ExperimentController>(
-        builder: (controller) => FloatingActionButton(
+        builder: (controller) => SpeedDial(
+              animatedIcon: AnimatedIcons.menu_close,
+              foregroundColor: UiConstants.secondaryColor,
               backgroundColor: Colors.white,
-              elevation: 5,
-              child: Icon(
-                Icons.share,
-                color: UiConstants.secondaryColor,
-                size: 30,
-              ),
-              onPressed: () {
-                if (Platform.isAndroid) {
-                  Share.share(timelineService.timelineText());
-                } else {
-                  Share.share(timelineService.timelineText(),
-                      sharePositionOrigin: Rect.fromLTWH(0, 0, 2, 2 / 2));
-                }
-              }, //params
+              children: [
+                SpeedDialChild(
+                    child: Icon(Icons.delete),
+                    label: 'Delete Timeline',
+                    foregroundColor: UiConstants.redAccent,
+                    onTap: () => {
+                          timelineService.events = [],
+                          experimentController.update()
+                        }),
+                SpeedDialChild(
+                    child: Icon(Icons.share),
+                    label: 'Share Timeline',
+                    foregroundColor: UiConstants.secondaryColor,
+                    onTap: () => {
+                          if (Platform.isAndroid)
+                            {Share.share(timelineService.timelineText())}
+                          else
+                            {
+                              Share.share(timelineService.timelineText(),
+                                  sharePositionOrigin:
+                                      Rect.fromLTWH(0, 0, 2, 2 / 2))
+                            }
+                        }),
+              ],
             ));
   }
 
