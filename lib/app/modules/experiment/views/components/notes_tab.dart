@@ -166,26 +166,6 @@ class NotesTab extends StatelessWidget {
             style: Theme.of(Get.context!).textTheme.button,
           ),
         ),
-        // ),
-        // SizedBox(
-        //   width: 10,
-        // ),
-        // ElevatedButton(
-        //   style: ElevatedButton.styleFrom(
-        //       primary: UiConstants.primaryColor,
-        //       shape: RoundedRectangleBorder(
-        //       borderRadius: BorderRadius.circular(12))),
-        //   onPressed: () {
-        //     cancelMultiSelect();
-        //   },
-        //   child: Text(
-        //     "Send".toUpperCase(),
-        //     style: Theme
-        //         .of(Get.context!)
-        //         .textTheme
-        //         .button,
-        //   ),
-        // ),
       ]);
     } else {
       return Container();

@@ -112,18 +112,6 @@ class NoteView extends GetView<NoteController> {
                                                     UiConstants.secondaryColor,
                                               ),
                                             ),
-
-                                            // Container(
-                                            //   width: 180,
-                                            //   height: 8,
-                                            //   decoration: BoxDecoration(
-                                            //     color: UiConstants.primaryColorFaded,
-                                            //     borderRadius: BorderRadius.only(
-                                            //       topLeft: Radius.circular(10),
-                                            //       bottomLeft: Radius.circular(10),
-                                            //     ),
-                                            //   ),
-                                            // ),
                                             Container(
                                                 width: 40,
                                                 height: 30,
@@ -152,28 +140,12 @@ class NoteView extends GetView<NoteController> {
                                 : Container()
                             : Container(),
                       ),
-                      // if (noteController.noteState == NoteState.normal) FloatingActionButton(
-                      //   heroTag: 'share',
-                      //   onPressed: (noteController.shareNote),
-                      //   tooltip: 'share',
-                      //   mini: true,
-                      //   backgroundColor: UiConstants.primaryColor,
-                      //   child: Icon(Icons.share),
-                      // ),
                     ],
                   ),
                   SizedBox(
                     height: 5,
                   ),
                   _getNoteByState(noteController, context),
-                  // !noteController.note.isImage && noteController.noteState == NoteState.edit ? FloatingActionButton(
-                  //     heroTag: 'save',
-                  //     onPressed: (noteController.save),
-                  //     tooltip: 'save',
-                  //     mini: true,
-                  //     backgroundColor: UiConstants.primaryColor,
-                  //     child: Icon(Icons.save)
-                  // ): Container(),
                 ],
               ),
             ),
