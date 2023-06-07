@@ -553,14 +553,14 @@ class ExperimentController extends GetxController {
     var notesJson = notesHandler.notes.map((e) {
       return e.toJson();
     }).toList();
-    /*   var timelineJson = timelineService.events.map((e) {
+    var timelineJson = timelineService.events.map((e) {
       return e.toJson();
-    }).toList();*/
+    }).toList();
     await box.write("${AppConstants.expirementStorage}-$experimentReference", {
       "protocolStep":
           io.Platform.isAndroid ? androidState.selectedStep : selectedStep,
       "notes": notesJson,
-      // "timeline": timelineJson
+      "timeline": timelineJson
     });
   }
 
