@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
+import 'package:dio/adapter.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
 import 'package:dio/dio.dart';
@@ -48,6 +49,13 @@ class NetworkService extends GetxService {
 
   void ini() {
     resetDIO();
+    //check bad certificate
+    (_dio!.httpClientAdapter as DefaultHttpClientAdapter).onHttpClientCreate =
+        (HttpClient client) {
+      client.badCertificateCallback =
+          (X509Certificate cert, String host, int port) => true;
+      return client;
+    };
     _dio?.interceptors.add(
         InterceptorsWrapper(onRequest: (RequestOptions options, handler) async {
       //options.path = AppConfig.rootUrl;
@@ -80,6 +88,7 @@ class NetworkService extends GetxService {
           });
           break;
       }
+
       // } else {
       //   print("USER TRIED LOGGING IN WITH NO ACCESS TOKEN SET");
       //  }
@@ -226,7 +235,6 @@ class NetworkService extends GetxService {
   Future<dynamic> postOpenAIRequest(body) async {
     try {
       _dio?.options.headers.clear();
-
       var headers = {
         "Content-Type": "application/json",
         "Authorization": dotenv.env['OPEN_AI_TOKEN'].toString(),
