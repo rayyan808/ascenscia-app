@@ -324,7 +324,7 @@ class VoiceService : Service(), Player.Listener {
                 intentModel = LanguageUnderstandingModel.fromAppId(LANGUAGE_APPIDS[str]!!)
                 CURRENT_LANGUAGE = str;
                 speechConfigNLU?.speechRecognitionLanguage = str
-                //  sourceLanguageConfig = SourceLanguageConfig.fromLanguage(str)
+                sourceLanguageConfig = SourceLanguageConfig.fromLanguage(str)
             // @TODO Rayyan if you want to refactor this is where i places the code
             }else if(call.method == "setLabOperatorMode"){
                 intentModel = LanguageUnderstandingModel.fromAppId("c1e635ef-e5ab-4a5c-a2f8-c2683fbfd1cd");
@@ -521,7 +521,7 @@ class VoiceService : Service(), Player.Listener {
         /*============== NOTE RECORDED TO BUFFER ===========*/
          noteRecorded_Observer = Observer<Boolean> { noteRecorded ->
             if (noteRecorded == true) {
-                speakText("Your note has been saved")
+                speakText(YOUR_NOTE_HAS_BEEN_SAVED[CURRENT_TTS_LANGUAGE]!!)
                 recorded.postValue(false)
                 updateStopButtonUI(false)
             }
@@ -800,7 +800,8 @@ class VoiceService : Service(), Player.Listener {
                 speakText("Everybody say way hoe. way hoe")
             }
             else if(result.intentId!!  == "None"){
-                speakText("Sorry, I didn't get that.")
+                //speakText("Sorry, I didn't get that.")
+                speakText(SORRY_I_DIDNT_GET_THAT[CURRENT_TTS_LANGUAGE]!!)
             }
             else if(result.intentId!!  == "test"){
                 speakText("This is a test, it is supposed to be relatively long to catch any buffer overflows or limits in transcription. The speech service should be able to interact with the phone on sleep as we have acquired a wake lock. This should be enough for now I guess, I'm not sure how long that ladies speech was. I think it was almost as long as I've been talking by now. So I'll stop talking.")
@@ -1019,7 +1020,8 @@ class VoiceService : Service(), Player.Listener {
                         }
                     }
                 } else {
-                    speakText("Sorry I didn't get that") //No intent recognized
+                    //speakText("Sorry I didn't get that")
+                    speakText(SORRY_I_DIDNT_GET_THAT[CURRENT_TTS_LANGUAGE]!!) //No intent recognized
                 }
             }
         //}) //End of UI Thread
@@ -1095,7 +1097,7 @@ class VoiceService : Service(), Player.Listener {
         currentNote.stepNumber = -1
         experimentObject.pendingNoteCount++
         experimentObject.didModifyExperiment = true
-        speakText("What is your note?")
+        speakText(WHAT_IS_YOUR_NOTE[CURRENT_TTS_LANGUAGE]!!)
         updateStopButtonUI(true)
         updateUI()
     }
