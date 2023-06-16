@@ -207,19 +207,20 @@ class NetworkService extends GetxService {
         queryParameters: query, options: Options(headers: headers));
   }
 
-  Future<Response> postTranslation(url, {body, headers, query}) async {
+  Future<dynamic> postTranslation(url, {body, headers, query}) async {
     try {
       _dio?.options.headers.clear();
-      // _dio?.options.headers.addAll({"content-Type": "application/json"});
-      _dio?.options.headers
-          .addAll({"Authorization": dotenv.env['DEEPL_TOKEN'].toString()});
-      return await _dio!.post(url,
-          data: body,
-          queryParameters: query,
-          options: Options(headers: headers));
+      _dio?.options.headers.addAll({"content-Type": "application/json"});
+      var headers = {
+        "Content-Type": "application/json",
+        "Authorization": dotenv.env['DEEPL_TOKEN'].toString(),
+      };
+      var response = await http.post(Uri.parse(DeeplTranslateUrl.translateUrl),
+          body: json.encode(body), headers: headers);
+      return response;
     } catch (e) {
       if (e is DioError) {
-        print(e.response);
+        print(e);
         // The request was made and the server responded with a status code
         // that falls out of the range of 2xx and is also not 304.
         throw Exception("${e.message}");

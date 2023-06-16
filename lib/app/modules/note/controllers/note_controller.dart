@@ -145,7 +145,8 @@ class NoteController extends GetxController {
       "text": ["${note.description}"],
       "target_lang": settingsService.getTranslationLanguage().toString()
     });
-    var translation = response.data['translations'][0]['text'];
+    var jsonResponse = json.decode(response.body);
+    var translation = jsonResponse['translations'][0]['text'];
     note.translation = "TRANSLATION :  \n" + translation.toString();
     update();
     elementaService.createEvent('translate_note', {});
