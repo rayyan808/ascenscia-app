@@ -29,7 +29,7 @@ class ElementaLoginController extends GetxController {
   bool loadingState = false;
   bool checkBox = false;
   bool spinnerStop = false;
-  bool passwordSpinner = false;
+  bool passwordSent = false;
   bool tutorialVirgin = true;
 
   @override
@@ -155,9 +155,13 @@ class ElementaLoginController extends GetxController {
     try {
       var response = await networkService
           .post(url + ElementaApi.requestPassword, body: jsonEncode(params));
-      print(response);
+      if (response.data == "true") {
+        passwordSent = true;
+        update();
+      }
     } catch (e) {
       print(e);
+      notificationService.notifyClientError(e.toString());
     }
   }
 }
