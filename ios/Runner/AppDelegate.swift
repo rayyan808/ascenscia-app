@@ -27,6 +27,7 @@ import Network
     private var timerCount : Int = 0
     private var ttsActive : Bool = false
     private var intentFilter : String? = nil
+    private var CURRENT_TTS_LANGUAGE : String = "en-US"
     private var catchWakeword : Bool  = false
     private var intentOverride : Bool = false
     /*=====================================================*/
@@ -260,6 +261,12 @@ GeneratedPluginRegistrant.register(with: self)
             let str = call.arguments as! String
             print("[iOS] Setting the language to \(str)")
             speechConfig!.speechRecognitionLanguage = str;
+            break;
+        case "setTTSLanguage":
+            let str = call.arguments as! String
+            print("[iOS] Setting the tts language to \(str)")
+            CURRENT_TTS_LANGUAGE = str
+            speechConfig!.speechSynthesisLanguage = str
             break;
         case "stopNote":
             audioQueueRecorder?.stopRecord()
@@ -697,7 +704,7 @@ GeneratedPluginRegistrant.register(with: self)
         }
         switch intentID! {
        case "None":
-           speakText(inputText: "Sorry, I didn't get that.");
+           speakText(inputText: "Sorry sorry sorry");
             break;
         case "startProtocol":
             DispatchQueue.main.async {
