@@ -609,7 +609,7 @@ class UiConstants {
 
     "next_previous_repeat_or_jump": {
       "en-US": "'Next', 'Previous', 'Repeat' or 'Jump to ..'",
-      "es-ES": "'Siguiente', 'Anterior', 'Repetir' o 'Saltar a ..'",
+      "es-ES": "'Siguiente', 'Anterior', 'Repetir' o 'Ir al paso ..'",
       "fr-FR": "'Suivant', 'Précédent','Répéter' ou 'Passer à ..'",
       "de-DE": "'Weiter', 'Zurück', 'Wiederhole' oder 'Springe zu ..'"
     },
@@ -652,7 +652,7 @@ class UiConstants {
 
     "find_sample": {
       "en-US": "Find sample ..",
-      "es-ES": "Encuentra la muestra ..",
+      "es-ES": "Buscar muestra ..",
       "fr-FR": "Trouvez l'échantillon ..",
       "de-DE": "finde Muster"
     },
@@ -674,7 +674,7 @@ class UiConstants {
 
     "set_a_timer": {
       "en-US": "Set a timer for .. minutes",
-      "es-ES": "Establezca un temporizador para .. minutos",
+      "es-ES": "Establecer un temporizador para .. minutos",
       "fr-FR": "Réglez une minuterie pour .. minutes",
       "de-DE": "Starte einen Timer für .. Minuten"
     },
