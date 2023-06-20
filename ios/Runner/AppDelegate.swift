@@ -262,7 +262,7 @@ GeneratedPluginRegistrant.register(with: self)
             print("[iOS] Setting the language to \(str)")
             speechConfig!.speechRecognitionLanguage = str;
             break;
-        case "setTTSLanguage":
+        case "setLanguageTTS":
             let str = call.arguments as! String
             print("[iOS] Setting the tts language to \(str)")
             CURRENT_TTS_LANGUAGE = str
