@@ -674,7 +674,7 @@ class UiConstants {
 
     "set_a_timer": {
       "en-US": "Set a timer for .. minutes",
-      "es-ES": "Establecer un temporizador para .. minutos",
+      "es-ES": "Establece temporizador de .. minutos",
       "fr-FR": "Réglez une minuterie pour .. minutes",
       "de-DE": "Starte einen Timer für .. Minuten"
     },
