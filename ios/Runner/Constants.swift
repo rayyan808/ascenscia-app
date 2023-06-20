@@ -53,7 +53,7 @@ var INTENTS_LABOPERATORMODE : [String] = ["confirm", "continue", "done", "tare",
 var INTENTS_PROTOCOLMODE : [String] = ["Test","makeANote", "makeAStepNote", "startProtocol", "next", "previous", "jump", "repeat", "setTimer", "help", "secretSalsa", "sampleSearch", "timerUpdate", "stopTimer", "None"]
 var INTENTS_NOPROTOCOLMODE : [String] = ["makeANote", "setTimer", "help", "sampleSearch", "timerUpdate", "stopTimer", "None"]
 
-var LANGUAGE_SPEAKER : [String, String] = ["en-US" : "en-US-JennyNeural", "es-ES" : "es-ES-ElviraNeural", "de-DE" : "de-DE-ElkeNeural", "fr-FR" : "fr-FR-DeniseNeural"]
+var LANGUAGE_SPEAKER: [String: String] = ["en-US": "en-US-JennyNeural", "es-ES": "es-ES-ElviraNeural", "de-DE": "de-DE-ElkeNeural", "fr-FR": "fr-FR-DeniseNeural"]
 
 
 // Different responses for different langs
