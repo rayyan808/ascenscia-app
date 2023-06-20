@@ -704,7 +704,7 @@ GeneratedPluginRegistrant.register(with: self)
         }
         switch intentID! {
        case "None":
-           speakText(inputText: "Sorry sorry sorry");
+           speakText(inputText: SORRY_I_DIDNT_GET_THAT[CURRENT_TTS_LANGUAGE]);
             break;
         case "startProtocol":
             DispatchQueue.main.async {
