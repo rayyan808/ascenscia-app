@@ -113,7 +113,25 @@ var SORRY_I_DIDNT_GET_THAT : Map<String, String> = mapOf("en-US" to "Sorry, I di
 var WHAT_IS_YOUR_NOTE : Map<String, String> = mapOf("en-US" to "What is your note?", "es-ES" to "¿Cuál es su nota?", "de-DE" to "Wie lautet Ihre Notiz?", "fr-FR" to "Quelle est votre note?")
 var WHAT_IS_YOUR_STEP_NOTE : Map<String, String> = mapOf("en-US" to "What is your step note?", "es-ES" to "¿Cuál es su nota de paso?", "de-DE" to "Wie lautet Ihre Schrittnotiz", "fr-FR" to "Quelle est votre note d'étape ?")
 var YOUR_NOTE_HAS_BEEN_SAVED : Map<String, String> = mapOf("en-US" to "Your note has been saved", "es-ES" to "Tu nota ha sido guardada", "de-DE" to "Ihre Notiz wurde gespeichert", "fr-FR" to "Votre note a été enregistrée")
-
+var THERE_IS_ALREADY_A_TIMER_RUNNING : Map<String, String> = mapOf("en-US" to "There is already a timer running", "es-ES" to "Ya hay un temporizador en marcha", "de-DE" to "Es läuft bereits ein Timer", "fr-FR" to "Une minuterie est déjà en cours")
+var THERE_IS_NO_TIMER_RUNNING : Map<String, String> = mapOf("en-US" to "There is no timer running", "es-ES" to "No hay temporizador en marcha", "de-DE" to "Es ist kein Timer aktiv", "fr-FR" to "Il n'y a pas de minuterie en marche")
+var THERE_ARE : Map<String, String> = mapOf("en-US" to "There are ", "es-ES" to "Quedan ", "de-DE" to "Es sind noch ", "fr-FR" to "Il reste ")
+var MINUTES_AND : Map<String, String> = mapOf("en-US" to "minutes & ", "es-ES" to "minutos & ", "de-DE" to " Minuten & ", "fr-FR" to "minutes & ")
+var SECONDS_LEFT : Map<String, String> = mapOf("en-US" to "Seconds left", "es-ES" to "segundos", "de-DE" to "Sekunden übrig", "fr-FR" to "secondes")
+var SORRY_I_DIDNT_GET_THE_NUMBER_OF_MINUTES : Map<String, String> = mapOf("en-US" to "Sorry I didn't get the number of minutes", "es-ES" to "Lo siento, no entendí el número de minutos", "de-DE" to "Entschuldigung, ich habe die Anzahl der Minuten nicht verstanden.", "fr-FR" to "Désolé, je n'ai pas compris le nombre de minutes.")
+var STARTING_TIMER_FOR : Map<String, String> = mapOf("en-US" to "Starting timer for ", "es-ES" to "Inicio del temporizador durante ", "de-DE" to "Starten des Timers für ", "fr-FR" to "Démarrage de la minuterie pour ")
+var MINUTES : Map<String, String> = mapOf("en-US" to "minutes", "es-ES" to "minutos", "de-DE" to " Minuten", "fr-FR" to "minutes")
+var SORRY_I_DIDNT_GET_STEP_NUMBER : Map<String, String> = mapOf("en-US" to "Sorry I didn't get the step number", "es-ES" to "Lo siento, no entendí el número de paso", "de-DE" to "Entschuldigung, ich habe die Schrittnummer nicht verstanden.", "fr-FR" to "Désolé, je n'ai pas compris le numéro de l'étape.")
+var YOUR_TIMER_HAS_ENDED : Map<String, String> = mapOf("en-US" to "Your timer has ended", "es-ES" to "Su temporizador ha terminado", "de-DE" to " Ihr Timer ist abgelaufen", "fr-FR" to "Votre minuterie est terminée")
+var INVALID_STEP_NUMBER : Map<String, String> = mapOf("en-US" to "Invalid step number", "es-ES" to "Número de paso no válido", "de-DE" to " Ungültige Schrittnummer", "fr-FR" to "Numéro d'étape non valide")
+var INVALID_SAMPLE_NUMBER : Map<String, String> = mapOf("en-US" to "Invalid sample number", "es-ES" to "Número de muestra no válido", "de-DE" to " Ungültige Musternummer", "fr-FR" to "Numéro d'échantillon non valide")
+var YOU_DID_NOT_START_THE_PROTOCOL : Map<String, String> = mapOf("en-US" to "You did not start the protocol yet.", "es-ES" to "Aún no ha iniciado el protocolo.", "de-DE" to "Sie haben das Protokoll noch nicht gestartet.", "fr-FR" to "Vous n'avez pas encore démarré le protocole.")
+var YOU_CANT_MAKE_A_STEPNOTE : Map<String, String> = mapOf("en-US" to "You can't make a step note until you start the protocol.", "es-ES" to "No puedes hacer una nota de paso hasta que inicies el protocolo.", "de-DE" to " Sie können erst dann eine Schrittnotiz machen, wenn Sie das Protokoll starten.", "fr-FR" to "Vous ne pouvez pas prendre de note d'étape tant que vous n'avez pas démarré le protocole.")
+var THIS_EXPERIMENT_DOESNT_HAVE_A_PROTOCOL : Map<String, String> = mapOf("en-US" to "This experiment doesn't have a protocol.", "es-ES" to "Este experimento no tiene protocolo.", "de-DE" to "Für dieses Experiment gibt es kein Protokoll.", "fr-FR" to "Cette expérience n'a pas de protocole.")
+var THERE_ARE_NO_STEPS_BEFORE : Map<String, String> = mapOf("en-US" to "There are no steps before this one.", "es-ES" to "No hay pasos antes de éste.", "de-DE" to "Vor diesem Schritt gibt es keine weiteren.", "fr-FR" to "Il n'y a pas d'étape avant celle-ci.")
+var THERE_ARE_NO_STEPS_AFTER : Map<String, String> = mapOf("en-US" to "There are no steps after this one.", "es-ES" to "No hay pasos después de de éste.", "de-DE" to "Nach diesem Schritt gibt es keine weiteren.", "fr-FR" to "Il n'y a pas d'autres étapes après celle-ci.")
+var YOUR_SAMPLE_WITH_NAME: Map<String, String> = mapOf("en-US" to "Your sample with name: ", "es-ES" to "Su muestra con nombre: ", "de-DE" to " Ihre Muster mit dem Namen: ", "fr-FR" to "Votre échantillon portant le nom: ")
+var IS_LOCATED_AT: Map<String, String> = mapOf("en-US" to " is located at ", "es-ES" to " se encuentra en ", "de-DE" to " befindet sich unter ", "fr-FR" to " se trouve à ")
 
 
 var CURRENT_TTS_LANGUAGE = "en-US"

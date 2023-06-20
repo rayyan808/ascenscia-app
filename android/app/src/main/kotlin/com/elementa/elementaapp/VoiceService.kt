@@ -101,8 +101,12 @@ class VoiceService : Service(), Player.Listener {
     //private var errorMessages = setOf<String>("Sorry I didn't get that", "You can't make a step note until you start the protocol.", "I can't recognize this number.", "I can't find a step with this number", "This experiment doesn't have a protocol", "There are no steps before this one.", "There are no steps after this one.", "Sorry I didn't get that")
     private var positivePhrases : Set<String> =
         setOf("How can I help?", "What is your note?", "What is your step note?", "¿Cuál es su nota?", "Wie lautet Ihre Notiz?", "Quelle est votre note?", "¿Cuál es su nota de paso?", "Wie lautet Ihre Schrittnotiz", "Quelle est votre note d'étape ?")
-    private var negativePhrases : Set<String> = setOf("Sorry I didn't get that", "This was not the intent you should speak.", "Starting timer", "Your note has been saved", "Invalid sample number", "There is already a timer running", "Désolé, je n'ai pas compris.", "Entschuldigung, das habe ich nicht verstanden.", "Perdón, no lo entendí", "Tu nota ha sido guardada", "Ihre Notiz wurde gespeichert", "Votre note a été enregistrée")
-    private var nuetralPhrases: Set<String> = setOf("Your timer has ended")
+    private var negativePhrases : Set<String> = setOf("Sorry I didn't get that", "This was not the intent you should speak.", "Starting timer", "Your note has been saved", "Invalid sample number", "There is already a timer running",
+    "Número de muestra no válido", " Ungültige Musternummer", "Numéro d'échantillon non valide",
+    "Ya hay un temporizador en marcha", "Es läuft bereits ein Timer", "Une minuterie est déjà en cours",
+    "Désolé, je n'ai pas compris.", "Entschuldigung, das habe ich nicht verstanden.", "Perdón, no lo entendí", 
+    "Tu nota ha sido guardada", "Ihre Notiz wurde gespeichert", "Votre note a été enregistrée")
+    private var nuetralPhrases: Set<String> = setOf("Your timer has ended", "Su temporizador ha terminado", " Ihr Timer ist abgelaufen", "Votre minuterie est terminée")
     private var lastSpoken = ""
     private val logTag = javaClass.simpleName
     private var positiveBeep: MediaItem? = null
@@ -549,7 +553,7 @@ class VoiceService : Service(), Player.Listener {
                 //Check if timer notification is waiting
                 if(timerNotification){
                     timerNotification = false
-                    speakText("Your timer has ended")
+                    speakText(YOUR_TIMER_HAS_ENDED[CURRENT_TTS_LANGUAGE]!!)
                 }
             }
         }
@@ -783,7 +787,7 @@ class VoiceService : Service(), Player.Listener {
                 if(result.intentId!! != intentFilter) {
                     logger.i(logTag, "ENABLED BUT NO INTENT FOUND")
                     //Filter is enabled and the intent was NOT valid, utilize empty-block to restart lifecycle
-                    speakText("This was not the intent you should speak.") //No intent recognized
+                    speakText("This was not the command you should say.") //No intent recognized
                 } else {
                     //Filter is enabled and the intent was valid
                     logger.i(logTag, "THE INTENT WAS FOUND")
@@ -803,9 +807,7 @@ class VoiceService : Service(), Player.Listener {
             else if(result.intentId!!  == "None"){
                 //speakText("Sorry, I didn't get that.")
                 speakText(SORRY_I_DIDNT_GET_THAT[CURRENT_TTS_LANGUAGE]!!)
-            }
-            else if(result.intentId!!  == "test"){
-                speakText("This is a test, it is supposed to be relatively long to catch any buffer overflows or limits in transcription. The speech service should be able to interact with the phone on sleep as we have acquired a wake lock. This should be enough for now I guess, I'm not sure how long that ladies speech was. I think it was almost as long as I've been talking by now. So I'll stop talking.")
+            
             } else if (result.intentId!! == "makeANote") {
                 makeANote()
             } 
@@ -853,17 +855,17 @@ class VoiceService : Service(), Player.Listener {
                     updateUI()
                 } else {
                     logger.i(logTag, "[DEBUG] Invoking Start Protocol (no protocols found)")
-                    speakText("This experiment doesn't have a protocol.")
+                    speakText(THIS_EXPERIMENT_DOESNT_HAVE_A_PROTOCOL[CURRENT_TTS_LANGUAGE]!!)
                 }
             } else if (result.intentId!! == "makeAStepNote") {
                 if(experimentObject.selectedStep <0){
-                    speakText("You can't make a step note until you start the protocol.")
+                    speakText(YOU_CANT_MAKE_A_STEPNOTE[CURRENT_TTS_LANGUAGE]!!)
                 } else {
                     currentNote = NoteObject()
                     currentNote.isStepNote = true
                     currentNote.stepNumber = experimentObject.selectedStep
                     experimentObject.pendingNoteCount++
-                    speakText("What is your step note?")
+                    speakText(WHAT_IS_YOUR_STEP_NOTE[CURRENT_TTS_LANGUAGE]!!)
                     NoteState.makingNote.postValue(true)
                     NoteState.startRecording = true
                     updateStopButtonUI(true)
@@ -872,10 +874,10 @@ class VoiceService : Service(), Player.Listener {
             } else if (result.intentId!! == "next") {
                 when {
                     experimentObject.selectedStep < 0 -> {
-                        speakText("You did not start the protocol yet.")
+                        speakText(YOU_DID_NOT_START_THE_PROTOCOL[CURRENT_TTS_LANGUAGE]!!)
                     }
                     experimentObject.selectedStep >= experimentObject.protocolCount-1 -> {
-                        speakText("There are no steps after this one.")
+                        speakText(THERE_ARE_NO_STEPS_AFTER[CURRENT_TTS_LANGUAGE]!!)
                     }
                     else -> {
                         experimentObject.didModifyExperiment = true
@@ -889,10 +891,10 @@ class VoiceService : Service(), Player.Listener {
             } else if (result.intentId!! == "previous") {
                 when {
                     experimentObject.selectedStep < 0 -> {
-                        speakText("You did not start the protocol yet.")
+                        speakText(YOU_DID_NOT_START_THE_PROTOCOL[CURRENT_TTS_LANGUAGE]!!)
                     }
                     experimentObject.selectedStep == 0 -> {
-                        speakText("There are no steps before this one.")
+                        speakText(THERE_ARE_NO_STEPS_BEFORE[CURRENT_TTS_LANGUAGE]!!)
                     }
                     else -> {
                         experimentObject.didModifyExperiment = true
@@ -905,7 +907,7 @@ class VoiceService : Service(), Player.Listener {
                 }
             } else if (result.intentId!! == "repeat") {
                 if(experimentObject.selectedStep < 0){
-                    speakText("You did not start the protocol yet.")
+                    speakText(YOU_DID_NOT_START_THE_PROTOCOL[CURRENT_TTS_LANGUAGE]!!)
                 } else {
                     updateUI()
                     speakText(experimentObject.protocols[experimentObject.selectedStep])
@@ -919,7 +921,7 @@ class VoiceService : Service(), Player.Listener {
                     "I hope you have a wonderful experiment!")
             } else if (result.intentId!! == "jump") {
                 if(experimentObject.selectedStep == -1){
-                    speakText("You did not start the protocol yet.")
+                    speakText(YOU_DID_NOT_START_THE_PROTOCOL[CURRENT_TTS_LANGUAGE]!!)
                 } else {
                     val x = extractIntentResultValue(jsonResult)?.minus(1)
                     if (x != null) {
@@ -930,10 +932,10 @@ class VoiceService : Service(), Player.Listener {
                             updateUI()
                             speakText(experimentObject.protocols[experimentObject.selectedStep])
                         } else {
-                            speakText("Invalid step number")
+                            speakText(INVALID_STEP_NUMBER[CURRENT_TTS_LANGUAGE]!!)
                         }
                     } else {
-                        speakText("Sorry I didn't catch the step number")
+                        speakText(SORRY_I_DIDNT_GET_STEP_NUMBER[CURRENT_TTS_LANGUAGE]!!)
                     }
                 }
 
@@ -944,21 +946,21 @@ class VoiceService : Service(), Player.Listener {
                          experimentObject.timelineEvents = experimentObject.timelineEvents.plus(Pair(result.intentId!!, "Searched for sample $x | ${LocalDateTime.now()}"))
                         updateUI()
                         var comma = ", "
-                        var finalStr = "Your sample with name: ${experimentObject.samples[x].name} is located in "
+                        var finalStr = "${YOUR_SAMPLE_WITH_NAME[CURRENT_TTS_LANGUAGE]!!} ${experimentObject.samples[x].name} ${IS_LOCATED_AT[CURRENT_TTS_LANGUAGE]!!} "
                     if(experimentObject.samples[x].location != "Location undefined") { finalStr += "${experimentObject.samples[x].location} .. "}
                         if(experimentObject.samples[x].locationDrawer != "Drawer undefined") { finalStr += "${experimentObject.samples[x].locationDrawer} .. "}
                         if(experimentObject.samples[x].locationBox != "Box undefined") { finalStr += "${experimentObject.samples[x].locationBox} .. " }
                         if(experimentObject.samples[x].locationPosition != -1) { finalStr += "Position ${experimentObject.samples[x].locationPosition}." }
                         speakText(finalStr) //Non-Nuetral phrase restarts lifecycle
                     } else {
-                        speakText("Invalid sample number")
+                        speakText(INVALID_SAMPLE_NUMBER[CURRENT_TTS_LANGUAGE]!!)
                     }
             }
             else if (result.intentId!! == "setTimer") {
                 if(!timerRunning){
                 val timeInMinutes = extractIntentResultValue(jsonResult)
                 if(timeInMinutes != null) {
-                    speakText("Starting timer for $timeInMinutes minutes")
+                    speakText("${STARTING_TIMER_FOR[CURRENT_TTS_LANGUAGE]!!} $timeInMinutes ${MINUTES[CURRENT_TTS_LANGUAGE]!!}")
                     val timeInMs = timeInMinutes * 60 * 1000
                     logger.i(logTag, "[Set Timer Intent] Setting timer for ${timeInMs.toLong()} (ms)")
                     experimentObject.timelineEvents = experimentObject.timelineEvents.plus(Pair(result.intentId!!, "Timer set for ${timeInMinutes} minute(s) | ${LocalDateTime.now()} "))
@@ -978,28 +980,28 @@ class VoiceService : Service(), Player.Listener {
                                     timerRunning = false
                                     logger.i(logTag, "[Set Timer Intent] Time ended.")
                                     if(speechActive.value == true) { timerNotification = true; } else {
-                                        speakText("Your timer has ended")
+                                        speakText(YOUR_TIMER_HAS_ENDED[CURRENT_TTS_LANGUAGE]!!)
                                     }
                                 }
                             }.start()
                         }
                     } else {
-                        speakText("Sorry I didn't catch the number of minutes")
+                        speakText(SORRY_I_DIDNT_GET_THE_NUMBER_OF_MINUTES[CURRENT_TTS_LANGUAGE]!!)
                     }
                 } else {
-                    speakText("There is already a timer running")
+                    speakText(THERE_IS_ALREADY_A_TIMER_RUNNING[CURRENT_TTS_LANGUAGE]!!)
                 }
                 } else if (result.intentId!! == "timerUpdate") {
                 if(timerRunning){
                     val timeLeftinMinutes = (timeLeft / 1000) / 60
                     val timeLeftinSeconds = (timeLeft / 1000) % 60
                     if ( timeLeftinMinutes > 0) {
-                        speakText("There is $timeLeftinMinutes minutes & $timeLeftinSeconds seconds left")
+                        speakText("${THERE_ARE[CURRENT_TTS_LANGUAGE]!!} $timeLeftinMinutes ${MINUTES_AND[CURRENT_TTS_LANGUAGE]!!} $timeLeftinSeconds ${SECONDS_LEFT[CURRENT_TTS_LANGUAGE]!!}")
                     } else {
-                        speakText("There is $timeLeftinMinutes minutes & $timeLeftinSeconds seconds left")
+                        speakText("${THERE_ARE[CURRENT_TTS_LANGUAGE]!!} $timeLeftinMinutes ${MINUTES_AND[CURRENT_TTS_LANGUAGE]!!} $timeLeftinSeconds ${SECONDS_LEFT[CURRENT_TTS_LANGUAGE]!!}")
                     }
                 } else {
-                    speakText("There is no timer running")
+                    speakText(THERE_IS_NO_TIMER_RUNNING[CURRENT_TTS_LANGUAGE]!!)
                 }
             } else if (result.intentId!! == "stopTimer") {
                 if(timerRunning){
@@ -1007,7 +1009,7 @@ class VoiceService : Service(), Player.Listener {
                     // @TODO RAYYAN COULD YOU STOP THE TIMER HERE. ONE OF THE WAYS IS TO MAKE AN VAL WITH THE COUNTDOWNTIMER AND EXECUTE TIMER.CANCEL()
                     updateTimerUI()
                 } else {
-                    speakText("There is no timer running")
+                    speakText(THERE_IS_NO_TIMER_RUNNING[CURRENT_TTS_LANGUAGE]!!)
                 }
             } else {
                 if(intentOverride){ //Manual override deems lifecycle restart
