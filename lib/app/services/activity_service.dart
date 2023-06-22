@@ -3,6 +3,7 @@ import 'package:elementa/app/modules/tutorial/controllers/tutorial_controller.da
 import 'package:elementa/app/services/notes_service.dart';
 import 'package:elementa/app/services/timeline_service.dart';
 import 'package:elementa/app/services/user_stats_service.dart';
+import 'package:elementa/app/services/settings_service.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import './service_helpers.dart/activity_helper.dart';
@@ -12,6 +13,7 @@ class ActivityService extends GetxService {
   late TimelineService timelineService;
   static const activityChannel = const MethodChannel('elementa.api/spokestack');
   late ExperimentController experimentController;
+  late SettingsService settingsService;
   late TutorialController tutorialController;
 
   Future<T?> invokeMethod<T>(String method, [dynamic arguments]){

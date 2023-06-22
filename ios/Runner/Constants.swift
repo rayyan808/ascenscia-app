@@ -52,8 +52,8 @@ var WAKEWORD_MODEL : String = "keyword.table"
 var INTENTS_LABOPERATORMODE : [String] = ["confirm", "continue", "done", "tare", "print", "eln"]
 var INTENTS_PROTOCOLMODE : [String] = ["Test","makeANote", "makeAStepNote", "startProtocol", "next", "previous", "jump", "repeat", "setTimer", "help", "secretSalsa", "sampleSearch", "timerUpdate", "stopTimer", "None"]
 var INTENTS_NOPROTOCOLMODE : [String] = ["makeANote", "setTimer", "help", "sampleSearch", "timerUpdate", "stopTimer", "None"]
-
 var LANGUAGE_SPEAKER: [String: String] = ["en-US": "en-US-JennyNeural", "es-ES": "es-ES-ElviraNeural", "de-DE": "de-DE-ElkeNeural", "fr-FR": "fr-FR-DeniseNeural"]
+var LANGUAGE_APPIDS : [String: String] = ["en-US" : "e76c5d71-abeb-4968-ac13-f92471a2a127", "es-ES" : "6af0186a-41e4-4163-b14f-339058871941", "fr-FR" : "7b1fc786-75c9-499d-a196-177cab0500f1", "de-DE" : "946146cf-dfa3-4434-ac31-249b649c9a7e"]
 
 
 // Different responses for different langs

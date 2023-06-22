@@ -80,6 +80,46 @@ class UiConstants {
     "007": "UNI_GENEVA"
   };
 
+    static final Map<String, String>  what_is_your_note = {
+      "en-US":"What is your note?", 
+      "es-ES":"¿Cuál es su nota?", 
+      "de-DE":"Wie lautet Ihre Notiz?", 
+      "fr-FR":"Quelle est votre note?"
+    };
+
+  static final Map<String, String>  what_is_your_step_note = {
+      "en-US":"What is your step note?", 
+      "es-ES":"¿Cuál es su nota de paso?", 
+      "de-DE":"Wie lautet Ihre Schrittnotiz", 
+      "fr-FR":"Quelle est votre note d'étape ?"
+    };
+
+  static final Map<String, String> you_cant_make_a_step_note = {
+    "en-US":"You can't make a step note until you start the protocol.", 
+    "es-ES":"No puedes hacer una nota de paso hasta que inicies el protocolo.", 
+    "de-DE":" Sie können erst dann eine Schrittnotiz machen, wenn Sie das Protokoll starten.", 
+    "fr-FR":"Vous ne pouvez pas prendre de note d'étape tant que vous n'avez pas démarré le protocole."
+  };
+
+  static final Map<String, String> you_did_not_start_the_protocol = {"en-US":"You did not start the protocol yet.", "es-ES":"Aún no ha iniciado el protocolo.", "de-DE":"Sie haben das Protokoll noch nicht gestartet.", "fr-FR":"Vous n'avez pas encore démarré le protocole."};
+
+  static final Map<String, String> your_timer_has_ended = {
+    "en-US":"Your timer has ended", 
+    "es-ES":"Su temporizador ha terminado",
+     "de-DE":" Ihr Timer ist abgelaufen", 
+     "fr-FR":"Votre minuterie est terminée"
+  };
+
+  static final Map<String, String> invalid_step_number = {"en-US":"Invalid step number", "es-ES":"Número de paso no válido", "de-DE":" Ungültige Schrittnummer", "fr-FR":"Numéro d'étape non valide"};
+
+
+  static final Map<String, String> there_are_no_steps_before = {"en-US":"There are no steps before this one.", "es-ES":"No hay pasos antes de éste.", "de-DE":"Vor diesem Schritt gibt es keine weiteren.", "fr-FR":"Il n'y a pas d'étape avant celle-ci."};
+  static final Map<String, String> there_are_no_steps_after = {"en-US":"There are no steps after this one.", "es-ES":"No hay pasos después de de éste.", "de-DE":"Nach diesem Schritt gibt es keine weiteren.", "fr-FR":"Il n'y a pas d'autres étapes après celle-ci."};
+  static final Map<String, String> your_sample_with_name ={"en-US":"Your sample with name: ", "es-ES":"Su muestra con nombre: ", "de-DE":" Ihre Muster mit dem Namen: ", "fr-FR":"Votre échantillon portant le nom: "};
+  static final Map<String, String> is_located_at ={"en-US":" is located at ", "es-ES":" se encuentra en ", "de-DE":" befindet sich unter ", "fr-FR":" se trouve à "};
+  static final Map<String, String> invalid_sample_number ={"en-US":"Invalid sample number", "es-ES":"Número de muestra no válido", "de-DE":" Ungültige Musternummer", "fr-FR":"Numéro d'échantillon non valide"};
+  static final Map<String, String> no_samples ={"en-US" : "I can't find samples for this experiment", "es-ES" : "No encuentro muestras para este experimento", "de-DE" : "Ich kann keine Muster für dieses Experiment finden", "fr-FR":"Je ne trouve pas d'échantillons pour cette experience"};
+
   static final Map<String, dynamic> UIElementsLanguage = {
     // Logging in and experiments screen
     'logging_you_in': {
@@ -131,6 +171,8 @@ class UiConstants {
       "es-ES": "Tus estadísticas",
       "fr-FR": "Vos statistiques"
     },
+
+    
 
     "notes_taken": {
       "en-US": "Notes taken",
