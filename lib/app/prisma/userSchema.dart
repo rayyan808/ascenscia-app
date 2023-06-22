@@ -6,6 +6,7 @@ class UserSchema {
   late String password;
   late String role;
   late String organization;
+  late int loginCounter;
   UserSchema(
       {required this.id,
       required this.username,
@@ -13,7 +14,8 @@ class UserSchema {
       required this.email,
       required this.password,
       required this.role,
-      required this.organization});
+      required this.organization,
+      required this.loginCounter});
 
   UserSchema.fromJson(Map<String, dynamic> mongoJson) {
     this.id = mongoJson['id'];
@@ -23,11 +25,12 @@ class UserSchema {
     this.password = mongoJson['password'];
     this.role = mongoJson['role'];
     this.organization = mongoJson['organization'];
+    this.loginCounter = mongoJson['loginCounter'] ?? 0;
     logAttributes();
   }
 
   logAttributes() {
     print(
-        "id: $id, username: $username, access_token: $access_token, email: $email, password: $password, role: $role, organization: $organization");
+        "id: $id, username: $username, access_token: $access_token, email: $email, password: $password, role: $role, organization: $organization, loginCounter: $loginCounter");
   }
 }
