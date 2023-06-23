@@ -268,7 +268,7 @@ extension ActivityHelper on ActivityService {
   /*============== SAMPLE SEARCH ==============*/
   Future<String> _performSampleSearch(int index) async {
     if (experimentController.samples.length == 0) {
-      return "No samples found for this experiment";
+      return UiConstants.invalid_sample_number[experimentController.settingsService.currentSettings.ttsLanguage]!.toString();
     }
     if (index > -1 && index <= experimentController.samples.length) {
       timelineService.sampleSearched(index);
