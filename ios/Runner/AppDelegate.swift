@@ -926,15 +926,10 @@ GeneratedPluginRegistrant.register(with: self)
                         });
                     }
                 } else { //Index out of bound
-                    if let inputText = INVALID_SAMPLE_NUMBER[CURRENT_TTS_LANGUAGE]{
-                            speakText(inputText: inputText );
-                    }
-                    
+                            speakText(inputText: invalid_sample_number );
                 }
             } else {
-                if let inputText = INVALID_SAMPLE_NUMBER[CURRENT_TTS_LANGUAGE]{
-                            speakText(inputText: inputText );
-                    }
+                speakText(inputText: invalid_sample_number );
             }
             break;
         /* ============= INTENT: MAKE A (STEP) NOTE ==================*/
