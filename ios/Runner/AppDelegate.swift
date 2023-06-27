@@ -142,42 +142,68 @@ private func loadElementaAssets() throws -> Void {
 private func loadTTSResponses() throws -> Void{
   if let text = WHAT_IS_YOUR_STEP_NOTE[CURRENT_TTS_LANGUAGE]{
     make_a_step_note = text
+  } else{
+    throw Error("Error loading in WHAT_IS_YOUR_STEP_NOTE")
   }
   if let text = WHAT_IS_YOUR_NOTE[CURRENT_TTS_LANGUAGE]{
     make_a_note = text
+  }else{
+    throw Error("Error loading in WHAT_IS_YOUR_NOTE")
   }
   if let text = STARTING_TIMER_FOR[CURRENT_TTS_LANGUAGE]{
     starting_timer_for = text
+  }else{
+    throw Error("Error loading in STARTING_TIMER_FOR")
   }
   if let text = MINUTES[CURRENT_TTS_LANGUAGE]{
     minutes_text = text
+  }else{
+    throw Error("Error loading in MINUTES")
   }
   if let text = YOUR_NOTE_HAS_BEEN_SAVED[CURRENT_TTS_LANGUAGE]{
     your_note_has_been_saved = text
+  }else{
+    throw Error("Error loading in YOUR_NOTE_HAS_BEEN_SAVED")
   }
   if let text = INVALID_SAMPLE_NUMBER[CURRENT_TTS_LANGUAGE]{
     invalid_sample_number = text
+  }else{
+    throw Error("Error loading in INVALID_SAMPLE_NUMBER")
   }
   if let text = THERE_IS_NO_TIMER_RUNNING[CURRENT_TTS_LANGUAGE]{
     there_is_no_timer_running = text
+  }else{
+    throw Error("Error loading in THERE_IS_NO_TIMER_RUNNING")
   }
   if let text = YOUR_TIMER_HAS_ENDED[CURRENT_TTS_LANGUAGE]{
     your_timer_has_ended = text
+  }else{
+    throw Error("Error loading in YOUR_TIMER_HAS_ENDED")
   }
   if let text = THERE_IS_ALREADY_A_TIMER_RUNNING[CURRENT_TTS_LANGUAGE]{
     there_is_already_a_timer_running = text
+  }else{
+    throw Error("Error loading in THERE_IS_ALREADY_A_TIMER_RUNNING")
   }
   if let text = THERE_ARE[CURRENT_TTS_LANGUAGE]{
     there_are = text
+  }else{
+    throw Error("Error loading in THERE_ARE")
   }
   if let text = MINUTES_AND[CURRENT_TTS_LANGUAGE]{
     minutes_and = text
+  }else{
+    throw Error("Error loading in MINUTES_AND")
   }
   if let text = SECONDS_LEFT[CURRENT_TTS_LANGUAGE]{
     seconds_left = text
+  }else{
+    throw Error("Error loading in SECONDS_LEFT")
   }
   if let text = SORRY_I_DIDNT_GET_THAT[CURRENT_TTS_LANGUAGE]{
     sorry_i_didnt_get_that = text
+  }else{
+    throw Error("Error loading in SORRY_I_DIDNT_GET_THAT")
   }
 }
 
