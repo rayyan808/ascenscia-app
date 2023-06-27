@@ -177,7 +177,7 @@ private func loadTTSResponses() throws -> Void{
     seconds_left = text
   }
   if let text = SORRY_I_DIDNT_GET_THAT[CURRENT_TTS_LANGUAGE]{
-    
+    sorry_i_didnt_get_that = text
   }
 }
 
@@ -758,7 +758,6 @@ GeneratedPluginRegistrant.register(with: self)
     }
     /*==================== INTENT RECOGNITION ===============================*/
     func handleIntentRecognized(result: SPXIntentRecognitionResult){
-        print(speechConfigNLU!.speechRecognitionLanguage);
         let intentID : String? = result.intentId;
         print("Intent Recognized: " + intentID! + "total text: " + result.text!);
         Analytics.logEvent(intentID!, parameters: ["reason" : result.reason, "description": result.description])
@@ -780,9 +779,7 @@ GeneratedPluginRegistrant.register(with: self)
         }
         switch intentID! {
        case "None":
-           if let inputText = SORRY_I_DIDNT_GET_THAT[CURRENT_TTS_LANGUAGE] {
-                speakText(inputText: inputText)
-           }
+           speakText(inputText: sorry_i_didnt_get_that);
             break;
         case "startProtocol":
             DispatchQueue.main.async {
@@ -990,9 +987,7 @@ GeneratedPluginRegistrant.register(with: self)
                 playAudio(negativeBeep!);
                 lastSpoken = "";
             }else {
-                if let inputText = SORRY_I_DIDNT_GET_THAT[CURRENT_TTS_LANGUAGE] {
-                speakText(inputText: inputText)
-           }
+                speakText(inputText: sorry_i_didnt_get_that);
             }
         break;
     default:
