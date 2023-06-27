@@ -923,7 +923,6 @@ GeneratedPluginRegistrant.register(with: self)
                     }
                     self.speakText(inputText: x);
                     }
-            
             });
         }
         break;
