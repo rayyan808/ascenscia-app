@@ -9,6 +9,7 @@ import 'package:elementa/app/modules/note/views/components/confirm_delete.dart';
 import 'package:elementa/app/services/elementa_service.dart';
 import 'package:elementa/app/services/network_service.dart';
 import 'package:elementa/app/services/notes_service.dart';
+import 'package:elementa/app/services/notification_service.dart';
 import 'package:elementa/app/services/settings_service.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -22,6 +23,7 @@ class NoteController extends GetxController {
   ElementaService elementaService = Get.find<ElementaService>();
   NoteState noteState = NoteState.normal;
   NetworkService networkService = Get.find<NetworkService>();
+  NotificationService notificationService = Get.find<NotificationService>();
   NoteState notePlayState = NoteState.normal;
   int noteDuration = 0;
   late NoteModel note;
@@ -139,18 +141,27 @@ class NoteController extends GetxController {
     elementaService.createEvent('share_note', {});
   }
 
-  Future<String> translate() async {
+  Future<void> translate() async {
     var response = await networkService
         .postTranslation(sprintf(DeeplTranslateUrl.translateUrl, []), body: {
       "text": ["${note.description}"],
       "target_lang": settingsService.getTranslationLanguage().toString()
     });
-    var jsonResponse = json.decode(response.body);
-    var translation = jsonResponse['translations'][0]['text'];
-    note.translation = "TRANSLATION :  \n" + translation.toString();
-    update();
-    elementaService.createEvent('translate_note', {});
-    return response.toString();
+    try {
+      var jsonResponse = json.decode(response.body);
+      var translation = jsonResponse['translations'][0]['text'];
+      if (translation == null) {
+        notificationService.notifyClientError(
+            "Error translating: Incorrect response from translation serivce");
+      } else {
+        note.translation = "TRANSLATION :  \n" + translation.toString();
+        update();
+        elementaService.createEvent('translate_note', {});
+      }
+    } catch (e) {
+      print(e);
+      notificationService.notifyClientError("Error translating: $e");
+    }
   }
 
   Future<void> protocolizeNote() async {
