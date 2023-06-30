@@ -52,8 +52,9 @@ class SettingsService extends GetxService {
         box.read('API') != null ? box.read('API') : "empty";
     this.currentSettings.isDataPrivate = box.read('isDataPrivate') ?? false;
     this.currentSettings.language = box.read('language') ?? "en-US";
+    this.currentSettings.language = box.read('ttsLanguage') ?? "en-US";
     this.currentSettings.translationLanguage =
-        box.read('translationLanguage') ?? "fr";
+        box.read('translationLanguage') ?? "FR";
     this.currentSettings.wakeword = box.read('wakeword') ?? 'keyword.table';
     this.currentSettings.agreementSigned = box.read('agreementSigned') ?? false;
     this.currentSettings.showLockscreenOverlay =
@@ -180,6 +181,7 @@ class SettingsService extends GetxService {
     box.write('admin', this.currentSettings.admin);
     box.write('isDataPrivate', this.currentSettings.isDataPrivate);
     box.write('language', this.currentSettings.language);
+    box.write('ttsLanguage', this.currentSettings.ttsLanguage);
     box.write('translationLanguage', this.currentSettings.translationLanguage);
     box.write('wakeword', this.currentSettings.wakeword);
     box.write('agreementSigned', this.currentSettings.agreementSigned);

@@ -27,6 +27,8 @@ import Network
     private var timerCount : Int = 0
     private var ttsActive : Bool = false
     private var intentFilter : String? = nil
+    private var CURRENT_TTS_LANGUAGE : String = "en-US"
+    private var CURRENT_LANGUAGE : String = "en-US"
     private var catchWakeword : Bool  = false
     private var intentOverride : Bool = false
     /*=====================================================*/
@@ -50,9 +52,28 @@ import Network
     private var process = 0;
     private var errorMessages = ["Sorry I didn't get that", "You can't make a step note until you start the protocol.","I can't recognize this number.","I can't find a step with this number","This experiment doesn't have a protocol","There are no steps before this one.","There are no steps after this one.",
                                  "This was not the intent you should speak.", "You did not start the protocol yet.","You did not start a timer.","You already have a timer active"];
-    private var positivePhrases = ["How can I help?","What is your note?","What is your step note?"];
-    private var negativePhrases = ["Sorry I didn't get that","Your note has been saved"];
-    private var nuetralPhrases = ["Your note was added", "Your timer has finished"]
+    private var positivePhrases = ["How can I help?", "What is your note?", "What is your step note?", "¿Cuál es su nota?", "Wie lautet Ihre Notiz?", "Quelle est votre note?", "¿Cuál es su nota de paso?", "Wie lautet Ihre Schrittnotiz", "Quelle est votre note d'étape ?"]
+    private var negativePhrases = ["Sorry I didn't get that", "This was not the intent you should speak.", "Starting timer", "Your note has been saved", "Invalid sample number", "There is already a timer running",
+    "Número de muestra no válido", " Ungültige Musternummer", "Numéro d'échantillon non valide",
+    "Ya hay un temporizador en marcha", "Es läuft bereits ein Timer", "Une minuterie est déjà en cours",
+    "Désolé, je n'ai pas compris.", "Entschuldigung, das habe ich nicht verstanden.", "Perdón, no lo entendí", 
+    "Tu nota ha sido guardada", "Ihre Notiz wurde gespeichert", "Votre note a été enregistrée"]
+    private var nuetralPhrases = ["Your timer has ended", "Su temporizador ha terminado", " Ihr Timer ist abgelaufen", "Votre minuterie est terminée"]
+  
+    private var make_a_step_note = "What is your step note?";
+    private var make_a_note = "What is your note?";
+    private var starting_timer_for = "Starting timer for ";
+    private var minutes_text = "minutes";
+    private var your_note_has_been_saved = "Your note has been saved";
+    private var invalid_sample_number = "Invalid sample number";
+    private var there_is_no_timer_running = "There is no timer running";
+    private var your_timer_has_ended = "Your timer has ended";
+    private var there_is_already_a_timer_running = "There is already a timer running";
+    private var there_are = "There are ";
+    private var minutes_and = "minutes & ";
+    private var seconds_left = "Seconds left";
+    private var sorry_i_didnt_get_that = "Sorry, I didn't get that";
+
     private var lastSpoken = "";
     /*=============== EARCON SOUNDS   ======================*/
     private lazy var positiveBeep: AVAudioPlayer? = nil;
@@ -68,7 +89,8 @@ import Network
         try! loadAzureResources()
         //speechConfig?.enableAudioLogging();
         //speechConfig?.endpointId = "abfa373528fe4205aaf3e60e8b1f8d16";
-        speechConfig!.speechRecognitionLanguage = "en-US";
+        speechConfig!.speechRecognitionLanguage = CURRENT_LANGUAGE;
+        speechConfigNLU!.speechRecognitionLanguage = CURRENT_LANGUAGE;
         audioConfiguration = SPXAudioConfiguration(microphone: nil);
         try! loadWakeword()
         try! loadIntentRecognizer()
@@ -117,6 +139,74 @@ private func loadElementaAssets() throws -> Void {
         throw RuntimeError("Elementa Beep assets failed to load from bundle: " + error.localizedDescription)
     }
 }
+private func loadTTSResponses() throws -> Void{
+  if let text = WHAT_IS_YOUR_STEP_NOTE[CURRENT_TTS_LANGUAGE]{
+    make_a_step_note = text
+  } else{
+    throw Error("Error loading in WHAT_IS_YOUR_STEP_NOTE")
+  }
+  if let text = WHAT_IS_YOUR_NOTE[CURRENT_TTS_LANGUAGE]{
+    make_a_note = text
+  }else{
+    throw Error("Error loading in WHAT_IS_YOUR_NOTE")
+  }
+  if let text = STARTING_TIMER_FOR[CURRENT_TTS_LANGUAGE]{
+    starting_timer_for = text
+  }else{
+    throw Error("Error loading in STARTING_TIMER_FOR")
+  }
+  if let text = MINUTES[CURRENT_TTS_LANGUAGE]{
+    minutes_text = text
+  }else{
+    throw Error("Error loading in MINUTES")
+  }
+  if let text = YOUR_NOTE_HAS_BEEN_SAVED[CURRENT_TTS_LANGUAGE]{
+    your_note_has_been_saved = text
+  }else{
+    throw Error("Error loading in YOUR_NOTE_HAS_BEEN_SAVED")
+  }
+  if let text = INVALID_SAMPLE_NUMBER[CURRENT_TTS_LANGUAGE]{
+    invalid_sample_number = text
+  }else{
+    throw Error("Error loading in INVALID_SAMPLE_NUMBER")
+  }
+  if let text = THERE_IS_NO_TIMER_RUNNING[CURRENT_TTS_LANGUAGE]{
+    there_is_no_timer_running = text
+  }else{
+    throw Error("Error loading in THERE_IS_NO_TIMER_RUNNING")
+  }
+  if let text = YOUR_TIMER_HAS_ENDED[CURRENT_TTS_LANGUAGE]{
+    your_timer_has_ended = text
+  }else{
+    throw Error("Error loading in YOUR_TIMER_HAS_ENDED")
+  }
+  if let text = THERE_IS_ALREADY_A_TIMER_RUNNING[CURRENT_TTS_LANGUAGE]{
+    there_is_already_a_timer_running = text
+  }else{
+    throw Error("Error loading in THERE_IS_ALREADY_A_TIMER_RUNNING")
+  }
+  if let text = THERE_ARE[CURRENT_TTS_LANGUAGE]{
+    there_are = text
+  }else{
+    throw Error("Error loading in THERE_ARE")
+  }
+  if let text = MINUTES_AND[CURRENT_TTS_LANGUAGE]{
+    minutes_and = text
+  }else{
+    throw Error("Error loading in MINUTES_AND")
+  }
+  if let text = SECONDS_LEFT[CURRENT_TTS_LANGUAGE]{
+    seconds_left = text
+  }else{
+    throw Error("Error loading in SECONDS_LEFT")
+  }
+  if let text = SORRY_I_DIDNT_GET_THAT[CURRENT_TTS_LANGUAGE]{
+    sorry_i_didnt_get_that = text
+  }else{
+    throw Error("Error loading in SORRY_I_DIDNT_GET_THAT")
+  }
+}
+
 private func loadAudioQueueRecorder() throws -> Void {
     audioQueueRecorder = AudioQueueRecorder()
     print("Preparing Audio Queue...")
@@ -156,17 +246,24 @@ private func loadAudioQueueRecorder() throws -> Void {
                     intentRecognizer!.addIntent(intent, from: intentModel!, mappingToId: intent)
             }
         } else if(noProtocolMode == true){
-        let intentModel = SPXLanguageUnderstandingModel.init(appId: "e76c5d71-abeb-4968-ac13-f92471a2a127");
+        if let appId = LANGUAGE_APPIDS[CURRENT_LANGUAGE]{
+            let intentModel = SPXLanguageUnderstandingModel.init(appId: appId);
              for intent in  INTENTS_NOPROTOCOLMODE{
                     intentRecognizer!.addIntent(intent, from: intentModel!, mappingToId: intent)
             }
+        } else {
+            print("There was an error unwrapping the mapping")
+        }
         } else{
-            let intentModel = SPXLanguageUnderstandingModel.init(appId: "e76c5d71-abeb-4968-ac13-f92471a2a127");
-            for intent in  INTENTS_PROTOCOLMODE{
+            if let appId = LANGUAGE_APPIDS[CURRENT_LANGUAGE]{
+            let intentModel = SPXLanguageUnderstandingModel.init(appId: appId);
+             for intent in  INTENTS_PROTOCOLMODE{
                     intentRecognizer!.addIntent(intent, from: intentModel!, mappingToId: intent)
             }
+        } else{
+            print("There was an error unwrapping the mapping")
         }
-	
+        }
         } catch let error {
             throw RuntimeError("Error during Intent Recognizer setup: " + error.localizedDescription)
         }
@@ -260,6 +357,16 @@ GeneratedPluginRegistrant.register(with: self)
             let str = call.arguments as! String
             print("[iOS] Setting the language to \(str)")
             speechConfig!.speechRecognitionLanguage = str;
+            CURRENT_LANGUAGE = str;
+            speechConfigNLU!.speechRecognitionLanguage = str;
+            try! loadIntentRecognizer()
+            break;
+        case "setLanguageTTS":
+            let str = call.arguments as! String
+            print("[iOS] Setting the tts language to \(str)")
+            CURRENT_TTS_LANGUAGE = str
+            speechConfig!.speechSynthesisLanguage = str
+            try! loadTTSResponses()
             break;
         case "stopNote":
             audioQueueRecorder?.stopRecord()
@@ -654,6 +761,7 @@ GeneratedPluginRegistrant.register(with: self)
         
     }
     func extractIntentValue(result: SPXIntentRecognitionResult) -> Int? {
+        
         let final : Int? = nil
         let x = result.properties?.getPropertyBy(SPXPropertyId.languageUnderstandingServiceResponseJsonResult);
         print(x!);
@@ -697,7 +805,7 @@ GeneratedPluginRegistrant.register(with: self)
         }
         switch intentID! {
        case "None":
-           speakText(inputText: "Sorry, I didn't get that.");
+           speakText(inputText: sorry_i_didnt_get_that);
             break;
         case "startProtocol":
             DispatchQueue.main.async {
@@ -765,8 +873,9 @@ GeneratedPluginRegistrant.register(with: self)
             if(!timerActive){
             if let res = extractIntentValue(result:result) as? Int {
                 print("Extracted value: \(result)")
-                speakText(inputText: "Setting a time for \(res) minutes")
+                speakText(inputText: "\(starting_timer_for) \(res) \(minutes_text)")
                 DispatchQueue.main.async {
+                    var timerhasended = self.your_timer_has_ended
                     var count = 60 * res
                     self.timerActive = true
                     self.timer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true, block: { [weak self] timer in
@@ -774,28 +883,30 @@ GeneratedPluginRegistrant.register(with: self)
                         self?.updateTimerUI(timeLeft: count)
                         if(count == 0){
                             self?.timerActive = false
-                            self?.speakText(inputText: "Your timer has finished")
+                            self?.speakText(inputText: timerhasended)
                             timer.invalidate()
                         }
                     })
                 }
             } else {
-                speakText(inputText: "Sorry I didn't get that");
+                if let inputText = SORRY_I_DIDNT_GET_THAT[CURRENT_TTS_LANGUAGE] {
+                speakText(inputText: inputText)
+           }
             }
             } else {
-                speakText(inputText: "You already have a timer active")
+                speakText(inputText: there_is_already_a_timer_running)
             }
             break;
         case "timerUpdate":
             if(timerActive){
                 if(timerCount > 60){
                    var timeinMinutes = timerCount/60
-                   speakText(inputText: "There is \(timeinMinutes) minutes and \(timerCount % 60) seconds left")
+                   speakText(inputText: "\(there_are)\(timeinMinutes) \(minutes_and) \(timerCount % 60) \(seconds_left)")
                 } else {
-                speakText(inputText: "You have \(timerCount) seconds left")
+                speakText(inputText: "\(there_are) \(timerCount) \(seconds_left)")
                 }
             } else {
-                speakText(inputText: "You did not start a timer.")
+                speakText(inputText: there_is_no_timer_running)
             }
         /*============== INTENT: SAMPLE SEARCH      ==================*/
         case "sampleSearch":
@@ -806,19 +917,19 @@ GeneratedPluginRegistrant.register(with: self)
                     DispatchQueue.main.async {
                         activityChannel?.invokeMethod("sampleSearch", arguments: indexAdjustedResult, result: {(result:Any?) -> () in
                             if let x = result as? String{
-                                if(x != "Invalid sample number"){
+                                if(x != self.invalid_sample_number){
                                     self.speakText(inputText: x);
-                                } else { //Index out of bound
-                                    self.speakText(inputText: "Invalid sample number");
+                                } else { 
+                                    self.speakText(inputText: self.invalid_sample_number);
                                 }
                             }
                         });
                     }
                 } else { //Index out of bound
-                    speakText(inputText: "Invalid sample number");
+                            speakText(inputText: invalid_sample_number );
                 }
             } else {
-                speakText(inputText: "Invalid sample number")
+                speakText(inputText: invalid_sample_number );
             }
             break;
         /* ============= INTENT: MAKE A (STEP) NOTE ==================*/
@@ -827,12 +938,12 @@ GeneratedPluginRegistrant.register(with: self)
             DispatchQueue.main.async {
             activityChannel?.invokeMethod("makeAStepNote", arguments: nil, result: {(result:Any?) -> () in
                 if let x = result as? String{
-                    if(x == "What is your step note?"){
+                    if(x == self.make_a_step_note){
                         self.makingNote = true;
                         self.updateStopNoteButton(value: true)
                     }
                     self.speakText(inputText: x);
-                }
+                    }
             });
         }
         break;
@@ -896,7 +1007,7 @@ GeneratedPluginRegistrant.register(with: self)
                 playAudio(negativeBeep!);
                 lastSpoken = "";
             }else {
-                speakText(inputText: "Sorry I didn't get that");
+                speakText(inputText: sorry_i_didnt_get_that);
             }
         break;
     default:
@@ -907,7 +1018,9 @@ GeneratedPluginRegistrant.register(with: self)
                 playAudio(negativeBeep!);
                 lastSpoken = "";
             }else {
-                speakText(inputText: "Sorry I didn't get that");
+                if let inputText = SORRY_I_DIDNT_GET_THAT[CURRENT_TTS_LANGUAGE] {
+                speakText(inputText: inputText)
+           }
             }
         break;
         }
@@ -960,7 +1073,7 @@ GeneratedPluginRegistrant.register(with: self)
         allocateVAD()
         self.updateStopNoteButton(value: true)
         makingNote = true;
-        speakText(inputText: "What is your note?");
+        speakText(inputText: make_a_note);
     }
     /*===================== OBSERVER PATTERNS ===========================*/
     /* Recieve notifications when the audio path has been assigned. */
@@ -999,7 +1112,7 @@ GeneratedPluginRegistrant.register(with: self)
             updateStopNoteButton(value: !recorded)
             if(recorded){
                 print("Processing your Note..");
-                speakText(inputText: "Your note has been saved")
+                speakText(inputText: your_note_has_been_saved)
             }
         }
     }
