@@ -154,7 +154,7 @@ class _ExperimentTabState extends State<ExperimentTab> {
                   child: RefreshIndicator(
                     onRefresh: _pullRefresh,
                     child: ListView.builder(
-                        physics: ClampingScrollPhysics(),
+                        physics: AlwaysScrollableScrollPhysics(),
                         controller: _scrollController,
                         itemCount: notebookAPI.getCollection().data.length,
                         itemBuilder: (context, index) {
