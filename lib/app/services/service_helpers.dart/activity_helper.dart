@@ -201,7 +201,7 @@ extension ActivityHelper on ActivityService {
           experimentController.untranscribedNotesBadge++;
           io.Platform.isIOS
               ? timelineService
-                  .noteComplete(experimentController.currentNote.stepNumber)
+                  .noteComplete(experimentController.currentNote.stepNumber +1)
               : timelineService.noteComplete(
                   experimentController.currentNote.stepNumber + 1);
           experimentController.update();
@@ -298,7 +298,7 @@ extension ActivityHelper on ActivityService {
               : " ";
       dynamic locationPositionString =
           experimentController.samples[index].locationPosition != -1
-              ? " postition " +
+              ? " position " +
                   experimentController.samples[index].locationPosition
                       .toString()
               : "";
