@@ -768,14 +768,16 @@ GeneratedPluginRegistrant.register(with: self)
         if let json = (try? JSONSerialization.jsonObject(with: Data(x!.utf8), options: JSONSerialization.ReadingOptions.mutableContainers)) as? [String:Any] {
             if let entities = json["entities"] as? [[String:Any]] {
                 print(entities);
-                if let res = entities[0]["resolution"] as? [String:Any] {
-                    if let val = res["value"] as? String {
-                        print(val);
-                        return Int(val)
-                    }
-                    if let val = res["value"] as? Int {
-                        print(val)
-                        return val
+                if(!entities.isEmpty){
+                    if let res = entities[0]["resolution"] as? [String:Any] {
+                        if let val = res["value"] as? String {
+                            print(val);
+                            return Int(val)
+                        }
+                        if let val = res["value"] as? Int {
+                            print(val)
+                            return val
+                        }
                     }
                 }
             }
@@ -871,7 +873,7 @@ GeneratedPluginRegistrant.register(with: self)
 
         case "setTimer":
             if(!timerActive){
-            if let res = extractIntentValue(result:result) as? Int {
+                if let res = extractIntentValue(result:result) {
                 print("Extracted value: \(result)")
                 speakText(inputText: "\(starting_timer_for) \(res) \(minutes_text)")
                 DispatchQueue.main.async {
@@ -910,7 +912,7 @@ GeneratedPluginRegistrant.register(with: self)
             }
         /*============== INTENT: SAMPLE SEARCH      ==================*/
         case "sampleSearch":
-            if let res = extractIntentValue(result:result) as? Int {
+            if let res = extractIntentValue(result:result) {
                 print("Extracted value: \(result)")
                 let indexAdjustedResult = res - 1
                 if(indexAdjustedResult > -1) {
