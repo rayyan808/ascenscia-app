@@ -148,7 +148,7 @@ class NoteController extends GetxController {
       "target_lang": settingsService.getTranslationLanguage().toString()
     });
     try {
-      var jsonResponse = json.decode(response.body);
+      var jsonResponse = json.decode(utf8.decode(response.bodyBytes));
       var translation = jsonResponse['translations'][0]['text'];
       if (translation == null) {
         notificationService.notifyClientError(
