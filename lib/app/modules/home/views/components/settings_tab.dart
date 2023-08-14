@@ -273,6 +273,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
         values: <int, String>{
           2: 'Elementa',
           3: 'Hey Elly',
+          4: 'Ascenscia'
         },
         selected: controller.wakewordIndex,
         onChange: (value) {
