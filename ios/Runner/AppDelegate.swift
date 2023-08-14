@@ -92,8 +92,6 @@ import Network
         speechConfig!.speechRecognitionLanguage = CURRENT_LANGUAGE;
         speechConfigNLU!.speechRecognitionLanguage = CURRENT_LANGUAGE;
         audioConfiguration = SPXAudioConfiguration(microphone: nil);
-        try! loadWakeword()
-        try! loadIntentRecognizer()
                /*============ OBSERVER INI ===========*/
         NotificationCenter.default.addObserver(self, selector: #selector(requestVADResponse(_:)), name: .audioBufferNotification, object: nil);        NotificationCenter.default.addObserver(self, selector: #selector(observeNoteAudio(_:)), name: .audioPathNotification, object: nil);
         NotificationCenter.default.addObserver(self, selector: #selector(observeNoteRecorded(_:)), name: .audioRecordedNotification, object: nil);
@@ -1042,6 +1040,8 @@ GeneratedPluginRegistrant.register(with: self)
     @objc
     private func togglePipeline(_ pipelineToggle: Bool) -> Void {
         if(pipelineToggle != pipelineState){
+            try! loadWakeword()
+            try! loadIntentRecognizer()
             pipelineState = pipelineToggle
             if(pipelineToggle){
                 print("Turning on Wakeword, current val:" + listeningForWakeword.description);
