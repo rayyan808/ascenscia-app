@@ -65,8 +65,7 @@ class NoteController extends GetxController {
       noteDuration = await AppConstants.exoPlayerChannel.invokeMethod(
           "loadAudio",
           absolutePath
-              .substring(1)); //@TODO: iOS implementation of duration callback
-      //audioPlayer.play(absolutePath, isLocal: true);
+              .substring(1));
     }
     super.onInit();
   }

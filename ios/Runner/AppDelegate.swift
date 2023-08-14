@@ -481,8 +481,10 @@ GeneratedPluginRegistrant.register(with: self)
             print("Setting up AVPlayer with url: " + url.absoluteString)
             do {
                 notePlayer = try AVAudioPlayer.init(contentsOf: url);
+                let duration = notePlayer!.duration;
                 notePlayer!.delegate = self;
                 notePlayer!.prepareToPlay();
+                result(Int(duration));
             } catch let error {
                 print("Error during Play Note: " + error.localizedDescription);
             }
