@@ -381,6 +381,14 @@ GeneratedPluginRegistrant.register(with: self)
                 let str = (call.arguments as! String).components(separatedBy: ".")[0]
                 let model = URL(fileURLWithPath:Bundle.main.path(forResource: str, ofType: "table")!);
                 wakewordModel = try SPXKeywordRecognitionModel(fromFile: model.path);
+                try wakewordRecognizer?.stopRecognitionAsync({val, err  in
+                    if val {
+                        print("WakewordRecognizer stopped successfully. Restarting with new wakeword")
+                        try! self.startWakeword()
+                    } else {
+                        print(err!)
+                    }
+                })
                 result(true);
             } catch let error {
                 print("Error during Custom wakeword set: " + error.localizedDescription);
