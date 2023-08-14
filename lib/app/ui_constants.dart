@@ -40,7 +40,8 @@ class UiConstants {
   };
   static final Map<int, String> wakewordEncodings = {
     2: "keyword.table",
-    3: "heyelly.table"
+    3: "heyelly.table",
+    4: "ascenscia.table"
   };
   // static final Map<String, String> encodingsToLanguage = {"en-US" : "English", "fr-FR": "French", "ja-JP" : "Japanese"};
   static final Map<int, String> bluetoothProfiles = {

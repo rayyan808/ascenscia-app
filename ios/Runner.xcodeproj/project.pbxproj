@@ -14,6 +14,7 @@
 		97C146FC1CF9000F007C117D /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FA1CF9000F007C117D /* Main.storyboard */; };
 		97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FD1CF9000F007C117D /* Assets.xcassets */; };
 		97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */; };
+		CED9ED672A8A353600EFB855 /* ascenscia.table in Resources */ = {isa = PBXBuildFile; fileRef = CED9ED662A8A353600EFB855 /* ascenscia.table */; };
 		FF20208027DF71D90013AABC /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = FF20207F27DF71D90013AABC /* GoogleService-Info.plist */; };
 		FF3109B8273027B100B98ECD /* VAD.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF3109B7273027B100B98ECD /* VAD.swift */; };
 		FF3109BA273041CC00B98ECD /* AudioQueueRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF3109B9273041CC00B98ECD /* AudioQueueRecorder.swift */; };
@@ -59,6 +60,7 @@
 		97C147001CF9000F007C117D /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		97C147021CF9000F007C117D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		AC77C77E08F29CB4E8B8AB75 /* Pods-Runner.profile.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.profile.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.profile.xcconfig"; sourceTree = "<group>"; };
+		CED9ED662A8A353600EFB855 /* ascenscia.table */ = {isa = PBXFileReference; lastKnownFileType = file; path = ascenscia.table; sourceTree = "<group>"; };
 		FF20207F27DF71D90013AABC /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "GoogleService-Info.plist"; sourceTree = SOURCE_ROOT; };
 		FF282EA627C261160074BDD9 /* Runner.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Runner.entitlements; sourceTree = "<group>"; };
 		FF3109B7273027B100B98ECD /* VAD.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VAD.swift; sourceTree = "<group>"; };
@@ -121,6 +123,7 @@
 				FFB41A5226FD7E4700372379 /* negative-beep.wav */,
 				FFB41A5326FD7E4900372379 /* positive-beep.wav */,
 				FF9CD5562865E448008F8E3C /* heyelly.table */,
+				CED9ED662A8A353600EFB855 /* ascenscia.table */,
 				FFB41A4D26FD3A1500372379 /* keyword.table */,
 				FFB41A4E26FD3A2800372379 /* keyword.table */,
 				9740EEB11CF90186004384FC /* Flutter */,
@@ -234,6 +237,7 @@
 				FF9CD5572865E448008F8E3C /* heyelly.table in Resources */,
 				97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */,
 				FF20208027DF71D90013AABC /* GoogleService-Info.plist in Resources */,
+				CED9ED672A8A353600EFB855 /* ascenscia.table in Resources */,
 				3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */,
 				FFB41A4F26FD3A2800372379 /* keyword.table in Resources */,
 				FFB41A5526FD7EBC00372379 /* positive-beep.wav in Resources */,
@@ -455,7 +459,6 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.elementalabs.elementa;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
-				
 				SWIFT_OBJC_BRIDGING_HEADER = "Runner/Runner-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
 				VERSIONING_SYSTEM = "apple-generic";
@@ -604,7 +607,6 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.elementalabs.elementa;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
-				
 				SWIFT_OBJC_BRIDGING_HEADER = "Runner/Runner-Bridging-Header.h";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
@@ -643,7 +645,6 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.elementalabs.elementa;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
-				
 				SWIFT_OBJC_BRIDGING_HEADER = "Runner/Runner-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
 				VERSIONING_SYSTEM = "apple-generic";

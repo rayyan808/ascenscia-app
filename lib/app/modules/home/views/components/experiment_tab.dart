@@ -39,6 +39,7 @@ class _ExperimentTabState extends State<ExperimentTab> {
     SettingsService settingsService = Get.find<SettingsService>();
     NotificationService notificationService = Get.find<NotificationService>();
     NotebookAPI notebookAPI = Get.find<NotebookAPI>();
+    
     _scrollController.addListener(() {
       if (_scrollController.position.pixels >=
           _scrollController.position.maxScrollExtent) {
@@ -154,7 +155,7 @@ class _ExperimentTabState extends State<ExperimentTab> {
                   child: RefreshIndicator(
                     onRefresh: _pullRefresh,
                     child: ListView.builder(
-                        physics: AlwaysScrollableScrollPhysics(),
+                        physics: ClampingScrollPhysics(),
                         controller: _scrollController,
                         itemCount: notebookAPI.getCollection().data.length,
                         itemBuilder: (context, index) {
