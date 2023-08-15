@@ -134,7 +134,8 @@ class ExperimentController extends GetxController {
     }
     // Set the language through the activity channel
     activityService.invokeMethod("setLanguage", settingsService.getLanguage());
-    activityService.invokeMethod("setLanguageTTS", settingsService.getTTSLanguage());
+    activityService.invokeMethod(
+        "setLanguageTTS", settingsService.getTTSLanguage());
     // IF THERE IS NO PROTOCOL SECTION
 
     if (protocolModel.descriptions[0] == "NO PROTOCOL FOUND") {
@@ -395,7 +396,6 @@ class ExperimentController extends GetxController {
         samples = samples;
       }
       activityService.startVoiceAssisant();
-      activityService.invokeMethod("startVoiceAssistant");
     } on PlatformException catch (err) {
       print(err.message);
       notificationService.notifyClient(err.message!);
