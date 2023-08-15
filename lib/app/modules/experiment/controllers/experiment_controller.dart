@@ -122,16 +122,17 @@ class ExperimentController extends GetxController {
       print("Platform service await complete.");
     }
     await getSamples();
-    loadProtocol(protocolIndex);
+    await activityService
+        .invokeMethod("setWakeword", settingsService.getWakeword())
+        .then((v) => {
+              if (v == false)
+                {
+                  notificationService.notifyClient(
+                      'Error loading wakeword, trigger with button only')
+                }
+            });
     experimentName = experimentModel.name;
-    // Set the wakeword model
-    String wakeword = settingsService.getWakeword();
     activityService.latchExperimentController();
-    var x = await activityService.invokeMethod("setWakeword", wakeword);
-    if (x == false) {
-      notificationService
-          .notifyClient('Error loading wakeword, trigger with button only');
-    }
     // Set the language through the activity channel
     activityService.invokeMethod("setLanguage", settingsService.getLanguage());
     activityService.invokeMethod(
@@ -145,6 +146,8 @@ class ExperimentController extends GetxController {
       emptyProtocol = false;
       activityService.invokeMethod("setNoProtocolMode", false);
     }
+    loadingState = LoadingState.done;
+    initVoiceAssistant(await loadProtocol(protocolIndex));
     update();
     await getTables();
     await getOriginalUrl();
@@ -308,17 +311,14 @@ class ExperimentController extends GetxController {
   }
 
   /* Traverse through the ExperimentModel to obtain the correct Protocol, either the first (and only) element or at the index provided*/
-  void loadProtocol([int? index]) async {
+  Future<ProtocolModel> loadProtocol([int? index]) async {
     // loadingState = LoadingState.waiting;
     update();
     if (Get.parameters['index'] != null) {
       protocolIndex = int.parse(Get.parameters['index']!);
     }
     protocolModel = experimentModel.protocols[protocolIndex];
-    loadingState = LoadingState.done;
-    initVoiceAssistant(protocolModel);
-
-    update();
+    return protocolModel;
   }
 
   void saveableQueryExecuted(bool value) {
