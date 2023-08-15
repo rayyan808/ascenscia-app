@@ -141,7 +141,7 @@ private func loadTTSResponses() throws -> Void{
   if let text = WHAT_IS_YOUR_STEP_NOTE[CURRENT_TTS_LANGUAGE]{
     make_a_step_note = text
   } else{
-    throw RuntimeError("Error loading in WHAT_IS_YOUR_STEP_NOTE")
+      throw RuntimeError("Error loading in WHAT_IS_YOUR_STEP_NOTE")
   }
   if let text = WHAT_IS_YOUR_NOTE[CURRENT_TTS_LANGUAGE]{
     make_a_note = text
@@ -339,9 +339,11 @@ GeneratedPluginRegistrant.register(with: self)
             break;
         case "setLabOperatorMode":
             labOperatorMode = call.arguments as! Bool
+            try! loadIntentRecognizer()
             break;
         case "setNoProtocolMode":
             noProtocolMode = call.arguments as! Bool
+            try! loadIntentRecognizer()
             break;
         case "stopTTS":
             result(try! synthesizer?.stopSpeaking())
@@ -476,8 +478,10 @@ GeneratedPluginRegistrant.register(with: self)
             print("Setting up AVPlayer with url: " + url.absoluteString)
             do {
                 notePlayer = try AVAudioPlayer.init(contentsOf: url);
+                let duration = notePlayer!.duration;
                 notePlayer!.delegate = self;
                 notePlayer!.prepareToPlay();
+                result(Int(duration));
             } catch let error {
                 print("Error during Play Note: " + error.localizedDescription);
             }

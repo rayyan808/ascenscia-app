@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:animated_bottom_navigation_bar/animated_bottom_navigation_bar.dart';
 import 'package:badges/badges.dart';
 import 'package:elementa/app/app_enum.dart';
@@ -123,7 +125,8 @@ class NoteView extends GetView<NoteController> {
                                                 ),
                                                 child: Center(
                                                   child: Text(
-                                                    '${noteController.durationReadable(noteController.noteDuration)}s',
+                                                    Platform.isAndroid ?
+                                                    '${noteController.durationReadable(noteController.noteDuration)}s' : '${noteController.noteDuration}s' ,
                                                     style: TextStyle(
                                                         color: UiConstants
                                                             .secondaryColor,
