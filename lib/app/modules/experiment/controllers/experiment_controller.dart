@@ -230,7 +230,6 @@ class ExperimentController extends GetxController {
     }
     if (excelExpJournalID.length > 0) {
       print("custom excel loaded!");
-      print(excelExpJournalID);
       hasCustomSections = true;
       update();
     }
@@ -239,7 +238,6 @@ class ExperimentController extends GetxController {
   getExcelPreview(int expJournalID) async {
     var response = await networkService
         .get(sprintf(AppApiUrl.excelPreview, [expJournalID]));
-    print(response.data);
     return response.data;
   }
 
@@ -251,18 +249,14 @@ class ExperimentController extends GetxController {
         sprintf(LabOperatorApi.workflow, ["${experimentModel.projectID}"]));
     // inside response(workflow steps -> data) --> loop over list, take all 'id's and find the highest, this is the last step
     var idList = [];
-    rawResponse.data['data']['relationships']['workflow_steps']['data'].forEach(
-        (element) => {idList.add(element['id']), print(element['id'])});
+    rawResponse.data['data']['relationships']['workflow_steps']['data']
+        .forEach((element) => idList.add(element['id']));
     idList.sort((b, a) => a.compareTo(b));
-    print('the id list is $idList');
     currentStepID = idList[0];
-    print('The current step id is: $currentStepID');
 
     // USE THE WORKFLOW STEP ID TO GET THE CURRENT SUBSTEP
     dynamic response = await networkService
         .get(sprintf(LabOperatorApi.workflow_step, ["${currentStepID}"]));
-    print(
-        'the current step is ${idList.length} and the current substep is: ${response.data['data']['attributes']['current_substep']}');
     currentSubStep = response.data['data']['attributes']['current_substep'];
     String currentStep =
         '${idList.length}.${response.data['data']['attributes']['current_substep'] + 1}';
@@ -281,14 +275,12 @@ class ExperimentController extends GetxController {
   // @TODO: Rayyan if you want to refactor this is where i places the code
   // Here we send the trigger to laboperator to execute the command
   performLabOperatorCommand(String command) async {
-    print('final api call');
     // SEND API REQUEST WITH THE COMMAND
     var response = await networkService.post(
         sprintf(LabOperatorApi.workflow_step_trigger, [currentStepID]),
         body: {
           "data": {"type": "manual", "substep": currentSubStep, "key": command}
         });
-    print(response);
     // UPDATE STEP ON ELEMENTA SIDE
     updateStepLabOperator();
   }
@@ -310,7 +302,6 @@ class ExperimentController extends GetxController {
       notificationService.notifyClient(e.toString());
     }
     if (originalProtocolUrl != "") {
-      print("Url loaded");
       hasCalculatedValues = true;
       update();
     }
@@ -322,7 +313,6 @@ class ExperimentController extends GetxController {
     update();
     if (Get.parameters['index'] != null) {
       protocolIndex = int.parse(Get.parameters['index']!);
-      print("LOADED INDEX: $protocolIndex");
     }
     protocolModel = experimentModel.protocols[protocolIndex];
     loadingState = LoadingState.done;
@@ -416,7 +406,6 @@ class ExperimentController extends GetxController {
     }
     // TODO: WHEN ITS ANDROID, LET THE STATEMODEL KNOW
     update();
-    print(step);
   }
 
   Future<void> willExitExperiment() async {
@@ -579,7 +568,6 @@ class ExperimentController extends GetxController {
       notesService.notes = (experiment["notes"] as List)
           .map((e) => NoteModel.fromJson(e))
           .toList();
-      print(experiment["timeline"]);
       timelineService.events = (experiment["timeline"] as List)
           .map((e) => TimelineEventModel.fromJson(e))
           .toList();
