@@ -101,13 +101,18 @@ class ExperimentController extends GetxController {
   static const bufferChannel = const BasicMessageChannel(
       'elementa.api/audioBuffer', const BinaryCodec());
   @override
+  void onInit() async {
+    super.onInit();
+    experimentModel = Get.arguments as ExperimentModel;
+    protocolModel = experimentModel.protocols[protocolIndex];
+  }
+
+  @override
   void onReady() async {
     notesHandler.experimentController = this;
     notesService.reset();
     // timelineService.reset()
     elementaService.incrementExperimentViews();
-    experimentModel = Get.arguments as ExperimentModel;
-    protocolModel = experimentModel.protocols[protocolIndex];
 
     if (io.Platform.isAndroid) {
       bool serviceStarted = await platformService.startService();
