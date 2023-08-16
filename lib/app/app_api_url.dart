@@ -1,10 +1,12 @@
-import 'app_config.dart';
+import 'package:elementa/app/app_config.dart';
 
 //@TODO: Abstract constants to allow switching between APIs
 class AppApiUrl {
   static final String login = AppConfig.rootUrl + "auth/user";
   static final String experiments =
-      AppConfig.rootUrl + "experiments?\$records=10&\$page=%s";
+      AppConfig.rootUrl + "experiments?\$records=20&\$page=%s";
+  static final String search =
+      AppConfig.rootUrl + "experiments?\$page=%s&\$records=20&searchName=%s";
   static final String study = AppConfig.rootUrl + "studies?studyID=%s";
   static final String studies = AppConfig.rootUrl + "studies";
   static final String project = AppConfig.rootUrl + "projects?projectID=%s";
@@ -16,14 +18,16 @@ class AppApiUrl {
   static final String sections = AppConfig.rootUrl + "experiments/%s/sections";
   static final String sectionContent =
       AppConfig.rootUrl + "experiments/sections/%s/content";
-  static final String images =
-      AppConfig.rootUrl + "experiments/sections/%s/images?fileName=%s";
+  static final String images = AppConfig.rootUrl +
+      "experiments/sections/%s/images?fileName=%s&description=%s";
   static final String samples =
       AppConfig.rootUrl + "experiments/sections/%s/samples";
   static final String samplesFromBarcodes =
       AppConfig.rootUrl + "samples/forBarcodes?barcodes=%s&\$expand=location";
   static final String tables =
       AppConfig.rootUrl + "experiments/sections/%s/datatable";
+  static final String excelPreview =
+      AppConfig.rootUrl + "experiments/sections/%s/excel/preview";
   static final String protocolVersion =
       AppConfig.rootUrl + "protocols/version/%s?&\$expand=vars";
 }
@@ -73,19 +77,20 @@ class GoogleApi {
 }
 
 class ElementaApi {
-  static final String login = AppConfig.elementaRootUrl + "api/auth/login";
-  static final String validate =
-      AppConfig.elementaRootUrl + "api/auth/validate";
-  static final String requestPassword =
-      AppConfig.elementaRootUrl + "api/auth/requestReset";
-  static final String audioSocket = AppConfig.elementaRootUrl + "audio/";
-  static final String uploadActivity =
-      AppConfig.elementaRootUrl + "/api/activities/upload";
+  static final String login = "api/auth/login";
+  static final String validate = "api/auth/validate";
+  static final String validateToken = "api/auth/validateToken";
+  static final String requestPassword = "api/auth/requestReset";
+  static final String audioSocket = "audio/";
+  static final String uploadActivity = "api/activities/upload";
+  static final String getUserByUsername =
+      "api/users/%s/username/%s"; //organization//username
 }
 
 class RSpaceApi {
-  static String experiments = AppConfig.rootUrl +
-      "documents"; //@TODO: All RSpace users should add 'elementa' in their 'tags' of each desired document.
+  static String experiments =
+      AppConfig.rootUrl + "documents?pageNumber=%s&pageSize=20";
+  static String search = AppConfig.rootUrl + "documents?query=%s";
   static String protocols = AppConfig.rootUrl + "documents/%s";
   static String status = AppConfig.rootUrl + "status";
   static String images = AppConfig.rootUrl + "files";
@@ -94,7 +99,10 @@ class RSpaceApi {
       "https://demos.researchspace.com/api/inventory/v1/listOfMaterials/forDocument/%s";
 }
 
-class AzureTranslateUrl {
-  static final String translateUrl =
-      "https://api.cognitive.microsofttranslator.com/translate";
+class DeeplTranslateUrl {
+  static final String translateUrl = "https://api-free.deepl.com/v2/translate";
+}
+
+class OpenAIUrl {
+  static final String openAIUrl = "https://api.openai.com/v1/completions";
 }

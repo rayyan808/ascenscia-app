@@ -1,7 +1,11 @@
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
+import 'package:dio/adapter.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:http/http.dart' as http;
 import 'package:dio/dio.dart';
+import 'package:elementa/app/app_api_url.dart';
 import 'package:elementa/app/services/elementa_service.dart';
 import 'package:elementa/app/services/settings_service.dart';
 import 'package:get/get.dart' hide Response, MultipartFile, FormData;
@@ -45,6 +49,13 @@ class NetworkService extends GetxService {
 
   void ini() {
     resetDIO();
+    //check bad certificate
+    (_dio!.httpClientAdapter as DefaultHttpClientAdapter).onHttpClientCreate =
+        (HttpClient client) {
+      client.badCertificateCallback =
+          (X509Certificate cert, String host, int port) => true;
+      return client;
+    };
     _dio?.interceptors.add(
         InterceptorsWrapper(onRequest: (RequestOptions options, handler) async {
       //options.path = AppConfig.rootUrl;
@@ -77,11 +88,12 @@ class NetworkService extends GetxService {
           });
           break;
       }
+
       // } else {
       //   print("USER TRIED LOGGING IN WITH NO ACCESS TOKEN SET");
       //  }
       Map<String, dynamic> requestInfo = options.headers;
-      options.headers.entries.forEach((element) {
+      /*options.headers.entries.forEach((element) {
         print(element);
       });
       options.queryParameters.forEach((key, value) {
@@ -92,7 +104,7 @@ class NetworkService extends GetxService {
       });
       print("Requesting ${options.path.toString()}");
       print("Base url: ${options.baseUrl}");
-      print(options.method);
+      print(options.method);*/
       //  requestInfo.addAll({'url': options.path.toString()});
       // elementaService.createEvent("network_request", requestInfo);
       handler.next(options);
@@ -151,11 +163,10 @@ class NetworkService extends GetxService {
     }
   }
 
-  Future<Response> postMultiPart(url, String img,
+  Future<Response> postMultiPart(url, String img, String caption,
       {body, headers, query}) async {
-    print("POST IMG=-ING...: $query");
-    print("url: $url");
     var formData = FormData.fromMap({
+      'caption': caption,
       'file': await MultipartFile.fromFile(img,
           filename: img.split('/').last,
           contentType: new MediaType("image", "jpeg"))
@@ -194,21 +205,41 @@ class NetworkService extends GetxService {
         queryParameters: query, options: Options(headers: headers));
   }
 
-  Future<Response> postTranslation(url, {body, headers, query}) async {
+  Future<dynamic> postTranslation(url, {body, headers, query}) async {
     try {
       _dio?.options.headers.clear();
-      _dio?.options.queryParameters
-          .addAll({'to': settingsService.getTranslationLanguage()});
-      _dio?.options.queryParameters.addAll({'api-version': '3.0'});
       _dio?.options.headers.addAll({"content-Type": "application/json"});
-      _dio?.options.headers.addAll(
-          {"Ocp-Apim-Subscription-Key": "760f128f50534f95b28a624a78a6ed98"});
-      _dio?.options.headers
-          .addAll({"Ocp-Apim-Subscription-Region": "westeurope"});
-      return await _dio!.post(url,
-          data: body,
-          queryParameters: query,
-          options: Options(headers: headers));
+      var headers = {
+        "Content-Type": "application/json",
+        "Authorization": dotenv.env['DEEPL_TOKEN'].toString(),
+      };
+      var response = await http.post(Uri.parse(DeeplTranslateUrl.translateUrl),
+          body: json.encode(body), headers: headers);
+      return response;
+    } catch (e) {
+      if (e is DioError) {
+        print(e);
+        // The request was made and the server responded with a status code
+        // that falls out of the range of 2xx and is also not 304.
+        throw Exception("${e.message}");
+      } else if (e is SocketException) {
+        // Error was caught during SEND/RETRIEVE CYCLE of Setup + Request (Network)
+        throw SocketException("Check your internet connection");
+      } else {
+        throw Exception("There was a generic networking error $e");
+      }
+    }
+  }
+
+  Future<dynamic> postOpenAIRequest(body) async {
+    try {
+      _dio?.options.headers.clear();
+      var headers = {
+        "Content-Type": "application/json",
+        "Authorization": dotenv.env['OPEN_AI_TOKEN'].toString(),
+      };
+      return await http.post(Uri.parse(OpenAIUrl.openAIUrl),
+          headers: headers, body: json.encode(body));
     } catch (e) {
       if (e is DioError) {
         print(e.response);

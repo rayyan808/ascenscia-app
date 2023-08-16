@@ -58,9 +58,12 @@ class ExperimentController extends GetxController {
   bool isMultiView = true;
   bool available = false;
   bool hasTables = false;
+  bool hasCustomSections = false;
+  bool emptyProtocol = false;
   bool hasCalculatedValues = false;
   String originalProtocolUrl = "";
   List<List> tables = [[]];
+  List<String> excelExpJournalID = [];
   String currentStepID = "";
   int currentSubStep = 0;
   late StreamSubscription<NoteModel> notesServiceStream;
@@ -91,19 +94,26 @@ class ExperimentController extends GetxController {
   LoadingState loadingState = LoadingState.waiting;
   LoadingState sendToElnState = LoadingState.done;
   LoadingState transcriptionState = LoadingState.waiting;
+  LoadingState summarizingState = LoadingState.done;
   SelectingState selectingState = SelectingState.single;
   /*===============================================*/
   var noteAudio;
   static const bufferChannel = const BasicMessageChannel(
       'elementa.api/audioBuffer', const BinaryCodec());
   @override
+  void onInit() async {
+    super.onInit();
+    experimentModel = Get.arguments as ExperimentModel;
+    protocolModel = experimentModel.protocols[protocolIndex];
+  }
+
+  @override
   void onReady() async {
     notesHandler.experimentController = this;
     notesService.reset();
     // timelineService.reset()
     elementaService.incrementExperimentViews();
-    experimentModel = Get.arguments as ExperimentModel;
-    protocolModel = experimentModel.protocols[protocolIndex];
+
     if (io.Platform.isAndroid) {
       bool serviceStarted = await platformService.startService();
       if (!serviceStarted) {
@@ -116,23 +126,37 @@ class ExperimentController extends GetxController {
           samples: []);
       print("Platform service await complete.");
     }
-    loadProtocol(protocolIndex);
+    await getSamples();
+    await activityService
+        .invokeMethod("setWakeword", settingsService.getWakeword())
+        .then((v) => {
+              if (v == false)
+                {
+                  notificationService.notifyClient(
+                      'Error loading wakeword, trigger with button only')
+                }
+            });
     experimentName = experimentModel.name;
-    // Set the wakeword model
-    String wakeword = settingsService.getWakeword();
     activityService.latchExperimentController();
-    var x = await activityService.invokeMethod("setWakeword", wakeword);
-    if (x == false) {
-      notificationService
-          .notifyClient('Error loading wakeword, trigger with button only');
-    }
     // Set the language through the activity channel
     activityService.invokeMethod("setLanguage", settingsService.getLanguage());
-    activityService.invokeMapMethod(
+    activityService.invokeMethod(
         "setLanguageTTS", settingsService.getTTSLanguage());
-    await getSamples();
+    // IF THERE IS NO PROTOCOL SECTION
+
+    if (protocolModel.descriptions[0] == "NO PROTOCOL FOUND") {
+      emptyProtocol = true;
+      activityService.invokeMethod("setNoProtocolMode", true);
+    } else {
+      emptyProtocol = false;
+      activityService.invokeMethod("setNoProtocolMode", false);
+    }
+    loadingState = LoadingState.done;
+    initVoiceAssistant(await loadProtocol(protocolIndex));
+    update();
     await getTables();
     await getOriginalUrl();
+    await getCustomSections();
     loadExperiment();
     // @TODO: Rayyan if you want to refactor this is where i places the code
     // When we open the experiment it should sync with the step active in laboperator, and then make a call to the backend to get the laboperator intents
@@ -196,6 +220,35 @@ class ExperimentController extends GetxController {
     }
   }
 
+  getCustomSections() async {
+    try {
+      excelExpJournalID = await notebookAPI.notebookInterface!
+          .getCustomSections(experimentModel);
+    } on FormatException catch (e) {
+      loadingState = LoadingState.error;
+      ErrorConfig.errorMessage = e.message;
+    } on Exception catch (e) {
+      loadingState = LoadingState.empty;
+      ErrorConfig.errorMessage = e.toString();
+      notificationService.notifyClient(e.toString());
+    } catch (_) {
+      //loadingState = LoadingState.empty;
+      ErrorConfig.errorMessage = e.toString();
+      notificationService.notifyClient(e.toString());
+    }
+    if (excelExpJournalID.length > 0) {
+      print("custom excel loaded!");
+      hasCustomSections = true;
+      update();
+    }
+  }
+
+  getExcelPreview(int expJournalID) async {
+    var response = await networkService
+        .get(sprintf(AppApiUrl.excelPreview, [expJournalID]));
+    return response.data;
+  }
+
   // @TODO: Rayyan if you want to refactor this is where i places the code
   // This is where we sync with laboperator, so we know which step is active to send the trigger to
   updateStepLabOperator() async {
@@ -204,18 +257,14 @@ class ExperimentController extends GetxController {
         sprintf(LabOperatorApi.workflow, ["${experimentModel.projectID}"]));
     // inside response(workflow steps -> data) --> loop over list, take all 'id's and find the highest, this is the last step
     var idList = [];
-    rawResponse.data['data']['relationships']['workflow_steps']['data'].forEach(
-        (element) => {idList.add(element['id']), print(element['id'])});
+    rawResponse.data['data']['relationships']['workflow_steps']['data']
+        .forEach((element) => idList.add(element['id']));
     idList.sort((b, a) => a.compareTo(b));
-    print('the id list is $idList');
     currentStepID = idList[0];
-    print('The current step id is: $currentStepID');
 
     // USE THE WORKFLOW STEP ID TO GET THE CURRENT SUBSTEP
     dynamic response = await networkService
         .get(sprintf(LabOperatorApi.workflow_step, ["${currentStepID}"]));
-    print(
-        'the current step is ${idList.length} and the current substep is: ${response.data['data']['attributes']['current_substep']}');
     currentSubStep = response.data['data']['attributes']['current_substep'];
     String currentStep =
         '${idList.length}.${response.data['data']['attributes']['current_substep'] + 1}';
@@ -234,14 +283,12 @@ class ExperimentController extends GetxController {
   // @TODO: Rayyan if you want to refactor this is where i places the code
   // Here we send the trigger to laboperator to execute the command
   performLabOperatorCommand(String command) async {
-    print('final api call');
     // SEND API REQUEST WITH THE COMMAND
     var response = await networkService.post(
         sprintf(LabOperatorApi.workflow_step_trigger, [currentStepID]),
         body: {
           "data": {"type": "manual", "substep": currentSubStep, "key": command}
         });
-    print(response);
     // UPDATE STEP ON ELEMENTA SIDE
     updateStepLabOperator();
   }
@@ -263,25 +310,20 @@ class ExperimentController extends GetxController {
       notificationService.notifyClient(e.toString());
     }
     if (originalProtocolUrl != "") {
-      print("Url loaded");
       hasCalculatedValues = true;
       update();
     }
   }
 
   /* Traverse through the ExperimentModel to obtain the correct Protocol, either the first (and only) element or at the index provided*/
-  void loadProtocol([int? index]) async {
+  Future<ProtocolModel> loadProtocol([int? index]) async {
     // loadingState = LoadingState.waiting;
     update();
     if (Get.parameters['index'] != null) {
       protocolIndex = int.parse(Get.parameters['index']!);
-      print("LOADED INDEX: $protocolIndex");
     }
     protocolModel = experimentModel.protocols[protocolIndex];
-    loadingState = LoadingState.done;
-    initVoiceAssistant(protocolModel);
-
-    update();
+    return protocolModel;
   }
 
   void saveableQueryExecuted(bool value) {
@@ -349,7 +391,6 @@ class ExperimentController extends GetxController {
         samples = samples;
       }
       activityService.startVoiceAssisant();
-      activityService.invokeMethod("startVoiceAssistant");
     } on PlatformException catch (err) {
       print(err.message);
       notificationService.notifyClient(err.message!);
@@ -370,7 +411,6 @@ class ExperimentController extends GetxController {
     }
     // TODO: WHEN ITS ANDROID, LET THE STATEMODEL KNOW
     update();
-    print(step);
   }
 
   Future<void> willExitExperiment() async {
@@ -507,14 +547,14 @@ class ExperimentController extends GetxController {
     var notesJson = notesHandler.notes.map((e) {
       return e.toJson();
     }).toList();
-    /*   var timelineJson = timelineService.events.map((e) {
+    var timelineJson = timelineService.events.map((e) {
       return e.toJson();
-    }).toList();*/
+    }).toList();
     await box.write("${AppConstants.expirementStorage}-$experimentReference", {
       "protocolStep":
           io.Platform.isAndroid ? androidState.selectedStep : selectedStep,
       "notes": notesJson,
-      // "timeline": timelineJson
+      "timeline": timelineJson
     });
   }
 
@@ -533,9 +573,9 @@ class ExperimentController extends GetxController {
       notesService.notes = (experiment["notes"] as List)
           .map((e) => NoteModel.fromJson(e))
           .toList();
-      /* timelineService.events = (experiment["timeline"] as List)
+      timelineService.events = (experiment["timeline"] as List)
           .map((e) => TimelineEventModel.fromJson(e))
-          .toList();*/
+          .toList();
       update();
     } else {
       print("Experiment has never been saved before");

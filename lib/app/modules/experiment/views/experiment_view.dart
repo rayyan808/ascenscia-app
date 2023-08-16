@@ -221,29 +221,46 @@ class _ExperimentViewWithState extends State<ExperimentView> {
             child: Icon(Icons.camera_alt),
             label: 'Add photo note',
             foregroundColor: UiConstants.secondaryColor,
-            onTap: () => {experimentController.notesHandler.willMakePhoto()})
+            onTap: () => {experimentController.notesHandler.willMakePhoto()}),
+        SpeedDialChild(
+            child: Icon(Icons.star),
+            label: 'Summarize notes',
+            foregroundColor: UiConstants.secondaryColor,
+            onTap: () => {experimentController.notesHandler.summarizeNotes()})
       ],
     );
   }
 
   _shareButton() {
     return GetBuilder<ExperimentController>(
-        builder: (controller) => FloatingActionButton(
+        builder: (controller) => SpeedDial(
+              animatedIcon: AnimatedIcons.menu_close,
+              foregroundColor: UiConstants.secondaryColor,
               backgroundColor: Colors.white,
-              elevation: 5,
-              child: Icon(
-                Icons.share,
-                color: UiConstants.secondaryColor,
-                size: 30,
-              ),
-              onPressed: () {
-                if (Platform.isAndroid) {
-                  Share.share(timelineService.timelineText());
-                } else {
-                  Share.share(timelineService.timelineText(),
-                      sharePositionOrigin: Rect.fromLTWH(0, 0, 2, 2 / 2));
-                }
-              }, //params
+              children: [
+                SpeedDialChild(
+                    child: Icon(Icons.delete),
+                    label: 'Delete Timeline',
+                    foregroundColor: UiConstants.redAccent,
+                    onTap: () => {
+                          timelineService.events = [],
+                          experimentController.update()
+                        }),
+                SpeedDialChild(
+                    child: Icon(Icons.share),
+                    label: 'Share Timeline',
+                    foregroundColor: UiConstants.secondaryColor,
+                    onTap: () => {
+                          if (Platform.isAndroid)
+                            {Share.share(timelineService.timelineText())}
+                          else
+                            {
+                              Share.share(timelineService.timelineText(),
+                                  sharePositionOrigin:
+                                      Rect.fromLTWH(0, 0, 2, 2 / 2))
+                            }
+                        }),
+              ],
             ));
   }
 
@@ -394,6 +411,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
   _getChild() {
     if (experimentController.selectedIndex == 0)
       return ExperimentTab(
+          emptyProtocol: experimentController.emptyProtocol,
           experimentName: experimentController.experimentName,
           overrideWakeword: experimentController.onMicTap,
           protocol: Platform.isAndroid
@@ -418,6 +436,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
         sendToElnState: experimentController.sendToElnState,
         transcriptionState: experimentController.transcriptionState,
         selectingState: experimentController.selectingState,
+        summarizingState: experimentController.summarizingState,
         cancelMultiSelect: experimentController.cancelMultiSelect,
       );
     }

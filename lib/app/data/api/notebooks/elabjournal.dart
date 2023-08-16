@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:math';
 
 import 'package:elementa/app/app_enum.dart';
 import 'package:elementa/app/data/models/note_model.dart';
@@ -50,6 +51,7 @@ class ElabJournal implements NotebookInterface {
   dynamic currentGroup; //Stringed Int
   dynamic currentStudy;
   String experimentQuery = AppApiUrl.experiments;
+  String searchQuery = AppApiUrl.search;
   late String rootUrl;
   @override
   void initialize(TimelineService t, NetworkService x, ElementaService y,
@@ -189,7 +191,38 @@ class ElabJournal implements NotebookInterface {
     experimentCollection!.groups = groupRegister;
     experimentCollection!.projects = projectRegister;
     experimentCollection!.studies = studyRegister;
-    print("RETURNING..,.");
+    return experimentCollection!;
+  }
+
+  /* DOESNT WORK, TODO */
+  Future<ExperimentCollection> searchExperiments(String query) async {
+    Map<String, dynamic> collectionResponse;
+    List<ExperimentModel> experimentList = [];
+    buildQuery();
+    var res1 =
+        await networkService.get(sprintf(searchQuery, [currentPage, query]));
+    collectionResponse = res1.data;
+    print(collectionResponse);
+    for (var v in collectionResponse['data']) {
+      if (!experimentList
+          .any((element) => element.experimentID == v['experimentID'])) {
+        LoadingConfig.msg = "Experiment ${v['name']}";
+        v['projectID'] = projectRegister[v['projectID']];
+        var groupID = v['groupID'];
+        v['studyID'] = studyRegister[v[
+            'studyID']]; //Assign the study ID's name from register ///getGroupName(v['studyID']);
+        ExperimentModel m = ExperimentModel.fromJson(v);
+        m.groupName = groupRegister[m.groupID]!;
+        experimentList.add(m);
+      }
+    }
+
+    experimentCollection =
+        ExperimentCollection.fromExperimentList(experimentList);
+
+    experimentCollection!.groups = groupRegister;
+    experimentCollection!.projects = projectRegister;
+    experimentCollection!.studies = studyRegister;
     return experimentCollection!;
   }
 
@@ -205,13 +238,18 @@ class ElabJournal implements NotebookInterface {
     var protocolSections =
         sections.where((element) => element['sectionType'] == "PROCEDURE");
     var listedProcs = protocolSections.toList();
-    if (listedProcs.length == 0) throw "Could not find steps in this protocol";
-    for (int i = 0; i < protocolSections.length; i++) {
-      var element = listedProcs[i];
+
+    // IF THERE ARE NO PROCEDURE SECTIONS
+
+    if (listedProcs.length == 0) {
+      ProtocolModel y = ProtocolModel(descriptions: ["NO PROTOCOL FOUND"]);
+      return y;
+    }
+    for (var element in listedProcs) {
+      // var element = listedProcs[i];
       var expJournalID = element["expJournalID"];
       var response = await networkService
           .get(sprintf(AppApiUrl.sectionContent, [expJournalID]));
-
       // CHECK FOR CALULATED VALUES AND GET ORIGINAL PROTOCOL FOR VALUES
 
       var checkIfContainsCalculatedValues =
@@ -291,8 +329,8 @@ class ElabJournal implements NotebookInterface {
           .get(sprintf(AppApiUrl.sectionContent, [expJournalID]));
 
       // CHECK FOR CALULATED VALUES AND GET ORIGINAL PROTOCOL FOR VALUES
-      var checkIfContainsCalculatedValues =
-          response.data.toString().contains('protVar');
+      var checkIfContainsCalculatedValues = true;
+      //response.data.toString().contains('protVar');
       if (checkIfContainsCalculatedValues) {
         print(
             'THIS EXPERIMENT HAS CALCULATED VALUES ${checkIfContainsCalculatedValues}');
@@ -328,6 +366,47 @@ class ElabJournal implements NotebookInterface {
     }
     print('No table found for this experiment!');
     return [];
+  }
+
+  // @override
+  // Future<Image> getExcel(ExperimentModel model) async {
+  //   var experimentID = model.experimentID;
+  //   var response =
+  //       await networkService.get(sprintf(AppApiUrl.sections, [experimentID]));
+  //   var sections = response.data["data"] as List;
+  //   var section = sections.firstWhere(
+  //       (element) => element["sectionType"] == "CUSTOM",
+  //       orElse: () => null);
+  //   if (section == null) return [];
+  //   var expJournalID = section["expJournalID"];
+  //   response = await networkService
+  //       .get(sprintf(AppApiUrl.excelPreview, [expJournalID]));
+  //   if (response.data != null) {
+  //     return response.data;
+  //   }
+  //   print('No excel found for this experiment!');
+  //   return;
+  // }
+
+  @override
+  Future<List<String>> getCustomSections(ExperimentModel model) async {
+    var experimentID = model.experimentID;
+    List<String> expJournalIDList = [];
+    var response =
+        await networkService.get(sprintf(AppApiUrl.sections, [experimentID]));
+    var sections = response.data["data"] as List;
+    //print('SECTIONS ARE');
+    //print(sections);
+    var customSections =
+        sections.where((element) => element["sectionType"] == "CUSTOM");
+    var list = customSections.toList();
+    if (list.length == 0) return [];
+    for (int i = 0; i < list.length; i++) {
+      var expID = list[i]["expJournalID"].toString();
+      expJournalIDList.add(expID);
+    }
+    print(customSections);
+    return expJournalIDList;
   }
 
   Future<bool> sendNotesToServer(ExperimentModel experimentModel) async {
@@ -428,7 +507,8 @@ class ElabJournal implements NotebookInterface {
                     sprintf(AppApiUrl.images, [
                       response.data,
                       note.audioFile
-                          .substring(note.audioFile.lastIndexOf('/') + 1)
+                          .substring(note.audioFile.lastIndexOf('/') + 1),
+                      note.imageCaption
                     ]),
                     body: Stream.fromIterable(
                         postData.map((e) => [e])), //create a Stream<List<int>>
@@ -492,10 +572,8 @@ class ElabJournal implements NotebookInterface {
   }
 
   Future<List<String>> convert(contents) async {
-    print('contents: ' + contents);
     var document = parse(contents);
     var steps = document.getElementsByClassName("step");
-    print(steps);
     List<String> protocols = [];
     steps.forEach((element) {
       // IF THE STEP IS AN ATTACHMENT, IT DOES NOT HAVE A STEP TITLE
@@ -504,19 +582,17 @@ class ElabJournal implements NotebookInterface {
       if (checkIfNotAttachement == true) {
         var string = element.getElementsByClassName("stepTitle")[0].innerHtml;
         var stepName = element.getElementsByClassName("stepName")[0].innerHtml;
-        if (stepName.toString().contains('Step')) {
-          print('stepname' + stepName.toString());
-          print(string);
-          string +=
-              " " + element.getElementsByClassName("stepContents")[0].innerHtml;
-          string = string.replaceAll(RegExp("\<(.*?)\>"), "");
-          string = string.replaceAll("\n", "");
-          string = string.replaceAll("&nbsp;", " ");
-          string = string.replaceAll("&amp;", "&");
-          string = string.replaceAll("&gt;", ">");
-          string = string.replaceAll("&lt;", "<");
-          protocols.add(string);
-        }
+        // if (stepName.toString().contains('Step')) {
+        string +=
+            " " + element.getElementsByClassName("stepContents")[0].innerHtml;
+        string = string.replaceAll(RegExp("\<(.*?)\>"), "");
+        string = string.replaceAll("\n", "");
+        string = string.replaceAll("&nbsp;", " ");
+        string = string.replaceAll("&amp;", "&");
+        string = string.replaceAll("&gt;", ">");
+        string = string.replaceAll("&lt;", "<");
+        protocols.add(string);
+        // }
       }
     });
     return protocols;

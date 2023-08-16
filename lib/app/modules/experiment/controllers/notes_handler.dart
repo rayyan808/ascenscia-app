@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:elementa/app/app_enum.dart';
 import 'package:elementa/app/data/api/notebook_api.dart';
 import 'dart:io' as io;
@@ -8,6 +10,7 @@ import 'package:elementa/app/modules/experiment/views/components/photo_note_over
 import 'package:elementa/app/routes/app_pages.dart';
 import 'package:elementa/app/services/activity_service.dart';
 import 'package:elementa/app/services/elementa_service.dart';
+import 'package:elementa/app/services/network_service.dart';
 import 'package:elementa/app/services/notes_service.dart';
 import 'package:elementa/app/services/settings_service.dart';
 import 'package:elementa/app/services/timeline_service.dart';
@@ -19,6 +22,7 @@ class NotesHandler {
   SettingsService settingsService = Get.find<SettingsService>();
   ElementaService elementaService = Get.find<ElementaService>();
   TimelineService timelineService = Get.find<TimelineService>();
+  NetworkService networkService = Get.find<NetworkService>();
   NotebookAPI notebookAPI = Get.find<NotebookAPI>();
   ActivityService activityService = Get.find<ActivityService>();
   late ExperimentController experimentController;
@@ -116,6 +120,36 @@ class NotesHandler {
       }
     }
     return true;
+  }
+
+  Future<void> summarizeNotes() async {
+    experimentController.summarizingState = LoadingState.waiting;
+    experimentController.update();
+    var notedescriptions = "";
+    for (var note in notes) {
+      notedescriptions = notedescriptions + note.description;
+    }
+    var data = {
+      "prompt":
+          'You are a summarizer of text for lab researchers notes. The text is : $notedescriptions',
+      "temperature": 0.5,
+      "max_tokens": 1000,
+      "top_p": 1,
+      "n": 1,
+      "stop": ["Summary:"],
+      "model": "text-davinci-003"
+    };
+    try {
+      var response = await networkService.postOpenAIRequest(data);
+      var jsonResponse = json.decode(response.body);
+      var summary = jsonResponse["choices"][0]["text"].toString().trim();
+      notes.add(NoteModel.fromText("SUMMARY OF NOTES: $summary"));
+    } catch (e) {
+      throw Exception("Failed to summarize");
+    } finally {
+      experimentController.summarizingState = LoadingState.done;
+      experimentController.update();
+    }
   }
 
   /*=================== VIEW LINKAGES ==============*/

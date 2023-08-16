@@ -4,6 +4,7 @@ import './timelineSchema.dart';
 class ActivitySchema {
   late String id;
   late String user_id;
+  late String organization;
   late List<TimelineSchema> timelines;
   late bool complete;
   late DateTime started_at;
@@ -13,6 +14,7 @@ class ActivitySchema {
 
   ActivitySchema(
       {required this.user_id,
+      required this.organization,
       required this.timelines,
       required this.complete,
       required this.started_at,
@@ -20,6 +22,7 @@ class ActivitySchema {
       required experiment_views});
 
   ActivitySchema.fromJson(Map<String, dynamic> data) {
+    data['organization'] = this.organization;
     data['id'] = this.id;
     data['user_id'] = this.user_id;
     data['timelines'] = this.timelines;
@@ -32,7 +35,7 @@ class ActivitySchema {
   }
   toJson() {
     Map<String, dynamic> data = {};
-
+    data['organization'] = this.organization;
     data['user_id'] = this.user_id;
     data['timelines'] = this.timelines;
     data['complete'] = this.complete;
@@ -45,6 +48,7 @@ class ActivitySchema {
 
   Map<String, dynamic> spread() {
     return {
+      'organization': this.organization,
       'access_token': this.access_token,
       'user_id': this.user_id,
       'timelines': this.timelines.map((e) => e.spread()).toList(),

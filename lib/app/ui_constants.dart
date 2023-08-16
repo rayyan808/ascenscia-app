@@ -27,10 +27,10 @@ class UiConstants {
     "LabOperator": 3
   };
   static final Map<int, String> languageEncodingsTranslation = {
-    2: "en",
-    3: "fr",
-    4: "ja",
-    5: "de"
+    2: "EN",
+    3: "FR",
+    4: "JA",
+    5: "DE"
   };
   static final Map<int, String> languageEncodings = {
     2: "en-US",
@@ -40,7 +40,8 @@ class UiConstants {
   };
   static final Map<int, String> wakewordEncodings = {
     2: "keyword.table",
-    3: "heyelly.table"
+    3: "heyelly.table",
+    4: "ascenscia.table"
   };
   // static final Map<String, String> encodingsToLanguage = {"en-US" : "English", "fr-FR": "French", "ja-JP" : "Japanese"};
   static final Map<int, String> bluetoothProfiles = {
@@ -575,92 +576,108 @@ class UiConstants {
     "wake_me_up_by_saying": {
       "en-US": "Wake me up by saying",
       "es-ES": "Despiértame diciendo",
-      "fr-FR": "Réveillez-moi en disant"
+      "fr-FR": "Réveillez-moi en disant",
+      "de-DE": "Wecken mich mit den Worten",
     },
 
     "and_then_say_your_command": {
       "en-US": "And then say your command after the beep",
       "es-ES": "Y luego decir su comando después de la señal",
-      "fr-FR": "Et puis dites votre commande après le bip"
+      "fr-FR": "Et puis dites votre commande après le bip",
+      "de-DE": "Und dann sagen Sie Ihren Befehl nach dem Piepton"
     },
 
     "start_your_protocol_by_saying": {
       "en-US": "Start your protocol by saying",
       "es-ES": "Comience su protocolo diciendo",
-      "fr-FR": "Commencez votre protocole en disant"
+      "fr-FR": "Commencez votre protocole en disant",
+      "de-DE": "Beginnen Sie Ihr Protokoll mit den Worten"
     },
 
     "start_protocol": {
       "en-US": "Start protocol",
       "es-ES": "Inicio protocolo",
-      "fr-FR": "Démarrer le protocole"
+      "fr-FR": "Démarrer le protocole",
+      "de-DE": "Protokoll starten"
     },
 
-    "navigate_your_protocl_by_saying": {
+    "navigate_your_protocol_by_saying": {
       "en-US": "Navigate your protocol by saying",
       "es-ES": "Navegue por su protocolo diciendo",
-      "fr-FR": "Naviguez dans votre protocole en disant"
+      "fr-FR": "Naviguez dans votre protocole en disant",
+      "de-DE": "Navigieren Sie durch Ihr Protokoll, indem Sie sagen"
     },
 
     "next_previous_repeat_or_jump": {
       "en-US": "'Next', 'Previous', 'Repeat' or 'Jump to ..'",
-      "es-ES": "'Siguiente', 'Anterior', 'Repetir' o 'Saltar a ..'",
-      "fr-FR": "'Suivant', 'Précédent','Répéter' ou 'Passer à ..'"
+      "es-ES": "'Siguiente', 'Anterior', 'Repetir' o 'Ir al paso ..'",
+      "fr-FR": "'Suivant', 'Précédent','Répéter' ou 'Passer à ..'",
+      "de-DE": "'Weiter', 'Zurück', 'Wiederhole' oder 'Springe zu ..'"
     },
 
     "make_a_note_by_saying": {
       "en-US": "Make a note by saying",
       "es-ES": "Tome nota diciendo",
-      "fr-FR": "Prenez une note en disant"
+      "fr-FR": "Prenez une note en disant",
+      "de-DE": "Machen Sie eine Notiz mit den Worten"
     },
 
     "make_a_note": {
       "en-US": "Make a note",
       "es-ES": "Toma nota",
-      "fr-FR": "Prenez note"
+      "fr-FR": "Prenez note",
+      "de-DE": "Mache eine Notiz"
     },
 
     "if_you_want_to_make_a_note_step": {
       "en-US": "If you want to make a note for a certain step say",
       "es-ES": "Tomar una nota para un determinado paso diciendo",
-      "fr-FR": "Prendre une note pour une certaine étape en disant"
+      "fr-FR": "Prendre une note pour une certaine étape en disant",
+      "de-DE":
+          "Wenn Sie eine Notiz für einen bestimmten Schritt machen wollen, sagen Sie"
     },
 
     "make_a_step_note": {
       "en-US": "Make a step note",
       "es-ES": "Toma nota del paso",
-      "fr-FR": "Prendre note de l'étape"
+      "fr-FR": "Prendre note de l'étape",
+      "de-DE": "Mache eine Schritt Notiz"
     },
 
     "find_your_samples_by_saying": {
       "en-US": "Find your samples by saying",
       "es-ES": "Localiza tus muestras diciendo",
-      "fr-FR": "Trouvez vos échantillons en disant"
+      "fr-FR": "Trouvez vos échantillons en disant",
+      "de-DE": "Finden Sie Ihre Muster mit den Worten"
     },
 
     "find_sample": {
       "en-US": "Find sample ..",
-      "es-ES": "Encuentra la muestra ..",
-      "fr-FR": "Trouvez l'échantillon .."
+      "es-ES": "Buscar muestra ..",
+      "fr-FR": "Trouvez l'échantillon ..",
+      "de-DE": "finde Muster"
     },
 
     "with_the_sample_number": {
       "en-US": "With the sample number displayed in the samples section",
       "es-ES": "Con el número de muestra que aparece en la sección de muestras",
       "fr-FR":
-          "Avec le numéro de l'échantillon affiché dans la section des échantillons"
+          "Avec le numéro de l'échantillon affiché dans la section des échantillons",
+      "de-DE": "Mit der Musternummer, die im Abschnitt 'Muster' angezeigt wird"
     },
 
     "set_a_timer_by_saying": {
       "en-US": "Set a timer by saying",
       "es-ES": "Se pone en marcha un temporizador diciendo",
-      "fr-FR": "Vous réglez une minuterie en disant"
+      "fr-FR": "Vous réglez une minuterie en disant",
+      "de-DE": "Stellen Sie einen Timer ein, indem Sie sagen"
     },
 
     "set_a_timer": {
       "en-US": "Set a timer for .. minutes",
-      "es-ES": "Establezca un temporizador para .. minutos",
-      "fr-FR": "Réglez une minuterie pour .. minutes"
+      "es-ES": "Establece temporizador de .. minutos",
+      "fr-FR": "Réglez une minuterie pour .. minutes",
+      "de-DE": "Starte einen Timer für .. Minuten"
     },
 
     "feedback": {

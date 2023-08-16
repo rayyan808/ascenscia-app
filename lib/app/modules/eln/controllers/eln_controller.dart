@@ -26,8 +26,6 @@ class ElnController extends GetxController {
     var previousAPI = settingsService.getAPI();
     currentSettings = settingsService.currentSettings;
     index = UiConstants.elnTiles[previousAPI]!; //Tile indexing
-    loadingState = LoadingState.done;
-    update();
     isAPISaved(settingsService.getAPI()).then((signedIn) {
       if (!signedIn) {
         this.loadingState =
@@ -219,6 +217,17 @@ class ElnController extends GetxController {
   void disposeAndTransfer() {
     Get.offAndToNamed(Routes.HOME);
     Get.delete<ElnController>();
+  }
+
+  void logOut(bool elementaLogout) async {
+    settingsService.setCredentials("empty", "empty", "empty");
+    settingsService.unmakeAdmin();
+    if (elementaLogout == true) {
+      settingsService.setElementaToken("empty");
+      Get.offAndToNamed(Routes.ELEMENTALOGIN);
+    }
+    settingsService.saveSettings();
+    await Get.delete<ElnController>();
   }
 
   @override

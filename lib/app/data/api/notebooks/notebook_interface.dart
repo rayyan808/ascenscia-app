@@ -25,11 +25,13 @@ abstract class NotebookInterface {
       [dynamic args]);
   Future<void> setQueryParameters(Map<dynamic, String> params);
   Future<ExperimentCollection> getExperiments();
+  Future<ExperimentCollection> searchExperiments(String query);
   Future<ProtocolModel> getProtocols(ExperimentModel model);
   Future<List<SampleModel>> getSamples(ExperimentModel experimentID);
   Future<List<List>> getTables(ExperimentModel experimentModel);
   Future<String> getOriginalProtocol(ExperimentModel experimentModel);
   Future<bool> sendNotesToServer(ExperimentModel experimentModel);
+  Future<List<String>> getCustomSections(ExperimentModel experimentModel);
   Future<bool> authenticate();
   void reportEvent(String eventName, Map<String, dynamic> params) {
     elementaService.createEvent(eventName, params);

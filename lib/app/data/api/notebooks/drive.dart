@@ -52,6 +52,14 @@ class Drive implements NotebookInterface {
     return experimentCollection!;
   }
 
+  // DOESNT WORK
+  @override
+  Future<ExperimentCollection> searchExperiments([String? identifier]) async {
+    experimentCollection = ExperimentCollection.fromExperimentList(
+        await googleService.getExperiments());
+    return experimentCollection!;
+  }
+
   @override
   Future<String> getOriginalProtocol(ExperimentModel model) async {
     return "";
@@ -141,6 +149,11 @@ class Drive implements NotebookInterface {
 
   @override
   Future<List<List>> getTables(ExperimentModel model) async {
+    return await [];
+  }
+
+  @override
+  Future<List<String>> getCustomSections(ExperimentModel model) async {
     return await [];
   }
 

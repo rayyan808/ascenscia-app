@@ -1,10 +1,12 @@
 import 'dart:convert';
 import 'package:elementa/app/app_config.dart';
+import 'package:elementa/app/app_constants.dart';
 import 'package:elementa/app/app_enum.dart';
 import 'package:elementa/app/data/models/note_model.dart';
 import 'package:elementa/app/modules/tutorial/controllers/tutorial_controller.dart';
 import 'package:elementa/app/services/activity_service.dart';
 import 'package:flutter/services.dart';
+import 'package:elementa/app/ui_constants.dart';
 import 'dart:io' as io;
 import 'package:get/get.dart';
 import 'package:just_audio/just_audio.dart';
@@ -199,7 +201,7 @@ extension ActivityHelper on ActivityService {
           experimentController.untranscribedNotesBadge++;
           io.Platform.isIOS
               ? timelineService
-                  .noteComplete(experimentController.currentNote.stepNumber)
+                  .noteComplete(experimentController.currentNote.stepNumber +1)
               : timelineService.noteComplete(
                   experimentController.currentNote.stepNumber + 1);
           experimentController.update();
@@ -267,28 +269,65 @@ extension ActivityHelper on ActivityService {
   /*============== SAMPLE SEARCH ==============*/
   Future<String> _performSampleSearch(int index) async {
     if (experimentController.samples.length == 0) {
-      return "I can't find any samples for this experiment";
+      return AppConstants.invalid_sample_number[
+              experimentController.settingsService.currentSettings.ttsLanguage]!
+          .toString();
     }
     if (index > -1 && index <= experimentController.samples.length) {
       timelineService.sampleSearched(index);
-      return "Your sample with name ${experimentController.samples[index].name} is in ${experimentController.samples[index].location}, ${experimentController.samples[index].locationBox}, ${experimentController.samples[index].locationDrawer}, position ${experimentController.samples[index].locationPosition}";
+      String nameString = AppConstants.your_sample_with_name[
+                  experimentController
+                      .settingsService.currentSettings.ttsLanguage]!
+              .toString() +
+          experimentController.samples[index].name +
+          AppConstants.is_located_at[experimentController
+                  .settingsService.currentSettings.ttsLanguage]!
+              .toString();
+      String locationString =
+          experimentController.samples[index].location != "Location undefined"
+              ? experimentController.samples[index].location
+              : " ";
+      String locationDrawerString =
+          experimentController.samples[index].locationDrawer !=
+                  "Drawer undefined"
+              ? experimentController.samples[index].locationDrawer
+              : " ";
+      String locationBoxString =
+          experimentController.samples[index].locationBox != "Box undefined"
+              ? experimentController.samples[index].locationBox
+              : " ";
+      dynamic locationPositionString =
+          experimentController.samples[index].locationPosition != -1
+              ? " position " +
+                  experimentController.samples[index].locationPosition
+                      .toString()
+              : "";
+      return "$nameString $locationString $locationDrawerString $locationBoxString ${locationPositionString.toString()}";
     } else {
-      return "Invalid sample number";
+      return AppConstants.invalid_sample_number[
+              experimentController.settingsService.currentSettings.ttsLanguage]!
+          .toString();
     }
   }
 
   /*============== MAKE A NOTE ================*/
   Future<String> _performMakeANote() async {
-    return "What is your note?";
+    return AppConstants.what_is_your_note[
+            experimentController.settingsService.currentSettings.ttsLanguage]!
+        .toString();
   }
 
   /*============== MAKE A STEP NOTE ================*/
   Future<String> _performMakeAStepNote() async {
     if (experimentController.selectedStep < 0) {
-      return "You can't make a step note until you start the protocol.";
+      return AppConstants.you_cant_make_a_step_note[
+              experimentController.settingsService.currentSettings.ttsLanguage]
+          .toString();
     }
     experimentController.wasStepNote = true;
-    return "What is your step note?";
+    return AppConstants.what_is_your_step_note[
+            experimentController.settingsService.currentSettings.ttsLanguage]!
+        .toString();
   }
 
   /*================ PERFORM JUMP TO STEP ===================*/
@@ -297,12 +336,18 @@ extension ActivityHelper on ActivityService {
     var old = experimentController.selectedStep;
     int len = experimentController.protocolModel.descriptions.length;
     if (slotValue == null) {
-      return "I can't recognize this number.";
+      return AppConstants.invalid_step_number[
+              experimentController.settingsService.currentSettings.ttsLanguage]!
+          .toString();
     } else {
       if (slotValue > len || slotValue - 1 < 0) {
-        return "I can't find a step with this number";
+        return AppConstants.invalid_step_number[experimentController
+                .settingsService.currentSettings.ttsLanguage]!
+            .toString();
       } else if (experimentController.selectedStep < 0) {
-        return "You did not start the protocol yet.";
+        return AppConstants.you_did_not_start_the_protocol[experimentController
+                .settingsService.currentSettings.ttsLanguage]!
+            .toString();
       }
       experimentController.selectedStep = slotValue - 1;
       userStatsService.addProtocolStepCount();
@@ -344,7 +389,10 @@ extension ActivityHelper on ActivityService {
   Future<String> countDown(int timerSeconds) {
     // Imagine that this function is more complex and slow.
     return Future.delayed(
-        Duration(minutes: timerSeconds), () => 'Your timer has finished');
+        Duration(minutes: timerSeconds),
+        () => AppConstants.your_timer_has_ended[experimentController
+                .settingsService.currentSettings.ttsLanguage]!
+            .toString());
   }
 
   // This is for the startProtocol intent (so basically starting the experiment)
@@ -359,14 +407,16 @@ extension ActivityHelper on ActivityService {
     } else {
       experimentController
           .notifyClient("This experiment doesn't have a protocol.");
-      return "This experiment doesn't have a protocol.";
+      return "No experiment";
     }
   }
 
   /*======= NAVIGATE TO NEXT STEP IN PROTOCOL iOS ONLY =============*/
   Future<String> _performNextStep() async {
     if (experimentController.selectedStep < 0) {
-      return "You did not start the protocol yet.";
+      return AppConstants.you_did_not_start_the_protocol[
+              experimentController.settingsService.currentSettings.ttsLanguage]!
+          .toString();
     }
     experimentController.saveableQueryExecuted(true);
     experimentController.selectedStep++;
@@ -376,7 +426,9 @@ extension ActivityHelper on ActivityService {
         experimentController.protocolModel.descriptions.length) {
       experimentController.selectedStep =
           experimentController.protocolModel.descriptions.length - 1;
-      return "There are no steps after this one.";
+      return AppConstants.there_are_no_steps_after[
+              experimentController.settingsService.currentSettings.ttsLanguage]!
+          .toString();
     } else {
       io.Platform.isIOS
           ? timelineService.stepComplete(
@@ -396,12 +448,16 @@ extension ActivityHelper on ActivityService {
   /*======= NAVIGATE TO PREVIOUS STEP IN PROTOCOL iOS ONLY =============*/
   Future<String> _performPreviousStep() async {
     if (experimentController.selectedStep < 0) {
-      return "You did not start the protocol yet.";
+      return AppConstants.you_did_not_start_the_protocol[
+              experimentController.settingsService.currentSettings.ttsLanguage]!
+          .toString();
     }
     experimentController.saveableQueryExecuted(true);
     var returnVal = "";
     if (experimentController.selectedStep == 0) {
-      returnVal = "There are no steps before this one.";
+      returnVal = AppConstants.there_are_no_steps_before[
+              experimentController.settingsService.currentSettings.ttsLanguage]!
+          .toString();
     } else {
       experimentController.selectedStep--;
       userStatsService.addProtocolStepCount();
@@ -424,7 +480,9 @@ extension ActivityHelper on ActivityService {
   /*======= REPEAT STEP IN PROTOCOL =============*/
   Future<String> _performRepeatStep() async {
     if (experimentController.selectedStep < 0) {
-      return "You did not start the protocol yet.";
+      return AppConstants.you_did_not_start_the_protocol[
+              experimentController.settingsService.currentSettings.ttsLanguage]!
+          .toString();
     }
     return experimentController
         .protocolModel.descriptions[experimentController.selectedStep];

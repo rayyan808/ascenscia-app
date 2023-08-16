@@ -16,7 +16,7 @@ class AutoLoginView extends StatelessWidget {
         height: double.infinity,
         padding: const EdgeInsets.all(20.0),
         child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-          Text('Logging you in..',
+          Text('Waking up assistant..',
               textAlign: TextAlign.center,
               style: Theme.of(Get.context!).textTheme.headline1),
           SizedBox(

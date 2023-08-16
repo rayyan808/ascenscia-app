@@ -4,8 +4,10 @@ import 'dart:convert';
 import 'package:elementa/app/app_enum.dart';
 import 'package:elementa/app/data/models/note_model.dart';
 import 'package:elementa/app/services/notes_service.dart';
+import 'package:elementa/app/services/notification_service.dart';
 import 'package:elementa/app/services/timeline_service.dart';
 import 'package:flutter/services.dart';
+import 'package:get/get.dart';
 
 import '../../models/protocol_model.dart';
 import '/app/app_api_url.dart';
@@ -19,6 +21,7 @@ import '../../models/experiment_model.dart';
 import '../../models/sample_model.dart';
 
 class RSpace implements NotebookInterface {
+  NotificationService notificationService = Get.find<NotificationService>();
   /*=================== NOTEBOOK OVERRIDES =================*/
   @override
   late dynamic token;
@@ -61,13 +64,23 @@ class RSpace implements NotebookInterface {
   @override
   Future<ExperimentCollection> getExperiments([String? identifier]) async {
     print("Requesting to ${rootUrl + 'documents'}");
-    var response = await networkService.get(sprintf(rootUrl + 'documents', []));
+    var response =
+        await networkService.get(sprintf(RSpaceApi.experiments, [currentPage]));
     if (experimentCollection == null) {
       experimentCollection = ExperimentCollection.fromRSpaceJson(response.data);
     } else {
       experimentCollection!
           .addPage(ExperimentCollection.fromRSpaceJson(response.data).data);
     }
+    return experimentCollection!;
+  }
+
+  @override
+  Future<ExperimentCollection> searchExperiments(String query) async {
+    print("Searching for experiment at to ${rootUrl + 'documents'}");
+    var response = await networkService.get(sprintf(RSpaceApi.search, [query]));
+    print(response.data);
+    experimentCollection = ExperimentCollection.fromRSpaceJson(response.data);
     return experimentCollection!;
   }
 
@@ -81,27 +94,48 @@ class RSpace implements NotebookInterface {
     // Find the right fields that contain the 'protocol step' title, and convert them in to protocol steps
     // print('data from this experiment: ' + x.data.toString());
     var sections = x.data['fields'];
+    print(sections);
+
+    // IF IT IS BASED ON A NORMAL DOCUMENT, LOAD WITHOUT PROTOCOL
+
+    if (sections[0]['name'] == 'Data') {
+      print('only data section found!');
+      return new ProtocolModel(descriptions: ['NO PROTOCOL FOUND']);
+    }
+
     // print('fields are: ' + sections.toString());
     var protocolSections = sections.where(
         (element) => element['name'].toString().contains('Protocol Step'));
     print('protocol sections are: ' + protocolSections.toString());
     var listedProcs = protocolSections.toList();
-    if (listedProcs.length == 0) return new ProtocolModel(descriptions: []);
+    if (listedProcs.length == 0) {
+      print('no protocol found');
+      ProtocolModel y = new ProtocolModel(descriptions: steps);
+      notificationService
+          .notifyClientError('This experiment is not formatted for Elementa');
+      return y;
+    }
     // Convert the protocol steps, add to list of protocol steps. Additionally, add the raw html steps to another list to use as stepnotes
     for (int i = 0; i < protocolSections.length; i++) {
       var element = listedProcs[i];
-      // Add clean step to list
-      String step = element['content']
-          .replaceAll("&amp;", "&")
-          .replaceAll(RegExp(r'<[^>]*>|&[^;]+;'), '');
-      if (step.contains("Elementa step")) {
-        print('found a step with a stepnote!');
-        String result = step.substring(0, step.indexOf('Elementa'));
-        step = result;
+      if (element['content'] != "") {
+        // Add clean step to list
+        String step = element['content']
+            .replaceAll("&amp;", "&")
+            .replaceAll(RegExp(r'<[^>]*>|&[^;]+;'), '');
+        if (step.contains("Elementa step")) {
+          print('found a step with a stepnote!');
+          String result = step.substring(0, step.indexOf('Elementa'));
+          step = result;
+        }
+        steps.add(step);
       }
-      steps.add(step);
     }
-    //print(steps);
+    if (steps.length == 0) {
+      print('all steps are empty');
+      return new ProtocolModel(descriptions: ["NO PROTOCOL FOUND"]);
+    }
+    print('finished loading rspace protocol');
     print(htmlSteps);
     return new ProtocolModel(descriptions: steps);
   }
@@ -109,6 +143,11 @@ class RSpace implements NotebookInterface {
   @override
   Future<String> getOriginalProtocol(ExperimentModel model) async {
     return await "";
+  }
+
+  @override
+  Future<List<String>> getCustomSections(ExperimentModel model) async {
+    return await [];
   }
 
   @override
@@ -335,8 +374,9 @@ class RSpace implements NotebookInterface {
   Future<bool> createImageNote(NoteModel note) async {
     print('uploading photo to RSPace');
     print('${note.audioFile}');
+    print('${note.imageCaption}');
     var response = await networkService.postMultiPart(
-        sprintf(rootUrl + 'files', []), note.audioFile);
+        sprintf(rootUrl + 'files', []), note.audioFile, note.imageCaption);
     print(response);
     return true;
   }
@@ -365,6 +405,7 @@ class RSpace implements NotebookInterface {
 
   @override
   void resetPageData() {
+    currentPage = 0;
     experimentCollection!.data = [];
   }
 
@@ -378,13 +419,21 @@ class RSpace implements NotebookInterface {
         (element) => element['name'].toString().contains('Protocol Step'));
 
     // GET GENERAL NOTE SECTION AND ADD AT INDEX 0
-    var noteSection = sections
-        .where((element) => element['name'].toString() == "Elementa Notes")
-        .toList();
-    var generalMapping = new Map();
-    generalMapping['id'] = noteSection[0]['id'];
-    generalMapping['content'] = noteSection[0]['content'];
-    htmlStepsWithFieldID.add(generalMapping);
+    if (sections[0]['name'] == 'Data') {
+      print('only data section found, sending notes there');
+      var generalMapping = new Map();
+      generalMapping['id'] = sections[0]['id'];
+      generalMapping['content'] = sections[0]['content'];
+      htmlStepsWithFieldID.add(generalMapping);
+    } else {
+      var noteSection = sections
+          .where((element) => element['name'].toString() == "Elementa Notes")
+          .toList();
+      var generalMapping = new Map();
+      generalMapping['id'] = noteSection[0]['id'];
+      generalMapping['content'] = noteSection[0]['content'];
+      htmlStepsWithFieldID.add(generalMapping);
+    }
 
     // LOOP OVER PROTOCOL STEPS AND ADD TO HTMLSTEPS
     var listedProcs = protocolSections.toList();

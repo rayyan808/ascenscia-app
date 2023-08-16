@@ -2,6 +2,7 @@ import 'package:elementa/app/data/api/notebook_api.dart';
 import 'package:elementa/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:dropdown_search/dropdown_search.dart';
 
 class DropDownButtonFilter extends StatefulWidget {
   final List<String> dropDownitems;
@@ -27,34 +28,29 @@ class _DropDownButtonFilterState extends State<DropDownButtonFilter> {
     NotebookAPI notebookAPI = Get.find<NotebookAPI>();
     return Container(
         padding: EdgeInsets.all(2),
-        child: DropdownButton<String>(
-          dropdownColor: UiConstants.secondaryColor,
-          value: dropdownValue,
-          //icon: Icon(Icons.menu_book),
-          style: TextStyle(color: Colors.white),
-          // underline: Container(
-          //   height: 2,
-          //   color: Colors.deepPurpleAccent,
-          // ),
-          onChanged: (String? newValue) {
-            setState(() {
-              if (newValue != null) {
-                dropdownValue = newValue;
-                notebookAPI.setQueryParameters({widget.identifier: newValue});
-                this.reassemble();
-              } else {
-                print("NULL DROP DOWN VALUE.");
-              }
-            });
-          },
-          isExpanded: true,
-          items: widget.dropDownitems
-              .map<DropdownMenuItem<String>>((String value) {
-            return DropdownMenuItem<String>(
-              value: value,
-              child: Text(value),
-            );
-          }).toList(),
-        ));
+        child: DropdownSearch<String>(
+            popupProps: PopupProps.dialog(
+              showSelectedItems: true,
+              showSearchBox: true,
+            ),
+            items: widget.dropDownitems,
+            selectedItem: dropdownValue,
+            dropdownDecoratorProps: DropDownDecoratorProps(
+                // dropdownSearchDecoration: InputDecoration(
+                //   labelText: "Menu mode",
+                //   hintText: "country in menu mode",
+                // ),
+                ),
+            onChanged: (String? newValue) {
+              setState(() {
+                if (newValue != null) {
+                  dropdownValue = newValue;
+                  notebookAPI.setQueryParameters({widget.identifier: newValue});
+                  this.reassemble();
+                } else {
+                  print("NULL DROP DOWN VALUE.");
+                }
+              });
+            }));
   }
 }

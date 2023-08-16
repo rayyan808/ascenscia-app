@@ -34,6 +34,12 @@ class _SettingsTabWithState extends State<SettingsTab> {
         child: ListView(
           padding: EdgeInsets.fromLTRB(20, 0, 20, 0),
           children: [
+            SizedBox(
+              height: 5,
+            ),
+            Center(
+              child: Text("Version number: ${controller.version}"),
+            ),
             SettingsGroup(
               title: '',
               children: <Widget>[
@@ -267,6 +273,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
         values: <int, String>{
           2: 'Elementa',
           3: 'Hey Elly',
+          4: 'Ascenscia'
         },
         selected: controller.wakewordIndex,
         onChange: (value) {

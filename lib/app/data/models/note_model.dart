@@ -8,10 +8,12 @@ class NoteModel {
   String audioFile = "initial";
   dynamic id = "initial";
   String timeStamp = "";
+  String imageCaption = "";
   bool isSelected = false;
   bool isImage = false;
   bool isMultiSelected = false;
   bool isStepNote = false;
+  bool isTextOnly = false;
   int stepNumber = 0;
   String stepDescription = "";
   String audioLength = "unmeasured";
@@ -24,6 +26,7 @@ class NoteModel {
       this.translation = "",
       this.isSelected: false,
       this.isStepNote: false,
+      this.imageCaption = "",
       this.isMultiSelected: false,
       this.stepDescription: "",
       this.transcriptState: NoteModelTranscriptState.waiting,
@@ -31,12 +34,14 @@ class NoteModel {
     this.id = DateTime.now().millisecondsSinceEpoch.toString();
     this.timeStamp = "?";
     this.isImage;
+    this.isTextOnly;
   }
   NoteModel.fromXML(
       String description, bool isStep, int number, String? stepDescription);
   NoteModel.fromJson(Map<String, dynamic> json) {
     audioFile = json['audioFile'];
     description = json['description'];
+    imageCaption = json['imageCaption'];
     translation = json['translation'];
     isImage = json['isImage'];
     stepNumber = json['stepNumber'];
@@ -58,6 +63,7 @@ class NoteModel {
     audioFile = json['audioFile'];
     description = json['description'];
     translation = json['translation'];
+    imageCaption = json['imageCaption'];
     stepNumber = json['stepNumber'];
     audioLength = json['audioLength'];
     isSelected = false; //@TODO: add isSelected to native object
@@ -66,10 +72,18 @@ class NoteModel {
     id = json['id'];
     timeStamp = json['timeStamp'];
   }
-  NoteModel.fromImage(String imgPath) {
-    audioFile = imgPath;
+  NoteModel.fromImage(List imgData) {
+    audioFile = imgData[0];
     description = "This is an Image Note.";
+    imageCaption = imgData[1];
     isImage = true;
+    transcriptState = NoteModelTranscriptState.done;
+    timeStamp = DateTime.now().toString().substring(0, 16).replaceAll("T", " ");
+  }
+  NoteModel.fromText(String text) {
+    audioFile = "";
+    description = text;
+    isTextOnly = true;
     transcriptState = NoteModelTranscriptState.done;
     timeStamp = DateTime.now().toString().substring(0, 16).replaceAll("T", " ");
   }
@@ -82,7 +96,9 @@ class NoteModel {
       "stepNumber": stepNumber,
       "isSelected": isSelected,
       "isStepNote": isStepNote,
+      "imageCaption": imageCaption,
       "isImage": isImage,
+      "isTextOnly": isTextOnly,
       "stepDescription": stepDescription,
       "transcriptState": transcriptState.index,
       "serverState": serverState.index,
@@ -98,8 +114,10 @@ class NoteModel {
       "description": description,
       "translation": translation,
       "stepNumber": stepNumber,
+      "imageCaption": imageCaption,
       "isSelected": isSelected,
       "isImage": isImage,
+      "isTextOnly": isTextOnly,
       "isStepNote": isStepNote,
       "id": id,
       "timeStamp": timeStamp,

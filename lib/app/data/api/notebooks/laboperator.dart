@@ -87,8 +87,20 @@ class LabOperator implements NotebookInterface {
     //print(listOfProjectsRaw.data['data']);
     List<dynamic> listOfProjects = listOfProjectsRaw.data['data'];
     //Obtain a list of experiments and form an Experiment collection
-    experimentCollection = /*listOfProjects == null ? ExperimentCollection.fromExperimentList([]) :*/ ExperimentCollection
-        .fromLabOperatorJson(listOfProjects);
+    experimentCollection = /*listOfProjects == null ? ExperimentCollection.fromExperimentList([]) :*/
+        ExperimentCollection.fromLabOperatorJson(listOfProjects);
+    return experimentCollection!;
+  }
+
+  @override
+  Future<ExperimentCollection> searchExperiments([String? identifier]) async {
+    dynamic listOfProjectsRaw =
+        await networkService.get(sprintf(LabOperatorApi.workflows, []));
+    //print(listOfProjectsRaw.data['data']);
+    List<dynamic> listOfProjects = listOfProjectsRaw.data['data'];
+    //Obtain a list of experiments and form an Experiment collection
+    experimentCollection = /*listOfProjects == null ? ExperimentCollection.fromExperimentList([]) :*/
+        ExperimentCollection.fromLabOperatorJson(listOfProjects);
     return experimentCollection!;
   }
 
@@ -143,6 +155,11 @@ class LabOperator implements NotebookInterface {
 
   @override
   Future<List<List>> getTables(ExperimentModel model) async {
+    return await [];
+  }
+
+  @override
+  Future<List<String>> getCustomSections(ExperimentModel model) async {
     return await [];
   }
 

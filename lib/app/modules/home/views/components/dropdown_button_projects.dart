@@ -5,6 +5,7 @@ import 'package:elementa/app/modules/home/views/components/dropdown_button_studi
 import 'package:elementa/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:dropdown_search/dropdown_search.dart';
 
 class DropdownButtonFilterProjects extends StatefulWidget {
   HomeController homeController = Get.find();
@@ -43,17 +44,36 @@ class _DropdownButtonFilterProjectsState
   Widget build(BuildContext context) {
     NotebookAPI notebookAPI = Get.find<NotebookAPI>();
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      SizedBox(
+        height: 5,
+      ),
       Container(
           padding: EdgeInsets.all(2),
-          child: DropdownButton<String>(
-            dropdownColor: UiConstants.secondaryColor,
-            value: dropdownValue,
-            //icon: Icon(Icons.menu_book),
-            style: TextStyle(color: Colors.white),
-            // underline: Container(
-            //   height: 2,
-            //   color: Colors.deepPurpleAccent,
-            // ),
+          child: DropdownSearch<String>(
+            popupProps: PopupProps.dialog(
+              searchFieldProps: TextFieldProps(
+                  autofocus: true,
+                  decoration: InputDecoration(
+                    icon: Icon(
+                      Icons.search,
+                      color: UiConstants.primaryColor,
+                    ),
+                    hintText: 'Search',
+                    focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.all(Radius.circular(5.0)),
+                        borderSide:
+                            BorderSide(color: UiConstants.primaryColor)),
+                  )),
+              showSearchBox: true,
+            ),
+            items: widget.dropDownitems,
+            selectedItem: dropdownValue,
+            dropdownDecoratorProps: DropDownDecoratorProps(
+                // dropdownSearchDecoration: InputDecoration(
+                //   labelText: "Menu mode",
+                //   hintText: "country in menu mode",
+                // ),
+                ),
             onChanged: (String? newValue) async {
               studiesLoadingState = LoadingState.waiting;
               if (newValue != null) {
@@ -87,14 +107,6 @@ class _DropdownButtonFilterProjectsState
                 throw ("NULL DROP DOWN VALUE.");
               }
             },
-            isExpanded: true,
-            items: widget.dropDownitems
-                .map<DropdownMenuItem<String>>((String value) {
-              return DropdownMenuItem<String>(
-                value: value,
-                child: Text(value),
-              );
-            }).toList(),
           )),
       SizedBox(
         height: 5,
@@ -109,42 +121,58 @@ class _DropdownButtonFilterProjectsState
             .headline1!
             .copyWith(color: Colors.white, fontSize: 18),
       ),
+      SizedBox(
+        height: 5,
+      ),
       widget.dropDownItemsStudies == null
           ? Container()
           : Container(
               padding: EdgeInsets.all(2),
-              child: studiesLoadingState == LoadingState.waiting ? CircularProgressIndicator(color: Colors.white,) :
-              DropdownButton<String>(
-                dropdownColor: UiConstants.secondaryColor,
-                value: dropdownValueStudies,
-                //icon: Icon(Icons.menu_book),
-                style: TextStyle(color: Colors.white),
-                // underline: Container(
-                //   height: 2,
-                //   color: Colors.deepPurpleAccent,
-                // ),
-                onChanged: (String? newValue) {
-                  setState(() {
-                    if (newValue != null) {
-                      setState(() {
-                        //dropdownValue = widget.dropDownitems[0];
-                      });
-                      dropdownValueStudies = newValue;
-                      notebookAPI.setQueryParameters({'study': newValue});
-                    } else {
-                      print("NULL DROP DOWN VALUE.");
-                    }
-                  });
-                },
-                isExpanded: true,
-                items: widget.dropDownItemsStudies
-                    .map<DropdownMenuItem<String>>((String value) {
-                  return DropdownMenuItem<String>(
-                    value: value,
-                    child: Text(value),
-                  );
-                }).toList(),
-              ))
+              child: studiesLoadingState == LoadingState.waiting
+                  ? CircularProgressIndicator(
+                      color: Colors.white,
+                    )
+                  : DropdownSearch<String>(
+                      popupProps: PopupProps.dialog(
+                        searchFieldProps: TextFieldProps(
+                            autofocus: true,
+                            decoration: InputDecoration(
+                              icon: Icon(
+                                Icons.search,
+                                color: UiConstants.primaryColor,
+                              ),
+                              hintText: 'Search',
+                              focusedBorder: OutlineInputBorder(
+                                  borderRadius:
+                                      BorderRadius.all(Radius.circular(5.0)),
+                                  borderSide: BorderSide(
+                                      color: UiConstants.primaryColor)),
+                            )),
+                        showSearchBox: true,
+                      ),
+                      items: widget.dropDownItemsStudies,
+                      selectedItem: dropdownValueStudies,
+                      dropdownDecoratorProps: DropDownDecoratorProps(
+
+                          // dropdownSearchDecoration: InputDecoration(
+                          //   labelText: "Study",
+                          //   hintText: "country in menu mode",
+                          // ),
+                          ),
+                      onChanged: (String? newValue) {
+                        setState(() {
+                          if (newValue != null) {
+                            setState(() {
+                              //dropdownValue = widget.dropDownitems[0];
+                            });
+                            dropdownValueStudies = newValue;
+                            notebookAPI.setQueryParameters({'study': newValue});
+                          } else {
+                            print("NULL DROP DOWN VALUE.");
+                          }
+                        });
+                      },
+                    ))
     ]);
   }
 }

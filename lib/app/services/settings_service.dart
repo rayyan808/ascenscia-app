@@ -21,7 +21,9 @@ class SettingsService extends GetxService {
       isDataPrivate: false,
       elementaUsername: "",
       elementaToken: "",
+      elementaUrl: "",
       accessToken: "empty",
+      organization: "empty",
       rootURL: "empty",
       currentAPI: "empty",
       language: "en-US",
@@ -32,16 +34,17 @@ class SettingsService extends GetxService {
       showLockscreenOverlay: false);
 
   SettingsModel loadSettings() {
-    this.currentSettings.accessToken =
+    this.currentSettings.elementaToken =
         box.read('elementaToken') != null ? box.read('elementaToken') : "";
     this.currentSettings.accessToken =
         box.read('accessToken') != null ? box.read('accessToken') : "empty";
     this.currentSettings.elementaUsername = box.read('elementaUsername') != null
         ? box.read('elementaUsername')
         : "";
-    this.currentSettings.elementaPassword = box.read('elementaPassword') != null
-        ? box.read('elementaPassword')
-        : "";
+    this.currentSettings.organization =
+        box.read('organization') != null ? box.read('organization') : "";
+    this.currentSettings.elementaUrl =
+        box.read('elementaUrl') != null ? box.read('elementaUrl') : "";
     this.currentSettings.rootURL =
         box.read('rootURL') != null ? box.read('rootURL') : "empty";
     this.currentSettings.tutorialVirgin = box.read('tutorialVirgin') ?? true;
@@ -49,8 +52,9 @@ class SettingsService extends GetxService {
         box.read('API') != null ? box.read('API') : "empty";
     this.currentSettings.isDataPrivate = box.read('isDataPrivate') ?? false;
     this.currentSettings.language = box.read('language') ?? "en-US";
+    this.currentSettings.language = box.read('ttsLanguage') ?? "en-US";
     this.currentSettings.translationLanguage =
-        box.read('translationLanguage') ?? "fr";
+        box.read('translationLanguage') ?? "FR";
     this.currentSettings.wakeword = box.read('wakeword') ?? 'keyword.table';
     this.currentSettings.agreementSigned = box.read('agreementSigned') ?? false;
     this.currentSettings.showLockscreenOverlay =
@@ -109,6 +113,24 @@ class SettingsService extends GetxService {
     return this.currentSettings.isDataPrivate;
   }
 
+  void setOrganization(String org) {
+    this.currentSettings.organization = org;
+    box.write('organization', org);
+  }
+
+  void setElementaUrl(String url) {
+    this.currentSettings.elementaUrl = url;
+    box.write('elementaUrl', url);
+  }
+
+  String getOrganization() {
+    return this.currentSettings.organization;
+  }
+
+  String getElementaUrl() {
+    return this.currentSettings.elementaUrl;
+  }
+
   void setLanguage(String lan) {
     this.currentSettings.language = lan;
     notificationService.notifyClient("Language saved to $lan");
@@ -159,6 +181,7 @@ class SettingsService extends GetxService {
     box.write('admin', this.currentSettings.admin);
     box.write('isDataPrivate', this.currentSettings.isDataPrivate);
     box.write('language', this.currentSettings.language);
+    box.write('ttsLanguage', this.currentSettings.ttsLanguage);
     box.write('translationLanguage', this.currentSettings.translationLanguage);
     box.write('wakeword', this.currentSettings.wakeword);
     box.write('agreementSigned', this.currentSettings.agreementSigned);
@@ -171,6 +194,7 @@ class SettingsService extends GetxService {
     box.write('elementaUsername', this.currentSettings.elementaUsername);
     box.write('accessToken', this.currentSettings.accessToken);
     box.write('elementaToken', this.currentSettings.elementaToken);
+    box.write('elementaUrl', this.currentSettings.elementaUrl);
     box.write('rootURL', this.currentSettings.rootURL);
     box.write('API', this.currentSettings.currentAPI);
   }
@@ -213,7 +237,8 @@ class SettingsService extends GetxService {
   }
 
   String getElementaToken() {
-    return this.currentSettings.elementaToken;
+    var mem = box.read('elementaToken');
+    return mem == null ? "" : this.currentSettings.elementaToken;
   }
 
   void setResearchField(String researchField) {
