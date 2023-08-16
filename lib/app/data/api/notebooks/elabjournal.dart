@@ -572,10 +572,8 @@ class ElabJournal implements NotebookInterface {
   }
 
   Future<List<String>> convert(contents) async {
-    print('contents: ' + contents);
     var document = parse(contents);
     var steps = document.getElementsByClassName("step");
-    print(steps);
     List<String> protocols = [];
     steps.forEach((element) {
       // IF THE STEP IS AN ATTACHMENT, IT DOES NOT HAVE A STEP TITLE
@@ -585,8 +583,6 @@ class ElabJournal implements NotebookInterface {
         var string = element.getElementsByClassName("stepTitle")[0].innerHtml;
         var stepName = element.getElementsByClassName("stepName")[0].innerHtml;
         // if (stepName.toString().contains('Step')) {
-        print('stepname' + stepName.toString());
-        print(string);
         string +=
             " " + element.getElementsByClassName("stepContents")[0].innerHtml;
         string = string.replaceAll(RegExp("\<(.*?)\>"), "");

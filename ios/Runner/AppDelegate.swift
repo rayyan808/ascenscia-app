@@ -92,8 +92,6 @@ import Network
         speechConfig!.speechRecognitionLanguage = CURRENT_LANGUAGE;
         speechConfigNLU!.speechRecognitionLanguage = CURRENT_LANGUAGE;
         audioConfiguration = SPXAudioConfiguration(microphone: nil);
-        try! loadWakeword()
-        try! loadIntentRecognizer()
                /*============ OBSERVER INI ===========*/
         NotificationCenter.default.addObserver(self, selector: #selector(requestVADResponse(_:)), name: .audioBufferNotification, object: nil);        NotificationCenter.default.addObserver(self, selector: #selector(observeNoteAudio(_:)), name: .audioPathNotification, object: nil);
         NotificationCenter.default.addObserver(self, selector: #selector(observeNoteRecorded(_:)), name: .audioRecordedNotification, object: nil);
@@ -361,7 +359,6 @@ GeneratedPluginRegistrant.register(with: self)
             speechConfig!.speechRecognitionLanguage = str;
             CURRENT_LANGUAGE = str;
             speechConfigNLU!.speechRecognitionLanguage = str;
-            try! loadIntentRecognizer()
             break;
         case "setLanguageTTS":
             let str = call.arguments as! String
@@ -1041,8 +1038,9 @@ GeneratedPluginRegistrant.register(with: self)
             pipelineState = pipelineToggle
             if(pipelineToggle){
                 print("Turning on Wakeword, current val:" + listeningForWakeword.description);
+                try! loadWakeword();
                 try! startWakeword();
-                try! loadIntentRecognizer()
+                try! loadIntentRecognizer();
             } else {
             
                 print("Turning off Wakeword, current val: " + listeningForWakeword.description);

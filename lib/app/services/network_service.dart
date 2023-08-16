@@ -93,7 +93,7 @@ class NetworkService extends GetxService {
       //   print("USER TRIED LOGGING IN WITH NO ACCESS TOKEN SET");
       //  }
       Map<String, dynamic> requestInfo = options.headers;
-      options.headers.entries.forEach((element) {
+      /*options.headers.entries.forEach((element) {
         print(element);
       });
       options.queryParameters.forEach((key, value) {
@@ -104,7 +104,7 @@ class NetworkService extends GetxService {
       });
       print("Requesting ${options.path.toString()}");
       print("Base url: ${options.baseUrl}");
-      print(options.method);
+      print(options.method);*/
       //  requestInfo.addAll({'url': options.path.toString()});
       // elementaService.createEvent("network_request", requestInfo);
       handler.next(options);
@@ -165,8 +165,6 @@ class NetworkService extends GetxService {
 
   Future<Response> postMultiPart(url, String img, String caption,
       {body, headers, query}) async {
-    print("POST IMG=-ING...: $query");
-    print("url: $url");
     var formData = FormData.fromMap({
       'caption': caption,
       'file': await MultipartFile.fromFile(img,
