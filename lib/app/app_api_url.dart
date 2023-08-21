@@ -88,15 +88,13 @@ class ElementaApi {
 }
 
 class RSpaceApi {
-  static String experiments =
-      AppConfig.rootUrl + "documents?pageNumber=%s&pageSize=20";
-  static String search = AppConfig.rootUrl + "documents?query=%s";
-  static String protocols = AppConfig.rootUrl + "documents/%s";
-  static String status = AppConfig.rootUrl + "status";
-  static String images = AppConfig.rootUrl + "files";
+  static String experiments = "documents?pageNumber=%s&pageSize=20";
+  static String search = "documents?query=%s";
+  static String protocols = "documents/%s";
+  static String whoAmI = "userDetails/whoami";
+  static String images = "files";
   // INVENTORY FOR SAMPLES
-  static String samples =
-      "https://demos.researchspace.com/api/inventory/v1/listOfMaterials/forDocument/%s";
+  static String samples = "inventory/v1/listOfMaterials/forDocument/%s";
 }
 
 class DeeplTranslateUrl {

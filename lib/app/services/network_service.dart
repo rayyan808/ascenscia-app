@@ -10,6 +10,7 @@ import 'package:elementa/app/services/elementa_service.dart';
 import 'package:elementa/app/services/settings_service.dart';
 import 'package:get/get.dart' hide Response, MultipartFile, FormData;
 import 'package:http_parser/http_parser.dart';
+import 'package:ua_client_hints/ua_client_hints.dart';
 import '../app_config.dart';
 
 class NetworkService extends GetxService {
@@ -62,6 +63,7 @@ class NetworkService extends GetxService {
 
       // if (settingsService.currentSettings.accessToken != "empty") {
       var tok = settingsService.getAPI();
+      options.headers.addAll(await userAgentClientHintsHeader());
       switch (tok) {
         case "RSpace":
           options.headers
