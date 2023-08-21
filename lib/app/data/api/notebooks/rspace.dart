@@ -80,7 +80,6 @@ class RSpace implements NotebookInterface {
     var endpoint = sprintf("%s" + RSpaceApi.search, [rootUrl, query]);
     print("Searching for experiment at $endpoint");
     var response = await networkService.get(sprintf(RSpaceApi.search, [query]));
-    print(response.data);
     experimentCollection = ExperimentCollection.fromRSpaceJson(response.data);
     return experimentCollection!;
   }
@@ -120,7 +119,6 @@ class RSpace implements NotebookInterface {
             .replaceAll("&amp;", "&")
             .replaceAll(RegExp(r'<[^>]*>|&[^;]+;'), '');
         if (step.contains("Elementa step")) {
-          print('found a step with a stepnote!');
           String result = step.substring(0, step.indexOf('Elementa'));
           step = result;
         }
@@ -128,11 +126,8 @@ class RSpace implements NotebookInterface {
       }
     }
     if (steps.length == 0) {
-      print('all steps are empty');
       return new ProtocolModel(descriptions: ["NO PROTOCOL FOUND"]);
     }
-    print('finished loading rspace protocol');
-    print(htmlSteps);
     return new ProtocolModel(descriptions: steps);
   }
 
@@ -162,7 +157,6 @@ class RSpace implements NotebookInterface {
         print('No sample section found!');
         return [];
       } else {
-        print('Sample section found, getting samples');
         // CHECK IF SAMPLE SECTION EXISTS BUT IS EMPTY
         if (result.data[0]['materials'] != null) {
           result.data[0]['materials'].forEach((sample) async {
@@ -196,7 +190,6 @@ class RSpace implements NotebookInterface {
                   locationBox: position);
               samples.add(sampleModel);
             } else {
-              print('this sample has no nested parent container');
               var name = sample['invRec']['name'];
               var location = sample['invRec']['parentContainers'][0]['name'];
               print(sample['invRec']['parentContainers'][0]['cType']);
@@ -225,7 +218,7 @@ class RSpace implements NotebookInterface {
 
   @override
   Future<List<List>> getTables(ExperimentModel model) async {
-    return await [];
+    return [];
   }
 
   Future<bool> sendNotesToServer(ExperimentModel experimentModel) async {
@@ -245,9 +238,7 @@ class RSpace implements NotebookInterface {
 
     try {
       for (var note in notes) {
-        if (note.serverState == NoteModelServerState.sent) {
-          print('note that was sent found!');
-        } else {
+        if (note.serverState != NoteModelServerState.sent) {
           if (note.isImage == true) {
             await createImageNote(note).then((value) {
               note.serverState = NoteModelServerState.sent;
@@ -260,15 +251,11 @@ class RSpace implements NotebookInterface {
               throw new Exception();
             });
           } else if (note.isStepNote == true) {
-            // print("the original html text for this step: " +
-            //     originalHTMLText[note.stepNumber].toString());
-
             // THE THE ID OF THE STEPNOTE AND THE ORIGINAL CONTENT (WE ADD THE PLUS 1 BECAUSE THE 0th INDEX IS FOR NORMAL NOTES)
             var id = originalHTMLText[note.stepNumber + 1]['id'].toString();
             String content =
                 originalHTMLText[note.stepNumber + 1]['content'].toString();
 
-            // ADD THE CONTENT
             content = content +
                 ''' \n <p><strong><span style="color: #e03e2d;"> Elementa step note taken at ${note.timeStamp.substring(0, 17).replaceAll("T", " ")} ${note.description} ${note.translation} </span></strong></p>''';
 
@@ -297,8 +284,6 @@ class RSpace implements NotebookInterface {
 
             // LAST NORMAL NOTE WAS ADDED, SENDING TO API
             if (sendingNormalNotesCount == normalNotesLen) {
-              // print('normal notes count reached + ' + generalNotesContent);
-              // Make a new json
               var combinedNotes = new Map();
               combinedNotes['id'] = generalNotesID;
               combinedNotes['content'] = generalNotesContent;
@@ -331,42 +316,35 @@ class RSpace implements NotebookInterface {
   Future<bool> createNote(experimentID, combinedNotes) async {
     var notes = json.encode(combinedNotes);
     var decoded = json.decode(notes);
-    print(notes);
     String id = decoded['id'];
     String content = decoded['content'];
 
-    var response = await networkService
+    await networkService
         .put(sprintf(rootUrl + 'documents/%s', [experimentID]), body: {
       "fields": [
         {'id': id, 'content': content}
       ]
     });
-    print(response);
     return true;
   }
 
   Future<bool> createStepNote(experimentID, updateNotes) async {
     var notes = json.encode(updateNotes);
     var decoded = json.decode(notes);
-    print(notes);
     String id = decoded['id'];
     String content = decoded['content'];
-    var response = await networkService
+    await networkService
         .put(sprintf(rootUrl + 'documents/%s', [experimentID]), body: {
       "fields": [
         {'id': id, 'content': content}
       ]
     });
-    print(response);
     return true;
   }
 
   Future<bool> createImageNote(NoteModel note) async {
-    var response = await networkService.postMultiPart(
-        sprintf(rootUrl + RSpaceApi.images, []),
-        note.audioFile,
-        note.imageCaption);
-    print(response);
+    await networkService.postMultiPart(sprintf(rootUrl + RSpaceApi.images, []),
+        note.audioFile, note.imageCaption);
     return true;
   }
 
