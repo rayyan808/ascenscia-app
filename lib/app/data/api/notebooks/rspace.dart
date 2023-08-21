@@ -88,7 +88,6 @@ class RSpace implements NotebookInterface {
   Future<ProtocolModel> getProtocols(ExperimentModel experimentModel) async {
     dynamic experimentID = experimentModel.experimentID;
     List<String> steps = [];
-    List<String> htmlSteps = [];
     var x = await networkService
         .get(sprintf(rootUrl + RSpaceApi.protocols, [experimentID]));
     // Find the right fields that contain the 'protocol step' title, and convert them in to protocol steps
