@@ -47,10 +47,9 @@ class RSpace implements NotebookInterface {
   late String rootUrl;
   Future<bool> authenticate() async {
     try {
-      print("Requesting to ${rootUrl + 'status'}");
+      print("Requesting to ${RSpaceApi.whoAmI}");
       var statusResponse =
-          await networkService.get(sprintf(rootUrl + 'status', []));
-
+          await networkService.get(sprintf(rootUrl + RSpaceApi.whoAmI, []));
       if (statusResponse.statusCode != 200) {
         reportEvent("AUTHORIZATION FAILED", {'api': 'RSpace'});
         return false;
@@ -63,9 +62,10 @@ class RSpace implements NotebookInterface {
 
   @override
   Future<ExperimentCollection> getExperiments([String? identifier]) async {
-    print("Requesting to ${rootUrl + 'documents'}");
-    var response =
-        await networkService.get(sprintf(RSpaceApi.experiments, [currentPage]));
+    var endpoint =
+        sprintf("%s" + RSpaceApi.experiments, [rootUrl, currentPage]);
+    print("Requesting to $endpoint");
+    var response = await networkService.get(endpoint);
     if (experimentCollection == null) {
       experimentCollection = ExperimentCollection.fromRSpaceJson(response.data);
     } else {
@@ -77,7 +77,8 @@ class RSpace implements NotebookInterface {
 
   @override
   Future<ExperimentCollection> searchExperiments(String query) async {
-    print("Searching for experiment at to ${rootUrl + 'documents'}");
+    var endpoint = sprintf("%s" + RSpaceApi.search, [rootUrl, query]);
+    print("Searching for experiment at $endpoint");
     var response = await networkService.get(sprintf(RSpaceApi.search, [query]));
     print(response.data);
     experimentCollection = ExperimentCollection.fromRSpaceJson(response.data);
@@ -90,20 +91,15 @@ class RSpace implements NotebookInterface {
     List<String> steps = [];
     List<String> htmlSteps = [];
     var x = await networkService
-        .get(sprintf(rootUrl + 'documents/%s', [experimentID]));
+        .get(sprintf(rootUrl + RSpaceApi.protocols, [experimentID]));
     // Find the right fields that contain the 'protocol step' title, and convert them in to protocol steps
     // print('data from this experiment: ' + x.data.toString());
     var sections = x.data['fields'];
-    print(sections);
-
-    // IF IT IS BASED ON A NORMAL DOCUMENT, LOAD WITHOUT PROTOCOL
-
     if (sections[0]['name'] == 'Data') {
       print('only data section found!');
       return new ProtocolModel(descriptions: ['NO PROTOCOL FOUND']);
     }
 
-    // print('fields are: ' + sections.toString());
     var protocolSections = sections.where(
         (element) => element['name'].toString().contains('Protocol Step'));
     print('protocol sections are: ' + protocolSections.toString());
@@ -142,26 +138,23 @@ class RSpace implements NotebookInterface {
 
   @override
   Future<String> getOriginalProtocol(ExperimentModel model) async {
-    return await "";
+    return "";
   }
 
   @override
   Future<List<String>> getCustomSections(ExperimentModel model) async {
-    return await [];
+    return [];
   }
 
   @override
   Future<List<SampleModel>> getSamples(ExperimentModel model) async {
     if (rootUrl.contains('community')) {
-      print("no samples for community version");
       return [];
     } else {
       var experimentID = model.experimentID;
-      print("the experiment id = $experimentID");
       var position = "";
       var result = await networkService.get(sprintf(
-          rootUrl.substring(0, rootUrl.length - 3) +
-              'inventory/v1/listOfMaterials/forDocument/%s',
+          rootUrl.substring(0, rootUrl.length - 3) + RSpaceApi.samples,
           [experimentID]));
       List<SampleModel> samples = [];
       // CHECK IF THERE IS NO SAMPLE SECTION
@@ -336,8 +329,6 @@ class RSpace implements NotebookInterface {
   }
 
   Future<bool> createNote(experimentID, combinedNotes) async {
-    print('we are now in the put command');
-    print('normal notes');
     var notes = json.encode(combinedNotes);
     var decoded = json.decode(notes);
     print(notes);
@@ -355,7 +346,6 @@ class RSpace implements NotebookInterface {
   }
 
   Future<bool> createStepNote(experimentID, updateNotes) async {
-    print('we are now in the put command');
     var notes = json.encode(updateNotes);
     var decoded = json.decode(notes);
     print(notes);
@@ -372,11 +362,10 @@ class RSpace implements NotebookInterface {
   }
 
   Future<bool> createImageNote(NoteModel note) async {
-    print('uploading photo to RSPace');
-    print('${note.audioFile}');
-    print('${note.imageCaption}');
     var response = await networkService.postMultiPart(
-        sprintf(rootUrl + 'files', []), note.audioFile, note.imageCaption);
+        sprintf(rootUrl + RSpaceApi.images, []),
+        note.audioFile,
+        note.imageCaption);
     print(response);
     return true;
   }
@@ -406,14 +395,14 @@ class RSpace implements NotebookInterface {
   @override
   void resetPageData() {
     currentPage = 0;
-    experimentCollection!.data = [];
+    experimentCollection?.data = [];
   }
 
   Future<List<Map<dynamic, dynamic>>> getOriginalHtmlSteps(experimentID) async {
     var htmlStepsWithFieldID = <Map>[];
     // GET ALL ORIGINAL STEPS IN HTML AND PUT IN LIST
     var x = await networkService
-        .get(sprintf(rootUrl + 'documents/%s', [experimentID]));
+        .get(sprintf(rootUrl + RSpaceApi.protocols, [experimentID]));
     var sections = x.data['fields'];
     var protocolSections = sections.where(
         (element) => element['name'].toString().contains('Protocol Step'));
@@ -453,7 +442,6 @@ class RSpace implements NotebookInterface {
       if (note.isStepNote == false &&
           note.isImage == false &&
           note.serverState != NoteModelServerState.sent) {
-        // print('normal note found');
         count++;
       }
     }
