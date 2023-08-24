@@ -1,11 +1,11 @@
-import 'package:ascenscia/app/app_enum.dart';
-import 'package:ascenscia/app/data/models/note_model.dart';
-import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
-import 'package:ascenscia/app/modules/experiment/views/components/note_card.dart';
-import 'package:ascenscia/app/modules/experiment/views/components/sending_notes.dart';
-import 'package:ascenscia/app/modules/experiment/views/components/summarizing_notes.dart';
-import 'package:ascenscia/app/modules/experiment/views/components/transcribing_notes.dart';
-import 'package:ascenscia/app/ui_constants.dart';
+import 'package:elementa/app/app_enum.dart';
+import 'package:elementa/app/data/models/note_model.dart';
+import 'package:elementa/app/modules/experiment/controllers/experiment_controller.dart';
+import 'package:elementa/app/modules/experiment/views/components/note_card.dart';
+import 'package:elementa/app/modules/experiment/views/components/sending_notes.dart';
+import 'package:elementa/app/modules/experiment/views/components/summarizing_notes.dart';
+import 'package:elementa/app/modules/experiment/views/components/transcribing_notes.dart';
+import 'package:elementa/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 

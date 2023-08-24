@@ -1,6 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
-    package="com.ascenscia.ascensciaapp">
+    package="com.elementa.elementaapp">
     <queries>
         <intent>
             <action android:name="android.speech.RecognitionService" />
@@ -35,7 +35,7 @@
 
     <application
         android:name="${applicationName}"
-        android:label="ascenscia"
+        android:label="elementa"
         android:icon="@mipmap/ic_launcher">
         <!--    For Background Services -->
         <service

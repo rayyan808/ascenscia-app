@@ -1,8 +1,8 @@
 import 'dart:io' as dartIO;
 
-import 'package:ascenscia/app/data/models/protocol_model.dart';
-import 'package:ascenscia/app/data/models/note_model.dart';
-import 'package:ascenscia/app/services/notes_service.dart';
+import 'package:elementa/app/data/models/protocol_model.dart';
+import 'package:elementa/app/data/models/note_model.dart';
+import 'package:elementa/app/services/notes_service.dart';
 import 'package:get/get.dart';
 import 'package:xml/xml.dart';
 
@@ -13,7 +13,7 @@ class XMLParser {
   void parseXMLAsModels(String rawXML) {
     final document = XmlDocument.parse(rawXML);
     var experimentName =
-        document.getElement("ascenscia-experiment")?.attributes.first.value;
+        document.getElement("elementa-experiment")?.attributes.first.value;
     List<String> protocols = [];
     List<NoteModel> notes = [];
 
@@ -73,7 +73,7 @@ class XMLParser {
   Future<String> getExperimentName(dartIO.File experimentDocument) async {
     final document = XmlDocument.parse(await experimentDocument.readAsString());
     var experimentName =
-        document.getElement("ascenscia-experiment")?.attributes.first.value;
+        document.getElement("elementa-experiment")?.attributes.first.value;
 
     if (experimentName == null) {
       print("[XML PARSER] [ERROR] Experiment name NOT found");

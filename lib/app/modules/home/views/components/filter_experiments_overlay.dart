@@ -1,11 +1,11 @@
-import 'package:ascenscia/app/data/api/notebook_api.dart';
-import 'package:ascenscia/app/data/models/experiment_collection.dart';
-import 'package:ascenscia/app/modules/home/controllers/home_controller.dart';
-import 'package:ascenscia/app/modules/home/views/components/dropdown_button.dart';
-import 'package:ascenscia/app/modules/home/views/components/dropdown_button_projects.dart';
-import 'package:ascenscia/app/modules/home/views/components/dropdown_button_studies.dart';
-import 'package:ascenscia/app/modules/home/views/components/filter_experiments_overlay_projects_studies.dart';
-import 'package:ascenscia/app/ui_constants.dart';
+import 'package:elementa/app/data/api/notebook_api.dart';
+import 'package:elementa/app/data/models/experiment_collection.dart';
+import 'package:elementa/app/modules/home/controllers/home_controller.dart';
+import 'package:elementa/app/modules/home/views/components/dropdown_button.dart';
+import 'package:elementa/app/modules/home/views/components/dropdown_button_projects.dart';
+import 'package:elementa/app/modules/home/views/components/dropdown_button_studies.dart';
+import 'package:elementa/app/modules/home/views/components/filter_experiments_overlay_projects_studies.dart';
+import 'package:elementa/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 

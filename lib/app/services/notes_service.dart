@@ -1,12 +1,12 @@
 import 'dart:async';
-import 'package:ascenscia/app/data/models/note_model.dart';
-import 'package:ascenscia/app/services/ascenscia_service.dart';
-import 'package:ascenscia/app/services/user_stats_service.dart';
+import 'package:elementa/app/data/models/note_model.dart';
+import 'package:elementa/app/services/elementa_service.dart';
+import 'package:elementa/app/services/user_stats_service.dart';
 import 'package:get/get.dart';
 
 class NotesService extends GetxService {
   UserStatsService userStatsService = Get.find<UserStatsService>();
-  AscensciaService ascensciaService = Get.find<AscensciaService>();
+  ElementaService elementaService = Get.find<ElementaService>();
   List<NoteModel> notes = [];
   StreamController<NoteModel> controller =
       StreamController<NoteModel>.broadcast();
@@ -26,8 +26,8 @@ class NotesService extends GetxService {
   void clearAllNotes(){
     notes = [];
   }
-  Future<void> sendToascenscia(filePath, transcript) async {
-    ascensciaService.uploadNoteAudio(filePath, transcript);
+  Future<void> sendToElementa(filePath, transcript) async {
+    elementaService.uploadNoteAudio(filePath, transcript);
   }
   void reset() {
     notes = [];

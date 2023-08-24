@@ -1,4 +1,4 @@
-import 'package:ascenscia/app/modules/tutorial/views/components/firstStep.dart';
+import 'package:elementa/app/modules/tutorial/views/components/firstStep.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../controllers/tutorial_controller.dart';

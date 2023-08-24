@@ -1,7 +1,7 @@
-import 'package:ascenscia/app/ui_constants.dart';
+import 'package:elementa/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:ascenscia/app/modules/splash/controllers/splash_controller.dart';
+import 'package:elementa/app/modules/splash/controllers/splash_controller.dart';
 
 class SplashView extends GetView<SplashController> {
   final viewcontroleller = Get.find<SplashController>();

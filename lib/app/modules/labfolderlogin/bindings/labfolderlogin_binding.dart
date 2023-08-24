@@ -1,5 +1,5 @@
-import 'package:ascenscia/app/modules/labfolderlogin/controllers/labfolderlogin_controller.dart';
-import 'package:ascenscia/app/services/settings_service.dart';
+import 'package:elementa/app/modules/labfolderlogin/controllers/labfolderlogin_controller.dart';
+import 'package:elementa/app/services/settings_service.dart';
 import 'package:get/get.dart';
 
 class LabFolderLoginBinding extends Bindings {

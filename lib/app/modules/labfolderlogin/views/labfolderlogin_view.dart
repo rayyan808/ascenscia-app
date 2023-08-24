@@ -1,9 +1,9 @@
-import 'package:ascenscia/app/modules/labfolderlogin/controllers/labfolderlogin_controller.dart';
-import 'package:ascenscia/app/routes/app_pages.dart';
-import 'package:ascenscia/app/ui_constants.dart';
-import 'package:ascenscia/app/utilities/hex_color.dart';
-import 'package:ascenscia/app/widgets/cached_network_image.dart';
-import 'package:ascenscia/app/widgets/main_app_bar.dart';
+import 'package:elementa/app/modules/labfolderlogin/controllers/labfolderlogin_controller.dart';
+import 'package:elementa/app/routes/app_pages.dart';
+import 'package:elementa/app/ui_constants.dart';
+import 'package:elementa/app/utilities/hex_color.dart';
+import 'package:elementa/app/widgets/cached_network_image.dart';
+import 'package:elementa/app/widgets/main_app_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 

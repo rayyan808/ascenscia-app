@@ -18,7 +18,7 @@ import Network
     private var speechConfigNLU : SPXSpeechConfiguration?;
     private var audioConfiguration: SPXAudioConfiguration? = nil;
     private var wakewordModel: SPXKeywordRecognitionModel? = nil;
-    /*==================== ascenscia =======================*/
+    /*==================== ELEMENTA =======================*/
     private var transcriptionResult : FlutterResult? = nil;
     private var voiceActivityDetector : VoiceActivityDetector? = nil;
     private var timerActive :  Bool = false
@@ -83,7 +83,7 @@ import Network
     override init() {
         super.init();
         observeWiFi()
-        try! loadascensciaAssets()
+        try! loadElementaAssets()
         print("Loading AudioQueueRecorder")
         try! loadAudioQueueRecorder()
         try! loadAzureResources()
@@ -119,7 +119,7 @@ import Network
         }
         monitor.start(queue: queue)
     }
-private func loadascensciaAssets() throws -> Void {
+private func loadElementaAssets() throws -> Void {
     do {
         let pos = URL(fileURLWithPath:Bundle.main.path(forResource: "positive-beep", ofType: "wav")!);
         let neg = URL(fileURLWithPath:Bundle.main.path(forResource: "negative-beep", ofType: "wav")!);
@@ -134,7 +134,7 @@ private func loadascensciaAssets() throws -> Void {
         negativeBeep?.rate = 2.0;
         negativeBeep?.prepareToPlay();
     } catch let error {
-        throw RuntimeError("ascenscia Beep assets failed to load from bundle: " + error.localizedDescription)
+        throw RuntimeError("Elementa Beep assets failed to load from bundle: " + error.localizedDescription)
     }
 }
 private func loadTTSResponses() throws -> Void{
@@ -305,13 +305,13 @@ private func loadAudioQueueRecorder() throws -> Void {
       
     /*=============================== API CHANNELS ==================================*/
     let controller : FlutterViewController = window?.rootViewController as! FlutterViewController
-    activityChannel = FlutterMethodChannel(name: "ascenscia.api/spokestack",
+    activityChannel = FlutterMethodChannel(name: "elementa.api/spokestack",
                                            binaryMessenger: controller.binaryMessenger);
     activityChannel?.setMethodCallHandler(activityHandler)
-    platformChannel = FlutterMethodChannel(name: "ascenscia.api/platform",
+    platformChannel = FlutterMethodChannel(name: "elementa.api/platform",
                                            binaryMessenger: controller.binaryMessenger);
     platformChannel?.setMethodCallHandler(platformHandler)
-    playbackChannel = FlutterMethodChannel(name: "ascenscia.api/exoplayer",
+    playbackChannel = FlutterMethodChannel(name: "elementa.api/exoplayer",
                                            binaryMessenger: controller.binaryMessenger);
     playbackChannel?.setMethodCallHandler(playbackChannelHandler)
 GeneratedPluginRegistrant.register(with: self)

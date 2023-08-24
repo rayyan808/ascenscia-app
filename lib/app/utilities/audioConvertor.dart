@@ -7,7 +7,7 @@ class AudioConvertor {
   Future<String> save(List<int> data, int sampleRate) async {
     var path = await getApplicationDocumentsDirectory();
     var filePath = path.path +
-        '/ascenscia-note-${DateTime.now().millisecondsSinceEpoch.toString()}.wav';
+        '/elementa-note-${DateTime.now().millisecondsSinceEpoch.toString()}.wav';
     File recordedFile = File(filePath);
 
     var channels = 1;

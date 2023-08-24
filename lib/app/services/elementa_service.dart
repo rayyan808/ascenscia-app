@@ -4,25 +4,25 @@ import 'dart:math';
 import 'package:dio/adapter.dart';
 import 'package:dio/dio.dart' as network;
 import 'package:dio/dio.dart';
-import 'package:ascenscia/app/app_api_url.dart';
-import 'package:ascenscia/app/app_config.dart';
-import 'package:ascenscia/app/data/models/timeline_event_model.dart';
-import 'package:ascenscia/app/prisma/activitySchema.dart';
-import 'package:ascenscia/app/prisma/timelineEventSchema.dart';
-import 'package:ascenscia/app/prisma/timelineSchema.dart';
-import 'package:ascenscia/app/prisma/userSchema.dart';
+import 'package:elementa/app/app_api_url.dart';
+import 'package:elementa/app/app_config.dart';
+import 'package:elementa/app/data/models/timeline_event_model.dart';
+import 'package:elementa/app/prisma/activitySchema.dart';
+import 'package:elementa/app/prisma/timelineEventSchema.dart';
+import 'package:elementa/app/prisma/timelineSchema.dart';
+import 'package:elementa/app/prisma/userSchema.dart';
 import 'package:get/get.dart';
 import 'package:sprintf/sprintf.dart';
 import 'package:firebase_analytics/firebase_analytics.dart';
 
-class AscensciaService extends GetxService {
+class ElementaService extends GetxService {
   FirebaseAnalytics? analytics;
   ActivitySchema? currentActivity;
-  String? ascensciaToken;
+  String? elementaToken;
   String? organization;
   UserSchema? user;
   Dio? _dio = Dio(BaseOptions(
-      baseUrl: AppConfig.ascensciaRootUrl,
+      baseUrl: AppConfig.elementaRootUrl,
       connectTimeout: 60 * 1000, // 60 seconds
       receiveTimeout: 60 * 1000 // 60 seconds
       ));
@@ -47,7 +47,7 @@ class AscensciaService extends GetxService {
     };
   }
 
-  Future<network.Response> ascensciaLogin(
+  Future<network.Response> elementaLogin(
       String email, String organization, String password, String url) async {
     Map<String, String> body = {
       "username": email,
@@ -60,8 +60,8 @@ class AscensciaService extends GetxService {
         "Content-Type": 'application/json',
         "Access-Control-Allow-Origin": '*'
       });
-      print("URL : ${AppConfig.ascensciaRootUrl}");
-      return await _dio!.post(AppConfig.ascensciaRootUrl + ascensciaApi.login,
+      print("URL : ${AppConfig.elementaRootUrl}");
+      return await _dio!.post(AppConfig.elementaRootUrl + ElementaApi.login,
           data: body, queryParameters: null);
     } catch (e) {
       if (e is DioError) {
@@ -81,7 +81,7 @@ class AscensciaService extends GetxService {
       String accessToken, String url) async {
     try {
       _dio!.options.headers.addAll({
-        //"Authorization": 'Bearer ' + ascensciaToken!,
+        //"Authorization": 'Bearer ' + elementaToken!,
         "Accept": "application/json",
         "Content-Type": 'application/json',
         "Access-Control-Allow-Origin": '*',
@@ -91,7 +91,7 @@ class AscensciaService extends GetxService {
         "accessToken": accessToken,
         "organization": organization
       };
-      var res = await _dio!.post(url + ascensciaApi.validateToken, data: body);
+      var res = await _dio!.post(url + ElementaApi.validateToken, data: body);
       if (res.statusCode != 201) {
         throw "Login failed";
       }
@@ -115,8 +115,8 @@ class AscensciaService extends GetxService {
     analytics = FirebaseAnalytics.instance;
   }
 
-  void initializeascensciaConfig(String token, String organization) {
-    this.ascensciaToken = token;
+  void initializeElementaConfig(String token, String organization) {
+    this.elementaToken = token;
     this.organization = organization;
     this.currentActivity!.access_token = token;
     this.currentActivity!.organization = organization;
@@ -125,14 +125,14 @@ class AscensciaService extends GetxService {
   void fillUserSchema(String username, String organization) async {
     try {
       _dio!.options.headers.addAll({
-        "Authorization": 'Bearer ' + ascensciaToken!,
+        "Authorization": 'Bearer ' + elementaToken!,
         "Accept": "application/json",
         "Content-Type": 'application/json',
         "Access-Control-Allow-Origin": '*',
       });
-      print("[ascenscia Service-setUser] Getting User Data Model..");
+      print("[Elementa Service-setUser] Getting User Data Model..");
       var queryUrl = sprintf(
-          AppConfig.ascensciaRootUrl + ascensciaApi.getUserByUsername,
+          AppConfig.elementaRootUrl + ElementaApi.getUserByUsername,
           [organization, username]);
       var res = await _dio!.get(queryUrl);
       print("Parsing Data Model into Schema");
@@ -159,10 +159,10 @@ class AscensciaService extends GetxService {
   }
 
   void uploadActivity() async {
-    //@TODO: Check if ascensciaToken is still valid, if it isn't then send user to ascenscia login and pass in the activity
+    //@TODO: Check if elementaToken is still valid, if it isn't then send user to elementa login and pass in the activity
     //Reauthorize and then send
     _dio!.options.headers.addAll({
-      "Authorization": 'Bearer ' + ascensciaToken!,
+      "Authorization": 'Bearer ' + elementaToken!,
       "Accept": "application/json",
       "Content-Type": 'application/json',
       "Access-Control-Allow-Origin": '*',
@@ -173,11 +173,11 @@ class AscensciaService extends GetxService {
     print("UPLOADING ACTIVITIY...\n $json");
 
     var res = await _dio!.post(
-        AppConfig.ascensciaRootUrl + ascensciaApi.uploadActivity,
+        AppConfig.elementaRootUrl + ElementaApi.uploadActivity,
         data: currentActivity!.spread(),
         queryParameters: null);
 
-    print("ascenscia API responsed with code: ${res.statusCode}");
+    print("Elementa API responsed with code: ${res.statusCode}");
 
     currentActivity = new ActivitySchema(
         organization: currentActivity!.organization,

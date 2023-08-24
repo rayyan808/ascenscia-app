@@ -1,6 +1,6 @@
-import 'package:ascenscia/app/services/notes_service.dart';
+import 'package:elementa/app/services/notes_service.dart';
 import 'package:get/get.dart';
-import 'package:ascenscia/app/modules/note/controllers/note_controller.dart';
+import 'package:elementa/app/modules/note/controllers/note_controller.dart';
 
 class NoteBinding extends Bindings {
   @override

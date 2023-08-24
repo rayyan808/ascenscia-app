@@ -1,12 +1,12 @@
-import 'package:ascenscia/app/app_api_url.dart';
-import 'package:ascenscia/app/app_enum.dart';
-import 'package:ascenscia/app/data/api/notebook_api.dart';
-import 'package:ascenscia/app/data/models/settings_model.dart';
-import 'package:ascenscia/app/routes/app_pages.dart';
-import 'package:ascenscia/app/services/network_service.dart';
-import 'package:ascenscia/app/services/notification_service.dart';
-import 'package:ascenscia/app/services/settings_service.dart';
-import 'package:ascenscia/app/ui_constants.dart';
+import 'package:elementa/app/app_api_url.dart';
+import 'package:elementa/app/app_enum.dart';
+import 'package:elementa/app/data/api/notebook_api.dart';
+import 'package:elementa/app/data/models/settings_model.dart';
+import 'package:elementa/app/routes/app_pages.dart';
+import 'package:elementa/app/services/network_service.dart';
+import 'package:elementa/app/services/notification_service.dart';
+import 'package:elementa/app/services/settings_service.dart';
+import 'package:elementa/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -15,7 +15,7 @@ class QRLoginController extends GetxController {
   NetworkService networkService = Get.find();
   NotebookAPI notebookAPI = Get.find<NotebookAPI>();
   NotificationService notificationService = Get.find<NotificationService>();
-  String username = "dev@ascenscialabs.com";
+  String username = "dev@elementalabs.com";
   String password = ":7LSHoA4";
   int userID = 0;
   qrState QRState = qrState.closed;
@@ -69,7 +69,7 @@ class QRLoginController extends GetxController {
       }
       print(
           "User credentials were not verified. Re-directing user back to QR Scan.");
-      Get.offAndToNamed(Routes.ASCENSCIALOGIN);
+      Get.offAndToNamed(Routes.ELEMENTALOGIN);
       return false;
     } catch (ex) {
       Get.snackbar("Error", "Failed to read QR",

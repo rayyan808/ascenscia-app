@@ -2,10 +2,10 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:math';
 
-import 'package:ascenscia/app/app_enum.dart';
-import 'package:ascenscia/app/data/models/note_model.dart';
-import 'package:ascenscia/app/services/notes_service.dart';
-import 'package:ascenscia/app/services/timeline_service.dart';
+import 'package:elementa/app/app_enum.dart';
+import 'package:elementa/app/data/models/note_model.dart';
+import 'package:elementa/app/services/notes_service.dart';
+import 'package:elementa/app/services/timeline_service.dart';
 import 'package:flutter/services.dart';
 import 'package:googleapis/androidpublisher/v3.dart';
 import 'package:html/parser.dart';
@@ -13,11 +13,11 @@ import 'package:html/parser.dart';
 import '../../models/protocol_model.dart';
 import '/app/app_api_url.dart';
 import '/app/app_config.dart';
-import 'package:ascenscia/app/data/api/notebooks/notebook_interface.dart';
-import 'package:ascenscia/app/data/models/experiment_collection.dart';
-import 'package:ascenscia/app/data/models/experiment_model.dart';
-import 'package:ascenscia/app/services/ascenscia_service.dart';
-import 'package:ascenscia/app/services/network_service.dart';
+import 'package:elementa/app/data/api/notebooks/notebook_interface.dart';
+import 'package:elementa/app/data/models/experiment_collection.dart';
+import 'package:elementa/app/data/models/experiment_model.dart';
+import 'package:elementa/app/services/elementa_service.dart';
+import 'package:elementa/app/services/network_service.dart';
 import 'package:sprintf/sprintf.dart';
 
 import '../../models/sample_model.dart';
@@ -34,7 +34,7 @@ class ElabJournal implements NotebookInterface {
   @override
   late NetworkService networkService;
   @override
-  late AscensciaService ascensciaService;
+  late ElementaService elementaService;
   /*======== NOTE MANAGEMENT ======*/
   @override
   late NotesService notesService;
@@ -54,14 +54,14 @@ class ElabJournal implements NotebookInterface {
   String searchQuery = AppApiUrl.search;
   late String rootUrl;
   @override
-  void initialize(TimelineService t, NetworkService x, AscensciaService y,
+  void initialize(TimelineService t, NetworkService x, ElementaService y,
       NotesService z, String root,
       [args]) {
     timelineService = t;
     networkService = x;
     notesService = z;
     rootUrl = root;
-    ascensciaService = y;
+    elementaService = y;
   }
 
   /* ElabJournal provides no API status checking mechanism, so we use getGroups to validify */
@@ -466,7 +466,7 @@ class ElabJournal implements NotebookInterface {
 
         timelineService.noteSent(note.audioLength);
       }
-      ascensciaService.createEvent('send_to_eln', {});
+      elementaService.createEvent('send_to_eln', {});
       return true;
     } on PlatformException catch (ex) {
       print(ex.message);
@@ -478,7 +478,7 @@ class ElabJournal implements NotebookInterface {
     print('the descriptions are' + descriptions);
     var response = await networkService.post(
         sprintf(AppApiUrl.sections, [experimentID]),
-        body: {"sectionType": "PARAGRAPH", "sectionHeader": "ascenscia Notes"});
+        body: {"sectionType": "PARAGRAPH", "sectionHeader": "Elementa Notes"});
     var expJournalID = response.data;
     response = await networkService.put(
         sprintf(AppApiUrl.sectionContent, [expJournalID]),
@@ -489,7 +489,7 @@ class ElabJournal implements NotebookInterface {
   @override
   void reportEvent(String eventName, Map<String, dynamic> params) {
     params.addAll({'api': 'ElabJournal'});
-    ascensciaService.createEvent(eventName, params);
+    elementaService.createEvent(eventName, params);
   }
 
   Future<bool> createImageNote(NoteModel note, experimentID) async {
@@ -497,7 +497,7 @@ class ElabJournal implements NotebookInterface {
     var response2 = await networkService
         .post(sprintf(AppApiUrl.sections, [experimentID]), body: {
       "sectionType": "IMAGE",
-      "sectionHeader": "ascenscia Photo Note"
+      "sectionHeader": "Elementa Photo Note"
     }, headers: {
       "contentType": 'application/json'
     }).then((response) => {

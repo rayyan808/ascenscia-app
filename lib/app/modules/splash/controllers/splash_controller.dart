@@ -1,5 +1,5 @@
-import 'package:ascenscia/app/routes/app_pages.dart';
-import 'package:ascenscia/app/services/settings_service.dart';
+import 'package:elementa/app/routes/app_pages.dart';
+import 'package:elementa/app/services/settings_service.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_settings_screens/flutter_settings_screens.dart';
 import 'package:get/get.dart';
@@ -19,7 +19,7 @@ class SplashController extends GetxController {
     if (!settingsService.agreementSigned()) {
       Get.offAllNamed(Routes.AGREEMENT);
     }else{
-      Get.offAllNamed(Routes.ASCENSCIALOGIN);
+      Get.offAllNamed(Routes.ELEMENTALOGIN);
     }
     super.onInit();
     Get.delete<SplashController>();

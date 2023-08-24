@@ -1,10 +1,10 @@
 import 'package:bubble/bubble.dart';
-import 'package:ascenscia/app/modules/experiment/views/components/protocol_card.dart';
-import 'package:ascenscia/app/modules/tutorial/controllers/tutorial_controller.dart';
-import 'package:ascenscia/app/modules/tutorial/views/components/tutorialProtocolCard.dart';
-import 'package:ascenscia/app/services/activity_service.dart';
-import 'package:ascenscia/app/services/service_helpers.dart/activity_helper.dart';
-import 'package:ascenscia/app/ui_constants.dart';
+import 'package:elementa/app/modules/experiment/views/components/protocol_card.dart';
+import 'package:elementa/app/modules/tutorial/controllers/tutorial_controller.dart';
+import 'package:elementa/app/modules/tutorial/views/components/tutorialProtocolCard.dart';
+import 'package:elementa/app/services/activity_service.dart';
+import 'package:elementa/app/services/service_helpers.dart/activity_helper.dart';
+import 'package:elementa/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';

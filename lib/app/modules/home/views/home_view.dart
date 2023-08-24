@@ -1,11 +1,11 @@
-import 'package:ascenscia/app/modules/home/views/components/profile_tab.dart';
-import 'package:ascenscia/app/modules/home/views/components/settings_tab.dart';
-import 'package:ascenscia/app/ui_constants.dart';
-import 'package:ascenscia/app/widgets/app_state_handler.dart';
-import 'package:ascenscia/app/widgets/main_app_bar.dart';
+import 'package:elementa/app/modules/home/views/components/profile_tab.dart';
+import 'package:elementa/app/modules/home/views/components/settings_tab.dart';
+import 'package:elementa/app/ui_constants.dart';
+import 'package:elementa/app/widgets/app_state_handler.dart';
+import 'package:elementa/app/widgets/main_app_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:ascenscia/app/modules/home/controllers/home_controller.dart';
+import 'package:elementa/app/modules/home/controllers/home_controller.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'components/experiment_tab.dart';
 

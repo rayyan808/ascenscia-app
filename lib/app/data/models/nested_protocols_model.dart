@@ -1,4 +1,4 @@
-import 'package:ascenscia/app/data/models/protocol_model.dart';
+import 'package:elementa/app/data/models/protocol_model.dart';
 
 class NestedProtocolsModel {
   String name = "";

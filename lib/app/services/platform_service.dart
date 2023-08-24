@@ -5,7 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 
 class PlatformService extends GetxService {
-  static const platformChannel = const MethodChannel('ascenscia.api/platform');
+  static const platformChannel = const MethodChannel('elementa.api/platform');
   PlatformService() {
     platformChannel.setMethodCallHandler(platformMethodCallHandler);
   }

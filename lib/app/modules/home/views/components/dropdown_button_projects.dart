@@ -1,8 +1,8 @@
-import 'package:ascenscia/app/app_enum.dart';
-import 'package:ascenscia/app/data/api/notebook_api.dart';
-import 'package:ascenscia/app/modules/home/controllers/home_controller.dart';
-import 'package:ascenscia/app/modules/home/views/components/dropdown_button_studies.dart';
-import 'package:ascenscia/app/ui_constants.dart';
+import 'package:elementa/app/app_enum.dart';
+import 'package:elementa/app/data/api/notebook_api.dart';
+import 'package:elementa/app/modules/home/controllers/home_controller.dart';
+import 'package:elementa/app/modules/home/views/components/dropdown_button_studies.dart';
+import 'package:elementa/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:dropdown_search/dropdown_search.dart';

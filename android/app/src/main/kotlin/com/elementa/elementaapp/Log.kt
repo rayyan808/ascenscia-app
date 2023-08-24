@@ -1,4 +1,4 @@
-package com.ascenscia.ascensciaapp
+package com.elementa.elementaapp
 import android.util.Log
  class Log {
     fun i(logTag: String, msg: String){

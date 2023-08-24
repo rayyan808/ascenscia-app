@@ -1,20 +1,20 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:ascenscia/app/app_enum.dart';
-import 'package:ascenscia/app/data/models/note_model.dart';
-import 'package:ascenscia/app/services/notes_service.dart';
-import 'package:ascenscia/app/services/notification_service.dart';
-import 'package:ascenscia/app/services/timeline_service.dart';
+import 'package:elementa/app/app_enum.dart';
+import 'package:elementa/app/data/models/note_model.dart';
+import 'package:elementa/app/services/notes_service.dart';
+import 'package:elementa/app/services/notification_service.dart';
+import 'package:elementa/app/services/timeline_service.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 
 import '../../models/protocol_model.dart';
 import '/app/app_api_url.dart';
-import 'package:ascenscia/app/data/api/notebooks/notebook_interface.dart';
-import 'package:ascenscia/app/services/ascenscia_service.dart';
-import 'package:ascenscia/app/services/network_service.dart';
-import 'package:ascenscia/app/data/models/experiment_collection.dart';
+import 'package:elementa/app/data/api/notebooks/notebook_interface.dart';
+import 'package:elementa/app/services/elementa_service.dart';
+import 'package:elementa/app/services/network_service.dart';
+import 'package:elementa/app/data/models/experiment_collection.dart';
 import 'package:sprintf/sprintf.dart';
 
 import '../../models/experiment_model.dart';
@@ -34,7 +34,7 @@ class RSpace implements NotebookInterface {
   @override
   late NetworkService networkService;
   @override
-  late AscensciaService ascensciaService;
+  late ElementaService elementaService;
   @override
   late TimelineService timelineService;
   /*======== NOTE MANAGEMENT ======*/
@@ -106,7 +106,7 @@ class RSpace implements NotebookInterface {
       print('no protocol found');
       ProtocolModel y = new ProtocolModel(descriptions: steps);
       notificationService
-          .notifyClientError('This experiment is not formatted for ascenscia');
+          .notifyClientError('This experiment is not formatted for Elementa');
       return y;
     }
     // Convert the protocol steps, add to list of protocol steps. Additionally, add the raw html steps to another list to use as stepnotes
@@ -117,8 +117,8 @@ class RSpace implements NotebookInterface {
         String step = element['content']
             .replaceAll("&amp;", "&")
             .replaceAll(RegExp(r'<[^>]*>|&[^;]+;'), '');
-        if (step.contains("ascenscia step")) {
-          String result = step.substring(0, step.indexOf('ascenscia'));
+        if (step.contains("Elementa step")) {
+          String result = step.substring(0, step.indexOf('Elementa'));
           step = result;
         }
         steps.add(step);
@@ -242,7 +242,7 @@ class RSpace implements NotebookInterface {
             await createImageNote(note).then((value) {
               note.serverState = NoteModelServerState.sent;
               controller.add(note);
-              ascensciaService.createEvent('send_to_eln', {});
+              elementaService.createEvent('send_to_eln', {});
               timelineService.noteSent("Image");
             }).catchError((onError) {
               note.serverState = NoteModelServerState.failed;
@@ -256,7 +256,7 @@ class RSpace implements NotebookInterface {
                 originalHTMLText[note.stepNumber + 1]['content'].toString();
 
             content = content +
-                ''' \n <p><strong><span style="color: #e03e2d;"> ascenscia step note taken at ${note.timeStamp.substring(0, 17).replaceAll("T", " ")} ${note.description} ${note.translation} </span></strong></p>''';
+                ''' \n <p><strong><span style="color: #e03e2d;"> Elementa step note taken at ${note.timeStamp.substring(0, 17).replaceAll("T", " ")} ${note.description} ${note.translation} </span></strong></p>''';
 
             // MAKE A NEW JSON
             var combinedNotes = new Map();
@@ -304,7 +304,7 @@ class RSpace implements NotebookInterface {
         }
         timelineService.noteSent(note.audioLength);
       }
-      ascensciaService.createEvent('send_to_eln', {});
+      elementaService.createEvent('send_to_eln', {});
       return true;
     } on PlatformException catch (ex) {
       print(ex.message);
@@ -348,12 +348,12 @@ class RSpace implements NotebookInterface {
   }
 
   @override
-  void initialize(TimelineService t, NetworkService x, AscensciaService y,
+  void initialize(TimelineService t, NetworkService x, ElementaService y,
       NotesService z, String root,
       [args]) {
     timelineService = t;
     networkService = x;
-    ascensciaService = y;
+    elementaService = y;
     notesService = z;
     rootUrl = root;
   }
@@ -361,7 +361,7 @@ class RSpace implements NotebookInterface {
   @override
   void reportEvent(String eventName, Map<String, dynamic> params) {
     params.addAll({'api': 'RSpace'});
-    ascensciaService.createEvent(eventName, params);
+    elementaService.createEvent(eventName, params);
   }
 
   @override
@@ -393,7 +393,7 @@ class RSpace implements NotebookInterface {
       htmlStepsWithFieldID.add(generalMapping);
     } else {
       var noteSection = sections
-          .where((element) => element['name'].toString() == "ascenscia Notes")
+          .where((element) => element['name'].toString() == "Elementa Notes")
           .toList();
       var generalMapping = new Map();
       generalMapping['id'] = noteSection[0]['id'];

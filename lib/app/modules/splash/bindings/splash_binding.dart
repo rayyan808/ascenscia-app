@@ -1,5 +1,5 @@
 import 'package:get/get.dart';
-import 'package:ascenscia/app/modules/splash/controllers/splash_controller.dart';
+import 'package:elementa/app/modules/splash/controllers/splash_controller.dart';
 
 class SplashBinding extends Bindings {
   @override

@@ -136,7 +136,7 @@ class AudioQueueRecorder : NSObject {
         
         var err: OSStatus = noErr
         var aAudioFileID: AudioFileID?
-        var fileName : String = "ascenscia-note-" + Int.random(in: 1..<1000).description + ".wav"
+        var fileName : String = "elementa-note-" + Int.random(in: 1..<1000).description + ".wav"
         guard documentDirectoryURL != nil else {
                     debugPrint("Error: Failed to fetch documentDirectoryURL")
                     throw RuntimeError("[ARFileManager] FailedtoFetchDocumentURL");

@@ -1,4 +1,4 @@
-import 'package:ascenscia/app/prisma/timelineEventSchema.dart';
+import 'package:elementa/app/prisma/timelineEventSchema.dart';
 
 class TimelineSchema {
   final List<TimelineEventSchema> events;

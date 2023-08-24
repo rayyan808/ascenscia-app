@@ -1,10 +1,10 @@
 import 'dart:io';
-import 'package:ascenscia/app/routes/app_pages.dart';
-import 'package:ascenscia/app/ui_constants.dart';
+import 'package:elementa/app/routes/app_pages.dart';
+import 'package:elementa/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
-import 'package:ascenscia/app/modules/qr/controllers/qr_controller.dart';
+import 'package:elementa/app/modules/qr/controllers/qr_controller.dart';
 import 'package:get/get.dart';
 
 class QRScanner extends StatefulWidget {
@@ -71,7 +71,7 @@ class _QRScannerState extends State<QRScanner> {
                 
         Get.snackbar("Error", "Could not read QR.",
             backgroundColor: UiConstants.redAccent, colorText: Colors.white);
-        Get.offAndToNamed(Routes.ASCENSCIALOGIN);
+        Get.offAndToNamed(Routes.ELEMENTALOGIN);
               } else {
                 final String code = barcode.rawValue!;
                 if(code.contains(';')){

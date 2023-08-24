@@ -1,25 +1,25 @@
-import 'package:ascenscia/app/modules/ascenscialogin/controllers/ascenscia_login_controller.dart';
-import 'package:ascenscia/app/modules/ascenscialogin/views/components/forgot_password_overlay.dart';
-import 'package:ascenscia/app/services/ascenscia_service.dart';
-import 'package:ascenscia/app/services/settings_service.dart';
-import 'package:ascenscia/app/ui_constants.dart';
-import 'package:ascenscia/app/utilities/hex_color.dart';
+import 'package:elementa/app/modules/elementalogin/controllers/elementa_login_controller.dart';
+import 'package:elementa/app/modules/elementalogin/views/components/forgot_password_overlay.dart';
+import 'package:elementa/app/services/elementa_service.dart';
+import 'package:elementa/app/services/settings_service.dart';
+import 'package:elementa/app/ui_constants.dart';
+import 'package:elementa/app/utilities/hex_color.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:toggle_switch/toggle_switch.dart';
 import 'package:get/get.dart';
 import 'package:lottie/lottie.dart';
 
-class AscensciaLoginView extends StatefulWidget {
+class ElementaLoginView extends StatefulWidget {
   @override
   State<StatefulWidget> createState() {
-    return _AscensciaLoginViewWithState();
+    return _ElementaLoginViewWithState();
   }
 }
 
-class _AscensciaLoginViewWithState extends State<AscensciaLoginView> {
-  final AscensciaLoginController controller =
-      Get.find<AscensciaLoginController>();
+class _ElementaLoginViewWithState extends State<ElementaLoginView> {
+  final ElementaLoginController controller =
+      Get.find<ElementaLoginController>();
   SettingsService settingsService = Get.find();
   bool _valueCheck = false;
 
@@ -65,7 +65,7 @@ class _AscensciaLoginViewWithState extends State<AscensciaLoginView> {
 
   @override
   Widget build(BuildContext context) {
-    return GetBuilder<AscensciaLoginController>(
+    return GetBuilder<ElementaLoginController>(
         builder: (controller) => GestureDetector(
             onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
             child: Scaffold(
@@ -107,7 +107,7 @@ class _AscensciaLoginViewWithState extends State<AscensciaLoginView> {
                                         height: 100,
                                         width: 100,
                                         child: Image.asset(
-                                          "assets/images/ascenscia-icon.png",
+                                          "assets/images/elementa-icon.png",
                                           fit: BoxFit.cover,
                                           height: double.infinity,
                                           width: double.infinity,

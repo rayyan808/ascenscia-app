@@ -1,4 +1,4 @@
-package com.ascenscia.ascensciaapp
+package com.elementa.elementaapp
 
 import android.media.*
 import android.media.AudioRecord.*

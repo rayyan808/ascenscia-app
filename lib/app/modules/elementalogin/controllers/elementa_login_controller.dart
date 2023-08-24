@@ -2,27 +2,27 @@ import 'dart:convert';
 import 'dart:io' as io;
 
 import 'package:dio/dio.dart';
-import 'package:ascenscia/app/app_api_url.dart';
-import 'package:ascenscia/app/app_config.dart';
-import 'package:ascenscia/app/routes/app_pages.dart';
-import 'package:ascenscia/app/services/ascenscia_service.dart';
-import 'package:ascenscia/app/services/network_service.dart';
-import 'package:ascenscia/app/services/notification_service.dart';
-import 'package:ascenscia/app/services/platform_service.dart';
-import 'package:ascenscia/app/services/settings_service.dart';
+import 'package:elementa/app/app_api_url.dart';
+import 'package:elementa/app/app_config.dart';
+import 'package:elementa/app/routes/app_pages.dart';
+import 'package:elementa/app/services/elementa_service.dart';
+import 'package:elementa/app/services/network_service.dart';
+import 'package:elementa/app/services/notification_service.dart';
+import 'package:elementa/app/services/platform_service.dart';
+import 'package:elementa/app/services/settings_service.dart';
 import 'package:get/get.dart';
 
-class AscensciaLoginController extends GetxController {
+class ElementaLoginController extends GetxController {
   PlatformService platformService = Get.find();
   SettingsService settingsService = Get.find();
-  AscensciaService ascensciaService = Get.find();
+  ElementaService elementaService = Get.find();
   NetworkService networkService = Get.find();
   NotificationService notificationService = Get.find<NotificationService>();
 
   String inputUsername = "";
   String inputPassword = "";
   String inputOrganization = "";
-  String inputUrl = "https://ascenscia.app/";
+  String inputUrl = "https://elementalabs.app/";
   final List<String> options = ['Cloud', 'Local'];
   String switcherValue = 'Cloud';
 
@@ -48,17 +48,17 @@ class AscensciaLoginController extends GetxController {
   }
 
   void stateWatcher() async {
-    String accessToken = settingsService.getascensciaToken();
-    String savedUsername = settingsService.getascensciaUsername();
+    String accessToken = settingsService.getElementaToken();
+    String savedUsername = settingsService.getElementaUsername();
     String savedOrganization = settingsService.getOrganization();
-    String savedUrl = settingsService.getascensciaUrl();
+    String savedUrl = settingsService.getElementaUrl();
 
     if (accessToken != "" && savedUsername != "" && savedOrganization != "") {
       try {
         print("Attempting to Auto-Login with saved Access Token..");
-        ascensciaService.initializeascensciaConfig(accessToken,
+        elementaService.initializeElementaConfig(accessToken,
             savedOrganization); //Must provide the service with its own copy
-        bool res = await ascensciaService.validate(
+        bool res = await elementaService.validate(
             savedUsername, savedOrganization, accessToken, savedUrl);
         if (res) {
           loadConfig(accessToken, savedUsername, savedOrganization, savedUrl);
@@ -83,12 +83,12 @@ class AscensciaLoginController extends GetxController {
 
   Future<void> newLogin() async {
     if (switcherValue == 'Cloud') {
-      inputUrl = 'https://ascenscialabs.app/';
+      inputUrl = 'https://elementalabs.app/';
     }
-    AppConfig.ascensciaRootUrl = inputUrl;
+    AppConfig.elementaRootUrl = inputUrl;
     try {
       //bubbles up a DioError for Notifications
-      var response = await ascensciaService.ascensciaLogin(
+      var response = await elementaService.elementaLogin(
           inputUsername.replaceAll(' ', ''),
           inputOrganization,
           inputPassword,
@@ -125,13 +125,13 @@ class AscensciaLoginController extends GetxController {
 
   void loadConfig(
       String accessToken, String username, String organization, String url) {
-    ascensciaService.initializeascensciaConfig(accessToken, organization);
-    settingsService.setascensciaUsername(username);
-    settingsService.setascensciaToken(accessToken);
+    elementaService.initializeElementaConfig(accessToken, organization);
+    settingsService.setElementaUsername(username);
+    settingsService.setElementaToken(accessToken);
     settingsService.setOrganization(organization);
-    settingsService.setascensciaUrl(url);
+    settingsService.setElementaUrl(url);
     settingsService.saveCredentials();
-    ascensciaService.fillUserSchema(username, organization);
+    elementaService.fillUserSchema(username, organization);
   }
 
   void redirect() {
@@ -144,7 +144,7 @@ class AscensciaLoginController extends GetxController {
     } else {
       Get.offAndToNamed(Routes.ELN);
     }
-    Get.delete<AscensciaLoginController>();
+    Get.delete<ElementaLoginController>();
   }
 
   void resetPassword(String email, String organization, String url) async {
@@ -154,7 +154,7 @@ class AscensciaLoginController extends GetxController {
     };
     try {
       var response = await networkService
-          .post(url + ascensciaApi.requestPassword, body: jsonEncode(params));
+          .post(url + ElementaApi.requestPassword, body: jsonEncode(params));
       if (response.data == "true") {
         passwordSent = true;
         update();

@@ -1,15 +1,15 @@
 import '/app/app_config.dart';
-import 'package:ascenscia/app/data/models/auth_model.dart';
-import 'package:ascenscia/app/data/models/settings_model.dart';
-import 'package:ascenscia/app/data/models/user_model.dart';
-import 'package:ascenscia/app/services/ascenscia_service.dart';
-import 'package:ascenscia/app/services/notification_service.dart';
+import 'package:elementa/app/data/models/auth_model.dart';
+import 'package:elementa/app/data/models/settings_model.dart';
+import 'package:elementa/app/data/models/user_model.dart';
+import 'package:elementa/app/services/elementa_service.dart';
+import 'package:elementa/app/services/notification_service.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 
 class SettingsService extends GetxService {
   NotificationService notificationService = Get.find();
-  AscensciaService ascensciaService = Get.find();
+  ElementaService elementaService = Get.find();
   final box = GetStorage();
   late AuthModel currentUser = new AuthModel(
       token: "initial",
@@ -19,9 +19,9 @@ class SettingsService extends GetxService {
   late SettingsModel currentSettings = new SettingsModel(
       tutorialVirgin: true,
       isDataPrivate: false,
-      ascensciaUsername: "",
-      ascensciaToken: "",
-      ascensciaUrl: "",
+      elementaUsername: "",
+      elementaToken: "",
+      elementaUrl: "",
       accessToken: "empty",
       organization: "empty",
       rootURL: "empty",
@@ -34,17 +34,17 @@ class SettingsService extends GetxService {
       showLockscreenOverlay: false);
 
   SettingsModel loadSettings() {
-    this.currentSettings.ascensciaToken =
-        box.read('ascensciaToken') != null ? box.read('ascensciaToken') : "";
+    this.currentSettings.elementaToken =
+        box.read('elementaToken') != null ? box.read('elementaToken') : "";
     this.currentSettings.accessToken =
         box.read('accessToken') != null ? box.read('accessToken') : "empty";
-    this.currentSettings.ascensciaUsername = box.read('ascensciaUsername') != null
-        ? box.read('ascensciaUsername')
+    this.currentSettings.elementaUsername = box.read('elementaUsername') != null
+        ? box.read('elementaUsername')
         : "";
     this.currentSettings.organization =
         box.read('organization') != null ? box.read('organization') : "";
-    this.currentSettings.ascensciaUrl =
-        box.read('ascensciaUrl') != null ? box.read('ascensciaUrl') : "";
+    this.currentSettings.elementaUrl =
+        box.read('elementaUrl') != null ? box.read('elementaUrl') : "";
     this.currentSettings.rootURL =
         box.read('rootURL') != null ? box.read('rootURL') : "empty";
     this.currentSettings.tutorialVirgin = box.read('tutorialVirgin') ?? true;
@@ -62,13 +62,13 @@ class SettingsService extends GetxService {
     return this.currentSettings;
   }
 
-  void setascensciaUsername(String str) {
-    this.currentSettings.ascensciaUsername = str;
+  void setElementaUsername(String str) {
+    this.currentSettings.elementaUsername = str;
   }
 
-  String getascensciaUsername() {
-    var mem = box.read('ascensciaUsername');
-    return mem == null ? "" : this.currentSettings.ascensciaUsername;
+  String getElementaUsername() {
+    var mem = box.read('elementaUsername');
+    return mem == null ? "" : this.currentSettings.elementaUsername;
   }
 
   void makeAdmin() {
@@ -100,7 +100,7 @@ class SettingsService extends GetxService {
     box
         .write('API', apiName)
         .then((_) => {print("New API value saved: $apiName")});
-    ascensciaService.analytics
+    elementaService.analytics
         ?.logEvent(name: "set_api_value", parameters: {"api": apiName});
   }
 
@@ -118,17 +118,17 @@ class SettingsService extends GetxService {
     box.write('organization', org);
   }
 
-  void setascensciaUrl(String url) {
-    this.currentSettings.ascensciaUrl = url;
-    box.write('ascensciaUrl', url);
+  void setElementaUrl(String url) {
+    this.currentSettings.elementaUrl = url;
+    box.write('elementaUrl', url);
   }
 
   String getOrganization() {
     return this.currentSettings.organization;
   }
 
-  String getascensciaUrl() {
-    return this.currentSettings.ascensciaUrl;
+  String getElementaUrl() {
+    return this.currentSettings.elementaUrl;
   }
 
   void setLanguage(String lan) {
@@ -191,10 +191,10 @@ class SettingsService extends GetxService {
   }
 
   Future<void> saveCredentials() async {
-    box.write('ascensciaUsername', this.currentSettings.ascensciaUsername);
+    box.write('elementaUsername', this.currentSettings.elementaUsername);
     box.write('accessToken', this.currentSettings.accessToken);
-    box.write('ascensciaToken', this.currentSettings.ascensciaToken);
-    box.write('ascensciaUrl', this.currentSettings.ascensciaUrl);
+    box.write('elementaToken', this.currentSettings.elementaToken);
+    box.write('elementaUrl', this.currentSettings.elementaUrl);
     box.write('rootURL', this.currentSettings.rootURL);
     box.write('API', this.currentSettings.currentAPI);
   }
@@ -232,13 +232,13 @@ class SettingsService extends GetxService {
     return this.currentSettings.accessToken;
   }
 
-  void setascensciaToken(String v) {
-    this.currentSettings.ascensciaToken = v;
+  void setElementaToken(String v) {
+    this.currentSettings.elementaToken = v;
   }
 
-  String getascensciaToken() {
-    var mem = box.read('ascensciaToken');
-    return mem == null ? "" : this.currentSettings.ascensciaToken;
+  String getElementaToken() {
+    var mem = box.read('elementaToken');
+    return mem == null ? "" : this.currentSettings.elementaToken;
   }
 
   void setResearchField(String researchField) {

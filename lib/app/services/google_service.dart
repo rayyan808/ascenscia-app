@@ -2,18 +2,18 @@ import 'dart:ffi';
 import 'dart:io' as dartIO;
 import 'dart:typed_data';
 
-import 'package:ascenscia/app/data/models/note_model.dart';
-import 'package:ascenscia/app/routes/app_pages.dart';
-import 'package:ascenscia/app/app_api_url.dart';
-import 'package:ascenscia/app/services/ascenscia_service.dart';
-import 'package:ascenscia/app/services/google_auth_client.dart';
-import 'package:ascenscia/app/services/notification_service.dart';
-import 'package:ascenscia/app/services/settings_service.dart';
+import 'package:elementa/app/data/models/note_model.dart';
+import 'package:elementa/app/routes/app_pages.dart';
+import 'package:elementa/app/app_api_url.dart';
+import 'package:elementa/app/services/elementa_service.dart';
+import 'package:elementa/app/services/google_auth_client.dart';
+import 'package:elementa/app/services/notification_service.dart';
+import 'package:elementa/app/services/settings_service.dart';
 import 'package:get/get.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:googleapis/drive/v3.dart' as drive;
 import 'package:google_sign_in/google_sign_in.dart' as signIn;
-import 'package:ascenscia/app/data/models/experiment_model.dart';
+import 'package:elementa/app/data/models/experiment_model.dart';
 import 'package:googleapis/drive/v3.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:excel/excel.dart';
@@ -26,7 +26,7 @@ class GoogleService extends GetxService {
   static const NOTES_INDEX = 3;
 /*================= QUERY PARAMS ==============*/
   var queryFolderName =
-      "ascenscia Experiments"; //@TODO: Allow user changing of working directory
+      "Elementa Experiments"; //@TODO: Allow user changing of working directory
   var queryFolderID;
   var notesFolder = "Notes";
   String? notesFolderID;
@@ -39,12 +39,12 @@ class GoogleService extends GetxService {
   File? workingDirectory;
 /*===================================================*/
   String driveID = "1337";
-  AscensciaService ascensciaService = Get.find<AscensciaService>();
+  ElementaService elementaService = Get.find<ElementaService>();
   NotificationService notificationService = Get.find<NotificationService>();
   SettingsService settingsService = Get.find<SettingsService>();
   DriveApi? googleDrive;
-  String? ascensciaDriveID;
-  Drive ascensciaDrive = Drive(id: "1337", name: "ascenscia-experiments");
+  String? elementaDriveID;
+  Drive elementaDrive = Drive(id: "1337", name: "elementa-experiments");
   GoogleSignInAccount? userAccount;
   List<drive.File> experimentFiles = [];
   FilesResource? fileManager;
@@ -61,7 +61,7 @@ class GoogleService extends GetxService {
   }
 
   void releaseGoogle() {
-    ascensciaDriveID = null;
+    elementaDriveID = null;
     currentExperimentFolder = null;
     currentExperimentFolderID = null;
     experimentNotesFolder = null;
@@ -95,7 +95,7 @@ class GoogleService extends GetxService {
         print("[GOOGLE SERVICE] Access Token receieved: $accessToken");
       } else {
         print("[GOOGLE SERVICE] Server AuthCode was null, assigning 'none'..");
-        ascensciaService.analytics?.logEvent(
+        elementaService.analytics?.logEvent(
             name: "API ERROR: account.serverAuthCode",
             parameters: {
               'function': 'signInWithGoogle',
@@ -122,7 +122,7 @@ class GoogleService extends GetxService {
   Future<void> setupSharedDrive() async {
     DriveList? list = await googleDrive?.drives.list();
     if (list == null || list.drives == null) {
-      ascensciaService.analytics?.logEvent(
+      elementaService.analytics?.logEvent(
           name: "API ERROR: google.drives.list",
           parameters: {
             'function': 'setupSharedDrive',
@@ -134,9 +134,9 @@ class GoogleService extends GetxService {
         ?.fold("", (previousValue, element) => "$previousValue" + "$element"));
     try {
       list.drives?.forEach((element) {
-        if (element.name == "ascenscia-experiments") {
-          ascensciaDriveID = element.id;
-          print("ascenscia drive found @ $ascensciaDriveID");
+        if (element.name == "elementa-experiments") {
+          elementaDriveID = element.id;
+          print("elementa drive found @ $elementaDriveID");
           throw "";
         }
       });
@@ -144,20 +144,20 @@ class GoogleService extends GetxService {
       notificationService.notifyClient("Shared/Workspace Drive found!");
       return;
     }
-    if (ascensciaDriveID == null) {
+    if (elementaDriveID == null) {
       //No shared Drive found
       notificationService.notifyClient(
           "Shared Drive could not be found, storing in root drive!");
-      ascensciaDriveID = 'root';
+      elementaDriveID = 'root';
       return;
     }
   }
 
   Future<void> setupParameters() async {
     var folderQuery = await getFileList(
-        "'$ascensciaDriveID' in parents and mimeType='application/vnd.google-apps.folder' and trashed=false");
+        "'$elementaDriveID' in parents and mimeType='application/vnd.google-apps.folder' and trashed=false");
     if (folderQuery == null) {
-      ascensciaService.analytics?.logEvent(
+      elementaService.analytics?.logEvent(
           name: "API ERROR: google.files.list",
           parameters: {
             'function': 'setupParameter',
@@ -180,7 +180,7 @@ class GoogleService extends GetxService {
       var x = await googleDrive?.files.create(File(
           name: "Notes",
           mimeType: "application/vnd.google-apps.folder",
-          parents: [ascensciaDriveID!]));
+          parents: [elementaDriveID!]));
       notesFolderID = x!.id;
     }
   }
@@ -190,7 +190,7 @@ class GoogleService extends GetxService {
 
   Future<List<ExperimentModel>> getExperiments() async {
     List<ExperimentModel> experimentList = [];
-    //@TODO: Hook API call to get 'ascenscia' folder, Download all xml files, arrange into a Map<String, dynamic> (FileName, XMLData), Send to XMLParserToModels
+    //@TODO: Hook API call to get 'elementa' folder, Download all xml files, arrange into a Map<String, dynamic> (FileName, XMLData), Send to XMLParserToModels
     var pageToken;
     var queryFolderName = "Experiments";
     do {
@@ -199,7 +199,7 @@ class GoogleService extends GetxService {
       //If Folder doesn't exist, create and recursively call function again.
       if (workingDirectory == null) {
         print("EXPERIMENTS DIR WAS NULL!!");
-        ascensciaService.analytics?.logEvent(
+        elementaService.analytics?.logEvent(
             name: "Folder Hierarchy Error",
             parameters: {
               'function': 'getExperiments',
@@ -212,7 +212,7 @@ class GoogleService extends GetxService {
             "'${workingDirectory?.id}' in parents and not name contains '_Notes' and mimeType='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' and trashed=false");
         //var fileList = await googleDrive?.files.list(q: "'${workingDirectory.id}' in parents and not name contains '_Notes' and mimeType='text/plain' and trashed=false", includeItemsFromAllDrives: true, supportsAllDrives: true);
         if (fileList == null) {
-          ascensciaService.analytics?.logEvent(
+          elementaService.analytics?.logEvent(
               name: "API ERROR: google.files.list",
               parameters: {
                 'function': 'getExperiments',
@@ -265,7 +265,7 @@ class GoogleService extends GetxService {
     } catch (e) {
       //print("ERROORRR: $e");
       // byt = Uint8List.fromList([]) as Future<Uint8List>;
-      ascensciaService.analytics?.logEvent(
+      elementaService.analytics?.logEvent(
           name: "API ERROR: google.files.get",
           parameters: {'function': 'getProtocols', 'response': e.toString()});
       throw Exception("Error whilst obtaining your experiment file");
@@ -289,17 +289,17 @@ class GoogleService extends GetxService {
     return saveFile.writeAsBytes(dataStore);
   }
 
-/* Verifies existence of ascenscia folder, creates and throws error if non-existent. 
+/* Verifies existence of elementa folder, creates and throws error if non-existent. 
   Future<bool> doesDriveExist() async {
     bool val = false;
     googleDrive?.drives.get(driveID).then((value) => {val = true},
         onError: (e) => {
               throwAPIError(e), //401 ERROR means folder exists
               googleDrive?.drives
-                  .create(ascensciaDrive, "ascenscia-create-experiments-folder")
+                  .create(elementaDrive, "elementa-create-experiments-folder")
                   .then((drive) => {
                         notificationService.notifyClient(
-                            "Your 'ascenscia-experiments' folder did not exit. Created for you.")
+                            "Your 'elementa-experiments' folder did not exit. Created for you.")
                       })
             });
     return val;
@@ -438,7 +438,7 @@ class GoogleService extends GetxService {
   Future<File?> updateFile(
       dartIO.File file, String fileName, dynamic experimentID) async {
     drive.File fileToUpload = drive.File();
-    fileToUpload.parents = [ascensciaDriveID!];
+    fileToUpload.parents = [elementaDriveID!];
     fileToUpload.name = fileName;
     //fileToUpload.shared = true;
 
@@ -492,7 +492,7 @@ class GoogleService extends GetxService {
     fileToUpload.parents = [experimentNotesFolderID!];
     fileToUpload.name = fileName;
     fileToUpload.isAppAuthorized = true;
-    fileToUpload.driveId = ascensciaDriveID!;
+    fileToUpload.driveId = elementaDriveID!;
     print("[Google Service] Uploading file $fileName ...");
     var response;
     try {
@@ -502,7 +502,7 @@ class GoogleService extends GetxService {
           supportsTeamDrives: true);
     } catch (e) {
       print("ERROR DURING UPLOAD FILE \N $e");
-      ascensciaService.analytics?.logEvent(
+      elementaService.analytics?.logEvent(
           name: "API ERROR: google.files.create",
           parameters: {'function': 'uploadFile', 'response': e.toString()});
     }

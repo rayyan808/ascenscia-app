@@ -1,5 +1,5 @@
 import 'package:get/get.dart';
-import 'package:ascenscia/app/modules/eln/controllers/eln_controller.dart';
+import 'package:elementa/app/modules/eln/controllers/eln_controller.dart';
 
 class ElnBinding extends Bindings {
   @override
