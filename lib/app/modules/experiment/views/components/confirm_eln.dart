@@ -1,6 +1,6 @@
-import 'package:elementa/app/modules/experiment/controllers/experiment_controller.dart';
-import 'package:elementa/app/services/elementa_service.dart';
-import 'package:elementa/app/ui_constants.dart';
+import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
+import 'package:ascenscia/app/services/ascenscia_service.dart';
+import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter_rating_bar/flutter_rating_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
@@ -8,7 +8,7 @@ import 'package:get/get.dart';
 
 class ConfirmEln extends StatelessWidget {
   ExperimentController experimentController = Get.find<ExperimentController>();
-  ElementaService elementaService = Get.find<ElementaService>();
+  AscensciaService ascensciaService = Get.find<AscensciaService>();
   String newText = "";
   String feedbackRating = "";
 
@@ -41,7 +41,7 @@ class ConfirmEln extends StatelessWidget {
                     height: 20,
                   ),
                   Text(
-                    "We hope you had a productive session with Elementa. How was your experience today?",
+                    "We hope you had a productive session with ascenscia. How was your experience today?",
                     style:  Theme.of(context)
                         .textTheme
                     .bodyText1!
@@ -106,9 +106,9 @@ class ConfirmEln extends StatelessWidget {
                               primary: UiConstants.primaryColor,
                             ),
                             onPressed: () {
-                              // SEND TO ELEMENTA
+                              // SEND TO ascenscia
                               String feedback = newText + feedbackRating;
-                              elementaService.uploadString(feedback, "Feedback");
+                              ascensciaService.uploadString(feedback, "Feedback");
                               Get.back();
                               experimentController.willExitExperiment();
                             },

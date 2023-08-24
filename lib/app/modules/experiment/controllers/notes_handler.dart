@@ -1,26 +1,26 @@
 import 'dart:convert';
 
-import 'package:elementa/app/app_enum.dart';
-import 'package:elementa/app/data/api/notebook_api.dart';
+import 'package:ascenscia/app/app_enum.dart';
+import 'package:ascenscia/app/data/api/notebook_api.dart';
 import 'dart:io' as io;
-import 'package:elementa/app/data/models/note_model.dart';
-import 'package:elementa/app/modules/experiment/controllers/experiment_controller.dart';
-import 'package:elementa/app/modules/experiment/views/components/confirm_eln.dart';
-import 'package:elementa/app/modules/experiment/views/components/photo_note_overlay.dart';
-import 'package:elementa/app/routes/app_pages.dart';
-import 'package:elementa/app/services/activity_service.dart';
-import 'package:elementa/app/services/elementa_service.dart';
-import 'package:elementa/app/services/network_service.dart';
-import 'package:elementa/app/services/notes_service.dart';
-import 'package:elementa/app/services/settings_service.dart';
-import 'package:elementa/app/services/timeline_service.dart';
+import 'package:ascenscia/app/data/models/note_model.dart';
+import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
+import 'package:ascenscia/app/modules/experiment/views/components/confirm_eln.dart';
+import 'package:ascenscia/app/modules/experiment/views/components/photo_note_overlay.dart';
+import 'package:ascenscia/app/routes/app_pages.dart';
+import 'package:ascenscia/app/services/activity_service.dart';
+import 'package:ascenscia/app/services/ascenscia_service.dart';
+import 'package:ascenscia/app/services/network_service.dart';
+import 'package:ascenscia/app/services/notes_service.dart';
+import 'package:ascenscia/app/services/settings_service.dart';
+import 'package:ascenscia/app/services/timeline_service.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:path_provider/path_provider.dart';
 
 class NotesHandler {
   SettingsService settingsService = Get.find<SettingsService>();
-  ElementaService elementaService = Get.find<ElementaService>();
+  AscensciaService ascensciaService = Get.find<AscensciaService>();
   TimelineService timelineService = Get.find<TimelineService>();
   NetworkService networkService = Get.find<NetworkService>();
   NotebookAPI notebookAPI = Get.find<NotebookAPI>();
@@ -88,7 +88,7 @@ class NotesHandler {
     var x = result as String;
     noteModel.description = x;
     noteModel.transcriptState = NoteModelTranscriptState.done;
-    notesService.sendToElementa(noteModel.audioFile, noteModel.description);
+    notesService.sendToascenscia(noteModel.audioFile, noteModel.description);
     if (notesService.notes.last.transcriptState ==
         NoteModelTranscriptState.done) {
       experimentController.transcriptionState = LoadingState.done;
@@ -106,7 +106,7 @@ class NotesHandler {
       notes.add(NoteModel.fromImage(response));
     }
     timelineService.photoTaken();
-    elementaService.createEvent('photo_note', {});
+    ascensciaService.createEvent('photo_note', {});
     experimentController.update();
   }
 

@@ -4,10 +4,10 @@ class SettingsModel {
   bool agreementSigned = false;
   bool showLockscreenOverlay = false;
   String accessToken = "empty";
-  String elementaUrl = "empty";
-  String elementaToken = "empty";
+  String ascensciaUrl = "empty";
+  String ascensciaToken = "empty";
   String rootURL = "empty";
-  String elementaUsername = "empty";
+  String ascensciaUsername = "empty";
   String organization = "empty";
   String translationLanguage = "FR";
   String wakeword = 'keyword.table';
@@ -19,9 +19,9 @@ class SettingsModel {
   SettingsModel(
       {required this.tutorialVirgin,
       required this.isDataPrivate,
-      required this.elementaUsername,
-      required this.elementaToken,
-      required this.elementaUrl,
+      required this.ascensciaUsername,
+      required this.ascensciaToken,
+      required this.ascensciaUrl,
       required this.accessToken,
       required this.rootURL,
       required this.currentAPI,
@@ -35,14 +35,14 @@ class SettingsModel {
 
   SettingsModel.fromJson(Map<String, dynamic> json) {
     this.tutorialVirgin = json['tutorialVirgin'];
-    this.elementaUsername = json['elementaUsername'];
+    this.ascensciaUsername = json['ascensciaUsername'];
     this.accessToken = json['accessToken'];
     this.organization = json['organization'];
-    this.elementaUrl = json['elementaUrl'];
+    this.ascensciaUrl = json['ascensciaUrl'];
     this.rootURL = json['rootURL'];
     this.currentAPI = json['API'];
     this.wakeword = json['wakeword'];
-    this.elementaToken = json['elementaToken'];
+    this.ascensciaToken = json['ascensciaToken'];
     this.language = json['language'];
     this.translationLanguage = json['translationLanguage'];
     this.ttsLanguage = json['ttsLanguage'];
@@ -53,15 +53,15 @@ class SettingsModel {
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();
-    data['elementaUsername'] = this.elementaUsername;
+    data['ascensciaUsername'] = this.ascensciaUsername;
     data['tutorialVirgin'] = this.tutorialVirgin;
     data['accessToken'] = this.accessToken;
     data['organization'] = this.organization;
-    data['elementaUrl'] = this.elementaUrl;
+    data['ascensciaUrl'] = this.ascensciaUrl;
     data['rootURL'] = this.rootURL;
     data['wakeword'] = this.wakeword;
     data['API'] = this.currentAPI;
-    data['elementaToken'] = this.elementaToken;
+    data['ascensciaToken'] = this.ascensciaToken;
     data['language'] = this.language;
     data['translationLanguage'] = this.translationLanguage;
     data['ttsLanguage'] = this.ttsLanguage;

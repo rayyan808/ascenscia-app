@@ -1,5 +1,5 @@
-import 'package:elementa/app/services/platform_service.dart';
-import 'package:elementa/app/ui_constants.dart';
+import 'package:ascenscia/app/services/platform_service.dart';
+import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -35,8 +35,8 @@ class AccesibilityOverlay extends StatelessWidget {
                     height: 20,
                   ),
                   Text(
-                    "For Elementa to work properly you need to give it accessibility rights. We ask this so you can even turn off your screen while "
-                    "working! This way you save valuable battery life ;) \n Make sure you turn on accessibility for 'elementavoiceservice'",
+                    "For ascenscia to work properly you need to give it accessibility rights. We ask this so you can even turn off your screen while "
+                    "working! This way you save valuable battery life ;) \n Make sure you turn on accessibility for 'ascensciavoiceservice'",
                     style: TextStyle(color: Colors.white),
                   ),
                   SizedBox(

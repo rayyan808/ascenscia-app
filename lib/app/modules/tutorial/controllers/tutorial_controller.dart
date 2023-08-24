@@ -1,23 +1,23 @@
 import 'dart:io';
 import 'dart:io' as io;
-import 'package:elementa/app/app_constants.dart';
-import 'package:elementa/app/app_enum.dart';
-import 'package:elementa/app/data/models/note_model.dart';
-import 'package:elementa/app/modules/tutorial/views/components/eightStep.dart';
-import 'package:elementa/app/modules/tutorial/views/components/eleventhStep.dart';
-import 'package:elementa/app/modules/tutorial/views/components/fifthStep.dart';
-import 'package:elementa/app/modules/tutorial/views/components/firstStep.dart';
-import 'package:elementa/app/modules/tutorial/views/components/fourthStep.dart';
-import 'package:elementa/app/modules/tutorial/views/components/ninthStep.dart';
-import 'package:elementa/app/modules/tutorial/views/components/secondStep.dart';
-import 'package:elementa/app/modules/tutorial/views/components/seventhStep.dart';
-import 'package:elementa/app/modules/tutorial/views/components/sixthStep.dart';
-import 'package:elementa/app/modules/tutorial/views/components/tenthStep.dart';
-import 'package:elementa/app/modules/tutorial/views/components/thirdStep.dart';
-import 'package:elementa/app/routes/app_pages.dart';
-import 'package:elementa/app/services/activity_service.dart';
-import 'package:elementa/app/services/settings_service.dart';
-import 'package:elementa/app/ui_constants.dart';
+import 'package:ascenscia/app/app_constants.dart';
+import 'package:ascenscia/app/app_enum.dart';
+import 'package:ascenscia/app/data/models/note_model.dart';
+import 'package:ascenscia/app/modules/tutorial/views/components/eightStep.dart';
+import 'package:ascenscia/app/modules/tutorial/views/components/eleventhStep.dart';
+import 'package:ascenscia/app/modules/tutorial/views/components/fifthStep.dart';
+import 'package:ascenscia/app/modules/tutorial/views/components/firstStep.dart';
+import 'package:ascenscia/app/modules/tutorial/views/components/fourthStep.dart';
+import 'package:ascenscia/app/modules/tutorial/views/components/ninthStep.dart';
+import 'package:ascenscia/app/modules/tutorial/views/components/secondStep.dart';
+import 'package:ascenscia/app/modules/tutorial/views/components/seventhStep.dart';
+import 'package:ascenscia/app/modules/tutorial/views/components/sixthStep.dart';
+import 'package:ascenscia/app/modules/tutorial/views/components/tenthStep.dart';
+import 'package:ascenscia/app/modules/tutorial/views/components/thirdStep.dart';
+import 'package:ascenscia/app/routes/app_pages.dart';
+import 'package:ascenscia/app/services/activity_service.dart';
+import 'package:ascenscia/app/services/settings_service.dart';
+import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -94,7 +94,7 @@ class TutorialController extends GetxController {
             child: Column(
               children: [
                 Text(
-                  "Welcome to Elementa! This is a tutorial to help you use the voice assistant. Press exit if you do not feel like it right now.\n \n For this tutorial to work, please turn up your sound!",
+                  "Welcome to ascenscia! This is a tutorial to help you use the voice assistant. Press exit if you do not feel like it right now.\n \n For this tutorial to work, please turn up your sound!",
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: UiConstants.secondaryColor,

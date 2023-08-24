@@ -1,4 +1,4 @@
-package com.elementa.elementaapp
+package com.ascenscia.ascensciaapp
 
 import android.content.Context
 import android.net.ConnectivityManager

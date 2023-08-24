@@ -53,20 +53,20 @@ class DefaultFirebaseOptions {
     apiKey: 'AIzaSyBzmD1f1NU44bgKcqE7Gryl93oTvAYtEmU',
     appId: '1:605504237595:android:cc4fe054a86c870e53c8be',
     messagingSenderId: '605504237595',
-    projectId: 'elementadrive',
-    databaseURL: 'https://elementadrive-default-rtdb.europe-west1.firebasedatabase.app',
-    storageBucket: 'elementadrive.appspot.com',
+    projectId: 'ascensciadrive',
+    databaseURL: 'https://ascensciadrive-default-rtdb.europe-west1.firebasedatabase.app',
+    storageBucket: 'ascensciadrive.appspot.com',
   );
 
   static const FirebaseOptions ios = FirebaseOptions(
     apiKey: 'AIzaSyBbnREPP6MmttUWory16b0L578B1RQnqMc',
     appId: '1:605504237595:ios:a5dc3e74b847f3c253c8be',
     messagingSenderId: '605504237595',
-    projectId: 'elementadrive',
-    databaseURL: 'https://elementadrive-default-rtdb.europe-west1.firebasedatabase.app',
-    storageBucket: 'elementadrive.appspot.com',
+    projectId: 'ascensciadrive',
+    databaseURL: 'https://ascensciadrive-default-rtdb.europe-west1.firebasedatabase.app',
+    storageBucket: 'ascensciadrive.appspot.com',
     androidClientId: '605504237595-5982ia8rcus8umsr31r47lc9kcfra0tv.apps.googleusercontent.com',
     iosClientId: '605504237595-c3up7n20cql772qr46i9n0mufmucermm.apps.googleusercontent.com',
-    iosBundleId: 'com.elementalabs.elementa',
+    iosBundleId: 'com.ascenscialabs.ascenscia',
   );
 }

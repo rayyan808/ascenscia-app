@@ -1,4 +1,4 @@
-import 'package:elementa/app/app_enum.dart';
+import 'package:ascenscia/app/app_enum.dart';
 import 'package:image_picker/image_picker.dart';
 
 class NoteModel {
@@ -58,7 +58,7 @@ class NoteModel {
     id = json['id'];
     timeStamp = json['timeStamp'];
   }
-  /* {"audioFile":"/storage/emulated/0/Android/data/com.elementa.elementaapp/files/recording_1638490941.wav","confidence":0.8,"description":"Just a normal note, nothing special.","id":-1,"isStep":false},*/
+  /* {"audioFile":"/storage/emulated/0/Android/data/com.ascenscia.ascensciaapp/files/recording_1638490941.wav","confidence":0.8,"description":"Just a normal note, nothing special.","id":-1,"isStep":false},*/
   NoteModel.fromNativeJson(Map<String, dynamic> json) {
     audioFile = json['audioFile'];
     description = json['description'];
@@ -174,7 +174,7 @@ class NoteModel {
       //   noteDescription += "$stepDescription\n\n";
       // }
       var noteNr = (i + 1).toString();
-      rspaceResult += "<p> Elementa Note ";
+      rspaceResult += "<p> ascenscia Note ";
       rspaceResult += noteNr;
       rspaceResult += " : ";
       rspaceResult += descriptions[i];

@@ -1,4 +1,4 @@
-package com.elementa.elementaapp
+package com.ascenscia.ascensciaapp
 
 import android.media.MediaRecorder
 import android.os.Handler
@@ -19,11 +19,11 @@ lateinit var bluetoothChannel : MethodChannel
 lateinit var exoPlayerChannel: MethodChannel
 lateinit var platformChannel: MethodChannel
 lateinit var mainChannel: MethodChannel
-const val ACTIVITY_CHANNEL = "elementa.api/spokestack"
-const val EXOPLAYER_CHANNEL = "elementa.api/exoplayer"
-const val BLUETOOTH_CHANNEL = "elementa.api/bluetooth"
-const val PLATFORM_CHANNEL = "elementa.api/platform"
-const val MAIN_CHANNEL = "elementa.api/mainactivity"
+const val ACTIVITY_CHANNEL = "ascenscia.api/spokestack"
+const val EXOPLAYER_CHANNEL = "ascenscia.api/exoplayer"
+const val BLUETOOTH_CHANNEL = "ascenscia.api/bluetooth"
+const val PLATFORM_CHANNEL = "ascenscia.api/platform"
+const val MAIN_CHANNEL = "ascenscia.api/mainactivity"
 /*============================================================*/
 var experimentJSON : JSONObject? = null
 var attachedToUI : Boolean = true

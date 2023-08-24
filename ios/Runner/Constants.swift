@@ -6,15 +6,15 @@
 //
 import Foundation
 extension Notification.Name {
-static let makingNoteNotification = Notification.Name("co.elementa.makingNote")
-static let ttsTranscriptNotification = Notification.Name("co.elementa.ttsTranscript")
-static let audioPathNotification = Notification.Name("co.elementa.audioPath")
-static let audioRecordedNotification = Notification.Name("co.elementa.recorded")
-static let azureTranscriptNotification = Notification.Name("co.elementa.azureTranscript")
-static let pipelineToggleNotification = Notification.Name("co.elementa.pipelineToggle")
+static let makingNoteNotification = Notification.Name("co.ascenscia.makingNote")
+static let ttsTranscriptNotification = Notification.Name("co.ascenscia.ttsTranscript")
+static let audioPathNotification = Notification.Name("co.ascenscia.audioPath")
+static let audioRecordedNotification = Notification.Name("co.ascenscia.recorded")
+static let azureTranscriptNotification = Notification.Name("co.ascenscia.azureTranscript")
+static let pipelineToggleNotification = Notification.Name("co.ascenscia.pipelineToggle")
 static let voiceActivityNotification = Notification.Name("co.elemeneta.voiceActivity")
 static let transcribeNotification = Notification.Name("co.elemeneta.transcribe")
-static let audioBufferNotification = Notification.Name("co.elementa.audioBuffer")
+static let audioBufferNotification = Notification.Name("co.ascenscia.audioBuffer")
 }
 let Thread_Group_TTS = DispatchGroup();
 let Thread_Group_Command = DispatchGroup();

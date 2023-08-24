@@ -1,6 +1,6 @@
-import 'package:elementa/app/modules/elementalogin/controllers/elementa_login_controller.dart';
-import 'package:elementa/app/modules/experiment/controllers/experiment_controller.dart';
-import 'package:elementa/app/ui_constants.dart';
+import 'package:ascenscia/app/modules/ascenscialogin/controllers/ascenscia_login_controller.dart';
+import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
+import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
@@ -13,15 +13,15 @@ class ForgotPasswordOverlay extends StatefulWidget {
 }
 
 class _ForgotPasswordOverlayWithState extends State<ForgotPasswordOverlay> {
-  final ElementaLoginController controller =
-      Get.find<ElementaLoginController>();
+  final AscensciaLoginController controller =
+      Get.find<AscensciaLoginController>();
   String recoveryEmail = '';
   String recoveryOrganization = '';
-  String recoveryUrl = 'https://elementalabs.app/';
+  String recoveryUrl = 'https://ascenscialabs.app/';
 
   @override
   Widget build(BuildContext context) {
-    return GetBuilder<ElementaLoginController>(
+    return GetBuilder<AscensciaLoginController>(
         builder: (controller) => Scaffold(
               backgroundColor: Colors.black.withOpacity(0.7),
               body: Padding(

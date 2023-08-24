@@ -1,16 +1,16 @@
 import 'dart:io';
-import 'package:elementa/app/app_enum.dart';
-import 'package:elementa/app/data/api/notebooks/drive.dart';
-import 'package:elementa/app/data/api/notebooks/labfolder.dart';
-import 'package:elementa/app/data/api/notebooks/laboperator.dart';
-import 'package:elementa/app/data/api/notebooks/notebook_interface.dart';
-import 'package:elementa/app/data/api/notebooks/rspace.dart';
-import 'package:elementa/app/data/models/experiment_collection.dart';
-import 'package:elementa/app/services/elementa_service.dart';
-import 'package:elementa/app/services/network_service.dart';
-import 'package:elementa/app/services/notes_service.dart';
-import 'package:elementa/app/services/settings_service.dart';
-import 'package:elementa/app/services/timeline_service.dart';
+import 'package:ascenscia/app/app_enum.dart';
+import 'package:ascenscia/app/data/api/notebooks/drive.dart';
+import 'package:ascenscia/app/data/api/notebooks/labfolder.dart';
+import 'package:ascenscia/app/data/api/notebooks/laboperator.dart';
+import 'package:ascenscia/app/data/api/notebooks/notebook_interface.dart';
+import 'package:ascenscia/app/data/api/notebooks/rspace.dart';
+import 'package:ascenscia/app/data/models/experiment_collection.dart';
+import 'package:ascenscia/app/services/ascenscia_service.dart';
+import 'package:ascenscia/app/services/network_service.dart';
+import 'package:ascenscia/app/services/notes_service.dart';
+import 'package:ascenscia/app/services/settings_service.dart';
+import 'package:ascenscia/app/services/timeline_service.dart';
 import 'package:get/get.dart';
 import '../../app_config.dart';
 import './notebooks/elabjournal.dart';
@@ -55,7 +55,7 @@ class NotebookAPI extends GetxService {
     notebookInterface?.initialize(
         Get.put(TimelineService()),
         networkService,
-        Get.find<ElementaService>(),
+        Get.find<AscensciaService>(),
         Get.find<NotesService>(),
         AppConfig.rootUrl,
         params);

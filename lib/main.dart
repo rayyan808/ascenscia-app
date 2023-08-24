@@ -1,16 +1,16 @@
 import 'dart:async';
 import 'dart:io';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:elementa/app/app_theme.dart';
-import 'package:elementa/app/data/api/notebook_api.dart';
-import 'package:elementa/app/services/activity_service.dart';
-import 'package:elementa/app/services/elementa_service.dart';
-import 'package:elementa/app/services/network_service.dart';
-import 'package:elementa/app/services/notification_service.dart';
-import 'package:elementa/app/services/platform_service.dart';
-import 'package:elementa/app/services/settings_service.dart';
-import 'package:elementa/app/services/user_stats_service.dart';
-import 'package:elementa/app/ui_constants.dart';
+import 'package:ascenscia/app/app_theme.dart';
+import 'package:ascenscia/app/data/api/notebook_api.dart';
+import 'package:ascenscia/app/services/activity_service.dart';
+import 'package:ascenscia/app/services/ascenscia_service.dart';
+import 'package:ascenscia/app/services/network_service.dart';
+import 'package:ascenscia/app/services/notification_service.dart';
+import 'package:ascenscia/app/services/platform_service.dart';
+import 'package:ascenscia/app/services/settings_service.dart';
+import 'package:ascenscia/app/services/user_stats_service.dart';
+import 'package:ascenscia/app/ui_constants.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -54,8 +54,8 @@ void main() async {
         theme: appMainTheme,
       ),
     );
-    //Initialize the Elementa service and permnanently assign to state management
-    Get.put<ElementaService>(ElementaService(), permanent: true);
+    //Initialize the ascenscia service and permnanently assign to state management
+    Get.put<AscensciaService>(AscensciaService(), permanent: true);
     //Initialize the Native Communication Service and permanentaly assign to state management
     Get.put<ActivityService>(ActivityService(), permanent: true);
     /* Won't be loaded into memory until called upon */

@@ -1,25 +1,25 @@
 import 'dart:io';
 
-import 'package:elementa/app/services/timeline_service.dart';
+import 'package:ascenscia/app/services/timeline_service.dart';
 
 import '/app/app_config.dart';
-import 'package:elementa/app/app_enum.dart';
-import 'package:elementa/app/data/api/notebook_api.dart';
-import 'package:elementa/app/data/models/auth_model.dart';
-import 'package:elementa/app/data/models/experiment_collection.dart';
-import 'package:elementa/app/data/models/experiment_model.dart';
-import 'package:elementa/app/data/models/protocol_model.dart';
-import 'package:elementa/app/modules/experiment/controllers/experiment_controller.dart';
-import 'package:elementa/app/modules/home/views/components/accessibility_overlay.dart';
-import 'package:elementa/app/routes/app_pages.dart';
-import 'package:elementa/app/services/bluetooth_service.dart';
-import 'package:elementa/app/services/elementa_service.dart';
-import 'package:elementa/app/services/google_service.dart';
-import 'package:elementa/app/services/network_service.dart';
-import 'package:elementa/app/services/notification_service.dart';
-import 'package:elementa/app/services/platform_service.dart';
-import 'package:elementa/app/services/settings_service.dart';
-import 'package:elementa/app/ui_constants.dart';
+import 'package:ascenscia/app/app_enum.dart';
+import 'package:ascenscia/app/data/api/notebook_api.dart';
+import 'package:ascenscia/app/data/models/auth_model.dart';
+import 'package:ascenscia/app/data/models/experiment_collection.dart';
+import 'package:ascenscia/app/data/models/experiment_model.dart';
+import 'package:ascenscia/app/data/models/protocol_model.dart';
+import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
+import 'package:ascenscia/app/modules/home/views/components/accessibility_overlay.dart';
+import 'package:ascenscia/app/routes/app_pages.dart';
+import 'package:ascenscia/app/services/bluetooth_service.dart';
+import 'package:ascenscia/app/services/ascenscia_service.dart';
+import 'package:ascenscia/app/services/google_service.dart';
+import 'package:ascenscia/app/services/network_service.dart';
+import 'package:ascenscia/app/services/notification_service.dart';
+import 'package:ascenscia/app/services/platform_service.dart';
+import 'package:ascenscia/app/services/settings_service.dart';
+import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_settings_screens/flutter_settings_screens.dart';
 import 'package:get/get.dart';
@@ -27,7 +27,7 @@ import 'package:googleapis/identitytoolkit/v3.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 class HomeController extends GetxController {
-  static const bluetoothChannel = const MethodChannel('elementa.api/bluetooth');
+  static const bluetoothChannel = const MethodChannel('ascenscia.api/bluetooth');
   NotificationService notificationService = Get.find();
 
   String version = "";
@@ -43,7 +43,7 @@ class HomeController extends GetxController {
   SettingsService settingsService = Get.find();
   BluetoothService bluetoothService = Get.find();
   PlatformService platformService = Get.find();
-  ElementaService elementaService = Get.find();
+  AscensciaService ascensciaService = Get.find();
   NotebookAPI notebookAPI = Get.find<NotebookAPI>();
   ExperimentCollection finalExperimentCollection =
       ExperimentCollection.fromExperimentList([]);
@@ -183,7 +183,7 @@ class HomeController extends GetxController {
   }
 
   void setupEnvironment() async {
-    elementaService.createEvent("enter_home", {});
+    ascensciaService.createEvent("enter_home", {});
     Settings.setValue('key-bt-connect', false);
     bluetoothChannel.setMethodCallHandler(bluetoothMethodCallHandler);
     AppConfig.researchField = settingsService.getResearchField();
@@ -502,7 +502,7 @@ class HomeController extends GetxController {
     Get.offAndToNamed(Routes.TUTORIAL);
   }
 
-  logOut(bool elementaLogout) async {
+  logOut(bool ascensciaLogout) async {
     print("Logging out of ELN..");
     if (settingsService.getAPI() == "Google") {
       var googleService = Get.find<GoogleService>();
@@ -519,11 +519,11 @@ class HomeController extends GetxController {
       print('ERROR IN DISPOSAL: $e');
     }
     await Get.delete<NotebookAPI>();
-    if (elementaLogout == true) {
-      settingsService.setElementaToken("");
-      settingsService.setElementaUsername("");
+    if (ascensciaLogout == true) {
+      settingsService.setascensciaToken("");
+      settingsService.setascensciaUsername("");
       settingsService.saveSettings();
-      Get.offAndToNamed(Routes.ELEMENTALOGIN);
+      Get.offAndToNamed(Routes.ASCENSCIALOGIN);
     } else {
       Get.offAndToNamed(Routes.ELN);
     }

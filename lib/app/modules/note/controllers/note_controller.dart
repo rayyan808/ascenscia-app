@@ -1,16 +1,16 @@
 import 'dart:convert';
 import 'dart:io';
 import 'dart:ui';
-import 'package:elementa/app/app_api_url.dart';
-import 'package:elementa/app/app_constants.dart';
-import 'package:elementa/app/app_enum.dart';
-import 'package:elementa/app/data/models/note_model.dart';
-import 'package:elementa/app/modules/note/views/components/confirm_delete.dart';
-import 'package:elementa/app/services/elementa_service.dart';
-import 'package:elementa/app/services/network_service.dart';
-import 'package:elementa/app/services/notes_service.dart';
-import 'package:elementa/app/services/notification_service.dart';
-import 'package:elementa/app/services/settings_service.dart';
+import 'package:ascenscia/app/app_api_url.dart';
+import 'package:ascenscia/app/app_constants.dart';
+import 'package:ascenscia/app/app_enum.dart';
+import 'package:ascenscia/app/data/models/note_model.dart';
+import 'package:ascenscia/app/modules/note/views/components/confirm_delete.dart';
+import 'package:ascenscia/app/services/ascenscia_service.dart';
+import 'package:ascenscia/app/services/network_service.dart';
+import 'package:ascenscia/app/services/notes_service.dart';
+import 'package:ascenscia/app/services/notification_service.dart';
+import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:path_provider/path_provider.dart';
@@ -20,7 +20,7 @@ import 'package:sprintf/sprintf.dart';
 class NoteController extends GetxController {
   NotesService notesService = Get.find<NotesService>();
   SettingsService settingsService = Get.find<SettingsService>();
-  ElementaService elementaService = Get.find<ElementaService>();
+  AscensciaService ascensciaService = Get.find<AscensciaService>();
   NoteState noteState = NoteState.normal;
   NetworkService networkService = Get.find<NetworkService>();
   NotificationService notificationService = Get.find<NotificationService>();
@@ -120,10 +120,10 @@ class NoteController extends GetxController {
     // IMAGE NOTE
     if (note.isImage) {
       if (Platform.isAndroid) {
-        Share.shareFiles([note.audioFile], text: "Photo taken with Elementa");
+        Share.shareFiles([note.audioFile], text: "Photo taken with ascenscia");
       } else {
         Share.shareFiles([note.audioFile],
-            text: "Photo taken with Elementa",
+            text: "Photo taken with ascenscia",
             sharePositionOrigin: Rect.fromLTWH(0, 0, 2, 2 / 2));
       }
     }
@@ -137,7 +137,7 @@ class NoteController extends GetxController {
             sharePositionOrigin: Rect.fromLTWH(0, 0, 2, 2 / 2));
       }
     }
-    elementaService.createEvent('share_note', {});
+    ascensciaService.createEvent('share_note', {});
   }
 
   Future<void> translate() async {
@@ -155,7 +155,7 @@ class NoteController extends GetxController {
       } else {
         note.translation = "TRANSLATION :  \n" + translation.toString();
         update();
-        elementaService.createEvent('translate_note', {});
+        ascensciaService.createEvent('translate_note', {});
       }
     } catch (e) {
       print(e);
@@ -199,7 +199,7 @@ class NoteController extends GetxController {
   void edit() {
     newNoteDescrption = note.description;
     noteState = NoteState.edit;
-    elementaService.createEvent('edit_note', {});
+    ascensciaService.createEvent('edit_note', {});
     update();
   }
 

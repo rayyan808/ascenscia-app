@@ -1,4 +1,4 @@
-package com.elementa.elementaapp
+package com.ascenscia.ascensciaapp
 
 /*=========== MAIN DEPS ========*/
 import android.app.*
@@ -12,8 +12,8 @@ import android.os.*
 import androidx.core.app.NotificationCompat
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.Observer
-import com.elementa.elementaapp.NoteState.audioPath
-import com.elementa.elementaapp.NoteState.recorded
+import com.ascenscia.ascensciaapp.NoteState.audioPath
+import com.ascenscia.ascensciaapp.NoteState.recorded
 import com.google.android.exoplayer2.MediaItem
 import com.google.android.exoplayer2.PlaybackException
 import com.google.android.exoplayer2.Player
@@ -84,7 +84,7 @@ class VoiceService : Service(), Player.Listener {
     private var sourceLanguageConfig : SourceLanguageConfig? = null
     /*================= GOOGLE ===================== */
     private lateinit var firebaseAnalytics: FirebaseAnalytics
-    /*=============== ELEMENTA =======================*/
+    /*=============== ascenscia =======================*/
     private var intentFilter : String? = null
     private var catchWakeword : Boolean = false
     var awaitingMicrophoneStreamReboot : Boolean = false
@@ -226,10 +226,10 @@ class VoiceService : Service(), Player.Listener {
         microphoneStream?.initMic()
         //audioConfiguration?.impl.
         val pm : PowerManager = getSystemService(Context.POWER_SERVICE) as PowerManager
-        this.mWakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "elementa:wakelock")
+        this.mWakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "ascenscia:wakelock")
         this.mWakeLock?.acquire(10*60*1000L)
         wifiLock = (getSystemService(Context.WIFI_SERVICE) as WifiManager)
-            .createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "elementa:wifilock")
+            .createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "ascenscia:wifilock")
 
         wifiLock?.acquire()
         /*============ MAIN INITILIAZATION ===============*/
@@ -464,7 +464,7 @@ class VoiceService : Service(), Player.Listener {
             0, notificationIntent, PendingIntent.FLAG_IMMUTABLE
         )
         return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle("Elementa Voice Service")
+            .setContentTitle("ascenscia Voice Service")
             .setContentText("Interact with your experiments")
             .setSmallIcon(R.mipmap.ic_launcher)
             .setContentIntent(pendingIntent)

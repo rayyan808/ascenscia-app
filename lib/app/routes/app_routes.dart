@@ -5,7 +5,7 @@ abstract class Routes {
   static const HOME = '/home';
   static const SPLASH = '/splash';
   static const QRLOGIN = '/qr';
-  static const ELEMENTALOGIN = '/elementalogin';
+  static const ASCENSCIALOGIN = '/ascenscialogin';
   static const ELN = '/eln';
   static const EXPERIMENT = '/experiment';
   static const NOTE = '/note';

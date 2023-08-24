@@ -1,7 +1,7 @@
 import 'dart:convert';
 
-import 'package:elementa/app/routes/app_pages.dart';
-import 'package:elementa/app/ui_constants.dart';
+import 'package:ascenscia/app/routes/app_pages.dart';
+import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -37,7 +37,7 @@ class _MySurveyAppState extends State<surveyApp> {
                   final task = snapshot.data!;
                   return SurveyKit(
                     surveyController: SurveyController(
-                      onCloseSurvey: (context, resultFunction) => Get.offAndToNamed(Routes.ELEMENTALOGIN),
+                      onCloseSurvey: (context, resultFunction) => Get.offAndToNamed(Routes.ASCENSCIALOGIN),
                     ),
                     onResult: (SurveyResult result) {
                       List<String?> resultList = [];
@@ -48,7 +48,7 @@ class _MySurveyAppState extends State<surveyApp> {
                         }
                       }
                       // @TODO SEND ALL THE RESULTS
-                      print("Sending Survey to ELEMENTA ");
+                      print("Sending Survey to ascenscia ");
                       surveyController.uploadSurvey(
                           resultList
                       );
@@ -198,7 +198,7 @@ class _MySurveyAppState extends State<surveyApp> {
           text:
               'Thanks :)',
           title: '',
-          buttonText: 'Start ELEMENTA',
+          buttonText: 'Start ascenscia',
         ),
       ],
     );

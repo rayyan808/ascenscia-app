@@ -3,35 +3,35 @@ import 'dart:convert' as JSON;
 import 'dart:convert';
 import 'dart:io' as io;
 import 'dart:math';
-import 'package:elementa/app/app_api_url.dart';
-import 'package:elementa/app/app_config.dart';
-import 'package:elementa/app/data/api/notebook_api.dart';
-import 'package:elementa/app/data/models/protocol_model.dart';
-import 'package:elementa/app/data/models/sample_model.dart';
-import 'package:elementa/app/data/models/state_model.dart';
-import 'package:elementa/app/data/models/timeline_event_model.dart';
-import 'package:elementa/app/modules/experiment/controllers/notes_handler.dart';
-import 'package:elementa/app/modules/home/controllers/home_controller.dart';
-import 'package:elementa/app/services/activity_service.dart';
-import 'package:elementa/app/services/elementa_service.dart';
-import 'package:elementa/app/services/notification_service.dart';
-import 'package:elementa/app/services/platform_service.dart';
-import 'package:elementa/app/services/settings_service.dart';
-import 'package:elementa/app/services/timeline_service.dart';
-import 'package:elementa/app/services/user_stats_service.dart';
+import 'package:ascenscia/app/app_api_url.dart';
+import 'package:ascenscia/app/app_config.dart';
+import 'package:ascenscia/app/data/api/notebook_api.dart';
+import 'package:ascenscia/app/data/models/protocol_model.dart';
+import 'package:ascenscia/app/data/models/sample_model.dart';
+import 'package:ascenscia/app/data/models/state_model.dart';
+import 'package:ascenscia/app/data/models/timeline_event_model.dart';
+import 'package:ascenscia/app/modules/experiment/controllers/notes_handler.dart';
+import 'package:ascenscia/app/modules/home/controllers/home_controller.dart';
+import 'package:ascenscia/app/services/activity_service.dart';
+import 'package:ascenscia/app/services/ascenscia_service.dart';
+import 'package:ascenscia/app/services/notification_service.dart';
+import 'package:ascenscia/app/services/platform_service.dart';
+import 'package:ascenscia/app/services/settings_service.dart';
+import 'package:ascenscia/app/services/timeline_service.dart';
+import 'package:ascenscia/app/services/user_stats_service.dart';
 import 'package:flutter/services.dart';
-import 'package:elementa/app/app_constants.dart';
-import 'package:elementa/app/app_enum.dart';
-import 'package:elementa/app/data/models/experiment_model.dart';
-import 'package:elementa/app/services/notes_service.dart';
-import 'package:elementa/app/ui_constants.dart';
+import 'package:ascenscia/app/app_constants.dart';
+import 'package:ascenscia/app/app_enum.dart';
+import 'package:ascenscia/app/data/models/experiment_model.dart';
+import 'package:ascenscia/app/services/notes_service.dart';
+import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:elementa/app/data/models/note_model.dart';
-import 'package:elementa/app/modules/experiment/views/components/confirm_go_back.dart';
-import 'package:elementa/app/routes/app_pages.dart';
+import 'package:ascenscia/app/data/models/note_model.dart';
+import 'package:ascenscia/app/modules/experiment/views/components/confirm_go_back.dart';
+import 'package:ascenscia/app/routes/app_pages.dart';
 import 'package:get/get.dart';
-import 'package:elementa/app/services/network_service.dart';
+import 'package:ascenscia/app/services/network_service.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 import 'package:sprintf/sprintf.dart';
 
@@ -45,7 +45,7 @@ class ExperimentController extends GetxController {
   SettingsService settingsService = Get.find<SettingsService>();
   TimelineService timelineService = Get.find<TimelineService>();
   HomeController homeController = Get.find<HomeController>();
-  ElementaService elementaService = Get.find<ElementaService>();
+  AscensciaService ascensciaService = Get.find<AscensciaService>();
   NotebookAPI notebookAPI = Get.find<NotebookAPI>();
   int selectedIndex = 0;
   int selectedStep = -1;
@@ -99,7 +99,7 @@ class ExperimentController extends GetxController {
   /*===============================================*/
   var noteAudio;
   static const bufferChannel = const BasicMessageChannel(
-      'elementa.api/audioBuffer', const BinaryCodec());
+      'ascenscia.api/audioBuffer', const BinaryCodec());
   @override
   void onInit() async {
     super.onInit();
@@ -112,7 +112,7 @@ class ExperimentController extends GetxController {
     notesHandler.experimentController = this;
     notesService.reset();
     // timelineService.reset()
-    elementaService.incrementExperimentViews();
+    ascensciaService.incrementExperimentViews();
 
     if (io.Platform.isAndroid) {
       bool serviceStarted = await platformService.startService();
@@ -289,7 +289,7 @@ class ExperimentController extends GetxController {
         body: {
           "data": {"type": "manual", "substep": currentSubStep, "key": command}
         });
-    // UPDATE STEP ON ELEMENTA SIDE
+    // UPDATE STEP ON ascenscia SIDE
     updateStepLabOperator();
   }
 
@@ -416,8 +416,8 @@ class ExperimentController extends GetxController {
   Future<void> willExitExperiment() async {
     loadingState = LoadingState.waiting;
     update();
-    elementaService.addTimelineToActivity(timelineService.events);
-    elementaService
+    ascensciaService.addTimelineToActivity(timelineService.events);
+    ascensciaService
         .uploadActivity(); //@todo: move this trigger to home controller or settings tab in homecontroller
     if (androidState.didModifyExperiment || didModifyExperiment) {
       var result = await Get.dialog(
@@ -464,14 +464,14 @@ class ExperimentController extends GetxController {
     spinnerState = true;
     update();
     activityService.invokeMethod("overrideWakeword", null);
-    elementaService.createEvent('override_wakeword', {});
+    ascensciaService.createEvent('override_wakeword', {});
   }
 
   void onStopButtonTap() {
     stopButton = false;
     update();
     activityService.invokeMethod("stopNote", null);
-    elementaService.createEvent('stop_note_manually', {});
+    ascensciaService.createEvent('stop_note_manually', {});
   }
 
   void onStopTTSTap() {

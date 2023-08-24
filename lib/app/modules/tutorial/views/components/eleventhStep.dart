@@ -1,8 +1,8 @@
 import 'package:bubble/bubble.dart';
-import 'package:elementa/app/modules/tutorial/controllers/tutorial_controller.dart';
-import 'package:elementa/app/services/activity_service.dart';
-import 'package:elementa/app/services/service_helpers.dart/activity_helper.dart';
-import 'package:elementa/app/ui_constants.dart';
+import 'package:ascenscia/app/modules/tutorial/controllers/tutorial_controller.dart';
+import 'package:ascenscia/app/services/activity_service.dart';
+import 'package:ascenscia/app/services/service_helpers.dart/activity_helper.dart';
+import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:lottie/lottie.dart';
@@ -24,7 +24,7 @@ class eleventhStepState extends State<eleventhStep>{
   @override
   void initState() {
     super.initState();
-    widget.activityService.speakTTS("Now you know the basics of Elementa, but there are a lot of other commands you can do! If you need to see them you can always press the help icon during your experiment.");
+    widget.activityService.speakTTS("Now you know the basics of ascenscia, but there are a lot of other commands you can do! If you need to see them you can always press the help icon during your experiment.");
   }
 
   // void success(){

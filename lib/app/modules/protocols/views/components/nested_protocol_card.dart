@@ -1,13 +1,13 @@
-import 'package:elementa/app/data/models/experiment_model.dart';
-import 'package:elementa/app/data/models/nested_protocols_model.dart';
-import 'package:elementa/app/data/models/protocol_model.dart';
-import 'package:elementa/app/data/models/settings_model.dart';
-import 'package:elementa/app/modules/home/controllers/home_controller.dart';
-import 'package:elementa/app/modules/protocols/controllers/protocols_controller.dart';
-import 'package:elementa/app/services/settings_service.dart';
-import 'package:elementa/app/ui_constants.dart';
-import 'package:elementa/app/utilities/hex_color.dart';
-import 'package:elementa/app/widgets/cached_network_image.dart';
+import 'package:ascenscia/app/data/models/experiment_model.dart';
+import 'package:ascenscia/app/data/models/nested_protocols_model.dart';
+import 'package:ascenscia/app/data/models/protocol_model.dart';
+import 'package:ascenscia/app/data/models/settings_model.dart';
+import 'package:ascenscia/app/modules/home/controllers/home_controller.dart';
+import 'package:ascenscia/app/modules/protocols/controllers/protocols_controller.dart';
+import 'package:ascenscia/app/services/settings_service.dart';
+import 'package:ascenscia/app/ui_constants.dart';
+import 'package:ascenscia/app/utilities/hex_color.dart';
+import 'package:ascenscia/app/widgets/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -72,7 +72,7 @@ class NestedProtocolCard extends StatelessWidget {
                             ]
                         ),
                         // Image.asset(
-                        //   "assets/images/elementa-icon.png",
+                        //   "assets/images/ascenscia-icon.png",
                         //   fit: BoxFit.contain,
                         //   height: 40,
                         //   width: 40,

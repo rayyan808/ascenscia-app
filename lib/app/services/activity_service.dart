@@ -1,8 +1,8 @@
-import 'package:elementa/app/modules/experiment/controllers/experiment_controller.dart';
-import 'package:elementa/app/modules/tutorial/controllers/tutorial_controller.dart';
-import 'package:elementa/app/services/notes_service.dart';
-import 'package:elementa/app/services/timeline_service.dart';
-import 'package:elementa/app/services/user_stats_service.dart';
+import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
+import 'package:ascenscia/app/modules/tutorial/controllers/tutorial_controller.dart';
+import 'package:ascenscia/app/services/notes_service.dart';
+import 'package:ascenscia/app/services/timeline_service.dart';
+import 'package:ascenscia/app/services/user_stats_service.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import './service_helpers.dart/activity_helper.dart';
@@ -11,7 +11,7 @@ class ActivityService extends GetxService {
   late NotesService notesService;
   late UserStatsService userStatsService;
   late TimelineService timelineService;
-  static const activityChannel = const MethodChannel('elementa.api/spokestack');
+  static const activityChannel = const MethodChannel('ascenscia.api/spokestack');
   late ExperimentController experimentController;
   late TutorialController tutorialController;
 

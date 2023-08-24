@@ -1,8 +1,8 @@
 import 'dart:convert';
 
-import 'package:elementa/app/data/models/note_model.dart';
-import 'package:elementa/app/data/models/protocol_model.dart';
-import 'package:elementa/app/data/models/sample_model.dart';
+import 'package:ascenscia/app/data/models/note_model.dart';
+import 'package:ascenscia/app/data/models/protocol_model.dart';
+import 'package:ascenscia/app/data/models/sample_model.dart';
 class StateModel {
 
     int selectedStep = -1;
@@ -16,8 +16,8 @@ class StateModel {
     /*
     {"didModifyExperiment":true,"experimentStarted":false,
     "pendingNotes":[
-      {"audioFile":"/storage/emulated/0/Android/data/com.elementa.elementaapp/files/recording_1638490941.wav","confidence":0.8,"description":"Just a normal note, nothing special.","id":-1,"isStep":false},
-    {"audioFile":"/storage/emulated/0/Android/data/com.elementa.elementaapp/files/recording_1638491320.wav","confidence":0.8,"description":"It\u0027s just a normal note. Nothing to be impressed about.","id":-1,"isStep":false}],
+      {"audioFile":"/storage/emulated/0/Android/data/com.ascenscia.ascensciaapp/files/recording_1638490941.wav","confidence":0.8,"description":"Just a normal note, nothing special.","id":-1,"isStep":false},
+    {"audioFile":"/storage/emulated/0/Android/data/com.ascenscia.ascensciaapp/files/recording_1638491320.wav","confidence":0.8,"description":"It\u0027s just a normal note. Nothing to be impressed about.","id":-1,"isStep":false}],
     "protocolCount":1,
     "protocols":["1) Add 2ul 50uM EDTA to Xenopus egg extract 2)add ting 3) Add other stuff","1) Add 2ul 50uM EDTA to Xenopus egg extract 2)add ting 3) Add other stuff","1) Add 2ul 50uM EDTA to Xenopus egg extract 2)add ting 3) Add other stuff"],"selectedStep":0}
 */

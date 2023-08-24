@@ -37,7 +37,7 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId "com.elementa.elementaapp"
+        applicationId "com.ascenscia.ascensciaapp"
         minSdkVersion 30
         targetSdkVersion 31
         versionCode 51
@@ -54,9 +54,9 @@ android {
                 keyPassword System.getenv()["FCI_KEY_PASSWORD"]
             } else {
                 storeFile file("upload-keystore.jks")
-                storePassword "elementa"
+                storePassword "ascenscia"
                 keyAlias "upload"
-                keyPassword "elementa"
+                keyPassword "ascenscia"
             }
         }
     }

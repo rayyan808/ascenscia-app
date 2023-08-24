@@ -3,15 +3,15 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
-import 'package:elementa/app/app_api_url.dart';
-import 'package:elementa/app/app_enum.dart';
-import 'package:elementa/app/data/api/notebooks/notebook_interface.dart';
-import 'package:elementa/app/data/models/note_model.dart';
-import 'package:elementa/app/services/elementa_service.dart';
-import 'package:elementa/app/services/network_service.dart';
-import 'package:elementa/app/data/models/experiment_collection.dart';
-import 'package:elementa/app/services/notes_service.dart';
-import 'package:elementa/app/services/timeline_service.dart';
+import 'package:ascenscia/app/app_api_url.dart';
+import 'package:ascenscia/app/app_enum.dart';
+import 'package:ascenscia/app/data/api/notebooks/notebook_interface.dart';
+import 'package:ascenscia/app/data/models/note_model.dart';
+import 'package:ascenscia/app/services/ascenscia_service.dart';
+import 'package:ascenscia/app/services/network_service.dart';
+import 'package:ascenscia/app/data/models/experiment_collection.dart';
+import 'package:ascenscia/app/services/notes_service.dart';
+import 'package:ascenscia/app/services/timeline_service.dart';
 import 'package:flutter/services.dart';
 import 'package:sprintf/sprintf.dart';
 
@@ -31,7 +31,7 @@ class LabOperator implements NotebookInterface {
   @override
   late TimelineService timelineService;
   @override
-  late ElementaService elementaService;
+  late AscensciaService ascensciaService;
   @override
   late NetworkService networkService;
   /*======== NOTE MANAGEMENT ======*/
@@ -182,7 +182,7 @@ class LabOperator implements NotebookInterface {
         }
         timelineService.noteSent(note.audioLength);
       }
-      elementaService.createEvent('send_to_eln', {});
+      ascensciaService.createEvent('send_to_eln', {});
       return true;
     } on PlatformException catch (ex) {
       print(ex.message);
@@ -214,12 +214,12 @@ class LabOperator implements NotebookInterface {
   }
 
   @override
-  void initialize(TimelineService t, NetworkService x, ElementaService y,
+  void initialize(TimelineService t, NetworkService x, AscensciaService y,
       NotesService z, String root,
       [args]) {
     timelineService = t;
     networkService = x;
-    elementaService = y;
+    ascensciaService = y;
     notesService = z;
     rootUrl = root;
     if (args == null) throw "No Initialization Parameters";
@@ -234,7 +234,7 @@ class LabOperator implements NotebookInterface {
   @override
   void reportEvent(String eventName, Map<String, dynamic> params) {
     params.addAll({'api': 'LabOperator'});
-    elementaService.createEvent(eventName, params);
+    ascensciaService.createEvent(eventName, params);
   }
 
   @override

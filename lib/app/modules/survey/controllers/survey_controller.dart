@@ -1,11 +1,11 @@
-import 'package:elementa/app/routes/app_pages.dart';
-import 'package:elementa/app/services/elementa_service.dart';
-import 'package:elementa/app/services/settings_service.dart';
+import 'package:ascenscia/app/routes/app_pages.dart';
+import 'package:ascenscia/app/services/ascenscia_service.dart';
+import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:get/get.dart';
 
 class SurveyController extends GetxController {
   SettingsService settingsService = Get.find();
-  ElementaService elementaService = Get.find();
+  AscensciaService ascensciaService = Get.find();
   @override
   void onInit() {
     super.onInit();
@@ -20,7 +20,7 @@ class SurveyController extends GetxController {
   void onClose() {}
 
   Future<void> uploadSurvey(List<String?> surveyResults) async {
-    elementaService.uploadString(surveyResults.toString(), "Surveys");
+    ascensciaService.uploadString(surveyResults.toString(), "Surveys");
     print("User is no longer a survey virgin.");
     settingsService.setTutorialVirgin(false);
     settingsService.setResearchField(surveyResults[2]!);

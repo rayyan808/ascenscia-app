@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:elementa/app/data/models/protocol_model.dart';
+import 'package:ascenscia/app/data/models/protocol_model.dart';
 
 class ExperimentModel {
   dynamic studyID =

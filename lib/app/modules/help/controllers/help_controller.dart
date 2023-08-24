@@ -1,10 +1,10 @@
-import 'package:elementa/app/modules/help/views/components/feedback_dialog.dart';
-import 'package:elementa/app/services/elementa_service.dart';
-import 'package:elementa/app/services/settings_service.dart';
+import 'package:ascenscia/app/modules/help/views/components/feedback_dialog.dart';
+import 'package:ascenscia/app/services/ascenscia_service.dart';
+import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:get/get.dart';
 
 class HelpController extends GetxController {
-  ElementaService elementaService = Get.find<ElementaService>();
+  AscensciaService ascensciaService = Get.find<AscensciaService>();
   SettingsService settingsService = Get.find<SettingsService>();
   var language = "";
   final count = 0.obs;
@@ -26,7 +26,7 @@ class HelpController extends GetxController {
   }
 
   Future<void> uploadFeedback(String newText) async {
-    elementaService.uploadString(newText, "Feedback");
+    ascensciaService.uploadString(newText, "Feedback");
   }
 
   @override

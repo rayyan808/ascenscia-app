@@ -18,7 +18,7 @@ extension TimelineTypeExtension on TIMELINE_EVENT_TYPE {
 }
 
 class AppConstants {
-  static const exoPlayerChannel = const MethodChannel('elementa.api/exoplayer');
+  static const exoPlayerChannel = const MethodChannel('ascenscia.api/exoplayer');
 
   static List<String> sentences = [
     "yes",

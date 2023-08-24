@@ -1,6 +1,6 @@
 import 'dart:ui';
 
-import 'package:elementa/app/utilities/hex_color.dart';
+import 'package:ascenscia/app/utilities/hex_color.dart';
 import 'package:flutter/material.dart';
 
 class UiConstants {
@@ -166,11 +166,11 @@ class UiConstants {
 
     "before_you_start_msg": {
       "en-US":
-          "For Elementa to work properly you need to give it accessibility rights. We ask this so you can even turn off your screen while working! This way you save valuable battery life ;) \n Make sure you turn on accessibility for 'elementavoiceservice'",
+          "For ascenscia to work properly you need to give it accessibility rights. We ask this so you can even turn off your screen while working! This way you save valuable battery life ;) \n Make sure you turn on accessibility for 'ascensciavoiceservice'",
       "es-ES":
-          "Para que Elementa funcione correctamente debes darle derechos de accesibilidad. Te pedimos que lo hagas para que puedas incluso apagar la pantalla mientras trabajas. De este modo, ahorrarás una valiosa vida de la batería ;) \n Asegúrate de habilitar la accesibilidad para 'elementavoiceservice'.",
+          "Para que ascenscia funcione correctamente debes darle derechos de accesibilidad. Te pedimos que lo hagas para que puedas incluso apagar la pantalla mientras trabajas. De este modo, ahorrarás una valiosa vida de la batería ;) \n Asegúrate de habilitar la accesibilidad para 'ascensciavoiceservice'.",
       "fr-FR":
-          "Pour qu'Elementa fonctionne correctement, vous devez lui donner des droits d'accessibilité. Nous vous demandons de le faire afin que vous puissiez même éteindre l'écran lorsque vous travaillez. Vous économisez ainsi une précieuse batterie ;) \n Assurez-vous d'activer l'accessibilité pour 'elementavoiceservice'."
+          "Pour qu'ascenscia fonctionne correctement, vous devez lui donner des droits d'accessibilité. Nous vous demandons de le faire afin que vous puissiez même éteindre l'écran lorsque vous travaillez. Vous économisez ainsi une précieuse batterie ;) \n Assurez-vous d'activer l'accessibilité pour 'ascensciavoiceservice'."
     },
 
     "before_you_start_btn": {
@@ -354,11 +354,11 @@ class UiConstants {
 
     "notes_sent_msg": {
       "en-US":
-          "We hope you had a productive session with Elementa. How was your experience today?",
+          "We hope you had a productive session with ascenscia. How was your experience today?",
       "es-ES":
-          "Esperamos que haya tenido una sesión productiva con Elementa. Cómo ha sido su experiencia hoy?",
+          "Esperamos que haya tenido una sesión productiva con ascenscia. Cómo ha sido su experiencia hoy?",
       "fr-FR":
-          "Nous espérons que vous avez eu une session productive avec Elementa. Comment s'est déroulée votre expérience aujourd'hui ?"
+          "Nous espérons que vous avez eu une session productive avec ascenscia. Comment s'est déroulée votre expérience aujourd'hui ?"
     },
 
     "if_you_have_any_comments": {

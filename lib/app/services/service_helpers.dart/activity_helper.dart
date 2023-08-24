@@ -1,12 +1,12 @@
 import 'dart:convert';
-import 'package:elementa/app/app_config.dart';
-import 'package:elementa/app/app_constants.dart';
-import 'package:elementa/app/app_enum.dart';
-import 'package:elementa/app/data/models/note_model.dart';
-import 'package:elementa/app/modules/tutorial/controllers/tutorial_controller.dart';
-import 'package:elementa/app/services/activity_service.dart';
+import 'package:ascenscia/app/app_config.dart';
+import 'package:ascenscia/app/app_constants.dart';
+import 'package:ascenscia/app/app_enum.dart';
+import 'package:ascenscia/app/data/models/note_model.dart';
+import 'package:ascenscia/app/modules/tutorial/controllers/tutorial_controller.dart';
+import 'package:ascenscia/app/services/activity_service.dart';
 import 'package:flutter/services.dart';
-import 'package:elementa/app/ui_constants.dart';
+import 'package:ascenscia/app/ui_constants.dart';
 import 'dart:io' as io;
 import 'package:get/get.dart';
 import 'package:just_audio/just_audio.dart';
@@ -60,7 +60,7 @@ extension ActivityHelper on ActivityService {
           tutorialController.fourthStepSelectedStep = 0;
           tutorialController.update();
           speakTTS(
-              'Awesome! Now I will narrate your first protocol step to you. In this case that would be "Practice with Elementa"');
+              'Awesome! Now I will narrate your first protocol step to you. In this case that would be "Practice with ascenscia"');
           await Future.delayed(Duration(seconds: 8));
           setWakewordCatcher(false);
           tutorialController.goToTab(5);
@@ -218,7 +218,7 @@ extension ActivityHelper on ActivityService {
             .firstWhere((element) => element.audioFile == path);
         y.description = x;
         y.transcriptState = NoteModelTranscriptState.done;
-        notesService.sendToElementa(y.audioFile, y.description);
+        notesService.sendToascenscia(y.audioFile, y.description);
         if (notesService.notes.last.transcriptState ==
             NoteModelTranscriptState.done) {
           experimentController.transcriptionState = LoadingState.done;

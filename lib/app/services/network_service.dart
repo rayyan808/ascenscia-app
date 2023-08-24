@@ -5,9 +5,9 @@ import 'package:dio/adapter.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
 import 'package:dio/dio.dart';
-import 'package:elementa/app/app_api_url.dart';
-import 'package:elementa/app/services/elementa_service.dart';
-import 'package:elementa/app/services/settings_service.dart';
+import 'package:ascenscia/app/app_api_url.dart';
+import 'package:ascenscia/app/services/ascenscia_service.dart';
+import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:get/get.dart' hide Response, MultipartFile, FormData;
 import 'package:http_parser/http_parser.dart';
 import 'package:ua_client_hints/ua_client_hints.dart';
@@ -15,7 +15,7 @@ import '../app_config.dart';
 
 class NetworkService extends GetxService {
   SettingsService settingsService = Get.find<SettingsService>();
-  ElementaService elementaService = Get.find();
+  AscensciaService ascensciaService = Get.find();
   Dio? _dio = Dio(BaseOptions(
       baseUrl: AppConfig.rootUrl,
       connectTimeout: 60 * 1000, // 60 seconds
@@ -108,7 +108,7 @@ class NetworkService extends GetxService {
       print("Base url: ${options.baseUrl}");
       print(options.method);*/
       //  requestInfo.addAll({'url': options.path.toString()});
-      // elementaService.createEvent("network_request", requestInfo);
+      // AscensciaService.createEvent("network_request", requestInfo);
       handler.next(options);
     }));
     print(_dio?.interceptors.length);

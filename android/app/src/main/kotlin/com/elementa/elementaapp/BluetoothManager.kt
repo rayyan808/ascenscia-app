@@ -1,4 +1,4 @@
-package com.elementa.elementaapp
+package com.ascenscia.ascensciaapp
 
 import android.bluetooth.*
 import android.content.BroadcastReceiver

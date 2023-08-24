@@ -1,4 +1,4 @@
-import 'package:elementa/app/data/models/user_model.dart';
+import 'package:ascenscia/app/data/models/user_model.dart';
 
 class AuthModel {
   String token = "initial";

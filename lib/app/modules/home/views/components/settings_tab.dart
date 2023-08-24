@@ -1,10 +1,10 @@
 import 'dart:io';
 
-import 'package:elementa/app/modules/home/controllers/home_controller.dart';
-import 'package:elementa/app/services/notification_service.dart';
-import 'package:elementa/app/services/settings_service.dart';
-import 'package:elementa/app/ui_constants.dart';
-import 'package:elementa/app/utilities/hex_color.dart';
+import 'package:ascenscia/app/modules/home/controllers/home_controller.dart';
+import 'package:ascenscia/app/services/notification_service.dart';
+import 'package:ascenscia/app/services/settings_service.dart';
+import 'package:ascenscia/app/ui_constants.dart';
+import 'package:ascenscia/app/utilities/hex_color.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'dart:io' as io;
@@ -271,7 +271,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
         subtitle: 'to activate commands',
         settingKey: 'key-wakeword',
         values: <int, String>{
-          2: 'Elementa',
+          2: 'ascenscia',
           3: 'Hey Elly',
           4: 'Ascenscia'
         },
