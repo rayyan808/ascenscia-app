@@ -149,30 +149,30 @@ class _LabOperatorLoginViewWithState extends State<LabOperatorLoginView> {
                       SizedBox(
                         height: 10,
                       ),
-                      // TextFormField(
-                      //   focusNode: _focusNodes[3],
-                      //   initialValue: '',
-                      //   textInputAction: TextInputAction.next,
+                      TextFormField(
+                        focusNode: _focusNodes[3],
+                        initialValue: '',
+                        textInputAction: TextInputAction.next,
            
-                      //   decoration: InputDecoration(hintText: "App ID"),
-                      //   onChanged: (value) {
-                      //     controller.appid = value;
-                      //   },
+                        decoration: InputDecoration(hintText: "App ID"),
+                        onChanged: (value) {
+                          controller.appid = value;
+                        },
     
-                      // ),SizedBox(
-                      //   height: 10,
-                      // ),
-                      // TextFormField(
-                      //   focusNode: _focusNodes[4],
-                      //   initialValue: '',
-                      //   textInputAction: TextInputAction.done,
+                      ),SizedBox(
+                        height: 10,
+                      ),
+                      TextFormField(
+                        focusNode: _focusNodes[4],
+                        initialValue: '',
+                        textInputAction: TextInputAction.done,
              
-                      //   decoration: InputDecoration(hintText: "Secret"),
-                      //   onChanged: (value) {
-                      //     controller.secret = value;
-                      //   },
+                        decoration: InputDecoration(hintText: "Secret"),
+                        onChanged: (value) {
+                          controller.secret = value;
+                        },
     
-                      // ),
+                      ),
                     ],
                   )),
                   SizedBox(
