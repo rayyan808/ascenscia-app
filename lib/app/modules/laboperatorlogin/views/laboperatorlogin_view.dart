@@ -17,6 +17,35 @@ class LabOperatorLoginView extends StatefulWidget {
 class _LabOperatorLoginViewWithState extends State<LabOperatorLoginView> {
   LabOperatorController controller = Get.find();
   bool _valueCheck = false;
+  bool _isVisible = true;
+
+  final List<FocusNode> _focusNodes = [
+    FocusNode(),
+    FocusNode(),
+    FocusNode(),
+    FocusNode(),
+    FocusNode()
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+
+    _focusNodes.forEach((element) {
+      element.addListener(() {
+        if (element.hasFocus) {
+          setState(() {
+            _isVisible = false;
+            print(_isVisible);
+          });
+        } else {
+          setState(() {
+            _isVisible = true;
+          });
+        }
+      });
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -55,10 +84,13 @@ class _LabOperatorLoginViewWithState extends State<LabOperatorLoginView> {
                       child: Column(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      SizedBox(
+                      Visibility(
+                      visible: _isVisible,
+                        child: Column (children: [
+                          SizedBox(
                         height: 40,
                       ),
-                      Container(
+                       Container(
                           //padding: EdgeInsets.all(20),
                           //   decoration: BoxDecoration(
                           //       border: Border.all(
@@ -74,29 +106,73 @@ class _LabOperatorLoginViewWithState extends State<LabOperatorLoginView> {
                                 height: double.infinity,
                                 width: double.infinity,
                               ))),
+                    ])),
                       SizedBox(
                         height: 20,
                       ),
                       TextFormField(
+                        focusNode: _focusNodes[0],
                         initialValue: '',
-                        textInputAction: TextInputAction.done,
+                        textInputAction: TextInputAction.next,
                         decoration: InputDecoration(hintText: "Username"),
                         onChanged: (value) {
                           controller.username = value;
                         },
                       ),
                       SizedBox(
-                        height: 20,
+                        height: 10,
                       ),
                       TextFormField(
+                        focusNode: _focusNodes[1],
                         initialValue: '',
-                        textInputAction: TextInputAction.done,
+                        textInputAction: TextInputAction.next,
                         obscureText: true,
                         decoration: InputDecoration(hintText: "Password"),
                         onChanged: (value) {
                           controller.password = value;
                         },
+    
                       ),
+                      SizedBox(
+                        height: 10,
+                      ),
+                      TextFormField(
+                        focusNode: _focusNodes[2],
+                        initialValue: '',
+                        textInputAction: TextInputAction.next,
+    
+                        decoration: InputDecoration(hintText: "Organisation Name"),
+                        onChanged: (value) {
+                          controller.orgName = value;
+                        },
+                      ),
+                      SizedBox(
+                        height: 10,
+                      ),
+                      // TextFormField(
+                      //   focusNode: _focusNodes[3],
+                      //   initialValue: '',
+                      //   textInputAction: TextInputAction.next,
+           
+                      //   decoration: InputDecoration(hintText: "App ID"),
+                      //   onChanged: (value) {
+                      //     controller.appid = value;
+                      //   },
+    
+                      // ),SizedBox(
+                      //   height: 10,
+                      // ),
+                      // TextFormField(
+                      //   focusNode: _focusNodes[4],
+                      //   initialValue: '',
+                      //   textInputAction: TextInputAction.done,
+             
+                      //   decoration: InputDecoration(hintText: "Secret"),
+                      //   onChanged: (value) {
+                      //     controller.secret = value;
+                      //   },
+    
+                      // ),
                     ],
                   )),
                   SizedBox(

@@ -45,6 +45,8 @@ class LabOperator implements NotebookInterface {
   late String username;
   late String password;
   late String rootUrl;
+  late String clientId;
+  late String clientSecret;
   dynamic token;
   @override
   Future<bool> authenticate() async {
@@ -56,8 +58,8 @@ class LabOperator implements NotebookInterface {
           "password": password,
           "scope": "read write",
           "grant_type": "client_credentials",
-          "client_id": "8kdo4Th-KDZ_7H30RZv162y9S2HQ2s2MGWNEE2nVg0A",
-          "client_secret": "tck32sVmOnby2no_gKf30g9U7vv9WEhZAQSywM8Hx5Q"
+          "client_id": clientId,
+          "client_secret": clientSecret
         };
 
         var response = await networkService.post(LabOperatorApi.login,
@@ -66,7 +68,6 @@ class LabOperator implements NotebookInterface {
           throw "";
         } else {
           token = response.data['access_token'];
-
           return true;
         }
       } else {

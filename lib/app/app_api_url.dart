@@ -51,13 +51,13 @@ class LabOperatorApi {
   static final String login = AppConfig.rootUrl + "oauth/token";
   static final String me = AppConfig.rootUrl + "me";
   static final String workflows =
-      "https://laboperator.labforward.app/api/v2/elementa/workflow_runs?page[workflow_runs][size]=9999"; //Every project is an Experiment
+    AppConfig.rootUrl + "workflow_runs?page[workflow_runs][size]=9999"; //Every project is an Experiment
   static final String workflow =
-      "https://laboperator.labforward.app/api/v2/elementa/workflow_runs/%s?template=true";
+       AppConfig.rootUrl +  "workflow_runs/%s?template=true";
   static final String workflow_step =
-      "https://laboperator.labforward.app/api/v2/elementa/workflow_steps/%s";
+        AppConfig.rootUrl + "workflow_steps/%s";
   static final String workflow_step_trigger =
-      "https://laboperator.labforward.app/api/v2/elementa/workflow_steps/%s/trigger";
+        AppConfig.rootUrl + "workflow_steps/%s/trigger";
   static final String protocol = AppConfig.rootUrl + "elements/data/%s";
   static final String table = AppConfig.rootUrl + "elements/table/%s";
   static final String newEntry = AppConfig.rootUrl + "entries";

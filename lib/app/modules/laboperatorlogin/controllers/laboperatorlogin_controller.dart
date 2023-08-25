@@ -14,6 +14,9 @@ class LabOperatorController extends GetxController {
   NotificationService notificationService = Get.find();
   String username = "";
   String password = "";
+  String orgName = "";
+  String appid = "";
+  String secret = "";
 
   @override
   void onInit() {
@@ -25,14 +28,14 @@ class LabOperatorController extends GetxController {
         "LabOperator", "empty", "https://laboperator.labforward.app/");
     AppConfig.rootUrl = "https://laboperator.labforward.app/";
     var res = await notebookAPI
-        .loadAPI("LabOperator", {"user": username, "password": password});
+        .loadAPI("LabOperator", {"user": username, "password": password, "clientId": appid, "clientSecret": secret});
     if (res) {
       settingsService.setCredentials("LabOperator", notebookAPI.getToken(),
           "https://laboperator.labforward.app/");
       print('TOKEN! ${notebookAPI.getToken()}');
 
       // SET NEW ROOT URL BECAUSE WE LOGGED IN SUCCESFULLY
-      AppConfig.rootUrl = "https://laboperator.labforward.app/api/v2/elementa";
+      AppConfig.rootUrl = "https://laboperator.labforward.app/api/v2/$orgName/";
       Get.offAndToNamed(Routes.HOME);
       Get.delete<LabOperatorController>();
     } else {
