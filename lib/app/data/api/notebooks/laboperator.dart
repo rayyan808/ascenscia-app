@@ -118,9 +118,11 @@ class LabOperator implements NotebookInterface {
     // FOR EACH STEP, GET THE SUBSTEPS (THESE ARE CALLED PRIMARY)
 
     var steps = 0;
+    String title = '';
     var substeps;
     rawResponse.data['data']['attributes']['template']['steps']
         .forEach((k, v) => {
+              title = v['info']['title'],
               steps = steps + 1,
               substeps = 0,
               v['substeps'].forEach((substepKey) => {
@@ -129,7 +131,7 @@ class LabOperator implements NotebookInterface {
                         print('found one! $substepKey'),
                         substeps = substeps + 1,
                         print('$steps $substeps'),
-                        stepsList.add('$steps.$substeps')
+                        stepsList.add('$title: $steps.$substeps')
                       }
                   }),
             });
@@ -224,11 +226,14 @@ class LabOperator implements NotebookInterface {
     notesService = z;
     rootUrl = root;
     if (args == null) throw "No Initialization Parameters";
+    clientId = args['clientId']!;
+    clientSecret = args['clientSecret']!;
     if (args['token'] != null) {
       token = args['token'];
     } else {
       username = args['user']!; //Throwing null check contingency
       password = args['password']!;
+
     }
   }
 
