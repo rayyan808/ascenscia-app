@@ -16,12 +16,15 @@ class LabOperatorLoginView extends StatefulWidget {
 
 class _LabOperatorLoginViewWithState extends State<LabOperatorLoginView> {
   LabOperatorController controller = Get.find();
+
+  TextEditingController textEditingControllerOrg = TextEditingController();
+  TextEditingController textEditingControllerClientID = TextEditingController();
+  TextEditingController textEditingControllerSecret = TextEditingController();
+
   bool _valueCheck = false;
   bool _isVisible = true;
 
   final List<FocusNode> _focusNodes = [
-    FocusNode(),
-    FocusNode(),
     FocusNode(),
     FocusNode(),
     FocusNode()
@@ -110,38 +113,37 @@ class _LabOperatorLoginViewWithState extends State<LabOperatorLoginView> {
                       SizedBox(
                         height: 20,
                       ),
+                      // TextFormField(
+                      //   focusNode: _focusNodes[0],
+                      //   initialValue: '',
+                      //   textInputAction: TextInputAction.next,
+                      //   decoration: InputDecoration(hintText: "Username"),
+                      //   onChanged: (value) {
+                      //     controller.username = value;
+                      //   },
+                      // ),
+                      // SizedBox(
+                      //   height: 10,
+                      // ),
+                      // TextFormField(
+                      //   focusNode: _focusNodes[1],
+                      //   initialValue: '',
+                      //   textInputAction: TextInputAction.next,
+                      //   obscureText: true,
+                      //   decoration: InputDecoration(hintText: "Password"),
+                      //   onChanged: (value) {
+                      //     controller.password = value;
+                      //   },
+    
+                      // ),
+                      SizedBox(
+                        height: 10,
+                      ),
                       TextFormField(
+                        controller: textEditingControllerOrg,
                         focusNode: _focusNodes[0],
-                        initialValue: '',
                         textInputAction: TextInputAction.next,
-                        decoration: InputDecoration(hintText: "Username"),
-                        onChanged: (value) {
-                          controller.username = value;
-                        },
-                      ),
-                      SizedBox(
-                        height: 10,
-                      ),
-                      TextFormField(
-                        focusNode: _focusNodes[1],
-                        initialValue: '',
-                        textInputAction: TextInputAction.next,
-                        obscureText: true,
-                        decoration: InputDecoration(hintText: "Password"),
-                        onChanged: (value) {
-                          controller.password = value;
-                        },
-    
-                      ),
-                      SizedBox(
-                        height: 10,
-                      ),
-                      TextFormField(
-                        focusNode: _focusNodes[2],
-                        initialValue: '',
-                        textInputAction: TextInputAction.next,
-    
-                        decoration: InputDecoration(hintText: "Organisation Name"),
+                        decoration: InputDecoration(hintText: "Organization Name"),
                         onChanged: (value) {
                           controller.orgName = value;
                         },
@@ -150,10 +152,9 @@ class _LabOperatorLoginViewWithState extends State<LabOperatorLoginView> {
                         height: 10,
                       ),
                       TextFormField(
-                        focusNode: _focusNodes[3],
-                        initialValue: '',
+                        controller: textEditingControllerClientID,
+                        focusNode: _focusNodes[1],
                         textInputAction: TextInputAction.next,
-           
                         decoration: InputDecoration(hintText: "App ID"),
                         onChanged: (value) {
                           controller.appid = value;
@@ -163,10 +164,9 @@ class _LabOperatorLoginViewWithState extends State<LabOperatorLoginView> {
                         height: 10,
                       ),
                       TextFormField(
-                        focusNode: _focusNodes[4],
-                        initialValue: '',
+                        controller: textEditingControllerSecret,
+                        focusNode: _focusNodes[2],
                         textInputAction: TextInputAction.done,
-             
                         decoration: InputDecoration(hintText: "Secret"),
                         onChanged: (value) {
                           controller.secret = value;
@@ -179,11 +179,17 @@ class _LabOperatorLoginViewWithState extends State<LabOperatorLoginView> {
                     height: 45,
                     width: MediaQuery.of(context).size.width * 0.7,
                     child: ElevatedButton(
+                      
                       style: ElevatedButton.styleFrom(
                           shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(12))),
                       onPressed: () {
-                        controller.login();
+                        if(textEditingControllerClientID.text.isEmpty || textEditingControllerOrg.text.isEmpty || textEditingControllerSecret.text.isEmpty){
+                          controller.notificationService.notifyClientError("Unable to login: Not all fields are filled in.");
+                        }
+                        else{
+                          controller.login();
+                        }
                       },
                       child: Text(
                         "Login".toUpperCase(),

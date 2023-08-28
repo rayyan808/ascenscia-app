@@ -23,12 +23,14 @@ class LabOperatorController extends GetxController {
     super.onInit();
   }
 
+
   void login() async {
+    
     settingsService.setCredentials(
         "LabOperator", "empty", "https://laboperator.labforward.app/");
     AppConfig.rootUrl = "https://laboperator.labforward.app/";
     var res = await notebookAPI
-        .loadAPI("LabOperator", {"user": username, "password": password, "clientId": appid, "clientSecret": secret});
+        .loadAPI("LabOperator", {"user" : "", "password" : "", "clientId": appid, "clientSecret": secret});
     if (res) {
       settingsService.setCredentials("LabOperator", notebookAPI.getToken(),
           "https://laboperator.labforward.app/");
