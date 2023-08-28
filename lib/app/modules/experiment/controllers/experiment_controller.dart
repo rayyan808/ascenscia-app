@@ -269,7 +269,10 @@ class ExperimentController extends GetxController {
     String currentStep =
         '${idList.length}.${response.data['data']['attributes']['current_substep'] + 1}';
 
-    var newStep = protocolModel.descriptions.indexOf(currentStep);
+
+    // FIND INDEX THAT MATCHES THE SUBSTEP ON LABOPERATOR, UPDATE UI AND ANDROID STATE
+    int itemIndex = protocolModel.descriptions.indexWhere((item) => item.contains(currentStep));
+    var newStep = protocolModel.descriptions.indexWhere((item) => item.contains(currentStep));
     selectedStep = newStep;
     update();
     if (io.Platform.isAndroid) {
