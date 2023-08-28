@@ -331,7 +331,7 @@ class VoiceService : Service(), Player.Listener {
                 sourceLanguageConfig = SourceLanguageConfig.fromLanguage(str)
             // @TODO Rayyan if you want to refactor this is where i places the code
             }else if(call.method == "setLabOperatorMode"){
-                intentModel = LanguageUnderstandingModel.fromAppId("c1e635ef-e5ab-4a5c-a2f8-c2683fbfd1cd");
+                intentModel = LanguageUnderstandingModel.fromAppId("b2c76734-0400-4dba-a53f-a4268d3c97bb");
                 labOperatorMode = call.arguments as Boolean
             } 
             else if(call.method == "setNoProtocolMode"){
@@ -776,6 +776,7 @@ class VoiceService : Service(), Player.Listener {
     private fun handleIntentRecognized(e: IntentRecognitionEventArgs) {
         wakewordOverride = false //No longer in a state of overriding
         val jsonResult = e.result.properties.getProperty(PropertyId.LanguageUnderstandingServiceResponse_JsonResult)
+        logger.i(logTag, jsonResult)
         val result: IntentRecognitionResult = e.result
         val b : Bundle = Bundle()
         b.putString("jsonResult", jsonResult)
@@ -844,6 +845,28 @@ class VoiceService : Service(), Player.Listener {
                         activityChannel.invokeMethod("labOperatorCommand", "print")
                 }
             }
+
+            // LABOPERATOR DEMO IUTA COMMANDS
+            else if (result.intentId!! == "weiter") {
+                speakText("Wir gehen jetzt weiter in das protokoll")
+                runOnUiThread {
+                        activityChannel.invokeMethod("labOperatorCommand", "print")
+                }
+            }
+            else if (result.intentId!! == "uberspringen") {
+                speakText("OK, ich überspringe diese sub-step")
+                runOnUiThread {
+                        activityChannel.invokeMethod("labOperatorCommand", "next")
+                }
+            }
+            else if (result.intentId!! == "bestatigen") {
+                speakText("Bestätigen")
+                   runOnUiThread {
+                        activityChannel.invokeMethod("labOperatorCommand", "print")
+                }
+            }
+
+        
             else if (result.intentId!! == "startProtocol") {
                 if(experimentObject.protocolCount > 0) {
                     experimentObject.selectedStep = 0
