@@ -18,7 +18,7 @@ class _ForgotPasswordOverlayWithState extends State<ForgotPasswordOverlay> {
       Get.find<ElementaLoginController>();
   String recoveryEmail = '';
   String recoveryOrganization = '';
-  String recoveryUrl = AppConfig.elementaRootUrl;
+  String recoveryUrl = AppConfig.ascensciaRootUrl;
 
   @override
   Widget build(BuildContext context) {
