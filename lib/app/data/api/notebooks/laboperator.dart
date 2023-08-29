@@ -250,6 +250,7 @@ class LabOperator implements NotebookInterface {
 
   @override
   void resetPageData() {
-    throw ("UNIMPLEMENTED");
+    currentPage = 0;
+    experimentCollection?.data = [];
   }
 }

@@ -356,6 +356,7 @@ class HomeController extends GetxController {
 
   void getExperiments() async {
     loadingState = LoadingState.waiting;
+    update();
     //Check for valid internet connection
     var str = await platformService.isInternetAvailable() ? "YES" : "NO";
     try {
