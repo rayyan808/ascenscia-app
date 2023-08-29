@@ -776,7 +776,7 @@ class VoiceService : Service(), Player.Listener {
     private fun handleIntentRecognized(e: IntentRecognitionEventArgs) {
         wakewordOverride = false //No longer in a state of overriding
         val jsonResult = e.result.properties.getProperty(PropertyId.LanguageUnderstandingServiceResponse_JsonResult)
-        logger.i(logTag, jsonResult)
+        //logger.i(logTag, jsonResult) (leaving this so can uncomment when testing recognized intents)
         val result: IntentRecognitionResult = e.result
         val b : Bundle = Bundle()
         b.putString("jsonResult", jsonResult)
