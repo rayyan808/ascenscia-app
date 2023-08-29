@@ -1,3 +1,4 @@
+import 'package:elementa/app/app_config.dart';
 import 'package:elementa/app/modules/elementalogin/controllers/elementa_login_controller.dart';
 import 'package:elementa/app/modules/experiment/controllers/experiment_controller.dart';
 import 'package:elementa/app/ui_constants.dart';
@@ -17,7 +18,7 @@ class _ForgotPasswordOverlayWithState extends State<ForgotPasswordOverlay> {
       Get.find<ElementaLoginController>();
   String recoveryEmail = '';
   String recoveryOrganization = '';
-  String recoveryUrl = 'https://elementalabs.app/';
+  String recoveryUrl = AppConfig.elementaRootUrl;
 
   @override
   Widget build(BuildContext context) {
