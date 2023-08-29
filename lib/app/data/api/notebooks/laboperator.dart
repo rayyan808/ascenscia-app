@@ -128,9 +128,8 @@ class LabOperator implements NotebookInterface {
               v['substeps'].forEach((substepKey) => {
                     if (substepKey.containsKey('primary'))
                       {
-                        print('found one! $substepKey'),
                         substeps = substeps + 1,
-                        print('$steps $substeps'),
+                        //print('$steps $substeps') (leaving for later debugging)
                         stepsList.add('$title: $steps.$substeps')
                       }
                   }),
@@ -233,7 +232,6 @@ class LabOperator implements NotebookInterface {
     } else {
       username = args['user']!; //Throwing null check contingency
       password = args['password']!;
-
     }
   }
 
