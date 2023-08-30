@@ -4,7 +4,6 @@ import 'package:elementa/app/routes/app_pages.dart';
 import 'package:elementa/app/services/network_service.dart';
 import 'package:elementa/app/services/notification_service.dart';
 import 'package:elementa/app/services/settings_service.dart';
-import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class LabOperatorController extends GetxController {

@@ -22,7 +22,7 @@ class ElementaService extends GetxService {
   String? organization;
   UserSchema? user;
   Dio? _dio = Dio(BaseOptions(
-      baseUrl: AppConfig.elementaRootUrl,
+      baseUrl: AppConfig.ascensciaRootUrl,
       connectTimeout: 60 * 1000, // 60 seconds
       receiveTimeout: 60 * 1000 // 60 seconds
       ));
@@ -60,8 +60,8 @@ class ElementaService extends GetxService {
         "Content-Type": 'application/json',
         "Access-Control-Allow-Origin": '*'
       });
-      print("URL : ${AppConfig.elementaRootUrl}");
-      return await _dio!.post(AppConfig.elementaRootUrl + ElementaApi.login,
+      print("URL : ${AppConfig.ascensciaRootUrl}");
+      return await _dio!.post(AppConfig.ascensciaRootUrl + ElementaApi.login,
           data: body, queryParameters: null);
     } catch (e) {
       if (e is DioError) {
@@ -132,7 +132,7 @@ class ElementaService extends GetxService {
       });
       print("[Elementa Service-setUser] Getting User Data Model..");
       var queryUrl = sprintf(
-          AppConfig.elementaRootUrl + ElementaApi.getUserByUsername,
+          AppConfig.ascensciaRootUrl + ElementaApi.getUserByUsername,
           [organization, username]);
       var res = await _dio!.get(queryUrl);
       print("Parsing Data Model into Schema");
@@ -173,7 +173,7 @@ class ElementaService extends GetxService {
     print("UPLOADING ACTIVITIY...\n $json");
 
     var res = await _dio!.post(
-        AppConfig.elementaRootUrl + ElementaApi.uploadActivity,
+        AppConfig.ascensciaRootUrl + ElementaApi.uploadActivity,
         data: currentActivity!.spread(),
         queryParameters: null);
 
