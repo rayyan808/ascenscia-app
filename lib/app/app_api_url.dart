@@ -51,7 +51,7 @@ class LabOperatorApi {
   static final String login = AppConfig.rootUrl + "oauth/token";
   static final String me = AppConfig.rootUrl + "me";
   static final String workflows =
-    AppConfig.rootUrl + "workflow_runs?page[workflow_runs][size]=9999"; //Every project is an Experiment
+    AppConfig.rootUrl + "workflow_runs?page[workflow_runs][size]=9999&filter[workflow_runs][state]=active"; //Every project is an Experiment
   static final String workflow =
        AppConfig.rootUrl +  "workflow_runs/%s?template=true";
   static final String workflow_step =
