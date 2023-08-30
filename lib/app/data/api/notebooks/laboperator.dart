@@ -42,8 +42,6 @@ class LabOperator implements NotebookInterface {
       StreamController<NoteModel>.broadcast();
   /*==============================*/
   /*============= ELN Specific Parameters ==========*/
-  late String username;
-  late String password;
   late String rootUrl;
   late String clientId;
   late String clientSecret;
@@ -54,8 +52,6 @@ class LabOperator implements NotebookInterface {
       if (token == null) {
         //Manual Login
         var params = {
-          "username": username,
-          "password": password,
           "scope": "read write",
           "grant_type": "client_credentials",
           "client_id": clientId,
@@ -137,7 +133,6 @@ class LabOperator implements NotebookInterface {
 
     print('there are $steps steps');
     print(stepsList);
-
     protocolModel = new ProtocolModel(descriptions: stepsList);
     protocolModel.expJournalID = 'test';
     protocolModel.containerID = 'test';
@@ -227,12 +222,6 @@ class LabOperator implements NotebookInterface {
     if (args == null) throw "No Initialization Parameters";
     clientId = args['clientId']!;
     clientSecret = args['clientSecret']!;
-    if (args['token'] != null) {
-      token = args['token'];
-    } else {
-      username = args['user']!; //Throwing null check contingency
-      password = args['password']!;
-    }
   }
 
   @override
