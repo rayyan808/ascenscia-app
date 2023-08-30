@@ -494,6 +494,7 @@ class TutorialController extends GetxController {
   }
 
   void stopVoiceAssisant() async {
+    activityService.invokeMethod("stopTTS", null);
     activityService.invokeMethod("stopVoiceAssistant", null);
     io.Platform.isAndroid
         ? activityService.invokeMethod("releaseAzure", null)
