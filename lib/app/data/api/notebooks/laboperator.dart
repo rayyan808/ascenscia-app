@@ -51,7 +51,7 @@ class LabOperator implements NotebookInterface {
     try {
       if (token == null) {
         //Manual Login
-        var params = {
+        Map<String, String> params = {
           "scope": "read write",
           "grant_type": "client_credentials",
           "client_id": clientId,
