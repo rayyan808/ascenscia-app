@@ -1,8 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
-import 'dart:math';
-
+import 'package:dio/dio.dart';
 import 'package:elementa/app/app_api_url.dart';
 import 'package:elementa/app/app_enum.dart';
 import 'package:elementa/app/data/api/notebooks/notebook_interface.dart';
@@ -49,28 +47,16 @@ class LabOperator implements NotebookInterface {
   @override
   Future<bool> authenticate() async {
     try {
-      if (token == null) {
-        //Manual Login
-        Map<String, String> params = {
-          "scope": "read write",
-          "grant_type": "client_credentials",
-          "client_id": clientId,
-          "client_secret": clientSecret
-        };
-
-        var response = await networkService.post(LabOperatorApi.login,
-            body: jsonEncode(params));
-        if (response.data['access_token'] == null) {
-          throw "";
-        } else {
-          token = response.data['access_token'];
-          return true;
-        }
-      } else {
-        //Auto-Login attempt
-        var status = await networkService.get(sprintf(LabOperatorApi.me, []));
-        return status.statusCode == 200;
-      }
+      Map<String, String> params = LabOperatorApi.authObject;
+      params['client_id'] = clientId;
+      params['client_secret'] = clientSecret;
+      params['grant_type'] = "client_credentials";
+      var response = await networkService.post(LabOperatorApi.login,
+          body: jsonEncode(params));
+      print(response.data);
+      if (response.statusCode != 200) throw "Token Invalid";
+      token = response.data['access_token']!;
+      return true;
     } catch (e) {
       reportEvent("authenticaton-failure", {"Error": e.toString()});
       return false;
@@ -79,10 +65,14 @@ class LabOperator implements NotebookInterface {
 
   @override
   Future<ExperimentCollection> getExperiments([String? identifier]) async {
-    dynamic listOfProjectsRaw =
+    Response response =
         await networkService.get(sprintf(LabOperatorApi.workflows, []));
-    //print(listOfProjectsRaw.data['data']);
-    List<dynamic> listOfProjects = listOfProjectsRaw.data['data'];
+    if (response.statusCode == 401) {
+      return await authenticate()
+          ? getExperiments()
+          : throw "Session Expired and Re-Authentication failed";
+    }
+    List<dynamic> listOfProjects = response.data['data'];
     //Obtain a list of experiments and form an Experiment collection
     experimentCollection = /*listOfProjects == null ? ExperimentCollection.fromExperimentList([]) :*/
         ExperimentCollection.fromLabOperatorJson(listOfProjects);
@@ -91,10 +81,15 @@ class LabOperator implements NotebookInterface {
 
   @override
   Future<ExperimentCollection> searchExperiments([String? identifier]) async {
-    dynamic listOfProjectsRaw =
+    Response response =
         await networkService.get(sprintf(LabOperatorApi.workflows, []));
-    //print(listOfProjectsRaw.data['data']);
-    List<dynamic> listOfProjects = listOfProjectsRaw.data['data'];
+    if (response.statusCode == 401) {
+      return await authenticate()
+          ? searchExperiments()
+          : throw "Session Expired and Re-Authentication failed";
+    }
+    //print(response.data['data']);
+    List<dynamic> listOfProjects = response.data['data'];
     //Obtain a list of experiments and form an Experiment collection
     experimentCollection = /*listOfProjects == null ? ExperimentCollection.fromExperimentList([]) :*/
         ExperimentCollection.fromLabOperatorJson(listOfProjects);
@@ -106,9 +101,13 @@ class LabOperator implements NotebookInterface {
     List<String> stepsList = [];
     //Query all entries with studyID and add all protocols inside the project
     print("Getting protocols inside project ${experimentModel.projectID}");
-    dynamic rawResponse = await networkService.get(
+    Response rawResponse = await networkService.get(
         sprintf(LabOperatorApi.workflow, ["${experimentModel.projectID}"]));
-
+    if (rawResponse.statusCode == 401) {
+      return await authenticate()
+          ? getProtocols(experimentModel)
+          : throw "Session Expired and Re-Authentication failed";
+    }
     // POPULATE THE PROTOCOL (TEXT)
     //print(rawResponse.data['data']['attributes']['template']['steps']);
     // FOR EACH STEP, GET THE SUBSTEPS (THESE ARE CALLED PRIMARY)
@@ -142,22 +141,22 @@ class LabOperator implements NotebookInterface {
 
   @override
   Future<List<SampleModel>> getSamples(ExperimentModel model) async {
-    return await [];
+    return [];
   }
 
   @override
   Future<String> getOriginalProtocol(ExperimentModel model) async {
-    return await "";
+    return "";
   }
 
   @override
   Future<List<List>> getTables(ExperimentModel model) async {
-    return await [];
+    return [];
   }
 
   @override
   Future<List<String>> getCustomSections(ExperimentModel model) async {
-    return await [];
+    return [];
   }
 
   Future<bool> sendNotesToServer(ExperimentModel experimentModel) async {
@@ -231,13 +230,44 @@ class LabOperator implements NotebookInterface {
   }
 
   @override
-  Future<void> setQueryParameters(Map<dynamic, String> params) {
-    throw ("UNIMPLEMENTED");
+  Future<void> setQueryParameters(Map<dynamic, String> params) async {
+    // throw ("UNIMPLEMENTED");
+    await Future.value("UNIMPLEMENTED");
   }
 
   @override
   void resetPageData() {
     currentPage = 0;
     experimentCollection?.data = [];
+  }
+
+/**
+ * 
+ */
+  Future<Response<dynamic>> retryWrapper(
+    Future<Response<dynamic>> genericRequest(
+      dynamic url, {
+      dynamic body,
+      dynamic headers,
+      dynamic query,
+    }),
+    dynamic url, {
+    dynamic body,
+    dynamic headers,
+    dynamic query,
+  }) async {
+    print("Getting response first try");
+    Response response =
+        await genericRequest(url, body: body, headers: headers, query: query);
+    print(response);
+    if (response.statusCode == 401) {
+      print("Trying to re-auth..");
+      bool attemptedValidation = await authenticate();
+      if (attemptedValidation) {
+        print("Re-auth successful, retrying response");
+        return genericRequest(url, body: body, headers: headers, query: query);
+      }
+    }
+    return response;
   }
 }
