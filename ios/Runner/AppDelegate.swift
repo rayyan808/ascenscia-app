@@ -346,7 +346,7 @@ GeneratedPluginRegistrant.register(with: self)
             try! loadIntentRecognizer()
             break;
         case "stopTTS":
-            result(try! synthesizer?.stopSpeaking())
+            try! synthesizer?.stopSpeaking()
             break;
         case "stopASR":
             print("Stop ASR called")
@@ -725,7 +725,7 @@ GeneratedPluginRegistrant.register(with: self)
             synthesizer = try! SPXSpeechSynthesizer(speechConfig!);
             synthesizer?.addSynthesisCompletedEventHandler(synthesisCompletedEventHandler);
         
-            let result = try! self.synthesizer?.speakText(inputText)
+            let result = try! self.synthesizer?.startSpeakingText(inputText)
             if result!.reason == SPXResultReason.canceled
             {
                 let cancellationDetails = try! SPXSpeechSynthesisCancellationDetails(fromCanceledSynthesisResult: result!)
