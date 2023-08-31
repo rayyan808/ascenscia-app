@@ -63,6 +63,12 @@ class LabOperatorApi {
   static final String notes = AppConfig.rootUrl + "elements/text";
   static final String noteImage =
       AppConfig.rootUrl + "elements/file?entry_id=%s&file_name=%s";
+  static final Map<String, String> authObject = {
+    "scope": "read write",
+    "grant_type": "client_credentials",
+    "client_id": "clientId",
+    "client_secret": "clientSecret"
+  };
 }
 
 class GoogleApi {
