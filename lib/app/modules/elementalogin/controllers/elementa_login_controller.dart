@@ -22,7 +22,7 @@ class ElementaLoginController extends GetxController {
   String inputUsername = "";
   String inputPassword = "";
   String inputOrganization = "";
-  String inputUrl = "https://elementalabs.app/";
+  String inputUrl = AppConfig.ascensciaRootUrl;
   final List<String> options = ['Cloud', 'Local'];
   String switcherValue = 'Cloud';
 
@@ -83,9 +83,9 @@ class ElementaLoginController extends GetxController {
 
   Future<void> newLogin() async {
     if (switcherValue == 'Cloud') {
-      inputUrl = 'https://elementalabs.app/';
+      inputUrl = AppConfig.ascensciaRootUrl;
     }
-    AppConfig.elementaRootUrl = inputUrl;
+    AppConfig.ascensciaRootUrl = inputUrl;
     try {
       //bubbles up a DioError for Notifications
       var response = await elementaService.elementaLogin(

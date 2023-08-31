@@ -214,10 +214,16 @@ private func loadAudioQueueRecorder() throws -> Void {
 }
     private func loadAzureResources() throws -> Void {
         do {
+            
+                    /*========== AZURE LOGGING ============*/
+            let documentsDirectoryPathString = NSSearchPathForDirectoriesInDomains(.documentDirectory, .userDomainMask, true).first!
+            let documentsDirectoryPath = NSURL(string: documentsDirectoryPathString)!
+            let logFilePath = documentsDirectoryPath.appendingPathComponent("azure.log")
             let model = URL(fileURLWithPath:Bundle.main.path(forResource: "keyword", ofType: "table")!);
             wakewordModel = try SPXKeywordRecognitionModel(fromFile: model.path);
             speechConfig = try SPXSpeechConfiguration.init(subscription: "8a490f415de745bd86b0ba8edb8b1e6e", region: "westeurope");
             speechConfigNLU = try SPXSpeechConfiguration.init(subscription: "580ca395d1d84ed09b6a2ea92b942bf3", region: "westeurope");
+            self.speechConfig!.setPropertyTo(logFilePath!.absoluteString, by: SPXPropertyId.speechLogFilename)
         } catch let error {
             throw RuntimeError("Error during Azure Model and Configuration loading: " + error.localizedDescription)
         }
@@ -346,7 +352,7 @@ GeneratedPluginRegistrant.register(with: self)
             try! loadIntentRecognizer()
             break;
         case "stopTTS":
-            result(try! synthesizer?.stopSpeaking())
+            try! synthesizer?.stopSpeaking()
             break;
         case "stopASR":
             print("Stop ASR called")
@@ -725,7 +731,7 @@ GeneratedPluginRegistrant.register(with: self)
             synthesizer = try! SPXSpeechSynthesizer(speechConfig!);
             synthesizer?.addSynthesisCompletedEventHandler(synthesisCompletedEventHandler);
         
-            let result = try! self.synthesizer?.speakText(inputText)
+            let result = try! self.synthesizer?.startSpeakingText(inputText)
             if result!.reason == SPXResultReason.canceled
             {
                 let cancellationDetails = try! SPXSpeechSynthesisCancellationDetails(fromCanceledSynthesisResult: result!)
