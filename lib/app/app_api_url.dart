@@ -50,14 +50,13 @@ class LabFolderApi {
 class LabOperatorApi {
   static final String login = AppConfig.rootUrl + "oauth/token";
   static final String me = AppConfig.rootUrl + "me";
-  static final String workflows =
-    AppConfig.rootUrl + "workflow_runs?page[workflow_runs][size]=9999&filter[workflow_runs][state]=active"; //Every project is an Experiment
+  static final String workflows = AppConfig.rootUrl +
+      "workflow_runs?page[workflow_runs][size]=9999&filter[workflow_runs][state]=active"; //Every project is an Experiment
   static final String workflow =
-       AppConfig.rootUrl +  "workflow_runs/%s?template=true";
-  static final String workflow_step =
-        AppConfig.rootUrl + "workflow_steps/%s";
-  static final String workflow_step_trigger =
-        AppConfig.rootUrl + "workflow_steps/%s/trigger";
+      AppConfig.rootUrl + "workflow_runs/%s?template=true";
+  static final String workflowStep = AppConfig.rootUrl + "workflow_steps/%s";
+  static final String workflowStepTrigger =
+      AppConfig.rootUrl + "workflow_steps/%s/trigger";
   static final String protocol = AppConfig.rootUrl + "elements/data/%s";
   static final String table = AppConfig.rootUrl + "elements/table/%s";
   static final String newEntry = AppConfig.rootUrl + "entries";
