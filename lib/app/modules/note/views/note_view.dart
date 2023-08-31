@@ -202,13 +202,32 @@ class NoteView extends GetView<NoteController> {
       foregroundColor: UiConstants.secondaryColor,
       backgroundColor: Colors.white,
       renderOverlay: false,
-      children: [
+      children: 
+        !controller.settingsService.currentSettings.isDataPrivate ?[
         SpeedDialChild(
             child: Icon(Icons.edit),
             label: 'Edit note',
             foregroundColor: UiConstants.secondaryColor,
             onTap: () => {controller.edit()}),
         SpeedDialChild(
+            child: Icon(Icons.share),
+            label: 'Share note',
+            foregroundColor: UiConstants.secondaryColor,
+            onTap: () => {controller.shareNote()}),
+        SpeedDialChild(
+            child: Icon(Icons.delete),
+            label: 'Delete note',
+            foregroundColor: UiConstants.redAccent,
+            onTap: () => {controller.deleteNote()}),
+        ]
+        :
+        [
+        SpeedDialChild(
+            child: Icon(Icons.edit),
+            label: 'Edit note',
+            foregroundColor: UiConstants.secondaryColor,
+            onTap: () => {controller.edit()}),
+         SpeedDialChild(
             child: Icon(Icons.translate),
             label: 'Translate note',
             foregroundColor: UiConstants.secondaryColor,

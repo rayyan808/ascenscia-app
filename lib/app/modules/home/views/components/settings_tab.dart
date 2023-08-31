@@ -196,8 +196,8 @@ class _SettingsTabWithState extends State<SettingsTab> {
         );
 
   Widget buildAudioData() => SwitchSettingsTile(
-      title: 'Audio data',
-      subtitle: 'Send anonymous audio data to help improving our service',
+      title: 'Private mode',
+      subtitle: 'Turn off protocolize, summarize, and translation',
       leading: Icon(
         Icons.construction,
         color: Colors.grey,
