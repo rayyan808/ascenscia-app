@@ -218,9 +218,10 @@ class LabOperator implements NotebookInterface {
     elementaService = y;
     notesService = z;
     rootUrl = root;
-    if (args == null) throw "No Initialization Parameters";
-    clientId = args['clientId']!;
-    clientSecret = args['clientSecret']!;
+    if (args['clientId'] != null || args['clientSecret'] != null) {
+      clientId = args['clientId'];
+      clientSecret = args['clientSecret'];
+    }
   }
 
   @override
