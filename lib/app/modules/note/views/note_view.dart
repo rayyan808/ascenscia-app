@@ -205,25 +205,7 @@ class NoteView extends GetView<NoteController> {
       backgroundColor: Colors.white,
       renderOverlay: false,
       children: 
-        !settingService.getDataPrivacy()?[
-        SpeedDialChild(
-            child: Icon(Icons.edit),
-            label: 'Edit note',
-            foregroundColor: UiConstants.secondaryColor,
-            onTap: () => {controller.edit()}),
-        SpeedDialChild(
-            child: Icon(Icons.share),
-            label: 'Share note',
-            foregroundColor: UiConstants.secondaryColor,
-            onTap: () => {controller.shareNote()}),
-        SpeedDialChild(
-            child: Icon(Icons.delete),
-            label: 'Delete note',
-            foregroundColor: UiConstants.redAccent,
-            onTap: () => {controller.deleteNote()}),
-        ]
-        :
-        [
+        settingService.getDataPrivacy()?[
         SpeedDialChild(
             child: Icon(Icons.edit),
             label: 'Edit note',
@@ -239,6 +221,24 @@ class NoteView extends GetView<NoteController> {
             label: 'Protocolize',
             foregroundColor: UiConstants.secondaryColor,
             onTap: () => {controller.protocolizeNote()}),
+        SpeedDialChild(
+            child: Icon(Icons.share),
+            label: 'Share note',
+            foregroundColor: UiConstants.secondaryColor,
+            onTap: () => {controller.shareNote()}),
+        SpeedDialChild(
+            child: Icon(Icons.delete),
+            label: 'Delete note',
+            foregroundColor: UiConstants.redAccent,
+            onTap: () => {controller.deleteNote()}),
+        ]
+        :
+        [
+           SpeedDialChild(
+            child: Icon(Icons.edit),
+            label: 'Edit note',
+            foregroundColor: UiConstants.secondaryColor,
+            onTap: () => {controller.edit()}),
         SpeedDialChild(
             child: Icon(Icons.share),
             label: 'Share note',
