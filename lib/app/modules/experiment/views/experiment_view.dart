@@ -207,7 +207,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
       foregroundColor: UiConstants.secondaryColor,
       backgroundColor: Colors.white,
       children: 
-      experimentController.settingsService.currentSettings.isDataPrivate ? 
+      settingsService.getDataPrivacy() ? 
       [
         SpeedDialChild(
             child: Icon(Icons.cloud_upload),
