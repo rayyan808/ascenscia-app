@@ -22,22 +22,22 @@ class LabOperatorController extends GetxController {
     super.onInit();
   }
 
-
   void login() async {
-    
     settingsService.setCredentials(
         "LabOperator", "empty", "https://laboperator.labforward.app/");
     AppConfig.rootUrl = "https://laboperator.labforward.app/";
     var res = await notebookAPI
-        .loadAPI("LabOperator", {"user" : "", "password" : "", "clientId": appid, "clientSecret": secret});
+        .loadAPI("LabOperator", {"clientId": appid, "clientSecret": secret});
     if (res) {
       settingsService.setCredentials("LabOperator", notebookAPI.getToken(),
-          "https://laboperator.labforward.app/");
+          "https://laboperator.labforward.app/api/v2/$orgName/");
+      settingsService.setOAuthCredentials(appid, secret, orgName);
       print('TOKEN! ${notebookAPI.getToken()}');
 
       // SET NEW ROOT URL BECAUSE WE LOGGED IN SUCCESFULLY
       AppConfig.rootUrl = "https://laboperator.labforward.app/api/v2/$orgName/";
       Get.offAndToNamed(Routes.HOME);
+      settingsService.saveCredentials();
       Get.delete<LabOperatorController>();
     } else {
       notificationService.notifyClientError("Login Failed.");

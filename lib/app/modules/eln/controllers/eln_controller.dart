@@ -134,8 +134,8 @@ class ElnController extends GetxController {
         settingsService.getToken() != "empty") {
       print("Attempting to verify previous access token..");
       AppConfig.rootUrl = settingsService.getRootURL();
-      var auth = await notebookAPI
-          .loadAPI("LabOperator", {"token": settingsService.getToken()});
+      var auth = await notebookAPI.loadAPI(
+          "LabOperator", {"token": settingsService.getOAuthCredentials()});
       if (auth) {
         disposeAndTransfer();
       } else {

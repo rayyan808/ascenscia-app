@@ -53,7 +53,6 @@ class LabOperator implements NotebookInterface {
       params['grant_type'] = "client_credentials";
       var response = await networkService.post(LabOperatorApi.login,
           body: jsonEncode(params));
-      print(response.data);
       if (response.statusCode != 200) throw "Token Invalid";
       token = response.data['access_token']!;
       return true;
@@ -68,9 +67,9 @@ class LabOperator implements NotebookInterface {
     Response response =
         await networkService.get(sprintf(LabOperatorApi.workflows, []));
     if (response.statusCode == 401) {
-      return await authenticate()
+      return (await authenticate()
           ? getExperiments()
-          : throw "Session Expired and Re-Authentication failed";
+          : throw "Session Expired and Re-Authentication failed");
     }
     List<dynamic> listOfProjects = response.data['data'];
     //Obtain a list of experiments and form an Experiment collection
@@ -129,9 +128,6 @@ class LabOperator implements NotebookInterface {
                       }
                   }),
             });
-
-    print('there are $steps steps');
-    print(stepsList);
     protocolModel = new ProtocolModel(descriptions: stepsList);
     protocolModel.expJournalID = 'test';
     protocolModel.containerID = 'test';
@@ -257,12 +253,9 @@ class LabOperator implements NotebookInterface {
     dynamic headers,
     dynamic query,
   }) async {
-    print("Getting response first try");
     Response response =
         await genericRequest(url, body: body, headers: headers, query: query);
-    print(response);
     if (response.statusCode == 401) {
-      print("Trying to re-auth..");
       bool attemptedValidation = await authenticate();
       if (attemptedValidation) {
         print("Re-auth successful, retrying response");

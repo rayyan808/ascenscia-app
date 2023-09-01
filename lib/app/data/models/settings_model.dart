@@ -16,6 +16,10 @@ class SettingsModel {
   String language = "en-US";
   String researchField = "empty";
   String ttsLanguage = "en-US";
+  String secret = "empty";
+  String applicationID = "empty";
+  String elnOrganization = "empty";
+
   SettingsModel(
       {required this.tutorialVirgin,
       required this.isDataPrivate,
@@ -31,9 +35,15 @@ class SettingsModel {
       required this.translationLanguage,
       required this.agreementSigned,
       required this.showLockscreenOverlay,
-      required this.organization});
+      required this.organization,
+      required this.applicationID,
+      required this.secret,
+      required this.elnOrganization});
 
   SettingsModel.fromJson(Map<String, dynamic> json) {
+    this.elnOrganization = json['elnOrganization'];
+    this.applicationID = json['applicationID'];
+    this.secret = json['secret'];
     this.tutorialVirgin = json['tutorialVirgin'];
     this.elementaUsername = json['elementaUsername'];
     this.accessToken = json['accessToken'];
@@ -53,6 +63,9 @@ class SettingsModel {
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();
+    data['elnOrganization'] = this.elnOrganization;
+    data['applicationID'] = this.applicationID;
+    data['secret'] = this.secret;
     data['elementaUsername'] = this.elementaUsername;
     data['tutorialVirgin'] = this.tutorialVirgin;
     data['accessToken'] = this.accessToken;
