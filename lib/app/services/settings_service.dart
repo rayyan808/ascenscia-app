@@ -30,15 +30,17 @@ class SettingsService extends GetxService {
       translationLanguage: "fr",
       ttsLanguage: "en-US",
       wakeword: 'keyword.table',
-      applicationID: "application_id",
-      secret: 'secret',
-      elnOrganization: 'empty',
+      applicationID: "empty",
+      secret: "empty",
+      elnOrganization: "empty",
       agreementSigned: false,
       showLockscreenOverlay: false);
 
   SettingsModel loadSettings() {
     this.currentSettings.applicationID =
         box.read('applicationID') != null ? box.read('applicationID') : "empty";
+     this.currentSettings.elnOrganization =
+        box.read('elnOrganization') != null ? box.read('elnOrganization') : "empty";
     this.currentSettings.secret =
         box.read('secret') != null ? box.read('secret') : "empty";
     this.currentSettings.elementaToken =
@@ -214,6 +216,7 @@ class SettingsService extends GetxService {
   Future<void> saveCredentials() async {
     box.write('applicationID', this.currentSettings.applicationID);
     box.write('secret', this.currentSettings.secret);
+    box.write('elnOrganization', this.currentSettings.elnOrganization);
     box.write('elementaUsername', this.currentSettings.elementaUsername);
     box.write('accessToken', this.currentSettings.accessToken);
     box.write('elementaToken', this.currentSettings.elementaToken);
