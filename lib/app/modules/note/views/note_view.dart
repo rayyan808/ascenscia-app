@@ -4,6 +4,7 @@ import 'package:animated_bottom_navigation_bar/animated_bottom_navigation_bar.da
 import 'package:badges/badges.dart';
 import 'package:elementa/app/app_enum.dart';
 import 'package:elementa/app/modules/experiment/views/components/note_card.dart';
+import 'package:elementa/app/services/settings_service.dart';
 import 'package:elementa/app/ui_constants.dart';
 import 'package:elementa/app/widgets/main_app_bar.dart';
 import 'package:flutter/material.dart';
@@ -197,18 +198,20 @@ class NoteView extends GetView<NoteController> {
 
   _fab() {
     NoteController controller = Get.find<NoteController>();
+    SettingsService settingService = Get.find<SettingsService>();
     return SpeedDial(
       animatedIcon: AnimatedIcons.menu_close,
       foregroundColor: UiConstants.secondaryColor,
       backgroundColor: Colors.white,
       renderOverlay: false,
-      children: [
+      children: 
+        settingService.getDataPrivacy()?[
         SpeedDialChild(
             child: Icon(Icons.edit),
             label: 'Edit note',
             foregroundColor: UiConstants.secondaryColor,
             onTap: () => {controller.edit()}),
-        SpeedDialChild(
+         SpeedDialChild(
             child: Icon(Icons.translate),
             label: 'Translate note',
             foregroundColor: UiConstants.secondaryColor,
@@ -218,6 +221,24 @@ class NoteView extends GetView<NoteController> {
             label: 'Protocolize',
             foregroundColor: UiConstants.secondaryColor,
             onTap: () => {controller.protocolizeNote()}),
+        SpeedDialChild(
+            child: Icon(Icons.share),
+            label: 'Share note',
+            foregroundColor: UiConstants.secondaryColor,
+            onTap: () => {controller.shareNote()}),
+        SpeedDialChild(
+            child: Icon(Icons.delete),
+            label: 'Delete note',
+            foregroundColor: UiConstants.redAccent,
+            onTap: () => {controller.deleteNote()}),
+        ]
+        :
+        [
+           SpeedDialChild(
+            child: Icon(Icons.edit),
+            label: 'Edit note',
+            foregroundColor: UiConstants.secondaryColor,
+            onTap: () => {controller.edit()}),
         SpeedDialChild(
             child: Icon(Icons.share),
             label: 'Share note',

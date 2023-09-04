@@ -206,7 +206,9 @@ class _ExperimentViewWithState extends State<ExperimentView> {
       animatedIcon: AnimatedIcons.menu_close,
       foregroundColor: UiConstants.secondaryColor,
       backgroundColor: Colors.white,
-      children: [
+      children: 
+      settingsService.getDataPrivacy() ? 
+      [
         SpeedDialChild(
             child: Icon(Icons.cloud_upload),
             label: 'Upload notes',
@@ -227,7 +229,23 @@ class _ExperimentViewWithState extends State<ExperimentView> {
             label: 'Summarize notes',
             foregroundColor: UiConstants.secondaryColor,
             onTap: () => {experimentController.notesHandler.summarizeNotes()})
-      ],
+      ] :[
+        SpeedDialChild(
+            child: Icon(Icons.cloud_upload),
+            label: 'Upload notes',
+            foregroundColor: UiConstants.secondaryColor,
+            onTap: () => {
+                  if (experimentController.notesHandler.notes.length != 0 &&
+                      experimentController.selectingState !=
+                          SelectingState.multi)
+                    {experimentController.notesHandler.sendToEln()}
+                }),
+        SpeedDialChild(
+            child: Icon(Icons.camera_alt),
+            label: 'Add photo note',
+            foregroundColor: UiConstants.secondaryColor,
+            onTap: () => {experimentController.notesHandler.willMakePhoto()}),
+      ] ,
     );
   }
 
