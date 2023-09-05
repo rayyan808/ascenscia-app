@@ -237,31 +237,4 @@ class LabOperator implements NotebookInterface {
     currentPage = 0;
     experimentCollection?.data = [];
   }
-
-/**
- * 
- */
-  Future<Response<dynamic>> retryWrapper(
-    Future<Response<dynamic>> genericRequest(
-      dynamic url, {
-      dynamic body,
-      dynamic headers,
-      dynamic query,
-    }),
-    dynamic url, {
-    dynamic body,
-    dynamic headers,
-    dynamic query,
-  }) async {
-    Response response =
-        await genericRequest(url, body: body, headers: headers, query: query);
-    if (response.statusCode == 401) {
-      bool attemptedValidation = await authenticate();
-      if (attemptedValidation) {
-        print("Re-auth successful, retrying response");
-        return genericRequest(url, body: body, headers: headers, query: query);
-      }
-    }
-    return response;
-  }
 }
