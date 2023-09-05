@@ -103,13 +103,15 @@ class AutoLoginController extends GetxController {
     return;
   }
 
+  /* LabOperator uses OAuth 2.0 */
   Future<void> loginLabOperator() async {
-    if (settingsService.getRootURL().contains('laboperator') &&
-        settingsService.getToken() != "empty") {
-      print("Attempting to verify previous access token..");
+    Map<String, String> oAuthCredentials =
+        settingsService.getOAuthCredentials();
+    print(oAuthCredentials); //Kept for debugging PR
+    if (oAuthCredentials['secret'] != oAuthCredentials['applicationID']) {
+      print("Attempting to verify previous OAuth credentials..");
       AppConfig.rootUrl = settingsService.getRootURL();
-      var auth = await notebookAPI
-          .loadAPI("LabOperator", {"token": settingsService.getToken()});
+      var auth = await notebookAPI.loadAPI("LabOperator", oAuthCredentials);
       if (auth) {
         disposeAndTransfer();
       }

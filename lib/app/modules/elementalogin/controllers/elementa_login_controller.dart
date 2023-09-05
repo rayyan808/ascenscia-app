@@ -61,7 +61,8 @@ class ElementaLoginController extends GetxController {
         bool res = await elementaService.validate(
             savedUsername, savedOrganization, accessToken, savedUrl);
         if (res) {
-          loadConfig(accessToken, savedUsername, savedOrganization, savedUrl);
+          await loadConfig(
+              accessToken, savedUsername, savedOrganization, savedUrl);
           redirect();
           loadingState = false;
           update();
@@ -102,7 +103,8 @@ class ElementaLoginController extends GetxController {
         if (response.data != null) {
           var accessToken = response.data['access_token']!;
           print("Access Token: $accessToken");
-          loadConfig(accessToken, inputUsername, inputOrganization, inputUrl);
+          await loadConfig(
+              accessToken, inputUsername, inputOrganization, inputUrl);
           redirect();
         } else {
           throw Exception("Server responded with null data");
@@ -123,14 +125,14 @@ class ElementaLoginController extends GetxController {
     }
   }
 
-  void loadConfig(
-      String accessToken, String username, String organization, String url) {
+  Future<void> loadConfig(String accessToken, String username,
+      String organization, String url) async {
     elementaService.initializeElementaConfig(accessToken, organization);
     settingsService.setElementaUsername(username);
     settingsService.setElementaToken(accessToken);
     settingsService.setOrganization(organization);
     settingsService.setElementaUrl(url);
-    settingsService.saveCredentials();
+    await settingsService.saveCredentials();
     elementaService.fillUserSchema(username, organization);
   }
 

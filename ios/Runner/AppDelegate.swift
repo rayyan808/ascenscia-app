@@ -245,7 +245,7 @@ private func loadAudioQueueRecorder() throws -> Void {
         do {
         intentRecognizer = try SPXIntentRecognizer(speechConfiguration: speechConfigNLU!, audioConfiguration: audioConfiguration!);
         if(labOperatorMode == true){
-        let intentModel = SPXLanguageUnderstandingModel.init(appId: "c1e635ef-e5ab-4a5c-a2f8-c2683fbfd1cd");
+        let intentModel = SPXLanguageUnderstandingModel.init(appId: "b2c76734-0400-4dba-a53f-a4268d3c97bb");
             for intent in  INTENTS_LABOPERATORMODE{
                     intentRecognizer!.addIntent(intent, from: intentModel!, mappingToId: intent)
             }
@@ -835,22 +835,22 @@ GeneratedPluginRegistrant.register(with: self)
                         "I hope you have a wonderful experiment!");
             break;
         /* ============= LAB OPERATOR COMMANDS ==================*/
-        case "continue":
-            speakText(inputText: "performing continue command for this substep");
+        case "weiter":
+            speakText(inputText: "Wir gehen jetzt weiter in das protokoll");
             DispatchQueue.main.async {
-                    activityChannel?.invokeMethod("labOperatorCommand", arguments: "continue")
+                    activityChannel?.invokeMethod("labOperatorCommand", arguments: "print")
                 }
             break;
-        case "confirm":
-            speakText(inputText: "performing confirm command for this substep");
+        case "uberspringen":
+            speakText(inputText: "OK, ich überspringe diese sub-step");
             DispatchQueue.main.async {
-                    activityChannel?.invokeMethod("labOperatorCommand", arguments: "confirm")
+                    activityChannel?.invokeMethod("labOperatorCommand", arguments: "next")
                 }
             break;
-        case "tare":
-            speakText(inputText: "performing tare command for this substep");
+        case "bestatigen":
+            speakText(inputText: "Bestätigen");
             DispatchQueue.main.async {
-                    activityChannel?.invokeMethod("labOperatorCommand", arguments: "set_zero")
+                    activityChannel?.invokeMethod("labOperatorCommand", arguments: "print")
                 }
             break;
         case "done":

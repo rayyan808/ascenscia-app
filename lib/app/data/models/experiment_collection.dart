@@ -49,16 +49,12 @@ class ExperimentCollection {
   ExperimentCollection.fromLabOperatorJson(List<dynamic> listOfProjects) {
     //Cast dynamic to List<dynamic>
     //  List<dynamic> listOfProjects = projectsCombined as List<dynamic>;
-    print('we are now in the experiment collections');
-    print(listOfProjects);
     recordCount = listOfProjects.length;
 
     // ITERATE OVER LIST, CHECK WHERE THE WORKFLOW IS ACTIVE
     listOfProjects.forEach((workflowRun) => {
-          print(workflowRun['attributes']['state']),
           if (workflowRun['attributes']['state'] == 'active')
             {
-              print('This one is active! $workflowRun'),
               // ADD TO 'EXPERIMENTS'
               data.add(new ExperimentModel.fromLabOperatorJson(
                   workflowRun['attributes']['title'], workflowRun['id']))

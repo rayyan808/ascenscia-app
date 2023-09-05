@@ -264,12 +264,16 @@ class ExperimentController extends GetxController {
 
     // USE THE WORKFLOW STEP ID TO GET THE CURRENT SUBSTEP
     dynamic response = await networkService
-        .get(sprintf(LabOperatorApi.workflow_step, ["${currentStepID}"]));
+        .get(sprintf(LabOperatorApi.workflowStep, ["${currentStepID}"]));
     currentSubStep = response.data['data']['attributes']['current_substep'];
     String currentStep =
         '${idList.length}.${response.data['data']['attributes']['current_substep'] + 1}';
 
-    var newStep = protocolModel.descriptions.indexOf(currentStep);
+    // FIND INDEX THAT MATCHES THE SUBSTEP ON LABOPERATOR, UPDATE UI AND ANDROID STATE
+    int itemIndex = protocolModel.descriptions
+        .indexWhere((item) => item.contains(currentStep));
+    var newStep = protocolModel.descriptions
+        .indexWhere((item) => item.contains(currentStep));
     selectedStep = newStep;
     update();
     if (io.Platform.isAndroid) {
@@ -285,7 +289,7 @@ class ExperimentController extends GetxController {
   performLabOperatorCommand(String command) async {
     // SEND API REQUEST WITH THE COMMAND
     var response = await networkService.post(
-        sprintf(LabOperatorApi.workflow_step_trigger, [currentStepID]),
+        sprintf(LabOperatorApi.workflowStepTrigger, [currentStepID]),
         body: {
           "data": {"type": "manual", "substep": currentSubStep, "key": command}
         });
