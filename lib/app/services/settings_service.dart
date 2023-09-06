@@ -62,7 +62,7 @@ class SettingsService extends GetxService {
         box.read('API') != null ? box.read('API') : "empty";
     this.currentSettings.isDataPrivate = box.read('isDataPrivate') ?? false;
     this.currentSettings.language = box.read('language') ?? "en-US";
-    this.currentSettings.language = box.read('ttsLanguage') ?? "en-US";
+    this.currentSettings.ttsLanguage = box.read('ttsLanguage') ?? "en-US";
     this.currentSettings.translationLanguage =
         box.read('translationLanguage') ?? "FR";
     this.currentSettings.wakeword = box.read('wakeword') ?? "ascenscia.table";

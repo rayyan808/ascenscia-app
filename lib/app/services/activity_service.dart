@@ -1,6 +1,7 @@
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
 import 'package:ascenscia/app/modules/tutorial/controllers/tutorial_controller.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
+import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/services/timeline_service.dart';
 import 'package:ascenscia/app/services/user_stats_service.dart';
 import 'package:flutter/services.dart';
@@ -8,6 +9,7 @@ import 'package:get/get.dart';
 import './service_helpers.dart/activity_helper.dart';
 
 class ActivityService extends GetxService {
+  SettingsService settingsService = Get.find<SettingsService>();
   late NotesService notesService;
   late UserStatsService userStatsService;
   late TimelineService timelineService;

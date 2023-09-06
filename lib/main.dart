@@ -56,14 +56,14 @@ void main() async {
     );
     //Initialize the Elementa service and permnanently assign to state management
     Get.put<ElementaService>(ElementaService(), permanent: true);
-    //Initialize the Native Communication Service and permanentaly assign to state management
-    Get.put<ActivityService>(ActivityService(), permanent: true);
     /* Won't be loaded into memory until called upon */
     Get.lazyPut(() => NetworkService());
     Get.lazyPut(() => UserStatsService());
     Get.put<NotificationService>(NotificationService(), permanent: true);
     //Instantiate an instance of SettingsService and permanently assign to state management
     Get.put<SettingsService>(SettingsService(), permanent: true);
+    //Initialize the Native Communication Service and permanentaly assign to state management
+    Get.put<ActivityService>(ActivityService(), permanent: true);
     //Initialize the Notification Service and permanently assign to state management
     Get.lazyPut(() => BluetoothService());
     //Instantiate the Platform service and permanently assign to state management

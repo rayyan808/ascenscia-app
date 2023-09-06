@@ -6,7 +6,6 @@ import 'package:ascenscia/app/data/models/note_model.dart';
 import 'package:ascenscia/app/modules/tutorial/controllers/tutorial_controller.dart';
 import 'package:ascenscia/app/services/activity_service.dart';
 import 'package:flutter/services.dart';
-import 'package:ascenscia/app/ui_constants.dart';
 import 'dart:io' as io;
 import 'package:get/get.dart';
 import 'package:just_audio/just_audio.dart';
@@ -201,7 +200,7 @@ extension ActivityHelper on ActivityService {
           experimentController.untranscribedNotesBadge++;
           io.Platform.isIOS
               ? timelineService
-                  .noteComplete(experimentController.currentNote.stepNumber +1)
+                  .noteComplete(experimentController.currentNote.stepNumber + 1)
               : timelineService.noteComplete(
                   experimentController.currentNote.stepNumber + 1);
           experimentController.update();
@@ -269,8 +268,8 @@ extension ActivityHelper on ActivityService {
   /*============== SAMPLE SEARCH ==============*/
   Future<String> _performSampleSearch(int index) async {
     if (experimentController.samples.length == 0) {
-      return AppConstants.invalid_sample_number[
-              experimentController.settingsService.currentSettings.ttsLanguage]!
+      return AppConstants
+          .invalid_sample_number[settingsService.getTTSLanguage()]!
           .toString();
     }
     if (index > -1 && index <= experimentController.samples.length) {
@@ -304,29 +303,28 @@ extension ActivityHelper on ActivityService {
               : "";
       return "$nameString $locationString $locationDrawerString $locationBoxString ${locationPositionString.toString()}";
     } else {
-      return AppConstants.invalid_sample_number[
-              experimentController.settingsService.currentSettings.ttsLanguage]!
+      return AppConstants
+          .invalid_sample_number[settingsService.getTTSLanguage()]!
           .toString();
     }
   }
 
   /*============== MAKE A NOTE ================*/
   Future<String> _performMakeANote() async {
-    return AppConstants.what_is_your_note[
-            experimentController.settingsService.currentSettings.ttsLanguage]!
+    return AppConstants.what_is_your_note[settingsService.getTTSLanguage()]!
         .toString();
   }
 
   /*============== MAKE A STEP NOTE ================*/
   Future<String> _performMakeAStepNote() async {
     if (experimentController.selectedStep < 0) {
-      return AppConstants.you_cant_make_a_step_note[
-              experimentController.settingsService.currentSettings.ttsLanguage]
+      return AppConstants
+          .you_cant_make_a_step_note[settingsService.getTTSLanguage()]
           .toString();
     }
     experimentController.wasStepNote = true;
-    return AppConstants.what_is_your_step_note[
-            experimentController.settingsService.currentSettings.ttsLanguage]!
+    return AppConstants
+        .what_is_your_step_note[settingsService.getTTSLanguage()]!
         .toString();
   }
 
@@ -336,8 +334,7 @@ extension ActivityHelper on ActivityService {
     var old = experimentController.selectedStep;
     int len = experimentController.protocolModel.descriptions.length;
     if (slotValue == null) {
-      return AppConstants.invalid_step_number[
-              experimentController.settingsService.currentSettings.ttsLanguage]!
+      return AppConstants.invalid_step_number[settingsService.getTTSLanguage()]!
           .toString();
     } else {
       if (slotValue > len || slotValue - 1 < 0) {
@@ -414,8 +411,8 @@ extension ActivityHelper on ActivityService {
   /*======= NAVIGATE TO NEXT STEP IN PROTOCOL iOS ONLY =============*/
   Future<String> _performNextStep() async {
     if (experimentController.selectedStep < 0) {
-      return AppConstants.you_did_not_start_the_protocol[
-              experimentController.settingsService.currentSettings.ttsLanguage]!
+      return AppConstants
+          .you_did_not_start_the_protocol[settingsService.getTTSLanguage()]!
           .toString();
     }
     experimentController.saveableQueryExecuted(true);
@@ -426,8 +423,8 @@ extension ActivityHelper on ActivityService {
         experimentController.protocolModel.descriptions.length) {
       experimentController.selectedStep =
           experimentController.protocolModel.descriptions.length - 1;
-      return AppConstants.there_are_no_steps_after[
-              experimentController.settingsService.currentSettings.ttsLanguage]!
+      return AppConstants
+          .there_are_no_steps_after[settingsService.getTTSLanguage()]!
           .toString();
     } else {
       io.Platform.isIOS
@@ -448,15 +445,15 @@ extension ActivityHelper on ActivityService {
   /*======= NAVIGATE TO PREVIOUS STEP IN PROTOCOL iOS ONLY =============*/
   Future<String> _performPreviousStep() async {
     if (experimentController.selectedStep < 0) {
-      return AppConstants.you_did_not_start_the_protocol[
-              experimentController.settingsService.currentSettings.ttsLanguage]!
+      return AppConstants
+          .you_did_not_start_the_protocol[settingsService.getTTSLanguage()]!
           .toString();
     }
     experimentController.saveableQueryExecuted(true);
     var returnVal = "";
     if (experimentController.selectedStep == 0) {
-      returnVal = AppConstants.there_are_no_steps_before[
-              experimentController.settingsService.currentSettings.ttsLanguage]!
+      returnVal = AppConstants
+          .there_are_no_steps_before[settingsService.getTTSLanguage()]!
           .toString();
     } else {
       experimentController.selectedStep--;
@@ -480,8 +477,8 @@ extension ActivityHelper on ActivityService {
   /*======= REPEAT STEP IN PROTOCOL =============*/
   Future<String> _performRepeatStep() async {
     if (experimentController.selectedStep < 0) {
-      return AppConstants.you_did_not_start_the_protocol[
-              experimentController.settingsService.currentSettings.ttsLanguage]!
+      return AppConstants
+          .you_did_not_start_the_protocol[settingsService.getTTSLanguage()]!
           .toString();
     }
     return experimentController
