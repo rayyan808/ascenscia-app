@@ -84,7 +84,7 @@ class seventhStepState extends State<seventhStep>{
                                             color: UiConstants.secondaryColor,
                                             fontSize: 16)),
                                     TextSpan(
-                                        text: "Elementa",
+                                        text: "Ascenscia",
                                         style: TextStyle(
                                             fontWeight: FontWeight.bold,
                                             color: UiConstants.secondaryColor,

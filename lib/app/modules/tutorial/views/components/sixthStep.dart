@@ -14,7 +14,7 @@ import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 class sixthStep extends StatefulWidget{
   ActivityService activityService = Get.find<ActivityService>();
   bool success = false;
-  List steps = ['Practice with Elementa', 'Learn more commands', 'Make my life in the lab easy!'];
+  List steps = ['Practice with Ascenscia', 'Learn more commands', 'Make my life in the lab easy!'];
 
   @override
   State<StatefulWidget> createState() {

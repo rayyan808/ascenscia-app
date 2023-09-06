@@ -24,7 +24,7 @@ class eleventhStepState extends State<eleventhStep>{
   @override
   void initState() {
     super.initState();
-    widget.activityService.speakTTS("Now you know the basics of Elementa, but there are a lot of other commands you can do! If you need to see them you can always press the help icon during your experiment.");
+    widget.activityService.speakTTS("Now you know the basics of Ascenscia, but there are a lot of other commands you can do! If you need to see them you can always press the help icon during your experiment.");
   }
 
   // void success(){

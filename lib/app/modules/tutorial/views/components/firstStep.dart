@@ -24,7 +24,7 @@ class firstStepState extends State<firstStep> {
   void initState() {
     super.initState();
     widget.activityService.speakTTS(
-        "Before every command, just say my name to activate me. It is Elementa. Could you try to activate me?");
+        "Before every command, just say my name to activate me. It is Ascenscia. Could you try to activate me?");
     widget.activityService.setWakewordCatcher(true);
   }
 
@@ -52,7 +52,7 @@ class firstStepState extends State<firstStep> {
                             nip: BubbleNip.rightTop,
                             color: UiConstants.primaryColorFaded,
                             child: Text(
-                                "Before every command, just say my name to activate me. \n\n It is 'Elementa'.",
+                                "Before every command, just say my name to activate me. \n\n It is 'Ascenscia'.",
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
                                     color: UiConstants.secondaryColor,

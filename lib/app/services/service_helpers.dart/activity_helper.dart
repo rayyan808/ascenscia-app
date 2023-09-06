@@ -60,7 +60,7 @@ extension ActivityHelper on ActivityService {
           tutorialController.fourthStepSelectedStep = 0;
           tutorialController.update();
           speakTTS(
-              'Awesome! Now I will narrate your first protocol step to you. In this case that would be "Practice with Elementa"');
+              'Awesome! Now I will narrate your first protocol step to you. In this case that would be "Practice with Ascenscia"');
           await Future.delayed(Duration(seconds: 8));
           setWakewordCatcher(false);
           tutorialController.goToTab(5);

@@ -94,7 +94,7 @@ class TutorialController extends GetxController {
             child: Column(
               children: [
                 Text(
-                  "Welcome to Elementa! This is a tutorial to help you use the voice assistant. Press exit if you do not feel like it right now.\n \n For this tutorial to work, please turn up your sound!",
+                  "Welcome to Ascenscia! This is a tutorial to help you use the voice assistant. Press exit if you do not feel like it right now.\n \n For this tutorial to work, please turn up your sound!",
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: UiConstants.secondaryColor,
@@ -258,6 +258,7 @@ class TutorialController extends GetxController {
   }
 
   void onSkipPress() {
+    activityService.invokeMethod("stopTTS", null);
     goToTab(currentIndex + 1);
   }
 
