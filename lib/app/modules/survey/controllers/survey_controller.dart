@@ -1,6 +1,6 @@
-import 'package:elementa/app/routes/app_pages.dart';
-import 'package:elementa/app/services/elementa_service.dart';
-import 'package:elementa/app/services/settings_service.dart';
+import 'package:ascenscia/app/routes/app_pages.dart';
+import 'package:ascenscia/app/services/elementa_service.dart';
+import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:get/get.dart';
 
 class SurveyController extends GetxController {

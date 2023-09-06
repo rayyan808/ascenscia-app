@@ -2,15 +2,15 @@ import 'dart:io';
 
 import 'package:animated_bottom_navigation_bar/animated_bottom_navigation_bar.dart';
 import 'package:badges/badges.dart';
-import 'package:elementa/app/app_enum.dart';
-import 'package:elementa/app/modules/experiment/views/components/note_card.dart';
-import 'package:elementa/app/services/settings_service.dart';
-import 'package:elementa/app/ui_constants.dart';
-import 'package:elementa/app/widgets/main_app_bar.dart';
+import 'package:ascenscia/app/app_enum.dart';
+import 'package:ascenscia/app/modules/experiment/views/components/note_card.dart';
+import 'package:ascenscia/app/services/settings_service.dart';
+import 'package:ascenscia/app/ui_constants.dart';
+import 'package:ascenscia/app/widgets/main_app_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_speed_dial/flutter_speed_dial.dart';
 import 'package:get/get.dart';
-import 'package:elementa/app/modules/note/controllers/note_controller.dart';
+import 'package:ascenscia/app/modules/note/controllers/note_controller.dart';
 
 class NoteView extends GetView<NoteController> {
   @override

@@ -1,5 +1,5 @@
-import 'package:elementa/app/services/platform_service.dart';
-import 'package:elementa/app/ui_constants.dart';
+import 'package:ascenscia/app/services/platform_service.dart';
+import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 

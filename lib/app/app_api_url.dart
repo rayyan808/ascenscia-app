@@ -1,4 +1,4 @@
-import 'package:elementa/app/app_config.dart';
+import 'package:ascenscia/app/app_config.dart';
 
 //@TODO: Abstract constants to allow switching between APIs
 class AppApiUrl {

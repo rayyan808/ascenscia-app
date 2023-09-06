@@ -2,14 +2,14 @@ import 'dart:convert';
 import 'dart:io' as io;
 
 import 'package:dio/dio.dart';
-import 'package:elementa/app/app_api_url.dart';
-import 'package:elementa/app/app_config.dart';
-import 'package:elementa/app/routes/app_pages.dart';
-import 'package:elementa/app/services/elementa_service.dart';
-import 'package:elementa/app/services/network_service.dart';
-import 'package:elementa/app/services/notification_service.dart';
-import 'package:elementa/app/services/platform_service.dart';
-import 'package:elementa/app/services/settings_service.dart';
+import 'package:ascenscia/app/app_api_url.dart';
+import 'package:ascenscia/app/app_config.dart';
+import 'package:ascenscia/app/routes/app_pages.dart';
+import 'package:ascenscia/app/services/elementa_service.dart';
+import 'package:ascenscia/app/services/network_service.dart';
+import 'package:ascenscia/app/services/notification_service.dart';
+import 'package:ascenscia/app/services/platform_service.dart';
+import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:get/get.dart';
 
 class ElementaLoginController extends GetxController {

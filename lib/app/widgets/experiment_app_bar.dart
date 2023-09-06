@@ -1,4 +1,4 @@
-import 'package:elementa/app/utilities/hex_color.dart';
+import 'package:ascenscia/app/utilities/hex_color.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 

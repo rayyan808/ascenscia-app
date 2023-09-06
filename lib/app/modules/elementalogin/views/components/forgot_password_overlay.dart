@@ -1,6 +1,6 @@
-import 'package:elementa/app/app_config.dart';
-import 'package:elementa/app/modules/elementalogin/controllers/elementa_login_controller.dart';
-import 'package:elementa/app/ui_constants.dart';
+import 'package:ascenscia/app/app_config.dart';
+import 'package:ascenscia/app/modules/elementalogin/controllers/elementa_login_controller.dart';
+import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 

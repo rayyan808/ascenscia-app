@@ -1,4 +1,4 @@
-package com.elementa.elementaapp
+package com.ascenscia.ascenscia
 
 import android.media.MediaPlayer
 import android.net.Uri

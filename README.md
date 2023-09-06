@@ -1,4 +1,4 @@
-# Elementa
+# Ascenscia
 
 A voice assistant for biomedical lab researchers.
 

@@ -1,4 +1,4 @@
-import 'package:elementa/app/modules/agreement/controllers/agreement_controller.dart';
+import 'package:ascenscia/app/modules/agreement/controllers/agreement_controller.dart';
 import 'package:get/get.dart';
 
 class AgreementBinding extends Bindings {

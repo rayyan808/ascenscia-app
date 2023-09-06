@@ -1,6 +1,6 @@
 import 'dart:ui';
 
-import 'package:elementa/app/utilities/hex_color.dart';
+import 'package:ascenscia/app/utilities/hex_color.dart';
 import 'package:flutter/material.dart';
 
 class UiConstants {
@@ -40,9 +40,9 @@ class UiConstants {
     6: "fi-FI"
   };
   static final Map<int, String> wakewordEncodings = {
-    2: "keyword.table",
+    2: "ascenscia.table",
     3: "heyelly.table",
-    4: "ascenscia.table"
+    4: "keyword.table"
   };
   // static final Map<String, String> encodingsToLanguage = {"en-US" : "English", "fr-FR": "French", "ja-JP" : "Japanese"};
   static final Map<int, String> bluetoothProfiles = {
@@ -355,11 +355,11 @@ class UiConstants {
 
     "notes_sent_msg": {
       "en-US":
-          "We hope you had a productive session with Elementa. How was your experience today?",
+          "We hope you had a productive session with Ascenscia. How was your experience today?",
       "es-ES":
-          "Esperamos que haya tenido una sesión productiva con Elementa. Cómo ha sido su experiencia hoy?",
+          "Esperamos que haya tenido una sesión productiva con Ascenscia. Cómo ha sido su experiencia hoy?",
       "fr-FR":
-          "Nous espérons que vous avez eu une session productive avec Elementa. Comment s'est déroulée votre expérience aujourd'hui ?"
+          "Nous espérons que vous avez eu une session productive avec Ascenscia. Comment s'est déroulée votre expérience aujourd'hui ?"
     },
 
     "if_you_have_any_comments": {

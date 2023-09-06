@@ -50,23 +50,23 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyBzmD1f1NU44bgKcqE7Gryl93oTvAYtEmU',
-    appId: '1:605504237595:android:cc4fe054a86c870e53c8be',
-    messagingSenderId: '605504237595',
-    projectId: 'elementadrive',
-    databaseURL: 'https://elementadrive-default-rtdb.europe-west1.firebasedatabase.app',
-    storageBucket: 'elementadrive.appspot.com',
+    apiKey: 'AIzaSyC4pZ2elMdsUPDOJbxw9koAwpB24KKp7Wg',
+    appId: '1:425630338017:android:1e5d8a9647f8002ef6e0a0',
+    messagingSenderId: '425630338017',
+    projectId: 'ascencia-app-cd209',
+    databaseURL: 'https://ascencia-app-cd209-default-rtdb.europe-west1.firebasedatabase.app/',
+    storageBucket: 'ascencia-app-cd209.appspot.com',
   );
 
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyBbnREPP6MmttUWory16b0L578B1RQnqMc',
-    appId: '1:605504237595:ios:a5dc3e74b847f3c253c8be',
-    messagingSenderId: '605504237595',
-    projectId: 'elementadrive',
-    databaseURL: 'https://elementadrive-default-rtdb.europe-west1.firebasedatabase.app',
-    storageBucket: 'elementadrive.appspot.com',
-    androidClientId: '605504237595-5982ia8rcus8umsr31r47lc9kcfra0tv.apps.googleusercontent.com',
-    iosClientId: '605504237595-c3up7n20cql772qr46i9n0mufmucermm.apps.googleusercontent.com',
-    iosBundleId: 'com.elementalabs.elementa',
+    apiKey: 'AIzaSyA5WkN37jObOaQeIECi-JbERRj-RwKNcvI',
+    appId: '1:425630338017:android:1e5d8a9647f8002ef6e0a0',
+    messagingSenderId: '425630338017',
+    projectId: 'ascencia-app-cd209',
+    databaseURL: 'https://ascencia-app-cd209-default-rtdb.europe-west1.firebasedatabase.app/',
+    storageBucket: 'ascencia-app-cd209.appspot.com',
+    androidClientId: '425630338017-5se18n2sbk5bce272hnlrj59589n90kh.apps.googleusercontent.com',
+    iosClientId: '425630338017-iojlh0n8d5p5r1csr8c5m28ufnhkvj0q.apps.googleusercontent.com',
+    iosBundleId: 'com.ascenscia.ascenscia',
   );
 }

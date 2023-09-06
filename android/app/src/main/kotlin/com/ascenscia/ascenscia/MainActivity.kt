@@ -1,4 +1,4 @@
-package com.elementa.elementaapp
+package com.ascenscia.ascenscia
 
 import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothDevice

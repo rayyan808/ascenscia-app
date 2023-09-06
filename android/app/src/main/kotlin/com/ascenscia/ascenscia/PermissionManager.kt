@@ -1,4 +1,4 @@
-package com.elementa.elementaapp
+package com.ascenscia.ascenscia
 
 import android.Manifest
 import android.app.Activity

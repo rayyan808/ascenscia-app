@@ -1,11 +1,11 @@
-import 'package:elementa/app/modules/qr/views/qr_scanner.dart';
-import 'package:elementa/app/routes/app_pages.dart';
-import 'package:elementa/app/ui_constants.dart';
-import 'package:elementa/app/widgets/main_app_bar.dart';
+import 'package:ascenscia/app/modules/qr/views/qr_scanner.dart';
+import 'package:ascenscia/app/routes/app_pages.dart';
+import 'package:ascenscia/app/ui_constants.dart';
+import 'package:ascenscia/app/widgets/main_app_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:get/get.dart';
-import 'package:elementa/app/modules/qr/controllers/qr_controller.dart';
+import 'package:ascenscia/app/modules/qr/controllers/qr_controller.dart';
 
 class QRLoginView extends GetView<QRLoginController> {
   @override

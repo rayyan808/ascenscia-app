@@ -1,7 +1,7 @@
 import 'dart:async';
-import 'package:elementa/app/data/models/note_model.dart';
-import 'package:elementa/app/services/elementa_service.dart';
-import 'package:elementa/app/services/user_stats_service.dart';
+import 'package:ascenscia/app/data/models/note_model.dart';
+import 'package:ascenscia/app/services/elementa_service.dart';
+import 'package:ascenscia/app/services/user_stats_service.dart';
 import 'package:get/get.dart';
 
 class NotesService extends GetxService {

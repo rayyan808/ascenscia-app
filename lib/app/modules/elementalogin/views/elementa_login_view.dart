@@ -1,9 +1,9 @@
-import 'package:elementa/app/modules/elementalogin/controllers/elementa_login_controller.dart';
-import 'package:elementa/app/modules/elementalogin/views/components/forgot_password_overlay.dart';
-import 'package:elementa/app/services/elementa_service.dart';
-import 'package:elementa/app/services/settings_service.dart';
-import 'package:elementa/app/ui_constants.dart';
-import 'package:elementa/app/utilities/hex_color.dart';
+import 'package:ascenscia/app/modules/elementalogin/controllers/elementa_login_controller.dart';
+import 'package:ascenscia/app/modules/elementalogin/views/components/forgot_password_overlay.dart';
+import 'package:ascenscia/app/services/elementa_service.dart';
+import 'package:ascenscia/app/services/settings_service.dart';
+import 'package:ascenscia/app/ui_constants.dart';
+import 'package:ascenscia/app/utilities/hex_color.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:toggle_switch/toggle_switch.dart';
@@ -107,7 +107,7 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                                         height: 100,
                                         width: 100,
                                         child: Image.asset(
-                                          "assets/images/elementa-icon.png",
+                                          "assets/images/ascenscia_icon.png",
                                           fit: BoxFit.cover,
                                           height: double.infinity,
                                           width: double.infinity,

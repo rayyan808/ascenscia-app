@@ -1,4 +1,4 @@
-package com.elementa.elementaapp
+package com.ascenscia.ascenscia
 
 /*=========== MAIN DEPS ========*/
 import android.app.*
@@ -12,8 +12,8 @@ import android.os.*
 import androidx.core.app.NotificationCompat
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.Observer
-import com.elementa.elementaapp.NoteState.audioPath
-import com.elementa.elementaapp.NoteState.recorded
+import com.ascenscia.ascenscia.NoteState.audioPath
+import com.ascenscia.ascenscia.NoteState.recorded
 import com.google.android.exoplayer2.MediaItem
 import com.google.android.exoplayer2.PlaybackException
 import com.google.android.exoplayer2.Player
@@ -245,7 +245,7 @@ class VoiceService : Service(), Player.Listener {
         negativeBeep = MediaItem.fromUri(second)
 
 
-        wakewordModel = KeywordRecognitionModel.fromFile(copyAssetToCacheAndGetFilePath("keyword.table")!!.path)
+        wakewordModel = KeywordRecognitionModel.fromFile(copyAssetToCacheAndGetFilePath("ascenscia.table")!!.path)
         speechConfig!!.enableAudioLogging()
         noteManager = NoteManager()
       //  if(microphoneStream != null) {
@@ -464,7 +464,7 @@ class VoiceService : Service(), Player.Listener {
             0, notificationIntent, PendingIntent.FLAG_IMMUTABLE
         )
         return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle("Elementa Voice Service")
+            .setContentTitle("Ascenscia Voice Service")
             .setContentText("Interact with your experiments")
             .setSmallIcon(R.mipmap.ic_launcher)
             .setContentIntent(pendingIntent)

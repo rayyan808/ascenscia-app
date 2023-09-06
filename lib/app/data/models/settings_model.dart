@@ -10,7 +10,7 @@ class SettingsModel {
   String elementaUsername = "empty";
   String organization = "empty";
   String translationLanguage = "FR";
-  String wakeword = 'keyword.table';
+  String wakeword = 'ascenscia.table';
   bool admin = false;
   String currentAPI = "empty";
   String language = "en-US";

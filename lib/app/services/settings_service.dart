@@ -1,9 +1,9 @@
 import '/app/app_config.dart';
-import 'package:elementa/app/data/models/auth_model.dart';
-import 'package:elementa/app/data/models/settings_model.dart';
-import 'package:elementa/app/data/models/user_model.dart';
-import 'package:elementa/app/services/elementa_service.dart';
-import 'package:elementa/app/services/notification_service.dart';
+import 'package:ascenscia/app/data/models/auth_model.dart';
+import 'package:ascenscia/app/data/models/settings_model.dart';
+import 'package:ascenscia/app/data/models/user_model.dart';
+import 'package:ascenscia/app/services/elementa_service.dart';
+import 'package:ascenscia/app/services/notification_service.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 
@@ -29,18 +29,19 @@ class SettingsService extends GetxService {
       language: "en-US",
       translationLanguage: "fr",
       ttsLanguage: "en-US",
-      wakeword: 'keyword.table',
       applicationID: "empty",
       secret: "empty",
       elnOrganization: "empty",
+      wakeword: 'ascenscia.table',
       agreementSigned: false,
       showLockscreenOverlay: false);
 
   SettingsModel loadSettings() {
     this.currentSettings.applicationID =
         box.read('applicationID') != null ? box.read('applicationID') : "empty";
-     this.currentSettings.elnOrganization =
-        box.read('elnOrganization') != null ? box.read('elnOrganization') : "empty";
+    this.currentSettings.elnOrganization = box.read('elnOrganization') != null
+        ? box.read('elnOrganization')
+        : "empty";
     this.currentSettings.secret =
         box.read('secret') != null ? box.read('secret') : "empty";
     this.currentSettings.elementaToken =
@@ -64,7 +65,7 @@ class SettingsService extends GetxService {
     this.currentSettings.language = box.read('ttsLanguage') ?? "en-US";
     this.currentSettings.translationLanguage =
         box.read('translationLanguage') ?? "FR";
-    this.currentSettings.wakeword = box.read('wakeword') ?? 'keyword.table';
+    this.currentSettings.wakeword = box.read('wakeword') ?? "ascenscia.table";
     this.currentSettings.agreementSigned = box.read('agreementSigned') ?? false;
     this.currentSettings.showLockscreenOverlay =
         box.read('showLockscreenOverlay') ?? false;

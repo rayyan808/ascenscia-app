@@ -1,4 +1,4 @@
-package com.elementa.elementaapp
+package com.ascenscia.ascenscia
 
 import android.media.MediaRecorder
 import android.os.Handler
@@ -136,7 +136,7 @@ var IS_LOCATED_AT: Map<String, String> = mapOf("en-US" to " is located at ", "es
 
 var CURRENT_TTS_LANGUAGE = "en-US"
 var CURRENT_LANGUAGE = "en-US"
-var CURRENT_WAKEWORD = "keyword.table"
+var CURRENT_WAKEWORD = "ascenscia.table"
 var NOTE_CUTOFF : Int = 40
 var GAP_LIMIT : Int = 3
 var VAD_AGGRESSION : String = "veryAggressive"
