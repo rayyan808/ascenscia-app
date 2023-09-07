@@ -47,6 +47,17 @@ class LabFolderApi {
       AppConfig.rootUrl + "elements/file?entry_id=%s&file_name=%s";
 }
 
+class BioviaApi {
+  static final String login = "https://sandbox.sciencecloud.com/project/api/v1/security/tokens";
+  static final String me = AppConfig.rootUrl + "me";
+  static final String experiments =
+      AppConfig.rootUrl + "experiments?\$format=json"; //Every project is an Experiment
+  static final String protocol = AppConfig.rootUrl + "elements/data/%s";
+  static final String notes = AppConfig.rootUrl + "experiments/%s/sections";
+  static final String noteImage =
+      AppConfig.rootUrl + "elements/file?entry_id=%s&file_name=%s";
+}
+
 class LabOperatorApi {
   static final String login = AppConfig.rootUrl + "oauth/token";
   static final String me = AppConfig.rootUrl + "me";
