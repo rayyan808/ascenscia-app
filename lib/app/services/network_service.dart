@@ -184,6 +184,11 @@ class NetworkService extends GetxService {
         data: body, queryParameters: query, options: Options(headers: headers));
   }
 
+    Future<Response> patch(url, {body, headers, query}) async {
+    return await _dio!.patch(url,
+        data: body, queryParameters: query, options: Options(headers: headers));
+  }
+
   Future<Response> get(url, {headers, query}) async {
     try {
       return await _dio!

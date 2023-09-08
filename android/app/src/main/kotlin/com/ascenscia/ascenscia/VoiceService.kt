@@ -864,7 +864,17 @@ class VoiceService : Service(), Player.Listener {
                    runOnUiThread {
                         activityChannel.invokeMethod("labOperatorCommand", "print")
                 }
-            }
+            } else if (result.intentId!! == "pause") {
+                speakText("Ich pausiere diese workflow")
+                   runOnUiThread {
+                        activityChannel.invokeMethod("labOperatorWorkflowRunStatePatch", false)
+                }
+            } else if (result.intentId!! == "start") {
+                speakText("Ich starte diese workflow")
+                   runOnUiThread {
+                        activityChannel.invokeMethod("labOperatorWorkflowRunStatePatch", true)
+                }
+            } 
 
         
             else if (result.intentId!! == "startProtocol") {

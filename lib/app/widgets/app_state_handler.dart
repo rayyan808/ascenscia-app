@@ -21,6 +21,9 @@ class AppStateHandler extends StatelessWidget {
     if (state == LoadingState.error) {
       return ErrorrStateWidget(onRetry: onRetry);
     }
+    if (state == LoadingState.paused) {
+      return PausedStateWidget();
+    }
     if (state == LoadingState.empty) {
       return EmptyStateWidget(onRetry: onRetry);
     }
@@ -55,6 +58,33 @@ class LoadingStateWidget extends StatelessWidget {
         ),
         Text("${LoadingConfig.msg}",
             style: Theme.of(context).textTheme.bodySmall)
+      ],
+    );
+  }
+}
+
+class PausedStateWidget extends StatelessWidget {
+  PausedStateWidget();
+  String loadingMsg = "";
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      // mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        SizedBox(
+          height: 100,
+        ),
+        Container(
+            height: 30,
+            width: 100,
+            child: Icon(Icons.pause_circle, color: UiConstants.secondaryColor,)),
+        SizedBox(
+          height: 5,
+        ),
+        Text(
+          "This workflow is paused",
+          style: Theme.of(context).textTheme.headline1,
+        ),
       ],
     );
   }

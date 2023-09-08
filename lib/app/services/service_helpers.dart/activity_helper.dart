@@ -258,6 +258,10 @@ extension ActivityHelper on ActivityService {
         print('command was called from channel!');
         String command = methodCall.arguments;
         return experimentController.performLabOperatorCommand(command);
+      case "labOperatorWorkflowRunStatePatch":
+        bool state = methodCall.arguments;
+        print('This workflow is now $state');
+        return experimentController.setWorkflowStatus(state);
       case "fallback":
         return "Nothing";
       default:

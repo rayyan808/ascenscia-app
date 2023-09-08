@@ -296,6 +296,23 @@ class ExperimentController extends GetxController {
     // UPDATE STEP ON ELEMENTA SIDE
     updateStepLabOperator();
   }
+  
+  // USED FOR PAUSING AND STARTING WORKFLOW RUNS ON LABOPERATOR
+  Future<bool>setWorkflowStatus(bool state) async {
+    try {
+     state? loadingState = LoadingState.done
+      : loadingState = LoadingState.paused;
+     update();
+     Map<String, Map<String, dynamic>> params = LabOperatorApi.statusObject;
+     params['data']!['attributes']['state'] = state? "active" : "paused";
+     var response = await networkService.patch(sprintf(LabOperatorApi.workflowStatus, ["${experimentModel.projectID}"]), body: jsonEncode(params));
+    } catch (e) {
+      print('error patching status $e');
+      return false;
+    }
+    return true;
+  }
+  
 
   getOriginalUrl() async {
     try {
@@ -402,19 +419,21 @@ class ExperimentController extends GetxController {
   }
 
   void onLongPressProtocolStep(int step) async {
-    selectedStep = step;
-    if (isMultiView == true) {
-      scrollToStep();
-      saveableQueryExecuted(true);
+    if(settingsService.getAPI() != "LabOperator"){
+      selectedStep = step;
+      if (isMultiView == true) {
+        scrollToStep();
+        saveableQueryExecuted(true);
+      }
+      update();
+      if (io.Platform.isAndroid) {
+        androidState.selectedStep = step;
+        await activityService.invokeMethod(
+            "loadState", jsonEncode(androidState.toJson()));
+      }
+      // TODO: WHEN ITS ANDROID, LET THE STATEMODEL KNOW
+      update();
     }
-    update();
-    if (io.Platform.isAndroid) {
-      androidState.selectedStep = step;
-      await activityService.invokeMethod(
-          "loadState", jsonEncode(androidState.toJson()));
-    }
-    // TODO: WHEN ITS ANDROID, LET THE STATEMODEL KNOW
-    update();
   }
 
   Future<void> willExitExperiment() async {

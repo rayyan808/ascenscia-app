@@ -853,6 +853,18 @@ GeneratedPluginRegistrant.register(with: self)
                     activityChannel?.invokeMethod("labOperatorCommand", arguments: "print")
                 }
             break;
+        case "pause":
+                speakText(inputText: "Ich pausiere diese workflow");
+                DispatchQueue.main.async {
+                    activityChannel?.invokeMethod("labOperatorWorkflowRunStatePatch", arguments: false)
+                }
+            break;
+        case "start":
+                speakText(inputText: "Ich starte diese workflow");
+                DispatchQueue.main.async {
+                    activityChannel?.invokeMethod("labOperatorWorkflowRunStatePatch", arguments: true)
+                } 
+            break;
         case "done":
             speakText(inputText: "performing done command for this substep");
             DispatchQueue.main.async {

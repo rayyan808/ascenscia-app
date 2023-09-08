@@ -54,6 +54,7 @@ class LabOperatorApi {
       "workflow_runs?page[workflow_runs][size]=9999&filter[workflow_runs][state]=active"; //Every project is an Experiment
   static final String workflow =
       AppConfig.rootUrl + "workflow_runs/%s?template=true";
+  static final String workflowStatus = AppConfig.rootUrl + "workflow_runs/%s/status";
   static final String workflowStep = AppConfig.rootUrl + "workflow_steps/%s";
   static final String workflowStepTrigger =
       AppConfig.rootUrl + "workflow_steps/%s/trigger";
@@ -68,6 +69,14 @@ class LabOperatorApi {
     "grant_type": "client_credentials",
     "client_id": "clientId",
     "client_secret": "clientSecret"
+  };
+  static final Map<String, Map<String, dynamic>> statusObject = {
+              "data": {
+                "type": "workflow_run",
+                "attributes": {
+                  "state": "%s"
+              }
+            }
   };
 }
 
