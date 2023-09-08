@@ -30,6 +30,8 @@ class PermissionManager(ctx: Context, act: Activity) : EasyPermissions.Permissio
         val perms =
             arrayOf(
                 Manifest.permission.READ_EXTERNAL_STORAGE,
+                Manifest.permission.READ_MEDIA_AUDIO,
+                Manifest.permission.READ_MEDIA_IMAGES,
                 Manifest.permission.WRITE_EXTERNAL_STORAGE,
                 Manifest.permission.MANAGE_EXTERNAL_STORAGE,
                 Manifest.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
