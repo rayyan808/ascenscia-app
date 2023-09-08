@@ -72,17 +72,19 @@ class _RSpaceLoginViewWithState extends State<RSpaceLoginView> {
                       Container(
                           //padding: EdgeInsets.all(20),
                           decoration: BoxDecoration(
+                            color: Colors.white,
                               border: Border.all(
                                   width: 1.0, color: HexColor("#E1E1E1")),
                               borderRadius: BorderRadius.circular(10)),
                           height: 150,
                           width: 150,
                           child: Container(
+
                             padding: EdgeInsets.all(5),
                             child: CachedNetworkImage(
                               url:
                                   "https://store-images.s-microsoft.com/image/apps.27424.9f613b82-c06d-4945-b485-c937d1143fe1.06557e50-7d0d-41e9-a5b7-a9cd600985a2.20461b29-72e5-4386-a343-bc325e561076.png",
-                              fit: BoxFit.contain,
+                              fit: BoxFit.fill,
                               height: double.infinity,
                               width: double.infinity,
                               timeout: Duration(seconds: 5),
