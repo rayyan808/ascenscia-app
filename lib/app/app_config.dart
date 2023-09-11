@@ -1,6 +1,6 @@
 class AppConfig {
   static String rootUrl = "https://elabjournal.com/api/v1/";
-  static String ascensciaRootUrl = "https://dev.ascenscia.app/";
+  static String ascensciaRootUrl = "https://staging.ascenscia.app/";
   static String researchField = "empty";
 }
 
