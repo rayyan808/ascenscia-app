@@ -32,6 +32,53 @@ class AppApiUrl {
       AppConfig.rootUrl + "protocols/version/%s?&\$expand=vars";
 }
 
+class BioviaApi {
+  static final String login = AppConfig.rootUrl + "project/api/v1/security/tokens";
+  static final String me = AppConfig.rootUrl + "experiments/api/v1/me";
+  static final String experiments =
+      AppConfig.rootUrl + "experiments/api/v1/experiments?\$format=json"; 
+    static final String search =
+      AppConfig.rootUrl + "experiments/api/v1/experiments?\$format=json\&\$filter=%s"; 
+  static final String protocols = AppConfig.rootUrl +
+      "experiments/api/v1/experiments/%s/sections?\$format=json\&\$expand=sectiondata"; 
+  static final String sections = AppConfig.rootUrl + "experiments/api/v1/experiments/%s/sections?\$format=json\&\$expand=sectiondata";
+  static final Map<String, dynamic> noteObject = {
+          "sectiontypeid" : "32",
+          "title" : "Ascenscia Notes",
+          "sectiondata" : [{
+              "datatypeid" : "30",
+              "Formats" : [{
+                  "Mimetype" : "text/plain",
+                  "Content" : "%s"
+            
+        }]
+    }]
+  };
+  static final xml = '''<Section xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+        <sectiontypeid>11</sectiontypeid>
+        <title>Ascenscia image: %s </title>
+        <sectiondata>
+          <Data>
+            <datatypeid>1</datatypeid>
+            <Properties xsi:type="ImageParagraphMetaData">
+                <!--Put filename for image 1 here. Properties tag is optional, If omitted, default filename will be generated -->
+              <FileName>image.jpg</FileName>
+            </Properties>
+            <Formats>
+              <Format>
+                <!--image/jpeg or image/png can be used, make sure it matches the Content!-->
+                <Mimetype>image/jpeg</Mimetype>
+                <!--Insert Base64-encoded image file data for the first page image this Content tag -->
+                <Content xsi:type="xsd:base64Binary">%s
+                </Content>
+              </Format>
+            </Formats>
+          </Data>
+        </sectiondata>
+      </Section>
+                ''';
+}
+
 class LabFolderApi {
   static final String login = AppConfig.rootUrl + "auth/login";
   static final String me = AppConfig.rootUrl + "me";

@@ -119,6 +119,7 @@ flutter:
     - assets/images/connection_logos/rspace.png
     - assets/images/connection_logos/labfolder.png
     - assets/images/connection_logos/laboperator.png
+    - assets/images/connection_logos/biovia_logo.png
     - assets/images/experiment_image.jpg
     - assets/images/splashpretty.gif
     - assets/images/ascenscia_splash_hq_5s.gif

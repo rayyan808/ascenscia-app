@@ -71,6 +71,9 @@ class ElnController extends GetxController {
       case "LabOperator":
         index = 3;
         return index;
+      case "Biovia":
+        index = 4;
+        return index;
       default:
         print("Logical error, getIndexPrevAPI went to default case");
         index = 0;
@@ -96,7 +99,9 @@ class ElnController extends GetxController {
         break;
       case 3: //LabOperator
         await loginLabOperator();
-        // TODO MAKE AUTHENTICATION FOR OPERATOR
+        break;
+      case 4: //Biovia
+        await loginBiovia();
         break;
       default:
         print("Default switch case was invoked in ELN controller!");
@@ -125,6 +130,30 @@ class ElnController extends GetxController {
       //Auto-login not possible, continue to normal login
       settingsService.setCredentials("empty", "empty", "empty");
       Get.offAndToNamed(Routes.LABFOLDERLOGIN);
+    }
+    return;
+  }
+
+  Future<void> loginBiovia() async {
+    if (settingsService.getRootURL() ==
+            "https://sandbox.sciencecloud.com/" &&
+        settingsService.getToken() != "empty") {
+      print("Attempting to verify previous access token..");
+      AppConfig.rootUrl = settingsService.getRootURL();
+      var auth = await notebookAPI
+          .loadAPI("Biovia", {"token": settingsService.getToken()});
+      if (auth) {
+        disposeAndTransfer();
+      } else {
+        //Auto-login failure
+        notebookAPI.nullifyToken();
+        settingsService.setCredentials("empty", "empty", "empty");
+        Get.offAndToNamed(Routes.BIOVIALOGIN);
+      }
+    } else {
+      //Auto-login not possible, continue to normal login
+      settingsService.setCredentials("empty", "empty", "empty");
+      Get.offAndToNamed(Routes.BIOVIALOGIN);
     }
     return;
   }

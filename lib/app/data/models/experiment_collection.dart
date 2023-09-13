@@ -60,14 +60,6 @@ class ExperimentCollection {
                   workflowRun['attributes']['title'], workflowRun['id']))
             }
         });
-    // listOfProjects.forEach((projectData) {
-    //   //if(projectData['title'] == ""){ projectData['title'] = "undefined";}
-    //   data.add(new ExperimentModel.fromLabFolderJson(
-    //       projectData['title'], projectData['id']));
-    // });
-    // data.forEach((element) {
-    //   print(" ${element.name} : ${element.projectID}");
-    // });
   }
 
   ExperimentCollection.fromJson(Map<String, dynamic> json) {
@@ -87,6 +79,7 @@ class ExperimentCollection {
     print(
         "[EXPERIMENT COLLECTION] Experiment Collection length: ${data.length}");
   }
+
   ExperimentCollection.fromRSpaceJson(Map<String, dynamic> json) {
     totalRecords = json['totalHits'] ?? 0;
     if (json['documents'] != null) {
@@ -99,6 +92,16 @@ class ExperimentCollection {
       data = [];
     }
   }
+
+  ExperimentCollection.fromBioviaJson(List<dynamic> listOfProjects) {
+    recordCount = listOfProjects.length;
+    listOfProjects.forEach((projectData) {
+      //if(projectData['title'] == ""){ projectData['title'] = "undefined";}
+      data.add(new ExperimentModel.fromBioviaJson(
+          projectData['TITLE'], projectData['ID'], projectData['EXPERIMENTID']));
+    });
+  }
+
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();
     data['recordCount'] = this.recordCount;

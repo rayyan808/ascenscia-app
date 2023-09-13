@@ -89,6 +89,13 @@ class NetworkService extends GetxService {
                 'Bearer ' + settingsService.currentSettings.accessToken
           });
           break;
+        
+         case "Biovia":
+          options.headers.addAll({
+            'Cookie':
+                'AuthorizationEln = ' + settingsService.currentSettings.accessToken
+          });
+          break;
       }
 
       // } else {
@@ -123,6 +130,53 @@ class NetworkService extends GetxService {
   Future<Response> post(url, {body, headers, query}) async {
     try {
       _dio!.options.headers.addAll({"content-Type": "application/json"});
+      return await _dio!.post(url,
+          data: body,
+          queryParameters: query,
+          options: Options(headers: headers));
+    } catch (e) {
+      if (e is DioError) {
+        print(e.response);
+        // The request was made and the server responded with a status code
+        // that falls out of the range of 2xx and is also not 304.
+        throw Exception("${e.message}");
+      } else if (e is SocketException) {
+        // Error was caught during SEND/RETRIEVE CYCLE of Setup + Request (Network)
+        throw SocketException("Check your internet connection");
+      } else {
+        throw Exception("There was a generic networking error $e");
+      }
+    }
+  }
+
+  Future<Response> postBiovia(url, {body, headers, query}) async {
+    try {
+      _dio!.options.headers.addAll({"content-Type": "application/json"});
+      _dio!.options.headers.addAll({"referer" : "https://sandbox.sciencecloud.com/"});
+      return await _dio!.post(url,
+          data: body,
+          queryParameters: query,
+          options: Options(headers: headers));
+    } catch (e) {
+      if (e is DioError) {
+        print(e.response);
+        // The request was made and the server responded with a status code
+        // that falls out of the range of 2xx and is also not 304.
+        throw Exception("${e.message}");
+      } else if (e is SocketException) {
+        // Error was caught during SEND/RETRIEVE CYCLE of Setup + Request (Network)
+        throw SocketException("Check your internet connection");
+      } else {
+        throw Exception("There was a generic networking error $e");
+      }
+    }
+  }
+
+
+  Future<Response> postBioviaImg(url, {body, headers, query}) async {
+    try {
+      _dio!.options.headers.addAll({"content-Type": "application/xml"});
+      _dio!.options.headers.addAll({"referer" : "https://sandbox.sciencecloud.com/"});
       return await _dio!.post(url,
           data: body,
           queryParameters: query,

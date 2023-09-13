@@ -106,7 +106,7 @@ class RSpace implements NotebookInterface {
       print('no protocol found');
       ProtocolModel y = new ProtocolModel(descriptions: steps);
       notificationService
-          .notifyClientError('This experiment is not formatted for Elementa');
+          .notifyClientError('This experiment is not formatted for Ascenscia');
       return y;
     }
     // Convert the protocol steps, add to list of protocol steps. Additionally, add the raw html steps to another list to use as stepnotes
