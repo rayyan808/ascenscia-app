@@ -65,6 +65,16 @@ class TimelineService extends GetxService {
         id: 1));
   }
 
+    void editedNote(String oldNote, String newNote) {
+    events.add(new TimelineEventModel(
+        timeStamp: getISOTime(),
+        eventString: "Edited note from $oldNote, to $newNote",
+        eventType: TIMELINE_EVENT_TYPE.EXPERIMENT_ACTION.name,
+        eventIcon: Icons.edit,
+        eventColor: Colors.lightGreen,
+        id: 1));
+  }
+
   void noteComplete(int stepNr) {
     String str = stepNr <= -1 ? "Note taken." : "Step-note taken at $stepNr";
     events.add(new TimelineEventModel(

@@ -11,6 +11,7 @@ import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/services/notification_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
+import 'package:ascenscia/app/services/timeline_service.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:path_provider/path_provider.dart';
@@ -21,6 +22,7 @@ class NoteController extends GetxController {
   NotesService notesService = Get.find<NotesService>();
   SettingsService settingsService = Get.find<SettingsService>();
   ElementaService elementaService = Get.find<ElementaService>();
+  TimelineService timelineService = Get.find<TimelineService>();
   NoteState noteState = NoteState.normal;
   NetworkService networkService = Get.find<NetworkService>();
   NotificationService notificationService = Get.find<NotificationService>();
@@ -192,6 +194,7 @@ class NoteController extends GetxController {
 
   void save() {
     noteState = NoteState.normal;
+    timelineService.editedNote(note.description, newNoteDescrption);
     note.description = newNoteDescrption;
     update();
   }
