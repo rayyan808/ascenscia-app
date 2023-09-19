@@ -23,8 +23,10 @@ class firstStepState extends State<firstStep> {
   @override
   void initState() {
     super.initState();
+
+    widget.activityService.startVoiceAssisant();
     widget.activityService.speakTTS(
-        "Before every command, just say my name to activate me. It is Ascenscia. Could you try to activate me?");
+        "Before every command, just say my name to activate me. It is Ascentia. Could you try to activate me?");
     widget.activityService.setWakewordCatcher(true);
   }
 

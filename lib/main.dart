@@ -62,12 +62,12 @@ void main() async {
     Get.put<NotificationService>(NotificationService(), permanent: true);
     //Instantiate an instance of SettingsService and permanently assign to state management
     Get.put<SettingsService>(SettingsService(), permanent: true);
+    //Instantiate the Platform service and permanently assign to state management
+    Get.put<PlatformService>(PlatformService(), permanent: true);
     //Initialize the Native Communication Service and permanentaly assign to state management
     Get.put<ActivityService>(ActivityService(), permanent: true);
     //Initialize the Notification Service and permanently assign to state management
     Get.lazyPut(() => BluetoothService());
-    //Instantiate the Platform service and permanently assign to state management
-    Get.put<PlatformService>(PlatformService(), permanent: true);
     //Instantiate the ELN Switcher Permanently as it is responsible for all further functionality
     Get.lazyPut<NotebookAPI>(() => NotebookAPI());
   },

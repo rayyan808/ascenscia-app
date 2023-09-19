@@ -16,6 +16,7 @@ import 'package:ascenscia/app/modules/tutorial/views/components/tenthStep.dart';
 import 'package:ascenscia/app/modules/tutorial/views/components/thirdStep.dart';
 import 'package:ascenscia/app/routes/app_pages.dart';
 import 'package:ascenscia/app/services/activity_service.dart';
+import 'package:ascenscia/app/services/service_helpers.dart/activity_helper.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
@@ -464,6 +465,7 @@ class TutorialController extends GetxController {
   Future<void> willExitTutorial() async {
     activityService.setWakewordCatcher(false);
     ActivityService.activityChannel.invokeMethod("filterIntent", null);
+    ActivityService.activityChannel.invokeMethod("stopVoiceAssisant", null);
     stopVoiceAssisant();
     currentIndex = 0;
     bool virg = await settingsService.gettutorialVirgin();

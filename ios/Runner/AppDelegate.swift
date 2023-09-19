@@ -219,7 +219,7 @@ private func loadAudioQueueRecorder() throws -> Void {
             let documentsDirectoryPathString = NSSearchPathForDirectoriesInDomains(.documentDirectory, .userDomainMask, true).first!
             let documentsDirectoryPath = NSURL(string: documentsDirectoryPathString)!
             let logFilePath = documentsDirectoryPath.appendingPathComponent("azure.log")
-            let model = URL(fileURLWithPath:Bundle.main.path(forResource: "keyword", ofType: "table")!);
+            let model = URL(fileURLWithPath:Bundle.main.path(forResource: "ascenscia", ofType: "table")!);
             wakewordModel = try SPXKeywordRecognitionModel(fromFile: model.path);
             speechConfig = try SPXSpeechConfiguration.init(subscription: "8a490f415de745bd86b0ba8edb8b1e6e", region: "westeurope");
             speechConfigNLU = try SPXSpeechConfiguration.init(subscription: "580ca395d1d84ed09b6a2ea92b942bf3", region: "westeurope");

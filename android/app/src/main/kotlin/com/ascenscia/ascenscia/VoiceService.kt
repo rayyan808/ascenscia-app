@@ -696,7 +696,7 @@ class VoiceService : Service(), Player.Listener {
                 synthesisCompletedEventHandler()
             }
             //android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_AUDIO);
-            synthesizer?.SpeakText(s)
+            synthesizer?.SpeakTextAsync(s)
 
     }
     /*============================ HOW CAN I HELP BEEP REPLACEMENT ===========*/

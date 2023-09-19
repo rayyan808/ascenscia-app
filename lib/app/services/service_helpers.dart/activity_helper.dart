@@ -500,4 +500,18 @@ extension ActivityHelper on ActivityService {
     var stepNr = int.parse(stepNrString);
     return stepNr;
   }
+
+  void stopVoiceAssistant() {
+    ActivityService.activityChannel.invokeMethod("stopVoiceAssistant");
+    io.Platform.isAndroid
+        ? ActivityService.activityChannel.invokeMethod("releaseAzure", null)
+        : ActivityService.activityChannel
+            .invokeMethod("releaseResources", null);
+  }
+
+  void startVoiceAssisant() {
+    //If android, the service should be started first
+    if (io.Platform.isAndroid) platformService.startService();
+    ActivityService.activityChannel.invokeMethod("startVoiceAssistant");
+  }
 }
