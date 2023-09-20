@@ -64,10 +64,8 @@ class NoteController extends GetxController {
           "loadAudio",
           absolutePath); //@TODO: LIRRY loadAudio needs to be called when the note dialog loads, loadAudio returns noteduration
     } else {
-      noteDuration = await AppConstants.exoPlayerChannel.invokeMethod(
-          "loadAudio",
-          absolutePath
-              .substring(1));
+      noteDuration = await AppConstants.exoPlayerChannel
+          .invokeMethod("loadAudio", absolutePath.substring(1));
     }
     super.onInit();
   }
