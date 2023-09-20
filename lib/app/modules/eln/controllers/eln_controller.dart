@@ -135,7 +135,8 @@ class ElnController extends GetxController {
   }
 
   Future<void> loginBiovia() async {
-    if (settingsService.getRootURL() == "https://sandbox.sciencecloud.com/" &&
+    if (settingsService.getRootURL() ==
+            "https://sandbox.sciencecloud.com/" &&
         settingsService.getToken() != "empty") {
       print("Attempting to verify previous access token..");
       AppConfig.rootUrl = settingsService.getRootURL();
@@ -158,26 +159,20 @@ class ElnController extends GetxController {
   }
 
   Future<void> loginLabOperator() async {
-    if (settingsService
-            .getRootURL()
-            .contains("https://laboperator.labforward.app/") &&
+    if (settingsService.getRootURL().contains("https://laboperator.labforward.app/") &&
         settingsService.getToken() != "empty") {
       print("Attempting to verify previous client ID and secret..");
-
+      
       Map<String, String> oAuthCredentials =
-          settingsService.getOAuthCredentials();
-
+        settingsService.getOAuthCredentials();
+    
       // SETTING THE APPURL TO MAIN LABOPERATOR FOR AUTH
       AppConfig.rootUrl = "https://laboperator.labforward.app/";
-      var auth = await notebookAPI.loadAPI("LabOperator", {
-        "clientId": oAuthCredentials['applicationID'],
-        "clientSecret": oAuthCredentials['secret']
-      });
-      print('TOKEN! ${notebookAPI.getToken()}');
+      var auth = await notebookAPI.loadAPI("LabOperator", {"clientId": oAuthCredentials['applicationID'], "clientSecret": oAuthCredentials['secret']});
+       print('TOKEN! ${notebookAPI.getToken()}');
       if (auth) {
         // WHEN THE TOKEN IS THERE, SWITCH THE ROOT URL TO THE ORGANIZATION
-        AppConfig.rootUrl =
-            "https://laboperator.labforward.app/api/v2/${oAuthCredentials['organization']}/";
+        AppConfig.rootUrl = "https://laboperator.labforward.app/api/v2/${oAuthCredentials['organization']}/";
         disposeAndTransfer();
       } else {
         //Auto-login failure
