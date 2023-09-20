@@ -138,7 +138,7 @@ class tenthStepState extends State<tenthStep> {
                                 child: Row(
                                 children: [
                                 SizedBox(
-                                width: MediaQuery.of(context).orientation == Orientation.landscape ? MediaQuery.of(context).size.width * 0.77 :  MediaQuery.of(context).size.width * 0.35,
+                                width: MediaQuery.of(context).orientation == Orientation.landscape ? MediaQuery.of(context).size.width * 0.66 :  MediaQuery.of(context).size.width * 0.35,
                                 child:
                                 LinearProgressIndicator(
                                 backgroundColor: UiConstants.primaryColorFaded,

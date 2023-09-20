@@ -70,7 +70,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
                         SizedBox(
                           height: 20,
                         ),
-                        buildTutorial(),
+                        Platform.isIOS ? buildTutorial() : Container(),
                         buildLogoutEln(),
                         buildLogout(),
                       ],
