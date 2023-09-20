@@ -1,12 +1,12 @@
-import 'package:elementa/app/app_config.dart';
-import 'package:elementa/app/app_enum.dart';
-import 'package:elementa/app/data/api/notebook_api.dart';
-import 'package:elementa/app/data/models/settings_model.dart';
-import 'package:elementa/app/routes/app_pages.dart';
-import 'package:elementa/app/services/google_service.dart';
-import 'package:elementa/app/services/notification_service.dart';
-import 'package:elementa/app/services/settings_service.dart';
-import 'package:elementa/app/ui_constants.dart';
+import 'package:ascenscia/app/app_config.dart';
+import 'package:ascenscia/app/app_enum.dart';
+import 'package:ascenscia/app/data/api/notebook_api.dart';
+import 'package:ascenscia/app/data/models/settings_model.dart';
+import 'package:ascenscia/app/routes/app_pages.dart';
+import 'package:ascenscia/app/services/google_service.dart';
+import 'package:ascenscia/app/services/notification_service.dart';
+import 'package:ascenscia/app/services/settings_service.dart';
+import 'package:ascenscia/app/ui_constants.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 
@@ -71,6 +71,9 @@ class ElnController extends GetxController {
       case "LabOperator":
         index = 3;
         return index;
+      case "Biovia":
+        index = 4;
+        return index;
       default:
         print("Logical error, getIndexPrevAPI went to default case");
         index = 0;
@@ -96,7 +99,9 @@ class ElnController extends GetxController {
         break;
       case 3: //LabOperator
         await loginLabOperator();
-        // TODO MAKE AUTHENTICATION FOR OPERATOR
+        break;
+      case 4: //Biovia
+        await loginBiovia();
         break;
       default:
         print("Default switch case was invoked in ELN controller!");
@@ -129,14 +134,50 @@ class ElnController extends GetxController {
     return;
   }
 
-  Future<void> loginLabOperator() async {
-    if (settingsService.getRootURL() == "https://laboperator.labforward.app/" &&
+  Future<void> loginBiovia() async {
+    if (settingsService.getRootURL() == "https://sandbox.sciencecloud.com/" &&
         settingsService.getToken() != "empty") {
       print("Attempting to verify previous access token..");
       AppConfig.rootUrl = settingsService.getRootURL();
       var auth = await notebookAPI
-          .loadAPI("LabOperator", {"token": settingsService.getToken()});
+          .loadAPI("Biovia", {"token": settingsService.getToken()});
       if (auth) {
+        disposeAndTransfer();
+      } else {
+        //Auto-login failure
+        notebookAPI.nullifyToken();
+        settingsService.setCredentials("empty", "empty", "empty");
+        Get.offAndToNamed(Routes.BIOVIALOGIN);
+      }
+    } else {
+      //Auto-login not possible, continue to normal login
+      settingsService.setCredentials("empty", "empty", "empty");
+      Get.offAndToNamed(Routes.BIOVIALOGIN);
+    }
+    return;
+  }
+
+  Future<void> loginLabOperator() async {
+    if (settingsService
+            .getRootURL()
+            .contains("https://laboperator.labforward.app/") &&
+        settingsService.getToken() != "empty") {
+      print("Attempting to verify previous client ID and secret..");
+
+      Map<String, String> oAuthCredentials =
+          settingsService.getOAuthCredentials();
+
+      // SETTING THE APPURL TO MAIN LABOPERATOR FOR AUTH
+      AppConfig.rootUrl = "https://laboperator.labforward.app/";
+      var auth = await notebookAPI.loadAPI("LabOperator", {
+        "clientId": oAuthCredentials['applicationID'],
+        "clientSecret": oAuthCredentials['secret']
+      });
+      print('TOKEN! ${notebookAPI.getToken()}');
+      if (auth) {
+        // WHEN THE TOKEN IS THERE, SWITCH THE ROOT URL TO THE ORGANIZATION
+        AppConfig.rootUrl =
+            "https://laboperator.labforward.app/api/v2/${oAuthCredentials['organization']}/";
         disposeAndTransfer();
       } else {
         //Auto-login failure

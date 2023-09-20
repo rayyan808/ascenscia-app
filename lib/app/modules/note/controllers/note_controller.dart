@@ -1,16 +1,17 @@
 import 'dart:convert';
 import 'dart:io';
 import 'dart:ui';
-import 'package:elementa/app/app_api_url.dart';
-import 'package:elementa/app/app_constants.dart';
-import 'package:elementa/app/app_enum.dart';
-import 'package:elementa/app/data/models/note_model.dart';
-import 'package:elementa/app/modules/note/views/components/confirm_delete.dart';
-import 'package:elementa/app/services/elementa_service.dart';
-import 'package:elementa/app/services/network_service.dart';
-import 'package:elementa/app/services/notes_service.dart';
-import 'package:elementa/app/services/notification_service.dart';
-import 'package:elementa/app/services/settings_service.dart';
+import 'package:ascenscia/app/app_api_url.dart';
+import 'package:ascenscia/app/app_constants.dart';
+import 'package:ascenscia/app/app_enum.dart';
+import 'package:ascenscia/app/data/models/note_model.dart';
+import 'package:ascenscia/app/modules/note/views/components/confirm_delete.dart';
+import 'package:ascenscia/app/services/elementa_service.dart';
+import 'package:ascenscia/app/services/network_service.dart';
+import 'package:ascenscia/app/services/notes_service.dart';
+import 'package:ascenscia/app/services/notification_service.dart';
+import 'package:ascenscia/app/services/settings_service.dart';
+import 'package:ascenscia/app/services/timeline_service.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:path_provider/path_provider.dart';
@@ -21,6 +22,7 @@ class NoteController extends GetxController {
   NotesService notesService = Get.find<NotesService>();
   SettingsService settingsService = Get.find<SettingsService>();
   ElementaService elementaService = Get.find<ElementaService>();
+  TimelineService timelineService = Get.find<TimelineService>();
   NoteState noteState = NoteState.normal;
   NetworkService networkService = Get.find<NetworkService>();
   NotificationService notificationService = Get.find<NotificationService>();
@@ -62,10 +64,8 @@ class NoteController extends GetxController {
           "loadAudio",
           absolutePath); //@TODO: LIRRY loadAudio needs to be called when the note dialog loads, loadAudio returns noteduration
     } else {
-      noteDuration = await AppConstants.exoPlayerChannel.invokeMethod(
-          "loadAudio",
-          absolutePath
-              .substring(1));
+      noteDuration = await AppConstants.exoPlayerChannel
+          .invokeMethod("loadAudio", absolutePath.substring(1));
     }
     super.onInit();
   }
@@ -192,6 +192,7 @@ class NoteController extends GetxController {
 
   void save() {
     noteState = NoteState.normal;
+    timelineService.editedNote(note.description, newNoteDescrption);
     note.description = newNoteDescrption;
     update();
   }

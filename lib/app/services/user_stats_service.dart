@@ -1,4 +1,4 @@
-import 'package:elementa/app/data/models/user_stats_model.dart';
+import 'package:ascenscia/app/data/models/user_stats_model.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 

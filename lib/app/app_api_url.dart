@@ -1,4 +1,4 @@
-import 'package:elementa/app/app_config.dart';
+import 'package:ascenscia/app/app_config.dart';
 
 //@TODO: Abstract constants to allow switching between APIs
 class AppApiUrl {
@@ -32,6 +32,53 @@ class AppApiUrl {
       AppConfig.rootUrl + "protocols/version/%s?&\$expand=vars";
 }
 
+class BioviaApi {
+  static final String login = AppConfig.rootUrl + "project/api/v1/security/tokens";
+  static final String me = AppConfig.rootUrl + "experiments/api/v1/me";
+  static final String experiments =
+      AppConfig.rootUrl + "experiments/api/v1/experiments?\$format=json"; 
+    static final String search =
+      AppConfig.rootUrl + "experiments/api/v1/experiments?\$format=json\&\$filter=%s"; 
+  static final String protocols = AppConfig.rootUrl +
+      "experiments/api/v1/experiments/%s/sections?\$format=json\&\$expand=sectiondata"; 
+  static final String sections = AppConfig.rootUrl + "experiments/api/v1/experiments/%s/sections?\$format=json\&\$expand=sectiondata";
+  static final Map<String, dynamic> noteObject = {
+          "sectiontypeid" : "32",
+          "title" : "Ascenscia Notes",
+          "sectiondata" : [{
+              "datatypeid" : "30",
+              "Formats" : [{
+                  "Mimetype" : "text/plain",
+                  "Content" : "%s"
+            
+        }]
+    }]
+  };
+  static final xml = '''<Section xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+        <sectiontypeid>11</sectiontypeid>
+        <title>Ascenscia image: %s </title>
+        <sectiondata>
+          <Data>
+            <datatypeid>1</datatypeid>
+            <Properties xsi:type="ImageParagraphMetaData">
+                <!--Put filename for image 1 here. Properties tag is optional, If omitted, default filename will be generated -->
+              <FileName>image.jpg</FileName>
+            </Properties>
+            <Formats>
+              <Format>
+                <!--image/jpeg or image/png can be used, make sure it matches the Content!-->
+                <Mimetype>image/jpeg</Mimetype>
+                <!--Insert Base64-encoded image file data for the first page image this Content tag -->
+                <Content xsi:type="xsd:base64Binary">%s
+                </Content>
+              </Format>
+            </Formats>
+          </Data>
+        </sectiondata>
+      </Section>
+                ''';
+}
+
 class LabFolderApi {
   static final String login = AppConfig.rootUrl + "auth/login";
   static final String me = AppConfig.rootUrl + "me";
@@ -50,20 +97,34 @@ class LabFolderApi {
 class LabOperatorApi {
   static final String login = AppConfig.rootUrl + "oauth/token";
   static final String me = AppConfig.rootUrl + "me";
-  static final String workflows =
-      "https://laboperator.labforward.app/api/v2/elementa/workflow_runs?page[workflow_runs][size]=9999"; //Every project is an Experiment
+  static final String workflows = AppConfig.rootUrl +
+      "workflow_runs?page[workflow_runs][size]=9999&filter[workflow_runs][state]=active"; //Every project is an Experiment
   static final String workflow =
-      "https://laboperator.labforward.app/api/v2/elementa/workflow_runs/%s?template=true";
-  static final String workflow_step =
-      "https://laboperator.labforward.app/api/v2/elementa/workflow_steps/%s";
-  static final String workflow_step_trigger =
-      "https://laboperator.labforward.app/api/v2/elementa/workflow_steps/%s/trigger";
+      AppConfig.rootUrl + "workflow_runs/%s?template=true";
+  static final String workflowStatus = AppConfig.rootUrl + "workflow_runs/%s/status";
+  static final String workflowStep = AppConfig.rootUrl + "workflow_steps/%s";
+  static final String workflowStepTrigger =
+      AppConfig.rootUrl + "workflow_steps/%s/trigger";
   static final String protocol = AppConfig.rootUrl + "elements/data/%s";
   static final String table = AppConfig.rootUrl + "elements/table/%s";
   static final String newEntry = AppConfig.rootUrl + "entries";
   static final String notes = AppConfig.rootUrl + "elements/text";
   static final String noteImage =
       AppConfig.rootUrl + "elements/file?entry_id=%s&file_name=%s";
+  static final Map<String, String> authObject = {
+    "scope": "read write",
+    "grant_type": "client_credentials",
+    "client_id": "clientId",
+    "client_secret": "clientSecret"
+  };
+  static final Map<String, Map<String, dynamic>> statusObject = {
+              "data": {
+                "type": "workflow_run",
+                "attributes": {
+                  "state": "%s"
+              }
+            }
+  };
 }
 
 class GoogleApi {
@@ -88,15 +149,13 @@ class ElementaApi {
 }
 
 class RSpaceApi {
-  static String experiments =
-      AppConfig.rootUrl + "documents?pageNumber=%s&pageSize=20";
-  static String search = AppConfig.rootUrl + "documents?query=%s";
-  static String protocols = AppConfig.rootUrl + "documents/%s";
-  static String status = AppConfig.rootUrl + "status";
-  static String images = AppConfig.rootUrl + "files";
+  static String experiments = "documents?pageNumber=%s&pageSize=20";
+  static String search = "documents?query=%s";
+  static String protocols = "documents/%s";
+  static String whoAmI = "userDetails/whoami";
+  static String images = "files";
   // INVENTORY FOR SAMPLES
-  static String samples =
-      "https://demos.researchspace.com/api/inventory/v1/listOfMaterials/forDocument/%s";
+  static String samples = "inventory/v1/listOfMaterials/forDocument/%s";
 }
 
 class DeeplTranslateUrl {

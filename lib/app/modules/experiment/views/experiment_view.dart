@@ -1,20 +1,20 @@
 import 'dart:io';
 import 'package:animated_bottom_navigation_bar/animated_bottom_navigation_bar.dart';
-import 'package:elementa/app/app_enum.dart';
-import 'package:elementa/app/modules/experiment/views/components/experiment_tab.dart';
-import 'package:elementa/app/modules/experiment/views/components/notes_tab.dart';
-import 'package:elementa/app/modules/experiment/views/components/overlay_locked_screen.dart';
-import 'package:elementa/app/modules/experiment/views/components/samples_tab.dart';
-import 'package:elementa/app/modules/experiment/views/components/timeline_tab.dart';
-import 'package:elementa/app/routes/app_pages.dart';
-import 'package:elementa/app/services/settings_service.dart';
-import 'package:elementa/app/services/timeline_service.dart';
-import 'package:elementa/app/ui_constants.dart';
-import 'package:elementa/app/widgets/experiment_app_bar.dart';
+import 'package:ascenscia/app/app_enum.dart';
+import 'package:ascenscia/app/modules/experiment/views/components/experiment_tab.dart';
+import 'package:ascenscia/app/modules/experiment/views/components/notes_tab.dart';
+import 'package:ascenscia/app/modules/experiment/views/components/overlay_locked_screen.dart';
+import 'package:ascenscia/app/modules/experiment/views/components/samples_tab.dart';
+import 'package:ascenscia/app/modules/experiment/views/components/timeline_tab.dart';
+import 'package:ascenscia/app/routes/app_pages.dart';
+import 'package:ascenscia/app/services/settings_service.dart';
+import 'package:ascenscia/app/services/timeline_service.dart';
+import 'package:ascenscia/app/ui_constants.dart';
+import 'package:ascenscia/app/widgets/experiment_app_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_speed_dial/flutter_speed_dial.dart';
 import 'package:get/get.dart';
-import 'package:elementa/app/modules/experiment/controllers/experiment_controller.dart';
+import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
 import 'package:badges/badges.dart' as badges;
 import 'package:google_fonts/google_fonts.dart';
 import 'package:lottie/lottie.dart';
@@ -206,7 +206,9 @@ class _ExperimentViewWithState extends State<ExperimentView> {
       animatedIcon: AnimatedIcons.menu_close,
       foregroundColor: UiConstants.secondaryColor,
       backgroundColor: Colors.white,
-      children: [
+      children: 
+      settingsService.getDataPrivacy() ? 
+      [
         SpeedDialChild(
             child: Icon(Icons.cloud_upload),
             label: 'Upload notes',
@@ -227,7 +229,23 @@ class _ExperimentViewWithState extends State<ExperimentView> {
             label: 'Summarize notes',
             foregroundColor: UiConstants.secondaryColor,
             onTap: () => {experimentController.notesHandler.summarizeNotes()})
-      ],
+      ] :[
+        SpeedDialChild(
+            child: Icon(Icons.cloud_upload),
+            label: 'Upload notes',
+            foregroundColor: UiConstants.secondaryColor,
+            onTap: () => {
+                  if (experimentController.notesHandler.notes.length != 0 &&
+                      experimentController.selectingState !=
+                          SelectingState.multi)
+                    {experimentController.notesHandler.sendToEln()}
+                }),
+        SpeedDialChild(
+            child: Icon(Icons.camera_alt),
+            label: 'Add photo note',
+            foregroundColor: UiConstants.secondaryColor,
+            onTap: () => {experimentController.notesHandler.willMakePhoto()}),
+      ] ,
     );
   }
 

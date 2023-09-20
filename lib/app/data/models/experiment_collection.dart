@@ -1,5 +1,5 @@
-import 'package:elementa/app/data/models/experiment_model.dart';
-import 'package:elementa/app/data/models/protocol_model.dart';
+import 'package:ascenscia/app/data/models/experiment_model.dart';
+import 'package:ascenscia/app/data/models/protocol_model.dart';
 
 class ExperimentCollection {
   int recordCount = 0;
@@ -49,29 +49,17 @@ class ExperimentCollection {
   ExperimentCollection.fromLabOperatorJson(List<dynamic> listOfProjects) {
     //Cast dynamic to List<dynamic>
     //  List<dynamic> listOfProjects = projectsCombined as List<dynamic>;
-    print('we are now in the experiment collections');
-    print(listOfProjects);
     recordCount = listOfProjects.length;
 
     // ITERATE OVER LIST, CHECK WHERE THE WORKFLOW IS ACTIVE
     listOfProjects.forEach((workflowRun) => {
-          print(workflowRun['attributes']['state']),
           if (workflowRun['attributes']['state'] == 'active')
             {
-              print('This one is active! $workflowRun'),
               // ADD TO 'EXPERIMENTS'
               data.add(new ExperimentModel.fromLabOperatorJson(
                   workflowRun['attributes']['title'], workflowRun['id']))
             }
         });
-    // listOfProjects.forEach((projectData) {
-    //   //if(projectData['title'] == ""){ projectData['title'] = "undefined";}
-    //   data.add(new ExperimentModel.fromLabFolderJson(
-    //       projectData['title'], projectData['id']));
-    // });
-    // data.forEach((element) {
-    //   print(" ${element.name} : ${element.projectID}");
-    // });
   }
 
   ExperimentCollection.fromJson(Map<String, dynamic> json) {
@@ -91,6 +79,7 @@ class ExperimentCollection {
     print(
         "[EXPERIMENT COLLECTION] Experiment Collection length: ${data.length}");
   }
+
   ExperimentCollection.fromRSpaceJson(Map<String, dynamic> json) {
     totalRecords = json['totalHits'] ?? 0;
     if (json['documents'] != null) {
@@ -103,6 +92,16 @@ class ExperimentCollection {
       data = [];
     }
   }
+
+  ExperimentCollection.fromBioviaJson(List<dynamic> listOfProjects) {
+    recordCount = listOfProjects.length;
+    listOfProjects.forEach((projectData) {
+      //if(projectData['title'] == ""){ projectData['title'] = "undefined";}
+      data.add(new ExperimentModel.fromBioviaJson(
+          projectData['TITLE'], projectData['ID'], projectData['EXPERIMENTID']));
+    });
+  }
+
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();
     data['recordCount'] = this.recordCount;

@@ -1,17 +1,16 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
-import 'dart:math';
+import 'package:dio/dio.dart';
 
-import 'package:elementa/app/app_api_url.dart';
-import 'package:elementa/app/app_enum.dart';
-import 'package:elementa/app/data/api/notebooks/notebook_interface.dart';
-import 'package:elementa/app/data/models/note_model.dart';
-import 'package:elementa/app/services/elementa_service.dart';
-import 'package:elementa/app/services/network_service.dart';
-import 'package:elementa/app/data/models/experiment_collection.dart';
-import 'package:elementa/app/services/notes_service.dart';
-import 'package:elementa/app/services/timeline_service.dart';
+import 'package:ascenscia/app/app_api_url.dart';
+import 'package:ascenscia/app/app_enum.dart';
+import 'package:ascenscia/app/data/api/notebooks/notebook_interface.dart';
+import 'package:ascenscia/app/data/models/note_model.dart';
+import 'package:ascenscia/app/services/elementa_service.dart';
+import 'package:ascenscia/app/services/network_service.dart';
+import 'package:ascenscia/app/data/models/experiment_collection.dart';
+import 'package:ascenscia/app/services/notes_service.dart';
+import 'package:ascenscia/app/services/timeline_service.dart';
 import 'package:flutter/services.dart';
 import 'package:sprintf/sprintf.dart';
 
@@ -42,38 +41,22 @@ class LabOperator implements NotebookInterface {
       StreamController<NoteModel>.broadcast();
   /*==============================*/
   /*============= ELN Specific Parameters ==========*/
-  late String username;
-  late String password;
   late String rootUrl;
+  late String clientId;
+  late String clientSecret;
   dynamic token;
   @override
   Future<bool> authenticate() async {
     try {
-      if (token == null) {
-        //Manual Login
-        var params = {
-          "username": username,
-          "password": password,
-          "scope": "read write",
-          "grant_type": "client_credentials",
-          "client_id": "8kdo4Th-KDZ_7H30RZv162y9S2HQ2s2MGWNEE2nVg0A",
-          "client_secret": "tck32sVmOnby2no_gKf30g9U7vv9WEhZAQSywM8Hx5Q"
-        };
-
-        var response = await networkService.post(LabOperatorApi.login,
-            body: jsonEncode(params));
-        if (response.data['access_token'] == null) {
-          throw "";
-        } else {
-          token = response.data['access_token'];
-
-          return true;
-        }
-      } else {
-        //Auto-Login attempt
-        var status = await networkService.get(sprintf(LabOperatorApi.me, []));
-        return status.statusCode == 200;
-      }
+      Map<String, String> params = LabOperatorApi.authObject;
+      params['client_id'] = clientId;
+      params['client_secret'] = clientSecret;
+      params['grant_type'] = "client_credentials";
+      var response = await networkService.post(LabOperatorApi.login,
+          body: jsonEncode(params));
+      if (response.statusCode != 200) throw "Token Invalid";
+      token = response.data['access_token']!;
+      return true;
     } catch (e) {
       reportEvent("authenticaton-failure", {"Error": e.toString()});
       return false;
@@ -82,10 +65,14 @@ class LabOperator implements NotebookInterface {
 
   @override
   Future<ExperimentCollection> getExperiments([String? identifier]) async {
-    dynamic listOfProjectsRaw =
+    Response response =
         await networkService.get(sprintf(LabOperatorApi.workflows, []));
-    //print(listOfProjectsRaw.data['data']);
-    List<dynamic> listOfProjects = listOfProjectsRaw.data['data'];
+    if (response.statusCode == 401) {
+      return (await authenticate()
+          ? getExperiments()
+          : throw "Session Expired and Re-Authentication failed");
+    }
+    List<dynamic> listOfProjects = response.data['data'];
     //Obtain a list of experiments and form an Experiment collection
     experimentCollection = /*listOfProjects == null ? ExperimentCollection.fromExperimentList([]) :*/
         ExperimentCollection.fromLabOperatorJson(listOfProjects);
@@ -94,10 +81,15 @@ class LabOperator implements NotebookInterface {
 
   @override
   Future<ExperimentCollection> searchExperiments([String? identifier]) async {
-    dynamic listOfProjectsRaw =
+    Response response =
         await networkService.get(sprintf(LabOperatorApi.workflows, []));
-    //print(listOfProjectsRaw.data['data']);
-    List<dynamic> listOfProjects = listOfProjectsRaw.data['data'];
+    if (response.statusCode == 401) {
+      return await authenticate()
+          ? searchExperiments()
+          : throw "Session Expired and Re-Authentication failed";
+    }
+    //print(response.data['data']);
+    List<dynamic> listOfProjects = response.data['data'];
     //Obtain a list of experiments and form an Experiment collection
     experimentCollection = /*listOfProjects == null ? ExperimentCollection.fromExperimentList([]) :*/
         ExperimentCollection.fromLabOperatorJson(listOfProjects);
@@ -109,33 +101,34 @@ class LabOperator implements NotebookInterface {
     List<String> stepsList = [];
     //Query all entries with studyID and add all protocols inside the project
     print("Getting protocols inside project ${experimentModel.projectID}");
-    dynamic rawResponse = await networkService.get(
+    Response rawResponse = await networkService.get(
         sprintf(LabOperatorApi.workflow, ["${experimentModel.projectID}"]));
-
+    if (rawResponse.statusCode == 401) {
+      return await authenticate()
+          ? getProtocols(experimentModel)
+          : throw "Session Expired and Re-Authentication failed";
+    }
     // POPULATE THE PROTOCOL (TEXT)
     //print(rawResponse.data['data']['attributes']['template']['steps']);
     // FOR EACH STEP, GET THE SUBSTEPS (THESE ARE CALLED PRIMARY)
 
     var steps = 0;
+    String title = '';
     var substeps;
     rawResponse.data['data']['attributes']['template']['steps']
         .forEach((k, v) => {
+              title = v['info']['title'],
               steps = steps + 1,
               substeps = 0,
               v['substeps'].forEach((substepKey) => {
                     if (substepKey.containsKey('primary'))
                       {
-                        print('found one! $substepKey'),
                         substeps = substeps + 1,
-                        print('$steps $substeps'),
-                        stepsList.add('$steps.$substeps')
+                        //print('$steps $substeps') (leaving for later debugging)
+                        stepsList.add('$title: $steps.$substeps')
                       }
                   }),
             });
-
-    print('there are $steps steps');
-    print(stepsList);
-
     protocolModel = new ProtocolModel(descriptions: stepsList);
     protocolModel.expJournalID = 'test';
     protocolModel.containerID = 'test';
@@ -145,22 +138,22 @@ class LabOperator implements NotebookInterface {
 
   @override
   Future<List<SampleModel>> getSamples(ExperimentModel model) async {
-    return await [];
+    return [];
   }
 
   @override
   Future<String> getOriginalProtocol(ExperimentModel model) async {
-    return await "";
+    return "";
   }
 
   @override
   Future<List<List>> getTables(ExperimentModel model) async {
-    return await [];
+    return [];
   }
 
   @override
   Future<List<String>> getCustomSections(ExperimentModel model) async {
-    return await [];
+    return [];
   }
 
   Future<bool> sendNotesToServer(ExperimentModel experimentModel) async {
@@ -222,12 +215,9 @@ class LabOperator implements NotebookInterface {
     elementaService = y;
     notesService = z;
     rootUrl = root;
-    if (args == null) throw "No Initialization Parameters";
-    if (args['token'] != null) {
-      token = args['token'];
-    } else {
-      username = args['user']!; //Throwing null check contingency
-      password = args['password']!;
+    if (args['clientId'] != null || args['clientSecret'] != null) {
+      clientId = args['clientId'];
+      clientSecret = args['clientSecret'];
     }
   }
 
@@ -238,12 +228,14 @@ class LabOperator implements NotebookInterface {
   }
 
   @override
-  Future<void> setQueryParameters(Map<dynamic, String> params) {
-    throw ("UNIMPLEMENTED");
+  Future<void> setQueryParameters(Map<dynamic, String> params) async {
+    // throw ("UNIMPLEMENTED");
+    await Future.value("UNIMPLEMENTED");
   }
 
   @override
   void resetPageData() {
-    throw ("UNIMPLEMENTED");
+    currentPage = 0;
+    experimentCollection?.data = [];
   }
 }

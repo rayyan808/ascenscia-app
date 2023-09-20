@@ -1,5 +1,5 @@
-import 'package:elementa/app/ui_constants.dart';
-import 'package:elementa/app/widgets/main_app_bar.dart';
+import 'package:ascenscia/app/ui_constants.dart';
+import 'package:ascenscia/app/widgets/main_app_bar.dart';
 import 'package:flutter/material.dart';
 
 import 'package:get/get.dart';
@@ -50,7 +50,7 @@ class HelpView extends GetView<HelpController> {
                                       color: UiConstants.informationTextColor,
                                       fontSize: 18)),
                               TextSpan(
-                                  text: "Elementa",
+                                  text: "Ascenscia",
                                   style: TextStyle(
                                       fontWeight: FontWeight.bold,
                                       color: UiConstants.informationTextColor,

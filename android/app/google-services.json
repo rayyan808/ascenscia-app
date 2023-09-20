@@ -1,73 +1,48 @@
 {
   "project_info": {
-    "project_number": "605504237595",
-    "firebase_url": "https://elementadrive-default-rtdb.europe-west1.firebasedatabase.app",
-    "project_id": "elementadrive",
-    "storage_bucket": "elementadrive.appspot.com"
+    "project_number": "425630338017",
+    "project_id": "ascencia-app-cd209",
+    "storage_bucket": "ascencia-app-cd209.appspot.com"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:605504237595:android:cc4fe054a86c870e53c8be",
+        "mobilesdk_app_id": "1:425630338017:android:1e5d8a9647f8002ef6e0a0",
         "android_client_info": {
-          "package_name": "com.elementa.elementaapp"
+          "package_name": "com.ascenscia.ascenscia"
         }
       },
       "oauth_client": [
         {
-          "client_id": "605504237595-av9872jdq3v7r90ks0berbmoc76u901l.apps.googleusercontent.com",
+          "client_id": "425630338017-5se18n2sbk5bce272hnlrj59589n90kh.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
-            "package_name": "com.elementa.elementaapp",
-            "certificate_hash": "d7668e0f49d61d98d9e274cbe8d72af381669a0d"
+            "package_name": "com.ascenscia.ascenscia",
+            "certificate_hash": "46e9de96af86035a87713e723b1ed3baa61f5c77"
           }
         },
         {
-          "client_id": "605504237595-bvgecbp05bh4ni5lhddal0tlj2emtna0.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.elementa.elementaapp",
-            "certificate_hash": "949176f3223265096926b37bd343203bd2a89f5a"
-          }
-        },
-        {
-          "client_id": "605504237595-du0m7emk1l41r6ormfgp0c0rise3k8h6.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.elementa.elementaapp",
-            "certificate_hash": "29c9eb1e4c0fe06d2d3f8978c293241254facdc5"
-          }
-        },
-        {
-          "client_id": "605504237595-pdseups2g58turt1m2duicqatstncfv4.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.elementa.elementaapp",
-            "certificate_hash": "ff8c47a26658f98915c6c15afe9c017fbcf7950c"
-          }
-        },
-        {
-          "client_id": "605504237595-ovqb517agk6sogb756d5sgu9oenuhmld.apps.googleusercontent.com",
+          "client_id": "425630338017-snjbdoniv48on128soh6mp6llmttmfla.apps.googleusercontent.com",
           "client_type": 3
         }
       ],
       "api_key": [
         {
-          "current_key": "AIzaSyBzmD1f1NU44bgKcqE7Gryl93oTvAYtEmU"
+          "current_key": "AIzaSyC4pZ2elMdsUPDOJbxw9koAwpB24KKp7Wg"
         }
       ],
       "services": {
         "appinvite_service": {
           "other_platform_oauth_client": [
             {
-              "client_id": "605504237595-ovqb517agk6sogb756d5sgu9oenuhmld.apps.googleusercontent.com",
+              "client_id": "425630338017-snjbdoniv48on128soh6mp6llmttmfla.apps.googleusercontent.com",
               "client_type": 3
             },
             {
-              "client_id": "605504237595-c3up7n20cql772qr46i9n0mufmucermm.apps.googleusercontent.com",
+              "client_id": "425630338017-iojlh0n8d5p5r1csr8c5m28ufnhkvj0q.apps.googleusercontent.com",
               "client_type": 2,
               "ios_info": {
-                "bundle_id": "com.elementalabs.elementa"
+                "bundle_id": "com.ascenscia.ascenscia"
               }
             }
           ]

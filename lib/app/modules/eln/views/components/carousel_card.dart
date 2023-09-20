@@ -1,5 +1,5 @@
-import 'package:elementa/app/ui_constants.dart';
-import 'package:elementa/app/widgets/cached_network_image.dart';
+import 'package:ascenscia/app/ui_constants.dart';
+import 'package:ascenscia/app/widgets/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 

@@ -1,4 +1,4 @@
-enum LoadingState { done, waiting, error, empty, noInternet }
+enum LoadingState { done, waiting, error, empty, noInternet, paused }
 
 enum NoteState { normal, edit, playing, paused, loading }
 

@@ -1,10 +1,10 @@
-import 'package:elementa/app/data/api/notebook_api.dart';
-import 'package:elementa/app/app_enum.dart';
-import 'package:elementa/app/data/models/experiment_model.dart';
-import 'package:elementa/app/data/models/protocol_model.dart';
-import 'package:elementa/app/routes/app_pages.dart';
-import 'package:elementa/app/services/elementa_service.dart';
-import 'package:elementa/app/services/settings_service.dart';
+import 'package:ascenscia/app/data/api/notebook_api.dart';
+import 'package:ascenscia/app/app_enum.dart';
+import 'package:ascenscia/app/data/models/experiment_model.dart';
+import 'package:ascenscia/app/data/models/protocol_model.dart';
+import 'package:ascenscia/app/routes/app_pages.dart';
+import 'package:ascenscia/app/services/elementa_service.dart';
+import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:get/get.dart';
 
 class ProtocolsController extends GetxController {

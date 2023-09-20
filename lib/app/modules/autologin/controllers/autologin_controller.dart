@@ -1,12 +1,12 @@
 import '/app/app_config.dart';
-import 'package:elementa/app/app_enum.dart';
-import 'package:elementa/app/data/api/notebook_api.dart';
-import 'package:elementa/app/data/models/settings_model.dart';
-import 'package:elementa/app/routes/app_pages.dart';
-import 'package:elementa/app/services/google_service.dart';
-import 'package:elementa/app/services/notification_service.dart';
-import 'package:elementa/app/services/settings_service.dart';
-import 'package:elementa/app/ui_constants.dart';
+import 'package:ascenscia/app/app_enum.dart';
+import 'package:ascenscia/app/data/api/notebook_api.dart';
+import 'package:ascenscia/app/data/models/settings_model.dart';
+import 'package:ascenscia/app/routes/app_pages.dart';
+import 'package:ascenscia/app/services/google_service.dart';
+import 'package:ascenscia/app/services/notification_service.dart';
+import 'package:ascenscia/app/services/settings_service.dart';
+import 'package:ascenscia/app/ui_constants.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 
@@ -103,13 +103,15 @@ class AutoLoginController extends GetxController {
     return;
   }
 
+  /* LabOperator uses OAuth 2.0 */
   Future<void> loginLabOperator() async {
-    if (settingsService.getRootURL().contains('laboperator') &&
-        settingsService.getToken() != "empty") {
-      print("Attempting to verify previous access token..");
+    Map<String, String> oAuthCredentials =
+        settingsService.getOAuthCredentials();
+    print(oAuthCredentials); //Kept for debugging PR
+    if (oAuthCredentials['secret'] != oAuthCredentials['applicationID']) {
+      print("Attempting to verify previous OAuth credentials..");
       AppConfig.rootUrl = settingsService.getRootURL();
-      var auth = await notebookAPI
-          .loadAPI("LabOperator", {"token": settingsService.getToken()});
+      var auth = await notebookAPI.loadAPI("LabOperator", oAuthCredentials);
       if (auth) {
         disposeAndTransfer();
       }

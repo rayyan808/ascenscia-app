@@ -2,14 +2,14 @@ import 'dart:convert';
 import 'dart:io' as io;
 
 import 'package:dio/dio.dart';
-import 'package:elementa/app/app_api_url.dart';
-import 'package:elementa/app/app_config.dart';
-import 'package:elementa/app/routes/app_pages.dart';
-import 'package:elementa/app/services/elementa_service.dart';
-import 'package:elementa/app/services/network_service.dart';
-import 'package:elementa/app/services/notification_service.dart';
-import 'package:elementa/app/services/platform_service.dart';
-import 'package:elementa/app/services/settings_service.dart';
+import 'package:ascenscia/app/app_api_url.dart';
+import 'package:ascenscia/app/app_config.dart';
+import 'package:ascenscia/app/routes/app_pages.dart';
+import 'package:ascenscia/app/services/elementa_service.dart';
+import 'package:ascenscia/app/services/network_service.dart';
+import 'package:ascenscia/app/services/notification_service.dart';
+import 'package:ascenscia/app/services/platform_service.dart';
+import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:get/get.dart';
 
 class ElementaLoginController extends GetxController {
@@ -22,7 +22,7 @@ class ElementaLoginController extends GetxController {
   String inputUsername = "";
   String inputPassword = "";
   String inputOrganization = "";
-  String inputUrl = "https://elementalabs.app/";
+  String inputUrl = AppConfig.ascensciaRootUrl;
   final List<String> options = ['Cloud', 'Local'];
   String switcherValue = 'Cloud';
 
@@ -61,7 +61,8 @@ class ElementaLoginController extends GetxController {
         bool res = await elementaService.validate(
             savedUsername, savedOrganization, accessToken, savedUrl);
         if (res) {
-          loadConfig(accessToken, savedUsername, savedOrganization, savedUrl);
+          await loadConfig(
+              accessToken, savedUsername, savedOrganization, savedUrl);
           redirect();
           loadingState = false;
           update();
@@ -83,9 +84,9 @@ class ElementaLoginController extends GetxController {
 
   Future<void> newLogin() async {
     if (switcherValue == 'Cloud') {
-      inputUrl = 'https://elementalabs.app/';
+      inputUrl = AppConfig.ascensciaRootUrl;
     }
-    AppConfig.elementaRootUrl = inputUrl;
+    AppConfig.ascensciaRootUrl = inputUrl;
     try {
       //bubbles up a DioError for Notifications
       var response = await elementaService.elementaLogin(
@@ -102,7 +103,8 @@ class ElementaLoginController extends GetxController {
         if (response.data != null) {
           var accessToken = response.data['access_token']!;
           print("Access Token: $accessToken");
-          loadConfig(accessToken, inputUsername, inputOrganization, inputUrl);
+          await loadConfig(
+              accessToken, inputUsername, inputOrganization, inputUrl);
           redirect();
         } else {
           throw Exception("Server responded with null data");
@@ -123,14 +125,14 @@ class ElementaLoginController extends GetxController {
     }
   }
 
-  void loadConfig(
-      String accessToken, String username, String organization, String url) {
+  Future<void> loadConfig(String accessToken, String username,
+      String organization, String url) async {
     elementaService.initializeElementaConfig(accessToken, organization);
     settingsService.setElementaUsername(username);
     settingsService.setElementaToken(accessToken);
     settingsService.setOrganization(organization);
     settingsService.setElementaUrl(url);
-    settingsService.saveCredentials();
+    await settingsService.saveCredentials();
     elementaService.fillUserSchema(username, organization);
   }
 

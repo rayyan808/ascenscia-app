@@ -1,10 +1,10 @@
 import 'dart:io';
 
-import 'package:elementa/app/modules/home/controllers/home_controller.dart';
-import 'package:elementa/app/services/notification_service.dart';
-import 'package:elementa/app/services/settings_service.dart';
-import 'package:elementa/app/ui_constants.dart';
-import 'package:elementa/app/utilities/hex_color.dart';
+import 'package:ascenscia/app/modules/home/controllers/home_controller.dart';
+import 'package:ascenscia/app/services/notification_service.dart';
+import 'package:ascenscia/app/services/settings_service.dart';
+import 'package:ascenscia/app/ui_constants.dart';
+import 'package:ascenscia/app/utilities/hex_color.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'dart:io' as io;
@@ -70,7 +70,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
                         SizedBox(
                           height: 20,
                         ),
-                        buildTutorial(),
+                        Platform.isIOS ? buildTutorial() : Container(),
                         buildLogoutEln(),
                         buildLogout(),
                       ],
@@ -196,8 +196,8 @@ class _SettingsTabWithState extends State<SettingsTab> {
         );
 
   Widget buildAudioData() => SwitchSettingsTile(
-      title: 'Audio data',
-      subtitle: 'Send anonymous audio data to help improving our service',
+      title: 'Private mode',
+      subtitle: 'Turn off protocolize, summarize, and translation',
       leading: Icon(
         Icons.construction,
         color: Colors.grey,
@@ -257,7 +257,8 @@ class _SettingsTabWithState extends State<SettingsTab> {
           2: 'English',
           3: 'French',
           4: 'Spanish',
-          5: 'German'
+          5: 'German',
+          6: 'Finnish'
         },
         selected: controller.languageIndex,
         onChange: (value) {
@@ -271,9 +272,9 @@ class _SettingsTabWithState extends State<SettingsTab> {
         subtitle: 'to activate commands',
         settingKey: 'key-wakeword',
         values: <int, String>{
-          2: 'Elementa',
+          2: 'Ascenscia',
           3: 'Hey Elly',
-          4: 'Ascenscia'
+          4: 'Elementa'
         },
         selected: controller.wakewordIndex,
         onChange: (value) {

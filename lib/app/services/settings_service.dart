@@ -1,9 +1,9 @@
 import '/app/app_config.dart';
-import 'package:elementa/app/data/models/auth_model.dart';
-import 'package:elementa/app/data/models/settings_model.dart';
-import 'package:elementa/app/data/models/user_model.dart';
-import 'package:elementa/app/services/elementa_service.dart';
-import 'package:elementa/app/services/notification_service.dart';
+import 'package:ascenscia/app/data/models/auth_model.dart';
+import 'package:ascenscia/app/data/models/settings_model.dart';
+import 'package:ascenscia/app/data/models/user_model.dart';
+import 'package:ascenscia/app/services/elementa_service.dart';
+import 'package:ascenscia/app/services/notification_service.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 
@@ -29,11 +29,21 @@ class SettingsService extends GetxService {
       language: "en-US",
       translationLanguage: "fr",
       ttsLanguage: "en-US",
-      wakeword: 'keyword.table',
+      applicationID: "empty",
+      secret: "empty",
+      elnOrganization: "empty",
+      wakeword: 'ascenscia.table',
       agreementSigned: false,
       showLockscreenOverlay: false);
 
   SettingsModel loadSettings() {
+    this.currentSettings.applicationID =
+        box.read('applicationID') != null ? box.read('applicationID') : "empty";
+    this.currentSettings.elnOrganization = box.read('elnOrganization') != null
+        ? box.read('elnOrganization')
+        : "empty";
+    this.currentSettings.secret =
+        box.read('secret') != null ? box.read('secret') : "empty";
     this.currentSettings.elementaToken =
         box.read('elementaToken') != null ? box.read('elementaToken') : "";
     this.currentSettings.accessToken =
@@ -52,10 +62,10 @@ class SettingsService extends GetxService {
         box.read('API') != null ? box.read('API') : "empty";
     this.currentSettings.isDataPrivate = box.read('isDataPrivate') ?? false;
     this.currentSettings.language = box.read('language') ?? "en-US";
-    this.currentSettings.language = box.read('ttsLanguage') ?? "en-US";
+    this.currentSettings.ttsLanguage = box.read('ttsLanguage') ?? "en-US";
     this.currentSettings.translationLanguage =
         box.read('translationLanguage') ?? "FR";
-    this.currentSettings.wakeword = box.read('wakeword') ?? 'keyword.table';
+    this.currentSettings.wakeword = box.read('wakeword') ?? "ascenscia.table";
     this.currentSettings.agreementSigned = box.read('agreementSigned') ?? false;
     this.currentSettings.showLockscreenOverlay =
         box.read('showLockscreenOverlay') ?? false;
@@ -131,6 +141,20 @@ class SettingsService extends GetxService {
     return this.currentSettings.elementaUrl;
   }
 
+  void setOAuthCredentials(String appID, String privKey, String organization) {
+    this.currentSettings.applicationID = appID;
+    this.currentSettings.secret = privKey;
+    this.currentSettings.elnOrganization = organization;
+  }
+
+  Map<String, String> getOAuthCredentials() {
+    return {
+      "applicationID": this.currentSettings.applicationID,
+      "secret": this.currentSettings.secret,
+      "organization": this.currentSettings.elnOrganization
+    };
+  }
+
   void setLanguage(String lan) {
     this.currentSettings.language = lan;
     notificationService.notifyClient("Language saved to $lan");
@@ -191,6 +215,9 @@ class SettingsService extends GetxService {
   }
 
   Future<void> saveCredentials() async {
+    box.write('applicationID', this.currentSettings.applicationID);
+    box.write('secret', this.currentSettings.secret);
+    box.write('elnOrganization', this.currentSettings.elnOrganization);
     box.write('elementaUsername', this.currentSettings.elementaUsername);
     box.write('accessToken', this.currentSettings.accessToken);
     box.write('elementaToken', this.currentSettings.elementaToken);

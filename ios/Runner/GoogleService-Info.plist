@@ -3,23 +3,21 @@
 <plist version="1.0">
 <dict>
 	<key>CLIENT_ID</key>
-	<string>605504237595-c3up7n20cql772qr46i9n0mufmucermm.apps.googleusercontent.com</string>
+	<string>425630338017-iojlh0n8d5p5r1csr8c5m28ufnhkvj0q.apps.googleusercontent.com</string>
 	<key>REVERSED_CLIENT_ID</key>
-	<string>com.googleusercontent.apps.605504237595-c3up7n20cql772qr46i9n0mufmucermm</string>
-	<key>ANDROID_CLIENT_ID</key>
-	<string>605504237595-av9872jdq3v7r90ks0berbmoc76u901l.apps.googleusercontent.com</string>
+	<string>com.googleusercontent.apps.425630338017-iojlh0n8d5p5r1csr8c5m28ufnhkvj0q</string>
 	<key>API_KEY</key>
-	<string>AIzaSyBbnREPP6MmttUWory16b0L578B1RQnqMc</string>
+	<string>AIzaSyA5WkN37jObOaQeIECi-JbERRj-RwKNcvI</string>
 	<key>GCM_SENDER_ID</key>
-	<string>605504237595</string>
+	<string>425630338017</string>
 	<key>PLIST_VERSION</key>
 	<string>1</string>
 	<key>BUNDLE_ID</key>
-	<string>com.elementalabs.elementa</string>
+	<string>com.ascenscia.ascenscia</string>
 	<key>PROJECT_ID</key>
-	<string>elementadrive</string>
+	<string>ascencia-app-cd209</string>
 	<key>STORAGE_BUCKET</key>
-	<string>elementadrive.appspot.com</string>
+	<string>ascencia-app-cd209.appspot.com</string>
 	<key>IS_ADS_ENABLED</key>
 	<false></false>
 	<key>IS_ANALYTICS_ENABLED</key>
@@ -31,8 +29,6 @@
 	<key>IS_SIGNIN_ENABLED</key>
 	<true></true>
 	<key>GOOGLE_APP_ID</key>
-	<string>1:605504237595:ios:a5dc3e74b847f3c253c8be</string>
-	<key>DATABASE_URL</key>
-	<string>https://elementadrive-default-rtdb.europe-west1.firebasedatabase.app</string>
+	<string>1:425630338017:ios:6ffad77b14ff00f4f6e0a0</string>
 </dict>
 </plist>

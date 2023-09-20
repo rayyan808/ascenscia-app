@@ -1,8 +1,8 @@
-import 'package:elementa/app/modules/protocols/controllers/protocols_controller.dart';
-import 'package:elementa/app/modules/protocols/views/components/nested_protocol_card.dart';
-import 'package:elementa/app/ui_constants.dart';
-import 'package:elementa/app/widgets/advanced_transition.dart';
-import 'package:elementa/app/widgets/main_app_bar.dart';
+import 'package:ascenscia/app/modules/protocols/controllers/protocols_controller.dart';
+import 'package:ascenscia/app/modules/protocols/views/components/nested_protocol_card.dart';
+import 'package:ascenscia/app/ui_constants.dart';
+import 'package:ascenscia/app/widgets/advanced_transition.dart';
+import 'package:ascenscia/app/widgets/main_app_bar.dart';
 import 'package:flutter/material.dart';
 
 import 'package:get/get.dart';

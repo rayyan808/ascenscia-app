@@ -1,13 +1,18 @@
-import 'package:elementa/app/modules/experiment/controllers/experiment_controller.dart';
-import 'package:elementa/app/modules/tutorial/controllers/tutorial_controller.dart';
-import 'package:elementa/app/services/notes_service.dart';
-import 'package:elementa/app/services/timeline_service.dart';
-import 'package:elementa/app/services/user_stats_service.dart';
+import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
+import 'package:ascenscia/app/modules/tutorial/controllers/tutorial_controller.dart';
+import 'package:ascenscia/app/services/notes_service.dart';
+import 'package:ascenscia/app/services/platform_service.dart';
+import 'package:ascenscia/app/services/settings_service.dart';
+import 'package:ascenscia/app/services/timeline_service.dart';
+import 'package:ascenscia/app/services/user_stats_service.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import './service_helpers.dart/activity_helper.dart';
+import 'dart:io' as io;
 
 class ActivityService extends GetxService {
+  SettingsService settingsService = Get.find<SettingsService>();
+  PlatformService platformService = Get.find<PlatformService>();
   late NotesService notesService;
   late UserStatsService userStatsService;
   late TimelineService timelineService;
@@ -40,14 +45,6 @@ class ActivityService extends GetxService {
   /* Notifies Wakeword Recognizer to abort lifecycle trigger after Wakeword Recognition */
   void setWakewordCatcher(bool _val) {
     ActivityService.activityChannel.invokeMethod("catchWakeword", _val);
-  }
-
-  void startVoiceAssisant() {
-    ActivityService.activityChannel.invokeMethod("startVoiceAssistant");
-  }
-
-  void stopVoiceAssistant() {
-    ActivityService.activityChannel.invokeMethod("stopVoiceAssistant");
   }
 
   void latchExperimentController() {

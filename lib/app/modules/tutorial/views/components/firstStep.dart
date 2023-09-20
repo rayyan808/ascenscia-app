@@ -1,8 +1,8 @@
 import 'package:bubble/bubble.dart';
-import 'package:elementa/app/modules/tutorial/controllers/tutorial_controller.dart';
-import 'package:elementa/app/services/activity_service.dart';
-import 'package:elementa/app/services/service_helpers.dart/activity_helper.dart';
-import 'package:elementa/app/ui_constants.dart';
+import 'package:ascenscia/app/modules/tutorial/controllers/tutorial_controller.dart';
+import 'package:ascenscia/app/services/activity_service.dart';
+import 'package:ascenscia/app/services/service_helpers.dart/activity_helper.dart';
+import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:lottie/lottie.dart';
@@ -23,8 +23,10 @@ class firstStepState extends State<firstStep> {
   @override
   void initState() {
     super.initState();
+
+    widget.activityService.startVoiceAssisant();
     widget.activityService.speakTTS(
-        "Before every command, just say my name to activate me. It is Elementa. Could you try to activate me?");
+        "Before every command, just say my name to activate me. It is Ascentia. Could you try to activate me?");
     widget.activityService.setWakewordCatcher(true);
   }
 
@@ -52,7 +54,7 @@ class firstStepState extends State<firstStep> {
                             nip: BubbleNip.rightTop,
                             color: UiConstants.primaryColorFaded,
                             child: Text(
-                                "Before every command, just say my name to activate me. \n\n It is 'Elementa'.",
+                                "Before every command, just say my name to activate me. \n\n It is 'Ascenscia'.",
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
                                     color: UiConstants.secondaryColor,

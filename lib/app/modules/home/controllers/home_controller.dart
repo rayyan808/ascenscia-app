@@ -1,25 +1,25 @@
 import 'dart:io';
 
-import 'package:elementa/app/services/timeline_service.dart';
+import 'package:ascenscia/app/services/timeline_service.dart';
 
 import '/app/app_config.dart';
-import 'package:elementa/app/app_enum.dart';
-import 'package:elementa/app/data/api/notebook_api.dart';
-import 'package:elementa/app/data/models/auth_model.dart';
-import 'package:elementa/app/data/models/experiment_collection.dart';
-import 'package:elementa/app/data/models/experiment_model.dart';
-import 'package:elementa/app/data/models/protocol_model.dart';
-import 'package:elementa/app/modules/experiment/controllers/experiment_controller.dart';
-import 'package:elementa/app/modules/home/views/components/accessibility_overlay.dart';
-import 'package:elementa/app/routes/app_pages.dart';
-import 'package:elementa/app/services/bluetooth_service.dart';
-import 'package:elementa/app/services/elementa_service.dart';
-import 'package:elementa/app/services/google_service.dart';
-import 'package:elementa/app/services/network_service.dart';
-import 'package:elementa/app/services/notification_service.dart';
-import 'package:elementa/app/services/platform_service.dart';
-import 'package:elementa/app/services/settings_service.dart';
-import 'package:elementa/app/ui_constants.dart';
+import 'package:ascenscia/app/app_enum.dart';
+import 'package:ascenscia/app/data/api/notebook_api.dart';
+import 'package:ascenscia/app/data/models/auth_model.dart';
+import 'package:ascenscia/app/data/models/experiment_collection.dart';
+import 'package:ascenscia/app/data/models/experiment_model.dart';
+import 'package:ascenscia/app/data/models/protocol_model.dart';
+import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
+import 'package:ascenscia/app/modules/home/views/components/accessibility_overlay.dart';
+import 'package:ascenscia/app/routes/app_pages.dart';
+import 'package:ascenscia/app/services/bluetooth_service.dart';
+import 'package:ascenscia/app/services/elementa_service.dart';
+import 'package:ascenscia/app/services/google_service.dart';
+import 'package:ascenscia/app/services/network_service.dart';
+import 'package:ascenscia/app/services/notification_service.dart';
+import 'package:ascenscia/app/services/platform_service.dart';
+import 'package:ascenscia/app/services/settings_service.dart';
+import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_settings_screens/flutter_settings_screens.dart';
 import 'package:get/get.dart';
@@ -62,7 +62,7 @@ class HomeController extends GetxController {
   String filter = "";
   String language = "English";
   String translationLanguage = "French";
-  String wakeword = "keyword.table";
+  String wakeword = "ascenscia.table";
   bool bluetoothManagerBooted = false;
 
 /*This function handles the Callback between Native Code and Dart  */
@@ -356,6 +356,7 @@ class HomeController extends GetxController {
 
   void getExperiments() async {
     loadingState = LoadingState.waiting;
+    update();
     //Check for valid internet connection
     var str = await platformService.isInternetAvailable() ? "YES" : "NO";
     try {

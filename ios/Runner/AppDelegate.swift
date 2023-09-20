@@ -214,10 +214,16 @@ private func loadAudioQueueRecorder() throws -> Void {
 }
     private func loadAzureResources() throws -> Void {
         do {
-            let model = URL(fileURLWithPath:Bundle.main.path(forResource: "keyword", ofType: "table")!);
+            
+                    /*========== AZURE LOGGING ============*/
+            let documentsDirectoryPathString = NSSearchPathForDirectoriesInDomains(.documentDirectory, .userDomainMask, true).first!
+            let documentsDirectoryPath = NSURL(string: documentsDirectoryPathString)!
+            let logFilePath = documentsDirectoryPath.appendingPathComponent("azure.log")
+            let model = URL(fileURLWithPath:Bundle.main.path(forResource: "ascenscia", ofType: "table")!);
             wakewordModel = try SPXKeywordRecognitionModel(fromFile: model.path);
             speechConfig = try SPXSpeechConfiguration.init(subscription: "8a490f415de745bd86b0ba8edb8b1e6e", region: "westeurope");
             speechConfigNLU = try SPXSpeechConfiguration.init(subscription: "580ca395d1d84ed09b6a2ea92b942bf3", region: "westeurope");
+            self.speechConfig!.setPropertyTo(logFilePath!.absoluteString, by: SPXPropertyId.speechLogFilename)
         } catch let error {
             throw RuntimeError("Error during Azure Model and Configuration loading: " + error.localizedDescription)
         }
@@ -239,7 +245,7 @@ private func loadAudioQueueRecorder() throws -> Void {
         do {
         intentRecognizer = try SPXIntentRecognizer(speechConfiguration: speechConfigNLU!, audioConfiguration: audioConfiguration!);
         if(labOperatorMode == true){
-        let intentModel = SPXLanguageUnderstandingModel.init(appId: "c1e635ef-e5ab-4a5c-a2f8-c2683fbfd1cd");
+        let intentModel = SPXLanguageUnderstandingModel.init(appId: "b2c76734-0400-4dba-a53f-a4268d3c97bb");
             for intent in  INTENTS_LABOPERATORMODE{
                     intentRecognizer!.addIntent(intent, from: intentModel!, mappingToId: intent)
             }
@@ -346,7 +352,7 @@ GeneratedPluginRegistrant.register(with: self)
             try! loadIntentRecognizer()
             break;
         case "stopTTS":
-            result(try! synthesizer?.stopSpeaking())
+            try! synthesizer?.stopSpeaking()
             break;
         case "stopASR":
             print("Stop ASR called")
@@ -725,7 +731,7 @@ GeneratedPluginRegistrant.register(with: self)
             synthesizer = try! SPXSpeechSynthesizer(speechConfig!);
             synthesizer?.addSynthesisCompletedEventHandler(synthesisCompletedEventHandler);
         
-            let result = try! self.synthesizer?.speakText(inputText)
+            let result = try! self.synthesizer?.startSpeakingText(inputText)
             if result!.reason == SPXResultReason.canceled
             {
                 let cancellationDetails = try! SPXSpeechSynthesisCancellationDetails(fromCanceledSynthesisResult: result!)
@@ -829,23 +835,35 @@ GeneratedPluginRegistrant.register(with: self)
                         "I hope you have a wonderful experiment!");
             break;
         /* ============= LAB OPERATOR COMMANDS ==================*/
-        case "continue":
-            speakText(inputText: "performing continue command for this substep");
+        case "weiter":
+            speakText(inputText: "Wir gehen jetzt weiter in das protokoll");
             DispatchQueue.main.async {
-                    activityChannel?.invokeMethod("labOperatorCommand", arguments: "continue")
+                    activityChannel?.invokeMethod("labOperatorCommand", arguments: "print")
                 }
             break;
-        case "confirm":
-            speakText(inputText: "performing confirm command for this substep");
+        case "uberspringen":
+            speakText(inputText: "OK, ich überspringe diese sub-step");
             DispatchQueue.main.async {
-                    activityChannel?.invokeMethod("labOperatorCommand", arguments: "confirm")
+                    activityChannel?.invokeMethod("labOperatorCommand", arguments: "next")
                 }
             break;
-        case "tare":
-            speakText(inputText: "performing tare command for this substep");
+        case "bestatigen":
+            speakText(inputText: "Bestätigen");
             DispatchQueue.main.async {
-                    activityChannel?.invokeMethod("labOperatorCommand", arguments: "set_zero")
+                    activityChannel?.invokeMethod("labOperatorCommand", arguments: "print")
                 }
+            break;
+        case "pause":
+                speakText(inputText: "Ich pausiere diese workflow");
+                DispatchQueue.main.async {
+                    activityChannel?.invokeMethod("labOperatorWorkflowRunStatePatch", arguments: false)
+                }
+            break;
+        case "start":
+                speakText(inputText: "Ich starte diese workflow");
+                DispatchQueue.main.async {
+                    activityChannel?.invokeMethod("labOperatorWorkflowRunStatePatch", arguments: true)
+                } 
             break;
         case "done":
             speakText(inputText: "performing done command for this substep");

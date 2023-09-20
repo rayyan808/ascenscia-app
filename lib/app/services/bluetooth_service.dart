@@ -1,5 +1,5 @@
 
-import 'package:elementa/app/services/notification_service.dart';
+import 'package:ascenscia/app/services/notification_service.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 //@deprecated 

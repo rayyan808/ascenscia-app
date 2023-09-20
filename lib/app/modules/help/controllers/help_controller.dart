@@ -1,6 +1,6 @@
-import 'package:elementa/app/modules/help/views/components/feedback_dialog.dart';
-import 'package:elementa/app/services/elementa_service.dart';
-import 'package:elementa/app/services/settings_service.dart';
+import 'package:ascenscia/app/modules/help/views/components/feedback_dialog.dart';
+import 'package:ascenscia/app/services/elementa_service.dart';
+import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:get/get.dart';
 
 class HelpController extends GetxController {

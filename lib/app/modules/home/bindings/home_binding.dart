@@ -1,6 +1,6 @@
-import 'package:elementa/app/data/api/notebook_api.dart';
+import 'package:ascenscia/app/data/api/notebook_api.dart';
 import 'package:get/get.dart';
-import 'package:elementa/app/modules/home/controllers/home_controller.dart';
+import 'package:ascenscia/app/modules/home/controllers/home_controller.dart';
 
 class HomeBinding extends Bindings {
   @override

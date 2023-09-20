@@ -3,35 +3,36 @@ import 'dart:convert' as JSON;
 import 'dart:convert';
 import 'dart:io' as io;
 import 'dart:math';
-import 'package:elementa/app/app_api_url.dart';
-import 'package:elementa/app/app_config.dart';
-import 'package:elementa/app/data/api/notebook_api.dart';
-import 'package:elementa/app/data/models/protocol_model.dart';
-import 'package:elementa/app/data/models/sample_model.dart';
-import 'package:elementa/app/data/models/state_model.dart';
-import 'package:elementa/app/data/models/timeline_event_model.dart';
-import 'package:elementa/app/modules/experiment/controllers/notes_handler.dart';
-import 'package:elementa/app/modules/home/controllers/home_controller.dart';
-import 'package:elementa/app/services/activity_service.dart';
-import 'package:elementa/app/services/elementa_service.dart';
-import 'package:elementa/app/services/notification_service.dart';
-import 'package:elementa/app/services/platform_service.dart';
-import 'package:elementa/app/services/settings_service.dart';
-import 'package:elementa/app/services/timeline_service.dart';
-import 'package:elementa/app/services/user_stats_service.dart';
+import 'package:ascenscia/app/app_api_url.dart';
+import 'package:ascenscia/app/app_config.dart';
+import 'package:ascenscia/app/data/api/notebook_api.dart';
+import 'package:ascenscia/app/data/models/protocol_model.dart';
+import 'package:ascenscia/app/data/models/sample_model.dart';
+import 'package:ascenscia/app/data/models/state_model.dart';
+import 'package:ascenscia/app/data/models/timeline_event_model.dart';
+import 'package:ascenscia/app/modules/experiment/controllers/notes_handler.dart';
+import 'package:ascenscia/app/modules/home/controllers/home_controller.dart';
+import 'package:ascenscia/app/services/activity_service.dart';
+import 'package:ascenscia/app/services/elementa_service.dart';
+import 'package:ascenscia/app/services/notification_service.dart';
+import 'package:ascenscia/app/services/platform_service.dart';
+import 'package:ascenscia/app/services/service_helpers.dart/activity_helper.dart';
+import 'package:ascenscia/app/services/settings_service.dart';
+import 'package:ascenscia/app/services/timeline_service.dart';
+import 'package:ascenscia/app/services/user_stats_service.dart';
 import 'package:flutter/services.dart';
-import 'package:elementa/app/app_constants.dart';
-import 'package:elementa/app/app_enum.dart';
-import 'package:elementa/app/data/models/experiment_model.dart';
-import 'package:elementa/app/services/notes_service.dart';
-import 'package:elementa/app/ui_constants.dart';
+import 'package:ascenscia/app/app_constants.dart';
+import 'package:ascenscia/app/app_enum.dart';
+import 'package:ascenscia/app/data/models/experiment_model.dart';
+import 'package:ascenscia/app/services/notes_service.dart';
+import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:elementa/app/data/models/note_model.dart';
-import 'package:elementa/app/modules/experiment/views/components/confirm_go_back.dart';
-import 'package:elementa/app/routes/app_pages.dart';
+import 'package:ascenscia/app/data/models/note_model.dart';
+import 'package:ascenscia/app/modules/experiment/views/components/confirm_go_back.dart';
+import 'package:ascenscia/app/routes/app_pages.dart';
 import 'package:get/get.dart';
-import 'package:elementa/app/services/network_service.dart';
+import 'package:ascenscia/app/services/network_service.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 import 'package:sprintf/sprintf.dart';
 
@@ -264,12 +265,16 @@ class ExperimentController extends GetxController {
 
     // USE THE WORKFLOW STEP ID TO GET THE CURRENT SUBSTEP
     dynamic response = await networkService
-        .get(sprintf(LabOperatorApi.workflow_step, ["${currentStepID}"]));
+        .get(sprintf(LabOperatorApi.workflowStep, ["${currentStepID}"]));
     currentSubStep = response.data['data']['attributes']['current_substep'];
     String currentStep =
         '${idList.length}.${response.data['data']['attributes']['current_substep'] + 1}';
 
-    var newStep = protocolModel.descriptions.indexOf(currentStep);
+    // FIND INDEX THAT MATCHES THE SUBSTEP ON LABOPERATOR, UPDATE UI AND ANDROID STATE
+    int itemIndex = protocolModel.descriptions
+        .indexWhere((item) => item.contains(currentStep));
+    var newStep = protocolModel.descriptions
+        .indexWhere((item) => item.contains(currentStep));
     selectedStep = newStep;
     update();
     if (io.Platform.isAndroid) {
@@ -285,12 +290,32 @@ class ExperimentController extends GetxController {
   performLabOperatorCommand(String command) async {
     // SEND API REQUEST WITH THE COMMAND
     var response = await networkService.post(
-        sprintf(LabOperatorApi.workflow_step_trigger, [currentStepID]),
+        sprintf(LabOperatorApi.workflowStepTrigger, [currentStepID]),
         body: {
           "data": {"type": "manual", "substep": currentSubStep, "key": command}
         });
     // UPDATE STEP ON ELEMENTA SIDE
     updateStepLabOperator();
+  }
+
+  // USED FOR PAUSING AND STARTING WORKFLOW RUNS ON LABOPERATOR
+  Future<bool> setWorkflowStatus(bool state) async {
+    try {
+      state
+          ? loadingState = LoadingState.done
+          : loadingState = LoadingState.paused;
+      update();
+      Map<String, Map<String, dynamic>> params = LabOperatorApi.statusObject;
+      params['data']!['attributes']['state'] = state ? "active" : "paused";
+      var response = await networkService.patch(
+          sprintf(
+              LabOperatorApi.workflowStatus, ["${experimentModel.projectID}"]),
+          body: jsonEncode(params));
+    } catch (e) {
+      print('error patching status $e');
+      return false;
+    }
+    return true;
   }
 
   getOriginalUrl() async {
@@ -398,19 +423,21 @@ class ExperimentController extends GetxController {
   }
 
   void onLongPressProtocolStep(int step) async {
-    selectedStep = step;
-    if (isMultiView == true) {
-      scrollToStep();
-      saveableQueryExecuted(true);
+    if (settingsService.getAPI() != "LabOperator") {
+      selectedStep = step;
+      if (isMultiView == true) {
+        scrollToStep();
+        saveableQueryExecuted(true);
+      }
+      update();
+      if (io.Platform.isAndroid) {
+        androidState.selectedStep = step;
+        await activityService.invokeMethod(
+            "loadState", jsonEncode(androidState.toJson()));
+      }
+      // TODO: WHEN ITS ANDROID, LET THE STATEMODEL KNOW
+      update();
     }
-    update();
-    if (io.Platform.isAndroid) {
-      androidState.selectedStep = step;
-      await activityService.invokeMethod(
-          "loadState", jsonEncode(androidState.toJson()));
-    }
-    // TODO: WHEN ITS ANDROID, LET THE STATEMODEL KNOW
-    update();
   }
 
   Future<void> willExitExperiment() async {
@@ -425,12 +452,13 @@ class ExperimentController extends GetxController {
       if (result == true) {
         //Save & Exit
         await saveExperiment();
-        stopVoiceAssisant();
+        activityService.stopVoiceAssistant();
         releaseExperimentResources();
         Get.offAndToNamed(Routes.HOME);
       } else if (result == false) {
         //Exit
-        stopVoiceAssisant();
+
+        activityService.stopVoiceAssistant();
         releaseExperimentResources();
         Get.offAndToNamed(Routes.HOME);
       } else {
@@ -441,7 +469,7 @@ class ExperimentController extends GetxController {
       //@TODO:
     } else {
       //Exit
-      stopVoiceAssisant();
+      activityService.stopVoiceAssistant();
       releaseExperimentResources();
       Get.offAndToNamed(Routes.HOME);
     }
@@ -450,14 +478,6 @@ class ExperimentController extends GetxController {
   void releaseExperimentResources() {
     timelineService.reset();
     experimentModel.protocols = [];
-  }
-
-  //@TODO: Add native callback confirmation on resource release
-  void stopVoiceAssisant() async {
-    activityService.invokeMethod("stopVoiceAssistant", null);
-    io.Platform.isAndroid
-        ? activityService.invokeMethod("releaseAzure", null)
-        : activityService.invokeMethod("releaseResources", null);
   }
 
   void onMicTap() {
@@ -493,14 +513,14 @@ class ExperimentController extends GetxController {
     update();
     if (selectedIndex == 0) {
       print("Starting Voice Assistant..");
-      activityService.invokeMethod("startVoiceAssistant", null);
+      activityService.startVoiceAssisant();
       //@TODO: Add callback/result.succcess callbacks for confirmation + Throw
     } else if (selectedIndex == 2) {
       isMultiView = true;
       update();
       untranscribedNotesBadge = 0;
       print("Stopping Voice Assisant..");
-      activityService.invokeMethod("stopVoiceAssistant", null);
+      activityService.stopVoiceAssistant();
       notesAreTranscribed = await notesHandler.checkIfNotesAreTranscribed();
       if (notesAreTranscribed == false) {
         transcriptionState = LoadingState.waiting;

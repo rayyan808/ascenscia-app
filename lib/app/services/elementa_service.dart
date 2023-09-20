@@ -4,13 +4,13 @@ import 'dart:math';
 import 'package:dio/adapter.dart';
 import 'package:dio/dio.dart' as network;
 import 'package:dio/dio.dart';
-import 'package:elementa/app/app_api_url.dart';
-import 'package:elementa/app/app_config.dart';
-import 'package:elementa/app/data/models/timeline_event_model.dart';
-import 'package:elementa/app/prisma/activitySchema.dart';
-import 'package:elementa/app/prisma/timelineEventSchema.dart';
-import 'package:elementa/app/prisma/timelineSchema.dart';
-import 'package:elementa/app/prisma/userSchema.dart';
+import 'package:ascenscia/app/app_api_url.dart';
+import 'package:ascenscia/app/app_config.dart';
+import 'package:ascenscia/app/data/models/timeline_event_model.dart';
+import 'package:ascenscia/app/prisma/activitySchema.dart';
+import 'package:ascenscia/app/prisma/timelineEventSchema.dart';
+import 'package:ascenscia/app/prisma/timelineSchema.dart';
+import 'package:ascenscia/app/prisma/userSchema.dart';
 import 'package:get/get.dart';
 import 'package:sprintf/sprintf.dart';
 import 'package:firebase_analytics/firebase_analytics.dart';
@@ -22,7 +22,7 @@ class ElementaService extends GetxService {
   String? organization;
   UserSchema? user;
   Dio? _dio = Dio(BaseOptions(
-      baseUrl: AppConfig.elementaRootUrl,
+      baseUrl: AppConfig.ascensciaRootUrl,
       connectTimeout: 60 * 1000, // 60 seconds
       receiveTimeout: 60 * 1000 // 60 seconds
       ));
@@ -60,8 +60,8 @@ class ElementaService extends GetxService {
         "Content-Type": 'application/json',
         "Access-Control-Allow-Origin": '*'
       });
-      print("URL : ${AppConfig.elementaRootUrl}");
-      return await _dio!.post(AppConfig.elementaRootUrl + ElementaApi.login,
+      print("URL : ${AppConfig.ascensciaRootUrl}");
+      return await _dio!.post(AppConfig.ascensciaRootUrl + ElementaApi.login,
           data: body, queryParameters: null);
     } catch (e) {
       if (e is DioError) {
@@ -132,7 +132,7 @@ class ElementaService extends GetxService {
       });
       print("[Elementa Service-setUser] Getting User Data Model..");
       var queryUrl = sprintf(
-          AppConfig.elementaRootUrl + ElementaApi.getUserByUsername,
+          AppConfig.ascensciaRootUrl + ElementaApi.getUserByUsername,
           [organization, username]);
       var res = await _dio!.get(queryUrl);
       print("Parsing Data Model into Schema");
@@ -173,7 +173,7 @@ class ElementaService extends GetxService {
     print("UPLOADING ACTIVITIY...\n $json");
 
     var res = await _dio!.post(
-        AppConfig.elementaRootUrl + ElementaApi.uploadActivity,
+        AppConfig.ascensciaRootUrl + ElementaApi.uploadActivity,
         data: currentActivity!.spread(),
         queryParameters: null);
 

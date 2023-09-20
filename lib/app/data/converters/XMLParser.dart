@@ -1,8 +1,8 @@
 import 'dart:io' as dartIO;
 
-import 'package:elementa/app/data/models/protocol_model.dart';
-import 'package:elementa/app/data/models/note_model.dart';
-import 'package:elementa/app/services/notes_service.dart';
+import 'package:ascenscia/app/data/models/protocol_model.dart';
+import 'package:ascenscia/app/data/models/note_model.dart';
+import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:get/get.dart';
 import 'package:xml/xml.dart';
 

@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:elementa/app/data/models/protocol_model.dart';
+import 'package:ascenscia/app/data/models/protocol_model.dart';
 
 class ExperimentModel {
   dynamic studyID =
@@ -29,6 +29,11 @@ class ExperimentModel {
   ExperimentModel.fromLabFolderJson(String projectName, dynamic projectID) {
     this.name = projectName;
     this.projectID = projectID;
+  }
+  ExperimentModel.fromBioviaJson(String projectName, dynamic experimentID, int projectID) {
+    this.name = projectName;
+    this.projectID = projectID;
+    this.experimentID = experimentID;
   }
   ExperimentModel.fromLabOperatorJson(String projectName, dynamic projectID) {
     this.name = projectName;
