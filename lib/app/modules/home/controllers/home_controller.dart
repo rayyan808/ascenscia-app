@@ -356,6 +356,7 @@ class HomeController extends GetxController {
 
   void getExperiments() async {
     loadingState = LoadingState.waiting;
+    LoadingConfig.msg = "Getting your experiments";
     update();
     //Check for valid internet connection
     var str = await platformService.isInternetAvailable() ? "YES" : "NO";
@@ -451,7 +452,9 @@ class HomeController extends GetxController {
   }
 
   onExperimentTap(ExperimentModel experimentModel) async {
-    bool safeContinue = false;
+    loadingState = LoadingState.waiting;
+    LoadingConfig.msg = "Getting protocols for this experiment";
+    update();
     experimentModel.protocols = [];
     try {
       ProtocolModel protocol =
@@ -459,15 +462,14 @@ class HomeController extends GetxController {
       print("[HOME CONTROLLER] Got protocol: \ ${protocol.toJson()}");
       var multiProtocol = experimentModel.protocols.length > 0;
       if (protocol.descriptions.length == 0) {
-        //Empty/Bad Syntax
-        // loadingState = LoadingState
-        //     .error; //@TODO: LIRRY convert this away from error into no protocols logo like in samples page
-        // ErrorConfig.errorMessage = "No Protocols found";
-        // update();
+        loadingState = LoadingState
+            .done;
+        update();
         return;
       } else {
         print("MULTI PROTOCOL IS $multiProtocol");
         loadingState = LoadingState.done;
+        update();
         experimentModel.addProtocol(protocol);
         Get.delete<ExperimentController>().whenComplete(
             () => Get.toNamed(Routes.PROTOCOLS, arguments: experimentModel));
