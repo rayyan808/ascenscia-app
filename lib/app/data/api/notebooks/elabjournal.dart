@@ -478,7 +478,7 @@ class ElabJournal implements NotebookInterface {
     print('the descriptions are' + descriptions);
     var response = await networkService.post(
         sprintf(AppApiUrl.sections, [experimentID]),
-        body: {"sectionType": "PARAGRAPH", "sectionHeader": "Elementa Notes"});
+        body: {"sectionType": "PARAGRAPH", "sectionHeader": "Ascenscia Notes"});
     var expJournalID = response.data;
     response = await networkService.put(
         sprintf(AppApiUrl.sectionContent, [expJournalID]),
