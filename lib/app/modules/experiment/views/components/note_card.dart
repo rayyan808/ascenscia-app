@@ -70,13 +70,14 @@ class _NoteCardWithState extends State<NoteCard> {
               child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     widget.note.isStepNote == true
                         ? Container(
-                      margin: EdgeInsets.only(right: 5.0),
+                      margin: EdgeInsets.only(right: 0),
                       child: Padding(
-                        padding: const EdgeInsets.only(bottom: 20),
+                        padding: const EdgeInsets.only(bottom: 10),
                         child: Container(
                             height: 24,
                             // padding: EdgeInsets.all(5),
