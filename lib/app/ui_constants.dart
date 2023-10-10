@@ -681,6 +681,20 @@ class UiConstants {
       "de-DE": "Starte einen Timer für .. Minuten"
     },
 
+    "ask_how_much_time_is_left": {
+      "en-US": "Ask how much time is left, by saying",
+      "es-ES": "Pregunta cuánto tiempo queda diciendo",
+      "fr-FR": "Demandez combien de temps il reste en disant",
+      "de-DE": "Fragen Sie, wie viel Zeit noch übrig ist, indem Sie sagen"
+    },
+
+    "how_much_time_left": {
+      "en-US": "How much time left",
+      "es-ES": "Cuanto tiempo queda",
+      "fr-FR": "Temps restant",
+      "de-DE": "Wie fiel zeit bleibt"
+    },
+
     "feedback": {
       "en-US": "feedback",
       "es-ES": "comentarios",

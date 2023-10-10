@@ -203,7 +203,27 @@ class HelpView extends GetView<HelpController> {
                                       fontSize: 18)),
                               TextSpan(
                                   text:
-                                      "${UiConstants.UIElementsLanguage['set_a_timer'][controller.language]}",
+                                      '${UiConstants.UIElementsLanguage['set_a_timer'][controller.language]}"',
+                                  style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      color: UiConstants.informationTextColor,
+                                      fontSize: 18)),
+                            ])),
+                                                    SizedBox(
+                          height: 20,
+                        ),
+                        RichText(
+                            textAlign: TextAlign.center,
+                            text: TextSpan(children: [
+                              TextSpan(
+                                  text:
+                                      '${UiConstants.UIElementsLanguage['ask_how_much_time_is_left'][controller.language]}\n"',
+                                  style: TextStyle(
+                                      color: UiConstants.informationTextColor,
+                                      fontSize: 18)),
+                              TextSpan(
+                                  text:
+                                      '${UiConstants.UIElementsLanguage['how_much_time_left'][controller.language]}"',
                                   style: TextStyle(
                                       fontWeight: FontWeight.bold,
                                       color: UiConstants.informationTextColor,
