@@ -319,15 +319,15 @@ class _SettingsTabWithState extends State<SettingsTab> {
       );
 
   Widget buildVADCuttoff() => DropDownSettingsTile<int>(
-        title: 'Cut off',
-        subtitle: 'Time it takes when finished speaking',
+        title: 'Cut off time',
+        subtitle: 'Time it takes the assistant to automatically stop recording after you stopped dictating',
         settingKey: 'key-cutt-off',
         values: <int, String>{
-          2: 'Very slow',
-          3: 'Slow',
-          4: 'Medium',
-          5: 'Fast',
-          6: 'Very fast'
+          2: 'Very slow (5s)',
+          3: 'Slow (4s)',
+          4: 'Medium (3s)',
+          5: 'Fast (2s)',
+          6: 'Very fast (1s)'
         },
         selected: 4,
         onChange: (value) {
