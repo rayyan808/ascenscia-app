@@ -63,13 +63,14 @@ class UiConstants {
     1: Icons.rate_review,
     2: Icons.search,
     3: Icons.timer,
-    4: Icons.photo
+    4: Icons.photo,
+    5: Icons.edit
   };
   static final Map<int, Color> timeLineColors = {
     0: Colors.green,
     1: Colors.lightGreen,
     2: UiConstants.primaryColor,
-    3: Colors.yellow
+    3: Colors.yellow,
   };
 
   static final Map<String, String> orgMappings = {
