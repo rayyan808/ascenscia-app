@@ -24,6 +24,7 @@ import Network
     private var timerActive :  Bool = false
     private var labOperatorMode : Bool = false
     private var noProtocolMode : Bool = false
+    private var isAIMode : Bool = false
     private var timerCount : Int = 0
     private var ttsActive : Bool = false
     private var intentFilter : String? = nil
@@ -337,6 +338,9 @@ GeneratedPluginRegistrant.register(with: self)
     /*============================== ACTIVITY CHANNEL API ==========================*/
     func activityHandler(call: FlutterMethodCall, result: @escaping FlutterResult) {
         switch call.method {
+        case "isAIMode":
+            isAIMode = call.arguments as! Bool
+            break;
         case "catchWakeword":
             catchWakeword = call.arguments as! Bool
             break;

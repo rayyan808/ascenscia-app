@@ -214,6 +214,26 @@ class _SettingsTabWithState extends State<SettingsTab> {
         });
       });
 
+Widget buildAIMode() => SwitchSettingsTile(
+      title: 'AI prompt mode',
+      subtitle: 'Ask more natural questions (BETA)',
+      leading: Icon(
+        Icons.local_fire_department_rounded,
+        color: Colors.amber,
+      ),
+      enabled: true,
+      defaultValue: true,
+      enabledLabel: 'Enabled',
+      disabledLabel: 'Disabled',
+      settingKey: 'key-ai-mode',
+      onChange: (value) async {
+        setState(() {
+          Settings.setValue('key-ai-mode', value);
+          settingsService.setAIMode(!value);
+        });
+      });
+
+
   Widget buildLockButton() => SwitchSettingsTile(
       title: 'Show lock screen button',
       subtitle: 'Alternative to user locking their screen',

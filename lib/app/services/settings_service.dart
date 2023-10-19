@@ -26,6 +26,7 @@ class SettingsService extends GetxService {
       organization: "empty",
       rootURL: "empty",
       currentAPI: "empty",
+      isAIMode: true,
       language: "en-US",
       translationLanguage: "fr",
       ttsLanguage: "en-US",
@@ -118,6 +119,16 @@ class SettingsService extends GetxService {
     this.currentSettings.isDataPrivate = val;
     box.write('isDataPrivate', val);
   }
+
+  void setAIMode(bool val) {
+    this.currentSettings.isAIMode = val;
+    box.write('isAIMode', val);
+  }
+
+    bool getAIMode() {
+    return this.currentSettings.isAIMode;
+  }
+
 
   bool getDataPrivacy() {
     return this.currentSettings.isDataPrivate;

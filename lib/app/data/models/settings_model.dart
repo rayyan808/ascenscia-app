@@ -3,6 +3,7 @@ class SettingsModel {
   bool isDataPrivate = false;
   bool agreementSigned = false;
   bool showLockscreenOverlay = false;
+  bool isAIMode = true;
   String accessToken = "empty";
   String elementaUrl = "empty";
   String elementaToken = "empty";
@@ -29,6 +30,7 @@ class SettingsModel {
       required this.accessToken,
       required this.rootURL,
       required this.currentAPI,
+      required this.isAIMode,
       required this.wakeword,
       required this.language,
       required this.ttsLanguage,
@@ -47,6 +49,7 @@ class SettingsModel {
     this.tutorialVirgin = json['tutorialVirgin'];
     this.elementaUsername = json['elementaUsername'];
     this.accessToken = json['accessToken'];
+    this.isAIMode = json['isAIMode'];
     this.organization = json['organization'];
     this.elementaUrl = json['elementaUrl'];
     this.rootURL = json['rootURL'];
@@ -72,6 +75,7 @@ class SettingsModel {
     data['organization'] = this.organization;
     data['elementaUrl'] = this.elementaUrl;
     data['rootURL'] = this.rootURL;
+    data ['isAIMode'] = this.isAIMode;
     data['wakeword'] = this.wakeword;
     data['API'] = this.currentAPI;
     data['elementaToken'] = this.elementaToken;
