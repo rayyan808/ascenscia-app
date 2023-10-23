@@ -102,6 +102,14 @@ class ExperimentCollection {
     });
   }
 
+  ExperimentCollection.fromElabftwJson(List<dynamic> listOfProjects) {
+    recordCount = listOfProjects.length;
+    listOfProjects.forEach((projectData) {
+      data.add(new ExperimentModel.fromElabftwJson(
+          projectData['title'], projectData['id']));
+    });
+  }
+
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();
     data['recordCount'] = this.recordCount;

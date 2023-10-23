@@ -3,6 +3,8 @@ import 'package:ascenscia/app/modules/agreement/views/agreement_view.dart';
 import 'package:ascenscia/app/modules/autologin/bindings/autologin_binding.dart';
 import 'package:ascenscia/app/modules/autologin/views/autologin_view.dart';
 import 'package:ascenscia/app/modules/biovialogin/bindings/biovialogin_binding.dart';
+import 'package:ascenscia/app/modules/elabftwlogin/bindings/elabftwlogin_binding.dart';
+import 'package:ascenscia/app/modules/elabftwlogin/views/elabftwlogin_view.dart';
 import 'package:ascenscia/app/modules/elementalogin/bindings/elementa_login_binding.dart';
 import 'package:ascenscia/app/modules/elementalogin/views/elementa_login_view.dart';
 import 'package:ascenscia/app/modules/labfolderlogin/bindings/labfolderlogin_binding.dart';
@@ -96,6 +98,11 @@ class AppPages {
       name: Routes.BIOVIALOGIN,
       page: () => BioviaLoginView(),
       binding: BioviaLoginBinding(),
+    ),
+    GetPage(
+      name: Routes.ELABFTWLOGIN,
+      page: () => ElabFTWLoginView(),
+      binding: ElabFTWLoginBinding(),
     ),
     GetPage(
       name: Routes.QRLOGIN,

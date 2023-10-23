@@ -74,6 +74,9 @@ class ElnController extends GetxController {
       case "Biovia":
         index = 4;
         return index;
+       case "ElabFTW":
+        index = 5;
+        return index;
       default:
         print("Logical error, getIndexPrevAPI went to default case");
         index = 0;
@@ -102,6 +105,9 @@ class ElnController extends GetxController {
         break;
       case 4: //Biovia
         await loginBiovia();
+        break;
+      case 5: //ElabFTW
+        await loginElabFTW();
         break;
       default:
         print("Default switch case was invoked in ELN controller!");
@@ -154,6 +160,29 @@ class ElnController extends GetxController {
       //Auto-login not possible, continue to normal login
       settingsService.setCredentials("empty", "empty", "empty");
       Get.offAndToNamed(Routes.BIOVIALOGIN);
+    }
+    return;
+  }
+
+
+  Future<void> loginElabFTW() async {
+    if (settingsService.getToken() != "empty") {
+      print("Attempting to verify previous access token..");
+      AppConfig.rootUrl = settingsService.getRootURL();
+      var auth = await notebookAPI
+          .loadAPI("ElabFTW", {"token": settingsService.getToken()});
+      if (auth) {
+        disposeAndTransfer();
+      } else {
+        //Auto-login failure
+        notebookAPI.nullifyToken();
+        settingsService.setCredentials("empty", "empty", "empty");
+        Get.offAndToNamed(Routes.ELABFTWLOGIN);
+      }
+    } else {
+      //Auto-login not possible, continue to normal login
+      settingsService.setCredentials("empty", "empty", "empty");
+      Get.offAndToNamed(Routes.ELABFTWLOGIN);
     }
     return;
   }

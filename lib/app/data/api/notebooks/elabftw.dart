@@ -1,0 +1,270 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+import 'package:ascenscia/app/app_enum.dart';
+import 'package:ascenscia/app/data/models/note_model.dart';
+import 'package:ascenscia/app/services/notes_service.dart';
+import 'package:ascenscia/app/services/notification_service.dart';
+import 'package:ascenscia/app/services/timeline_service.dart';
+import 'package:flutter/services.dart';
+import 'package:get/get.dart';
+import '../../models/protocol_model.dart';
+import '/app/app_api_url.dart';
+import 'package:ascenscia/app/data/api/notebooks/notebook_interface.dart';
+import 'package:ascenscia/app/services/elementa_service.dart';
+import 'package:ascenscia/app/services/network_service.dart';
+import 'package:ascenscia/app/data/models/experiment_collection.dart';
+import 'package:sprintf/sprintf.dart';
+
+import '../../models/experiment_model.dart';
+import '../../models/sample_model.dart';
+
+class ElabFTW implements NotebookInterface {
+  NotificationService notificationService = Get.find<NotificationService>();
+  /*=================== NOTEBOOK OVERRIDES =================*/
+  @override
+  late dynamic token;
+  @override
+  ExperimentCollection? experimentCollection;
+  @override
+  int currentPage = 0;
+  @override
+  late String experimentQuery = rootUrl + 'documents';
+  @override
+  late NetworkService networkService;
+  @override
+  late ElementaService elementaService;
+  @override
+  late TimelineService timelineService;
+  /*======== NOTE MANAGEMENT ======*/
+  @override
+  late NotesService notesService;
+  List<NoteModel> get notes => notesService.notes;
+  StreamController<NoteModel> controller =
+      StreamController<NoteModel>.broadcast();
+  /*==============================*/
+    /*============= ELN Specific Parameters ==========*/
+  late String rootUrl;
+  @override
+  Future<bool> authenticate() async {
+    try {
+      print("Requesting to ${rootUrl + ElabftwApi.status}");
+      var statusResponse =
+          await networkService.get(sprintf(rootUrl + ElabftwApi.status, []));
+      if (statusResponse.statusCode != 200) {
+        reportEvent("AUTHORIZATION FAILED", {'api': 'ElabFTW'});
+        return false;
+      }
+    } catch (_) {
+      return false;
+    }
+    return true;
+  }
+
+  @override
+  Future<ExperimentCollection> getExperiments([String? identifier]) async {
+  var response =
+        await networkService.get(sprintf(ElabftwApi.experiments, []));
+    if (response.statusCode == 401) {
+      return (await authenticate()
+          ? getExperiments()
+          : throw "Session Expired and Re-Authentication failed");
+    }
+    List<dynamic> listOfProjects = response.data;
+    experimentCollection = ExperimentCollection.fromElabftwJson(listOfProjects);
+    return experimentCollection!;
+  }
+  
+
+  @override
+  Future<ExperimentCollection> searchExperiments(String query) async {
+    throw "UNIMPLEMENTED";
+  }
+
+  @override
+  Future<ProtocolModel> getProtocols(ExperimentModel experimentModel) async {
+    dynamic experimentID = experimentModel.experimentID;
+    print(experimentID);
+    print(sprintf(rootUrl + ElabftwApi.experiment, [experimentID]));
+    List<String> steps = [];
+    var x = await networkService
+        .get(sprintf(rootUrl + ElabftwApi.experiment, [experimentID]));
+    print(x);
+    var sections = x.data;
+
+    var protocolSections = sections['steps'];
+    print(protocolSections);
+    // print('protocol sections are: ' + protocolSections.toString());
+    var listedProcs = protocolSections.toList();
+    if (listedProcs.length == 0) {
+      print('no protocol found');
+      ProtocolModel y = new ProtocolModel(descriptions: ["NO PROTOCOL FOUND"]);
+      notificationService
+          .notifyClientError('No protcol steps found, you can still make notes!');
+      return y;
+    }
+    // Convert the protocol steps, add to list of protocol steps.
+    for (int i = 0; i < listedProcs.length; i++) {
+      var element = listedProcs[i];
+      if (element['body'] != "") {
+            steps.add(element['body']);
+        };
+      }
+    if (steps.length == 0) {
+      return new ProtocolModel(descriptions: ["NO PROTOCOL FOUND"]);
+    }
+    return new ProtocolModel(descriptions: steps);
+  }
+
+  @override
+  Future<String> getOriginalProtocol(ExperimentModel model) async {
+    return "";
+  }
+
+  @override
+  Future<List<String>> getCustomSections(ExperimentModel model) async {
+    return [];
+  }
+
+  @override
+  Future<List<SampleModel>> getSamples(ExperimentModel model) async {
+    return [];
+  }
+
+  @override
+  Future<List<List>> getTables(ExperimentModel model) async {
+    return [];
+  }
+
+  int checkLengthNotesElabftw() {
+    var count = 0;
+    for (var note in notes) {
+      if (note.isImage == false &&
+          note.serverState != NoteModelServerState.sent) {
+        count++;
+      }
+    }
+    print('the count is $count');
+    return count;
+  }
+
+  Future<bool> sendNotesToServer(ExperimentModel experimentModel) async {
+    dynamic experimentID = experimentModel.experimentID;
+    // Sending notes count is used to check if it is the last note
+    int sendingNotesCount = 0;
+    int notesLen = checkLengthNotesElabftw();
+    String notesDescriptions = "";
+
+    /// FIRST SEND THE IMAGE NOTES
+    try {
+      for (var note in notes) {
+        if (note.serverState == NoteModelServerState.sent) {
+          print('note that was sent found!');
+        } else {
+          if (note.isImage == true) {
+            print("Image note found, throwing through notes api..");
+            await createImageNote(note, experimentID).then((value) {
+              note.serverState = NoteModelServerState.sent;
+              controller.add(note);
+            }).catchError((onError) {
+              note.serverState = NoteModelServerState.failed;
+              controller.add(note);
+              throw new Exception();
+            });
+          }
+        }
+      }
+    } on PlatformException catch (ex) {
+      print(ex.message);
+    }
+
+    // FOR THE REMAINING TEXT NOTES, COMBINE THEM TOGETHER
+    try {
+      for (var note in notes) {
+        if (note.serverState == NoteModelServerState.sent) {
+          print('note that was sent found!');
+        } else {
+          // ADD DESCRIPTION TO ONE STRING
+          notesDescriptions = notesDescriptions + note.elabFormatting();
+          sendingNotesCount++;
+          if (sendingNotesCount == notesLen) {
+            await createNote(note, experimentID, notesDescriptions)
+                .then((value) {
+              for (note in notes) {
+                note.serverState = NoteModelServerState.sent;
+                controller.add(note);
+              }
+            }).catchError((onError) {
+              note.serverState = NoteModelServerState.failed;
+              controller.add(note);
+              throw new Exception(onError);
+            });
+          }
+        }
+        timelineService.noteSent(note.audioLength);
+      }
+      elementaService.createEvent('send_to_eln', {});
+      return true;
+    } on PlatformException catch (ex) {
+      print(ex.message);
+      return false;
+    }
+  }
+
+  Future<bool> createNote(NoteModel note, experimentID, descriptions) async {
+    var body  = {"comment" : descriptions};
+    print(sprintf(rootUrl + ElabftwApi.notes, [experimentID]));
+    var response = await networkService.post(
+        sprintf(rootUrl + ElabftwApi.notes, [experimentID]),
+        body: body);
+    if(response.statusCode != 201){
+      return false;
+    }
+    return true;
+  }
+
+  Future<bool> createStepNote(experimentID, updateNotes) async {
+    throw "UNINPLEMENTED";
+  }
+
+  Future<bool> createImageNote(NoteModel note, experimentID) async {
+  var response = await networkService.postMultiPart(sprintf(rootUrl + ElabftwApi.images, [experimentID]),
+        note.audioFile, note.imageCaption);
+  if(response.statusCode != 201){
+    return false;
+  }
+    return true;
+  }
+
+  @override
+  void initialize(TimelineService t, NetworkService x, ElementaService y,
+      NotesService z, String root,
+      [args]) {
+    timelineService = t;
+    networkService = x;
+    elementaService = y;
+    notesService = z;
+    rootUrl = root;
+  }
+
+  @override
+  void reportEvent(String eventName, Map<String, dynamic> params) {
+    params.addAll({'api': 'ElabFTW'});
+    elementaService.createEvent(eventName, params);
+  }
+
+  @override
+  Future<void> setQueryParameters(Map<dynamic, String> params) {
+    throw ("UNIMPLEMENTED");
+  }
+
+  @override
+  void resetPageData() {
+    currentPage = 0;
+    experimentCollection?.data = [];
+  }
+
+  Future<List<Map<dynamic, dynamic>>> getOriginalHtmlSteps(experimentID) async {
+    return [];
+}
+}

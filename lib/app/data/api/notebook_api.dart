@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/api/notebooks/biovia.dart';
 import 'package:ascenscia/app/data/api/notebooks/drive.dart';
+import 'package:ascenscia/app/data/api/notebooks/elabftw.dart';
 import 'package:ascenscia/app/data/api/notebooks/labfolder.dart';
 import 'package:ascenscia/app/data/api/notebooks/laboperator.dart';
 import 'package:ascenscia/app/data/api/notebooks/notebook_interface.dart';
@@ -49,6 +50,9 @@ class NotebookAPI extends GetxService {
         break;
       case "Biovia":
         notebookInterface = Biovia();
+        break;
+      case "ElabFTW":
+        notebookInterface = ElabFTW();
         break;
       default:
         throw ("[EXPERIMENT API] [ERROR] No matching API was found.");

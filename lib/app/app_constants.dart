@@ -39,28 +39,28 @@ class AppConstants {
   static List<String> elnImages = [
     "assets/images/connection_logos/elabnext.jpg",
     "assets/images/connection_logos/rspace.png",
-    // "assets/images/connection_logos/drive.png",
     "assets/images/connection_logos/labfolder.png",
     "assets/images/connection_logos/laboperator.png",
-    "assets/images/connection_logos/biovia_logo.png"
+    "assets/images/connection_logos/biovia_logo.png",
+    "assets/images/connection_logos/elabftw-logo.png"
   ];
 
   static List<String> elnTitles = [
     "eLabJournal",
     "RSpace",
-    // "Drive",
     "LabFolder",
     "LabOperator",
-    "Notebook"
+    "Notebook",
+    "ElabFTW"
   ];
 
   static List<String> elnDescriptions = [
     "by Bio-ITech",
     "by Research Space",
-    // "by Google",
     "by LabForward",
     "by LabForward",
-    "by Biovia"
+    "by BIOVIA",
+    "by ElabFTW"
   ];
 
   static String expirementStorage = "expirementStorage";

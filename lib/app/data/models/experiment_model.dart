@@ -35,6 +35,11 @@ class ExperimentModel {
     this.projectID = projectID;
     this.experimentID = experimentID;
   }
+  ExperimentModel.fromElabftwJson(String projectName, dynamic experimentID) {
+    this.name = projectName;
+    this.projectID = -1;
+    this.experimentID = experimentID;
+  }
   ExperimentModel.fromLabOperatorJson(String projectName, dynamic projectID) {
     this.name = projectName;
     this.projectID = projectID;

@@ -158,6 +158,15 @@ class RSpaceApi {
   static String samples = "inventory/v1/listOfMaterials/forDocument/%s";
 }
 
+class ElabftwApi {
+  static String experiments = "experiments";
+  static String experiment = "experiments/%s";
+  static String protocols = "experiments/%s";
+  static String status = "info";
+  static String images = "experiments/%s/uploads";
+  static String notes = "experiments/%s/comments";
+}
+
 class DeeplTranslateUrl {
   static final String translateUrl = "https://api-free.deepl.com/v2/translate";
 }

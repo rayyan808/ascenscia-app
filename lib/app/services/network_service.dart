@@ -69,6 +69,10 @@ class NetworkService extends GetxService {
           options.headers
               .addAll({'apiKey': settingsService.currentSettings.accessToken});
           break;
+        case "ElabFTW":
+          options.headers
+              .addAll({'Authorization': settingsService.currentSettings.accessToken});
+          break;
         case "ElabJournal":
           options.headers.addAll(
               {'Authorization': settingsService.currentSettings.accessToken});
@@ -222,7 +226,8 @@ class NetworkService extends GetxService {
   Future<Response> postMultiPart(url, String img, String caption,
       {body, headers, query}) async {
     var formData = FormData.fromMap({
-      'caption': caption,
+      // RSpace and ElabFTW use different namings for the caption
+      settingsService.getAPI() == "RSpace" ? 'caption' : 'comment' : caption,
       'file': await MultipartFile.fromFile(img,
           filename: img.split('/').last,
           contentType: new MediaType("image", "jpeg"))

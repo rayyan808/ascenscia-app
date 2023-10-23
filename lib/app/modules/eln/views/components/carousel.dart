@@ -5,6 +5,7 @@ import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:ascenscia/app/utilities/hex_color.dart';
 import 'package:ascenscia/app/widgets/cached_network_image.dart';
+import 'package:dots_indicator/dots_indicator.dart';
 import 'package:flutter/material.dart';
 import 'package:ascenscia/app/app_constants.dart';
 import 'package:get/get.dart';
@@ -24,11 +25,19 @@ class _CarouselWithIndicatorState extends State<Carousel> {
 
   @override
   Widget build(BuildContext context) {
-    return Expanded(
-      child: Container(
+    return Expanded( 
+      child: Column(
         // padding: EdgeInsets.fromLTRB(40, 0, 40, 0),
-          width: double.infinity,
-          child: settingsService.getAPI() == "empty" ? CarouselSlider.builder(
+          children: [
+          DotsIndicator(
+            dotsCount: AppConstants.elnTitles.length,
+            position: activeIndex,
+            ),
+          SizedBox(
+            height: 20,
+          ),
+          Expanded(
+            child: settingsService.getAPI() == "empty" ? CarouselSlider.builder(
             options: CarouselOptions(
                 height: 400,
                 enlargeCenterPage: true,
@@ -61,8 +70,8 @@ class _CarouselWithIndicatorState extends State<Carousel> {
               final connectionImage = AppConstants.elnImages[UiConstants.elnTiles[settingsService.getAPI()]!];
               return buildImage(connectionTitle, connectionDescription, connectionImage, index);
             },
-          )
-      ),
+          )),
+      ]),
     );
   }
 }
@@ -77,7 +86,7 @@ Widget buildImage(String connectionTitle, String connectionDescription, String c
         child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         mainAxisAlignment: MainAxisAlignment.center,
-        children: [
+        children: [     
           Expanded(
             child: Center(
               child: Image.asset(
@@ -103,7 +112,7 @@ Widget buildImage(String connectionTitle, String connectionDescription, String c
           ),
           SizedBox(
             height: 30,
-          )
+          ),
         ],
       ),
     ),

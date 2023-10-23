@@ -44,6 +44,7 @@ dependencies:
   flutter_inappwebview: ^5.7.2+3
   transformer_page_view:
   carousel_slider: ^4.0.0
+  dots_indicator: ^3.0.0
   sprintf: ^7.0.0
   google_speech: ^2.0.1
   dio: ^4.0.0
@@ -120,6 +121,7 @@ flutter:
     - assets/images/connection_logos/labfolder.png
     - assets/images/connection_logos/laboperator.png
     - assets/images/connection_logos/biovia_logo.png
+    - assets/images/connection_logos/elabftw-logo.png
     - assets/images/experiment_image.jpg
     - assets/images/splashpretty.gif
     - assets/images/ascenscia_splash_hq_5s.gif
