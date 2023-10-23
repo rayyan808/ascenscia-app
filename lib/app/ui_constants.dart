@@ -37,7 +37,8 @@ class UiConstants {
     3: "fr-FR",
     4: "es-ES",
     5: "de-DE",
-    6: "fi-FI"
+    6: "fi-FI",
+    7: "ar-EG"
   };
   static final Map<int, String> wakewordEncodings = {
     2: "ascenscia.table",

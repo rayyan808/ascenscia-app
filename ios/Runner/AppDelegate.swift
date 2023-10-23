@@ -28,6 +28,7 @@ import Network
     private var timerCount : Int = 0
     private var ttsActive : Bool = false
     private var intentFilter : String? = nil
+    private var intentString : String? = nil
     private var CURRENT_TTS_LANGUAGE : String = "en-US"
     private var CURRENT_LANGUAGE : String = "en-US"
     private var catchWakeword : Bool  = false
@@ -338,9 +339,11 @@ GeneratedPluginRegistrant.register(with: self)
     /*============================== ACTIVITY CHANNEL API ==========================*/
     func activityHandler(call: FlutterMethodCall, result: @escaping FlutterResult) {
         switch call.method {
-        case "isAIMode":
+        case "setAIMode":
             isAIMode = call.arguments as! Bool
             break;
+        case "aiIntentRecognized":
+            try! aiIntentRecognized(result : call.arguments as! String)
         case "catchWakeword":
             catchWakeword = call.arguments as! Bool
             break;
@@ -799,6 +802,14 @@ GeneratedPluginRegistrant.register(with: self)
     func handleIntentRecognized(result: SPXIntentRecognitionResult){
         let intentID : String? = result.intentId;
         print("Intent Recognized: " + intentID! + "total text: " + result.text!);
+        print("IOS IS AI MODE")
+        
+        print(isAIMode)
+        if(isAIMode){
+           DispatchQueue.main.async {
+                    activityChannel?.invokeMethod("aiCommand", arguments: result.text!)
+                }
+        } else {
         Analytics.logEvent(intentID!, parameters: ["reason" : result.reason, "description": result.description])
         if(intentFilter != nil){
             if(intentID! != intentFilter){
@@ -1049,7 +1060,7 @@ GeneratedPluginRegistrant.register(with: self)
             }
         break;
         }
-    }
+    }}
 
     /*==================== OBSERVER PATTERN   ================================*/
     var pipelineState: Bool = false
@@ -1250,6 +1261,248 @@ GeneratedPluginRegistrant.register(with: self)
         if(!bool){
             notifyClient(toast: "Cannot operate without permissions.")
         }
+    }
+
+
+
+    func aiIntentRecognized(result: String){
+       let intentID : String? = result
+       print("ios intent")
+       print(intentID)
+       switch intentID! {
+       case "None":
+           speakText(inputText: sorry_i_didnt_get_that);
+            break;
+        case "startProtocol":
+            DispatchQueue.main.async {
+                activityChannel?.invokeMethod("startProtocol", arguments: nil, result: {(result:Any?) -> () in
+                    if let x = result as? String{
+                        self.speakText(inputText: x);
+                    }
+                });
+            }
+            break;
+        /* ============= INTENT: HELP ==================*/
+        case "help":
+            speakText(inputText: "I can help you in a lot of ways.. First you have to start your experiment by saying Start Protocol" +
+                                "Navigate your protocol with the commands Next Previous and Repeat..." +
+                                "You can also jump to a step by saying Jump to.. followed by the step you want to navigate to" +
+                                " Make notes by saying Make a note... or Make a note on a certain step by saying" +
+                                "Make a step note.. You can always check the help section, which is on the top right of this screen." +
+                        "I hope you have a wonderful experiment!");
+            break;
+        /* ============= LAB OPERATOR COMMANDS ==================*/
+        case "weiter":
+            speakText(inputText: "Wir gehen jetzt weiter in das protokoll");
+            DispatchQueue.main.async {
+                    activityChannel?.invokeMethod("labOperatorCommand", arguments: "print")
+                }
+            break;
+        case "uberspringen":
+            speakText(inputText: "OK, ich überspringe diese sub-step");
+            DispatchQueue.main.async {
+                    activityChannel?.invokeMethod("labOperatorCommand", arguments: "next")
+                }
+            break;
+        case "bestatigen":
+            speakText(inputText: "Bestätigen");
+            DispatchQueue.main.async {
+                    activityChannel?.invokeMethod("labOperatorCommand", arguments: "print")
+                }
+            break;
+        case "pause":
+                speakText(inputText: "Ich pausiere diese workflow");
+                DispatchQueue.main.async {
+                    activityChannel?.invokeMethod("labOperatorWorkflowRunStatePatch", arguments: false)
+                }
+            break;
+        case "start":
+                speakText(inputText: "Ich starte diese workflow");
+                DispatchQueue.main.async {
+                    activityChannel?.invokeMethod("labOperatorWorkflowRunStatePatch", arguments: true)
+                } 
+            break;
+        case "done":
+            speakText(inputText: "performing done command for this substep");
+            DispatchQueue.main.async {
+                    activityChannel?.invokeMethod("labOperatorCommand", arguments: "done")
+                }
+            break;
+        case "eln":
+            speakText(inputText: "sending to notebook");
+            DispatchQueue.main.async {
+                    activityChannel?.invokeMethod("labOperatorCommand", arguments: "eln")
+                }
+            break;
+        case "print":
+            speakText(inputText: "performing print command for this substep");
+            DispatchQueue.main.async {
+                    activityChannel?.invokeMethod("labOperatorCommand", arguments: "print")
+                }
+            break;
+        case "update":
+            speakText(inputText: "syncing with laboperator");
+            DispatchQueue.main.async {
+                    activityChannel?.invokeMethod("laboperatorSync", arguments: "print")
+                }
+            break;
+
+        // case "setTimer":
+        //     if(!timerActive){
+        //         if let res = extractIntentValue(result:result) {
+        //         print("Extracted value: \(result)")
+        //         speakText(inputText: "\(starting_timer_for) \(res) \(minutes_text)")
+        //         DispatchQueue.main.async {
+        //             var timerhasended = self.your_timer_has_ended
+        //             var count = 60 * res
+        //             self.timerActive = true
+        //             self.timer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true, block: { [weak self] timer in
+        //                 count -= 1
+        //                 self?.updateTimerUI(timeLeft: count)
+        //                 if(count == 0){
+        //                     self?.timerActive = false
+        //                     self?.speakText(inputText: timerhasended)
+        //                     timer.invalidate()
+        //                 }
+        //             })
+        //         }
+        //    } 
+        //     else {
+        //         if let inputText = SORRY_I_DIDNT_GET_THAT[CURRENT_TTS_LANGUAGE] {
+        //         speakText(inputText: inputText)
+        //    }
+        //     }
+        //     } else {
+        //         speakText(inputText: there_is_already_a_timer_running)
+        //     }
+        //     break;
+        case "timerUpdate":
+            if(timerActive){
+                if(timerCount > 60){
+                   var timeinMinutes = timerCount/60
+                   speakText(inputText: "\(there_are)\(timeinMinutes) \(minutes_and) \(timerCount % 60) \(seconds_left)")
+                } else {
+                speakText(inputText: "\(there_are) \(timerCount) \(seconds_left)")
+                }
+            } else {
+                speakText(inputText: there_is_no_timer_running)
+            }
+        /*============== INTENT: SAMPLE SEARCH  ==================*/
+        // case "sampleSearch":
+        //     if let res = extractIntentValue(result:result) {
+        //         print("Extracted value: \(result)")
+        //         let indexAdjustedResult = res - 1
+        //         if(indexAdjustedResult > -1) {
+        //             DispatchQueue.main.async {
+        //                 activityChannel?.invokeMethod("sampleSearch", arguments: indexAdjustedResult, result: {(result:Any?) -> () in
+        //                     if let x = result as? String{
+        //                         if(x != self.invalid_sample_number){
+        //                             self.speakText(inputText: x);
+        //                         } else { 
+        //                             self.speakText(inputText: self.invalid_sample_number);
+        //                         }
+        //                     }
+        //                 });
+        //             }
+        //         } else { //Index out of bound
+        //                     speakText(inputText: invalid_sample_number );
+        //         }
+        //     } else {
+        //         speakText(inputText: invalid_sample_number );
+        //     }
+        //     break;
+        /* ============= INTENT: MAKE A (STEP) NOTE ==================*/
+        case "makeAStepNote":
+            allocateVAD()
+            DispatchQueue.main.async {
+            activityChannel?.invokeMethod("makeAStepNote", arguments: nil, result: {(result:Any?) -> () in
+                if let x = result as? String{
+                    if(x == self.make_a_step_note){
+                        self.makingNote = true;
+                        self.updateStopNoteButton(value: true)
+                    }
+                    self.speakText(inputText: x);
+                    }
+            });
+        }
+        break;
+    case "next":
+        /*======== INTENT: NEXT STEP ===================*/
+        DispatchQueue.main.async {
+            activityChannel?.invokeMethod("next", arguments: nil,result: {
+                (result:Any?) -> () in
+                if let x = result as? String{
+                    self.speakText(inputText: x);
+                    
+                }
+            });
+        }
+        break;
+    case "previous":
+        /*======== INTENT: PREVIOUS STEP ===================*/
+        DispatchQueue.main.async {
+            activityChannel?.invokeMethod("previous", arguments: nil,result: {
+                (result:Any?) -> () in
+                if let x = result as? String{
+                    self.speakText(inputText: x);
+                }
+            });
+        }
+        break;
+    case "repeat":
+        DispatchQueue.main.async {
+        /*======== INTENT: NAVIGATE STEP ===================*/
+            activityChannel?.invokeMethod("repeat", arguments: nil,result: {
+                (result:Any?) -> () in
+                if let x = result as? String{
+                    self.speakText(inputText: x);
+                    
+                }
+            });
+        }
+        break;
+        /*============ INTENT: JUMP TO A STEP NUMBER =============*/
+    // case "jump":
+    //     DispatchQueue.main.async {
+    //         //@TODO: Hard-coded value for jump, remove intent from total text and try to convert that to int
+    //         activityChannel?.invokeMethod("jump", arguments: result.properties?.getPropertyBy(SPXPropertyId.languageUnderstandingServiceResponseJsonResult),result: {
+    //             (result:Any?) ->  () in
+    //             if let x = result as? String{
+    //                 self.speakText(inputText: x);
+    //             }
+    //         });
+    //     }
+    //     break;
+        /* =============== INENT: MAKE A NOTE ===============*/
+    case "makeANote":
+        makeANote();
+        break;
+        /* ================ BASE CASE INTENT NOT RECOGNIZED =============*/
+    case "None":
+            if(intentOverride){
+                intentOverride = false
+                playBleep = -1;
+                print("Playing Negative Beep..");
+                playAudio(negativeBeep!);
+                lastSpoken = "";
+            }else {
+                speakText(inputText: sorry_i_didnt_get_that);
+            }
+        break;
+    default:
+            if(intentOverride){
+                intentOverride = false
+                playBleep = -1;
+                print("Playing Negative Beep..");
+                playAudio(negativeBeep!);
+                lastSpoken = "";
+            }else {
+                if let inputText = SORRY_I_DIDNT_GET_THAT[CURRENT_TTS_LANGUAGE] {
+                speakText(inputText: inputText)
+           }
+            }
+        break;
+    }
     }
     
 }

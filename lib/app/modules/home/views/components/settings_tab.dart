@@ -66,6 +66,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
                         buildAudioData(),
                         //buildLockButton(),
                         buildVoice(),
+                        buildAIMode(),
                         buildBTAdvanced(),
                         SizedBox(
                           height: 20,
@@ -278,7 +279,8 @@ Widget buildAIMode() => SwitchSettingsTile(
           3: 'French',
           4: 'Spanish',
           5: 'German',
-          6: 'Finnish'
+          6: 'Finnish',
+          7: 'Arabic (Egypt)'
         },
         selected: controller.languageIndex,
         onChange: (value) {

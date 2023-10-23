@@ -243,6 +243,9 @@ extension ActivityHelper on ActivityService {
         return _performMakeAStepNote();
       case "jump":
         return _performJump(extractJumpValue(methodCall.arguments as String));
+      case "aiCommand":
+        print('ai command flurrer triggered with ${methodCall.arguments as String}');
+        return _performAICommand(methodCall.arguments as String);
       case "next":
         return _performNextStep();
       case "help":
@@ -384,6 +387,47 @@ extension ActivityHelper on ActivityService {
       timelineService.timerSet("Timer set for $slotValue");
       var alarm = await countDown(slotValue);
       return alarm;
+    }
+  }
+
+  /*================ PERFORM SET TIMER iOS ONLY ===================*/
+  Future<void> _performAICommand(String? text) async {
+    print('perform ai command called');
+    var data = {
+      "prompt":
+          '''
+         I want you to be a classifier of commands. I will give you a list of commands and phrases to activate them.  For instance: the prompt "make a note" corresponds with the command makeANote. When I give you an example phrase after you should respond with the corresponding command.
+         The following is your list of available commands with their corresponding example phrases:
+         - The "makeANote" command with example phrases: "make a note"
+         - The "makeAStepNote" command with example phrases: "make a step note"
+         - The "next" command with example phrases: "next step"
+         - The "previous" command with example phrases: "previous step"
+         - The "repeat" command with example phrases: "repeat step"
+         - The "startProtocol" command with example phrases: "start protocol", "begin protocol"
+         
+
+         Make sure you only answer with the corresponding command. If you are not sure you can answer with "None".
+         Finally, you are multilingual. Phrases supplied in German, French, Spanish and Urdu should also be supported.
+
+         The phrase you need to classify: $text
+          ''',
+      "temperature": 0.5,
+      "max_tokens": 1000,
+      "top_p": 1,
+      "n": 1,
+      "stop": ["Command:"],
+      "model": "text-davinci-003"
+    };
+    try {
+      print('triggering response');
+      var response = await networkService.postOpenAIRequest(data);
+      var jsonResponse = json.decode(response.body);
+      var cleanResponse = jsonResponse["choices"][0]["text"].toString().trim();
+      print(cleanResponse);
+      ActivityService.activityChannel.invokeMethod("aiIntentRecognized", cleanResponse);
+      //activityChannel.invokeMethod("")
+    } catch (e) {
+      throw Exception("Failed to generate intent");
     }
   }
 

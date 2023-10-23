@@ -1,5 +1,6 @@
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
 import 'package:ascenscia/app/modules/tutorial/controllers/tutorial_controller.dart';
+import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/services/platform_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
@@ -13,6 +14,7 @@ import 'dart:io' as io;
 class ActivityService extends GetxService {
   SettingsService settingsService = Get.find<SettingsService>();
   PlatformService platformService = Get.find<PlatformService>();
+  NetworkService networkService = Get.find<NetworkService>();
   late NotesService notesService;
   late UserStatsService userStatsService;
   late TimelineService timelineService;
