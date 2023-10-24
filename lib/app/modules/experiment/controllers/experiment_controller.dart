@@ -143,6 +143,8 @@ class ExperimentController extends GetxController {
     activityService.invokeMethod("setLanguage", settingsService.getLanguage());
     activityService.invokeMethod(
         "setLanguageTTS", settingsService.getTTSLanguage());
+     activityService.invokeMethod(
+        "setProtocolLanguageTTS", settingsService.getProtocolTTSLanguage());
     // IF THERE IS NO PROTOCOL SECTION
 
     if (protocolModel.descriptions[0] == "NO PROTOCOL FOUND") {

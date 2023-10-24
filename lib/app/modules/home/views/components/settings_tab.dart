@@ -59,8 +59,6 @@ class _SettingsTabWithState extends State<SettingsTab> {
                     child: Column(
                       children: [
                         buildLanguage(),
-                        buildTranslation(),
-                        buildTTSLanguage(),
                         buildWakeword(),
                         Platform.isAndroid ? buildBTConnect() : Container(),
                         buildAudioData(),
@@ -109,6 +107,23 @@ class _SettingsTabWithState extends State<SettingsTab> {
           buildVADSensitivity(),
           buildVADCuttoff(),
           buildVADReactivation()
+        ],
+      ));
+
+    Widget buildLanguage() => SimpleSettingsTile(
+      title: 'Language',
+      subtitle: 'Commands, Translation, Responses, Protocol',
+      leading: Icon(
+        Icons.language,
+        color: Colors.grey,
+      ),
+      child: SettingsScreen(
+        title: 'Language settings',
+        children: <Widget>[
+          buildASRLanguage(),
+          buildTranslation(),
+          buildTTSLanguage(),
+          buildProtocolTTSLanguage()
         ],
       ));
 
@@ -249,7 +264,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
         },
       );
 
-  Widget buildLanguage() => DropDownSettingsTile<int>(
+  Widget buildASRLanguage() => DropDownSettingsTile<int>(
         title: 'Language',
         subtitle: 'For speech recognition and commands',
         settingKey: 'key-language',
@@ -302,6 +317,24 @@ class _SettingsTabWithState extends State<SettingsTab> {
       );
 
   Widget buildTTSLanguage() => DropDownSettingsTile<int>(
+        title: 'General TTS language',
+        subtitle: 'Text-to-speech language',
+        settingKey: 'key-general-narration-language',
+        values: <int, String>{
+          2: 'English',
+          3: 'French',
+          4: 'Spanish',
+          5: 'German'
+        },
+        selected: 2,
+        onChange: (value) {
+          controller.setTTSLanguage(UiConstants.languageEncodings[value]!);
+          debugPrint('General TTS language : $value');
+        },
+      );
+
+
+   Widget buildProtocolTTSLanguage() => DropDownSettingsTile<int>(
         title: 'Protocol language',
         subtitle: 'Text-to-speech language',
         settingKey: 'key-protocol-narration-language',
@@ -313,8 +346,8 @@ class _SettingsTabWithState extends State<SettingsTab> {
         },
         selected: 2,
         onChange: (value) {
-          controller.setTTSLanguage(UiConstants.languageEncodings[value]!);
-          debugPrint('Protocol narration language : $value');
+          controller.setProtocolTTSLanguage(UiConstants.languageEncodings[value]!);
+          debugPrint('Protocol TTS language : $value');
         },
       );
 

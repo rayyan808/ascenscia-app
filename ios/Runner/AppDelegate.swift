@@ -28,6 +28,7 @@ import Network
     private var ttsActive : Bool = false
     private var intentFilter : String? = nil
     private var CURRENT_TTS_LANGUAGE : String = "en-US"
+    private var CURRENT_PROTOCOL_TTS_LANGUAGE : String = "en-US"
     private var CURRENT_LANGUAGE : String = "en-US"
     private var catchWakeword : Bool  = false
     private var intentOverride : Bool = false
@@ -370,8 +371,12 @@ GeneratedPluginRegistrant.register(with: self)
             let str = call.arguments as! String
             print("[iOS] Setting the tts language to \(str)")
             CURRENT_TTS_LANGUAGE = str
-            speechConfig!.speechSynthesisLanguage = str
             try! loadTTSResponses()
+            break;
+        case "setProtocolLanguageTTS":
+            let str = call.arguments as! String
+            print("[iOS] Setting the protocol tts language to \(str)")
+            CURRENT_PROTOCOL_TTS_LANGUAGE = str
             break;
         case "stopNote":
             audioQueueRecorder?.stopRecord()
@@ -727,10 +732,25 @@ GeneratedPluginRegistrant.register(with: self)
         toggleTTSActive(v: true)
         lastSpoken = inputText;
         print("Speaking: " + inputText);
-        
+            speechConfig!.speechSynthesisLanguage = CURRENT_TTS_LANGUAGE;
             synthesizer = try! SPXSpeechSynthesizer(speechConfig!);
             synthesizer?.addSynthesisCompletedEventHandler(synthesisCompletedEventHandler);
         
+            let result = try! self.synthesizer?.startSpeakingText(inputText)
+            if result!.reason == SPXResultReason.canceled
+            {
+                let cancellationDetails = try! SPXSpeechSynthesisCancellationDetails(fromCanceledSynthesisResult: result!)
+                print("cancelled, detail: \(cancellationDetails.errorDetails!) ")
+            }
+    }
+        /*============================== TEXT-TO-SPEECH ===========================*/
+    func speakTextProtocol(inputText: String) {
+        toggleTTSActive(v: true)
+        lastSpoken = inputText;
+        print("Speaking: " + inputText);
+            speechConfig!.speechSynthesisLanguage = CURRENT_PROTOCOL_TTS_LANGUAGE;
+            synthesizer = try! SPXSpeechSynthesizer(speechConfig!);
+            synthesizer?.addSynthesisCompletedEventHandler(synthesisCompletedEventHandler);
             let result = try! self.synthesizer?.startSpeakingText(inputText)
             if result!.reason == SPXResultReason.canceled
             {
@@ -793,6 +813,7 @@ GeneratedPluginRegistrant.register(with: self)
     }
     /*==================== INTENT RECOGNITION ===============================*/
     func handleIntentRecognized(result: SPXIntentRecognitionResult){
+        print("handle intent recognize starting")
         let intentID : String? = result.intentId;
         print("Intent Recognized: " + intentID! + "total text: " + result.text!);
         Analytics.logEvent(intentID!, parameters: ["reason" : result.reason, "description": result.description])
@@ -820,7 +841,8 @@ GeneratedPluginRegistrant.register(with: self)
             DispatchQueue.main.async {
                 activityChannel?.invokeMethod("startProtocol", arguments: nil, result: {(result:Any?) -> () in
                     if let x = result as? String{
-                        self.speakText(inputText: x);
+                        print("speaking started");
+                        self.speakTextProtocol(inputText: x);
                     }
                 });
             }
@@ -974,7 +996,7 @@ GeneratedPluginRegistrant.register(with: self)
             activityChannel?.invokeMethod("next", arguments: nil,result: {
                 (result:Any?) -> () in
                 if let x = result as? String{
-                    self.speakText(inputText: x);
+                    self.speakTextProtocol(inputText: x);
                     
                 }
             });
@@ -986,7 +1008,7 @@ GeneratedPluginRegistrant.register(with: self)
             activityChannel?.invokeMethod("previous", arguments: nil,result: {
                 (result:Any?) -> () in
                 if let x = result as? String{
-                    self.speakText(inputText: x);
+                    self.speakTextProtocol(inputText: x);
                 }
             });
         }
@@ -997,7 +1019,7 @@ GeneratedPluginRegistrant.register(with: self)
             activityChannel?.invokeMethod("repeat", arguments: nil,result: {
                 (result:Any?) -> () in
                 if let x = result as? String{
-                    self.speakText(inputText: x);
+                    self.speakTextProtocol(inputText: x);
                     
                 }
             });
@@ -1010,7 +1032,7 @@ GeneratedPluginRegistrant.register(with: self)
             activityChannel?.invokeMethod("jump", arguments: result.properties?.getPropertyBy(SPXPropertyId.languageUnderstandingServiceResponseJsonResult),result: {
                 (result:Any?) ->  () in
                 if let x = result as? String{
-                    self.speakText(inputText: x);
+                    self.speakTextProtocol(inputText: x);
                 }
             });
         }
@@ -1231,6 +1253,7 @@ GeneratedPluginRegistrant.register(with: self)
         }
     }
     private func startIntentRecognizer() throws {
+        print("starting intent recognizer");
         do {
             try intentRecognizer!.recognizeOnceAsync(handleIntentRecognized);
         } catch let error {

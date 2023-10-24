@@ -50,6 +50,8 @@ class HomeController extends GetxController {
 
   int selectedIndex = 1;
   int languageIndex = 2;
+  int ttsLanguageIndex = 2;
+  int ttsProtocolLanguageIndex = 2;
   int translationIndex = 3;
   int wakewordIndex = 2;
 
@@ -62,6 +64,8 @@ class HomeController extends GetxController {
   String filter = "";
   String language = "English";
   String translationLanguage = "French";
+  String ttsLanguage = "English";
+  String ttsProtocolLanguage = "English";
   String wakeword = "ascenscia.table";
   bool bluetoothManagerBooted = false;
 
@@ -200,6 +204,12 @@ class HomeController extends GetxController {
     language = settingsService.getLanguage();
     languageIndex = UiConstants.languageEncodings.keys.firstWhere(
         (element) => UiConstants.languageEncodings[element] == language);
+    ttsLanguage = settingsService.getTTSLanguage();
+    ttsLanguageIndex = UiConstants.languageEncodings.keys.firstWhere(
+        (element) => UiConstants.languageEncodings[element] == ttsLanguage);
+    ttsProtocolLanguage = settingsService.getProtocolTTSLanguage();
+    ttsProtocolLanguageIndex = UiConstants.languageEncodings.keys.firstWhere(
+        (element) => UiConstants.languageEncodings[element] == ttsProtocolLanguage);
     translationLanguage = settingsService.getTranslationLanguage();
     translationIndex = UiConstants.languageEncodingsTranslation.keys.firstWhere(
         (element) =>
@@ -289,6 +299,12 @@ class HomeController extends GetxController {
 
   void setTTSLanguage(String encoding) {
     settingsService.setTTSLanguage(encoding);
+    settingsService.saveSettings();
+  }
+
+
+  void setProtocolTTSLanguage(String encoding) {
+    settingsService.setProtocolTTSLanguage(encoding);
     settingsService.saveSettings();
   }
 

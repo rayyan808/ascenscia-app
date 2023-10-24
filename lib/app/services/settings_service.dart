@@ -29,6 +29,7 @@ class SettingsService extends GetxService {
       language: "en-US",
       translationLanguage: "fr",
       ttsLanguage: "en-US",
+      protocolTTSLanguage: "en-US",
       applicationID: "empty",
       secret: "empty",
       elnOrganization: "empty",
@@ -63,6 +64,7 @@ class SettingsService extends GetxService {
     this.currentSettings.isDataPrivate = box.read('isDataPrivate') ?? false;
     this.currentSettings.language = box.read('language') ?? "en-US";
     this.currentSettings.ttsLanguage = box.read('ttsLanguage') ?? "en-US";
+     this.currentSettings.protocolTTSLanguage = box.read('protocolTTSLanguage') ?? "en-US";
     this.currentSettings.translationLanguage =
         box.read('translationLanguage') ?? "FR";
     this.currentSettings.wakeword = box.read('wakeword') ?? "ascenscia.table";
@@ -171,6 +173,10 @@ class SettingsService extends GetxService {
     return this.currentSettings.ttsLanguage;
   }
 
+  String getProtocolTTSLanguage() {
+    return this.currentSettings.protocolTTSLanguage;
+  }
+
   String getLanguage() {
     return this.currentSettings.language;
   }
@@ -206,6 +212,7 @@ class SettingsService extends GetxService {
     box.write('isDataPrivate', this.currentSettings.isDataPrivate);
     box.write('language', this.currentSettings.language);
     box.write('ttsLanguage', this.currentSettings.ttsLanguage);
+    box.write('protocolTTSLanguage', this.currentSettings.protocolTTSLanguage);
     box.write('translationLanguage', this.currentSettings.translationLanguage);
     box.write('wakeword', this.currentSettings.wakeword);
     box.write('agreementSigned', this.currentSettings.agreementSigned);
@@ -290,5 +297,11 @@ class SettingsService extends GetxService {
         " | " +
         currentSettings.rootURL +
         "], user must use QR");
+  }
+
+  void setProtocolTTSLanguage(String lan) {
+    this.currentSettings.protocolTTSLanguage = lan;
+    notificationService.notifyClient("Protocol TTS Language saved to $lan");
+    box.write('protocolTTSLanguage', lan);
   }
 }

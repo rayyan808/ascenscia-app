@@ -340,6 +340,10 @@ class VoiceService : Service(), Player.Listener {
                 val str = call.arguments as String
                 CURRENT_TTS_LANGUAGE = str;
             }
+            else if(call.method == "setProtocolLanguageTTS"){
+                val str = call.arguments as String
+                CURRENT_PROTOCOL_TTS_LANGUAGE = str;
+            }
             else if(call.method == "transcribeNote"){
                 val str = call.arguments as String
                 logger.i(logTag, "Flutter wants to transcribe $str")
@@ -699,6 +703,23 @@ class VoiceService : Service(), Player.Listener {
             synthesizer?.SpeakTextAsync(s)
 
     }
+    
+        /*============================== TEXT-TO-SPEECH PROTOCOL ===========================*/
+    fun speakTextProtocolStep(s: String) {
+        speechActive.postValue(true)
+        currentSpeech = s
+            speechConfig?.setSpeechSynthesisLanguage(CURRENT_PROTOCOL_TTS_LANGUAGE)
+            speechConfig?.setSpeechSynthesisVoiceName(LANGUAGE_SPEAKER[CURRENT_PROTOCOL_TTS_LANGUAGE]!!)
+            synthesizer = SpeechSynthesizer(speechConfig)
+           // val fut = synthesizer?.getVoicesAsync().await()
+            // logger.i(logTag, fut.toString())
+            synthesizer!!.SynthesisCompleted.addEventListener { _, _ ->
+                synthesisCompletedEventHandler()
+            }
+            //android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_AUDIO);
+            synthesizer?.SpeakTextAsync(s)
+    }
+
     /*============================ HOW CAN I HELP BEEP REPLACEMENT ===========*/
     /* This function is used to inject a TONE/WAV beep into the TTS-Intent command cycle
     */
@@ -884,7 +905,7 @@ class VoiceService : Service(), Player.Listener {
                     //activityChannel.invokeMethod("selectedIndex", experimentObject.selectedStep) //Update UI
                     experimentObject.didModifyExperiment = true
                     experimentObject.experimentStarted = true
-                    speakText(experimentObject.protocols[0])
+                    speakTextProtocolStep(experimentObject.protocols[0])
                     updateUI()
                 } else {
                     logger.i(logTag, "[DEBUG] Invoking Start Protocol (no protocols found)")
@@ -917,7 +938,7 @@ class VoiceService : Service(), Player.Listener {
                         experimentObject.timelineEvents = experimentObject.timelineEvents.plus(Pair(result.intentId!!, "Stepped from ${experimentObject.selectedStep+1} to ${experimentObject.selectedStep+1+1} | ${LocalDateTime.now()}"))
                         experimentObject.selectedStep++
                         updateUI()
-                        speakText(experimentObject.protocols[experimentObject.selectedStep])
+                        speakTextProtocolStep(experimentObject.protocols[experimentObject.selectedStep])
                         //activityChannel.invokeMethod("selectedIndex", experimentObject.selectedStep) //Update UI
                     }
                 }
@@ -934,7 +955,7 @@ class VoiceService : Service(), Player.Listener {
                         experimentObject.timelineEvents = experimentObject.timelineEvents.plus(Pair(result.intentId!!, "Stepped from ${experimentObject.selectedStep+1} to ${experimentObject.selectedStep+1-1} | ${LocalDateTime.now()}"))
                         experimentObject.selectedStep--
                         updateUI()
-                        speakText(experimentObject.protocols[experimentObject.selectedStep])
+                        speakTextProtocolStep(experimentObject.protocols[experimentObject.selectedStep])
                         //activityChannel.invokeMethod("selectedIndex", experimentObject.selectedStep) //Update UI //@TODO: Create updateUI function that is toggled when UI active ONLY
                     }
                 }
@@ -943,7 +964,7 @@ class VoiceService : Service(), Player.Listener {
                     speakText(YOU_DID_NOT_START_THE_PROTOCOL[CURRENT_TTS_LANGUAGE]!!)
                 } else {
                     updateUI()
-                    speakText(experimentObject.protocols[experimentObject.selectedStep])
+                    speakTextProtocolStep(experimentObject.protocols[experimentObject.selectedStep])
                 }
             } else if (result.intentId!! == "help") {
                 speakText("I can help you in a lot of ways.. First you have to start your experiment by saying Start Protocol" +
@@ -963,7 +984,7 @@ class VoiceService : Service(), Player.Listener {
                             experimentObject.selectedStep = x
                             experimentObject.didModifyExperiment = true
                             updateUI()
-                            speakText(experimentObject.protocols[experimentObject.selectedStep])
+                            speakTextProtocolStep(experimentObject.protocols[experimentObject.selectedStep])
                         } else {
                             speakText(INVALID_STEP_NUMBER[CURRENT_TTS_LANGUAGE]!!)
                         }

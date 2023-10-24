@@ -16,6 +16,7 @@ class SettingsModel {
   String language = "en-US";
   String researchField = "empty";
   String ttsLanguage = "en-US";
+  String protocolTTSLanguage = "en-US";
   String secret = "empty";
   String applicationID = "empty";
   String elnOrganization = "empty";
@@ -32,6 +33,7 @@ class SettingsModel {
       required this.wakeword,
       required this.language,
       required this.ttsLanguage,
+      required this.protocolTTSLanguage,
       required this.translationLanguage,
       required this.agreementSigned,
       required this.showLockscreenOverlay,
@@ -56,6 +58,7 @@ class SettingsModel {
     this.language = json['language'];
     this.translationLanguage = json['translationLanguage'];
     this.ttsLanguage = json['ttsLanguage'];
+    this.protocolTTSLanguage = json['protocolTTSLanguage'];
     this.agreementSigned = json['agreementSigned'];
     this.showLockscreenOverlay = json['showLockscreenOverlay'];
     return;
@@ -78,6 +81,7 @@ class SettingsModel {
     data['language'] = this.language;
     data['translationLanguage'] = this.translationLanguage;
     data['ttsLanguage'] = this.ttsLanguage;
+    data['protocolTTSLanguage'] = this.protocolTTSLanguage;
     data['agreementSigned'] = this.agreementSigned;
     data['showLockscreenOverlay'] = this.showLockscreenOverlay;
     return data;

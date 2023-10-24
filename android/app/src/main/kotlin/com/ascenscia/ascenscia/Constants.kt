@@ -135,6 +135,7 @@ var IS_LOCATED_AT: Map<String, String> = mapOf("en-US" to " is located at ", "es
 
 
 var CURRENT_TTS_LANGUAGE = "en-US"
+var CURRENT_PROTOCOL_TTS_LANGUAGE = "en-US"
 var CURRENT_LANGUAGE = "en-US"
 var CURRENT_WAKEWORD = "ascenscia.table"
 var NOTE_CUTOFF : Int = 40
