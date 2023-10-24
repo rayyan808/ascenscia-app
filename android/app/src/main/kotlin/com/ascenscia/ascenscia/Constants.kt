@@ -145,6 +145,6 @@ var VAD_AGGRESSION_MAP : Map<String, VadConfig.Mode> = mapOf("quality" to VadCon
 
 
 
-var INTENTS_LABOPERATORMODE : List<String> = listOf("uberspringen", "weiter", "bestatigen", "start", "pause")
+var INTENTS_LABOPERATORMODE : List<String> = listOf("uberspringen", "weiter", "bestatigen", "start", "pause", "makeAStepNote", "sendNote")
 var INTENTS_PROTOCOLMODE : List<String> = listOf("Test","makeANote", "makeAStepNote", "startProtocol", "next", "previous", "jump", "repeat", "setTimer", "help", "secretSalsa", "sampleSearch", "timerUpdate", "stopTimer", "None")
 var INTENTS_NOPROTOCOLMODE : List<String> = listOf("makeANote", "setTimer", "help", "sampleSearch", "timerUpdate", "stopTimer", "None")

@@ -248,6 +248,7 @@ private func loadAudioQueueRecorder() throws -> Void {
         if(labOperatorMode == true){
         let intentModel = SPXLanguageUnderstandingModel.init(appId: "b2c76734-0400-4dba-a53f-a4268d3c97bb");
             for intent in  INTENTS_LABOPERATORMODE{
+                    print(intent);
                     intentRecognizer!.addIntent(intent, from: intentModel!, mappingToId: intent)
             }
         } else if(noProtocolMode == true){
@@ -813,8 +814,7 @@ GeneratedPluginRegistrant.register(with: self)
     }
     /*==================== INTENT RECOGNITION ===============================*/
     func handleIntentRecognized(result: SPXIntentRecognitionResult){
-        print("handle intent recognize starting")
-        let intentID : String? = result.intentId;
+        let intentID : String? = result.intentId; 
         print("Intent Recognized: " + intentID! + "total text: " + result.text!);
         Analytics.logEvent(intentID!, parameters: ["reason" : result.reason, "description": result.description])
         if(intentFilter != nil){

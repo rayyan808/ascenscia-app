@@ -37,7 +37,7 @@ class NotesHandler {
       bool jobDone = await notebookAPI.notebookInterface!
           .sendNotesToServer(experimentController.experimentModel);
       if (jobDone == true) {
-        Get.dialog(ConfirmEln());
+        settingsService.getAPI() == "LabOperator" ? print('job done') : Get.dialog(ConfirmEln());
       } else {
         print("Failed to upload..");
       }

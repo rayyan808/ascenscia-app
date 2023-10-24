@@ -176,12 +176,17 @@ extension ActivityHelper on ActivityService {
               experimentController.currentNote.isStepNote = isStepVal;
               experimentController.currentNote.stepNumber =
                   methodCall.arguments["stepNumber"];
+                          // Add currentStepID to note for laboperator
+            if(settingsService.getAPI() == "LabOperator"){
+              experimentController.currentNote.labOperatorStepID =  int.parse(experimentController.currentStepID);
+              experimentController.notesHandler.getNoteTranscript(experimentController.currentNote);
+              experimentController.update();
+            }
             } else {
               experimentController.currentNote.stepNumber = -2;
             }
           } else {
             //If user has an iOS device, the values are stored within the flutter variables
-
             experimentController.currentNote.timeStamp =
                 DateTime.now().toString();
             experimentController.currentNote.stepNumber =
@@ -193,6 +198,11 @@ extension ActivityHelper on ActivityService {
           }
           print("GOT STEP NR: \n");
           print(" ${experimentController.currentNote.stepNumber}");
+          if(settingsService.getAPI() == "LabOperator"){
+              experimentController.currentNote.labOperatorStepID = int.parse(experimentController.currentStepID);
+              experimentController.notesHandler.getNoteTranscript(experimentController.currentNote);
+              experimentController.update();
+          }
           experimentController.currentNote.description = "";
           experimentController.currentNote.transcriptState =
               NoteModelTranscriptState.waiting;
@@ -226,6 +236,10 @@ extension ActivityHelper on ActivityService {
         break;
       case "updateState":
         experimentController.updateState(methodCall.arguments);
+        break;
+      case "labOperatorSendNotes":
+        print('sendingnotes');
+        experimentController.notesHandler.sendToEln();
         break;
       case "startProtocol":
         return _performProtocolCommand();

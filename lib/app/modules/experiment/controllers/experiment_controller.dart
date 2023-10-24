@@ -66,6 +66,7 @@ class ExperimentController extends GetxController {
   List<List> tables = [[]];
   List<String> excelExpJournalID = [];
   String currentStepID = "";
+  String currentStepLabOperator = "";
   int currentSubStep = 0;
   late StreamSubscription<NoteModel> notesServiceStream;
   late String targetAudioFilePath;
@@ -164,6 +165,8 @@ class ExperimentController extends GetxController {
     // @TODO: Rayyan if you want to refactor this is where i places the code
     // When we open the experiment it should sync with the step active in laboperator, and then make a call to the backend to get the laboperator intents
     if (settingsService.getAPI() == "LabOperator") {
+      loadingState = LoadingState.waiting;
+      update();
       updateStepLabOperator();
       await activityService.invokeMethod("setLabOperatorMode", true);
     }
@@ -264,27 +267,29 @@ class ExperimentController extends GetxController {
         .forEach((element) => idList.add(element['id']));
     idList.sort((b, a) => a.compareTo(b));
     currentStepID = idList[0];
+    print('THE CURRENTSTEP ID');
+    print(currentStepID);
 
     // USE THE WORKFLOW STEP ID TO GET THE CURRENT SUBSTEP
     dynamic response = await networkService
         .get(sprintf(LabOperatorApi.workflowStep, ["${currentStepID}"]));
     currentSubStep = response.data['data']['attributes']['current_substep'];
-    String currentStep =
+    currentStepLabOperator =
         '${idList.length}.${response.data['data']['attributes']['current_substep'] + 1}';
 
     // FIND INDEX THAT MATCHES THE SUBSTEP ON LABOPERATOR, UPDATE UI AND ANDROID STATE
     int itemIndex = protocolModel.descriptions
-        .indexWhere((item) => item.contains(currentStep));
+        .indexWhere((item) => item.contains(currentStepLabOperator));
     var newStep = protocolModel.descriptions
-        .indexWhere((item) => item.contains(currentStep));
+        .indexWhere((item) => item.contains(currentStepLabOperator));
     selectedStep = newStep;
+    loadingState = LoadingState.done;
     update();
     if (io.Platform.isAndroid) {
       androidState.selectedStep = selectedStep;
       await activityService.invokeMethod(
           "loadState", jsonEncode(androidState.toJson()));
     }
-    update();
   }
 
   // @TODO: Rayyan if you want to refactor this is where i places the code

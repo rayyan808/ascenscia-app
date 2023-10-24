@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/models/note_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
+import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:ascenscia/app/utilities/hex_color.dart';
 import 'package:flutter/material.dart';
@@ -22,6 +23,7 @@ class NoteCard extends StatefulWidget {
 class _NoteCardWithState extends State<NoteCard> {
   bool _trancribingLoadingState = false;
   ExperimentController controller = Get.find<ExperimentController>();
+  SettingsService settingsService = Get.find<SettingsService>();
 
   @override
   Widget build(BuildContext context) {
@@ -87,7 +89,7 @@ class _NoteCardWithState extends State<NoteCard> {
                             child: Center(
                               widthFactor: 1.5,
                               child: Text(
-                                "Note for step ${widget.note.stepNumber + 1}",
+                                settingsService.getAPI() == "LabOperator" ? "Note for step ${controller.currentStepLabOperator}.${controller.currentSubStep}" : "Note for step ${widget.note.stepNumber + 1}",
                                 style: TextStyle(
                                     color: Colors.white,
                                     fontSize: 12,

@@ -15,6 +15,7 @@ class NoteModel {
   bool isStepNote = false;
   bool isTextOnly = false;
   int stepNumber = 0;
+  int labOperatorStepID = 0;
   String stepDescription = "";
   String audioLength = "unmeasured";
   NoteModelTranscriptState transcriptState = NoteModelTranscriptState.waiting;
@@ -23,6 +24,7 @@ class NoteModel {
       {required this.audioFile,
       required this.description,
       this.stepNumber = 0,
+      this.labOperatorStepID = 0,
       this.translation = "",
       this.isSelected: false,
       this.isStepNote: false,
@@ -45,6 +47,7 @@ class NoteModel {
     translation = json['translation'];
     isImage = json['isImage'];
     stepNumber = json['stepNumber'];
+    labOperatorStepID = json['labOperatorStepID'];
     audioLength = json['audioLength'];
     isSelected = json['isSelected'];
     isStepNote = json['isStepNote'];
@@ -65,6 +68,7 @@ class NoteModel {
     translation = json['translation'];
     imageCaption = json['imageCaption'];
     stepNumber = json['stepNumber'];
+    labOperatorStepID = json['labOperatorStepID'];
     audioLength = json['audioLength'];
     isSelected = false; //@TODO: add isSelected to native object
     isStepNote = json['isStepNote'];
@@ -94,6 +98,7 @@ class NoteModel {
       "description": description,
       "translation": translation,
       "stepNumber": stepNumber,
+      "labOperatorStepID" : labOperatorStepID,
       "isSelected": isSelected,
       "isStepNote": isStepNote,
       "imageCaption": imageCaption,
@@ -114,6 +119,7 @@ class NoteModel {
       "description": description,
       "translation": translation,
       "stepNumber": stepNumber,
+      "labOperatorStepID" : labOperatorStepID,
       "imageCaption": imageCaption,
       "isSelected": isSelected,
       "isImage": isImage,
@@ -142,6 +148,16 @@ class NoteModel {
     noteDescription += translation;
     noteDescription += "\n";
 
+    return noteDescription;
+  }
+
+  toServerLabOperator(){
+    String noteDescription = "";
+    noteDescription +=
+        "Taken at: ${timeStamp.substring(0, 16).replaceAll("T", " ")}\n";
+    noteDescription += "Note:\n";
+    noteDescription += description;
+    noteDescription += translation;
     return noteDescription;
   }
 

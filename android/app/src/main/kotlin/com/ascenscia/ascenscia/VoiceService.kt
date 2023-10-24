@@ -895,10 +895,12 @@ class VoiceService : Service(), Player.Listener {
                    runOnUiThread {
                         activityChannel.invokeMethod("labOperatorWorkflowRunStatePatch", true)
                 }
-            } 
-
-        
-            else if (result.intentId!! == "startProtocol") {
+            } else if (result.intentId!! == "sendNote") {
+                speakText("Die notiz wird nach LabOperator gesended")
+                   runOnUiThread {
+                        activityChannel.invokeMethod("labOperatorSendNotes", null)
+                }
+            } else if (result.intentId!! == "startProtocol") {
                 if(experimentObject.protocolCount > 0) {
                     experimentObject.selectedStep = 0
                     experimentObject.timelineEvents = experimentObject.timelineEvents.plus(Pair(result.intentId!!, "| ${LocalDateTime.now()}"))

@@ -1,5 +1,6 @@
 import 'package:ascenscia/app/data/models/protocol_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
+import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -13,6 +14,7 @@ class ProtocolCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     ExperimentController controller = Get.find<ExperimentController>();
+    SettingsService settingsService = Get.find<SettingsService>();
     return GestureDetector(
       onLongPress: () => {
         controller.onLongPressProtocolStep(index),
@@ -28,18 +30,18 @@ class ProtocolCard extends StatelessWidget {
           child: Row(
             children: [
               Container(
-                height: 26,
-                width: 26,
+                height: 28,
+                width: 28,
                 decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(13),
                     color: isActive? UiConstants.primaryColor : UiConstants.secondaryColor),
                 child: Center(
                     child: Text(
-                      "${index + 1}",
+                      settingsService.getAPI() == "LabOperator" ? protocolStep.split(":")[1] : "${index + 1}",
                       style: TextStyle(
                           color: Colors.white,
                           fontWeight: FontWeight.bold,
-                          fontSize: 13),
+                          fontSize: 12),
                     )),
               ),
               SizedBox(
@@ -47,7 +49,7 @@ class ProtocolCard extends StatelessWidget {
               ),
               Expanded(
                 child: Text(
-                  protocolStep,
+                  settingsService.getAPI() == "LabOperator" ? protocolStep.split(":")[0] : protocolStep,
                   style: Theme.of(context)
                       .textTheme
                       .headline1!

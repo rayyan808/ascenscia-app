@@ -108,7 +108,7 @@ class LabOperatorApi {
   static final String protocol = AppConfig.rootUrl + "elements/data/%s";
   static final String table = AppConfig.rootUrl + "elements/table/%s";
   static final String newEntry = AppConfig.rootUrl + "entries";
-  static final String notes = AppConfig.rootUrl + "elements/text";
+  static final String comments = AppConfig.rootUrl + "comments";
   static final String noteImage =
       AppConfig.rootUrl + "elements/file?entry_id=%s&file_name=%s";
   static final Map<String, String> authObject = {
