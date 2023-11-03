@@ -98,7 +98,9 @@ class Biovia implements NotebookInterface {
   }
 
   @override
-  Future<ProtocolModel> getProtocols(ExperimentModel experimentModel) async {
+  Future<List<ProtocolModel>> getProtocols(ExperimentModel experimentModel) async {
+    experimentModel.protocols = [];
+    List<ProtocolModel> protocolList = [];
     dynamic experimentID = experimentModel.experimentID;
     List<String> steps = [];
     var x = await networkService
@@ -106,7 +108,8 @@ class Biovia implements NotebookInterface {
     var sections = x.data;
     if (sections[0]['name'] == 'Data') {
       print('only data section found!');
-      return new ProtocolModel(descriptions: ['NO PROTOCOL FOUND']);
+      protocolList.add(new ProtocolModel(descriptions: ['NO PROTOCOL FOUND']));
+      return protocolList;
     }
 
     var protocolSections = sections.where(
@@ -118,13 +121,16 @@ class Biovia implements NotebookInterface {
       ProtocolModel y = new ProtocolModel(descriptions: steps);
       notificationService
           .notifyClientError('This experiment is not formatted for Ascenscia');
-      return y;
+      protocolList.add(new ProtocolModel(descriptions: ['NO PROTOCOL FOUND']));
+      return protocolList;
     }
+
+
     // Convert the protocol steps, add to list of protocol steps.
     for (int i = 0; i < listedProcs.length; i++) {
+      steps = [];
       var element = listedProcs[i];
       if (element['sectiondata'] != "") {
-        // print('this has sectiondata!');
         // print(element['sectiondata'][0]['Formats'][0]['Content']);
         var rawSteps = element['sectiondata'][0]['Formats'][0]['Content'];
         var splitted = rawSteps.split(RegExp(r'~(\d+):'));
@@ -134,11 +140,20 @@ class Biovia implements NotebookInterface {
           }
         });
       }
-    }
     if (steps.length == 0) {
-      return new ProtocolModel(descriptions: ["NO PROTOCOL FOUND"]);
+      protocolList.add(new ProtocolModel(descriptions: ['NO PROTOCOL FOUND']));
+      return protocolList;
     }
-    return new ProtocolModel(descriptions: steps);
+    ProtocolModel y = new ProtocolModel(descriptions: steps);
+    try{
+      String name  = element['title'].split('- ')[1];
+      y.name = name;
+    } catch (error){
+      print('error');
+    }
+    protocolList.add(y);
+    }
+    return protocolList;
   }
 
   @override

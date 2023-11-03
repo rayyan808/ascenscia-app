@@ -30,8 +30,9 @@ var attachedToUI : Boolean = true
 var requestStopNote : MutableLiveData<Boolean> = MutableLiveData<Boolean>()
 data class ExperimentObject (
     var didModifyExperiment: Boolean = false,
+    var protocolStepCount: Int = 0,
     var protocolCount: Int = 0,
-    var protocols: Array<String> = arrayOf(),
+    var protocolSteps: Array<String> = arrayOf(),
     var sampleCount: Int = 0,
     var samples: Array<SampleObject> = arrayOf(),
     var selectedStep: Int = 0,
@@ -47,8 +48,8 @@ data class ExperimentObject (
         other as ExperimentObject
 
         if (didModifyExperiment != other.didModifyExperiment) return false
-        if (protocolCount != other.protocolCount) return false
-        if (!protocols.contentEquals(other.protocols)) return false
+        if (protocolStepCount != other.protocolStepCount) return false
+        if (!protocolSteps.contentEquals(other.protocolSteps)) return false
         if (sampleCount != other.sampleCount) return false
         if (!samples.contentEquals(other.samples)) return false
         if (selectedStep != other.selectedStep) return false
@@ -61,8 +62,8 @@ data class ExperimentObject (
 
     override fun hashCode(): Int {
         var result = didModifyExperiment.hashCode()
-        result = 31 * result + protocolCount
-        result = 31 * result + protocols.contentHashCode()
+        result = 31 * result + protocolStepCount
+        result = 31 * result + protocolSteps.contentHashCode()
         result = 31 * result + sampleCount
         result = 31 * result + samples.contentHashCode()
         result = 31 * result + selectedStep
@@ -145,6 +146,7 @@ var VAD_AGGRESSION_MAP : Map<String, VadConfig.Mode> = mapOf("quality" to VadCon
 
 
 
+
+var INTENTS_PROTOCOLMODE : List<String> = listOf("Test","makeANote", "makeAStepNote", "startProtocol", "next", "previous", "jump", "repeat", "setTimer", "help", "secretSalsa", "sampleSearch", "timerUpdate", "stopTimer", "switchProtocol", "None")
 var INTENTS_LABOPERATORMODE : List<String> = listOf("uberspringen", "weiter", "bestatigen", "start", "pause", "makeAStepNote", "sendNote")
-var INTENTS_PROTOCOLMODE : List<String> = listOf("Test","makeANote", "makeAStepNote", "startProtocol", "next", "previous", "jump", "repeat", "setTimer", "help", "secretSalsa", "sampleSearch", "timerUpdate", "stopTimer", "None")
 var INTENTS_NOPROTOCOLMODE : List<String> = listOf("makeANote", "setTimer", "help", "sampleSearch", "timerUpdate", "stopTimer", "None")

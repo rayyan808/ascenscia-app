@@ -282,8 +282,10 @@ class VoiceService : Service(), Player.Listener {
                 experimentJSON = jsonTokenizer?.nextValue() as JSONObject
                 experimentObject.selectedStep = experimentJSON!!.getInt("selectedStep")
                 experimentObject.didModifyExperiment = experimentJSON!!.getBoolean("didModifyExperiment")
-                val protocolArray = experimentJSON!!.getJSONArray("protocols")
+                val protocolArray = experimentJSON!!.getJSONArray("protocolSteps")
                 val sampleArray = experimentJSON!!.getJSONArray("samples")
+                experimentObject.protocolCount = experimentJSON!!.getInt("protocolCount")
+
                 var str : String
                 //Overwrite existing samples
                 experimentObject.samples = arrayOf()
@@ -296,16 +298,16 @@ class VoiceService : Service(), Player.Listener {
                 //Reset Notes List
                 experimentObject.pendingNotes = arrayOf()
                 //Reset Protocol List
-                experimentObject.protocols = arrayOf()
-                experimentObject.protocolCount = protocolArray.length()
+                experimentObject.protocolSteps = arrayOf()
+                experimentObject.protocolStepCount = protocolArray.length()
                 for (i in 0 until protocolArray.length()) {
                     str = protocolArray[i] as String
                    // val x = protocolArray.getJSONObject(i)
                   //  str = x.getString("")
-                    experimentObject.protocols = experimentObject.protocols.plusElement(str)
+                    experimentObject.protocolSteps = experimentObject.protocolSteps.plusElement(str)
                 }
                 
-                //logger.i(logTag, "index: ${experimentObject.selectedStep} protocols = ${experimentObject.protocols} notes = ${experimentObject.protocolCount} samples= ${experimentObject.samples}")
+                //logger.i(logTag, "index: ${experimentObject.selectedStep} protocols = ${experimentObject.protocols} notes = ${experimentObject.protocolStepCount} samples= ${experimentObject.samples}")
 
             } else if (call.method == "startVoiceAssistant") {
                /// if(isInternetAvailable()) {
@@ -797,7 +799,7 @@ class VoiceService : Service(), Player.Listener {
     private fun handleIntentRecognized(e: IntentRecognitionEventArgs) {
         wakewordOverride = false //No longer in a state of overriding
         val jsonResult = e.result.properties.getProperty(PropertyId.LanguageUnderstandingServiceResponse_JsonResult)
-        //logger.i(logTag, jsonResult) (leaving this so can uncomment when testing recognized intents)
+        logger.i(logTag, jsonResult) //(leaving this so can uncomment when testing recognized intents)
         val result: IntentRecognitionResult = e.result
         val b : Bundle = Bundle()
         b.putString("jsonResult", jsonResult)
@@ -907,7 +909,7 @@ class VoiceService : Service(), Player.Listener {
                     //activityChannel.invokeMethod("selectedIndex", experimentObject.selectedStep) //Update UI
                     experimentObject.didModifyExperiment = true
                     experimentObject.experimentStarted = true
-                    speakTextProtocolStep(experimentObject.protocols[0])
+                    speakTextProtocolStep(experimentObject.protocolSteps[0])
                     updateUI()
                 } else {
                     logger.i(logTag, "[DEBUG] Invoking Start Protocol (no protocols found)")
@@ -932,7 +934,7 @@ class VoiceService : Service(), Player.Listener {
                     experimentObject.selectedStep < 0 -> {
                         speakText(YOU_DID_NOT_START_THE_PROTOCOL[CURRENT_TTS_LANGUAGE]!!)
                     }
-                    experimentObject.selectedStep >= experimentObject.protocolCount-1 -> {
+                    experimentObject.selectedStep >= experimentObject.protocolStepCount-1 -> {
                         speakText(THERE_ARE_NO_STEPS_AFTER[CURRENT_TTS_LANGUAGE]!!)
                     }
                     else -> {
@@ -940,7 +942,7 @@ class VoiceService : Service(), Player.Listener {
                         experimentObject.timelineEvents = experimentObject.timelineEvents.plus(Pair(result.intentId!!, "Stepped from ${experimentObject.selectedStep+1} to ${experimentObject.selectedStep+1+1} | ${LocalDateTime.now()}"))
                         experimentObject.selectedStep++
                         updateUI()
-                        speakTextProtocolStep(experimentObject.protocols[experimentObject.selectedStep])
+                        speakTextProtocolStep(experimentObject.protocolSteps[experimentObject.selectedStep])
                         //activityChannel.invokeMethod("selectedIndex", experimentObject.selectedStep) //Update UI
                     }
                 }
@@ -957,7 +959,7 @@ class VoiceService : Service(), Player.Listener {
                         experimentObject.timelineEvents = experimentObject.timelineEvents.plus(Pair(result.intentId!!, "Stepped from ${experimentObject.selectedStep+1} to ${experimentObject.selectedStep+1-1} | ${LocalDateTime.now()}"))
                         experimentObject.selectedStep--
                         updateUI()
-                        speakTextProtocolStep(experimentObject.protocols[experimentObject.selectedStep])
+                        speakTextProtocolStep(experimentObject.protocolSteps[experimentObject.selectedStep])
                         //activityChannel.invokeMethod("selectedIndex", experimentObject.selectedStep) //Update UI //@TODO: Create updateUI function that is toggled when UI active ONLY
                     }
                 }
@@ -966,7 +968,7 @@ class VoiceService : Service(), Player.Listener {
                     speakText(YOU_DID_NOT_START_THE_PROTOCOL[CURRENT_TTS_LANGUAGE]!!)
                 } else {
                     updateUI()
-                    speakTextProtocolStep(experimentObject.protocols[experimentObject.selectedStep])
+                    speakTextProtocolStep(experimentObject.protocolSteps[experimentObject.selectedStep])
                 }
             } else if (result.intentId!! == "help") {
                 speakText("I can help you in a lot of ways.. First you have to start your experiment by saying Start Protocol" +
@@ -981,12 +983,12 @@ class VoiceService : Service(), Player.Listener {
                 } else {
                     val x = extractIntentResultValue(jsonResult)?.minus(1)
                     if (x != null) {
-                        if(x > -1 && x < experimentObject.protocolCount) {
+                        if(x > -1 && x < experimentObject.protocolStepCount) {
                             experimentObject.timelineEvents = experimentObject.timelineEvents.plus(Pair(result.intentId!!, "Jumped from ${experimentObject.selectedStep + 1} to ${x+1} | ${LocalDateTime.now()}"))
                             experimentObject.selectedStep = x
                             experimentObject.didModifyExperiment = true
                             updateUI()
-                            speakTextProtocolStep(experimentObject.protocols[experimentObject.selectedStep])
+                            speakTextProtocolStep(experimentObject.protocolSteps[experimentObject.selectedStep])
                         } else {
                             speakText(INVALID_STEP_NUMBER[CURRENT_TTS_LANGUAGE]!!)
                         }
@@ -995,7 +997,22 @@ class VoiceService : Service(), Player.Listener {
                     }
                 }
 
-            } else if (result.intentId!! == "sampleSearch") {
+            } else if (result.intentId!! == "switchProtocol") {
+                logger.i(logTag, "Switching protocol was called");
+                val x = extractIntentResultValue(jsonResult)?.minus(1)
+                logger.i(logTag, "$x");
+                logger.i(logTag, "${experimentObject.protocolCount}");
+                if ( x != null  && x > -1 && x < experimentObject.protocolCount) {
+                speakText("Switching to protocol ${x?.plus(1)}");
+                    runOnUiThread {
+                        activityChannel.invokeMethod("switchProtocol", x)
+                    } 
+                }
+                else 
+                {
+                    speakText("No protocol found with this number") //TODO ADD MULITLANGUAGE
+                }
+            }else if (result.intentId!! == "sampleSearch") {
                 val x : Int? = extractIntentResultValue(jsonResult)?.minus(1)
 
                 if ( x != null  && x > -1 && x < experimentObject.sampleCount) {

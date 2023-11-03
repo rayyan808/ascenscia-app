@@ -30,8 +30,8 @@ class ExperimentModel {
     this.name = projectName;
     this.projectID = projectID;
   }
-  ExperimentModel.fromBioviaJson(String projectName, dynamic experimentID, int projectID) {
-    this.name = projectName;
+  ExperimentModel.fromBioviaJson(String? projectName, dynamic experimentID, int projectID) {
+    this.name = projectName == null ? "Untitled experiment" : projectName;
     this.projectID = projectID;
     this.experimentID = experimentID;
   }

@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/models/protocol_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
+import 'package:ascenscia/app/modules/experiment/views/components/choose_protocol_overlay.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/excel_preview_overlay.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/mic_button.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/protocol_card.dart';
@@ -20,7 +21,7 @@ import 'datatable_overlay.dart';
 
 class ExperimentTab extends StatefulWidget {
   final ProtocolModel protocol;
-  final int selectedProtocol;
+  final int selectedProtocolStep;
   final bool emptyProtocol;
   final LoadingState loadingstate;
   final Function() getProtocols;
@@ -28,7 +29,7 @@ class ExperimentTab extends StatefulWidget {
   final String experimentName;
   ExperimentTab(
       {required this.protocol,
-      required this.selectedProtocol,
+      required this.selectedProtocolStep,
       required this.loadingstate,
       required this.getProtocols,
       required this.emptyProtocol,
@@ -167,13 +168,27 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                                                             topLeft:
                                                                 Radius.circular(
                                                                     10))),
-                                                child: Text(
-                                                  '${widget.experimentName}',
+                                                child: Row(
+                                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                  children: [
+                                                    Flexible(
+                                                      child:
+                                                    Text(
+                                                  '${widget.experimentName} (${widget.protocol.name})',
+                                                  softWrap: true,
                                                   style: GoogleFonts.karla(
                                                       color: Colors.white,
                                                       fontSize: 15,
                                                       fontWeight:
                                                           FontWeight.w600),
+                                                )), 
+                                                IconButton(icon: Icon(Icons.swap_horiz, color: Colors.white),
+                                                padding: EdgeInsets.zero,
+                                                constraints: BoxConstraints(),
+                                  
+                                                onPressed: ()=> Get.dialog(ChooseProtocolOverlay()))
+
+                                                  ],
                                                 ))),
                                         Expanded(
                                             child: AppStateHandler(
@@ -221,7 +236,7 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                                                             return ProtocolCard(
                                                                 isActive: index ==
                                                                     widget
-                                                                        .selectedProtocol,
+                                                                        .selectedProtocolStep,
                                                                 protocolStep: widget
                                                                         .protocol
                                                                         .descriptions[
@@ -274,11 +289,11 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                                                           BorderRadius.circular(
                                                               10)),
                                                   child:
-                                                      widget.selectedProtocol >=
+                                                      widget.selectedProtocolStep >=
                                                               0
                                                           ? Center(
                                                               child: Text(
-                                                              '${widget.protocol.descriptions[widget.selectedProtocol]}',
+                                                              '${widget.protocol.descriptions[widget.selectedProtocolStep]}',
                                                               style: Theme.of(
                                                                       context)
                                                                   .textTheme

@@ -66,7 +66,8 @@ class Drive implements NotebookInterface {
   }
 
   @override
-  Future<ProtocolModel> getProtocols(ExperimentModel model) async {
+  Future<List<ProtocolModel>> getProtocols(ExperimentModel model) async {
+    List<ProtocolModel> protocolList = [];
     List<String> steps = [];
     List<int> excelBytes;
     Future<File> file;
@@ -97,7 +98,8 @@ class Drive implements NotebookInterface {
     } catch (e) {
       throw Exception("Generic error: $e");
     }
-    return new ProtocolModel(descriptions: steps);
+    protocolList.add(new ProtocolModel(descriptions: steps));
+    return protocolList;
   }
 
   @override

@@ -82,26 +82,23 @@ class ElabFTW implements NotebookInterface {
   }
 
   @override
-  Future<ProtocolModel> getProtocols(ExperimentModel experimentModel) async {
+  Future<List<ProtocolModel>> getProtocols(ExperimentModel experimentModel) async {
     dynamic experimentID = experimentModel.experimentID;
-    print(experimentID);
-    print(sprintf(rootUrl + ElabftwApi.experiment, [experimentID]));
+    List<ProtocolModel> protocolList = [];
     List<String> steps = [];
     var x = await networkService
         .get(sprintf(rootUrl + ElabftwApi.experiment, [experimentID]));
-    print(x);
     var sections = x.data;
-
     var protocolSections = sections['steps'];
-    print(protocolSections);
     // print('protocol sections are: ' + protocolSections.toString());
     var listedProcs = protocolSections.toList();
     if (listedProcs.length == 0) {
       print('no protocol found');
       ProtocolModel y = new ProtocolModel(descriptions: ["NO PROTOCOL FOUND"]);
+      protocolList.add(y);
       notificationService
           .notifyClientError('No protcol steps found, you can still make notes!');
-      return y;
+      return protocolList;
     }
     // Convert the protocol steps, add to list of protocol steps.
     for (int i = 0; i < listedProcs.length; i++) {
@@ -111,9 +108,13 @@ class ElabFTW implements NotebookInterface {
         };
       }
     if (steps.length == 0) {
-      return new ProtocolModel(descriptions: ["NO PROTOCOL FOUND"]);
+      var y =  new ProtocolModel(descriptions: ["NO PROTOCOL FOUND"]);
+      protocolList.add(y);
+      return protocolList;
     }
-    return new ProtocolModel(descriptions: steps);
+    var z = new ProtocolModel(descriptions: steps);
+    protocolList.add(z);
+    return protocolList;
   }
 
   @override

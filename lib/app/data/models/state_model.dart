@@ -11,8 +11,9 @@ class StateModel {
     List<NoteModel> pendingNotes = [];
     late ProtocolModel protocol;
     List<SampleModel> samples = [];
+    int protocolCount = 0;
     /* State strictly requires index location and modification state.  */
-    StateModel({required this.selectedStep, required this.didModifyExperiment, required this.protocol, required this.samples});
+    StateModel({required this.selectedStep, required this.didModifyExperiment, required this.protocol, required this.samples, required this.protocolCount});
     /*
     {"didModifyExperiment":true,"experimentStarted":false,
     "pendingNotes":[
@@ -27,6 +28,7 @@ class StateModel {
         selectedStep = settings['selectedIStep'];
         didModifyExperiment = settings['didModifyExperiment'];
         pendingNotes = [];
+        protocolCount = 0;
         if(settings['pendingNotes'] != null){
           print("[STATE MODEL] Native state contains unsaved notes");
           settings['pendingNotes'].forEach((noteEntry) => {
@@ -42,8 +44,10 @@ class StateModel {
       data['selectedStep'] = this.selectedStep;
       data['didModifyExperiment'] = this.didModifyExperiment;
       data['pendingNotes'] = this.pendingNotes.map((v) => v.toNativeJson()).toList();
-      data['protocols'] = this.protocol.descriptions;
+      data['protocolSteps'] = this.protocol.descriptions;
+      data['protocolCount'] = this.protocolCount;
       data['samples'] = this.samples.map((v) => v.toJson()).toList();
+      
       return data;
   }
 }

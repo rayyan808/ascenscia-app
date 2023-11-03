@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:ascenscia/app/app_config.dart';
 import 'package:ascenscia/app/app_constants.dart';
 import 'package:ascenscia/app/app_enum.dart';
+import 'package:ascenscia/app/data/models/experiment_model.dart';
 import 'package:ascenscia/app/data/models/note_model.dart';
 import 'package:ascenscia/app/modules/tutorial/controllers/tutorial_controller.dart';
 import 'package:ascenscia/app/services/activity_service.dart';
@@ -176,7 +177,9 @@ extension ActivityHelper on ActivityService {
               experimentController.currentNote.isStepNote = isStepVal;
               experimentController.currentNote.stepNumber =
                   methodCall.arguments["stepNumber"];
-                          // Add currentStepID to note for laboperator
+              experimentController.currentNote.protocolNumber = experimentController.protocolIndex;
+              experimentController.currentNote.protocolName = experimentController.protocolNamesList[experimentController.protocolIndex];
+             // Add currentStepID to note for laboperator
             if(settingsService.getAPI() == "LabOperator"){
               experimentController.currentNote.labOperatorStepID =  int.parse(experimentController.currentStepID);
               experimentController.notesHandler.getNoteTranscript(experimentController.currentNote);
@@ -193,6 +196,8 @@ extension ActivityHelper on ActivityService {
                 experimentController.wasStepNote
                     ? experimentController.selectedStep
                     : -2;
+            experimentController.currentNote.protocolNumber = experimentController.protocolIndex;
+            experimentController.currentNote.protocolName = experimentController.protocolNamesList[experimentController.protocolIndex];
             experimentController.currentNote.isStepNote =
                 experimentController.wasStepNote;
           }
@@ -219,6 +224,10 @@ extension ActivityHelper on ActivityService {
         break;
       case "sampleSearch": //iOS only
         return _performSampleSearch(methodCall.arguments as int);
+      case "switchProtocol":
+        io.Platform.isIOS ? _performSwitchProtocol(methodCall.arguments as int) 
+        :  experimentController.switchProtocols(methodCall.arguments as int);
+        break; 
       case "updateTranscript":
         var x = methodCall.arguments["description"] as String;
         var path = methodCall.arguments["audioFile"] as String;
@@ -280,6 +289,24 @@ extension ActivityHelper on ActivityService {
         return "Nothing";
       default:
         return "Nothing";
+    }
+  }
+
+   /*============== SAMPLE SEARCH ==============*/
+  void _performSwitchProtocol(int index) async {
+    print(experimentController.protocolNamesList.length);
+    if (experimentController.protocolNamesList.length <= 1) {
+      speakTTS(AppConstants
+          .there_are_no_other_protocols[settingsService.getTTSLanguage()]!
+          .toString());
+    }
+    if (index > -1 && index <= experimentController.protocolNamesList.length) {
+      speakTTS("Switching to ${experimentController.protocolNamesList[index]}");
+      experimentController.switchProtocols(index);
+    } else {
+      speakTTS(AppConstants
+          .invalid_protocol_number[settingsService.getTTSLanguage()]!
+          .toString());
     }
   }
 

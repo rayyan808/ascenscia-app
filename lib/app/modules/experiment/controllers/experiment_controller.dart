@@ -65,6 +65,7 @@ class ExperimentController extends GetxController {
   String originalProtocolUrl = "";
   List<List> tables = [[]];
   List<String> excelExpJournalID = [];
+  List<String> protocolNamesList = [];
   String currentStepID = "";
   String currentStepLabOperator = "";
   int currentSubStep = 0;
@@ -79,6 +80,7 @@ class ExperimentController extends GetxController {
       selectedStep: -1,
       didModifyExperiment: false,
       protocol: new ProtocolModel(descriptions: []),
+      protocolCount: 0,
       samples: []);
   late ExperimentModel experimentModel;
   final ItemScrollController itemScrollController = ItemScrollController();
@@ -124,7 +126,8 @@ class ExperimentController extends GetxController {
       androidState = StateModel(
           selectedStep: -1,
           didModifyExperiment: false,
-          protocol: protocolModel,
+          protocol: experimentModel.protocols[0],
+          protocolCount: experimentModel.protocols.length,
           samples: []);
       print("Platform service await complete.");
     }
@@ -161,6 +164,7 @@ class ExperimentController extends GetxController {
     await getTables();
     await getOriginalUrl();
     await getCustomSections();
+    createProtocolNamesList();
     loadExperiment();
     // @TODO: Rayyan if you want to refactor this is where i places the code
     // When we open the experiment it should sync with the step active in laboperator, and then make a call to the backend to get the laboperator intents
@@ -180,6 +184,12 @@ class ExperimentController extends GetxController {
     notesServiceStream
         .cancel(); //@TODO: Add check to see if notesServiceStream was initialized, otherwise no need to cancel null object
     super.onClose();
+  }
+
+  createProtocolNamesList(){
+    experimentModel.protocols.forEach((element) {
+      protocolNamesList.add(element.name.toString());
+    });
   }
 
   getSamples() async {
@@ -349,8 +359,6 @@ class ExperimentController extends GetxController {
 
   /* Traverse through the ExperimentModel to obtain the correct Protocol, either the first (and only) element or at the index provided*/
   Future<ProtocolModel> loadProtocol([int? index]) async {
-    // loadingState = LoadingState.waiting;
-    update();
     if (Get.parameters['index'] != null) {
       protocolIndex = int.parse(Get.parameters['index']!);
     }
@@ -407,21 +415,27 @@ class ExperimentController extends GetxController {
   /*=============================================================================================================================================*/
   /*  Start up assisant */
   Future<void> initVoiceAssistant(ProtocolModel procs) async {
+    print(procs.selectedProtocolStep);
     try {
       if (io.Platform.isAndroid) {
         androidState = StateModel(
             didModifyExperiment: false,
             protocol: procs,
-            selectedStep: selectedStep,
-            samples: samples);
+            selectedStep: procs.selectedProtocolStep,
+            samples: samples,
+            protocolCount: experimentModel.protocols.length
+            );
         var json = androidState.toJson();
         print("Loading State Model.."); //@todo this should await service start
         activityService.invokeMethod("loadState", jsonEncode(json));
+        selectedStep = procs.selectedProtocolStep;
       } else {
         print("Loading Protocol Models..");
         protocolModel = procs;
+        selectedStep = procs.selectedProtocolStep;
         samples = samples;
       }
+      update();
       activityService.startVoiceAssisant();
     } on PlatformException catch (err) {
       print(err.message);
@@ -612,6 +626,19 @@ class ExperimentController extends GetxController {
   void multiSelectedNote(NoteModel note) {
     note.isMultiSelected = !note.isMultiSelected;
     selectingState = SelectingState.multi;
+    update();
+  }
+
+  void switchProtocols(int index) async {
+    loadingState = LoadingState.waiting;
+    // Save old selected step in protocol model
+    experimentModel.protocols[protocolIndex].selectedProtocolStep = selectedStep;
+    print(experimentModel.protocols[protocolIndex].selectedProtocolStep );
+
+    // Switch to new protocol
+    protocolIndex = index;
+    initVoiceAssistant(experimentModel.protocols[index]);
+    loadingState = LoadingState.done;
     update();
   }
 

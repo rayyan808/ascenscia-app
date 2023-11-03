@@ -975,6 +975,20 @@ GeneratedPluginRegistrant.register(with: self)
                 speakText(inputText: invalid_sample_number );
             }
             break;
+        /* ============= INTENT: SWITCH PROTOCOL ==================*/
+        case "switchProtocol":
+            if let res = extractIntentValue(result:result) {
+                print("Extracted value: \(result)")
+                print("Extracted intent value \(res)")
+                let indexAdjustedResult = res - 1
+                print(indexAdjustedResult)
+                DispatchQueue.main.async {
+                    activityChannel?.invokeMethod("switchProtocol", arguments: indexAdjustedResult);
+                }
+            } else {
+                speakText(inputText: invalid_sample_number );
+            }
+            break;
         /* ============= INTENT: MAKE A (STEP) NOTE ==================*/
         case "makeAStepNote":
             allocateVAD()

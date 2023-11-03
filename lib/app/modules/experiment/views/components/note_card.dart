@@ -89,7 +89,7 @@ class _NoteCardWithState extends State<NoteCard> {
                             child: Center(
                               widthFactor: 1.5,
                               child: Text(
-                                settingsService.getAPI() == "LabOperator" ? "Note for step ${controller.currentStepLabOperator}.${controller.currentSubStep}" : "Note for step ${widget.note.stepNumber + 1}",
+                                settingsService.getAPI() == "LabOperator" ? "Note for step ${controller.currentStepLabOperator}.${controller.currentSubStep}" : "Note for step ${widget.note.stepNumber + 1}, ${controller.protocolNamesList[widget.note.protocolNumber]}",
                                 style: TextStyle(
                                     color: Colors.white,
                                     fontSize: 12,

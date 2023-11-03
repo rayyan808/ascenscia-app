@@ -105,7 +105,11 @@ class LabFolder implements NotebookInterface {
     }
 
     */
-  Future<ProtocolModel> getProtocols(ExperimentModel experimentModel) async {
+  Future<List<ProtocolModel>> getProtocols(ExperimentModel experimentModel) async {
+    // Empty current list
+    experimentModel.protocols = [];
+    
+    List<ProtocolModel> protocolList = [];
     //Query all entries with studyID and add all protocols inside the project
     print("Getting protocols inside project ${experimentModel.projectID}");
     dynamic listOfEntries = await networkService
@@ -127,7 +131,8 @@ class LabFolder implements NotebookInterface {
         }
       }
     }
-    return protocolModel;
+    protocolList.add(protocolModel);
+    return protocolList;
   }
 
   Future<ProtocolModel> fillProtocolInformation(ProtocolModel protocol) async {

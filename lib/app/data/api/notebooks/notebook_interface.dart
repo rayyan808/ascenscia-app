@@ -26,7 +26,7 @@ abstract class NotebookInterface {
   Future<void> setQueryParameters(Map<dynamic, String> params);
   Future<ExperimentCollection> getExperiments();
   Future<ExperimentCollection> searchExperiments(String query);
-  Future<ProtocolModel> getProtocols(ExperimentModel model);
+  Future<List<ProtocolModel>> getProtocols(ExperimentModel model);
   Future<List<SampleModel>> getSamples(ExperimentModel experimentID);
   Future<List<List>> getTables(ExperimentModel experimentModel);
   Future<String> getOriginalProtocol(ExperimentModel experimentModel);

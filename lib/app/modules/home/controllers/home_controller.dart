@@ -467,14 +467,16 @@ class HomeController extends GetxController {
   }
 
   onExperimentTap(ExperimentModel experimentModel) async {
+    loadingState = LoadingState.waiting;
+    update();
     bool safeContinue = false;
     experimentModel.protocols = [];
     try {
-      ProtocolModel protocol =
+      List<ProtocolModel> protocols =
           await notebookAPI.notebookInterface!.getProtocols(experimentModel);
-      print("[HOME CONTROLLER] Got protocol: \ ${protocol.toJson()}");
+      print("[HOME CONTROLLER] Got protocols: \ ${protocols}");
       var multiProtocol = experimentModel.protocols.length > 0;
-      if (protocol.descriptions.length == 0) {
+      if (protocols[0].descriptions.length == 0) {
         //Empty/Bad Syntax
         // loadingState = LoadingState
         //     .error; //@TODO: LIRRY convert this away from error into no protocols logo like in samples page
@@ -484,7 +486,8 @@ class HomeController extends GetxController {
       } else {
         print("MULTI PROTOCOL IS $multiProtocol");
         loadingState = LoadingState.done;
-        experimentModel.addProtocol(protocol);
+        update();
+        protocols.forEach((protocol) {experimentModel.addProtocol(protocol);});
         Get.delete<ExperimentController>().whenComplete(
             () => Get.toNamed(Routes.PROTOCOLS, arguments: experimentModel));
         return;

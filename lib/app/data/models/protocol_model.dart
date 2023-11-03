@@ -4,8 +4,9 @@ class ProtocolModel {
   dynamic containerID =
       null; //Used by LabFolder to identify data element within entryID==expJournalID
   dynamic expJournalID = "";
+  int selectedProtocolStep = -1;
   ProtocolModel({
-    required this.descriptions,
+    required this.descriptions
   });
 
   Map<String, dynamic> toJson() {

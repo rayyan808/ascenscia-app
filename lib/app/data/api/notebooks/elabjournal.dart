@@ -227,11 +227,12 @@ class ElabJournal implements NotebookInterface {
   }
 
   @override
-  Future<ProtocolModel> getProtocols(ExperimentModel experimentModel) async {
+  Future<List<ProtocolModel>> getProtocols(ExperimentModel experimentModel) async {
     print(
         "[PROTOCOL API] Getting all protocols for experiment ${experimentModel.experimentID}");
-    //Reset the experiment models protocols
+    //Reset the experiment models protocols and make new list
     experimentModel.protocols = [];
+    List<ProtocolModel> protocolList = [];
     var response = await networkService
         .get(sprintf(AppApiUrl.sections, [experimentModel.experimentID]));
     var sections = response.data["data"] as List;
@@ -243,7 +244,8 @@ class ElabJournal implements NotebookInterface {
 
     if (listedProcs.length == 0) {
       ProtocolModel y = ProtocolModel(descriptions: ["NO PROTOCOL FOUND"]);
-      return y;
+      protocolList.add(y);
+      return protocolList;
     }
     for (var element in listedProcs) {
       // var element = listedProcs[i];
@@ -271,11 +273,10 @@ class ElabJournal implements NotebookInterface {
         y.name = element['sectionHeader'];
         y.expJournalID = element['expJournalID'].toString();
         print('adding protocol');
-        return y;
+        protocolList.add(y);
       }
     }
-    print("PROTOCOL LOADING FAILED");
-    throw "The protocol syntax is unreadable";
+    return protocolList;
   }
 
   @override
@@ -313,7 +314,6 @@ class ElabJournal implements NotebookInterface {
     print(
         "[PROTOCOL API] Getting origina protocol for experiment ${model.experimentID}");
     //Reset the experiment models protocols
-    model.protocols = [];
     String url = "";
     var response = await networkService
         .get(sprintf(AppApiUrl.sections, [model.experimentID]));

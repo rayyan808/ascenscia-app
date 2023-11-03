@@ -9,12 +9,14 @@ class NoteModel {
   dynamic id = "initial";
   String timeStamp = "";
   String imageCaption = "";
+  String protocolName = "";
   bool isSelected = false;
   bool isImage = false;
   bool isMultiSelected = false;
   bool isStepNote = false;
   bool isTextOnly = false;
   int stepNumber = 0;
+  int protocolNumber = -1;
   int labOperatorStepID = 0;
   String stepDescription = "";
   String audioLength = "unmeasured";
@@ -24,6 +26,8 @@ class NoteModel {
       {required this.audioFile,
       required this.description,
       this.stepNumber = 0,
+      this.protocolNumber = -1,
+      this.protocolName = "",
       this.labOperatorStepID = 0,
       this.translation = "",
       this.isSelected: false,
@@ -46,6 +50,7 @@ class NoteModel {
     imageCaption = json['imageCaption'];
     translation = json['translation'];
     isImage = json['isImage'];
+    protocolName = json['protocolName'];
     stepNumber = json['stepNumber'];
     labOperatorStepID = json['labOperatorStepID'];
     audioLength = json['audioLength'];
@@ -68,6 +73,7 @@ class NoteModel {
     translation = json['translation'];
     imageCaption = json['imageCaption'];
     stepNumber = json['stepNumber'];
+    protocolName = json['protocolName'];
     labOperatorStepID = json['labOperatorStepID'];
     audioLength = json['audioLength'];
     isSelected = false; //@TODO: add isSelected to native object
@@ -98,6 +104,8 @@ class NoteModel {
       "description": description,
       "translation": translation,
       "stepNumber": stepNumber,
+      "protocolNumber" : protocolNumber,
+      "protocolName" : protocolName,
       "labOperatorStepID" : labOperatorStepID,
       "isSelected": isSelected,
       "isStepNote": isStepNote,
@@ -119,8 +127,10 @@ class NoteModel {
       "description": description,
       "translation": translation,
       "stepNumber": stepNumber,
+      "protocolNumer" : protocolNumber,
       "labOperatorStepID" : labOperatorStepID,
       "imageCaption": imageCaption,
+      "protocolName" : protocolName,
       "isSelected": isSelected,
       "isImage": isImage,
       "isTextOnly": isTextOnly,
@@ -138,7 +148,7 @@ class NoteModel {
   elabFormatting() {
     String noteDescription = "";
     if (isStepNote) {
-      noteDescription += "Step note taken for step  ${stepNumber + 1}\n";
+      noteDescription += "Step note taken for step  ${stepNumber + 1} in protocol $protocolName\n";
       noteDescription += "$stepDescription\n\n";
     }
     noteDescription +=
@@ -190,7 +200,7 @@ class NoteModel {
       //   noteDescription += "$stepDescription\n\n";
       // }
       var noteNr = (i + 1).toString();
-      rspaceResult += "<p> Elementa Note ";
+      rspaceResult += "<p> Ascenscia Note ";
       rspaceResult += noteNr;
       rspaceResult += " : ";
       rspaceResult += descriptions[i];

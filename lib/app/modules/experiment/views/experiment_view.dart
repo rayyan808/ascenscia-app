@@ -144,50 +144,6 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                         ),
                       )
                     : Container(),
-
-                // Divider(),
-                // DefaultTabController(
-                //     length: 3,
-                //     child:
-                //     IgnorePointer(
-                //         ignoring: experimentController.spinnerStop,
-                //         child: TabBar(
-                //       indicatorColor: UiConstants.primaryColor,
-                //       labelColor: UiConstants.secondaryColor,
-                //       labelStyle: Theme.of(context)
-                //           .textTheme
-                //           .headline1!
-                //           .copyWith(fontSize: 13),
-                //       indicatorWeight: 5,
-                //       onTap: (index) {
-                //           experimentController.changeTab(index);
-                //       },
-                //       tabs: [
-                //         Tab(
-                //           text: "PROTOCOL",
-                //         ),
-                //         Tab(
-                //           text: "SAMPLES",
-                //         ),
-                //         Tab(
-                //           // WHILE NOTES ARE BEING TRANSCRIBED, SHOW SPINNER
-                //           icon: Badge(
-                //             showBadge: experimentController.untranscribedNotesBadge == 0 ? false : true,
-                //             badgeContent:
-                //             Text( experimentController.untranscribedNotesBadge == 0 ? "" : experimentController.untranscribedNotesBadge.toString(),
-                //                 style: const TextStyle(color: Colors.white, fontSize: 13)),
-                //             child: Text("NOTES"),
-                //             animationType: BadgeAnimationType.scale,
-                //             animationDuration: Duration(milliseconds: 100),
-                //             position: BadgePosition.topEnd(end: -14, top: -12),
-                //           ),
-                //         )
-                //       ],
-                //     )),
-                // ),
-                // SizedBox(
-                //   height: 20,
-                // ),
                 Expanded(
                     child: AnimatedSwitcher(
                   duration: Duration(milliseconds: 300),
@@ -438,7 +394,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
           loadingstate: experimentController.loadingState,
           getProtocols: experimentController
               .loadProtocol, //@TODO: confirm application still works after moving to state model
-          selectedProtocol: experimentController.selectedStep);
+          selectedProtocolStep: experimentController.selectedStep);
     else if (experimentController.selectedIndex == 1) {
       return SamplesTab(
         samples: experimentController.samples,
