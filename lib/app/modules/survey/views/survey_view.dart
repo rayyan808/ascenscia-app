@@ -48,7 +48,7 @@ class _MySurveyAppState extends State<surveyApp> {
                         }
                       }
                       // @TODO SEND ALL THE RESULTS
-                      print("Sending Survey to ELEMENTA ");
+                      debugPrint("Sending Survey to ELEMENTA ");
                       surveyController.uploadSurvey(
                           resultList
                       );

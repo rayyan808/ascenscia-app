@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'dart:ui';
+import 'package:flutter/foundation.dart';
 import 'package:ascenscia/app/app_api_url.dart';
 import 'package:ascenscia/app/app_constants.dart';
 import 'package:ascenscia/app/app_enum.dart';
@@ -64,10 +65,8 @@ class NoteController extends GetxController {
           "loadAudio",
           absolutePath); //@TODO: LIRRY loadAudio needs to be called when the note dialog loads, loadAudio returns noteduration
     } else {
-      noteDuration = await AppConstants.exoPlayerChannel.invokeMethod(
-          "loadAudio",
-          absolutePath
-              .substring(1));
+      noteDuration = await AppConstants.exoPlayerChannel
+          .invokeMethod("loadAudio", absolutePath.substring(1));
     }
     super.onInit();
   }
@@ -84,7 +83,7 @@ class NoteController extends GetxController {
 
   Future<bool> playNote() async {
     if (!note.isImage) {
-      print("PLAYING NOTE @ ${note.audioFile}");
+      debugPrint("PLAYING NOTE @ ${note.audioFile}");
       notePlayState = NoteState.playing;
       AppConstants.exoPlayerChannel.invokeMethod("playAudio");
       update();
@@ -214,13 +213,13 @@ class NoteController extends GetxController {
   Future<dynamic> exoPlayerCallback(MethodCall methodCall) async {
     switch (methodCall.method) {
       case "noteTimestamp":
-        print("noteTimestamp called at noteStamp");
+        debugPrint("noteTimestamp called at noteStamp");
         noteCurrentPlayBackTime = methodCall.arguments;
         percentageProgress = noteCurrentPlayBackTime / noteDuration;
         update();
         break;
       case "audioFinished":
-        print('audio finshed');
+        debugPrint('audio finshed');
         noteCurrentPlayBackTime = 0;
         percentageProgress = 0.0;
         notePlayState = NoteState.normal;

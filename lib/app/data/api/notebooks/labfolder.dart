@@ -11,6 +11,7 @@ import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/data/models/experiment_collection.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/services/timeline_service.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:sprintf/sprintf.dart';
 
@@ -111,7 +112,7 @@ class LabFolder implements NotebookInterface {
     
     List<ProtocolModel> protocolList = [];
     //Query all entries with studyID and add all protocols inside the project
-    print("Getting protocols inside project ${experimentModel.projectID}");
+    debugPrint("Getting protocols inside project ${experimentModel.projectID}");
     dynamic listOfEntries = await networkService
         .get(sprintf(LabFolderApi.protocols, ["${experimentModel.projectID}"]));
     ProtocolModel protocolModel = new ProtocolModel(descriptions: []);
@@ -136,7 +137,7 @@ class LabFolder implements NotebookInterface {
   }
 
   Future<ProtocolModel> fillProtocolInformation(ProtocolModel protocol) async {
-    print("${protocol.name} : ${protocol.containerID}");
+    debugPrint("${protocol.name} : ${protocol.containerID}");
     dynamic dataElement = await networkService
         .get(sprintf(LabFolderApi.protocol, ["${protocol.containerID}"]));
     print(dataElement);
@@ -174,7 +175,7 @@ class LabFolder implements NotebookInterface {
     try {
       for (var note in notes) {
         if (note.serverState == NoteModelServerState.sent) {
-          print('note that was sent found!');
+          debugPrint('note that was sent found!');
         } else {
           var entryID = experimentModel.studyID;
           await createNote(note, entryID).then((value) {
@@ -199,7 +200,7 @@ class LabFolder implements NotebookInterface {
 
   Future<bool> createNote(NoteModel note, entryID) async {
     //Utilize entryID to append a note
-    print("Adding note to $entryID");
+    debugPrint("Adding note to $entryID");
     var response;
     if (!note.isImage) {
       response = await networkService
@@ -217,7 +218,7 @@ class LabFolder implements NotebookInterface {
             "contentType": 'image/jpeg', // set content-length
           });
     }
-    print("Status code for note creation: ${response.statusCode}");
+    debugPrint("Status code for note creation: ${response.statusCode}");
     return true;
   }
 

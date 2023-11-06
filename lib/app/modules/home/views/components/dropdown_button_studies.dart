@@ -44,7 +44,7 @@ class _DropdownButtonFilterStudiesState
                 dropdownValue = newValue;
                 notebookAPI.setQueryParameters({widget.identifier: newValue});
               } else {
-                print("NULL DROP DOWN VALUE.");
+                debugPrint("NULL DROP DOWN VALUE.");
               }
             });
           },

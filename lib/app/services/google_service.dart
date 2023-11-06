@@ -2,6 +2,7 @@ import 'dart:ffi';
 import 'dart:io' as dartIO;
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart';
 import 'package:ascenscia/app/data/models/note_model.dart';
 import 'package:ascenscia/app/routes/app_pages.dart';
 import 'package:ascenscia/app/app_api_url.dart';
@@ -73,15 +74,15 @@ class GoogleService extends GetxService {
   Future<bool> signInWithGoogle() async {
     dir = await getApplicationDocumentsDirectory();
     experimentsPath = dir.path;
-    print("[GOOGLE SERVICE] Triggering Google Sign-In..");
+    debugPrint("[GOOGLE SERVICE] Triggering Google Sign-In..");
 
     signIn.GoogleSignInAccount? account = await googleSignIn.signInSilently();
     if (account == null) {
-      print("[GOOGLE SERVICE] Silent login failed, Performing Manual..");
+      debugPrint("[GOOGLE SERVICE] Silent login failed, Performing Manual..");
       account = await googleSignIn.signIn();
     }
     if (account != null) {
-      print("[GOOGLE SERVICE] Received defined account");
+      debugPrint("[GOOGLE SERVICE] Received defined account");
       userAccount = account;
       Map<String, String>? authHeaders = await account.authHeaders;
       var authenticateClient = GoogleAuthClient(authHeaders);
@@ -92,9 +93,10 @@ class GoogleService extends GetxService {
       var accessToken = "none";
       if (signInAuthentication.accessToken != null) {
         accessToken = signInAuthentication.accessToken as String;
-        print("[GOOGLE SERVICE] Access Token receieved: $accessToken");
+        debugPrint("[GOOGLE SERVICE] Access Token receieved: $accessToken");
       } else {
-        print("[GOOGLE SERVICE] Server AuthCode was null, assigning 'none'..");
+        debugPrint(
+            "[GOOGLE SERVICE] Server AuthCode was null, assigning 'none'..");
         elementaService.analytics?.logEvent(
             name: "API ERROR: account.serverAuthCode",
             parameters: {
@@ -109,10 +111,10 @@ class GoogleService extends GetxService {
       await setupSharedDrive();
       return true;
     } else {
-      print("[GOOGLE SERVICE] Manual and Silent login failed!");
+      debugPrint("[GOOGLE SERVICE] Manual and Silent login failed!");
       settingsService.setAPI("empty");
       settingsService.saveSettings();
-      print("[GOOGLE SERVICE] User credentials not verified.");
+      debugPrint("[GOOGLE SERVICE] User credentials not verified.");
       notificationService.notifyClientError("Login failed");
       return false;
     }
@@ -136,7 +138,7 @@ class GoogleService extends GetxService {
       list.drives?.forEach((element) {
         if (element.name == "elementa-experiments") {
           elementaDriveID = element.id;
-          print("elementa drive found @ $elementaDriveID");
+          debugPrint("elementa drive found @ $elementaDriveID");
           throw "";
         }
       });
@@ -167,16 +169,16 @@ class GoogleService extends GetxService {
     queryFolderID = folderQuery?.files![0].id;
     folderQuery?.files?.forEach((element) {
       if (element.name == experimentsFolder) {
-        print("EXPERIMENTS FOLDER FOUND..");
+        debugPrint("EXPERIMENTS FOLDER FOUND..");
         experimentsFolderID = element.id;
         workingDirectory = element;
       } else if (element.name == notesFolder) {
         notesFolderID = element.id;
-        print("NOTES FOLDER FOUND.. $notesFolderID");
+        debugPrint("NOTES FOLDER FOUND.. $notesFolderID");
       }
     });
     if (notesFolderID == null) {
-      print("NOTES FOLDER DOESNT EXIST, CREATING...");
+      debugPrint("NOTES FOLDER DOESNT EXIST, CREATING...");
       var x = await googleDrive?.files.create(File(
           name: "Notes",
           mimeType: "application/vnd.google-apps.folder",
@@ -198,7 +200,7 @@ class GoogleService extends GetxService {
       await setupParameters();
       //If Folder doesn't exist, create and recursively call function again.
       if (workingDirectory == null) {
-        print("EXPERIMENTS DIR WAS NULL!!");
+        debugPrint("EXPERIMENTS DIR WAS NULL!!");
         elementaService.analytics?.logEvent(
             name: "Folder Hierarchy Error",
             parameters: {
@@ -257,13 +259,14 @@ class GoogleService extends GetxService {
     // Future<Uint8List> byt;
     Future<dartIO.File> f;
     try {
-      print("Getting protocol info for ${model.name} ID: ${model.studyID} ");
+      debugPrint(
+          "Getting protocol info for ${model.name} ID: ${model.studyID} ");
       var dataStore = await _downloadGoogleDriveFile(model.name, model.studyID);
-      print("length of dataStore: ${dataStore.length}");
+      debugPrint("length of dataStore: ${dataStore.length}");
       f = writeFile(dataStore, model.name);
       //  byt = file.readAsBytes();
     } catch (e) {
-      //print("ERROORRR: $e");
+      //debugPrint("ERROORRR: $e");
       // byt = Uint8List.fromList([]) as Future<Uint8List>;
       elementaService.analytics?.logEvent(
           name: "API ERROR: google.files.get",
@@ -282,7 +285,7 @@ class GoogleService extends GetxService {
     print(absPath);
     dartIO.File saveFile = dartIO.File(absPath);
     if (saveFile.existsSync()) {
-      print("[GOOGLE SERVICE] File exists, overwriting");
+      debugPrint("[GOOGLE SERVICE] File exists, overwriting");
       //saveFile.deleteSync();
     }
     //saveFile.writeAsBytesSync(dataStore);
@@ -330,10 +333,10 @@ class GoogleService extends GetxService {
       print(response.stream);
       Future<void> waitStream = response.stream.listen((data) async {
         //Recieve the content as a STREAM of binary data
-        print("New dump given: ${dump.length}");
+        debugPrint("New dump given: ${dump.length}");
         dump.insertAll(dump.length, data);
       }, onDone: () async {
-        print("Data Store saved. ");
+        debugPrint("Data Store saved. ");
       }, onError: (error) {
         dir = "error";
         throw Exception("Failed to fill dump values");
@@ -364,9 +367,9 @@ class GoogleService extends GetxService {
                     //Recieve the content as a STREAM of binary data
                     dataStore.insertAll(dataStore.length, data);
                   }, onDone: () async {
-                    print("Excel Data Store saved. ");
+                    debugPrint("Excel Data Store saved. ");
                   }, onError: (error) {
-                    print("Some Error");
+                    debugPrint("Some Error");
                     dir = "error";
                   })
                 },
@@ -413,7 +416,7 @@ class GoogleService extends GetxService {
             note.description);
       } else {
         //Append description to Notes
-        print("Adding ${note.description} as new row to ${i + 1}");
+        debugPrint("Adding ${note.description} as new row to ${i + 1}");
         ex.sheets.entries.first.value.updateCell(
             CellIndex.indexByColumnRow(
                 columnIndex: NOTES_INDEX, rowIndex: i + 1),
@@ -422,7 +425,7 @@ class GoogleService extends GetxService {
     }
     var savedBytes = ex.save(fileName: absPath);
     if (savedBytes == null) {
-      print("Error during Excel Save.");
+      debugPrint("Error during Excel Save.");
     }
     experimentFile.writeAsBytesSync(savedBytes!);
     //Close and Upload to Drive
@@ -444,10 +447,11 @@ class GoogleService extends GetxService {
 
     googleDrive?.permissions.list(experimentID).then((val) => {
           val.permissions?.forEach((element) {
-            print(" ${element.id} + ${element.type} + ${element.role}");
+            debugPrint(" ${element.id} + ${element.type} + ${element.role}");
           })
         });
-    print("[Google Service] UPDATING file $fileName with ID $experimentID...");
+    debugPrint(
+        "[Google Service] UPDATING file $fileName with ID $experimentID...");
     var response = googleDrive?.files.update(fileToUpload, experimentID,
         keepRevisionForever: true, includePermissionsForView: "published");
     return response;
@@ -463,11 +467,11 @@ class GoogleService extends GetxService {
       if (resultList != null &&
           resultList.files != null &&
           resultList.files?.length != 0) {
-        print("Folder already exists for current experiment");
+        debugPrint("Folder already exists for current experiment");
         experimentNotesFolder = resultList.files![0].name;
         experimentNotesFolderID = resultList.files![0].id;
       } else {
-        print("CREATING FOLDER inside $notesFolderID..");
+        debugPrint("CREATING FOLDER inside $notesFolderID..");
         //need to create
         Permission permission = Permission(
             role: "writer", type: "user", emailAddress: userAccount?.email);
@@ -478,11 +482,10 @@ class GoogleService extends GetxService {
         File? xF = await googleDrive?.files
             .create(x, supportsAllDrives: true, supportsTeamDrives: true);
         if (xF == null) {
-          print("FUCKKK");
           notificationService.notifyClientError(
               "Failure. Your folder structure is incorrect!");
         } else {
-          print("Uploaded to DriveID: ${xF.driveId}");
+          debugPrint("Uploaded to DriveID: ${xF.driveId}");
           experimentNotesFolderID = xF.id;
           experimentNotesFolder = xF.name;
         }
@@ -493,7 +496,7 @@ class GoogleService extends GetxService {
     fileToUpload.name = fileName;
     fileToUpload.isAppAuthorized = true;
     fileToUpload.driveId = elementaDriveID!;
-    print("[Google Service] Uploading file $fileName ...");
+    debugPrint("[Google Service] Uploading file $fileName ...");
     var response;
     try {
       response = await googleDrive?.files.create(fileToUpload,
@@ -501,7 +504,7 @@ class GoogleService extends GetxService {
           supportsAllDrives: true,
           supportsTeamDrives: true);
     } catch (e) {
-      print("ERROR DURING UPLOAD FILE \N $e");
+      debugPrint("ERROR DURING UPLOAD FILE \N $e");
       elementaService.analytics?.logEvent(
           name: "API ERROR: google.files.create",
           parameters: {'function': 'uploadFile', 'response': e.toString()});
@@ -511,20 +514,20 @@ class GoogleService extends GetxService {
   }
   /*
     googleDrive?.files.export(id, "text/plain", downloadOptions: drive.DownloadOptions.fullMedia).then((file) => {
-        print("FILE RECIEVED:  ${file?.stream}"),
+        debugPrint("FILE RECIEVED:  ${file?.stream}"),
         file?.stream.listen((intList) {
-          print("[GOOGLE SERVICE] Getting int List Stream..");
+          debugPrint("[GOOGLE SERVICE] Getting int List Stream..");
           dataStore.insertAll(intList.length, intList);
       }, onDone: () async {
           await dump.writeAsBytes(dataStore);
-          print("[GOOGLE SERVICE] Successfully saved JSON.");
-          print("[GOOGLE SERVICE] Extracting Experiment name via XMLParser...");
+          debugPrint("[GOOGLE SERVICE] Successfully saved JSON.");
+          debugPrint("[GOOGLE SERVICE] Extracting Experiment name via XMLParser...");
           experimentList.add(ExperimentModel.fromGoogleDrive(id, await xmlParser.getExperimentName(dump)));
-          print("[GOOGLE SERVICE] Experiment added.");
+          debugPrint("[GOOGLE SERVICE] Experiment added.");
     }, onError: (error) {  
-          print("[GOOGLE SERVICE] Error during XML Download ${error.toString()}");
+          debugPrint("[GOOGLE SERVICE] Error during XML Download ${error.toString()}");
     })
   }).onError((error, stackTrace) => {
-          print("[GOOGLE SERVICE] ERROR During EXPORT ${error} ${stackTrace}")
+          debugPrint("[GOOGLE SERVICE] ERROR During EXPORT ${error} ${stackTrace}")
   });*/
 }

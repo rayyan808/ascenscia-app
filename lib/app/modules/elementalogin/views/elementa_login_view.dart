@@ -132,7 +132,7 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                                       [UiConstants.secondaryColor]
                                     ],
                                     onToggle: (index) {
-                                      print('switched to: $index');
+                                      debugPrint('switched to: $index');
                                       setState(() {
                                         initialLabelIndex = index!;
                                         controller.switcherValue =

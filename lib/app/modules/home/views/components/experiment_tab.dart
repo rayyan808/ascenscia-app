@@ -46,7 +46,7 @@ class _ExperimentTabState extends State<ExperimentTab> {
         notebookAPI.incrementCurrentPage();
         if (settingsService.getAPI() == "ElabJournal" ||
             settingsService.getAPI() == "RSpace") {
-          print('Reached end of the list. LOADING MORE EXPERIMENTS');
+          debugPrint('Reached end of the list. LOADING MORE EXPERIMENTS');
           widget.getExperiments();
         }
       }
@@ -134,7 +134,7 @@ class _ExperimentTabState extends State<ExperimentTab> {
                           ? Get.dialog(FilterExperimentsOverlay(
                               notebookAPI: notebookAPI,
                             ))
-                          : print('No filters available for this connection');
+                          : debugPrint('No filters available for this connection');
                     },
                     icon: Icon(
                       Icons.filter_list,

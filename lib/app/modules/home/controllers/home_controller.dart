@@ -1,8 +1,5 @@
 import 'dart:io';
 
-import 'package:ascenscia/app/services/timeline_service.dart';
-
-import '/app/app_config.dart';
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/api/notebook_api.dart';
 import 'package:ascenscia/app/data/models/auth_model.dart';
@@ -10,7 +7,6 @@ import 'package:ascenscia/app/data/models/experiment_collection.dart';
 import 'package:ascenscia/app/data/models/experiment_model.dart';
 import 'package:ascenscia/app/data/models/protocol_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
-import 'package:ascenscia/app/modules/home/views/components/accessibility_overlay.dart';
 import 'package:ascenscia/app/routes/app_pages.dart';
 import 'package:ascenscia/app/services/bluetooth_service.dart';
 import 'package:ascenscia/app/services/elementa_service.dart';
@@ -20,11 +16,13 @@ import 'package:ascenscia/app/services/notification_service.dart';
 import 'package:ascenscia/app/services/platform_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_settings_screens/flutter_settings_screens.dart';
 import 'package:get/get.dart';
-import 'package:googleapis/identitytoolkit/v3.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+
+import '/app/app_config.dart';
 
 class HomeController extends GetxController {
   static const bluetoothChannel = const MethodChannel('elementa.api/bluetooth');
@@ -81,11 +79,11 @@ class HomeController extends GetxController {
         update();
         break;
       case "bluetoothEnabled":
-        print("BT Hardware set to ${methodCall.arguments}!");
+        debugPrint("BT Hardware set to ${methodCall.arguments}!");
         bluetoothAvailable = methodCall.arguments;
         break;
       default:
-        print("Recieved undefined Method Call at Bluetooth Service.");
+        debugPrint("Recieved undefined Method Call at Bluetooth Service.");
         break;
     }
     update();
@@ -209,7 +207,8 @@ class HomeController extends GetxController {
         (element) => UiConstants.languageEncodings[element] == ttsLanguage);
     ttsProtocolLanguage = settingsService.getProtocolTTSLanguage();
     ttsProtocolLanguageIndex = UiConstants.languageEncodings.keys.firstWhere(
-        (element) => UiConstants.languageEncodings[element] == ttsProtocolLanguage);
+        (element) =>
+            UiConstants.languageEncodings[element] == ttsProtocolLanguage);
     translationLanguage = settingsService.getTranslationLanguage();
     translationIndex = UiConstants.languageEncodingsTranslation.keys.firstWhere(
         (element) =>
@@ -302,7 +301,6 @@ class HomeController extends GetxController {
     settingsService.saveSettings();
   }
 
-
   void setProtocolTTSLanguage(String encoding) {
     settingsService.setProtocolTTSLanguage(encoding);
     settingsService.saveSettings();
@@ -320,7 +318,7 @@ class HomeController extends GetxController {
   }
 
   void setSelectedIndex(int index) {
-    print("[HOME CONTROLLER] Selected index: $index");
+    debugPrint("[HOME CONTROLLER] Selected index: $index");
     setAppBarTitle(index);
     this.selectedIndex = index;
     update();
@@ -356,12 +354,12 @@ class HomeController extends GetxController {
   }
 
   void setSilenceWindow(double val) {
-    print("[Flutter] Silence Slider $val");
+    debugPrint("[Flutter] Silence Slider $val");
     platformService.setSilenceWindow(val);
   }
 
   void setLowPass(double val) {
-    print("[Flutter] Low Pass $val");
+    debugPrint("[Flutter] Low Pass $val");
     platformService.setLowPass(val * 0.01);
   }
 
@@ -395,11 +393,11 @@ class HomeController extends GetxController {
               }
           });
     } catch (e) {
-      print("Error during Experiment Collection retrieval. $e");
+      debugPrint("Error during Experiment Collection retrieval. $e");
       loadingState = LoadingState.error;
       ErrorConfig.errorMessage = e.toString();
     } finally {
-      print("UPDATING..");
+      debugPrint("UPDATING..");
       update();
     }
   }
@@ -411,7 +409,7 @@ class HomeController extends GetxController {
   }
 
   void incrementCurrentPage() {
-    print("Incrementing Page...");
+    debugPrint("Incrementing Page...");
     notebookAPI.incrementCurrentPage();
   }
 
@@ -457,11 +455,11 @@ class HomeController extends GetxController {
               }
           });
     } catch (e) {
-      print("Error during Experiment Collection retrieval. $e");
+      debugPrint("Error during Experiment Collection retrieval. $e");
       loadingState = LoadingState.error;
       ErrorConfig.errorMessage = e.toString();
     } finally {
-      print("UPDATING..");
+      debugPrint("UPDATING..");
       update();
     }
   }
@@ -474,7 +472,6 @@ class HomeController extends GetxController {
     try {
       List<ProtocolModel> protocols =
           await notebookAPI.notebookInterface!.getProtocols(experimentModel);
-      print("[HOME CONTROLLER] Got protocols: \ ${protocols}");
       var multiProtocol = experimentModel.protocols.length > 0;
       if (protocols[0].descriptions.length == 0) {
         //Empty/Bad Syntax
@@ -484,17 +481,19 @@ class HomeController extends GetxController {
         // update();
         return;
       } else {
-        print("MULTI PROTOCOL IS $multiProtocol");
+        debugPrint("MULTI PROTOCOL IS $multiProtocol");
         loadingState = LoadingState.done;
         update();
-        protocols.forEach((protocol) {experimentModel.addProtocol(protocol);});
+        protocols.forEach((protocol) {
+          experimentModel.addProtocol(protocol);
+        });
         Get.delete<ExperimentController>().whenComplete(
             () => Get.toNamed(Routes.PROTOCOLS, arguments: experimentModel));
         return;
       }
     } catch (e) {
       loadingState = LoadingState.error;
-      print('THERE WAS AN ERROR!');
+      debugPrint('THERE WAS AN ERROR!');
       ErrorConfig.errorMessage = e.toString();
       update();
       return;
@@ -523,7 +522,7 @@ class HomeController extends GetxController {
   }
 
   logOut(bool elementaLogout) async {
-    print("Logging out of ELN..");
+    debugPrint("Logging out of ELN..");
     if (settingsService.getAPI() == "Google") {
       var googleService = Get.find<GoogleService>();
       await googleService.signOut();
@@ -536,7 +535,7 @@ class HomeController extends GetxController {
     try {
       notebookAPI.dispose();
     } catch (e) {
-      print('ERROR IN DISPOSAL: $e');
+      debugPrint('ERROR IN DISPOSAL: $e');
     }
     await Get.delete<NotebookAPI>();
     if (elementaLogout == true) {

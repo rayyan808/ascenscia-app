@@ -6,6 +6,7 @@ import 'package:ascenscia/app/routes/app_pages.dart';
 import 'package:ascenscia/app/services/elementa_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:get/get.dart';
+import 'package:flutter/foundation.dart';
 
 class ProtocolsController extends GetxController {
   LoadingState loadingState = LoadingState.waiting;
@@ -27,7 +28,7 @@ class ProtocolsController extends GetxController {
       nestedProtocols = experimentModel.protocols;
       update();
     } else {
-      print("Entered controller with empty protocol model list");
+      debugPrint("Entered controller with empty protocol model list");
       await notebookAPI.notebookInterface!.getProtocols(experimentModel);
       performCheck();
     }
@@ -35,11 +36,11 @@ class ProtocolsController extends GetxController {
 
   @override
   void onReady() {
-    print('experiment model is: ' + experimentModel.toString());
+    debugPrint('experiment model is: ' + experimentModel.toString());
     loadingState = LoadingState.done;
     nestedProtocols = experimentModel.protocols;
     if (nestedProtocols.length == 1) {
-      print('only one protocol!');
+      debugPrint('only one protocol!');
       //RonProtocolTap(0);
     }
     update();

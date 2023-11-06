@@ -12,7 +12,7 @@ class SplashController extends GetxController {
     //Find the same service instant
     SettingsService settingsService = Get.find();
     settingsService.loadSettings();
-    print('the agreement bool is ${settingsService.agreementSigned()}');
+    debugPrint('the agreement bool is ${settingsService.agreementSigned()}');
     await Settings.init();
     //@TODO: Load All ELN Assets here so there isn't lag post-splash
     await Future.delayed(Duration(seconds: 5));

@@ -12,14 +12,11 @@ class TimelineService extends GetxService {
   }
 
   void updateTimeline(Map<dynamic, dynamic> backendEvents) {
-    print(backendEvents.entries.length);
     backendEvents.forEach((key, vv) {
       String v = vv.toString();
-      print("$key with $v");
       var timeStamp = v.substring(
           v.indexOf('|') + 1); //extract all content after | seperator
       var value = v.substring(0, v.indexOf('|'));
-      print(value);
       switch (key) {
         case "makeANote":
           noteComplete(-1);

@@ -31,7 +31,7 @@ void main() async {
       await Firebase.initializeApp(
           options: DefaultFirebaseOptions.currentPlatform);
     } catch (e) {
-      print("Error during firebase_core setup: " + e.toString());
+      debugPrint("Error during firebase_core setup: " + e.toString());
       // Set `_error` state to true if Firebase initialization fails
     }
 
@@ -82,7 +82,7 @@ Future<void> initializeFlutterFire() async {
     // Wait for Firebase to initialize and set `_initialized` state to true
     await Firebase.initializeApp();
   } catch (e) {
-    print("Error during firebase_core setup: " + e.toString());
+    debugPrint("Error during firebase_core setup: " + e.toString());
     // Set `_error` state to true if Firebase initialization fails
   }
 }

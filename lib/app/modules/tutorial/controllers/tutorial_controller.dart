@@ -313,7 +313,7 @@ class TutorialController extends GetxController {
     }
     var result =
         await activityService.invokeMethod("transcribeNote", audioPath);
-    print("Note Transcription Response.");
+    debugPrint("Note Transcription Response.");
     print(result);
     var x = result as String;
     noteModel.description = x;
@@ -358,7 +358,7 @@ class TutorialController extends GetxController {
   Future<bool> playNote() async {
     if (!tutorialNote.isImage) {
       playBackNote = true;
-      print("PLAYING NOTE @ ${tutorialNote.audioFile}");
+      debugPrint("PLAYING NOTE @ ${tutorialNote.audioFile}");
       notePlayState = NoteState.playing;
       AppConstants.exoPlayerChannel.invokeMethod("playAudio");
       update();
@@ -401,13 +401,13 @@ class TutorialController extends GetxController {
   Future<dynamic> exoPlayerCallback(MethodCall methodCall) async {
     switch (methodCall.method) {
       case "noteTimestamp":
-        print("noteTimestamp called at noteStamp");
+        debugPrint("noteTimestamp called at noteStamp");
         noteCurrentPlayBackTime = methodCall.arguments;
         percentageProgress = noteCurrentPlayBackTime / noteDuration;
         update();
         break;
       case "audioFinished":
-        print('audio finshed');
+        debugPrint('audio finshed');
         noteCurrentPlayBackTime = 0;
         percentageProgress = 0.0;
         notePlayState = NoteState.normal;
@@ -483,7 +483,7 @@ class TutorialController extends GetxController {
     activityService.setWakewordCatcher(false);
     ActivityService.activityChannel.invokeMethod("filterIntent", null);
     stopVoiceAssisant();
-    print("End of slides");
+    debugPrint("End of slides");
     currentIndex = 0;
     bool virg = await settingsService.gettutorialVirgin();
     if (virg == true) {

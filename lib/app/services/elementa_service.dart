@@ -15,6 +15,8 @@ import 'package:get/get.dart';
 import 'package:sprintf/sprintf.dart';
 import 'package:firebase_analytics/firebase_analytics.dart';
 
+import 'package:flutter/foundation.dart';
+
 class ElementaService extends GetxService {
   FirebaseAnalytics? analytics;
   ActivitySchema? currentActivity;
@@ -60,7 +62,7 @@ class ElementaService extends GetxService {
         "Content-Type": 'application/json',
         "Access-Control-Allow-Origin": '*'
       });
-      print("URL : ${AppConfig.ascensciaRootUrl}");
+      debugPrint("URL : ${AppConfig.ascensciaRootUrl}");
       return await _dio!.post(AppConfig.ascensciaRootUrl + ElementaApi.login,
           data: body, queryParameters: null);
     } catch (e) {
@@ -130,12 +132,12 @@ class ElementaService extends GetxService {
         "Content-Type": 'application/json',
         "Access-Control-Allow-Origin": '*',
       });
-      print("[Elementa Service-setUser] Getting User Data Model..");
+      debugPrint("[Elementa Service-setUser] Getting User Data Model..");
       var queryUrl = sprintf(
           AppConfig.ascensciaRootUrl + ElementaApi.getUserByUsername,
           [organization, username]);
       var res = await _dio!.get(queryUrl);
-      print("Parsing Data Model into Schema");
+      debugPrint("Parsing Data Model into Schema");
       var user = UserSchema.fromJson(res.data!);
       this.currentActivity!.user_id = user.id;
     } catch (e) {
@@ -170,14 +172,14 @@ class ElementaService extends GetxService {
     currentActivity?.complete = true;
     currentActivity?.ended_at = DateTime.now();
     dynamic json = currentActivity!.spread();
-    print("UPLOADING ACTIVITIY...\n $json");
+    debugPrint("UPLOADING ACTIVITIY...\n $json");
 
     var res = await _dio!.post(
         AppConfig.ascensciaRootUrl + ElementaApi.uploadActivity,
         data: currentActivity!.spread(),
         queryParameters: null);
 
-    print("Elementa API responsed with code: ${res.statusCode}");
+    debugPrint("Elementa API responsed with code: ${res.statusCode}");
 
     currentActivity = new ActivitySchema(
         organization: currentActivity!.organization,
@@ -190,7 +192,7 @@ class ElementaService extends GetxService {
   }
 
   void createEvent(String eventName, Map<String, dynamic> params) {
-    print(" $eventName  | $params");
+    debugPrint(" $eventName  | $params");
     analytics?.logEvent(name: eventName, parameters: params);
   }
 
@@ -214,7 +216,8 @@ class ElementaService extends GetxService {
   }
 
   void incrementExperimentViews() {
-    print("incrementing exp views from ${currentActivity!.experiment_views}");
+    debugPrint(
+        "incrementing exp views from ${currentActivity!.experiment_views}");
     currentActivity!.experiment_views++;
   }
 }

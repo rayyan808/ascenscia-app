@@ -160,7 +160,7 @@ class _RSpaceLoginViewWithState extends State<RSpaceLoginView> {
                         if (dropdownValue == "Custom" &&
                             customUrlValue != null) {
                           //&& customUrlValue
-                          print('selected custom!');
+                          debugPrint('selected custom!');
                           print(customUrlValue);
                           controller.login(customUrlValue!.replaceAll(' ', ''));
                         } else {

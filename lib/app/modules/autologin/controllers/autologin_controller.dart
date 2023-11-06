@@ -10,6 +10,8 @@ import 'package:ascenscia/app/ui_constants.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 
+import 'package:flutter/foundation.dart';
+
 class AutoLoginController extends GetxController {
   int index = 0;
   final count = 0.obs;
@@ -42,13 +44,13 @@ class AutoLoginController extends GetxController {
 
   Future<bool> isAPISaved(String previousAPI) async {
     if (previousAPI != "empty") {
-      print('User was signed into $previousAPI, Attempting re-login..');
+      debugPrint('User was signed into $previousAPI, Attempting re-login..');
       //invoke choose function manually
       index = getIndexFromAPI(previousAPI);
       await choose();
       return true;
     } else {
-      print('User was logged out, allowing ELN selection');
+      debugPrint('User was logged out, allowing ELN selection');
       return false;
     }
   }
@@ -71,14 +73,14 @@ class AutoLoginController extends GetxController {
         index = 4;
         return index;
       default:
-        print("Logical error, getIndexPrevAPI went to default case");
+        debugPrint("Logical error, getIndexPrevAPI went to default case");
         index = 0;
         return 0;
     }
   }
 
   Future<void> choose() async {
-    print("choose");
+    debugPrint("choose");
     settingsService.loadSettings();
     switch (index) {
       case 0: //ElabJournal
@@ -97,7 +99,7 @@ class AutoLoginController extends GetxController {
         await loginLabOperator();
         break;
       default:
-        print("Default switch case was invoked in ELN controller!");
+        debugPrint("Default switch case was invoked in ELN controller!");
         return;
     }
     return;
@@ -109,7 +111,7 @@ class AutoLoginController extends GetxController {
         settingsService.getOAuthCredentials();
     print(oAuthCredentials); //Kept for debugging PR
     if (oAuthCredentials['secret'] != oAuthCredentials['applicationID']) {
-      print("Attempting to verify previous OAuth credentials..");
+      debugPrint("Attempting to verify previous OAuth credentials..");
       AppConfig.rootUrl = settingsService.getRootURL();
       var auth = await notebookAPI.loadAPI("LabOperator", oAuthCredentials);
       if (auth) {
@@ -129,7 +131,7 @@ class AutoLoginController extends GetxController {
     if (settingsService.getRootURL() ==
             "https://labfolder.labforward.app/api/v2/" &&
         settingsService.getToken() != "empty") {
-      print("Attempting to verify previous access token..");
+      debugPrint("Attempting to verify previous access token..");
       AppConfig.rootUrl = settingsService.getRootURL();
       var auth = await notebookAPI
           .loadAPI("LabFolder", {"token": settingsService.getToken()});
@@ -152,7 +154,7 @@ class AutoLoginController extends GetxController {
     // If the accesstoken is not empty AND the rootURL contains elab (we should make it better later), use credentials
 
     if (rootContainsElab && currentSettings.accessToken != "empty") {
-      print("Attempting to verify previous credentials..");
+      debugPrint("Attempting to verify previous credentials..");
       AppConfig.rootUrl = settingsService.getRootURL();
       var auth = await notebookAPI.loadAPI("ElabJournal");
       if (auth) {
@@ -209,7 +211,7 @@ class AutoLoginController extends GetxController {
 
 // @TODO: Rayyan refactor here
   void logOut(bool elementaLogout) async {
-    print("Logging out of ELN..");
+    debugPrint("Logging out of ELN..");
     if (settingsService.getAPI() == "Google") {
       var googleService = Get.find<GoogleService>();
       await googleService.signOut();

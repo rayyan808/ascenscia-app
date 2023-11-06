@@ -1,25 +1,23 @@
 import 'dart:async';
 import 'dart:io';
-import 'dart:math';
 
 import 'package:ascenscia/app/app_enum.dart';
-import 'package:ascenscia/app/data/models/note_model.dart';
-import 'package:ascenscia/app/services/notes_service.dart';
-import 'package:ascenscia/app/services/timeline_service.dart';
-import 'package:flutter/services.dart';
-import 'package:googleapis/androidpublisher/v3.dart';
-import 'package:html/parser.dart';
-
-import '../../models/protocol_model.dart';
-import '/app/app_api_url.dart';
-import '/app/app_config.dart';
 import 'package:ascenscia/app/data/api/notebooks/notebook_interface.dart';
 import 'package:ascenscia/app/data/models/experiment_collection.dart';
 import 'package:ascenscia/app/data/models/experiment_model.dart';
+import 'package:ascenscia/app/data/models/note_model.dart';
 import 'package:ascenscia/app/services/elementa_service.dart';
 import 'package:ascenscia/app/services/network_service.dart';
+import 'package:ascenscia/app/services/notes_service.dart';
+import 'package:ascenscia/app/services/timeline_service.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:html/parser.dart';
 import 'package:sprintf/sprintf.dart';
 
+import '/app/app_api_url.dart';
+import '/app/app_config.dart';
+import '../../models/protocol_model.dart';
 import '../../models/sample_model.dart';
 
 class ElabJournal implements NotebookInterface {
@@ -86,13 +84,13 @@ class ElabJournal implements NotebookInterface {
     var res = (await networkService.get(query));
     print(res.statusCode);
     var studies = res.data;
-    print("Refreshing studies using projectID $currentProject");
+    debugPrint("Refreshing studies using projectID $currentProject");
     print(query);
     studyRegister = {};
     for (var p in studies['data']) {
       studyRegister.addAll({p['studyID']: p['name']});
     }
-    print("New study Register \n $studyRegister");
+    debugPrint("New study Register \n $studyRegister");
     experimentCollection!.studies = studyRegister;
     print(experimentCollection!.studies);
     return studyRegister.entries.length > 0;
@@ -141,7 +139,7 @@ class ElabJournal implements NotebookInterface {
 
   Future<bool> setActiveGroup(dynamic groupID) async {
     MapEntry<dynamic, String> group = groupID;
-    print("ASSIGNING NEW ACTIVE GROUP AS ${group.key}");
+    debugPrint("ASSIGNING NEW ACTIVE GROUP AS ${group.key}");
     var activationResponse = (await networkService
         .put(sprintf(AppApiUrl.activeGroups, []), body: group.key));
     if (activationResponse.statusCode == 204) {
@@ -157,7 +155,7 @@ class ElabJournal implements NotebookInterface {
 
   /* Called by Home Controller when ElabJorunal API is active */
   Future<ExperimentCollection> getExperiments() async {
-    print("Getting Experiments from ELABJOURNAL");
+    debugPrint("Getting Experiments from ELABJOURNAL");
     Map<String, dynamic> collectionResponse;
     List<ExperimentModel> experimentList = [];
     buildQuery();
@@ -175,16 +173,17 @@ class ElabJournal implements NotebookInterface {
         ExperimentModel m = ExperimentModel.fromJson(v);
         m.groupName = groupRegister[m.groupID]!;
         experimentList.add(m);
-        // print("Added Experiment with ${experimentList.last.projectID} and  ${experimentList.last.studyID} inside Group ${m.groupName}");
+        // debugPrint("Added Experiment with ${experimentList.last.projectID} and  ${experimentList.last.studyID} inside Group ${m.groupName}");
       }
-      //  print('the experiment with name ${v['name']} has the projectname ${projectResponse.data['data'][0]['longName']} and the study name ${studyResponse.data['data'][0]['name']} ');
+      //  debugPrint('the experiment with name ${v['name']} has the projectname ${projectResponse.data['data'][0]['longName']} and the study name ${studyResponse.data['data'][0]['name']} ');
     }
     if (experimentCollection == null) {
       //First Page = 0
       experimentCollection =
           ExperimentCollection.fromExperimentList(experimentList);
     } else {
-      print("Adding Page $currentPage to pre-existing Experiment Collection");
+      debugPrint(
+          "Adding Page $currentPage to pre-existing Experiment Collection");
       experimentCollection!.addPage(
           ExperimentCollection.fromExperimentList(experimentList).data);
     }
@@ -227,7 +226,8 @@ class ElabJournal implements NotebookInterface {
   }
 
   @override
-  Future<List<ProtocolModel>> getProtocols(ExperimentModel experimentModel) async {
+  Future<List<ProtocolModel>> getProtocols(
+      ExperimentModel experimentModel) async {
     print(
         "[PROTOCOL API] Getting all protocols for experiment ${experimentModel.experimentID}");
     //Reset the experiment models protocols and make new list
@@ -260,19 +260,19 @@ class ElabJournal implements NotebookInterface {
         print(
             'THIS EXPERIMENT HAS CALCULATED VALUES ${checkIfContainsCalculatedValues}');
         var protVersionID = response.data["meta"][0]['val'];
-        print('prot version ID = $protVersionID');
+        debugPrint('prot version ID = $protVersionID');
         await getCalculatedValuesProtocol(protVersionID);
       }
 
       // PARSING TEXT PROTOCOL FOR VOICE ASSISTANT
 
       if (response.data["contents"] != null) {
-        print("PARSING PROTOCOL");
+        debugPrint("PARSING PROTOCOL");
         List<String> steps = await convert(response.data["contents"]);
         ProtocolModel y = ProtocolModel(descriptions: steps);
         y.name = element['sectionHeader'];
         y.expJournalID = element['expJournalID'].toString();
-        print('adding protocol');
+        debugPrint('adding protocol');
         protocolList.add(y);
       }
     }
@@ -305,7 +305,7 @@ class ElabJournal implements NotebookInterface {
       });
       return samples;
     }
-    print('No samples found for this experiment!');
+    debugPrint('No samples found for this experiment!');
     return [];
   }
 
@@ -335,12 +335,12 @@ class ElabJournal implements NotebookInterface {
         print(
             'THIS EXPERIMENT HAS CALCULATED VALUES ${checkIfContainsCalculatedValues}');
         var protVersionID = response.data["meta"][0]['val'];
-        print('prot version ID = $protVersionID');
+        debugPrint('prot version ID = $protVersionID');
         url = await getCalculatedValuesProtocol(protVersionID);
         return url;
       }
     }
-    print('No calculated protocol found!');
+    debugPrint('No calculated protocol found!');
     return "";
   }
 
@@ -360,11 +360,11 @@ class ElabJournal implements NotebookInterface {
         await networkService.get(sprintf(AppApiUrl.tables, [expJournalID]));
     if (response.data != null) {
       List<List> table = [];
-      print('${response.data}');
+      debugPrint('${response.data}');
       response.data.forEach((row) => {print(row), table.add(row.toList())});
       return table;
     }
-    print('No table found for this experiment!');
+    debugPrint('No table found for this experiment!');
     return [];
   }
 
@@ -384,7 +384,7 @@ class ElabJournal implements NotebookInterface {
   //   if (response.data != null) {
   //     return response.data;
   //   }
-  //   print('No excel found for this experiment!');
+  //   debugPrint('No excel found for this experiment!');
   //   return;
   // }
 
@@ -395,7 +395,7 @@ class ElabJournal implements NotebookInterface {
     var response =
         await networkService.get(sprintf(AppApiUrl.sections, [experimentID]));
     var sections = response.data["data"] as List;
-    //print('SECTIONS ARE');
+    //debugPrint('SECTIONS ARE');
     //print(sections);
     var customSections =
         sections.where((element) => element["sectionType"] == "CUSTOM");
@@ -420,10 +420,10 @@ class ElabJournal implements NotebookInterface {
     try {
       for (var note in notes) {
         if (note.serverState == NoteModelServerState.sent) {
-          print('note that was sent found!');
+          debugPrint('note that was sent found!');
         } else {
           if (note.isImage == true) {
-            print("Image note found, throwing through notes api..");
+            debugPrint("Image note found, throwing through notes api..");
             await createImageNote(note, experimentID).then((value) {
               note.serverState = NoteModelServerState.sent;
               controller.add(note);
@@ -443,7 +443,7 @@ class ElabJournal implements NotebookInterface {
     try {
       for (var note in notes) {
         if (note.serverState == NoteModelServerState.sent) {
-          print('note that was sent found!');
+          debugPrint('note that was sent found!');
         } else {
           // ADD DESCRIPTION TO ONE STRING
           notesDescriptions = notesDescriptions + note.elabFormatting();
@@ -475,7 +475,7 @@ class ElabJournal implements NotebookInterface {
   }
 
   Future<bool> createNote(NoteModel note, experimentID, descriptions) async {
-    print('the descriptions are' + descriptions);
+    debugPrint('the descriptions are' + descriptions);
     var response = await networkService.post(
         sprintf(AppApiUrl.sections, [experimentID]),
         body: {"sectionType": "PARAGRAPH", "sectionHeader": "Ascenscia Notes"});
@@ -501,7 +501,7 @@ class ElabJournal implements NotebookInterface {
     }, headers: {
       "contentType": 'application/json'
     }).then((response) => {
-              print('first response: $response'),
+              debugPrint('first response: $response'),
               networkService
                   .postImg(
                     sprintf(AppApiUrl.images, [
@@ -516,9 +516,10 @@ class ElabJournal implements NotebookInterface {
                       "contentType": 'image/jpeg', // set content-length
                     },
                   )
-                  .then((value) =>
-                      {print('the reponse after image upload was: $value')})
-                  .whenComplete(() => {print("FINALLY.")})
+                  .then((value) => {
+                        debugPrint('the reponse after image upload was: $value')
+                      })
+                  .whenComplete(() => {debugPrint("FINALLY.")})
             });
 
     return true;
@@ -526,7 +527,7 @@ class ElabJournal implements NotebookInterface {
 
   @override
   Future<void> setQueryParameters(Map<dynamic, String> params) async {
-    //   if(params['page'] != null) { currentPage = int.parse(params['page']!); print("New Page $currentPage"); }
+    //   if(params['page'] != null) { currentPage = int.parse(params['page']!); debugPrint("New Page $currentPage"); }
     if (params['group'] != null && params['group'] != currentGroup) {
       currentGroup = params['group'];
       dynamic newGroupID = groupRegister.entries
@@ -561,7 +562,7 @@ class ElabJournal implements NotebookInterface {
     if (currentStudy != null) {
       experimentQuery += sprintf("&studyID=%s", [currentStudy]);
     }
-    print("Using query: $experimentQuery");
+    debugPrint("Using query: $experimentQuery");
   }
 
   void resetPageData() {
@@ -606,14 +607,14 @@ class ElabJournal implements NotebookInterface {
         count++;
       }
     }
-    print('the count is $count');
+    debugPrint('the count is $count');
     return count;
   }
 
   Future<String> getCalculatedValuesProtocol(protVersion) async {
     var response = await networkService
         .get(sprintf(AppApiUrl.protocolVersion, [protVersion]));
-    print('RESPONSE FROM PROTVERSION: ${response.data["appViewURL"]}');
+    debugPrint('RESPONSE FROM PROTVERSION: ${response.data["appViewURL"]}');
 
     if (response.data != null) {
       return response.data["appViewURL"];

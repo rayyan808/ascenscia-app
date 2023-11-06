@@ -21,7 +21,7 @@ class BluetoothService extends GetxService {
         handleStatusChange(methodCall.arguments);
         break;
       default:
-        print("Recieved undefined Method Call at Bluetooth Service.");
+        debugPrint("Recieved undefined Method Call at Bluetooth Service.");
         break;
     }
   }
@@ -30,7 +30,7 @@ class BluetoothService extends GetxService {
   Future<bool?> attemptSwitch() async {
     try {
       final String result = await bluetoothChannel.invokeMethod('activateBluetooth'); 
-      print("Native returned: $result");
+      debugPrint("Native returned: $result");
       switch(result){
         case "UNSUPPORTED":
         notificationService.notifyClientError("BT Adapter turned off");

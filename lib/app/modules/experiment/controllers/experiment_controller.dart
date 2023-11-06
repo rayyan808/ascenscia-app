@@ -129,7 +129,7 @@ class ExperimentController extends GetxController {
           protocol: experimentModel.protocols[0],
           protocolCount: experimentModel.protocols.length,
           samples: []);
-      print("Platform service await complete.");
+      debugPrint("Platform service await complete.");
     }
     await getSamples();
     await activityService
@@ -210,7 +210,7 @@ class ExperimentController extends GetxController {
     }
     if (samples.length > 0) {
       androidState.samples = samples;
-      print("Samples loaded!");
+      debugPrint("Samples loaded!");
     }
   }
 
@@ -230,7 +230,7 @@ class ExperimentController extends GetxController {
       notificationService.notifyClient(e.toString());
     }
     if (tables.length > 0) {
-      print("tables loaded!");
+      debugPrint("tables loaded!");
       hasTables = true;
       update();
     }
@@ -253,7 +253,7 @@ class ExperimentController extends GetxController {
       notificationService.notifyClient(e.toString());
     }
     if (excelExpJournalID.length > 0) {
-      print("custom excel loaded!");
+      debugPrint("custom excel loaded!");
       hasCustomSections = true;
       update();
     }
@@ -277,7 +277,7 @@ class ExperimentController extends GetxController {
         .forEach((element) => idList.add(element['id']));
     idList.sort((b, a) => a.compareTo(b));
     currentStepID = idList[0];
-    print('THE CURRENTSTEP ID');
+    debugPrint('THE CURRENTSTEP ID');
     print(currentStepID);
 
     // USE THE WORKFLOW STEP ID TO GET THE CURRENT SUBSTEP
@@ -329,7 +329,7 @@ class ExperimentController extends GetxController {
               LabOperatorApi.workflowStatus, ["${experimentModel.projectID}"]),
           body: jsonEncode(params));
     } catch (e) {
-      print('error patching status $e');
+      debugPrint('error patching status $e');
       return false;
     }
     return true;
@@ -389,7 +389,7 @@ class ExperimentController extends GetxController {
     if (oldStep != newStep) {
       userStatsService.addProtocolStepCount();
     }
-    print("DECODING BACKEND TIMELINE EVENTS..");
+    debugPrint("DECODING BACKEND TIMELINE EVENTS..");
     dynamic backendTimelineEvents = decode['timelineEvents'];
     timelineService.updateTimeline(backendTimelineEvents);
     // Also update the state for saving
@@ -400,7 +400,7 @@ class ExperimentController extends GetxController {
     update();
     List<dynamic> pendingNotes = decode['pendingNotes'];
     var len = pendingNotes.length;
-    print("New untranscribed count: $len PENDINGNOTES: $pendingNotes");
+    debugPrint("New untranscribed count: $len PENDINGNOTES: $pendingNotes");
     untranscribedNotesBadge += pendingNotes.length;
     for (var i = 0; i < len; i++) {
       var x = decode['pendingNotes'][i];
@@ -426,11 +426,11 @@ class ExperimentController extends GetxController {
             protocolCount: experimentModel.protocols.length
             );
         var json = androidState.toJson();
-        print("Loading State Model.."); //@todo this should await service start
+        debugPrint("Loading State Model.."); //@todo this should await service start
         activityService.invokeMethod("loadState", jsonEncode(json));
         selectedStep = procs.selectedProtocolStep;
       } else {
-        print("Loading Protocol Models..");
+        debugPrint("Loading Protocol Models..");
         protocolModel = procs;
         selectedStep = procs.selectedProtocolStep;
         samples = samples;
@@ -533,14 +533,14 @@ class ExperimentController extends GetxController {
     selectedIndex = index;
     update();
     if (selectedIndex == 0) {
-      print("Starting Voice Assistant..");
+      debugPrint("Starting Voice Assistant..");
       activityService.startVoiceAssisant();
       //@TODO: Add callback/result.succcess callbacks for confirmation + Throw
     } else if (selectedIndex == 2) {
       isMultiView = true;
       update();
       untranscribedNotesBadge = 0;
-      print("Stopping Voice Assisant..");
+      debugPrint("Stopping Voice Assisant..");
       activityService.stopVoiceAssistant();
       notesAreTranscribed = await notesHandler.checkIfNotesAreTranscribed();
       if (notesAreTranscribed == false) {
@@ -619,7 +619,7 @@ class ExperimentController extends GetxController {
           .toList();
       update();
     } else {
-      print("Experiment has never been saved before");
+      debugPrint("Experiment has never been saved before");
     }
   }
 

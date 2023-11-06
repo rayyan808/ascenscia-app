@@ -48,18 +48,18 @@ class QRLoginController extends GetxController {
 
   Future<bool> qrLogin(String rawString) async {
     try {
-      print("Recieved raw QR value: " + rawString);
+      debugPrint("Recieved raw QR value: " + rawString);
       int midPoint = rawString.lastIndexOf(';');
       String rootURL = rawString.substring(0, midPoint);
       String accessToken = rawString.substring(midPoint + 1, rawString.length);
       rootURL = "https://" + rootURL + "/api/v1/"; //Clean-up
       if (securityCheck(accessToken)) {
         settingsService.setCredentials("ElabJournal", accessToken, rootURL);
-        print("CALLING LOAD API..");
+        debugPrint("CALLING LOAD API..");
         var authenticated = await notebookAPI.loadAPI("ElabJournal");
-        print("GOT AUITHENTICATED: $authenticated");
+        debugPrint("GOT AUITHENTICATED: $authenticated");
         if (authenticated) {
-          print("User credentials verified, storing session..");
+          debugPrint("User credentials verified, storing session..");
           notificationService.notifyClientSuccess("Log in success!");
           return true;
         } else {

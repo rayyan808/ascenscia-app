@@ -9,6 +9,7 @@ import 'package:ascenscia/app/data/models/experiment_collection.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/services/timeline_service.dart';
 import 'package:excel/excel.dart';
+import 'package:flutter/foundation.dart';
 
 import '../../models/experiment_model.dart';
 import '../../models/protocol_model.dart';
@@ -117,10 +118,10 @@ class Drive implements NotebookInterface {
     try {
       Excel decoded = Excel.decodeBytes(
           (await file).readAsBytesSync()); //@TODO: Change to excel
-      print("DECODED EXCEL FILE [${decoded.sheets.entries.first}]");
+      debugPrint("DECODED EXCEL FILE [${decoded.sheets.entries.first}]");
       Sheet experimentSheet = decoded.sheets.entries.first.value;
-      print("Valid user columns: ${experimentSheet.maxCols}");
-      print("Valid user rows: ${experimentSheet.maxRows}");
+      debugPrint("Valid user columns: ${experimentSheet.maxCols}");
+      debugPrint("Valid user rows: ${experimentSheet.maxRows}");
       print(experimentSheet.toString());
 
       /// Iterating and changing values to desired type
@@ -133,7 +134,8 @@ class Drive implements NotebookInterface {
             throw FormatException("Invalid syntax");
           }
         });
-        print("Current Row: $currRow \n Current Cell: ${currRow[1]?.value}");
+        debugPrint(
+            "Current Row: $currRow \n Current Cell: ${currRow[1]?.value}");
         if (currRow[0] == null) {
           throw FormatException("Invalid value at row($i)");
         }

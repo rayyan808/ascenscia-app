@@ -133,7 +133,7 @@ class _NoteCardWithState extends State<NoteCard> {
   Widget _getBody(BuildContext context) {
     ExperimentController controller = Get.find<ExperimentController>();
     // if (widget.note.isImage){
-    //   print('found an image!');
+    //   debugPrint('found an image!');
     //   return Image.file(File(widget.note.audioFile));
     // }
     if (widget.note.transcriptState == NoteModelTranscriptState.waiting) {

@@ -5,7 +5,7 @@ import '../ui_constants.dart';
 
 class NotificationService extends GetxService {
   void notifyClient(String s) async {
-    print("Notfying client: " + s);
+    debugPrint("Notfying client: " + s);
     Get.snackbar("Message: ", s,
         duration: Duration(seconds: 2),
         margin: EdgeInsets.all(10),
@@ -16,7 +16,7 @@ class NotificationService extends GetxService {
   }
 
   void notifyClientError(String s) async {
-    print("Notfying client: " + s);
+    debugPrint("Notfying client: " + s);
     Get.snackbar("Message: ", s,
         duration: Duration(seconds: 3),
         backgroundColor: Colors.red,
@@ -28,7 +28,7 @@ class NotificationService extends GetxService {
   }
 
   void notifyClientSuccess(String s) async {
-    print("Notfying client: " + s);
+    debugPrint("Notfying client: " + s);
     Get.snackbar("Message: ", s,
         duration: Duration(seconds: 2),
         margin: EdgeInsets.all(10),
@@ -39,7 +39,7 @@ class NotificationService extends GetxService {
   }
 
   void notifyClientNegative(String s) async {
-    print("Notfying client: " + s);
+    debugPrint("Notfying client: " + s);
     Get.snackbar("Message: ", s,
         duration: Duration(seconds: 2),
         backgroundColor: UiConstants.primaryColor,

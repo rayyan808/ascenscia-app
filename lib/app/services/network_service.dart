@@ -12,6 +12,8 @@ import 'package:get/get.dart' hide Response, MultipartFile, FormData;
 import 'package:http_parser/http_parser.dart';
 import 'package:ua_client_hints/ua_client_hints.dart';
 import '../app_config.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/foundation.dart';
 
 class NetworkService extends GetxService {
   SettingsService settingsService = Get.find<SettingsService>();
@@ -42,7 +44,7 @@ class NetworkService extends GetxService {
   }
   @override
   void onClose() {
-    print("Network Service closed.");
+    debugPrint("Network Service closed.");
     _dio?.close(force: true);
     _dio = null;
     super.onClose();
@@ -70,8 +72,8 @@ class NetworkService extends GetxService {
               .addAll({'apiKey': settingsService.currentSettings.accessToken});
           break;
         case "ElabFTW":
-          options.headers
-              .addAll({'Authorization': settingsService.currentSettings.accessToken});
+          options.headers.addAll(
+              {'Authorization': settingsService.currentSettings.accessToken});
           break;
         case "ElabJournal":
           options.headers.addAll(
@@ -93,30 +95,30 @@ class NetworkService extends GetxService {
                 'Bearer ' + settingsService.currentSettings.accessToken
           });
           break;
-        
-         case "Biovia":
+
+        case "Biovia":
           options.headers.addAll({
-            'Cookie':
-                'AuthorizationEln = ' + settingsService.currentSettings.accessToken
+            'Cookie': 'AuthorizationEln = ' +
+                settingsService.currentSettings.accessToken
           });
           break;
       }
 
       // } else {
-      //   print("USER TRIED LOGGING IN WITH NO ACCESS TOKEN SET");
+      //   debugPrint("USER TRIED LOGGING IN WITH NO ACCESS TOKEN SET");
       //  }
       Map<String, dynamic> requestInfo = options.headers;
       /*options.headers.entries.forEach((element) {
         print(element);
       });
       options.queryParameters.forEach((key, value) {
-        print("$key: $value");
+        debugPrint("$key: $value");
       });
       options.headers.forEach((key, value) {
         print(value);
       });
-      print("Requesting ${options.path.toString()}");
-      print("Base url: ${options.baseUrl}");
+      debugPrint("Requesting ${options.path.toString()}");
+      debugPrint("Base url: ${options.baseUrl}");
       print(options.method);*/
       //  requestInfo.addAll({'url': options.path.toString()});
       // elementaService.createEvent("network_request", requestInfo);
@@ -156,7 +158,8 @@ class NetworkService extends GetxService {
   Future<Response> postBiovia(url, {body, headers, query}) async {
     try {
       _dio!.options.headers.addAll({"content-Type": "application/json"});
-      _dio!.options.headers.addAll({"referer" : "https://sandbox.sciencecloud.com/"});
+      _dio!.options.headers
+          .addAll({"referer": "https://sandbox.sciencecloud.com/"});
       return await _dio!.post(url,
           data: body,
           queryParameters: query,
@@ -176,11 +179,11 @@ class NetworkService extends GetxService {
     }
   }
 
-
   Future<Response> postBioviaImg(url, {body, headers, query}) async {
     try {
       _dio!.options.headers.addAll({"content-Type": "application/xml"});
-      _dio!.options.headers.addAll({"referer" : "https://sandbox.sciencecloud.com/"});
+      _dio!.options.headers
+          .addAll({"referer": "https://sandbox.sciencecloud.com/"});
       return await _dio!.post(url,
           data: body,
           queryParameters: query,
@@ -227,7 +230,7 @@ class NetworkService extends GetxService {
       {body, headers, query}) async {
     var formData = FormData.fromMap({
       // RSpace and ElabFTW use different namings for the caption
-      settingsService.getAPI() == "RSpace" ? 'caption' : 'comment' : caption,
+      settingsService.getAPI() == "RSpace" ? 'caption' : 'comment': caption,
       'file': await MultipartFile.fromFile(img,
           filename: img.split('/').last,
           contentType: new MediaType("image", "jpeg"))
@@ -243,7 +246,7 @@ class NetworkService extends GetxService {
         data: body, queryParameters: query, options: Options(headers: headers));
   }
 
-    Future<Response> patch(url, {body, headers, query}) async {
+  Future<Response> patch(url, {body, headers, query}) async {
     return await _dio!.patch(url,
         data: body, queryParameters: query, options: Options(headers: headers));
   }

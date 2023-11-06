@@ -101,7 +101,7 @@ class _DropdownButtonFilterProjectsState
                             widget.dropDownItemsStudies = [];
                             studiesLoadingState = LoadingState.done;
                           })).then(
-                      (value) => print("NO STUDIES FOUND ASSINGING TO NULL"));
+                      (value) => debugPrint("NO STUDIES FOUND ASSINGING TO NULL"));
                 }
               } else {
                 throw ("NULL DROP DOWN VALUE.");
@@ -168,7 +168,7 @@ class _DropdownButtonFilterProjectsState
                             dropdownValueStudies = newValue;
                             notebookAPI.setQueryParameters({'study': newValue});
                           } else {
-                            print("NULL DROP DOWN VALUE.");
+                            debugPrint("NULL DROP DOWN VALUE.");
                           }
                         });
                       },

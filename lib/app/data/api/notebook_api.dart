@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/api/notebooks/biovia.dart';
 import 'package:ascenscia/app/data/api/notebooks/drive.dart';
@@ -13,9 +14,11 @@ import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/services/timeline_service.dart';
+import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
-import '../../app_config.dart';
+
 import './notebooks/elabjournal.dart';
+import '../../app_config.dart';
 /*=========================== EXPERIMENT API SWITCH ROUTER ================= */
 /* Serves an abstract API request from HomeController for a collection of available user Experiments via NotebookInterfaces */
 
@@ -31,7 +34,7 @@ class NotebookAPI extends GetxService {
   Overload: ELN specific Parameters for initialization & authentication */
   Future<bool> loadAPI(String api, [Map<String, dynamic>? params]) async {
     //THROWABLE FUNCTION
-    print("Got params $params");
+    debugPrint("Got params $params");
     switch (api) {
       case "ElabJournal":
         notebookInterface = ElabJournal();
@@ -76,17 +79,19 @@ class NotebookAPI extends GetxService {
       nullifyToken();
       notebookInterface = null;
     } catch (e) {
-      print('THERE WAS AN ERROR IN DISPOSE $e');
+      debugPrint("[Notebook API] Error during disposable:");
+      print(e);
     }
   }
 
   /* CRITICAL FAILURE POSSIBLE. ONLY CALL IN A LOGICALLY ASSURED RE-INITIALIZATION CYCLE */
   void nullifyToken() {
     try {
-      print("Nullifying Token..");
+      debugPrint("Nullifying Token..");
       notebookInterface!.token = null;
     } catch (e) {
-      print('THERE WAS AN ERROR IN NULLIFY TOKEN $e');
+      debugPrint("[Notebook API] Error during NullifyToken:");
+      print(e);
     }
   }
 
@@ -99,7 +104,8 @@ class NotebookAPI extends GetxService {
     } on SocketException catch (e) {
       throw e;
     } catch (e) {
-      print("error caught during notebookinterface get experiments. $e");
+      debugPrint("[Notebook API] Error during getAll:");
+      print(e);
       throw e;
     }
   }
@@ -114,7 +120,8 @@ class NotebookAPI extends GetxService {
     } on SocketException catch (e) {
       throw e;
     } catch (e) {
-      print("error caught during notebookinterface get experiments. $e");
+      debugPrint("[Notebook API] Error during searchAllExperiments:");
+      print(e);
       throw e;
     }
   }
@@ -123,8 +130,8 @@ class NotebookAPI extends GetxService {
     try {
       return notebookInterface!.experimentCollection!;
     } catch (e) {
-      print(
-          "The Experiment Collection or Notebook Interface was not filled: $e");
+      debugPrint("[Notebook API] Error during getCollection:");
+      print(e);
       return ExperimentCollection(data: []);
     }
   }

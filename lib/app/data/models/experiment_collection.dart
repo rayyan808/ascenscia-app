@@ -1,6 +1,8 @@
 import 'package:ascenscia/app/data/models/experiment_model.dart';
 import 'package:ascenscia/app/data/models/protocol_model.dart';
 
+import 'package:flutter/foundation.dart';
+
 class ExperimentCollection {
   int recordCount = 0;
   int currentPage = 0;
@@ -41,7 +43,7 @@ class ExperimentCollection {
           projectData['title'], projectData['id']));
     });
     data.forEach((element) {
-      print(" ${element.name} : ${element.projectID}");
+      debugPrint(" ${element.name} : ${element.projectID}");
     });
   }
 
@@ -63,7 +65,7 @@ class ExperimentCollection {
   }
 
   ExperimentCollection.fromJson(Map<String, dynamic> json) {
-    print("Extracting Experiment Collection..");
+    debugPrint("Extracting Experiment Collection..");
     recordCount = json['recordCount'] ?? 0;
     currentPage = json['currentPage'] ?? 0;
     maxRecords = json['maxRecords'] ?? 0;
@@ -88,7 +90,7 @@ class ExperimentCollection {
         data.add(new ExperimentModel.fromRSpaceJson(v));
       });
     } else {
-      print("[Experiment API] RSpace response data was empty.");
+      debugPrint("[Experiment API] RSpace response data was empty.");
       data = [];
     }
   }
@@ -97,8 +99,8 @@ class ExperimentCollection {
     recordCount = listOfProjects.length;
     listOfProjects.forEach((projectData) {
       //if(projectData['title'] == ""){ projectData['title'] = "undefined";}
-      data.add(new ExperimentModel.fromBioviaJson(
-          projectData['TITLE'], projectData['ID'], projectData['EXPERIMENTID']));
+      data.add(new ExperimentModel.fromBioviaJson(projectData['TITLE'],
+          projectData['ID'], projectData['EXPERIMENTID']));
     });
   }
 

@@ -1,22 +1,22 @@
 import 'dart:async';
-import 'dart:convert';
-import 'dart:io';
+
 import 'package:ascenscia/app/app_enum.dart';
+import 'package:ascenscia/app/data/api/notebooks/notebook_interface.dart';
+import 'package:ascenscia/app/data/models/experiment_collection.dart';
 import 'package:ascenscia/app/data/models/note_model.dart';
+import 'package:ascenscia/app/services/elementa_service.dart';
+import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/services/notification_service.dart';
 import 'package:ascenscia/app/services/timeline_service.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
-import '../../models/protocol_model.dart';
-import '/app/app_api_url.dart';
-import 'package:ascenscia/app/data/api/notebooks/notebook_interface.dart';
-import 'package:ascenscia/app/services/elementa_service.dart';
-import 'package:ascenscia/app/services/network_service.dart';
-import 'package:ascenscia/app/data/models/experiment_collection.dart';
 import 'package:sprintf/sprintf.dart';
 
+import '/app/app_api_url.dart';
 import '../../models/experiment_model.dart';
+import '../../models/protocol_model.dart';
 import '../../models/sample_model.dart';
 
 class ElabFTW implements NotebookInterface {
@@ -43,12 +43,12 @@ class ElabFTW implements NotebookInterface {
   StreamController<NoteModel> controller =
       StreamController<NoteModel>.broadcast();
   /*==============================*/
-    /*============= ELN Specific Parameters ==========*/
+  /*============= ELN Specific Parameters ==========*/
   late String rootUrl;
   @override
   Future<bool> authenticate() async {
     try {
-      print("Requesting to ${rootUrl + ElabftwApi.status}");
+      debugPrint("Requesting to ${rootUrl + ElabftwApi.status}");
       var statusResponse =
           await networkService.get(sprintf(rootUrl + ElabftwApi.status, []));
       if (statusResponse.statusCode != 200) {
@@ -63,7 +63,7 @@ class ElabFTW implements NotebookInterface {
 
   @override
   Future<ExperimentCollection> getExperiments([String? identifier]) async {
-  var response =
+    var response =
         await networkService.get(sprintf(ElabftwApi.experiments, []));
     if (response.statusCode == 401) {
       return (await authenticate()
@@ -74,7 +74,6 @@ class ElabFTW implements NotebookInterface {
     experimentCollection = ExperimentCollection.fromElabftwJson(listOfProjects);
     return experimentCollection!;
   }
-  
 
   @override
   Future<ExperimentCollection> searchExperiments(String query) async {
@@ -82,7 +81,8 @@ class ElabFTW implements NotebookInterface {
   }
 
   @override
-  Future<List<ProtocolModel>> getProtocols(ExperimentModel experimentModel) async {
+  Future<List<ProtocolModel>> getProtocols(
+      ExperimentModel experimentModel) async {
     dynamic experimentID = experimentModel.experimentID;
     List<ProtocolModel> protocolList = [];
     List<String> steps = [];
@@ -90,25 +90,27 @@ class ElabFTW implements NotebookInterface {
         .get(sprintf(rootUrl + ElabftwApi.experiment, [experimentID]));
     var sections = x.data;
     var protocolSections = sections['steps'];
-    // print('protocol sections are: ' + protocolSections.toString());
+    print(protocolSections);
+    // debugPrint('protocol sections are: ' + protocolSections.toString());
     var listedProcs = protocolSections.toList();
     if (listedProcs.length == 0) {
-      print('no protocol found');
+      debugPrint('no protocol found');
       ProtocolModel y = new ProtocolModel(descriptions: ["NO PROTOCOL FOUND"]);
       protocolList.add(y);
-      notificationService
-          .notifyClientError('No protcol steps found, you can still make notes!');
+      notificationService.notifyClientError(
+          'No protcol steps found, you can still make notes!');
       return protocolList;
     }
     // Convert the protocol steps, add to list of protocol steps.
     for (int i = 0; i < listedProcs.length; i++) {
       var element = listedProcs[i];
       if (element['body'] != "") {
-            steps.add(element['body']);
-        };
+        steps.add(element['body']);
       }
+      ;
+    }
     if (steps.length == 0) {
-      var y =  new ProtocolModel(descriptions: ["NO PROTOCOL FOUND"]);
+      var y = new ProtocolModel(descriptions: ["NO PROTOCOL FOUND"]);
       protocolList.add(y);
       return protocolList;
     }
@@ -145,7 +147,7 @@ class ElabFTW implements NotebookInterface {
         count++;
       }
     }
-    print('the count is $count');
+    debugPrint('the count is $count');
     return count;
   }
 
@@ -160,10 +162,10 @@ class ElabFTW implements NotebookInterface {
     try {
       for (var note in notes) {
         if (note.serverState == NoteModelServerState.sent) {
-          print('note that was sent found!');
+          debugPrint('note that was sent found!');
         } else {
           if (note.isImage == true) {
-            print("Image note found, throwing through notes api..");
+            debugPrint("Image note found, throwing through notes api..");
             await createImageNote(note, experimentID).then((value) {
               note.serverState = NoteModelServerState.sent;
               controller.add(note);
@@ -183,7 +185,7 @@ class ElabFTW implements NotebookInterface {
     try {
       for (var note in notes) {
         if (note.serverState == NoteModelServerState.sent) {
-          print('note that was sent found!');
+          debugPrint('note that was sent found!');
         } else {
           // ADD DESCRIPTION TO ONE STRING
           notesDescriptions = notesDescriptions + note.elabFormatting();
@@ -213,12 +215,11 @@ class ElabFTW implements NotebookInterface {
   }
 
   Future<bool> createNote(NoteModel note, experimentID, descriptions) async {
-    var body  = {"comment" : descriptions};
+    var body = {"comment": descriptions};
     print(sprintf(rootUrl + ElabftwApi.notes, [experimentID]));
-    var response = await networkService.post(
-        sprintf(rootUrl + ElabftwApi.notes, [experimentID]),
-        body: body);
-    if(response.statusCode != 201){
+    var response = await networkService
+        .post(sprintf(rootUrl + ElabftwApi.notes, [experimentID]), body: body);
+    if (response.statusCode != 201) {
       return false;
     }
     return true;
@@ -229,11 +230,13 @@ class ElabFTW implements NotebookInterface {
   }
 
   Future<bool> createImageNote(NoteModel note, experimentID) async {
-  var response = await networkService.postMultiPart(sprintf(rootUrl + ElabftwApi.images, [experimentID]),
-        note.audioFile, note.imageCaption);
-  if(response.statusCode != 201){
-    return false;
-  }
+    var response = await networkService.postMultiPart(
+        sprintf(rootUrl + ElabftwApi.images, [experimentID]),
+        note.audioFile,
+        note.imageCaption);
+    if (response.statusCode != 201) {
+      return false;
+    }
     return true;
   }
 
@@ -267,5 +270,5 @@ class ElabFTW implements NotebookInterface {
 
   Future<List<Map<dynamic, dynamic>>> getOriginalHtmlSteps(experimentID) async {
     return [];
-}
+  }
 }

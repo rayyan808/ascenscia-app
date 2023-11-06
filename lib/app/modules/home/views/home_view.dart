@@ -128,17 +128,17 @@ class _HomeViewWithState extends State<HomeView> {
   _getChild() {
     //@TODO: Add lottie waiting symbol
     if (homeController.selectedIndex == 1) {
-      print("[HOME VIEW] displaying Experiments Tab");
+      debugPrint("[HOME VIEW] displaying Experiments Tab");
       return ExperimentTab(
         getExperiments: homeController.getExperiments,
         onTap: homeController.onExperimentTap,
         state: homeController.loadingState,
       );
     } else if (homeController.selectedIndex == 0) {
-      print("[HOME VIEW] displaying Settings Tab");
+      debugPrint("[HOME VIEW] displaying Settings Tab");
       return SettingsTab();
     } else if (homeController.selectedIndex == 2) {
-      print("[HOME VIEW] displaying Profile Tab");
+      debugPrint("[HOME VIEW] displaying Profile Tab");
       return ProfileTab();
     }
   }

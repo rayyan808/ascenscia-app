@@ -32,13 +32,13 @@ class _PhotoNoteOverlayWithState extends State<PhotoNoteOverlay> {
         this.image = persistentImage;
       });
     } on PlatformException catch (e) {
-      print('failed to pick image $e');
+      debugPrint('failed to pick image $e');
       return "fail";
     }
   }
 
   Future<String> imgPath() async {
-    print('${this.image!.absolute.path}');
+    debugPrint('${this.image!.absolute.path}');
     return this.image!.absolute.path;
   }
 

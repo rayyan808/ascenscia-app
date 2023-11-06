@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io' as io;
 
+import 'package:flutter/foundation.dart';
 import 'package:dio/dio.dart';
 import 'package:ascenscia/app/app_api_url.dart';
 import 'package:ascenscia/app/app_config.dart';
@@ -55,7 +56,7 @@ class ElementaLoginController extends GetxController {
 
     if (accessToken != "" && savedUsername != "" && savedOrganization != "") {
       try {
-        print("Attempting to Auto-Login with saved Access Token..");
+        debugPrint("Attempting to Auto-Login with saved Access Token..");
         elementaService.initializeElementaConfig(accessToken,
             savedOrganization); //Must provide the service with its own copy
         bool res = await elementaService.validate(
@@ -77,7 +78,7 @@ class ElementaLoginController extends GetxController {
       }
     } else {
       loadingState = false;
-      print("User didnt have saved accesstoken username org combo");
+      debugPrint("User didnt have saved accesstoken username org combo");
       update();
     }
   }
@@ -102,7 +103,7 @@ class ElementaLoginController extends GetxController {
         print(response.data);
         if (response.data != null) {
           var accessToken = response.data['access_token']!;
-          print("Access Token: $accessToken");
+          debugPrint("Access Token: $accessToken");
           await loadConfig(
               accessToken, inputUsername, inputOrganization, inputUrl);
           redirect();

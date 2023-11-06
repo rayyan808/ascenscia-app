@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/api/notebook_api.dart';
 import 'dart:io' as io;
@@ -37,9 +38,11 @@ class NotesHandler {
       bool jobDone = await notebookAPI.notebookInterface!
           .sendNotesToServer(experimentController.experimentModel);
       if (jobDone == true) {
-        settingsService.getAPI() == "LabOperator" ? print('job done') : Get.dialog(ConfirmEln());
+        settingsService.getAPI() == "LabOperator"
+            ? debugPrint('job done')
+            : Get.dialog(ConfirmEln());
       } else {
-        print("Failed to upload..");
+        debugPrint("Failed to upload..");
       }
     } on PlatformException catch (ex) {
       print(ex.message);
@@ -58,7 +61,7 @@ class NotesHandler {
       if (notes[i].isImage == false) {
         if (notes[i].transcriptState != NoteModelTranscriptState.done) {
           print(notes[i]);
-          print('note ${i}');
+          debugPrint('note ${i}');
           await getNoteTranscript(notes[i]);
         }
       }
@@ -83,7 +86,7 @@ class NotesHandler {
     }
     var result =
         await activityService.invokeMethod("transcribeNote", audioPath);
-    print("Note Transcription Response.");
+    debugPrint("Note Transcription Response.");
     experimentController.untranscribedNotesCount--;
     var x = result as String;
     noteModel.description = x;
@@ -101,7 +104,7 @@ class NotesHandler {
     var response = await Get.dialog(
         PhotoNoteOverlay()); //Confirm Return value syntax of getm.dialog
     if (response != "fail") {
-      print("Picture captured.");
+      debugPrint("Picture captured.");
       experimentController.didModifyExperiment = true;
       notes.add(NoteModel.fromImage(response));
     }
@@ -114,7 +117,7 @@ class NotesHandler {
     for (var note in notes) {
       if (note.isImage == false) {
         if (note.transcriptState == NoteModelTranscriptState.waiting) {
-          print('some notes are not transcribed yet..');
+          debugPrint('some notes are not transcribed yet..');
           return false;
         }
       }

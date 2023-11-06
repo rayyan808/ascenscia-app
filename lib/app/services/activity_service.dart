@@ -10,6 +10,8 @@ import 'package:get/get.dart';
 import './service_helpers.dart/activity_helper.dart';
 import 'dart:io' as io;
 
+import 'package:flutter/foundation.dart';
+
 class ActivityService extends GetxService {
   SettingsService settingsService = Get.find<SettingsService>();
   PlatformService platformService = Get.find<PlatformService>();
@@ -33,7 +35,7 @@ class ActivityService extends GetxService {
     try {
       ActivityService.activityChannel.invokeMethod("TTS", s);
     } on PlatformException catch (e) {
-      print("[TTS] ERROR INVOKING TTS CHANNEL: " + e.message.toString());
+      debugPrint("[TTS] ERROR INVOKING TTS CHANNEL: " + e.message.toString());
     }
   }
 
@@ -60,7 +62,7 @@ class ActivityService extends GetxService {
 
   @override
   void onReady() {
-    print("Activity Service Spooling..");
+    debugPrint("Activity Service Spooling..");
     ActivityService.activityChannel
         .setMethodCallHandler(activityMethodCallHandler);
     super.onReady();

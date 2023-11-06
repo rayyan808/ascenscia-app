@@ -5,6 +5,7 @@ import 'package:ascenscia/app/data/models/user_model.dart';
 import 'package:ascenscia/app/services/elementa_service.dart';
 import 'package:ascenscia/app/services/notification_service.dart';
 import 'package:get/get.dart';
+import 'package:flutter/foundation.dart';
 import 'package:get_storage/get_storage.dart';
 
 class SettingsService extends GetxService {
@@ -64,7 +65,8 @@ class SettingsService extends GetxService {
     this.currentSettings.isDataPrivate = box.read('isDataPrivate') ?? false;
     this.currentSettings.language = box.read('language') ?? "en-US";
     this.currentSettings.ttsLanguage = box.read('ttsLanguage') ?? "en-US";
-     this.currentSettings.protocolTTSLanguage = box.read('protocolTTSLanguage') ?? "en-US";
+    this.currentSettings.protocolTTSLanguage =
+        box.read('protocolTTSLanguage') ?? "en-US";
     this.currentSettings.translationLanguage =
         box.read('translationLanguage') ?? "FR";
     this.currentSettings.wakeword = box.read('wakeword') ?? "ascenscia.table";
@@ -111,7 +113,7 @@ class SettingsService extends GetxService {
     this.currentSettings.currentAPI = apiName;
     box
         .write('API', apiName)
-        .then((_) => {print("New API value saved: $apiName")});
+        .then((_) => {debugPrint("New API value saved: $apiName")});
     elementaService.analytics
         ?.logEvent(name: "set_api_value", parameters: {"api": apiName});
   }
@@ -206,7 +208,7 @@ class SettingsService extends GetxService {
   }
 
   Future<void> saveSettings() async {
-    print("Writing Settings file..");
+    debugPrint("Writing Settings file..");
     box.write('tutorialVirgin', this.currentSettings.tutorialVirgin);
     box.write('admin', this.currentSettings.admin);
     box.write('isDataPrivate', this.currentSettings.isDataPrivate);
@@ -292,7 +294,7 @@ class SettingsService extends GetxService {
   }
 
   void printCredentials() {
-    print("Credentials: [" +
+    debugPrint("Credentials: [" +
         currentSettings.accessToken +
         " | " +
         currentSettings.rootURL +

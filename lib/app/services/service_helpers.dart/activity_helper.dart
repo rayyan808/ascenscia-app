@@ -1,13 +1,14 @@
 import 'dart:convert';
+import 'dart:io' as io;
+
 import 'package:ascenscia/app/app_config.dart';
 import 'package:ascenscia/app/app_constants.dart';
 import 'package:ascenscia/app/app_enum.dart';
-import 'package:ascenscia/app/data/models/experiment_model.dart';
 import 'package:ascenscia/app/data/models/note_model.dart';
 import 'package:ascenscia/app/modules/tutorial/controllers/tutorial_controller.dart';
 import 'package:ascenscia/app/services/activity_service.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'dart:io' as io;
 import 'package:get/get.dart';
 import 'package:just_audio/just_audio.dart';
 
@@ -17,8 +18,6 @@ extension ActivityHelper on ActivityService {
   Future<dynamic> activityMethodCallHandler(MethodCall methodCall) async {
     switch (methodCall.method) {
       case "wakewordActivated":
-        print('activated wakeword for tutorial');
-        print('THE TUTORIAL INDEX IS NOW ${tutorialController.currentIndex}');
         if (tutorialController.currentIndex == 1) {
           tutorialController.firstStepSuccess = true;
           tutorialController.update();
@@ -26,7 +25,6 @@ extension ActivityHelper on ActivityService {
           tutorialController.goToTab(2);
           tutorialController.update();
         } else if (tutorialController.currentIndex == 2) {
-          print('we are in the second step');
           tutorialController.succesFullActivations++;
           if (tutorialController.succesFullActivations == 1) {
             tutorialController.secondStepFirstActivation = true;
@@ -35,14 +33,12 @@ extension ActivityHelper on ActivityService {
             setWakewordCatcher(false);
             setWakewordCatcher(true);
           } else if (tutorialController.succesFullActivations == 2) {
-            print('second was fired');
             tutorialController.secondStepSecondActivation = true;
             speakTTS('${tutorialController.succesFullActivations.toString()}');
             tutorialController.update();
             setWakewordCatcher(false);
             setWakewordCatcher(true);
           } else {
-            print('else was fired bitch');
             tutorialController.secondStepThirdActivation = true;
             speakTTS('${tutorialController.succesFullActivations.toString()}');
             tutorialController.update();
@@ -54,7 +50,6 @@ extension ActivityHelper on ActivityService {
         }
         break;
       case "intentCaught":
-        print('intent caught!');
         if (tutorialController.currentIndex == 4) {
           tutorialController.fourthStepSuccess = true;
           tutorialController.fourthStepSelectedStep = 0;
@@ -142,7 +137,6 @@ extension ActivityHelper on ActivityService {
       case "makeNoteWithAudioPath":
         bool tutorial = Get.isRegistered<TutorialController>();
         if (tutorial && tutorialController.currentIndex == 9) {
-          print('we got a note from the tutorial');
           tutorialController.tutorialNote.audioFile =
               methodCall.arguments["audioFile"] as String;
           await tutorialController
@@ -157,16 +151,14 @@ extension ActivityHelper on ActivityService {
         } else {
           experimentController.currentNote.audioFile =
               methodCall.arguments["audioFile"] as String;
-          print("READING AUDIO FILE FOR LENGTH..");
+          debugPrint("READING AUDIO FILE FOR LENGTH..");
           final player = AudioPlayer(); // Create a player
           final duration = await player.setUrl(// Load a URL
               experimentController.currentNote.audioFile);
           //   var temp = File(experimentController.currentNote.audioFile)
           //     ..createSync();
-          print("TRACKING MEDIA INFO");
           //  var durationInMs =
           //      (await MediaInfo().getMediaInfo(temp.path))['durationMs'];
-          print("NOTE LENGTH DUMMY VALUE: $duration");
           experimentController.currentNote.audioLength = duration.toString();
           if (io.Platform.isAndroid) {
             //If user has an android device, the values are passed from the backend state object
@@ -177,14 +169,19 @@ extension ActivityHelper on ActivityService {
               experimentController.currentNote.isStepNote = isStepVal;
               experimentController.currentNote.stepNumber =
                   methodCall.arguments["stepNumber"];
-              experimentController.currentNote.protocolNumber = experimentController.protocolIndex;
-              experimentController.currentNote.protocolName = experimentController.protocolNamesList[experimentController.protocolIndex];
-             // Add currentStepID to note for laboperator
-            if(settingsService.getAPI() == "LabOperator"){
-              experimentController.currentNote.labOperatorStepID =  int.parse(experimentController.currentStepID);
-              experimentController.notesHandler.getNoteTranscript(experimentController.currentNote);
-              experimentController.update();
-            }
+              experimentController.currentNote.protocolNumber =
+                  experimentController.protocolIndex;
+              experimentController.currentNote.protocolName =
+                  experimentController
+                      .protocolNamesList[experimentController.protocolIndex];
+              // Add currentStepID to note for laboperator
+              if (settingsService.getAPI() == "LabOperator") {
+                experimentController.currentNote.labOperatorStepID =
+                    int.parse(experimentController.currentStepID);
+                experimentController.notesHandler
+                    .getNoteTranscript(experimentController.currentNote);
+                experimentController.update();
+              }
             } else {
               experimentController.currentNote.stepNumber = -2;
             }
@@ -196,17 +193,21 @@ extension ActivityHelper on ActivityService {
                 experimentController.wasStepNote
                     ? experimentController.selectedStep
                     : -2;
-            experimentController.currentNote.protocolNumber = experimentController.protocolIndex;
-            experimentController.currentNote.protocolName = experimentController.protocolNamesList[experimentController.protocolIndex];
+            experimentController.currentNote.protocolNumber =
+                experimentController.protocolIndex;
+            experimentController.currentNote.protocolName = experimentController
+                .protocolNamesList[experimentController.protocolIndex];
             experimentController.currentNote.isStepNote =
                 experimentController.wasStepNote;
           }
-          print("GOT STEP NR: \n");
-          print(" ${experimentController.currentNote.stepNumber}");
-          if(settingsService.getAPI() == "LabOperator"){
-              experimentController.currentNote.labOperatorStepID = int.parse(experimentController.currentStepID);
-              experimentController.notesHandler.getNoteTranscript(experimentController.currentNote);
-              experimentController.update();
+          debugPrint("GOT STEP NR: \n");
+          debugPrint(" ${experimentController.currentNote.stepNumber}");
+          if (settingsService.getAPI() == "LabOperator") {
+            experimentController.currentNote.labOperatorStepID =
+                int.parse(experimentController.currentStepID);
+            experimentController.notesHandler
+                .getNoteTranscript(experimentController.currentNote);
+            experimentController.update();
           }
           experimentController.currentNote.description = "";
           experimentController.currentNote.transcriptState =
@@ -225,13 +226,14 @@ extension ActivityHelper on ActivityService {
       case "sampleSearch": //iOS only
         return _performSampleSearch(methodCall.arguments as int);
       case "switchProtocol":
-        io.Platform.isIOS ? _performSwitchProtocol(methodCall.arguments as int) 
-        :  experimentController.switchProtocols(methodCall.arguments as int);
-        break; 
+        io.Platform.isIOS
+            ? _performSwitchProtocol(methodCall.arguments as int)
+            : experimentController.switchProtocols(methodCall.arguments as int);
+        break;
       case "updateTranscript":
         var x = methodCall.arguments["description"] as String;
         var path = methodCall.arguments["audioFile"] as String;
-        print("Updating transcript of $path with $x");
+        debugPrint("Updating transcript of $path with $x");
         NoteModel y = notesService.notes
             .firstWhere((element) => element.audioFile == path);
         y.description = x;
@@ -247,7 +249,7 @@ extension ActivityHelper on ActivityService {
         experimentController.updateState(methodCall.arguments);
         break;
       case "labOperatorSendNotes":
-        print('sendingnotes');
+        debugPrint('sendingnotes');
         experimentController.notesHandler.sendToEln();
         break;
       case "startProtocol":
@@ -278,12 +280,11 @@ extension ActivityHelper on ActivityService {
         return _performSetTimer(
             extractJumpValue(methodCall.arguments as String));
       case "labOperatorCommand":
-        print('command was called from channel!');
         String command = methodCall.arguments;
         return experimentController.performLabOperatorCommand(command);
       case "labOperatorWorkflowRunStatePatch":
         bool state = methodCall.arguments;
-        print('This workflow is now $state');
+        debugPrint('This (LabOperator) workflow is now $state');
         return experimentController.setWorkflowStatus(state);
       case "fallback":
         return "Nothing";
@@ -292,7 +293,7 @@ extension ActivityHelper on ActivityService {
     }
   }
 
-   /*============== SAMPLE SEARCH ==============*/
+  /*============== SAMPLE SEARCH ==============*/
   void _performSwitchProtocol(int index) async {
     print(experimentController.protocolNamesList.length);
     if (experimentController.protocolNamesList.length <= 1) {
