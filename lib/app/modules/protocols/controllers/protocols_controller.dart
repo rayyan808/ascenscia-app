@@ -53,7 +53,7 @@ class ProtocolsController extends GetxController {
     if (settingsService.getAPI() == "LabFolder") {
       experimentModel.studyID = experimentModel.protocols[index].expJournalID;
     }
-    Get.toNamed(Routes.EXPERIMENT,
+    Get.offAndToNamed(Routes.EXPERIMENT,
         arguments: experimentModel, parameters: {'index': index.toString()});
     Get.delete<ProtocolsController>();
   }
