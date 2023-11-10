@@ -49,6 +49,9 @@ var VAD_AGGRESSION: String = "veryAggressive"
 var VAD_AGGRESSION_MAP : [String:VoiceActivityDetector.DetectionAggressiveness] = ["quality":VoiceActivityDetector.DetectionAggressiveness.quality, "aggressive":VoiceActivityDetector.DetectionAggressiveness.aggressive,"lowBitRate":VoiceActivityDetector.DetectionAggressiveness.lowBitRate, "veryAggressive":VoiceActivityDetector.DetectionAggressiveness.veryAggressive]
 var WAKEWORD_MODEL : String = "ascenscia.table"
 
+// Speaker recognition
+var ACCESSKEYPICO : String = "1Ff9VMwTQ7BsPezWfED2Q+EC26itVl7VuI2CXiiMM9bxn08GCuMI8Q=="
+
 
 var INTENTS_PROTOCOLMODE : [String] = ["Test","makeANote", "makeAStepNote", "startProtocol", "next", "previous", "jump", "repeat", "setTimer", "help", "secretSalsa", "sampleSearch", "timerUpdate", "stopTimer", "switchProtocol", "None"]
 var INTENTS_LABOPERATORMODE : [String] = ["uberspringen", "weiter", "bestatigen", "start", "pause", "makeAStepNote"]

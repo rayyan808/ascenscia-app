@@ -610,6 +610,7 @@ PODS:
   - BoringSSL-GRPC/Implementation (0.0.24):
     - BoringSSL-GRPC/Interface (= 0.0.24)
   - BoringSSL-GRPC/Interface (0.0.24)
+  - Eagle-iOS (0.1.0)
   - Firebase/Analytics (10.3.0):
     - Firebase/Core
   - Firebase/Core (10.3.0):
@@ -876,6 +877,7 @@ PODS:
 
 DEPENDENCIES:
   - audio_session (from `.symlinks/plugins/audio_session/ios`)
+  - Eagle-iOS
   - Firebase/Analytics (= 10.3.0)
   - Firebase/Crashlytics (= 10.3.0)
   - firebase_analytics (from `.symlinks/plugins/firebase_analytics/ios`)
@@ -904,6 +906,7 @@ SPEC REPOS:
     - abseil
     - AppAuth
     - BoringSSL-GRPC
+    - Eagle-iOS
     - Firebase
     - FirebaseAnalytics
     - FirebaseCore
@@ -984,6 +987,7 @@ SPEC CHECKSUMS:
   AppAuth: 8fca6b5563a5baef2c04bee27538025e4ceb2add
   audio_session: 4f3e461722055d21515cf3261b64c973c062f345
   BoringSSL-GRPC: 3175b25143e648463a56daeaaa499c6cb86dad33
+  Eagle-iOS: 2d510466a68b22ba137dd2b39086268c4130c321
   Firebase: f92fc551ead69c94168d36c2b26188263860acd9
   firebase_analytics: 9f3a4cb560a59976b2c48707abae2d4cb94bcb3a
   firebase_core: bf59c32d2e53814f558efa20840c1902fa2fe461
@@ -1031,6 +1035,6 @@ SPEC CHECKSUMS:
   video_player_avfoundation: e489aac24ef5cf7af82702979ed16f2a5ef84cff
   wakelock: d0fc7c864128eac40eba1617cb5264d9c940b46f
 
-PODFILE CHECKSUM: b1e6f8b1bcbe5330a0f3b516161f0618bbedc2c0
+PODFILE CHECKSUM: a34e029e11b0253ef1d052d6fe5fb380049dbff4
 
 COCOAPODS: 1.12.1

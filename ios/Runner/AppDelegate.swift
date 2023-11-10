@@ -25,6 +25,7 @@ import Network
     private var labOperatorMode : Bool = false
     private var noProtocolMode : Bool = false
     private var timerCount : Int = 0
+    public var accessKey: String = "${ACCESS_KEY}"
     private var ttsActive : Bool = false
     private var intentFilter : String? = nil
     private var CURRENT_TTS_LANGUAGE : String = "en-US"
@@ -88,6 +89,7 @@ import Network
         print("Loading AudioQueueRecorder")
         try! loadAudioQueueRecorder()
         try! loadAzureResources()
+        try! loadSpeakerRecognition()
         //speechConfig?.enableAudioLogging();
         //speechConfig?.endpointId = "abfa373528fe4205aaf3e60e8b1f8d16";
         speechConfig!.speechRecognitionLanguage = CURRENT_LANGUAGE;
@@ -238,6 +240,24 @@ private func loadAudioQueueRecorder() throws -> Void {
             wakewordRecognizer?.addCanceledEventHandler(wakewordCancelled)
         } catch let error{
             throw RuntimeError("Error during Wakeword Load: " + error.localizedDescription)
+        }
+    }
+
+    private func loadSpeakerRecognition() throws -> Void {
+        do {
+           let eagleProfiler = try EagleProfiler(accessKey: ACCESSKEYPICO)
+        } catch let error as EagleInvalidArgumentError {
+            errorMessage = "\(error.localizedDescription)\nEnsure your accessKey '\(accessKey)' is valid"
+        } catch is EagleActivationError {
+            errorMessage = "AccessKey activation error"
+        } catch is EagleActivationRefusedError {
+            errorMessage = "AccessKey activation refused"
+        } catch is EagleActivationLimitError {
+            errorMessage = "AccessKey reached its limit"
+        } catch is EagleActivationThrottledError {
+            errorMessage = "AccessKey is throttled"
+        } catch {
+            errorMessage = "\(error)"
         }
     }
 
@@ -1195,6 +1215,7 @@ GeneratedPluginRegistrant.register(with: self)
             getTextFromWav(audioPath: audioPath);*/
         }
     }
+    
     
     /* Check if both assets have been sent to flutter, and call finalization "FinishNote" */
     func checkProcess() -> Void {

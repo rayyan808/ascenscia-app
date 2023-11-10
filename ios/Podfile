@@ -33,6 +33,7 @@ target 'Runner' do
   pod 'GoogleMLKit/BarcodeScanning'
   pod 'Firebase/Analytics', '10.3.0'
   pod 'Firebase/Crashlytics', '10.3.0'
+  pod 'Eagle-iOS'
   pod 'FirebaseFirestore', :git => 'https://github.com/firebase/firebase-ios-sdk.git', :branch => 'master'
   pod 'MicrosoftCognitiveServicesSpeech-iOS'
   flutter_install_all_ios_pods File.dirname(File.realpath(__FILE__))
