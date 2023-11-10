@@ -31,7 +31,7 @@ class _BioviaLoginViewWithState extends State<BioviaLoginView> {
           resizeToAvoidBottomInset: false,
           appBar: MainAppBAar(
             title: Text(
-              'Biovia notebook',
+              'BIOVIA Notebook',
               style: Theme.of(context).textTheme.headline1,
             ),
             leading: IconButton(
