@@ -52,18 +52,29 @@ class Biovia implements NotebookInterface {
   @override
   Future<bool> authenticate() async {
     try {
-      var bytes = utf8.encode("$username:$password");
-      var base64Str = base64.encode(bytes);
-      var headers = {"Authorization": "Basic $base64Str"};
-      var response =
-          await networkService.get(BioviaApi.login, headers: headers);
-      var jsonResponse = jsonDecode(response.data);
-      if (jsonResponse['notebook'][0]['value'] == null) {
-        throw "";
-      } else {
-        token = jsonResponse['notebook'][0]['value'];
+      print("Checking if token is null..");
+      if(token == null){
+        print("Tokenn null");
+        var bytes = utf8.encode("$username:$password");
+        var base64Str = base64.encode(bytes);
+        var headers = {"Authorization": "Basic $base64Str"};
+        var response =
+            await networkService.get(BioviaApi.login, headers: headers);
+        var jsonResponse = jsonDecode(response.data);
+        if (jsonResponse['notebook'][0]['value'] == null) {
+          return false;
+        } else {
+          token = jsonResponse['notebook'][0]['value'];
+          return true;
+        }
+      } else{ 
+       var response = await networkService.get(BioviaApi.me); 
+       if(response.statusCode == 200){
         return true;
-      }
+       } else {
+        return false;
+       }
+      }  
     } catch (e) {
       reportEvent("authenticaton-failure", {"Error": e.toString()});
       return false;
@@ -292,6 +303,7 @@ class Biovia implements NotebookInterface {
     if (args['token'] != null) {
       token = args['token'];
     } else {
+      token = null;
       username = args['user']!; //Throwing null check contingency
       password = args['password']!;
     }
