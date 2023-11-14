@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
-import 'package:dio/adapter.dart';
 import 'package:dio/dio.dart' as network;
 import 'package:dio/dio.dart';
 import 'package:ascenscia/app/app_api_url.dart';
@@ -11,6 +10,7 @@ import 'package:ascenscia/app/prisma/activitySchema.dart';
 import 'package:ascenscia/app/prisma/timelineEventSchema.dart';
 import 'package:ascenscia/app/prisma/timelineSchema.dart';
 import 'package:ascenscia/app/prisma/userSchema.dart';
+import 'package:dio/io.dart';
 import 'package:get/get.dart';
 import 'package:sprintf/sprintf.dart';
 import 'package:firebase_analytics/firebase_analytics.dart';
@@ -25,8 +25,8 @@ class ElementaService extends GetxService {
   UserSchema? user;
   Dio? _dio = Dio(BaseOptions(
       baseUrl: AppConfig.ascensciaRootUrl,
-      connectTimeout: 60 * 1000, // 60 seconds
-      receiveTimeout: 60 * 1000 // 60 seconds
+      connectTimeout: new Duration(seconds: 60), // 60 seconds
+      receiveTimeout: new Duration(seconds: 60) // 60 seconds
       ));
   @override
   void onInit() {
@@ -41,12 +41,10 @@ class ElementaService extends GetxService {
         access_token: "",
         experiment_views: 0);
 
-    (_dio!.httpClientAdapter as DefaultHttpClientAdapter).onHttpClientCreate =
-        (HttpClient client) {
-      client.badCertificateCallback =
-          (X509Certificate cert, String host, int port) => true;
-      return client;
-    };
+    (_dio!.httpClientAdapter as IOHttpClientAdapter)
+            .createHttpClient!()
+            .badCertificateCallback =
+        (X509Certificate cert, String host, int port) => true;
   }
 
   Future<network.Response> elementaLogin(
