@@ -587,7 +587,7 @@ class ElabJournal implements NotebookInterface {
         string +=
             " " + element.getElementsByClassName("stepContents")[0].innerHtml;
         string = string.replaceAll(RegExp("\<(.*?)\>"), "");
-        string = string.replaceAll("\n", "");
+        string = string.replaceAll("\n", " ");
         string = string.replaceAll("&nbsp;", " ");
         string = string.replaceAll("&amp;", "&");
         string = string.replaceAll("&gt;", ">");
