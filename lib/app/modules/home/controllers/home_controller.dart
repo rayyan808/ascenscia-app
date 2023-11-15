@@ -54,6 +54,7 @@ class HomeController extends GetxController {
   int wakewordIndex = 2;
 
   LoadingState loadingState = LoadingState.waiting;
+  bool loadingExperimentsForNewPage = false;
   bool bluetoothToggleStatus = false;
   bool lockStudy = true;
 
@@ -369,8 +370,9 @@ class HomeController extends GetxController {
   }
 
   void getExperiments() async {
-    loadingState = LoadingState.waiting;
-    update();
+    loadingExperimentsForNewPage = true;
+    //loadingState = LoadingState.waiting;
+    //update();
     //Check for valid internet connection
     var str = await platformService.isInternetAvailable() ? "YES" : "NO";
     try {
@@ -397,6 +399,7 @@ class HomeController extends GetxController {
       loadingState = LoadingState.error;
       ErrorConfig.errorMessage = e.toString();
     } finally {
+      loadingExperimentsForNewPage = false;
       debugPrint("UPDATING..");
       update();
     }

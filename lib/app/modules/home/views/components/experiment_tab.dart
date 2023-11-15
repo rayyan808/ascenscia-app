@@ -39,15 +39,18 @@ class _ExperimentTabState extends State<ExperimentTab> {
     SettingsService settingsService = Get.find<SettingsService>();
     NotificationService notificationService = Get.find<NotificationService>();
     NotebookAPI notebookAPI = Get.find<NotebookAPI>();
-    
     _scrollController.addListener(() {
+        // print("Current Pixels: ${_scrollController.position.pixels}");
+        // print("Max Scroll Extent: ${_scrollController.position.maxScrollExtent}");
       if (_scrollController.position.pixels >=
           _scrollController.position.maxScrollExtent) {
-        notebookAPI.incrementCurrentPage();
-        if (settingsService.getAPI() == "ElabJournal" ||
-            settingsService.getAPI() == "RSpace") {
+        if(controller.loadingExperimentsForNewPage != true){
+          notebookAPI.incrementCurrentPage();
+          if (settingsService.getAPI() == "ElabJournal" ||
+          settingsService.getAPI() == "RSpace") {
           debugPrint('Reached end of the list. LOADING MORE EXPERIMENTS');
           widget.getExperiments();
+          }
         }
       }
     });
@@ -157,24 +160,24 @@ class _ExperimentTabState extends State<ExperimentTab> {
                     child: ListView.builder(
                         physics: ClampingScrollPhysics(),
                         controller: _scrollController,
-                        itemCount: notebookAPI.getCollection().data.length,
+                        itemCount: notebookAPI.getCollection().data.length +1,
                         itemBuilder: (context, index) {
-                          // int reverseIndex =
-                          //     notebookAPI.getCollection().data.length -
-                          //         1 -
-                          //         index;
-                          return AdvancedTransition(
-                              child: (notebookAPI
-                                      .getCollection()
-                                      .data[index]
-                                      .visible)
-                                  ? ExperimentCard(
-                                      onTap: widget.onTap,
-                                      experiment: notebookAPI
-                                          .getCollection()
-                                          .data[index])
-                                  : SizedBox(height: 0));
-                        }),
+                          if (index < notebookAPI.getCollection().data.length){
+                            return AdvancedTransition(
+                                child: (notebookAPI
+                                        .getCollection()
+                                        .data[index]
+                                        .visible)
+                                    ? ExperimentCard(
+                                        onTap: widget.onTap,
+                                        experiment: notebookAPI
+                                            .getCollection()
+                                            .data[index])
+                                    : SizedBox(height: 0));
+                          } else {
+                            return const Padding(padding: EdgeInsets.symmetric(vertical: 32),
+                            child: Center(child: CircularProgressIndicator(),),);
+                        }}),
                   )))
         ],
       ),
