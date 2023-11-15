@@ -4,7 +4,7 @@ import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
-import 'package:ascenscia/app/modules/qr/controllers/qr_controller.dart';
+import 'package:ascenscia/app/modules/elabjournallogin/controllers/elabjournallogin_controller.dart';
 import 'package:get/get.dart';
 
 class QRScanner extends StatefulWidget {
@@ -14,7 +14,7 @@ class QRScanner extends StatefulWidget {
 
 class _QRScannerState extends State<QRScanner> {
   final qrKey = GlobalKey(debugLabel: 'QR');
-  final loginController = Get.find<QRLoginController>();
+  final loginController = Get.find<ElabJournalLoginController>();
   MobileScannerController controller = MobileScannerController();
   Barcode? barcode;
   bool loggedIn = false;
