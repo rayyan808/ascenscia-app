@@ -10,7 +10,7 @@ import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-class QRLoginController extends GetxController {
+class ElabJournalLoginController extends GetxController {
   SettingsService settingsService = Get.find();
   NetworkService networkService = Get.find();
   NotebookAPI notebookAPI = Get.find<NotebookAPI>();

@@ -236,7 +236,7 @@ class ElnController extends GetxController {
         return;
       }
     } //Wasn't verified at this point
-    Get.offAndToNamed(Routes.QRLOGIN);
+    Get.offAndToNamed(Routes.ELABJOURNALLOGIN);
   }
 
   /*============= RSPACE LOGIN ================= */

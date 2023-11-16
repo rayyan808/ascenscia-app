@@ -29,8 +29,8 @@ import 'package:ascenscia/app/modules/help/bindings/help_binding.dart';
 import 'package:ascenscia/app/modules/help/views/help_view.dart';
 import 'package:ascenscia/app/modules/home/bindings/home_binding.dart';
 import 'package:ascenscia/app/modules/home/views/home_view.dart';
-import 'package:ascenscia/app/modules/qr/bindings/login_binding.dart';
-import 'package:ascenscia/app/modules/qr/views/login_view.dart';
+import 'package:ascenscia/app/modules/elabjournallogin/bindings/login_binding.dart';
+import 'package:ascenscia/app/modules/elabjournallogin/views/login_view.dart';
 import 'package:ascenscia/app/modules/note/bindings/note_binding.dart';
 import 'package:ascenscia/app/modules/note/views/note_view.dart';
 import 'package:ascenscia/app/modules/splash/bindings/splash_binding.dart';
@@ -105,9 +105,9 @@ class AppPages {
       binding: ElabFTWLoginBinding(),
     ),
     GetPage(
-      name: Routes.QRLOGIN,
-      page: () => QRLoginView(),
-      binding: QRLoginBinding(),
+      name: Routes.ELABJOURNALLOGIN,
+      page: () => ElabJournalLoginView(),
+      binding: ElabJournalLoginBinding(),
     ),
     GetPage(
       name: Routes.ELN,
