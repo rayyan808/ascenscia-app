@@ -566,14 +566,14 @@ class ExperimentController extends GetxController {
 
     void voiceAssistantSwitcher(bool turnOn){
     if(turnOn == true){
-      if(voiceModeActive == false){
+      if(!voiceModeActive){
       debugPrint("Starting Voice Assistant..");
       activityService.startVoiceAssisant();
       notificationService.notifyClientSuccess("Voice assistant turned on!");
       voiceModeActive = true;
       }
-    } else if(turnOn == false){
-      if(voiceModeActive == true){
+    } else{
+      if(voiceModeActive){
        debugPrint("Stopping Voice Assisant..");
        activityService.stopVoiceAssistant();
        notificationService.notifyClientError("Voice assistant turned off! Return to the protocol or samples tab to use your voice again.");
