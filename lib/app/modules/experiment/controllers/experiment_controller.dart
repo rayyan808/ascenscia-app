@@ -61,6 +61,7 @@ class ExperimentController extends GetxController {
   bool hasTables = false;
   bool hasCustomSections = false;
   bool emptyProtocol = false;
+  bool voiceModeActive = false;
   bool hasCalculatedValues = false;
   String originalProtocolUrl = "";
   List<List> tables = [[]];
@@ -437,6 +438,7 @@ class ExperimentController extends GetxController {
       }
       update();
       activityService.startVoiceAssisant();
+      voiceModeActive = true;
     } on PlatformException catch (err) {
       print(err.message);
       notificationService.notifyClient(err.message!);
@@ -533,15 +535,13 @@ class ExperimentController extends GetxController {
     selectedIndex = index;
     update();
     if (selectedIndex == 0) {
-      debugPrint("Starting Voice Assistant..");
-      activityService.startVoiceAssisant();
+      voiceAssistantSwitcher(true);
       //@TODO: Add callback/result.succcess callbacks for confirmation + Throw
     } else if (selectedIndex == 2) {
       isMultiView = true;
       update();
       untranscribedNotesBadge = 0;
-      debugPrint("Stopping Voice Assisant..");
-      activityService.stopVoiceAssistant();
+      voiceAssistantSwitcher(false);
       notesAreTranscribed = await notesHandler.checkIfNotesAreTranscribed();
       if (notesAreTranscribed == false) {
         transcriptionState = LoadingState.waiting;
@@ -551,10 +551,34 @@ class ExperimentController extends GetxController {
         transcriptionState = LoadingState.done;
       }
       //@TODO: Add callback/result.succcess callbacks for confirmation + Throw
-    } else if (selectedIndex == 1 || selectedIndex == 3) {
+    } else if (selectedIndex == 1) {
+      voiceAssistantSwitcher(true);
       isMultiView = true;
       update();
       //willExitExperiment();
+    }else if (selectedIndex == 3) {
+      voiceAssistantSwitcher(false);
+      isMultiView = true;
+      update();
+      //willExitExperiment();
+    }
+  }
+
+    void voiceAssistantSwitcher(bool turnOn){
+    if(turnOn == true){
+      if(!voiceModeActive){
+      debugPrint("Starting Voice Assistant..");
+      activityService.startVoiceAssisant();
+      notificationService.notifyClientSuccess("Voice assistant turned on!");
+      voiceModeActive = true;
+      }
+    } else{
+      if(voiceModeActive){
+       debugPrint("Stopping Voice Assisant..");
+       activityService.stopVoiceAssistant();
+       notificationService.notifyClientError("Voice assistant turned off! Return to the protocol or samples tab to use your voice again.");
+       voiceModeActive = false;
+      }
     }
   }
 
