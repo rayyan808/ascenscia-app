@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/api/notebook_api.dart';
-import 'package:ascenscia/app/data/models/auth_model.dart';
 import 'package:ascenscia/app/data/models/experiment_collection.dart';
 import 'package:ascenscia/app/data/models/experiment_model.dart';
 import 'package:ascenscia/app/data/models/protocol_model.dart';
@@ -59,7 +58,6 @@ class HomeController extends GetxController {
   bool lockStudy = true;
 
   //Future<bool?> bluetoothToggleStatus() => bluetoothService.attemptSwitch();
-  AuthModel currrentUser() => settingsService.currentUser;
   String filter = "";
   String language = "English";
   String translationLanguage = "French";

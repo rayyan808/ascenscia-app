@@ -1,7 +1,5 @@
 import '/app/app_config.dart';
-import 'package:ascenscia/app/data/models/auth_model.dart';
 import 'package:ascenscia/app/data/models/settings_model.dart';
-import 'package:ascenscia/app/data/models/user_model.dart';
 import 'package:ascenscia/app/services/elementa_service.dart';
 import 'package:ascenscia/app/services/notification_service.dart';
 import 'package:get/get.dart';
@@ -12,10 +10,6 @@ class SettingsService extends GetxService {
   NotificationService notificationService = Get.find();
   ElementaService elementaService = Get.find();
   final box = GetStorage();
-  late AuthModel currentUser = new AuthModel(
-      token: "initial",
-      user: UserModel(
-          userID: 0, username: "", email: "", firstName: "", lastName: ""));
 
   late SettingsModel currentSettings = new SettingsModel(
       tutorialVirgin: true,
