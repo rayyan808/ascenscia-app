@@ -46,7 +46,7 @@ import Network
     }
     private var audioQueueRecorder : AudioQueueRecorder? = nil;
     private var listeningForWakeword = false;
-    private var timer = Timer();
+    private var timer : Timer? = nil;
     private var noteQuery = false;
     private var makingNote = false;
     private var playingNote = false;
@@ -62,6 +62,7 @@ import Network
     private var nuetralPhrases = ["Your timer has ended", "Su temporizador ha terminado", " Ihr Timer ist abgelaufen", "Votre minuterie est terminée"]
   
     private var make_a_step_note = "What is your step note?";
+    private var stopping_your_timer = "Stopping your timer";
     private var make_a_note = "What is your note?";
     private var starting_timer_for = "Starting timer for ";
     private var minutes_text = "minutes";
@@ -203,6 +204,11 @@ private func loadTTSResponses() throws -> Void{
     sorry_i_didnt_get_that = text
   }else{
     throw RuntimeError("Error loading in SORRY_I_DIDNT_GET_THAT")
+  }
+   if let text = STOPPING_YOUR_TIMER[CURRENT_TTS_LANGUAGE]{
+    stopping_your_timer = text
+  }else{
+    throw RuntimeError("Error loading in STOPPING_YOUR_TIMER")
   }
 }
 
@@ -403,6 +409,7 @@ GeneratedPluginRegistrant.register(with: self)
             break;
         case "stopVoiceAssistant":
             print("Stop voice assistant called..")
+            stopTimer();
             monitor.cancel()
             togglePipeline(false);
             break;
@@ -509,7 +516,10 @@ GeneratedPluginRegistrant.register(with: self)
                             playbackChannel?.invokeMethod("noteTimestamp", arguments: time);
                         }
                     } else {
-                        self?.timer.invalidate() //Invalidate timer?
+                        if let timer = self?.timer {
+                                timer.invalidate()
+                                self?.timer = nil
+                            }
                     }
                 }
             break;
@@ -911,7 +921,6 @@ GeneratedPluginRegistrant.register(with: self)
                     activityChannel?.invokeMethod("laboperatorSync", arguments: "print")
                 }
             break;
-
         case "setTimer":
             if(!timerActive){
                 if let res = extractIntentValue(result:result) {
@@ -948,6 +957,13 @@ GeneratedPluginRegistrant.register(with: self)
                 } else {
                 speakText(inputText: "\(there_are) \(timerCount) \(seconds_left)")
                 }
+            } else {
+                speakText(inputText: there_is_no_timer_running)
+            }
+        case "stopTimer":
+            if(timerActive){
+               stopTimer()
+               speakText(inputText: stopping_your_timer)
             } else {
                 speakText(inputText: there_is_no_timer_running)
             }
@@ -1274,6 +1290,20 @@ GeneratedPluginRegistrant.register(with: self)
             throw RuntimeError(error.localizedDescription)
         }
     }
+
+    
+    func stopTimer() {
+        print("[IOS] Stopping timer..")
+        // Check if the timer is not nil before invalidating it
+        timer?.invalidate()
+        timer = Timer()
+        timerCount = 0;
+        timerActive = false;
+        DispatchQueue.main.async {
+                activityChannel?.invokeMethod("updateTimer", arguments: 0);
+        }
+    }
+
     
     public func audioPlayerDecodeErrorDidOccur(_ player: AVAudioPlayer, error: Error?) {
         print("[AudioManager] Encountered error during decoding: " + error!.localizedDescription);
