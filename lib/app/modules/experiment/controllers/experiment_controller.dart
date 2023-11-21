@@ -162,6 +162,7 @@ class ExperimentController extends GetxController {
     loadingState = LoadingState.done;
     initVoiceAssistant(await loadProtocol(protocolIndex));
     update();
+    notificationService.notifyClientSuccess("Voice mode turned on!");
     await getTables();
     await getOriginalUrl();
     await getCustomSections();
@@ -569,14 +570,14 @@ class ExperimentController extends GetxController {
       if(!voiceModeActive){
       debugPrint("Starting Voice Assistant..");
       activityService.startVoiceAssisant();
-      notificationService.notifyClientSuccess("Voice assistant turned on!");
+      notificationService.notifyClientSuccess("Voice mode turned on!");
       voiceModeActive = true;
       }
     } else{
       if(voiceModeActive){
        debugPrint("Stopping Voice Assisant..");
        activityService.stopVoiceAssistant();
-       notificationService.notifyClientError("Voice assistant turned off! Return to the protocol or samples tab to use your voice again.");
+       notificationService.notifyClientError("Voice mode turned off! Return to the protocol or samples tab to use your voice again.");
        voiceModeActive = false;
       }
     }
