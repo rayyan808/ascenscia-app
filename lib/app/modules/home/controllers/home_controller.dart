@@ -52,11 +52,14 @@ class HomeController extends GetxController {
   int ttsProtocolLanguageIndex = 2;
   int translationIndex = 3;
   int wakewordIndex = 2;
+  int currentExperimentCollectionLength = 0;
+  bool hasMoreExperiments = true;
 
   LoadingState loadingState = LoadingState.waiting;
   bool loadingExperimentsForNewPage = false;
   bool bluetoothToggleStatus = false;
   bool lockStudy = true;
+  
 
   //Future<bool?> bluetoothToggleStatus() => bluetoothService.attemptSwitch();
   AuthModel currrentUser() => settingsService.currentUser;
@@ -385,6 +388,11 @@ class HomeController extends GetxController {
               {
                 print(
                     "[HOME CONTROLLER] Experiment API has formulated experiments. Loading State: done"),
+                // CHECK IF WE REACHED END OF LIST (LESS THAN 20 EXPERIMENTS ADDED)
+                if(collection.data.length < currentExperimentCollectionLength +20){
+                  print('end of list!'),
+                  hasMoreExperiments = false,
+                },
                 loadingState = LoadingState.done
               }
             else
@@ -406,12 +414,16 @@ class HomeController extends GetxController {
   }
 
   void resetPageData() {
+    currentExperimentCollectionLength = 0;
+    hasMoreExperiments = true;
     notebookAPI.resetPageData();
     getExperiments();
     update();
   }
 
   void incrementCurrentPage() {
+    currentExperimentCollectionLength = finalExperimentCollection.data.length;
+    print("CURRENT LENGTH: " + currentExperimentCollectionLength.toString());
     debugPrint("Incrementing Page...");
     notebookAPI.incrementCurrentPage();
   }
@@ -434,6 +446,8 @@ class HomeController extends GetxController {
 
   void searchExperiments(String query) async {
     finalExperimentCollection = ExperimentCollection.fromExperimentList([]);
+    currentExperimentCollectionLength = 0;
+    hasMoreExperiments = true;
     update();
     loadingState = LoadingState.waiting;
     //Check for valid internet connection
@@ -448,7 +462,8 @@ class HomeController extends GetxController {
               {
                 print(
                     "[HOME CONTROLLER] Experiment API has formulated experiments. Loading State: done"),
-                loadingState = LoadingState.done
+                loadingState = LoadingState.done,
+                hasMoreExperiments = false
               }
             else
               {
