@@ -390,7 +390,6 @@ class HomeController extends GetxController {
                     "[HOME CONTROLLER] Experiment API has formulated experiments. Loading State: done"),
                 // CHECK IF WE REACHED END OF LIST (LESS THAN 20 EXPERIMENTS ADDED)
                 if(collection.data.length < currentExperimentCollectionLength +20){
-                  print('end of list!'),
                   hasMoreExperiments = false,
                 },
                 loadingState = LoadingState.done
