@@ -10,14 +10,12 @@ abstract class Routes {
   static const EXPERIMENT = '/experiment';
   static const NOTE = '/note';
   static const HELP = '/help';
-  static const SURVEY = '/survey';
   static const AGREEMENT = '/agreement';
   static const RSPACELOGIN = '/rspacelogin';
   static const LABFOLDERLOGIN = '/labfolderlogin';
   static const LABOPERATORLOGIN = '/laboperatorlogin';
   static const BIOVIALOGIN = '/biovialogin';
   static const ELABFTWLOGIN = '/elabftwlogin';
-  static const AUTOLOGIN = '/autologin';
   static const PROTOCOLS = '/protocols';
   static const TUTORIAL = '/tutorial';
 }
