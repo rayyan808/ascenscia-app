@@ -72,7 +72,9 @@ class _LockedScreenOverlayWithState extends State<LockedScreenOverlay> {
                             height: 20,
                           ),
                           SlideAction(
-                            onSubmit: () => {Wakelock.disable(), Get.back()},
+                            onSubmit: () async {
+                              Wakelock.disable();
+                              Get.back();},
                             elevation: 1,
                             textStyle: Theme.of(context)
                                 .textTheme

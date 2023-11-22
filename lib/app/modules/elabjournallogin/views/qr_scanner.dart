@@ -64,16 +64,16 @@ class _QRScannerState extends State<QRScanner> {
       : Container();
 
   Widget buildQrView(BuildContext context) => MobileScanner(
-            allowDuplicates: false,
             controller: controller,
-            onDetect: (barcode, args) {
-              if (barcode.rawValue == null) {
+            onDetect: (capture) {
+              final List<Barcode> barcodes = capture.barcodes;
+              if (barcodes[0].rawValue == null) {
                 
         Get.snackbar("Error", "Could not read QR.",
             backgroundColor: UiConstants.redAccent, colorText: Colors.white);
         Get.offAndToNamed(Routes.ELEMENTALOGIN);
               } else {
-                final String code = barcode.rawValue!;
+                final String code = barcodes[0].rawValue!;
                 if(code.contains(';')){
                   loginController.qrLogin(code).then((value) => {
                     if(value){ Get.offAndToNamed(Routes.HOME), this.controller.dispose() } else { Get.snackbar("Error", "Invalid QR.",
