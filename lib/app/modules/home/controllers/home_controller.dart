@@ -60,7 +60,6 @@ class HomeController extends GetxController {
   bool bluetoothToggleStatus = false;
   bool lockStudy = true;
   
-
   //Future<bool?> bluetoothToggleStatus() => bluetoothService.attemptSwitch();
   AuthModel currrentUser() => settingsService.currentUser;
   String filter = "";
@@ -388,7 +387,6 @@ class HomeController extends GetxController {
               {
                 print(
                     "[HOME CONTROLLER] Experiment API has formulated experiments. Loading State: done"),
-                // CHECK IF WE REACHED END OF LIST (LESS THAN 20 EXPERIMENTS ADDED)
                 if(collection.data.length < currentExperimentCollectionLength +20){
                   hasMoreExperiments = false,
                 },
@@ -422,7 +420,6 @@ class HomeController extends GetxController {
 
   void incrementCurrentPage() {
     currentExperimentCollectionLength = finalExperimentCollection.data.length;
-    print("CURRENT LENGTH: " + currentExperimentCollectionLength.toString());
     debugPrint("Incrementing Page...");
     notebookAPI.incrementCurrentPage();
   }
