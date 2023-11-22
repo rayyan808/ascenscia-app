@@ -1,7 +1,5 @@
 import 'package:ascenscia/app/modules/agreement/bindings/agreement_binding.dart';
 import 'package:ascenscia/app/modules/agreement/views/agreement_view.dart';
-import 'package:ascenscia/app/modules/autologin/bindings/autologin_binding.dart';
-import 'package:ascenscia/app/modules/autologin/views/autologin_view.dart';
 import 'package:ascenscia/app/modules/biovialogin/bindings/biovialogin_binding.dart';
 import 'package:ascenscia/app/modules/elabftwlogin/bindings/elabftwlogin_binding.dart';
 import 'package:ascenscia/app/modules/elabftwlogin/views/elabftwlogin_view.dart';
@@ -15,8 +13,6 @@ import 'package:ascenscia/app/modules/protocols/bindings/protocols_binding.dart'
 import 'package:ascenscia/app/modules/protocols/views/protocols_view.dart';
 import 'package:ascenscia/app/modules/rspacelogin/bindings/rspacelogin_binding.dart';
 import 'package:ascenscia/app/modules/rspacelogin/views/rpacelogin_view.dart';
-import 'package:ascenscia/app/modules/survey/bindings/survey_binding.dart';
-import 'package:ascenscia/app/modules/survey/views/survey_view.dart';
 import 'package:ascenscia/app/modules/tutorial/bindings/tutorial_binding.dart';
 import 'package:ascenscia/app/modules/tutorial/views/tutorial_view.dart';
 import 'package:get/get.dart';
@@ -29,8 +25,8 @@ import 'package:ascenscia/app/modules/help/bindings/help_binding.dart';
 import 'package:ascenscia/app/modules/help/views/help_view.dart';
 import 'package:ascenscia/app/modules/home/bindings/home_binding.dart';
 import 'package:ascenscia/app/modules/home/views/home_view.dart';
-import 'package:ascenscia/app/modules/qr/bindings/login_binding.dart';
-import 'package:ascenscia/app/modules/qr/views/login_view.dart';
+import 'package:ascenscia/app/modules/elabjournallogin/bindings/login_binding.dart';
+import 'package:ascenscia/app/modules/elabjournallogin/views/login_view.dart';
 import 'package:ascenscia/app/modules/note/bindings/note_binding.dart';
 import 'package:ascenscia/app/modules/note/views/note_view.dart';
 import 'package:ascenscia/app/modules/splash/bindings/splash_binding.dart';
@@ -75,19 +71,9 @@ class AppPages {
       binding: SplashBinding(),
     ),
     GetPage(
-      name: Routes.SURVEY,
-      page: () => surveyApp(),
-      binding: SurveyBinding(),
-    ),
-    GetPage(
       name: Routes.PROTOCOLS,
       page: () => ProtocolsView(),
       binding: ProtocolsBinding(),
-    ),
-    GetPage(
-      name: Routes.AUTOLOGIN,
-      page: () => AutoLoginView(),
-      binding: AutoLoginBinding(),
     ),
     GetPage(
       name: Routes.ELEMENTALOGIN,
@@ -105,9 +91,9 @@ class AppPages {
       binding: ElabFTWLoginBinding(),
     ),
     GetPage(
-      name: Routes.QRLOGIN,
-      page: () => QRLoginView(),
-      binding: QRLoginBinding(),
+      name: Routes.ELABJOURNALLOGIN,
+      page: () => ElabJournalLoginView(),
+      binding: ElabJournalLoginBinding(),
     ),
     GetPage(
       name: Routes.ELN,

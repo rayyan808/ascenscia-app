@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/api/notebook_api.dart';
-import 'package:ascenscia/app/data/models/auth_model.dart';
 import 'package:ascenscia/app/data/models/experiment_collection.dart';
 import 'package:ascenscia/app/data/models/experiment_model.dart';
 import 'package:ascenscia/app/data/models/protocol_model.dart';
@@ -54,11 +53,11 @@ class HomeController extends GetxController {
   int wakewordIndex = 2;
 
   LoadingState loadingState = LoadingState.waiting;
+  bool loadingExperimentsForNewPage = false;
   bool bluetoothToggleStatus = false;
   bool lockStudy = true;
 
   //Future<bool?> bluetoothToggleStatus() => bluetoothService.attemptSwitch();
-  AuthModel currrentUser() => settingsService.currentUser;
   String filter = "";
   String language = "English";
   String translationLanguage = "French";
@@ -369,8 +368,9 @@ class HomeController extends GetxController {
   }
 
   void getExperiments() async {
-    loadingState = LoadingState.waiting;
-    update();
+    loadingExperimentsForNewPage = true;
+    //loadingState = LoadingState.waiting;
+    //update();
     //Check for valid internet connection
     var str = await platformService.isInternetAvailable() ? "YES" : "NO";
     try {
@@ -397,6 +397,7 @@ class HomeController extends GetxController {
       loadingState = LoadingState.error;
       ErrorConfig.errorMessage = e.toString();
     } finally {
+      loadingExperimentsForNewPage = false;
       debugPrint("UPDATING..");
       update();
     }
