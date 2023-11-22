@@ -98,8 +98,13 @@ void main() async {
 Future<void> initializeFlutterFire() async {
   try {
     if (Firebase.apps.length == 0) {
-      await Firebase.initializeApp(
-          options: DefaultFirebaseOptions.currentPlatform);
+      if (Platform.isAndroid) {
+        await Firebase.initializeApp(
+          options: DefaultFirebaseOptions.currentPlatform,
+        );
+      } else if (Platform.isIOS) {
+        await Firebase.initializeApp();
+      }
     }
   } catch (e) {
     debugPrint("Error during firebase_core setup: " + e.toString());
