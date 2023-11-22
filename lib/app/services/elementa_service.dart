@@ -40,11 +40,9 @@ class ElementaService extends GetxService {
         started_at: DateTime.now(),
         access_token: "",
         experiment_views: 0);
-
-    (_dio!.httpClientAdapter as IOHttpClientAdapter)
-            .createHttpClient!()
-            .badCertificateCallback =
-        (X509Certificate cert, String host, int port) => true;
+    _dio!.httpClientAdapter = IOHttpClientAdapter(
+        validateCertificate: (X509Certificate? cert, String host, int port) =>
+            true);
   }
 
   Future<network.Response> elementaLogin(

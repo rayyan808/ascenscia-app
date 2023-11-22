@@ -52,10 +52,9 @@ class NetworkService extends GetxService {
   void ini() {
     resetDIO();
     //check bad certificate
-    (_dio!.httpClientAdapter as IOHttpClientAdapter)
-            .createHttpClient!()
-            .badCertificateCallback =
-        (X509Certificate cert, String host, int port) => true;
+    _dio!.httpClientAdapter = IOHttpClientAdapter(
+        validateCertificate: (X509Certificate? cert, String host, int port) =>
+            true);
     _dio?.interceptors.add(
         InterceptorsWrapper(onRequest: (RequestOptions options, handler) async {
       //options.path = AppConfig.rootUrl;
