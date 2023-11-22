@@ -29,7 +29,7 @@ void main() async {
   BindingBase.debugZoneErrorsAreFatal = true;
 
   // Use await for Flutter binding initialization
-  await WidgetsFlutterBinding.ensureInitialized();
+  WidgetsFlutterBinding.ensureInitialized();
 
   // Use await for dotenv loading
   await dotenv.load(fileName: ".public.env");
@@ -37,10 +37,11 @@ void main() async {
   // Use runZoned to ensure that Flutter runs in the same zone
   runZonedGuarded(() async {
     try {
-      await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+      await initializeFlutterFire();
       // Enable web contents debugging on Android
       if (Platform.isAndroid) {
-        await AndroidInAppWebViewController.setWebContentsDebuggingEnabled(true);
+        await AndroidInAppWebViewController.setWebContentsDebuggingEnabled(
+            true);
       }
 
       // Initialize GetStorage
@@ -96,8 +97,10 @@ void main() async {
 
 Future<void> initializeFlutterFire() async {
   try {
-    // Wait for Firebase to initialize and set `_initialized` state to true
-    await Firebase.initializeApp();
+    if (Firebase.apps.length == 0) {
+      await Firebase.initializeApp(
+          options: DefaultFirebaseOptions.currentPlatform);
+    }
   } catch (e) {
     debugPrint("Error during firebase_core setup: " + e.toString());
     // Set `_error` state to true if Firebase initialization fails
