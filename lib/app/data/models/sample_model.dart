@@ -12,10 +12,10 @@ class SampleModel {
   /*Abstract constructor to allow different model types*/
   SampleModel(
       {required this.name,
-      this.location: "Location undefined",
-      this.locationDrawer: "Drawer undefined",
-      this.locationBox: "Box undefined",
-      this.locationPosition: -1});
+      this.location = "Location undefined",
+      this.locationDrawer = "Drawer undefined",
+      this.locationBox = "Box undefined",
+      this.locationPosition = -1});
 
   SampleModel.fromJson(Map<String, dynamic> json) {
     name = json['name'];

@@ -30,13 +30,13 @@ class NoteModel {
       this.protocolName = "",
       this.labOperatorStepID = 0,
       this.translation = "",
-      this.isSelected: false,
-      this.isStepNote: false,
+      this.isSelected = false,
+      this.isStepNote = false,
       this.imageCaption = "",
-      this.isMultiSelected: false,
-      this.stepDescription: "",
-      this.transcriptState: NoteModelTranscriptState.waiting,
-      this.serverState: NoteModelServerState.unsent}) {
+      this.isMultiSelected = false,
+      this.stepDescription = "",
+      this.transcriptState = NoteModelTranscriptState.waiting,
+      this.serverState = NoteModelServerState.unsent}) {
     this.id = DateTime.now().millisecondsSinceEpoch.toString();
     this.timeStamp = "?";
     this.isImage;

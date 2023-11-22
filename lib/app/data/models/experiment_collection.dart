@@ -14,10 +14,10 @@ class ExperimentCollection {
   Map<dynamic, String> studies = {};
   String? identifier; //null for non-elab users as of 27 May
   ExperimentCollection(
-      {this.recordCount: 0,
-      this.currentPage: 0,
-      this.maxRecords: 0,
-      this.totalRecords: 0,
+      {this.recordCount = 0,
+      this.currentPage = 0,
+      this.maxRecords = 0,
+      this.totalRecords = 0,
       required this.data});
 
   ExperimentCollection.fromExperimentList(List<ExperimentModel> experiments) {
