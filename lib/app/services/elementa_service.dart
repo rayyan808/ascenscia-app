@@ -18,6 +18,7 @@ import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:flutter/foundation.dart';
 
 class ElementaService extends GetxService {
+  SettingsService settingsService = Get.find<SettingsService>();
   FirebaseAnalytics? analytics;
   ActivitySchema? currentActivity;
   String? elementaToken;
@@ -31,6 +32,16 @@ class ElementaService extends GetxService {
   @override
   void onInit() {
     super.onInit();
+       this.api.interceptors.add(InterceptorsWrapper(
+       onError: (error) async {
+          if (error.response?.statusCode == 403 ||
+              error.response?.statusCode == 401) {
+              await refreshToken();
+              return _retry(error.request);
+            }
+            return error.response;
+        }));
+
     iniFirebase();
     currentActivity = new ActivitySchema(
         organization: "empty",
@@ -48,7 +59,27 @@ class ElementaService extends GetxService {
       return client;
     };
   }
+  Future<Response<dynamic>> _retry(RequestOptions requestOptions) async {
+    final options = new Options(
+      method: requestOptions.method,
+      headers: requestOptions.headers,
+    );
+    return _dio!.request<dynamic>(requestOptions.path,
+        data: requestOptions.data,
+        queryParameters: requestOptions.queryParameters,
+        options: options);
+  }
+  Future<void> refreshToken() async {
+    final refreshToken = settingsService.getElementaRefreshToken();
+    final response =
+        await _dio!.post(AppConfig.ascensciaRootUrl + ElementaApi.refresh, data: {'token': refreshToken});
 
+    if (response.statusCode == 200) {
+      settingsService.setElementaRefreshToken(response.data['refreshToken']);
+      elementaToken = response.data['accessToken'];
+      settingsService.setElementaToken(elementaToken);
+    }
+  }
   Future<network.Response> elementaLogin(
       String email, String organization, String password, String url) async {
     Map<String, String> body = {

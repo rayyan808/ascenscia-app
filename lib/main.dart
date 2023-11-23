@@ -54,21 +54,15 @@ void main() async {
         theme: appMainTheme,
       ),
     );
-    //Initialize the Elementa service and permnanently assign to state management
-    Get.put<ElementaService>(ElementaService(), permanent: true);
-    /* Won't be loaded into memory until called upon */
-    Get.lazyPut(() => NetworkService());
-    Get.lazyPut(() => UserStatsService());
-    Get.put<NotificationService>(NotificationService(), permanent: true);
-    //Instantiate an instance of SettingsService and permanently assign to state management
+    /* Services are listed in ORDER-OF-DEPENDENCY least imported to most*/
+    Get.lazyPut(() => UserStatsService()); 
+    Get.put<NotificationService>(NotificationService(), permanent: true); 
     Get.put<SettingsService>(SettingsService(), permanent: true);
-    //Instantiate the Platform service and permanently assign to state management
+    Get.put<ElementaService>(ElementaService(), permanent: true); 
+    Get.lazyPut(() => NetworkService()); 
     Get.put<PlatformService>(PlatformService(), permanent: true);
-    //Initialize the Native Communication Service and permanentaly assign to state management
     Get.put<ActivityService>(ActivityService(), permanent: true);
-    //Initialize the Notification Service and permanently assign to state management
     Get.lazyPut(() => BluetoothService());
-    //Instantiate the ELN Switcher Permanently as it is responsible for all further functionality
     Get.lazyPut<NotebookAPI>(() => NotebookAPI());
   },
       (error, stackTrace) => {

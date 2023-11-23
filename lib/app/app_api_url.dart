@@ -139,6 +139,7 @@ class GoogleApi {
 
 class ElementaApi {
   static final String login = "api/auth/login";
+  static final String refreshToken = "api/auth/refresh";
   static final String validate = "api/auth/validate";
   static final String validateToken = "api/auth/validateToken";
   static final String requestPassword = "api/auth/requestReset";
