@@ -32,15 +32,14 @@ class ElementaService extends GetxService {
   @override
   void onInit() {
     super.onInit();
-       this.api.interceptors.add(InterceptorsWrapper(
-       onError: (error) async {
-          if (error.response?.statusCode == 403 ||
-              error.response?.statusCode == 401) {
-              await refreshToken();
-              return _retry(error.request);
-            }
-            return error.response;
-        }));
+    this._dio!.interceptors.add(InterceptorsWrapper(onError: (error, _) async {
+      if (error.response?.statusCode == 403 ||
+          error.response?.statusCode == 401) {
+        await refreshToken();
+        return _retry(error.requestOptions);
+      }
+      return error.response;
+    }));
 
     iniFirebase();
     currentActivity = new ActivitySchema(
@@ -59,6 +58,7 @@ class ElementaService extends GetxService {
       return client;
     };
   }
+
   Future<Response<dynamic>> _retry(RequestOptions requestOptions) async {
     final options = new Options(
       method: requestOptions.method,
@@ -69,10 +69,12 @@ class ElementaService extends GetxService {
         queryParameters: requestOptions.queryParameters,
         options: options);
   }
+
   Future<void> refreshToken() async {
     final refreshToken = settingsService.getElementaRefreshToken();
-    final response =
-        await _dio!.post(AppConfig.ascensciaRootUrl + ElementaApi.refresh, data: {'token': refreshToken});
+    final response = await _dio!.post(
+        AppConfig.ascensciaRootUrl + ElementaApi.refresh,
+        data: {'token': refreshToken});
 
     if (response.statusCode == 200) {
       settingsService.setElementaRefreshToken(response.data['refreshToken']);
@@ -80,6 +82,7 @@ class ElementaService extends GetxService {
       settingsService.setElementaToken(elementaToken);
     }
   }
+
   Future<network.Response> elementaLogin(
       String email, String organization, String password, String url) async {
     Map<String, String> body = {

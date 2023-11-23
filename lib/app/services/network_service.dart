@@ -16,7 +16,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/foundation.dart';
 
 class NetworkService extends GetxService {
-  SettingsService settingsService = Get.find<SettingsService>();se
+  SettingsService settingsService = Get.find<SettingsService>();
   Dio? _dio = Dio(BaseOptions(
       baseUrl: AppConfig.rootUrl,
       connectTimeout: 60 * 1000, // 60 seconds

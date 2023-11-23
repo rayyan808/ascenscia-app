@@ -41,7 +41,7 @@ class SettingsModel {
       required this.organization,
       required this.applicationID,
       required this.secret,
-      required this.elnOrganization
+      required this.elnOrganization,
       required this.elementaRefreshToken});
 
   SettingsModel.fromJson(Map<String, dynamic> json) {
