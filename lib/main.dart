@@ -81,11 +81,21 @@ void main() async {
         theme: appMainTheme,
       ),
     );
-  }, (error, stackTrace) {
-    // The second argument is the error handler
-    // Record error with Firebase Crashlytics
-    FirebaseCrashlytics.instance.recordError(error, stackTrace, fatal: true);
-  });
+    /* Services are listed in ORDER-OF-DEPENDENCY least imported to most*/
+    Get.lazyPut(() => UserStatsService());
+    Get.put<NotificationService>(NotificationService(), permanent: true);
+    Get.put<SettingsService>(SettingsService(), permanent: true);
+    Get.put<ElementaService>(ElementaService(), permanent: true);
+    Get.lazyPut(() => NetworkService());
+    Get.put<PlatformService>(PlatformService(), permanent: true);
+    Get.put<ActivityService>(ActivityService(), permanent: true);
+    Get.lazyPut(() => BluetoothService());
+    Get.lazyPut<NotebookAPI>(() => NotebookAPI());
+  },
+      (error, stackTrace) => {
+            FirebaseCrashlytics.instance
+                .recordError(error, stackTrace, fatal: true)
+          });
 }
 
 Future<void> initializeFlutterFire() async {

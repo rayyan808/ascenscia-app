@@ -8,7 +8,6 @@ import 'package:get_storage/get_storage.dart';
 
 class SettingsService extends GetxService {
   NotificationService notificationService = Get.find();
-  ElementaService elementaService = Get.find();
   final box = GetStorage();
 
   late SettingsModel currentSettings = new SettingsModel(
@@ -30,7 +29,8 @@ class SettingsService extends GetxService {
       elnOrganization: "empty",
       wakeword: 'ascenscia.table',
       agreementSigned: false,
-      showLockscreenOverlay: false);
+      showLockscreenOverlay: false,
+      elementaRefreshToken: "empty");
 
   SettingsModel loadSettings() {
     this.currentSettings.applicationID =
@@ -44,6 +44,8 @@ class SettingsService extends GetxService {
         box.read('elementaToken') != null ? box.read('elementaToken') : "";
     this.currentSettings.accessToken =
         box.read('accessToken') != null ? box.read('accessToken') : "empty";
+    this.currentSettings.elementaRefreshToken =
+        box.read('elementaRefreshToken') != null ? box.read('elementaRefreshToken') : "empty";
     this.currentSettings.elementaUsername = box.read('elementaUsername') != null
         ? box.read('elementaUsername')
         : "";
@@ -108,8 +110,6 @@ class SettingsService extends GetxService {
     box
         .write('API', apiName)
         .then((_) => {debugPrint("New API value saved: $apiName")});
-    elementaService.analytics
-        ?.logEvent(name: "set_api_value", parameters: {"api": apiName});
   }
 
   void setDataPrivacy(bool val) {
@@ -130,7 +130,13 @@ class SettingsService extends GetxService {
     this.currentSettings.elementaUrl = url;
     box.write('elementaUrl', url);
   }
-
+  void setElementaRefreshToken(String token){
+    this.currentSettings.elementaRefreshToken = token;
+    box.write('elementaRefreshToken', token);
+  }
+  String getElementaRefreshToken(){
+    return this.currentSettings.elementaRefreshToken;
+  }
   String getOrganization() {
     return this.currentSettings.organization;
   }

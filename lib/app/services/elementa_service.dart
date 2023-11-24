@@ -1,8 +1,9 @@
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
+import 'package:ascenscia/app/services/settings_service.dart';
+import 'package:dio/adapter.dart';
 import 'package:dio/dio.dart' as network;
-import 'package:dio/dio.dart';
 import 'package:ascenscia/app/app_api_url.dart';
 import 'package:ascenscia/app/app_config.dart';
 import 'package:ascenscia/app/data/models/timeline_event_model.dart';
@@ -18,12 +19,13 @@ import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:flutter/foundation.dart';
 
 class ElementaService extends GetxService {
+  SettingsService settingsService = Get.find<SettingsService>();
   FirebaseAnalytics? analytics;
   ActivitySchema? currentActivity;
   String? elementaToken;
   String? organization;
   UserSchema? user;
-  Dio? _dio = Dio(BaseOptions(
+  network.Dio? _dio = network.Dio(network.BaseOptions(
       baseUrl: AppConfig.ascensciaRootUrl,
       connectTimeout: new Duration(seconds: 60), // 60 seconds
       receiveTimeout: new Duration(seconds: 60) // 60 seconds
@@ -31,6 +33,19 @@ class ElementaService extends GetxService {
   @override
   void onInit() {
     super.onInit();
+    this
+        ._dio!
+        .interceptors
+        .add(network.InterceptorsWrapper(onError: (error, handler) async {
+      if (error.response?.statusCode == 403 ||
+          error.response?.statusCode == 401) {
+        await refreshToken();
+        var retryAttemptResponse = await _retry(error.requestOptions);
+        handler.resolve(retryAttemptResponse);
+      }
+      handler.resolve(error.response!);
+    }));
+
     iniFirebase();
     currentActivity = new ActivitySchema(
         organization: "empty",
@@ -43,6 +58,68 @@ class ElementaService extends GetxService {
     _dio!.httpClientAdapter = IOHttpClientAdapter(
         validateCertificate: (X509Certificate? cert, String host, int port) =>
             true);
+  }
+
+  Future<network.Response<dynamic>> _retry(
+      network.RequestOptions requestOptions) async {
+    final options = new network.Options(
+      method: requestOptions.method,
+      headers: requestOptions.headers,
+    );
+    return _dio!.request<dynamic>(requestOptions.path,
+        data: requestOptions.data,
+        queryParameters: requestOptions.queryParameters,
+        options: options);
+  }
+
+  Future<void> refreshToken() async {
+    final refreshToken = settingsService.getElementaRefreshToken();
+    final username = settingsService.getElementaUsername();
+    final organization = settingsService.getOrganization();
+
+    final response = await _dio!
+        .post(AppConfig.ascensciaRootUrl + ElementaApi.refreshToken, data: {
+      'refreshToken': refreshToken,
+      'username': username,
+      'organization': organization
+    });
+
+    if (response.statusCode == 200) {
+      settingsService.setElementaRefreshToken(response.data['refreshToken']);
+      elementaToken = response.data['accessToken'];
+      settingsService.setElementaToken(elementaToken!);
+    }
+  }
+
+  Future<network.Response<dynamic>> _retry(
+      network.RequestOptions requestOptions) async {
+    final options = new network.Options(
+      method: requestOptions.method,
+      headers: requestOptions.headers,
+    );
+    return _dio!.request<dynamic>(requestOptions.path,
+        data: requestOptions.data,
+        queryParameters: requestOptions.queryParameters,
+        options: options);
+  }
+
+  Future<void> refreshToken() async {
+    final refreshToken = settingsService.getElementaRefreshToken();
+    final username = settingsService.getElementaUsername();
+    final organization = settingsService.getOrganization();
+
+    final response = await _dio!
+        .post(AppConfig.ascensciaRootUrl + ElementaApi.refreshToken, data: {
+      'refreshToken': refreshToken,
+      'username': username,
+      'organization': organization
+    });
+
+    if (response.statusCode == 200) {
+      settingsService.setElementaRefreshToken(response.data['refreshToken']);
+      elementaToken = response.data['accessToken'];
+      settingsService.setElementaToken(elementaToken!);
+    }
   }
 
   Future<network.Response> elementaLogin(
@@ -62,7 +139,7 @@ class ElementaService extends GetxService {
       return await _dio!.post(AppConfig.ascensciaRootUrl + ElementaApi.login,
           data: body, queryParameters: null);
     } catch (e) {
-      if (e is DioError) {
+      if (e is network.DioError) {
         // The request was made and the server responded with a status code
         // that falls out of the range of 2xx and is also not 304.
         throw e;
@@ -75,7 +152,7 @@ class ElementaService extends GetxService {
     }
   }
 
-  Future<bool> validate(String username, String organization,
+  Future<bool> verifySession(String username, String organization,
       String accessToken, String url) async {
     try {
       _dio!.options.headers.addAll({
@@ -89,13 +166,13 @@ class ElementaService extends GetxService {
         "accessToken": accessToken,
         "organization": organization
       };
-      var res = await _dio!.post(url + ElementaApi.validateToken, data: body);
+      var res = await _dio!.post(url + ElementaApi.verifySession, data: body);
       if (res.statusCode != 201) {
         throw "Login failed";
       }
       return true;
     } catch (e) {
-      if (e is DioError) {
+      if (e is network.DioError) {
         print(e.response);
         // The request was made and the server responded with a status code
         // that falls out of the range of 2xx and is also not 304.

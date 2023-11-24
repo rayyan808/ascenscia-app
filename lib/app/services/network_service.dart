@@ -16,7 +16,6 @@ import 'package:flutter/foundation.dart';
 
 class NetworkService extends GetxService {
   SettingsService settingsService = Get.find<SettingsService>();
-  ElementaService elementaService = Get.find();
   Dio? _dio = Dio(BaseOptions(
       baseUrl: AppConfig.rootUrl,
       connectTimeout: new Duration(seconds: 60), // 60 seconds
@@ -117,7 +116,6 @@ class NetworkService extends GetxService {
       debugPrint("Base url: ${options.baseUrl}");
       print(options.method);*/
       //  requestInfo.addAll({'url': options.path.toString()});
-      // elementaService.createEvent("network_request", requestInfo);
       handler.next(options);
     }));
     print(_dio?.interceptors.length);

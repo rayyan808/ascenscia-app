@@ -59,7 +59,7 @@ class ElementaLoginController extends GetxController {
         debugPrint("Attempting to Auto-Login with saved Access Token..");
         elementaService.initializeElementaConfig(accessToken,
             savedOrganization); //Must provide the service with its own copy
-        bool res = await elementaService.validate(
+        bool res = await elementaService.verifySession(
             savedUsername, savedOrganization, accessToken, savedUrl);
         if (res) {
           await loadConfig(

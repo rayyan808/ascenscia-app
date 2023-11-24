@@ -6,6 +6,7 @@ class SettingsModel {
   String accessToken = "empty";
   String elementaUrl = "empty";
   String elementaToken = "empty";
+  String elementaRefreshToken = "empty";
   String rootURL = "empty";
   String elementaUsername = "empty";
   String organization = "empty";
@@ -40,7 +41,8 @@ class SettingsModel {
       required this.organization,
       required this.applicationID,
       required this.secret,
-      required this.elnOrganization});
+      required this.elnOrganization,
+      required this.elementaRefreshToken});
 
   SettingsModel.fromJson(Map<String, dynamic> json) {
     this.elnOrganization = json['elnOrganization'];
@@ -61,6 +63,7 @@ class SettingsModel {
     this.protocolTTSLanguage = json['protocolTTSLanguage'];
     this.agreementSigned = json['agreementSigned'];
     this.showLockscreenOverlay = json['showLockscreenOverlay'];
+    this.elementaRefreshToken = json['elementaRefreshToken'];
     return;
   }
 
@@ -72,6 +75,7 @@ class SettingsModel {
     data['elementaUsername'] = this.elementaUsername;
     data['tutorialVirgin'] = this.tutorialVirgin;
     data['accessToken'] = this.accessToken;
+    data['elementaRefreshToken'] = this.elementaRefreshToken;
     data['organization'] = this.organization;
     data['elementaUrl'] = this.elementaUrl;
     data['rootURL'] = this.rootURL;
