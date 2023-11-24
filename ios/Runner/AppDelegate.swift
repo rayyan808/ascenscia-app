@@ -276,7 +276,9 @@ private func loadAudioQueueRecorder() throws -> Void {
     }
     private func toggleTTSActive(v: Bool){
         ttsActive = v;
-        activityChannel?.invokeMethod("toggleSpeechActive", arguments: v)
+        DispatchQueue.main.async {
+         activityChannel?.invokeMethod("toggleSpeechActive", arguments: v)
+         }
     }
     private var healthyCancel = true
     private var listeningForIntent = false
