@@ -2,7 +2,6 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 import 'package:ascenscia/app/services/settings_service.dart';
-import 'package:dio/adapter.dart';
 import 'package:dio/dio.dart' as network;
 import 'package:ascenscia/app/app_api_url.dart';
 import 'package:ascenscia/app/app_config.dart';
@@ -58,37 +57,6 @@ class ElementaService extends GetxService {
     _dio!.httpClientAdapter = IOHttpClientAdapter(
         validateCertificate: (X509Certificate? cert, String host, int port) =>
             true);
-  }
-
-  Future<network.Response<dynamic>> _retry(
-      network.RequestOptions requestOptions) async {
-    final options = new network.Options(
-      method: requestOptions.method,
-      headers: requestOptions.headers,
-    );
-    return _dio!.request<dynamic>(requestOptions.path,
-        data: requestOptions.data,
-        queryParameters: requestOptions.queryParameters,
-        options: options);
-  }
-
-  Future<void> refreshToken() async {
-    final refreshToken = settingsService.getElementaRefreshToken();
-    final username = settingsService.getElementaUsername();
-    final organization = settingsService.getOrganization();
-
-    final response = await _dio!
-        .post(AppConfig.ascensciaRootUrl + ElementaApi.refreshToken, data: {
-      'refreshToken': refreshToken,
-      'username': username,
-      'organization': organization
-    });
-
-    if (response.statusCode == 200) {
-      settingsService.setElementaRefreshToken(response.data['refreshToken']);
-      elementaToken = response.data['accessToken'];
-      settingsService.setElementaToken(elementaToken!);
-    }
   }
 
   Future<network.Response<dynamic>> _retry(

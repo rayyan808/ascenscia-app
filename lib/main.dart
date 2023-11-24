@@ -50,16 +50,16 @@ void main() async {
     // Set System UI mode
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.manual, overlays: []);
 
+    // Initialize and permanently assign NotificationService to state management
+    Get.put<NotificationService>(NotificationService(), permanent: true);
     // Initialize and permanently assign ElementaService to state management
+    Get.put<SettingsService>(SettingsService(), permanent: true);
     Get.put<ElementaService>(ElementaService(), permanent: true);
     // Lazy initialization of NetworkService
     Get.lazyPut(() => NetworkService());
     // Lazy initialization of UserStatsService
     Get.lazyPut(() => UserStatsService());
-    // Initialize and permanently assign NotificationService to state management
-    Get.put<NotificationService>(NotificationService(), permanent: true);
     // Initialize and permanently assign SettingsService to state management
-    Get.put<SettingsService>(SettingsService(), permanent: true);
     // Initialize and permanently assign PlatformService to state management
     Get.put<PlatformService>(PlatformService(), permanent: true);
     // Initialize and permanently assign ActivityService to state management
