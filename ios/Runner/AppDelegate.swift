@@ -539,6 +539,7 @@ GeneratedPluginRegistrant.register(with: self)
     }*/
     /*==================== WAKEWORD HANDLER   ================================*/
     private func wakewordActivated(wakewordResult: SPXKeywordRecognitionResult) -> Void {
+        
         switch wakewordResult.reason {
         case SPXResultReason.canceled:
             print("Wakeword was cancelled..");
@@ -550,7 +551,9 @@ GeneratedPluginRegistrant.register(with: self)
                     listeningForWakeword = false;
                     playAudio(positiveBeep!) //Play a Positive Beep, but use the lifecycle flow of Negative
                     playBleep = -1 //Allows us to restart the wakeword without affecting lifecycle
-                    activityChannel?.invokeMethod("wakewordActivated", arguments: nil);
+                    DispatchQueue.main.async {
+                        activityChannel?.invokeMethod("wakewordActivated", arguments: nil);
+                    }
                     return;
                 }
                 if(connectionStatus){
