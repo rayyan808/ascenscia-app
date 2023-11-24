@@ -1,4 +1,3 @@
-import 'package:ascenscia/app/data/models/protocol_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
@@ -52,8 +51,7 @@ class ProtocolCard extends StatelessWidget {
                   settingsService.getAPI() == "LabOperator" ? protocolStep.split(":")[0] : protocolStep,
                   style: Theme.of(context)
                       .textTheme
-                      .headline1!
-                      .copyWith(fontSize: 14),
+                      .displaySmall!
                 ),
               )
             ],
