@@ -33,28 +33,31 @@ class AppApiUrl {
 }
 
 class BioviaApi {
-  static final String login = AppConfig.rootUrl + "project/api/v1/security/tokens";
+  static final String login =
+      AppConfig.rootUrl + "project/api/v1/security/tokens";
   static final String me = AppConfig.rootUrl + "experiments/api/v1/me";
   static final String experiments =
-      AppConfig.rootUrl + "experiments/api/v1/experiments?\$format=json"; 
-    static final String search =
-      AppConfig.rootUrl + "experiments/api/v1/experiments?\$format=json\&\$filter=%s"; 
+      AppConfig.rootUrl + "experiments/api/v1/experiments?\$format=json";
+  static final String search = AppConfig.rootUrl +
+      "experiments/api/v1/experiments?\$format=json\&\$filter=%s";
   static final String protocols = AppConfig.rootUrl +
-      "experiments/api/v1/experiments/%s/sections?\$format=json\&\$expand=sectiondata"; 
-  static final String sections = AppConfig.rootUrl + "experiments/api/v1/experiments/%s/sections?\$format=json\&\$expand=sectiondata";
+      "experiments/api/v1/experiments/%s/sections?\$format=json\&\$expand=sectiondata";
+  static final String sections = AppConfig.rootUrl +
+      "experiments/api/v1/experiments/%s/sections?\$format=json\&\$expand=sectiondata";
   static final Map<String, dynamic> noteObject = {
-          "sectiontypeid" : "32",
-          "title" : "Ascenscia Notes",
-          "sectiondata" : [{
-              "datatypeid" : "30",
-              "Formats" : [{
-                  "Mimetype" : "text/plain",
-                  "Content" : "%s"
-            
-        }]
-    }]
+    "sectiontypeid": "32",
+    "title": "Ascenscia Notes",
+    "sectiondata": [
+      {
+        "datatypeid": "30",
+        "Formats": [
+          {"Mimetype": "text/plain", "Content": "%s"}
+        ]
+      }
+    ]
   };
-  static final xml = '''<Section xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  static final xml =
+      '''<Section xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
         <sectiontypeid>11</sectiontypeid>
         <title>Ascenscia image: %s </title>
         <sectiondata>
@@ -101,7 +104,8 @@ class LabOperatorApi {
       "workflow_runs?page[workflow_runs][size]=9999&filter[workflow_runs][state]=active"; //Every project is an Experiment
   static final String workflow =
       AppConfig.rootUrl + "workflow_runs/%s?template=true";
-  static final String workflowStatus = AppConfig.rootUrl + "workflow_runs/%s/status";
+  static final String workflowStatus =
+      AppConfig.rootUrl + "workflow_runs/%s/status";
   static final String workflowStep = AppConfig.rootUrl + "workflow_steps/%s";
   static final String workflowStepTrigger =
       AppConfig.rootUrl + "workflow_steps/%s/trigger";
@@ -118,12 +122,10 @@ class LabOperatorApi {
     "client_secret": "clientSecret"
   };
   static final Map<String, Map<String, dynamic>> statusObject = {
-              "data": {
-                "type": "workflow_run",
-                "attributes": {
-                  "state": "%s"
-              }
-            }
+    "data": {
+      "type": "workflow_run",
+      "attributes": {"state": "%s"}
+    }
   };
 }
 
@@ -141,7 +143,7 @@ class ElementaApi {
   static final String login = "api/auth/login";
   static final String refreshToken = "api/auth/refresh";
   static final String validate = "api/auth/validate";
-  static final String validateToken = "api/auth/validateToken";
+  static final String verifySession = "api/auth/verifySession";
   static final String requestPassword = "api/auth/requestReset";
   static final String audioSocket = "audio/";
   static final String uploadActivity = "api/activities/upload";

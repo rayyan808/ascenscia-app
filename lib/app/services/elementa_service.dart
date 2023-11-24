@@ -1,9 +1,9 @@
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
+import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:dio/adapter.dart';
 import 'package:dio/dio.dart' as network;
-import 'package:dio/dio.dart';
 import 'package:ascenscia/app/app_api_url.dart';
 import 'package:ascenscia/app/app_config.dart';
 import 'package:ascenscia/app/data/models/timeline_event_model.dart';
@@ -24,7 +24,7 @@ class ElementaService extends GetxService {
   String? elementaToken;
   String? organization;
   UserSchema? user;
-  Dio? _dio = Dio(BaseOptions(
+  network.Dio? _dio = network.Dio(network.BaseOptions(
       baseUrl: AppConfig.ascensciaRootUrl,
       connectTimeout: 60 * 1000, // 60 seconds
       receiveTimeout: 60 * 1000 // 60 seconds
@@ -32,13 +32,17 @@ class ElementaService extends GetxService {
   @override
   void onInit() {
     super.onInit();
-    this._dio!.interceptors.add(InterceptorsWrapper(onError: (error, _) async {
+    this
+        ._dio!
+        .interceptors
+        .add(network.InterceptorsWrapper(onError: (error, handler) async {
       if (error.response?.statusCode == 403 ||
           error.response?.statusCode == 401) {
         await refreshToken();
-        return _retry(error.requestOptions);
+        var retryAttemptResponse = await _retry(error.requestOptions);
+        handler.resolve(retryAttemptResponse);
       }
-      return error.response;
+      handler.resolve(error.response!);
     }));
 
     iniFirebase();
@@ -59,8 +63,9 @@ class ElementaService extends GetxService {
     };
   }
 
-  Future<Response<dynamic>> _retry(RequestOptions requestOptions) async {
-    final options = new Options(
+  Future<network.Response<dynamic>> _retry(
+      network.RequestOptions requestOptions) async {
+    final options = new network.Options(
       method: requestOptions.method,
       headers: requestOptions.headers,
     );
@@ -72,14 +77,20 @@ class ElementaService extends GetxService {
 
   Future<void> refreshToken() async {
     final refreshToken = settingsService.getElementaRefreshToken();
-    final response = await _dio!.post(
-        AppConfig.ascensciaRootUrl + ElementaApi.refresh,
-        data: {'token': refreshToken});
+    final username = settingsService.getElementaUsername();
+    final organization = settingsService.getOrganization();
+
+    final response = await _dio!
+        .post(AppConfig.ascensciaRootUrl + ElementaApi.refreshToken, data: {
+      'refreshToken': refreshToken,
+      'username': username,
+      'organization': organization
+    });
 
     if (response.statusCode == 200) {
       settingsService.setElementaRefreshToken(response.data['refreshToken']);
       elementaToken = response.data['accessToken'];
-      settingsService.setElementaToken(elementaToken);
+      settingsService.setElementaToken(elementaToken!);
     }
   }
 
@@ -100,7 +111,7 @@ class ElementaService extends GetxService {
       return await _dio!.post(AppConfig.ascensciaRootUrl + ElementaApi.login,
           data: body, queryParameters: null);
     } catch (e) {
-      if (e is DioError) {
+      if (e is network.DioError) {
         // The request was made and the server responded with a status code
         // that falls out of the range of 2xx and is also not 304.
         throw e;
@@ -113,7 +124,7 @@ class ElementaService extends GetxService {
     }
   }
 
-  Future<bool> validate(String username, String organization,
+  Future<bool> verifySession(String username, String organization,
       String accessToken, String url) async {
     try {
       _dio!.options.headers.addAll({
@@ -127,13 +138,13 @@ class ElementaService extends GetxService {
         "accessToken": accessToken,
         "organization": organization
       };
-      var res = await _dio!.post(url + ElementaApi.validateToken, data: body);
+      var res = await _dio!.post(url + ElementaApi.verifySession, data: body);
       if (res.statusCode != 201) {
         throw "Login failed";
       }
       return true;
     } catch (e) {
-      if (e is DioError) {
+      if (e is network.DioError) {
         print(e.response);
         // The request was made and the server responded with a status code
         // that falls out of the range of 2xx and is also not 304.
