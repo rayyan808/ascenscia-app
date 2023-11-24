@@ -102,7 +102,7 @@ class ElementaLoginController extends GetxController {
         update();
         print(response.data);
         if (response.data != null) {
-          var accessToken = response.data['accessToken']!;
+          var accessToken = response.data['access_token']!;
           debugPrint("Access Token: $accessToken");
           await loadConfig(
               accessToken, inputUsername, inputOrganization, inputUrl);

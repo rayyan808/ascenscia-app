@@ -15,7 +15,8 @@ class QRScanner extends StatefulWidget {
 class _QRScannerState extends State<QRScanner> {
   final qrKey = GlobalKey(debugLabel: 'QR');
   final loginController = Get.find<ElabJournalLoginController>();
-  MobileScannerController controller = MobileScannerController();
+  MobileScannerController controller = MobileScannerController(
+      detectionSpeed: DetectionSpeed.noDuplicates, detectionTimeoutMs: 1500);
   Barcode? barcode;
   bool loggedIn = false;
   bool loadingQR = false;
@@ -64,25 +65,29 @@ class _QRScannerState extends State<QRScanner> {
       : Container();
 
   Widget buildQrView(BuildContext context) => MobileScanner(
-            controller: controller,
-            onDetect: (capture) {
-              final List<Barcode> barcodes = capture.barcodes;
-              if (barcodes[0].rawValue == null) {
-                
-        Get.snackbar("Error", "Could not read QR.",
-            backgroundColor: UiConstants.redAccent, colorText: Colors.white);
-        Get.offAndToNamed(Routes.ELEMENTALOGIN);
-              } else {
-                final String code = barcodes[0].rawValue!;
-                if(code.contains(';')){
-                  loginController.qrLogin(code).then((value) => {
-                    if(value){ Get.offAndToNamed(Routes.HOME), this.controller.dispose() } else { Get.snackbar("Error", "Invalid QR.",
-                                backgroundColor: UiConstants.redAccent, colorText: Colors.white) 
+      controller: controller,
+      onDetect: (capture) {
+        final List<Barcode> barcodes = capture.barcodes;
+        if (barcodes[0].rawValue == null) {
+          Get.snackbar("Error", "Could not read QR.",
+              backgroundColor: UiConstants.redAccent, colorText: Colors.white);
+          Get.offAndToNamed(Routes.ELEMENTALOGIN);
+        } else {
+          final String code = barcodes[0].rawValue!;
+          if (code.contains(';')) {
+            loginController.qrLogin(code).then((value) => {
+                  if (value)
+                    {Get.offAndToNamed(Routes.HOME), this.controller.dispose()}
+                  else
+                    {
+                      Get.snackbar("Error", "Invalid QR.",
+                          backgroundColor: UiConstants.redAccent,
+                          colorText: Colors.white)
                     }
-                  });
-                }
-              }
-            });
+                });
+          }
+        }
+      });
 /*
   void onQRViewCreated(QRViewController controller) {
     
@@ -109,4 +114,3 @@ class _QRScannerState extends State<QRScanner> {
         });
   }*/
 }
-
