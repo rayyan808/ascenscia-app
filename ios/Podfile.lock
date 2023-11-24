@@ -1016,7 +1016,7 @@ EXTERNAL SOURCES:
 
 CHECKOUT OPTIONS:
   FirebaseFirestore:
-    :commit: bbd2d098fb42a726c8d067cfa3aa58b26d0c8dc4
+    :commit: 8fe1ddc5f16957da5b2dc8b1dee90e5bd85205ff
     :git: https://github.com/firebase/firebase-ios-sdk.git
 
 SPEC CHECKSUMS:
