@@ -44,24 +44,26 @@ class _ExperimentTabState extends State<ExperimentTab> {
         // print("Max Scroll Extent: ${_scrollController.position.maxScrollExtent}");
       if (_scrollController.position.pixels >=
           _scrollController.position.maxScrollExtent) {
-        if(controller.loadingExperimentsForNewPage != true){
-          notebookAPI.incrementCurrentPage();
+        if(controller.hasMoreExperiments){
+          if(controller.loadingExperimentsForNewPage != true){
+          controller.incrementCurrentPage();
           if (settingsService.getAPI() == "ElabJournal" ||
           settingsService.getAPI() == "RSpace") {
           debugPrint('Reached end of the list. LOADING MORE EXPERIMENTS');
           widget.getExperiments();
           }
         }
+        }
       }
     });
 
     Future<void> _pullRefresh() async {
       // await Future.delayed(Duration(seconds: 1));
-      notebookAPI.resetPageData();
+      controller.resetPageData();
       widget.getExperiments();
     }
 
-    ;
+    
     return Container(
       padding: EdgeInsets.fromLTRB(20, 20, 20, 12),
       child: Column(
@@ -86,7 +88,7 @@ class _ExperimentTabState extends State<ExperimentTab> {
                       }
                     }
                     if (value.length == 0) {
-                      notebookAPI.resetPageData();
+                      controller.resetPageData();
                       controller.getExperiments();
                     }
                   },
@@ -175,8 +177,15 @@ class _ExperimentTabState extends State<ExperimentTab> {
                                             .data[index])
                                     : SizedBox(height: 0));
                           } else {
-                            return const Padding(padding: EdgeInsets.symmetric(vertical: 32),
-                            child: Center(child: CircularProgressIndicator(),),);
+                            return Padding(padding: EdgeInsets.symmetric(vertical: 32),
+                            child: Center(child: controller.hasMoreExperiments?
+                            CircularProgressIndicator() : Text(
+                        "No more experiments",
+                        style: TextStyle(
+                            color: UiConstants.informationTextColor,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 13),
+                      )),);
                         }}),
                   )))
         ],
