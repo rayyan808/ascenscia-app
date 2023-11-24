@@ -869,7 +869,7 @@ PODS:
   - just_audio (0.0.1):
     - Flutter
   - leveldb-library (1.22.2)
-  - MicrosoftCognitiveServicesSpeech-iOS (1.33.0)
+  - MicrosoftCognitiveServicesSpeech-iOS (1.25.0)
   - MLImage (1.0.0-beta4)
   - MLKitBarcodeScanning (3.0.0):
     - MLKitCommon (~> 9.0)
@@ -1055,7 +1055,7 @@ SPEC CHECKSUMS:
   image_picker_ios: b786a5dcf033a8336a657191401bfdf12017dabb
   just_audio: baa7252489dbcf47a4c7cc9ca663e9661c99aafa
   leveldb-library: f03246171cce0484482ec291f88b6d563699ee06
-  MicrosoftCognitiveServicesSpeech-iOS: 6d5eb1887c84ea73483e89b285cd72d5be2f5d7e
+  MicrosoftCognitiveServicesSpeech-iOS: 7501c86b8da5d81941d3fc6f269f18f39cab7982
   MLImage: 7bb7c4264164ade9bf64f679b40fb29c8f33ee9b
   MLKitBarcodeScanning: 04e264482c5f3810cb89ebc134ef6b61e67db505
   MLKitCommon: c1b791c3e667091918d91bda4bba69a91011e390
