@@ -420,7 +420,9 @@ GeneratedPluginRegistrant.register(with: self)
                 if(catchWakeword == true){
                     catchWakeword = false;
                     listeningForWakeword = false;
-                    activityChannel?.invokeMethod("wakewordActivated", arguments: nil);
+                     DispatchQueue.main.async {
+                        activityChannel?.invokeMethod("wakewordActivated", arguments: nil);
+                     }
                     playBleep = -1;
                     playAudio(positiveBeep!);
                 }
