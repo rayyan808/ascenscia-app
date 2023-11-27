@@ -175,6 +175,8 @@ class ExperimentController extends GetxController {
       update();
       updateStepLabOperator();
       await activityService.invokeMethod("setLabOperatorMode", true);
+    } else{
+       await activityService.invokeMethod("setLabOperatorMode", false);
     }
     notesServiceStream = notesService.controller.stream.listen((event) {
       update();
