@@ -1294,7 +1294,6 @@ GeneratedPluginRegistrant.register(with: self)
     
     func stopTimer() {
         print("[IOS] Stopping timer..")
-        // Check if the timer is not nil before invalidating it
         timer?.invalidate()
         timer = Timer()
         timerCount = 0;
