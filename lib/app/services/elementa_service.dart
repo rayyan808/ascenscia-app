@@ -23,7 +23,7 @@ class ElementaService extends GetxService {
   String? elementaToken;
   String? organization;
   UserSchema? user;
-  Dio? _dio = Dio(BaseOptions(
+  Dio _dio = Dio(BaseOptions(
       baseUrl: AppConfig.ascensciaRootUrl,
       connectTimeout: new Duration(seconds: 60), // 60 seconds
       receiveTimeout: new Duration(seconds: 60) // 60 seconds
@@ -40,7 +40,7 @@ class ElementaService extends GetxService {
         started_at: DateTime.now(),
         access_token: "",
         experiment_views: 0);
-    _dio!.httpClientAdapter = IOHttpClientAdapter(
+    _dio.httpClientAdapter = IOHttpClientAdapter(
         validateCertificate: (X509Certificate? cert, String host, int port) =>
             true);
   }
@@ -53,13 +53,13 @@ class ElementaService extends GetxService {
       "organization": organization
     };
     try {
-      _dio!.options.headers.addAll({
+      _dio.options.headers.addAll({
         "Accept": "application/json",
         "Content-Type": 'application/json',
         "Access-Control-Allow-Origin": '*'
       });
       debugPrint("URL : ${AppConfig.ascensciaRootUrl}");
-      return await _dio!.post(AppConfig.ascensciaRootUrl + ElementaApi.login,
+      return await _dio.post(AppConfig.ascensciaRootUrl + ElementaApi.login,
           data: body, queryParameters: null);
     } catch (e) {
       if (e is DioError) {
@@ -78,7 +78,7 @@ class ElementaService extends GetxService {
   Future<bool> validate(String username, String organization,
       String accessToken, String url) async {
     try {
-      _dio!.options.headers.addAll({
+      _dio.options.headers.addAll({
         //"Authorization": 'Bearer ' + elementaToken!,
         "Accept": "application/json",
         "Content-Type": 'application/json',
@@ -89,7 +89,7 @@ class ElementaService extends GetxService {
         "accessToken": accessToken,
         "organization": organization
       };
-      var res = await _dio!.post(url + ElementaApi.validateToken, data: body);
+      var res = await _dio.post(url + ElementaApi.validateToken, data: body);
       if (res.statusCode != 201) {
         throw "Login failed";
       }
@@ -122,7 +122,7 @@ class ElementaService extends GetxService {
 
   void fillUserSchema(String username, String organization) async {
     try {
-      _dio!.options.headers.addAll({
+      _dio.options.headers.addAll({
         "Authorization": 'Bearer ' + elementaToken!,
         "Accept": "application/json",
         "Content-Type": 'application/json',
@@ -132,7 +132,7 @@ class ElementaService extends GetxService {
       var queryUrl = sprintf(
           AppConfig.ascensciaRootUrl + ElementaApi.getUserByUsername,
           [organization, username]);
-      var res = await _dio!.get(queryUrl);
+      var res = await _dio.get(queryUrl);
       debugPrint("Parsing Data Model into Schema");
       var user = UserSchema.fromJson(res.data!);
       this.currentActivity!.user_id = user.id;
@@ -159,7 +159,7 @@ class ElementaService extends GetxService {
   void uploadActivity() async {
     //@TODO: Check if elementaToken is still valid, if it isn't then send user to elementa login and pass in the activity
     //Reauthorize and then send
-    _dio!.options.headers.addAll({
+    _dio.options.headers.addAll({
       "Authorization": 'Bearer ' + elementaToken!,
       "Accept": "application/json",
       "Content-Type": 'application/json',
@@ -170,7 +170,7 @@ class ElementaService extends GetxService {
     dynamic json = currentActivity!.spread();
     debugPrint("UPLOADING ACTIVITIY...\n $json");
 
-    var res = await _dio!.post(
+    var res = await _dio.post(
         AppConfig.ascensciaRootUrl + ElementaApi.uploadActivity,
         data: currentActivity!.spread(),
         queryParameters: null);
