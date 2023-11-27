@@ -51,7 +51,7 @@ class thirdStepState extends State<thirdStep>{
                             Bubble(
                                 margin: BubbleEdges.only(top: 10),
                                 nip: BubbleNip.rightTop,
-                                color: UiConstants.primaryColorFaded,
+                                 borderColor: UiConstants.secondaryColor,
                                 child: Text("Press the mic button to activate me",
                                     textAlign: TextAlign.center, style: TextStyle(
                                         color: UiConstants.secondaryColor,

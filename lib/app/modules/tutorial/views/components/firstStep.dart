@@ -52,7 +52,7 @@ class firstStepState extends State<firstStep> {
                         child: Bubble(
                             margin: BubbleEdges.only(top: 10),
                             nip: BubbleNip.rightTop,
-                            color: UiConstants.primaryColorFaded,
+                             borderColor: UiConstants.secondaryColor,
                             child: Text(
                                 "Before every command, just say my name to activate me. \n\n It is 'Ascenscia'.",
                                 textAlign: TextAlign.center,

@@ -57,7 +57,7 @@ class tenthStepState extends State<tenthStep> {
                               Bubble(
                                   margin: BubbleEdges.only(top: 10),
                                   nip: BubbleNip.rightTop,
-                                  color: UiConstants.primaryColorFaded,
+                                   borderColor: UiConstants.secondaryColor,
                                   child: Text("Listen back your note with the play button, and edit it with the edit button.",
                                       textAlign: TextAlign.center,
                                       style: TextStyle(

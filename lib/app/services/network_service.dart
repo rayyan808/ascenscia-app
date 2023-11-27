@@ -50,8 +50,15 @@ class NetworkService extends GetxService {
 
   void ini() {
     resetDIO();
-    //check bad certificate
     _dio!.httpClientAdapter = IOHttpClientAdapter(
+        createHttpClient: () {
+          HttpClient client = HttpClient();
+          //root checker (HORRIBLY INSECURE WORKAROUND)
+          client.badCertificateCallback =
+              (X509Certificate? cert, String host, int port) => true;
+          return client;
+        },
+        //leaf checker
         validateCertificate: (X509Certificate? cert, String host, int port) =>
             true);
     _dio?.interceptors.add(

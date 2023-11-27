@@ -33,7 +33,7 @@ class ElementaService extends GetxService {
       receiveTimeout: new Duration(seconds: 60) // 60 seconds
       ));
   @override
-  void onInit() {
+  void onInit() async {
     super.onInit();
     this
         ._dio!
@@ -72,7 +72,16 @@ class ElementaService extends GetxService {
         started_at: DateTime.now(),
         access_token: "",
         experiment_views: 0);
-    _dio!.httpClientAdapter = IOHttpClientAdapter(
+
+    _dio.httpClientAdapter = IOHttpClientAdapter(
+        createHttpClient: () {
+          HttpClient client = HttpClient();
+          //root checker (HORRIBLY INSECURE WORKAROUND)
+          client.badCertificateCallback =
+              (X509Certificate? cert, String host, int port) => true;
+          return client;
+        },
+        //leaf checker
         validateCertificate: (X509Certificate? cert, String host, int port) =>
             true);
   }
@@ -123,7 +132,7 @@ class ElementaService extends GetxService {
       "organization": organization
     };
     try {
-      _dio!.options.headers.addAll({
+      _dio.options.headers.addAll({
         "Accept": "application/json",
         "Content-Type": 'application/json',
         "Access-Control-Allow-Origin": '*'
@@ -185,7 +194,7 @@ class ElementaService extends GetxService {
 
   void fillUserSchema(String username, String organization) async {
     try {
-      _dio!.options.headers.addAll({
+      _dio.options.headers.addAll({
         "Authorization": 'Bearer ' + elementaToken!,
         "Accept": "application/json",
         "Content-Type": 'application/json',
@@ -194,7 +203,7 @@ class ElementaService extends GetxService {
       debugPrint("[Elementa Service-setUser] Getting User Data Model..");
       var queryUrl = sprintf(elementaURL! + ElementaApi.getUserByUsername,
           [organization, username]);
-      var res = await _dio!.get(queryUrl);
+      var res = await _dio.get(queryUrl);
       debugPrint("Parsing Data Model into Schema");
       var user = UserSchema.fromJson(res.data!);
       this.currentActivity!.user_id = user.id;
@@ -221,7 +230,7 @@ class ElementaService extends GetxService {
   void uploadActivity() async {
     //@TODO: Check if elementaToken is still valid, if it isn't then send user to elementa login and pass in the activity
     //Reauthorize and then send
-    _dio!.options.headers.addAll({
+    _dio.options.headers.addAll({
       "Authorization": 'Bearer ' + elementaToken!,
       "Accept": "application/json",
       "Content-Type": 'application/json',
