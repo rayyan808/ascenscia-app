@@ -53,7 +53,7 @@ class fifthStepState extends State<fifthStep>{
                             Bubble(
                                 margin: BubbleEdges.only(top: 10),
                                 nip: BubbleNip.rightTop,
-                                color: UiConstants.primaryColorFaded,
+                                borderColor: UiConstants.secondaryColor,
                                 child: Text("Wake me up, and then say 'next'",
                                     textAlign: TextAlign.center, style: TextStyle(
                                         color: UiConstants.secondaryColor,

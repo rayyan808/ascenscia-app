@@ -53,7 +53,7 @@ class fourthStepState extends State<fourthStep>{
                             Bubble(
                                 margin: BubbleEdges.only(top: 10),
                                 nip: BubbleNip.rightTop,
-                                color: UiConstants.primaryColorFaded,
+                                 borderColor: UiConstants.secondaryColor,
                                 child: Text("Wake me up, and then say 'start protocol'",
                                     textAlign: TextAlign.center, style: TextStyle(
                                         color: UiConstants.secondaryColor,
