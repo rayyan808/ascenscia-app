@@ -50,6 +50,7 @@ class ElementaLoginController extends GetxController {
 
   void stateWatcher() async {
     String accessToken = settingsService.getElementaToken();
+    String refreshToken = settingsService.getElementaRefreshToken();
     String savedUsername = settingsService.getElementaUsername();
     String savedOrganization = settingsService.getOrganization();
     String savedUrl = settingsService.getElementaUrl();
@@ -57,16 +58,23 @@ class ElementaLoginController extends GetxController {
     if (accessToken != "" && savedUsername != "" && savedOrganization != "") {
       try {
         debugPrint("Attempting to Auto-Login with saved Access Token..");
-        elementaService.initializeElementaConfig(accessToken,
-            savedOrganization); //Must provide the service with its own copy
-        bool res = await elementaService.verifySession(
+        elementaService.initializeElementaConfig(
+            accessToken,
+            refreshToken,
+            savedOrganization,
+            savedUrl); //Must provide the service with its own copy
+        print(savedUrl);
+        var response = await elementaService.verifySession(
             savedUsername, savedOrganization, accessToken, savedUrl);
-        if (res) {
-          await loadConfig(
-              accessToken, savedUsername, savedOrganization, savedUrl);
+        print("Response from verify Session: ${response.statusCode}");
+        if (response.statusCode == 200) {
+          await loadConfig(accessToken, refreshToken, savedUsername,
+              savedOrganization, savedUrl);
           redirect();
           loadingState = false;
           update();
+        } else {
+          throw "Expired Token";
         }
         return;
       } catch (e) {
@@ -96,16 +104,16 @@ class ElementaLoginController extends GetxController {
           inputPassword,
           inputUrl); //Throwable
       if (response.statusCode != 201) {
+        print("GOT 201 FROM LOGIN.");
         return;
       } else {
         spinnerStop = true;
         update();
-        print(response.data);
         if (response.data != null) {
           var accessToken = response.data['accessToken']!;
-          debugPrint("Access Token: $accessToken");
-          await loadConfig(
-              accessToken, inputUsername, inputOrganization, inputUrl);
+          var refreshToken = response.data['refreshToken']!;
+          await loadConfig(accessToken, refreshToken, inputUsername,
+              inputOrganization, inputUrl);
           redirect();
         } else {
           throw Exception("Server responded with null data");
@@ -126,9 +134,11 @@ class ElementaLoginController extends GetxController {
     }
   }
 
-  Future<void> loadConfig(String accessToken, String username,
-      String organization, String url) async {
-    elementaService.initializeElementaConfig(accessToken, organization);
+  Future<void> loadConfig(String accessToken, String refreshToken,
+      String username, String organization, String url) async {
+    elementaService.initializeElementaConfig(
+        accessToken, refreshToken, organization, url);
+    settingsService.setElementaRefreshToken(refreshToken);
     settingsService.setElementaUsername(username);
     settingsService.setElementaToken(accessToken);
     settingsService.setOrganization(organization);

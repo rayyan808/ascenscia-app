@@ -143,7 +143,7 @@ class ElementaApi {
   static final String login = "api/auth/login";
   static final String refreshToken = "api/auth/refresh";
   static final String validate = "api/auth/validate";
-  static final String verifySession = "api/auth/verifySession";
+  static final String verifySession = "api/verifySession";
   static final String requestPassword = "api/auth/requestReset";
   static final String audioSocket = "audio/";
   static final String uploadActivity = "api/activities/upload";

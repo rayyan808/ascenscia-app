@@ -4,7 +4,6 @@ import 'dart:math';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:dio/dio.dart' as network;
 import 'package:ascenscia/app/app_api_url.dart';
-import 'package:ascenscia/app/app_config.dart';
 import 'package:ascenscia/app/data/models/timeline_event_model.dart';
 import 'package:ascenscia/app/prisma/activitySchema.dart';
 import 'package:ascenscia/app/prisma/timelineEventSchema.dart';
@@ -17,15 +16,19 @@ import 'package:firebase_analytics/firebase_analytics.dart';
 
 import 'package:flutter/foundation.dart';
 
+import '../app_constants.dart';
+
 class ElementaService extends GetxService {
   SettingsService settingsService = Get.find<SettingsService>();
   FirebaseAnalytics? analytics;
   ActivitySchema? currentActivity;
+  String? elementaURL;
   String? elementaToken;
+  String? refreshToken;
   String? organization;
   UserSchema? user;
+  var retryCounter = 0;
   network.Dio? _dio = network.Dio(network.BaseOptions(
-      baseUrl: AppConfig.ascensciaRootUrl,
       connectTimeout: new Duration(seconds: 60), // 60 seconds
       receiveTimeout: new Duration(seconds: 60) // 60 seconds
       ));
@@ -36,15 +39,30 @@ class ElementaService extends GetxService {
         ._dio!
         .interceptors
         .add(network.InterceptorsWrapper(onError: (error, handler) async {
-      if (error.response?.statusCode == 403 ||
-          error.response?.statusCode == 401) {
-        await refreshToken();
-        var retryAttemptResponse = await _retry(error.requestOptions);
-        handler.resolve(retryAttemptResponse);
+      if (retryCounter < RETRY_LIMIT) {
+        if (error.response?.statusCode == 403 ||
+            error.response?.statusCode == 401) {
+          debugPrint("INTERCEPTOR WILL TRY TO USE REFRESH TOKEN..");
+          try {
+            retryCounter++;
+            var success = await attemptRefreshToken();
+            if (success) {
+              //New Refresh Token, retry original query
+              var retryAttemptResponse = await _retry(error.requestOptions);
+              handler.resolve(retryAttemptResponse);
+            } else {
+              //Failed to Refresh Token, let's try again till we reach RETRY_LIMIT
+              handler.resolve(error.response!);
+            }
+          } catch (e) {
+            return;
+          }
+        }
+      } else {
+        //Pass back the original failure response
+        handler.resolve(error.response!);
       }
-      handler.resolve(error.response!);
     }));
-
     iniFirebase();
     currentActivity = new ActivitySchema(
         organization: "empty",
@@ -71,22 +89,29 @@ class ElementaService extends GetxService {
         options: options);
   }
 
-  Future<void> refreshToken() async {
-    final refreshToken = settingsService.getElementaRefreshToken();
+  Future<bool> attemptRefreshToken() async {
     final username = settingsService.getElementaUsername();
     final organization = settingsService.getOrganization();
-
-    final response = await _dio!
-        .post(AppConfig.ascensciaRootUrl + ElementaApi.refreshToken, data: {
+    _dio!.options.headers.addAll({
+      "Accept": "application/json",
+      "Content-Type": 'application/json',
+      "Access-Control-Allow-Origin": '*'
+    });
+    final response =
+        await _dio!.post(elementaURL! + ElementaApi.refreshToken, data: {
       'refreshToken': refreshToken,
       'username': username,
-      'organization': organization
+      'organization': organization,
     });
 
     if (response.statusCode == 200) {
-      settingsService.setElementaRefreshToken(response.data['refreshToken']);
+      refreshToken = response.data['refreshToken'];
+      settingsService.setElementaRefreshToken(refreshToken!);
       elementaToken = response.data['accessToken'];
       settingsService.setElementaToken(elementaToken!);
+      return true;
+    } else {
+      return false;
     }
   }
 
@@ -103,8 +128,7 @@ class ElementaService extends GetxService {
         "Content-Type": 'application/json',
         "Access-Control-Allow-Origin": '*'
       });
-      debugPrint("URL : ${AppConfig.ascensciaRootUrl}");
-      return await _dio!.post(AppConfig.ascensciaRootUrl + ElementaApi.login,
+      return await _dio!.post(elementaURL! + ElementaApi.login,
           data: body, queryParameters: null);
     } catch (e) {
       if (e is network.DioError) {
@@ -120,25 +144,16 @@ class ElementaService extends GetxService {
     }
   }
 
-  Future<bool> verifySession(String username, String organization,
+  Future<network.Response> verifySession(String username, String organization,
       String accessToken, String url) async {
     try {
       _dio!.options.headers.addAll({
-        //"Authorization": 'Bearer ' + elementaToken!,
         "Accept": "application/json",
         "Content-Type": 'application/json',
         "Access-Control-Allow-Origin": '*',
+        "Authorization": 'Bearer ' + elementaToken!,
       });
-      Map<String, String> body = {
-        "username": username,
-        "accessToken": accessToken,
-        "organization": organization
-      };
-      var res = await _dio!.post(url + ElementaApi.verifySession, data: body);
-      if (res.statusCode != 201) {
-        throw "Login failed";
-      }
-      return true;
+      return await _dio!.get(url + ElementaApi.verifySession);
     } catch (e) {
       if (e is network.DioError) {
         print(e.response);
@@ -158,11 +173,14 @@ class ElementaService extends GetxService {
     analytics = FirebaseAnalytics.instance;
   }
 
-  void initializeElementaConfig(String token, String organization) {
+  void initializeElementaConfig(String token, String refreshToken,
+      String organization, String elementaURL) {
     this.elementaToken = token;
+    this.refreshToken = refreshToken;
     this.organization = organization;
     this.currentActivity!.access_token = token;
     this.currentActivity!.organization = organization;
+    this.elementaURL = elementaURL;
   }
 
   void fillUserSchema(String username, String organization) async {
@@ -174,8 +192,7 @@ class ElementaService extends GetxService {
         "Access-Control-Allow-Origin": '*',
       });
       debugPrint("[Elementa Service-setUser] Getting User Data Model..");
-      var queryUrl = sprintf(
-          AppConfig.ascensciaRootUrl + ElementaApi.getUserByUsername,
+      var queryUrl = sprintf(elementaURL! + ElementaApi.getUserByUsername,
           [organization, username]);
       var res = await _dio!.get(queryUrl);
       debugPrint("Parsing Data Model into Schema");
@@ -215,10 +232,8 @@ class ElementaService extends GetxService {
     dynamic json = currentActivity!.spread();
     debugPrint("UPLOADING ACTIVITIY...\n $json");
 
-    var res = await _dio!.post(
-        AppConfig.ascensciaRootUrl + ElementaApi.uploadActivity,
-        data: currentActivity!.spread(),
-        queryParameters: null);
+    var res = await _dio!.post(elementaURL! + ElementaApi.uploadActivity,
+        data: currentActivity!.spread(), queryParameters: null);
 
     debugPrint("Elementa API responsed with code: ${res.statusCode}");
 
