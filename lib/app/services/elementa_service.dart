@@ -29,7 +29,7 @@ class ElementaService extends GetxService {
       receiveTimeout: new Duration(seconds: 60) // 60 seconds
       ));
   @override
-  void onInit() {
+  void onInit() async {
     super.onInit();
     iniFirebase();
     currentActivity = new ActivitySchema(
@@ -40,7 +40,16 @@ class ElementaService extends GetxService {
         started_at: DateTime.now(),
         access_token: "",
         experiment_views: 0);
+
     _dio.httpClientAdapter = IOHttpClientAdapter(
+        createHttpClient: () {
+          HttpClient client = HttpClient();
+          //root checker (HORRIBLY INSECURE WORKAROUND)
+          client.badCertificateCallback =
+              (X509Certificate? cert, String host, int port) => true;
+          return client;
+        },
+        //leaf checker
         validateCertificate: (X509Certificate? cert, String host, int port) =>
             true);
   }
