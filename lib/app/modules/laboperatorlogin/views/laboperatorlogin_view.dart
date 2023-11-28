@@ -60,7 +60,7 @@ class _LabOperatorLoginViewWithState extends State<LabOperatorLoginView> {
           appBar: MainAppBAar(
             title: Text(
               'LabOperator',
-              style: Theme.of(context).textTheme.headline1,
+              style: Theme.of(context).textTheme.displayLarge,
             ),
             leading: IconButton(
               icon: Icon(

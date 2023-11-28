@@ -54,7 +54,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
       appBar: ExperimentAppBar(
         title: Text(
           textList[_bottomNavIndex],
-          style: Theme.of(context).textTheme.headline1,
+          style: Theme.of(context).textTheme.displayMedium,
         ),
         leading: Container(
             margin: EdgeInsets.fromLTRB(16, 12, 16, 12),

@@ -30,16 +30,16 @@ var appMainTheme = ThemeData(
         displaySmall: GoogleFonts.karla(
             color: UiConstants.secondaryColor,
             fontSize: 18,
-            fontWeight: FontWeight.w600
+            fontWeight: FontWeight.w400
             ),
-        displayMedium: GoogleFonts.karla(
+        displayMedium: GoogleFonts.rubik(
             color: UiConstants.secondaryColor,
             fontSize: 24,
-            fontWeight: FontWeight.w500),
-        displayLarge: GoogleFonts.karla(
+            fontWeight: FontWeight.w400),
+        displayLarge: GoogleFonts.rubik(
             color: UiConstants.secondaryColor,
-            fontSize: 32,
-            fontWeight: FontWeight.w500),
+            fontSize: 28,
+            fontWeight: FontWeight.w400),
     ),
     
     inputDecorationTheme: InputDecorationTheme(
@@ -60,7 +60,7 @@ var appMainTheme = ThemeData(
         filled: true,
         hintStyle: new TextStyle(
             color: HexColor("#78849E"),
-            fontWeight: FontWeight.bold,
+            fontWeight: FontWeight.w400,
             fontSize: 15),
         // hintText: "Type in your text",
         fillColor: Colors.white));

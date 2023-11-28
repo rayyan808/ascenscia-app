@@ -52,7 +52,7 @@ class SampleCard extends StatelessWidget {
                               sample.name,
                               style: Theme.of(context)
                                   .textTheme
-                                  .headline1!
+                                  .displayLarge!
                                   .copyWith(fontSize: 14),
                             ),
                           )
@@ -72,7 +72,7 @@ class SampleCard extends StatelessWidget {
                         "${sample.location} - ""${sample.locationDrawer} - ""${sample.locationBox} - ""${sample.locationPosition}",
                         style: Theme.of(context)
                             .textTheme
-                            .headline1!
+                            .displayLarge!
                             .copyWith(fontSize: 14),
                       ): Container(),
                 ),

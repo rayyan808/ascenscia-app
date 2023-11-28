@@ -85,7 +85,7 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                               ),
                               // Text(
                               //   'Log in',
-                              //   style: Theme.of(context).textTheme.headline1,
+                              //   style: Theme.of(context).textTheme.displayLarge,
                               // ),
                               Expanded(
                                   child: Column(
@@ -249,12 +249,12 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                                       textAlign: TextAlign.center,
                                       style: Theme.of(Get.context!)
                                           .textTheme
-                                          .headline1),
+                                          .displayLarge),
                                   SizedBox(
                                     height: 10,
                                   ),
                                   //Text('${controller.untranscribedNotesCount}', textAlign: TextAlign.center,
-                                  //style: Theme.of(Get.context!).textTheme.headline1),
+                                  //style: Theme.of(Get.context!).textTheme.displayLarge),
                                   Container(
                                     height: 250,
                                     width: 250,

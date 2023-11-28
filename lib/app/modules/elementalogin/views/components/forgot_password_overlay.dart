@@ -42,7 +42,7 @@ class _ForgotPasswordOverlayWithState extends State<ForgotPasswordOverlay> {
                                   "Forgot password",
                                   style: Theme.of(context)
                                       .textTheme
-                                      .headline1!
+                                      .displayLarge!
                                       .copyWith(
                                           color: Colors.white, fontSize: 24),
                                 ),
@@ -92,7 +92,7 @@ class _ForgotPasswordOverlayWithState extends State<ForgotPasswordOverlay> {
                                   "Forgot password",
                                   style: Theme.of(context)
                                       .textTheme
-                                      .headline1!
+                                      .displayLarge!
                                       .copyWith(
                                           color: Colors.white, fontSize: 24),
                                 ),

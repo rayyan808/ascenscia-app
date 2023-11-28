@@ -106,7 +106,7 @@ class _TutorialNoteCardWithState extends State<TutorialNoteCard> {
                     Theme
                         .of(context)
                         .textTheme
-                        .headline1!
+                        .displayLarge!
                         .copyWith(fontSize: 16),
                   ),
                   if(widget.note.translation != "") SizedBox(height: 10,),
@@ -126,7 +126,7 @@ class _TutorialNoteCardWithState extends State<TutorialNoteCard> {
                       Theme
                           .of(context)
                           .textTheme
-                          .headline1!
+                          .displayLarge!
                           .copyWith(fontSize: 16),
                     ),
                   )

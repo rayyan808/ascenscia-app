@@ -297,7 +297,7 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                                                               style: Theme.of(
                                                                       context)
                                                                   .textTheme
-                                                                  .headline1!
+                                                                  .displayLarge!
                                                                   .copyWith(
                                                                       fontSize:
                                                                           20),
@@ -308,7 +308,7 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                                                                 style: Theme.of(
                                                                         context)
                                                                     .textTheme
-                                                                    .headline1!
+                                                                    .displayLarge!
                                                                     .copyWith(
                                                                         fontSize:
                                                                             20),

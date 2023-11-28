@@ -26,7 +26,7 @@ class NoteView extends GetView<NoteController> {
           appBar: MainAppBAar(
             title: Text(
               'Note details',
-              style: Theme.of(context).textTheme.headline1,
+              style: Theme.of(context).textTheme.displayLarge,
             ),
             leading: IconButton(
               icon: Icon(
@@ -283,7 +283,7 @@ class NoteView extends GetView<NoteController> {
           Text(
             'Protocolizing your note..',
             style:
-                Theme.of(context).textTheme.headline1!.copyWith(fontSize: 18),
+                Theme.of(context).textTheme.displayLarge!.copyWith(fontSize: 18),
           )
         ]),
       );

@@ -32,7 +32,7 @@ class _ElabFTWLoginViewWithState extends State<ElabFTWLoginView> {
           appBar: MainAppBAar(
             title: Text(
               'ElabFTW',
-              style: Theme.of(context).textTheme.headline1,
+              style: Theme.of(context).textTheme.displayLarge,
             ),
             leading: IconButton(
               icon: Icon(

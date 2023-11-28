@@ -46,7 +46,7 @@ class ElnView extends GetView<ElnController> {
                     ),
                     Text(
                       "Choose Connection",
-                      style: Theme.of(Get.context!).textTheme.headline1,
+                      style: Theme.of(Get.context!).textTheme.displayLarge,
                     ),
                     SizedBox(
                       height: 20,
@@ -79,12 +79,12 @@ class ElnView extends GetView<ElnController> {
               : Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                   Text('Fetching ELN data..',
                       textAlign: TextAlign.center,
-                      style: Theme.of(Get.context!).textTheme.headline1),
+                      style: Theme.of(Get.context!).textTheme.displayLarge),
                   SizedBox(
                     height: 10,
                   ),
                   //Text('${controller.untranscribedNotesCount}', textAlign: TextAlign.center,
-                  //style: Theme.of(Get.context!).textTheme.headline1),
+                  //style: Theme.of(Get.context!).textTheme.displayLarge),
                   Container(
                     height: 250,
                     width: 250,

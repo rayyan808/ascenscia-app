@@ -93,6 +93,7 @@ class _ExperimentTabState extends State<ExperimentTab> {
                     }
                   },
                   decoration: InputDecoration(
+                      labelStyle: Theme.of(context).textTheme.displaySmall,
                       hintText: "Search name",
                       prefixIcon: Container(
                         padding: EdgeInsets.only(left: 10),
