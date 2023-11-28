@@ -39,7 +39,7 @@ class ElementaService extends GetxService {
         ._dio
         .interceptors
         .add(network.InterceptorsWrapper(onError: (error, handler) async {
-      if (retryCounter < RETRY_LIMIT) {
+      if (retryCounter < AppConstants.RETRY_LIMIT) {
         if (error.response?.statusCode == 403 ||
             error.response?.statusCode == 401) {
           debugPrint("INTERCEPTOR WILL TRY TO USE REFRESH TOKEN..");

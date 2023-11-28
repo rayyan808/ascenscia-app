@@ -2,8 +2,6 @@ import 'package:flutter/services.dart';
 
 enum TIMELINE_EVENT_TYPE { INTENT, UPLOAD, MEDIA_RECORD, EXPERIMENT_ACTION }
 
-const RETRY_LIMIT = 2;
-
 extension TimelineTypeExtension on TIMELINE_EVENT_TYPE {
   String get name {
     switch (this) {
@@ -21,7 +19,7 @@ extension TimelineTypeExtension on TIMELINE_EVENT_TYPE {
 
 class AppConstants {
   static const exoPlayerChannel = const MethodChannel('elementa.api/exoplayer');
-
+  static const RETRY_LIMIT = 2;
   static List<String> sentences = [
     "yes",
     "under your command",
