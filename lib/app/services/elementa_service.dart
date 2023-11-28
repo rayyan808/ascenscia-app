@@ -28,7 +28,7 @@ class ElementaService extends GetxService {
   String? organization;
   UserSchema? user;
   var retryCounter = 0;
-  network.Dio? _dio = network.Dio(network.BaseOptions(
+  network.Dio _dio = network.Dio(network.BaseOptions(
       connectTimeout: new Duration(seconds: 60), // 60 seconds
       receiveTimeout: new Duration(seconds: 60) // 60 seconds
       ));
@@ -36,7 +36,7 @@ class ElementaService extends GetxService {
   void onInit() async {
     super.onInit();
     this
-        ._dio!
+        ._dio
         .interceptors
         .add(network.InterceptorsWrapper(onError: (error, handler) async {
       if (retryCounter < RETRY_LIMIT) {
@@ -92,7 +92,7 @@ class ElementaService extends GetxService {
       method: requestOptions.method,
       headers: requestOptions.headers,
     );
-    return _dio!.request<dynamic>(requestOptions.path,
+    return _dio.request<dynamic>(requestOptions.path,
         data: requestOptions.data,
         queryParameters: requestOptions.queryParameters,
         options: options);
@@ -101,13 +101,13 @@ class ElementaService extends GetxService {
   Future<bool> attemptRefreshToken() async {
     final username = settingsService.getElementaUsername();
     final organization = settingsService.getOrganization();
-    _dio!.options.headers.addAll({
+    _dio.options.headers.addAll({
       "Accept": "application/json",
       "Content-Type": 'application/json',
       "Access-Control-Allow-Origin": '*'
     });
     final response =
-        await _dio!.post(elementaURL! + ElementaApi.refreshToken, data: {
+        await _dio.post(elementaURL! + ElementaApi.refreshToken, data: {
       'refreshToken': refreshToken,
       'username': username,
       'organization': organization,
@@ -137,7 +137,7 @@ class ElementaService extends GetxService {
         "Content-Type": 'application/json',
         "Access-Control-Allow-Origin": '*'
       });
-      return await _dio!.post(elementaURL! + ElementaApi.login,
+      return await _dio.post(elementaURL! + ElementaApi.login,
           data: body, queryParameters: null);
     } catch (e) {
       if (e is network.DioError) {
@@ -156,13 +156,13 @@ class ElementaService extends GetxService {
   Future<network.Response> verifySession(String username, String organization,
       String accessToken, String url) async {
     try {
-      _dio!.options.headers.addAll({
+      _dio.options.headers.addAll({
         "Accept": "application/json",
         "Content-Type": 'application/json',
         "Access-Control-Allow-Origin": '*',
         "Authorization": 'Bearer ' + elementaToken!,
       });
-      return await _dio!.get(url + ElementaApi.verifySession);
+      return await _dio.get(url + ElementaApi.verifySession);
     } catch (e) {
       if (e is network.DioError) {
         print(e.response);
@@ -241,7 +241,7 @@ class ElementaService extends GetxService {
     dynamic json = currentActivity!.spread();
     debugPrint("UPLOADING ACTIVITIY...\n $json");
 
-    var res = await _dio!.post(elementaURL! + ElementaApi.uploadActivity,
+    var res = await _dio.post(elementaURL! + ElementaApi.uploadActivity,
         data: currentActivity!.spread(), queryParameters: null);
 
     debugPrint("Elementa API responsed with code: ${res.statusCode}");
