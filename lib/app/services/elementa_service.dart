@@ -137,7 +137,7 @@ class ElementaService extends GetxService {
         "Content-Type": 'application/json',
         "Access-Control-Allow-Origin": '*'
       });
-      return await _dio.post(elementaURL! + ElementaApi.login,
+      return await _dio.post(url + ElementaApi.login,
           data: body, queryParameters: null);
     } catch (e) {
       if (e is network.DioError) {
