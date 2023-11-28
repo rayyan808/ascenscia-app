@@ -306,7 +306,9 @@ class _AgreementViewState extends State<AgreementView> {
                       style: TextStyle(fontSize: 16)),
                 ],
               ))),
-              Material(
+              SizedBox(
+                height: 40.0,
+                width: 24.0,
                 child: Checkbox(
                   value: agree,
                   onChanged: (value) {
@@ -315,6 +317,7 @@ class _AgreementViewState extends State<AgreementView> {
                     });
                   },
                 ),
+
               ),
               Text(
                 'I have read and accept terms and conditions',
