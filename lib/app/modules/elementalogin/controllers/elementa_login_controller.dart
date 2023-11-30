@@ -101,14 +101,15 @@ class ElementaLoginController extends GetxController {
           inputUsername.replaceAll(' ', ''),
           inputOrganization,
           inputPassword,
-          inputUrl); //Throwable
+          AppConfig.ascensciaRootUrl); //Throwable
       if (response.statusCode != 201) {
         print("GOT 201 FROM LOGIN.");
-        return;
+        throw "Failed to Login";
       } else {
         spinnerStop = true;
         update();
         if (response.data != null) {
+          print("reading accessToken");
           var accessToken = response.data['accessToken']!;
           var refreshToken = response.data['refreshToken']!;
           await loadConfig(accessToken, refreshToken, inputUsername,
