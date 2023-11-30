@@ -49,6 +49,7 @@ class NoteModel {
     description = json['description'];
     imageCaption = json['imageCaption'];
     translation = json['translation'];
+    protocolNumber = json['protocolNumber'];
     isImage = json['isImage'];
     protocolName = json['protocolName'];
     stepNumber = json['stepNumber'];
