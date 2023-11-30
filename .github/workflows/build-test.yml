@@ -16,7 +16,7 @@ jobs:
         java-version: '11'
     - uses: subosito/flutter-action@v2
       with:
-        flutter-version: '3.13.9'
+        channel: 'stable'
     - run: flutter pub get
     #- run: flutter test
     - run: flutter build apk
@@ -28,8 +28,8 @@ jobs:
     - uses: actions/checkout@v3
     - uses: subosito/flutter-action@v2
       with:
-        flutter-version: '3.13.9'
         architecture: x64
+        channel: 'stable'
     - run: flutter pub get
     #- run: flutter test
     - run: flutter build ios --release --no-codesign
