@@ -54,7 +54,7 @@ class LoadingStateWidget extends StatelessWidget {
         ),
         Text(
           "Loading",
-          style: Theme.of(context).textTheme.headline1,
+          style: Theme.of(context).textTheme.displayLarge,
         ),
         Text("${LoadingConfig.msg}",
             style: Theme.of(context).textTheme.bodySmall)
@@ -83,7 +83,7 @@ class PausedStateWidget extends StatelessWidget {
         ),
         Text(
           "This workflow is paused",
-          style: Theme.of(context).textTheme.headline1,
+          style: Theme.of(context).textTheme.displayLarge,
         ),
       ],
     );
@@ -112,7 +112,7 @@ class ErrorrStateWidget extends StatelessWidget {
         Text(
           "Sorry..\n We encountered an error",
           textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.headline1,
+          style: Theme.of(context).textTheme.displayLarge,
         ),
         SizedBox(
           height: 10,
@@ -158,7 +158,7 @@ class EmptyStateWidget extends StatelessWidget {
         Text(
           "Huh..\n It looks quiet in here",
           textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.headline1,
+          style: Theme.of(context).textTheme.displayLarge,
         ),
         SizedBox(
           height: 30,
@@ -196,7 +196,7 @@ class NotConnectionStateWidget extends StatelessWidget {
         Text(
           "Huh..\n Check your internet",
           textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.headline1,
+          style: Theme.of(context).textTheme.displayLarge,
         ),
         SizedBox(
           height: 30,

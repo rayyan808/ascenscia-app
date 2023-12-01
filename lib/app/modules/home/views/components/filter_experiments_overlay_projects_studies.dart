@@ -60,7 +60,7 @@ class _FilterExperimentsOverlayProjectsStudiesState
                     "Project",
                     style: Theme.of(context)
                         .textTheme
-                        .headline1!
+                        .displayLarge!
                         .copyWith(color: Colors.white, fontSize: 18),
                   ),
                   DropdownButtonFilterProjects(

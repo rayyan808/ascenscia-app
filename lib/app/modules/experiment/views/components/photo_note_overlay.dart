@@ -68,7 +68,7 @@ class _PhotoNoteOverlayWithState extends State<PhotoNoteOverlay> {
                                   "Selected image",
                                   style: Theme.of(context)
                                       .textTheme
-                                      .headline1!
+                                      .displayLarge!
                                       .copyWith(
                                           color: Colors.white, fontSize: 24),
                                 ),
@@ -148,7 +148,7 @@ class _PhotoNoteOverlayWithState extends State<PhotoNoteOverlay> {
                                   "Choose source of image",
                                   style: Theme.of(context)
                                       .textTheme
-                                      .headline1!
+                                      .displayLarge!
                                       .copyWith(
                                           color: Colors.white, fontSize: 24),
                                 ),

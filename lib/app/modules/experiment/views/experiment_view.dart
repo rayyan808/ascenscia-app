@@ -54,7 +54,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
       appBar: ExperimentAppBar(
         title: Text(
           textList[_bottomNavIndex],
-          style: Theme.of(context).textTheme.headline1,
+          style: Theme.of(context).textTheme.displayMedium,
         ),
         leading: Container(
             margin: EdgeInsets.fromLTRB(16, 12, 16, 12),
@@ -333,13 +333,12 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                                   .toString(),
                           style: const TextStyle(
                               color: Colors.white, fontSize: 8)),
-                      animationType: badges.BadgeAnimationType.scale,
+                      badgeAnimation: badges.BadgeAnimation.scale(animationDuration: Duration(milliseconds: 100)),
                       child: Icon(
                         iconList[index],
                         size: 24,
                         color: color,
                       ),
-                      animationDuration: Duration(milliseconds: 100),
                       position: badges.BadgePosition.topEnd(),
                     )
                   : Container(),

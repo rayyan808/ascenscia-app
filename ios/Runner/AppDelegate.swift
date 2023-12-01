@@ -282,7 +282,9 @@ private func loadAudioQueueRecorder() throws -> Void {
     }
     private func toggleTTSActive(v: Bool){
         ttsActive = v;
-        activityChannel?.invokeMethod("toggleSpeechActive", arguments: v)
+        DispatchQueue.main.async {
+         activityChannel?.invokeMethod("toggleSpeechActive", arguments: v)
+         }
     }
     private var healthyCancel = true
     private var listeningForIntent = false
@@ -425,7 +427,9 @@ GeneratedPluginRegistrant.register(with: self)
                 if(catchWakeword == true){
                     catchWakeword = false;
                     listeningForWakeword = false;
-                    activityChannel?.invokeMethod("wakewordActivated", arguments: nil);
+                     DispatchQueue.main.async {
+                        activityChannel?.invokeMethod("wakewordActivated", arguments: nil);
+                     }
                     playBleep = -1;
                     playAudio(positiveBeep!);
                 }
@@ -549,6 +553,7 @@ GeneratedPluginRegistrant.register(with: self)
     }*/
     /*==================== WAKEWORD HANDLER   ================================*/
     private func wakewordActivated(wakewordResult: SPXKeywordRecognitionResult) -> Void {
+        
         switch wakewordResult.reason {
         case SPXResultReason.canceled:
             print("Wakeword was cancelled..");
@@ -560,7 +565,9 @@ GeneratedPluginRegistrant.register(with: self)
                     listeningForWakeword = false;
                     playAudio(positiveBeep!) //Play a Positive Beep, but use the lifecycle flow of Negative
                     playBleep = -1 //Allows us to restart the wakeword without affecting lifecycle
-                    activityChannel?.invokeMethod("wakewordActivated", arguments: nil);
+                    DispatchQueue.main.async {
+                        activityChannel?.invokeMethod("wakewordActivated", arguments: nil);
+                    }
                     return;
                 }
                 if(connectionStatus){

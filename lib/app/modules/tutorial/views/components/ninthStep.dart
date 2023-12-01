@@ -50,7 +50,7 @@ class ninthStepState extends State<ninthStep>{
                             Bubble(
                                 margin: BubbleEdges.only(top: 10),
                                 nip: BubbleNip.rightTop,
-                                color: UiConstants.primaryColorFaded,
+                                 borderColor: UiConstants.secondaryColor,
                                 child: Text("Wake me up, say 'take a note', then start talking after me asking what your note is.",
                                     textAlign: TextAlign.center, style: TextStyle(
                                         color: UiConstants.secondaryColor,

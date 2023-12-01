@@ -50,7 +50,7 @@ class seventhStepState extends State<seventhStep>{
                             Bubble(
                                 margin: BubbleEdges.only(top: 10),
                                 nip: BubbleNip.rightTop,
-                                color: UiConstants.primaryColorFaded,
+                                borderColor: UiConstants.secondaryColor,
                                 child: Text("Now we learned how to navigate your protocol with voice! Next up is taking a note!",
                                     textAlign: TextAlign.center, style: TextStyle(
                                         color: UiConstants.secondaryColor,

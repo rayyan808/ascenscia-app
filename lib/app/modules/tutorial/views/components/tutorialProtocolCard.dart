@@ -47,7 +47,7 @@ class TutorialProtocolCard extends StatelessWidget {
                   protocolStep,
                   style: Theme.of(context)
                       .textTheme
-                      .headline1!
+                      .displayLarge!
                       .copyWith(fontSize: 14),
                 ),
               )

@@ -40,7 +40,7 @@ class _ChooseProtocolOverlayState extends State<ChooseProtocolOverlay> {
                     "Switch Protocol",
                     style: Theme.of(context)
                         .textTheme
-                        .headline1!
+                        .displayLarge!
                         .copyWith(color: Colors.white, fontSize: 24),
                   ),
                   SizedBox(
@@ -50,7 +50,7 @@ class _ChooseProtocolOverlayState extends State<ChooseProtocolOverlay> {
                     "Available protocols",
                     style: Theme.of(context)
                         .textTheme
-                        .headline1!
+                        .displayLarge!
                         .copyWith(color: Colors.white, fontSize: 18),
                   ),
                    SizedBox(

@@ -70,7 +70,6 @@ class Drive implements NotebookInterface {
   Future<List<ProtocolModel>> getProtocols(ExperimentModel model) async {
     List<ProtocolModel> protocolList = [];
     List<String> steps = [];
-    List<int> excelBytes;
     Future<File> file;
     try {
       file = googleService.getProtocols(model);
@@ -106,7 +105,6 @@ class Drive implements NotebookInterface {
   @override
   Future<List<SampleModel>> getSamples(ExperimentModel model) async {
     List<SampleModel> materials = [];
-    List<int> excelBytes;
     Future<File> file;
     try {
       file = googleService.getProtocols(model);
@@ -120,7 +118,7 @@ class Drive implements NotebookInterface {
           (await file).readAsBytesSync()); //@TODO: Change to excel
       debugPrint("DECODED EXCEL FILE [${decoded.sheets.entries.first}]");
       Sheet experimentSheet = decoded.sheets.entries.first.value;
-      debugPrint("Valid user columns: ${experimentSheet.maxCols}");
+      debugPrint("Valid user columns: ${experimentSheet.maxColumns}");
       debugPrint("Valid user rows: ${experimentSheet.maxRows}");
       print(experimentSheet.toString());
 

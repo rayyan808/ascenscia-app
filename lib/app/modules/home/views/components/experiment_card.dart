@@ -52,7 +52,7 @@ class ExperimentCard extends StatelessWidget {
                                   maxLines: 3,
                                   style: Theme.of(context)
                                       .textTheme
-                                      .headline1!
+                                      .displayLarge!
                                       .copyWith(fontSize: 16),
                                 ),
                               ),

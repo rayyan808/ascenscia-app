@@ -54,7 +54,7 @@ class NestedProtocolCard extends StatelessWidget {
                                   maxLines: 3,
                                   style: Theme.of(context)
                                       .textTheme
-                                      .headline1!
+                                      .displayLarge!
                                       .copyWith(fontSize: 16),
                                 ),
                               ),
@@ -65,7 +65,7 @@ class NestedProtocolCard extends StatelessWidget {
                                   maxLines: 3,
                                   style: Theme.of(context)
                                       .textTheme
-                                      .headline1!
+                                      .displayLarge!
                                       .copyWith(fontSize: 16),
                                 ),
                               ),

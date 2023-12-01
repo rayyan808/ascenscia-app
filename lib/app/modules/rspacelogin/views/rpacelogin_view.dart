@@ -38,7 +38,7 @@ class _RSpaceLoginViewWithState extends State<RSpaceLoginView> {
           appBar: MainAppBAar(
             title: Text(
               'RSpace Log in',
-              style: Theme.of(context).textTheme.headline1,
+              style: Theme.of(context).textTheme.displayLarge,
             ),
             leading: IconButton(
               icon: Icon(

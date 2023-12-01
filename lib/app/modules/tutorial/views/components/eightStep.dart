@@ -50,7 +50,7 @@ class eightStepState extends State<eightStep>{
                             Bubble(
                                 margin: BubbleEdges.only(top: 10),
                                 nip: BubbleNip.rightTop,
-                                color: UiConstants.primaryColorFaded,
+                                 borderColor: UiConstants.secondaryColor,
                                 child: Text("Click the stop button to make me stop taking your note.",
                                     textAlign: TextAlign.center, style: TextStyle(
                                         color: UiConstants.secondaryColor,

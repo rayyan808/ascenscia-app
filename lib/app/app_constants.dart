@@ -19,7 +19,7 @@ extension TimelineTypeExtension on TIMELINE_EVENT_TYPE {
 
 class AppConstants {
   static const exoPlayerChannel = const MethodChannel('elementa.api/exoplayer');
-
+  static const RETRY_LIMIT = 2;
   static List<String> sentences = [
     "yes",
     "under your command",
@@ -133,19 +133,18 @@ class AppConstants {
     "de-DE": " Ungültige Musternummer",
     "fr-FR": "Numéro d'échantillon non valide"
   };
-  static final Map<String, String> there_are_no_other_protocols= {
+  static final Map<String, String> there_are_no_other_protocols = {
     "en-US": "There are no other protocols",
     "es-ES": "No existen otros protocolos",
     "de-DE": "Es gibt keine anderen Protokolle",
     "fr-FR": "Il n'y a pas d'autres protocoles"
   };
-    static final Map<String, String> invalid_protocol_number= {
+  static final Map<String, String> invalid_protocol_number = {
     "en-US": "Invalid protocol number",
     "es-ES": "Número de protocolo no válido",
     "de-DE": "Ungültige Protokollnummer",
     "fr-FR": "Numéro de protocole non valide"
   };
-
 
   static final Map<String, String> no_samples = {
     "en-US": "I can't find samples for this experiment",

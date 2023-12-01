@@ -53,7 +53,7 @@ class sixthStepState extends State<sixthStep>{
                             Bubble(
                                 margin: BubbleEdges.only(top: 10),
                                 nip: BubbleNip.rightTop,
-                                color: UiConstants.primaryColorFaded,
+                                 borderColor: UiConstants.secondaryColor,
                                 child: Text("Wake me up, and then say 'Jump to 3'",
                                     textAlign: TextAlign.center, style: TextStyle(
                                         color: UiConstants.secondaryColor,

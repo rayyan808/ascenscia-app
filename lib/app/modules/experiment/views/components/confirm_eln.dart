@@ -34,7 +34,7 @@ class ConfirmEln extends StatelessWidget {
                     "Your notes are sent!",
                     style: Theme.of(context)
                         .textTheme
-                        .headline1!
+                        .displayLarge!
                         .copyWith(color: Colors.white, fontSize: 24),
                   ),
                   SizedBox(

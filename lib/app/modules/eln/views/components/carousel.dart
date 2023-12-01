@@ -99,8 +99,8 @@ Widget buildImage(String connectionTitle, String connectionDescription, String c
           ),
           Text(
               connectionTitle,
-              style:  connectionTitle == "eLabJournal" ? Theme.of(Get.context!).textTheme.headline1!.copyWith(color: Colors.white) :
-              Theme.of(Get.context!).textTheme.headline1
+              style:  connectionTitle == "eLabJournal" ? Theme.of(Get.context!).textTheme.displayLarge!.copyWith(color: Colors.white) :
+              Theme.of(Get.context!).textTheme.displayLarge
           ),
           SizedBox(
             height: 10,

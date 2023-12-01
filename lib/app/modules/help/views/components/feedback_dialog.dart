@@ -34,7 +34,7 @@ class FeedbackDialog extends StatelessWidget {
                         "Thanks for helping us :)",
                         style: Theme.of(context)
                             .textTheme
-                            .headline1!
+                            .displayLarge!
                             .copyWith(color: Colors.white, fontSize: 24),
                       ),
                       SizedBox(

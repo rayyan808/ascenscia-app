@@ -26,7 +26,7 @@ class ErrorNetworkOverlay extends StatelessWidget {
                     "Network problems :(",
                     style: Theme.of(context)
                         .textTheme
-                        .headline1!
+                        .displayLarge!
                         .copyWith(color: Colors.white, fontSize: 24),
                   ),
                   SizedBox(

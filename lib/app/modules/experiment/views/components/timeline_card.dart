@@ -119,7 +119,7 @@ class _TimelineCardWithState extends State<TimelineCard> {
   //             Theme
   //                 .of(context)
   //                 .textTheme
-  //                 .headline1!
+  //                 .displayLarge!
   //                 .copyWith(fontSize: 16),
   //           ),
   //           _getOverLay()

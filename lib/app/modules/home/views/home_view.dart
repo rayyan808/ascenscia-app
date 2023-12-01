@@ -30,11 +30,11 @@ class _HomeViewWithState extends State<HomeView> {
             title: homeController.settingsService.getAPI() == "LabOperator"
                 ? Text(
                     "Active workflow runs",
-                    style: Theme.of(context).textTheme.headline1,
+                    style: Theme.of(context).textTheme.displayLarge,
                   )
                 : Text(
                     homeController.appbarTitle,
-                    style: Theme.of(context).textTheme.headline1,
+                    style: Theme.of(context).textTheme.displayLarge,
                   ),
             leading: Text(""),
             actions: [],
@@ -96,7 +96,7 @@ class _HomeViewWithState extends State<HomeView> {
                 //       labelColor: UiConstants.secondaryColor,
                 //       labelStyle: Theme.of(context)
                 //           .textTheme
-                //           .headline1!
+                //           .displayLarge!
                 //           .copyWith(fontSize: 13),
                 //       indicatorWeight: 5,
                 //       tabs: [

@@ -182,11 +182,11 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                                                       fontWeight:
                                                           FontWeight.w600),
                                                 )), 
-                                                IconButton(icon: Icon(Icons.swap_horiz, color: Colors.white),
+                                                experimentController.protocolNamesList.length > 1 ? IconButton(icon: Icon(Icons.swap_horiz, color: Colors.white),
                                                 padding: EdgeInsets.zero,
                                                 constraints: BoxConstraints(),
                                   
-                                                onPressed: ()=> Get.dialog(ChooseProtocolOverlay()))
+                                                onPressed: ()=> Get.dialog(ChooseProtocolOverlay())) : Container()
 
                                                   ],
                                                 ))),
@@ -297,7 +297,7 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                                                               style: Theme.of(
                                                                       context)
                                                                   .textTheme
-                                                                  .headline1!
+                                                                  .displayLarge!
                                                                   .copyWith(
                                                                       fontSize:
                                                                           20),
@@ -308,7 +308,7 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                                                                 style: Theme.of(
                                                                         context)
                                                                     .textTheme
-                                                                    .headline1!
+                                                                    .displayLarge!
                                                                     .copyWith(
                                                                         fontSize:
                                                                             20),

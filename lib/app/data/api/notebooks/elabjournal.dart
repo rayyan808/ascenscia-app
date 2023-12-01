@@ -497,7 +497,7 @@ class ElabJournal implements NotebookInterface {
     var response2 = await networkService
         .post(sprintf(AppApiUrl.sections, [experimentID]), body: {
       "sectionType": "IMAGE",
-      "sectionHeader": "Elementa Photo Note"
+      "sectionHeader": "Ascenscia Photo Note"
     }, headers: {
       "contentType": 'application/json'
     }).then((response) => {

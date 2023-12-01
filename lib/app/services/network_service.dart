@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
-import 'package:dio/adapter.dart';
+import 'package:dio/io.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
 import 'package:dio/dio.dart';
@@ -13,15 +13,13 @@ import 'package:http_parser/http_parser.dart';
 import 'package:ua_client_hints/ua_client_hints.dart';
 import '../app_config.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/foundation.dart';
 
 class NetworkService extends GetxService {
   SettingsService settingsService = Get.find<SettingsService>();
-  ElementaService elementaService = Get.find();
   Dio? _dio = Dio(BaseOptions(
       baseUrl: AppConfig.rootUrl,
-      connectTimeout: 60 * 1000, // 60 seconds
-      receiveTimeout: 60 * 1000 // 60 seconds
+      connectTimeout: new Duration(seconds: 60), // 60 seconds
+      receiveTimeout: new Duration(seconds: 60) // 60 seconds
       ));
   void resetDIO() {
     _dio?.interceptors.clear();
@@ -29,8 +27,8 @@ class NetworkService extends GetxService {
     _dio = null;
     _dio = new Dio(BaseOptions(
         baseUrl: AppConfig.rootUrl,
-        connectTimeout: 60 * 1000, // 60 seconds
-        receiveTimeout: 60 * 1000 // 60 seconds
+        connectTimeout: new Duration(seconds: 60), // 60 seconds
+        receiveTimeout: new Duration(seconds: 60) // 60 seconds
         ));
   }
 
@@ -52,13 +50,17 @@ class NetworkService extends GetxService {
 
   void ini() {
     resetDIO();
-    //check bad certificate
-    (_dio!.httpClientAdapter as DefaultHttpClientAdapter).onHttpClientCreate =
-        (HttpClient client) {
-      client.badCertificateCallback =
-          (X509Certificate cert, String host, int port) => true;
-      return client;
-    };
+    _dio!.httpClientAdapter = IOHttpClientAdapter(
+        createHttpClient: () {
+          HttpClient client = HttpClient();
+          //root checker (HORRIBLY INSECURE WORKAROUND)
+          client.badCertificateCallback =
+              (X509Certificate? cert, String host, int port) => true;
+          return client;
+        },
+        //leaf checker
+        validateCertificate: (X509Certificate? cert, String host, int port) =>
+            true);
     _dio?.interceptors.add(
         InterceptorsWrapper(onRequest: (RequestOptions options, handler) async {
       //options.path = AppConfig.rootUrl;
@@ -121,7 +123,6 @@ class NetworkService extends GetxService {
       debugPrint("Base url: ${options.baseUrl}");
       print(options.method);*/
       //  requestInfo.addAll({'url': options.path.toString()});
-      // elementaService.createEvent("network_request", requestInfo);
       handler.next(options);
     }));
     print(_dio?.interceptors.length);

@@ -50,7 +50,7 @@ class eleventhStepState extends State<eleventhStep>{
                             Bubble(
                                 margin: BubbleEdges.only(top: 10),
                                 nip: BubbleNip.rightTop,
-                                color: UiConstants.primaryColorFaded,
+                                borderColor: UiConstants.secondaryColor,
                                 child: RichText(
                                     textAlign: TextAlign.center,
                                     text: TextSpan(children: [

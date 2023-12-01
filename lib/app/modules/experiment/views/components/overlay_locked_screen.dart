@@ -39,7 +39,7 @@ class _LockedScreenOverlayWithState extends State<LockedScreenOverlay> {
                             "Locked screen mode",
                             style: Theme.of(context)
                                 .textTheme
-                                .headline1!
+                                .displayLarge!
                                 .copyWith(color: Colors.grey, fontSize: 24),
                           ),
                           SizedBox(
@@ -50,7 +50,7 @@ class _LockedScreenOverlayWithState extends State<LockedScreenOverlay> {
                                   'Current step: ${controller.protocolModel.descriptions[controller.selectedStep]}',
                                   style: Theme.of(context)
                                       .textTheme
-                                      .headline1!
+                                      .displayLarge!
                                       .copyWith(
                                           color: Colors.grey, fontSize: 22),
                                 )
@@ -62,7 +62,7 @@ class _LockedScreenOverlayWithState extends State<LockedScreenOverlay> {
                             "Tip: lower your screen brightness to save more battery",
                             style: Theme.of(context)
                                 .textTheme
-                                .headline1!
+                                .displayLarge!
                                 .copyWith(
                                     color: Colors.grey,
                                     fontSize: 14,
@@ -72,7 +72,9 @@ class _LockedScreenOverlayWithState extends State<LockedScreenOverlay> {
                             height: 20,
                           ),
                           SlideAction(
-                            onSubmit: () => {Wakelock.disable(), Get.back()},
+                            onSubmit: () async {
+                              Wakelock.disable();
+                              Get.back();},
                             elevation: 1,
                             textStyle: Theme.of(context)
                                 .textTheme

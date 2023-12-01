@@ -4,8 +4,13 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 var appMainTheme = ThemeData(
+    useMaterial3: false,
     // platform: TargetPlatform.iOS,
-    backgroundColor: UiConstants.backgroundColor,
+    colorScheme: ColorScheme.fromSeed(
+      seedColor: UiConstants.primaryColor,
+      background: UiConstants.backgroundColor,
+      brightness: Brightness.light,
+    ),
     fontFamily: 'Rubik',
     brightness: Brightness.light,
     primaryColor: UiConstants.primaryColor, //@TODO: Removed buttonColor due to deprecation, do we need a replacement?
@@ -20,17 +25,23 @@ var appMainTheme = ThemeData(
         shape: RoundedRectangleBorder(
             borderRadius: new BorderRadius.circular(10.0))),
     textTheme: TextTheme(
-        button: GoogleFonts.karla(
+        labelLarge: GoogleFonts.karla(
             color: Colors.white, fontSize: 15, fontWeight: FontWeight.w600),
-        headline1: GoogleFonts.karla(
+        displaySmall: GoogleFonts.karla(
+            color: UiConstants.secondaryColor,
+            fontSize: 18,
+            fontWeight: FontWeight.w400
+            ),
+        displayMedium: GoogleFonts.rubik(
             color: UiConstants.secondaryColor,
             fontSize: 24,
-            fontWeight: FontWeight.w600
-            ),
-        headline2: GoogleFonts.karla(
+            fontWeight: FontWeight.w400),
+        displayLarge: GoogleFonts.rubik(
             color: UiConstants.secondaryColor,
-            fontSize: 40,
-            fontWeight: FontWeight.w600)),
+            fontSize: 28,
+            fontWeight: FontWeight.w400),
+    ),
+    
     inputDecorationTheme: InputDecorationTheme(
         enabledBorder: const OutlineInputBorder(
           borderSide: const BorderSide(
@@ -49,7 +60,7 @@ var appMainTheme = ThemeData(
         filled: true,
         hintStyle: new TextStyle(
             color: HexColor("#78849E"),
-            fontWeight: FontWeight.bold,
+            fontWeight: FontWeight.w400,
             fontSize: 15),
         // hintText: "Type in your text",
         fillColor: Colors.white));

@@ -118,7 +118,7 @@ class _DropdownButtonFilterProjectsState
         "${widget.dropDownItemsStudies == null ? "Choose project first" : "Study"}",
         style: Theme.of(context)
             .textTheme
-            .headline1!
+            .displayLarge!
             .copyWith(color: Colors.white, fontSize: 18),
       ),
       SizedBox(
