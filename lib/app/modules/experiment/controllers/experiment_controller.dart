@@ -410,6 +410,7 @@ class ExperimentController extends GetxController {
       notesService.addNote(newNote);
       update();
     }
+    didModifyExperiment = true;
     update();
     resetBackend();
   }

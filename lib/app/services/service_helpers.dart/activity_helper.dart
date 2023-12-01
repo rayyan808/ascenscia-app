@@ -219,6 +219,7 @@ extension ActivityHelper on ActivityService {
                   .noteComplete(experimentController.currentNote.stepNumber + 1)
               : timelineService.noteComplete(
                   experimentController.currentNote.stepNumber + 1);
+          experimentController.didModifyExperiment = true;
           experimentController.update();
           experimentController.resetNote();
         }
