@@ -92,6 +92,7 @@ class ExperimentController extends GetxController {
   bool spinnerState = false;
   bool notesAreTranscribed = true;
   bool stopButton = false;
+  bool cuttOffState = false;
   int untranscribedNotesCount = 0;
   /*==============================================*/
   /*================= LOADING STAES =============*/
@@ -105,6 +106,8 @@ class ExperimentController extends GetxController {
   var noteAudio;
   static const bufferChannel = const BasicMessageChannel(
       'elementa.api/audioBuffer', const BinaryCodec());
+
+
   @override
   void onInit() async {
     super.onInit();

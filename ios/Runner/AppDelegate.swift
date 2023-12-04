@@ -97,6 +97,7 @@ import Network
                /*============ OBSERVER INI ===========*/
         NotificationCenter.default.addObserver(self, selector: #selector(requestVADResponse(_:)), name: .audioBufferNotification, object: nil);        NotificationCenter.default.addObserver(self, selector: #selector(observeNoteAudio(_:)), name: .audioPathNotification, object: nil);
         NotificationCenter.default.addObserver(self, selector: #selector(observeNoteRecorded(_:)), name: .audioRecordedNotification, object: nil);
+        NotificationCenter.default.addObserver(self, selector: #selector(observeCutOff(_:)), name: .cutOffComingSoon, object: nil);
         NotificationCenter.default.addObserver(self, selector: #selector(observeNoteTranscribe(_:)), name: .audioRecordedNotification, object: nil);
     }
     private func allocateVAD() -> Void {
@@ -1144,6 +1145,12 @@ GeneratedPluginRegistrant.register(with: self)
             activityChannel?.invokeMethod("toggleStopButton", arguments: value);
         }
     }
+    private func updateCutOffNoteButton(value: Bool) {
+        print("updating coming in")
+        DispatchQueue.main.async {
+            activityChannel?.invokeMethod("toggleCutOffComing", arguments: value);
+        }
+    }
     private func sendInternetToFlutter(value: Bool){
          DispatchQueue.main.async {
                 activityChannel?.invokeMethod("isInternetAvailable", arguments: value);
@@ -1194,6 +1201,17 @@ GeneratedPluginRegistrant.register(with: self)
             if(recorded){
                 print("Processing your Note..");
                 speakText(inputText: your_note_has_been_saved)
+            }
+        }
+    }
+     /* Recieve notifications when the recording almost times out*/
+    @objc
+    private func observeCutOff(_ notification: Notification) -> Void {
+        guard let userInfo = notification.userInfo else {return}
+        if let cutoff = userInfo["comingSoon"] as? Bool {
+            updateCutOffNoteButton(value: cutoff)
+            if(cutoff){
+                print("Cut off coming soon..");
             }
         }
     }

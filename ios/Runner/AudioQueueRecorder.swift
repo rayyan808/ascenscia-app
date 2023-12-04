@@ -192,6 +192,10 @@ class AudioQueueRecorder : NSObject {
         AudioQueueStart(audioQueue, nil)
         
     }
+
+    func cutOffComingSoon(){
+        NotificationCenter.default.post(name: .cutOffComingSoon, object: nil, userInfo: ["comingSoon": true]);
+    }
     
     func stopRecord(){
         
@@ -317,10 +321,15 @@ func writeToFile(buffer: UnsafeMutablePointer<AudioQueueBuffer>,numberOfPackets:
     @objc
     func voiceActivityObserver(_ notification: Notification) -> Void {
         guard let userInfo = notification.userInfo else {return}
+        
         if let vadResponse = userInfo["vadResult"] as? Int32 {
             if(vadResponse != 1){ //0 values & invalid buffer readings count as silence
-                silenceCount = silenceCount + 1
-                print("Silence count is now \(silenceCount)")
+                silenceCount = silenceCount + 1;
+                print("Silence count is now \(silenceCount)");
+                
+                if(silenceCount == NOTE_CUTOFF - 2){
+                    cutOffComingSoon()
+                }
                 if(silenceCount == NOTE_CUTOFF){
                     print("Stopping Record...")
                     stopRecord() 

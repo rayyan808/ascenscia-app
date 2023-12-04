@@ -264,8 +264,17 @@ class _ExperimentViewWithState extends State<ExperimentView> {
               },
               //params
             )
-          : experimentController.stopButton
-              ? FloatingActionButton(
+          : experimentController.cuttOffState ? 
+                    FloatingActionButton(
+                      backgroundColor: Colors.white,
+                      elevation: 5,
+                      child: CircularProgressIndicator(),
+                      onPressed: () {
+                        //
+                      },
+                      //params
+                    ) :
+              experimentController.stopButton ? FloatingActionButton(
                   elevation: 5,
                   onPressed: () {
                     experimentController.onStopButtonTap();

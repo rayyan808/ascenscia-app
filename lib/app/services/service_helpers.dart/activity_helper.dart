@@ -109,8 +109,16 @@ extension ActivityHelper on ActivityService {
       case "toggleStopButton":
         var toggleVal = methodCall.arguments as bool;
         experimentController.stopButton = toggleVal;
+        experimentController.cuttOffState = false;
         experimentController.update();
         break;
+      case "toggleCutOffComing":
+        print("toggle activated at flutter");
+        var toggleVal = methodCall.arguments as bool;
+        experimentController.cuttOffState = toggleVal;
+        experimentController.update();
+        break;
+      
       case "updateTimer":
         experimentController.timerTime = methodCall.arguments as int;
         experimentController.timerString =
