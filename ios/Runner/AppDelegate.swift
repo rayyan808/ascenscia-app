@@ -747,6 +747,16 @@ GeneratedPluginRegistrant.register(with: self)
     }
     /*============================== TEXT-TO-SPEECH ===========================*/
     func speakText(inputText: String) {
+        let xmlPath = Bundle.main.path(forResource: "lexicon", ofType: "xml");
+        var ssml = """
+            <speak version='1.0' xml:lang='en-US'>
+                <voice name='\(LANGUAGE_SPEAKER[CURRENT_TTS_LANGUAGE])'>
+                    <prosody rate="+30.00%" pitch="-30Hz">
+                        \(inputText)
+                    </prosody>
+                </voice>
+            </speak>
+            """
         toggleTTSActive(v: true)
         lastSpoken = inputText;
         print("Speaking: " + inputText);
@@ -754,7 +764,7 @@ GeneratedPluginRegistrant.register(with: self)
             synthesizer = try! SPXSpeechSynthesizer(speechConfig!);
             synthesizer?.addSynthesisCompletedEventHandler(synthesisCompletedEventHandler);
         
-            let result = try! self.synthesizer?.startSpeakingText(inputText)
+            let result = try! self.synthesizer?.speakSsml(ssml)
             if result!.reason == SPXResultReason.canceled
             {
                 let cancellationDetails = try! SPXSpeechSynthesisCancellationDetails(fromCanceledSynthesisResult: result!)
