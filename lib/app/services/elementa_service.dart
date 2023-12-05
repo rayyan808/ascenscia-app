@@ -46,21 +46,25 @@ class ElementaService extends GetxService {
           try {
             retryCounter++;
             var success = await attemptRefreshToken();
+            debugPrint("Result from attempt: $success");
             if (success) {
               //New Refresh Token, retry original query
               var retryAttemptResponse = await _retry(error.requestOptions);
               handler.resolve(retryAttemptResponse);
             } else {
               //Failed to Refresh Token, let's try again till we reach RETRY_LIMIT
-              handler.resolve(error.response!);
+              handler.next(error);
             }
-          } catch (e) {
             return;
+          } catch (e) {
+            handler.next(error);
           }
         }
       } else {
         //Pass back the original failure response
-        handler.resolve(error.response!);
+        debugPrint("Failed to Refresh Token!");
+        retryCounter = 0;
+        handler.next(error);
       }
     }));
     iniFirebase();
@@ -106,13 +110,16 @@ class ElementaService extends GetxService {
       "Content-Type": 'application/json',
       "Access-Control-Allow-Origin": '*'
     });
+    debugPrint(
+        "sending to $elementaURL with $refreshToken $username $organization...");
     final response =
         await _dio.post(elementaURL! + ElementaApi.refreshToken, data: {
       'refreshToken': refreshToken,
       'username': username,
       'organization': organization,
     });
-
+    debugPrint(response.data);
+    debugPrint(response.statusCode!.toString());
     if (response.statusCode == 200) {
       refreshToken = response.data['refreshToken'];
       settingsService.setElementaRefreshToken(refreshToken!);
