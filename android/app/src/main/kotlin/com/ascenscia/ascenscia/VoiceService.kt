@@ -332,6 +332,9 @@ class VoiceService : Service(), Player.Listener {
                 speechConfigNLU?.speechRecognitionLanguage = str
                 sourceLanguageConfig = SourceLanguageConfig.fromLanguage(str)
             // @TODO Rayyan if you want to refactor this is where i places the code
+            } else if(call.method == "setVoiceSpeed"){
+                val str = call.arguments as String
+                CURRENT_VOICE_SPEED = str;
             }else if(call.method == "setLabOperatorMode"){
                 intentModel = LanguageUnderstandingModel.fromAppId("b2c76734-0400-4dba-a53f-a4268d3c97bb");
                 labOperatorMode = call.arguments as Boolean
@@ -708,6 +711,17 @@ class VoiceService : Service(), Player.Listener {
     
         /*============================== TEXT-TO-SPEECH PROTOCOL ===========================*/
     fun speakTextProtocolStep(s: String) {
+         var cleanText = s.replace("_", " ").replace("&", "&amp;").replace("'", "&apos;").replace(">", "&gt;").replace("<", "&lt;").replace("\"", "&quot;")
+         var ssml = """
+            <speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="${CURRENT_TTS_LANGUAGE}">
+                <voice name="${LANGUAGE_SPEAKER[CURRENT_TTS_LANGUAGE]!!}">
+                    <lexicon uri="https://lexiconssml.blob.core.windows.net/lexicon/lexicon.xml"/>
+                    <prosody rate="${CURRENT_VOICE_SPEED}.00%" pitch="+0Hz">
+                        ${cleanText}
+                    </prosody>
+                </voice>
+            </speak>
+            """
         speechActive.postValue(true)
         currentSpeech = s
             speechConfig?.setSpeechSynthesisLanguage(CURRENT_PROTOCOL_TTS_LANGUAGE)
@@ -719,7 +733,7 @@ class VoiceService : Service(), Player.Listener {
                 synthesisCompletedEventHandler()
             }
             //android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_AUDIO);
-            synthesizer?.SpeakTextAsync(s)
+            synthesizer?.SpeakSsmlAsync(ssml)
     }
 
     /*============================ HOW CAN I HELP BEEP REPLACEMENT ===========*/

@@ -96,7 +96,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
 
   Widget buildVoice() => SimpleSettingsTile(
       title: 'Voice',
-      subtitle: 'Sensitivity, Cut off, Gap',
+      subtitle: 'Sensitivity, Cut off, Gap, Voice Speed',
       leading: Icon(
         Icons.keyboard_voice,
         color: Colors.grey,
