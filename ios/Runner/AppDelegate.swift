@@ -753,18 +753,6 @@ GeneratedPluginRegistrant.register(with: self)
     }
     /*============================== TEXT-TO-SPEECH ===========================*/
     func speakText(inputText: String) {
-        if let speaker = LANGUAGE_SPEAKER[CURRENT_TTS_LANGUAGE] as? String {
-        var cleanText = inputText.replacingOccurrences(of: "_", with: " ").replacingOccurrences(of: "&", with: "&amp;").replacingOccurrences(of: "'", with: "&apos;").replacingOccurrences(of: ">", with: "&gt;").replacingOccurrences(of: "<", with: "&lt;").replacingOccurrences(of: "\"", with: "&quot;")
-        var ssml = """
-            <speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="\(CURRENT_TTS_LANGUAGE)">
-                <voice name="\(speaker)">
-                    <lexicon uri="https://lexiconssml.blob.core.windows.net/lexicon/lexicon.xml"/>
-                    <prosody rate="+0.00%" pitch="+0Hz">
-                        \(cleanText)
-                    </prosody>
-                </voice>
-            </speak>
-            """
         toggleTTSActive(v: true)
         lastSpoken = inputText;
         print("Speaking: " + inputText);
@@ -772,16 +760,12 @@ GeneratedPluginRegistrant.register(with: self)
             synthesizer = try! SPXSpeechSynthesizer(speechConfig!);
             synthesizer?.addSynthesisCompletedEventHandler(synthesisCompletedEventHandler);
         
-            let result = try! self.synthesizer?.speakSsml(ssml)
+            let result = try! self.synthesizer?.startSpeakingText(inputText)
             if result!.reason == SPXResultReason.canceled
             {
                 let cancellationDetails = try! SPXSpeechSynthesisCancellationDetails(fromCanceledSynthesisResult: result!)
                 print("cancelled, detail: \(cancellationDetails.errorDetails!) ")
             }
-        }
-        else {
-            print("Speaker wasn't found")
-        }
     }
         /*============================== TEXT-TO-SPEECH ===========================*/
     func speakTextProtocol(inputText: String) {
@@ -804,7 +788,7 @@ GeneratedPluginRegistrant.register(with: self)
             speechConfig!.speechSynthesisLanguage = CURRENT_PROTOCOL_TTS_LANGUAGE;
             synthesizer = try! SPXSpeechSynthesizer(speechConfig!);
             synthesizer?.addSynthesisCompletedEventHandler(synthesisCompletedEventHandler);
-            let result = try! self.synthesizer?.speakSsml(ssml)
+            let result = try! self.synthesizer?.startSpeakingSsml(ssml)
             if result!.reason == SPXResultReason.canceled
             {
                 let cancellationDetails = try! SPXSpeechSynthesisCancellationDetails(fromCanceledSynthesisResult: result!)
