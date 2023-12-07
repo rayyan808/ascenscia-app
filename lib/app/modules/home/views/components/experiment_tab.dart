@@ -48,7 +48,7 @@ class _ExperimentTabState extends State<ExperimentTab> {
           if(controller.loadingExperimentsForNewPage != true){
           controller.incrementCurrentPage();
           if (settingsService.getAPI() == "ElabJournal" ||
-          settingsService.getAPI() == "RSpace") {
+          settingsService.getAPI() == "RSpace" || settingsService.getAPI() == "Biovia") {
           debugPrint('Reached end of the list. LOADING MORE EXPERIMENTS');
           widget.getExperiments();
           }
@@ -81,7 +81,8 @@ class _ExperimentTabState extends State<ExperimentTab> {
                     if (value.length > 3) {
                       controller.filter = value;
                       if (settingsService.getAPI() == 'RSpace' ||
-                          settingsService.getAPI() == 'ElabJournal') {
+                          settingsService.getAPI() == 'ElabJournal' ||
+                          settingsService.getAPI() == 'Biovia') {
                         controller.searchExperiments(value);
                       } else {
                         controller.filterExperiments();

@@ -83,14 +83,20 @@ class Biovia implements NotebookInterface {
 
   @override
   Future<ExperimentCollection> getExperiments([String? identifier]) async {
-    var response = await networkService.get(sprintf(BioviaApi.experiments, []));
+    var skip = currentPage * 20;
+    var response = await networkService.get(sprintf(BioviaApi.experiments, [skip]));
     if (response.statusCode == 401) {
       return (await authenticate()
           ? getExperiments()
           : throw "Session Expired and Re-Authentication failed");
     }
     List<dynamic> listOfProjects = response.data;
-    experimentCollection = ExperimentCollection.fromBioviaJson(listOfProjects);
+    if (experimentCollection == null) {
+      experimentCollection = ExperimentCollection.fromBioviaJson(response.data);
+    } else {
+      experimentCollection!
+          .addPage(ExperimentCollection.fromBioviaJson(response.data).data);
+    }
     return experimentCollection!;
   }
 
