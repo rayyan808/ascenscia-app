@@ -450,16 +450,16 @@ class VoiceService : Service(), Player.Listener {
         stopTTSRecognizer = KeywordRecognizer(audioConfiguration)
 
         stopTTSRecognizer!!.recognized.addEventListener { _, _ -> {
-            log.i("Stop TTS Recognized.");
+            logger.i(logTag, "Stop TTS Recognized.");
             synthesizer?.StopSpeakingAsync();
         } }
     }
     private fun initializeStopNoteRecognizer(){
-        stopNoteModel = KeywordRecognitionModel.fromFile(copyAssetToCacheAndGetFilePath(STOP_TTS_MODEL)!!.path)
+        stopNoteModel = KeywordRecognitionModel.fromFile(copyAssetToCacheAndGetFilePath(STOP_NOTE_MODEL)!!.path)
         stopNoteRecognizer = KeywordRecognizer(audioConfiguration)
 
         stopNoteRecognizer!!.recognized.addEventListener { _, _ -> {
-            log.i("Stop Note Recognized.");
+            logger.i(logTag, "Stop Note Recognized.");
             manuallyStopNote();
         } }
     }
