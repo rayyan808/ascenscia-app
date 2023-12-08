@@ -254,24 +254,22 @@ private func loadAudioQueueRecorder() throws -> Void {
     }
     private func loadStopTTSRecognizer() throws -> Void {
         do {
-            let str = WAKEWORD_MODEL.components(separatedBy: ".")[0]
+            let str = STOP_TTS_MODEL.components(separatedBy: ".")[0]
             let model = URL(fileURLWithPath:Bundle.main.path(forResource: str, ofType: "table")!);
             stopTTSModel = try SPXKeywordRecognitionModel(fromFile: model.path);
             stopTTSRecognizer = try SPXKeywordRecognizer(audioConfiguration!);
-            stopTTSRecognizer?.addCanceledEventHandler(wakewordCancelled)
         } catch let error{
-            throw RuntimeError("Error during Wakeword Load: " + error.localizedDescription)
+            throw RuntimeError("Error during Stop TTS Recognizer Load: " + error.localizedDescription)
         }
     }
     private func loadStopNoteRecognizer() throws -> Void {
         do {
-            let str = WAKEWORD_MODEL.components(separatedBy: ".")[0]
+            let str = STOP_NOTE_MODEL.components(separatedBy: ".")[0]
             let model = URL(fileURLWithPath:Bundle.main.path(forResource: str, ofType: "table")!);
             stopNoteModel = try SPXKeywordRecognitionModel(fromFile: model.path);
             stopNoteRecognizer = try SPXKeywordRecognizer(audioConfiguration!);
-            stopNoteRecognizer?.addCanceledEventHandler(stopNoteInvoked);
         } catch let error{
-            throw RuntimeError("Error during Wakeword Load: " + error.localizedDescription)
+            throw RuntimeError("Error during Stop Note Recognizer Note: " + error.localizedDescription)
         }
     }
     // LOAD IN INTENTS FROM CONSTANTS
@@ -416,6 +414,8 @@ GeneratedPluginRegistrant.register(with: self)
             break;
         case "stopNote":
             audioQueueRecorder?.stopRecord()
+            print("Stopping Stop Note Recognizer..")
+            try! self.stopNoteRecognizer?.stopRecognitionAsync({(bool: Bool,err: Error?) -> Void in print(err?.localizedDescription)});
             break;
         case "releaseResources":
             print("Release Resource function is empty..")
@@ -583,11 +583,13 @@ GeneratedPluginRegistrant.register(with: self)
         
         switch result.reason {
         case SPXResultReason.canceled:
-            print("Stop Note recognizer broke down..");
+            print("Stop Note recognizer shutting down..");
             break;
         case SPXResultReason.recognizedKeyword:
             print("Recognized Stop Note");
             audioQueueRecorder!.stopRecord();
+            print("Stopping Stop Note Recognizer..")
+            try! self.stopNoteRecognizer?.stopRecognitionAsync({(bool: Bool,err: Error?) -> Void in print(err?.localizedDescription)});
         default:
             return;
         }
@@ -598,12 +600,11 @@ GeneratedPluginRegistrant.register(with: self)
         
         switch result.reason {
         case SPXResultReason.canceled:
-            print("Stop TTS recognizer broke down..");
+            print("Stop TTS recognizer shutting down..");
             break;
         case SPXResultReason.recognizedKeyword:
             print("Recognized Stop TTS");
-         
-                try! self.synthesizer!.stopSpeaking();
+            try! self.synthesizer!.stopSpeaking();
         default:
             return;
         }
@@ -843,6 +844,12 @@ GeneratedPluginRegistrant.register(with: self)
     func synthesisCompletedEventHandler(recognizer: SPXSpeechSynthesizer, results: SPXSpeechSynthesisEventArgs){
         print("TTS Finished speaking.");
         try! synthesizer?.stopSpeaking();
+        print("Stopping Stop TTS Recognizer..")
+        try! self.stopTTSRecognizer?.stopRecognitionAsync({(bool: Bool,err: Error?) -> Void in print(err?.localizedDescription)});
+        if(makingNote == true){
+            print("Starting Stop Note Recognizer..");
+            try! self.stopNoteRecognizer!.recognizeOnceAsync(self.stopNoteInvoked, keywordModel: self.stopNoteModel!);
+        }
         toggleTTSActive(v: false)
         if(positivePhrases.contains(lastSpoken)){
             playBleep = 1;
@@ -904,7 +911,6 @@ GeneratedPluginRegistrant.register(with: self)
                 //Filter is enabled and the intent is valid
                 if(intentFilter == "makeANote"){
                     makeANote();
-                    try! self.stopNoteRecognizer.recognizeOnceAsync(self.stopNoteInvoked, keywordModel: self.stopNoteModel!);
                 }
                 intentFilter = nil;
             }
