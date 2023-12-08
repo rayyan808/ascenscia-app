@@ -77,10 +77,14 @@ class VoiceService : Service(), Player.Listener {
     private var intentModel: LanguageUnderstandingModel? = LanguageUnderstandingModel.fromAppId("e76c5d71-abeb-4968-ac13-f92471a2a127")
     private var listeningForIntents: Boolean = false
     private var wakewordRecognizer: KeywordRecognizer? = null
+    private var stopNoteRecognizer: KeywordRecognizer? = null
+    private var stopTTSRecognizer: KeywordRecognizer? = null
     private var speechConfig: SpeechConfig? = null
     private var speechConfigNLU: SpeechConfig? = null
     private var audioConfiguration: AudioConfig? = null
     private var wakewordModel: KeywordRecognitionModel? = null
+    private var stopTTSModel: KeywordRecognitionModel? = null
+    private var stopNoteModel: KeywordRecognitionModel? = null
     private var sourceLanguageConfig : SourceLanguageConfig? = null
     /*================= GOOGLE ===================== */
     private lateinit var firebaseAnalytics: FirebaseAnalytics
@@ -439,6 +443,24 @@ class VoiceService : Service(), Player.Listener {
 
         wakewordRecognizer!!.recognized.addEventListener { _, _ -> this.wakewordActivated() }
         wakewordRecognizer!!.canceled.addEventListener { _, e -> this.wakewordCancelled(e) }
+    }
+    private fun initializeStopTTSRecognizer(){
+        stopTTSModel = KeywordRecognitionModel.fromFile(copyAssetToCacheAndGetFilePath(STOP_TTS_MODEL)!!.path)
+        stopTTSRecognizer = KeywordRecognizer(audioConfiguration)
+
+        stopTTSRecognizer!!.recognized.addEventListener { _, _ -> {
+            log.i("Stop TTS Recognized.");
+            synthesizer?.StopSpeakingAsync();
+        } }
+    }
+    private fun initializeStopNoteRecognizer(){
+        stopNoteModel = KeywordRecognitionModel.fromFile(copyAssetToCacheAndGetFilePath(STOP_TTS_MODEL)!!.path)
+        stopNoteRecognizer = KeywordRecognizer(audioConfiguration)
+
+        stopNoteRecognizer!!.recognized.addEventListener { _, _ -> {
+            log.i("Stop Note Recognized.");
+            manuallyStopNote();
+        } }
     }
     private fun initializeIntentRecognizer(){
         speechConfigNLU?.speechRecognitionLanguage = CURRENT_LANGUAGE
@@ -1226,7 +1248,6 @@ class VoiceService : Service(), Player.Listener {
     }
     private fun onIsBeepFinished() {
             if(this.playBleep == -1) {
-                logger.i(logTag, "WTF MAN ON BEEP IS FINISHED")
                 listeningForIntents = false;
                 this.playBleep = 0
                 logger.i(logTag, "${this.playBleep}")
@@ -1239,6 +1260,7 @@ class VoiceService : Service(), Player.Listener {
                     val randomName = (System.currentTimeMillis() / 1000).toString()
                     //@TODO: confirm getApplicationContext usage when app is closed
                     noteManager!!.start("${applicationContext.getExternalFilesDir(null)?.absolutePath}${File.separator}recording_${randomName}")
+                    stopNoteRecognizer!!.recognizeOnceAsync(stopNoteModel);
                 } else {
                     listeningForIntents = true
                     verifyMicrophoneStream()
