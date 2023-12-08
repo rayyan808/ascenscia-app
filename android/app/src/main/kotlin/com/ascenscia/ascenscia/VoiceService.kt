@@ -451,7 +451,7 @@ class VoiceService : Service(), Player.Listener {
 
         stopTTSRecognizer!!.recognized.addEventListener { _, _ -> {
             logger.i(logTag, "Stop TTS Recognized.");
-            synthesizer?.StopSpeakingAsync();
+            this.synthesizer?.StopSpeakingAsync();
         } }
     }
     private fun initializeStopNoteRecognizer(){
@@ -460,7 +460,7 @@ class VoiceService : Service(), Player.Listener {
 
         stopNoteRecognizer!!.recognized.addEventListener { _, _ -> {
             logger.i(logTag, "Stop Note Recognized.");
-            manuallyStopNote();
+            this.manuallyStopNote();
         } }
     }
     private fun initializeIntentRecognizer(){
