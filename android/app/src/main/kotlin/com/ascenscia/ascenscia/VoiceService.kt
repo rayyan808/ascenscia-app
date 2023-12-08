@@ -402,7 +402,8 @@ class VoiceService : Service(), Player.Listener {
 
 
         startObservers()
-
+        initializeStopTTSRecognizer();
+        initializeStopNoteRecognizer();
         logger.i(logTag, "SERVICE CREATED")
     }
     fun toggleUIAttachement(bool : Boolean){
