@@ -828,7 +828,7 @@ GeneratedPluginRegistrant.register(with: self)
             speechConfig!.speechSynthesisLanguage = CURRENT_PROTOCOL_TTS_LANGUAGE;
             synthesizer = try! SPXSpeechSynthesizer(speechConfig!);
             synthesizer?.addSynthesisCompletedEventHandler(synthesisCompletedEventHandler);
-            try! self.stopTTSRecognizer?.recognizeOnceAsync(self.stopTTSInvoked, keywordModel: self.wakewordModel!);
+            try! self.stopTTSRecognizer?.recognizeOnceAsync(self.stopTTSInvoked, keywordModel: self.stopTTSModel!);
             let result = try! self.synthesizer?.startSpeakingText(inputText)
             if result!.reason == SPXResultReason.canceled
             {
