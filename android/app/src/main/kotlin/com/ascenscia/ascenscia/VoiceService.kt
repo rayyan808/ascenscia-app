@@ -719,6 +719,7 @@ class VoiceService : Service(), Player.Listener {
             speechConfig?.setSpeechSynthesisLanguage(CURRENT_TTS_LANGUAGE)
             speechConfig?.setSpeechSynthesisVoiceName(LANGUAGE_SPEAKER[CURRENT_TTS_LANGUAGE]!!)
             synthesizer = SpeechSynthesizer(speechConfig)
+            stopTTSRecognizer!!.recognizeOnceAsync(stopTTSModel)
            // val fut = synthesizer?.getVoicesAsync().await()
                // logger.i(logTag, fut.toString())
             synthesizer!!.SynthesisCompleted.addEventListener { _, _ ->
