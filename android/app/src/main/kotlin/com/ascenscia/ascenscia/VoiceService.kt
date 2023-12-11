@@ -77,7 +77,7 @@ class VoiceService : Service(), Player.Listener {
     private var intentModel: LanguageUnderstandingModel? = LanguageUnderstandingModel.fromAppId("e76c5d71-abeb-4968-ac13-f92471a2a127")
     private var listeningForIntents: Boolean = false
     private var wakewordRecognizer: KeywordRecognizer? = null
-    private var stopNoteRecognizer: KeywordRecognizer? = null
+    private var stopNoteRecognizer: SpeechRecognizer? = null
     private var stopTTSRecognizer: KeywordRecognizer? = null
     private var speechConfig: SpeechConfig? = null
     private var speechConfigNLU: SpeechConfig? = null
@@ -457,12 +457,13 @@ class VoiceService : Service(), Player.Listener {
         } }
     }
     private fun initializeStopNoteRecognizer(){
-        stopNoteModel = KeywordRecognitionModel.fromFile(copyAssetToCacheAndGetFilePath(STOP_NOTE_MODEL)!!.path)
-        stopNoteRecognizer = KeywordRecognizer(stopNoteAudioConfiguration)
-
-        stopNoteRecognizer!!.recognized.addEventListener { _, _ -> {
-            logger.i(logTag, "Stop Note Recognized.");
-            this.manuallyStopNote();
+        stopNoteRecognizer = SpeechRecognizer(speechConfig!!, audioConfiguration);
+        
+        stopNoteRecognizer!!.recognizing.addEventListener { speechRecognitionResult -> {
+            var result = speechRecognitionResult.getResult();
+            logger.i(result.toString());
+            logger.i(logTag, "Stop Note Speech Recognizer found words.");
+            //this.manuallyStopNote();
         } }
     }
     private fun initializeIntentRecognizer(){
@@ -1264,8 +1265,8 @@ class VoiceService : Service(), Player.Listener {
                 if(NoteState.makingNote.value!!){
                     val randomName = (System.currentTimeMillis() / 1000).toString()
                     //@TODO: confirm getApplicationContext usage when app is closed
+                    stopNoteRecognizer!!.startContinuousRecognitionAsync();
                     noteManager!!.start("${applicationContext.getExternalFilesDir(null)?.absolutePath}${File.separator}recording_${randomName}")
-                    stopNoteRecognizer!!.recognizeOnceAsync(stopNoteModel);
                 } else {
                     listeningForIntents = true
                     verifyMicrophoneStream()
