@@ -459,9 +459,9 @@ class VoiceService : Service(), Player.Listener {
     private fun initializeStopNoteRecognizer(){
         stopNoteRecognizer = SpeechRecognizer(speechConfig!!, audioConfiguration);
         
-        stopNoteRecognizer!!.recognizing.addEventListener { speechRecognitionResult -> {
+        stopNoteRecognizer!!.recognizing.addEventListener { _, speechRecognitionResult -> {
             var result = speechRecognitionResult.getResult();
-            logger.i(result.toString());
+            logger.i( logTag, result.toString());
             logger.i(logTag, "Stop Note Speech Recognizer found words.");
             //this.manuallyStopNote();
         } }
