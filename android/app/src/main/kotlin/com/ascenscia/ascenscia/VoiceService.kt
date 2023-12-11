@@ -82,6 +82,7 @@ class VoiceService : Service(), Player.Listener {
     private var speechConfig: SpeechConfig? = null
     private var speechConfigNLU: SpeechConfig? = null
     private var audioConfiguration: AudioConfig? = null
+    private var stopNoteAudioConfiguration: AudioConfig? = null
     private var wakewordModel: KeywordRecognitionModel? = null
     private var stopTTSModel: KeywordRecognitionModel? = null
     private var stopNoteModel: KeywordRecognitionModel? = null
@@ -433,6 +434,7 @@ class VoiceService : Service(), Player.Listener {
     }
     private fun initializeAudioConfig(){
         audioConfiguration = AudioConfig.fromStreamInput(microphoneStream!!)
+        stopNoteAudioConfiguration = AudioConfig.fromDefaultMicrophoneInput();
         val logFile = File(dir, "logfile_audio.txt")
         audioConfiguration?.setProperty(PropertyId.Speech_LogFilename, logFile.absolutePath)
         audioConfiguration!!.setProperty(PropertyId.SpeechServiceConnection_EnableAudioLogging, "true")
@@ -456,7 +458,7 @@ class VoiceService : Service(), Player.Listener {
     }
     private fun initializeStopNoteRecognizer(){
         stopNoteModel = KeywordRecognitionModel.fromFile(copyAssetToCacheAndGetFilePath(STOP_NOTE_MODEL)!!.path)
-        stopNoteRecognizer = KeywordRecognizer(audioConfiguration)
+        stopNoteRecognizer = KeywordRecognizer(stopNoteAudioConfiguration)
 
         stopNoteRecognizer!!.recognized.addEventListener { _, _ -> {
             logger.i(logTag, "Stop Note Recognized.");
