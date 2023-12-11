@@ -462,7 +462,8 @@ class VoiceService : Service(), Player.Listener {
         } }
     }
     private fun initializeStopNoteRecognizer(){
-        stopNoteRecognizer = SpeechRecognizer(speechConfig!!, AudioConfig.fromStreamInput(microphoneStream.create()));
+        produceSecondMicrophoneStream()
+        stopNoteRecognizer = SpeechRecognizer(speechConfig!!, AudioConfig.fromStreamInput(microphoneStream2!!));
         
         stopNoteRecognizer!!.recognizing.addEventListener { speechRecognitionResult -> {
             var result = speechRecognitionResult.getResult();
