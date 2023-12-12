@@ -144,7 +144,12 @@ class ElementaLoginController extends GetxController {
     settingsService.setOrganization(organization);
     settingsService.setElementaUrl(url);
     await settingsService.saveCredentials();
-    elementaService.fillUserSchema(username, organization);
+    try {
+      elementaService.fillUserSchema(username, organization);
+    } catch (e) {
+      debugPrint("Failed to load User Schema. Redirecting to Login!");
+      throw "Failed to load User Schema!";
+    }
   }
 
   void redirect() {
