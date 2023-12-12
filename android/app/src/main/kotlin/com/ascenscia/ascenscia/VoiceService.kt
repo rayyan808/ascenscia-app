@@ -68,7 +68,6 @@ class VoiceService : Service(), Player.Listener {
     private var mWakeLock: PowerManager.WakeLock? = null
     private var wifiLock: WifiManager.WifiLock? = null
     private var microphoneStream : MicrophoneStream? = null
-    private var microphoneStream2 : MicrophoneStream? = null
     /*===================== SERVICE MANAGEMENT ====================*/
     private var connectionManager : ConnectionManager? = null
     private var audioEngine : AudioEngine? = null
@@ -219,11 +218,6 @@ class VoiceService : Service(), Player.Listener {
         }
         microphoneStream!!.initMic()*/
     }
-    private fun produceSecondMicrophoneStream(){
-        microphoneStream2?.close()
-        microphoneStream2?.initMic()
-        microphoneStream2?.start()
-    }
     private var dir: File? = null
     override fun onCreate() {
         super.onCreate()
@@ -232,7 +226,6 @@ class VoiceService : Service(), Player.Listener {
         connectionManager = ConnectionManager(applicationContext)
         dir = applicationContext.getExternalFilesDir(null)
         microphoneStream = MicrophoneStream.instance
-        microhponeStream2 = MicrophoneStream.instance
         microphoneStream?.initMic()
         //audioConfiguration?.impl.
         val pm : PowerManager = getSystemService(Context.POWER_SERVICE) as PowerManager
@@ -462,8 +455,7 @@ class VoiceService : Service(), Player.Listener {
         } }
     }
     private fun initializeStopNoteRecognizer(){
-        produceSecondMicrophoneStream()
-        stopNoteRecognizer = SpeechRecognizer(speechConfig!!, AudioConfig.fromStreamInput(microphoneStream2!!));
+        stopNoteRecognizer = SpeechRecognizer(speechConfig!!, audioConfiguration);
         
         stopNoteRecognizer!!.recognizing.addEventListener { _, speechRecognitionResult -> {
             var result = speechRecognitionResult.getResult();
