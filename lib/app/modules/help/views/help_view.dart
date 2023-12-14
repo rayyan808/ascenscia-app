@@ -29,7 +29,7 @@ class HelpView extends GetView<HelpController> {
       body: GetBuilder<HelpController>(
           builder: (helpController) => Container(
                 decoration:
-                    BoxDecoration(gradient: UiConstants.mainBackgroundGradient),
+                    BoxDecoration(color: Theme.of(context).colorScheme.background),
                 height: double.infinity,
                 child: SingleChildScrollView(
                   padding: EdgeInsets.fromLTRB(40, 0, 40, 0),
