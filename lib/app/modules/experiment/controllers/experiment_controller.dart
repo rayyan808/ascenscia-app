@@ -150,6 +150,9 @@ class ExperimentController extends GetxController {
         "setLanguageTTS", settingsService.getTTSLanguage());
      activityService.invokeMethod(
         "setProtocolLanguageTTS", settingsService.getProtocolTTSLanguage());
+
+    // Set the voice speed
+    activityService.invokeMethod("setVoiceSpeed", settingsService.getVoiceSpeed());
     // IF THERE IS NO PROTOCOL SECTION
 
     if (protocolModel.descriptions[0] == "NO PROTOCOL FOUND") {

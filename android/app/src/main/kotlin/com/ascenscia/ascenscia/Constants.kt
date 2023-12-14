@@ -138,6 +138,7 @@ var STOPPING_YOUR_TIMER: Map<String, String> = mapOf("en-US" to "Stopping timer"
 var CURRENT_TTS_LANGUAGE = "en-US"
 var CURRENT_PROTOCOL_TTS_LANGUAGE = "en-US"
 var CURRENT_LANGUAGE = "en-US"
+var CURRENT_VOICE_SPEED = "+0"
 var CURRENT_WAKEWORD = "ascenscia.table"
 var NOTE_CUTOFF : Int = 40
 var GAP_LIMIT : Int = 3
