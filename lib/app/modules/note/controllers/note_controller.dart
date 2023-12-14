@@ -36,6 +36,7 @@ class NoteController extends GetxController {
   String translationLanguage = '';
   bool showNotePlayControls = true;
   String? _documentsPath;
+  String oldNoteDescription = "";
   LoadingState loadingState = LoadingState.waiting;
   @override
   void onReady() {
@@ -194,11 +195,15 @@ class NoteController extends GetxController {
   void save() {
     noteState = NoteState.normal;
     timelineService.editedNote(note.description, newNoteDescrption);
+    if(oldNoteDescription != newNoteDescrption){
+     note.serverState = NoteModelServerState.editedNotSent;
+    }
     note.description = newNoteDescrption;
     update();
   }
 
   void edit() {
+    oldNoteDescription = note.description;
     newNoteDescrption = note.description;
     noteState = NoteState.edit;
     elementaService.createEvent('edit_note', {});

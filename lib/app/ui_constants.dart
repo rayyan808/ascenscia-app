@@ -57,6 +57,13 @@ class UiConstants {
     3: "heyelly.table",
     4: "keyword.table"
   };
+  static final Map<int,String> voiceSpeedEncodings = {
+    2: "-30",
+    3: "-15",
+    4: "+0",
+    5: "+15",
+    6: "+30"
+  };
   // static final Map<String, String> encodingsToLanguage = {"en-US" : "English", "fr-FR": "French", "ja-JP" : "Japanese"};
   static final Map<int, String> bluetoothProfiles = {
     2: "Normal",

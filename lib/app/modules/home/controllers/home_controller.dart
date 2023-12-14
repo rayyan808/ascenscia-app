@@ -51,6 +51,7 @@ class HomeController extends GetxController {
   int ttsLanguageIndex = 2;
   int ttsProtocolLanguageIndex = 2;
   int translationIndex = 3;
+  int voiceSpeedIndex = 4;
   int wakewordIndex = 2;
   int currentExperimentCollectionLength = 0;
   bool hasMoreExperiments = true;
@@ -67,6 +68,7 @@ class HomeController extends GetxController {
   String ttsLanguage = "English";
   String ttsProtocolLanguage = "English";
   String wakeword = "ascenscia.table";
+  String voiceSpeed = "+0";
   bool bluetoothManagerBooted = false;
 
 /*This function handles the Callback between Native Code and Dart  */
@@ -219,6 +221,9 @@ class HomeController extends GetxController {
     wakeword = settingsService.getWakeword();
     wakewordIndex = UiConstants.wakewordEncodings.keys.firstWhere(
         (element) => UiConstants.wakewordEncodings[element] == wakeword);
+    voiceSpeed = settingsService.getVoiceSpeed();
+    voiceSpeedIndex = UiConstants.voiceSpeedEncodings.keys.firstWhere(
+        (element) => UiConstants.voiceSpeedEncodings[element] == voiceSpeed);
   }
 
   void setVADSensitivity(int index) {
@@ -289,6 +294,32 @@ class HomeController extends GetxController {
         notificationService
             .notifyClient("VAD reactivation is set to very fast");
         platformService.setGapLimit(1);
+        break;
+    }
+  }
+
+    void setVoiceSpeed(int index) {
+    switch (index) {
+      case 2:
+        notificationService.notifyClient("Voice speed set to very slow");
+        settingsService.setVoiceSpeed("-30");
+        break;
+      case 3:
+        notificationService.notifyClient("Voice speed is set to slow");
+        settingsService.setVoiceSpeed("-15");
+        break;
+      case 4:
+        notificationService.notifyClient("Voice speed is set to medium");
+        settingsService.setVoiceSpeed("+0");
+        break;
+      case 5:
+        notificationService.notifyClient("Voice speed is set to fast");
+        settingsService.setVoiceSpeed("+15");
+        break;
+      case 6:
+        notificationService
+            .notifyClient("Voice speed reactivation is set to very fast");
+        settingsService.setVoiceSpeed("+30");
         break;
     }
   }

@@ -4,9 +4,9 @@ enum NoteState { normal, edit, playing, paused, loading }
 
 enum qrState { open, closed }
 
-enum NoteModelTranscriptState { failed, done, waiting, loading }
+enum NoteModelTranscriptState { failed, done, waiting, loading}
 
-enum NoteModelServerState { sent, unsent, failed }
+enum NoteModelServerState { sent, unsent, failed, editedNotSent, editedSent }
 
 enum SelectingState { multi, single }
 

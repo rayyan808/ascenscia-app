@@ -14,10 +14,14 @@ import Network
     private var synthesizer: SPXSpeechSynthesizer? = nil;
     private var intentRecognizer: SPXIntentRecognizer? = nil;
     private var wakewordRecognizer: SPXKeywordRecognizer? = nil;
+    private var stopTTSRecognizer: SPXKeywordRecognizer? = nil;
+    private var stopNoteRecognizer: SPXKeywordRecognizer? = nil;
     private var speechConfig : SPXSpeechConfiguration?;
     private var speechConfigNLU : SPXSpeechConfiguration?;
     private var audioConfiguration: SPXAudioConfiguration? = nil;
     private var wakewordModel: SPXKeywordRecognitionModel? = nil;
+    private var stopNoteModel: SPXKeywordRecognitionModel? = nil;
+    private var stopTTSModel: SPXKeywordRecognitionModel? = nil;
     /*==================== ELEMENTA =======================*/
     private var transcriptionResult : FlutterResult? = nil;
     private var voiceActivityDetector : VoiceActivityDetector? = nil;
@@ -30,6 +34,7 @@ import Network
     private var CURRENT_TTS_LANGUAGE : String = "en-US"
     private var CURRENT_PROTOCOL_TTS_LANGUAGE : String = "en-US"
     private var CURRENT_LANGUAGE : String = "en-US"
+    private var CURRENT_VOICE_SPEED : String = "+0"
     private var catchWakeword : Bool  = false
     private var intentOverride : Bool = false
     /*=====================================================*/
@@ -94,6 +99,8 @@ import Network
         speechConfig!.speechRecognitionLanguage = CURRENT_LANGUAGE;
         speechConfigNLU!.speechRecognitionLanguage = CURRENT_LANGUAGE;
         audioConfiguration = SPXAudioConfiguration(microphone: nil);
+        try! loadStopTTSRecognizer();
+        try! loadStopNoteRecognizer();
                /*============ OBSERVER INI ===========*/
         NotificationCenter.default.addObserver(self, selector: #selector(requestVADResponse(_:)), name: .audioBufferNotification, object: nil);        NotificationCenter.default.addObserver(self, selector: #selector(observeNoteAudio(_:)), name: .audioPathNotification, object: nil);
         NotificationCenter.default.addObserver(self, selector: #selector(observeNoteRecorded(_:)), name: .audioRecordedNotification, object: nil);
@@ -246,7 +253,26 @@ private func loadAudioQueueRecorder() throws -> Void {
             throw RuntimeError("Error during Wakeword Load: " + error.localizedDescription)
         }
     }
-
+    private func loadStopTTSRecognizer() throws -> Void {
+        do {
+            let str = STOP_TTS_MODEL.components(separatedBy: ".")[0]
+            let model = URL(fileURLWithPath:Bundle.main.path(forResource: str, ofType: "table")!);
+            stopTTSModel = try SPXKeywordRecognitionModel(fromFile: model.path);
+            stopTTSRecognizer = try SPXKeywordRecognizer(audioConfiguration!);
+        } catch let error{
+            throw RuntimeError("Error during Stop TTS Recognizer Load: " + error.localizedDescription)
+        }
+    }
+    private func loadStopNoteRecognizer() throws -> Void {
+        do {
+            let str = STOP_NOTE_MODEL.components(separatedBy: ".")[0]
+            let model = URL(fileURLWithPath:Bundle.main.path(forResource: str, ofType: "table")!);
+            stopNoteModel = try SPXKeywordRecognitionModel(fromFile: model.path);
+            stopNoteRecognizer = try SPXKeywordRecognizer(audioConfiguration!);
+        } catch let error{
+            throw RuntimeError("Error during Stop Note Recognizer Note: " + error.localizedDescription)
+        }
+    }
     // LOAD IN INTENTS FROM CONSTANTS
     private func loadIntentRecognizer() throws -> Void {
         do {
@@ -376,6 +402,11 @@ GeneratedPluginRegistrant.register(with: self)
             CURRENT_LANGUAGE = str;
             speechConfigNLU!.speechRecognitionLanguage = str;
             break;
+        case "setVoiceSpeed":
+            let str = call.arguments as! String
+            print("[iOS] Setting the voice speed to \(str)")
+            CURRENT_VOICE_SPEED = str;
+            break;
         case "setLanguageTTS":
             let str = call.arguments as! String
             print("[iOS] Setting the tts language to \(str)")
@@ -389,6 +420,8 @@ GeneratedPluginRegistrant.register(with: self)
             break;
         case "stopNote":
             audioQueueRecorder?.stopRecord()
+            print("Stopping Stop Note Recognizer..")
+            try! self.stopNoteRecognizer?.stopRecognitionAsync({(bool: Bool,err: Error?) -> Void in print(err?.localizedDescription)});
             break;
         case "releaseResources":
             print("Release Resource function is empty..")
@@ -551,6 +584,38 @@ GeneratedPluginRegistrant.register(with: self)
         print("Sending \(time)");
         playbackChannel?.invokeMethod("noteTimestamp", arguments: time);
     }*/
+    /*==================== STOP NOTE HANDLER   ================================*/
+     private func stopNoteInvoked(result: SPXKeywordRecognitionResult) -> Void {
+        
+        switch result.reason {
+        case SPXResultReason.canceled:
+            print("Stop Note recognizer shutting down..");
+            break;
+        case SPXResultReason.recognizedKeyword:
+            print("Recognized Stop Note");
+            audioQueueRecorder!.stopRecord();
+            print("Stopping Stop Note Recognizer..")
+            try! self.stopNoteRecognizer?.stopRecognitionAsync({(bool: Bool,err: Error?) -> Void in print(err?.localizedDescription)});
+        default:
+            return;
+        }
+            
+    }
+    /*==================== STOP TTS HANDLER   ================================*/
+     private func stopTTSInvoked(result: SPXKeywordRecognitionResult) -> Void {
+        
+        switch result.reason {
+        case SPXResultReason.canceled:
+            print("Stop TTS recognizer shutting down..");
+            break;
+        case SPXResultReason.recognizedKeyword:
+            print("Recognized Stop TTS");
+            try! self.synthesizer!.stopSpeaking();
+        default:
+            return;
+        }
+            
+    }
     /*==================== WAKEWORD HANDLER   ================================*/
     private func wakewordActivated(wakewordResult: SPXKeywordRecognitionResult) -> Void {
         
@@ -753,7 +818,7 @@ GeneratedPluginRegistrant.register(with: self)
             speechConfig!.speechSynthesisLanguage = CURRENT_TTS_LANGUAGE;
             synthesizer = try! SPXSpeechSynthesizer(speechConfig!);
             synthesizer?.addSynthesisCompletedEventHandler(synthesisCompletedEventHandler);
-        
+            try! self.stopTTSRecognizer?.recognizeOnceAsync(self.stopTTSInvoked, keywordModel: self.stopTTSModel!);
             let result = try! self.synthesizer?.startSpeakingText(inputText)
             if result!.reason == SPXResultReason.canceled
             {
@@ -763,18 +828,36 @@ GeneratedPluginRegistrant.register(with: self)
     }
         /*============================== TEXT-TO-SPEECH ===========================*/
     func speakTextProtocol(inputText: String) {
+        if let speaker = LANGUAGE_SPEAKER[CURRENT_PROTOCOL_TTS_LANGUAGE] as? String {
+        // Remove underscores, and special characters
+        var cleanText = inputText.replacingOccurrences(of: "_", with: " ").replacingOccurrences(of: "&", with: "&amp;").replacingOccurrences(of: "'", with: "&apos;").replacingOccurrences(of: ">", with: "&gt;").replacingOccurrences(of: "<", with: "&lt;").replacingOccurrences(of: "\"", with: "&quot;")
+        var ssml = """
+            <speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="\(CURRENT_PROTOCOL_TTS_LANGUAGE)">
+                <voice name="\(speaker)">
+                    <lexicon uri="https://lexiconssml.blob.core.windows.net/lexicon/lexicon.xml"/>
+                    <prosody rate="\(CURRENT_VOICE_SPEED).00%" pitch="+0Hz">
+                        \(cleanText)
+                    </prosody>
+                </voice>
+            </speak>
+            """
         toggleTTSActive(v: true)
         lastSpoken = inputText;
         print("Speaking: " + inputText);
             speechConfig!.speechSynthesisLanguage = CURRENT_PROTOCOL_TTS_LANGUAGE;
             synthesizer = try! SPXSpeechSynthesizer(speechConfig!);
             synthesizer?.addSynthesisCompletedEventHandler(synthesisCompletedEventHandler);
-            let result = try! self.synthesizer?.startSpeakingText(inputText)
+            try! self.stopTTSRecognizer?.recognizeOnceAsync(self.stopTTSInvoked, keywordModel: self.stopTTSModel!);
+            let result = try! self.synthesizer?.startSpeakingSsml(ssml)
             if result!.reason == SPXResultReason.canceled
             {
                 let cancellationDetails = try! SPXSpeechSynthesisCancellationDetails(fromCanceledSynthesisResult: result!)
                 print("cancelled, detail: \(cancellationDetails.errorDetails!) ")
             }
+            }
+        else {
+            print("Speaker wasn't found")
+        }
     }
     func howCanIHelp(){
         playBleep = 1; //Invoke intent listening after finish
@@ -784,6 +867,12 @@ GeneratedPluginRegistrant.register(with: self)
     func synthesisCompletedEventHandler(recognizer: SPXSpeechSynthesizer, results: SPXSpeechSynthesisEventArgs){
         print("TTS Finished speaking.");
         try! synthesizer?.stopSpeaking();
+        print("Stopping Stop TTS Recognizer..")
+        try! self.stopTTSRecognizer?.stopRecognitionAsync({(bool: Bool,err: Error?) -> Void in print(err?.localizedDescription)});
+        if(makingNote == true){
+            print("Starting Stop Note Recognizer..");
+            try! self.stopNoteRecognizer!.recognizeOnceAsync(self.stopNoteInvoked, keywordModel: self.stopNoteModel!);
+        }
         toggleTTSActive(v: false)
         if(positivePhrases.contains(lastSpoken)){
             playBleep = 1;
@@ -1280,6 +1369,7 @@ GeneratedPluginRegistrant.register(with: self)
                     try! loadAudioQueueRecorder()
                     try! audioQueueRecorder?.prepare()
                     audioQueueRecorder?.startRecord()
+
                 } else {
                     print("Listening for Intents..");
                     ///Assure that wakeword is not activated during our intent recog
