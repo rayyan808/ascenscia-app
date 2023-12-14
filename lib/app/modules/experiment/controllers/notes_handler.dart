@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:ascenscia/app/app_constants.dart';
 import 'package:flutter/foundation.dart';
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/api/notebook_api.dart';
@@ -89,9 +90,14 @@ class NotesHandler {
     debugPrint("Note Transcription Response.");
     experimentController.untranscribedNotesCount--;
     var x = result as String;
+    // CLEAN UP
+    var stopNoteVariants = AppConstants.stopNoteVariants;
+    stopNoteVariants.forEach((key, value) {
+        x = x.replaceAll(key, value);
+    });
     noteModel.description = x;
     noteModel.transcriptState = NoteModelTranscriptState.done;
-    notesService.sendToElementa(noteModel.audioFile, noteModel.description);
+    //notesService.sendToElementa(noteModel.audioFile, noteModel.description);
     if (notesService.notes.last.transcriptState ==
         NoteModelTranscriptState.done) {
       experimentController.transcriptionState = LoadingState.done;
