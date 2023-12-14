@@ -14,7 +14,7 @@ class MainAppBAar extends StatelessWidget implements PreferredSizeWidget {
       title: title,
       actions: this.actions,
       leading: leading ,
-      backgroundColor: HexColor("#F2F3F9"),
+      backgroundColor: Theme.of(context).colorScheme.background,
       systemOverlayStyle: SystemUiOverlayStyle.light,
       flexibleSpace: null,
       elevation: 0,

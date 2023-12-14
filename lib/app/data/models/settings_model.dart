@@ -1,6 +1,7 @@
 class SettingsModel {
   bool tutorialVirgin = true;
   bool isDataPrivate = false;
+  bool darkMode = false;
   bool agreementSigned = false;
   bool showLockscreenOverlay = false;
   String accessToken = "empty";
@@ -25,6 +26,7 @@ class SettingsModel {
   SettingsModel(
       {required this.tutorialVirgin,
       required this.isDataPrivate,
+      required this.darkMode,
       required this.elementaUsername,
       required this.elementaToken,
       required this.elementaUrl,

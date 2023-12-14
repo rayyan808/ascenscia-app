@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:ascenscia/app/app_theme.dart';
 import 'package:ascenscia/app/modules/home/controllers/home_controller.dart';
 import 'package:ascenscia/app/services/notification_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
@@ -29,7 +30,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-      backgroundColor: UiConstants.backgroundColor,
+      backgroundColor: Theme.of(context).colorScheme.background,
       body: SafeArea(
         child: ListView(
           padding: EdgeInsets.fromLTRB(20, 0, 20, 0),
@@ -48,13 +49,13 @@ class _SettingsTabWithState extends State<SettingsTab> {
                     decoration: BoxDecoration(
                       boxShadow: [
                         BoxShadow(
-                            color: HexColor("#EFEFEf"),
+                            color: Theme.of(context).colorScheme.background,
                             blurRadius: 0.5,
                             spreadRadius: 0.5,
                             offset: Offset(1, 1))
                       ],
                       borderRadius: BorderRadius.circular(20),
-                      color: HexColor("#FAFAFA"),
+                      color: Theme.of(context).colorScheme.background,
                     ),
                     child: Column(
                       children: [
@@ -65,6 +66,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
                         //buildLockButton(),
                         buildVoice(),
                         buildBTAdvanced(),
+                        buildDarkModeButton(),
                         SizedBox(
                           height: 20,
                         ),
@@ -84,7 +86,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
       subtitle: 'Mode, profile',
       leading: Icon(
         Icons.bluetooth,
-        color: Colors.grey,
+        color: Theme.of(context).iconTheme.color,
       ),
       child: SettingsScreen(
         title: 'Bluetooth Advanced',
@@ -99,7 +101,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
       subtitle: 'Sensitivity, Cut off, Gap',
       leading: Icon(
         Icons.keyboard_voice,
-        color: Colors.grey,
+        color: Theme.of(context).iconTheme.color,
       ),
       child: SettingsScreen(
         title: 'Voice settings',
@@ -115,7 +117,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
       subtitle: 'Commands, Translation, Responses, Protocol',
       leading: Icon(
         Icons.language,
-        color: Colors.grey,
+        color: Theme.of(context).iconTheme.color,
       ),
       child: SettingsScreen(
         title: 'Language settings',
@@ -147,7 +149,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
       subtitle: '',
       leading: Icon(
         Icons.logout,
-        color: Colors.grey,
+        color: Theme.of(context).iconTheme.color,
       ),
       onTap: () => {controller.logOut(false)});
 
@@ -158,7 +160,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
           : 'Not available', //@TODO Variable for paired add connected to the list of possbilities
       leading: Icon(
         Icons.bluetooth,
-        color: Colors.grey,
+        color: Theme.of(context).iconTheme.color,
       ),
       onTap: () => {
             // GO TO SETTINGS,
@@ -173,7 +175,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
               : 'BT turned off',
           leading: Icon(
             Icons.bluetooth,
-            color: Colors.grey,
+            color: Theme.of(context).iconTheme.color,
           ),
           enabled: controller.bluetoothAvailable,
           defaultValue: false,
@@ -194,7 +196,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
               : 'BT turned off',
           leading: Icon(
             Icons.bluetooth,
-            color: Colors.grey,
+            color: Theme.of(context).iconTheme.color,
           ),
           enabled: controller.bluetoothAvailable,
           defaultValue: true,
@@ -215,7 +217,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
       subtitle: 'Turn off protocolize, summarize, and translation',
       leading: Icon(
         Icons.construction,
-        color: Colors.grey,
+        color: Theme.of(context).iconTheme.color,
       ),
       enabled: true,
       defaultValue: true,
@@ -234,7 +236,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
       subtitle: 'Alternative to user locking their screen',
       leading: Icon(
         Icons.lock,
-        color: Colors.grey,
+        color: Theme.of(context).iconTheme.color,
       ),
       enabled: true,
       defaultValue: settingsService.getLockscreenOverlay(),
@@ -244,6 +246,21 @@ class _SettingsTabWithState extends State<SettingsTab> {
           Settings.setValue('key-lock-button', value);
           settingsService.setLockscreenOverlay(value);
           debugPrint('lock is : $value');
+        });
+      });
+
+    Widget buildDarkModeButton() => SwitchSettingsTile(
+      title: 'Dark mode',
+      leading: Icon(
+        Icons.sunny,
+        color: Theme.of(context).iconTheme.color,
+      ),
+      enabled: true,
+      defaultValue: settingsService.getDarkMode(),
+      settingKey: 'key-lock-button',
+      onChange: (value) async {
+        setState(() {
+            controller.setDarkMode(value);
         });
       });
 

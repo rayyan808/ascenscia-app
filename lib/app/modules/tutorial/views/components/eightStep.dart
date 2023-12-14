@@ -50,10 +50,10 @@ class eightStepState extends State<eightStep>{
                             Bubble(
                                 margin: BubbleEdges.only(top: 10),
                                 nip: BubbleNip.rightTop,
-                                 borderColor: UiConstants.secondaryColor,
+                                 borderColor: Theme.of(context).colorScheme.secondary,
                                 child: Text("Click the stop button to make me stop taking your note.",
                                     textAlign: TextAlign.center, style: TextStyle(
-                                        color: UiConstants.secondaryColor,
+                                        color: Theme.of(context).colorScheme.secondary,
                                         fontWeight: FontWeight.w500,
                                         fontSize: 16))
                             ),),
@@ -75,7 +75,7 @@ class eightStepState extends State<eightStep>{
                           backgroundColor: Colors.white,
                           elevation: 5,
                           child: !tutorialController.spinnerState ? Icon(
-                            Icons.mic, color: UiConstants.secondaryColor, size: 30,) : Icon(Icons.stop, color: UiConstants.secondaryColor, size: 30,),
+                            Icons.mic, color: Theme.of(context).colorScheme.secondary, size: 30,) : Icon(Icons.stop, color: Theme.of(context).colorScheme.secondary, size: 30,),
                           onPressed: () { tutorialController.onStopTap();
                           }, //params
                         ),

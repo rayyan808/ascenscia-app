@@ -60,17 +60,17 @@ class _ExperimentViewWithState extends State<ExperimentView> {
             margin: EdgeInsets.fromLTRB(16, 12, 16, 12),
             child: ElevatedButton.icon(
               style: ElevatedButton.styleFrom(
-                primary: Colors.white,
+                primary: Theme.of(context).colorScheme.background,
               ),
               onPressed: () {
                 experimentController.willExitExperiment();
               },
               icon: Icon(Icons.exit_to_app,
-                  color: UiConstants.secondaryColor, size: 20.0),
+                  color: Theme.of(context).iconTheme.color, size: 20.0),
               label: Text(
                 "Exit",
                 style: GoogleFonts.karla(
-                    color: UiConstants.secondaryColor,
+                    color: Theme.of(context).colorScheme.secondary,
                     fontWeight: FontWeight.w600),
               ),
             )),
@@ -82,11 +82,11 @@ class _ExperimentViewWithState extends State<ExperimentView> {
               },
               icon: Icon(
                 Icons.lock,
-                color: UiConstants.primaryColor,
+                color: Theme.of(context).colorScheme.primary,
               )),
           IconButton(
             icon: Icon(Icons.help_outline),
-            color: UiConstants.primaryColor,
+            color: Theme.of(context).colorScheme.primary,
             onPressed: () {
               Get.toNamed(Routes.HELP);
             },
@@ -99,7 +99,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
           width: double.infinity,
           height: double.infinity,
           decoration:
-              BoxDecoration(gradient: UiConstants.mainBackgroundGradient),
+              BoxDecoration(color: Theme.of(context).colorScheme.background),
           child: SafeArea(
             child: Column(
               children: [
@@ -114,8 +114,8 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                         padding: EdgeInsets.fromLTRB(10, 5, 10, 5),
                         decoration: BoxDecoration(
                             color: experimentController.timerTime == 0
-                                ? UiConstants.primaryColorFaded
-                                : UiConstants.primaryColor,
+                                ? Theme.of(context).disabledColor
+                                : Theme.of(context).colorScheme.primary,
                             borderRadius: BorderRadius.circular(10)),
                         width: 110,
                         height: 40,
@@ -124,7 +124,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                             Container(
                               child: Icon(
                                 Icons.timer,
-                                color: UiConstants.backgroundColor,
+                                color: Theme.of(context).colorScheme.background,
                               ),
                             ),
                             SizedBox(
@@ -160,15 +160,15 @@ class _ExperimentViewWithState extends State<ExperimentView> {
   _fab() {
     return SpeedDial(
       animatedIcon: AnimatedIcons.menu_close,
-      foregroundColor: UiConstants.secondaryColor,
-      backgroundColor: Colors.white,
+      foregroundColor: Theme.of(context).colorScheme.secondary,
+      backgroundColor: Theme.of(context).colorScheme.background,
       children: 
       settingsService.getDataPrivacy() ? 
       [
         SpeedDialChild(
             child: Icon(Icons.cloud_upload),
             label: 'Upload notes',
-            foregroundColor: UiConstants.secondaryColor,
+            foregroundColor: Theme.of(context).colorScheme.secondary,
             onTap: () => {
                   if (experimentController.notesHandler.notes.length != 0 &&
                       experimentController.selectingState !=
@@ -178,18 +178,18 @@ class _ExperimentViewWithState extends State<ExperimentView> {
         SpeedDialChild(
             child: Icon(Icons.camera_alt),
             label: 'Add photo note',
-            foregroundColor: UiConstants.secondaryColor,
+            foregroundColor: Theme.of(context).colorScheme.secondary,
             onTap: () => {experimentController.notesHandler.willMakePhoto()}),
         SpeedDialChild(
             child: Icon(Icons.star),
             label: 'Summarize notes',
-            foregroundColor: UiConstants.secondaryColor,
+            foregroundColor: Theme.of(context).colorScheme.secondary,
             onTap: () => {experimentController.notesHandler.summarizeNotes()})
       ] :[
         SpeedDialChild(
             child: Icon(Icons.cloud_upload),
             label: 'Upload notes',
-            foregroundColor: UiConstants.secondaryColor,
+            foregroundColor: Theme.of(context).colorScheme.secondary,
             onTap: () => {
                   if (experimentController.notesHandler.notes.length != 0 &&
                       experimentController.selectingState !=
@@ -199,7 +199,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
         SpeedDialChild(
             child: Icon(Icons.camera_alt),
             label: 'Add photo note',
-            foregroundColor: UiConstants.secondaryColor,
+            foregroundColor: Theme.of(context).colorScheme.secondary,
             onTap: () => {experimentController.notesHandler.willMakePhoto()}),
       ] ,
     );
@@ -209,8 +209,8 @@ class _ExperimentViewWithState extends State<ExperimentView> {
     return GetBuilder<ExperimentController>(
         builder: (controller) => SpeedDial(
               animatedIcon: AnimatedIcons.menu_close,
-              foregroundColor: UiConstants.secondaryColor,
-              backgroundColor: Colors.white,
+              foregroundColor: Theme.of(context).colorScheme.secondary,
+              backgroundColor: Theme.of(context).colorScheme.background,
               children: [
                 SpeedDialChild(
                     child: Icon(Icons.delete),
@@ -223,7 +223,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                 SpeedDialChild(
                     child: Icon(Icons.share),
                     label: 'Share Timeline',
-                    foregroundColor: UiConstants.secondaryColor,
+                    foregroundColor: Theme.of(context).colorScheme.secondary,
                     onTap: () => {
                           if (Platform.isAndroid)
                             {Share.share(timelineService.timelineText())}
@@ -242,7 +242,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
     return GetBuilder<ExperimentController>(
       builder: (controller) => _bottomNavIndex == 2
           ? FloatingActionButton(
-              backgroundColor: Colors.white,
+              backgroundColor: Theme.of(context).colorScheme.background,
               elevation: 5,
               child: Icon(
                 Icons.cloud_upload_outlined,
@@ -250,7 +250,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                         experimentController.selectingState ==
                             SelectingState.multi
                     ? Colors.grey
-                    : UiConstants.secondaryColor,
+                    : Theme.of(context).colorScheme.secondary,
                 size: 30,
               ),
               onPressed: () {
@@ -271,10 +271,10 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                     experimentController.onStopButtonTap();
                   },
                   tooltip: 'mic',
-                  backgroundColor: Colors.white,
+                  backgroundColor: Theme.of(context).colorScheme.background,
                   child: Icon(
                     Icons.stop,
-                    color: UiConstants.secondaryColor,
+                    color: Theme.of(context).colorScheme.secondary,
                     size: 30,
                   ),
                 )
@@ -283,7 +283,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                       onLongPress: () =>
                           experimentController.manuallyStopIntentRecognizer(),
                       child: FloatingActionButton(
-                        backgroundColor: Colors.white,
+                        backgroundColor: Theme.of(context).colorScheme.background,
                         elevation: 5,
                         child: Lottie.asset('assets/lottie/mic_.json'),
                         onPressed: () {
@@ -293,11 +293,11 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                         }, //params
                       ))
                   : FloatingActionButton(
-                      backgroundColor: Colors.white,
+                      backgroundColor: Theme.of(context).colorScheme.background,
                       elevation: 5,
                       child: Icon(
                         Icons.mic,
-                        color: UiConstants.secondaryColor,
+                        color: Theme.of(context).colorScheme.secondary,
                         size: 30,
                       ),
                       onPressed: () {
@@ -311,11 +311,12 @@ class _ExperimentViewWithState extends State<ExperimentView> {
   _animatedNavBar() {
     return GetBuilder<ExperimentController>(
       builder: (controller) => AnimatedBottomNavigationBar.builder(
-        splashColor: UiConstants.backgroundColor,
+        backgroundColor: Theme.of(context).colorScheme.background,
+        splashColor: Theme.of(context).colorScheme.background,
         tabBuilder: (int index, bool isActive) {
           final color = isActive
-              ? UiConstants.primaryColor
-              : UiConstants.informationTextColor.withOpacity(0.5);
+              ? Theme.of(context).colorScheme.primary
+              : Theme.of(context).indicatorColor.withOpacity(0.5);
           return Column(
             mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,

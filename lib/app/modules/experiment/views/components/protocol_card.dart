@@ -24,7 +24,7 @@ class ProtocolCard extends StatelessWidget {
           padding: EdgeInsets.all(10),
           decoration: BoxDecoration(
               color:
-              isActive ? UiConstants.primaryColorFaded : Colors.transparent,
+              isActive ? Theme.of(context).disabledColor : Colors.transparent,
               borderRadius: BorderRadius.circular(10)),
           child: Row(
             children: [
@@ -33,12 +33,12 @@ class ProtocolCard extends StatelessWidget {
                 width: 28,
                 decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(13),
-                    color: isActive? UiConstants.primaryColor : UiConstants.secondaryColor),
+                    color: isActive? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.secondary),
                 child: Center(
                     child: Text(
                       settingsService.getAPI() == "LabOperator" ? protocolStep.split(":")[1] : "${index + 1}",
                       style: TextStyle(
-                          color: Colors.white,
+                          color: isActive? Colors.white : Theme.of(context).colorScheme.background,
                           fontWeight: FontWeight.bold,
                           fontSize: 12),
                     )),

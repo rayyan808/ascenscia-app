@@ -78,7 +78,7 @@ class  _DataTableOverlayState extends State<DataTableOverlay>{
                       Expanded(
                           child: ElevatedButton(
                             style: ElevatedButton.styleFrom(
-                              primary: UiConstants.secondaryColor,
+                              primary: Theme.of(context).colorScheme.secondary,
                             ),
                             onPressed: () {
                               Get.back();

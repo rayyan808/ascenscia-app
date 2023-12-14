@@ -50,10 +50,10 @@ class ninthStepState extends State<ninthStep>{
                             Bubble(
                                 margin: BubbleEdges.only(top: 10),
                                 nip: BubbleNip.rightTop,
-                                 borderColor: UiConstants.secondaryColor,
+                                 borderColor: Theme.of(context).colorScheme.secondary,
                                 child: Text("Wake me up, say 'take a note', then start talking after me asking what your note is.",
                                     textAlign: TextAlign.center, style: TextStyle(
-                                        color: UiConstants.secondaryColor,
+                                        color: Theme.of(context).colorScheme.secondary,
                                         fontWeight: FontWeight.w500,
                                         fontSize: 16))
                             ),),
@@ -77,14 +77,14 @@ class ninthStepState extends State<ninthStep>{
                         tutorialController.showNoteStopButton ? FloatingActionButton(
                           backgroundColor: Colors.white,
                           elevation: 5,
-                          child: Icon(Icons.stop, color: UiConstants.secondaryColor, size: 30,),
+                          child: Icon(Icons.stop, color: Theme.of(context).colorScheme.secondary, size: 30,),
                           onPressed: () { tutorialController.onStopTap();
                           }, //params
                         ) : tutorialController.ninthStepShowMicButton ? FloatingActionButton(
                             backgroundColor: Colors.white,
                             elevation: 5,
                             child: !tutorialController.spinnerStateNote ? Icon(
-                              Icons.mic, color: UiConstants.secondaryColor, size: 30,) : Lottie.asset('assets/lottie/mic_.json'),
+                              Icons.mic, color: Theme.of(context).colorScheme.secondary, size: 30,) : Lottie.asset('assets/lottie/mic_.json'),
                             onPressed: () { !tutorialController.spinnerStateNote ? tutorialController.onMicTapNote() : debugPrint('already activated');
                             }): Container(),
                         tutorialController.ninthStepSuccess ? Lottie.asset('assets/lottie/qrsuccess2.json', repeat: false, width: 80)  :

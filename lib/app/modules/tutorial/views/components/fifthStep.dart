@@ -53,10 +53,10 @@ class fifthStepState extends State<fifthStep>{
                             Bubble(
                                 margin: BubbleEdges.only(top: 10),
                                 nip: BubbleNip.rightTop,
-                                borderColor: UiConstants.secondaryColor,
+                                borderColor: Theme.of(context).colorScheme.secondary,
                                 child: Text("Wake me up, and then say 'next'",
                                     textAlign: TextAlign.center, style: TextStyle(
-                                        color: UiConstants.secondaryColor,
+                                        color: Theme.of(context).colorScheme.secondary,
                                         fontWeight: FontWeight.w500,
                                         fontSize: 16))
                             ),),
@@ -80,10 +80,10 @@ class fifthStepState extends State<fifthStep>{
                         //     margin: BubbleEdges.only(top: 10),
                         //     nip: BubbleNip.no,
                         //     alignment: Alignment.center,
-                        //     color: UiConstants.primaryColor,
+                        //     color: Theme.of(context).colorScheme.primary,
                         //     child: Text("Wake me up and say 'start protocol'.",
                         //         textAlign: TextAlign.center, style: TextStyle(
-                        //             color: UiConstants.backgroundColor,
+                        //             color: Theme.of(context).colorScheme.background,
                         //             fontWeight: FontWeight.w500,
                         //             fontSize: 16))
                         // ),
@@ -107,7 +107,7 @@ class fifthStepState extends State<fifthStep>{
                                                       spreadRadius: 1,
                                                       blurRadius: 5)
                                                 ],
-                                                color: UiConstants.secondaryColor,
+                                                color: Theme.of(context).colorScheme.secondary,
                                                 borderRadius: BorderRadius.only(
                                                     topRight: Radius.circular(10),
                                                     topLeft: Radius.circular(10)

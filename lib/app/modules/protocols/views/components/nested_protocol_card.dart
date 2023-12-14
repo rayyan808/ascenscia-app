@@ -33,12 +33,12 @@ class NestedProtocolCard extends StatelessWidget {
                     decoration: BoxDecoration(
                         boxShadow: [
                           BoxShadow(
-                              color: HexColor("#EFEFEf"),
+                              color: Theme.of(context).colorScheme.shadow,
                               blurRadius: 0.5,
                               spreadRadius: 0.5,
                               offset: Offset(1, 1))
                         ],
-                        color: Colors.white,
+                        color: Theme.of(context).colorScheme.background,
                         borderRadius: BorderRadius.circular(20)
                     ),
                     child:

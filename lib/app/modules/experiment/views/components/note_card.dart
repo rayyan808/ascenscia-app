@@ -55,7 +55,7 @@ class _NoteCardWithState extends State<NoteCard> {
             decoration: widget.note.isMultiSelected == true ?
             BoxDecoration(
                 border: Border.all(
-                    color: UiConstants.primaryColor.withOpacity(0.8),
+                    color: Theme.of(context).colorScheme.primary.withOpacity(0.8),
                     width: 2,
               ),boxShadow: [
               BoxShadow(
@@ -84,7 +84,7 @@ class _NoteCardWithState extends State<NoteCard> {
                             height: 24,
                             // padding: EdgeInsets.all(5),
                             decoration: BoxDecoration(
-                                color: UiConstants.informationTextColor,
+                                color: Theme.of(context).indicatorColor,
                                 borderRadius: BorderRadius.circular(5)),
                             child: Center(
                               widthFactor: 1.5,
@@ -104,7 +104,7 @@ class _NoteCardWithState extends State<NoteCard> {
                           height: 24,
                           // padding: EdgeInsets.all(5),
                           decoration: BoxDecoration(
-                              color: UiConstants.secondaryColor,
+                              color: Theme.of(context).colorScheme.secondary,
                               borderRadius: BorderRadius.circular(5)),
                           child: Center(
                             widthFactor: 1.2,
@@ -141,7 +141,7 @@ class _NoteCardWithState extends State<NoteCard> {
           width: double.infinity,
           child: ElevatedButton(
             style: ElevatedButton.styleFrom(
-              primary: UiConstants.primaryColor,
+              primary: Theme.of(context).colorScheme.primary,
             ),
             onPressed: () {
               setState(() {
@@ -178,7 +178,7 @@ class _NoteCardWithState extends State<NoteCard> {
                   padding: EdgeInsets.all(10),
                     decoration: BoxDecoration(
                         border: Border.all(
-                          color: UiConstants.secondaryColor
+                          color: Theme.of(context).colorScheme.secondary
                         ),boxShadow: [
                       BoxShadow(
                           color: HexColor("#efefef"), spreadRadius: 1, blurRadius: 1)
@@ -206,7 +206,7 @@ class _NoteCardWithState extends State<NoteCard> {
           width: double.infinity,
           child: ElevatedButton(
             style: ElevatedButton.styleFrom(
-              primary: UiConstants.primaryColor,
+              primary: Theme.of(context).colorScheme.primary,
             ),
             onPressed: () {
               print(widget.note.transcriptState);

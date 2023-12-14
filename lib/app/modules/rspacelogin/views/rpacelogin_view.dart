@@ -105,7 +105,7 @@ class _RSpaceLoginViewWithState extends State<RSpaceLoginView> {
                         style: Theme.of(Get.context!)
                             .textTheme
                             .button!
-                            .copyWith(color: UiConstants.secondaryColor),
+                            .copyWith(color: Theme.of(context).colorScheme.secondary),
                         value: dropdownValue,
                         onChanged: (String? newValue) {
                           setState(() {

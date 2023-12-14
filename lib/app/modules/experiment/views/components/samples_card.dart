@@ -34,7 +34,7 @@ class SampleCard extends StatelessWidget {
                   width: 26,
                   decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(13),
-                      color: UiConstants.primaryColor),
+                      color: Theme.of(context).colorScheme.primary),
                   child: Center(
                       child: Text(
                         "${index + 1}",

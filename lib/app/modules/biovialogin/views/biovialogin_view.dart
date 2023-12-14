@@ -51,7 +51,7 @@ class _BioviaLoginViewWithState extends State<BioviaLoginView> {
             width: double.infinity,
             height: double.infinity,
             decoration:
-            BoxDecoration(gradient: UiConstants.mainBackgroundGradient),
+            BoxDecoration(color: Theme.of(context).colorScheme.background),
             child: SafeArea(
               child: Column(
                 children: [

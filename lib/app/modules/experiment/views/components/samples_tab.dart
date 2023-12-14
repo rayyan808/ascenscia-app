@@ -68,7 +68,7 @@ class SamplesTab extends StatelessWidget {
               padding: EdgeInsets.all(5),
               child: Icon(
                 Icons.biotech,
-                color: UiConstants.informationTextColor,
+                color: Theme.of(context).indicatorColor,
                 size: 40,
               )),
           SizedBox(
@@ -76,7 +76,7 @@ class SamplesTab extends StatelessWidget {
           ),
           Text(
             "No samples found.",
-            style: TextStyle(color: UiConstants.informationTextColor),
+            style: TextStyle(color: Theme.of(context).indicatorColor),
           )
         ],
       );

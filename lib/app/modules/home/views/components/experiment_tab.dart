@@ -72,6 +72,7 @@ class _ExperimentTabState extends State<ExperimentTab> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Container(
+                color: Theme.of(context).colorScheme.background,
                 width:
                     MediaQuery.of(context).orientation == Orientation.landscape
                         ? MediaQuery.of(context).size.width * 0.87
@@ -93,6 +94,10 @@ class _ExperimentTabState extends State<ExperimentTab> {
                     }
                   },
                   decoration: InputDecoration(
+                    fillColor: Theme.of(context).colorScheme.background,
+                    enabledBorder: OutlineInputBorder(
+                      borderSide: BorderSide(color: Theme.of(context).colorScheme.shadow)
+                    ),
                       labelStyle: Theme.of(context).textTheme.displaySmall,
                       hintText: "Search name",
                       prefixIcon: Container(
@@ -103,7 +108,7 @@ class _ExperimentTabState extends State<ExperimentTab> {
                           children: [
                             Icon(
                               Icons.search,
-                              color: HexColor("#454F63"),
+                              color: Theme.of(context).colorScheme.secondary,
                             ),
                             SizedBox(
                               width: 10,
@@ -111,7 +116,7 @@ class _ExperimentTabState extends State<ExperimentTab> {
                             Container(
                               height: 20,
                               width: 2,
-                              color: HexColor("#F4F4F6"),
+                              color: Theme.of(context).colorScheme.secondary,
                             ),
                           ],
                         ),
@@ -127,12 +132,12 @@ class _ExperimentTabState extends State<ExperimentTab> {
                 decoration: BoxDecoration(
                     boxShadow: [
                       BoxShadow(
-                          color: HexColor("#EFEFEf"),
+                          color: Theme.of(context).colorScheme.shadow,
                           blurRadius: 1,
                           spreadRadius: 1,
                           offset: Offset(1, 1))
                     ],
-                    color: Colors.white,
+                    color: Theme.of(context).colorScheme.background,
                     borderRadius: BorderRadius.circular(10)),
                 child: IconButton(
                     onPressed: () {
@@ -144,7 +149,7 @@ class _ExperimentTabState extends State<ExperimentTab> {
                     },
                     icon: Icon(
                       Icons.filter_list,
-                      color: UiConstants.secondaryColor,
+                      color: Theme.of(context).colorScheme.secondary,
                     )),
               ),
             ],
@@ -183,7 +188,7 @@ class _ExperimentTabState extends State<ExperimentTab> {
                             CircularProgressIndicator() : Text(
                         "No more experiments",
                         style: TextStyle(
-                            color: UiConstants.informationTextColor,
+                            color: Theme.of(context).indicatorColor,
                             fontWeight: FontWeight.bold,
                             fontSize: 13),
                       )),);

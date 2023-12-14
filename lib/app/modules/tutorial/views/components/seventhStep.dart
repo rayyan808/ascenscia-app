@@ -50,10 +50,10 @@ class seventhStepState extends State<seventhStep>{
                             Bubble(
                                 margin: BubbleEdges.only(top: 10),
                                 nip: BubbleNip.rightTop,
-                                borderColor: UiConstants.secondaryColor,
+                                borderColor: Theme.of(context).colorScheme.secondary,
                                 child: Text("Now we learned how to navigate your protocol with voice! Next up is taking a note!",
                                     textAlign: TextAlign.center, style: TextStyle(
-                                        color: UiConstants.secondaryColor,
+                                        color: Theme.of(context).colorScheme.secondary,
                                         fontWeight: FontWeight.w500,
                                         fontSize: 16))
                             ),),
@@ -81,18 +81,18 @@ class seventhStepState extends State<seventhStep>{
                                     TextSpan(
                                         text: '● Wake me up by saying "',
                                         style: TextStyle(
-                                            color: UiConstants.secondaryColor,
+                                            color: Theme.of(context).colorScheme.secondary,
                                             fontSize: 16)),
                                     TextSpan(
                                         text: "Ascenscia",
                                         style: TextStyle(
                                             fontWeight: FontWeight.bold,
-                                            color: UiConstants.secondaryColor,
+                                            color: Theme.of(context).colorScheme.secondary,
                                             fontSize: 16)),
                                     TextSpan(
                                         text: '" and then say your command after the beep',
                                         style: TextStyle(
-                                            color: UiConstants.secondaryColor,
+                                            color: Theme.of(context).colorScheme.secondary,
                                             fontSize: 16)),
                                   ])),
                               SizedBox(
@@ -104,18 +104,18 @@ class seventhStepState extends State<seventhStep>{
                                     TextSpan(
                                         text: '● Start your protocol by saying "',
                                         style: TextStyle(
-                                            color: UiConstants.secondaryColor,
+                                            color: Theme.of(context).colorScheme.secondary,
                                             fontSize: 16)),
                                     TextSpan(
                                         text: "Start protocol",
                                         style: TextStyle(
                                             fontWeight: FontWeight.bold,
-                                            color: UiConstants.secondaryColor,
+                                            color: Theme.of(context).colorScheme.secondary,
                                             fontSize: 16)),
                                     TextSpan(
                                         text: '"',
                                         style: TextStyle(
-                                            color: UiConstants.secondaryColor,
+                                            color: Theme.of(context).colorScheme.secondary,
                                             fontSize: 16)),
                                   ])),
                               SizedBox(
@@ -127,31 +127,31 @@ class seventhStepState extends State<seventhStep>{
                                     TextSpan(
                                         text: '● Navigate your protocol by saying"',
                                         style: TextStyle(
-                                            color: UiConstants.secondaryColor,
+                                            color: Theme.of(context).colorScheme.secondary,
                                             fontSize: 16)),
                                     TextSpan(
                                         text: "Next",
                                         style: TextStyle(
                                             fontWeight: FontWeight.bold,
-                                            color: UiConstants.secondaryColor,
+                                            color: Theme.of(context).colorScheme.secondary,
                                             fontSize: 16)),
                                     TextSpan(
                                         text: ", \"Previous\"",
                                         style: TextStyle(
                                             fontWeight: FontWeight.bold,
-                                            color: UiConstants.secondaryColor,
+                                            color: Theme.of(context).colorScheme.secondary,
                                             fontSize: 16)),
                                     TextSpan(
                                         text: ", \"Repeat\" ",
                                         style: TextStyle(
                                             fontWeight: FontWeight.bold,
-                                            color: UiConstants.secondaryColor,
+                                            color: Theme.of(context).colorScheme.secondary,
                                             fontSize: 16)),
                                     TextSpan(
                                         text: "or \"Jump to ..\". ",
                                         style: TextStyle(
                                             fontWeight: FontWeight.bold,
-                                            color: UiConstants.secondaryColor,
+                                            color: Theme.of(context).colorScheme.secondary,
                                             fontSize: 16)),
                                   ])),
                             ],

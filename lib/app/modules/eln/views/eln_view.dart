@@ -19,7 +19,7 @@ class ElnView extends GetView<ElnController> {
           width: double.infinity,
           height: double.infinity,
           decoration:
-              BoxDecoration(gradient: UiConstants.mainBackgroundGradient),
+              BoxDecoration(color: Theme.of(context).colorScheme.background),
           child: controller.loadingState == LoadingState.done
               ? Column(
                   crossAxisAlignment: CrossAxisAlignment.center,
@@ -29,7 +29,7 @@ class ElnView extends GetView<ElnController> {
                       children: [
                         ElevatedButton(
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: UiConstants.secondaryColor,
+                            backgroundColor: Theme.of(context).colorScheme.secondary,
                           ),
                           onPressed: () {
                             controller.logOut(true);
@@ -92,7 +92,7 @@ class ElnView extends GetView<ElnController> {
                   ),
                   ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      primary: UiConstants.secondaryColor,
+                      primary: Theme.of(context).colorScheme.secondary,
                     ),
                     onPressed: () {
                       controller.logOut(true);

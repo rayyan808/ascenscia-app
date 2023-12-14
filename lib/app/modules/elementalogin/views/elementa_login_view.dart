@@ -76,7 +76,7 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                     width: double.infinity,
                     height: double.infinity,
                     decoration: BoxDecoration(
-                        gradient: UiConstants.mainBackgroundGradient),
+                        color: Theme.of(context).colorScheme.background),
                     child: SafeArea(
                       child: controller.loadingState == false
                           ? Column(children: [
@@ -101,7 +101,7 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                                         decoration: BoxDecoration(
                                             border: Border.all(
                                                 width: 1.0,
-                                                color: HexColor("#E1E1E1")),
+                                                color: Theme.of(context).colorScheme.background),
                                             borderRadius:
                                                 BorderRadius.circular(10)),
                                         height: 100,
@@ -120,16 +120,16 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                                     minWidth: 100.0,
                                     initialLabelIndex: initialLabelIndex,
                                     cornerRadius: 20.0,
-                                    activeFgColor: Colors.white,
+                                    activeFgColor: Theme.of(context).colorScheme.background,
                                     inactiveBgColor:
-                                        Color.fromARGB(255, 255, 255, 255),
-                                    inactiveFgColor: UiConstants.secondaryColor,
+                                        Theme.of(context).colorScheme.background,
+                                    inactiveFgColor: Theme.of(context).colorScheme.secondary,
                                     totalSwitches: 2,
                                     labels: ['Cloud', 'Local'],
                                     icons: [Icons.cloud, Icons.home],
                                     activeBgColors: [
-                                      [UiConstants.secondaryColor],
-                                      [UiConstants.secondaryColor]
+                                      [Theme.of(context).colorScheme.secondary],
+                                      [Theme.of(context).colorScheme.secondary]
                                     ],
                                     onToggle: (index) {
                                       debugPrint('switched to: $index');

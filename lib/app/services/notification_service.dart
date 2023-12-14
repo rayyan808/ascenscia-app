@@ -4,12 +4,13 @@ import 'package:get/get.dart';
 import '../ui_constants.dart';
 
 class NotificationService extends GetxService {
+  BuildContext? context = Get.context;
   void notifyClient(String s) async {
     debugPrint("Notfying client: " + s);
     Get.snackbar("Message: ", s,
         duration: Duration(seconds: 2),
         margin: EdgeInsets.all(10),
-        backgroundColor: UiConstants.primaryColor,
+        backgroundColor: Theme.of(context!).colorScheme.primary,
         colorText: Colors.white,
         forwardAnimationCurve: Curves.bounceIn,
         snackPosition: SnackPosition.TOP);
@@ -42,7 +43,7 @@ class NotificationService extends GetxService {
     debugPrint("Notfying client: " + s);
     Get.snackbar("Message: ", s,
         duration: Duration(seconds: 2),
-        backgroundColor: UiConstants.primaryColor,
+        backgroundColor: Theme.of(context!).colorScheme.primary,
         colorText: Colors.orangeAccent,
         snackPosition: SnackPosition.TOP);
   }

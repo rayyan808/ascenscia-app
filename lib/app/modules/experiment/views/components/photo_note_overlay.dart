@@ -56,7 +56,7 @@ class _PhotoNoteOverlayWithState extends State<PhotoNoteOverlay> {
                   padding: EdgeInsets.all(20),
                   decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(10),
-                      color: UiConstants.modalBackground),
+                      color: Theme.of(context!).colorScheme.onPrimaryContainer),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -110,7 +110,7 @@ class _PhotoNoteOverlayWithState extends State<PhotoNoteOverlay> {
                                     Expanded(
                                         child: ElevatedButton(
                                       style: ElevatedButton.styleFrom(
-                                        primary: UiConstants.secondaryColor,
+                                        primary: Theme.of(context).colorScheme.secondary,
                                       ),
                                       onPressed: () {
                                         Get.back();
@@ -127,7 +127,7 @@ class _PhotoNoteOverlayWithState extends State<PhotoNoteOverlay> {
                                     Expanded(
                                         child: ElevatedButton(
                                       style: ElevatedButton.styleFrom(
-                                          primary: UiConstants.primaryColor),
+                                          primary: Theme.of(context).colorScheme.primary),
                                       onPressed: () {
                                         Get.back(
                                             result: [image!.path, caption]);
@@ -162,7 +162,7 @@ class _PhotoNoteOverlayWithState extends State<PhotoNoteOverlay> {
                                     width: double.infinity,
                                     child: ElevatedButton(
                                       style: ElevatedButton.styleFrom(
-                                        primary: UiConstants.primaryColor,
+                                        primary: Theme.of(context).colorScheme.primary,
                                       ),
                                       onPressed: () {
                                         pickImage(ImageSource.camera);
@@ -177,7 +177,7 @@ class _PhotoNoteOverlayWithState extends State<PhotoNoteOverlay> {
                                     width: double.infinity,
                                     child: ElevatedButton(
                                       style: ElevatedButton.styleFrom(
-                                        primary: UiConstants.primaryColor,
+                                        primary: Theme.of(context).colorScheme.primary,
                                       ),
                                       onPressed: () async {
                                         pickImage(ImageSource.gallery);
@@ -195,7 +195,7 @@ class _PhotoNoteOverlayWithState extends State<PhotoNoteOverlay> {
                                     width: double.infinity,
                                     child: ElevatedButton(
                                       style: ElevatedButton.styleFrom(
-                                        primary: UiConstants.secondaryColor,
+                                        primary: Theme.of(context).colorScheme.secondary,
                                       ),
                                       onPressed: () {
                                         Get.back();

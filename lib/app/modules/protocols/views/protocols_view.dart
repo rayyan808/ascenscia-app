@@ -20,7 +20,7 @@ class ProtocolsView extends GetView<ProtocolsController> {
         leading: IconButton(
           icon: Icon(
             Icons.arrow_back,
-            color: Colors.black,
+            color: Theme.of(context).iconTheme.color,
           ),
           onPressed: () async {
             Get.back();
@@ -33,7 +33,7 @@ class ProtocolsView extends GetView<ProtocolsController> {
           width: double.infinity,
           height: double.infinity,
           decoration:
-              BoxDecoration(gradient: UiConstants.mainBackgroundGradient),
+              BoxDecoration(color: Theme.of(context).colorScheme.background),
           child: Column(
             children: [
               SizedBox(

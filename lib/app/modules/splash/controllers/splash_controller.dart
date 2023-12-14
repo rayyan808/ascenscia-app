@@ -1,3 +1,4 @@
+import 'package:ascenscia/app/app_theme.dart';
 import 'package:ascenscia/app/routes/app_pages.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:flutter/cupertino.dart';
@@ -13,7 +14,9 @@ class SplashController extends GetxController {
     SettingsService settingsService = Get.find();
     settingsService.loadSettings();
     debugPrint('the agreement bool is ${settingsService.agreementSigned()}');
+    debugPrint('Darkmode is ${settingsService.getDarkMode()}');
     await Settings.init();
+    setDarkMode(settingsService.getDarkMode());
     //@TODO: Load All ELN Assets here so there isn't lag post-splash
     await Future.delayed(Duration(seconds: 5));
     if (!settingsService.agreementSigned()) {
@@ -23,5 +26,9 @@ class SplashController extends GetxController {
     }
     super.onInit();
     Get.delete<SplashController>();
+  }
+
+  void setDarkMode(bool darkMode){
+    Get.changeTheme(!darkMode? appMainTheme : appDarkTheme);
   }
 }

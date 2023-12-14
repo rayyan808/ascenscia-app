@@ -15,6 +15,7 @@ import 'package:get/get.dart';
 
 class TimelineTab extends StatelessWidget {
   ExperimentController experimentController = Get.find<ExperimentController>();
+  BuildContext? context = Get.context;
   final List<TimelineEventModel> events;
   final LoadingState transcriptionState;
   TimelineTab({required this.events, required this.transcriptionState});
@@ -66,7 +67,7 @@ class TimelineTab extends StatelessWidget {
             padding: EdgeInsets.all(5),
             child: Icon(
               Icons.timeline,
-              color: UiConstants.informationTextColor,
+              color: Theme.of(context!).indicatorColor,
               size: 40,
             )),
         SizedBox(
@@ -74,7 +75,7 @@ class TimelineTab extends StatelessWidget {
         ),
         Text(
           "No timeline events yet.",
-          style: TextStyle(color: UiConstants.informationTextColor),
+          style: TextStyle(color: Theme.of(context!).indicatorColor),
         )
       ],
     );

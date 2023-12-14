@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:ascenscia/app/app_enum.dart';
+import 'package:ascenscia/app/app_theme.dart';
 import 'package:ascenscia/app/data/api/notebook_api.dart';
 import 'package:ascenscia/app/data/models/experiment_collection.dart';
 import 'package:ascenscia/app/data/models/experiment_model.dart';
@@ -367,6 +368,11 @@ class HomeController extends GetxController {
   void setQueryParameters(Map<dynamic, String> params) {
     notebookAPI.setQueryParameters(params);
     update();
+  }
+
+  void setDarkMode(bool darkMode){
+    Get.changeTheme(!darkMode? appMainTheme : appDarkTheme);
+    settingsService.setDarkMode(darkMode);
   }
 
   void getExperiments() async {

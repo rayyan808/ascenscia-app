@@ -51,10 +51,10 @@ class thirdStepState extends State<thirdStep>{
                             Bubble(
                                 margin: BubbleEdges.only(top: 10),
                                 nip: BubbleNip.rightTop,
-                                 borderColor: UiConstants.secondaryColor,
+                                 borderColor: Theme.of(context).colorScheme.secondary,
                                 child: Text("Press the mic button to activate me",
                                     textAlign: TextAlign.center, style: TextStyle(
-                                        color: UiConstants.secondaryColor,
+                                        color: Theme.of(context).colorScheme.secondary,
                                         fontWeight: FontWeight.w500,
                                         fontSize: 16))
                             ),),
@@ -76,7 +76,7 @@ class thirdStepState extends State<thirdStep>{
                           backgroundColor: Colors.white,
                           elevation: 5,
                           child: !tutorialController.spinnerState ? Icon(
-                            Icons.mic, color: UiConstants.secondaryColor, size: 30,) : Lottie.asset('assets/lottie/mic_.json'),
+                            Icons.mic, color: Theme.of(context).colorScheme.secondary, size: 30,) : Lottie.asset('assets/lottie/mic_.json'),
                           onPressed: () { tutorialController.onMicTap();
                           }, //params
                         ),

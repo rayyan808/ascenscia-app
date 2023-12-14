@@ -94,7 +94,7 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                       padding: EdgeInsets.all(5),
                       child: Icon(
                         Icons.list,
-                        color: UiConstants.informationTextColor,
+                        color: Theme.of(context).indicatorColor,
                         size: 40,
                       )),
                   SizedBox(
@@ -102,14 +102,14 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                   ),
                   Text(
                     "This experiment doesnt contain protocol steps",
-                    style: TextStyle(color: UiConstants.informationTextColor),
+                    style: TextStyle(color: Theme.of(context).indicatorColor),
                   ),
                   SizedBox(
                     height: 5,
                   ),
                   Text(
                     "You can still make notes!",
-                    style: TextStyle(color: UiConstants.informationTextColor),
+                    style: TextStyle(color: Theme.of(context).indicatorColor),
                   ),
                 ],
               ))
@@ -154,8 +154,7 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                                                 decoration: BoxDecoration(
                                                     boxShadow: [
                                                       BoxShadow(
-                                                          color: Colors.grey
-                                                              .withOpacity(0.6),
+                                                          color: Theme.of(context).colorScheme.shadow,
                                                           spreadRadius: 1,
                                                           blurRadius: 5)
                                                     ],
@@ -199,12 +198,11 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                                               decoration: BoxDecoration(
                                                   boxShadow: [
                                                     BoxShadow(
-                                                        color: Colors.grey
-                                                            .withOpacity(0.6),
+                                                        color: Theme.of(context).colorScheme.shadow,
                                                         spreadRadius: 1,
                                                         blurRadius: 5)
                                                   ],
-                                                  color: Colors.white,
+                                                  color: Theme.of(context).colorScheme.background,
                                                   borderRadius:
                                                       BorderRadius.only(
                                                           bottomLeft:
@@ -278,13 +276,13 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                                                   decoration: BoxDecoration(
                                                       boxShadow: [
                                                         BoxShadow(
-                                                            color: Colors.grey
+                                                            color: Theme.of(context).colorScheme.shadow
                                                                 .withOpacity(
                                                                     0.6),
                                                             spreadRadius: 1,
                                                             blurRadius: 5)
                                                       ],
-                                                      color: Colors.white,
+                                                      color: Theme.of(context).colorScheme.background,
                                                       borderRadius:
                                                           BorderRadius.circular(
                                                               10)),
@@ -342,16 +340,16 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                       style: ElevatedButton.styleFrom(
                         elevation: 5,
                         primary: Colors.white,
-                        //side: BorderSide(width: 2.0, color: UiConstants.secondaryColor,)
+                        //side: BorderSide(width: 2.0, color: Theme.of(context).colorScheme.secondary,)
                       ),
                       onPressed: () => Get.dialog(DataTableOverlay()),
                       icon: Icon(
                         Icons.table_view_outlined,
-                        color: UiConstants.secondaryColor,
+                        color: Theme.of(context).colorScheme.secondary,
                       ),
                       label: Text(
                         'Tables',
-                        style: TextStyle(color: UiConstants.secondaryColor),
+                        style: TextStyle(color: Theme.of(context).colorScheme.secondary),
                       ),
                     ),
                   ))
@@ -366,16 +364,16 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                       style: ElevatedButton.styleFrom(
                         elevation: 5,
                         primary: Colors.white,
-                        //side: BorderSide(width: 2.0, color: UiConstants.secondaryColor,)
+                        //side: BorderSide(width: 2.0, color: Theme.of(context).colorScheme.secondary,)
                       ),
                       onPressed: () => Get.dialog(WebViewer()),
                       icon: Icon(
                         Icons.inventory_sharp,
-                        color: UiConstants.secondaryColor,
+                        color: Theme.of(context).colorScheme.secondary,
                       ),
                       label: Text(
                         'Original protocol',
-                        style: TextStyle(color: UiConstants.secondaryColor),
+                        style: TextStyle(color: Theme.of(context).colorScheme.secondary),
                       ),
                     ),
                   ))
@@ -390,16 +388,16 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                       style: ElevatedButton.styleFrom(
                         elevation: 5,
                         primary: Colors.white,
-                        //side: BorderSide(width: 2.0, color: UiConstants.secondaryColor,)
+                        //side: BorderSide(width: 2.0, color: Theme.of(context).colorScheme.secondary,)
                       ),
                       onPressed: () => Get.dialog(ExcelPreviewOverlay()),
                       icon: Icon(
                         Icons.calculate,
-                        color: UiConstants.secondaryColor,
+                        color: Theme.of(context).colorScheme.secondary,
                       ),
                       label: Text(
                         'Custom',
-                        style: TextStyle(color: UiConstants.secondaryColor),
+                        style: TextStyle(color: Theme.of(context).colorScheme.secondary),
                       ),
                     ),
                   ))

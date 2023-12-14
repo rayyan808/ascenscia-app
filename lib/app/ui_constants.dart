@@ -1,4 +1,4 @@
-import 'dart:ui';
+
 
 import 'package:ascenscia/app/utilities/hex_color.dart';
 import 'package:flutter/material.dart';
@@ -8,16 +8,28 @@ class UiConstants {
   static final Color primaryColorFaded = Color.fromARGB(34, 102, 94, 255);
   static final secondaryColor = HexColor("#454F63");
   static final Color secondaryColorFaded = Color.fromARGB(34, 27, 31, 39);
+  static final Color textColor = Color.fromARGB(34, 27, 31, 39);
+  static final Color shadowColor = Color.fromARGB(255, 207, 205, 205);
   static final informationTextColor = HexColor("#78849E");
   static final backgroundColor = HexColor("#F2F3F9");
+  static final Color iconColor = Colors.grey;
   static final mainBackgroundGradient = LinearGradient(
       begin: Alignment.topCenter,
       end: Alignment.bottomCenter,
       colors: [HexColor("#F2F3F9"), HexColor("#F2F3F9"), HexColor("#F2F3F9")],
       stops: [0.01, 0.5, 1]);
-
+  static final Color primaryDarkColor = Color.fromARGB(255, 141, 135, 248);
+  static final Color primaryDarkColorFaded = Color.fromARGB(125, 255, 255, 255);
+  static final secondaryDarkColor = HexColor("#d9e4fa");
+  static final Color secondaryDarkColorFaded = Color.fromARGB(125, 255, 255, 255);
+  static final Color shadowDarkColor = Color.fromARGB(255, 70, 68, 68);
+  static final Color textDarkColor = Color.fromARGB(255, 210, 211, 214);
+  static final informationDarkTextColor = HexColor("#9eaac0");
+  static final backgroundDarkColor = HexColor("#2c2c2e");
+  static final Color iconDarkColor = Colors.grey.shade100;
   static final redAccent = HexColor("#FF4F9A");
   static final modalBackground = HexColor("#2A2E43");
+  static final modalDarkBackground = HexColor("#9ba3d1");
   static final Map<String, int> elnTiles = {
     "ElabJournal": 0,
     "empty": 0,

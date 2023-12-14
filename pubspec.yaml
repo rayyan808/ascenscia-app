@@ -73,6 +73,7 @@ dependencies:
   flutter_dotenv: ^5.0.2
   dropdown_search: ^5.0.6
   ua_client_hints: ^1.1.3
+  provider: ^6.1.1
 
 
 dev_dependencies:
@@ -111,7 +112,7 @@ flutter:
     - assets/lottie/qrsuccess2.json
     - assets/images/connection_logos/drive.png
     - assets/images/connection_logos/elab.jpg
-    - assets/images/connection_logos/elabnext.jpg
+    - assets/images/connection_logos/elabnext.png
     - assets/images/connection_logos/rspace.png
     - assets/images/connection_logos/labfolder.png
     - assets/images/connection_logos/laboperator.png

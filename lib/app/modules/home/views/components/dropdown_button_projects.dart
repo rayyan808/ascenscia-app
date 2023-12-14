@@ -56,13 +56,13 @@ class _DropdownButtonFilterProjectsState
                   decoration: InputDecoration(
                     icon: Icon(
                       Icons.search,
-                      color: UiConstants.primaryColor,
+                      color: Theme.of(context).colorScheme.primary,
                     ),
                     hintText: 'Search',
                     focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.all(Radius.circular(5.0)),
                         borderSide:
-                            BorderSide(color: UiConstants.primaryColor)),
+                            BorderSide(color: Theme.of(context).colorScheme.primary)),
                   )),
               showSearchBox: true,
             ),
@@ -139,14 +139,14 @@ class _DropdownButtonFilterProjectsState
                             decoration: InputDecoration(
                               icon: Icon(
                                 Icons.search,
-                                color: UiConstants.primaryColor,
+                                color: Theme.of(context).colorScheme.primary,
                               ),
                               hintText: 'Search',
                               focusedBorder: OutlineInputBorder(
                                   borderRadius:
                                       BorderRadius.all(Radius.circular(5.0)),
                                   borderSide: BorderSide(
-                                      color: UiConstants.primaryColor)),
+                                      color: Theme.of(context).colorScheme.primary)),
                             )),
                         showSearchBox: true,
                       ),

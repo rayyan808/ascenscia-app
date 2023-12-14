@@ -31,8 +31,8 @@ class _TimelineCardWithState extends State<TimelineCard> {
       isFirst: widget.firstOrLast == 0 ? true : false,
       alignment: TimelineAlign.manual,
       lineXY: 0.25,
-      afterLineStyle: LineStyle(color: UiConstants.primaryColorFaded),
-      beforeLineStyle: LineStyle(color: UiConstants.primaryColorFaded),
+      afterLineStyle: LineStyle(color: Theme.of(context).disabledColor),
+      beforeLineStyle: LineStyle(color: Theme.of(context).disabledColor),
       indicatorStyle: IndicatorStyle(
           width: 32,
           iconStyle:
@@ -44,7 +44,7 @@ class _TimelineCardWithState extends State<TimelineCard> {
         child: Text(
           "${widget.event.timeStamp.toIso8601String().replaceAll("T", " ")}",
           style: TextStyle(
-              color: UiConstants.secondaryColor,
+              color: Theme.of(context).colorScheme.secondary,
               fontSize: 12,
               fontWeight: FontWeight.bold),
         ),
@@ -73,7 +73,7 @@ class _TimelineCardWithState extends State<TimelineCard> {
                     Text(
                       "${widget.event.eventString}",
                       style: TextStyle(
-                          color: UiConstants.secondaryColor,
+                          color: Theme.of(context).colorScheme.secondary,
                           fontSize: 12,
                           fontWeight: FontWeight.bold),
                     ),
@@ -93,7 +93,7 @@ class _TimelineCardWithState extends State<TimelineCard> {
   //         width: double.infinity,
   //         child: ElevatedButton(
   //           style: ElevatedButton.styleFrom(
-  //             primary: UiConstants.primaryColor,
+  //             primary: Theme.of(context).colorScheme.primary,
   //           ),
   //           onPressed: () {
   //             setState(() {
@@ -132,7 +132,7 @@ class _TimelineCardWithState extends State<TimelineCard> {
   //         width: double.infinity,
   //         child: ElevatedButton(
   //             style: ElevatedButton.styleFrom(
-  //               primary: UiConstants.primaryColor,
+  //               primary: Theme.of(context).colorScheme.primary,
   //             ),
   //             onPressed: () {
   //               print(widget.note.transcriptState);

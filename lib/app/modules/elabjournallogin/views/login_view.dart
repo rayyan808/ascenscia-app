@@ -22,7 +22,7 @@ class ElabJournalLoginView extends GetView<ElabJournalLoginController> {
                 leading: IconButton(
                   icon: Icon(
                     Icons.arrow_back,
-                    color: Colors.black,
+                    color: Theme.of(context).iconTheme.color,
                   ), //BACK BUTTON
                   onPressed: () async {
                     controller.settingsService.setAPI("empty");
@@ -36,7 +36,7 @@ class ElabJournalLoginView extends GetView<ElabJournalLoginController> {
                 width: double.infinity,
                 height: double.infinity,
                 decoration:
-                    BoxDecoration(gradient: UiConstants.mainBackgroundGradient),
+                    BoxDecoration(color: Theme.of(context).colorScheme.background),
                 child: SafeArea(
                   child: QRScanner(),
                 ),
