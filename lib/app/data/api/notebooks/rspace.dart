@@ -326,8 +326,13 @@ class RSpace implements NotebookInterface {
 
             // SEND TO API
             await createStepNote(experimentID, combinedNotes).then((value) {
-              note.serverState = NoteModelServerState.sent;
-              controller.add(note);
+              if(note.serverState == NoteModelServerState.editedNotSent){
+                  note.serverState = NoteModelServerState.editedSent;
+                  controller.add(note);
+                } else{
+                  note.serverState = NoteModelServerState.sent;
+                  controller.add(note);
+                }
             }).catchError((onError) {
               note.serverState = NoteModelServerState.failed;
               controller.add(note);
@@ -353,8 +358,13 @@ class RSpace implements NotebookInterface {
                 // SET ALL GENERAL NOTES TO SENT
                 for (note in notes) {
                   if (note.isStepNote == false && note.isImage == false) {
-                    note.serverState = NoteModelServerState.sent;
-                    controller.add(note);
+                  if(note.serverState == NoteModelServerState.editedNotSent){
+                  note.serverState = NoteModelServerState.editedSent;
+                  controller.add(note);
+                } else{
+                  note.serverState = NoteModelServerState.sent;
+                  controller.add(note);
+                }
                   }
                 }
               }).catchError((onError) {

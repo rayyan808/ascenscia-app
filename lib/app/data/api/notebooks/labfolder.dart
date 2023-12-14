@@ -174,13 +174,18 @@ class LabFolder implements NotebookInterface {
   Future<bool> sendNotesToServer(ExperimentModel experimentModel) async {
     try {
       for (var note in notes) {
-        if (note.serverState == NoteModelServerState.sent) {
+        if (note.serverState == NoteModelServerState.sent || note.serverState == NoteModelServerState.editedSent) {
           debugPrint('note that was sent found!');
         } else {
           var entryID = experimentModel.studyID;
           await createNote(note, entryID).then((value) {
-            note.serverState = NoteModelServerState.sent;
-            controller.add(note);
+            if(note.serverState == NoteModelServerState.editedNotSent){
+                  note.serverState = NoteModelServerState.editedSent;
+                  controller.add(note);
+                } else{
+                  note.serverState = NoteModelServerState.sent;
+                  controller.add(note);
+                }
           }); /*.catchError((onError) {
           
           note.serverState = NoteModelServerState.failed;
