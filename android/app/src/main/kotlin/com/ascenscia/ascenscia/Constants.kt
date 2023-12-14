@@ -133,7 +133,7 @@ var THERE_ARE_NO_STEPS_BEFORE : Map<String, String> = mapOf("en-US" to "There ar
 var THERE_ARE_NO_STEPS_AFTER : Map<String, String> = mapOf("en-US" to "There are no steps after this one.", "es-ES" to "No hay pasos después de de éste.", "de-DE" to "Nach diesem Schritt gibt es keine weiteren.", "fr-FR" to "Il n'y a pas d'autres étapes après celle-ci.")
 var YOUR_SAMPLE_WITH_NAME: Map<String, String> = mapOf("en-US" to "Your sample with name: ", "es-ES" to "Su muestra con nombre: ", "de-DE" to " Ihre Muster mit dem Namen: ", "fr-FR" to "Votre échantillon portant le nom: ")
 var IS_LOCATED_AT: Map<String, String> = mapOf("en-US" to " is located at ", "es-ES" to " se encuentra en ", "de-DE" to " befindet sich unter ", "fr-FR" to " se trouve à ")
-
+var STOPPING_YOUR_TIMER: Map<String, String> = mapOf("en-US" to "Stopping timer", "es-ES" to "Apagar el temporizador", "de-DE" to "Ich stoppe deinen Timer.", "fr-FR" to "Arrêt du minuteur")
 
 var CURRENT_TTS_LANGUAGE = "en-US"
 var CURRENT_PROTOCOL_TTS_LANGUAGE = "en-US"
