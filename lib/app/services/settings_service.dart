@@ -18,6 +18,7 @@ class SettingsService extends GetxService {
       elementaUrl: "",
       accessToken: "empty",
       organization: "empty",
+      voiceSpeed: "+0",
       rootURL: "empty",
       currentAPI: "empty",
       language: "en-US",
@@ -35,6 +36,8 @@ class SettingsService extends GetxService {
   SettingsModel loadSettings() {
     this.currentSettings.applicationID =
         box.read('applicationID') != null ? box.read('applicationID') : "empty";
+    this.currentSettings.voiceSpeed =
+        box.read('voiceSpeed') != null ? box.read('voiceSpeed') : "+0";
     this.currentSettings.elnOrganization = box.read('elnOrganization') != null
         ? box.read('elnOrganization')
         : "empty";
@@ -220,6 +223,7 @@ class SettingsService extends GetxService {
     box.write('agreementSigned', this.currentSettings.agreementSigned);
     box.write(
         'showLockscreenOverlay', this.currentSettings.showLockscreenOverlay);
+    box.write('voiceSpeed', this.currentSettings.voiceSpeed);
     saveCredentials();
   }
 
@@ -275,6 +279,15 @@ class SettingsService extends GetxService {
   String getElementaToken() {
     var mem = box.read('elementaToken');
     return mem == null ? "" : this.currentSettings.elementaToken;
+  }
+
+  void setVoiceSpeed(String speed) {
+    this.currentSettings.voiceSpeed = speed;
+    box.write('voiceSpeed', speed);
+  }
+
+  String getVoiceSpeed() {
+    return this.currentSettings.voiceSpeed;
   }
 
   void setResearchField(String researchField) {

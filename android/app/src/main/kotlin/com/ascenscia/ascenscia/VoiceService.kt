@@ -98,6 +98,7 @@ class VoiceService : Service(), Player.Listener {
     private var timerNotification : Boolean = false
     private var labOperatorMode : Boolean = false
     private var noProtocolMode : Boolean = false
+    private lateinit var timer: CountDownTimer
     private var timeLeft : Int = 0
     private var timerRunning : Boolean = false
     private var intentOverride : Boolean = false
@@ -109,7 +110,8 @@ class VoiceService : Service(), Player.Listener {
     "Número de muestra no válido", " Ungültige Musternummer", "Numéro d'échantillon non valide",
     "Ya hay un temporizador en marcha", "Es läuft bereits ein Timer", "Une minuterie est déjà en cours",
     "Désolé, je n'ai pas compris.", "Entschuldigung, das habe ich nicht verstanden.", "Perdón, no lo entendí", 
-    "Tu nota ha sido guardada", "Ihre Notiz wurde gespeichert", "Votre note a été enregistrée")
+    "Tu nota ha sido guardada", "Ihre Notiz wurde gespeichert", "Votre note a été enregistrée", 
+    "Stopping timer", "Apagar el temporizador", "Ich stoppe deinen Timer.", "Arrêt du minuteur")
     private var nuetralPhrases: Set<String> = setOf("Your timer has ended", "Su temporizador ha terminado", " Ihr Timer ist abgelaufen", "Votre minuterie est terminée")
     private var lastSpoken = ""
     private val logTag = javaClass.simpleName
@@ -335,6 +337,9 @@ class VoiceService : Service(), Player.Listener {
                 speechConfigNLU?.speechRecognitionLanguage = str
                 sourceLanguageConfig = SourceLanguageConfig.fromLanguage(str)
             // @TODO Rayyan if you want to refactor this is where i places the code
+            } else if(call.method == "setVoiceSpeed"){
+                val str = call.arguments as String
+                CURRENT_VOICE_SPEED = str;
             }else if(call.method == "setLabOperatorMode"){
                 intentModel = LanguageUnderstandingModel.fromAppId("b2c76734-0400-4dba-a53f-a4268d3c97bb");
                 labOperatorMode = call.arguments as Boolean
@@ -737,6 +742,17 @@ class VoiceService : Service(), Player.Listener {
     
         /*============================== TEXT-TO-SPEECH PROTOCOL ===========================*/
     fun speakTextProtocolStep(s: String) {
+         var cleanText = s.replace("_", " ").replace("&", "&amp;").replace("'", "&apos;").replace(">", "&gt;").replace("<", "&lt;").replace("\"", "&quot;")
+         var ssml = """
+            <speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="${CURRENT_TTS_LANGUAGE}">
+                <voice name="${LANGUAGE_SPEAKER[CURRENT_TTS_LANGUAGE]!!}">
+                    <lexicon uri="https://lexiconssml.blob.core.windows.net/lexicon/lexicon.xml"/>
+                    <prosody rate="${CURRENT_VOICE_SPEED}.00%" pitch="+0Hz">
+                        ${cleanText}
+                    </prosody>
+                </voice>
+            </speak>
+            """
         speechActive.postValue(true)
         currentSpeech = s
             speechConfig?.setSpeechSynthesisLanguage(CURRENT_PROTOCOL_TTS_LANGUAGE)
@@ -752,7 +768,7 @@ class VoiceService : Service(), Player.Listener {
                 synthesisCompletedEventHandler()
             }
             //android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_AUDIO);
-            synthesizer?.SpeakTextAsync(s)
+            synthesizer?.SpeakSsmlAsync(ssml)
     }
 
     /*============================ HOW CAN I HELP BEEP REPLACEMENT ===========*/
@@ -1076,11 +1092,11 @@ class VoiceService : Service(), Player.Listener {
                     updateUI()
                     timerRunning = true
                     runOnUiThread {
-                            object : CountDownTimer(timeInMs.toLong(), 1000) {
+                            timer = object : CountDownTimer(timeInMs.toLong(), 1000) {
 
                                 override fun onTick(millisUntilFinished: Long) {
                                     timeLeft = millisUntilFinished.toInt()
-                                    updateTimerUI()
+                                    updateTimerUI(false)
                                 }
 
 
@@ -1115,8 +1131,13 @@ class VoiceService : Service(), Player.Listener {
             } else if (result.intentId!! == "stopTimer") {
                 if(timerRunning){
                     logger.i(logTag, "Stop timer called")
-                    // @TODO RAYYAN COULD YOU STOP THE TIMER HERE. ONE OF THE WAYS IS TO MAKE AN VAL WITH THE COUNTDOWNTIMER AND EXECUTE TIMER.CANCEL()
-                    updateTimerUI()
+                    timeLeft = 0
+                    timerRunning = false
+                    timer.cancel()
+                    if(speechActive.value == true) { timerNotification = true; } else {
+                        speakText(STOPPING_YOUR_TIMER[CURRENT_TTS_LANGUAGE]!!)
+                    }
+                    updateTimerUI(true)
                 } else {
                     speakText(THERE_IS_NO_TIMER_RUNNING[CURRENT_TTS_LANGUAGE]!!)
                 }
@@ -1196,9 +1217,17 @@ class VoiceService : Service(), Player.Listener {
         }
     }
 
-    private fun updateTimerUI(){
+    private fun updateTimerUI(stopTimer : Boolean){
         if(attachedToUI){
-            activityChannel.invokeMethod("updateTimer", timeLeft/1000)
+            if(stopTimer){
+                runOnUiThread{
+                    activityChannel.invokeMethod("updateTimer", 0)
+                }
+            } else {
+                runOnUiThread{
+                    activityChannel.invokeMethod("updateTimer", timeLeft/1000)
+                }
+            }
         }
     }
     /* Start Note Making lifecycle via Intent Trigger */

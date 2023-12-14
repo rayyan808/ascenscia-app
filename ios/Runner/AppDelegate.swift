@@ -34,6 +34,7 @@ import Network
     private var CURRENT_TTS_LANGUAGE : String = "en-US"
     private var CURRENT_PROTOCOL_TTS_LANGUAGE : String = "en-US"
     private var CURRENT_LANGUAGE : String = "en-US"
+    private var CURRENT_VOICE_SPEED : String = "+0"
     private var catchWakeword : Bool  = false
     private var intentOverride : Bool = false
     /*=====================================================*/
@@ -400,6 +401,11 @@ GeneratedPluginRegistrant.register(with: self)
             speechConfig!.speechRecognitionLanguage = str;
             CURRENT_LANGUAGE = str;
             speechConfigNLU!.speechRecognitionLanguage = str;
+            break;
+        case "setVoiceSpeed":
+            let str = call.arguments as! String
+            print("[iOS] Setting the voice speed to \(str)")
+            CURRENT_VOICE_SPEED = str;
             break;
         case "setLanguageTTS":
             let str = call.arguments as! String
@@ -822,6 +828,19 @@ GeneratedPluginRegistrant.register(with: self)
     }
         /*============================== TEXT-TO-SPEECH ===========================*/
     func speakTextProtocol(inputText: String) {
+        if let speaker = LANGUAGE_SPEAKER[CURRENT_PROTOCOL_TTS_LANGUAGE] as? String {
+        // Remove underscores, and special characters
+        var cleanText = inputText.replacingOccurrences(of: "_", with: " ").replacingOccurrences(of: "&", with: "&amp;").replacingOccurrences(of: "'", with: "&apos;").replacingOccurrences(of: ">", with: "&gt;").replacingOccurrences(of: "<", with: "&lt;").replacingOccurrences(of: "\"", with: "&quot;")
+        var ssml = """
+            <speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="\(CURRENT_PROTOCOL_TTS_LANGUAGE)">
+                <voice name="\(speaker)">
+                    <lexicon uri="https://lexiconssml.blob.core.windows.net/lexicon/lexicon.xml"/>
+                    <prosody rate="\(CURRENT_VOICE_SPEED).00%" pitch="+0Hz">
+                        \(cleanText)
+                    </prosody>
+                </voice>
+            </speak>
+            """
         toggleTTSActive(v: true)
         lastSpoken = inputText;
         print("Speaking: " + inputText);
@@ -829,12 +848,16 @@ GeneratedPluginRegistrant.register(with: self)
             synthesizer = try! SPXSpeechSynthesizer(speechConfig!);
             synthesizer?.addSynthesisCompletedEventHandler(synthesisCompletedEventHandler);
             try! self.stopTTSRecognizer?.recognizeOnceAsync(self.stopTTSInvoked, keywordModel: self.stopTTSModel!);
-            let result = try! self.synthesizer?.startSpeakingText(inputText)
+            let result = try! self.synthesizer?.startSpeakingSsml(ssml)
             if result!.reason == SPXResultReason.canceled
             {
                 let cancellationDetails = try! SPXSpeechSynthesisCancellationDetails(fromCanceledSynthesisResult: result!)
                 print("cancelled, detail: \(cancellationDetails.errorDetails!) ")
             }
+            }
+        else {
+            print("Speaker wasn't found")
+        }
     }
     func howCanIHelp(){
         playBleep = 1; //Invoke intent listening after finish

@@ -14,6 +14,7 @@ class SettingsModel {
   String wakeword = 'ascenscia.table';
   bool admin = false;
   String currentAPI = "empty";
+  String voiceSpeed = "+0";
   String language = "en-US";
   String researchField = "empty";
   String ttsLanguage = "en-US";
@@ -33,6 +34,7 @@ class SettingsModel {
       required this.currentAPI,
       required this.wakeword,
       required this.language,
+      required this.voiceSpeed,
       required this.ttsLanguage,
       required this.protocolTTSLanguage,
       required this.translationLanguage,
@@ -55,6 +57,7 @@ class SettingsModel {
     this.elementaUrl = json['elementaUrl'];
     this.rootURL = json['rootURL'];
     this.currentAPI = json['API'];
+    this.voiceSpeed = json['voiceSpeed'];
     this.wakeword = json['wakeword'];
     this.elementaToken = json['elementaToken'];
     this.language = json['language'];
@@ -79,6 +82,7 @@ class SettingsModel {
     data['organization'] = this.organization;
     data['elementaUrl'] = this.elementaUrl;
     data['rootURL'] = this.rootURL;
+    data['voiceSpeed'] = this.voiceSpeed;
     data['wakeword'] = this.wakeword;
     data['API'] = this.currentAPI;
     data['elementaToken'] = this.elementaToken;

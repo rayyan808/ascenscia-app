@@ -96,7 +96,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
 
   Widget buildVoice() => SimpleSettingsTile(
       title: 'Voice',
-      subtitle: 'Sensitivity, Cut off, Gap',
+      subtitle: 'Sensitivity, Cut off, Gap, Voice Speed',
       leading: Icon(
         Icons.keyboard_voice,
         color: Colors.grey,
@@ -106,7 +106,8 @@ class _SettingsTabWithState extends State<SettingsTab> {
         children: <Widget>[
           buildVADSensitivity(),
           buildVADCuttoff(),
-          buildVADReactivation()
+          buildVADReactivation(),
+          buildVoiceSpeed(),
         ],
       ));
 
@@ -261,6 +262,24 @@ class _SettingsTabWithState extends State<SettingsTab> {
         onChange: (value) {
           controller.setVADSensitivity(value);
           debugPrint('VAD Sensitivity : $value');
+        },
+      );
+
+  Widget buildVoiceSpeed() => DropDownSettingsTile<int>(
+        title: 'Voice speed',
+        subtitle: 'How fast Ascenscia reads protocol steps',
+        settingKey: 'key-vad-voice-speed',
+        values: <int, String>{
+          2: 'Very slow',
+          3: 'Slow',
+          4: 'Medium',
+          5: 'Fast',
+          6: 'Very fast'
+        },
+        selected: 4,
+        onChange: (value) {
+          controller.setVoiceSpeed(value);
+          debugPrint('Voice speed set to : $value');
         },
       );
 
