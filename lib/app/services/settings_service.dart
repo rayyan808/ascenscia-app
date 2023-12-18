@@ -240,7 +240,7 @@ class SettingsService extends GetxService {
     box.write('elementaUsername', this.currentSettings.elementaUsername);
     box.write('accessToken', this.currentSettings.accessToken);
     box.write('elementaToken', this.currentSettings.elementaToken);
-    box.write('elementaRefreshToken', this.currentSettings.elementaToken);
+    box.write('elementaRefreshToken', this.currentSettings.elementaRefreshToken);
     box.write('elementaUrl', this.currentSettings.elementaUrl);
     box.write('rootURL', this.currentSettings.rootURL);
     box.write('API', this.currentSettings.currentAPI);
