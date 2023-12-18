@@ -28,6 +28,10 @@ class ElementaService extends GetxService {
   UserSchema? user;
   bool retry = false;
   var retryCounter = 0;
+  network.Dio retryDio = network.Dio(network.BaseOptions(
+      connectTimeout: new Duration(seconds: 60), // 60 seconds
+      receiveTimeout: new Duration(seconds: 60) // 60 seconds
+      ));
   network.Dio _dio = network.Dio(network.BaseOptions(
       connectTimeout: new Duration(seconds: 60), // 60 seconds
       receiveTimeout: new Duration(seconds: 60) // 60 seconds
@@ -52,9 +56,9 @@ class ElementaService extends GetxService {
           if (!retry) {
             retry = true;
             var response = await attemptRefreshToken();
+            retry = false;
             debugPrint(
                 "Response from attempt refresh: ${response.statusCode!.toString()}");
-            debugPrint(response.data['refreshToken']);
             if (response.data['refreshToken'] == null ||
                 response.data['accessToken'] == null) {
               throw "Failed to Refresh Token! Handle Fallback logic";
@@ -73,8 +77,6 @@ class ElementaService extends GetxService {
               handler.resolve(retryAttemptResponse);
               return;
             }
-          } else {
-            retry = false;
           }
         } catch (e) {
           debugPrint(e.toString());
@@ -113,7 +115,7 @@ class ElementaService extends GetxService {
       method: requestOptions.method,
       headers: requestOptions.headers,
     );
-    return _dio.request<dynamic>(requestOptions.path,
+    return retryDio.request<dynamic>(requestOptions.path,
         data: requestOptions.data,
         queryParameters: requestOptions.queryParameters,
         options: options);
@@ -191,7 +193,7 @@ class ElementaService extends GetxService {
         "Accept": "application/json",
         "Content-Type": 'application/json',
         "Access-Control-Allow-Origin": '*',
-        "Authorization": 'Bearer ' + elementaToken!,
+        "Authorization": 'Bearer ' + settingsService.getElementaToken(),
       });
       return await _dio.get(url + ElementaApi.verifySession);
     } catch (e) {

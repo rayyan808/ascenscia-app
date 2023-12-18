@@ -65,8 +65,9 @@ class ElementaLoginController extends GetxController {
             savedUsername, savedOrganization, accessToken, savedUrl);
         print("Response from verify Session: ${response.statusCode}");
         if (response.statusCode == 200) {
-          await loadConfig(accessToken, refreshToken, savedUsername,
-              savedOrganization, savedUrl);
+          //DIO Interceptor has injected the new tokens, we dont need to re-save
+          await loadConfig(
+              null, null, savedUsername, savedOrganization, savedUrl);
           redirect();
           loadingState = false;
           update();
@@ -131,11 +132,12 @@ class ElementaLoginController extends GetxController {
     }
   }
 
-  Future<void> loadConfig(String accessToken, String refreshToken,
+  Future<void> loadConfig(String? accessToken, String? refreshToken,
       String username, String organization, String url) async {
-    settingsService.setElementaRefreshToken(refreshToken);
+    if (refreshToken != null)
+      settingsService.setElementaRefreshToken(refreshToken);
+    if (accessToken != null) settingsService.setElementaToken(accessToken);
     settingsService.setElementaUsername(username);
-    settingsService.setElementaToken(accessToken);
     settingsService.setOrganization(organization);
     settingsService.setElementaUrl(url);
     await settingsService.saveCredentials();
