@@ -73,9 +73,7 @@ class NotesHandler {
   }
 
   Future<void> getNoteTranscript(NoteModel noteModel) async {
-    io.Platform.isAndroid
-        ? experimentController.androidState.didModifyExperiment = true
-        : experimentController.didModifyExperiment = true;
+    experimentController.saveableQueryExecuted(true);
     noteModel.transcriptState = NoteModelTranscriptState.loading;
     var audioPath = noteModel.audioFile;
     if (io.Platform.isIOS) {
@@ -93,7 +91,7 @@ class NotesHandler {
     // CLEAN UP
     var stopNoteVariants = AppConstants.stopNoteVariants;
     stopNoteVariants.forEach((key, value) {
-        x = x.replaceAll(key, value);
+      x = x.replaceAll(key, value);
     });
     noteModel.description = x;
     noteModel.transcriptState = NoteModelTranscriptState.done;
@@ -111,7 +109,7 @@ class NotesHandler {
         PhotoNoteOverlay()); //Confirm Return value syntax of getm.dialog
     if (response != "fail") {
       debugPrint("Picture captured.");
-      experimentController.didModifyExperiment = true;
+      experimentController.saveableQueryExecuted(true);
       notes.add(NoteModel.fromImage(response));
     }
     timelineService.photoTaken();

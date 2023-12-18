@@ -130,7 +130,7 @@ extension ActivityHelper on ActivityService {
         if (io.Platform.isAndroid)
           experimentController.androidState.selectedStep =
               experimentController.selectedStep;
-        experimentController.didModifyExperiment = true;
+        experimentController.saveableQueryExecuted(true);
         userStatsService.addProtocolStepCount();
         experimentController.update();
         break;
@@ -256,9 +256,7 @@ extension ActivityHelper on ActivityService {
         return _performProtocolCommand();
       case "getNoteAudioPath":
         experimentController.currentNote.audioFile = methodCall.arguments;
-        io.Platform.isAndroid
-            ? experimentController.androidState.didModifyExperiment = true
-            : experimentController.didModifyExperiment = true;
+        experimentController.saveableQueryExecuted(true);
         break;
       case "finishNote":
         return experimentController.addNote();

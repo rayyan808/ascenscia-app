@@ -152,7 +152,8 @@ class ExperimentController extends GetxController {
         "setProtocolLanguageTTS", settingsService.getProtocolTTSLanguage());
 
     // Set the voice speed
-    activityService.invokeMethod("setVoiceSpeed", settingsService.getVoiceSpeed());
+    activityService.invokeMethod(
+        "setVoiceSpeed", settingsService.getVoiceSpeed());
     // IF THERE IS NO PROTOCOL SECTION
 
     if (protocolModel.descriptions[0] == "NO PROTOCOL FOUND") {
@@ -371,8 +372,11 @@ class ExperimentController extends GetxController {
     return protocolModel;
   }
 
-  void saveableQueryExecuted(bool value) {
+  void saveableQueryExecuted(bool value) async {
+    if (io.Platform.isAndroid) androidState.didModifyExperiment = true;
     this.didModifyExperiment = true;
+    await saveExperiment();
+    notificationService.notifyClientSuccess("Auto-saved!");
   }
 
   void resetBackend() async {
