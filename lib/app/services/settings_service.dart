@@ -48,7 +48,9 @@ class SettingsService extends GetxService {
     this.currentSettings.accessToken =
         box.read('accessToken') != null ? box.read('accessToken') : "empty";
     this.currentSettings.elementaRefreshToken =
-        box.read('elementaRefreshToken') != null ? box.read('elementaRefreshToken') : "empty";
+        box.read('elementaRefreshToken') != null
+            ? box.read('elementaRefreshToken')
+            : "empty";
     this.currentSettings.elementaUsername = box.read('elementaUsername') != null
         ? box.read('elementaUsername')
         : "";
@@ -133,13 +135,17 @@ class SettingsService extends GetxService {
     this.currentSettings.elementaUrl = url;
     box.write('elementaUrl', url);
   }
-  void setElementaRefreshToken(String token){
+
+  void setElementaRefreshToken(String token) {
     this.currentSettings.elementaRefreshToken = token;
     box.write('elementaRefreshToken', token);
+    debugPrint("Settting Refresh Token to: \n $token");
   }
-  String getElementaRefreshToken(){
+
+  String getElementaRefreshToken() {
     return this.currentSettings.elementaRefreshToken;
   }
+
   String getOrganization() {
     return this.currentSettings.organization;
   }
@@ -234,6 +240,7 @@ class SettingsService extends GetxService {
     box.write('elementaUsername', this.currentSettings.elementaUsername);
     box.write('accessToken', this.currentSettings.accessToken);
     box.write('elementaToken', this.currentSettings.elementaToken);
+    box.write('elementaRefreshToken', this.currentSettings.elementaToken);
     box.write('elementaUrl', this.currentSettings.elementaUrl);
     box.write('rootURL', this.currentSettings.rootURL);
     box.write('API', this.currentSettings.currentAPI);

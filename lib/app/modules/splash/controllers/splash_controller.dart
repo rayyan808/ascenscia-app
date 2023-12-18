@@ -12,13 +12,14 @@ class SplashController extends GetxController {
     //Find the same service instant
     SettingsService settingsService = Get.find();
     settingsService.loadSettings();
+    debugPrint(settingsService.getElementaRefreshToken());
     debugPrint('the agreement bool is ${settingsService.agreementSigned()}');
     await Settings.init();
     //@TODO: Load All ELN Assets here so there isn't lag post-splash
     await Future.delayed(Duration(seconds: 5));
     if (!settingsService.agreementSigned()) {
       Get.offAllNamed(Routes.AGREEMENT);
-    }else{
+    } else {
       Get.offAllNamed(Routes.ELEMENTALOGIN);
     }
     super.onInit();

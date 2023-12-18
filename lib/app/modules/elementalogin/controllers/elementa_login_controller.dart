@@ -58,10 +58,7 @@ class ElementaLoginController extends GetxController {
     if (accessToken != "" && savedUsername != "" && savedOrganization != "") {
       try {
         debugPrint("Attempting to Auto-Login with saved Access Token..");
-        elementaService.initializeElementaConfig(
-            accessToken,
-            refreshToken,
-            savedOrganization,
+        elementaService.initializeElementaConfig(savedOrganization,
             savedUrl); //Must provide the service with its own copy
         print(savedUrl);
         var response = await elementaService.verifySession(
@@ -136,14 +133,13 @@ class ElementaLoginController extends GetxController {
 
   Future<void> loadConfig(String accessToken, String refreshToken,
       String username, String organization, String url) async {
-    elementaService.initializeElementaConfig(
-        accessToken, refreshToken, organization, url);
     settingsService.setElementaRefreshToken(refreshToken);
     settingsService.setElementaUsername(username);
     settingsService.setElementaToken(accessToken);
     settingsService.setOrganization(organization);
     settingsService.setElementaUrl(url);
     await settingsService.saveCredentials();
+    elementaService.initializeElementaConfig(organization, url);
     try {
       elementaService.fillUserSchema(username, organization);
     } catch (e) {
