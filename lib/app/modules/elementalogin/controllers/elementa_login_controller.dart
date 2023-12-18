@@ -78,8 +78,7 @@ class ElementaLoginController extends GetxController {
         loadingState = false;
         update();
         print(e);
-        notificationService
-            .notifyClientError("Security Token expired! $loadingState");
+        notificationService.notifyClientError("Security Token expired!");
       }
     } else {
       loadingState = false;
