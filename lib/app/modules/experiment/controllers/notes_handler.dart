@@ -73,7 +73,6 @@ class NotesHandler {
   }
 
   Future<void> getNoteTranscript(NoteModel noteModel) async {
-    experimentController.saveableQueryExecuted(true);
     noteModel.transcriptState = NoteModelTranscriptState.loading;
     var audioPath = noteModel.audioFile;
     if (io.Platform.isIOS) {
