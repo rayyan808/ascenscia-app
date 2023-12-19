@@ -122,7 +122,7 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                                     cornerRadius: 20.0,
                                     activeFgColor: Theme.of(context).colorScheme.background,
                                     inactiveBgColor:
-                                        Theme.of(context).colorScheme.background,
+                                        Theme.of(context).colorScheme.surface,
                                     inactiveFgColor: Theme.of(context).colorScheme.secondary,
                                     totalSwitches: 2,
                                     labels: ['Cloud', 'Local'],
@@ -207,7 +207,7 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                                       children: [
                                         TextSpan(
                                           text: 'Forgot password',
-                                          style: TextStyle(color: Colors.blue),
+                                          style: TextStyle(color: Theme.of(context).colorScheme.primary),
                                           recognizer: TapGestureRecognizer()
                                             ..onTap = () {
                                               Get.dialog(
@@ -235,9 +235,9 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                                           color: Colors.white)
                                       : Text(
                                           "Login".toUpperCase(),
-                                          style: Theme.of(Get.context!)
+                                          style: Theme.of(context)
                                               .textTheme
-                                              .button,
+                                              .labelLarge,
                                         ),
                                 ),
                               )

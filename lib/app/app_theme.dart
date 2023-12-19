@@ -15,6 +15,7 @@ var appMainTheme = ThemeData(
       background: UiConstants.backgroundColor,
       brightness: Brightness.light,
       shadow: UiConstants.shadowColor,
+      surface: UiConstants.whiteColor,
     ),
     disabledColor: UiConstants.primaryColorFaded,
     indicatorColor: UiConstants.informationTextColor,
@@ -47,6 +48,10 @@ var appMainTheme = ThemeData(
         displayLarge: GoogleFonts.rubik(
             color: UiConstants.secondaryColor,
             fontSize: 28,
+            fontWeight: FontWeight.w400),
+        labelLarge: GoogleFonts.rubik(
+            color: UiConstants.whiteColor,
+            fontSize: 18,
             fontWeight: FontWeight.w400),
     ),
     
@@ -86,6 +91,7 @@ var appDarkTheme = ThemeData(
       background: UiConstants.backgroundDarkColor,
       brightness: Brightness.dark,
       shadow: UiConstants.shadowDarkColor,
+      surface: UiConstants.surfaceDarkColor,
     ),
     canvasColor: UiConstants.backgroundDarkColor,
     disabledColor: UiConstants.primaryColorFaded,
@@ -106,7 +112,6 @@ var appDarkTheme = ThemeData(
         shape: RoundedRectangleBorder(
             borderRadius: new BorderRadius.circular(10.0))),
     textTheme: TextTheme(
-        
         displaySmall: GoogleFonts.karla(
             color: UiConstants.secondaryDarkColor,
             fontSize: 18,
@@ -119,6 +124,10 @@ var appDarkTheme = ThemeData(
         displayLarge: GoogleFonts.rubik(
             color: UiConstants.secondaryDarkColor,
             fontSize: 28,
+            fontWeight: FontWeight.w400),
+        labelLarge: GoogleFonts.rubik(
+            color: UiConstants.whiteColor,
+            fontSize: 18,
             fontWeight: FontWeight.w400),
         
     ),

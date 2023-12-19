@@ -68,6 +68,8 @@ class _ExperimentTabState extends State<ExperimentTab> {
       padding: EdgeInsets.fromLTRB(20, 20, 20, 12),
       child: Column(
         children: [
+          Container(padding: EdgeInsets.only(left: 5, right: 5, bottom: 10),
+          child:
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -94,9 +96,10 @@ class _ExperimentTabState extends State<ExperimentTab> {
                     }
                   },
                   decoration: InputDecoration(
-                    fillColor: Theme.of(context).colorScheme.background,
+                    fillColor: Theme.of(context).colorScheme.surface,
                     enabledBorder: OutlineInputBorder(
-                      borderSide: BorderSide(color: Theme.of(context).colorScheme.shadow)
+                      borderRadius: BorderRadius.circular(10),
+                      borderSide: BorderSide(color: Theme.of(context).colorScheme.shadow, width: 0)
                     ),
                       labelStyle: Theme.of(context).textTheme.displaySmall,
                       hintText: "Search name",
@@ -130,14 +133,14 @@ class _ExperimentTabState extends State<ExperimentTab> {
                 width: 50,
                 height: 60,
                 decoration: BoxDecoration(
-                    boxShadow: [
-                      BoxShadow(
-                          color: Theme.of(context).colorScheme.shadow,
-                          blurRadius: 1,
-                          spreadRadius: 1,
-                          offset: Offset(1, 1))
-                    ],
-                    color: Theme.of(context).colorScheme.background,
+                    // boxShadow: [
+                    //   BoxShadow(
+                    //       color: Theme.of(context).colorScheme.shadow,
+                    //       blurRadius: 1,
+                    //       spreadRadius: 1,
+                    //       offset: Offset(1, 1))
+                    // ],
+                    color: Theme.of(context).colorScheme.surface,
                     borderRadius: BorderRadius.circular(10)),
                 child: IconButton(
                     onPressed: () {
@@ -153,7 +156,7 @@ class _ExperimentTabState extends State<ExperimentTab> {
                     )),
               ),
             ],
-          ),
+          )),
           SizedBox(
             height: 10,
           ),

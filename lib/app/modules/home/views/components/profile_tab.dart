@@ -70,7 +70,7 @@ class _ProfileTabWithState extends State<ProfileTab> {
                                           spreadRadius: 0.5,
                                           offset: Offset(1, 1))
                                     ],
-                                    color: Theme.of(context).colorScheme.background,
+                                    color: Theme.of(context).colorScheme.surface,
                                     borderRadius: BorderRadius.circular(20)),
                                 child: ListTile(
                                   leading: Icon(Icons.description, color: Theme.of(context).colorScheme.secondary,  size: 35,),
@@ -107,7 +107,7 @@ class _ProfileTabWithState extends State<ProfileTab> {
                                           spreadRadius: 0.5,
                                           offset: Offset(1, 1))
                                     ],
-                                    color: Theme.of(context).colorScheme.background,
+                                    color: Theme.of(context).colorScheme.surface,
                                     borderRadius: BorderRadius.circular(20)),
                                 child: ListTile(
                                   leading: Icon(Icons.timer, color: Theme.of(context).colorScheme.secondary, size: 35,),
@@ -146,7 +146,7 @@ class _ProfileTabWithState extends State<ProfileTab> {
                                         spreadRadius: 0.5,
                                         offset: Offset(1, 1))
                                   ],
-                                  color: Theme.of(context).colorScheme.background,
+                                  color: Theme.of(context).colorScheme.surface,
                                   borderRadius: BorderRadius.circular(20)),
                               child: ListTile(
                                 leading: Icon(Icons.done, color: Theme.of(context).colorScheme.secondary, size: 35,),
@@ -181,7 +181,7 @@ class _ProfileTabWithState extends State<ProfileTab> {
                                         spreadRadius: 0.5,
                                         offset: Offset(1, 1))
                                   ],
-                                  color: Theme.of(context).colorScheme.background,
+                                  color: Theme.of(context).colorScheme.surface,
                                   borderRadius: BorderRadius.circular(20)),
                               child: ListTile(
                                 leading: Icon(Icons.military_tech, color: Theme.of(context).colorScheme.secondary, size: 35,),

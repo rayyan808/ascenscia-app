@@ -59,17 +59,14 @@ class _SettingsTabWithState extends State<SettingsTab> {
                     ),
                     child: Column(
                       children: [
-                        buildLanguage(),
                         buildWakeword(),
+                        buildLanguage(),
                         Platform.isAndroid ? buildBTConnect() : Container(),
                         buildAudioData(),
                         //buildLockButton(),
                         buildVoice(),
                         buildBTAdvanced(),
                         buildDarkModeButton(),
-                        SizedBox(
-                          height: 20,
-                        ),
                         Platform.isIOS ? buildTutorial() : Container(),
                         buildLogoutEln(),
                         buildLogout(),
@@ -257,6 +254,8 @@ class _SettingsTabWithState extends State<SettingsTab> {
         color: Theme.of(context).iconTheme.color,
       ),
       enabled: true,
+      enabledLabel: 'Enabled',
+      disabledLabel: 'Disabled',
       defaultValue: settingsService.getDarkMode(),
       settingKey: 'key-lock-button',
       onChange: (value) async {
@@ -320,6 +319,10 @@ class _SettingsTabWithState extends State<SettingsTab> {
 
   Widget buildWakeword() => DropDownSettingsTile<int>(
         title: 'Wakeword',
+        leading: Icon(
+        Icons.record_voice_over_rounded,
+        color: Theme.of(context).iconTheme.color,
+      ),
         subtitle: 'to activate commands',
         settingKey: 'key-wakeword',
         values: <int, String>{

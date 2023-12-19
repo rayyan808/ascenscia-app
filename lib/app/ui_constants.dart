@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 class UiConstants {
   static final Color primaryColor = Color(0xFF665EFF);
+  static final Color whiteColor = Color.fromARGB(255, 255, 255, 255);
   static final Color primaryColorFaded = Color.fromARGB(34, 102, 94, 255);
   static final secondaryColor = HexColor("#454F63");
   static final Color secondaryColorFaded = Color.fromARGB(34, 27, 31, 39);
@@ -23,9 +24,10 @@ class UiConstants {
   static final secondaryDarkColor = HexColor("#d9e4fa");
   static final Color secondaryDarkColorFaded = Color.fromARGB(125, 255, 255, 255);
   static final Color shadowDarkColor = Color.fromARGB(255, 70, 68, 68);
+  static final Color surfaceDarkColor = HexColor("#1E1E1E");
   static final Color textDarkColor = Color.fromARGB(255, 210, 211, 214);
   static final informationDarkTextColor = HexColor("#9eaac0");
-  static final backgroundDarkColor = HexColor("#2c2c2e");
+  static final backgroundDarkColor = HexColor("#121212");
   static final Color iconDarkColor = Colors.grey.shade100;
   static final redAccent = HexColor("#FF4F9A");
   static final modalBackground = HexColor("#2A2E43");

@@ -62,7 +62,7 @@ class _HomeViewWithState extends State<HomeView> {
                 fontWeight: FontWeight.w600),
             //unselectedItemColor: Theme.of(context).colorScheme.primaryFaded,
             elevation: 8.0,
-            backgroundColor: Theme.of(context).colorScheme.background,
+            backgroundColor: Theme.of(context).colorScheme.surface,
             items: [
               BottomNavigationBarItem(
                 icon: Icon(Icons.settings),
