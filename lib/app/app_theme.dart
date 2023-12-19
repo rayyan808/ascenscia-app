@@ -83,7 +83,7 @@ var appDarkTheme = ThemeData(
     useMaterial3: false,
     // platform: TargetPlatform.iOS,
     colorScheme: ColorScheme.fromSeed(
-      primary: UiConstants.primaryDarkColor,
+      primary: UiConstants.primaryColor,
       onPrimaryContainer: UiConstants.modalDarkBackground,
       secondary: UiConstants.secondaryDarkColor,
       onSecondaryContainer: UiConstants.textDarkColor,

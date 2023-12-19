@@ -149,7 +149,7 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                                     initialValue: "",
                                     textInputAction: TextInputAction.next,
                                     decoration:
-                                        InputDecoration(hintText: "Username"),
+                                        InputDecoration(hintText: "Username", fillColor: Theme.of(context).colorScheme.surface),
                                     onChanged: (value) {
                                       controller.inputUsername = value;
                                     },
@@ -163,7 +163,7 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                                     textInputAction: TextInputAction.next,
                                     obscureText: true,
                                     decoration:
-                                        InputDecoration(hintText: "Password"),
+                                        InputDecoration(hintText: "Password", fillColor: Theme.of(context).colorScheme.surface),
                                     onChanged: (value) {
                                       controller.inputPassword = value;
                                     },
@@ -179,7 +179,7 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                                             ? TextInputAction.next
                                             : TextInputAction.done,
                                     decoration: InputDecoration(
-                                        hintText: "Organization code"),
+                                        hintText: "Organization code", fillColor: Theme.of(context).colorScheme.surface),
                                     onChanged: (value) {
                                       controller.inputOrganization = value;
                                     },

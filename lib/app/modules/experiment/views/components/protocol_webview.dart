@@ -64,7 +64,7 @@ class _WebViewerState extends State<WebViewer> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-        appBar: AppBar(title: Text("Original protocol"), backgroundColor: Theme.of(context).colorScheme.secondary, ),
+        appBar: AppBar(title: Text("Original protocol"), backgroundColor: Theme.of(context).colorScheme.background, ),
         body: SafeArea(
             child: Column(children: <Widget>[
               // TextField(

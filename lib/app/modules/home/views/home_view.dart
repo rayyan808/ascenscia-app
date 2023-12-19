@@ -53,7 +53,7 @@ class _HomeViewWithState extends State<HomeView> {
             iconSize: 24,
             selectedItemColor: Theme.of(context).colorScheme.primary,
             selectedLabelStyle: GoogleFonts.karla(
-                color: Theme.of(context).colorScheme.secondary,
+                color: Theme.of(context).colorScheme.primary,
                 fontSize: 12,
                 fontWeight: FontWeight.w600),
             unselectedLabelStyle: GoogleFonts.karla(

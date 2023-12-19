@@ -3,6 +3,7 @@ import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 class ProtocolCard extends StatelessWidget {
   final int index;
@@ -37,10 +38,10 @@ class ProtocolCard extends StatelessWidget {
                 child: Center(
                     child: Text(
                       settingsService.getAPI() == "LabOperator" ? protocolStep.split(":")[1] : "${index + 1}",
-                      style: TextStyle(
-                          color: isActive? Colors.white : Theme.of(context).colorScheme.background,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 12),
+                      style:  GoogleFonts.rubik(
+                                        color: isActive? Colors.white : Theme.of(context).colorScheme.background,
+                                        fontWeight: FontWeight.w600,
+                                        fontSize: 12)
                     )),
               ),
               SizedBox(
@@ -51,7 +52,8 @@ class ProtocolCard extends StatelessWidget {
                   settingsService.getAPI() == "LabOperator" ? protocolStep.split(":")[0] : protocolStep,
                   style: Theme.of(context)
                       .textTheme
-                      .displaySmall!
+                      .displayLarge!
+                      .copyWith(fontSize: 18)
                 ),
               )
             ],

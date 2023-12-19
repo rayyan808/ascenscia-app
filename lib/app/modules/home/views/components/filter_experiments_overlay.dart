@@ -48,7 +48,7 @@ class _FilterExperimentsOverlayState extends State<FilterExperimentsOverlay> {
               padding: EdgeInsets.all(20),
               decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(10),
-                  color: Theme.of(context!).colorScheme.onPrimaryContainer),
+                  color: Theme.of(context!).colorScheme.surface),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -85,7 +85,7 @@ class _FilterExperimentsOverlayState extends State<FilterExperimentsOverlay> {
                       Expanded(
                           child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          primary: Theme.of(context).colorScheme.secondary,
+                          primary: Theme.of(context).colorScheme.shadow,
                         ),
                         onPressed: () {
                           Get.back();

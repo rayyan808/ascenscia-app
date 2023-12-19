@@ -202,7 +202,7 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                                                         spreadRadius: 1,
                                                         blurRadius: 5)
                                                   ],
-                                                  color: Theme.of(context).colorScheme.background,
+                                                  color: Theme.of(context).colorScheme.surface,
                                                   borderRadius:
                                                       BorderRadius.only(
                                                           bottomLeft:
@@ -282,7 +282,7 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                                                             spreadRadius: 1,
                                                             blurRadius: 5)
                                                       ],
-                                                      color: Theme.of(context).colorScheme.background,
+                                                      color: Theme.of(context).colorScheme.surface,
                                                       borderRadius:
                                                           BorderRadius.circular(
                                                               10)),
@@ -363,7 +363,7 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                     child: ElevatedButton.icon(
                       style: ElevatedButton.styleFrom(
                         elevation: 5,
-                        primary: Colors.white,
+                        backgroundColor: Theme.of(context).colorScheme.primary,
                         //side: BorderSide(width: 2.0, color: Theme.of(context).colorScheme.secondary,)
                       ),
                       onPressed: () => Get.dialog(WebViewer()),

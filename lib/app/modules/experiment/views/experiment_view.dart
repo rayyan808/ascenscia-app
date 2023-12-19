@@ -60,7 +60,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
             margin: EdgeInsets.fromLTRB(16, 12, 16, 12),
             child: ElevatedButton.icon(
               style: ElevatedButton.styleFrom(
-                primary: Theme.of(context).colorScheme.background,
+                primary: Theme.of(context).colorScheme.surface,
               ),
               onPressed: () {
                 experimentController.willExitExperiment();
@@ -69,9 +69,10 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                   color: Theme.of(context).iconTheme.color, size: 20.0),
               label: Text(
                 "Exit",
-                style: GoogleFonts.karla(
+                style: GoogleFonts.rubik(
                     color: Theme.of(context).colorScheme.secondary,
-                    fontWeight: FontWeight.w600),
+                    fontSize: 16,
+                    fontWeight: FontWeight.w400),
               ),
             )),
         actions: [
@@ -161,7 +162,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
     return SpeedDial(
       animatedIcon: AnimatedIcons.menu_close,
       foregroundColor: Theme.of(context).colorScheme.secondary,
-      backgroundColor: Theme.of(context).colorScheme.background,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       children: 
       settingsService.getDataPrivacy() ? 
       [
@@ -242,7 +243,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
     return GetBuilder<ExperimentController>(
       builder: (controller) => _bottomNavIndex == 2
           ? FloatingActionButton(
-              backgroundColor: Theme.of(context).colorScheme.background,
+              backgroundColor: Theme.of(context).colorScheme.surface,
               elevation: 5,
               child: Icon(
                 Icons.cloud_upload_outlined,
@@ -271,7 +272,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                     experimentController.onStopButtonTap();
                   },
                   tooltip: 'mic',
-                  backgroundColor: Theme.of(context).colorScheme.background,
+                  backgroundColor: Theme.of(context).colorScheme.surface,
                   child: Icon(
                     Icons.stop,
                     color: Theme.of(context).colorScheme.secondary,
@@ -283,7 +284,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                       onLongPress: () =>
                           experimentController.manuallyStopIntentRecognizer(),
                       child: FloatingActionButton(
-                        backgroundColor: Theme.of(context).colorScheme.background,
+                        backgroundColor: Theme.of(context).colorScheme.surface,
                         elevation: 5,
                         child: Lottie.asset('assets/lottie/mic_.json'),
                         onPressed: () {
@@ -293,7 +294,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                         }, //params
                       ))
                   : FloatingActionButton(
-                      backgroundColor: Theme.of(context).colorScheme.background,
+                      backgroundColor: Theme.of(context).colorScheme.surface,
                       elevation: 5,
                       child: Icon(
                         Icons.mic,
@@ -311,7 +312,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
   _animatedNavBar() {
     return GetBuilder<ExperimentController>(
       builder: (controller) => AnimatedBottomNavigationBar.builder(
-        backgroundColor: Theme.of(context).colorScheme.background,
+        backgroundColor: Theme.of(context).colorScheme.surface,
         splashColor: Theme.of(context).colorScheme.background,
         tabBuilder: (int index, bool isActive) {
           final color = isActive
