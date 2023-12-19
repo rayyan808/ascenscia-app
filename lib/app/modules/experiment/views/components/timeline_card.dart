@@ -59,12 +59,12 @@ class _TimelineCardWithState extends State<TimelineCard> {
                 width: double.infinity,
                 padding: EdgeInsets.all(30),
                 decoration: BoxDecoration(
-                    boxShadow: [
-                      BoxShadow(
-                          color: HexColor("#efefef"),
-                          spreadRadius: 1,
-                          blurRadius: 1)
-                    ],
+                    // boxShadow: [
+                    //   BoxShadow(
+                    //       color: HexColor("#efefef"),
+                    //       spreadRadius: 1,
+                    //       blurRadius: 1)
+                    // ],
                     color: Theme.of(context).colorScheme.surface,
                     borderRadius: BorderRadius.circular(10)),
                 child: Column(
