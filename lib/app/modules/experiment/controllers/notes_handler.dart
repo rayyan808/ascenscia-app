@@ -138,13 +138,13 @@ class NotesHandler {
     }
     var data = {
       "prompt":
-          'You are a summarizer of text for lab researchers notes. The text is : $notedescriptions',
+          'You are a summarizer of text for lab researchers notes. The text is : $notedescriptions. Do not hallucinate and come up with extra text. Keep the text to a minimum.',
       "temperature": 0.5,
       "max_tokens": 1000,
       "top_p": 1,
       "n": 1,
       "stop": ["Summary:"],
-      "model": "text-davinci-003"
+      "model": "gpt-3.5-turbo-instruct"
     };
     try {
       var response = await networkService.postOpenAIRequest(data);
