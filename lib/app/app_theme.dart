@@ -19,6 +19,7 @@ var appMainTheme = ThemeData(
     ),
     disabledColor: UiConstants.primaryColorFaded,
     indicatorColor: UiConstants.informationTextColor,
+    unselectedWidgetColor: UiConstants.secondaryColor,
     shadowColor: HexColor("#EFEFEF"),
     fontFamily: 'Rubik',
     brightness: Brightness.light,
@@ -36,7 +37,7 @@ var appMainTheme = ThemeData(
             borderRadius: new BorderRadius.circular(10.0))),
     textTheme: TextTheme(
         
-        displaySmall: GoogleFonts.karla(
+        displaySmall: GoogleFonts.rubik(
             color: UiConstants.secondaryColor,
             fontSize: 18,
             fontWeight: FontWeight.w400
@@ -94,6 +95,7 @@ var appDarkTheme = ThemeData(
       surface: UiConstants.surfaceDarkColor,
     ),
     canvasColor: UiConstants.backgroundDarkColor,
+    unselectedWidgetColor: UiConstants.primaryColor, // USED FOR TITLE OF EXPEIMENT
     disabledColor: UiConstants.primaryColorFaded,
     indicatorColor: UiConstants.informationDarkTextColor,
     shadowColor: HexColor("#363434"),
@@ -112,7 +114,7 @@ var appDarkTheme = ThemeData(
         shape: RoundedRectangleBorder(
             borderRadius: new BorderRadius.circular(10.0))),
     textTheme: TextTheme(
-        displaySmall: GoogleFonts.karla(
+        displaySmall: GoogleFonts.rubik(
             color: UiConstants.secondaryDarkColor,
             fontSize: 18,
             fontWeight: FontWeight.w400

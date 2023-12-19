@@ -57,7 +57,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
           style: Theme.of(context).textTheme.displayMedium,
         ),
         leading: Container(
-            margin: EdgeInsets.fromLTRB(16, 12, 16, 12),
+            margin: EdgeInsets.fromLTRB(18, 12, 16, 12),
             child: ElevatedButton.icon(
               style: ElevatedButton.styleFrom(
                 primary: Theme.of(context).colorScheme.surface,
@@ -66,7 +66,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                 experimentController.willExitExperiment();
               },
               icon: Icon(Icons.exit_to_app,
-                  color: Theme.of(context).iconTheme.color, size: 20.0),
+                  color: Theme.of(context).colorScheme.secondary, size: 20.0),
               label: Text(
                 "Exit",
                 style: GoogleFonts.rubik(
@@ -211,7 +211,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
         builder: (controller) => SpeedDial(
               animatedIcon: AnimatedIcons.menu_close,
               foregroundColor: Theme.of(context).colorScheme.secondary,
-              backgroundColor: Theme.of(context).colorScheme.background,
+              backgroundColor: Theme.of(context).colorScheme.surface,
               children: [
                 SpeedDialChild(
                     child: Icon(Icons.delete),

@@ -9,7 +9,7 @@ class ConfirmGoBack extends StatelessWidget {
     return Scaffold(
       backgroundColor: Colors.black.withOpacity(0.7),
       body: Padding(
-        padding: const EdgeInsets.all(20.0),
+        padding: const EdgeInsets.all(100.0),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -17,7 +17,7 @@ class ConfirmGoBack extends StatelessWidget {
               padding: EdgeInsets.all(20),
               decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(10),
-                  color: Theme.of(context!).colorScheme.onPrimaryContainer),
+                  color: Theme.of(context!).colorScheme.surface),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -77,7 +77,7 @@ class ConfirmGoBack extends StatelessWidget {
                       width: double.infinity,
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          primary: Theme.of(context).colorScheme.secondary,
+                          primary: Theme.of(context).colorScheme.shadow,
                         ),
                         onPressed: () {
                           Get.back();

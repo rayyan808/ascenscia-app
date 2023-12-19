@@ -33,7 +33,7 @@ class NoteView extends GetView<NoteController> {
             leading: IconButton(
               icon: Icon(
                 Icons.arrow_back,
-                color: Colors.black,
+                color: Theme.of(context).colorScheme.onBackground,
               ), //BACK BUTTON
               onPressed: () async {
                 Get.back();
@@ -47,7 +47,7 @@ class NoteView extends GetView<NoteController> {
               height: double.infinity,
               width: double.infinity,
               decoration:
-                  BoxDecoration(gradient: UiConstants.mainBackgroundGradient),
+                  BoxDecoration(color: Theme.of(context).colorScheme.background),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -165,6 +165,7 @@ class NoteView extends GetView<NoteController> {
     return GetBuilder<NoteController>(
       builder: (controller) => AnimatedBottomNavigationBar.builder(
         splashColor: Theme.of(context!).colorScheme.background,
+        backgroundColor: Theme.of(context!).colorScheme.surface,
         tabBuilder: (int index, bool isActive) {
           final color = isActive
               ? Theme.of(context!).colorScheme.primary
@@ -206,7 +207,7 @@ class NoteView extends GetView<NoteController> {
     return SpeedDial(
       animatedIcon: AnimatedIcons.menu_close,
       foregroundColor: Theme.of(context!).colorScheme.secondary,
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context!).colorScheme.surface,
       renderOverlay: false,
       children: 
         settingService.getDataPrivacy()?[

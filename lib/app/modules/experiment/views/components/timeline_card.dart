@@ -65,7 +65,7 @@ class _TimelineCardWithState extends State<TimelineCard> {
                           spreadRadius: 1,
                           blurRadius: 1)
                     ],
-                    color: Colors.white,
+                    color: Theme.of(context).colorScheme.surface,
                     borderRadius: BorderRadius.circular(10)),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

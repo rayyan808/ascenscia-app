@@ -40,8 +40,8 @@ class ProtocolCard extends StatelessWidget {
                       settingsService.getAPI() == "LabOperator" ? protocolStep.split(":")[1] : "${index + 1}",
                       style:  GoogleFonts.rubik(
                                         color: isActive? Colors.white : Theme.of(context).colorScheme.background,
-                                        fontWeight: FontWeight.w600,
-                                        fontSize: 12)
+                                        fontWeight: FontWeight.w400,
+                                        fontSize: 16)
                     )),
               ),
               SizedBox(
