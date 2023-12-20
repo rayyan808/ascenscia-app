@@ -271,11 +271,11 @@ class HelpView extends GetView<HelpController> {
                                       fontSize: 18)),
                             ])),
                         SizedBox(
-                          height: 40,
+                          height: 20,
                         ),
-                        RichText(
+                        Platform.isIOS ? RichText(
                             textAlign: TextAlign.center,
-                            text: Platform.isIOS ? TextSpan(children: [
+                            text: TextSpan(children: [
                               TextSpan(
                                   text:
                                       '${UiConstants.UIElementsLanguage['stop_note_by_saying'][controller.language]}\n"',
@@ -290,7 +290,7 @@ class HelpView extends GetView<HelpController> {
                                       color: UiConstants.informationTextColor,
                                       fontSize: 18)), 
                             ])
-                            : TextSpan()),   
+                            ): Container()  
                       ],
                     ),
                   ),
