@@ -351,6 +351,10 @@ class HomeController extends GetxController {
 
   void setSelectedIndex(int index) {
     debugPrint("[HOME CONTROLLER] Selected index: $index");
+    // reset page data if tabbed away
+    if(index != 1){
+      resetPageData();
+    }
     setAppBarTitle(index);
     this.selectedIndex = index;
     update();
@@ -511,6 +515,7 @@ class HomeController extends GetxController {
     loadingState = LoadingState.waiting;
     update();
     bool safeContinue = false;
+    resetPageData();
     experimentModel.protocols = [];
     try {
       List<ProtocolModel> protocols =
