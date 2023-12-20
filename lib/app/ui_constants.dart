@@ -722,15 +722,27 @@ class UiConstants {
     },
 
     "stop_your_timer": {
-      "en-US": "Stop your timer, by saying"
+      "en-US": "Stop your timer, by saying",
+      "es-ES": "Detenga el temporizador, diciendo",
+      "fr-FR": "Arrêtez votre minuterie en disant",
+      "de-DE": "Stoppen Sie Ihren Timer, indem Sie sagen",
+      "fi-FI": "Pysäytä ajastin sanomalla",
     },
 
     "stop_timer": {
-      "en-US": "Stop timer"
+      "en-US": "Stop timer",
+      "es-ES": "Detener mi temporizador",
+      "fr-FR": "Arrêter minuteur",
+      "de-DE": "timer anhalten",
+      "fi-FI": "Pysäytä ajastin", 
     },
 
     "make_ascenscia_stop_speaking": {
-      "en-US": "Make Ascenscia stop speaking, by saying"
+      "en-US": "Make Ascenscia stop speaking, by saying",
+      "es-ES": "Haz que Ascenscia deje de hablar, diciendo",
+      "fr-FR": "Faire cesser Ascenscia de parler, en disant",
+      "de-DE": "Bringen Sie Ascenscia zum Schweigen, indem Sie sagen",
+      "fi-FI": "Pakota Ascenscia lopettamaan puhuminen sanomalla",
     },
 
     "stop_speaking": {
@@ -738,7 +750,11 @@ class UiConstants {
     },
 
     "stop_note_by_saying": {
-      "en-US": "Stop your note, by saying"
+      "en-US": "Stop your note, by saying",
+      "es-ES": "Detenga su nota, diciendo",
+      "fr-FR": "Arrêtez votre note, en disant",
+      "de-DE": "Beenden Sie Ihre Notiz, indem Sie sagen",
+      "fi-FI": "Lopeta muistiinpanosi sanomalla",
     },
 
     "stop_note": {
