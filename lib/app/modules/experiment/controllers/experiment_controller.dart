@@ -148,8 +148,11 @@ class ExperimentController extends GetxController {
     activityService.invokeMethod("setLanguage", settingsService.getLanguage());
     activityService.invokeMethod(
         "setLanguageTTS", settingsService.getTTSLanguage());
-     activityService.invokeMethod(
+    activityService.invokeMethod(
         "setProtocolLanguageTTS", settingsService.getProtocolTTSLanguage());
+
+    // Set the voice speed
+    activityService.invokeMethod("setVoiceSpeed", settingsService.getVoiceSpeed());
     // IF THERE IS NO PROTOCOL SECTION
 
     if (protocolModel.descriptions[0] == "NO PROTOCOL FOUND") {
@@ -188,7 +191,7 @@ class ExperimentController extends GetxController {
     super.onClose();
   }
 
-  createProtocolNamesList(){
+  createProtocolNamesList() {
     experimentModel.protocols.forEach((element) {
       protocolNamesList.add(element.name.toString());
     });
@@ -425,10 +428,10 @@ class ExperimentController extends GetxController {
             protocol: procs,
             selectedStep: procs.selectedProtocolStep,
             samples: samples,
-            protocolCount: experimentModel.protocols.length
-            );
+            protocolCount: experimentModel.protocols.length);
         var json = androidState.toJson();
-        debugPrint("Loading State Model.."); //@todo this should await service start
+        debugPrint(
+            "Loading State Model.."); //@todo this should await service start
         activityService.invokeMethod("loadState", jsonEncode(json));
         selectedStep = procs.selectedProtocolStep;
       } else {
@@ -468,8 +471,12 @@ class ExperimentController extends GetxController {
     loadingState = LoadingState.waiting;
     update();
     elementaService.addTimelineToActivity(timelineService.events);
-    elementaService
-        .uploadActivity(); //@todo: move this trigger to home controller or settings tab in homecontroller
+    try {
+      elementaService.uploadActivity();
+    } catch (e) {
+      print("Failed to Upload Activity. Saving locally..");
+      //@TODO: Local Storage system
+    }
     if (androidState.didModifyExperiment || didModifyExperiment) {
       var result = await Get.dialog(
           ConfirmGoBack()); //Confirm Return value syntax of getm.dialog
@@ -557,7 +564,7 @@ class ExperimentController extends GetxController {
       isMultiView = true;
       update();
       //willExitExperiment();
-    }else if (selectedIndex == 3) {
+    } else if (selectedIndex == 3) {
       voiceAssistantSwitcher(false);
       isMultiView = true;
       update();
@@ -565,20 +572,21 @@ class ExperimentController extends GetxController {
     }
   }
 
-    void voiceAssistantSwitcher(bool turnOn){
-    if(turnOn == true){
-      if(!voiceModeActive){
-      debugPrint("Starting Voice Assistant..");
-      activityService.startVoiceAssisant();
-      notificationService.notifyClientSuccess("Voice mode turned on!");
-      voiceModeActive = true;
+  void voiceAssistantSwitcher(bool turnOn) {
+    if (turnOn == true) {
+      if (!voiceModeActive) {
+        debugPrint("Starting Voice Assistant..");
+        activityService.startVoiceAssisant();
+        notificationService.notifyClientSuccess("Voice mode turned on!");
+        voiceModeActive = true;
       }
-    } else{
-      if(voiceModeActive){
-       debugPrint("Stopping Voice Assisant..");
-       activityService.stopVoiceAssistant();
-       notificationService.notifyClientError("Voice mode turned off! Return to the protocol or samples tab to use your voice again.");
-       voiceModeActive = false;
+    } else {
+      if (voiceModeActive) {
+        debugPrint("Stopping Voice Assisant..");
+        activityService.stopVoiceAssistant();
+        notificationService.notifyClientError(
+            "Voice mode turned off! Return to the protocol or samples tab to use your voice again.");
+        voiceModeActive = false;
       }
     }
   }
@@ -657,8 +665,9 @@ class ExperimentController extends GetxController {
   void switchProtocols(int index) async {
     loadingState = LoadingState.waiting;
     // Save old selected step in protocol model
-    experimentModel.protocols[protocolIndex].selectedProtocolStep = selectedStep;
-    print(experimentModel.protocols[protocolIndex].selectedProtocolStep );
+    experimentModel.protocols[protocolIndex].selectedProtocolStep =
+        selectedStep;
+    print(experimentModel.protocols[protocolIndex].selectedProtocolStep);
 
     // Switch to new protocol
     protocolIndex = index;

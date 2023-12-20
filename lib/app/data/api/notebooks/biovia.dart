@@ -212,7 +212,7 @@ class Biovia implements NotebookInterface {
     /// FIRST SEND THE IMAGE NOTES
     try {
       for (var note in notes) {
-        if (note.serverState == NoteModelServerState.sent) {
+        if (note.serverState == NoteModelServerState.sent || note.serverState == NoteModelServerState.editedSent) {
           debugPrint('note that was sent found!');
         } else {
           if (note.isImage == true) {
@@ -235,7 +235,7 @@ class Biovia implements NotebookInterface {
     // FOR THE REMAINING TEXT NOTES, COMBINE THEM TOGETHER
     try {
       for (var note in notes) {
-        if (note.serverState == NoteModelServerState.sent) {
+        if (note.serverState == NoteModelServerState.sent || note.serverState == NoteModelServerState.editedSent) {
           debugPrint('note that was sent found!');
         } else {
           // ADD DESCRIPTION TO ONE STRING
@@ -245,8 +245,13 @@ class Biovia implements NotebookInterface {
             await createNote(note, experimentID, notesDescriptions)
                 .then((value) {
               for (note in notes) {
-                note.serverState = NoteModelServerState.sent;
-                controller.add(note);
+                if(note.serverState == NoteModelServerState.editedNotSent){
+                  note.serverState = NoteModelServerState.editedSent;
+                  controller.add(note);
+                } else{
+                  note.serverState = NoteModelServerState.sent;
+                  controller.add(note);
+                }
               }
             }).catchError((onError) {
               note.serverState = NoteModelServerState.failed;

@@ -28,6 +28,102 @@ class AppConstants {
     "Sir yes sir"
   ];
 
+  static Map<String, String> stopNoteVariants = {
+    ". Stop note." : ".",
+    ". Stop notes." : ".",
+    ". Stop now." : ".",
+    ". Stop node." : ".",
+    ". Stop nodes." : ".",
+    ". Stop nose." : ".",
+    ". Stop not." : ".",
+    ". Stop no." : ".",
+
+    ".Stop note." : ".",
+    ".Stop notes." : ".",
+    ".Stop now." : ".",
+    ".Stop node." : ".",
+    ".Stop nodes." : ".",
+    ".Stop nose." : ".",
+    ".Stop not." : ".",
+    ".Stop no." : ".",
+
+     ", stop note." : ".",
+    ", stop notes." : ".",
+    ", stop now." : ".",
+    ", stop node." : ".",
+    ", stop nodes." : ".",
+    ", stop nose." : ".",
+    ", stop not." : ".",
+    ", stop no." : ".",
+
+    ", Stop note." : ".",
+    ", Stop notes." : ".",
+    ", Stop now." : ".",
+    ", Stop node." : ".",
+    ", Stop nodes." : ".",
+    ", Stop nose." : ".",
+    ", Stop not." : ".",
+    ", Stop no." : ".",
+
+
+    ", Stop. Note." : ".",
+    ", Stop. Notes." : ".",
+    ", Stop. Now." : ".",
+    ", Stop. Node." : ".",
+    ", Stop. Nodes." : ".",
+    ", Stop. Nose." : ".",
+    ", Stop. Not." : ".",
+    ", Stop. No." : ".",
+
+    ". Stop. Note." : ".",
+    ". Stop. Notes." : ".",
+    ". Stop. Now." : ".",
+    ". Stop. Node." : ".",
+    ". Stop. Nodes." : ".",
+    ". Stop. Nose." : ".",
+    ". Stop. Not." : ".",
+    ". Stop. No." : ".",
+
+    "stop. Note." : ".",
+    "stop. Notes." : ".",
+    "stop. Now." : ".",
+    "stop. Node." : ".",
+    "stop. Nodes." : ".",
+    "stop. Nose." : ".",
+    "stop. Not." : ".",
+    "stop. No." : ".",
+    
+
+    ", Stop, Note." : ".",
+    ", Stop, Notes." : ".",
+    ", Stop, Now." : ".",
+    ", Stop, Node." : ".",
+    ", Stop, Nodes." : ".",
+    ", Stop, Nose." : ".",
+    ", Stop, Not." : ".",
+    ", Stop, No." : ".",
+    
+
+    "stop note." : ".",
+    "stop notes." : ".",
+    "stop now." : ".",
+    "stop node." : ".",
+    "stop nodes." : ".",
+    "stop nose." : ".",
+    "stop not." : ".",
+    "stop no." : ".",
+
+
+    "Stop note." : ".",
+    "Stop notes." : ".",
+    "Stop now." : ".",
+    "Stop node." : ".",
+    "Stop nodes." : ".",
+    "Stop nose." : ".",
+    "Stop not." : ".",
+    "Stop no." : ".",
+  };
+
   static List<String> didntUnderstnadsentences = [
     "I did not get that",
     "I am not sure what you mean",
