@@ -33,11 +33,20 @@ class ExperimentTab extends StatefulWidget {
 
 class _ExperimentTabState extends State<ExperimentTab> {
   var _textEditingController = TextEditingController();
+   HomeController homeController = Get.find<HomeController>();
+
+  @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+    _textEditingController.text = homeController.filter;
+  }
+
+
   @override
   Widget build(BuildContext context) {
   
     final ScrollController _scrollController = ScrollController();
-    HomeController homeController = Get.find<HomeController>();
     SettingsService settingsService = Get.find<SettingsService>();
     NotificationService notificationService = Get.find<NotificationService>();
     NotebookAPI notebookAPI = Get.find<NotebookAPI>();
@@ -78,7 +87,7 @@ class _ExperimentTabState extends State<ExperimentTab> {
                     MediaQuery.of(context).orientation == Orientation.landscape
                         ? MediaQuery.of(context).size.width * 0.87
                         : MediaQuery.of(context).size.width * 0.72,
-                child: TextField(
+                child: TextFormField(
                   controller: _textEditingController,
                   onChanged: (value) {
                     homeController.filter = value;
