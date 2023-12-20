@@ -29,14 +29,14 @@ class ElnView extends GetView<ElnController> {
                       children: [
                         ElevatedButton(
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: Theme.of(context).colorScheme.secondary,
+                            backgroundColor: Theme.of(context).unselectedWidgetColor,
                           ),
                           onPressed: () {
                             controller.logOut(true);
                           },
                           child: Text(
                             "logout".toUpperCase(),
-                            style: Theme.of(context).textTheme.button,
+                            style: Theme.of(Get.context!).textTheme.labelLarge!.copyWith(fontSize: 16),
                           ),
                         )
                       ],
@@ -60,6 +60,7 @@ class ElnView extends GetView<ElnController> {
                       width: MediaQuery.of(context).size.width * 0.7,
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
+                            backgroundColor: UiConstants.primaryColor,
                             shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(12))),
                         onPressed: () {
@@ -67,7 +68,7 @@ class ElnView extends GetView<ElnController> {
                         },
                         child: Text(
                           "Choose".toUpperCase(),
-                          style: Theme.of(Get.context!).textTheme.button,
+                          style: Theme.of(Get.context!).textTheme.labelLarge!.copyWith(fontSize: 16),
                         ),
                       ),
                     ),

@@ -43,7 +43,7 @@ class _RSpaceLoginViewWithState extends State<RSpaceLoginView> {
             leading: IconButton(
               icon: Icon(
                 Icons.arrow_back,
-                color: Colors.black,
+                color: Theme.of(context).unselectedWidgetColor,
               ), //BACK BUTTON
               onPressed: () async {
                 controller.settingsService.setAPI("empty");
@@ -57,8 +57,7 @@ class _RSpaceLoginViewWithState extends State<RSpaceLoginView> {
             padding: EdgeInsets.all(20),
             width: double.infinity,
             height: double.infinity,
-            decoration:
-                BoxDecoration(gradient: UiConstants.mainBackgroundGradient),
+            decoration:BoxDecoration(color: Theme.of(context).colorScheme.background),
             child: SafeArea(
               child: Column(
                 children: [
@@ -154,6 +153,7 @@ class _RSpaceLoginViewWithState extends State<RSpaceLoginView> {
                     width: MediaQuery.of(context).size.width * 0.7,
                     child: ElevatedButton(
                       style: ElevatedButton.styleFrom(
+                          backgroundColor: UiConstants.primaryColor,
                           shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(12))),
                       onPressed: () {
@@ -171,7 +171,7 @@ class _RSpaceLoginViewWithState extends State<RSpaceLoginView> {
                       },
                       child: Text(
                         "Login".toUpperCase(),
-                        style: Theme.of(Get.context!).textTheme.button,
+                        style: Theme.of(Get.context!).textTheme.labelLarge!.copyWith(fontSize: 16)
                       ),
                     ),
                   ),

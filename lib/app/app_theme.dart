@@ -30,7 +30,7 @@ var appMainTheme = ThemeData(
         primary: UiConstants.primaryColor,
       ),
     ),
-    iconTheme: IconThemeData(color: UiConstants.iconColor),
+    iconTheme: IconThemeData(color: UiConstants.secondaryColor),
     buttonTheme: ButtonThemeData(
         buttonColor: UiConstants.primaryColor,
         height: 52,
