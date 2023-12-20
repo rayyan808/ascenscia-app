@@ -56,9 +56,9 @@ class _PhotoNoteOverlayWithState extends State<PhotoNoteOverlay> {
                   padding: EdgeInsets.all(20),
                   decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(10),
-                      color: Theme.of(context!).colorScheme.onPrimaryContainer),
+                      color: Theme.of(context!).colorScheme.surface),
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       image != null
@@ -110,7 +110,7 @@ class _PhotoNoteOverlayWithState extends State<PhotoNoteOverlay> {
                                     Expanded(
                                         child: ElevatedButton(
                                       style: ElevatedButton.styleFrom(
-                                        primary: Theme.of(context).colorScheme.secondary,
+                                        primary: Theme.of(context).colorScheme.shadow,
                                       ),
                                       onPressed: () {
                                         Get.back();
