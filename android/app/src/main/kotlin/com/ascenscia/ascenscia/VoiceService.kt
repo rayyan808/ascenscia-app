@@ -735,6 +735,9 @@ class VoiceService : Service(), Player.Listener {
             synthesizer!!.SynthesisCompleted.addEventListener { _, _ ->
                 synthesisCompletedEventHandler()
             }
+            synthesizer!!.SynthesisCanceled.addEventListener { _, _ ->
+                synthesisCompletedEventHandler()
+            }
             //android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_AUDIO);
             synthesizer?.SpeakTextAsync(s)
 
@@ -765,6 +768,9 @@ class VoiceService : Service(), Player.Listener {
            // val fut = synthesizer?.getVoicesAsync().await()
             // logger.i(logTag, fut.toString())
             synthesizer!!.SynthesisCompleted.addEventListener { _, _ ->
+                synthesisCompletedEventHandler()
+            }
+            synthesizer!!.SynthesisCanceled.addEventListener { _, _ ->
                 synthesisCompletedEventHandler()
             }
             //android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_AUDIO);

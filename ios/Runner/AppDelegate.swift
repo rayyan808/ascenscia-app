@@ -419,11 +419,12 @@ GeneratedPluginRegistrant.register(with: self)
             CURRENT_PROTOCOL_TTS_LANGUAGE = str
             break;
         case "stopNote":
-            if(audioQueueRecorder?.isRunning){
+           // if(audioQueueRecorder != nil && audioQueueRecorder?.isRunning){
+                print("Manually Stopping..")
                 audioQueueRecorder?.stopRecord()
                 print("Stopping Stop Note Recognizer..")
-                try! self.stopNoteRecognizer?.stopRecognitionAsync({(bool: Bool,err: Error?) -> Void in print(err?.localizedDescription)});
-            }
+                try! self.stopNoteRecognizer?.stopRecognitionAsync({(bool: Bool,err: Error?) -> Void in print(err?.localizedDescription)});      
+         //   }     
             break;
         case "releaseResources":
             print("Release Resource function is empty..")
@@ -820,6 +821,7 @@ GeneratedPluginRegistrant.register(with: self)
             speechConfig!.speechSynthesisLanguage = CURRENT_TTS_LANGUAGE;
             synthesizer = try! SPXSpeechSynthesizer(speechConfig!);
             synthesizer?.addSynthesisCompletedEventHandler(synthesisCompletedEventHandler);
+            synthesizer?.addSynthesisCanceledEventHandler(synthesisCompletedEventHandler);
             try! self.stopTTSRecognizer?.recognizeOnceAsync(self.stopTTSInvoked, keywordModel: self.stopTTSModel!);
             let result = try! self.synthesizer?.startSpeakingText(inputText)
             if result!.reason == SPXResultReason.canceled
@@ -849,6 +851,7 @@ GeneratedPluginRegistrant.register(with: self)
             speechConfig!.speechSynthesisLanguage = CURRENT_PROTOCOL_TTS_LANGUAGE;
             synthesizer = try! SPXSpeechSynthesizer(speechConfig!);
             synthesizer?.addSynthesisCompletedEventHandler(synthesisCompletedEventHandler);
+            synthesizer?.addSynthesisCanceledEventHandler(synthesisCompletedEventHandler);
             try! self.stopTTSRecognizer?.recognizeOnceAsync(self.stopTTSInvoked, keywordModel: self.stopTTSModel!);
             let result = try! self.synthesizer?.startSpeakingSsml(ssml)
             if result!.reason == SPXResultReason.canceled
@@ -1293,8 +1296,8 @@ GeneratedPluginRegistrant.register(with: self)
     private func observeNoteAudio(_ notification: Notification) -> Void {
         guard let userInfo = notification.userInfo else {return}
         if let audioPath = userInfo["audioPath"] as? URL {
-            deallocateVAD()
             self.updateStopNoteButton(value: false)
+            deallocateVAD()
             makingNote = false; ///We can continue the system and async wait for the transcript text to come and checkProcess calls finishNote to finalize TODO: Add Confidence Interval to the checkProcess
             print("Sending Untranscribed Note to Flutter..")
             DispatchQueue.main.async {
