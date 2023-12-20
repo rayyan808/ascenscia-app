@@ -81,8 +81,7 @@ class _ExperimentTabState extends State<ExperimentTab> {
                     if (value.length > 3) {
                       controller.filter = value;
                       if (settingsService.getAPI() == 'RSpace' ||
-                          settingsService.getAPI() == 'ElabJournal' ||
-                          settingsService.getAPI() == 'Biovia') {
+                          settingsService.getAPI() == 'ElabJournal') {
                         controller.searchExperiments(value);
                       } else {
                         controller.filterExperiments();
