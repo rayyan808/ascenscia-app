@@ -193,7 +193,7 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                                           initialValue: "",
                                           textInputAction: TextInputAction.done,
                                           decoration: InputDecoration(
-                                              hintText: "Local URL"),
+                                              hintText: "Local URL" ,fillColor: Theme.of(context).colorScheme.surface),
                                           onChanged: (value) {
                                             controller.inputUrl = value;
                                           },

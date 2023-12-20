@@ -9,7 +9,7 @@ class ConfirmGoBack extends StatelessWidget {
     return Scaffold(
       backgroundColor: Colors.black.withOpacity(0.7),
       body: Padding(
-        padding: const EdgeInsets.all(100.0),
+        padding: const EdgeInsets.all(50.0),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [

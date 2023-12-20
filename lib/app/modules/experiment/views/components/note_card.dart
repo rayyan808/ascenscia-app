@@ -81,7 +81,7 @@ class _NoteCardWithState extends State<NoteCard> {
                             height: 24,
                             // padding: EdgeInsets.all(5),
                             decoration: BoxDecoration(
-                                color: Theme.of(context).indicatorColor,
+                                color: UiConstants.secondaryColor,
                                 borderRadius: BorderRadius.circular(5)),
                             child: Center(
                               widthFactor: 1.5,
@@ -101,7 +101,7 @@ class _NoteCardWithState extends State<NoteCard> {
                           height: 24,
                           // padding: EdgeInsets.all(5),
                           decoration: BoxDecoration(
-                              color: Theme.of(context).colorScheme.secondary,
+                              color: UiConstants.secondaryColor,
                               borderRadius: BorderRadius.circular(5)),
                           child: Center(
                             widthFactor: 1.2,
