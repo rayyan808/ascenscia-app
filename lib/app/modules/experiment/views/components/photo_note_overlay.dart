@@ -46,17 +46,17 @@ class _PhotoNoteOverlayWithState extends State<PhotoNoteOverlay> {
   Widget build(BuildContext context) {
     return Scaffold(
         backgroundColor: Colors.black.withOpacity(0.7),
-        body: SingleChildScrollView(
-          child: Padding(
+        body:  Padding(
             padding: const EdgeInsets.all(20.0),
-            child: Column(
+            child: SingleChildScrollView(
+          child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Container(
                   padding: EdgeInsets.all(20),
                   decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(10),
-                      color: Theme.of(context!).colorScheme.surface),
+                      color: Theme.of(context!).colorScheme.tertiary),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -110,7 +110,7 @@ class _PhotoNoteOverlayWithState extends State<PhotoNoteOverlay> {
                                     Expanded(
                                         child: ElevatedButton(
                                       style: ElevatedButton.styleFrom(
-                                        primary: Theme.of(context).colorScheme.shadow,
+                                        backgroundColor: Theme.of(context).colorScheme.shadow,
                                       ),
                                       onPressed: () {
                                         Get.back();

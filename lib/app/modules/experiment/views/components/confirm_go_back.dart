@@ -17,7 +17,7 @@ class ConfirmGoBack extends StatelessWidget {
               padding: EdgeInsets.all(20),
               decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(10),
-                  color: Theme.of(context!).colorScheme.surface),
+                  color: Theme.of(context!).colorScheme.tertiary),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -77,7 +77,7 @@ class ConfirmGoBack extends StatelessWidget {
                       width: double.infinity,
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          primary: Theme.of(context).colorScheme.shadow,
+                          backgroundColor: Theme.of(context).colorScheme.shadow,
                         ),
                         onPressed: () {
                           Get.back();

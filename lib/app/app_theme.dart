@@ -16,6 +16,7 @@ var appMainTheme = ThemeData(
       brightness: Brightness.light,
       shadow: UiConstants.shadowColor,
       surface: UiConstants.whiteColor,
+      tertiary: UiConstants.secondaryColor, // USER FOR OVERLAYS
     ),
     disabledColor: UiConstants.primaryColorFaded,
     indicatorColor: UiConstants.informationTextColor,
@@ -93,6 +94,7 @@ var appDarkTheme = ThemeData(
       brightness: Brightness.dark,
       shadow: UiConstants.shadowDarkColor,
       surface: UiConstants.surfaceDarkColor,
+      tertiary: UiConstants.surfaceDarkColor, // USER FOR OVERLAYS
     ),
     canvasColor: UiConstants.backgroundDarkColor,
     unselectedWidgetColor: UiConstants.primaryColor, // USED FOR TITLE OF EXPEIMENT

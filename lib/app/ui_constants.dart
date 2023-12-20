@@ -6,8 +6,8 @@ import 'package:flutter/material.dart';
 class UiConstants {
   static final Color primaryColor = Color(0xFF665EFF);
   static final Color whiteColor = Color.fromARGB(255, 255, 255, 255);
-  static final Color primaryColorFaded = Color.fromARGB(34, 102, 94, 255);
-  static final secondaryColor = HexColor("#454F63");
+  static final Color primaryColorFaded = Color.fromRGBO(102, 94, 255, 0.133);
+  static final Color secondaryColor = Color.fromARGB(	255, 69,	79,	99);
   static final Color secondaryColorFaded = Color.fromARGB(34, 27, 31, 39);
   static final Color textColor = Color.fromARGB(34, 27, 31, 39);
   static final Color shadowColor = Color.fromARGB(255, 207, 205, 205);
@@ -617,6 +617,7 @@ class UiConstants {
       "fr-FR": "Commencez votre protocole en disant",
       "de-DE": "Beginnen Sie Ihr Protokoll mit den Worten"
     },
+
 
     "start_protocol": {
       "en-US": "Start protocol",

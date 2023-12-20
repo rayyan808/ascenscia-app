@@ -18,7 +18,7 @@ class HelpView extends GetView<HelpController> {
         leading: IconButton(
           icon: Icon(
             Icons.arrow_back,
-            color: Colors.black,
+            color: Theme.of(context).unselectedWidgetColor
           ),
           onPressed: () async {
             Get.back();
