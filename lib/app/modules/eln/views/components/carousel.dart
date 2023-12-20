@@ -79,7 +79,7 @@ class _CarouselWithIndicatorState extends State<Carousel> {
 Widget buildImage(String connectionTitle, String connectionDescription, String connectionImage, int index) => Container(
   width: 300,
   child: Card(
-    color: Theme.of(Get.context!).colorScheme.background,
+    color: Theme.of(Get.context!).colorScheme.surface,
     child: Padding(
       padding: const EdgeInsets.all(20.0),
       child: Container(
