@@ -24,7 +24,7 @@ class AudioQueueRecorder : NSObject {
 
     private var currentPacket: Int64
 
-    private var isRunning: Bool
+    var isRunning: Bool
     
     
     
