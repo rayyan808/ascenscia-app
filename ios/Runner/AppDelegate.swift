@@ -419,9 +419,11 @@ GeneratedPluginRegistrant.register(with: self)
             CURRENT_PROTOCOL_TTS_LANGUAGE = str
             break;
         case "stopNote":
-            audioQueueRecorder?.stopRecord()
-            print("Stopping Stop Note Recognizer..")
-            try! self.stopNoteRecognizer?.stopRecognitionAsync({(bool: Bool,err: Error?) -> Void in print(err?.localizedDescription)});
+            if(audioQueueRecorder?.isRunning){
+                audioQueueRecorder?.stopRecord()
+                print("Stopping Stop Note Recognizer..")
+                try! self.stopNoteRecognizer?.stopRecognitionAsync({(bool: Bool,err: Error?) -> Void in print(err?.localizedDescription)});
+            }
             break;
         case "releaseResources":
             print("Release Resource function is empty..")
