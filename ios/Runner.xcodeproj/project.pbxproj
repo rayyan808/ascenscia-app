@@ -8,6 +8,8 @@
 
 /* Begin PBXBuildFile section */
 		1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */ = {isa = PBXBuildFile; fileRef = 1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */; };
+		223919522B23266B007D0A8E /* stop_note_wakeword.table in Resources */ = {isa = PBXBuildFile; fileRef = 223919502B23266B007D0A8E /* stop_note_wakeword.table */; };
+		223919532B23266B007D0A8E /* stop_tts_wakeword.table in Resources */ = {isa = PBXBuildFile; fileRef = 223919512B23266B007D0A8E /* stop_tts_wakeword.table */; };
 		3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */ = {isa = PBXBuildFile; fileRef = 3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */; };
 		74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74858FAE1ED2DC5600515810 /* AppDelegate.swift */; };
 		7694383A55178CD0386AD0B1 /* Pods_Runner.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 29DA808A1E796B649C0E8B02 /* Pods_Runner.framework */; };
@@ -46,6 +48,8 @@
 		1498D2321E8E86230040F4C2 /* GeneratedPluginRegistrant.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = GeneratedPluginRegistrant.h; sourceTree = "<group>"; };
 		1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = GeneratedPluginRegistrant.m; sourceTree = "<group>"; };
 		1F559021390BDAB87F31E835 /* Pods-Runner.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.release.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.release.xcconfig"; sourceTree = "<group>"; };
+		223919502B23266B007D0A8E /* stop_note_wakeword.table */ = {isa = PBXFileReference; lastKnownFileType = file; path = stop_note_wakeword.table; sourceTree = "<group>"; };
+		223919512B23266B007D0A8E /* stop_tts_wakeword.table */ = {isa = PBXFileReference; lastKnownFileType = file; path = stop_tts_wakeword.table; sourceTree = "<group>"; };
 		29DA808A1E796B649C0E8B02 /* Pods_Runner.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Runner.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = AppFrameworkInfo.plist; path = Flutter/AppFrameworkInfo.plist; sourceTree = "<group>"; };
 		57E3840BDC6E51D13F66CDE7 /* Pods-Runner.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.debug.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.debug.xcconfig"; sourceTree = "<group>"; };
@@ -123,6 +127,8 @@
 				FFB41A5226FD7E4700372379 /* negative-beep.wav */,
 				FFB41A5326FD7E4900372379 /* positive-beep.wav */,
 				FF9CD5562865E448008F8E3C /* heyelly.table */,
+				223919502B23266B007D0A8E /* stop_note_wakeword.table */,
+				223919512B23266B007D0A8E /* stop_tts_wakeword.table */,
 				CED9ED662A8A353600EFB855 /* ascenscia.table */,
 				FFB41A4D26FD3A1500372379 /* keyword.table */,
 				FFB41A4E26FD3A2800372379 /* keyword.table */,
@@ -234,10 +240,12 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				223919532B23266B007D0A8E /* stop_tts_wakeword.table in Resources */,
 				FF9CD5572865E448008F8E3C /* heyelly.table in Resources */,
 				97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */,
 				FF20208027DF71D90013AABC /* GoogleService-Info.plist in Resources */,
 				CED9ED672A8A353600EFB855 /* ascenscia.table in Resources */,
+				223919522B23266B007D0A8E /* stop_note_wakeword.table in Resources */,
 				3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */,
 				FFB41A4F26FD3A2800372379 /* keyword.table in Resources */,
 				FFB41A5526FD7EBC00372379 /* positive-beep.wav in Resources */,

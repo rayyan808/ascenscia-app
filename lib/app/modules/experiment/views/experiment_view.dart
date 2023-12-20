@@ -157,11 +157,15 @@ class _ExperimentViewWithState extends State<ExperimentView> {
     );
   }
 
+  
   _fab() {
-    return SpeedDial(
+      return GetBuilder<ExperimentController>(
+        builder: (experimentController) => 
+        SpeedDial(
       animatedIcon: AnimatedIcons.menu_close,
       foregroundColor: UiConstants.secondaryColor,
       backgroundColor: Colors.white,
+      visible:experimentController.selectingState == SelectingState.single? true : false,
       children: 
       settingsService.getDataPrivacy() ? 
       [
@@ -202,8 +206,10 @@ class _ExperimentViewWithState extends State<ExperimentView> {
             foregroundColor: UiConstants.secondaryColor,
             onTap: () => {experimentController.notesHandler.willMakePhoto()}),
       ] ,
+    )
     );
-  }
+    }
+    
 
   _shareButton() {
     return GetBuilder<ExperimentController>(

@@ -27,6 +27,7 @@ class ElementaService extends GetxService {
   String? refreshToken;
   String? organization;
   UserSchema? user;
+  bool retry = false;
   var retryCounter = 0;
   network.Dio _dio = network.Dio(network.BaseOptions(
       connectTimeout: new Duration(seconds: 60), // 60 seconds
@@ -39,33 +40,46 @@ class ElementaService extends GetxService {
         ._dio
         .interceptors
         .add(network.InterceptorsWrapper(onError: (error, handler) async {
-      if (retryCounter < AppConstants.RETRY_LIMIT) {
-        if (error.response?.statusCode == 403 ||
-            error.response?.statusCode == 401) {
-          debugPrint("INTERCEPTOR WILL TRY TO USE REFRESH TOKEN..");
-          try {
-            retryCounter++;
-            var success = await attemptRefreshToken();
-            debugPrint("Result from attempt: $success");
-            if (success) {
-              //New Refresh Token, retry original query
-              var retryAttemptResponse = await _retry(error.requestOptions);
-              handler.resolve(retryAttemptResponse);
-            } else {
-              //Failed to Refresh Token, let's try again till we reach RETRY_LIMIT
-              handler.next(error);
-            }
-            return;
-          } catch (e) {
-            handler.next(error);
-          }
-        }
-      } else {
-        //Pass back the original failure response
-        debugPrint("Failed to Refresh Token!");
-        retryCounter = 0;
-        handler.next(error);
+      print(error.requestOptions.path);
+      if (retry) {
+        handler.resolve(error.response!);
+        retry = false;
+        return;
       }
+      if (error.response?.statusCode == 403 ||
+          error.response?.statusCode == 401) {
+        debugPrint("Access Token no longer valid! Let's get a new one..");
+        try {
+          if (!retry) {
+            retry = true;
+            var response = await attemptRefreshToken();
+            debugPrint(response.statusCode!.toString());
+            if (response.statusCode! != 201) {
+              throw "Failed to Refresh Token! Handle Fallback logic";
+            } else {
+              debugPrint("Updating Access and Refresh Tokens...");
+              refreshToken = response.data['refreshToken'];
+              settingsService.setElementaRefreshToken(refreshToken!);
+              elementaToken = response.data['accessToken'];
+              settingsService.setElementaToken(elementaToken!);
+              print("Retrying original query...");
+              var newRequestOptions = error.requestOptions;
+              newRequestOptions.headers['Authorization'] =
+                  'Bearer ' + elementaToken!;
+              var retryAttemptResponse = await _retry(newRequestOptions);
+              handler.resolve(retryAttemptResponse);
+              return;
+            }
+          } else {
+            retry = false;
+          }
+        } catch (e) {
+          debugPrint("Failed to Refresh Token, calling Handler.resolve");
+          handler.resolve(error.response!);
+          return;
+        }
+      }
+      handler.resolve(error.response!);
     }));
     iniFirebase();
     currentActivity = new ActivitySchema(
@@ -74,7 +88,6 @@ class ElementaService extends GetxService {
         timelines: [],
         complete: false,
         started_at: DateTime.now(),
-        access_token: "",
         experiment_views: 0);
 
     _dio.httpClientAdapter = IOHttpClientAdapter(
@@ -102,32 +115,37 @@ class ElementaService extends GetxService {
         options: options);
   }
 
-  Future<bool> attemptRefreshToken() async {
+  Future<network.Response<dynamic>> attemptRefreshToken() async {
     final username = settingsService.getElementaUsername();
     final organization = settingsService.getOrganization();
     _dio.options.headers.addAll({
       "Accept": "application/json",
       "Content-Type": 'application/json',
-      "Access-Control-Allow-Origin": '*'
+      "Access-Control-Allow-Origin": '*',
+      "Authorization": 'Bearer ' + refreshToken!
     });
+    Map<String, String> body = {
+      "username": username,
+      "refreshToken": refreshToken!,
+      "organization": organization
+    };
     debugPrint(
-        "sending to $elementaURL with $refreshToken $username $organization...");
-    final response =
-        await _dio.post(elementaURL! + ElementaApi.refreshToken, data: {
-      'refreshToken': refreshToken,
-      'username': username,
-      'organization': organization,
-    });
-    debugPrint(response.data);
-    debugPrint(response.statusCode!.toString());
-    if (response.statusCode == 200) {
-      refreshToken = response.data['refreshToken'];
-      settingsService.setElementaRefreshToken(refreshToken!);
-      elementaToken = response.data['accessToken'];
-      settingsService.setElementaToken(elementaToken!);
-      return true;
-    } else {
-      return false;
+        "sending to ${elementaURL! + ElementaApi.refreshToken} with $refreshToken $username $organization...");
+    try {
+      return await _dio.post(elementaURL! + ElementaApi.refreshToken,
+          data: body, queryParameters: null);
+    } catch (e) {
+      if (e is network.DioError) {
+        // The request was made and the server responded with a status code
+        // that falls out of the range of 2xx and is also not 304.
+        debugPrint(e.message);
+        throw e;
+      } else if (e is SocketException) {
+        // Error was caught during SEND/RETRIEVE CYCLE of Setup + Request (Network)
+        throw SocketException("Check your internet connection");
+      } else {
+        throw Exception("Error during validate: $e");
+      }
     }
   }
 
@@ -194,7 +212,6 @@ class ElementaService extends GetxService {
     this.elementaToken = token;
     this.refreshToken = refreshToken;
     this.organization = organization;
-    this.currentActivity!.access_token = token;
     this.currentActivity!.organization = organization;
     this.elementaURL = elementaURL;
   }
@@ -259,7 +276,6 @@ class ElementaService extends GetxService {
         timelines: [],
         complete: false,
         started_at: DateTime.now(),
-        access_token: currentActivity!.access_token,
         experiment_views: 0);
   }
 

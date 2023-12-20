@@ -76,11 +76,15 @@ class VoiceService : Service(), Player.Listener {
     private var intentRecognizer: IntentRecognizer? = null
     private var intentModel: LanguageUnderstandingModel? = LanguageUnderstandingModel.fromAppId("e76c5d71-abeb-4968-ac13-f92471a2a127")
     private var listeningForIntents: Boolean = false
-    private var wakewordRecognizer: KeywordRecognizer? = null
+    private var stopTTSRecognitionActive : Boolean = false;
+    private var keywordRecognizer: KeywordRecognizer? = null
     private var speechConfig: SpeechConfig? = null
     private var speechConfigNLU: SpeechConfig? = null
     private var audioConfiguration: AudioConfig? = null
+    private var stopNoteAudioConfiguration: AudioConfig? = null
     private var wakewordModel: KeywordRecognitionModel? = null
+    private var stopTTSModel: KeywordRecognitionModel? = null
+    private var stopNoteModel: KeywordRecognitionModel? = null
     private var sourceLanguageConfig : SourceLanguageConfig? = null
     /*================= GOOGLE ===================== */
     private lateinit var firebaseAnalytics: FirebaseAnalytics
@@ -94,6 +98,7 @@ class VoiceService : Service(), Player.Listener {
     private var timerNotification : Boolean = false
     private var labOperatorMode : Boolean = false
     private var noProtocolMode : Boolean = false
+    private lateinit var timer: CountDownTimer
     private var timeLeft : Int = 0
     private var timerRunning : Boolean = false
     private var intentOverride : Boolean = false
@@ -105,7 +110,8 @@ class VoiceService : Service(), Player.Listener {
     "Número de muestra no válido", " Ungültige Musternummer", "Numéro d'échantillon non valide",
     "Ya hay un temporizador en marcha", "Es läuft bereits ein Timer", "Une minuterie est déjà en cours",
     "Désolé, je n'ai pas compris.", "Entschuldigung, das habe ich nicht verstanden.", "Perdón, no lo entendí", 
-    "Tu nota ha sido guardada", "Ihre Notiz wurde gespeichert", "Votre note a été enregistrée")
+    "Tu nota ha sido guardada", "Ihre Notiz wurde gespeichert", "Votre note a été enregistrée", 
+    "Stopping timer", "Apagar el temporizador", "Ich stoppe deinen Timer.", "Arrêt du minuteur")
     private var nuetralPhrases: Set<String> = setOf("Your timer has ended", "Su temporizador ha terminado", " Ihr Timer ist abgelaufen", "Votre minuterie est terminée")
     private var lastSpoken = ""
     private val logTag = javaClass.simpleName
@@ -213,7 +219,6 @@ class VoiceService : Service(), Player.Listener {
         }
         microphoneStream!!.initMic()*/
     }
-
     private var dir: File? = null
     override fun onCreate() {
         super.onCreate()
@@ -222,8 +227,8 @@ class VoiceService : Service(), Player.Listener {
         connectionManager = ConnectionManager(applicationContext)
         dir = applicationContext.getExternalFilesDir(null)
         microphoneStream = MicrophoneStream.instance
-
         microphoneStream?.initMic()
+
         //audioConfiguration?.impl.
         val pm : PowerManager = getSystemService(Context.POWER_SERVICE) as PowerManager
         this.mWakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "elementa:wakelock")
@@ -244,7 +249,7 @@ class VoiceService : Service(), Player.Listener {
         positiveBeep = MediaItem.fromUri(first)
         negativeBeep = MediaItem.fromUri(second)
 
-
+        stopTTSModel = KeywordRecognitionModel.fromFile(copyAssetToCacheAndGetFilePath(STOP_TTS_MODEL)!!.path)
         wakewordModel = KeywordRecognitionModel.fromFile(copyAssetToCacheAndGetFilePath("ascenscia.table")!!.path)
         speechConfig!!.enableAudioLogging()
         noteManager = NoteManager()
@@ -332,6 +337,9 @@ class VoiceService : Service(), Player.Listener {
                 speechConfigNLU?.speechRecognitionLanguage = str
                 sourceLanguageConfig = SourceLanguageConfig.fromLanguage(str)
             // @TODO Rayyan if you want to refactor this is where i places the code
+            } else if(call.method == "setVoiceSpeed"){
+                val str = call.arguments as String
+                CURRENT_VOICE_SPEED = str;
             }else if(call.method == "setLabOperatorMode"){
                 intentModel = LanguageUnderstandingModel.fromAppId("b2c76734-0400-4dba-a53f-a4268d3c97bb");
                 labOperatorMode = call.arguments as Boolean
@@ -372,9 +380,9 @@ class VoiceService : Service(), Player.Listener {
                     catchWakeword = false;
                 } else{
                 wakewordOverride = true
-                wakewordRecognizer?.stopRecognitionAsync()
+                keywordRecognizer?.stopRecognitionAsync()
                 if (connectionManager?.isOnline() == true) {
-                    wakewordActivated()
+                    keywordActivated()
                 }}
             }
             else if (call.method == "stopNote") {
@@ -398,7 +406,6 @@ class VoiceService : Service(), Player.Listener {
 
 
         startObservers()
-
         logger.i(logTag, "SERVICE CREATED")
     }
     fun toggleUIAttachement(bool : Boolean){
@@ -422,24 +429,37 @@ class VoiceService : Service(), Player.Listener {
     //@TODO: Future memory management improvement ==> Remove wakeword recognizer and use intent recognizer to retrieve keyword functions
     private fun refreshAudioSetup(){
         initializeAudioConfig()
-        initializeWakewordRecognizer()
+        initializeKeywordRecognizer()
         initializeIntentRecognizer()
+       // initializeStopNoteRecognizer()
         noteManager?.setMicrophoneStream(microphoneStream!!)
     }
     private fun initializeAudioConfig(){
         audioConfiguration = AudioConfig.fromStreamInput(microphoneStream!!)
+        stopNoteAudioConfiguration = AudioConfig.fromDefaultMicrophoneInput();
         val logFile = File(dir, "logfile_audio.txt")
         audioConfiguration?.setProperty(PropertyId.Speech_LogFilename, logFile.absolutePath)
         audioConfiguration!!.setProperty(PropertyId.SpeechServiceConnection_EnableAudioLogging, "true")
 
     }
-    private fun initializeWakewordRecognizer(){
+    private fun initializeKeywordRecognizer(){
+        stopTTSModel = KeywordRecognitionModel.fromFile(copyAssetToCacheAndGetFilePath(STOP_TTS_MODEL)!!.path)
         wakewordModel = KeywordRecognitionModel.fromFile(copyAssetToCacheAndGetFilePath(CURRENT_WAKEWORD)!!.path)
-        wakewordRecognizer = KeywordRecognizer(audioConfiguration)
+        keywordRecognizer = KeywordRecognizer(audioConfiguration)
 
-        wakewordRecognizer!!.recognized.addEventListener { _, _ -> this.wakewordActivated() }
-        wakewordRecognizer!!.canceled.addEventListener { _, e -> this.wakewordCancelled(e) }
+        keywordRecognizer!!.recognized.addEventListener { _, _ -> this.keywordActivated() }
+        keywordRecognizer!!.canceled.addEventListener { _, e -> this.wakewordCancelled(e) }
     }
+ /*   private fun initializeStopNoteRecognizer(){
+        stopNoteRecognizer = SpeechRecognizer(speechConfig!!, audioConfiguration);
+        
+        stopNoteRecognizer!!.recognizing.addEventListener { _, speechRecognitionResult -> {
+            var result = speechRecognitionResult.getResult();
+            logger.i( logTag, result.toString());
+            logger.i(logTag, "Stop Note Speech Recognizer found words.");
+            //this.manuallyStopNote();
+        } }
+    }*/
     private fun initializeIntentRecognizer(){
         speechConfigNLU?.speechRecognitionLanguage = CURRENT_LANGUAGE
         intentRecognizer = IntentRecognizer(speechConfigNLU, audioConfiguration)
@@ -522,7 +542,7 @@ class VoiceService : Service(), Player.Listener {
                         updateSpinnerUI(false)
                         wakewordWaiting = false
                         logger.i(logTag, "Listening for Wakeword..")
-                        wakewordRecognizer!!.recognizeOnceAsync(wakewordModel)
+                        keywordRecognizer!!.recognizeOnceAsync(wakewordModel)
                     }
                 }
             }
@@ -584,8 +604,8 @@ class VoiceService : Service(), Player.Listener {
     private var incorrectClosure : Boolean = false
     private fun releaseAzure() {
         try {
-            wakewordRecognizer?.stopRecognitionAsync()
-            wakewordRecognizer?.close()
+            keywordRecognizer?.stopRecognitionAsync()
+            keywordRecognizer?.close()
             intentRecognizer?.stopContinuousRecognitionAsync()
             intentRecognizer?.close()
             synthesizer?.close()
@@ -597,7 +617,14 @@ class VoiceService : Service(), Player.Listener {
         }
     }
     /*==================== WAKEWORD HANDLER   ================================*/
-    private fun wakewordActivated() {
+    private fun keywordActivated() {
+        if(stopTTSRecognitionActive){
+            stopTTSRecognitionActive = false;
+            logger.i(logTag, "Stop TTS ${stopTTSRecognitionActive}.");
+            logger.i(logTag, "Stop TTS Recognized.");
+            this.synthesizer?.StopSpeakingAsync();
+            return;
+        }
         if(connectionManager?.isOnline() == true) {
             isWakewordActive = false
             wakewordWaiting = false
@@ -626,6 +653,12 @@ class VoiceService : Service(), Player.Listener {
         }
     }
     private fun wakewordCancelled(event: SpeechRecognitionCanceledEventArgs) {
+        if(stopTTSRecognitionActive){
+            stopTTSRecognitionActive = false;
+
+            logger.i(logTag, "Stop TTS ${stopTTSRecognitionActive}.");
+            return;
+        }
         logger.i(
             logTag,
             "Wakeword was cancelled. ${event.reason} ${event.errorDetails} ${event.errorCode}"
@@ -647,7 +680,7 @@ class VoiceService : Service(), Player.Listener {
             //Unless we attempted a shutdown or overrided the wakeword, attempt to restart
             when {
                 incorrectClosure -> {
-                    wakewordRecognizer?.close()
+                    keywordRecognizer?.close()
 
                 }
                 wakewordOverride -> {
@@ -696,6 +729,7 @@ class VoiceService : Service(), Player.Listener {
             speechConfig?.setSpeechSynthesisLanguage(CURRENT_TTS_LANGUAGE)
             speechConfig?.setSpeechSynthesisVoiceName(LANGUAGE_SPEAKER[CURRENT_TTS_LANGUAGE]!!)
             synthesizer = SpeechSynthesizer(speechConfig)
+            keywordRecognizer!!.recognizeOnceAsync(stopTTSModel)
            // val fut = synthesizer?.getVoicesAsync().await()
                // logger.i(logTag, fut.toString())
             synthesizer!!.SynthesisCompleted.addEventListener { _, _ ->
@@ -708,18 +742,33 @@ class VoiceService : Service(), Player.Listener {
     
         /*============================== TEXT-TO-SPEECH PROTOCOL ===========================*/
     fun speakTextProtocolStep(s: String) {
+         var cleanText = s.replace("_", " ").replace("&", "&amp;").replace("'", "&apos;").replace(">", "&gt;").replace("<", "&lt;").replace("\"", "&quot;")
+         var ssml = """
+            <speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="${CURRENT_TTS_LANGUAGE}">
+                <voice name="${LANGUAGE_SPEAKER[CURRENT_TTS_LANGUAGE]!!}">
+                    <lexicon uri="https://lexiconssml.blob.core.windows.net/lexicon/lexicon.xml"/>
+                    <prosody rate="${CURRENT_VOICE_SPEED}.00%" pitch="+0Hz">
+                        ${cleanText}
+                    </prosody>
+                </voice>
+            </speak>
+            """
         speechActive.postValue(true)
         currentSpeech = s
             speechConfig?.setSpeechSynthesisLanguage(CURRENT_PROTOCOL_TTS_LANGUAGE)
             speechConfig?.setSpeechSynthesisVoiceName(LANGUAGE_SPEAKER[CURRENT_PROTOCOL_TTS_LANGUAGE]!!)
             synthesizer = SpeechSynthesizer(speechConfig)
+            stopTTSRecognitionActive = true;
+
+            logger.i(logTag, "Stop TTS ${stopTTSRecognitionActive}.");
+            keywordRecognizer!!.recognizeOnceAsync(stopTTSModel)
            // val fut = synthesizer?.getVoicesAsync().await()
             // logger.i(logTag, fut.toString())
             synthesizer!!.SynthesisCompleted.addEventListener { _, _ ->
                 synthesisCompletedEventHandler()
             }
             //android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_AUDIO);
-            synthesizer?.SpeakTextAsync(s)
+            synthesizer?.SpeakSsmlAsync(ssml)
     }
 
     /*============================ HOW CAN I HELP BEEP REPLACEMENT ===========*/
@@ -738,6 +787,9 @@ class VoiceService : Service(), Player.Listener {
     private var playBleep = 0
     private var currentSpeech = ""
     private fun synthesisCompletedEventHandler() {
+        stopTTSRecognitionActive = false; //User never manually stopped the note.
+
+            logger.i(logTag, "Stop TTS ${stopTTSRecognitionActive}.");
         lastSpoken = currentSpeech
         logger.i(logTag, lastSpoken)
         synthesizer?.close()
@@ -1040,11 +1092,11 @@ class VoiceService : Service(), Player.Listener {
                     updateUI()
                     timerRunning = true
                     runOnUiThread {
-                            object : CountDownTimer(timeInMs.toLong(), 1000) {
+                            timer = object : CountDownTimer(timeInMs.toLong(), 1000) {
 
                                 override fun onTick(millisUntilFinished: Long) {
                                     timeLeft = millisUntilFinished.toInt()
-                                    updateTimerUI()
+                                    updateTimerUI(false)
                                 }
 
 
@@ -1079,8 +1131,13 @@ class VoiceService : Service(), Player.Listener {
             } else if (result.intentId!! == "stopTimer") {
                 if(timerRunning){
                     logger.i(logTag, "Stop timer called")
-                    // @TODO RAYYAN COULD YOU STOP THE TIMER HERE. ONE OF THE WAYS IS TO MAKE AN VAL WITH THE COUNTDOWNTIMER AND EXECUTE TIMER.CANCEL()
-                    updateTimerUI()
+                    timeLeft = 0
+                    timerRunning = false
+                    timer.cancel()
+                    if(speechActive.value == true) { timerNotification = true; } else {
+                        speakText(STOPPING_YOUR_TIMER[CURRENT_TTS_LANGUAGE]!!)
+                    }
+                    updateTimerUI(true)
                 } else {
                     speakText(THERE_IS_NO_TIMER_RUNNING[CURRENT_TTS_LANGUAGE]!!)
                 }
@@ -1160,9 +1217,17 @@ class VoiceService : Service(), Player.Listener {
         }
     }
 
-    private fun updateTimerUI(){
+    private fun updateTimerUI(stopTimer : Boolean){
         if(attachedToUI){
-            activityChannel.invokeMethod("updateTimer", timeLeft/1000)
+            if(stopTimer){
+                runOnUiThread{
+                    activityChannel.invokeMethod("updateTimer", 0)
+                }
+            } else {
+                runOnUiThread{
+                    activityChannel.invokeMethod("updateTimer", timeLeft/1000)
+                }
+            }
         }
     }
     /* Start Note Making lifecycle via Intent Trigger */
@@ -1226,7 +1291,6 @@ class VoiceService : Service(), Player.Listener {
     }
     private fun onIsBeepFinished() {
             if(this.playBleep == -1) {
-                logger.i(logTag, "WTF MAN ON BEEP IS FINISHED")
                 listeningForIntents = false;
                 this.playBleep = 0
                 logger.i(logTag, "${this.playBleep}")
@@ -1238,6 +1302,7 @@ class VoiceService : Service(), Player.Listener {
                 if(NoteState.makingNote.value!!){
                     val randomName = (System.currentTimeMillis() / 1000).toString()
                     //@TODO: confirm getApplicationContext usage when app is closed
+                 //   stopNoteRecognizer!!.startContinuousRecognitionAsync();
                     noteManager!!.start("${applicationContext.getExternalFilesDir(null)?.absolutePath}${File.separator}recording_${randomName}")
                 } else {
                     listeningForIntents = true
