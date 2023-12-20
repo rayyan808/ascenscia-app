@@ -107,7 +107,7 @@ class _ExperimentTabState extends State<ExperimentTab> {
                       labelStyle: Theme.of(context).textTheme.displaySmall,
                       hintText: "Search name",
                       suffixIcon: Padding(padding: EdgeInsetsDirectional.only(end: 12.0),
-                      child: IconButton(icon: Icon(Icons.close), onPressed: () => {_textEditingController.clear(), homeController.filter = "", homeController.resetPageData()},)),
+                      child: IconButton(icon: Icon(Icons.close), onPressed: () => {homeController.filter.length > 0 ? {_textEditingController.clear(), homeController.filter = "", homeController.resetPageData()}: print('empty')})),
                       prefixIcon: Container(
                         padding: EdgeInsets.only(left: 10),
                         height: 30,
