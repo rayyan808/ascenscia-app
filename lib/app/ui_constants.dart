@@ -721,6 +721,31 @@ class UiConstants {
       "fi-FI": "Kuinka paljon aikaa on jäljellä",
     },
 
+    "stop_your_timer": {
+      "en-US": "Stop your timer, by saying"
+    },
+
+    "stop_timer": {
+      "en-US": "Stop timer"
+    },
+
+    "make_ascenscia_stop_speaking": {
+      "en-US": "Make Ascenscia stop speaking, by saying"
+    },
+
+    "stop_speaking": {
+      "en-US": "Stop speaking"
+    },
+
+    "stop_note_by_saying": {
+      "en-US": "Stop your note, by saying"
+    },
+
+    "stop_note": {
+      "en-US": "Stop note"
+    },
+
+
     "feedback": {
       "en-US": "feedback",
       "es-ES": "comentarios",

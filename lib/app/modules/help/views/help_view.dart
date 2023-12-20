@@ -1,6 +1,7 @@
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:ascenscia/app/widgets/main_app_bar.dart';
 import 'package:flutter/material.dart';
+import 'dart:io';
 
 import 'package:get/get.dart';
 
@@ -230,8 +231,66 @@ class HelpView extends GetView<HelpController> {
                                       fontSize: 18)),
                             ])),
                         SizedBox(
+                          height: 10,
+                        ),
+                        RichText(
+                            textAlign: TextAlign.center,
+                            text: TextSpan(children: [
+                              TextSpan(
+                                  text:
+                                      '${UiConstants.UIElementsLanguage['stop_your_timer'][controller.language]}\n"',
+                                  style: TextStyle(
+                                      color: UiConstants.informationTextColor,
+                                      fontSize: 18)),
+                              TextSpan(
+                                  text:
+                                      '${UiConstants.UIElementsLanguage['stop_timer'][controller.language]}"',
+                                  style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      color: UiConstants.informationTextColor,
+                                      fontSize: 18)),
+                            ])),
+                        SizedBox(
+                          height: 20,
+                        ),
+                        RichText(
+                            textAlign: TextAlign.center,
+                            text: TextSpan(children: [
+                              TextSpan(
+                                  text:
+                                      '${UiConstants.UIElementsLanguage['make_ascenscia_stop_speaking'][controller.language]}\n"',
+                                  style: TextStyle(
+                                      color: UiConstants.informationTextColor,
+                                      fontSize: 18)),
+                              TextSpan(
+                                  text:
+                                      '${UiConstants.UIElementsLanguage['stop_speaking'][controller.language]}"',
+                                  style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      color: UiConstants.informationTextColor,
+                                      fontSize: 18)),
+                            ])),
+                        SizedBox(
                           height: 40,
                         ),
+                        RichText(
+                            textAlign: TextAlign.center,
+                            text: Platform.isIOS ? TextSpan(children: [
+                              TextSpan(
+                                  text:
+                                      '${UiConstants.UIElementsLanguage['stop_note_by_saying'][controller.language]}\n"',
+                                  style: TextStyle(
+                                      color: UiConstants.informationTextColor,
+                                      fontSize: 18)),
+                              TextSpan(
+                                  text:
+                                      '${UiConstants.UIElementsLanguage['stop_note'][controller.language]}"',
+                                  style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      color: UiConstants.informationTextColor,
+                                      fontSize: 18)), 
+                            ])
+                            : TextSpan()),   
                       ],
                     ),
                   ),
