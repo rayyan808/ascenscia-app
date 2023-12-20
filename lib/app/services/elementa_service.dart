@@ -256,7 +256,7 @@ class ElementaService extends GetxService {
         timestamp: e.timeStamp);
   }
 
-  void uploadActivity() async {
+  Future<network.Response> uploadActivity() async {
     //@TODO: Check if elementaToken is still valid, if it isn't then send user to elementa login and pass in the activity
     //Reauthorize and then send
     _dio.options.headers.addAll({
@@ -282,6 +282,7 @@ class ElementaService extends GetxService {
         complete: false,
         started_at: DateTime.now(),
         experiment_views: 0);
+    return res;
   }
 
   void createEvent(String eventName, Map<String, dynamic> params) {
