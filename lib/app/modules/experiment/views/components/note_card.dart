@@ -207,13 +207,8 @@ class _NoteCardWithState extends State<NoteCard> {
                 if(widget.note.translation != "") Container(
                   padding: EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                        border: Border.all(
-                          color: Theme.of(context).colorScheme.secondary
-                        ),boxShadow: [
-                      BoxShadow(
-                          color: HexColor("#efefef"), spreadRadius: 1, blurRadius: 1)
-                    ],
-                        color: Colors.white38, borderRadius: BorderRadius.circular(5)),
+                      color: Theme.of(context).shadowColor,
+                         borderRadius: BorderRadius.circular(5)),
                   child: Text(
                     widget.note.translation,
                     style:

@@ -193,7 +193,7 @@ class NoteView extends GetView<NoteController> {
     NoteController controller = Get.find<NoteController>();
     return FloatingActionButton(
         foregroundColor: Theme.of(context!).colorScheme.secondary,
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(context!).colorScheme.surface,
         child: Icon(
           Icons.save,
           color: Theme.of(context!).colorScheme.secondary,
