@@ -76,15 +76,10 @@ class VoiceService : Service(), Player.Listener {
     private var intentRecognizer: IntentRecognizer? = null
     private var intentModel: LanguageUnderstandingModel? = LanguageUnderstandingModel.fromAppId("e76c5d71-abeb-4968-ac13-f92471a2a127")
     private var listeningForIntents: Boolean = false
-    private var stopTTSRecognitionActive : Boolean = false;
-    private var keywordRecognizer: KeywordRecognizer? = null
     private var speechConfig: SpeechConfig? = null
     private var speechConfigNLU: SpeechConfig? = null
     private var audioConfiguration: AudioConfig? = null
-    private var stopNoteAudioConfiguration: AudioConfig? = null
     private var wakewordModel: KeywordRecognitionModel? = null
-    private var stopTTSModel: KeywordRecognitionModel? = null
-    private var stopNoteModel: KeywordRecognitionModel? = null
     private var sourceLanguageConfig : SourceLanguageConfig? = null
     /*================= GOOGLE ===================== */
     private lateinit var firebaseAnalytics: FirebaseAnalytics
@@ -248,8 +243,6 @@ class VoiceService : Service(), Player.Listener {
         val second = Uri.parse("asset:///negative-beep.wav")
         positiveBeep = MediaItem.fromUri(first)
         negativeBeep = MediaItem.fromUri(second)
-
-        stopTTSModel = KeywordRecognitionModel.fromFile(copyAssetToCacheAndGetFilePath(STOP_TTS_MODEL)!!.path)
         wakewordModel = KeywordRecognitionModel.fromFile(copyAssetToCacheAndGetFilePath("ascenscia.table")!!.path)
         speechConfig!!.enableAudioLogging()
         noteManager = NoteManager()
@@ -431,35 +424,22 @@ class VoiceService : Service(), Player.Listener {
         initializeAudioConfig()
         initializeKeywordRecognizer()
         initializeIntentRecognizer()
-       // initializeStopNoteRecognizer()
         noteManager?.setMicrophoneStream(microphoneStream!!)
     }
     private fun initializeAudioConfig(){
         audioConfiguration = AudioConfig.fromStreamInput(microphoneStream!!)
-        stopNoteAudioConfiguration = AudioConfig.fromDefaultMicrophoneInput();
         val logFile = File(dir, "logfile_audio.txt")
         audioConfiguration?.setProperty(PropertyId.Speech_LogFilename, logFile.absolutePath)
         audioConfiguration!!.setProperty(PropertyId.SpeechServiceConnection_EnableAudioLogging, "true")
 
     }
     private fun initializeKeywordRecognizer(){
-        stopTTSModel = KeywordRecognitionModel.fromFile(copyAssetToCacheAndGetFilePath(STOP_TTS_MODEL)!!.path)
         wakewordModel = KeywordRecognitionModel.fromFile(copyAssetToCacheAndGetFilePath(CURRENT_WAKEWORD)!!.path)
         keywordRecognizer = KeywordRecognizer(audioConfiguration)
 
         keywordRecognizer!!.recognized.addEventListener { _, _ -> this.keywordActivated() }
         keywordRecognizer!!.canceled.addEventListener { _, e -> this.wakewordCancelled(e) }
     }
- /*   private fun initializeStopNoteRecognizer(){
-        stopNoteRecognizer = SpeechRecognizer(speechConfig!!, audioConfiguration);
-        
-        stopNoteRecognizer!!.recognizing.addEventListener { _, speechRecognitionResult -> {
-            var result = speechRecognitionResult.getResult();
-            logger.i( logTag, result.toString());
-            logger.i(logTag, "Stop Note Speech Recognizer found words.");
-            //this.manuallyStopNote();
-        } }
-    }*/
     private fun initializeIntentRecognizer(){
         speechConfigNLU?.speechRecognitionLanguage = CURRENT_LANGUAGE
         intentRecognizer = IntentRecognizer(speechConfigNLU, audioConfiguration)
@@ -618,13 +598,6 @@ class VoiceService : Service(), Player.Listener {
     }
     /*==================== WAKEWORD HANDLER   ================================*/
     private fun keywordActivated() {
-        if(stopTTSRecognitionActive){
-            stopTTSRecognitionActive = false;
-            logger.i(logTag, "Stop TTS ${stopTTSRecognitionActive}.");
-            logger.i(logTag, "Stop TTS Recognized.");
-            this.synthesizer?.StopSpeakingAsync();
-            return;
-        }
         if(connectionManager?.isOnline() == true) {
             isWakewordActive = false
             wakewordWaiting = false
@@ -653,12 +626,6 @@ class VoiceService : Service(), Player.Listener {
         }
     }
     private fun wakewordCancelled(event: SpeechRecognitionCanceledEventArgs) {
-        if(stopTTSRecognitionActive){
-            stopTTSRecognitionActive = false;
-
-            logger.i(logTag, "Stop TTS ${stopTTSRecognitionActive}.");
-            return;
-        }
         logger.i(
             logTag,
             "Wakeword was cancelled. ${event.reason} ${event.errorDetails} ${event.errorCode}"
@@ -729,7 +696,7 @@ class VoiceService : Service(), Player.Listener {
             speechConfig?.setSpeechSynthesisLanguage(CURRENT_TTS_LANGUAGE)
             speechConfig?.setSpeechSynthesisVoiceName(LANGUAGE_SPEAKER[CURRENT_TTS_LANGUAGE]!!)
             synthesizer = SpeechSynthesizer(speechConfig)
-            keywordRecognizer!!.recognizeOnceAsync(stopTTSModel)
+            
            // val fut = synthesizer?.getVoicesAsync().await()
                // logger.i(logTag, fut.toString())
             synthesizer!!.SynthesisCompleted.addEventListener { _, _ ->
@@ -758,10 +725,7 @@ class VoiceService : Service(), Player.Listener {
             speechConfig?.setSpeechSynthesisLanguage(CURRENT_PROTOCOL_TTS_LANGUAGE)
             speechConfig?.setSpeechSynthesisVoiceName(LANGUAGE_SPEAKER[CURRENT_PROTOCOL_TTS_LANGUAGE]!!)
             synthesizer = SpeechSynthesizer(speechConfig)
-            stopTTSRecognitionActive = true;
 
-            logger.i(logTag, "Stop TTS ${stopTTSRecognitionActive}.");
-            keywordRecognizer!!.recognizeOnceAsync(stopTTSModel)
            // val fut = synthesizer?.getVoicesAsync().await()
             // logger.i(logTag, fut.toString())
             synthesizer!!.SynthesisCompleted.addEventListener { _, _ ->
@@ -787,9 +751,6 @@ class VoiceService : Service(), Player.Listener {
     private var playBleep = 0
     private var currentSpeech = ""
     private fun synthesisCompletedEventHandler() {
-        stopTTSRecognitionActive = false; //User never manually stopped the note.
-
-            logger.i(logTag, "Stop TTS ${stopTTSRecognitionActive}.");
         lastSpoken = currentSpeech
         logger.i(logTag, lastSpoken)
         synthesizer?.close()
@@ -1302,7 +1263,6 @@ class VoiceService : Service(), Player.Listener {
                 if(NoteState.makingNote.value!!){
                     val randomName = (System.currentTimeMillis() / 1000).toString()
                     //@TODO: confirm getApplicationContext usage when app is closed
-                 //   stopNoteRecognizer!!.startContinuousRecognitionAsync();
                     noteManager!!.start("${applicationContext.getExternalFilesDir(null)?.absolutePath}${File.separator}recording_${randomName}")
                 } else {
                     listeningForIntents = true
