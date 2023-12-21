@@ -43,7 +43,7 @@ class _RSpaceLoginViewWithState extends State<RSpaceLoginView> {
             leading: IconButton(
               icon: Icon(
                 Icons.arrow_back,
-                color: Theme.of(context).unselectedWidgetColor,
+                color: Theme.of(context).iconTheme.color,
               ), //BACK BUTTON
               onPressed: () async {
                 controller.settingsService.setAPI("empty");
@@ -123,7 +123,7 @@ class _RSpaceLoginViewWithState extends State<RSpaceLoginView> {
                               initialValue: '',
                               textInputAction: TextInputAction.done,
                               decoration: InputDecoration(
-                                  hintText: "Custom RSpace URL"),
+                                  hintText: "Custom RSpace URL", fillColor: Theme.of(context).colorScheme.surface),
                               onChanged: (value) {
                                 setState(() {
                                   customUrlValue = value;
@@ -138,7 +138,7 @@ class _RSpaceLoginViewWithState extends State<RSpaceLoginView> {
                         initialValue: '',
                         textInputAction: TextInputAction.done,
                         decoration:
-                            InputDecoration(hintText: "RSpace API code"),
+                            InputDecoration(hintText: "RSpace API code", fillColor: Theme.of(context).colorScheme.surface),
                         onChanged: (value) {
                           controller.token = value;
                         },

@@ -224,6 +224,7 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                                 width: MediaQuery.of(context).size.width * 0.7,
                                 child: ElevatedButton(
                                   style: ElevatedButton.styleFrom(
+                                      backgroundColor: UiConstants.primaryColor,
                                       shape: RoundedRectangleBorder(
                                           borderRadius:
                                               BorderRadius.circular(12))),

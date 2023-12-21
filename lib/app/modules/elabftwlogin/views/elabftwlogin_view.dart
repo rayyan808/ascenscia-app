@@ -37,7 +37,7 @@ class _ElabFTWLoginViewWithState extends State<ElabFTWLoginView> {
             leading: IconButton(
               icon: Icon(
                 Icons.arrow_back,
-                color: Colors.black,
+                color:  Theme.of(context).iconTheme.color,
               ), //BACK BUTTON
               onPressed: () async {
                 controller.settingsService.setAPI("empty");
@@ -87,7 +87,7 @@ class _ElabFTWLoginViewWithState extends State<ElabFTWLoginView> {
                           TextFormField(
                             controller: textEditingControllerUrl,
                             textInputAction: TextInputAction.done,
-                            decoration: InputDecoration(hintText: "Connection url"),
+                            decoration: InputDecoration(hintText: "Connection url", fillColor: Theme.of(context).colorScheme.surface),
                             onChanged: (value) {
                               controller.connectionUrl = value;
                             },
@@ -99,7 +99,7 @@ class _ElabFTWLoginViewWithState extends State<ElabFTWLoginView> {
                             controller: textEditingControllerApiKey,
                             textInputAction: TextInputAction.done,
                             obscureText: true,
-                            decoration: InputDecoration(hintText: "API Key"),
+                            decoration: InputDecoration(hintText: "API Key", fillColor: Theme.of(context).colorScheme.surface),
                             onChanged: (value) {
                               controller.apiKey = value;
                             },
@@ -110,7 +110,9 @@ class _ElabFTWLoginViewWithState extends State<ElabFTWLoginView> {
                     height: 45,
                     width: MediaQuery.of(context).size.width * 0.7,
                     child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(shape: RoundedRectangleBorder(
+                      style: ElevatedButton.styleFrom(
+                         backgroundColor: UiConstants.primaryColor,
+                        shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12))),
                       onPressed: () {
                         if(textEditingControllerUrl.text.isEmpty || textEditingControllerApiKey.text.isEmpty){
