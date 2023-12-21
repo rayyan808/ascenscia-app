@@ -129,10 +129,9 @@ class ExperimentController extends GetxController {
           didModifyExperiment: false,
           protocol: experimentModel.protocols[0],
           protocolCount: experimentModel.protocols.length,
-          samples: []);
+          samples: samples);
       debugPrint("Platform service await complete.");
     }
-    await getSamples();
     await activityService
         .invokeMethod("setWakeword", settingsService.getWakeword())
         .then((v) => {
@@ -200,6 +199,7 @@ class ExperimentController extends GetxController {
 
   getSamples() async {
     try {
+      debugPrint("Loading samples from Notebook API");
       samples =
           await notebookAPI.notebookInterface!.getSamples(experimentModel);
     } on FormatException catch (e) {
@@ -213,10 +213,6 @@ class ExperimentController extends GetxController {
       loadingState = LoadingState.empty;
       ErrorConfig.errorMessage = e.toString();
       notificationService.notifyClient(e.toString());
-    }
-    if (samples.length > 0) {
-      androidState.samples = samples;
-      debugPrint("Samples loaded!");
     }
   }
 
@@ -423,27 +419,31 @@ class ExperimentController extends GetxController {
   Future<void> initVoiceAssistant(ProtocolModel procs) async {
     print(procs.selectedProtocolStep);
     try {
-      if (io.Platform.isAndroid) {
-        androidState = StateModel(
-            didModifyExperiment: false,
-            protocol: procs,
-            selectedStep: procs.selectedProtocolStep,
-            samples: samples,
-            protocolCount: experimentModel.protocols.length);
-        var json = androidState.toJson();
-        debugPrint(
-            "Loading State Model.."); //@todo this should await service start
-        activityService.invokeMethod("loadState", jsonEncode(json));
-        selectedStep = procs.selectedProtocolStep;
-      } else {
-        debugPrint("Loading Protocol Models..");
-        protocolModel = procs;
-        selectedStep = procs.selectedProtocolStep;
-        samples = samples;
-      }
-      update();
-      activityService.startVoiceAssisant();
-      voiceModeActive = true;
+      await getSamples().then((_) => {
+            if (io.Platform.isAndroid)
+              {
+                androidState = StateModel(
+                    didModifyExperiment: false,
+                    protocol: procs,
+                    selectedStep: procs.selectedProtocolStep,
+                    samples: samples,
+                    protocolCount: experimentModel.protocols.length),
+                debugPrint(
+                    "Loading State Model.."), //@todo this should await service start
+                activityService.invokeMethod(
+                    "loadState", jsonEncode(androidState.toJson())),
+                selectedStep = procs.selectedProtocolStep
+              }
+            else
+              {
+                debugPrint("Loading Protocol Models.."),
+                protocolModel = procs,
+                selectedStep = procs.selectedProtocolStep
+              },
+            update(),
+            activityService.startVoiceAssisant(),
+            voiceModeActive = true,
+          });
     } on PlatformException catch (err) {
       print(err.message);
       notificationService.notifyClient(err.message!);
