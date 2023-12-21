@@ -59,7 +59,7 @@ class _ExperimentTabState extends State<ExperimentTab> {
           if(homeController.loadingExperimentsForNewPage != true){
           homeController.incrementCurrentPage();
           if (settingsService.getAPI() == "ElabJournal" ||
-          settingsService.getAPI() == "RSpace") {
+          settingsService.getAPI() == "RSpace" || settingsService.getAPI() == "Biovia") {
           debugPrint('Reached end of the list. LOADING MORE EXPERIMENTS');
           widget.getExperiments();
           }

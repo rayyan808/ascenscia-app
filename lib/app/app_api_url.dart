@@ -37,9 +37,9 @@ class BioviaApi {
       AppConfig.rootUrl + "project/api/v1/security/tokens";
   static final String me = AppConfig.rootUrl + "experiments/api/v1/me";
   static final String experiments =
-      AppConfig.rootUrl + "experiments/api/v1/experiments?\$format=json";
+      AppConfig.rootUrl + "experiments/api/v1/experiments?\$top=20\&\$skip=%s\&\$format=json";
   static final String search = AppConfig.rootUrl +
-      "experiments/api/v1/experiments?\$format=json\&\$filter=%s";
+      "experiments/api/v1/experiments?\$filter=%s\&\$format=json";
   static final String protocols = AppConfig.rootUrl +
       "experiments/api/v1/experiments/%s/sections?\$format=json\&\$expand=sectiondata";
   static final String sections = AppConfig.rootUrl +
