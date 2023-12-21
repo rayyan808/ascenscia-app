@@ -32,10 +32,21 @@ class ExperimentTab extends StatefulWidget {
 }
 
 class _ExperimentTabState extends State<ExperimentTab> {
+  var _textEditingController = TextEditingController();
+   HomeController homeController = Get.find<HomeController>();
+
+  @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+    _textEditingController.text = homeController.filter;
+  }
+
+
   @override
   Widget build(BuildContext context) {
+  
     final ScrollController _scrollController = ScrollController();
-    HomeController controller = Get.find<HomeController>();
     SettingsService settingsService = Get.find<SettingsService>();
     NotificationService notificationService = Get.find<NotificationService>();
     NotebookAPI notebookAPI = Get.find<NotebookAPI>();
@@ -44,9 +55,9 @@ class _ExperimentTabState extends State<ExperimentTab> {
         // print("Max Scroll Extent: ${_scrollController.position.maxScrollExtent}");
       if (_scrollController.position.pixels >=
           _scrollController.position.maxScrollExtent) {
-        if(controller.hasMoreExperiments){
-          if(controller.loadingExperimentsForNewPage != true){
-          controller.incrementCurrentPage();
+        if(homeController.hasMoreExperiments){
+          if(homeController.loadingExperimentsForNewPage != true){
+          homeController.incrementCurrentPage();
           if (settingsService.getAPI() == "ElabJournal" ||
           settingsService.getAPI() == "RSpace") {
           debugPrint('Reached end of the list. LOADING MORE EXPERIMENTS');
@@ -59,7 +70,7 @@ class _ExperimentTabState extends State<ExperimentTab> {
 
     Future<void> _pullRefresh() async {
       // await Future.delayed(Duration(seconds: 1));
-      controller.resetPageData();
+      homeController.resetPageData();
       widget.getExperiments();
     }
 
@@ -76,25 +87,27 @@ class _ExperimentTabState extends State<ExperimentTab> {
                     MediaQuery.of(context).orientation == Orientation.landscape
                         ? MediaQuery.of(context).size.width * 0.87
                         : MediaQuery.of(context).size.width * 0.72,
-                child: TextField(
+                child: TextFormField(
+                  controller: _textEditingController,
                   onChanged: (value) {
+                    homeController.filter = value;
                     if (value.length > 3) {
-                      controller.filter = value;
                       if (settingsService.getAPI() == 'RSpace' ||
-                          settingsService.getAPI() == 'ElabJournal') {
-                        controller.searchExperiments(value);
+                          settingsService.getAPI() == 'ElabJournal') {  
+                        homeController.searchExperiments(value);
                       } else {
-                        controller.filterExperiments();
+                        homeController.filterExperiments();
                       }
                     }
                     if (value.length == 0) {
-                      controller.resetPageData();
-                      controller.getExperiments();
+                      homeController.resetPageData();
                     }
                   },
                   decoration: InputDecoration(
                       labelStyle: Theme.of(context).textTheme.displaySmall,
                       hintText: "Search name",
+                      suffixIcon: Padding(padding: EdgeInsetsDirectional.only(end: 12.0),
+                      child: IconButton(icon: Icon(Icons.close), onPressed: () => {homeController.filter.length > 0 ? {_textEditingController.clear(), homeController.filter = "", homeController.resetPageData()}: print('empty')})),
                       prefixIcon: Container(
                         padding: EdgeInsets.only(left: 10),
                         height: 30,
@@ -156,7 +169,7 @@ class _ExperimentTabState extends State<ExperimentTab> {
               child: AppStateHandler(
                   state: widget.state,
                   onRetry: () {
-                    controller.resetPageData();
+                     homeController.resetPageData();
                   },
                   child: RefreshIndicator(
                     onRefresh: _pullRefresh,
@@ -179,7 +192,7 @@ class _ExperimentTabState extends State<ExperimentTab> {
                                     : SizedBox(height: 0));
                           } else {
                             return Padding(padding: EdgeInsets.symmetric(vertical: 32),
-                            child: Center(child: controller.hasMoreExperiments?
+                            child: Center(child: homeController.hasMoreExperiments?
                             CircularProgressIndicator() : Text(
                         "No more experiments",
                         style: TextStyle(
