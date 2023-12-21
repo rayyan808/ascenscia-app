@@ -295,14 +295,18 @@ class ElabJournal implements NotebookInterface {
         await networkService.get(sprintf(AppApiUrl.samples, [expJournalID]));
     List<SampleModel> samples = [];
     if (response.data != null) {
-      response.data['data'].forEach((sample) async {
+      var sample = List<dynamic>.from(response.data['data']);
+      for (var i = 0; i < sample.length; i++) {
+        var sample = response.data['data'][i];
         //USE BARCODE TO GENERATE MODEL
         var sampleResponse = await networkService
             .get(sprintf(AppApiUrl.samplesFromBarcodes, [sample['barcode']]));
         SampleModel sampleModel =
             SampleModel.fromJson(sampleResponse.data['data'][0]);
         samples.add(sampleModel);
-      });
+        print(sampleModel.toJson());
+      }
+      print("Samples length at ELab: ${samples}");
       return samples;
     }
     debugPrint('No samples found for this experiment!');
@@ -442,7 +446,8 @@ class ElabJournal implements NotebookInterface {
     // FOR THE REMAINING TEXT NOTES, COMBINE THEM TOGETHER
     try {
       for (var note in notes) {
-        if (note.serverState == NoteModelServerState.sent || note.serverState == NoteModelServerState.editedSent) {
+        if (note.serverState == NoteModelServerState.sent ||
+            note.serverState == NoteModelServerState.editedSent) {
           debugPrint('note that was sent found!');
         } else {
           // ADD DESCRIPTION TO ONE STRING
@@ -453,10 +458,10 @@ class ElabJournal implements NotebookInterface {
             await createNote(note, experimentID, notesDescriptions)
                 .then((value) {
               for (note in notes) {
-                if(note.serverState == NoteModelServerState.editedNotSent){
+                if (note.serverState == NoteModelServerState.editedNotSent) {
                   note.serverState = NoteModelServerState.editedSent;
                   controller.add(note);
-                } else{
+                } else {
                   note.serverState = NoteModelServerState.sent;
                   controller.add(note);
                 }

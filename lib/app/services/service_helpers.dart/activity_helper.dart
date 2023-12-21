@@ -267,7 +267,7 @@ extension ActivityHelper on ActivityService {
       case "makeAStepNote":
         return _performMakeAStepNote();
       case "jump":
-        return _performJump(extractJumpValue(methodCall.arguments as String));
+        return _performJump(extractIntentValue(methodCall.arguments as String));
       case "next":
         return _performNextStep();
       case "help":
@@ -278,7 +278,7 @@ extension ActivityHelper on ActivityService {
         return _performRepeatStep();
       case "setTimer":
         return _performSetTimer(
-            extractJumpValue(methodCall.arguments as String));
+            extractIntentValue(methodCall.arguments as String));
       case "labOperatorCommand":
         String command = methodCall.arguments;
         return experimentController.performLabOperatorCommand(command);
@@ -380,6 +380,7 @@ extension ActivityHelper on ActivityService {
     var old = experimentController.selectedStep;
     int len = experimentController.protocolModel.descriptions.length;
     if (slotValue == null) {
+      debugPrint("SLOT VALUE WAS NULL");
       return AppConstants.invalid_step_number[settingsService.getTTSLanguage()]!
           .toString();
     } else {
@@ -536,11 +537,17 @@ extension ActivityHelper on ActivityService {
     return "I can help you in a lot of ways.. First you have to start your experiment by saying Start Protocol.. Navigate your protocol with the commands Next Previous and Repeat.. You can also jump to a step by saying Jump to.. followed by the step you want to navigate to.. Make notes by saying Make a note... or Make a note on a certain step by saying make a step note..   You can always check the help section, which is on the top right of this screen. I hope you have a wonderful experiment!";
   }
 
-  int? extractJumpValue(argument) {
+  int? extractIntentValue(dynamic argument) {
     final body = json.decode(argument);
-    var stepNrString = body['entities'][0]['resolution']['value'].toString();
-    var stepNr = int.parse(stepNrString);
-    return stepNr;
+    var entity = List<dynamic>.from(body['entities']);
+    debugPrint("ENTITY is : $entity");
+    if (entity.isEmpty) {
+      debugPrint("No values found in extraction!");
+      return null;
+    } else {
+      var valueFound = entity[0]['resolution']['value'].toString();
+      return int.parse(valueFound);
+    }
   }
 
   void stopVoiceAssistant() {

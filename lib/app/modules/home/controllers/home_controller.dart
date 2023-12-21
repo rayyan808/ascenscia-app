@@ -517,6 +517,7 @@ class HomeController extends GetxController {
     loadingState = LoadingState.waiting;
     update();
     bool safeContinue = false;
+    resetPageData();
     experimentModel.protocols = [];
     try {
       List<ProtocolModel> protocols =
