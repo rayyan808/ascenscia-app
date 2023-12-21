@@ -32,7 +32,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
   void refresh() {
     setState(() {});
   }
-
+  
   ExperimentController experimentController = Get.find<ExperimentController>();
   TimelineService timelineService = Get.find<TimelineService>();
   final settingsService = Get.find<SettingsService>();
@@ -286,7 +286,9 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                       child: FloatingActionButton(
                         backgroundColor: Theme.of(context).colorScheme.surface,
                         elevation: 5,
-                        child: Lottie.asset('assets/lottie/mic_.json'),
+                        child: settingsService.currentSettings.darkMode ? 
+                        Lottie.asset('assets/lottie/mic_dark.json') : 
+                        Lottie.asset('assets/lottie/mic_.json'),
                         onPressed: () {
                           if (experimentController.speechActive == true) {
                             experimentController.onStopTTSTap();
