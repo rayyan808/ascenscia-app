@@ -11,6 +11,7 @@ import 'package:get/get.dart';
 
 class NotesTab extends StatelessWidget {
   ExperimentController experimentController = Get.find<ExperimentController>();
+  BuildContext? context = Get.context;
   final List<NoteModel> notes;
   final Function(NoteModel) onTap;
   final Function() onSendToEln;
@@ -99,7 +100,7 @@ class NotesTab extends StatelessWidget {
             padding: EdgeInsets.all(5),
             child: Icon(
               Icons.notes_rounded,
-              color: UiConstants.informationTextColor,
+              color: Theme.of(context!).indicatorColor,
               size: 40,
             )),
         SizedBox(
@@ -107,13 +108,14 @@ class NotesTab extends StatelessWidget {
         ),
         Text(
           "No notes added yet.",
-          style: TextStyle(color: UiConstants.informationTextColor),
+          style: TextStyle(color: Theme.of(context!).indicatorColor),
         )
       ],
     );
   }
 
   _getSendToElnButton() {
+    
     if (notes.length == 0 || selectingState == SelectingState.multi)
       return Container();
     if (sendToElnState == LoadingState.done)
@@ -130,7 +132,7 @@ class NotesTab extends StatelessWidget {
         ),
       );
     return CircularProgressIndicator(
-      backgroundColor: UiConstants.primaryColor,
+      backgroundColor: Theme.of(context!).colorScheme.primary,
     );
   }
 
@@ -139,7 +141,7 @@ class NotesTab extends StatelessWidget {
       return Row(children: [
         ElevatedButton(
           style: ElevatedButton.styleFrom(
-              primary: UiConstants.informationTextColor,
+              primary: Theme.of(context!).indicatorColor,
               shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12))),
           onPressed: () {
@@ -185,7 +187,7 @@ class NotesTab extends StatelessWidget {
         ),
       );
     return CircularProgressIndicator(
-      backgroundColor: UiConstants.primaryColor,
+      backgroundColor: Theme.of(context!).colorScheme.primary,
     );
   }
 }

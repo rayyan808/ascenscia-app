@@ -43,21 +43,22 @@ class firstStepState extends State<firstStep> {
                 width: MediaQuery.of(context).size.width * 0.8,
                 padding: EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: Theme.of(context!).colorScheme.background,
                     borderRadius: BorderRadius.circular(10)),
                 child: Column(children: [
                   Row(
                     children: [
                       Expanded(
                         child: Bubble(
+                          color: Theme.of(context!).colorScheme.surface,
                             margin: BubbleEdges.only(top: 10),
                             nip: BubbleNip.rightTop,
-                            color: UiConstants.primaryColorFaded,
+                             borderColor: Theme.of(context).colorScheme.surface,
                             child: Text(
                                 "Before every command, just say my name to activate me. \n\n It is 'Ascenscia'.",
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
-                                    color: UiConstants.secondaryColor,
+                                    color: Theme.of(context).colorScheme.secondary,
                                     fontWeight: FontWeight.w500,
                                     fontSize: 16))),
                       ),
@@ -84,11 +85,11 @@ class firstStepState extends State<firstStep> {
                       margin: BubbleEdges.only(top: 10),
                       nip: BubbleNip.no,
                       alignment: Alignment.center,
-                      color: UiConstants.primaryColor,
+                      color: Theme.of(context).colorScheme.primary,
                       child: Text("Could you try to activate me?",
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                              color: UiConstants.backgroundColor,
+                              color: Theme.of(context).colorScheme.background,
                               fontWeight: FontWeight.w500,
                               fontSize: 16))),
                   SizedBox(

@@ -27,7 +27,7 @@ class _TutorialNoteCardWithState extends State<TutorialNoteCard> {
         child: Hero(
             tag: "note-card-${widget.note.id}",
             child: Material(
-              type: MaterialType.transparency,
+              color: Theme.of(context!).colorScheme.background,
               child: Padding(
                 padding:
                 const EdgeInsets.only(bottom: 20.0, left: 2, right: 2, top: 2),
@@ -37,17 +37,17 @@ class _TutorialNoteCardWithState extends State<TutorialNoteCard> {
                   decoration: widget.note.isMultiSelected == true ?
                   BoxDecoration(
                       border: Border.all(
-                        color: UiConstants.primaryColor.withOpacity(0.8),
+                        color: Theme.of(context).colorScheme.surface,
                         width: 2,
                       ),boxShadow: [
                     BoxShadow(
                         color: HexColor("#efefef"), spreadRadius: 1, blurRadius: 1)
-                  ], color: Colors.white, borderRadius: BorderRadius.circular(10)):
+                  ], color: Theme.of(context!).colorScheme.surface, borderRadius: BorderRadius.circular(10)):
                   BoxDecoration(
                       boxShadow: [
                         BoxShadow(
                             color: HexColor("#efefef"), spreadRadius: 1, blurRadius: 1)
-                      ], color: Colors.white, borderRadius: BorderRadius.circular(10)
+                      ], color: Theme.of(context!).colorScheme.surface, borderRadius: BorderRadius.circular(10)
                   ),
                   child: Material(
                     type: MaterialType.transparency,
@@ -65,7 +65,7 @@ class _TutorialNoteCardWithState extends State<TutorialNoteCard> {
                                     height: 24,
                                     // padding: EdgeInsets.all(5),
                                     decoration: BoxDecoration(
-                                        color: UiConstants.informationTextColor,
+                                        color: Theme.of(context).indicatorColor,
                                         borderRadius: BorderRadius.circular(5)),
                                     child: Center(
                                       widthFactor: 1.5,
@@ -106,7 +106,7 @@ class _TutorialNoteCardWithState extends State<TutorialNoteCard> {
                     Theme
                         .of(context)
                         .textTheme
-                        .headline1!
+                        .displayLarge!
                         .copyWith(fontSize: 16),
                   ),
                   if(widget.note.translation != "") SizedBox(height: 10,),
@@ -114,60 +114,29 @@ class _TutorialNoteCardWithState extends State<TutorialNoteCard> {
                     padding: EdgeInsets.all(10),
                     decoration: BoxDecoration(
                         border: Border.all(
-                            color: UiConstants.secondaryColor
+                            color: Theme.of(context).colorScheme.secondary
                         ),boxShadow: [
                       BoxShadow(
                           color: HexColor("#efefef"), spreadRadius: 1, blurRadius: 1)
                     ],
-                        color: Colors.white38, borderRadius: BorderRadius.circular(5)),
+                        color: Theme.of(context!).colorScheme.surface, borderRadius: BorderRadius.circular(5)),
                     child: Text(
                       widget.note.translation,
                       style:
                       Theme
                           .of(context)
                           .textTheme
-                          .headline1!
-                          .copyWith(fontSize: 16),
+                          .displayLarge!
+                          .copyWith(fontSize: 16, color: UiConstants.secondaryColor),
                     ),
                   )
                 ]
             ),
-            _getOverLay()
           ],
         ),
       );
     }
     else{
     return Container();}
-  }
-
-
-  _getOverLay() {
-    if (widget.note.serverState == NoteModelServerState.sent)
-      return Container(
-        color: Colors.white70,
-        width: double.infinity,
-        // height: context.size.height,
-        child: Center(
-            child: Icon(
-              Icons.check_circle,
-              size: 50,
-              color: Colors.green,
-            )),
-      );
-    if (widget.note.serverState == NoteModelServerState.failed)
-      return Container(
-        color: Colors.white70,
-        width: double.infinity,
-        // height: double.infinity,
-        child: Center(
-            child: Icon(
-              Icons.error_outline,
-              size: 50,
-              color: UiConstants.redAccent,
-            )),
-      );
-    else
-      return Container();
   }
 }

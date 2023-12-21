@@ -32,63 +32,90 @@ class ExperimentTab extends StatefulWidget {
 }
 
 class _ExperimentTabState extends State<ExperimentTab> {
+  var _textEditingController = TextEditingController();
+   HomeController homeController = Get.find<HomeController>();
+
+  @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+    _textEditingController.text = homeController.filter;
+  }
+
+
   @override
   Widget build(BuildContext context) {
+  
     final ScrollController _scrollController = ScrollController();
-    HomeController controller = Get.find<HomeController>();
     SettingsService settingsService = Get.find<SettingsService>();
     NotificationService notificationService = Get.find<NotificationService>();
     NotebookAPI notebookAPI = Get.find<NotebookAPI>();
-    
     _scrollController.addListener(() {
+        // print("Current Pixels: ${_scrollController.position.pixels}");
+        // print("Max Scroll Extent: ${_scrollController.position.maxScrollExtent}");
       if (_scrollController.position.pixels >=
           _scrollController.position.maxScrollExtent) {
-        notebookAPI.incrementCurrentPage();
-        if (settingsService.getAPI() == "ElabJournal" ||
-            settingsService.getAPI() == "RSpace") {
-          print('Reached end of the list. LOADING MORE EXPERIMENTS');
+        if(homeController.hasMoreExperiments){
+          if(homeController.loadingExperimentsForNewPage != true){
+          homeController.incrementCurrentPage();
+          if (settingsService.getAPI() == "ElabJournal" ||
+          settingsService.getAPI() == "RSpace" || settingsService.getAPI() == "Biovia") {
+          debugPrint('Reached end of the list. LOADING MORE EXPERIMENTS');
           widget.getExperiments();
+          }
+        }
         }
       }
     });
 
     Future<void> _pullRefresh() async {
       // await Future.delayed(Duration(seconds: 1));
-      notebookAPI.resetPageData();
+      homeController.resetPageData();
       widget.getExperiments();
     }
 
-    ;
+    
     return Container(
       padding: EdgeInsets.fromLTRB(20, 20, 20, 12),
       child: Column(
         children: [
+          Container(padding: EdgeInsets.only(left: 5, right: 5, bottom: 10),
+          child:
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Container(
+                color: Theme.of(context).colorScheme.background,
                 width:
                     MediaQuery.of(context).orientation == Orientation.landscape
                         ? MediaQuery.of(context).size.width * 0.87
                         : MediaQuery.of(context).size.width * 0.72,
-                child: TextField(
+                child: TextFormField(
+                  controller: _textEditingController,
                   onChanged: (value) {
+                    homeController.filter = value;
                     if (value.length > 3) {
-                      controller.filter = value;
                       if (settingsService.getAPI() == 'RSpace' ||
-                          settingsService.getAPI() == 'ElabJournal') {
-                        controller.searchExperiments(value);
+                          settingsService.getAPI() == 'ElabJournal') {  
+                        homeController.searchExperiments(value);
                       } else {
-                        controller.filterExperiments();
+                        homeController.filterExperiments();
                       }
                     }
                     if (value.length == 0) {
-                      notebookAPI.resetPageData();
-                      controller.getExperiments();
+                      homeController.resetPageData();
                     }
                   },
                   decoration: InputDecoration(
+                    fillColor: Theme.of(context).colorScheme.surface,
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10),
+                      borderSide: BorderSide(color: Theme.of(context).colorScheme.shadow, width: 0)
+                    ),
+                      labelStyle: Theme.of(context).textTheme.displaySmall,
                       hintText: "Search name",
+                      suffixIcon: Padding(padding: EdgeInsetsDirectional.only(end: 12.0),
+                      child: IconButton(icon: Icon(Icons.close), onPressed: () => {homeController.filter.length > 0 ? {_textEditingController.clear(), homeController.filter = "", homeController.resetPageData()}: print('empty')})),
                       prefixIcon: Container(
                         padding: EdgeInsets.only(left: 10),
                         height: 30,
@@ -97,7 +124,7 @@ class _ExperimentTabState extends State<ExperimentTab> {
                           children: [
                             Icon(
                               Icons.search,
-                              color: HexColor("#454F63"),
+                              color: Theme.of(context).colorScheme.secondary,
                             ),
                             SizedBox(
                               width: 10,
@@ -105,7 +132,7 @@ class _ExperimentTabState extends State<ExperimentTab> {
                             Container(
                               height: 20,
                               width: 2,
-                              color: HexColor("#F4F4F6"),
+                              color: Theme.of(context).colorScheme.secondary,
                             ),
                           ],
                         ),
@@ -119,14 +146,14 @@ class _ExperimentTabState extends State<ExperimentTab> {
                 width: 50,
                 height: 60,
                 decoration: BoxDecoration(
-                    boxShadow: [
-                      BoxShadow(
-                          color: HexColor("#EFEFEf"),
-                          blurRadius: 1,
-                          spreadRadius: 1,
-                          offset: Offset(1, 1))
-                    ],
-                    color: Colors.white,
+                    // boxShadow: [
+                    //   BoxShadow(
+                    //       color: Theme.of(context).colorScheme.shadow,
+                    //       blurRadius: 1,
+                    //       spreadRadius: 1,
+                    //       offset: Offset(1, 1))
+                    // ],
+                    color: Theme.of(context).colorScheme.surface,
                     borderRadius: BorderRadius.circular(10)),
                 child: IconButton(
                     onPressed: () {
@@ -134,15 +161,15 @@ class _ExperimentTabState extends State<ExperimentTab> {
                           ? Get.dialog(FilterExperimentsOverlay(
                               notebookAPI: notebookAPI,
                             ))
-                          : print('No filters available for this connection');
+                          : debugPrint('No filters available for this connection');
                     },
                     icon: Icon(
                       Icons.filter_list,
-                      color: UiConstants.secondaryColor,
+                      color: Theme.of(context).colorScheme.secondary,
                     )),
               ),
             ],
-          ),
+          )),
           SizedBox(
             height: 10,
           ),
@@ -150,31 +177,38 @@ class _ExperimentTabState extends State<ExperimentTab> {
               child: AppStateHandler(
                   state: widget.state,
                   onRetry: () {
-                    controller.resetPageData();
+                     homeController.resetPageData();
                   },
                   child: RefreshIndicator(
                     onRefresh: _pullRefresh,
                     child: ListView.builder(
                         physics: ClampingScrollPhysics(),
                         controller: _scrollController,
-                        itemCount: notebookAPI.getCollection().data.length,
+                        itemCount: notebookAPI.getCollection().data.length +1,
                         itemBuilder: (context, index) {
-                          // int reverseIndex =
-                          //     notebookAPI.getCollection().data.length -
-                          //         1 -
-                          //         index;
-                          return AdvancedTransition(
-                              child: (notebookAPI
-                                      .getCollection()
-                                      .data[index]
-                                      .visible)
-                                  ? ExperimentCard(
-                                      onTap: widget.onTap,
-                                      experiment: notebookAPI
-                                          .getCollection()
-                                          .data[index])
-                                  : SizedBox(height: 0));
-                        }),
+                          if (index < notebookAPI.getCollection().data.length){
+                            return AdvancedTransition(
+                                child: (notebookAPI
+                                        .getCollection()
+                                        .data[index]
+                                        .visible)
+                                    ? ExperimentCard(
+                                        onTap: widget.onTap,
+                                        experiment: notebookAPI
+                                            .getCollection()
+                                            .data[index])
+                                    : SizedBox(height: 0));
+                          } else {
+                            return Padding(padding: EdgeInsets.symmetric(vertical: 32),
+                            child: Center(child: homeController.hasMoreExperiments?
+                            CircularProgressIndicator() : Text(
+                        "No more experiments",
+                        style: TextStyle(
+                            color: Theme.of(context).indicatorColor,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 13),
+                      )),);
+                        }}),
                   )))
         ],
       ),

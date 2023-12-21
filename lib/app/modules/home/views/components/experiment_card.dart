@@ -21,7 +21,7 @@ class ExperimentCard extends StatelessWidget {
         onTap.call(experiment);
       },
       child: Container(
-        padding: EdgeInsets.only(bottom: 20),
+        padding: EdgeInsets.only(bottom: 20, left: 5, right: 5),
         child: Stack(
           children: [
             Container(
@@ -29,14 +29,14 @@ class ExperimentCard extends StatelessWidget {
                 width: double.infinity,
                 padding: EdgeInsets.fromLTRB(20, 20, 20, 20),
                 decoration: BoxDecoration(
-                    boxShadow: [
-                      BoxShadow(
-                          color: HexColor("#EFEFEf"),
-                          blurRadius: 0.5,
-                          spreadRadius: 0.5,
-                          offset: Offset(1, 1))
-                    ],
-                    color: Colors.white,
+                    // boxShadow: [
+                    //   BoxShadow(
+                    //       color: Theme.of(context).colorScheme.shadow,
+                    //       blurRadius: 0.5,
+                    //       spreadRadius: 0.5,
+                    //       offset: Offset(1, 1))
+                    // ],
+                    color: Theme.of(context).colorScheme.surface,
                     borderRadius: BorderRadius.circular(20)
                     ),
                 child:
@@ -46,13 +46,13 @@ class ExperimentCard extends StatelessWidget {
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              SizedBox(width: 250,
+                              SizedBox(width: 240,
                                 child: Text(
                                   "${experiment.name}",
                                   maxLines: 3,
                                   style: Theme.of(context)
                                       .textTheme
-                                      .headline1!
+                                      .displayLarge!
                                       .copyWith(fontSize: 16),
                                 ),
                               ),
@@ -64,12 +64,12 @@ class ExperimentCard extends StatelessWidget {
                                     text: TextSpan(
                                         children: [
                                           WidgetSpan(
-                                              child: Icon(Icons.group, size: 20,color: UiConstants.secondaryColor,)
+                                              child: Icon(Icons.group, size: 20,color: Theme.of(context).colorScheme.secondary,)
                                           ),
                                           TextSpan(
                                             text: "  ${experiment.groupName}",
                                             style: TextStyle(
-                                                color: UiConstants.informationTextColor,
+                                                color: Theme.of(context).indicatorColor,
                                                 fontSize: 14),
                                           )
                                         ]
@@ -82,12 +82,12 @@ class ExperimentCard extends StatelessWidget {
                                 text: TextSpan(
                                     children: [
                                       WidgetSpan(
-                                          child: Icon(Icons.folder, size: 20, color: UiConstants.secondaryColor,)
+                                          child: Icon(Icons.folder, size: 20, color: Theme.of(context).colorScheme.secondary,)
                                       ),
                                       TextSpan(
                                         text: "  ${experiment.projectID}",
                                         style: TextStyle(
-                                            color: UiConstants.informationTextColor,
+                                            color: Theme.of(context).indicatorColor,
                                             fontSize: 14),
                                       )
                                     ]
@@ -101,12 +101,12 @@ class ExperimentCard extends StatelessWidget {
                                   text: TextSpan(
                                       children: [
                                         WidgetSpan(
-                                            child: Icon(Icons.menu_book, size: 20, color: UiConstants.secondaryColor,)
+                                            child: Icon(Icons.menu_book, size: 20, color: Theme.of(context).colorScheme.secondary,)
                                         ),
                                         TextSpan(
                                           text: "  ${experiment.studyID}",
                                           style: TextStyle(
-                                              color: UiConstants.informationTextColor,
+                                              color: Theme.of(context).indicatorColor,
                                               fontSize: 14),
                                         )
                                       ]

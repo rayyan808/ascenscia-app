@@ -20,11 +20,7 @@ class SampleCard extends StatelessWidget {
         width: double.infinity,
         padding: EdgeInsets.all(30),
         decoration: BoxDecoration(
-            boxShadow: [
-              BoxShadow(
-                  color: HexColor("#efefef"), spreadRadius: 1, blurRadius: 1)
-            ], color: Colors.white, borderRadius: BorderRadius.circular(10)
-        ),
+             color: Theme.of(context).colorScheme.surface, borderRadius: BorderRadius.circular(10)),
         child: Column(
           children: [
             Row (
@@ -34,7 +30,7 @@ class SampleCard extends StatelessWidget {
                   width: 26,
                   decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(13),
-                      color: UiConstants.primaryColor),
+                      color: Theme.of(context).colorScheme.primary),
                   child: Center(
                       child: Text(
                         "${index + 1}",
@@ -52,7 +48,7 @@ class SampleCard extends StatelessWidget {
                               sample.name,
                               style: Theme.of(context)
                                   .textTheme
-                                  .headline1!
+                                  .displayLarge!
                                   .copyWith(fontSize: 14),
                             ),
                           )
@@ -72,7 +68,7 @@ class SampleCard extends StatelessWidget {
                         "${sample.location} - ""${sample.locationDrawer} - ""${sample.locationBox} - ""${sample.locationPosition}",
                         style: Theme.of(context)
                             .textTheme
-                            .headline1!
+                            .displayLarge!
                             .copyWith(fontSize: 14),
                       ): Container(),
                 ),

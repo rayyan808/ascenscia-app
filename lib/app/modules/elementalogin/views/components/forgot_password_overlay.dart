@@ -32,7 +32,7 @@ class _ForgotPasswordOverlayWithState extends State<ForgotPasswordOverlay> {
                       padding: EdgeInsets.all(20),
                       decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(10),
-                          color: UiConstants.modalBackground),
+                          color: Theme.of(context).colorScheme.tertiary),
                       child: controller.passwordSent
                           ? Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -42,7 +42,7 @@ class _ForgotPasswordOverlayWithState extends State<ForgotPasswordOverlay> {
                                   "Forgot password",
                                   style: Theme.of(context)
                                       .textTheme
-                                      .headline1!
+                                      .displayLarge!
                                       .copyWith(
                                           color: Colors.white, fontSize: 24),
                                 ),
@@ -67,7 +67,7 @@ class _ForgotPasswordOverlayWithState extends State<ForgotPasswordOverlay> {
                                     Expanded(
                                         child: ElevatedButton(
                                       style: ElevatedButton.styleFrom(
-                                        primary: UiConstants.primaryColor,
+                                        primary: Theme.of(context).colorScheme.primary
                                       ),
                                       onPressed: () {
                                         controller.passwordSent = false;
@@ -92,7 +92,7 @@ class _ForgotPasswordOverlayWithState extends State<ForgotPasswordOverlay> {
                                   "Forgot password",
                                   style: Theme.of(context)
                                       .textTheme
-                                      .headline1!
+                                      .displayLarge!
                                       .copyWith(
                                           color: Colors.white, fontSize: 24),
                                 ),
@@ -110,7 +110,7 @@ class _ForgotPasswordOverlayWithState extends State<ForgotPasswordOverlay> {
                                   initialValue: recoveryEmail,
                                   textInputAction: TextInputAction.next,
                                   decoration:
-                                      InputDecoration(hintText: "Email"),
+                                      InputDecoration(hintText: "Email", fillColor: Theme.of(context).inputDecorationTheme.fillColor),
                                   onChanged: (value) {
                                     recoveryEmail = value;
                                   },
@@ -122,7 +122,7 @@ class _ForgotPasswordOverlayWithState extends State<ForgotPasswordOverlay> {
                                   initialValue: recoveryOrganization,
                                   textInputAction: TextInputAction.next,
                                   decoration:
-                                      InputDecoration(hintText: "Organization"),
+                                      InputDecoration(hintText: "Organization", fillColor: Theme.of(context).inputDecorationTheme.fillColor),
                                   onChanged: (value) {
                                     recoveryOrganization = value;
                                   },
@@ -133,7 +133,7 @@ class _ForgotPasswordOverlayWithState extends State<ForgotPasswordOverlay> {
                                 TextFormField(
                                   initialValue: recoveryUrl,
                                   textInputAction: TextInputAction.done,
-                                  decoration: InputDecoration(hintText: "Url"),
+                                  decoration: InputDecoration(hintText: "Url", fillColor: Theme.of(context).inputDecorationTheme.fillColor),
                                   onChanged: (value) {
                                     recoveryUrl = value;
                                   },
@@ -146,7 +146,7 @@ class _ForgotPasswordOverlayWithState extends State<ForgotPasswordOverlay> {
                                     Expanded(
                                         child: ElevatedButton(
                                       style: ElevatedButton.styleFrom(
-                                        primary: UiConstants.secondaryColor,
+                                        primary: Theme.of(context).colorScheme.shadow,
                                       ),
                                       onPressed: () {
                                         Get.back();
@@ -163,7 +163,7 @@ class _ForgotPasswordOverlayWithState extends State<ForgotPasswordOverlay> {
                                     Expanded(
                                         child: ElevatedButton(
                                       style: ElevatedButton.styleFrom(
-                                        primary: UiConstants.primaryColor,
+                                        backgroundColor: Theme.of(context).colorScheme.primary,
                                       ),
                                       onPressed: () {
                                         controller.resetPassword(recoveryEmail,

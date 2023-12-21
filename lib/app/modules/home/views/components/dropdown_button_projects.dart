@@ -56,13 +56,13 @@ class _DropdownButtonFilterProjectsState
                   decoration: InputDecoration(
                     icon: Icon(
                       Icons.search,
-                      color: UiConstants.primaryColor,
+                      color: Theme.of(context).colorScheme.primary,
                     ),
                     hintText: 'Search',
                     focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.all(Radius.circular(5.0)),
                         borderSide:
-                            BorderSide(color: UiConstants.primaryColor)),
+                            BorderSide(color: Theme.of(context).colorScheme.primary)),
                   )),
               showSearchBox: true,
             ),
@@ -101,7 +101,7 @@ class _DropdownButtonFilterProjectsState
                             widget.dropDownItemsStudies = [];
                             studiesLoadingState = LoadingState.done;
                           })).then(
-                      (value) => print("NO STUDIES FOUND ASSINGING TO NULL"));
+                      (value) => debugPrint("NO STUDIES FOUND ASSINGING TO NULL"));
                 }
               } else {
                 throw ("NULL DROP DOWN VALUE.");
@@ -118,7 +118,7 @@ class _DropdownButtonFilterProjectsState
         "${widget.dropDownItemsStudies == null ? "Choose project first" : "Study"}",
         style: Theme.of(context)
             .textTheme
-            .headline1!
+            .displayLarge!
             .copyWith(color: Colors.white, fontSize: 18),
       ),
       SizedBox(
@@ -139,14 +139,14 @@ class _DropdownButtonFilterProjectsState
                             decoration: InputDecoration(
                               icon: Icon(
                                 Icons.search,
-                                color: UiConstants.primaryColor,
+                                color: Theme.of(context).colorScheme.primary,
                               ),
                               hintText: 'Search',
                               focusedBorder: OutlineInputBorder(
                                   borderRadius:
                                       BorderRadius.all(Radius.circular(5.0)),
                                   borderSide: BorderSide(
-                                      color: UiConstants.primaryColor)),
+                                      color: Theme.of(context).colorScheme.primary)),
                             )),
                         showSearchBox: true,
                       ),
@@ -168,7 +168,7 @@ class _DropdownButtonFilterProjectsState
                             dropdownValueStudies = newValue;
                             notebookAPI.setQueryParameters({'study': newValue});
                           } else {
-                            print("NULL DROP DOWN VALUE.");
+                            debugPrint("NULL DROP DOWN VALUE.");
                           }
                         });
                       },

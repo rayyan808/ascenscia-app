@@ -1,6 +1,7 @@
 import 'dart:ffi';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 
@@ -25,7 +26,7 @@ class PlatformService extends GetxService {
   }
 
   Future<bool> startService() async {
-    print("Starting Android Service..");
+    debugPrint("Starting Android Service..");
     return await platformChannel.invokeMethod("startService");
   }
 

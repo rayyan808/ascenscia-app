@@ -20,12 +20,12 @@ class SummarizingNotesOverlay extends StatelessWidget {
         child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
           Text('Summarizing notes',
               textAlign: TextAlign.center,
-              style: Theme.of(Get.context!).textTheme.headline1),
+              style: Theme.of(Get.context!).textTheme.displayLarge),
           SizedBox(
             height: 10,
           ),
           //Text('${controller.untranscribedNotesCount}', textAlign: TextAlign.center,
-          //style: Theme.of(Get.context!).textTheme.headline1),
+          //style: Theme.of(Get.context!).textTheme.displayLarge),
           Container(
             height: 250,
             width: 250,

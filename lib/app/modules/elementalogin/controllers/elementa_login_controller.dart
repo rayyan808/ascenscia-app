@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io' as io;
 
+import 'package:flutter/foundation.dart';
 import 'package:dio/dio.dart';
 import 'package:ascenscia/app/app_api_url.dart';
 import 'package:ascenscia/app/app_config.dart';
@@ -49,35 +50,39 @@ class ElementaLoginController extends GetxController {
 
   void stateWatcher() async {
     String accessToken = settingsService.getElementaToken();
+    String refreshToken = settingsService.getElementaRefreshToken();
     String savedUsername = settingsService.getElementaUsername();
     String savedOrganization = settingsService.getOrganization();
     String savedUrl = settingsService.getElementaUrl();
 
     if (accessToken != "" && savedUsername != "" && savedOrganization != "") {
       try {
-        print("Attempting to Auto-Login with saved Access Token..");
-        elementaService.initializeElementaConfig(accessToken,
-            savedOrganization); //Must provide the service with its own copy
-        bool res = await elementaService.validate(
+        debugPrint("Attempting to Auto-Login with saved Access Token..");
+        elementaService.initializeElementaConfig(savedOrganization,
+            savedUrl); //Must provide the service with its own copy
+        print(savedUrl);
+        var response = await elementaService.verifySession(
             savedUsername, savedOrganization, accessToken, savedUrl);
-        if (res) {
+        print("Response from verify Session: ${response.statusCode}");
+        if (response.statusCode == 200) {
+          //DIO Interceptor has injected the new tokens, we dont need to re-save
           await loadConfig(
-              accessToken, savedUsername, savedOrganization, savedUrl);
+              null, null, savedUsername, savedOrganization, savedUrl);
           redirect();
           loadingState = false;
           update();
+        } else {
+          throw "Expired Token";
         }
-        return;
       } catch (e) {
         loadingState = false;
         update();
         print(e);
-        notificationService
-            .notifyClientError("Security Token expired! $loadingState");
+        notificationService.notifyClientError("Security Token expired!");
       }
     } else {
       loadingState = false;
-      print("User didnt have saved accesstoken username org combo");
+      debugPrint("User didnt have saved accesstoken username org combo");
       update();
     }
   }
@@ -93,18 +98,19 @@ class ElementaLoginController extends GetxController {
           inputUsername.replaceAll(' ', ''),
           inputOrganization,
           inputPassword,
-          inputUrl); //Throwable
+          AppConfig.ascensciaRootUrl); //Throwable
       if (response.statusCode != 201) {
-        return;
+        print("didnt get 201 FROM LOGIN.");
+        throw "Failed to Login";
       } else {
         spinnerStop = true;
         update();
-        print(response.data);
         if (response.data != null) {
-          var accessToken = response.data['access_token']!;
-          print("Access Token: $accessToken");
-          await loadConfig(
-              accessToken, inputUsername, inputOrganization, inputUrl);
+          print("reading accessToken");
+          var accessToken = response.data['accessToken']!;
+          var refreshToken = response.data['refreshToken']!;
+          await loadConfig(accessToken, refreshToken, inputUsername,
+              inputOrganization, inputUrl);
           redirect();
         } else {
           throw Exception("Server responded with null data");
@@ -125,15 +131,22 @@ class ElementaLoginController extends GetxController {
     }
   }
 
-  Future<void> loadConfig(String accessToken, String username,
-      String organization, String url) async {
-    elementaService.initializeElementaConfig(accessToken, organization);
+  Future<void> loadConfig(String? accessToken, String? refreshToken,
+      String username, String organization, String url) async {
+    if (refreshToken != null)
+      settingsService.setElementaRefreshToken(refreshToken);
+    if (accessToken != null) settingsService.setElementaToken(accessToken);
     settingsService.setElementaUsername(username);
-    settingsService.setElementaToken(accessToken);
     settingsService.setOrganization(organization);
     settingsService.setElementaUrl(url);
     await settingsService.saveCredentials();
-    elementaService.fillUserSchema(username, organization);
+    elementaService.initializeElementaConfig(organization, url);
+    try {
+      elementaService.fillUserSchema(username, organization);
+    } catch (e) {
+      debugPrint("Failed to load User Schema. Redirecting to Login!");
+      throw "Failed to load User Schema!";
+    }
   }
 
   void redirect() {

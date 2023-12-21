@@ -24,7 +24,7 @@ class FeedbackDialog extends StatelessWidget {
                 padding: EdgeInsets.all(20),
                 decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(10),
-                    color: UiConstants.modalBackground),
+                    color: Theme.of(context!).colorScheme.onPrimaryContainer),
                 child: SingleChildScrollView(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -34,7 +34,7 @@ class FeedbackDialog extends StatelessWidget {
                         "Thanks for helping us :)",
                         style: Theme.of(context)
                             .textTheme
-                            .headline1!
+                            .displayLarge!
                             .copyWith(color: Colors.white, fontSize: 24),
                       ),
                       SizedBox(
@@ -72,7 +72,7 @@ class FeedbackDialog extends StatelessWidget {
                           Expanded(
                               child: ElevatedButton(
                             style: ElevatedButton.styleFrom(
-                              primary: UiConstants.secondaryColor,
+                              primary: Theme.of(context).colorScheme.secondary,
                             ),
                             onPressed: () {
                               Get.back();
@@ -88,7 +88,7 @@ class FeedbackDialog extends StatelessWidget {
                           Expanded(
                               child: ElevatedButton(
                             style: ElevatedButton.styleFrom(
-                              primary: UiConstants.primaryColor,
+                              primary: Theme.of(context).colorScheme.primary,
                             ),
                             onPressed: () {
                               HelpController().uploadFeedback(newText);

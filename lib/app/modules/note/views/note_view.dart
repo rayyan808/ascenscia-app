@@ -13,8 +13,10 @@ import 'package:get/get.dart';
 import 'package:ascenscia/app/modules/note/controllers/note_controller.dart';
 
 class NoteView extends GetView<NoteController> {
+  
   @override
   Widget build(BuildContext context) {
+    
     return GetBuilder<NoteController>(
       builder: (noteController) => Scaffold(
           bottomNavigationBar: _animatedNavBarNotes(),
@@ -26,12 +28,12 @@ class NoteView extends GetView<NoteController> {
           appBar: MainAppBAar(
             title: Text(
               'Note details',
-              style: Theme.of(context).textTheme.headline1,
+              style: Theme.of(context).textTheme.displayLarge,
             ),
             leading: IconButton(
               icon: Icon(
                 Icons.arrow_back,
-                color: Colors.black,
+                color: Theme.of(context).colorScheme.onBackground,
               ), //BACK BUTTON
               onPressed: () async {
                 Get.back();
@@ -45,7 +47,7 @@ class NoteView extends GetView<NoteController> {
               height: double.infinity,
               width: double.infinity,
               decoration:
-                  BoxDecoration(gradient: UiConstants.mainBackgroundGradient),
+                  BoxDecoration(color: Theme.of(context).colorScheme.background),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -69,7 +71,7 @@ class NoteView extends GetView<NoteController> {
                                                   tooltip: 'pause',
                                                   mini: true,
                                                   backgroundColor:
-                                                      UiConstants.primaryColor,
+                                                      Theme.of(context).colorScheme.primary,
                                                   child: Icon(Icons.pause),
                                                 )
                                               : FloatingActionButton(
@@ -79,7 +81,7 @@ class NoteView extends GetView<NoteController> {
                                                   tooltip: 'play',
                                                   mini: true,
                                                   backgroundColor:
-                                                      UiConstants.primaryColor,
+                                                      Theme.of(context).colorScheme.primary,
                                                   child: Icon(Icons.play_arrow),
                                                 )
                                           : Container(),
@@ -112,7 +114,7 @@ class NoteView extends GetView<NoteController> {
                                                 value: noteController
                                                     .percentageProgress,
                                                 color:
-                                                    UiConstants.secondaryColor,
+                                                    Theme.of(context).colorScheme.secondary,
                                               ),
                                             ),
                                             Container(
@@ -156,15 +158,18 @@ class NoteView extends GetView<NoteController> {
           )),
     );
   }
+  BuildContext? context = Get.context;
 
   _animatedNavBarNotes() {
+    BuildContext? context = Get.context;
     return GetBuilder<NoteController>(
       builder: (controller) => AnimatedBottomNavigationBar.builder(
-        splashColor: UiConstants.backgroundColor,
+        splashColor: Theme.of(context!).colorScheme.background,
+        backgroundColor: Theme.of(context!).colorScheme.surface,
         tabBuilder: (int index, bool isActive) {
           final color = isActive
-              ? UiConstants.primaryColor
-              : UiConstants.informationTextColor.withOpacity(0.5);
+              ? Theme.of(context!).colorScheme.primary
+              : Theme.of(context!).indicatorColor.withOpacity(0.5);
           return Column(
             mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
@@ -187,11 +192,11 @@ class NoteView extends GetView<NoteController> {
   _fabSave() {
     NoteController controller = Get.find<NoteController>();
     return FloatingActionButton(
-        foregroundColor: UiConstants.secondaryColor,
-        backgroundColor: Colors.white,
+        foregroundColor: Theme.of(context!).colorScheme.secondary,
+        backgroundColor: Theme.of(context!).colorScheme.surface,
         child: Icon(
           Icons.save,
-          color: UiConstants.secondaryColor,
+          color: Theme.of(context!).colorScheme.secondary,
         ),
         onPressed: controller.save);
   }
@@ -201,30 +206,30 @@ class NoteView extends GetView<NoteController> {
     SettingsService settingService = Get.find<SettingsService>();
     return SpeedDial(
       animatedIcon: AnimatedIcons.menu_close,
-      foregroundColor: UiConstants.secondaryColor,
-      backgroundColor: Colors.white,
+      foregroundColor: Theme.of(context!).colorScheme.secondary,
+      backgroundColor: Theme.of(context!).colorScheme.surface,
       renderOverlay: false,
       children: 
         settingService.getDataPrivacy()?[
         SpeedDialChild(
             child: Icon(Icons.edit),
             label: 'Edit note',
-            foregroundColor: UiConstants.secondaryColor,
+            foregroundColor: Theme.of(context!).colorScheme.secondary,
             onTap: () => {controller.edit()}),
          SpeedDialChild(
             child: Icon(Icons.translate),
             label: 'Translate note',
-            foregroundColor: UiConstants.secondaryColor,
+            foregroundColor: Theme.of(context!).colorScheme.secondary,
             onTap: () => {controller.translate()}),
         SpeedDialChild(
             child: Icon(Icons.star),
             label: 'Protocolize',
-            foregroundColor: UiConstants.secondaryColor,
+            foregroundColor: Theme.of(context!).colorScheme.secondary,
             onTap: () => {controller.protocolizeNote()}),
         SpeedDialChild(
             child: Icon(Icons.share),
             label: 'Share note',
-            foregroundColor: UiConstants.secondaryColor,
+            foregroundColor: Theme.of(context!).colorScheme.secondary,
             onTap: () => {controller.shareNote()}),
         SpeedDialChild(
             child: Icon(Icons.delete),
@@ -237,12 +242,12 @@ class NoteView extends GetView<NoteController> {
            SpeedDialChild(
             child: Icon(Icons.edit),
             label: 'Edit note',
-            foregroundColor: UiConstants.secondaryColor,
+            foregroundColor: Theme.of(context!).colorScheme.secondary,
             onTap: () => {controller.edit()}),
         SpeedDialChild(
             child: Icon(Icons.share),
             label: 'Share note',
-            foregroundColor: UiConstants.secondaryColor,
+            foregroundColor: Theme.of(context!).colorScheme.secondary,
             onTap: () => {controller.shareNote()}),
         SpeedDialChild(
             child: Icon(Icons.delete),
@@ -276,14 +281,14 @@ class NoteView extends GetView<NoteController> {
         width: 250,
         //color: Colors.white,
         child: Column(children: [
-          CircularProgressIndicator(color: UiConstants.primaryColor),
+          CircularProgressIndicator(color: Theme.of(context).colorScheme.primary),
           SizedBox(
             height: 20,
           ),
           Text(
             'Protocolizing your note..',
             style:
-                Theme.of(context).textTheme.headline1!.copyWith(fontSize: 18),
+                Theme.of(context).textTheme.displayLarge!.copyWith(fontSize: 18),
           )
         ]),
       );

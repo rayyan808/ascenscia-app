@@ -11,6 +11,7 @@ import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/data/models/experiment_collection.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/services/timeline_service.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:sprintf/sprintf.dart';
 
@@ -96,11 +97,12 @@ class LabOperator implements NotebookInterface {
     return experimentCollection!;
   }
 
-  Future<ProtocolModel> getProtocols(ExperimentModel experimentModel) async {
+  Future<List<ProtocolModel>> getProtocols(ExperimentModel experimentModel) async {
+    List<ProtocolModel> protocolList = [];
     ProtocolModel protocolModel;
     List<String> stepsList = [];
     //Query all entries with studyID and add all protocols inside the project
-    print("Getting protocols inside project ${experimentModel.projectID}");
+    debugPrint("Getting protocols inside project ${experimentModel.projectID}");
     Response rawResponse = await networkService.get(
         sprintf(LabOperatorApi.workflow, ["${experimentModel.projectID}"]));
     if (rawResponse.statusCode == 401) {
@@ -124,7 +126,7 @@ class LabOperator implements NotebookInterface {
                     if (substepKey.containsKey('primary'))
                       {
                         substeps = substeps + 1,
-                        //print('$steps $substeps') (leaving for later debugging)
+                        //debugPrint('$steps $substeps') (leaving for later debugging)
                         stepsList.add('$title: $steps.$substeps')
                       }
                   }),
@@ -133,7 +135,8 @@ class LabOperator implements NotebookInterface {
     protocolModel.expJournalID = 'test';
     protocolModel.containerID = 'test';
     protocolModel.name = 'test';
-    return protocolModel;
+    protocolList.add(protocolModel);
+    return protocolList;
   }
 
   @override
@@ -160,10 +163,9 @@ class LabOperator implements NotebookInterface {
     try {
       for (var note in notes) {
         if (note.serverState == NoteModelServerState.sent) {
-          print('note that was sent found!');
+          debugPrint('note that was sent found!');
         } else {
-          var entryID = experimentModel.studyID;
-          await createNote(note, entryID).then((value) {
+          await createNote(note).then((value) {
             note.serverState = NoteModelServerState.sent;
             controller.add(note);
           }); /*.catchError((onError) {
@@ -183,26 +185,39 @@ class LabOperator implements NotebookInterface {
     }
   }
 
-  Future<bool> createNote(NoteModel note, entryID) async {
-    //Utilize entryID to append a note
-    // print("Adding note to $entryID");
-    // var response;
-    // if(!note.isImage){
-    //     response = await networkService.post(
-    //     sprintf(LabOperatorApi.notes, []), //elements/text
-    //     body: {"entry_id": entryID, "content": note.toServerLabOperator()});
-    // } else {
-    //   var requestUrl = sprintf(LabOperatorApi.noteImage, [entryID.toString(), note.audioFile.substring(note.audioFile.lastIndexOf('/')+1)]);
-    //   print(requestUrl);
-    //   List<int> fileData = File(note.audioFile).readAsBytesSync();
-    //   response = await networkService.postImg(requestUrl,
-    //   body: Stream.fromIterable(fileData.map((e) => [e])),
-    //   //query: {"entry_id": entryID.toString()}, //create a Stream<List<int>>
-    //   headers:{
-    //     "contentType" : 'image/jpeg', // set content-length
-    //   });
-    // }
-    // print("Status code for note creation: ${response.statusCode}");
+  Future<bool> createNote(NoteModel note) async {
+    // IN LABOPERATOR, WE CAN SEND ONLY COMMENTS
+    try {
+      var params = {
+        "data": {
+          "type": "comment",
+          "attributes": {
+            "content":
+                "{\"blocks\":[{\"key\":\"e2rrn\",\"text\":\"${note.description}\",\"type\":\"unstyled\",\"depth\":0,\"inlineStyleRanges\":[],\"entityRanges\":[],\"data\":{}}],\"entityMap\":{}}",
+            "owner_id": "1"
+          },
+          "relationships": {
+            "commentable": {
+              "data": {
+                "id": note.labOperatorStepID.toString(),
+                "type": "WorkflowStep"
+              }
+            }
+          }
+        }
+      };
+      print(params);
+      var response;
+      response = await networkService.post(
+          sprintf(LabOperatorApi.comments, []), //elements/text
+          body: params);
+      if (response.statusCode != 201) {
+        return false;
+      }
+    } catch (e) {
+      debugPrint("Error during sending note" + e.toString());
+      return false;
+    }
     return true;
   }
 

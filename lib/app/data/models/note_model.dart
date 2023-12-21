@@ -9,12 +9,15 @@ class NoteModel {
   dynamic id = "initial";
   String timeStamp = "";
   String imageCaption = "";
+  String protocolName = "";
   bool isSelected = false;
   bool isImage = false;
   bool isMultiSelected = false;
   bool isStepNote = false;
   bool isTextOnly = false;
   int stepNumber = 0;
+  int protocolNumber = -1;
+  int labOperatorStepID = 0;
   String stepDescription = "";
   String audioLength = "unmeasured";
   NoteModelTranscriptState transcriptState = NoteModelTranscriptState.waiting;
@@ -23,14 +26,17 @@ class NoteModel {
       {required this.audioFile,
       required this.description,
       this.stepNumber = 0,
+      this.protocolNumber = -1,
+      this.protocolName = "",
+      this.labOperatorStepID = 0,
       this.translation = "",
-      this.isSelected: false,
-      this.isStepNote: false,
+      this.isSelected = false,
+      this.isStepNote = false,
       this.imageCaption = "",
-      this.isMultiSelected: false,
-      this.stepDescription: "",
-      this.transcriptState: NoteModelTranscriptState.waiting,
-      this.serverState: NoteModelServerState.unsent}) {
+      this.isMultiSelected = false,
+      this.stepDescription = "",
+      this.transcriptState = NoteModelTranscriptState.waiting,
+      this.serverState = NoteModelServerState.unsent}) {
     this.id = DateTime.now().millisecondsSinceEpoch.toString();
     this.timeStamp = "?";
     this.isImage;
@@ -43,8 +49,11 @@ class NoteModel {
     description = json['description'];
     imageCaption = json['imageCaption'];
     translation = json['translation'];
+    protocolNumber = json['protocolNumber'];
     isImage = json['isImage'];
+    protocolName = json['protocolName'];
     stepNumber = json['stepNumber'];
+    labOperatorStepID = json['labOperatorStepID'];
     audioLength = json['audioLength'];
     isSelected = json['isSelected'];
     isStepNote = json['isStepNote'];
@@ -65,6 +74,8 @@ class NoteModel {
     translation = json['translation'];
     imageCaption = json['imageCaption'];
     stepNumber = json['stepNumber'];
+    protocolName = json['protocolName'];
+    labOperatorStepID = json['labOperatorStepID'];
     audioLength = json['audioLength'];
     isSelected = false; //@TODO: add isSelected to native object
     isStepNote = json['isStepNote'];
@@ -94,6 +105,9 @@ class NoteModel {
       "description": description,
       "translation": translation,
       "stepNumber": stepNumber,
+      "protocolNumber" : protocolNumber,
+      "protocolName" : protocolName,
+      "labOperatorStepID" : labOperatorStepID,
       "isSelected": isSelected,
       "isStepNote": isStepNote,
       "imageCaption": imageCaption,
@@ -114,7 +128,10 @@ class NoteModel {
       "description": description,
       "translation": translation,
       "stepNumber": stepNumber,
+      "protocolNumer" : protocolNumber,
+      "labOperatorStepID" : labOperatorStepID,
       "imageCaption": imageCaption,
+      "protocolName" : protocolName,
       "isSelected": isSelected,
       "isImage": isImage,
       "isTextOnly": isTextOnly,
@@ -132,7 +149,7 @@ class NoteModel {
   elabFormatting() {
     String noteDescription = "";
     if (isStepNote) {
-      noteDescription += "Step note taken for step  ${stepNumber + 1}\n";
+      noteDescription += "Step note taken for step  ${stepNumber + 1} in protocol $protocolName\n";
       noteDescription += "$stepDescription\n\n";
     }
     noteDescription +=
@@ -142,6 +159,16 @@ class NoteModel {
     noteDescription += translation;
     noteDescription += "\n";
 
+    return noteDescription;
+  }
+
+  toServerLabOperator(){
+    String noteDescription = "";
+    noteDescription +=
+        "Taken at: ${timeStamp.substring(0, 16).replaceAll("T", " ")}\n";
+    noteDescription += "Note:\n";
+    noteDescription += description;
+    noteDescription += translation;
     return noteDescription;
   }
 
@@ -174,7 +201,7 @@ class NoteModel {
       //   noteDescription += "$stepDescription\n\n";
       // }
       var noteNr = (i + 1).toString();
-      rspaceResult += "<p> Elementa Note ";
+      rspaceResult += "<p> Ascenscia Note ";
       rspaceResult += noteNr;
       rspaceResult += " : ";
       rspaceResult += descriptions[i];

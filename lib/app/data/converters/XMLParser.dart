@@ -1,5 +1,6 @@
 import 'dart:io' as dartIO;
 
+import 'package:flutter/foundation.dart';
 import 'package:ascenscia/app/data/models/protocol_model.dart';
 import 'package:ascenscia/app/data/models/note_model.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
@@ -18,10 +19,10 @@ class XMLParser {
     List<NoteModel> notes = [];
 
     document.findAllElements("step").map((e) => {
-          print("STEP TEXT: $e.text"),
+          debugPrint("STEP TEXT: $e.text"),
           protocols.add(e.text),
           e.children.map((stepNote) => {
-                print("STEP NOTE: $stepNote.text"),
+                debugPrint("STEP NOTE: $stepNote.text"),
                 notes.add(NoteModel.fromXML(stepNote.text, true,
                     stepNote.attributes.first.value as int, stepNote.text))
               })
@@ -38,14 +39,14 @@ class XMLParser {
     final document = XmlDocument.parse(rawXML);
     List<NoteModel> notes = [];
     document.findAllElements("step-note").map((stepNote) => {
-          print("[XML PARSER] Found Step-Note.."),
-          print("[XML PARSER] STEP NOTE: $stepNote.text"),
+          debugPrint("[XML PARSER] Found Step-Note.."),
+          debugPrint("[XML PARSER] STEP NOTE: $stepNote.text"),
           notes.add(NoteModel.fromXML(stepNote.text, true,
               stepNote.attributes.first.value as int, stepNote.text))
         });
 
     document.findAllElements("note").map((e) => {
-          print("[XML PARSER] Found Note.."),
+          debugPrint("[XML PARSER] Found Note.."),
           notes.add(NoteModel.fromXML(
               e.text, false, e.attributes.first.value as int, null))
         });
@@ -55,16 +56,16 @@ class XMLParser {
 
   /* Called by Protocol API Switch Router when an XML based API is active */
   Future<ProtocolModel> getProtocols(String rawXML) async {
-    print("[XML PARSER] Parsing XML..");
+    debugPrint("[XML PARSER] Parsing XML..");
     List<String> protocols = [];
 
     final document = XmlDocument.parse(rawXML);
     document.findAllElements("step").map((e) => {
-          print("[XML PARSER] Found Protocol.."),
-          print("[XML PARSER] TEXT: $e.text"),
+          debugPrint("[XML PARSER] Found Protocol.."),
+          debugPrint("[XML PARSER] TEXT: $e.text"),
           protocols.add(e.text),
         });
-    print("Protocols found: ${protocols.length}");
+    debugPrint("Protocols found: ${protocols.length}");
     return new ProtocolModel(descriptions: protocols);
   }
 
@@ -76,10 +77,10 @@ class XMLParser {
         document.getElement("elementa-experiment")?.attributes.first.value;
 
     if (experimentName == null) {
-      print("[XML PARSER] [ERROR] Experiment name NOT found");
+      debugPrint("[XML PARSER] [ERROR] Experiment name NOT found");
       return experimentDocument.path;
     }
-    print("[XML PARSER] Experiment name found: $experimentName");
+    debugPrint("[XML PARSER] Experiment name found: $experimentName");
     return experimentName;
   }
 
@@ -88,8 +89,8 @@ class XMLParser {
     final document =
         XmlDocument.parse(await dartIO.File(experimentName).readAsString());
     document.children.first.children.first.children.add(buildNoteXML(note));
-    print("[XML PARSER] New Note Added:-");
-    print("[XML PARSER] ${document.toXmlString(pretty: true)}");
+    debugPrint("[XML PARSER] New Note Added:-");
+    debugPrint("[XML PARSER] ${document.toXmlString(pretty: true)}");
     return true; //@TODO: Find a better way to recurse a confirmation
   }
 

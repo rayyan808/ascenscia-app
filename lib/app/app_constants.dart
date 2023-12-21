@@ -19,7 +19,7 @@ extension TimelineTypeExtension on TIMELINE_EVENT_TYPE {
 
 class AppConstants {
   static const exoPlayerChannel = const MethodChannel('elementa.api/exoplayer');
-
+  static const RETRY_LIMIT = 2;
   static List<String> sentences = [
     "yes",
     "under your command",
@@ -27,6 +27,102 @@ class AppConstants {
     "Whats up",
     "Sir yes sir"
   ];
+
+  static Map<String, String> stopNoteVariants = {
+    ". Stop note." : ".",
+    ". Stop notes." : ".",
+    ". Stop now." : ".",
+    ". Stop node." : ".",
+    ". Stop nodes." : ".",
+    ". Stop nose." : ".",
+    ". Stop not." : ".",
+    ". Stop no." : ".",
+
+    ".Stop note." : ".",
+    ".Stop notes." : ".",
+    ".Stop now." : ".",
+    ".Stop node." : ".",
+    ".Stop nodes." : ".",
+    ".Stop nose." : ".",
+    ".Stop not." : ".",
+    ".Stop no." : ".",
+
+     ", stop note." : ".",
+    ", stop notes." : ".",
+    ", stop now." : ".",
+    ", stop node." : ".",
+    ", stop nodes." : ".",
+    ", stop nose." : ".",
+    ", stop not." : ".",
+    ", stop no." : ".",
+
+    ", Stop note." : ".",
+    ", Stop notes." : ".",
+    ", Stop now." : ".",
+    ", Stop node." : ".",
+    ", Stop nodes." : ".",
+    ", Stop nose." : ".",
+    ", Stop not." : ".",
+    ", Stop no." : ".",
+
+
+    ", Stop. Note." : ".",
+    ", Stop. Notes." : ".",
+    ", Stop. Now." : ".",
+    ", Stop. Node." : ".",
+    ", Stop. Nodes." : ".",
+    ", Stop. Nose." : ".",
+    ", Stop. Not." : ".",
+    ", Stop. No." : ".",
+
+    ". Stop. Note." : ".",
+    ". Stop. Notes." : ".",
+    ". Stop. Now." : ".",
+    ". Stop. Node." : ".",
+    ". Stop. Nodes." : ".",
+    ". Stop. Nose." : ".",
+    ". Stop. Not." : ".",
+    ". Stop. No." : ".",
+
+    "stop. Note." : ".",
+    "stop. Notes." : ".",
+    "stop. Now." : ".",
+    "stop. Node." : ".",
+    "stop. Nodes." : ".",
+    "stop. Nose." : ".",
+    "stop. Not." : ".",
+    "stop. No." : ".",
+    
+
+    ", Stop, Note." : ".",
+    ", Stop, Notes." : ".",
+    ", Stop, Now." : ".",
+    ", Stop, Node." : ".",
+    ", Stop, Nodes." : ".",
+    ", Stop, Nose." : ".",
+    ", Stop, Not." : ".",
+    ", Stop, No." : ".",
+    
+
+    "stop note." : ".",
+    "stop notes." : ".",
+    "stop now." : ".",
+    "stop node." : ".",
+    "stop nodes." : ".",
+    "stop nose." : ".",
+    "stop not." : ".",
+    "stop no." : ".",
+
+
+    "Stop note." : ".",
+    "Stop notes." : ".",
+    "Stop now." : ".",
+    "Stop node." : ".",
+    "Stop nodes." : ".",
+    "Stop nose." : ".",
+    "Stop not." : ".",
+    "Stop no." : ".",
+  };
 
   static List<String> didntUnderstnadsentences = [
     "I did not get that",
@@ -37,30 +133,30 @@ class AppConstants {
   ];
 
   static List<String> elnImages = [
-    "assets/images/connection_logos/elabnext.jpg",
+    "assets/images/connection_logos/elabnext.png",
     "assets/images/connection_logos/rspace.png",
-    // "assets/images/connection_logos/drive.png",
     "assets/images/connection_logos/labfolder.png",
     "assets/images/connection_logos/laboperator.png",
-    "assets/images/connection_logos/biovia_logo.png"
+    "assets/images/connection_logos/biovia_logo.png",
+    "assets/images/connection_logos/elabftw-logo.png"
   ];
 
   static List<String> elnTitles = [
     "eLabJournal",
     "RSpace",
-    // "Drive",
     "LabFolder",
     "LabOperator",
-    "Notebook"
+    "Notebook",
+    "ElabFTW"
   ];
 
   static List<String> elnDescriptions = [
     "by Bio-ITech",
     "by Research Space",
-    // "by Google",
     "by LabForward",
     "by LabForward",
-    "by Biovia"
+    "by BIOVIA",
+    "by ElabFTW"
   ];
 
   static String expirementStorage = "expirementStorage";
@@ -133,6 +229,19 @@ class AppConstants {
     "de-DE": " Ungültige Musternummer",
     "fr-FR": "Numéro d'échantillon non valide"
   };
+  static final Map<String, String> there_are_no_other_protocols = {
+    "en-US": "There are no other protocols",
+    "es-ES": "No existen otros protocolos",
+    "de-DE": "Es gibt keine anderen Protokolle",
+    "fr-FR": "Il n'y a pas d'autres protocoles"
+  };
+  static final Map<String, String> invalid_protocol_number = {
+    "en-US": "Invalid protocol number",
+    "es-ES": "Número de protocolo no válido",
+    "de-DE": "Ungültige Protokollnummer",
+    "fr-FR": "Numéro de protocole non valide"
+  };
+
   static final Map<String, String> no_samples = {
     "en-US": "I can't find samples for this experiment",
     "es-ES": "No encuentro muestras para este experimento",

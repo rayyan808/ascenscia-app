@@ -20,7 +20,7 @@ class TutorialProtocolCard extends StatelessWidget {
           padding: EdgeInsets.all(10),
           decoration: BoxDecoration(
               color:
-              isActive ? UiConstants.primaryColorFaded : Colors.transparent,
+              isActive ? Theme.of(context).disabledColor : Colors.transparent,
               borderRadius: BorderRadius.circular(10)),
           child: Row(
             children: [
@@ -29,7 +29,7 @@ class TutorialProtocolCard extends StatelessWidget {
                 width: 26,
                 decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(13),
-                    color: isActive? UiConstants.primaryColor : UiConstants.secondaryColor),
+                    color: isActive? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.primary),
                 child: Center(
                     child: Text(
                       "${index + 1}",
@@ -47,7 +47,7 @@ class TutorialProtocolCard extends StatelessWidget {
                   protocolStep,
                   style: Theme.of(context)
                       .textTheme
-                      .headline1!
+                      .displayLarge!
                       .copyWith(fontSize: 14),
                 ),
               )

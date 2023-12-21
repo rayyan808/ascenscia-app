@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:ascenscia/app/app_theme.dart';
 import 'package:ascenscia/app/modules/home/controllers/home_controller.dart';
 import 'package:ascenscia/app/services/notification_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
@@ -29,7 +30,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-      backgroundColor: UiConstants.backgroundColor,
+      backgroundColor: Theme.of(context).colorScheme.background,
       body: SafeArea(
         child: ListView(
           padding: EdgeInsets.fromLTRB(20, 0, 20, 0),
@@ -48,28 +49,24 @@ class _SettingsTabWithState extends State<SettingsTab> {
                     decoration: BoxDecoration(
                       boxShadow: [
                         BoxShadow(
-                            color: HexColor("#EFEFEf"),
+                            color: Theme.of(context).colorScheme.background,
                             blurRadius: 0.5,
                             spreadRadius: 0.5,
                             offset: Offset(1, 1))
                       ],
                       borderRadius: BorderRadius.circular(20),
-                      color: HexColor("#FAFAFA"),
+                      color: Theme.of(context).colorScheme.background,
                     ),
                     child: Column(
                       children: [
-                        buildLanguage(),
-                        buildTranslation(),
-                        buildTTSLanguage(),
                         buildWakeword(),
+                        buildLanguage(),
                         Platform.isAndroid ? buildBTConnect() : Container(),
                         buildAudioData(),
                         //buildLockButton(),
                         buildVoice(),
                         buildBTAdvanced(),
-                        SizedBox(
-                          height: 20,
-                        ),
+                        buildDarkModeButton(),
                         Platform.isIOS ? buildTutorial() : Container(),
                         buildLogoutEln(),
                         buildLogout(),
@@ -86,7 +83,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
       subtitle: 'Mode, profile',
       leading: Icon(
         Icons.bluetooth,
-        color: Colors.grey,
+        color: Theme.of(context).iconTheme.color,
       ),
       child: SettingsScreen(
         title: 'Bluetooth Advanced',
@@ -98,17 +95,35 @@ class _SettingsTabWithState extends State<SettingsTab> {
 
   Widget buildVoice() => SimpleSettingsTile(
       title: 'Voice',
-      subtitle: 'Sensitivity, Cut off, Gap',
+      subtitle: 'Sensitivity, Cut off, Gap, Voice Speed',
       leading: Icon(
         Icons.keyboard_voice,
-        color: Colors.grey,
+        color: Theme.of(context).iconTheme.color,
       ),
       child: SettingsScreen(
         title: 'Voice settings',
         children: <Widget>[
           buildVADSensitivity(),
           buildVADCuttoff(),
-          buildVADReactivation()
+          buildVADReactivation(),
+          buildVoiceSpeed(),
+        ],
+      ));
+
+    Widget buildLanguage() => SimpleSettingsTile(
+      title: 'Language',
+      subtitle: 'Commands, Translation, Responses, Protocol',
+      leading: Icon(
+        Icons.language,
+        color: Theme.of(context).iconTheme.color,
+      ),
+      child: SettingsScreen(
+        title: 'Language settings',
+        children: <Widget>[
+          buildASRLanguage(),
+          buildTranslation(),
+          buildTTSLanguage(),
+          buildProtocolTTSLanguage()
         ],
       ));
 
@@ -132,7 +147,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
       subtitle: '',
       leading: Icon(
         Icons.logout,
-        color: Colors.grey,
+        color: Theme.of(context).iconTheme.color,
       ),
       onTap: () => {controller.logOut(false)});
 
@@ -143,7 +158,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
           : 'Not available', //@TODO Variable for paired add connected to the list of possbilities
       leading: Icon(
         Icons.bluetooth,
-        color: Colors.grey,
+        color: Theme.of(context).iconTheme.color,
       ),
       onTap: () => {
             // GO TO SETTINGS,
@@ -158,7 +173,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
               : 'BT turned off',
           leading: Icon(
             Icons.bluetooth,
-            color: Colors.grey,
+            color: Theme.of(context).iconTheme.color,
           ),
           enabled: controller.bluetoothAvailable,
           defaultValue: false,
@@ -179,7 +194,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
               : 'BT turned off',
           leading: Icon(
             Icons.bluetooth,
-            color: Colors.grey,
+            color: Theme.of(context).iconTheme.color,
           ),
           enabled: controller.bluetoothAvailable,
           defaultValue: true,
@@ -200,7 +215,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
       subtitle: 'Turn off protocolize, summarize, and translation',
       leading: Icon(
         Icons.construction,
-        color: Colors.grey,
+        color: Theme.of(context).iconTheme.color,
       ),
       enabled: true,
       defaultValue: true,
@@ -219,7 +234,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
       subtitle: 'Alternative to user locking their screen',
       leading: Icon(
         Icons.lock,
-        color: Colors.grey,
+        color: Theme.of(context).iconTheme.color,
       ),
       enabled: true,
       defaultValue: settingsService.getLockscreenOverlay(),
@@ -229,6 +244,23 @@ class _SettingsTabWithState extends State<SettingsTab> {
           Settings.setValue('key-lock-button', value);
           settingsService.setLockscreenOverlay(value);
           debugPrint('lock is : $value');
+        });
+      });
+
+    Widget buildDarkModeButton() => SwitchSettingsTile(
+      title: 'Dark mode',
+      leading: Icon(
+        Icons.sunny,
+        color: Theme.of(context).iconTheme.color,
+      ),
+      enabled: true,
+      enabledLabel: 'Enabled',
+      disabledLabel: 'Disabled',
+      defaultValue: settingsService.getDarkMode(),
+      settingKey: 'key-lock-button',
+      onChange: (value) async {
+        setState(() {
+            controller.setDarkMode(value);
         });
       });
 
@@ -249,7 +281,25 @@ class _SettingsTabWithState extends State<SettingsTab> {
         },
       );
 
-  Widget buildLanguage() => DropDownSettingsTile<int>(
+  Widget buildVoiceSpeed() => DropDownSettingsTile<int>(
+        title: 'Voice speed',
+        subtitle: 'How fast Ascenscia reads protocol steps',
+        settingKey: 'key-vad-voice-speed',
+        values: <int, String>{
+          2: 'Very slow',
+          3: 'Slow',
+          4: 'Medium',
+          5: 'Fast',
+          6: 'Very fast'
+        },
+        selected: 4,
+        onChange: (value) {
+          controller.setVoiceSpeed(value);
+          debugPrint('Voice speed set to : $value');
+        },
+      );
+
+  Widget buildASRLanguage() => DropDownSettingsTile<int>(
         title: 'Language',
         subtitle: 'For speech recognition and commands',
         settingKey: 'key-language',
@@ -269,6 +319,10 @@ class _SettingsTabWithState extends State<SettingsTab> {
 
   Widget buildWakeword() => DropDownSettingsTile<int>(
         title: 'Wakeword',
+        leading: Icon(
+        Icons.record_voice_over_rounded,
+        color: Theme.of(context).iconTheme.color,
+      ),
         subtitle: 'to activate commands',
         settingKey: 'key-wakeword',
         values: <int, String>{
@@ -302,6 +356,24 @@ class _SettingsTabWithState extends State<SettingsTab> {
       );
 
   Widget buildTTSLanguage() => DropDownSettingsTile<int>(
+        title: 'General TTS language',
+        subtitle: 'Text-to-speech language',
+        settingKey: 'key-general-narration-language',
+        values: <int, String>{
+          2: 'English',
+          3: 'French',
+          4: 'Spanish',
+          5: 'German'
+        },
+        selected: 2,
+        onChange: (value) {
+          controller.setTTSLanguage(UiConstants.languageEncodings[value]!);
+          debugPrint('General TTS language : $value');
+        },
+      );
+
+
+   Widget buildProtocolTTSLanguage() => DropDownSettingsTile<int>(
         title: 'Protocol language',
         subtitle: 'Text-to-speech language',
         settingKey: 'key-protocol-narration-language',
@@ -313,21 +385,21 @@ class _SettingsTabWithState extends State<SettingsTab> {
         },
         selected: 2,
         onChange: (value) {
-          controller.setTTSLanguage(UiConstants.languageEncodings[value]!);
-          debugPrint('Protocol narration language : $value');
+          controller.setProtocolTTSLanguage(UiConstants.languageEncodings[value]!);
+          debugPrint('Protocol TTS language : $value');
         },
       );
 
   Widget buildVADCuttoff() => DropDownSettingsTile<int>(
-        title: 'Cut off',
-        subtitle: 'Time it takes when finished speaking',
+        title: 'Cut off time',
+        subtitle: 'Time it takes the assistant to automatically stop recording after you stopped dictating',
         settingKey: 'key-cutt-off',
         values: <int, String>{
-          2: 'Very slow',
-          3: 'Slow',
-          4: 'Medium',
-          5: 'Fast',
-          6: 'Very fast'
+          2: 'Very slow (5s)',
+          3: 'Slow (4s)',
+          4: 'Medium (3s)',
+          5: 'Fast (2s)',
+          6: 'Very fast (1s)'
         },
         selected: 4,
         onChange: (value) {

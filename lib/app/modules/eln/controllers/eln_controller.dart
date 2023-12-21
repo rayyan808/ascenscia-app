@@ -10,6 +10,7 @@ import 'package:ascenscia/app/ui_constants.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 
+import 'package:flutter/foundation.dart';
 import '../../../data/api/notebook_api.dart';
 
 class ElnController extends GetxController {
@@ -43,13 +44,13 @@ class ElnController extends GetxController {
 
   Future<bool> isAPISaved(String previousAPI) async {
     if (previousAPI != "empty") {
-      print('User was signed into $previousAPI, Attempting re-login..');
+      debugPrint('User was signed into $previousAPI, Attempting re-login..');
       //invoke choose function manually
       index = getIndexFromAPI(previousAPI);
       await choose();
       return true;
     } else {
-      print('User was logged out, allowing ELN selection');
+      debugPrint('User was logged out, allowing ELN selection');
       return false;
     }
   }
@@ -74,15 +75,18 @@ class ElnController extends GetxController {
       case "Biovia":
         index = 4;
         return index;
+      case "ElabFTW":
+        index = 5;
+        return index;
       default:
-        print("Logical error, getIndexPrevAPI went to default case");
+        debugPrint("Logical error, getIndexPrevAPI went to default case");
         index = 0;
         return 0;
     }
   }
 
   Future<void> choose() async {
-    print("choose");
+    debugPrint("choose");
     settingsService.loadSettings();
     switch (index) {
       case 0: //ElabJournal
@@ -103,8 +107,11 @@ class ElnController extends GetxController {
       case 4: //Biovia
         await loginBiovia();
         break;
+      case 5: //ElabFTW
+        await loginElabFTW();
+        break;
       default:
-        print("Default switch case was invoked in ELN controller!");
+        debugPrint("Default switch case was invoked in ELN controller!");
         return;
     }
     return;
@@ -114,7 +121,7 @@ class ElnController extends GetxController {
     if (settingsService.getRootURL() ==
             "https://labfolder.labforward.app/api/v2/" &&
         settingsService.getToken() != "empty") {
-      print("Attempting to verify previous access token..");
+      debugPrint("Attempting to verify previous access token..");
       AppConfig.rootUrl = settingsService.getRootURL();
       var auth = await notebookAPI
           .loadAPI("LabFolder", {"token": settingsService.getToken()});
@@ -138,7 +145,7 @@ class ElnController extends GetxController {
     if (settingsService.getRootURL() ==
             "https://sandbox.sciencecloud.com/" &&
         settingsService.getToken() != "empty") {
-      print("Attempting to verify previous access token..");
+      debugPrint("Attempting to verify previous access token..");
       AppConfig.rootUrl = settingsService.getRootURL();
       var auth = await notebookAPI
           .loadAPI("Biovia", {"token": settingsService.getToken()});
@@ -158,18 +165,44 @@ class ElnController extends GetxController {
     return;
   }
 
+  Future<void> loginElabFTW() async {
+    if (settingsService.getToken() != "empty") {
+      debugPrint("Attempting to verify previous access token..");
+      AppConfig.rootUrl = settingsService.getRootURL();
+      var auth = await notebookAPI
+          .loadAPI("ElabFTW", {"token": settingsService.getToken()});
+      if (auth) {
+        disposeAndTransfer();
+      } else {
+        //Auto-login failure
+        notebookAPI.nullifyToken();
+        settingsService.setCredentials("empty", "empty", "empty");
+        Get.offAndToNamed(Routes.ELABFTWLOGIN);
+      }
+    } else {
+      //Auto-login not possible, continue to normal login
+      settingsService.setCredentials("empty", "empty", "empty");
+      Get.offAndToNamed(Routes.ELABFTWLOGIN);
+    }
+    return;
+  }
+
   Future<void> loginLabOperator() async {
     if (settingsService.getRootURL().contains("https://laboperator.labforward.app/") &&
         settingsService.getToken() != "empty") {
-      print("Attempting to verify previous client ID and secret..");
-      
+      debugPrint("Attempting to verify previous client ID and secret..");
       Map<String, String> oAuthCredentials =
         settingsService.getOAuthCredentials();
     
       // SETTING THE APPURL TO MAIN LABOPERATOR FOR AUTH
       AppConfig.rootUrl = "https://laboperator.labforward.app/";
-      var auth = await notebookAPI.loadAPI("LabOperator", {"clientId": oAuthCredentials['applicationID'], "clientSecret": oAuthCredentials['secret']});
-       print('TOKEN! ${notebookAPI.getToken()}');
+
+      var auth = await notebookAPI.loadAPI("LabOperator", {
+        "clientId": oAuthCredentials['applicationID'],
+        "clientSecret": oAuthCredentials['secret']
+      });
+      debugPrint('TOKEN! ${notebookAPI.getToken()}');
+
       if (auth) {
         // WHEN THE TOKEN IS THERE, SWITCH THE ROOT URL TO THE ORGANIZATION
         AppConfig.rootUrl = "https://laboperator.labforward.app/api/v2/${oAuthCredentials['organization']}/";
@@ -194,7 +227,7 @@ class ElnController extends GetxController {
     // If the accesstoken is not empty AND the rootURL contains elab (we should make it better later), use credentials
 
     if (rootContainsElab && currentSettings.accessToken != "empty") {
-      print("Attempting to verify previous credentials..");
+      debugPrint("Attempting to verify previous credentials..");
       AppConfig.rootUrl = settingsService.getRootURL();
       var auth = await notebookAPI.loadAPI("ElabJournal");
       if (auth) {
@@ -202,7 +235,7 @@ class ElnController extends GetxController {
         return;
       }
     } //Wasn't verified at this point
-    Get.offAndToNamed(Routes.QRLOGIN);
+    Get.offAndToNamed(Routes.ELABJOURNALLOGIN);
   }
 
   /*============= RSPACE LOGIN ================= */
@@ -212,7 +245,7 @@ class ElnController extends GetxController {
     if (currentSettings.rootURL.contains("researchspace") &&
         currentSettings.accessToken != "empty") {
       AppConfig.rootUrl = currentSettings.rootURL;
-      print("setting root URL to: ${AppConfig.rootUrl}");
+      debugPrint("setting root URL to: ${AppConfig.rootUrl}");
       var auth = await notebookAPI.loadAPI("RSpace");
       if (auth) {
         disposeAndTransfer();

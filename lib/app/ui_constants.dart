@@ -1,30 +1,45 @@
-import 'dart:ui';
+
 
 import 'package:ascenscia/app/utilities/hex_color.dart';
 import 'package:flutter/material.dart';
 
 class UiConstants {
   static final Color primaryColor = Color(0xFF665EFF);
-  static final Color primaryColorFaded = Color.fromARGB(34, 102, 94, 255);
-  static final secondaryColor = HexColor("#454F63");
+  static final Color whiteColor = Color.fromARGB(255, 255, 255, 255);
+  static final Color primaryColorFaded = Color.fromRGBO(102, 94, 255, 0.133);
+  static final Color secondaryColor = Color.fromARGB(	255, 69,	79,	99);
   static final Color secondaryColorFaded = Color.fromARGB(34, 27, 31, 39);
+  static final Color textColor = Color.fromARGB(34, 27, 31, 39);
+  static final Color shadowColor = Color.fromARGB(255, 207, 205, 205);
   static final informationTextColor = HexColor("#78849E");
   static final backgroundColor = HexColor("#F2F3F9");
+  static final Color iconColor = Colors.grey;
   static final mainBackgroundGradient = LinearGradient(
       begin: Alignment.topCenter,
       end: Alignment.bottomCenter,
       colors: [HexColor("#F2F3F9"), HexColor("#F2F3F9"), HexColor("#F2F3F9")],
       stops: [0.01, 0.5, 1]);
-
+  static final Color primaryDarkColor = Color.fromARGB(255, 141, 135, 248);
+  static final Color primaryDarkColorFaded = Color.fromARGB(125, 255, 255, 255);
+  static final secondaryDarkColor = HexColor("#d9e4fa");
+  static final Color secondaryDarkColorFaded = Color.fromARGB(125, 255, 255, 255);
+  static final Color shadowDarkColor = Color.fromARGB(255, 70, 68, 68);
+  static final Color surfaceDarkColor = HexColor("#1E1E1E");
+  static final Color textDarkColor = Color.fromARGB(255, 210, 211, 214);
+  static final informationDarkTextColor = HexColor("#9eaac0");
+  static final backgroundDarkColor = HexColor("#121212");
+  static final Color iconDarkColor = Colors.grey.shade100;
   static final redAccent = HexColor("#FF4F9A");
   static final modalBackground = HexColor("#2A2E43");
+  static final modalDarkBackground = HexColor("#9ba3d1");
   static final Map<String, int> elnTiles = {
     "ElabJournal": 0,
     "empty": 0,
     "RSpace": 1,
-    // "Google": 2,
     "LabFolder": 2,
-    "LabOperator": 3
+    "LabOperator": 3,
+    "Biovia" : 4,
+    "ElabFTW" : 5
   };
   static final Map<int, String> languageEncodingsTranslation = {
     2: "EN",
@@ -43,6 +58,13 @@ class UiConstants {
     2: "ascenscia.table",
     3: "heyelly.table",
     4: "keyword.table"
+  };
+  static final Map<int,String> voiceSpeedEncodings = {
+    2: "-30",
+    3: "-15",
+    4: "+0",
+    5: "+15",
+    6: "+30"
   };
   // static final Map<String, String> encodingsToLanguage = {"en-US" : "English", "fr-FR": "French", "ja-JP" : "Japanese"};
   static final Map<int, String> bluetoothProfiles = {
@@ -63,13 +85,14 @@ class UiConstants {
     1: Icons.rate_review,
     2: Icons.search,
     3: Icons.timer,
-    4: Icons.photo
+    4: Icons.photo,
+    5: Icons.edit
   };
   static final Map<int, Color> timeLineColors = {
     0: Colors.green,
     1: Colors.lightGreen,
     2: UiConstants.primaryColor,
-    3: Colors.yellow
+    3: Colors.yellow,
   };
 
   static final Map<String, String> orgMappings = {
@@ -579,55 +602,64 @@ class UiConstants {
       "es-ES": "Despiértame diciendo",
       "fr-FR": "Réveillez-moi en disant",
       "de-DE": "Wecken mich mit den Worten",
+      "fi-FI": "Erättää minut sanomalla",
     },
 
     "and_then_say_your_command": {
       "en-US": "And then say your command after the beep",
       "es-ES": "Y luego decir su comando después de la señal",
       "fr-FR": "Et puis dites votre commande après le bip",
-      "de-DE": "Und dann sagen Sie Ihren Befehl nach dem Piepton"
+      "de-DE": "Und dann sagen Sie Ihren Befehl nach dem Piepton",
+      "fi-FI": "Ja sano sitten komentosi äänimerkin jälkeen",
     },
 
     "start_your_protocol_by_saying": {
       "en-US": "Start your protocol by saying",
       "es-ES": "Comience su protocolo diciendo",
       "fr-FR": "Commencez votre protocole en disant",
-      "de-DE": "Beginnen Sie Ihr Protokoll mit den Worten"
+      "de-DE": "Beginnen Sie Ihr Protokoll mit den Worten",
+      "fi-FI": "Aloita protokolla sanomalla",
     },
+
 
     "start_protocol": {
       "en-US": "Start protocol",
       "es-ES": "Inicio protocolo",
       "fr-FR": "Démarrer le protocole",
-      "de-DE": "Protokoll starten"
+      "de-DE": "Protokoll starten",
+      "fi-FI": "Aloita tutkimus",
     },
 
     "navigate_your_protocol_by_saying": {
       "en-US": "Navigate your protocol by saying",
       "es-ES": "Navegue por su protocolo diciendo",
       "fr-FR": "Naviguez dans votre protocole en disant",
-      "de-DE": "Navigieren Sie durch Ihr Protokoll, indem Sie sagen"
+      "de-DE": "Navigieren Sie durch Ihr Protokoll, indem Sie sagen",
+      "fi-FI": "Navigoi protokollassa sanomalla",
     },
 
     "next_previous_repeat_or_jump": {
       "en-US": "'Next', 'Previous', 'Repeat' or 'Jump to ..'",
       "es-ES": "'Siguiente', 'Anterior', 'Repetir' o 'Ir al paso ..'",
       "fr-FR": "'Suivant', 'Précédent','Répéter' ou 'Passer à ..'",
-      "de-DE": "'Weiter', 'Zurück', 'Wiederhole' oder 'Springe zu ..'"
+      "de-DE": "'Weiter', 'Zurück', 'Wiederhole' oder 'Springe zu ..'",
+      "fi-FI": "'Seuraava', 'Edellinen', 'Toistaa' oder 'Siirry vaiheesen ..'",
     },
 
     "make_a_note_by_saying": {
       "en-US": "Make a note by saying",
       "es-ES": "Tome nota diciendo",
       "fr-FR": "Prenez une note en disant",
-      "de-DE": "Machen Sie eine Notiz mit den Worten"
+      "de-DE": "Machen Sie eine Notiz mit den Worten",
+      "fi-FI": "Tee muistiinpano sanomalla",
     },
 
     "make_a_note": {
       "en-US": "Make a note",
       "es-ES": "Toma nota",
       "fr-FR": "Prenez note",
-      "de-DE": "Mache eine Notiz"
+      "de-DE": "Mache eine Notiz",
+      "fi-FI": "Tee muistiinpano",
     },
 
     "if_you_want_to_make_a_note_step": {
@@ -635,28 +667,32 @@ class UiConstants {
       "es-ES": "Tomar una nota para un determinado paso diciendo",
       "fr-FR": "Prendre une note pour une certaine étape en disant",
       "de-DE":
-          "Wenn Sie eine Notiz für einen bestimmten Schritt machen wollen, sagen Sie"
+          "Wenn Sie eine Notiz für einen bestimmten Schritt machen wollen, sagen Sie",
+      "fi-FI": "Jos haluat tehdä muistiinpanon tiettyä vaihetta varten, sano vaikka",
     },
 
     "make_a_step_note": {
       "en-US": "Make a step note",
       "es-ES": "Toma nota del paso",
       "fr-FR": "Prendre note de l'étape",
-      "de-DE": "Mache eine Schritt Notiz"
+      "de-DE": "Mache eine Schritt Notiz",
+      "fi-FI": "Tee vaiheen muistiinpano",
     },
 
     "find_your_samples_by_saying": {
       "en-US": "Find your samples by saying",
       "es-ES": "Localiza tus muestras diciendo",
       "fr-FR": "Trouvez vos échantillons en disant",
-      "de-DE": "Finden Sie Ihre Muster mit den Worten"
+      "de-DE": "Finden Sie Ihre Muster mit den Worten",
+      "fi-FI": "Etsi näytteesi sanomalla",
     },
 
     "find_sample": {
       "en-US": "Find sample ..",
       "es-ES": "Buscar muestra ..",
       "fr-FR": "Trouvez l'échantillon ..",
-      "de-DE": "finde Muster"
+      "de-DE": "finde Muster",
+      "fi-FI": "Etsi näyte",
     },
 
     "with_the_sample_number": {
@@ -664,27 +700,87 @@ class UiConstants {
       "es-ES": "Con el número de muestra que aparece en la sección de muestras",
       "fr-FR":
           "Avec le numéro de l'échantillon affiché dans la section des échantillons",
-      "de-DE": "Mit der Musternummer, die im Abschnitt 'Muster' angezeigt wird"
+      "de-DE": "Mit der Musternummer, die im Abschnitt 'Muster' angezeigt wird",
+      "fi-FI": "Näytteen numero näkyy näytteet-osiossa",
     },
 
     "set_a_timer_by_saying": {
       "en-US": "Set a timer by saying",
       "es-ES": "Se pone en marcha un temporizador diciendo",
       "fr-FR": "Vous réglez une minuterie en disant",
-      "de-DE": "Stellen Sie einen Timer ein, indem Sie sagen"
+      "de-DE": "Stellen Sie einen Timer ein, indem Sie sagen",
+      "fi-FI": "Aseta ajastin sanomalla",
     },
 
     "set_a_timer": {
       "en-US": "Set a timer for .. minutes",
       "es-ES": "Establece temporizador de .. minutos",
       "fr-FR": "Réglez une minuterie pour .. minutes",
-      "de-DE": "Starte einen Timer für .. Minuten"
+      "de-DE": "Starte einen Timer für .. Minuten",
+      "fi-FI": "Käynnistä ajastin ... Minuutiksi",
     },
+
+    "ask_how_much_time_is_left": {
+      "en-US": "Ask how much time is left, by saying",
+      "es-ES": "Pregunta cuánto tiempo queda diciendo",
+      "fr-FR": "Demandez combien de temps il reste en disant",
+      "de-DE": "Fragen Sie, wie viel Zeit noch übrig ist, indem Sie sagen",
+      "fi-FI": "Kysy, kuinka paljon aikaa on jäljellä, sanomalla",
+    },
+
+    "how_much_time_left": {
+      "en-US": "How much time left",
+      "es-ES": "Cuanto tiempo queda",
+      "fr-FR": "Temps restant",
+      "de-DE": "Wie fiel zeit bleibt",
+      "fi-FI": "Kuinka paljon aikaa on jäljellä",
+    },
+
+    "stop_your_timer": {
+      "en-US": "Stop your timer, by saying",
+      "es-ES": "Detenga el temporizador, diciendo",
+      "fr-FR": "Arrêtez votre minuterie en disant",
+      "de-DE": "Stoppen Sie Ihren Timer, indem Sie sagen",
+      "fi-FI": "Pysäytä ajastin sanomalla",
+    },
+
+    "stop_timer": {
+      "en-US": "Stop timer",
+      "es-ES": "Detener mi temporizador",
+      "fr-FR": "Arrêter minuteur",
+      "de-DE": "timer anhalten",
+      "fi-FI": "Pysäytä ajastin", 
+    },
+
+    "make_ascenscia_stop_speaking": {
+      "en-US": "Make Ascenscia stop speaking, by saying",
+      "es-ES": "Haz que Ascenscia deje de hablar, diciendo",
+      "fr-FR": "Faire cesser Ascenscia de parler, en disant",
+      "de-DE": "Bringen Sie Ascenscia zum Schweigen, indem Sie sagen",
+      "fi-FI": "Pakota Ascenscia lopettamaan puhuminen sanomalla",
+    },
+
+    "stop_speaking": {
+      "en-US": "Stop speaking"
+    },
+
+    "stop_note_by_saying": {
+      "en-US": "Stop your note, by saying",
+      "es-ES": "Detenga su nota, diciendo",
+      "fr-FR": "Arrêtez votre note, en disant",
+      "de-DE": "Beenden Sie Ihre Notiz, indem Sie sagen",
+      "fi-FI": "Lopeta muistiinpanosi sanomalla",
+    },
+
+    "stop_note": {
+      "en-US": "Stop note"
+    },
+
 
     "feedback": {
       "en-US": "feedback",
       "es-ES": "comentarios",
-      "fr-FR": "feedback"
+      "fr-FR": "feedback",
     },
   };
 }

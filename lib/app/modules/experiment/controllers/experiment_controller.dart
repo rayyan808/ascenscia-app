@@ -61,11 +61,15 @@ class ExperimentController extends GetxController {
   bool hasTables = false;
   bool hasCustomSections = false;
   bool emptyProtocol = false;
+  bool voiceModeActive = false;
   bool hasCalculatedValues = false;
+  bool experimentUploaded = false;
   String originalProtocolUrl = "";
   List<List> tables = [[]];
   List<String> excelExpJournalID = [];
+  List<String> protocolNamesList = [];
   String currentStepID = "";
+  String currentStepLabOperator = "";
   int currentSubStep = 0;
   late StreamSubscription<NoteModel> notesServiceStream;
   late String targetAudioFilePath;
@@ -78,6 +82,7 @@ class ExperimentController extends GetxController {
       selectedStep: -1,
       didModifyExperiment: false,
       protocol: new ProtocolModel(descriptions: []),
+      protocolCount: 0,
       samples: []);
   late ExperimentModel experimentModel;
   final ItemScrollController itemScrollController = ItemScrollController();
@@ -123,11 +128,11 @@ class ExperimentController extends GetxController {
       androidState = StateModel(
           selectedStep: -1,
           didModifyExperiment: false,
-          protocol: protocolModel,
-          samples: []);
-      print("Platform service await complete.");
+          protocol: experimentModel.protocols[0],
+          protocolCount: experimentModel.protocols.length,
+          samples: samples);
+      debugPrint("Platform service await complete.");
     }
-    await getSamples();
     await activityService
         .invokeMethod("setWakeword", settingsService.getWakeword())
         .then((v) => {
@@ -143,6 +148,12 @@ class ExperimentController extends GetxController {
     activityService.invokeMethod("setLanguage", settingsService.getLanguage());
     activityService.invokeMethod(
         "setLanguageTTS", settingsService.getTTSLanguage());
+    activityService.invokeMethod(
+        "setProtocolLanguageTTS", settingsService.getProtocolTTSLanguage());
+
+    // Set the voice speed
+    activityService.invokeMethod(
+        "setVoiceSpeed", settingsService.getVoiceSpeed());
     // IF THERE IS NO PROTOCOL SECTION
 
     if (protocolModel.descriptions[0] == "NO PROTOCOL FOUND") {
@@ -155,13 +166,17 @@ class ExperimentController extends GetxController {
     loadingState = LoadingState.done;
     initVoiceAssistant(await loadProtocol(protocolIndex));
     update();
+    notificationService.notifyClientSuccess("Voice mode turned on!");
     await getTables();
     await getOriginalUrl();
     await getCustomSections();
+    createProtocolNamesList();
     loadExperiment();
     // @TODO: Rayyan if you want to refactor this is where i places the code
     // When we open the experiment it should sync with the step active in laboperator, and then make a call to the backend to get the laboperator intents
     if (settingsService.getAPI() == "LabOperator") {
+      loadingState = LoadingState.waiting;
+      update();
       updateStepLabOperator();
       await activityService.invokeMethod("setLabOperatorMode", true);
     }
@@ -177,8 +192,15 @@ class ExperimentController extends GetxController {
     super.onClose();
   }
 
+  createProtocolNamesList() {
+    experimentModel.protocols.forEach((element) {
+      protocolNamesList.add(element.name.toString());
+    });
+  }
+
   getSamples() async {
     try {
+      debugPrint("Loading samples from Notebook API");
       samples =
           await notebookAPI.notebookInterface!.getSamples(experimentModel);
     } on FormatException catch (e) {
@@ -192,10 +214,6 @@ class ExperimentController extends GetxController {
       loadingState = LoadingState.empty;
       ErrorConfig.errorMessage = e.toString();
       notificationService.notifyClient(e.toString());
-    }
-    if (samples.length > 0) {
-      androidState.samples = samples;
-      print("Samples loaded!");
     }
   }
 
@@ -215,7 +233,7 @@ class ExperimentController extends GetxController {
       notificationService.notifyClient(e.toString());
     }
     if (tables.length > 0) {
-      print("tables loaded!");
+      debugPrint("tables loaded!");
       hasTables = true;
       update();
     }
@@ -238,7 +256,7 @@ class ExperimentController extends GetxController {
       notificationService.notifyClient(e.toString());
     }
     if (excelExpJournalID.length > 0) {
-      print("custom excel loaded!");
+      debugPrint("custom excel loaded!");
       hasCustomSections = true;
       update();
     }
@@ -262,27 +280,29 @@ class ExperimentController extends GetxController {
         .forEach((element) => idList.add(element['id']));
     idList.sort((b, a) => a.compareTo(b));
     currentStepID = idList[0];
+    debugPrint('THE CURRENTSTEP ID');
+    print(currentStepID);
 
     // USE THE WORKFLOW STEP ID TO GET THE CURRENT SUBSTEP
     dynamic response = await networkService
         .get(sprintf(LabOperatorApi.workflowStep, ["${currentStepID}"]));
     currentSubStep = response.data['data']['attributes']['current_substep'];
-    String currentStep =
+    currentStepLabOperator =
         '${idList.length}.${response.data['data']['attributes']['current_substep'] + 1}';
 
     // FIND INDEX THAT MATCHES THE SUBSTEP ON LABOPERATOR, UPDATE UI AND ANDROID STATE
     int itemIndex = protocolModel.descriptions
-        .indexWhere((item) => item.contains(currentStep));
+        .indexWhere((item) => item.contains(currentStepLabOperator));
     var newStep = protocolModel.descriptions
-        .indexWhere((item) => item.contains(currentStep));
+        .indexWhere((item) => item.contains(currentStepLabOperator));
     selectedStep = newStep;
+    loadingState = LoadingState.done;
     update();
     if (io.Platform.isAndroid) {
       androidState.selectedStep = selectedStep;
       await activityService.invokeMethod(
           "loadState", jsonEncode(androidState.toJson()));
     }
-    update();
   }
 
   // @TODO: Rayyan if you want to refactor this is where i places the code
@@ -312,7 +332,7 @@ class ExperimentController extends GetxController {
               LabOperatorApi.workflowStatus, ["${experimentModel.projectID}"]),
           body: jsonEncode(params));
     } catch (e) {
-      print('error patching status $e');
+      debugPrint('error patching status $e');
       return false;
     }
     return true;
@@ -342,8 +362,6 @@ class ExperimentController extends GetxController {
 
   /* Traverse through the ExperimentModel to obtain the correct Protocol, either the first (and only) element or at the index provided*/
   Future<ProtocolModel> loadProtocol([int? index]) async {
-    // loadingState = LoadingState.waiting;
-    update();
     if (Get.parameters['index'] != null) {
       protocolIndex = int.parse(Get.parameters['index']!);
     }
@@ -351,8 +369,11 @@ class ExperimentController extends GetxController {
     return protocolModel;
   }
 
-  void saveableQueryExecuted(bool value) {
+  void saveableQueryExecuted(bool value) async {
+    if (io.Platform.isAndroid) androidState.didModifyExperiment = true;
     this.didModifyExperiment = true;
+    await saveExperiment();
+    notificationService.notifyClientSuccess("Auto-saved!");
   }
 
   void resetBackend() async {
@@ -374,7 +395,7 @@ class ExperimentController extends GetxController {
     if (oldStep != newStep) {
       userStatsService.addProtocolStepCount();
     }
-    print("DECODING BACKEND TIMELINE EVENTS..");
+    debugPrint("DECODING BACKEND TIMELINE EVENTS..");
     dynamic backendTimelineEvents = decode['timelineEvents'];
     timelineService.updateTimeline(backendTimelineEvents);
     // Also update the state for saving
@@ -385,7 +406,7 @@ class ExperimentController extends GetxController {
     update();
     List<dynamic> pendingNotes = decode['pendingNotes'];
     var len = pendingNotes.length;
-    print("New untranscribed count: $len PENDINGNOTES: $pendingNotes");
+    debugPrint("New untranscribed count: $len PENDINGNOTES: $pendingNotes");
     untranscribedNotesBadge += pendingNotes.length;
     for (var i = 0; i < len; i++) {
       var x = decode['pendingNotes'][i];
@@ -400,22 +421,33 @@ class ExperimentController extends GetxController {
   /*=============================================================================================================================================*/
   /*  Start up assisant */
   Future<void> initVoiceAssistant(ProtocolModel procs) async {
+    print(procs.selectedProtocolStep);
     try {
-      if (io.Platform.isAndroid) {
-        androidState = StateModel(
-            didModifyExperiment: false,
-            protocol: procs,
-            selectedStep: selectedStep,
-            samples: samples);
-        var json = androidState.toJson();
-        print("Loading State Model.."); //@todo this should await service start
-        activityService.invokeMethod("loadState", jsonEncode(json));
-      } else {
-        print("Loading Protocol Models..");
-        protocolModel = procs;
-        samples = samples;
-      }
-      activityService.startVoiceAssisant();
+      await getSamples().then((_) => {
+            if (io.Platform.isAndroid)
+              {
+                androidState = StateModel(
+                    didModifyExperiment: false,
+                    protocol: procs,
+                    selectedStep: procs.selectedProtocolStep,
+                    samples: samples,
+                    protocolCount: experimentModel.protocols.length),
+                debugPrint(
+                    "Loading State Model.."), //@todo this should await service start
+                activityService.invokeMethod(
+                    "loadState", jsonEncode(androidState.toJson())),
+                selectedStep = procs.selectedProtocolStep
+              }
+            else
+              {
+                debugPrint("Loading Protocol Models.."),
+                protocolModel = procs,
+                selectedStep = procs.selectedProtocolStep
+              },
+            update(),
+            activityService.startVoiceAssisant(),
+            voiceModeActive = true,
+          });
     } on PlatformException catch (err) {
       print(err.message);
       notificationService.notifyClient(err.message!);
@@ -444,8 +476,13 @@ class ExperimentController extends GetxController {
     loadingState = LoadingState.waiting;
     update();
     elementaService.addTimelineToActivity(timelineService.events);
-    elementaService
-        .uploadActivity(); //@todo: move this trigger to home controller or settings tab in homecontroller
+    try {
+      var response = await elementaService.uploadActivity();
+      experimentUploaded = response.statusCode == 201 ? true : false;
+    } catch (e) {
+      print("Failed to Upload Activity. Saving locally..");
+      //@TODO: Local Storage system
+    }
     if (androidState.didModifyExperiment || didModifyExperiment) {
       var result = await Get.dialog(
           ConfirmGoBack()); //Confirm Return value syntax of getm.dialog
@@ -512,15 +549,13 @@ class ExperimentController extends GetxController {
     selectedIndex = index;
     update();
     if (selectedIndex == 0) {
-      print("Starting Voice Assistant..");
-      activityService.startVoiceAssisant();
+      voiceAssistantSwitcher(true);
       //@TODO: Add callback/result.succcess callbacks for confirmation + Throw
     } else if (selectedIndex == 2) {
       isMultiView = true;
       update();
       untranscribedNotesBadge = 0;
-      print("Stopping Voice Assisant..");
-      activityService.stopVoiceAssistant();
+      voiceAssistantSwitcher(false);
       notesAreTranscribed = await notesHandler.checkIfNotesAreTranscribed();
       if (notesAreTranscribed == false) {
         transcriptionState = LoadingState.waiting;
@@ -530,10 +565,35 @@ class ExperimentController extends GetxController {
         transcriptionState = LoadingState.done;
       }
       //@TODO: Add callback/result.succcess callbacks for confirmation + Throw
-    } else if (selectedIndex == 1 || selectedIndex == 3) {
+    } else if (selectedIndex == 1) {
+      voiceAssistantSwitcher(true);
       isMultiView = true;
       update();
       //willExitExperiment();
+    } else if (selectedIndex == 3) {
+      voiceAssistantSwitcher(false);
+      isMultiView = true;
+      update();
+      //willExitExperiment();
+    }
+  }
+
+  void voiceAssistantSwitcher(bool turnOn) {
+    if (turnOn == true) {
+      if (!voiceModeActive) {
+        debugPrint("Starting Voice Assistant..");
+        activityService.startVoiceAssisant();
+        notificationService.notifyClientSuccess("Voice mode turned on!");
+        voiceModeActive = true;
+      }
+    } else {
+      if (voiceModeActive) {
+        debugPrint("Stopping Voice Assisant..");
+        activityService.stopVoiceAssistant();
+        notificationService.notifyClientError(
+            "Voice mode turned off! Return to the protocol or samples tab to use your voice again.");
+        voiceModeActive = false;
+      }
     }
   }
 
@@ -574,7 +634,8 @@ class ExperimentController extends GetxController {
       "protocolStep":
           io.Platform.isAndroid ? androidState.selectedStep : selectedStep,
       "notes": notesJson,
-      "timeline": timelineJson
+      "timeline": timelineJson,
+      "uploaded": experimentUploaded
     });
   }
 
@@ -596,15 +657,34 @@ class ExperimentController extends GetxController {
       timelineService.events = (experiment["timeline"] as List)
           .map((e) => TimelineEventModel.fromJson(e))
           .toList();
+      experimentUploaded = (experiment["uploaded"] as bool);
       update();
+      if (!experimentUploaded) {
+        debugPrint("Previous experiment failed to upload, Retrying Upload...");
+        await elementaService.uploadActivity();
+      }
     } else {
-      print("Experiment has never been saved before");
+      debugPrint("Experiment has never been saved before");
     }
   }
 
   void multiSelectedNote(NoteModel note) {
     note.isMultiSelected = !note.isMultiSelected;
     selectingState = SelectingState.multi;
+    update();
+  }
+
+  void switchProtocols(int index) async {
+    loadingState = LoadingState.waiting;
+    // Save old selected step in protocol model
+    experimentModel.protocols[protocolIndex].selectedProtocolStep =
+        selectedStep;
+    print(experimentModel.protocols[protocolIndex].selectedProtocolStep);
+
+    // Switch to new protocol
+    protocolIndex = index;
+    initVoiceAssistant(experimentModel.protocols[index]);
+    loadingState = LoadingState.done;
     update();
   }
 
@@ -632,21 +712,13 @@ class ExperimentController extends GetxController {
 
 // THIS IS ONLY USED BY THE ACTIVITY SERVICE
   void notifyClient(String s) async {
+    BuildContext? context = Get.context;
     Get.snackbar("Message: ", s,
         duration: Duration(seconds: 2),
         margin: EdgeInsets.all(10),
-        backgroundColor: UiConstants.primaryColor,
+        backgroundColor: Theme.of(context!).colorScheme.primary,
         colorText: Colors.white,
         forwardAnimationCurve: Curves.bounceIn,
         snackPosition: SnackPosition.TOP);
-  }
-
-// TAKES THE JSON AND FINDS AND CONVERTS THE STEP NR TO AN INT //
-
-  int? extractJumpValue(argument) {
-    final body = json.decode(argument);
-    var stepNrString = body['entities'][0]['resolution']['value'].toString();
-    var stepNr = int.parse(stepNrString);
-    return stepNr;
   }
 }

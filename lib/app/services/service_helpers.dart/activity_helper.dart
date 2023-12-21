@@ -1,12 +1,14 @@
 import 'dart:convert';
+import 'dart:io' as io;
+
 import 'package:ascenscia/app/app_config.dart';
 import 'package:ascenscia/app/app_constants.dart';
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/models/note_model.dart';
 import 'package:ascenscia/app/modules/tutorial/controllers/tutorial_controller.dart';
 import 'package:ascenscia/app/services/activity_service.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'dart:io' as io;
 import 'package:get/get.dart';
 import 'package:just_audio/just_audio.dart';
 
@@ -16,8 +18,6 @@ extension ActivityHelper on ActivityService {
   Future<dynamic> activityMethodCallHandler(MethodCall methodCall) async {
     switch (methodCall.method) {
       case "wakewordActivated":
-        print('activated wakeword for tutorial');
-        print('THE TUTORIAL INDEX IS NOW ${tutorialController.currentIndex}');
         if (tutorialController.currentIndex == 1) {
           tutorialController.firstStepSuccess = true;
           tutorialController.update();
@@ -25,7 +25,6 @@ extension ActivityHelper on ActivityService {
           tutorialController.goToTab(2);
           tutorialController.update();
         } else if (tutorialController.currentIndex == 2) {
-          print('we are in the second step');
           tutorialController.succesFullActivations++;
           if (tutorialController.succesFullActivations == 1) {
             tutorialController.secondStepFirstActivation = true;
@@ -34,14 +33,12 @@ extension ActivityHelper on ActivityService {
             setWakewordCatcher(false);
             setWakewordCatcher(true);
           } else if (tutorialController.succesFullActivations == 2) {
-            print('second was fired');
             tutorialController.secondStepSecondActivation = true;
             speakTTS('${tutorialController.succesFullActivations.toString()}');
             tutorialController.update();
             setWakewordCatcher(false);
             setWakewordCatcher(true);
           } else {
-            print('else was fired bitch');
             tutorialController.secondStepThirdActivation = true;
             speakTTS('${tutorialController.succesFullActivations.toString()}');
             tutorialController.update();
@@ -53,7 +50,6 @@ extension ActivityHelper on ActivityService {
         }
         break;
       case "intentCaught":
-        print('intent caught!');
         if (tutorialController.currentIndex == 4) {
           tutorialController.fourthStepSuccess = true;
           tutorialController.fourthStepSelectedStep = 0;
@@ -134,14 +130,13 @@ extension ActivityHelper on ActivityService {
         if (io.Platform.isAndroid)
           experimentController.androidState.selectedStep =
               experimentController.selectedStep;
-        experimentController.didModifyExperiment = true;
+        experimentController.saveableQueryExecuted(true);
         userStatsService.addProtocolStepCount();
         experimentController.update();
         break;
       case "makeNoteWithAudioPath":
         bool tutorial = Get.isRegistered<TutorialController>();
         if (tutorial && tutorialController.currentIndex == 9) {
-          print('we got a note from the tutorial');
           tutorialController.tutorialNote.audioFile =
               methodCall.arguments["audioFile"] as String;
           await tutorialController
@@ -156,16 +151,14 @@ extension ActivityHelper on ActivityService {
         } else {
           experimentController.currentNote.audioFile =
               methodCall.arguments["audioFile"] as String;
-          print("READING AUDIO FILE FOR LENGTH..");
+          debugPrint("READING AUDIO FILE FOR LENGTH..");
           final player = AudioPlayer(); // Create a player
           final duration = await player.setUrl(// Load a URL
               experimentController.currentNote.audioFile);
           //   var temp = File(experimentController.currentNote.audioFile)
           //     ..createSync();
-          print("TRACKING MEDIA INFO");
           //  var durationInMs =
           //      (await MediaInfo().getMediaInfo(temp.path))['durationMs'];
-          print("NOTE LENGTH DUMMY VALUE: $duration");
           experimentController.currentNote.audioLength = duration.toString();
           if (io.Platform.isAndroid) {
             //If user has an android device, the values are passed from the backend state object
@@ -176,23 +169,46 @@ extension ActivityHelper on ActivityService {
               experimentController.currentNote.isStepNote = isStepVal;
               experimentController.currentNote.stepNumber =
                   methodCall.arguments["stepNumber"];
+              experimentController.currentNote.protocolNumber =
+                  experimentController.protocolIndex;
+              experimentController.currentNote.protocolName =
+                  experimentController
+                      .protocolNamesList[experimentController.protocolIndex];
+              // Add currentStepID to note for laboperator
+              if (settingsService.getAPI() == "LabOperator") {
+                experimentController.currentNote.labOperatorStepID =
+                    int.parse(experimentController.currentStepID);
+                experimentController.notesHandler
+                    .getNoteTranscript(experimentController.currentNote);
+                experimentController.update();
+              }
             } else {
               experimentController.currentNote.stepNumber = -2;
             }
           } else {
             //If user has an iOS device, the values are stored within the flutter variables
-
             experimentController.currentNote.timeStamp =
                 DateTime.now().toString();
             experimentController.currentNote.stepNumber =
                 experimentController.wasStepNote
                     ? experimentController.selectedStep
                     : -2;
+            experimentController.currentNote.protocolNumber =
+                experimentController.protocolIndex;
+            experimentController.currentNote.protocolName = experimentController
+                .protocolNamesList[experimentController.protocolIndex];
             experimentController.currentNote.isStepNote =
                 experimentController.wasStepNote;
           }
-          print("GOT STEP NR: \n");
-          print(" ${experimentController.currentNote.stepNumber}");
+          debugPrint("GOT STEP NR: \n");
+          debugPrint(" ${experimentController.currentNote.stepNumber}");
+          if (settingsService.getAPI() == "LabOperator") {
+            experimentController.currentNote.labOperatorStepID =
+                int.parse(experimentController.currentStepID);
+            experimentController.notesHandler
+                .getNoteTranscript(experimentController.currentNote);
+            experimentController.update();
+          }
           experimentController.currentNote.description = "";
           experimentController.currentNote.transcriptState =
               NoteModelTranscriptState.waiting;
@@ -209,10 +225,15 @@ extension ActivityHelper on ActivityService {
         break;
       case "sampleSearch": //iOS only
         return _performSampleSearch(methodCall.arguments as int);
+      case "switchProtocol":
+        io.Platform.isIOS
+            ? _performSwitchProtocol(methodCall.arguments as int)
+            : experimentController.switchProtocols(methodCall.arguments as int);
+        break;
       case "updateTranscript":
         var x = methodCall.arguments["description"] as String;
         var path = methodCall.arguments["audioFile"] as String;
-        print("Updating transcript of $path with $x");
+        debugPrint("Updating transcript of $path with $x");
         NoteModel y = notesService.notes
             .firstWhere((element) => element.audioFile == path);
         y.description = x;
@@ -227,13 +248,15 @@ extension ActivityHelper on ActivityService {
       case "updateState":
         experimentController.updateState(methodCall.arguments);
         break;
+      case "labOperatorSendNotes":
+        debugPrint('sendingnotes');
+        experimentController.notesHandler.sendToEln();
+        break;
       case "startProtocol":
         return _performProtocolCommand();
       case "getNoteAudioPath":
         experimentController.currentNote.audioFile = methodCall.arguments;
-        io.Platform.isAndroid
-            ? experimentController.androidState.didModifyExperiment = true
-            : experimentController.didModifyExperiment = true;
+        experimentController.saveableQueryExecuted(true);
         break;
       case "finishNote":
         return experimentController.addNote();
@@ -242,7 +265,7 @@ extension ActivityHelper on ActivityService {
       case "makeAStepNote":
         return _performMakeAStepNote();
       case "jump":
-        return _performJump(extractJumpValue(methodCall.arguments as String));
+        return _performJump(extractIntentValue(methodCall.arguments as String));
       case "next":
         return _performNextStep();
       case "help":
@@ -253,19 +276,36 @@ extension ActivityHelper on ActivityService {
         return _performRepeatStep();
       case "setTimer":
         return _performSetTimer(
-            extractJumpValue(methodCall.arguments as String));
+            extractIntentValue(methodCall.arguments as String));
       case "labOperatorCommand":
-        print('command was called from channel!');
         String command = methodCall.arguments;
         return experimentController.performLabOperatorCommand(command);
       case "labOperatorWorkflowRunStatePatch":
         bool state = methodCall.arguments;
-        print('This workflow is now $state');
+        debugPrint('This (LabOperator) workflow is now $state');
         return experimentController.setWorkflowStatus(state);
       case "fallback":
         return "Nothing";
       default:
         return "Nothing";
+    }
+  }
+
+  /*============== SAMPLE SEARCH ==============*/
+  void _performSwitchProtocol(int index) async {
+    print(experimentController.protocolNamesList.length);
+    if (experimentController.protocolNamesList.length <= 1) {
+      speakTTS(AppConstants
+          .there_are_no_other_protocols[settingsService.getTTSLanguage()]!
+          .toString());
+    }
+    if (index > -1 && index <= experimentController.protocolNamesList.length) {
+      speakTTS("Switching to ${experimentController.protocolNamesList[index]}");
+      experimentController.switchProtocols(index);
+    } else {
+      speakTTS(AppConstants
+          .invalid_protocol_number[settingsService.getTTSLanguage()]!
+          .toString());
     }
   }
 
@@ -338,6 +378,7 @@ extension ActivityHelper on ActivityService {
     var old = experimentController.selectedStep;
     int len = experimentController.protocolModel.descriptions.length;
     if (slotValue == null) {
+      debugPrint("SLOT VALUE WAS NULL");
       return AppConstants.invalid_step_number[settingsService.getTTSLanguage()]!
           .toString();
     } else {
@@ -494,11 +535,17 @@ extension ActivityHelper on ActivityService {
     return "I can help you in a lot of ways.. First you have to start your experiment by saying Start Protocol.. Navigate your protocol with the commands Next Previous and Repeat.. You can also jump to a step by saying Jump to.. followed by the step you want to navigate to.. Make notes by saying Make a note... or Make a note on a certain step by saying make a step note..   You can always check the help section, which is on the top right of this screen. I hope you have a wonderful experiment!";
   }
 
-  int? extractJumpValue(argument) {
+  int? extractIntentValue(dynamic argument) {
     final body = json.decode(argument);
-    var stepNrString = body['entities'][0]['resolution']['value'].toString();
-    var stepNr = int.parse(stepNrString);
-    return stepNr;
+    var entity = List<dynamic>.from(body['entities']);
+    debugPrint("ENTITY is : $entity");
+    if (entity.isEmpty) {
+      debugPrint("No values found in extraction!");
+      return null;
+    } else {
+      var valueFound = entity[0]['resolution']['value'].toString();
+      return int.parse(valueFound);
+    }
   }
 
   void stopVoiceAssistant() {

@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/models/note_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
+import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:ascenscia/app/utilities/hex_color.dart';
 import 'package:flutter/material.dart';
@@ -22,6 +23,7 @@ class NoteCard extends StatefulWidget {
 class _NoteCardWithState extends State<NoteCard> {
   bool _trancribingLoadingState = false;
   ExperimentController controller = Get.find<ExperimentController>();
+  SettingsService settingsService = Get.find<SettingsService>();
 
   @override
   Widget build(BuildContext context) {
@@ -53,40 +55,38 @@ class _NoteCardWithState extends State<NoteCard> {
             decoration: widget.note.isMultiSelected == true ?
             BoxDecoration(
                 border: Border.all(
-                    color: UiConstants.primaryColor.withOpacity(0.8),
+                    color: Theme.of(context).colorScheme.primary.withOpacity(0.8),
                     width: 2,
               ),boxShadow: [
               BoxShadow(
                   color: HexColor("#efefef"), spreadRadius: 1, blurRadius: 1)
-            ], color: Colors.white, borderRadius: BorderRadius.circular(10)):
+            ], color: Theme.of(context).colorScheme.surface, borderRadius: BorderRadius.circular(10)):
             BoxDecoration(
-                boxShadow: [
-              BoxShadow(
-                  color: HexColor("#efefef"), spreadRadius: 1, blurRadius: 1)
-            ], color: Colors.white, borderRadius: BorderRadius.circular(10)
+               color: Theme.of(context).colorScheme.surface, borderRadius: BorderRadius.circular(10)
             ),
             child: Material(
               type: MaterialType.transparency,
               child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     widget.note.isStepNote == true
                         ? Container(
-                      margin: EdgeInsets.only(right: 5.0),
+                      margin: EdgeInsets.only(right: 0),
                       child: Padding(
-                        padding: const EdgeInsets.only(bottom: 20),
+                        padding: const EdgeInsets.only(bottom: 10),
                         child: Container(
                             height: 24,
                             // padding: EdgeInsets.all(5),
                             decoration: BoxDecoration(
-                                color: UiConstants.informationTextColor,
+                                color: UiConstants.secondaryColor,
                                 borderRadius: BorderRadius.circular(5)),
                             child: Center(
                               widthFactor: 1.5,
                               child: Text(
-                                "Note for step ${widget.note.stepNumber + 1}",
+                                settingsService.getAPI() == "LabOperator" ? "Note for step ${controller.currentStepLabOperator}.${controller.currentSubStep}" : "Note for step ${widget.note.stepNumber + 1}, ${controller.protocolNamesList[widget.note.protocolNumber]}",
                                 style: TextStyle(
                                     color: Colors.white,
                                     fontSize: 12,
@@ -96,7 +96,7 @@ class _NoteCardWithState extends State<NoteCard> {
                       ),
                     ) : Container(),
                     Padding(
-                      padding: const EdgeInsets.only(bottom: 20),
+                      padding: const EdgeInsets.only(bottom: 10),
                       child: Container(
                           height: 24,
                           // padding: EdgeInsets.all(5),
@@ -107,6 +107,39 @@ class _NoteCardWithState extends State<NoteCard> {
                             widthFactor: 1.2,
                             child: Text(
                               "${widget.note.timeStamp.substring(0,16).replaceAll('T', ' ')}",
+                              style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.bold),
+                            ),
+                          )),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: Container(
+                          height: 24,
+                          // padding: EdgeInsets.all(5),
+                          decoration: BoxDecoration(
+                              color: widget.note.serverState == NoteModelServerState.sent ? 
+                              Colors.green : 
+                              widget.note.serverState ==  NoteModelServerState.failed ? 
+                              UiConstants.redAccent :
+                              widget.note.serverState ==  NoteModelServerState.editedNotSent ? 
+                              UiConstants.redAccent :
+                              widget.note.serverState ==  NoteModelServerState.editedSent ? 
+                              Colors.green : UiConstants.informationTextColor,
+                              borderRadius: BorderRadius.circular(5)),
+                          child: Center(
+                            widthFactor: 1.2,
+                            child: Text(
+                              widget.note.serverState == NoteModelServerState.sent ? 
+                              "Note sent" : 
+                              widget.note.serverState ==  NoteModelServerState.failed ? 
+                              "Note sending failed" :
+                              widget.note.serverState ==  NoteModelServerState.editedNotSent ? 
+                              "Note edited, not sent" :
+                              widget.note.serverState ==  NoteModelServerState.editedSent ? 
+                              "Note edited, sent": "Note not sent",
                               style: TextStyle(
                                   color: Colors.white,
                                   fontSize: 12,
@@ -130,7 +163,7 @@ class _NoteCardWithState extends State<NoteCard> {
   Widget _getBody(BuildContext context) {
     ExperimentController controller = Get.find<ExperimentController>();
     // if (widget.note.isImage){
-    //   print('found an image!');
+    //   debugPrint('found an image!');
     //   return Image.file(File(widget.note.audioFile));
     // }
     if (widget.note.transcriptState == NoteModelTranscriptState.waiting) {
@@ -138,7 +171,7 @@ class _NoteCardWithState extends State<NoteCard> {
           width: double.infinity,
           child: ElevatedButton(
             style: ElevatedButton.styleFrom(
-              primary: UiConstants.primaryColor,
+              primary: Theme.of(context).colorScheme.primary,
             ),
             onPressed: () {
               setState(() {
@@ -167,33 +200,28 @@ class _NoteCardWithState extends State<NoteCard> {
                       Theme
                           .of(context)
                           .textTheme
-                          .headline1!
+                          .displayLarge!
                           .copyWith(fontSize: 16),
                     ),
                 if(widget.note.translation != "") SizedBox(height: 10,),
                 if(widget.note.translation != "") Container(
                   padding: EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                        border: Border.all(
-                          color: UiConstants.secondaryColor
-                        ),boxShadow: [
-                      BoxShadow(
-                          color: HexColor("#efefef"), spreadRadius: 1, blurRadius: 1)
-                    ],
-                        color: Colors.white38, borderRadius: BorderRadius.circular(5)),
+                      color: Theme.of(context).shadowColor,
+                         borderRadius: BorderRadius.circular(5)),
                   child: Text(
                     widget.note.translation,
                     style:
                     Theme
                         .of(context)
                         .textTheme
-                        .headline1!
+                        .displayLarge!
                         .copyWith(fontSize: 16),
                   ),
                 )
               ]
             ),
-            _getOverLay()
+            //_getOverLay()
           ],
         ),
       );
@@ -203,7 +231,7 @@ class _NoteCardWithState extends State<NoteCard> {
           width: double.infinity,
           child: ElevatedButton(
             style: ElevatedButton.styleFrom(
-              primary: UiConstants.primaryColor,
+              primary: Theme.of(context).colorScheme.primary,
             ),
             onPressed: () {
               print(widget.note.transcriptState);
@@ -215,32 +243,32 @@ class _NoteCardWithState extends State<NoteCard> {
     }
 
 
-  _getOverLay() {
-    if (widget.note.serverState == NoteModelServerState.sent)
-      return Container(
-        color: Colors.white70,
-        width: double.infinity,
-        // height: context.size.height,
-        child: Center(
-            child: Icon(
-          Icons.check_circle,
-          size: 50,
-          color: Colors.green,
-        )),
-      );
-    if (widget.note.serverState == NoteModelServerState.failed)
-      return Container(
-        color: Colors.white70,
-        width: double.infinity,
-        // height: double.infinity,
-        child: Center(
-            child: Icon(
-          Icons.error_outline,
-          size: 50,
-          color: UiConstants.redAccent,
-        )),
-      );
-    else
-      return Container();
-  }
+  // _getOverLay() {
+  //   if (widget.note.serverState == NoteModelServerState.sent)
+  //     return Container(
+  //       color: Colors.white70,
+  //       width: double.infinity,
+  //       // height: context.size.height,
+  //       child: Center(
+  //           child: Icon(
+  //         Icons.check_circle,
+  //         size: 50,
+  //         color: Colors.green,
+  //       )),
+  //     );
+  //   if (widget.note.serverState == NoteModelServerState.failed)
+  //     return Container(
+  //       color: Colors.white70,
+  //       width: double.infinity,
+  //       // height: double.infinity,
+  //       child: Center(
+  //           child: Icon(
+  //         Icons.error_outline,
+  //         size: 50,
+  //         color: UiConstants.redAccent,
+  //       )),
+  //     );
+  //   else
+  //     return Container();
+  // }
 }

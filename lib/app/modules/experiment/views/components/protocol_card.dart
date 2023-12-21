@@ -1,8 +1,9 @@
-import 'package:ascenscia/app/data/models/protocol_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
+import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 class ProtocolCard extends StatelessWidget {
   final int index;
@@ -13,6 +14,7 @@ class ProtocolCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     ExperimentController controller = Get.find<ExperimentController>();
+    SettingsService settingsService = Get.find<SettingsService>();
     return GestureDetector(
       onLongPress: () => {
         controller.onLongPressProtocolStep(index),
@@ -23,23 +25,23 @@ class ProtocolCard extends StatelessWidget {
           padding: EdgeInsets.all(10),
           decoration: BoxDecoration(
               color:
-              isActive ? UiConstants.primaryColorFaded : Colors.transparent,
+              isActive ? Theme.of(context).disabledColor : Colors.transparent,
               borderRadius: BorderRadius.circular(10)),
           child: Row(
             children: [
               Container(
-                height: 26,
-                width: 26,
+                height: 28,
+                width: 28,
                 decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(13),
-                    color: isActive? UiConstants.primaryColor : UiConstants.secondaryColor),
+                    color: isActive? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.secondary),
                 child: Center(
                     child: Text(
-                      "${index + 1}",
-                      style: TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 13),
+                      settingsService.getAPI() == "LabOperator" ? protocolStep.split(":")[1] : "${index + 1}",
+                      style:  GoogleFonts.rubik(
+                                        color: isActive? Colors.white : Theme.of(context).colorScheme.background,
+                                        fontWeight: FontWeight.w400,
+                                        fontSize: 16)
                     )),
               ),
               SizedBox(
@@ -47,11 +49,11 @@ class ProtocolCard extends StatelessWidget {
               ),
               Expanded(
                 child: Text(
-                  protocolStep,
+                  settingsService.getAPI() == "LabOperator" ? protocolStep.split(":")[0] : protocolStep,
                   style: Theme.of(context)
                       .textTheme
-                      .headline1!
-                      .copyWith(fontSize: 14),
+                      .displayLarge!
+                      .copyWith(fontSize: 16)
                 ),
               )
             ],

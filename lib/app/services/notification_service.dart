@@ -4,19 +4,20 @@ import 'package:get/get.dart';
 import '../ui_constants.dart';
 
 class NotificationService extends GetxService {
+  BuildContext? context = Get.context;
   void notifyClient(String s) async {
-    print("Notfying client: " + s);
+    debugPrint("Notfying client: " + s);
     Get.snackbar("Message: ", s,
         duration: Duration(seconds: 2),
         margin: EdgeInsets.all(10),
-        backgroundColor: UiConstants.primaryColor,
+        backgroundColor: Theme.of(context!).colorScheme.primary,
         colorText: Colors.white,
         forwardAnimationCurve: Curves.bounceIn,
         snackPosition: SnackPosition.TOP);
   }
 
   void notifyClientError(String s) async {
-    print("Notfying client: " + s);
+    debugPrint("Notfying client: " + s);
     Get.snackbar("Message: ", s,
         duration: Duration(seconds: 3),
         backgroundColor: Colors.red,
@@ -28,7 +29,7 @@ class NotificationService extends GetxService {
   }
 
   void notifyClientSuccess(String s) async {
-    print("Notfying client: " + s);
+    debugPrint("Notfying client: " + s);
     Get.snackbar("Message: ", s,
         duration: Duration(seconds: 2),
         margin: EdgeInsets.all(10),
@@ -39,10 +40,10 @@ class NotificationService extends GetxService {
   }
 
   void notifyClientNegative(String s) async {
-    print("Notfying client: " + s);
+    debugPrint("Notfying client: " + s);
     Get.snackbar("Message: ", s,
         duration: Duration(seconds: 2),
-        backgroundColor: UiConstants.primaryColor,
+        backgroundColor: Theme.of(context!).colorScheme.primary,
         colorText: Colors.orangeAccent,
         snackPosition: SnackPosition.TOP);
   }

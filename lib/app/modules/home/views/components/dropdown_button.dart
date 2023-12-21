@@ -48,7 +48,7 @@ class _DropDownButtonFilterState extends State<DropDownButtonFilter> {
                   notebookAPI.setQueryParameters({widget.identifier: newValue});
                   this.reassemble();
                 } else {
-                  print("NULL DROP DOWN VALUE.");
+                  debugPrint("NULL DROP DOWN VALUE.");
                 }
               });
             }));

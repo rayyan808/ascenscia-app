@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
-import 'package:dio/adapter.dart';
+import 'package:dio/io.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
 import 'package:dio/dio.dart';
@@ -12,14 +12,14 @@ import 'package:get/get.dart' hide Response, MultipartFile, FormData;
 import 'package:http_parser/http_parser.dart';
 import 'package:ua_client_hints/ua_client_hints.dart';
 import '../app_config.dart';
+import 'package:flutter/foundation.dart';
 
 class NetworkService extends GetxService {
   SettingsService settingsService = Get.find<SettingsService>();
-  ElementaService elementaService = Get.find();
   Dio? _dio = Dio(BaseOptions(
       baseUrl: AppConfig.rootUrl,
-      connectTimeout: 60 * 1000, // 60 seconds
-      receiveTimeout: 60 * 1000 // 60 seconds
+      connectTimeout: new Duration(seconds: 60), // 60 seconds
+      receiveTimeout: new Duration(seconds: 60) // 60 seconds
       ));
   void resetDIO() {
     _dio?.interceptors.clear();
@@ -27,8 +27,8 @@ class NetworkService extends GetxService {
     _dio = null;
     _dio = new Dio(BaseOptions(
         baseUrl: AppConfig.rootUrl,
-        connectTimeout: 60 * 1000, // 60 seconds
-        receiveTimeout: 60 * 1000 // 60 seconds
+        connectTimeout: new Duration(seconds: 60), // 60 seconds
+        receiveTimeout: new Duration(seconds: 60) // 60 seconds
         ));
   }
 
@@ -42,7 +42,7 @@ class NetworkService extends GetxService {
   }
   @override
   void onClose() {
-    print("Network Service closed.");
+    debugPrint("Network Service closed.");
     _dio?.close(force: true);
     _dio = null;
     super.onClose();
@@ -50,13 +50,17 @@ class NetworkService extends GetxService {
 
   void ini() {
     resetDIO();
-    //check bad certificate
-    (_dio!.httpClientAdapter as DefaultHttpClientAdapter).onHttpClientCreate =
-        (HttpClient client) {
-      client.badCertificateCallback =
-          (X509Certificate cert, String host, int port) => true;
-      return client;
-    };
+    _dio!.httpClientAdapter = IOHttpClientAdapter(
+        createHttpClient: () {
+          HttpClient client = HttpClient();
+          //root checker (HORRIBLY INSECURE WORKAROUND)
+          client.badCertificateCallback =
+              (X509Certificate? cert, String host, int port) => true;
+          return client;
+        },
+        //leaf checker
+        validateCertificate: (X509Certificate? cert, String host, int port) =>
+            true);
     _dio?.interceptors.add(
         InterceptorsWrapper(onRequest: (RequestOptions options, handler) async {
       //options.path = AppConfig.rootUrl;
@@ -68,6 +72,10 @@ class NetworkService extends GetxService {
         case "RSpace":
           options.headers
               .addAll({'apiKey': settingsService.currentSettings.accessToken});
+          break;
+        case "ElabFTW":
+          options.headers.addAll(
+              {'Authorization': settingsService.currentSettings.accessToken});
           break;
         case "ElabJournal":
           options.headers.addAll(
@@ -89,33 +97,32 @@ class NetworkService extends GetxService {
                 'Bearer ' + settingsService.currentSettings.accessToken
           });
           break;
-        
-         case "Biovia":
+
+        case "Biovia":
           options.headers.addAll({
-            'Cookie':
-                'AuthorizationEln = ' + settingsService.currentSettings.accessToken
+            'Cookie': 'AuthorizationEln = ' +
+                settingsService.currentSettings.accessToken
           });
           break;
       }
 
       // } else {
-      //   print("USER TRIED LOGGING IN WITH NO ACCESS TOKEN SET");
+      //   debugPrint("USER TRIED LOGGING IN WITH NO ACCESS TOKEN SET");
       //  }
       Map<String, dynamic> requestInfo = options.headers;
       /*options.headers.entries.forEach((element) {
         print(element);
       });
       options.queryParameters.forEach((key, value) {
-        print("$key: $value");
+        debugPrint("$key: $value");
       });
       options.headers.forEach((key, value) {
         print(value);
       });
-      print("Requesting ${options.path.toString()}");
-      print("Base url: ${options.baseUrl}");
+      debugPrint("Requesting ${options.path.toString()}");
+      debugPrint("Base url: ${options.baseUrl}");
       print(options.method);*/
       //  requestInfo.addAll({'url': options.path.toString()});
-      // elementaService.createEvent("network_request", requestInfo);
       handler.next(options);
     }));
     print(_dio?.interceptors.length);
@@ -152,7 +159,8 @@ class NetworkService extends GetxService {
   Future<Response> postBiovia(url, {body, headers, query}) async {
     try {
       _dio!.options.headers.addAll({"content-Type": "application/json"});
-      _dio!.options.headers.addAll({"referer" : "https://sandbox.sciencecloud.com/"});
+      _dio!.options.headers
+          .addAll({"referer": "https://sandbox.sciencecloud.com/"});
       return await _dio!.post(url,
           data: body,
           queryParameters: query,
@@ -172,11 +180,11 @@ class NetworkService extends GetxService {
     }
   }
 
-
   Future<Response> postBioviaImg(url, {body, headers, query}) async {
     try {
       _dio!.options.headers.addAll({"content-Type": "application/xml"});
-      _dio!.options.headers.addAll({"referer" : "https://sandbox.sciencecloud.com/"});
+      _dio!.options.headers
+          .addAll({"referer": "https://sandbox.sciencecloud.com/"});
       return await _dio!.post(url,
           data: body,
           queryParameters: query,
@@ -222,7 +230,8 @@ class NetworkService extends GetxService {
   Future<Response> postMultiPart(url, String img, String caption,
       {body, headers, query}) async {
     var formData = FormData.fromMap({
-      'caption': caption,
+      // RSpace and ElabFTW use different namings for the caption
+      settingsService.getAPI() == "RSpace" ? 'caption' : 'comment': caption,
       'file': await MultipartFile.fromFile(img,
           filename: img.split('/').last,
           contentType: new MediaType("image", "jpeg"))
@@ -238,7 +247,7 @@ class NetworkService extends GetxService {
         data: body, queryParameters: query, options: Options(headers: headers));
   }
 
-    Future<Response> patch(url, {body, headers, query}) async {
+  Future<Response> patch(url, {body, headers, query}) async {
     return await _dio!.patch(url,
         data: body, queryParameters: query, options: Options(headers: headers));
   }

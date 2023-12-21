@@ -1,28 +1,28 @@
-import 'package:ascenscia/app/modules/qr/views/qr_scanner.dart';
+import 'package:ascenscia/app/modules/elabjournallogin/views/qr_scanner.dart';
 import 'package:ascenscia/app/routes/app_pages.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:ascenscia/app/widgets/main_app_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:get/get.dart';
-import 'package:ascenscia/app/modules/qr/controllers/qr_controller.dart';
+import 'package:ascenscia/app/modules/elabjournallogin/controllers/elabjournallogin_controller.dart';
 
-class QRLoginView extends GetView<QRLoginController> {
+class ElabJournalLoginView extends GetView<ElabJournalLoginController> {
   @override
   Widget build(BuildContext context) {
-    return GetBuilder<QRLoginController>(
+    return GetBuilder<ElabJournalLoginController>(
         builder: (loginController) => Scaffold(
               extendBodyBehindAppBar: true,
               resizeToAvoidBottomInset: false,
               appBar: MainAppBAar(
                 title: Text(
                   'Scan QR',
-                  style: Theme.of(context).textTheme.headline1,
+                  style: Theme.of(context).textTheme.displayLarge,
                 ),
                 leading: IconButton(
                   icon: Icon(
                     Icons.arrow_back,
-                    color: Colors.black,
+                    color: Theme.of(context).iconTheme.color,
                   ), //BACK BUTTON
                   onPressed: () async {
                     controller.settingsService.setAPI("empty");
@@ -36,7 +36,7 @@ class QRLoginView extends GetView<QRLoginController> {
                 width: double.infinity,
                 height: double.infinity,
                 decoration:
-                    BoxDecoration(gradient: UiConstants.mainBackgroundGradient),
+                    BoxDecoration(color: Theme.of(context).colorScheme.background),
                 child: SafeArea(
                   child: QRScanner(),
                 ),

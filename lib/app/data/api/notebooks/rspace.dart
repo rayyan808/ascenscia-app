@@ -2,22 +2,22 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:ascenscia/app/app_enum.dart';
+import 'package:ascenscia/app/data/api/notebooks/notebook_interface.dart';
+import 'package:ascenscia/app/data/models/experiment_collection.dart';
 import 'package:ascenscia/app/data/models/note_model.dart';
+import 'package:ascenscia/app/services/elementa_service.dart';
+import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/services/notification_service.dart';
 import 'package:ascenscia/app/services/timeline_service.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
-
-import '../../models/protocol_model.dart';
-import '/app/app_api_url.dart';
-import 'package:ascenscia/app/data/api/notebooks/notebook_interface.dart';
-import 'package:ascenscia/app/services/elementa_service.dart';
-import 'package:ascenscia/app/services/network_service.dart';
-import 'package:ascenscia/app/data/models/experiment_collection.dart';
 import 'package:sprintf/sprintf.dart';
 
+import '/app/app_api_url.dart';
 import '../../models/experiment_model.dart';
+import '../../models/protocol_model.dart';
 import '../../models/sample_model.dart';
 
 class RSpace implements NotebookInterface {
@@ -47,7 +47,7 @@ class RSpace implements NotebookInterface {
   late String rootUrl;
   Future<bool> authenticate() async {
     try {
-      print("Requesting to ${RSpaceApi.whoAmI}");
+      debugPrint("Requesting to ${RSpaceApi.whoAmI}");
       var statusResponse =
           await networkService.get(sprintf(rootUrl + RSpaceApi.whoAmI, []));
       if (statusResponse.statusCode != 200) {
@@ -64,7 +64,7 @@ class RSpace implements NotebookInterface {
   Future<ExperimentCollection> getExperiments([String? identifier]) async {
     var endpoint =
         sprintf("%s" + RSpaceApi.experiments, [rootUrl, currentPage]);
-    print("Requesting to $endpoint");
+    debugPrint("Requesting to $endpoint");
     var response = await networkService.get(endpoint);
     if (experimentCollection == null) {
       experimentCollection = ExperimentCollection.fromRSpaceJson(response.data);
@@ -78,36 +78,100 @@ class RSpace implements NotebookInterface {
   @override
   Future<ExperimentCollection> searchExperiments(String query) async {
     var endpoint = sprintf("%s" + RSpaceApi.search, [rootUrl, query]);
-    print("Searching for experiment at $endpoint");
+    debugPrint("Searching for experiment at $endpoint");
     var response = await networkService.get(sprintf(RSpaceApi.search, [query]));
     experimentCollection = ExperimentCollection.fromRSpaceJson(response.data);
     return experimentCollection!;
   }
 
   @override
-  Future<ProtocolModel> getProtocols(ExperimentModel experimentModel) async {
+  Future<List<ProtocolModel>> getProtocols(
+      ExperimentModel experimentModel) async {
+    // Reset protocols
+    experimentModel.protocols = [];
     dynamic experimentID = experimentModel.experimentID;
-    List<String> steps = [];
+    List<ProtocolModel> protocolList = [];
+    var processingList = [];
+
     var x = await networkService
         .get(sprintf(rootUrl + RSpaceApi.protocols, [experimentID]));
     // Find the right fields that contain the 'protocol step' title, and convert them in to protocol steps
-    // print('data from this experiment: ' + x.data.toString());
+    // debugPrint('data from this experiment: ' + x.data.toString());
     var sections = x.data['fields'];
     if (sections[0]['name'] == 'Data') {
-      print('only data section found!');
-      return new ProtocolModel(descriptions: ['NO PROTOCOL FOUND']);
+      debugPrint('only data section found!');
+      protocolList.add(new ProtocolModel(descriptions: ['NO PROTOCOL FOUND']));
+      return protocolList;
     }
 
-    var protocolSections = sections.where(
+    // Get main protocol and add to processing list
+    var mainProtocolSections = sections.where(
         (element) => element['name'].toString().contains('Protocol Step'));
-    print('protocol sections are: ' + protocolSections.toString());
+    debugPrint('protocol sections are: ' + mainProtocolSections.toString());
+    processingList.add(mainProtocolSections);
+
+    // Get subprotocols and add to processing list
+    var subProtocolRawSection1 = sections.where(
+        (element) => element['name'].toString().contains("Subprotocol 1"));
+    if (subProtocolRawSection1.isNotEmpty) {
+      processingList.add(subProtocolRawSection1);
+    }
+
+    var subProtocolRawSection2 = sections.where(
+        (element) => element['name'].toString().contains("Subprotocol 2"));
+    if (subProtocolRawSection2.isNotEmpty) {
+      processingList.add(subProtocolRawSection2);
+    }
+
+    // process list in to steps and add protocolmodels to experiment
+    for (int i = 0; i < processingList.length; i++) {
+      // convert the steps
+      var steps = convertedSteps(processingList[i]);
+      print('printing steps');
+      print(steps);
+      if (steps.length == 0) {
+        protocolList
+            .add(new ProtocolModel(descriptions: ['NO PROTOCOL FOUND']));
+      } else {
+        // make protocol model from steps
+        ProtocolModel model = new ProtocolModel(descriptions: steps);
+        i == 0 ? model.name = "Main protocol" : model.name = "Subprotocol ${i}";
+        protocolList.add(model);
+      }
+    }
+    ;
+    return protocolList;
+  }
+
+  // Categorize subprotocol stepnumbers
+  List<List<String>> categorizeSteps(List<String> steps) {
+    List<List<String>> subprotocolSteps = [];
+    for (String step in steps) {
+      RegExpMatch? match = RegExp(r"Subprotocol (\d+)").firstMatch(step);
+      if (match != null && match.groupCount >= 1) {
+        int subprotocolNumber = int.parse(match.group(1)!);
+        if (subprotocolSteps.length < subprotocolNumber) {
+          for (int i = subprotocolSteps.length; i < subprotocolNumber; i++) {
+            subprotocolSteps.add([]);
+          }
+        }
+        subprotocolSteps[subprotocolNumber - 1].add(step);
+      }
+    }
+    return subprotocolSteps;
+  }
+
+// Convert protocolsections in to steps
+  List<String> convertedSteps(dynamic protocolSections) {
+    List<String> steps = [];
     var listedProcs = protocolSections.toList();
+    print(listedProcs);
     if (listedProcs.length == 0) {
-      print('no protocol found');
+      debugPrint('no protocol found');
       ProtocolModel y = new ProtocolModel(descriptions: steps);
       notificationService
           .notifyClientError('This experiment is not formatted for Ascenscia');
-      return y;
+      return [];
     }
     // Convert the protocol steps, add to list of protocol steps. Additionally, add the raw html steps to another list to use as stepnotes
     for (int i = 0; i < protocolSections.length; i++) {
@@ -117,17 +181,14 @@ class RSpace implements NotebookInterface {
         String step = element['content']
             .replaceAll("&amp;", "&")
             .replaceAll(RegExp(r'<[^>]*>|&[^;]+;'), '');
-        if (step.contains("Elementa step")) {
-          String result = step.substring(0, step.indexOf('Elementa'));
+        if (step.contains("Ascenscia step")) {
+          String result = step.substring(0, step.indexOf('Ascenscia'));
           step = result;
         }
         steps.add(step);
       }
     }
-    if (steps.length == 0) {
-      return new ProtocolModel(descriptions: ["NO PROTOCOL FOUND"]);
-    }
-    return new ProtocolModel(descriptions: steps);
+    return steps;
   }
 
   @override
@@ -153,7 +214,7 @@ class RSpace implements NotebookInterface {
       List<SampleModel> samples = [];
       // CHECK IF THERE IS NO SAMPLE SECTION
       if (result.data.toString() == '[]') {
-        print('No sample section found!');
+        debugPrint('No sample section found!');
         return [];
       } else {
         // CHECK IF SAMPLE SECTION EXISTS BUT IS EMPTY
@@ -163,7 +224,7 @@ class RSpace implements NotebookInterface {
             if (sample['invRec']['parentContainers'][0]['parentContainers']
                     .toString() !=
                 '[]') {
-              print("This sample has a nested parent container");
+              debugPrint("This sample has a nested parent container");
               print(
                   'Container is ${sample['invRec']['parentContainers'][0]['parentContainers']}');
               var name = sample['invRec']['name'];
@@ -175,7 +236,7 @@ class RSpace implements NotebookInterface {
               // CHECK IF THE CTYPE IS A GRID, SO WE CAN GET A POSITION
               print(sample['invRec']['parentContainers'][0]['cType']);
               if (sample['invRec']['parentContainers'][0]['cType'] == "GRID") {
-                print('Found a grid in the nested container');
+                debugPrint('Found a grid in the nested container');
                 print(sample['invRec']['parentLocation']);
                 var columnPosition =
                     sample['invRec']['parentLocation']['coordX'];
@@ -195,7 +256,7 @@ class RSpace implements NotebookInterface {
 
               // CHECK IF THE CTYPE IS A GRID, SO WE CAN GET A POSITION
               if (sample['invRec']['parentContainers'][0]['cType'] == "GRID") {
-                print('Found a grid in the single container');
+                debugPrint('Found a grid in the single container');
                 print(sample['invRec']['parentLocation']);
                 var columnPosition =
                     sample['invRec']['parentLocation']['coordX'];
@@ -209,7 +270,7 @@ class RSpace implements NotebookInterface {
           });
           return samples;
         }
-        print('No samples found in sample section!');
+        debugPrint('No samples found in sample section!');
         return [];
       }
     }
@@ -224,7 +285,7 @@ class RSpace implements NotebookInterface {
     dynamic experimentID = experimentModel.experimentID;
     // Current ids and their contents are retrieved, index of normal notes is 0
     List originalHTMLText = await getOriginalHtmlSteps(experimentID);
-    // print('original html text + ' + originalHTMLText.toString());
+    // debugPrint('original html text + ' + originalHTMLText.toString());
 
     // Get id of the the general notes section, and the original content
     String generalNotesContent = originalHTMLText[0]['content'].toString();
@@ -233,7 +294,7 @@ class RSpace implements NotebookInterface {
     // Sending normal notes count is used to check if it is the last normal note
     int sendingNormalNotesCount = 0;
     int normalNotesLen = checkLengthGeneralNotes();
-    // print('normal notes count = ' + normalNotesLen.toString());
+    // debugPrint('normal notes count = ' + normalNotesLen.toString());
 
     try {
       for (var note in notes) {
@@ -256,7 +317,7 @@ class RSpace implements NotebookInterface {
                 originalHTMLText[note.stepNumber + 1]['content'].toString();
 
             content = content +
-                ''' \n <p><strong><span style="color: #e03e2d;"> Elementa step note taken at ${note.timeStamp.substring(0, 17).replaceAll("T", " ")} ${note.description} ${note.translation} </span></strong></p>''';
+                ''' \n <p><strong><span style="color: #e03e2d;"> Ascenscia step note taken at ${note.timeStamp.substring(0, 17).replaceAll("T", " ")} ${note.description} ${note.translation} </span></strong></p>''';
 
             // MAKE A NEW JSON
             var combinedNotes = new Map();
@@ -265,12 +326,17 @@ class RSpace implements NotebookInterface {
 
             // SEND TO API
             await createStepNote(experimentID, combinedNotes).then((value) {
-              note.serverState = NoteModelServerState.sent;
-              controller.add(note);
+              if(note.serverState == NoteModelServerState.editedNotSent){
+                  note.serverState = NoteModelServerState.editedSent;
+                  controller.add(note);
+                } else{
+                  note.serverState = NoteModelServerState.sent;
+                  controller.add(note);
+                }
             }).catchError((onError) {
               note.serverState = NoteModelServerState.failed;
               controller.add(note);
-              throw new Exception();
+              throw new Exception(onError);
             });
 
             // IF ITS A NORMAL NOTE, KEEP ADDING UNTIL WE HAVE THE LAST NORMAL NOTE, THEN SEND TO SERVER
@@ -286,12 +352,19 @@ class RSpace implements NotebookInterface {
               var combinedNotes = new Map();
               combinedNotes['id'] = generalNotesID;
               combinedNotes['content'] = generalNotesContent;
+              print(combinedNotes);
+              print(experimentID);
               await createNote(experimentID, combinedNotes).then((value) {
                 // SET ALL GENERAL NOTES TO SENT
                 for (note in notes) {
                   if (note.isStepNote == false && note.isImage == false) {
-                    note.serverState = NoteModelServerState.sent;
-                    controller.add(note);
+                  if(note.serverState == NoteModelServerState.editedNotSent){
+                  note.serverState = NoteModelServerState.editedSent;
+                  controller.add(note);
+                } else{
+                  note.serverState = NoteModelServerState.sent;
+                  controller.add(note);
+                }
                   }
                 }
               }).catchError((onError) {
@@ -313,10 +386,13 @@ class RSpace implements NotebookInterface {
   }
 
   Future<bool> createNote(experimentID, combinedNotes) async {
+    print(combinedNotes);
     var notes = json.encode(combinedNotes);
     var decoded = json.decode(notes);
     String id = decoded['id'];
     String content = decoded['content'];
+    print(id);
+    print(content);
 
     await networkService
         .put(sprintf(rootUrl + 'documents/%s', [experimentID]), body: {
@@ -381,12 +457,13 @@ class RSpace implements NotebookInterface {
     var x = await networkService
         .get(sprintf(rootUrl + RSpaceApi.protocols, [experimentID]));
     var sections = x.data['fields'];
-    var protocolSections = sections.where(
-        (element) => element['name'].toString().contains('Protocol Step'));
+    var protocolSections = sections.where((element) =>
+        element['name'].toString().contains('Protocol Step') ||
+        element['name'].toString().contains('Subprotocol'));
 
     // GET GENERAL NOTE SECTION AND ADD AT INDEX 0
     if (sections[0]['name'] == 'Data') {
-      print('only data section found, sending notes there');
+      debugPrint('only data section found, sending notes there');
       var generalMapping = new Map();
       generalMapping['id'] = sections[0]['id'];
       generalMapping['content'] = sections[0]['content'];
@@ -403,6 +480,7 @@ class RSpace implements NotebookInterface {
 
     // LOOP OVER PROTOCOL STEPS AND ADD TO HTMLSTEPS
     var listedProcs = protocolSections.toList();
+    print(listedProcs);
     for (int i = 0; i < protocolSections.length; i++) {
       var element = listedProcs[i];
       var mapping = new Map();

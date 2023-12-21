@@ -1,34 +1,92 @@
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
-import 'package:dio/adapter.dart';
+import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:dio/dio.dart' as network;
-import 'package:dio/dio.dart';
 import 'package:ascenscia/app/app_api_url.dart';
-import 'package:ascenscia/app/app_config.dart';
 import 'package:ascenscia/app/data/models/timeline_event_model.dart';
 import 'package:ascenscia/app/prisma/activitySchema.dart';
 import 'package:ascenscia/app/prisma/timelineEventSchema.dart';
 import 'package:ascenscia/app/prisma/timelineSchema.dart';
 import 'package:ascenscia/app/prisma/userSchema.dart';
+import 'package:dio/io.dart';
 import 'package:get/get.dart';
 import 'package:sprintf/sprintf.dart';
 import 'package:firebase_analytics/firebase_analytics.dart';
 
+import 'package:flutter/foundation.dart';
+
+import '../app_constants.dart';
+
 class ElementaService extends GetxService {
+  SettingsService settingsService = Get.find<SettingsService>();
   FirebaseAnalytics? analytics;
   ActivitySchema? currentActivity;
+  String? elementaURL;
   String? elementaToken;
   String? organization;
   UserSchema? user;
-  Dio? _dio = Dio(BaseOptions(
-      baseUrl: AppConfig.ascensciaRootUrl,
-      connectTimeout: 60 * 1000, // 60 seconds
-      receiveTimeout: 60 * 1000 // 60 seconds
+  bool retry = false;
+  var retryCounter = 0;
+  network.Dio retryDio = network.Dio(network.BaseOptions(
+      connectTimeout: new Duration(seconds: 60), // 60 seconds
+      receiveTimeout: new Duration(seconds: 60) // 60 seconds
+      ));
+  network.Dio _dio = network.Dio(network.BaseOptions(
+      connectTimeout: new Duration(seconds: 60), // 60 seconds
+      receiveTimeout: new Duration(seconds: 60) // 60 seconds
       ));
   @override
-  void onInit() {
+  void onInit() async {
     super.onInit();
+    this
+        ._dio
+        .interceptors
+        .add(network.InterceptorsWrapper(onError: (error, handler) async {
+      print(error.requestOptions.path);
+      if (retry) {
+        handler.resolve(error.response!);
+        retry = false;
+        return;
+      }
+      if (error.response?.statusCode == 403 ||
+          error.response?.statusCode == 401) {
+        debugPrint("Access Token no longer valid! Let's get a new one..");
+        try {
+          if (!retry) {
+            retry = true;
+            var response = await attemptRefreshToken();
+            retry = false;
+            debugPrint(
+                "Response from attempt refresh: ${response.statusCode!.toString()}");
+            if (response.data['refreshToken'] == null ||
+                response.data['accessToken'] == null) {
+              throw "Failed to Refresh Token! Handle Fallback logic";
+            } else {
+              debugPrint("Updating Access and Refresh Tokens...");
+              var refreshToken = response.data['refreshToken'];
+              settingsService.setElementaRefreshToken(refreshToken!);
+              var elementaToken = response.data['accessToken'];
+              settingsService.setElementaToken(elementaToken!);
+              await settingsService.saveCredentials();
+              print("Retrying original query...");
+              var newRequestOptions = error.requestOptions;
+              newRequestOptions.headers['Authorization'] =
+                  'Bearer ' + elementaToken!;
+              var retryAttemptResponse = await _retry(newRequestOptions);
+              handler.resolve(retryAttemptResponse);
+              return;
+            }
+          }
+        } catch (e) {
+          debugPrint(e.toString());
+          debugPrint("Failed to Refresh Token, calling Handler.resolve");
+          handler.resolve(error.response!);
+          return;
+        }
+      }
+      handler.resolve(error.response!);
+    }));
     iniFirebase();
     currentActivity = new ActivitySchema(
         organization: "empty",
@@ -36,15 +94,67 @@ class ElementaService extends GetxService {
         timelines: [],
         complete: false,
         started_at: DateTime.now(),
-        access_token: "",
         experiment_views: 0);
 
-    (_dio!.httpClientAdapter as DefaultHttpClientAdapter).onHttpClientCreate =
-        (HttpClient client) {
-      client.badCertificateCallback =
-          (X509Certificate cert, String host, int port) => true;
-      return client;
+    _dio.httpClientAdapter = IOHttpClientAdapter(
+        createHttpClient: () {
+          HttpClient client = HttpClient();
+          //root checker (HORRIBLY INSECURE WORKAROUND)
+          client.badCertificateCallback =
+              (X509Certificate? cert, String host, int port) => true;
+          return client;
+        },
+        //leaf checker
+        validateCertificate: (X509Certificate? cert, String host, int port) =>
+            true);
+  }
+
+  Future<network.Response<dynamic>> _retry(
+      network.RequestOptions requestOptions) async {
+    final options = new network.Options(
+      method: requestOptions.method,
+      headers: requestOptions.headers,
+    );
+    return retryDio.request<dynamic>(requestOptions.path,
+        data: requestOptions.data,
+        queryParameters: requestOptions.queryParameters,
+        options: options);
+  }
+
+  Future<network.Response<dynamic>> attemptRefreshToken() async {
+    final username = settingsService.getElementaUsername();
+    final organization = settingsService.getOrganization();
+    final refreshToken = settingsService.getElementaRefreshToken();
+    _dio.options.headers.addAll({
+      "Accept": "application/json",
+      "Content-Type": 'application/json',
+      "Access-Control-Allow-Origin": '*',
+      "Authorization": 'Bearer ' + refreshToken
+    });
+    Map<String, String> body = {
+      "username": username,
+      "refreshToken": refreshToken,
+      "organization": organization
     };
+    debugPrint(
+        "sending to ${elementaURL! + ElementaApi.refreshToken} with $refreshToken $username $organization...");
+    try {
+      return await _dio.post(elementaURL! + ElementaApi.refreshToken,
+          data: body, queryParameters: null);
+    } catch (e) {
+      if (e is network.DioError) {
+        // The request was made and the server responded with a status code
+        // that falls out of the range of 2xx and is also not 304.
+        debugPrint("Caught inside AttemptRefresh catch");
+        debugPrint(e.message);
+        throw e;
+      } else if (e is SocketException) {
+        // Error was caught during SEND/RETRIEVE CYCLE of Setup + Request (Network)
+        throw SocketException("Check your internet connection");
+      } else {
+        throw Exception("Error during validate: $e");
+      }
+    }
   }
 
   Future<network.Response> elementaLogin(
@@ -55,16 +165,15 @@ class ElementaService extends GetxService {
       "organization": organization
     };
     try {
-      _dio!.options.headers.addAll({
+      _dio.options.headers.addAll({
         "Accept": "application/json",
         "Content-Type": 'application/json',
         "Access-Control-Allow-Origin": '*'
       });
-      print("URL : ${AppConfig.ascensciaRootUrl}");
-      return await _dio!.post(AppConfig.ascensciaRootUrl + ElementaApi.login,
+      return await _dio.post(url + ElementaApi.login,
           data: body, queryParameters: null);
     } catch (e) {
-      if (e is DioError) {
+      if (e is network.DioError) {
         // The request was made and the server responded with a status code
         // that falls out of the range of 2xx and is also not 304.
         throw e;
@@ -77,27 +186,18 @@ class ElementaService extends GetxService {
     }
   }
 
-  Future<bool> validate(String username, String organization,
+  Future<network.Response> verifySession(String username, String organization,
       String accessToken, String url) async {
     try {
-      _dio!.options.headers.addAll({
-        //"Authorization": 'Bearer ' + elementaToken!,
+      _dio.options.headers.addAll({
         "Accept": "application/json",
         "Content-Type": 'application/json',
         "Access-Control-Allow-Origin": '*',
+        "Authorization": 'Bearer ' + settingsService.getElementaToken(),
       });
-      Map<String, String> body = {
-        "username": username,
-        "accessToken": accessToken,
-        "organization": organization
-      };
-      var res = await _dio!.post(url + ElementaApi.validateToken, data: body);
-      if (res.statusCode != 201) {
-        throw "Login failed";
-      }
-      return true;
+      return await _dio.get(url + ElementaApi.verifySession);
     } catch (e) {
-      if (e is DioError) {
+      if (e is network.DioError) {
         print(e.response);
         // The request was made and the server responded with a status code
         // that falls out of the range of 2xx and is also not 304.
@@ -115,27 +215,25 @@ class ElementaService extends GetxService {
     analytics = FirebaseAnalytics.instance;
   }
 
-  void initializeElementaConfig(String token, String organization) {
-    this.elementaToken = token;
+  void initializeElementaConfig(String organization, String elementaURL) {
     this.organization = organization;
-    this.currentActivity!.access_token = token;
     this.currentActivity!.organization = organization;
+    this.elementaURL = elementaURL;
   }
 
   void fillUserSchema(String username, String organization) async {
     try {
-      _dio!.options.headers.addAll({
-        "Authorization": 'Bearer ' + elementaToken!,
+      _dio.options.headers.addAll({
+        "Authorization": 'Bearer ' + settingsService.getElementaToken(),
         "Accept": "application/json",
         "Content-Type": 'application/json',
         "Access-Control-Allow-Origin": '*',
       });
-      print("[Elementa Service-setUser] Getting User Data Model..");
-      var queryUrl = sprintf(
-          AppConfig.ascensciaRootUrl + ElementaApi.getUserByUsername,
+      debugPrint("[Elementa Service-setUser] Getting User Data Model..");
+      var queryUrl = sprintf(elementaURL! + ElementaApi.getUserByUsername,
           [organization, username]);
-      var res = await _dio!.get(queryUrl);
-      print("Parsing Data Model into Schema");
+      var res = await _dio.get(queryUrl);
+      debugPrint("Parsing Data Model into Schema");
       var user = UserSchema.fromJson(res.data!);
       this.currentActivity!.user_id = user.id;
     } catch (e) {
@@ -158,11 +256,11 @@ class ElementaService extends GetxService {
         timestamp: e.timeStamp);
   }
 
-  void uploadActivity() async {
+  Future<network.Response> uploadActivity() async {
     //@TODO: Check if elementaToken is still valid, if it isn't then send user to elementa login and pass in the activity
     //Reauthorize and then send
-    _dio!.options.headers.addAll({
-      "Authorization": 'Bearer ' + elementaToken!,
+    _dio.options.headers.addAll({
+      "Authorization": 'Bearer ' + settingsService.getElementaToken(),
       "Accept": "application/json",
       "Content-Type": 'application/json',
       "Access-Control-Allow-Origin": '*',
@@ -170,14 +268,12 @@ class ElementaService extends GetxService {
     currentActivity?.complete = true;
     currentActivity?.ended_at = DateTime.now();
     dynamic json = currentActivity!.spread();
-    print("UPLOADING ACTIVITIY...\n $json");
+    debugPrint("UPLOADING ACTIVITIY...\n $json");
 
-    var res = await _dio!.post(
-        AppConfig.ascensciaRootUrl + ElementaApi.uploadActivity,
-        data: currentActivity!.spread(),
-        queryParameters: null);
+    var res = await _dio.post(elementaURL! + ElementaApi.uploadActivity,
+        data: currentActivity!.spread(), queryParameters: null);
 
-    print("Elementa API responsed with code: ${res.statusCode}");
+    debugPrint("Elementa API responsed with code: ${res.statusCode}");
 
     currentActivity = new ActivitySchema(
         organization: currentActivity!.organization,
@@ -185,12 +281,12 @@ class ElementaService extends GetxService {
         timelines: [],
         complete: false,
         started_at: DateTime.now(),
-        access_token: currentActivity!.access_token,
         experiment_views: 0);
+    return res;
   }
 
   void createEvent(String eventName, Map<String, dynamic> params) {
-    print(" $eventName  | $params");
+    debugPrint(" $eventName  | $params");
     analytics?.logEvent(name: eventName, parameters: params);
   }
 
@@ -214,7 +310,8 @@ class ElementaService extends GetxService {
   }
 
   void incrementExperimentViews() {
-    print("incrementing exp views from ${currentActivity!.experiment_views}");
+    debugPrint(
+        "incrementing exp views from ${currentActivity!.experiment_views}");
     currentActivity!.experiment_views++;
   }
 }

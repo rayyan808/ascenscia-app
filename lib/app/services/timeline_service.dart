@@ -2,24 +2,23 @@ import 'package:ascenscia/app/app_constants.dart';
 import 'package:ascenscia/app/data/models/timeline_event_model.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:get/state_manager.dart';
 
 class TimelineService extends GetxService {
   List<TimelineEventModel> events = [];
+  BuildContext? context = Get.context;
 
   void reset() {
     events = [];
   }
 
   void updateTimeline(Map<dynamic, dynamic> backendEvents) {
-    print(backendEvents.entries.length);
     backendEvents.forEach((key, vv) {
       String v = vv.toString();
-      print("$key with $v");
       var timeStamp = v.substring(
           v.indexOf('|') + 1); //extract all content after | seperator
       var value = v.substring(0, v.indexOf('|'));
-      print(value);
       switch (key) {
         case "makeANote":
           noteComplete(-1);
@@ -49,7 +48,7 @@ class TimelineService extends GetxService {
       }
     });
   }
-
+  
   DateTime getISOTime() {
     return DateTime.now();
   }
@@ -82,7 +81,7 @@ class TimelineService extends GetxService {
         eventString: str,
         eventType: TIMELINE_EVENT_TYPE.EXPERIMENT_ACTION.name,
         eventIcon: Icons.rate_review,
-        eventColor: UiConstants.primaryColor,
+        eventColor: Theme.of(context!).colorScheme.primary,
         id: 1));
   }
 
@@ -92,7 +91,7 @@ class TimelineService extends GetxService {
         eventString: "Note uploaded to ELN ($noteLength)",
         eventType: TIMELINE_EVENT_TYPE.UPLOAD.name,
         eventIcon: Icons.rate_review,
-        eventColor: UiConstants.primaryColor,
+        eventColor: Theme.of(context!).colorScheme.primary,
         id: 1));
   }
 
@@ -132,7 +131,7 @@ class TimelineService extends GetxService {
         eventString: "Asked location for sample ${sampleNr + 1}.",
         eventType: TIMELINE_EVENT_TYPE.INTENT.name,
         eventIcon: Icons.search,
-        eventColor: UiConstants.primaryColor,
+        eventColor: Theme.of(context!).colorScheme.primary,
         id: 1));
   }
 

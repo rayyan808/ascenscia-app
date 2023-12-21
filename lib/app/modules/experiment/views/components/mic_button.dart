@@ -48,7 +48,7 @@ class _MicButtonWithState extends State<MicButton> {
               tooltip: 'mic',
               backgroundColor: Colors.white,
               child: Icon(
-              Icons.mic, color: UiConstants.secondaryColor, size: 30,),
+              Icons.mic, color: Theme.of(context).colorScheme.secondary, size: 30,),
               ),
               SizedBox(
                 width: 10,
@@ -62,7 +62,7 @@ class _MicButtonWithState extends State<MicButton> {
               tooltip: 'mic',
               backgroundColor: Colors.white,
               child: Icon(
-              Icons.stop, color: UiConstants.secondaryColor, size: 30,),
+              Icons.stop, color: Theme.of(context).colorScheme.secondary, size: 30,),
               ) :
               Container()
               ]

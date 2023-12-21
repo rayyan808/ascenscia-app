@@ -30,7 +30,7 @@ class _DropdownButtonFilterStudiesState
     return Container(
         padding: EdgeInsets.all(2),
         child: DropdownButton<String>(
-          dropdownColor: UiConstants.secondaryColor,
+          dropdownColor: Theme.of(context).colorScheme.secondary,
           value: dropdownValue,
           //icon: Icon(Icons.menu_book),
           style: TextStyle(color: Colors.white),
@@ -44,7 +44,7 @@ class _DropdownButtonFilterStudiesState
                 dropdownValue = newValue;
                 notebookAPI.setQueryParameters({widget.identifier: newValue});
               } else {
-                print("NULL DROP DOWN VALUE.");
+                debugPrint("NULL DROP DOWN VALUE.");
               }
             });
           },

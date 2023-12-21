@@ -1,11 +1,13 @@
 class SettingsModel {
   bool tutorialVirgin = true;
   bool isDataPrivate = false;
+  bool darkMode = false;
   bool agreementSigned = false;
   bool showLockscreenOverlay = false;
   String accessToken = "empty";
   String elementaUrl = "empty";
   String elementaToken = "empty";
+  String elementaRefreshToken = "empty";
   String rootURL = "empty";
   String elementaUsername = "empty";
   String organization = "empty";
@@ -13,9 +15,11 @@ class SettingsModel {
   String wakeword = 'ascenscia.table';
   bool admin = false;
   String currentAPI = "empty";
+  String voiceSpeed = "+0";
   String language = "en-US";
   String researchField = "empty";
   String ttsLanguage = "en-US";
+  String protocolTTSLanguage = "en-US";
   String secret = "empty";
   String applicationID = "empty";
   String elnOrganization = "empty";
@@ -23,6 +27,7 @@ class SettingsModel {
   SettingsModel(
       {required this.tutorialVirgin,
       required this.isDataPrivate,
+      required this.darkMode,
       required this.elementaUsername,
       required this.elementaToken,
       required this.elementaUrl,
@@ -31,14 +36,17 @@ class SettingsModel {
       required this.currentAPI,
       required this.wakeword,
       required this.language,
+      required this.voiceSpeed,
       required this.ttsLanguage,
+      required this.protocolTTSLanguage,
       required this.translationLanguage,
       required this.agreementSigned,
       required this.showLockscreenOverlay,
       required this.organization,
       required this.applicationID,
       required this.secret,
-      required this.elnOrganization});
+      required this.elnOrganization,
+      required this.elementaRefreshToken});
 
   SettingsModel.fromJson(Map<String, dynamic> json) {
     this.elnOrganization = json['elnOrganization'];
@@ -51,13 +59,16 @@ class SettingsModel {
     this.elementaUrl = json['elementaUrl'];
     this.rootURL = json['rootURL'];
     this.currentAPI = json['API'];
+    this.voiceSpeed = json['voiceSpeed'];
     this.wakeword = json['wakeword'];
     this.elementaToken = json['elementaToken'];
     this.language = json['language'];
     this.translationLanguage = json['translationLanguage'];
     this.ttsLanguage = json['ttsLanguage'];
+    this.protocolTTSLanguage = json['protocolTTSLanguage'];
     this.agreementSigned = json['agreementSigned'];
     this.showLockscreenOverlay = json['showLockscreenOverlay'];
+    this.elementaRefreshToken = json['elementaRefreshToken'];
     return;
   }
 
@@ -69,15 +80,18 @@ class SettingsModel {
     data['elementaUsername'] = this.elementaUsername;
     data['tutorialVirgin'] = this.tutorialVirgin;
     data['accessToken'] = this.accessToken;
+    data['elementaRefreshToken'] = this.elementaRefreshToken;
     data['organization'] = this.organization;
     data['elementaUrl'] = this.elementaUrl;
     data['rootURL'] = this.rootURL;
+    data['voiceSpeed'] = this.voiceSpeed;
     data['wakeword'] = this.wakeword;
     data['API'] = this.currentAPI;
     data['elementaToken'] = this.elementaToken;
     data['language'] = this.language;
     data['translationLanguage'] = this.translationLanguage;
     data['ttsLanguage'] = this.ttsLanguage;
+    data['protocolTTSLanguage'] = this.protocolTTSLanguage;
     data['agreementSigned'] = this.agreementSigned;
     data['showLockscreenOverlay'] = this.showLockscreenOverlay;
     return data;

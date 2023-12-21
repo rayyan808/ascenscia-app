@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
-import 'dart:ui';
+import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:ascenscia/app/app_api_url.dart';
 import 'package:ascenscia/app/app_constants.dart';
 import 'package:ascenscia/app/app_enum.dart';
@@ -35,6 +36,7 @@ class NoteController extends GetxController {
   String translationLanguage = '';
   bool showNotePlayControls = true;
   String? _documentsPath;
+  String oldNoteDescription = "";
   LoadingState loadingState = LoadingState.waiting;
   @override
   void onReady() {
@@ -84,7 +86,7 @@ class NoteController extends GetxController {
 
   Future<bool> playNote() async {
     if (!note.isImage) {
-      print("PLAYING NOTE @ ${note.audioFile}");
+      debugPrint("PLAYING NOTE @ ${note.audioFile}");
       notePlayState = NoteState.playing;
       AppConstants.exoPlayerChannel.invokeMethod("playAudio");
       update();
@@ -170,17 +172,18 @@ class NoteController extends GetxController {
     update();
     var data = {
       "prompt":
-          'You will now act as a protocol generator for lab research. I will give you some raw text, and you will split it up in bulletpoints to make a step by step protocol. The text is : ${note.description}',
+          'You will now act as a protocol generator for lab research. I will give you some raw text, and you will split it up in bulletpoints to make a step by step protocol. The text is : ${note.description}. Do not hallucinate extra steps. Keep the steps to a minimum.',
       "temperature": 0.5,
       "max_tokens": 1000,
       "top_p": 1,
       "n": 1,
       "stop": ["Protocol:"],
-      "model": "text-davinci-003"
+      "model": "gpt-3.5-turbo-instruct"
     };
     try {
       var response = await networkService.postOpenAIRequest(data);
       var jsonResponse = json.decode(response.body);
+      print(jsonResponse.toString());
       var protocol = jsonResponse["choices"][0]["text"].toString().trim();
       note.description = protocol;
       noteState = NoteState.normal;
@@ -195,11 +198,15 @@ class NoteController extends GetxController {
   void save() {
     noteState = NoteState.normal;
     timelineService.editedNote(note.description, newNoteDescrption);
+    if(oldNoteDescription != newNoteDescrption){
+     note.serverState = NoteModelServerState.editedNotSent;
+    }
     note.description = newNoteDescrption;
     update();
   }
 
   void edit() {
+    oldNoteDescription = note.description;
     newNoteDescrption = note.description;
     noteState = NoteState.edit;
     elementaService.createEvent('edit_note', {});
@@ -214,13 +221,13 @@ class NoteController extends GetxController {
   Future<dynamic> exoPlayerCallback(MethodCall methodCall) async {
     switch (methodCall.method) {
       case "noteTimestamp":
-        print("noteTimestamp called at noteStamp");
+        debugPrint("noteTimestamp called at noteStamp");
         noteCurrentPlayBackTime = methodCall.arguments;
         percentageProgress = noteCurrentPlayBackTime / noteDuration;
         update();
         break;
       case "audioFinished":
-        print('audio finshed');
+        debugPrint('audio finshed');
         noteCurrentPlayBackTime = 0;
         percentageProgress = 0.0;
         notePlayState = NoteState.normal;

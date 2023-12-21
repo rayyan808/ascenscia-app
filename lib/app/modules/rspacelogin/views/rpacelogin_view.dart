@@ -38,12 +38,12 @@ class _RSpaceLoginViewWithState extends State<RSpaceLoginView> {
           appBar: MainAppBAar(
             title: Text(
               'RSpace Log in',
-              style: Theme.of(context).textTheme.headline1,
+              style: Theme.of(context).textTheme.displayLarge,
             ),
             leading: IconButton(
               icon: Icon(
                 Icons.arrow_back,
-                color: Colors.black,
+                color: Theme.of(context).iconTheme.color,
               ), //BACK BUTTON
               onPressed: () async {
                 controller.settingsService.setAPI("empty");
@@ -57,8 +57,7 @@ class _RSpaceLoginViewWithState extends State<RSpaceLoginView> {
             padding: EdgeInsets.all(20),
             width: double.infinity,
             height: double.infinity,
-            decoration:
-                BoxDecoration(gradient: UiConstants.mainBackgroundGradient),
+            decoration:BoxDecoration(color: Theme.of(context).colorScheme.background),
             child: SafeArea(
               child: Column(
                 children: [
@@ -105,7 +104,7 @@ class _RSpaceLoginViewWithState extends State<RSpaceLoginView> {
                         style: Theme.of(Get.context!)
                             .textTheme
                             .button!
-                            .copyWith(color: UiConstants.secondaryColor),
+                            .copyWith(color: Theme.of(context).colorScheme.secondary),
                         value: dropdownValue,
                         onChanged: (String? newValue) {
                           setState(() {
@@ -124,7 +123,7 @@ class _RSpaceLoginViewWithState extends State<RSpaceLoginView> {
                               initialValue: '',
                               textInputAction: TextInputAction.done,
                               decoration: InputDecoration(
-                                  hintText: "Custom RSpace URL"),
+                                  hintText: "Custom RSpace URL", fillColor: Theme.of(context).colorScheme.surface),
                               onChanged: (value) {
                                 setState(() {
                                   customUrlValue = value;
@@ -139,7 +138,7 @@ class _RSpaceLoginViewWithState extends State<RSpaceLoginView> {
                         initialValue: '',
                         textInputAction: TextInputAction.done,
                         decoration:
-                            InputDecoration(hintText: "RSpace API code"),
+                            InputDecoration(hintText: "RSpace API code", fillColor: Theme.of(context).colorScheme.surface),
                         onChanged: (value) {
                           controller.token = value;
                         },
@@ -154,13 +153,14 @@ class _RSpaceLoginViewWithState extends State<RSpaceLoginView> {
                     width: MediaQuery.of(context).size.width * 0.7,
                     child: ElevatedButton(
                       style: ElevatedButton.styleFrom(
+                          backgroundColor: UiConstants.primaryColor,
                           shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(12))),
                       onPressed: () {
                         if (dropdownValue == "Custom" &&
                             customUrlValue != null) {
                           //&& customUrlValue
-                          print('selected custom!');
+                          debugPrint('selected custom!');
                           print(customUrlValue);
                           controller.login(customUrlValue!.replaceAll(' ', ''));
                         } else {
@@ -171,7 +171,7 @@ class _RSpaceLoginViewWithState extends State<RSpaceLoginView> {
                       },
                       child: Text(
                         "Login".toUpperCase(),
-                        style: Theme.of(Get.context!).textTheme.button,
+                        style: Theme.of(Get.context!).textTheme.labelLarge!.copyWith(fontSize: 16)
                       ),
                     ),
                   ),

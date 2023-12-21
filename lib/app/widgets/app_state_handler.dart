@@ -54,7 +54,7 @@ class LoadingStateWidget extends StatelessWidget {
         ),
         Text(
           "Loading",
-          style: Theme.of(context).textTheme.headline1,
+          style: Theme.of(context).textTheme.displayLarge,
         ),
         Text("${LoadingConfig.msg}",
             style: Theme.of(context).textTheme.bodySmall)
@@ -77,13 +77,13 @@ class PausedStateWidget extends StatelessWidget {
         Container(
             height: 30,
             width: 100,
-            child: Icon(Icons.pause_circle, color: UiConstants.secondaryColor,)),
+            child: Icon(Icons.pause_circle, color: Theme.of(context).colorScheme.secondary,)),
         SizedBox(
           height: 5,
         ),
         Text(
           "This workflow is paused",
-          style: Theme.of(context).textTheme.headline1,
+          style: Theme.of(context).textTheme.displayLarge,
         ),
       ],
     );
@@ -112,7 +112,7 @@ class ErrorrStateWidget extends StatelessWidget {
         Text(
           "Sorry..\n We encountered an error",
           textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.headline1,
+          style: Theme.of(context).textTheme.displayLarge,
         ),
         SizedBox(
           height: 10,
@@ -127,7 +127,7 @@ class ErrorrStateWidget extends StatelessWidget {
         ),
         ElevatedButton(
           style: ElevatedButton.styleFrom(
-            primary: UiConstants.primaryColor,
+            primary: Theme.of(context).colorScheme.primary,
           ),
           onPressed: onRetry,
           child: Text(
@@ -158,14 +158,14 @@ class EmptyStateWidget extends StatelessWidget {
         Text(
           "Huh..\n It looks quiet in here",
           textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.headline1,
+          style: Theme.of(context).textTheme.displayLarge,
         ),
         SizedBox(
           height: 30,
         ),
         ElevatedButton(
           style: ElevatedButton.styleFrom(
-            primary: UiConstants.primaryColor,
+            primary: Theme.of(context).colorScheme.primary,
           ),
           onPressed: onRetry,
           child: Text(
@@ -196,14 +196,14 @@ class NotConnectionStateWidget extends StatelessWidget {
         Text(
           "Huh..\n Check your internet",
           textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.headline1,
+          style: Theme.of(context).textTheme.displayLarge,
         ),
         SizedBox(
           height: 30,
         ),
         ElevatedButton(
           style: ElevatedButton.styleFrom(
-            primary: UiConstants.primaryColor,
+            primary: Theme.of(context).colorScheme.primary,
           ),
           onPressed: onRetry,
           child: Text(

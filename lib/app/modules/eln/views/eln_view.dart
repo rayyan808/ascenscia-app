@@ -19,7 +19,7 @@ class ElnView extends GetView<ElnController> {
           width: double.infinity,
           height: double.infinity,
           decoration:
-              BoxDecoration(gradient: UiConstants.mainBackgroundGradient),
+              BoxDecoration(color: Theme.of(context).colorScheme.background),
           child: controller.loadingState == LoadingState.done
               ? Column(
                   crossAxisAlignment: CrossAxisAlignment.center,
@@ -29,14 +29,14 @@ class ElnView extends GetView<ElnController> {
                       children: [
                         ElevatedButton(
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: UiConstants.secondaryColor,
+                            backgroundColor: Theme.of(context).unselectedWidgetColor,
                           ),
                           onPressed: () {
                             controller.logOut(true);
                           },
                           child: Text(
                             "logout".toUpperCase(),
-                            style: Theme.of(context).textTheme.button,
+                            style: Theme.of(Get.context!).textTheme.labelLarge!.copyWith(fontSize: 16),
                           ),
                         )
                       ],
@@ -46,7 +46,7 @@ class ElnView extends GetView<ElnController> {
                     ),
                     Text(
                       "Choose Connection",
-                      style: Theme.of(Get.context!).textTheme.headline1,
+                      style: Theme.of(Get.context!).textTheme.displayLarge,
                     ),
                     SizedBox(
                       height: 20,
@@ -60,6 +60,7 @@ class ElnView extends GetView<ElnController> {
                       width: MediaQuery.of(context).size.width * 0.7,
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
+                            backgroundColor: UiConstants.primaryColor,
                             shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(12))),
                         onPressed: () {
@@ -67,7 +68,7 @@ class ElnView extends GetView<ElnController> {
                         },
                         child: Text(
                           "Choose".toUpperCase(),
-                          style: Theme.of(Get.context!).textTheme.button,
+                          style: Theme.of(Get.context!).textTheme.labelLarge!.copyWith(fontSize: 16),
                         ),
                       ),
                     ),
@@ -79,12 +80,12 @@ class ElnView extends GetView<ElnController> {
               : Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                   Text('Fetching ELN data..',
                       textAlign: TextAlign.center,
-                      style: Theme.of(Get.context!).textTheme.headline1),
+                      style: Theme.of(Get.context!).textTheme.displayLarge),
                   SizedBox(
                     height: 10,
                   ),
                   //Text('${controller.untranscribedNotesCount}', textAlign: TextAlign.center,
-                  //style: Theme.of(Get.context!).textTheme.headline1),
+                  //style: Theme.of(Get.context!).textTheme.displayLarge),
                   Container(
                     height: 250,
                     width: 250,
@@ -92,7 +93,7 @@ class ElnView extends GetView<ElnController> {
                   ),
                   ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      primary: UiConstants.secondaryColor,
+                      primary: Theme.of(context).colorScheme.secondary,
                     ),
                     onPressed: () {
                       controller.logOut(true);

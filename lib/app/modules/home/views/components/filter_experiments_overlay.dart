@@ -48,7 +48,7 @@ class _FilterExperimentsOverlayState extends State<FilterExperimentsOverlay> {
               padding: EdgeInsets.all(20),
               decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(10),
-                  color: UiConstants.modalBackground),
+                  color: Theme.of(context!).colorScheme.tertiary),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -57,7 +57,7 @@ class _FilterExperimentsOverlayState extends State<FilterExperimentsOverlay> {
                     "Filters",
                     style: Theme.of(context)
                         .textTheme
-                        .headline1!
+                        .displayLarge!
                         .copyWith(color: Colors.white, fontSize: 24),
                   ),
                   SizedBox(
@@ -67,7 +67,7 @@ class _FilterExperimentsOverlayState extends State<FilterExperimentsOverlay> {
                     "Group",
                     style: Theme.of(context)
                         .textTheme
-                        .headline1!
+                        .displayLarge!
                         .copyWith(color: Colors.white, fontSize: 18),
                   ),
                   DropDownButtonFilter(
@@ -85,7 +85,7 @@ class _FilterExperimentsOverlayState extends State<FilterExperimentsOverlay> {
                       Expanded(
                           child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          primary: UiConstants.secondaryColor,
+                          primary: Theme.of(context).colorScheme.shadow,
                         ),
                         onPressed: () {
                           Get.back();
@@ -101,7 +101,7 @@ class _FilterExperimentsOverlayState extends State<FilterExperimentsOverlay> {
                       Expanded(
                           child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          primary: UiConstants.primaryColor,
+                          primary: Theme.of(context).colorScheme.primary,
                         ),
                         onPressed: () {
                           Get.dialog(FilterExperimentsOverlayProjectsStudies(

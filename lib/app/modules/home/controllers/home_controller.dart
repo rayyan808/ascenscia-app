@@ -1,16 +1,12 @@
 import 'dart:io';
 
-import 'package:ascenscia/app/services/timeline_service.dart';
-
-import '/app/app_config.dart';
 import 'package:ascenscia/app/app_enum.dart';
+import 'package:ascenscia/app/app_theme.dart';
 import 'package:ascenscia/app/data/api/notebook_api.dart';
-import 'package:ascenscia/app/data/models/auth_model.dart';
 import 'package:ascenscia/app/data/models/experiment_collection.dart';
 import 'package:ascenscia/app/data/models/experiment_model.dart';
 import 'package:ascenscia/app/data/models/protocol_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
-import 'package:ascenscia/app/modules/home/views/components/accessibility_overlay.dart';
 import 'package:ascenscia/app/routes/app_pages.dart';
 import 'package:ascenscia/app/services/bluetooth_service.dart';
 import 'package:ascenscia/app/services/elementa_service.dart';
@@ -20,11 +16,13 @@ import 'package:ascenscia/app/services/notification_service.dart';
 import 'package:ascenscia/app/services/platform_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_settings_screens/flutter_settings_screens.dart';
 import 'package:get/get.dart';
-import 'package:googleapis/identitytoolkit/v3.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+
+import '/app/app_config.dart';
 
 class HomeController extends GetxController {
   static const bluetoothChannel = const MethodChannel('elementa.api/bluetooth');
@@ -50,19 +48,27 @@ class HomeController extends GetxController {
 
   int selectedIndex = 1;
   int languageIndex = 2;
+  int ttsLanguageIndex = 2;
+  int ttsProtocolLanguageIndex = 2;
   int translationIndex = 3;
+  int voiceSpeedIndex = 4;
   int wakewordIndex = 2;
+  int currentExperimentCollectionLength = 0;
+  bool hasMoreExperiments = true;
 
   LoadingState loadingState = LoadingState.waiting;
+  bool loadingExperimentsForNewPage = false;
   bool bluetoothToggleStatus = false;
   bool lockStudy = true;
-
+  
   //Future<bool?> bluetoothToggleStatus() => bluetoothService.attemptSwitch();
-  AuthModel currrentUser() => settingsService.currentUser;
   String filter = "";
   String language = "English";
   String translationLanguage = "French";
+  String ttsLanguage = "English";
+  String ttsProtocolLanguage = "English";
   String wakeword = "ascenscia.table";
+  String voiceSpeed = "+0";
   bool bluetoothManagerBooted = false;
 
 /*This function handles the Callback between Native Code and Dart  */
@@ -77,11 +83,11 @@ class HomeController extends GetxController {
         update();
         break;
       case "bluetoothEnabled":
-        print("BT Hardware set to ${methodCall.arguments}!");
+        debugPrint("BT Hardware set to ${methodCall.arguments}!");
         bluetoothAvailable = methodCall.arguments;
         break;
       default:
-        print("Recieved undefined Method Call at Bluetooth Service.");
+        debugPrint("Recieved undefined Method Call at Bluetooth Service.");
         break;
     }
     update();
@@ -200,6 +206,13 @@ class HomeController extends GetxController {
     language = settingsService.getLanguage();
     languageIndex = UiConstants.languageEncodings.keys.firstWhere(
         (element) => UiConstants.languageEncodings[element] == language);
+    ttsLanguage = settingsService.getTTSLanguage();
+    ttsLanguageIndex = UiConstants.languageEncodings.keys.firstWhere(
+        (element) => UiConstants.languageEncodings[element] == ttsLanguage);
+    ttsProtocolLanguage = settingsService.getProtocolTTSLanguage();
+    ttsProtocolLanguageIndex = UiConstants.languageEncodings.keys.firstWhere(
+        (element) =>
+            UiConstants.languageEncodings[element] == ttsProtocolLanguage);
     translationLanguage = settingsService.getTranslationLanguage();
     translationIndex = UiConstants.languageEncodingsTranslation.keys.firstWhere(
         (element) =>
@@ -208,6 +221,9 @@ class HomeController extends GetxController {
     wakeword = settingsService.getWakeword();
     wakewordIndex = UiConstants.wakewordEncodings.keys.firstWhere(
         (element) => UiConstants.wakewordEncodings[element] == wakeword);
+    voiceSpeed = settingsService.getVoiceSpeed();
+    voiceSpeedIndex = UiConstants.voiceSpeedEncodings.keys.firstWhere(
+        (element) => UiConstants.voiceSpeedEncodings[element] == voiceSpeed);
   }
 
   void setVADSensitivity(int index) {
@@ -282,6 +298,32 @@ class HomeController extends GetxController {
     }
   }
 
+    void setVoiceSpeed(int index) {
+    switch (index) {
+      case 2:
+        notificationService.notifyClient("Voice speed set to very slow");
+        settingsService.setVoiceSpeed("-30");
+        break;
+      case 3:
+        notificationService.notifyClient("Voice speed is set to slow");
+        settingsService.setVoiceSpeed("-15");
+        break;
+      case 4:
+        notificationService.notifyClient("Voice speed is set to medium");
+        settingsService.setVoiceSpeed("+0");
+        break;
+      case 5:
+        notificationService.notifyClient("Voice speed is set to fast");
+        settingsService.setVoiceSpeed("+15");
+        break;
+      case 6:
+        notificationService
+            .notifyClient("Voice speed reactivation is set to very fast");
+        settingsService.setVoiceSpeed("+30");
+        break;
+    }
+  }
+
   void setLanguage(String encoding) {
     settingsService.setLanguage(encoding);
     settingsService.saveSettings();
@@ -289,6 +331,11 @@ class HomeController extends GetxController {
 
   void setTTSLanguage(String encoding) {
     settingsService.setTTSLanguage(encoding);
+    settingsService.saveSettings();
+  }
+
+  void setProtocolTTSLanguage(String encoding) {
+    settingsService.setProtocolTTSLanguage(encoding);
     settingsService.saveSettings();
   }
 
@@ -304,7 +351,7 @@ class HomeController extends GetxController {
   }
 
   void setSelectedIndex(int index) {
-    print("[HOME CONTROLLER] Selected index: $index");
+    debugPrint("[HOME CONTROLLER] Selected index: $index");
     setAppBarTitle(index);
     this.selectedIndex = index;
     update();
@@ -340,12 +387,12 @@ class HomeController extends GetxController {
   }
 
   void setSilenceWindow(double val) {
-    print("[Flutter] Silence Slider $val");
+    debugPrint("[Flutter] Silence Slider $val");
     platformService.setSilenceWindow(val);
   }
 
   void setLowPass(double val) {
-    print("[Flutter] Low Pass $val");
+    debugPrint("[Flutter] Low Pass $val");
     platformService.setLowPass(val * 0.01);
   }
 
@@ -354,9 +401,15 @@ class HomeController extends GetxController {
     update();
   }
 
+  void setDarkMode(bool darkMode){
+    Get.changeTheme(!darkMode? appMainTheme : appDarkTheme);
+    settingsService.setDarkMode(darkMode);
+  }
+
   void getExperiments() async {
-    loadingState = LoadingState.waiting;
-    update();
+    loadingExperimentsForNewPage = true;
+    //loadingState = LoadingState.waiting;
+    //update();
     //Check for valid internet connection
     var str = await platformService.isInternetAvailable() ? "YES" : "NO";
     try {
@@ -369,6 +422,9 @@ class HomeController extends GetxController {
               {
                 print(
                     "[HOME CONTROLLER] Experiment API has formulated experiments. Loading State: done"),
+                if(collection.data.length < currentExperimentCollectionLength +20){
+                  hasMoreExperiments = false,
+                },
                 loadingState = LoadingState.done
               }
             else
@@ -379,23 +435,27 @@ class HomeController extends GetxController {
               }
           });
     } catch (e) {
-      print("Error during Experiment Collection retrieval. $e");
+      debugPrint("Error during Experiment Collection retrieval. $e");
       loadingState = LoadingState.error;
       ErrorConfig.errorMessage = e.toString();
     } finally {
-      print("UPDATING..");
+      loadingExperimentsForNewPage = false;
+      debugPrint("UPDATING..");
       update();
     }
   }
 
   void resetPageData() {
+    currentExperimentCollectionLength = 0;
+    hasMoreExperiments = true;
     notebookAPI.resetPageData();
     getExperiments();
     update();
   }
 
   void incrementCurrentPage() {
-    print("Incrementing Page...");
+    currentExperimentCollectionLength = finalExperimentCollection.data.length;
+    debugPrint("Incrementing Page...");
     notebookAPI.incrementCurrentPage();
   }
 
@@ -417,6 +477,8 @@ class HomeController extends GetxController {
 
   void searchExperiments(String query) async {
     finalExperimentCollection = ExperimentCollection.fromExperimentList([]);
+    currentExperimentCollectionLength = 0;
+    hasMoreExperiments = true;
     update();
     loadingState = LoadingState.waiting;
     //Check for valid internet connection
@@ -431,7 +493,8 @@ class HomeController extends GetxController {
               {
                 print(
                     "[HOME CONTROLLER] Experiment API has formulated experiments. Loading State: done"),
-                loadingState = LoadingState.done
+                loadingState = LoadingState.done,
+                hasMoreExperiments = false
               }
             else
               {
@@ -441,24 +504,26 @@ class HomeController extends GetxController {
               }
           });
     } catch (e) {
-      print("Error during Experiment Collection retrieval. $e");
+      debugPrint("Error during Experiment Collection retrieval. $e");
       loadingState = LoadingState.error;
       ErrorConfig.errorMessage = e.toString();
     } finally {
-      print("UPDATING..");
+      debugPrint("UPDATING..");
       update();
     }
   }
 
   onExperimentTap(ExperimentModel experimentModel) async {
+    loadingState = LoadingState.waiting;
+    update();
     bool safeContinue = false;
+    resetPageData();
     experimentModel.protocols = [];
     try {
-      ProtocolModel protocol =
+      List<ProtocolModel> protocols =
           await notebookAPI.notebookInterface!.getProtocols(experimentModel);
-      print("[HOME CONTROLLER] Got protocol: \ ${protocol.toJson()}");
       var multiProtocol = experimentModel.protocols.length > 0;
-      if (protocol.descriptions.length == 0) {
+      if (protocols[0].descriptions.length == 0) {
         //Empty/Bad Syntax
         // loadingState = LoadingState
         //     .error; //@TODO: LIRRY convert this away from error into no protocols logo like in samples page
@@ -466,16 +531,19 @@ class HomeController extends GetxController {
         // update();
         return;
       } else {
-        print("MULTI PROTOCOL IS $multiProtocol");
+        debugPrint("MULTI PROTOCOL IS $multiProtocol");
         loadingState = LoadingState.done;
-        experimentModel.addProtocol(protocol);
+        update();
+        protocols.forEach((protocol) {
+          experimentModel.addProtocol(protocol);
+        });
         Get.delete<ExperimentController>().whenComplete(
             () => Get.toNamed(Routes.PROTOCOLS, arguments: experimentModel));
         return;
       }
     } catch (e) {
       loadingState = LoadingState.error;
-      print('THERE WAS AN ERROR!');
+      debugPrint('THERE WAS AN ERROR!');
       ErrorConfig.errorMessage = e.toString();
       update();
       return;
@@ -504,7 +572,7 @@ class HomeController extends GetxController {
   }
 
   logOut(bool elementaLogout) async {
-    print("Logging out of ELN..");
+    debugPrint("Logging out of ELN..");
     if (settingsService.getAPI() == "Google") {
       var googleService = Get.find<GoogleService>();
       await googleService.signOut();
@@ -517,7 +585,7 @@ class HomeController extends GetxController {
     try {
       notebookAPI.dispose();
     } catch (e) {
-      print('ERROR IN DISPOSAL: $e');
+      debugPrint('ERROR IN DISPOSAL: $e');
     }
     await Get.delete<NotebookAPI>();
     if (elementaLogout == true) {

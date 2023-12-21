@@ -9,7 +9,7 @@ class SplashView extends GetView<SplashController> {
   Widget build(BuildContext context) {
     //SystemChrome.setEnabledSystemUIOverlays([]);
     return Scaffold(
-        backgroundColor: UiConstants.primaryColor,
+        backgroundColor: Theme.of(context).colorScheme.primary,
         body: Container(
           child: Center(child: viewcontroleller.gif),
         ));

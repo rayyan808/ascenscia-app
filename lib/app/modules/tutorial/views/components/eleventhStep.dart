@@ -40,7 +40,7 @@ class eleventhStepState extends State<eleventhStep>{
                   width: MediaQuery.of(context).size.width * 0.8,
                   padding: EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: Theme.of(context!).colorScheme.background,
                       borderRadius: BorderRadius.circular(10)),
                   child:  Column(
                       children: [
@@ -48,25 +48,26 @@ class eleventhStepState extends State<eleventhStep>{
                           children: [
                             Expanded(child:
                             Bubble(
+                              color: Theme.of(context!).colorScheme.surface,
                                 margin: BubbleEdges.only(top: 10),
                                 nip: BubbleNip.rightTop,
-                                color: UiConstants.primaryColorFaded,
+                                borderColor: Theme.of(context).colorScheme.secondary,
                                 child: RichText(
                                     textAlign: TextAlign.center,
                                     text: TextSpan(children: [
                                         TextSpan(
                                         text: 'To get the list of all the commands, tap the ',
                                         style: TextStyle(
-                                            color: UiConstants.secondaryColor,
+                                            color: Theme.of(context).colorScheme.secondary,
                                             fontWeight: FontWeight.w500,
                                             fontSize: 16)),
                                       WidgetSpan(
-                                        child: Icon(Icons.help_outline, color: UiConstants.primaryColor, size: 14),
+                                        child: Icon(Icons.help_outline, color: Theme.of(context).colorScheme.primary, size: 14),
                                       ),
                                       TextSpan(
                                           text: ' icon in your experiment view',
                                           style: TextStyle(
-                                              color: UiConstants.secondaryColor,
+                                              color: Theme.of(context).colorScheme.secondary,
                                               fontWeight: FontWeight.w500,
                                               fontSize: 16)),
                             ])))),
@@ -94,18 +95,18 @@ class eleventhStepState extends State<eleventhStep>{
                                     TextSpan(
                                         text: '● Make a note by saying "',
                                         style: TextStyle(
-                                            color: UiConstants.secondaryColor,
+                                            color: Theme.of(context).colorScheme.secondary,
                                             fontSize: 16)),
                                     TextSpan(
                                         text: "Take a note",
                                         style: TextStyle(
                                             fontWeight: FontWeight.bold,
-                                            color: UiConstants.secondaryColor,
+                                            color: Theme.of(context).colorScheme.secondary,
                                             fontSize: 16)),
                                     TextSpan(
                                         text: '" and then say your note after the confirmation and the beep',
                                         style: TextStyle(
-                                            color: UiConstants.secondaryColor,
+                                            color: Theme.of(context).colorScheme.secondary,
                                             fontSize: 16)),
                                   ])),
                               SizedBox(
@@ -117,12 +118,12 @@ class eleventhStepState extends State<eleventhStep>{
                                     TextSpan(
                                         text: '● Press the stop button to manually stop the note',
                                         style: TextStyle(
-                                            color: UiConstants.secondaryColor,
+                                            color: Theme.of(context).colorScheme.secondary,
                                             fontSize: 16)),
                                     TextSpan(
                                         text: " or stop speaking and wait for me to stop the note.",
                                         style: TextStyle(
-                                            color: UiConstants.secondaryColor,
+                                            color: Theme.of(context).colorScheme.secondary,
                                             fontSize: 16)),
                                   ])),
                             ],
@@ -133,7 +134,9 @@ class eleventhStepState extends State<eleventhStep>{
                         ),
 
                         ElevatedButton
-                          (onPressed: tutorialController.onDonePress,
+                          (
+                            style: ElevatedButton.styleFrom(backgroundColor: UiConstants.primaryColor),
+                            onPressed: tutorialController.onDonePress,
                           child: Text("Finish tutorial!"),),
                         //           ElevatedButton(
                         //           style: ElevatedButton.styleFrom(shape: RoundedRectangleBorder(

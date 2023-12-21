@@ -15,12 +15,12 @@ class ProtocolsView extends GetView<ProtocolsController> {
       appBar: MainAppBAar(
         title: Text(
           'Choose protocol',
-          style: Theme.of(context).textTheme.headline1,
+          style: Theme.of(context).textTheme.displayLarge,
         ),
         leading: IconButton(
           icon: Icon(
             Icons.arrow_back,
-            color: Colors.black,
+            color: Theme.of(context).unselectedWidgetColor,
           ),
           onPressed: () async {
             Get.back();
@@ -33,7 +33,7 @@ class ProtocolsView extends GetView<ProtocolsController> {
           width: double.infinity,
           height: double.infinity,
           decoration:
-              BoxDecoration(gradient: UiConstants.mainBackgroundGradient),
+              BoxDecoration(color: Theme.of(context).colorScheme.background),
           child: Column(
             children: [
               SizedBox(

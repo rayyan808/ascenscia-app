@@ -43,7 +43,7 @@ class fourthStepState extends State<fourthStep>{
                   width: MediaQuery.of(context).size.width * 0.8,
                   padding: EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: Theme.of(context!).colorScheme.background,
                       borderRadius: BorderRadius.circular(10)),
                   child:  Column(
                       children: [
@@ -51,12 +51,13 @@ class fourthStepState extends State<fourthStep>{
                           children: [
                             Expanded(child:
                             Bubble(
+                              color: Theme.of(context!).colorScheme.surface,
                                 margin: BubbleEdges.only(top: 10),
                                 nip: BubbleNip.rightTop,
-                                color: UiConstants.primaryColorFaded,
+                                 borderColor: Theme.of(context).colorScheme.secondary,
                                 child: Text("Wake me up, and then say 'start protocol'",
                                     textAlign: TextAlign.center, style: TextStyle(
-                                        color: UiConstants.secondaryColor,
+                                        color: Theme.of(context).colorScheme.secondary,
                                         fontWeight: FontWeight.w500,
                                         fontSize: 16))
                             ),),
@@ -80,10 +81,10 @@ class fourthStepState extends State<fourthStep>{
                         //     margin: BubbleEdges.only(top: 10),
                         //     nip: BubbleNip.no,
                         //     alignment: Alignment.center,
-                        //     color: UiConstants.primaryColor,
+                        //     color: Theme.of(context).colorScheme.primary,
                         //     child: Text("Wake me up and say 'start protocol'.",
                         //         textAlign: TextAlign.center, style: TextStyle(
-                        //             color: UiConstants.backgroundColor,
+                        //             color: Theme.of(context).colorScheme.background,
                         //             fontWeight: FontWeight.w500,
                         //             fontSize: 16))
                         // ),
@@ -103,11 +104,11 @@ class fourthStepState extends State<fourthStep>{
                             decoration: BoxDecoration(
                             boxShadow: [
                             BoxShadow(
-                            color: Colors.grey.withOpacity(0.6),
+                            //color: Colors.grey.withOpacity(0.6),
                             spreadRadius: 1,
                             blurRadius: 5)
                       ],
-                      color: UiConstants.secondaryColor,
+                      color: Theme.of(context).colorScheme.primary,
                       borderRadius: BorderRadius.only(
                       topRight: Radius.circular(10),
                       topLeft: Radius.circular(10)
@@ -125,7 +126,7 @@ class fourthStepState extends State<fourthStep>{
                       spreadRadius: 1,
                       blurRadius: 5)
                         ],
-                        color: Colors.white,
+                        color: Theme.of(context!).colorScheme.surface,
                         borderRadius: BorderRadius.only(
                         bottomLeft: Radius.circular(10),
                         bottomRight: Radius.circular(10)

@@ -4,7 +4,7 @@ import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
-import 'package:ascenscia/app/modules/qr/controllers/qr_controller.dart';
+import 'package:ascenscia/app/modules/elabjournallogin/controllers/elabjournallogin_controller.dart';
 import 'package:get/get.dart';
 
 class QRScanner extends StatefulWidget {
@@ -14,8 +14,9 @@ class QRScanner extends StatefulWidget {
 
 class _QRScannerState extends State<QRScanner> {
   final qrKey = GlobalKey(debugLabel: 'QR');
-  final loginController = Get.find<QRLoginController>();
-  MobileScannerController controller = MobileScannerController();
+  final loginController = Get.find<ElabJournalLoginController>();
+  MobileScannerController controller = MobileScannerController(
+      detectionSpeed: DetectionSpeed.noDuplicates, detectionTimeoutMs: 1500);
   Barcode? barcode;
   bool loggedIn = false;
   bool loadingQR = false;
@@ -64,25 +65,29 @@ class _QRScannerState extends State<QRScanner> {
       : Container();
 
   Widget buildQrView(BuildContext context) => MobileScanner(
-            allowDuplicates: false,
-            controller: controller,
-            onDetect: (barcode, args) {
-              if (barcode.rawValue == null) {
-                
-        Get.snackbar("Error", "Could not read QR.",
-            backgroundColor: UiConstants.redAccent, colorText: Colors.white);
-        Get.offAndToNamed(Routes.ELEMENTALOGIN);
-              } else {
-                final String code = barcode.rawValue!;
-                if(code.contains(';')){
-                  loginController.qrLogin(code).then((value) => {
-                    if(value){ Get.offAndToNamed(Routes.HOME), this.controller.dispose() } else { Get.snackbar("Error", "Invalid QR.",
-                                backgroundColor: UiConstants.redAccent, colorText: Colors.white) 
+      controller: controller,
+      onDetect: (capture) {
+        final List<Barcode> barcodes = capture.barcodes;
+        if (barcodes[0].rawValue == null) {
+          Get.snackbar("Error", "Could not read QR.",
+              backgroundColor: UiConstants.redAccent, colorText: Colors.white);
+          Get.offAndToNamed(Routes.ELEMENTALOGIN);
+        } else {
+          final String code = barcodes[0].rawValue!;
+          if (code.contains(';')) {
+            loginController.qrLogin(code).then((value) => {
+                  if (value)
+                    {Get.offAndToNamed(Routes.HOME), this.controller.dispose()}
+                  else
+                    {
+                      Get.snackbar("Error", "Invalid QR.",
+                          backgroundColor: UiConstants.redAccent,
+                          colorText: Colors.white)
                     }
-                  });
-                }
-              }
-            });
+                });
+          }
+        }
+      });
 /*
   void onQRViewCreated(QRViewController controller) {
     
@@ -109,4 +114,3 @@ class _QRScannerState extends State<QRScanner> {
         });
   }*/
 }
-

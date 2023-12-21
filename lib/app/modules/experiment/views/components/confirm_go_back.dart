@@ -9,7 +9,7 @@ class ConfirmGoBack extends StatelessWidget {
     return Scaffold(
       backgroundColor: Colors.black.withOpacity(0.7),
       body: Padding(
-        padding: const EdgeInsets.all(20.0),
+        padding: const EdgeInsets.all(50.0),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -17,7 +17,7 @@ class ConfirmGoBack extends StatelessWidget {
               padding: EdgeInsets.all(20),
               decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(10),
-                  color: UiConstants.modalBackground),
+                  color: Theme.of(context!).colorScheme.tertiary),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -26,7 +26,7 @@ class ConfirmGoBack extends StatelessWidget {
                     "Are you sure?",
                     style: Theme.of(context)
                         .textTheme
-                        .headline1!
+                        .displayLarge!
                         .copyWith(color: Colors.white, fontSize: 24),
                   ),
                   SizedBox(
@@ -43,7 +43,7 @@ class ConfirmGoBack extends StatelessWidget {
                       width: double.infinity,
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          primary: UiConstants.primaryColor,
+                          primary: Theme.of(context).colorScheme.primary,
                         ),
                         onPressed: () {
                           Get.back(result: true);
@@ -77,7 +77,7 @@ class ConfirmGoBack extends StatelessWidget {
                       width: double.infinity,
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          primary: UiConstants.secondaryColor,
+                          backgroundColor: Theme.of(context).colorScheme.shadow,
                         ),
                         onPressed: () {
                           Get.back();

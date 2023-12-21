@@ -1,44 +1,44 @@
 import '/app/app_config.dart';
-import 'package:ascenscia/app/data/models/auth_model.dart';
 import 'package:ascenscia/app/data/models/settings_model.dart';
-import 'package:ascenscia/app/data/models/user_model.dart';
 import 'package:ascenscia/app/services/elementa_service.dart';
 import 'package:ascenscia/app/services/notification_service.dart';
 import 'package:get/get.dart';
+import 'package:flutter/foundation.dart';
 import 'package:get_storage/get_storage.dart';
 
 class SettingsService extends GetxService {
   NotificationService notificationService = Get.find();
-  ElementaService elementaService = Get.find();
   final box = GetStorage();
-  late AuthModel currentUser = new AuthModel(
-      token: "initial",
-      user: UserModel(
-          userID: 0, username: "", email: "", firstName: "", lastName: ""));
 
   late SettingsModel currentSettings = new SettingsModel(
       tutorialVirgin: true,
       isDataPrivate: false,
+      darkMode: false,
       elementaUsername: "",
       elementaToken: "",
       elementaUrl: "",
       accessToken: "empty",
       organization: "empty",
+      voiceSpeed: "+0",
       rootURL: "empty",
       currentAPI: "empty",
       language: "en-US",
       translationLanguage: "fr",
       ttsLanguage: "en-US",
+      protocolTTSLanguage: "en-US",
       applicationID: "empty",
       secret: "empty",
       elnOrganization: "empty",
       wakeword: 'ascenscia.table',
       agreementSigned: false,
-      showLockscreenOverlay: false);
+      showLockscreenOverlay: false,
+      elementaRefreshToken: "empty");
 
   SettingsModel loadSettings() {
     this.currentSettings.applicationID =
         box.read('applicationID') != null ? box.read('applicationID') : "empty";
+    this.currentSettings.voiceSpeed =
+        box.read('voiceSpeed') != null ? box.read('voiceSpeed') : "+0";
     this.currentSettings.elnOrganization = box.read('elnOrganization') != null
         ? box.read('elnOrganization')
         : "empty";
@@ -48,6 +48,10 @@ class SettingsService extends GetxService {
         box.read('elementaToken') != null ? box.read('elementaToken') : "";
     this.currentSettings.accessToken =
         box.read('accessToken') != null ? box.read('accessToken') : "empty";
+    this.currentSettings.elementaRefreshToken =
+        box.read('elementaRefreshToken') != null
+            ? box.read('elementaRefreshToken')
+            : "empty";
     this.currentSettings.elementaUsername = box.read('elementaUsername') != null
         ? box.read('elementaUsername')
         : "";
@@ -58,11 +62,14 @@ class SettingsService extends GetxService {
     this.currentSettings.rootURL =
         box.read('rootURL') != null ? box.read('rootURL') : "empty";
     this.currentSettings.tutorialVirgin = box.read('tutorialVirgin') ?? true;
+     this.currentSettings.darkMode = box.read('darkMode') ?? false;
     this.currentSettings.currentAPI =
         box.read('API') != null ? box.read('API') : "empty";
     this.currentSettings.isDataPrivate = box.read('isDataPrivate') ?? false;
     this.currentSettings.language = box.read('language') ?? "en-US";
     this.currentSettings.ttsLanguage = box.read('ttsLanguage') ?? "en-US";
+    this.currentSettings.protocolTTSLanguage =
+        box.read('protocolTTSLanguage') ?? "en-US";
     this.currentSettings.translationLanguage =
         box.read('translationLanguage') ?? "FR";
     this.currentSettings.wakeword = box.read('wakeword') ?? "ascenscia.table";
@@ -109,9 +116,7 @@ class SettingsService extends GetxService {
     this.currentSettings.currentAPI = apiName;
     box
         .write('API', apiName)
-        .then((_) => {print("New API value saved: $apiName")});
-    elementaService.analytics
-        ?.logEvent(name: "set_api_value", parameters: {"api": apiName});
+        .then((_) => {debugPrint("New API value saved: $apiName")});
   }
 
   void setDataPrivacy(bool val) {
@@ -123,6 +128,15 @@ class SettingsService extends GetxService {
     return this.currentSettings.isDataPrivate;
   }
 
+  void setDarkMode(bool val){
+    this.currentSettings.darkMode = val;
+    box.write('darkMode', val);
+  }
+
+  bool getDarkMode() {
+    return this.currentSettings.darkMode;
+  }
+
   void setOrganization(String org) {
     this.currentSettings.organization = org;
     box.write('organization', org);
@@ -131,6 +145,16 @@ class SettingsService extends GetxService {
   void setElementaUrl(String url) {
     this.currentSettings.elementaUrl = url;
     box.write('elementaUrl', url);
+  }
+
+  void setElementaRefreshToken(String token) {
+    this.currentSettings.elementaRefreshToken = token;
+    box.write('elementaRefreshToken', token);
+    debugPrint("Settting Refresh Token to: \n $token");
+  }
+
+  String getElementaRefreshToken() {
+    return this.currentSettings.elementaRefreshToken;
   }
 
   String getOrganization() {
@@ -171,6 +195,10 @@ class SettingsService extends GetxService {
     return this.currentSettings.ttsLanguage;
   }
 
+  String getProtocolTTSLanguage() {
+    return this.currentSettings.protocolTTSLanguage;
+  }
+
   String getLanguage() {
     return this.currentSettings.language;
   }
@@ -200,17 +228,20 @@ class SettingsService extends GetxService {
   }
 
   Future<void> saveSettings() async {
-    print("Writing Settings file..");
+    debugPrint("Writing Settings file..");
     box.write('tutorialVirgin', this.currentSettings.tutorialVirgin);
+    box.write('darkMode', this.currentSettings.darkMode);
     box.write('admin', this.currentSettings.admin);
     box.write('isDataPrivate', this.currentSettings.isDataPrivate);
     box.write('language', this.currentSettings.language);
     box.write('ttsLanguage', this.currentSettings.ttsLanguage);
+    box.write('protocolTTSLanguage', this.currentSettings.protocolTTSLanguage);
     box.write('translationLanguage', this.currentSettings.translationLanguage);
     box.write('wakeword', this.currentSettings.wakeword);
     box.write('agreementSigned', this.currentSettings.agreementSigned);
     box.write(
         'showLockscreenOverlay', this.currentSettings.showLockscreenOverlay);
+    box.write('voiceSpeed', this.currentSettings.voiceSpeed);
     saveCredentials();
   }
 
@@ -221,6 +252,7 @@ class SettingsService extends GetxService {
     box.write('elementaUsername', this.currentSettings.elementaUsername);
     box.write('accessToken', this.currentSettings.accessToken);
     box.write('elementaToken', this.currentSettings.elementaToken);
+    box.write('elementaRefreshToken', this.currentSettings.elementaRefreshToken);
     box.write('elementaUrl', this.currentSettings.elementaUrl);
     box.write('rootURL', this.currentSettings.rootURL);
     box.write('API', this.currentSettings.currentAPI);
@@ -268,6 +300,15 @@ class SettingsService extends GetxService {
     return mem == null ? "" : this.currentSettings.elementaToken;
   }
 
+  void setVoiceSpeed(String speed) {
+    this.currentSettings.voiceSpeed = speed;
+    box.write('voiceSpeed', speed);
+  }
+
+  String getVoiceSpeed() {
+    return this.currentSettings.voiceSpeed;
+  }
+
   void setResearchField(String researchField) {
     this.currentSettings.researchField = researchField;
   }
@@ -285,10 +326,16 @@ class SettingsService extends GetxService {
   }
 
   void printCredentials() {
-    print("Credentials: [" +
+    debugPrint("Credentials: [" +
         currentSettings.accessToken +
         " | " +
         currentSettings.rootURL +
         "], user must use QR");
+  }
+
+  void setProtocolTTSLanguage(String lan) {
+    this.currentSettings.protocolTTSLanguage = lan;
+    notificationService.notifyClient("Protocol TTS Language saved to $lan");
+    box.write('protocolTTSLanguage', lan);
   }
 }

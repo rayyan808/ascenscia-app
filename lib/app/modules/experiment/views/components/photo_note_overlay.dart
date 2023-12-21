@@ -32,13 +32,13 @@ class _PhotoNoteOverlayWithState extends State<PhotoNoteOverlay> {
         this.image = persistentImage;
       });
     } on PlatformException catch (e) {
-      print('failed to pick image $e');
+      debugPrint('failed to pick image $e');
       return "fail";
     }
   }
 
   Future<String> imgPath() async {
-    print('${this.image!.absolute.path}');
+    debugPrint('${this.image!.absolute.path}');
     return this.image!.absolute.path;
   }
 
@@ -46,19 +46,22 @@ class _PhotoNoteOverlayWithState extends State<PhotoNoteOverlay> {
   Widget build(BuildContext context) {
     return Scaffold(
         backgroundColor: Colors.black.withOpacity(0.7),
-        body: SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.all(20.0),
-            child: Column(
+        body:  Container
+        (color: UiConstants.secondaryColor,
+          child: Center
+        (child: Padding(
+            padding: const EdgeInsets.fromLTRB(100, 0, 100, 0),
+            child: SingleChildScrollView(
+          child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Container(
                   padding: EdgeInsets.all(20),
                   decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(10),
-                      color: UiConstants.modalBackground),
+                      color: Theme.of(context!).colorScheme.tertiary),
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       image != null
@@ -68,7 +71,7 @@ class _PhotoNoteOverlayWithState extends State<PhotoNoteOverlay> {
                                   "Selected image",
                                   style: Theme.of(context)
                                       .textTheme
-                                      .headline1!
+                                      .displayLarge!
                                       .copyWith(
                                           color: Colors.white, fontSize: 24),
                                 ),
@@ -110,7 +113,7 @@ class _PhotoNoteOverlayWithState extends State<PhotoNoteOverlay> {
                                     Expanded(
                                         child: ElevatedButton(
                                       style: ElevatedButton.styleFrom(
-                                        primary: UiConstants.secondaryColor,
+                                        backgroundColor: Theme.of(context).colorScheme.shadow,
                                       ),
                                       onPressed: () {
                                         Get.back();
@@ -127,7 +130,7 @@ class _PhotoNoteOverlayWithState extends State<PhotoNoteOverlay> {
                                     Expanded(
                                         child: ElevatedButton(
                                       style: ElevatedButton.styleFrom(
-                                          primary: UiConstants.primaryColor),
+                                          primary: Theme.of(context).colorScheme.primary),
                                       onPressed: () {
                                         Get.back(
                                             result: [image!.path, caption]);
@@ -148,7 +151,7 @@ class _PhotoNoteOverlayWithState extends State<PhotoNoteOverlay> {
                                   "Choose source of image",
                                   style: Theme.of(context)
                                       .textTheme
-                                      .headline1!
+                                      .displayLarge!
                                       .copyWith(
                                           color: Colors.white, fontSize: 24),
                                 ),
@@ -162,7 +165,7 @@ class _PhotoNoteOverlayWithState extends State<PhotoNoteOverlay> {
                                     width: double.infinity,
                                     child: ElevatedButton(
                                       style: ElevatedButton.styleFrom(
-                                        primary: UiConstants.primaryColor,
+                                        primary: Theme.of(context).colorScheme.primary,
                                       ),
                                       onPressed: () {
                                         pickImage(ImageSource.camera);
@@ -177,7 +180,7 @@ class _PhotoNoteOverlayWithState extends State<PhotoNoteOverlay> {
                                     width: double.infinity,
                                     child: ElevatedButton(
                                       style: ElevatedButton.styleFrom(
-                                        primary: UiConstants.primaryColor,
+                                        primary: Theme.of(context).colorScheme.primary,
                                       ),
                                       onPressed: () async {
                                         pickImage(ImageSource.gallery);
@@ -195,7 +198,7 @@ class _PhotoNoteOverlayWithState extends State<PhotoNoteOverlay> {
                                     width: double.infinity,
                                     child: ElevatedButton(
                                       style: ElevatedButton.styleFrom(
-                                        primary: UiConstants.secondaryColor,
+                                        primary: Theme.of(context).colorScheme.secondary,
                                       ),
                                       onPressed: () {
                                         Get.back();
@@ -214,6 +217,6 @@ class _PhotoNoteOverlayWithState extends State<PhotoNoteOverlay> {
               ],
             ),
           ),
-        ));
+        ))));
   }
 }

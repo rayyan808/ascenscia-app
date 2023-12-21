@@ -30,8 +30,9 @@ var attachedToUI : Boolean = true
 var requestStopNote : MutableLiveData<Boolean> = MutableLiveData<Boolean>()
 data class ExperimentObject (
     var didModifyExperiment: Boolean = false,
+    var protocolStepCount: Int = 0,
     var protocolCount: Int = 0,
-    var protocols: Array<String> = arrayOf(),
+    var protocolSteps: Array<String> = arrayOf(),
     var sampleCount: Int = 0,
     var samples: Array<SampleObject> = arrayOf(),
     var selectedStep: Int = 0,
@@ -47,8 +48,8 @@ data class ExperimentObject (
         other as ExperimentObject
 
         if (didModifyExperiment != other.didModifyExperiment) return false
-        if (protocolCount != other.protocolCount) return false
-        if (!protocols.contentEquals(other.protocols)) return false
+        if (protocolStepCount != other.protocolStepCount) return false
+        if (!protocolSteps.contentEquals(other.protocolSteps)) return false
         if (sampleCount != other.sampleCount) return false
         if (!samples.contentEquals(other.samples)) return false
         if (selectedStep != other.selectedStep) return false
@@ -61,8 +62,8 @@ data class ExperimentObject (
 
     override fun hashCode(): Int {
         var result = didModifyExperiment.hashCode()
-        result = 31 * result + protocolCount
-        result = 31 * result + protocols.contentHashCode()
+        result = 31 * result + protocolStepCount
+        result = 31 * result + protocolSteps.contentHashCode()
         result = 31 * result + sampleCount
         result = 31 * result + samples.contentHashCode()
         result = 31 * result + selectedStep
@@ -132,11 +133,15 @@ var THERE_ARE_NO_STEPS_BEFORE : Map<String, String> = mapOf("en-US" to "There ar
 var THERE_ARE_NO_STEPS_AFTER : Map<String, String> = mapOf("en-US" to "There are no steps after this one.", "es-ES" to "No hay pasos después de de éste.", "de-DE" to "Nach diesem Schritt gibt es keine weiteren.", "fr-FR" to "Il n'y a pas d'autres étapes après celle-ci.")
 var YOUR_SAMPLE_WITH_NAME: Map<String, String> = mapOf("en-US" to "Your sample with name: ", "es-ES" to "Su muestra con nombre: ", "de-DE" to " Ihre Muster mit dem Namen: ", "fr-FR" to "Votre échantillon portant le nom: ")
 var IS_LOCATED_AT: Map<String, String> = mapOf("en-US" to " is located at ", "es-ES" to " se encuentra en ", "de-DE" to " befindet sich unter ", "fr-FR" to " se trouve à ")
-
+var STOPPING_YOUR_TIMER: Map<String, String> = mapOf("en-US" to "Stopping timer", "es-ES" to "Apagar el temporizador", "de-DE" to "Ich stoppe deinen Timer.", "fr-FR" to "Arrêt du minuteur")
 
 var CURRENT_TTS_LANGUAGE = "en-US"
+var CURRENT_PROTOCOL_TTS_LANGUAGE = "en-US"
 var CURRENT_LANGUAGE = "en-US"
+var CURRENT_VOICE_SPEED = "+0"
 var CURRENT_WAKEWORD = "ascenscia.table"
+var STOP_TTS_MODEL = "stop_tts_wakeword.table"
+var STOP_NOTE_MODEL = "stop_note_wakeword.table"
 var NOTE_CUTOFF : Int = 40
 var GAP_LIMIT : Int = 3
 var VAD_AGGRESSION : String = "veryAggressive"
@@ -144,6 +149,7 @@ var VAD_AGGRESSION_MAP : Map<String, VadConfig.Mode> = mapOf("quality" to VadCon
 
 
 
-var INTENTS_LABOPERATORMODE : List<String> = listOf("uberspringen", "weiter", "bestatigen", "start", "pause")
-var INTENTS_PROTOCOLMODE : List<String> = listOf("Test","makeANote", "makeAStepNote", "startProtocol", "next", "previous", "jump", "repeat", "setTimer", "help", "secretSalsa", "sampleSearch", "timerUpdate", "stopTimer", "None")
+
+var INTENTS_PROTOCOLMODE : List<String> = listOf("Test","makeANote", "makeAStepNote", "startProtocol", "next", "previous", "jump", "repeat", "setTimer", "help", "secretSalsa", "sampleSearch", "timerUpdate", "stopTimer", "switchProtocol", "None")
+var INTENTS_LABOPERATORMODE : List<String> = listOf("uberspringen", "weiter", "bestatigen", "start", "pause", "makeAStepNote", "sendNote")
 var INTENTS_NOPROTOCOLMODE : List<String> = listOf("makeANote", "setTimer", "help", "sampleSearch", "timerUpdate", "stopTimer", "None")

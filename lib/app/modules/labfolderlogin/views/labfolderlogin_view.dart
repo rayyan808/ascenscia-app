@@ -29,12 +29,12 @@ class _LabFolderLoginViewWithState extends State<LabFolderLoginView> {
           appBar: MainAppBAar(
             title: Text(
               'LabFolder',
-              style: Theme.of(context).textTheme.headline1,
+              style: Theme.of(context).textTheme.displayLarge,
             ),
             leading: IconButton(
               icon: Icon(
                 Icons.arrow_back,
-                color: Colors.black,
+                color:Theme.of(context).iconTheme.color,
               ), //BACK BUTTON
               onPressed: () async {
                 controller.settingsService.setAPI("empty");
@@ -48,7 +48,7 @@ class _LabFolderLoginViewWithState extends State<LabFolderLoginView> {
             width: double.infinity,
             height: double.infinity,
             decoration:
-            BoxDecoration(gradient: UiConstants.mainBackgroundGradient),
+            BoxDecoration(color: Theme.of(context).colorScheme.background),
             child: SafeArea(
               child: Column(
                 children: [
@@ -84,7 +84,7 @@ class _LabFolderLoginViewWithState extends State<LabFolderLoginView> {
                           TextFormField(
                             initialValue: '',
                             textInputAction: TextInputAction.done,
-                            decoration: InputDecoration(hintText: "Username"),
+                            decoration: InputDecoration(hintText: "Username", fillColor: Theme.of(context).colorScheme.surface),
                             onChanged: (value) {
                               controller.username = value;
                             },
@@ -96,7 +96,7 @@ class _LabFolderLoginViewWithState extends State<LabFolderLoginView> {
                             initialValue: '',
                             textInputAction: TextInputAction.done,
                             obscureText: true,
-                            decoration: InputDecoration(hintText: "Password"),
+                            decoration: InputDecoration(hintText: "Password", fillColor: Theme.of(context).colorScheme.surface),
                             onChanged: (value) {
                               controller.password = value;
                             },
@@ -107,7 +107,9 @@ class _LabFolderLoginViewWithState extends State<LabFolderLoginView> {
                     height: 45,
                     width: MediaQuery.of(context).size.width * 0.7,
                     child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(shape: RoundedRectangleBorder(
+                      style: ElevatedButton.styleFrom(
+                         backgroundColor: UiConstants.primaryColor,
+                        shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12))),
                       onPressed: () {
                         controller.login();
