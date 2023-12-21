@@ -43,7 +43,7 @@ class  _DataTableOverlayState extends State<DataTableOverlay>{
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.black.withOpacity(0.7),
-      body: SingleChildScrollView( child: Padding(
+      body: Container(child: Center(child:  SingleChildScrollView( child: Padding(
         padding: const EdgeInsets.all(20.0),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -52,7 +52,7 @@ class  _DataTableOverlayState extends State<DataTableOverlay>{
               padding: EdgeInsets.all(20),
               decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(10),
-                  color: Colors.white),
+                  color: Theme.of(context).colorScheme.surface),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -78,7 +78,7 @@ class  _DataTableOverlayState extends State<DataTableOverlay>{
                       Expanded(
                           child: ElevatedButton(
                             style: ElevatedButton.styleFrom(
-                              primary: Theme.of(context).colorScheme.secondary,
+                              primary: Theme.of(context).colorScheme.shadow,
                             ),
                             onPressed: () {
                               Get.back();
@@ -96,7 +96,7 @@ class  _DataTableOverlayState extends State<DataTableOverlay>{
           ],
         ),
       ),)
-    );
+    )));
   }
 }
 

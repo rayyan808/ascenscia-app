@@ -333,7 +333,7 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                     child: ElevatedButton.icon(
                       style: ElevatedButton.styleFrom(
                         elevation: 5,
-                        primary: Colors.white,
+                        primary: Theme.of(context).colorScheme.surface,
                         //side: BorderSide(width: 2.0, color: Theme.of(context).colorScheme.secondary,)
                       ),
                       onPressed: () => Get.dialog(DataTableOverlay()),
@@ -381,7 +381,7 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                     child: ElevatedButton.icon(
                       style: ElevatedButton.styleFrom(
                         elevation: 5,
-                        primary: Colors.white,
+                        primary: Theme.of(context).colorScheme.surface,
                         //side: BorderSide(width: 2.0, color: Theme.of(context).colorScheme.secondary,)
                       ),
                       onPressed: () => Get.dialog(ExcelPreviewOverlay()),

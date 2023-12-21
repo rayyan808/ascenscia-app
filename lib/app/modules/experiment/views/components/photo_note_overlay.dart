@@ -46,8 +46,11 @@ class _PhotoNoteOverlayWithState extends State<PhotoNoteOverlay> {
   Widget build(BuildContext context) {
     return Scaffold(
         backgroundColor: Colors.black.withOpacity(0.7),
-        body:  Padding(
-            padding: const EdgeInsets.all(20.0),
+        body:  Container
+        (color: UiConstants.secondaryColor,
+          child: Center
+        (child: Padding(
+            padding: const EdgeInsets.fromLTRB(100, 0, 100, 0),
             child: SingleChildScrollView(
           child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -214,6 +217,6 @@ class _PhotoNoteOverlayWithState extends State<PhotoNoteOverlay> {
               ],
             ),
           ),
-        ));
+        ))));
   }
 }
