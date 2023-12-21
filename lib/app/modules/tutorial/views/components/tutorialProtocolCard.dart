@@ -29,7 +29,7 @@ class TutorialProtocolCard extends StatelessWidget {
                 width: 26,
                 decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(13),
-                    color: isActive? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.secondary),
+                    color: isActive? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.primary),
                 child: Center(
                     child: Text(
                       "${index + 1}",

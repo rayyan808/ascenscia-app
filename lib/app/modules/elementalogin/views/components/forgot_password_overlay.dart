@@ -32,7 +32,7 @@ class _ForgotPasswordOverlayWithState extends State<ForgotPasswordOverlay> {
                       padding: EdgeInsets.all(20),
                       decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(10),
-                          color: Theme.of(context).colorScheme.onPrimaryContainer),
+                          color: Theme.of(context).colorScheme.tertiary),
                       child: controller.passwordSent
                           ? Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -67,7 +67,7 @@ class _ForgotPasswordOverlayWithState extends State<ForgotPasswordOverlay> {
                                     Expanded(
                                         child: ElevatedButton(
                                       style: ElevatedButton.styleFrom(
-                                        primary: Theme.of(context).colorScheme.primary,
+                                        primary: Theme.of(context).colorScheme.primary
                                       ),
                                       onPressed: () {
                                         controller.passwordSent = false;
@@ -146,7 +146,7 @@ class _ForgotPasswordOverlayWithState extends State<ForgotPasswordOverlay> {
                                     Expanded(
                                         child: ElevatedButton(
                                       style: ElevatedButton.styleFrom(
-                                        primary: Theme.of(context).colorScheme.primary,
+                                        primary: Theme.of(context).colorScheme.shadow,
                                       ),
                                       onPressed: () {
                                         Get.back();

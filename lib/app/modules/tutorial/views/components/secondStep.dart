@@ -39,7 +39,7 @@ class secondStepState extends State<secondStep>{
                   width: MediaQuery.of(context).size.width * 0.8,
                   padding: EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: Theme.of(context!).colorScheme.background,
                       borderRadius: BorderRadius.circular(10)),
                   child:  Column(
                       children: [
@@ -47,6 +47,7 @@ class secondStepState extends State<secondStep>{
                           children: [
                             Expanded(child:
                             Bubble(
+                              color: Theme.of(context!).colorScheme.surface,
                                 margin: BubbleEdges.only(top: 10),
                                 nip: BubbleNip.rightTop,
                                  borderColor: Theme.of(context).colorScheme.secondary,

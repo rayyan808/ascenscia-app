@@ -43,7 +43,7 @@ class fourthStepState extends State<fourthStep>{
                   width: MediaQuery.of(context).size.width * 0.8,
                   padding: EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: Theme.of(context!).colorScheme.background,
                       borderRadius: BorderRadius.circular(10)),
                   child:  Column(
                       children: [
@@ -51,6 +51,7 @@ class fourthStepState extends State<fourthStep>{
                           children: [
                             Expanded(child:
                             Bubble(
+                              color: Theme.of(context!).colorScheme.surface,
                                 margin: BubbleEdges.only(top: 10),
                                 nip: BubbleNip.rightTop,
                                  borderColor: Theme.of(context).colorScheme.secondary,
@@ -103,11 +104,11 @@ class fourthStepState extends State<fourthStep>{
                             decoration: BoxDecoration(
                             boxShadow: [
                             BoxShadow(
-                            color: Colors.grey.withOpacity(0.6),
+                            //color: Colors.grey.withOpacity(0.6),
                             spreadRadius: 1,
                             blurRadius: 5)
                       ],
-                      color: Theme.of(context).colorScheme.secondary,
+                      color: Theme.of(context).colorScheme.primary,
                       borderRadius: BorderRadius.only(
                       topRight: Radius.circular(10),
                       topLeft: Radius.circular(10)
@@ -125,7 +126,7 @@ class fourthStepState extends State<fourthStep>{
                       spreadRadius: 1,
                       blurRadius: 5)
                         ],
-                        color: Colors.white,
+                        color: Theme.of(context!).colorScheme.surface,
                         borderRadius: BorderRadius.only(
                         bottomLeft: Radius.circular(10),
                         bottomRight: Radius.circular(10)

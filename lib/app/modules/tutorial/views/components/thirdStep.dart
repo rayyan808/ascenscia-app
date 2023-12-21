@@ -41,7 +41,7 @@ class thirdStepState extends State<thirdStep>{
                   width: MediaQuery.of(context).size.width * 0.8,
                   padding: EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: Theme.of(context!).colorScheme.background,
                       borderRadius: BorderRadius.circular(10)),
                   child:  Column(
                       children: [
@@ -49,6 +49,7 @@ class thirdStepState extends State<thirdStep>{
                           children: [
                             Expanded(child:
                             Bubble(
+                              color: Theme.of(context!).colorScheme.surface,
                                 margin: BubbleEdges.only(top: 10),
                                 nip: BubbleNip.rightTop,
                                  borderColor: Theme.of(context).colorScheme.secondary,
@@ -73,10 +74,10 @@ class thirdStepState extends State<thirdStep>{
                           height: 80,
                         ),
                         FloatingActionButton(
-                          backgroundColor: Colors.white,
+                          backgroundColor: Theme.of(context!).colorScheme.surface,
                           elevation: 5,
                           child: !tutorialController.spinnerState ? Icon(
-                            Icons.mic, color: Theme.of(context).colorScheme.secondary, size: 30,) : Lottie.asset('assets/lottie/mic_.json'),
+                            Icons.mic, color: Theme.of(context).iconTheme.color, size: 30,) : Lottie.asset('assets/lottie/mic_.json'),
                           onPressed: () { tutorialController.onMicTap();
                           }, //params
                         ),

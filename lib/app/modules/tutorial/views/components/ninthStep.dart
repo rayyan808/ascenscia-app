@@ -40,7 +40,7 @@ class ninthStepState extends State<ninthStep>{
                   width: MediaQuery.of(context).size.width * 0.8,
                   padding: EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: Theme.of(context!).colorScheme.background,
                       borderRadius: BorderRadius.circular(10)),
                   child:  Column(
                       children: [
@@ -48,6 +48,7 @@ class ninthStepState extends State<ninthStep>{
                           children: [
                             Expanded(child:
                             Bubble(
+                              color: Theme.of(context!).colorScheme.surface,
                                 margin: BubbleEdges.only(top: 10),
                                 nip: BubbleNip.rightTop,
                                  borderColor: Theme.of(context).colorScheme.secondary,
@@ -75,16 +76,16 @@ class ninthStepState extends State<ninthStep>{
                           height: 10,
                         ), //params
                         tutorialController.showNoteStopButton ? FloatingActionButton(
-                          backgroundColor: Colors.white,
+                          backgroundColor: Theme.of(context!).colorScheme.surface,
                           elevation: 5,
                           child: Icon(Icons.stop, color: Theme.of(context).colorScheme.secondary, size: 30,),
                           onPressed: () { tutorialController.onStopTap();
                           }, //params
                         ) : tutorialController.ninthStepShowMicButton ? FloatingActionButton(
-                            backgroundColor: Colors.white,
+                            backgroundColor: Theme.of(context!).colorScheme.surface,
                             elevation: 5,
                             child: !tutorialController.spinnerStateNote ? Icon(
-                              Icons.mic, color: Theme.of(context).colorScheme.secondary, size: 30,) : Lottie.asset('assets/lottie/mic_.json'),
+                              Icons.mic, color: Theme.of(context).iconTheme.color, size: 30,) : Lottie.asset('assets/lottie/mic_.json'),
                             onPressed: () { !tutorialController.spinnerStateNote ? tutorialController.onMicTapNote() : debugPrint('already activated');
                             }): Container(),
                         tutorialController.ninthStepSuccess ? Lottie.asset('assets/lottie/qrsuccess2.json', repeat: false, width: 80)  :
@@ -93,7 +94,8 @@ class ninthStepState extends State<ninthStep>{
                           height: 10,
                         ),
                         tutorialController.audioPathReady ? ElevatedButton
-                          (onPressed: () => tutorialController.onSkipPress(),
+                          (style: ElevatedButton.styleFrom(backgroundColor: UiConstants.primaryColor),
+                            onPressed: () => tutorialController.onSkipPress(),
                           child: Text("Go to my note!"),) : Container(),
                         //           ElevatedButton(
                         //           style: ElevatedButton.styleFrom(shape: RoundedRectangleBorder(

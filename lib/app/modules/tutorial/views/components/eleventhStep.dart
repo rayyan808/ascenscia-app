@@ -40,7 +40,7 @@ class eleventhStepState extends State<eleventhStep>{
                   width: MediaQuery.of(context).size.width * 0.8,
                   padding: EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: Theme.of(context!).colorScheme.background,
                       borderRadius: BorderRadius.circular(10)),
                   child:  Column(
                       children: [
@@ -48,6 +48,7 @@ class eleventhStepState extends State<eleventhStep>{
                           children: [
                             Expanded(child:
                             Bubble(
+                              color: Theme.of(context!).colorScheme.surface,
                                 margin: BubbleEdges.only(top: 10),
                                 nip: BubbleNip.rightTop,
                                 borderColor: Theme.of(context).colorScheme.secondary,
@@ -133,7 +134,9 @@ class eleventhStepState extends State<eleventhStep>{
                         ),
 
                         ElevatedButton
-                          (onPressed: tutorialController.onDonePress,
+                          (
+                            style: ElevatedButton.styleFrom(backgroundColor: UiConstants.primaryColor),
+                            onPressed: tutorialController.onDonePress,
                           child: Text("Finish tutorial!"),),
                         //           ElevatedButton(
                         //           style: ElevatedButton.styleFrom(shape: RoundedRectangleBorder(

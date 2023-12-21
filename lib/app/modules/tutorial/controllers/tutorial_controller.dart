@@ -112,7 +112,7 @@ class TutorialController extends GetxController {
                 ),
               ],
             )),
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(context!).colorScheme.background,
       ),
     );
     slides.add(
@@ -124,7 +124,7 @@ class TutorialController extends GetxController {
           fontSize: 30.0,
         ),
         centerWidget: firstStep(),
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(context!).colorScheme.background,
       ),
     );
     slides.add(
@@ -136,7 +136,7 @@ class TutorialController extends GetxController {
           fontSize: 30.0,
         ),
         centerWidget: secondStep(),
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(context!).colorScheme.background,
       ),
     );
     slides.add(
@@ -148,7 +148,7 @@ class TutorialController extends GetxController {
           fontSize: 30.0,
         ),
         centerWidget: thirdStep(),
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(context!).colorScheme.background,
       ),
     );
     slides.add(
@@ -160,7 +160,7 @@ class TutorialController extends GetxController {
           fontSize: 30.0,
         ),
         centerWidget: fourthStep(),
-        backgroundColor: Colors.white,
+        backgroundColor:Theme.of(context!).colorScheme.background,
       ),
     );
     slides.add(
@@ -172,7 +172,7 @@ class TutorialController extends GetxController {
           fontSize: 30.0,
         ),
         centerWidget: fifthStep(),
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(context!).colorScheme.background,
       ),
     );
     slides.add(
@@ -184,7 +184,7 @@ class TutorialController extends GetxController {
           fontSize: 30.0,
         ),
         centerWidget: sixthStep(),
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(context!).colorScheme.background,
       ),
     );
     slides.add(
@@ -196,7 +196,7 @@ class TutorialController extends GetxController {
           fontSize: 30.0,
         ),
         centerWidget: seventhStep(),
-        backgroundColor: Colors.white,
+        backgroundColor:Theme.of(context!).colorScheme.background,
       ),
     );
     slides.add(
@@ -208,7 +208,7 @@ class TutorialController extends GetxController {
           fontSize: 30.0,
         ),
         centerWidget: eightStep(),
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(context!).colorScheme.background,
       ),
     );
     slides.add(
@@ -220,7 +220,7 @@ class TutorialController extends GetxController {
           fontSize: 30.0,
         ),
         centerWidget: ninthStep(),
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(context!).colorScheme.background,
       ),
     );
     slides.add(
@@ -232,7 +232,7 @@ class TutorialController extends GetxController {
           fontSize: 30.0,
         ),
         centerWidget: tenthStep(),
-        backgroundColor: Colors.white,
+        backgroundColor:Theme.of(context!).colorScheme.background,
       ),
     );
     slides.add(
@@ -244,7 +244,7 @@ class TutorialController extends GetxController {
           fontSize: 30.0,
         ),
         centerWidget: eleventhStep(),
-        backgroundColor: Colors.white,
+        backgroundColor:Theme.of(context!).colorScheme.background,
       ),
     );
   }

@@ -43,7 +43,7 @@ class sixthStepState extends State<sixthStep>{
                   width: MediaQuery.of(context).size.width * 0.8,
                   padding: EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: Theme.of(context!).colorScheme.background,
                       borderRadius: BorderRadius.circular(10)),
                   child:  Column(
                       children: [
@@ -51,6 +51,7 @@ class sixthStepState extends State<sixthStep>{
                           children: [
                             Expanded(child:
                             Bubble(
+                              color: Theme.of(context!).colorScheme.surface,
                                 margin: BubbleEdges.only(top: 10),
                                 nip: BubbleNip.rightTop,
                                  borderColor: Theme.of(context).colorScheme.secondary,
@@ -76,20 +77,6 @@ class sixthStepState extends State<sixthStep>{
                         ), SizedBox(
                           height: 10,
                         ),
-                        // Bubble(
-                        //     margin: BubbleEdges.only(top: 10),
-                        //     nip: BubbleNip.no,
-                        //     alignment: Alignment.center,
-                        //     color: Theme.of(context).colorScheme.primary,
-                        //     child: Text("Wake me up and say 'start protocol'.",
-                        //         textAlign: TextAlign.center, style: TextStyle(
-                        //             color: Theme.of(context).colorScheme.background,
-                        //             fontWeight: FontWeight.w500,
-                        //             fontSize: 16))
-                        // ),
-                        // SizedBox(
-                        //   height: 20,
-                        // ),
                         Column(
                           children:[
                             Container(
@@ -107,7 +94,7 @@ class sixthStepState extends State<sixthStep>{
                                                       spreadRadius: 1,
                                                       blurRadius: 5)
                                                 ],
-                                                color: Theme.of(context).colorScheme.secondary,
+                                                color: Theme.of(context).colorScheme.primary,
                                                 borderRadius: BorderRadius.only(
                                                     topRight: Radius.circular(10),
                                                     topLeft: Radius.circular(10)
@@ -125,7 +112,7 @@ class sixthStepState extends State<sixthStep>{
                                                 spreadRadius: 1,
                                                 blurRadius: 5)
                                           ],
-                                          color: Colors.white,
+                                          color:Theme.of(context!).colorScheme.surface,
                                           borderRadius: BorderRadius.only(
                                               bottomLeft: Radius.circular(10),
                                               bottomRight: Radius.circular(10)

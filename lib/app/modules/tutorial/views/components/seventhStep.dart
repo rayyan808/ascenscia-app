@@ -40,7 +40,7 @@ class seventhStepState extends State<seventhStep>{
                   width: MediaQuery.of(context).size.width * 0.8,
                   padding: EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: Theme.of(context!).colorScheme.background,
                       borderRadius: BorderRadius.circular(10)),
                   child:  Column(
                       children: [
@@ -48,6 +48,7 @@ class seventhStepState extends State<seventhStep>{
                           children: [
                             Expanded(child:
                             Bubble(
+                               color: Theme.of(context!).colorScheme.surface,
                                 margin: BubbleEdges.only(top: 10),
                                 nip: BubbleNip.rightTop,
                                 borderColor: Theme.of(context).colorScheme.secondary,
@@ -162,7 +163,7 @@ class seventhStepState extends State<seventhStep>{
                         ),
 
                         ElevatedButton
-                          (onPressed: tutorialController.onSkipPress,
+                          (onPressed: tutorialController.onSkipPress, style: ElevatedButton.styleFrom(backgroundColor: UiConstants.primaryColor),
                           child: Text("Let's make a note!"),),
                         //           ElevatedButton(
                         //           style: ElevatedButton.styleFrom(shape: RoundedRectangleBorder(

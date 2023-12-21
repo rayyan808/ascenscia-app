@@ -47,7 +47,7 @@ class tenthStepState extends State<tenthStep> {
                         .width * 0.8,
                     padding: EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: Theme.of(context!).colorScheme.background,
                         borderRadius: BorderRadius.circular(10)),
                     child: Column(
                         children: [
@@ -55,6 +55,7 @@ class tenthStepState extends State<tenthStep> {
                             children: [
                               Expanded(child:
                               Bubble(
+                                color: Theme.of(context!).colorScheme.surface,
                                   margin: BubbleEdges.only(top: 10),
                                   nip: BubbleNip.rightTop,
                                    borderColor: Theme.of(context).colorScheme.secondary,
@@ -186,7 +187,7 @@ class tenthStepState extends State<tenthStep> {
                                 ),
                                 tutorialController.noteState == NoteState.edit ? Container() :
                                 FloatingActionButton(
-                                  backgroundColor: Colors.white,
+                                  backgroundColor: Theme.of(context!).colorScheme.surface,
                                   elevation: 5,
                                   child: Icon(Icons.edit, color: Theme.of(context).colorScheme.secondary, size: 30,),
                                   onPressed: () { tutorialController.edit();
@@ -228,8 +229,8 @@ class tenthStepState extends State<tenthStep> {
     ),
       ),
           FloatingActionButton(
-              foregroundColor: Theme.of(context).colorScheme.secondary,
-              backgroundColor: Colors.white,
+              foregroundColor: Theme.of(context).colorScheme.surface,
+              backgroundColor: Theme.of(context!).colorScheme.surface,
               child: Icon(Icons.save, color: Theme.of(context).colorScheme.secondary,),
               onPressed: tutorialController.save)
         ],
