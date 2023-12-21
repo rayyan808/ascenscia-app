@@ -152,7 +152,8 @@ class ExperimentController extends GetxController {
         "setProtocolLanguageTTS", settingsService.getProtocolTTSLanguage());
 
     // Set the voice speed
-    activityService.invokeMethod("setVoiceSpeed", settingsService.getVoiceSpeed());
+    activityService.invokeMethod(
+        "setVoiceSpeed", settingsService.getVoiceSpeed());
     // IF THERE IS NO PROTOCOL SECTION
 
     if (protocolModel.descriptions[0] == "NO PROTOCOL FOUND") {
@@ -707,14 +708,5 @@ class ExperimentController extends GetxController {
         colorText: Colors.white,
         forwardAnimationCurve: Curves.bounceIn,
         snackPosition: SnackPosition.TOP);
-  }
-
-// TAKES THE JSON AND FINDS AND CONVERTS THE STEP NR TO AN INT //
-
-  int? extractJumpValue(argument) {
-    final body = json.decode(argument);
-    var stepNrString = body['entities'][0]['resolution']['value'].toString();
-    var stepNr = int.parse(stepNrString);
-    return stepNr;
   }
 }
