@@ -74,6 +74,7 @@ class VoiceService : Service(), Player.Listener {
     /*================= AZURE SDK ====================*/
     private var synthesizer: SpeechSynthesizer? = null
     private var intentRecognizer: IntentRecognizer? = null
+    private var keywordRecognizer: KeywordRecognizer? = null
     private var intentModel: LanguageUnderstandingModel? = LanguageUnderstandingModel.fromAppId("e76c5d71-abeb-4968-ac13-f92471a2a127")
     private var listeningForIntents: Boolean = false
     private var speechConfig: SpeechConfig? = null
