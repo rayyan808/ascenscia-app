@@ -81,8 +81,8 @@ class _LockedScreenOverlayWithState extends State<LockedScreenOverlay> {
                                 .headline2!
                                 .copyWith(color: Colors.grey, fontSize: 16),
                             text: "slide to unlock",
-                            innerColor: UiConstants.primaryColor,
-                            outerColor: UiConstants.primaryColorFaded,
+                            innerColor: Theme.of(context).colorScheme.primary,
+                            outerColor: Theme.of(context).colorScheme.surface,
                             sliderButtonIconSize: 10,
                             sliderRotate: false,
                             height: 50,

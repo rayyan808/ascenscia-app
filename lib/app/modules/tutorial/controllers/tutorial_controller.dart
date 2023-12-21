@@ -31,6 +31,8 @@ class TutorialController extends GetxController {
   SettingsService settingsService = Get.find<SettingsService>();
   List<Slide> slides = [];
 
+  BuildContext? context = Get.context;
+
   bool firstStepSuccess = false;
   bool secondStepSuccess = false;
   int currentIndex = 0;
@@ -86,7 +88,7 @@ class TutorialController extends GetxController {
       Slide(
         title: "Tutorial",
         styleTitle: TextStyle(
-          color: UiConstants.secondaryColor,
+          color: Theme.of(context!).colorScheme.secondary,
           fontWeight: FontWeight.bold,
           fontSize: 30.0,
         ),
@@ -98,7 +100,7 @@ class TutorialController extends GetxController {
                   "Welcome to Ascenscia! This is a tutorial to help you use the voice assistant. Press exit if you do not feel like it right now.\n \n For this tutorial to work, please turn up your sound!",
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    color: UiConstants.secondaryColor,
+                    color: Theme.of(context!).colorScheme.secondary,
                     fontWeight: FontWeight.w400,
                     fontSize: 16,
                   ),
@@ -110,139 +112,139 @@ class TutorialController extends GetxController {
                 ),
               ],
             )),
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(context!).colorScheme.background,
       ),
     );
     slides.add(
       Slide(
         title: "Waking me up",
         styleTitle: TextStyle(
-          color: UiConstants.secondaryColor,
+          color: Theme.of(context!).colorScheme.secondary,
           fontWeight: FontWeight.bold,
           fontSize: 30.0,
         ),
         centerWidget: firstStep(),
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(context!).colorScheme.background,
       ),
     );
     slides.add(
       Slide(
         title: "Waking me up",
         styleTitle: TextStyle(
-          color: UiConstants.secondaryColor,
+          color: Theme.of(context!).colorScheme.secondary,
           fontWeight: FontWeight.bold,
           fontSize: 30.0,
         ),
         centerWidget: secondStep(),
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(context!).colorScheme.background,
       ),
     );
     slides.add(
       Slide(
         title: "Waking me up",
         styleTitle: TextStyle(
-          color: UiConstants.secondaryColor,
+          color: Theme.of(context!).colorScheme.secondary,
           fontWeight: FontWeight.bold,
           fontSize: 30.0,
         ),
         centerWidget: thirdStep(),
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(context!).colorScheme.background,
       ),
     );
     slides.add(
       Slide(
         title: "Protocol Navigation",
         styleTitle: TextStyle(
-          color: UiConstants.secondaryColor,
+          color: Theme.of(context!).colorScheme.secondary,
           fontWeight: FontWeight.bold,
           fontSize: 30.0,
         ),
         centerWidget: fourthStep(),
-        backgroundColor: Colors.white,
+        backgroundColor:Theme.of(context!).colorScheme.background,
       ),
     );
     slides.add(
       Slide(
         title: "Protocol Navigation",
         styleTitle: TextStyle(
-          color: UiConstants.secondaryColor,
+          color: Theme.of(context!).colorScheme.secondary,
           fontWeight: FontWeight.bold,
           fontSize: 30.0,
         ),
         centerWidget: fifthStep(),
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(context!).colorScheme.background,
       ),
     );
     slides.add(
       Slide(
         title: "Protocol Navigation",
         styleTitle: TextStyle(
-          color: UiConstants.secondaryColor,
+          color: Theme.of(context!).colorScheme.secondary,
           fontWeight: FontWeight.bold,
           fontSize: 30.0,
         ),
         centerWidget: sixthStep(),
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(context!).colorScheme.background,
       ),
     );
     slides.add(
       Slide(
         title: "Summary",
         styleTitle: TextStyle(
-          color: UiConstants.secondaryColor,
+          color: Theme.of(context!).colorScheme.secondary,
           fontWeight: FontWeight.bold,
           fontSize: 30.0,
         ),
         centerWidget: seventhStep(),
-        backgroundColor: Colors.white,
+        backgroundColor:Theme.of(context!).colorScheme.background,
       ),
     );
     slides.add(
       Slide(
         title: "Take a note",
         styleTitle: TextStyle(
-          color: UiConstants.secondaryColor,
+          color: Theme.of(context!).colorScheme.secondary,
           fontWeight: FontWeight.bold,
           fontSize: 30.0,
         ),
         centerWidget: eightStep(),
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(context!).colorScheme.background,
       ),
     );
     slides.add(
       Slide(
         title: "Take a note",
         styleTitle: TextStyle(
-          color: UiConstants.secondaryColor,
+          color: Theme.of(context!).colorScheme.secondary,
           fontWeight: FontWeight.bold,
           fontSize: 30.0,
         ),
         centerWidget: ninthStep(),
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(context!).colorScheme.background,
       ),
     );
     slides.add(
       Slide(
         title: "Take a note",
         styleTitle: TextStyle(
-          color: UiConstants.secondaryColor,
+          color: Theme.of(context!).colorScheme.secondary,
           fontWeight: FontWeight.bold,
           fontSize: 30.0,
         ),
         centerWidget: tenthStep(),
-        backgroundColor: Colors.white,
+        backgroundColor:Theme.of(context!).colorScheme.background,
       ),
     );
     slides.add(
       Slide(
         title: "Summary",
         styleTitle: TextStyle(
-          color: UiConstants.secondaryColor,
+          color: Theme.of(context!).colorScheme.secondary,
           fontWeight: FontWeight.bold,
           fontSize: 30.0,
         ),
         centerWidget: eleventhStep(),
-        backgroundColor: Colors.white,
+        backgroundColor:Theme.of(context!).colorScheme.background,
       ),
     );
   }
@@ -430,9 +432,10 @@ class TutorialController extends GetxController {
   }
 
   Widget renderSkipBtn() {
+    BuildContext? context = Get.context;
     return Text(
       "SKIP STEP",
-      style: TextStyle(color: UiConstants.primaryColor, fontSize: 14),
+      style: TextStyle(color: Theme.of(context!).colorScheme.primary, fontSize: 14),
     );
   }
 
@@ -448,7 +451,7 @@ class TutorialController extends GetxController {
               child: Text(
                 title,
                 style: TextStyle(
-                    color: UiConstants.secondaryColor,
+                    color: Theme.of(context!).colorScheme.secondary,
                     fontSize: 30,
                     fontWeight: FontWeight.bold),
               ),

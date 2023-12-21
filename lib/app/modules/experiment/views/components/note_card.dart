@@ -55,17 +55,14 @@ class _NoteCardWithState extends State<NoteCard> {
             decoration: widget.note.isMultiSelected == true ?
             BoxDecoration(
                 border: Border.all(
-                    color: UiConstants.primaryColor.withOpacity(0.8),
+                    color: Theme.of(context).colorScheme.primary.withOpacity(0.8),
                     width: 2,
               ),boxShadow: [
               BoxShadow(
                   color: HexColor("#efefef"), spreadRadius: 1, blurRadius: 1)
-            ], color: Colors.white, borderRadius: BorderRadius.circular(10)):
+            ], color: Theme.of(context).colorScheme.surface, borderRadius: BorderRadius.circular(10)):
             BoxDecoration(
-                boxShadow: [
-              BoxShadow(
-                  color: HexColor("#efefef"), spreadRadius: 1, blurRadius: 1)
-            ], color: Colors.white, borderRadius: BorderRadius.circular(10)
+               color: Theme.of(context).colorScheme.surface, borderRadius: BorderRadius.circular(10)
             ),
             child: Material(
               type: MaterialType.transparency,
@@ -84,7 +81,7 @@ class _NoteCardWithState extends State<NoteCard> {
                             height: 24,
                             // padding: EdgeInsets.all(5),
                             decoration: BoxDecoration(
-                                color: UiConstants.informationTextColor,
+                                color: UiConstants.secondaryColor,
                                 borderRadius: BorderRadius.circular(5)),
                             child: Center(
                               widthFactor: 1.5,
@@ -174,7 +171,7 @@ class _NoteCardWithState extends State<NoteCard> {
           width: double.infinity,
           child: ElevatedButton(
             style: ElevatedButton.styleFrom(
-              primary: UiConstants.primaryColor,
+              primary: Theme.of(context).colorScheme.primary,
             ),
             onPressed: () {
               setState(() {
@@ -210,13 +207,8 @@ class _NoteCardWithState extends State<NoteCard> {
                 if(widget.note.translation != "") Container(
                   padding: EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                        border: Border.all(
-                          color: UiConstants.secondaryColor
-                        ),boxShadow: [
-                      BoxShadow(
-                          color: HexColor("#efefef"), spreadRadius: 1, blurRadius: 1)
-                    ],
-                        color: Colors.white38, borderRadius: BorderRadius.circular(5)),
+                      color: Theme.of(context).shadowColor,
+                         borderRadius: BorderRadius.circular(5)),
                   child: Text(
                     widget.note.translation,
                     style:
@@ -239,7 +231,7 @@ class _NoteCardWithState extends State<NoteCard> {
           width: double.infinity,
           child: ElevatedButton(
             style: ElevatedButton.styleFrom(
-              primary: UiConstants.primaryColor,
+              primary: Theme.of(context).colorScheme.primary,
             ),
             onPressed: () {
               print(widget.note.transcriptState);

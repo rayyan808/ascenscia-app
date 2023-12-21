@@ -31,14 +31,14 @@ class NestedProtocolCard extends StatelessWidget {
                     width: double.infinity,
                     padding: EdgeInsets.fromLTRB(20, 20, 20, 20),
                     decoration: BoxDecoration(
-                        boxShadow: [
-                          BoxShadow(
-                              color: HexColor("#EFEFEf"),
-                              blurRadius: 0.5,
-                              spreadRadius: 0.5,
-                              offset: Offset(1, 1))
-                        ],
-                        color: Colors.white,
+                        // boxShadow: [
+                        //   BoxShadow(
+                        //       color: Theme.of(context).colorScheme.shadow,
+                        //       blurRadius: 0.5,
+                        //       spreadRadius: 0.5,
+                        //       offset: Offset(1, 1))
+                        // ],
+                        color: Theme.of(context).colorScheme.surface,
                         borderRadius: BorderRadius.circular(20)
                     ),
                     child:

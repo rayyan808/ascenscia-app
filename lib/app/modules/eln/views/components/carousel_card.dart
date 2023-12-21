@@ -36,7 +36,7 @@ class CarouselCard extends StatelessWidget {
               Text(
                 "by BioItech",
                 style: TextStyle(
-                    color: UiConstants.informationTextColor, fontSize: 14),
+                    color: Theme.of(context).indicatorColor, fontSize: 14),
               ),
               SizedBox(
                 height: 30,

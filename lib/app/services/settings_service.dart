@@ -13,6 +13,7 @@ class SettingsService extends GetxService {
   late SettingsModel currentSettings = new SettingsModel(
       tutorialVirgin: true,
       isDataPrivate: false,
+      darkMode: false,
       elementaUsername: "",
       elementaToken: "",
       elementaUrl: "",
@@ -61,6 +62,7 @@ class SettingsService extends GetxService {
     this.currentSettings.rootURL =
         box.read('rootURL') != null ? box.read('rootURL') : "empty";
     this.currentSettings.tutorialVirgin = box.read('tutorialVirgin') ?? true;
+     this.currentSettings.darkMode = box.read('darkMode') ?? false;
     this.currentSettings.currentAPI =
         box.read('API') != null ? box.read('API') : "empty";
     this.currentSettings.isDataPrivate = box.read('isDataPrivate') ?? false;
@@ -124,6 +126,15 @@ class SettingsService extends GetxService {
 
   bool getDataPrivacy() {
     return this.currentSettings.isDataPrivate;
+  }
+
+  void setDarkMode(bool val){
+    this.currentSettings.darkMode = val;
+    box.write('darkMode', val);
+  }
+
+  bool getDarkMode() {
+    return this.currentSettings.darkMode;
   }
 
   void setOrganization(String org) {
@@ -219,6 +230,7 @@ class SettingsService extends GetxService {
   Future<void> saveSettings() async {
     debugPrint("Writing Settings file..");
     box.write('tutorialVirgin', this.currentSettings.tutorialVirgin);
+    box.write('darkMode', this.currentSettings.darkMode);
     box.write('admin', this.currentSettings.admin);
     box.write('isDataPrivate', this.currentSettings.isDataPrivate);
     box.write('language', this.currentSettings.language);

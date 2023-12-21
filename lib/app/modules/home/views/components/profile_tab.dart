@@ -65,22 +65,22 @@ class _ProfileTabWithState extends State<ProfileTab> {
                                 decoration: BoxDecoration(
                                     boxShadow: [
                                       BoxShadow(
-                                          color: HexColor("#EFEFEf"),
+                                          color: Theme.of(context).disabledColor,
                                           blurRadius: 0.5,
                                           spreadRadius: 0.5,
                                           offset: Offset(1, 1))
                                     ],
-                                    color: Colors.white,
+                                    color: Theme.of(context).colorScheme.surface,
                                     borderRadius: BorderRadius.circular(20)),
                                 child: ListTile(
-                                  leading: Icon(Icons.description, color: UiConstants.secondaryColor,  size: 35,),
+                                  leading: Icon(Icons.description, color: Theme.of(context).colorScheme.secondary,  size: 35,),
                                   title: Text(
                                     currentStats.notesTaken.toString(), // TODO GET CONTROLLER TO ADD A NOTE WHEN YOU TAKE ONE
                                     //textAlign: TextAlign.center,
                                     style: TextStyle(
                                       fontWeight: FontWeight.bold,
                                       fontSize: 20,
-                                      color: UiConstants.secondaryColor,
+                                      color: Theme.of(context).colorScheme.secondary,
                                     ),
                                   ),
                                   subtitle: Text(
@@ -88,7 +88,7 @@ class _ProfileTabWithState extends State<ProfileTab> {
                                     textAlign: TextAlign.start,
                                     style: TextStyle(
                                       fontSize: 12,
-                                      color: UiConstants.secondaryColor,
+                                      color: Theme.of(context).colorScheme.secondary,
                                     ),
                                   ),
                                 ),
@@ -102,28 +102,28 @@ class _ProfileTabWithState extends State<ProfileTab> {
                                 decoration: BoxDecoration(
                                     boxShadow: [
                                       BoxShadow(
-                                          color: HexColor("#EFEFEf"),
+                                          color: Theme.of(context).disabledColor,
                                           blurRadius: 0.5,
                                           spreadRadius: 0.5,
                                           offset: Offset(1, 1))
                                     ],
-                                    color: Colors.white,
+                                    color: Theme.of(context).colorScheme.surface,
                                     borderRadius: BorderRadius.circular(20)),
                                 child: ListTile(
-                                  leading: Icon(Icons.timer, color: UiConstants.secondaryColor, size: 35,),
+                                  leading: Icon(Icons.timer, color: Theme.of(context).colorScheme.secondary, size: 35,),
                                   title: Text(
                                     currentStats.timeSaved.toStringAsFixed(2),
                                     style: TextStyle(
                                       fontWeight: FontWeight.bold,
                                       fontSize: 20,
-                                      color: UiConstants.secondaryColor,
+                                      color: Theme.of(context).colorScheme.secondary,
                                     ),
                                   ),
                                   subtitle: Text(
                                     'Hours saved',
                                     style: TextStyle(
                                       fontSize: 12,
-                                      color: UiConstants.secondaryColor,
+                                      color: Theme.of(context).colorScheme.secondary,
                                     ),
                                   ),
                                 ),
@@ -141,28 +141,28 @@ class _ProfileTabWithState extends State<ProfileTab> {
                               decoration: BoxDecoration(
                                   boxShadow: [
                                     BoxShadow(
-                                        color: HexColor("#EFEFEf"),
+                                        color: Theme.of(context).disabledColor,
                                         blurRadius: 0.5,
                                         spreadRadius: 0.5,
                                         offset: Offset(1, 1))
                                   ],
-                                  color: Colors.white,
+                                  color: Theme.of(context).colorScheme.surface,
                                   borderRadius: BorderRadius.circular(20)),
                               child: ListTile(
-                                leading: Icon(Icons.done, color: UiConstants.secondaryColor, size: 35,),
+                                leading: Icon(Icons.done, color: Theme.of(context).colorScheme.secondary, size: 35,),
                                 title: Text(
                                   currentStats.protocolStepsTaken.toString(),
                                   style: TextStyle(
                                     fontWeight: FontWeight.bold,
                                     fontSize: 20,
-                                    color: UiConstants.secondaryColor,
+                                    color: Theme.of(context).colorScheme.secondary,
                                   ),
                                 ),
                                 subtitle: Text(
                                   'Steps taken',
                                   style: TextStyle(
                                     fontSize: 12,
-                                    color: UiConstants.secondaryColor,
+                                    color: Theme.of(context).colorScheme.secondary,
                                   ),
                                 ),
                               ),
@@ -176,28 +176,28 @@ class _ProfileTabWithState extends State<ProfileTab> {
                               decoration: BoxDecoration(
                                   boxShadow: [
                                     BoxShadow(
-                                        color: HexColor("#EFEFEf"),
+                                        color: Theme.of(context).disabledColor,
                                         blurRadius: 0.5,
                                         spreadRadius: 0.5,
                                         offset: Offset(1, 1))
                                   ],
-                                  color: Colors.white,
+                                  color: Theme.of(context).colorScheme.surface,
                                   borderRadius: BorderRadius.circular(20)),
                               child: ListTile(
-                                leading: Icon(Icons.military_tech, color: UiConstants.secondaryColor, size: 35,),
+                                leading: Icon(Icons.military_tech, color: Theme.of(context).colorScheme.secondary, size: 35,),
                                 title: Text(
                                     currentStats.badgesEarned.toString(),
                                   style: TextStyle(
                                     fontWeight: FontWeight.bold,
                                     fontSize: 20,
-                                    color: UiConstants.secondaryColor,
+                                    color: Theme.of(context).colorScheme.secondary,
                                   ),
                                 ),
                                 subtitle: Text(
                                   'Badges earned',
                                   style: TextStyle(
                                     fontSize: 10,
-                                    color: UiConstants.secondaryColor,
+                                    color: Theme.of(context).colorScheme.secondary,
                                   ),
                                 ),
                               ),

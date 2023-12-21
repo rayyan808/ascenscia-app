@@ -31,7 +31,7 @@ class _ChooseProtocolOverlayState extends State<ChooseProtocolOverlay> {
               padding: EdgeInsets.all(20),
               decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(10),
-                  color: UiConstants.modalBackground),
+                  color: Theme.of(context!).colorScheme.onPrimaryContainer),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -74,7 +74,7 @@ class _ChooseProtocolOverlayState extends State<ChooseProtocolOverlay> {
                       Expanded(
                           child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          primary: UiConstants.secondaryColor,
+                          primary: Theme.of(context).colorScheme.secondary,
                         ),
                         onPressed: () {
                           Get.back();
@@ -90,7 +90,7 @@ class _ChooseProtocolOverlayState extends State<ChooseProtocolOverlay> {
                       Expanded(
                           child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          primary: UiConstants.primaryColor,
+                          primary: Theme.of(context).colorScheme.primary,
                         ),
                         onPressed: () {
                           controller.switchProtocols(protocolList.indexOf(selected));

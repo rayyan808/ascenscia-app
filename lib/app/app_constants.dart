@@ -133,7 +133,7 @@ class AppConstants {
   ];
 
   static List<String> elnImages = [
-    "assets/images/connection_logos/elabnext.jpg",
+    "assets/images/connection_logos/elabnext.png",
     "assets/images/connection_logos/rspace.png",
     "assets/images/connection_logos/labfolder.png",
     "assets/images/connection_logos/laboperator.png",

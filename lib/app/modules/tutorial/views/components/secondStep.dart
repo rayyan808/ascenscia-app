@@ -39,7 +39,7 @@ class secondStepState extends State<secondStep>{
                   width: MediaQuery.of(context).size.width * 0.8,
                   padding: EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: Theme.of(context!).colorScheme.background,
                       borderRadius: BorderRadius.circular(10)),
                   child:  Column(
                       children: [
@@ -47,12 +47,13 @@ class secondStepState extends State<secondStep>{
                           children: [
                             Expanded(child:
                             Bubble(
+                              color: Theme.of(context!).colorScheme.surface,
                                 margin: BubbleEdges.only(top: 10),
                                 nip: BubbleNip.rightTop,
-                                 borderColor: UiConstants.secondaryColor,
+                                 borderColor: Theme.of(context).colorScheme.secondary,
                                 child: Text("Good job! \n\n Lets try that 3 more times.",
                                     textAlign: TextAlign.center, style: TextStyle(
-                                        color: UiConstants.secondaryColor,
+                                        color: Theme.of(context).colorScheme.secondary,
                                         fontWeight: FontWeight.w500,
                                         fontSize: 16))
                             ),),
@@ -76,10 +77,10 @@ class secondStepState extends State<secondStep>{
                             margin: BubbleEdges.only(top: 10),
                             nip: BubbleNip.no,
                             alignment: Alignment.center,
-                            color: UiConstants.primaryColor,
+                            color: Theme.of(context).colorScheme.primary,
                             child: Text("Activate me 3 more times",
                                 textAlign: TextAlign.center, style: TextStyle(
-                                    color: UiConstants.backgroundColor,
+                                    color: Theme.of(context).colorScheme.background,
                                     fontWeight: FontWeight.w500,
                                     fontSize: 16))
                         ),

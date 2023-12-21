@@ -42,7 +42,7 @@ class _HomeViewWithState extends State<HomeView> {
           bottomNavigationBar: SizedBox(
               child: BottomNavigationBar(
             unselectedItemColor:
-                UiConstants.informationTextColor.withOpacity(0.5),
+                Theme.of(context).indicatorColor.withOpacity(0.5),
             currentIndex: currentIndex,
             onTap: (index) => {
               (setState(() => {
@@ -51,18 +51,18 @@ class _HomeViewWithState extends State<HomeView> {
                   }))
             },
             iconSize: 24,
-            selectedItemColor: UiConstants.primaryColor,
+            selectedItemColor: Theme.of(context).colorScheme.primary,
             selectedLabelStyle: GoogleFonts.karla(
-                color: UiConstants.secondaryColor,
+                color: Theme.of(context).colorScheme.primary,
                 fontSize: 12,
                 fontWeight: FontWeight.w600),
             unselectedLabelStyle: GoogleFonts.karla(
-                color: UiConstants.secondaryColor,
+                color: Theme.of(context).colorScheme.secondary,
                 fontSize: 12,
                 fontWeight: FontWeight.w600),
-            //unselectedItemColor: UiConstants.primaryColorFaded,
+            //unselectedItemColor: Theme.of(context).colorScheme.primaryFaded,
             elevation: 8.0,
-            backgroundColor: Colors.white,
+            backgroundColor: Theme.of(context).colorScheme.surface,
             items: [
               BottomNavigationBarItem(
                 icon: Icon(Icons.settings),
@@ -83,7 +83,7 @@ class _HomeViewWithState extends State<HomeView> {
             width: double.infinity,
             height: double.infinity,
             decoration:
-                BoxDecoration(gradient: UiConstants.mainBackgroundGradient),
+                BoxDecoration(color: Theme.of(context).colorScheme.background),
             child: Column(
               children: [
                 // DefaultTabController(
@@ -92,8 +92,8 @@ class _HomeViewWithState extends State<HomeView> {
                 //       onTap: (index) {
                 //         homeController.setSelectedIndex(index);
                 //       },
-                //       indicatorColor: UiConstants.primaryColor,
-                //       labelColor: UiConstants.secondaryColor,
+                //       indicatorColor: Theme.of(context).colorScheme.primary,
+                //       labelColor: Theme.of(context).colorScheme.secondary,
                 //       labelStyle: Theme.of(context)
                 //           .textTheme
                 //           .displayLarge!

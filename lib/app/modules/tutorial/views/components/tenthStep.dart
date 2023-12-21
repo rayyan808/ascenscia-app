@@ -47,7 +47,7 @@ class tenthStepState extends State<tenthStep> {
                         .width * 0.8,
                     padding: EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: Theme.of(context!).colorScheme.background,
                         borderRadius: BorderRadius.circular(10)),
                     child: Column(
                         children: [
@@ -55,13 +55,14 @@ class tenthStepState extends State<tenthStep> {
                             children: [
                               Expanded(child:
                               Bubble(
+                                color: Theme.of(context!).colorScheme.surface,
                                   margin: BubbleEdges.only(top: 10),
                                   nip: BubbleNip.rightTop,
-                                   borderColor: UiConstants.secondaryColor,
+                                   borderColor: Theme.of(context).colorScheme.secondary,
                                   child: Text("Listen back your note with the play button, and edit it with the edit button.",
                                       textAlign: TextAlign.center,
                                       style: TextStyle(
-                                          color: UiConstants.secondaryColor,
+                                          color: Theme.of(context).colorScheme.secondary,
                                           fontWeight: FontWeight.w500,
                                           fontSize: 16))
                               ),),
@@ -115,7 +116,7 @@ class tenthStepState extends State<tenthStep> {
                                 heroTag: 'pause',
                                 tooltip: 'pause',
                                 mini: true,
-                                backgroundColor: UiConstants.primaryColor,
+                                backgroundColor: Theme.of(context).colorScheme.primary,
                                 child: Icon(Icons.pause),)
                                     :
                                 FloatingActionButton(
@@ -123,7 +124,7 @@ class tenthStepState extends State<tenthStep> {
                                 onPressed: (tutorialController.playNote),
                                 tooltip: 'play',
                                 mini: true,
-                                backgroundColor: UiConstants.primaryColor,
+                                backgroundColor: Theme.of(context).colorScheme.primary,
                                 child: Icon(Icons.play_arrow),
                                 ) : Container(),
                                 FloatingActionButton(
@@ -141,21 +142,21 @@ class tenthStepState extends State<tenthStep> {
                                 width: MediaQuery.of(context).orientation == Orientation.landscape ? MediaQuery.of(context).size.width * 0.66 :  MediaQuery.of(context).size.width * 0.35,
                                 child:
                                 LinearProgressIndicator(
-                                backgroundColor: UiConstants.primaryColorFaded,
+                                backgroundColor: Theme.of(context).disabledColor,
                                 value:tutorialController.percentageProgress,
-                                color: UiConstants.secondaryColor,
+                                color: Theme.of(context).colorScheme.secondary,
                                 ),
                                 ),
                                 Container(
                                 width: 40,
                                 height: 30,
                                 decoration: BoxDecoration(
-                                color: UiConstants.primaryColorFaded,
+                                color: Theme.of(context).disabledColor,
                                 borderRadius: BorderRadius.circular(10),
                                 ),
                                 child:
                                 Center(child:  Text('${tutorialController.durationReadable(tutorialController.noteDuration)}s',  style: TextStyle(
-                                color: UiConstants.secondaryColor,
+                                color: Theme.of(context).colorScheme.secondary,
                                 fontSize: 12,
                                 fontWeight: FontWeight.bold),),)
                                 ),
@@ -172,7 +173,7 @@ class tenthStepState extends State<tenthStep> {
                                 //   onPressed: (noteController.shareNote),
                                 //   tooltip: 'share',
                                 //   mini: true,
-                                //   backgroundColor: UiConstants.primaryColor,
+                                //   backgroundColor: Theme.of(context).colorScheme.primary,
                                 //   child: Icon(Icons.share),
                                 // ),
                                 ],
@@ -186,9 +187,9 @@ class tenthStepState extends State<tenthStep> {
                                 ),
                                 tutorialController.noteState == NoteState.edit ? Container() :
                                 FloatingActionButton(
-                                  backgroundColor: Colors.white,
+                                  backgroundColor: Theme.of(context!).colorScheme.surface,
                                   elevation: 5,
-                                  child: Icon(Icons.edit, color: UiConstants.secondaryColor, size: 30,),
+                                  child: Icon(Icons.edit, color: Theme.of(context).colorScheme.secondary, size: 30,),
                                   onPressed: () { tutorialController.edit();
                                   }, //params
                                 ),
@@ -228,9 +229,9 @@ class tenthStepState extends State<tenthStep> {
     ),
       ),
           FloatingActionButton(
-              foregroundColor: UiConstants.secondaryColor,
-              backgroundColor: Colors.white,
-              child: Icon(Icons.save, color: UiConstants.secondaryColor,),
+              foregroundColor: Theme.of(context).colorScheme.surface,
+              backgroundColor: Theme.of(context!).colorScheme.surface,
+              child: Icon(Icons.save, color: Theme.of(context).colorScheme.secondary,),
               onPressed: tutorialController.save)
         ],
       );

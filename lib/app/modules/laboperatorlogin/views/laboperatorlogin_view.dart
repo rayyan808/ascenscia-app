@@ -65,7 +65,7 @@ class _LabOperatorLoginViewWithState extends State<LabOperatorLoginView> {
             leading: IconButton(
               icon: Icon(
                 Icons.arrow_back,
-                color: Colors.black,
+                color: Theme.of(context).iconTheme.color,
               ), //BACK BUTTON
               onPressed: () async {
                 controller.settingsService.setAPI("empty");
@@ -79,7 +79,7 @@ class _LabOperatorLoginViewWithState extends State<LabOperatorLoginView> {
             width: double.infinity,
             height: double.infinity,
             decoration:
-                BoxDecoration(gradient: UiConstants.mainBackgroundGradient),
+                BoxDecoration(color: Theme.of(context).colorScheme.background),
             child: SafeArea(
               child: Column(
                 children: [
@@ -143,7 +143,7 @@ class _LabOperatorLoginViewWithState extends State<LabOperatorLoginView> {
                         controller: textEditingControllerOrg,
                         focusNode: _focusNodes[0],
                         textInputAction: TextInputAction.next,
-                        decoration: InputDecoration(hintText: "Organization Name"),
+                        decoration: InputDecoration(hintText: "Organization Name", fillColor: Theme.of(context).colorScheme.surface),
                         onChanged: (value) {
                           controller.orgName = value;
                         },
@@ -155,7 +155,7 @@ class _LabOperatorLoginViewWithState extends State<LabOperatorLoginView> {
                         controller: textEditingControllerClientID,
                         focusNode: _focusNodes[1],
                         textInputAction: TextInputAction.next,
-                        decoration: InputDecoration(hintText: "App ID"),
+                        decoration: InputDecoration(hintText: "App ID", fillColor: Theme.of(context).colorScheme.surface),
                         onChanged: (value) {
                           controller.appid = value;
                         },
@@ -167,7 +167,7 @@ class _LabOperatorLoginViewWithState extends State<LabOperatorLoginView> {
                         controller: textEditingControllerSecret,
                         focusNode: _focusNodes[2],
                         textInputAction: TextInputAction.done,
-                        decoration: InputDecoration(hintText: "Secret"),
+                        decoration: InputDecoration(hintText: "Secret", fillColor: Theme.of(context).colorScheme.surface),
                         onChanged: (value) {
                           controller.secret = value;
                         },
@@ -181,6 +181,7 @@ class _LabOperatorLoginViewWithState extends State<LabOperatorLoginView> {
                     child: ElevatedButton(
                       
                       style: ElevatedButton.styleFrom(
+                        backgroundColor: UiConstants.primaryColor,
                           shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(12))),
                       onPressed: () {

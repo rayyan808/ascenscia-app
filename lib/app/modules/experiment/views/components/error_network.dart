@@ -17,7 +17,7 @@ class ErrorNetworkOverlay extends StatelessWidget {
               padding: EdgeInsets.all(20),
               decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(10),
-                  color: UiConstants.modalBackground),
+                  color: Theme.of(context!).colorScheme.onPrimaryContainer),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.center,

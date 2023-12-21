@@ -1,4 +1,6 @@
+import 'package:ascenscia/app/app_theme.dart';
 import 'package:ascenscia/app/modules/agreement/controllers/agreement_controller.dart';
+import "package:ascenscia/main.dart";
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -25,7 +27,7 @@ class _AgreementViewState extends State<AgreementView> {
         padding: EdgeInsets.all(20),
         width: double.infinity,
         height: double.infinity,
-        decoration: BoxDecoration(gradient: UiConstants.mainBackgroundGradient),
+        decoration: BoxDecoration(color: Theme.of(context).colorScheme.background),
         child: SafeArea(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.center,

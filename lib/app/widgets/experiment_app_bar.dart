@@ -16,7 +16,7 @@ class ExperimentAppBar extends StatelessWidget implements PreferredSizeWidget {
       actions: this.actions,
       leadingWidth: 120,
       leading: leading,
-      backgroundColor: HexColor("#F2F3F9"),
+      backgroundColor: Theme.of(context).colorScheme.background,
       systemOverlayStyle: SystemUiOverlayStyle.light,
       flexibleSpace: null,
       elevation: 0,

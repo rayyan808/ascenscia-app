@@ -76,7 +76,7 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                     width: double.infinity,
                     height: double.infinity,
                     decoration: BoxDecoration(
-                        gradient: UiConstants.mainBackgroundGradient),
+                        color: Theme.of(context).colorScheme.background),
                     child: SafeArea(
                       child: controller.loadingState == false
                           ? Column(children: [
@@ -101,7 +101,7 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                                         decoration: BoxDecoration(
                                             border: Border.all(
                                                 width: 1.0,
-                                                color: HexColor("#E1E1E1")),
+                                                color: Theme.of(context).colorScheme.background),
                                             borderRadius:
                                                 BorderRadius.circular(10)),
                                         height: 100,
@@ -120,16 +120,16 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                                     minWidth: 100.0,
                                     initialLabelIndex: initialLabelIndex,
                                     cornerRadius: 20.0,
-                                    activeFgColor: Colors.white,
+                                    activeFgColor: Theme.of(context).colorScheme.background,
                                     inactiveBgColor:
-                                        Color.fromARGB(255, 255, 255, 255),
-                                    inactiveFgColor: UiConstants.secondaryColor,
+                                        Theme.of(context).colorScheme.surface,
+                                    inactiveFgColor: Theme.of(context).colorScheme.secondary,
                                     totalSwitches: 2,
                                     labels: ['Cloud', 'Local'],
                                     icons: [Icons.cloud, Icons.home],
                                     activeBgColors: [
-                                      [UiConstants.secondaryColor],
-                                      [UiConstants.secondaryColor]
+                                      [Theme.of(context).colorScheme.secondary],
+                                      [Theme.of(context).colorScheme.secondary]
                                     ],
                                     onToggle: (index) {
                                       debugPrint('switched to: $index');
@@ -149,7 +149,7 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                                     initialValue: "",
                                     textInputAction: TextInputAction.next,
                                     decoration:
-                                        InputDecoration(hintText: "Username"),
+                                        InputDecoration(hintText: "Username", fillColor: Theme.of(context).colorScheme.surface),
                                     onChanged: (value) {
                                       controller.inputUsername = value;
                                     },
@@ -163,7 +163,7 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                                     textInputAction: TextInputAction.next,
                                     obscureText: true,
                                     decoration:
-                                        InputDecoration(hintText: "Password"),
+                                        InputDecoration(hintText: "Password", fillColor: Theme.of(context).colorScheme.surface),
                                     onChanged: (value) {
                                       controller.inputPassword = value;
                                     },
@@ -179,7 +179,7 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                                             ? TextInputAction.next
                                             : TextInputAction.done,
                                     decoration: InputDecoration(
-                                        hintText: "Organization code"),
+                                        hintText: "Organization code", fillColor: Theme.of(context).colorScheme.surface),
                                     onChanged: (value) {
                                       controller.inputOrganization = value;
                                     },
@@ -193,7 +193,7 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                                           initialValue: "",
                                           textInputAction: TextInputAction.done,
                                           decoration: InputDecoration(
-                                              hintText: "Local URL"),
+                                              hintText: "Local URL" ,fillColor: Theme.of(context).colorScheme.surface),
                                           onChanged: (value) {
                                             controller.inputUrl = value;
                                           },
@@ -207,7 +207,7 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                                       children: [
                                         TextSpan(
                                           text: 'Forgot password',
-                                          style: TextStyle(color: Colors.blue),
+                                          style: TextStyle(color: Theme.of(context).colorScheme.primary),
                                           recognizer: TapGestureRecognizer()
                                             ..onTap = () {
                                               Get.dialog(
@@ -224,6 +224,7 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                                 width: MediaQuery.of(context).size.width * 0.7,
                                 child: ElevatedButton(
                                   style: ElevatedButton.styleFrom(
+                                      backgroundColor: UiConstants.primaryColor,
                                       shape: RoundedRectangleBorder(
                                           borderRadius:
                                               BorderRadius.circular(12))),
@@ -235,9 +236,9 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                                           color: Colors.white)
                                       : Text(
                                           "Login".toUpperCase(),
-                                          style: Theme.of(Get.context!)
+                                          style: Theme.of(context)
                                               .textTheme
-                                              .button,
+                                              .labelLarge,
                                         ),
                                 ),
                               )

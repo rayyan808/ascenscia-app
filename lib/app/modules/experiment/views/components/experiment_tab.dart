@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:ascenscia/app/app_enum.dart';
+import 'package:ascenscia/app/app_theme.dart';
 import 'package:ascenscia/app/data/models/protocol_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/choose_protocol_overlay.dart';
@@ -94,7 +95,7 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                       padding: EdgeInsets.all(5),
                       child: Icon(
                         Icons.list,
-                        color: UiConstants.informationTextColor,
+                        color: Theme.of(context).indicatorColor,
                         size: 40,
                       )),
                   SizedBox(
@@ -102,14 +103,14 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                   ),
                   Text(
                     "This experiment doesnt contain protocol steps",
-                    style: TextStyle(color: UiConstants.informationTextColor),
+                    style: TextStyle(color: Theme.of(context).indicatorColor),
                   ),
                   SizedBox(
                     height: 5,
                   ),
                   Text(
                     "You can still make notes!",
-                    style: TextStyle(color: UiConstants.informationTextColor),
+                    style: TextStyle(color: Theme.of(context).indicatorColor),
                   ),
                 ],
               ))
@@ -154,13 +155,11 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                                                 decoration: BoxDecoration(
                                                     boxShadow: [
                                                       BoxShadow(
-                                                          color: Colors.grey
-                                                              .withOpacity(0.6),
+                                                          color: Theme.of(context).colorScheme.shadow,
                                                           spreadRadius: 1,
                                                           blurRadius: 5)
                                                     ],
-                                                    color: UiConstants
-                                                        .secondaryColor,
+                                                    color: Theme.of(context).unselectedWidgetColor,
                                                     borderRadius:
                                                         BorderRadius.only(
                                                             topRight: Radius
@@ -176,11 +175,11 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                                                     Text(
                                                   '${widget.experimentName} (${widget.protocol.name})',
                                                   softWrap: true,
-                                                  style: GoogleFonts.karla(
+                                                  style: GoogleFonts.rubik(
                                                       color: Colors.white,
-                                                      fontSize: 15,
+                                                      fontSize: 16,
                                                       fontWeight:
-                                                          FontWeight.w600),
+                                                          FontWeight.w500),
                                                 )), 
                                                 experimentController.protocolNamesList.length > 1 ? IconButton(icon: Icon(Icons.swap_horiz, color: Colors.white),
                                                 padding: EdgeInsets.zero,
@@ -196,15 +195,8 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                                           onRetry: widget.getProtocols,
                                           child: Container(
                                               padding: EdgeInsets.all(20),
-                                              decoration: BoxDecoration(
-                                                  boxShadow: [
-                                                    BoxShadow(
-                                                        color: Colors.grey
-                                                            .withOpacity(0.6),
-                                                        spreadRadius: 1,
-                                                        blurRadius: 5)
-                                                  ],
-                                                  color: Colors.white,
+                                              decoration: BoxDecoration(                                                  
+                                                  color: Theme.of(context).colorScheme.surface,
                                                   borderRadius:
                                                       BorderRadius.only(
                                                           bottomLeft:
@@ -278,13 +270,13 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                                                   decoration: BoxDecoration(
                                                       boxShadow: [
                                                         BoxShadow(
-                                                            color: Colors.grey
+                                                            color: Theme.of(context).colorScheme.shadow
                                                                 .withOpacity(
                                                                     0.6),
                                                             spreadRadius: 1,
                                                             blurRadius: 5)
                                                       ],
-                                                      color: Colors.white,
+                                                      color: Theme.of(context).colorScheme.surface,
                                                       borderRadius:
                                                           BorderRadius.circular(
                                                               10)),
@@ -341,17 +333,17 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                     child: ElevatedButton.icon(
                       style: ElevatedButton.styleFrom(
                         elevation: 5,
-                        primary: Colors.white,
-                        //side: BorderSide(width: 2.0, color: UiConstants.secondaryColor,)
+                        primary: Theme.of(context).colorScheme.surface,
+                        //side: BorderSide(width: 2.0, color: Theme.of(context).colorScheme.secondary,)
                       ),
                       onPressed: () => Get.dialog(DataTableOverlay()),
                       icon: Icon(
                         Icons.table_view_outlined,
-                        color: UiConstants.secondaryColor,
+                        color: Theme.of(context).colorScheme.secondary,
                       ),
                       label: Text(
                         'Tables',
-                        style: TextStyle(color: UiConstants.secondaryColor),
+                        style: TextStyle(color: Theme.of(context).colorScheme.secondary),
                       ),
                     ),
                   ))
@@ -365,17 +357,17 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                     child: ElevatedButton.icon(
                       style: ElevatedButton.styleFrom(
                         elevation: 5,
-                        primary: Colors.white,
-                        //side: BorderSide(width: 2.0, color: UiConstants.secondaryColor,)
+                        backgroundColor: Theme.of(context).colorScheme.surface,
+                        //side: BorderSide(width: 2.0, color: Theme.of(context).colorScheme.secondary,)
                       ),
                       onPressed: () => Get.dialog(WebViewer()),
                       icon: Icon(
                         Icons.inventory_sharp,
-                        color: UiConstants.secondaryColor,
+                        color: Theme.of(context).colorScheme.secondary,
                       ),
                       label: Text(
-                        'Original protocol',
-                        style: TextStyle(color: UiConstants.secondaryColor),
+                        'Original Protocol',
+                        style: TextStyle(color: Theme.of(context).colorScheme.secondary).copyWith(fontSize: 16),
                       ),
                     ),
                   ))
@@ -389,17 +381,17 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                     child: ElevatedButton.icon(
                       style: ElevatedButton.styleFrom(
                         elevation: 5,
-                        primary: Colors.white,
-                        //side: BorderSide(width: 2.0, color: UiConstants.secondaryColor,)
+                        primary: Theme.of(context).colorScheme.surface,
+                        //side: BorderSide(width: 2.0, color: Theme.of(context).colorScheme.secondary,)
                       ),
                       onPressed: () => Get.dialog(ExcelPreviewOverlay()),
                       icon: Icon(
                         Icons.calculate,
-                        color: UiConstants.secondaryColor,
+                        color: Theme.of(context).colorScheme.secondary,
                       ),
                       label: Text(
                         'Custom',
-                        style: TextStyle(color: UiConstants.secondaryColor),
+                        style: TextStyle(color: Theme.of(context).colorScheme.secondary),
                       ),
                     ),
                   ))

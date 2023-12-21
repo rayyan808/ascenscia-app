@@ -43,7 +43,7 @@ class sixthStepState extends State<sixthStep>{
                   width: MediaQuery.of(context).size.width * 0.8,
                   padding: EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: Theme.of(context!).colorScheme.background,
                       borderRadius: BorderRadius.circular(10)),
                   child:  Column(
                       children: [
@@ -51,12 +51,13 @@ class sixthStepState extends State<sixthStep>{
                           children: [
                             Expanded(child:
                             Bubble(
+                              color: Theme.of(context!).colorScheme.surface,
                                 margin: BubbleEdges.only(top: 10),
                                 nip: BubbleNip.rightTop,
-                                 borderColor: UiConstants.secondaryColor,
+                                 borderColor: Theme.of(context).colorScheme.secondary,
                                 child: Text("Wake me up, and then say 'Jump to 3'",
                                     textAlign: TextAlign.center, style: TextStyle(
-                                        color: UiConstants.secondaryColor,
+                                        color: Theme.of(context).colorScheme.secondary,
                                         fontWeight: FontWeight.w500,
                                         fontSize: 16))
                             ),),
@@ -76,20 +77,6 @@ class sixthStepState extends State<sixthStep>{
                         ), SizedBox(
                           height: 10,
                         ),
-                        // Bubble(
-                        //     margin: BubbleEdges.only(top: 10),
-                        //     nip: BubbleNip.no,
-                        //     alignment: Alignment.center,
-                        //     color: UiConstants.primaryColor,
-                        //     child: Text("Wake me up and say 'start protocol'.",
-                        //         textAlign: TextAlign.center, style: TextStyle(
-                        //             color: UiConstants.backgroundColor,
-                        //             fontWeight: FontWeight.w500,
-                        //             fontSize: 16))
-                        // ),
-                        // SizedBox(
-                        //   height: 20,
-                        // ),
                         Column(
                           children:[
                             Container(
@@ -107,7 +94,7 @@ class sixthStepState extends State<sixthStep>{
                                                       spreadRadius: 1,
                                                       blurRadius: 5)
                                                 ],
-                                                color: UiConstants.secondaryColor,
+                                                color: Theme.of(context).colorScheme.primary,
                                                 borderRadius: BorderRadius.only(
                                                     topRight: Radius.circular(10),
                                                     topLeft: Radius.circular(10)
@@ -125,7 +112,7 @@ class sixthStepState extends State<sixthStep>{
                                                 spreadRadius: 1,
                                                 blurRadius: 5)
                                           ],
-                                          color: Colors.white,
+                                          color:Theme.of(context!).colorScheme.surface,
                                           borderRadius: BorderRadius.only(
                                               bottomLeft: Radius.circular(10),
                                               bottomRight: Radius.circular(10)

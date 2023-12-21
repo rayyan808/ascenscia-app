@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
+import 'package:ascenscia/provider/theme_provider.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:ascenscia/app/app_theme.dart';
 import 'package:ascenscia/app/data/api/notebook_api.dart';
@@ -18,6 +19,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:provider/provider.dart';
 import 'app/routes/app_pages.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
@@ -25,6 +27,7 @@ import 'app/services/bluetooth_service.dart';
 
 //@todo: Make all services go to elenta server then forward the to the correct intergation
 void main() async {
+
   // Use runZoned to ensure that Flutter runs in the same zone
   runZonedGuarded(() async {
     // Set BindingBase.debugZoneErrorsAreFatal to true as the first statement
@@ -68,6 +71,8 @@ void main() async {
     Get.lazyPut(() => BluetoothService());
     // Lazy initialization of NotebookAPI
     Get.lazyPut<NotebookAPI>(() => NotebookAPI());
+    
+    
 
     // Run the main Flutter application
     runApp(
@@ -76,8 +81,9 @@ void main() async {
         title: "Application",
         initialRoute: AppPages.INITIAL,
         getPages: AppPages.routes,
-        color: UiConstants.backgroundColor,
+        color: appDarkTheme.colorScheme.background,
         themeMode: ThemeMode.light,
+        darkTheme: ThemeData.dark(),
         theme: appMainTheme,
       ),
     );
@@ -91,11 +97,15 @@ void main() async {
     Get.put<ActivityService>(ActivityService(), permanent: true);
     Get.lazyPut(() => BluetoothService());
     Get.lazyPut<NotebookAPI>(() => NotebookAPI());
+
+
+    return ChangeNotifierProvider(create: (context) => ThemeProvider());
   },
       (error, stackTrace) => {
             FirebaseCrashlytics.instance
                 .recordError(error, stackTrace, fatal: true)
           });
+          
 }
 
 Future<void> initializeFlutterFire() async {

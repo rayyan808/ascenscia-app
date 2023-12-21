@@ -48,7 +48,7 @@ class _FilterExperimentsOverlayProjectsStudiesState
               padding: EdgeInsets.all(20),
               decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(10),
-                  color: UiConstants.modalBackground),
+                  color: Theme.of(context!).colorScheme.tertiary),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -79,7 +79,7 @@ class _FilterExperimentsOverlayProjectsStudiesState
                       Expanded(
                           child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          primary: UiConstants.secondaryColor,
+                          primary: Theme.of(context).colorScheme.shadow,
                         ),
                         onPressed: () {
                           Get.back();
@@ -95,7 +95,7 @@ class _FilterExperimentsOverlayProjectsStudiesState
                       Expanded(
                           child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          primary: UiConstants.primaryColor,
+                          primary: Theme.of(context).colorScheme.primary,
                         ),
                         onPressed: () {
                           homeController.resetPageData();

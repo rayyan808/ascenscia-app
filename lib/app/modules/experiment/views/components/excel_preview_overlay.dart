@@ -31,7 +31,7 @@ class _ExcelPreviewOverlayState extends State<ExcelPreviewOverlay> {
                   padding: EdgeInsets.all(20),
                   decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(10),
-                      color: Colors.white),
+                      color: Theme.of(context).colorScheme.surface),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -60,7 +60,7 @@ class _ExcelPreviewOverlayState extends State<ExcelPreviewOverlay> {
                           Expanded(
                               child: ElevatedButton(
                             style: ElevatedButton.styleFrom(
-                              primary: UiConstants.secondaryColor,
+                              primary: Theme.of(context).colorScheme.shadow,
                             ),
                             onPressed: () {
                               Get.back();

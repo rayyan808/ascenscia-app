@@ -77,7 +77,7 @@ class PausedStateWidget extends StatelessWidget {
         Container(
             height: 30,
             width: 100,
-            child: Icon(Icons.pause_circle, color: UiConstants.secondaryColor,)),
+            child: Icon(Icons.pause_circle, color: Theme.of(context).colorScheme.secondary,)),
         SizedBox(
           height: 5,
         ),
@@ -127,7 +127,7 @@ class ErrorrStateWidget extends StatelessWidget {
         ),
         ElevatedButton(
           style: ElevatedButton.styleFrom(
-            primary: UiConstants.primaryColor,
+            primary: Theme.of(context).colorScheme.primary,
           ),
           onPressed: onRetry,
           child: Text(
@@ -165,7 +165,7 @@ class EmptyStateWidget extends StatelessWidget {
         ),
         ElevatedButton(
           style: ElevatedButton.styleFrom(
-            primary: UiConstants.primaryColor,
+            primary: Theme.of(context).colorScheme.primary,
           ),
           onPressed: onRetry,
           child: Text(
@@ -203,7 +203,7 @@ class NotConnectionStateWidget extends StatelessWidget {
         ),
         ElevatedButton(
           style: ElevatedButton.styleFrom(
-            primary: UiConstants.primaryColor,
+            primary: Theme.of(context).colorScheme.primary,
           ),
           onPressed: onRetry,
           child: Text(

@@ -3,6 +3,7 @@ import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 class ProtocolCard extends StatelessWidget {
   final int index;
@@ -24,7 +25,7 @@ class ProtocolCard extends StatelessWidget {
           padding: EdgeInsets.all(10),
           decoration: BoxDecoration(
               color:
-              isActive ? UiConstants.primaryColorFaded : Colors.transparent,
+              isActive ? Theme.of(context).disabledColor : Colors.transparent,
               borderRadius: BorderRadius.circular(10)),
           child: Row(
             children: [
@@ -33,14 +34,14 @@ class ProtocolCard extends StatelessWidget {
                 width: 28,
                 decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(13),
-                    color: isActive? UiConstants.primaryColor : UiConstants.secondaryColor),
+                    color: isActive? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.secondary),
                 child: Center(
                     child: Text(
                       settingsService.getAPI() == "LabOperator" ? protocolStep.split(":")[1] : "${index + 1}",
-                      style: TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 12),
+                      style:  GoogleFonts.rubik(
+                                        color: isActive? Colors.white : Theme.of(context).colorScheme.background,
+                                        fontWeight: FontWeight.w400,
+                                        fontSize: 16)
                     )),
               ),
               SizedBox(
@@ -51,7 +52,8 @@ class ProtocolCard extends StatelessWidget {
                   settingsService.getAPI() == "LabOperator" ? protocolStep.split(":")[0] : protocolStep,
                   style: Theme.of(context)
                       .textTheme
-                      .displaySmall!
+                      .displayLarge!
+                      .copyWith(fontSize: 16)
                 ),
               )
             ],
