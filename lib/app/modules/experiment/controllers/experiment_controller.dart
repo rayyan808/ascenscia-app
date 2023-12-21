@@ -63,6 +63,7 @@ class ExperimentController extends GetxController {
   bool emptyProtocol = false;
   bool voiceModeActive = false;
   bool hasCalculatedValues = false;
+  bool experimentUploaded = false;
   String originalProtocolUrl = "";
   List<List> tables = [[]];
   List<String> excelExpJournalID = [];
@@ -368,8 +369,11 @@ class ExperimentController extends GetxController {
     return protocolModel;
   }
 
-  void saveableQueryExecuted(bool value) {
+  void saveableQueryExecuted(bool value) async {
+    if (io.Platform.isAndroid) androidState.didModifyExperiment = true;
     this.didModifyExperiment = true;
+    await saveExperiment();
+    notificationService.notifyClientSuccess("Auto-saved!");
   }
 
   void resetBackend() async {
@@ -473,7 +477,8 @@ class ExperimentController extends GetxController {
     update();
     elementaService.addTimelineToActivity(timelineService.events);
     try {
-      elementaService.uploadActivity();
+      var response = await elementaService.uploadActivity();
+      experimentUploaded = response.statusCode == 201 ? true : false;
     } catch (e) {
       print("Failed to Upload Activity. Saving locally..");
       //@TODO: Local Storage system
@@ -629,7 +634,8 @@ class ExperimentController extends GetxController {
       "protocolStep":
           io.Platform.isAndroid ? androidState.selectedStep : selectedStep,
       "notes": notesJson,
-      "timeline": timelineJson
+      "timeline": timelineJson,
+      "uploaded": experimentUploaded
     });
   }
 
@@ -651,7 +657,12 @@ class ExperimentController extends GetxController {
       timelineService.events = (experiment["timeline"] as List)
           .map((e) => TimelineEventModel.fromJson(e))
           .toList();
+      experimentUploaded = (experiment["uploaded"] as bool);
       update();
+      if (!experimentUploaded) {
+        debugPrint("Previous experiment failed to upload, Retrying Upload...");
+        await elementaService.uploadActivity();
+      }
     } else {
       debugPrint("Experiment has never been saved before");
     }

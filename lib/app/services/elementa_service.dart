@@ -24,11 +24,14 @@ class ElementaService extends GetxService {
   ActivitySchema? currentActivity;
   String? elementaURL;
   String? elementaToken;
-  String? refreshToken;
   String? organization;
   UserSchema? user;
   bool retry = false;
   var retryCounter = 0;
+  network.Dio retryDio = network.Dio(network.BaseOptions(
+      connectTimeout: new Duration(seconds: 60), // 60 seconds
+      receiveTimeout: new Duration(seconds: 60) // 60 seconds
+      ));
   network.Dio _dio = network.Dio(network.BaseOptions(
       connectTimeout: new Duration(seconds: 60), // 60 seconds
       receiveTimeout: new Duration(seconds: 60) // 60 seconds
@@ -53,15 +56,19 @@ class ElementaService extends GetxService {
           if (!retry) {
             retry = true;
             var response = await attemptRefreshToken();
-            debugPrint(response.statusCode!.toString());
-            if (response.statusCode! != 201) {
+            retry = false;
+            debugPrint(
+                "Response from attempt refresh: ${response.statusCode!.toString()}");
+            if (response.data['refreshToken'] == null ||
+                response.data['accessToken'] == null) {
               throw "Failed to Refresh Token! Handle Fallback logic";
             } else {
               debugPrint("Updating Access and Refresh Tokens...");
-              refreshToken = response.data['refreshToken'];
+              var refreshToken = response.data['refreshToken'];
               settingsService.setElementaRefreshToken(refreshToken!);
-              elementaToken = response.data['accessToken'];
+              var elementaToken = response.data['accessToken'];
               settingsService.setElementaToken(elementaToken!);
+              await settingsService.saveCredentials();
               print("Retrying original query...");
               var newRequestOptions = error.requestOptions;
               newRequestOptions.headers['Authorization'] =
@@ -70,10 +77,9 @@ class ElementaService extends GetxService {
               handler.resolve(retryAttemptResponse);
               return;
             }
-          } else {
-            retry = false;
           }
         } catch (e) {
+          debugPrint(e.toString());
           debugPrint("Failed to Refresh Token, calling Handler.resolve");
           handler.resolve(error.response!);
           return;
@@ -109,7 +115,7 @@ class ElementaService extends GetxService {
       method: requestOptions.method,
       headers: requestOptions.headers,
     );
-    return _dio.request<dynamic>(requestOptions.path,
+    return retryDio.request<dynamic>(requestOptions.path,
         data: requestOptions.data,
         queryParameters: requestOptions.queryParameters,
         options: options);
@@ -118,15 +124,16 @@ class ElementaService extends GetxService {
   Future<network.Response<dynamic>> attemptRefreshToken() async {
     final username = settingsService.getElementaUsername();
     final organization = settingsService.getOrganization();
+    final refreshToken = settingsService.getElementaRefreshToken();
     _dio.options.headers.addAll({
       "Accept": "application/json",
       "Content-Type": 'application/json',
       "Access-Control-Allow-Origin": '*',
-      "Authorization": 'Bearer ' + refreshToken!
+      "Authorization": 'Bearer ' + refreshToken
     });
     Map<String, String> body = {
       "username": username,
-      "refreshToken": refreshToken!,
+      "refreshToken": refreshToken,
       "organization": organization
     };
     debugPrint(
@@ -138,6 +145,7 @@ class ElementaService extends GetxService {
       if (e is network.DioError) {
         // The request was made and the server responded with a status code
         // that falls out of the range of 2xx and is also not 304.
+        debugPrint("Caught inside AttemptRefresh catch");
         debugPrint(e.message);
         throw e;
       } else if (e is SocketException) {
@@ -185,7 +193,7 @@ class ElementaService extends GetxService {
         "Accept": "application/json",
         "Content-Type": 'application/json',
         "Access-Control-Allow-Origin": '*',
-        "Authorization": 'Bearer ' + elementaToken!,
+        "Authorization": 'Bearer ' + settingsService.getElementaToken(),
       });
       return await _dio.get(url + ElementaApi.verifySession);
     } catch (e) {
@@ -207,10 +215,7 @@ class ElementaService extends GetxService {
     analytics = FirebaseAnalytics.instance;
   }
 
-  void initializeElementaConfig(String token, String refreshToken,
-      String organization, String elementaURL) {
-    this.elementaToken = token;
-    this.refreshToken = refreshToken;
+  void initializeElementaConfig(String organization, String elementaURL) {
     this.organization = organization;
     this.currentActivity!.organization = organization;
     this.elementaURL = elementaURL;
@@ -219,7 +224,7 @@ class ElementaService extends GetxService {
   void fillUserSchema(String username, String organization) async {
     try {
       _dio.options.headers.addAll({
-        "Authorization": 'Bearer ' + elementaToken!,
+        "Authorization": 'Bearer ' + settingsService.getElementaToken(),
         "Accept": "application/json",
         "Content-Type": 'application/json',
         "Access-Control-Allow-Origin": '*',
@@ -251,11 +256,11 @@ class ElementaService extends GetxService {
         timestamp: e.timeStamp);
   }
 
-  void uploadActivity() async {
+  Future<network.Response> uploadActivity() async {
     //@TODO: Check if elementaToken is still valid, if it isn't then send user to elementa login and pass in the activity
     //Reauthorize and then send
     _dio.options.headers.addAll({
-      "Authorization": 'Bearer ' + elementaToken!,
+      "Authorization": 'Bearer ' + settingsService.getElementaToken(),
       "Accept": "application/json",
       "Content-Type": 'application/json',
       "Access-Control-Allow-Origin": '*',
@@ -277,6 +282,7 @@ class ElementaService extends GetxService {
         complete: false,
         started_at: DateTime.now(),
         experiment_views: 0);
+    return res;
   }
 
   void createEvent(String eventName, Map<String, dynamic> params) {

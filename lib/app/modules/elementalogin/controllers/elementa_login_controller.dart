@@ -58,18 +58,16 @@ class ElementaLoginController extends GetxController {
     if (accessToken != "" && savedUsername != "" && savedOrganization != "") {
       try {
         debugPrint("Attempting to Auto-Login with saved Access Token..");
-        elementaService.initializeElementaConfig(
-            accessToken,
-            refreshToken,
-            savedOrganization,
+        elementaService.initializeElementaConfig(savedOrganization,
             savedUrl); //Must provide the service with its own copy
         print(savedUrl);
         var response = await elementaService.verifySession(
             savedUsername, savedOrganization, accessToken, savedUrl);
         print("Response from verify Session: ${response.statusCode}");
         if (response.statusCode == 200) {
-          await loadConfig(accessToken, refreshToken, savedUsername,
-              savedOrganization, savedUrl);
+          //DIO Interceptor has injected the new tokens, we dont need to re-save
+          await loadConfig(
+              null, null, savedUsername, savedOrganization, savedUrl);
           redirect();
           loadingState = false;
           update();
@@ -80,8 +78,7 @@ class ElementaLoginController extends GetxController {
         loadingState = false;
         update();
         print(e);
-        notificationService
-            .notifyClientError("Security Token expired! $loadingState");
+        notificationService.notifyClientError("Security Token expired!");
       }
     } else {
       loadingState = false;
@@ -134,16 +131,16 @@ class ElementaLoginController extends GetxController {
     }
   }
 
-  Future<void> loadConfig(String accessToken, String refreshToken,
+  Future<void> loadConfig(String? accessToken, String? refreshToken,
       String username, String organization, String url) async {
-    elementaService.initializeElementaConfig(
-        accessToken, refreshToken, organization, url);
-    settingsService.setElementaRefreshToken(refreshToken);
+    if (refreshToken != null)
+      settingsService.setElementaRefreshToken(refreshToken);
+    if (accessToken != null) settingsService.setElementaToken(accessToken);
     settingsService.setElementaUsername(username);
-    settingsService.setElementaToken(accessToken);
     settingsService.setOrganization(organization);
     settingsService.setElementaUrl(url);
     await settingsService.saveCredentials();
+    elementaService.initializeElementaConfig(organization, url);
     try {
       elementaService.fillUserSchema(username, organization);
     } catch (e) {

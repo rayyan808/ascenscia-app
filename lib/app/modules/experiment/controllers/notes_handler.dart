@@ -73,9 +73,6 @@ class NotesHandler {
   }
 
   Future<void> getNoteTranscript(NoteModel noteModel) async {
-    io.Platform.isAndroid
-        ? experimentController.androidState.didModifyExperiment = true
-        : experimentController.didModifyExperiment = true;
     noteModel.transcriptState = NoteModelTranscriptState.loading;
     var audioPath = noteModel.audioFile;
     if (io.Platform.isIOS) {
@@ -93,7 +90,7 @@ class NotesHandler {
     // CLEAN UP
     var stopNoteVariants = AppConstants.stopNoteVariants;
     stopNoteVariants.forEach((key, value) {
-        x = x.replaceAll(key, value);
+      x = x.replaceAll(key, value);
     });
     noteModel.description = x;
     noteModel.transcriptState = NoteModelTranscriptState.done;
@@ -111,7 +108,7 @@ class NotesHandler {
         PhotoNoteOverlay()); //Confirm Return value syntax of getm.dialog
     if (response != "fail") {
       debugPrint("Picture captured.");
-      experimentController.didModifyExperiment = true;
+      experimentController.saveableQueryExecuted(true);
       notes.add(NoteModel.fromImage(response));
     }
     timelineService.photoTaken();
@@ -140,13 +137,13 @@ class NotesHandler {
     }
     var data = {
       "prompt":
-          'You are a summarizer of text for lab researchers notes. The text is : $notedescriptions',
+          'You are a summarizer of text for lab researchers notes. The text is : $notedescriptions. Do not hallucinate and come up with extra text. Keep the text to a minimum.',
       "temperature": 0.5,
       "max_tokens": 1000,
       "top_p": 1,
       "n": 1,
       "stop": ["Summary:"],
-      "model": "text-davinci-003"
+      "model": "gpt-3.5-turbo-instruct"
     };
     try {
       var response = await networkService.postOpenAIRequest(data);

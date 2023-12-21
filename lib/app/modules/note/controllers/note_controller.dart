@@ -170,17 +170,18 @@ class NoteController extends GetxController {
     update();
     var data = {
       "prompt":
-          'You will now act as a protocol generator for lab research. I will give you some raw text, and you will split it up in bulletpoints to make a step by step protocol. The text is : ${note.description}',
+          'You will now act as a protocol generator for lab research. I will give you some raw text, and you will split it up in bulletpoints to make a step by step protocol. The text is : ${note.description}. Do not hallucinate extra steps. Keep the steps to a minimum.',
       "temperature": 0.5,
       "max_tokens": 1000,
       "top_p": 1,
       "n": 1,
       "stop": ["Protocol:"],
-      "model": "text-davinci-003"
+      "model": "gpt-3.5-turbo-instruct"
     };
     try {
       var response = await networkService.postOpenAIRequest(data);
       var jsonResponse = json.decode(response.body);
+      print(jsonResponse.toString());
       var protocol = jsonResponse["choices"][0]["text"].toString().trim();
       note.description = protocol;
       noteState = NoteState.normal;
