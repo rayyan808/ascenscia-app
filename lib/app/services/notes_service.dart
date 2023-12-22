@@ -15,20 +15,23 @@ class NotesService extends GetxService {
     var index = notes.indexOf(note);
     if (index != -1) notes.removeAt(index);
   }
+
   void addNote(NoteModel noteModel) async {
     if (noteModel.description == "initial") {
-      print(
-          "[NOTE SERVICE] Saving untranscribed note.");
+      print("[NOTE SERVICE] Saving untranscribed note.");
     }
     userStatsService.addNotesTakenCount();
     notes.add(noteModel);
   }
-  void clearAllNotes(){
+
+  void clearAllNotes() {
     notes = [];
   }
+
   Future<void> sendToElementa(filePath, transcript) async {
     elementaService.uploadNoteAudio(filePath, transcript);
   }
+
   void reset() {
     notes = [];
   }

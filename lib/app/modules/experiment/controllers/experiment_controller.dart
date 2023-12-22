@@ -414,6 +414,7 @@ class ExperimentController extends GetxController {
       notesService.addNote(newNote);
       update();
     }
+    saveableQueryExecuted(true);
     update();
     resetBackend();
   }
@@ -599,12 +600,12 @@ class ExperimentController extends GetxController {
 
   /* Append the current note into list of notes iOS ONLY */
   Future<String> addNote() async {
-    saveableQueryExecuted(true);
     currentNote.isStepNote = wasStepNote;
     //currentNote.stepNumber = androidState.selectedStep;
     notesService.addNote(currentNote);
     //networkService.uploadFile(currentNote.audioFile, currentNote.description);
     update();
+    saveableQueryExecuted(true);
     resetNote();
     return ("Your note was added.");
   }

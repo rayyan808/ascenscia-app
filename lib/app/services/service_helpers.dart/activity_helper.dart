@@ -220,6 +220,7 @@ extension ActivityHelper on ActivityService {
               : timelineService.noteComplete(
                   experimentController.currentNote.stepNumber + 1);
           experimentController.update();
+          experimentController.saveableQueryExecuted(true);
           experimentController.resetNote();
         }
         break;
