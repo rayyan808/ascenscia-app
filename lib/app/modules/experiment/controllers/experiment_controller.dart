@@ -373,7 +373,6 @@ class ExperimentController extends GetxController {
     if (io.Platform.isAndroid) androidState.didModifyExperiment = true;
     this.didModifyExperiment = true;
     await saveExperiment();
-    notificationService.notifyClientSuccess("Auto-saved!");
   }
 
   void resetBackend() async {
