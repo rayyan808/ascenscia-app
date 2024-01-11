@@ -105,6 +105,7 @@ flutter:
     - assets/lottie/transcribing_notes.json
     - assets/lottie/mic_.json
     - assets/lottie/mic_dark.json
+    - assets/lottie/mic_pulse.json
     - assets/lottie/loading.json
     - assets/lottie/sending_eln.json
     - assets/lottie/error.json

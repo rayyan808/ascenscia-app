@@ -285,13 +285,24 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                     size: 30,
                   ),
                 )
-              : experimentController.spinnerState
-                  ? InkWell(
+              : !experimentController.spinnerState
+                  ? Stack(
+                    alignment: Alignment.center,
+                    children: <Widget>[
+                      Positioned(child: 
+                        Lottie.asset(
+                          'assets/lottie/mic_pulse.json',
+                          height: 80,
+                          width: 80),
+                      ),
+                      
+                      Positioned(child: 
+                      InkWell(
                       onLongPress: () =>
                           experimentController.manuallyStopIntentRecognizer(),
                       child: FloatingActionButton(
                         backgroundColor: Theme.of(context).colorScheme.surface,
-                        elevation: 5,
+                        elevation: 4,
                         child: settingsService.currentSettings.darkMode ? 
                         Lottie.asset('assets/lottie/mic_dark.json') : 
                         Lottie.asset('assets/lottie/mic_.json'),
@@ -301,6 +312,8 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                           }
                         }, //params
                       ))
+                      )
+                    ],)                  
                   : FloatingActionButton(
                       backgroundColor: Theme.of(context).colorScheme.surface,
                       elevation: 5,
