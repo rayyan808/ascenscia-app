@@ -86,6 +86,7 @@ class _FilterExperimentsOverlayState extends State<FilterExperimentsOverlay> {
                           child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
                           primary: Theme.of(context).colorScheme.shadow,
+                           shadowColor: Colors.transparent
                         ),
                         onPressed: () {
                           Get.back();
@@ -102,6 +103,7 @@ class _FilterExperimentsOverlayState extends State<FilterExperimentsOverlay> {
                           child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
                           primary: Theme.of(context).colorScheme.primary,
+                           shadowColor: Colors.transparent
                         ),
                         onPressed: () {
                           Get.dialog(FilterExperimentsOverlayProjectsStudies(

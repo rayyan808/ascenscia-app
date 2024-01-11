@@ -79,6 +79,7 @@ class _FilterExperimentsOverlayProjectsStudiesState
                       Expanded(
                           child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
+                           shadowColor: Colors.transparent,
                           primary: Theme.of(context).colorScheme.shadow,
                         ),
                         onPressed: () {
@@ -95,6 +96,7 @@ class _FilterExperimentsOverlayProjectsStudiesState
                       Expanded(
                           child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
+                           shadowColor: Colors.transparent,
                           primary: Theme.of(context).colorScheme.primary,
                         ),
                         onPressed: () {

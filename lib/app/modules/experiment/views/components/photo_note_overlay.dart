@@ -113,6 +113,7 @@ class _PhotoNoteOverlayWithState extends State<PhotoNoteOverlay> {
                                         child: ElevatedButton(
                                       style: ElevatedButton.styleFrom(
                                         backgroundColor: Theme.of(context).colorScheme.shadow,
+                                         shadowColor: Colors.transparent
                                       ),
                                       onPressed: () {
                                         Get.back();
@@ -164,6 +165,7 @@ class _PhotoNoteOverlayWithState extends State<PhotoNoteOverlay> {
                                     width: double.infinity,
                                     child: ElevatedButton(
                                       style: ElevatedButton.styleFrom(
+                                         shadowColor: Colors.transparent,
                                         primary: Theme.of(context).colorScheme.primary,
                                       ),
                                       onPressed: () {
@@ -179,6 +181,7 @@ class _PhotoNoteOverlayWithState extends State<PhotoNoteOverlay> {
                                     width: double.infinity,
                                     child: ElevatedButton(
                                       style: ElevatedButton.styleFrom(
+                                         shadowColor: Colors.transparent,
                                         primary: Theme.of(context).colorScheme.primary,
                                       ),
                                       onPressed: () async {
@@ -197,6 +200,7 @@ class _PhotoNoteOverlayWithState extends State<PhotoNoteOverlay> {
                                     width: double.infinity,
                                     child: ElevatedButton(
                                       style: ElevatedButton.styleFrom(
+                                         shadowColor: Colors.transparent,
                                         backgroundColor: Theme.of(context).colorScheme.shadow,
                                       ),
                                       onPressed: () {

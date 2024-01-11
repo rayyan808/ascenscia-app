@@ -72,6 +72,7 @@ class FeedbackDialog extends StatelessWidget {
                           Expanded(
                               child: ElevatedButton(
                             style: ElevatedButton.styleFrom(
+                               shadowColor: Colors.transparent,
                               primary: Theme.of(context).colorScheme.secondary,
                             ),
                             onPressed: () {
@@ -88,6 +89,7 @@ class FeedbackDialog extends StatelessWidget {
                           Expanded(
                               child: ElevatedButton(
                             style: ElevatedButton.styleFrom(
+                               shadowColor: Colors.transparent,
                               primary: Theme.of(context).colorScheme.primary,
                             ),
                             onPressed: () {
