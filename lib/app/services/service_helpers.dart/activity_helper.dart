@@ -178,7 +178,7 @@ extension ActivityHelper on ActivityService {
               if (settingsService.getAPI() == "LabOperator") {
                 experimentController.currentNote.labOperatorStepID =
                     int.parse(experimentController.currentStepID);
-                experimentController.notesHandler
+                notesService
                     .getNoteTranscript(experimentController.currentNote);
                 experimentController.update();
               }
@@ -205,8 +205,7 @@ extension ActivityHelper on ActivityService {
           if (settingsService.getAPI() == "LabOperator") {
             experimentController.currentNote.labOperatorStepID =
                 int.parse(experimentController.currentStepID);
-            experimentController.notesHandler
-                .getNoteTranscript(experimentController.currentNote);
+            notesService.getNoteTranscript(experimentController.currentNote);
             experimentController.update();
           }
           experimentController.currentNote.description = "";
@@ -250,7 +249,7 @@ extension ActivityHelper on ActivityService {
         break;
       case "labOperatorSendNotes":
         debugPrint('sendingnotes');
-        experimentController.notesHandler.sendToEln();
+        experimentController.sendToEln();
         break;
       case "startProtocol":
         return _performProtocolCommand();

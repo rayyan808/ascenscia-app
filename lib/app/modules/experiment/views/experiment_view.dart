@@ -7,6 +7,7 @@ import 'package:ascenscia/app/modules/experiment/views/components/overlay_locked
 import 'package:ascenscia/app/modules/experiment/views/components/samples_tab.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/timeline_tab.dart';
 import 'package:ascenscia/app/routes/app_pages.dart';
+import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/services/timeline_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
@@ -32,9 +33,10 @@ class _ExperimentViewWithState extends State<ExperimentView> {
   void refresh() {
     setState(() {});
   }
-  
+
   ExperimentController experimentController = Get.find<ExperimentController>();
   TimelineService timelineService = Get.find<TimelineService>();
+  NotesService notesService = Get.find<NotesService>();
   final settingsService = Get.find<SettingsService>();
   int _bottomNavIndex = 0;
   var iconList = [Icons.list, Icons.biotech, Icons.notes, Icons.timeline];
@@ -158,59 +160,66 @@ class _ExperimentViewWithState extends State<ExperimentView> {
     );
   }
 
-  
   _fab() {
-      return GetBuilder<ExperimentController>(
-        builder: (experimentController) => 
-        SpeedDial(
-      animatedIcon: AnimatedIcons.menu_close,
-      foregroundColor: Theme.of(context).colorScheme.secondary,
-      backgroundColor: Theme.of(context).colorScheme.surface,
-      visible:experimentController.selectingState == SelectingState.single? true : false,
-      children: 
-      settingsService.getDataPrivacy() ? 
-      [
-        SpeedDialChild(
-            child: Icon(Icons.cloud_upload),
-            label: 'Upload notes',
-            foregroundColor: Theme.of(context).colorScheme.secondary,
-            onTap: () => {
-                  if (experimentController.notesHandler.notes.length != 0 &&
-                      experimentController.selectingState !=
-                          SelectingState.multi)
-                    {experimentController.notesHandler.sendToEln()}
-                }),
-        SpeedDialChild(
-            child: Icon(Icons.camera_alt),
-            label: 'Add photo note',
-            foregroundColor: Theme.of(context).colorScheme.secondary,
-            onTap: () => {experimentController.notesHandler.willMakePhoto()}),
-        SpeedDialChild(
-            child: Icon(Icons.star),
-            label: 'Summarize notes',
-            foregroundColor: Theme.of(context).colorScheme.secondary,
-            onTap: () => {experimentController.notesHandler.summarizeNotes()})
-      ] :[
-        SpeedDialChild(
-            child: Icon(Icons.cloud_upload),
-            label: 'Upload notes',
-            foregroundColor: Theme.of(context).colorScheme.secondary,
-            onTap: () => {
-                  if (experimentController.notesHandler.notes.length != 0 &&
-                      experimentController.selectingState !=
-                          SelectingState.multi)
-                    {experimentController.notesHandler.sendToEln()}
-                }),
-        SpeedDialChild(
-            child: Icon(Icons.camera_alt),
-            label: 'Add photo note',
-            foregroundColor: Theme.of(context).colorScheme.secondary,
-            onTap: () => {experimentController.notesHandler.willMakePhoto()}),
-      ] ,
-    )
-    );
-    }
-    
+    return GetBuilder<ExperimentController>(
+        builder: (experimentController) => SpeedDial(
+              animatedIcon: AnimatedIcons.menu_close,
+              foregroundColor: Theme.of(context).colorScheme.secondary,
+              backgroundColor: Theme.of(context).colorScheme.surface,
+              visible:
+                  experimentController.selectingState == SelectingState.single
+                      ? true
+                      : false,
+              children: settingsService.getDataPrivacy()
+                  ? [
+                      SpeedDialChild(
+                          child: Icon(Icons.cloud_upload),
+                          label: 'Upload notes',
+                          foregroundColor:
+                              Theme.of(context).colorScheme.secondary,
+                          onTap: () => {
+                                if (notesService.notes.length != 0 &&
+                                    experimentController.selectingState !=
+                                        SelectingState.multi)
+                                  {experimentController.sendToEln()}
+                              }),
+                      SpeedDialChild(
+                          child: Icon(Icons.camera_alt),
+                          label: 'Add photo note',
+                          foregroundColor:
+                              Theme.of(context).colorScheme.secondary,
+                          onTap: () => {
+                                notesService.willMakePhoto(),
+                                timelineService.photoTaken()
+                              }),
+                      SpeedDialChild(
+                          child: Icon(Icons.star),
+                          label: 'Summarize notes',
+                          foregroundColor:
+                              Theme.of(context).colorScheme.secondary,
+                          onTap: () => {notesService.summarizeNotes()})
+                    ]
+                  : [
+                      SpeedDialChild(
+                          child: Icon(Icons.cloud_upload),
+                          label: 'Upload notes',
+                          foregroundColor:
+                              Theme.of(context).colorScheme.secondary,
+                          onTap: () => {
+                                if (notesService.notes.length != 0 &&
+                                    experimentController.selectingState !=
+                                        SelectingState.multi)
+                                  {experimentController.sendToEln()}
+                              }),
+                      SpeedDialChild(
+                          child: Icon(Icons.camera_alt),
+                          label: 'Add photo note',
+                          foregroundColor:
+                              Theme.of(context).colorScheme.secondary,
+                          onTap: () => {notesService.willMakePhoto()}),
+                    ],
+            ));
+  }
 
   _shareButton() {
     return GetBuilder<ExperimentController>(
@@ -253,7 +262,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
               elevation: 5,
               child: Icon(
                 Icons.cloud_upload_outlined,
-                color: experimentController.notesHandler.notes.length == 0 ||
+                color: notesService.notes.length == 0 ||
                         experimentController.selectingState ==
                             SelectingState.multi
                     ? Colors.grey
@@ -261,12 +270,12 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                 size: 30,
               ),
               onPressed: () {
-                if (experimentController.notesHandler.notes.length == 0 ||
+                if (notesService.notes.length == 0 ||
                     experimentController.selectingState ==
                         SelectingState.multi) {
                   return null;
                 } else {
-                  experimentController.notesHandler.sendToEln();
+                  experimentController.sendToEln();
                 }
               },
               //params
@@ -292,9 +301,9 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                       child: FloatingActionButton(
                         backgroundColor: Theme.of(context).colorScheme.surface,
                         elevation: 5,
-                        child: settingsService.currentSettings.darkMode ? 
-                        Lottie.asset('assets/lottie/mic_dark.json') : 
-                        Lottie.asset('assets/lottie/mic_.json'),
+                        child: settingsService.currentSettings.darkMode
+                            ? Lottie.asset('assets/lottie/mic_dark.json')
+                            : Lottie.asset('assets/lottie/mic_.json'),
                         onPressed: () {
                           if (experimentController.speechActive == true) {
                             experimentController.onStopTTSTap();
@@ -343,7 +352,8 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                                   .toString(),
                           style: const TextStyle(
                               color: Colors.white, fontSize: 8)),
-                      badgeAnimation: badges.BadgeAnimation.scale(animationDuration: Duration(milliseconds: 100)),
+                      badgeAnimation: badges.BadgeAnimation.scale(
+                          animationDuration: Duration(milliseconds: 100)),
                       child: Icon(
                         iconList[index],
                         size: 24,
@@ -411,11 +421,10 @@ class _ExperimentViewWithState extends State<ExperimentView> {
       );
     } else if (experimentController.selectedIndex == 2) {
       return NotesTab(
-        notes: experimentController.notesHandler.notes,
-        onTap: experimentController.notesHandler.onNoteTap,
-        onSendToEln: experimentController.notesHandler.sendToEln,
-        onTranscribeAllNotes:
-            experimentController.notesHandler.transcribeAllNotes,
+        notes: notesService.notes,
+        onTap: notesService.onNoteTap,
+        onSendToEln: experimentController.sendToEln,
+        onTranscribeAllNotes: notesService.transcribeAllNotes,
         sendToElnState: experimentController.sendToElnState,
         transcriptionState: experimentController.transcriptionState,
         selectingState: experimentController.selectingState,
