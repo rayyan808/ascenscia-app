@@ -51,7 +51,7 @@ class ConfirmDelete extends StatelessWidget {
                         },
                         child: Text(
                           "Cancel".toUpperCase(),
-                          style: Theme.of(context).textTheme.button,
+                          style:  Theme.of(context).textTheme.labelLarge!.copyWith(color: Colors.grey.shade800),
                         ),
                       )),
                       SizedBox(

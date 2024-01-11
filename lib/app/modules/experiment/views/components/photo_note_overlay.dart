@@ -44,13 +44,12 @@ class _PhotoNoteOverlayWithState extends State<PhotoNoteOverlay> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return SafeArea(
+        bottom: false,
+        child: Scaffold(
         backgroundColor: Colors.black.withOpacity(0.7),
-        body:  Container
-        (color: UiConstants.secondaryColor,
-          child: Center
-        (child: Padding(
-            padding: const EdgeInsets.fromLTRB(100, 0, 100, 0),
+        body:  Container(
+          child: Center(
             child: SingleChildScrollView(
           child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -121,7 +120,7 @@ class _PhotoNoteOverlayWithState extends State<PhotoNoteOverlay> {
                                       child: Text(
                                         "Cancel".toUpperCase(),
                                         style:
-                                            Theme.of(context).textTheme.button,
+                                             Theme.of(context).textTheme.labelLarge!.copyWith(color: Colors.grey.shade600),
                                       ),
                                     )),
                                     SizedBox(
@@ -198,7 +197,7 @@ class _PhotoNoteOverlayWithState extends State<PhotoNoteOverlay> {
                                     width: double.infinity,
                                     child: ElevatedButton(
                                       style: ElevatedButton.styleFrom(
-                                        primary: Theme.of(context).colorScheme.secondary,
+                                        backgroundColor: Theme.of(context).colorScheme.shadow,
                                       ),
                                       onPressed: () {
                                         Get.back();
@@ -206,7 +205,7 @@ class _PhotoNoteOverlayWithState extends State<PhotoNoteOverlay> {
                                       child: Text(
                                         "Cancel".toUpperCase(),
                                         style:
-                                            Theme.of(context).textTheme.button,
+                                            Theme.of(context).textTheme.labelLarge!.copyWith(color: Colors.grey.shade600),
                                       ),
                                     )),
                               ],

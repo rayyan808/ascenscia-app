@@ -93,7 +93,7 @@ class ElnView extends GetView<ElnController> {
                   ),
                   ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      primary: Theme.of(context).colorScheme.secondary,
+                      primary: Theme.of(context).colorScheme.primary,
                     ),
                     onPressed: () {
                       controller.logOut(true);

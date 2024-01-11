@@ -190,7 +190,7 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                                                   ],
                                                 ))),
                                         Expanded(
-                                            child: AppStateHandler(
+                                          child: AppStateHandler(
                                           state: widget.loadingstate,
                                           onRetry: widget.getProtocols,
                                           child: Container(
@@ -211,7 +211,7 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                                                 children: [
                                                   Icon(
                                                     Icons.swipe_left,
-                                                    color: Colors.grey
+                                                    color: UiConstants.primaryColor
                                                         .withOpacity(0.2),
                                                   ),
                                                   ScrollablePositionedList
@@ -268,19 +268,19 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                                               child: Container(
                                                   padding: EdgeInsets.all(20),
                                                   decoration: BoxDecoration(
-                                                      boxShadow: [
-                                                        BoxShadow(
-                                                            color: Theme.of(context).colorScheme.shadow
-                                                                .withOpacity(
-                                                                    0.6),
-                                                            spreadRadius: 1,
-                                                            blurRadius: 5)
-                                                      ],
                                                       color: Theme.of(context).colorScheme.surface,
                                                       borderRadius:
                                                           BorderRadius.circular(
                                                               10)),
-                                                  child:
+                                                  child: Stack(
+                                                alignment: AlignmentDirectional
+                                                    .bottomEnd,
+                                                children: [
+                                                  Icon(
+                                                    Icons.swipe_left,
+                                                    color: UiConstants.primaryColor
+                                                        .withOpacity(0.2),
+                                                  ),
                                                       widget.selectedProtocolStep >=
                                                               0
                                                           ? Center(
@@ -305,7 +305,7 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                                                                         fontSize:
                                                                             20),
                                                               ),
-                                                            )),
+                                                            )])),
                                             ),
                                           ),
                                           !experimentController.hasTables &&
