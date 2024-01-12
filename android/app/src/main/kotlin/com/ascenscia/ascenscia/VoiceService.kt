@@ -355,8 +355,8 @@ class VoiceService : Service(), Player.Listener {
             }
             else if(call.method == "deleteFile"){
                 val path = call.arguments as String
-                logger.i(logTag, "Flutter wants to delete file $str")
-                val file = File(str)
+                logger.i(logTag, "Flutter wants to delete file $path")
+                val file = File(path)
                 result.success(file.delete())
             }
             else if(call.method == "releaseAzure"){
