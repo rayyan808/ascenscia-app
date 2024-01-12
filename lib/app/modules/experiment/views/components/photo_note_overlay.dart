@@ -44,9 +44,7 @@ class _PhotoNoteOverlayWithState extends State<PhotoNoteOverlay> {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-        bottom: false,
-        child: Scaffold(
+    return Scaffold(
         backgroundColor: Colors.black.withOpacity(0.7),
         body:  Container(
           child: Center(
@@ -220,6 +218,6 @@ class _PhotoNoteOverlayWithState extends State<PhotoNoteOverlay> {
               ],
             ),
           ),
-        ))));
+        )));
   }
 }

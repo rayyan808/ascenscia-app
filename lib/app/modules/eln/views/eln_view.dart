@@ -13,8 +13,8 @@ class ElnView extends GetView<ElnController> {
   @override
   Widget build(BuildContext context) {
     return GetBuilder<ElnController>(
-      builder: (controller) => Scaffold(
-        body: Container(
+      builder: (controller) => SafeArea(
+        child: Container(
           padding: EdgeInsets.all(20),
           width: double.infinity,
           height: double.infinity,
