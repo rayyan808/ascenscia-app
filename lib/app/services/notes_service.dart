@@ -22,7 +22,7 @@ class NotesService extends GetxService {
   ElementaService elementaService = Get.find<ElementaService>();
   NetworkService networkService = Get.find<NetworkService>();
   TimelineService timelineService = Get.find<TimelineService>();
-  ExperimentController experimentController = Get.find<ExperimentController>();
+  late ExperimentController experimentController;
   List<NoteModel> notes = [];
   StreamController<NoteModel> controller =
       StreamController<NoteModel>.broadcast();
@@ -44,6 +44,10 @@ class NotesService extends GetxService {
     }
     userStatsService.addNotesTakenCount();
     notes.add(noteModel);
+  }
+
+  void assignExperimentController(ExperimentController controller) {
+    this.experimentController = controller;
   }
 
   void clearAllNotes() {

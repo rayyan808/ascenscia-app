@@ -113,6 +113,7 @@ class ExperimentController extends GetxController {
 
   @override
   void onReady() async {
+    notesService.assignExperimentController(this);
     notesService.reset();
     // timelineService.reset()
     elementaService.incrementExperimentViews();
