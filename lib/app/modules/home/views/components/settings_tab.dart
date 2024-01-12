@@ -110,7 +110,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
         ],
       ));
 
-    Widget buildLanguage() => SimpleSettingsTile(
+  Widget buildLanguage() => SimpleSettingsTile(
       title: 'Language',
       subtitle: 'Commands, Translation, Responses, Protocol',
       leading: Icon(
@@ -134,7 +134,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
         Icons.logout,
         color: Colors.redAccent,
       ),
-      onTap: () => {controller.logOut(true)});
+      onTap: () => {controller.logoutFromElementa()});
 
   Widget buildTutorial() => SimpleSettingsTile(
       title: 'Tutorial',
@@ -149,7 +149,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
         Icons.logout,
         color: Theme.of(context).iconTheme.color,
       ),
-      onTap: () => {controller.logOut(false)});
+      onTap: () => {controller.logoutFromELN()});
 
   Widget buildBTConnect() => SimpleSettingsTile(
       title: 'Bluetooth',
@@ -247,7 +247,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
         });
       });
 
-    Widget buildDarkModeButton() => SwitchSettingsTile(
+  Widget buildDarkModeButton() => SwitchSettingsTile(
       title: 'Dark mode',
       leading: Icon(
         Icons.sunny,
@@ -260,7 +260,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
       settingKey: 'key-lock-button',
       onChange: (value) async {
         setState(() {
-            controller.setDarkMode(value);
+          controller.setDarkMode(value);
         });
       });
 
@@ -320,16 +320,12 @@ class _SettingsTabWithState extends State<SettingsTab> {
   Widget buildWakeword() => DropDownSettingsTile<int>(
         title: 'Wakeword',
         leading: Icon(
-        Icons.record_voice_over_rounded,
-        color: Theme.of(context).iconTheme.color,
-      ),
+          Icons.record_voice_over_rounded,
+          color: Theme.of(context).iconTheme.color,
+        ),
         subtitle: 'to activate commands',
         settingKey: 'key-wakeword',
-        values: <int, String>{
-          2: 'Ascenscia',
-          3: 'Hey Elly',
-          4: 'Elementa'
-        },
+        values: <int, String>{2: 'Ascenscia', 3: 'Hey Elly', 4: 'Elementa'},
         selected: controller.wakewordIndex,
         onChange: (value) {
           controller.setWakeword(UiConstants.wakewordEncodings[value]!);
@@ -372,8 +368,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
         },
       );
 
-
-   Widget buildProtocolTTSLanguage() => DropDownSettingsTile<int>(
+  Widget buildProtocolTTSLanguage() => DropDownSettingsTile<int>(
         title: 'Protocol language',
         subtitle: 'Text-to-speech language',
         settingKey: 'key-protocol-narration-language',
@@ -385,14 +380,16 @@ class _SettingsTabWithState extends State<SettingsTab> {
         },
         selected: 2,
         onChange: (value) {
-          controller.setProtocolTTSLanguage(UiConstants.languageEncodings[value]!);
+          controller
+              .setProtocolTTSLanguage(UiConstants.languageEncodings[value]!);
           debugPrint('Protocol TTS language : $value');
         },
       );
 
   Widget buildVADCuttoff() => DropDownSettingsTile<int>(
         title: 'Cut off time',
-        subtitle: 'Time it takes the assistant to automatically stop recording after you stopped dictating',
+        subtitle:
+            'Time it takes the assistant to automatically stop recording after you stopped dictating',
         settingKey: 'key-cutt-off',
         values: <int, String>{
           2: 'Very slow (5s)',
