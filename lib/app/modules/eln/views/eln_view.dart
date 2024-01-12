@@ -13,8 +13,9 @@ class ElnView extends GetView<ElnController> {
   @override
   Widget build(BuildContext context) {
     return GetBuilder<ElnController>(
-      builder: (controller) => SafeArea(
-        child: Container(
+      builder: (controller) => Scaffold(
+        backgroundColor: Theme.of(context).colorScheme.background,
+        body: SafeArea( child: Container(
           padding: EdgeInsets.all(20),
           width: double.infinity,
           height: double.infinity,
@@ -106,6 +107,6 @@ class ElnView extends GetView<ElnController> {
                 ]),
         ),
       ),
-    );
+    ));
   }
 }
