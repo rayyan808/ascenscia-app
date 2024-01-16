@@ -165,27 +165,7 @@ class HomeController extends GetxController {
     super.onReady();
     print(
         "Home Controller Ready with Experiment API notebook: ${notebookAPI.notebookInterface.toString()}");
-    // await setupNotebookAPI();
     setupEnvironment();
-  }
-
-  Future<void> setupNotebookAPI() async {
-    var api = settingsService.getAPI();
-    //LabFolder is already setup at this point
-    if (api == "LabFolder") {
-      setupEnvironment();
-    } else {
-      var success = await notebookAPI.loadAPI(settingsService.getAPI());
-      if (!success) {
-        //authentication failure
-        settingsService.setCredentials("empty", "empty", "empty");
-        Get.offAndToNamed(Routes.ELN);
-        Get.delete<HomeController>();
-      } else {
-        //continue setup..
-        setupEnvironment();
-      }
-    }
   }
 
   void setupEnvironment() async {
@@ -591,6 +571,7 @@ class HomeController extends GetxController {
     }
     await Get.delete<NotebookAPI>();
     Get.offAndToNamed(Routes.ELN);
+    Get.delete<HomeController>();
   }
 
   logoutFromElementa() async {
