@@ -458,8 +458,13 @@ GeneratedPluginRegistrant.register(with: self)
             let path = call.arguments as! String
             print("Deleting File @ \(path)")
             let audioPath : URL = URL(fileURLWithPath: path, isDirectory: false)
+            let fileManager = FileManager.init();
             do {
-                try FileManager.default.removeItem(at: audioPath)
+                if(fileManager.fileExists(atPath: path)){
+                    try FileManager.default.removeItem(at: audioPath)
+                } else {
+                    print("Attempted to delete non-existent file.");
+                }
             } catch {
                 result(false)
                 break;

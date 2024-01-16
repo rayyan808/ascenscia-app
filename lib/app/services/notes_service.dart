@@ -33,9 +33,13 @@ class NotesService extends GetxService {
     var deleted = await activityService.deleteFile(note.audioFile) as bool;
     if (deleted) {
       print("File deleted.");
+      var index = notes.indexOf(note);
+      if (index != -1) notes.removeAt(index);
+      experimentController.saveableQueryExecuted(true);
+      experimentController.update();
+    } else {
+      print("Failed to delete file.");
     }
-    var index = notes.indexOf(note);
-    if (index != -1) notes.removeAt(index);
   }
 
   void addNote(NoteModel noteModel) async {
@@ -44,14 +48,11 @@ class NotesService extends GetxService {
     }
     userStatsService.addNotesTakenCount();
     notes.add(noteModel);
+    experimentController.saveableQueryExecuted(true);
   }
 
   void assignExperimentController(ExperimentController controller) {
     this.experimentController = controller;
-  }
-
-  void clearAllNotes() {
-    notes = [];
   }
 
   Future<void> sendToElementa(filePath, transcript) async {
@@ -108,6 +109,7 @@ class NotesService extends GetxService {
       experimentController.transcriptionState = LoadingState.done;
     }
     transcribeCount++;
+    experimentController.saveableQueryExecuted(true);
     experimentController.update();
   }
 

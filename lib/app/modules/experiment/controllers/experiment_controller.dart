@@ -596,7 +596,6 @@ class ExperimentController extends GetxController {
 
   /* Append the current note into list of notes iOS ONLY */
   Future<String> addNote() async {
-    saveableQueryExecuted(true);
     currentNote.isStepNote = wasStepNote;
     //currentNote.stepNumber = androidState.selectedStep;
     notesService.addNote(currentNote);
@@ -609,11 +608,6 @@ class ExperimentController extends GetxController {
   resetNote() {
     currentNote = new NoteModel(audioFile: "initial", description: "initial");
     wasStepNote = false;
-  }
-
-  void clearAllNotes() {
-    notesService.clearAllNotes();
-    update();
   }
 
   Future<void> saveExperiment() async {

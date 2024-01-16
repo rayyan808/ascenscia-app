@@ -155,10 +155,6 @@ extension ActivityHelper on ActivityService {
           final player = AudioPlayer(); // Create a player
           final duration = await player.setUrl(// Load a URL
               experimentController.currentNote.audioFile);
-          //   var temp = File(experimentController.currentNote.audioFile)
-          //     ..createSync();
-          //  var durationInMs =
-          //      (await MediaInfo().getMediaInfo(temp.path))['durationMs'];
           experimentController.currentNote.audioLength = duration.toString();
           if (io.Platform.isAndroid) {
             //If user has an android device, the values are passed from the backend state object
@@ -174,10 +170,13 @@ extension ActivityHelper on ActivityService {
               experimentController.currentNote.protocolName =
                   experimentController
                       .protocolNamesList[experimentController.protocolIndex];
+
               // Add currentStepID to note for laboperator
               if (settingsService.getAPI() == "LabOperator") {
                 experimentController.currentNote.labOperatorStepID =
                     int.parse(experimentController.currentStepID);
+                experimentController.saveableQueryExecuted(
+                    true); //Incase of failure during transcript
                 notesService
                     .getNoteTranscript(experimentController.currentNote);
                 experimentController.update();
@@ -200,6 +199,7 @@ extension ActivityHelper on ActivityService {
             experimentController.currentNote.isStepNote =
                 experimentController.wasStepNote;
           }
+
           debugPrint("GOT STEP NR: \n");
           debugPrint(" ${experimentController.currentNote.stepNumber}");
           if (settingsService.getAPI() == "LabOperator") {
@@ -208,6 +208,7 @@ extension ActivityHelper on ActivityService {
             notesService.getNoteTranscript(experimentController.currentNote);
             experimentController.update();
           }
+
           experimentController.currentNote.description = "";
           experimentController.currentNote.transcriptState =
               NoteModelTranscriptState.waiting;
