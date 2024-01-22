@@ -18,7 +18,9 @@ class NoteView extends GetView<NoteController> {
   Widget build(BuildContext context) {
     
     return GetBuilder<NoteController>(
-      builder: (noteController) => Scaffold(
+      builder: (noteController) => SafeArea(
+        top: false,
+        child: Scaffold(
           bottomNavigationBar: _animatedNavBarNotes(),
           extendBody: true,
           floatingActionButtonLocation:
@@ -52,19 +54,15 @@ class NoteView extends GetView<NoteController> {
                 crossAxisAlignment: CrossAxisAlignment.center,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
                       // Only show delete when edit is not active
                       Container(
                         child: noteController.noteState != NoteState.loading
                             ? noteController.showNotePlayControls
                                 ? Row(
                                     children: [
-                                      !noteController.note.isImage
-                                          ? noteController.notePlayState ==
-                                                  NoteState.playing
-                                              ? FloatingActionButton(
+                                      !noteController.note.isImage ? noteController.notePlayState == NoteState.playing ? 
+                                      FloatingActionButton(
+                                
                                                   onPressed:
                                                       noteController.pauseNote,
                                                   heroTag: 'pause',
@@ -72,6 +70,7 @@ class NoteView extends GetView<NoteController> {
                                                   mini: true,
                                                   backgroundColor:
                                                       Theme.of(context).colorScheme.primary,
+                                                  foregroundColor: Colors.white,
                                                   child: Icon(Icons.pause),
                                                 )
                                               : FloatingActionButton(
@@ -82,6 +81,7 @@ class NoteView extends GetView<NoteController> {
                                                   mini: true,
                                                   backgroundColor:
                                                       Theme.of(context).colorScheme.primary,
+                                                  foregroundColor: Colors.white,
                                                   child: Icon(Icons.play_arrow),
                                                 )
                                           : Container(),
@@ -90,31 +90,21 @@ class NoteView extends GetView<NoteController> {
                                         onPressed: (noteController.stopNote),
                                         tooltip: 'stop',
                                         backgroundColor: UiConstants.redAccent,
+                                        foregroundColor: Colors.white,
                                         mini: true,
                                         child: Icon(Icons.stop),
                                       ),
-                                      Container(
-                                        child: Row(
-                                          children: [
-                                            SizedBox(
-                                              width: MediaQuery.of(context)
-                                                          .orientation ==
-                                                      Orientation.landscape
-                                                  ? MediaQuery.of(context)
-                                                          .size
-                                                          .width *
-                                                      0.77
-                                                  : MediaQuery.of(context)
-                                                          .size
-                                                          .width *
-                                                      0.51,
+                                      SizedBox(
+                                        width: 5,
+                                      ),
+                                        Expanded(
                                               child: LinearProgressIndicator(
                                                 backgroundColor: UiConstants
                                                     .primaryColorFaded,
                                                 value: noteController
                                                     .percentageProgress,
                                                 color:
-                                                    Theme.of(context).colorScheme.secondary,
+                                                    Theme.of(context).unselectedWidgetColor,
                                               ),
                                             ),
                                             Container(
@@ -132,22 +122,18 @@ class NoteView extends GetView<NoteController> {
                                                     '${noteController.durationReadable(noteController.noteDuration)}s' : '${noteController.noteDuration}s' ,
                                                     style: TextStyle(
                                                         color: UiConstants
-                                                            .secondaryColor,
+                                                          .primaryColor,
                                                         fontSize: 12,
                                                         fontWeight:
                                                             FontWeight.bold),
                                                   ),
                                                 )),
                                           ],
-                                        ),
-                                      )
-                                    ],
+                                        
                                   )
                                 : Container()
                             : Container(),
                       ),
-                    ],
-                  ),
                   SizedBox(
                     height: 5,
                   ),
@@ -156,7 +142,7 @@ class NoteView extends GetView<NoteController> {
               ),
             ),
           )),
-    );
+    ));
   }
   BuildContext? context = Get.context;
 

@@ -46,11 +46,8 @@ class _PhotoNoteOverlayWithState extends State<PhotoNoteOverlay> {
   Widget build(BuildContext context) {
     return Scaffold(
         backgroundColor: Colors.black.withOpacity(0.7),
-        body:  Container
-        (color: UiConstants.secondaryColor,
-          child: Center
-        (child: Padding(
-            padding: const EdgeInsets.fromLTRB(100, 0, 100, 0),
+        body:  Container(
+          child: Center(
             child: SingleChildScrollView(
           child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -114,6 +111,7 @@ class _PhotoNoteOverlayWithState extends State<PhotoNoteOverlay> {
                                         child: ElevatedButton(
                                       style: ElevatedButton.styleFrom(
                                         backgroundColor: Theme.of(context).colorScheme.shadow,
+                                         shadowColor: Colors.transparent
                                       ),
                                       onPressed: () {
                                         Get.back();
@@ -121,7 +119,7 @@ class _PhotoNoteOverlayWithState extends State<PhotoNoteOverlay> {
                                       child: Text(
                                         "Cancel".toUpperCase(),
                                         style:
-                                            Theme.of(context).textTheme.button,
+                                             Theme.of(context).textTheme.labelLarge!.copyWith(color: Colors.grey.shade600),
                                       ),
                                     )),
                                     SizedBox(
@@ -165,6 +163,7 @@ class _PhotoNoteOverlayWithState extends State<PhotoNoteOverlay> {
                                     width: double.infinity,
                                     child: ElevatedButton(
                                       style: ElevatedButton.styleFrom(
+                                         shadowColor: Colors.transparent,
                                         primary: Theme.of(context).colorScheme.primary,
                                       ),
                                       onPressed: () {
@@ -180,6 +179,7 @@ class _PhotoNoteOverlayWithState extends State<PhotoNoteOverlay> {
                                     width: double.infinity,
                                     child: ElevatedButton(
                                       style: ElevatedButton.styleFrom(
+                                         shadowColor: Colors.transparent,
                                         primary: Theme.of(context).colorScheme.primary,
                                       ),
                                       onPressed: () async {
@@ -198,7 +198,8 @@ class _PhotoNoteOverlayWithState extends State<PhotoNoteOverlay> {
                                     width: double.infinity,
                                     child: ElevatedButton(
                                       style: ElevatedButton.styleFrom(
-                                        primary: Theme.of(context).colorScheme.secondary,
+                                         shadowColor: Colors.transparent,
+                                        backgroundColor: Theme.of(context).colorScheme.shadow,
                                       ),
                                       onPressed: () {
                                         Get.back();
@@ -206,7 +207,7 @@ class _PhotoNoteOverlayWithState extends State<PhotoNoteOverlay> {
                                       child: Text(
                                         "Cancel".toUpperCase(),
                                         style:
-                                            Theme.of(context).textTheme.button,
+                                            Theme.of(context).textTheme.labelLarge!.copyWith(color: Colors.grey.shade600),
                                       ),
                                     )),
                               ],
@@ -217,6 +218,6 @@ class _PhotoNoteOverlayWithState extends State<PhotoNoteOverlay> {
               ],
             ),
           ),
-        ))));
+        )));
   }
 }

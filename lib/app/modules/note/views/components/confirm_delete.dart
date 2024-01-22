@@ -17,7 +17,7 @@ class ConfirmDelete extends StatelessWidget {
               padding: EdgeInsets.all(20),
               decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(10),
-                  color: Theme.of(context!).colorScheme.surface),
+                  color: Theme.of(context).colorScheme.tertiary),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -45,13 +45,14 @@ class ConfirmDelete extends StatelessWidget {
                           child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
                           primary: Theme.of(context).colorScheme.shadow,
+                          shadowColor: Colors.transparent
                         ),
                         onPressed: () {
                           Get.back(result: false);
                         },
                         child: Text(
                           "Cancel".toUpperCase(),
-                          style: Theme.of(context).textTheme.button,
+                          style: Theme.of(context).textTheme.labelLarge!.copyWith(color: Colors.grey.shade600),
                         ),
                       )),
                       SizedBox(

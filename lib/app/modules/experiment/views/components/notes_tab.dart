@@ -149,7 +149,7 @@ class NotesTab extends StatelessWidget {
           },
           child: Text(
             "Cancel".toUpperCase(),
-            style: Theme.of(Get.context!).textTheme.button,
+            style: Theme.of(Get.context!).textTheme.labelLarge!.copyWith(color: Colors.white),
           ),
         ),
         SizedBox(
