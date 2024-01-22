@@ -125,7 +125,6 @@ class _ForgotPasswordOverlayWithState extends State<ForgotPasswordOverlay> {
                           ),
                               ),
                                   onChanged: (value) {
-                                    print(validateEmail(value));
                                   setState(() {
                                     if(validateEmail(value) != null){
                                       emailBorderColor = Color(0xFFE91e63);
