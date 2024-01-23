@@ -11,6 +11,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:just_audio/just_audio.dart';
+import 'package:path_provider/path_provider.dart';
 
 extension ActivityHelper on ActivityService {
   /*================================================= METHOD HANDLERS FOR API ========================================================== */
@@ -255,7 +256,16 @@ extension ActivityHelper on ActivityService {
       case "startProtocol":
         return _performProtocolCommand();
       case "getNoteAudioPath":
-        experimentController.currentNote.audioFile = methodCall.arguments;
+        var audioPath = methodCall.arguments;
+        if (io.Platform.isIOS) {
+          final io.Directory? directory =
+              await getApplicationDocumentsDirectory();
+          var filename = audioPath
+              .substring(audioPath.lastIndexOf(io.Platform.pathSeparator));
+          audioPath = directory!.path + io.Platform.pathSeparator + filename;
+          audioPath = audioPath.substring(1);
+        }
+        experimentController.currentNote.audioFile = audioPath;
         experimentController.saveableQueryExecuted(true);
         break;
       case "finishNote":
