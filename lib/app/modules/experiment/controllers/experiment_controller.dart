@@ -418,7 +418,8 @@ class ExperimentController extends GetxController {
   /*=============================================================================================================================================*/
   /*  Start up assisant */
   Future<void> initVoiceAssistant(ProtocolModel procs) async {
-    print(procs.selectedProtocolStep);
+    print("initVoiceAssisant");
+    print(selectedStep);
     try {
       await getSamples().then((_) => {
             if (io.Platform.isAndroid)
@@ -426,20 +427,20 @@ class ExperimentController extends GetxController {
                 androidState = StateModel(
                     didModifyExperiment: false,
                     protocol: procs,
-                    selectedStep: procs.selectedProtocolStep,
+                    selectedStep: selectedStep,
                     samples: samples,
                     protocolCount: experimentModel.protocols.length),
                 debugPrint(
                     "Loading State Model.."), //@todo this should await service start
                 activityService.invokeMethod(
                     "loadState", jsonEncode(androidState.toJson())),
-                selectedStep = procs.selectedProtocolStep
+                selectedStep = selectedStep
               }
             else
               {
                 debugPrint("Loading Protocol Models.."),
                 protocolModel = procs,
-                selectedStep = procs.selectedProtocolStep
+                selectedStep = selectedStep
               },
             update(),
             activityService.startVoiceAssisant(),
@@ -674,6 +675,9 @@ class ExperimentController extends GetxController {
 
     // Switch to new protocol
     protocolIndex = index;
+
+    //Switch selected step to new protocol step for code clarity
+    selectedStep = experimentModel.protocols[index].selectedProtocolStep;
     initVoiceAssistant(experimentModel.protocols[index]);
     loadingState = LoadingState.done;
     update();
