@@ -285,13 +285,13 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                     size: 30,
                   ),
                 )
-              : !experimentController.spinnerState
+              : experimentController.spinnerState
                   ? Stack(
                     alignment: Alignment.center,
                     children: <Widget>[
                       Positioned(child: 
                         Lottie.asset(
-                          'assets/lottie/mic_pulse.json',
+                          'assets/lottie/mic_pulse_lila.json',
                           height: 80,
                           width: 80),
                       ),

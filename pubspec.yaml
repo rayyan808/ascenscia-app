@@ -101,11 +101,10 @@ flutter:
   assets:
     - assets/images/robot.png
     - assets/images/logo.png
-    - assets/lottie/mic_pulse.json
     - assets/lottie/transcribing_notes.json
     - assets/lottie/mic_.json
     - assets/lottie/mic_dark.json
-    - assets/lottie/mic_pulse.json
+    - assets/lottie/mic_pulse_lila.json
     - assets/lottie/loading.json
     - assets/lottie/sending_eln.json
     - assets/lottie/error.json
