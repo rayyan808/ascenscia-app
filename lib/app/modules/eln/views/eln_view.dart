@@ -14,7 +14,8 @@ class ElnView extends GetView<ElnController> {
   Widget build(BuildContext context) {
     return GetBuilder<ElnController>(
       builder: (controller) => Scaffold(
-        body: Container(
+        backgroundColor: Theme.of(context).colorScheme.background,
+        body: SafeArea( child: Container(
           padding: EdgeInsets.all(20),
           width: double.infinity,
           height: double.infinity,
@@ -29,14 +30,18 @@ class ElnView extends GetView<ElnController> {
                       children: [
                         ElevatedButton(
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: Theme.of(context).unselectedWidgetColor,
+                            backgroundColor:
+                                Theme.of(context).unselectedWidgetColor,
                           ),
                           onPressed: () {
-                            controller.logOut(true);
+                            controller.logOut();
                           },
                           child: Text(
                             "logout".toUpperCase(),
-                            style: Theme.of(Get.context!).textTheme.labelLarge!.copyWith(fontSize: 16),
+                            style: Theme.of(Get.context!)
+                                .textTheme
+                                .labelLarge!
+                                .copyWith(fontSize: 16),
                           ),
                         )
                       ],
@@ -68,7 +73,10 @@ class ElnView extends GetView<ElnController> {
                         },
                         child: Text(
                           "Choose".toUpperCase(),
-                          style: Theme.of(Get.context!).textTheme.labelLarge!.copyWith(fontSize: 16),
+                          style: Theme.of(Get.context!)
+                              .textTheme
+                              .labelLarge!
+                              .copyWith(fontSize: 16),
                         ),
                       ),
                     ),
@@ -93,10 +101,10 @@ class ElnView extends GetView<ElnController> {
                   ),
                   ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      primary: Theme.of(context).colorScheme.secondary,
+                      primary: Theme.of(context).colorScheme.primary,
                     ),
                     onPressed: () {
-                      controller.logOut(true);
+                      controller.logOut();
                     },
                     child: Text(
                       "Return to login".toUpperCase(),
@@ -106,6 +114,6 @@ class ElnView extends GetView<ElnController> {
                 ]),
         ),
       ),
-    );
+    ));
   }
 }

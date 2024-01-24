@@ -81,11 +81,21 @@ class ElementaService extends GetxService {
         } catch (e) {
           debugPrint(e.toString());
           debugPrint("Failed to Refresh Token, calling Handler.resolve");
-          handler.resolve(error.response!);
+          if (error.response == null) {
+            handler.resolve(
+                new network.Response(requestOptions: network.RequestOptions()));
+          } else {
+            handler.resolve(error.response!);
+          }
           return;
         }
       }
-      handler.resolve(error.response!);
+      if (error.response == null) {
+        handler.resolve(
+            new network.Response(requestOptions: network.RequestOptions()));
+      } else {
+        handler.resolve(error.response!);
+      }
     }));
     iniFirebase();
     currentActivity = new ActivitySchema(

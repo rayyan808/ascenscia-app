@@ -49,11 +49,11 @@ var appMainTheme = ThemeData(
             fontWeight: FontWeight.w400),
         displayLarge: GoogleFonts.rubik(
             color: UiConstants.secondaryColor,
-            fontSize: 28,
+            fontSize: 22,
             fontWeight: FontWeight.w400),
         labelLarge: GoogleFonts.rubik(
             color: UiConstants.whiteColor,
-            fontSize: 18,
+            fontSize: 16,
             fontWeight: FontWeight.w400),
     ),
     
@@ -127,11 +127,11 @@ var appDarkTheme = ThemeData(
             fontWeight: FontWeight.w400),
         displayLarge: GoogleFonts.rubik(
             color: UiConstants.secondaryDarkColor,
-            fontSize: 28,
+            fontSize: 22,
             fontWeight: FontWeight.w400),
         labelLarge: GoogleFonts.rubik(
             color: UiConstants.whiteColor,
-            fontSize: 18,
+            fontSize: 16,
             fontWeight: FontWeight.w400),
         
     ),

@@ -450,9 +450,21 @@ GeneratedPluginRegistrant.register(with: self)
             break;
         case "transcribeNote":
             let str = call.arguments as! String
-            print("Transcribing Note @ \(str)")
+            print("Transcribing File @ \(str)")
             let audioPath : URL = URL(fileURLWithPath: str, isDirectory: false)
             transcribeNote(audioPath: audioPath, flutterResult: result)
+            break;
+        case "deleteFile":
+            let path = call.arguments as! String
+            print("Deleting File @ \(path)")
+            let audioURL : URL = URL.init(fileURLWithPath: path)
+            do {
+                    try FileManager.default.removeItem(atPath: path)
+            } catch {
+                result(false)
+                break;
+            }
+            result(true)
             break;
         case "overrideWakeword":
             if(connectionStatus && ttsActive == false){

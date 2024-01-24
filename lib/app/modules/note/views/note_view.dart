@@ -13,12 +13,12 @@ import 'package:get/get.dart';
 import 'package:ascenscia/app/modules/note/controllers/note_controller.dart';
 
 class NoteView extends GetView<NoteController> {
-  
   @override
   Widget build(BuildContext context) {
-    
     return GetBuilder<NoteController>(
-      builder: (noteController) => Scaffold(
+      builder: (noteController) => SafeArea(
+        top: false,
+        child: Scaffold(
           bottomNavigationBar: _animatedNavBarNotes(),
           extendBody: true,
           floatingActionButtonLocation:
@@ -46,25 +46,21 @@ class NoteView extends GetView<NoteController> {
               padding: EdgeInsets.all(20),
               height: double.infinity,
               width: double.infinity,
-              decoration:
-                  BoxDecoration(color: Theme.of(context).colorScheme.background),
+              decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.background),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
                       // Only show delete when edit is not active
                       Container(
                         child: noteController.noteState != NoteState.loading
                             ? noteController.showNotePlayControls
                                 ? Row(
                                     children: [
-                                      !noteController.note.isImage
-                                          ? noteController.notePlayState ==
-                                                  NoteState.playing
-                                              ? FloatingActionButton(
+                                      !noteController.note.isImage ? noteController.notePlayState == NoteState.playing ? 
+                                      FloatingActionButton(
+                                
                                                   onPressed:
                                                       noteController.pauseNote,
                                                   heroTag: 'pause',
@@ -72,6 +68,7 @@ class NoteView extends GetView<NoteController> {
                                                   mini: true,
                                                   backgroundColor:
                                                       Theme.of(context).colorScheme.primary,
+                                                  foregroundColor: Colors.white,
                                                   child: Icon(Icons.pause),
                                                 )
                                               : FloatingActionButton(
@@ -82,6 +79,7 @@ class NoteView extends GetView<NoteController> {
                                                   mini: true,
                                                   backgroundColor:
                                                       Theme.of(context).colorScheme.primary,
+                                                  foregroundColor: Colors.white,
                                                   child: Icon(Icons.play_arrow),
                                                 )
                                           : Container(),
@@ -90,31 +88,21 @@ class NoteView extends GetView<NoteController> {
                                         onPressed: (noteController.stopNote),
                                         tooltip: 'stop',
                                         backgroundColor: UiConstants.redAccent,
+                                        foregroundColor: Colors.white,
                                         mini: true,
                                         child: Icon(Icons.stop),
                                       ),
-                                      Container(
-                                        child: Row(
-                                          children: [
-                                            SizedBox(
-                                              width: MediaQuery.of(context)
-                                                          .orientation ==
-                                                      Orientation.landscape
-                                                  ? MediaQuery.of(context)
-                                                          .size
-                                                          .width *
-                                                      0.77
-                                                  : MediaQuery.of(context)
-                                                          .size
-                                                          .width *
-                                                      0.51,
+                                      SizedBox(
+                                        width: 5,
+                                      ),
+                                        Expanded(
                                               child: LinearProgressIndicator(
                                                 backgroundColor: UiConstants
                                                     .primaryColorFaded,
                                                 value: noteController
                                                     .percentageProgress,
                                                 color:
-                                                    Theme.of(context).colorScheme.secondary,
+                                                    Theme.of(context).unselectedWidgetColor,
                                               ),
                                             ),
                                             Container(
@@ -128,26 +116,23 @@ class NoteView extends GetView<NoteController> {
                                                 ),
                                                 child: Center(
                                                   child: Text(
-                                                    Platform.isAndroid ?
-                                                    '${noteController.durationReadable(noteController.noteDuration)}s' : '${noteController.noteDuration}s' ,
+                                                    Platform.isAndroid
+                                                        ? '${noteController.durationReadable(noteController.noteDuration)}s'
+                                                        : '${noteController.noteDuration}s',
                                                     style: TextStyle(
                                                         color: UiConstants
-                                                            .secondaryColor,
+                                                          .primaryColor,
                                                         fontSize: 12,
                                                         fontWeight:
                                                             FontWeight.bold),
                                                   ),
                                                 )),
                                           ],
-                                        ),
-                                      )
-                                    ],
+                                        
                                   )
                                 : Container()
                             : Container(),
                       ),
-                    ],
-                  ),
                   SizedBox(
                     height: 5,
                   ),
@@ -156,8 +141,9 @@ class NoteView extends GetView<NoteController> {
               ),
             ),
           )),
-    );
+    ));
   }
+
   BuildContext? context = Get.context;
 
   _animatedNavBarNotes() {
@@ -209,52 +195,51 @@ class NoteView extends GetView<NoteController> {
       foregroundColor: Theme.of(context!).colorScheme.secondary,
       backgroundColor: Theme.of(context!).colorScheme.surface,
       renderOverlay: false,
-      children: 
-        settingService.getDataPrivacy()?[
-        SpeedDialChild(
-            child: Icon(Icons.edit),
-            label: 'Edit note',
-            foregroundColor: Theme.of(context!).colorScheme.secondary,
-            onTap: () => {controller.edit()}),
-         SpeedDialChild(
-            child: Icon(Icons.translate),
-            label: 'Translate note',
-            foregroundColor: Theme.of(context!).colorScheme.secondary,
-            onTap: () => {controller.translate()}),
-        SpeedDialChild(
-            child: Icon(Icons.star),
-            label: 'Protocolize',
-            foregroundColor: Theme.of(context!).colorScheme.secondary,
-            onTap: () => {controller.protocolizeNote()}),
-        SpeedDialChild(
-            child: Icon(Icons.share),
-            label: 'Share note',
-            foregroundColor: Theme.of(context!).colorScheme.secondary,
-            onTap: () => {controller.shareNote()}),
-        SpeedDialChild(
-            child: Icon(Icons.delete),
-            label: 'Delete note',
-            foregroundColor: UiConstants.redAccent,
-            onTap: () => {controller.deleteNote()}),
-        ]
-        :
-        [
-           SpeedDialChild(
-            child: Icon(Icons.edit),
-            label: 'Edit note',
-            foregroundColor: Theme.of(context!).colorScheme.secondary,
-            onTap: () => {controller.edit()}),
-        SpeedDialChild(
-            child: Icon(Icons.share),
-            label: 'Share note',
-            foregroundColor: Theme.of(context!).colorScheme.secondary,
-            onTap: () => {controller.shareNote()}),
-        SpeedDialChild(
-            child: Icon(Icons.delete),
-            label: 'Delete note',
-            foregroundColor: UiConstants.redAccent,
-            onTap: () => {controller.deleteNote()}),
-      ],
+      children: settingService.getDataPrivacy()
+          ? [
+              SpeedDialChild(
+                  child: Icon(Icons.edit),
+                  label: 'Edit note',
+                  foregroundColor: Theme.of(context!).colorScheme.secondary,
+                  onTap: () => {controller.edit()}),
+              SpeedDialChild(
+                  child: Icon(Icons.translate),
+                  label: 'Translate note',
+                  foregroundColor: Theme.of(context!).colorScheme.secondary,
+                  onTap: () => {controller.translate()}),
+              SpeedDialChild(
+                  child: Icon(Icons.star),
+                  label: 'Protocolize',
+                  foregroundColor: Theme.of(context!).colorScheme.secondary,
+                  onTap: () => {controller.protocolizeNote()}),
+              SpeedDialChild(
+                  child: Icon(Icons.share),
+                  label: 'Share note',
+                  foregroundColor: Theme.of(context!).colorScheme.secondary,
+                  onTap: () => {controller.shareNote()}),
+              SpeedDialChild(
+                  child: Icon(Icons.delete),
+                  label: 'Delete note',
+                  foregroundColor: UiConstants.redAccent,
+                  onTap: () => controller.deleteNote()),
+            ]
+          : [
+              SpeedDialChild(
+                  child: Icon(Icons.edit),
+                  label: 'Edit note',
+                  foregroundColor: Theme.of(context!).colorScheme.secondary,
+                  onTap: () => {controller.edit()}),
+              SpeedDialChild(
+                  child: Icon(Icons.share),
+                  label: 'Share note',
+                  foregroundColor: Theme.of(context!).colorScheme.secondary,
+                  onTap: () => {controller.shareNote()}),
+              SpeedDialChild(
+                  child: Icon(Icons.delete),
+                  label: 'Delete note',
+                  foregroundColor: UiConstants.redAccent,
+                  onTap: () => controller.deleteNote()),
+            ],
     );
   }
 
@@ -281,14 +266,17 @@ class NoteView extends GetView<NoteController> {
         width: 250,
         //color: Colors.white,
         child: Column(children: [
-          CircularProgressIndicator(color: Theme.of(context).colorScheme.primary),
+          CircularProgressIndicator(
+              color: Theme.of(context).colorScheme.primary),
           SizedBox(
             height: 20,
           ),
           Text(
             'Protocolizing your note..',
-            style:
-                Theme.of(context).textTheme.displayLarge!.copyWith(fontSize: 18),
+            style: Theme.of(context)
+                .textTheme
+                .displayLarge!
+                .copyWith(fontSize: 18),
           )
         ]),
       );

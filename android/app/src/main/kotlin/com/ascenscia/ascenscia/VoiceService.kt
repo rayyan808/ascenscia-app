@@ -353,6 +353,12 @@ class VoiceService : Service(), Player.Listener {
                 logger.i(logTag, "Flutter wants to transcribe $str")
                 getTextFromWav(str, result)
             }
+            else if(call.method == "deleteFile"){
+                val path = call.arguments as String
+                logger.i(logTag, "Flutter wants to delete file $path")
+                val file = File(path)
+                result.success(file.delete())
+            }
             else if(call.method == "releaseAzure"){
                 releaseAzure()
                 stopSelf()

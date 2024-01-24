@@ -1,5 +1,6 @@
 import 'package:ascenscia/app/app_config.dart';
 import 'package:ascenscia/app/modules/elementalogin/controllers/elementa_login_controller.dart';
+import 'package:ascenscia/app/services/notification_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -14,9 +15,15 @@ class ForgotPasswordOverlay extends StatefulWidget {
 class _ForgotPasswordOverlayWithState extends State<ForgotPasswordOverlay> {
   final ElementaLoginController controller =
       Get.find<ElementaLoginController>();
+  NotificationService notificationService = Get.find<NotificationService>();
   String recoveryEmail = '';
   String recoveryOrganization = '';
   String recoveryUrl = AppConfig.ascensciaRootUrl;
+
+  Color emailBorderColor = UiConstants.primaryColor;
+  bool safeToSend = false;
+
+  
 
   @override
   Widget build(BuildContext context) {
@@ -108,11 +115,28 @@ class _ForgotPasswordOverlayWithState extends State<ForgotPasswordOverlay> {
                                 ),
                                 TextFormField(
                                   initialValue: recoveryEmail,
+                                  validator: validateEmail,
                                   textInputAction: TextInputAction.next,
                                   decoration:
-                                      InputDecoration(hintText: "Email", fillColor: Theme.of(context).inputDecorationTheme.fillColor),
+                                      InputDecoration(hintText: "Email", fillColor: Theme.of(context).inputDecorationTheme.fillColor, 
+                                      focusedBorder:OutlineInputBorder(
+                                        borderRadius: BorderRadius.circular(10.0),
+                            borderSide: BorderSide(color: emailBorderColor, width: 2.0, ),
+                          ),
+                              ),
                                   onChanged: (value) {
+                                  setState(() {
+                                    if(validateEmail(value) != null){
+                                      emailBorderColor = Color(0xFFE91e63);
+                                      safeToSend = false;
+                                   }
+                                    else{
+                                    emailBorderColor = Colors.grey.shade300;
                                     recoveryEmail = value;
+                                    safeToSend = true;
+                                    }
+                                  });
+                              
                                   },
                                 ),
                                 SizedBox(
@@ -166,8 +190,17 @@ class _ForgotPasswordOverlayWithState extends State<ForgotPasswordOverlay> {
                                         backgroundColor: Theme.of(context).colorScheme.primary,
                                       ),
                                       onPressed: () {
-                                        controller.resetPassword(recoveryEmail,
+                                        setState(() {
+                                          if(recoveryEmail == ""){
+                                          safeToSend = false;
+                                        }  
+                                        });
+                                        if(safeToSend == true && recoveryOrganization != ""){
+                                            controller.resetPassword(recoveryEmail,
                                             recoveryOrganization, recoveryUrl);
+                                        } else {
+                                          notificationService.notifyClientError("Please fill your email and organisation before you submit");
+                                        }
                                       },
                                       child: Text(
                                         "Send email".toUpperCase(),
@@ -185,4 +218,19 @@ class _ForgotPasswordOverlayWithState extends State<ForgotPasswordOverlay> {
               ),
             ));
   }
+
+  String? validateEmail(String? value) {
+  const pattern = r"(?:[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'"
+      r'*+/=?^_`{|}~-]+)*|"(?:[\x01-\x08\x0b\x0c\x0e-\x1f\x21\x23-\x5b\x5d-'
+      r'\x7f]|\\[\x01-\x09\x0b\x0c\x0e-\x7f])*")@(?:(?:[a-z0-9](?:[a-z0-9-]*'
+      r'[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?|\[(?:(?:(2(5[0-5]|[0-4]'
+      r'[0-9])|1[0-9][0-9]|[1-9]?[0-9]))\.){3}(?:(2(5[0-5]|[0-4][0-9])|1[0-9]'
+      r'[0-9]|[1-9]?[0-9])|[a-z0-9-]*[a-z0-9]:(?:[\x01-\x08\x0b\x0c\x0e-\x1f\'
+      r'x21-\x5a\x53-\x7f]|\\[\x01-\x09\x0b\x0c\x0e-\x7f])+)\])';
+  final regex = RegExp(pattern);
+
+  return value!.isNotEmpty && !regex.hasMatch(value)
+      ? 'Enter a valid email address'
+      : null;
+}
 }

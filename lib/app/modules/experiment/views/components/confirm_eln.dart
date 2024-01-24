@@ -87,6 +87,7 @@ class ConfirmEln extends StatelessWidget {
                       Expanded(
                           child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
+                           shadowColor: Colors.transparent,
                           primary: Theme.of(context).colorScheme.shadow,
                         ),
                         onPressed: () {
@@ -103,6 +104,7 @@ class ConfirmEln extends StatelessWidget {
                       Expanded(
                           child: ElevatedButton(
                             style: ElevatedButton.styleFrom(
+                               shadowColor: Colors.transparent,
                               primary: Theme.of(context).colorScheme.primary,
                             ),
                             onPressed: () {

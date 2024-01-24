@@ -76,7 +76,7 @@ class _ExperimentTabState extends State<ExperimentTab> {
 
     
     return Container(
-      padding: EdgeInsets.fromLTRB(20, 20, 20, 12),
+      padding: EdgeInsets.fromLTRB(18, 20, 18, 12),
       child: Column(
         children: [
           Container(padding: EdgeInsets.only(left: 5, right: 5, bottom: 10),

@@ -5,12 +5,14 @@ import 'package:ascenscia/app/modules/experiment/views/components/note_card.dart
 import 'package:ascenscia/app/modules/experiment/views/components/sending_notes.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/summarizing_notes.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/transcribing_notes.dart';
+import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class NotesTab extends StatelessWidget {
   ExperimentController experimentController = Get.find<ExperimentController>();
+  NotesService notesService = Get.find<NotesService>();
   BuildContext? context = Get.context;
   final List<NoteModel> notes;
   final Function(NoteModel) onTap;
@@ -115,7 +117,6 @@ class NotesTab extends StatelessWidget {
   }
 
   _getSendToElnButton() {
-    
     if (notes.length == 0 || selectingState == SelectingState.multi)
       return Container();
     if (sendToElnState == LoadingState.done)
@@ -149,7 +150,7 @@ class NotesTab extends StatelessWidget {
           },
           child: Text(
             "Cancel".toUpperCase(),
-            style: Theme.of(Get.context!).textTheme.button,
+            style: Theme.of(Get.context!).textTheme.labelLarge!.copyWith(color: Colors.white),
           ),
         ),
         SizedBox(
@@ -161,7 +162,7 @@ class NotesTab extends StatelessWidget {
               shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12))),
           onPressed: () {
-            experimentController.notesHandler.deleteMultipleNotes();
+            notesService.deleteMultipleNotes();
           },
           child: Text(
             "Delete".toUpperCase(),
