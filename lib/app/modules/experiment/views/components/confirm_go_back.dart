@@ -9,7 +9,7 @@ class ConfirmGoBack extends StatelessWidget {
     return Scaffold(
       backgroundColor: Colors.black.withOpacity(0.7),
       body: Padding(
-        padding: const EdgeInsets.all(50.0),
+        padding: const EdgeInsets.all(20.0),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -44,6 +44,7 @@ class ConfirmGoBack extends StatelessWidget {
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
                           primary: Theme.of(context).colorScheme.primary,
+                           shadowColor: Colors.transparent
                         ),
                         onPressed: () {
                           Get.back(result: true);
@@ -61,6 +62,7 @@ class ConfirmGoBack extends StatelessWidget {
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
                           primary: UiConstants.redAccent,
+                           shadowColor: Colors.transparent
                         ),
                         onPressed: () {
                           Get.back(result: false);
@@ -78,13 +80,14 @@ class ConfirmGoBack extends StatelessWidget {
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Theme.of(context).colorScheme.shadow,
+                           shadowColor: Colors.transparent
                         ),
                         onPressed: () {
                           Get.back();
                         },
                         child: Text(
                           "Cancel".toUpperCase(),
-                          style: Theme.of(context).textTheme.button,
+                          style: Theme.of(context).textTheme.labelLarge!.copyWith(color: Colors.grey.shade600),
                         ),
                       ))
                 ],

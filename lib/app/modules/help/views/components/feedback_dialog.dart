@@ -72,6 +72,7 @@ class FeedbackDialog extends StatelessWidget {
                           Expanded(
                               child: ElevatedButton(
                             style: ElevatedButton.styleFrom(
+                               shadowColor: Colors.transparent,
                               primary: Theme.of(context).colorScheme.secondary,
                             ),
                             onPressed: () {
@@ -79,7 +80,7 @@ class FeedbackDialog extends StatelessWidget {
                             },
                             child: Text(
                               "Cancel".toUpperCase(),
-                              style: Theme.of(context).textTheme.button,
+                              style:  Theme.of(context).textTheme.labelLarge!.copyWith(color: Colors.grey.shade800),
                             ),
                           )),
                           SizedBox(
@@ -88,6 +89,7 @@ class FeedbackDialog extends StatelessWidget {
                           Expanded(
                               child: ElevatedButton(
                             style: ElevatedButton.styleFrom(
+                               shadowColor: Colors.transparent,
                               primary: Theme.of(context).colorScheme.primary,
                             ),
                             onPressed: () {

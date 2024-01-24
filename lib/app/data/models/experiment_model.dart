@@ -50,6 +50,7 @@ class ExperimentModel {
     groupID = json['groupID'];
     experimentID = json['experimentID'];
     name = json['name'];
+    visible = json['signatureStatus'] == "Signed" ? false : true;
   }
   ExperimentModel.fromRSpaceJson(Map<String, dynamic> json) {
     studyID = json['id'];

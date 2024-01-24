@@ -44,7 +44,9 @@ class _ExperimentViewWithState extends State<ExperimentView> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return SafeArea(
+      top: false,
+      child: Scaffold(
       floatingActionButton: _bottomNavIndex == 2
           ? _fab()
           : _bottomNavIndex == 3
@@ -157,7 +159,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
           ),
         ),
       ),
-    );
+    ));
   }
 
   _fab() {

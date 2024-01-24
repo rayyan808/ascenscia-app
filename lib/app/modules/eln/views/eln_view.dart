@@ -14,7 +14,8 @@ class ElnView extends GetView<ElnController> {
   Widget build(BuildContext context) {
     return GetBuilder<ElnController>(
       builder: (controller) => Scaffold(
-        body: Container(
+        backgroundColor: Theme.of(context).colorScheme.background,
+        body: SafeArea( child: Container(
           padding: EdgeInsets.all(20),
           width: double.infinity,
           height: double.infinity,
@@ -100,7 +101,7 @@ class ElnView extends GetView<ElnController> {
                   ),
                   ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      primary: Theme.of(context).colorScheme.secondary,
+                      primary: Theme.of(context).colorScheme.primary,
                     ),
                     onPressed: () {
                       controller.logOut();
@@ -113,6 +114,6 @@ class ElnView extends GetView<ElnController> {
                 ]),
         ),
       ),
-    );
+    ));
   }
 }
