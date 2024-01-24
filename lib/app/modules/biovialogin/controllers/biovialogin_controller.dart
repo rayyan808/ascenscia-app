@@ -25,7 +25,7 @@ class BioviaLoginController extends GetxController {
         "Biovia", "empty", "https://sandbox.sciencecloud.com/");
     AppConfig.rootUrl = "https://sandbox.sciencecloud.com/";
     var res = await notebookAPI
-        .loadAPI("Biovia", {"user": username, "password": password});
+        .loadAPI("Biovia", {"user": username.removeAllWhitespace, "password": password.removeAllWhitespace});
     if (res) {
       settingsService.setCredentials("Biovia", notebookAPI.getToken(),
           "https://sandbox.sciencecloud.com/");

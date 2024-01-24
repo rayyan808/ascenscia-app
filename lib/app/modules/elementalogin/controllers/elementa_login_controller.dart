@@ -88,6 +88,11 @@ class ElementaLoginController extends GetxController {
   }
 
   Future<void> newLogin() async {
+    inputUrl = inputUrl.removeAllWhitespace;
+    inputUsername = inputUsername.removeAllWhitespace;
+    inputOrganization = inputOrganization.removeAllWhitespace;
+    inputPassword = inputPassword.removeAllWhitespace;
+
     if (switcherValue == 'Cloud') {
       inputUrl = AppConfig.ascensciaRootUrl;
     }
@@ -95,7 +100,7 @@ class ElementaLoginController extends GetxController {
     try {
       //bubbles up a DioError for Notifications
       var response = await elementaService.elementaLogin(
-          inputUsername.replaceAll(' ', ''),
+          inputUsername,
           inputOrganization,
           inputPassword,
           AppConfig.ascensciaRootUrl); //Throwable
