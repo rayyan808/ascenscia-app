@@ -61,12 +61,6 @@ class _NoteCardWithState extends State<NoteCard> {
                                 .withOpacity(0.8),
                             width: 2,
                           ),
-                          boxShadow: [
-                            BoxShadow(
-                                color: HexColor("#efefef"),
-                                spreadRadius: 1,
-                                blurRadius: 1)
-                          ],
                           color: Theme.of(context).colorScheme.surface,
                           borderRadius: BorderRadius.circular(10))
                       : BoxDecoration(

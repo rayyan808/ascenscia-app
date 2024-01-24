@@ -85,11 +85,11 @@ class tenthStepState extends State<tenthStep> {
                             children: [
                               Container(
                                 child:   tutorialController.playBackNote ? Lottie.asset('assets/lottie/qrsuccess2.json', repeat: false, width: 60)  :
-                                Lottie.asset('assets/lottie/mic_pulse.json', repeat: true, width: 60),
+                                Lottie.asset('assets/lottie/mic_pulse_purple.json', repeat: true, width: 60),
                               ),
                               Container(
                                 child:   tutorialController.editNote ? Lottie.asset('assets/lottie/qrsuccess2.json', repeat: false, width: 60)  :
-                                Lottie.asset('assets/lottie/mic_pulse.json', repeat: true, width: 60),
+                                Lottie.asset('assets/lottie/mic_pulse_purple.json', repeat: true, width: 60),
                               ),
                             ],
                           ),

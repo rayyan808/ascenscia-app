@@ -38,7 +38,7 @@ class _MicButtonWithState extends State<MicButton> {
               Container(
               height: 56,
               width: 56,
-              child: Lottie.asset('assets/lottie/mic_pulse.json'),
+              child: Lottie.asset('assets/lottie/mic_pulse_purple.json'),
               )
                   : FloatingActionButton(
               elevation: 5,

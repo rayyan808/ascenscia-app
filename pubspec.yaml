@@ -105,6 +105,8 @@ flutter:
     - assets/lottie/mic_.json
     - assets/lottie/mic_dark.json
     - assets/lottie/mic_pulse_lila.json
+    - assets/lottie/mic_pulse_purple.json
+    - assets/lottie/mic_pulse_white.json
     - assets/lottie/loading.json
     - assets/lottie/sending_eln.json
     - assets/lottie/error.json

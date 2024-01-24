@@ -89,7 +89,7 @@ class ninthStepState extends State<ninthStep>{
                             onPressed: () { !tutorialController.spinnerStateNote ? tutorialController.onMicTapNote() : debugPrint('already activated');
                             }): Container(),
                         tutorialController.ninthStepSuccess ? Lottie.asset('assets/lottie/qrsuccess2.json', repeat: false, width: 80)  :
-                        Lottie.asset('assets/lottie/mic_pulse.json', repeat: true, width: 80),
+                        Lottie.asset('assets/lottie/mic_pulse_purple.json', repeat: true, width: 80),
                         SizedBox(
                           height: 10,
                         ),

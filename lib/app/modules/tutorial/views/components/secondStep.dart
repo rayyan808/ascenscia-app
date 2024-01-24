@@ -91,15 +91,15 @@ class secondStepState extends State<secondStep>{
                           children: [
                             Expanded(
                               child:   tutorialController.secondStepFirstActivation ? Lottie.asset('assets/lottie/qrsuccess2.json', repeat: false, width: 150)  :
-                              Lottie.asset('assets/lottie/mic_pulse.json', repeat: true, width: 150),
+                              Lottie.asset('assets/lottie/mic_pulse_purple.json', repeat: true, width: 150),
                             ),
                             Expanded(
                               child:   tutorialController.secondStepSecondActivation ? Lottie.asset('assets/lottie/qrsuccess2.json', repeat: false, width: 150)  :
-                              Lottie.asset('assets/lottie/mic_pulse.json', repeat: true, width: 150),
+                              Lottie.asset('assets/lottie/mic_pulse_purple.json', repeat: true, width: 150),
                             ),
                             Expanded(
                               child:   tutorialController.secondStepThirdActivation ? Lottie.asset('assets/lottie/qrsuccess2.json', repeat: false, width: 150)  :
-                              Lottie.asset('assets/lottie/mic_pulse.json', repeat: true, width: 150),
+                              Lottie.asset('assets/lottie/mic_pulse_purple.json', repeat: true, width: 150),
                             ),
                           ],
                         )
