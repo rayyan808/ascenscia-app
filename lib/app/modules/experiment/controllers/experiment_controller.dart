@@ -10,7 +10,7 @@ import 'package:ascenscia/app/data/models/protocol_model.dart';
 import 'package:ascenscia/app/data/models/sample_model.dart';
 import 'package:ascenscia/app/data/models/state_model.dart';
 import 'package:ascenscia/app/data/models/timeline_event_model.dart';
-import 'package:ascenscia/app/modules/experiment/controllers/notes_handler.dart';
+import 'package:ascenscia/app/modules/experiment/views/components/confirm_eln.dart';
 import 'package:ascenscia/app/modules/home/controllers/home_controller.dart';
 import 'package:ascenscia/app/services/activity_service.dart';
 import 'package:ascenscia/app/services/elementa_service.dart';
@@ -25,7 +25,6 @@ import 'package:ascenscia/app/app_constants.dart';
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/models/experiment_model.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
-import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:ascenscia/app/data/models/note_model.dart';
@@ -73,7 +72,6 @@ class ExperimentController extends GetxController {
   int currentSubStep = 0;
   late StreamSubscription<NoteModel> notesServiceStream;
   late String targetAudioFilePath;
-  NotesHandler notesHandler = new NotesHandler();
   late ProtocolModel protocolModel;
   List<SampleModel> samples = [];
   late NoteModel currentNote =
@@ -115,7 +113,7 @@ class ExperimentController extends GetxController {
 
   @override
   void onReady() async {
-    notesHandler.experimentController = this;
+    notesService.assignExperimentController(this);
     notesService.reset();
     // timelineService.reset()
     elementaService.incrementExperimentViews();
@@ -373,7 +371,6 @@ class ExperimentController extends GetxController {
     if (io.Platform.isAndroid) androidState.didModifyExperiment = true;
     this.didModifyExperiment = true;
     await saveExperiment();
-    notificationService.notifyClientSuccess("Auto-saved!");
   }
 
   void resetBackend() async {
@@ -421,7 +418,8 @@ class ExperimentController extends GetxController {
   /*=============================================================================================================================================*/
   /*  Start up assisant */
   Future<void> initVoiceAssistant(ProtocolModel procs) async {
-    print(procs.selectedProtocolStep);
+    print("initVoiceAssisant");
+    print(selectedStep);
     try {
       await getSamples().then((_) => {
             if (io.Platform.isAndroid)
@@ -429,20 +427,20 @@ class ExperimentController extends GetxController {
                 androidState = StateModel(
                     didModifyExperiment: false,
                     protocol: procs,
-                    selectedStep: procs.selectedProtocolStep,
+                    selectedStep: selectedStep,
                     samples: samples,
                     protocolCount: experimentModel.protocols.length),
                 debugPrint(
                     "Loading State Model.."), //@todo this should await service start
                 activityService.invokeMethod(
                     "loadState", jsonEncode(androidState.toJson())),
-                selectedStep = procs.selectedProtocolStep
+                selectedStep = selectedStep
               }
             else
               {
                 debugPrint("Loading Protocol Models.."),
                 protocolModel = procs,
-                selectedStep = procs.selectedProtocolStep
+                selectedStep = selectedStep
               },
             update(),
             activityService.startVoiceAssisant(),
@@ -556,10 +554,10 @@ class ExperimentController extends GetxController {
       update();
       untranscribedNotesBadge = 0;
       voiceAssistantSwitcher(false);
-      notesAreTranscribed = await notesHandler.checkIfNotesAreTranscribed();
+      notesAreTranscribed = await notesService.checkIfNotesAreTranscribed();
       if (notesAreTranscribed == false) {
         transcriptionState = LoadingState.waiting;
-        await notesHandler.transcribeAllNotes();
+        await notesService.transcribeAllNotes();
         notesAreTranscribed = true;
       } else {
         transcriptionState = LoadingState.done;
@@ -599,7 +597,6 @@ class ExperimentController extends GetxController {
 
   /* Append the current note into list of notes iOS ONLY */
   Future<String> addNote() async {
-    saveableQueryExecuted(true);
     currentNote.isStepNote = wasStepNote;
     //currentNote.stepNumber = androidState.selectedStep;
     notesService.addNote(currentNote);
@@ -614,17 +611,12 @@ class ExperimentController extends GetxController {
     wasStepNote = false;
   }
 
-  void clearAllNotes() {
-    notesService.clearAllNotes();
-    update();
-  }
-
   Future<void> saveExperiment() async {
     var experimentReference = await settingsService.getAPI() == "Google"
         ? experimentModel.studyID
         : experimentModel.experimentID;
     GetStorage box = GetStorage();
-    var notesJson = notesHandler.notes.map((e) {
+    var notesJson = notesService.notes.map((e) {
       return e.toJson();
     }).toList();
     var timelineJson = timelineService.events.map((e) {
@@ -683,13 +675,16 @@ class ExperimentController extends GetxController {
 
     // Switch to new protocol
     protocolIndex = index;
+
+    //Switch selected step to new protocol step for code clarity
+    selectedStep = experimentModel.protocols[index].selectedProtocolStep;
     initVoiceAssistant(experimentModel.protocols[index]);
     loadingState = LoadingState.done;
     update();
   }
 
   void cancelMultiSelect() {
-    for (var note in notesHandler.notes) {
+    for (var note in notesService.notes) {
       note.isMultiSelected = false;
     }
     selectingState = SelectingState.single;
@@ -720,5 +715,26 @@ class ExperimentController extends GetxController {
         colorText: Colors.white,
         forwardAnimationCurve: Curves.bounceIn,
         snackPosition: SnackPosition.TOP);
+  }
+
+  void sendToEln() async {
+    try {
+      sendToElnState = LoadingState.waiting;
+      update();
+      bool jobDone = await notebookAPI.notebookInterface!
+          .sendNotesToServer(experimentModel);
+      if (jobDone == true) {
+        settingsService.getAPI() == "LabOperator"
+            ? debugPrint('job done')
+            : Get.dialog(ConfirmEln());
+      } else {
+        debugPrint("Failed to upload..");
+      }
+    } on PlatformException catch (ex) {
+      print(ex.message);
+    } finally {
+      sendToElnState = LoadingState.done;
+      update();
+    }
   }
 }

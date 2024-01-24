@@ -1,39 +1,182 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:io' as io;
+import 'package:ascenscia/app/app_constants.dart';
+import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/models/note_model.dart';
+import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
+import 'package:ascenscia/app/modules/experiment/views/components/photo_note_overlay.dart';
+import 'package:ascenscia/app/routes/app_pages.dart';
+import 'package:ascenscia/app/services/activity_service.dart';
 import 'package:ascenscia/app/services/elementa_service.dart';
+import 'package:ascenscia/app/services/network_service.dart';
+import 'package:ascenscia/app/services/timeline_service.dart';
 import 'package:ascenscia/app/services/user_stats_service.dart';
+import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
+import 'package:path_provider/path_provider.dart';
 
 class NotesService extends GetxService {
   UserStatsService userStatsService = Get.find<UserStatsService>();
+  ActivityService activityService = Get.find<ActivityService>();
   ElementaService elementaService = Get.find<ElementaService>();
+  NetworkService networkService = Get.find<NetworkService>();
+  TimelineService timelineService = Get.find<TimelineService>();
+  late ExperimentController experimentController;
   List<NoteModel> notes = [];
   StreamController<NoteModel> controller =
       StreamController<NoteModel>.broadcast();
 
-  void deleteNote(note) {
-    var index = notes.indexOf(note);
-    if (index != -1) notes.removeAt(index);
+  int transcribeCount = 1;
+  Future<void> deleteNote(note) async {
+    print("DELETING FROM NATIVE..");
+    var deleted = await activityService.deleteFile(note.audioFile) as bool;
+    if (deleted) {
+      print("File deleted.");
+      var index = notes.indexOf(note);
+      if (index != -1) notes.removeAt(index);
+      experimentController.saveableQueryExecuted(true);
+      experimentController.update();
+    } else {
+      print("Failed to delete file.");
+    }
   }
+
   void addNote(NoteModel noteModel) async {
     if (noteModel.description == "initial") {
-      print(
-          "[NOTE SERVICE] Saving untranscribed note.");
+      print("[NOTE SERVICE] Saving untranscribed note.");
     }
     userStatsService.addNotesTakenCount();
     notes.add(noteModel);
+    experimentController.saveableQueryExecuted(true);
   }
-  void clearAllNotes(){
-    notes = [];
+
+  void assignExperimentController(ExperimentController controller) {
+    this.experimentController = controller;
   }
+
   Future<void> sendToElementa(filePath, transcript) async {
     elementaService.uploadNoteAudio(filePath, transcript);
   }
+
   void reset() {
     notes = [];
   }
+
+  transcribeAllNotes() async {
+    // transcribeCount = 1;
+    // var untranscribedNotes = notes
+    //     .where((note) => note.transcriptState != NoteModelTranscriptState.done);
+    // untranscribedNotesCount = untranscribedNotes.length;
+    for (var i = 0; i < notes.length; i++) {
+      if (notes[i].isImage == false) {
+        if (notes[i].transcriptState != NoteModelTranscriptState.done) {
+          print(notes[i]);
+          debugPrint('note ${i}');
+          await getNoteTranscript(notes[i]);
+        }
+      }
+    }
+    // untranscribedNotes.forEach((element) async {
+    //   await getNoteTranscript(element);
+    // });
+  }
+
+  Future<void> getNoteTranscript(NoteModel noteModel) async {
+    noteModel.transcriptState = NoteModelTranscriptState.loading;
+    var audioPath = noteModel.audioFile;
+    if (io.Platform.isIOS) {
+      final io.Directory? directory = await getApplicationDocumentsDirectory();
+      var filename = noteModel.audioFile.substring(
+          noteModel.audioFile.lastIndexOf(io.Platform.pathSeparator));
+      audioPath = directory!.path + io.Platform.pathSeparator + filename;
+      audioPath = audioPath.substring(1);
+    }
+    var result =
+        await activityService.invokeMethod("transcribeNote", audioPath);
+    debugPrint("Note Transcription Response.");
+    experimentController.untranscribedNotesCount--;
+    var x = result as String;
+    // CLEAN UP
+    var stopNoteVariants = AppConstants.stopNoteVariants;
+    stopNoteVariants.forEach((key, value) {
+      x = x.replaceAll(key, value);
+    });
+    noteModel.description = x;
+    noteModel.transcriptState = NoteModelTranscriptState.done;
+    //notesService.sendToElementa(noteModel.audioFile, noteModel.description);
+    if (notes.last.transcriptState == NoteModelTranscriptState.done) {
+      experimentController.transcriptionState = LoadingState.done;
+    }
+    transcribeCount++;
+    experimentController.saveableQueryExecuted(true);
+    experimentController.update();
+  }
+
+  Future<void> willMakePhoto() async {
+    var response = await Get.dialog(
+        PhotoNoteOverlay()); //Confirm Return value syntax of getm.dialog
+    if (response != "fail") {
+      debugPrint("Picture captured.");
+      experimentController.saveableQueryExecuted(true);
+      notes.add(NoteModel.fromImage(response));
+    }
+    timelineService.photoTaken();
+    elementaService.createEvent('photo_note', {});
+    experimentController.update();
+  }
+
+  Future<bool> checkIfNotesAreTranscribed() async {
+    for (var note in notes) {
+      if (note.isImage == false) {
+        if (note.transcriptState == NoteModelTranscriptState.waiting) {
+          debugPrint('some notes are not transcribed yet..');
+          return false;
+        }
+      }
+    }
+    return true;
+  }
+
+  Future<void> summarizeNotes() async {
+    // experimentController.summarizingState = LoadingState.waiting;
+    // experimentController.update();
+    var notedescriptions = "";
+    for (var note in notes) {
+      notedescriptions = notedescriptions + note.description;
+    }
+    var data = {
+      "prompt":
+          'You are a summarizer of text for lab researchers notes. The text is : $notedescriptions. Do not hallucinate and come up with extra text. Keep the text to a minimum.',
+      "temperature": 0.5,
+      "max_tokens": 1000,
+      "top_p": 1,
+      "n": 1,
+      "stop": ["Summary:"],
+      "model": "gpt-3.5-turbo-instruct"
+    };
+    try {
+      var response = await networkService.postOpenAIRequest(data);
+      var jsonResponse = json.decode(response.body);
+      var summary = jsonResponse["choices"][0]["text"].toString().trim();
+      notes.add(NoteModel.fromText("SUMMARY OF NOTES: $summary"));
+    } catch (e) {
+      throw Exception("Failed to summarize");
+    } finally {
+      experimentController.summarizingState = LoadingState.done;
+      experimentController.update();
+    }
+  }
+
+  /*=================== VIEW LINKAGES ==============*/
+  void onNoteTap(NoteModel note) async {
+    await Get.toNamed(Routes.NOTE, arguments: note);
+    experimentController.update();
+  }
+
+  void deleteMultipleNotes() {
+    notes.forEach((note) => note.isMultiSelected ? deleteNote(note) : {});
+    experimentController.selectingState = SelectingState.single;
+    experimentController.update();
+  }
 }
-/*
-  Future<bool> sendToServerGoogleDrive(ExperimentModel experiment) async {
-      return await notesApi.createNote_Google(notes, experiment.name, experiment.studyID);
-  }*/

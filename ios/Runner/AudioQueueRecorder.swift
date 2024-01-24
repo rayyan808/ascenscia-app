@@ -29,7 +29,6 @@ class AudioQueueRecorder : NSObject {
     
     
     //private var vadTrigger: VAD
-    let fileManager = FileManager.default
     private var audioFilePathURLGlobal : URL? = nil
     private var voiceActivityDetector : VoiceActivityDetector? = nil
     let voiceActivityDetectDuration = 10 // ms
@@ -161,7 +160,7 @@ class AudioQueueRecorder : NSObject {
         }
     }
     var documentDirectoryURL: URL? {
-            return fileManager.urls(for: .documentDirectory, in: .userDomainMask).first
+            return FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first
         }
     func prepareQueue() throws {
         print("Preparing a Buffer Queue for AudioQueueRecorder..")

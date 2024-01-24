@@ -11,6 +11,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:just_audio/just_audio.dart';
+import 'package:path_provider/path_provider.dart';
 
 extension ActivityHelper on ActivityService {
   /*================================================= METHOD HANDLERS FOR API ========================================================== */
@@ -149,16 +150,13 @@ extension ActivityHelper on ActivityService {
           tutorialController.audioPathReady = true;
           tutorialController.update();
         } else {
-          experimentController.currentNote.audioFile =
-              methodCall.arguments["audioFile"] as String;
+          var filePath = methodCall.arguments["audioFile"] as String;
+          experimentController.currentNote.audioFile = filePath.substring(7);
+          print("Flutter got ${methodCall.arguments["audioFile"]}");
           debugPrint("READING AUDIO FILE FOR LENGTH..");
           final player = AudioPlayer(); // Create a player
           final duration = await player.setUrl(// Load a URL
-              experimentController.currentNote.audioFile);
-          //   var temp = File(experimentController.currentNote.audioFile)
-          //     ..createSync();
-          //  var durationInMs =
-          //      (await MediaInfo().getMediaInfo(temp.path))['durationMs'];
+              filePath);
           experimentController.currentNote.audioLength = duration.toString();
           if (io.Platform.isAndroid) {
             //If user has an android device, the values are passed from the backend state object
@@ -174,11 +172,14 @@ extension ActivityHelper on ActivityService {
               experimentController.currentNote.protocolName =
                   experimentController
                       .protocolNamesList[experimentController.protocolIndex];
+
               // Add currentStepID to note for laboperator
               if (settingsService.getAPI() == "LabOperator") {
                 experimentController.currentNote.labOperatorStepID =
                     int.parse(experimentController.currentStepID);
-                experimentController.notesHandler
+                experimentController.saveableQueryExecuted(
+                    true); //Incase of failure during transcript
+                notesService
                     .getNoteTranscript(experimentController.currentNote);
                 experimentController.update();
               }
@@ -200,15 +201,16 @@ extension ActivityHelper on ActivityService {
             experimentController.currentNote.isStepNote =
                 experimentController.wasStepNote;
           }
+
           debugPrint("GOT STEP NR: \n");
           debugPrint(" ${experimentController.currentNote.stepNumber}");
           if (settingsService.getAPI() == "LabOperator") {
             experimentController.currentNote.labOperatorStepID =
                 int.parse(experimentController.currentStepID);
-            experimentController.notesHandler
-                .getNoteTranscript(experimentController.currentNote);
+            notesService.getNoteTranscript(experimentController.currentNote);
             experimentController.update();
           }
+
           experimentController.currentNote.description = "";
           experimentController.currentNote.transcriptState =
               NoteModelTranscriptState.waiting;
@@ -250,12 +252,21 @@ extension ActivityHelper on ActivityService {
         break;
       case "labOperatorSendNotes":
         debugPrint('sendingnotes');
-        experimentController.notesHandler.sendToEln();
+        experimentController.sendToEln();
         break;
       case "startProtocol":
         return _performProtocolCommand();
       case "getNoteAudioPath":
-        experimentController.currentNote.audioFile = methodCall.arguments;
+        var audioPath = methodCall.arguments;
+        if (io.Platform.isIOS) {
+          final io.Directory? directory =
+              await getApplicationDocumentsDirectory();
+          var filename = audioPath
+              .substring(audioPath.lastIndexOf(io.Platform.pathSeparator));
+          audioPath = directory!.path + io.Platform.pathSeparator + filename;
+          audioPath = audioPath.substring(1);
+        }
+        experimentController.currentNote.audioFile = audioPath;
         experimentController.saveableQueryExecuted(true);
         break;
       case "finishNote":

@@ -44,6 +44,11 @@ class ActivityService extends GetxService {
     ActivityService.activityChannel.invokeMethod("filterIntent", _intent);
   }
 
+  Future<dynamic> deleteFile(String audioPath) {
+    return ActivityService.activityChannel
+        .invokeMethod("deleteFile", audioPath);
+  }
+
   /* Notifies Wakeword Recognizer to abort lifecycle trigger after Wakeword Recognition */
   void setWakewordCatcher(bool _val) {
     ActivityService.activityChannel.invokeMethod("catchWakeword", _val);

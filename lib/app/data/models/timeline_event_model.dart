@@ -36,7 +36,6 @@ class TimelineEventModel {
     var eColor = UiConstants.timeLineColors.entries
         .firstWhere((element) => element.value == this.eventColor)
         .key;
-    debugPrint("Saving timeline values: $eIcon & $eColor");
     final Map<String, dynamic> data = new Map<String, dynamic>();
     data['timeStamp'] = this.timeStamp.toIso8601String();
     data['eventString'] = this.eventString;

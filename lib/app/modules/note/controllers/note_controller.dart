@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'package:ascenscia/app/services/activity_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:ascenscia/app/app_api_url.dart';
@@ -66,10 +67,8 @@ class NoteController extends GetxController {
           "loadAudio",
           absolutePath); //@TODO: LIRRY loadAudio needs to be called when the note dialog loads, loadAudio returns noteduration
     } else {
-      noteDuration = await AppConstants.exoPlayerChannel.invokeMethod(
-          "loadAudio",
-          absolutePath
-              .substring(1));
+      noteDuration = await AppConstants.exoPlayerChannel
+          .invokeMethod("loadAudio", absolutePath.substring(1));
     }
     super.onInit();
   }
@@ -198,8 +197,8 @@ class NoteController extends GetxController {
   void save() {
     noteState = NoteState.normal;
     timelineService.editedNote(note.description, newNoteDescrption);
-    if(oldNoteDescription != newNoteDescrption){
-     note.serverState = NoteModelServerState.editedNotSent;
+    if (oldNoteDescription != newNoteDescrption) {
+      note.serverState = NoteModelServerState.editedNotSent;
     }
     note.description = newNoteDescrption;
     update();

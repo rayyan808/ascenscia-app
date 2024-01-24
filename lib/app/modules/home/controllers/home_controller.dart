@@ -60,7 +60,7 @@ class HomeController extends GetxController {
   bool loadingExperimentsForNewPage = false;
   bool bluetoothToggleStatus = false;
   bool lockStudy = true;
-  
+
   //Future<bool?> bluetoothToggleStatus() => bluetoothService.attemptSwitch();
   String filter = "";
   String language = "English";
@@ -165,27 +165,7 @@ class HomeController extends GetxController {
     super.onReady();
     print(
         "Home Controller Ready with Experiment API notebook: ${notebookAPI.notebookInterface.toString()}");
-    // await setupNotebookAPI();
     setupEnvironment();
-  }
-
-  Future<void> setupNotebookAPI() async {
-    var api = settingsService.getAPI();
-    //LabFolder is already setup at this point
-    if (api == "LabFolder") {
-      setupEnvironment();
-    } else {
-      var success = await notebookAPI.loadAPI(settingsService.getAPI());
-      if (!success) {
-        //authentication failure
-        settingsService.setCredentials("empty", "empty", "empty");
-        Get.offAndToNamed(Routes.ELN);
-        Get.delete<HomeController>();
-      } else {
-        //continue setup..
-        setupEnvironment();
-      }
-    }
   }
 
   void setupEnvironment() async {
@@ -298,7 +278,7 @@ class HomeController extends GetxController {
     }
   }
 
-    void setVoiceSpeed(int index) {
+  void setVoiceSpeed(int index) {
     switch (index) {
       case 2:
         notificationService.notifyClient("Voice speed set to very slow");
@@ -401,8 +381,8 @@ class HomeController extends GetxController {
     update();
   }
 
-  void setDarkMode(bool darkMode){
-    Get.changeTheme(!darkMode? appMainTheme : appDarkTheme);
+  void setDarkMode(bool darkMode) {
+    Get.changeTheme(!darkMode ? appMainTheme : appDarkTheme);
     settingsService.setDarkMode(darkMode);
   }
 
@@ -422,9 +402,11 @@ class HomeController extends GetxController {
               {
                 print(
                     "[HOME CONTROLLER] Experiment API has formulated experiments. Loading State: done"),
-                if(collection.data.length < currentExperimentCollectionLength +20){
-                  hasMoreExperiments = false,
-                },
+                if (collection.data.length <
+                    currentExperimentCollectionLength + 20)
+                  {
+                    hasMoreExperiments = false,
+                  },
                 loadingState = LoadingState.done
               }
             else
@@ -571,7 +553,7 @@ class HomeController extends GetxController {
     Get.offAndToNamed(Routes.TUTORIAL);
   }
 
-  logOut(bool elementaLogout) async {
+  logoutFromELN() async {
     debugPrint("Logging out of ELN..");
     if (settingsService.getAPI() == "Google") {
       var googleService = Get.find<GoogleService>();
@@ -588,15 +570,17 @@ class HomeController extends GetxController {
       debugPrint('ERROR IN DISPOSAL: $e');
     }
     await Get.delete<NotebookAPI>();
-    if (elementaLogout == true) {
-      settingsService.setElementaToken("");
-      settingsService.setElementaUsername("");
-      settingsService.saveSettings();
-      Get.offAndToNamed(Routes.ELEMENTALOGIN);
-    } else {
-      Get.offAndToNamed(Routes.ELN);
-    }
-    settingsService.saveSettings();
+    Get.offAndToNamed(Routes.ELN);
+    Get.delete<HomeController>();
+  }
+
+  logoutFromElementa() async {
+    settingsService.setElementaToken("");
+    settingsService.setElementaUsername("");
+    settingsService.setElementaRefreshToken("");
+    settingsService.setOrganization("");
+    await settingsService.saveCredentials();
+    Get.offAndToNamed(Routes.ELEMENTALOGIN);
     Get.delete<HomeController>();
   }
 }

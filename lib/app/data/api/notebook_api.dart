@@ -24,7 +24,6 @@ import '../../app_config.dart';
 
 class NotebookAPI extends GetxService {
   SettingsService settingsService = Get.find<SettingsService>();
-  NotesService notesService = Get.put(NotesService());
   late LoadingState loadingState;
   int currentPage = 0;
   late NotebookInterface? notebookInterface;
@@ -67,7 +66,7 @@ class NotebookAPI extends GetxService {
         Get.put(TimelineService()),
         networkService,
         Get.find<ElementaService>(),
-        Get.find<NotesService>(),
+        Get.put(NotesService()),
         AppConfig.rootUrl,
         params);
     return notebookInterface!.authenticate();

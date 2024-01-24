@@ -13,10 +13,8 @@ import 'package:get/get.dart';
 import 'package:ascenscia/app/modules/note/controllers/note_controller.dart';
 
 class NoteView extends GetView<NoteController> {
-  
   @override
   Widget build(BuildContext context) {
-    
     return GetBuilder<NoteController>(
       builder: (noteController) => SafeArea(
         top: false,
@@ -48,8 +46,8 @@ class NoteView extends GetView<NoteController> {
               padding: EdgeInsets.all(20),
               height: double.infinity,
               width: double.infinity,
-              decoration:
-                  BoxDecoration(color: Theme.of(context).colorScheme.background),
+              decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.background),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -118,8 +116,9 @@ class NoteView extends GetView<NoteController> {
                                                 ),
                                                 child: Center(
                                                   child: Text(
-                                                    Platform.isAndroid ?
-                                                    '${noteController.durationReadable(noteController.noteDuration)}s' : '${noteController.noteDuration}s' ,
+                                                    Platform.isAndroid
+                                                        ? '${noteController.durationReadable(noteController.noteDuration)}s'
+                                                        : '${noteController.noteDuration}s',
                                                     style: TextStyle(
                                                         color: UiConstants
                                                           .primaryColor,
@@ -144,6 +143,7 @@ class NoteView extends GetView<NoteController> {
           )),
     ));
   }
+
   BuildContext? context = Get.context;
 
   _animatedNavBarNotes() {
@@ -195,52 +195,51 @@ class NoteView extends GetView<NoteController> {
       foregroundColor: Theme.of(context!).colorScheme.secondary,
       backgroundColor: Theme.of(context!).colorScheme.surface,
       renderOverlay: false,
-      children: 
-        settingService.getDataPrivacy()?[
-        SpeedDialChild(
-            child: Icon(Icons.edit),
-            label: 'Edit note',
-            foregroundColor: Theme.of(context!).colorScheme.secondary,
-            onTap: () => {controller.edit()}),
-         SpeedDialChild(
-            child: Icon(Icons.translate),
-            label: 'Translate note',
-            foregroundColor: Theme.of(context!).colorScheme.secondary,
-            onTap: () => {controller.translate()}),
-        SpeedDialChild(
-            child: Icon(Icons.star),
-            label: 'Protocolize',
-            foregroundColor: Theme.of(context!).colorScheme.secondary,
-            onTap: () => {controller.protocolizeNote()}),
-        SpeedDialChild(
-            child: Icon(Icons.share),
-            label: 'Share note',
-            foregroundColor: Theme.of(context!).colorScheme.secondary,
-            onTap: () => {controller.shareNote()}),
-        SpeedDialChild(
-            child: Icon(Icons.delete),
-            label: 'Delete note',
-            foregroundColor: UiConstants.redAccent,
-            onTap: () => {controller.deleteNote()}),
-        ]
-        :
-        [
-           SpeedDialChild(
-            child: Icon(Icons.edit),
-            label: 'Edit note',
-            foregroundColor: Theme.of(context!).colorScheme.secondary,
-            onTap: () => {controller.edit()}),
-        SpeedDialChild(
-            child: Icon(Icons.share),
-            label: 'Share note',
-            foregroundColor: Theme.of(context!).colorScheme.secondary,
-            onTap: () => {controller.shareNote()}),
-        SpeedDialChild(
-            child: Icon(Icons.delete),
-            label: 'Delete note',
-            foregroundColor: UiConstants.redAccent,
-            onTap: () => {controller.deleteNote()}),
-      ],
+      children: settingService.getDataPrivacy()
+          ? [
+              SpeedDialChild(
+                  child: Icon(Icons.edit),
+                  label: 'Edit note',
+                  foregroundColor: Theme.of(context!).colorScheme.secondary,
+                  onTap: () => {controller.edit()}),
+              SpeedDialChild(
+                  child: Icon(Icons.translate),
+                  label: 'Translate note',
+                  foregroundColor: Theme.of(context!).colorScheme.secondary,
+                  onTap: () => {controller.translate()}),
+              SpeedDialChild(
+                  child: Icon(Icons.star),
+                  label: 'Protocolize',
+                  foregroundColor: Theme.of(context!).colorScheme.secondary,
+                  onTap: () => {controller.protocolizeNote()}),
+              SpeedDialChild(
+                  child: Icon(Icons.share),
+                  label: 'Share note',
+                  foregroundColor: Theme.of(context!).colorScheme.secondary,
+                  onTap: () => {controller.shareNote()}),
+              SpeedDialChild(
+                  child: Icon(Icons.delete),
+                  label: 'Delete note',
+                  foregroundColor: UiConstants.redAccent,
+                  onTap: () => controller.deleteNote()),
+            ]
+          : [
+              SpeedDialChild(
+                  child: Icon(Icons.edit),
+                  label: 'Edit note',
+                  foregroundColor: Theme.of(context!).colorScheme.secondary,
+                  onTap: () => {controller.edit()}),
+              SpeedDialChild(
+                  child: Icon(Icons.share),
+                  label: 'Share note',
+                  foregroundColor: Theme.of(context!).colorScheme.secondary,
+                  onTap: () => {controller.shareNote()}),
+              SpeedDialChild(
+                  child: Icon(Icons.delete),
+                  label: 'Delete note',
+                  foregroundColor: UiConstants.redAccent,
+                  onTap: () => controller.deleteNote()),
+            ],
     );
   }
 
@@ -267,14 +266,17 @@ class NoteView extends GetView<NoteController> {
         width: 250,
         //color: Colors.white,
         child: Column(children: [
-          CircularProgressIndicator(color: Theme.of(context).colorScheme.primary),
+          CircularProgressIndicator(
+              color: Theme.of(context).colorScheme.primary),
           SizedBox(
             height: 20,
           ),
           Text(
             'Protocolizing your note..',
-            style:
-                Theme.of(context).textTheme.displayLarge!.copyWith(fontSize: 18),
+            style: Theme.of(context)
+                .textTheme
+                .displayLarge!
+                .copyWith(fontSize: 18),
           )
         ]),
       );
