@@ -75,7 +75,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                 "Exit",
                 style: GoogleFonts.rubik(
                     color: Theme.of(context).colorScheme.secondary,
-                    fontSize: 16,
+                    fontSize: 14,
                     fontWeight: FontWeight.w400),
               ),
             )),
