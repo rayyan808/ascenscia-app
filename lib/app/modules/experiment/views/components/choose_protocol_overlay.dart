@@ -74,7 +74,7 @@ class _ChooseProtocolOverlayState extends State<ChooseProtocolOverlay> {
                       Expanded(
                           child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          primary: Theme.of(context).colorScheme.secondary,
+                          primary: Theme.of(context).colorScheme.shadow,
                            shadowColor: Colors.transparent
                         ),
                         onPressed: () {
