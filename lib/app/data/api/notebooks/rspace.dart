@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:ascenscia/app/app_enum.dart';
+import 'package:ascenscia/app/app_errors.dart';
 import 'package:ascenscia/app/data/api/notebooks/notebook_interface.dart';
 import 'package:ascenscia/app/data/models/experiment_collection.dart';
 import 'package:ascenscia/app/data/models/note_model.dart';
@@ -66,6 +67,11 @@ class RSpace implements NotebookInterface {
         sprintf("%s" + RSpaceApi.experiments, [rootUrl, currentPage]);
     debugPrint("Requesting to $endpoint");
     var response = await networkService.get(endpoint);
+    if (response.statusCode == 401) {
+      return (await authenticate()
+          ? getExperiments()
+          : throw ELNSessionExpired());
+    }
     if (experimentCollection == null) {
       experimentCollection = ExperimentCollection.fromRSpaceJson(response.data);
     } else {
@@ -80,6 +86,11 @@ class RSpace implements NotebookInterface {
     var endpoint = sprintf("%s" + RSpaceApi.search, [rootUrl, query]);
     debugPrint("Searching for experiment at $endpoint");
     var response = await networkService.get(sprintf(RSpaceApi.search, [query]));
+    if (response.statusCode == 401) {
+      return (await authenticate()
+          ? getExperiments()
+          : throw ELNSessionExpired());
+    }
     experimentCollection = ExperimentCollection.fromRSpaceJson(response.data);
     return experimentCollection!;
   }
@@ -326,13 +337,13 @@ class RSpace implements NotebookInterface {
 
             // SEND TO API
             await createStepNote(experimentID, combinedNotes).then((value) {
-              if(note.serverState == NoteModelServerState.editedNotSent){
-                  note.serverState = NoteModelServerState.editedSent;
-                  controller.add(note);
-                } else{
-                  note.serverState = NoteModelServerState.sent;
-                  controller.add(note);
-                }
+              if (note.serverState == NoteModelServerState.editedNotSent) {
+                note.serverState = NoteModelServerState.editedSent;
+                controller.add(note);
+              } else {
+                note.serverState = NoteModelServerState.sent;
+                controller.add(note);
+              }
             }).catchError((onError) {
               note.serverState = NoteModelServerState.failed;
               controller.add(note);
@@ -358,13 +369,14 @@ class RSpace implements NotebookInterface {
                 // SET ALL GENERAL NOTES TO SENT
                 for (note in notes) {
                   if (note.isStepNote == false && note.isImage == false) {
-                  if(note.serverState == NoteModelServerState.editedNotSent){
-                  note.serverState = NoteModelServerState.editedSent;
-                  controller.add(note);
-                } else{
-                  note.serverState = NoteModelServerState.sent;
-                  controller.add(note);
-                }
+                    if (note.serverState ==
+                        NoteModelServerState.editedNotSent) {
+                      note.serverState = NoteModelServerState.editedSent;
+                      controller.add(note);
+                    } else {
+                      note.serverState = NoteModelServerState.sent;
+                      controller.add(note);
+                    }
                   }
                 }
               }).catchError((onError) {

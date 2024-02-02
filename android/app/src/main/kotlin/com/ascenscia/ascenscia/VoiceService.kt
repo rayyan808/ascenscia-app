@@ -261,9 +261,7 @@ class VoiceService : Service(), Player.Listener {
         activityChannel.setMethodCallHandler {
             // Note: this method is invoked on the main thread.
                 call, result ->
-            if(call.method == "isInternetAvailable"){
-                result.success(connectionManager?.isOnline())
-            } else if(call.method == "protocolStarted"){
+            if(call.method == "protocolStarted"){
                 experimentObject.selectedStep = 0
             } else if(call.method == "stopTTS") {
                 if(speechActive.value == true){
@@ -309,9 +307,7 @@ class VoiceService : Service(), Player.Listener {
                 //logger.i(logTag, "index: ${experimentObject.selectedStep} protocols = ${experimentObject.protocols} notes = ${experimentObject.protocolStepCount} samples= ${experimentObject.samples}")
 
             } else if (call.method == "startVoiceAssistant") {
-               /// if(isInternetAvailable()) {
                     togglePipeline(true)
-             //   }
             }
             else if(call.method == "setWakeword"){
                 val str = call.arguments as String
@@ -520,17 +516,23 @@ class VoiceService : Service(), Player.Listener {
                 if (newMicState) {
                     //MicrophoneStream object is ready, attach new Recognizers
                     refreshAudioSetup()
-                    //Restart lifecycle
-                    if(listeningForIntents){
-                        listeningForIntents = false
-                        logger.i(logTag,"Listening for Intents..")
-                        intentRecognizer!!.recognizeOnceAsync()
-                    } else if(wakewordWaiting) {
-                        updateSpinnerUI(false)
-                        wakewordWaiting = false
-                        logger.i(logTag, "Listening for Wakeword..")
-                        keywordRecognizer!!.recognizeOnceAsync(wakewordModel)
+                    if(IS_INTERNET_AVAILABLE == false){
+                        //@TODO: Play audio file with "No internet"
+                        logger.i(logTag, "Tried to Refresh Recognizers with no internet!")
+                    } else {
+                        //Restart lifecycle
+                        if(listeningForIntents){
+                            listeningForIntents = false
+                            logger.i(logTag,"Listening for Intents..")
+                            intentRecognizer!!.recognizeOnceAsync()
+                        } else if(wakewordWaiting) {
+                            updateSpinnerUI(false)
+                            wakewordWaiting = false
+                            logger.i(logTag, "Listening for Wakeword..")
+                            keywordRecognizer!!.recognizeOnceAsync(wakewordModel)
+                        }
                     }
+                    
                 }
             }
         }
@@ -628,7 +630,6 @@ class VoiceService : Service(), Player.Listener {
                 howCanIHelp()
             }
         } else {
-            sendInternetToFlutter(connectionManager!!.isOnline())
             updateSpinnerUI(false)
         }
     }
@@ -1235,11 +1236,6 @@ class VoiceService : Service(), Player.Listener {
             } else {
                 experimentObject.timelineEvents = experimentObject.timelineEvents.plus(Pair("makeAStepNote", "${experimentObject.selectedStep +1} | ${LocalDateTime.now()}"))
             }
-        }
-    }
-    private fun sendInternetToFlutter(available: Boolean){
-        runOnUiThread {
-            activityChannel.invokeMethod("isInternetAvailable", available)
         }
     }
 

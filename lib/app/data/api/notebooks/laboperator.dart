@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'package:ascenscia/app/app_errors.dart';
 import 'package:dio/dio.dart';
 
 import 'package:ascenscia/app/app_api_url.dart';
@@ -71,7 +72,7 @@ class LabOperator implements NotebookInterface {
     if (response.statusCode == 401) {
       return (await authenticate()
           ? getExperiments()
-          : throw "Session Expired and Re-Authentication failed");
+          : throw ELNSessionExpired());
     }
     List<dynamic> listOfProjects = response.data['data'];
     //Obtain a list of experiments and form an Experiment collection
@@ -87,7 +88,7 @@ class LabOperator implements NotebookInterface {
     if (response.statusCode == 401) {
       return await authenticate()
           ? searchExperiments()
-          : throw "Session Expired and Re-Authentication failed";
+          : throw ELNSessionExpired();
     }
     //print(response.data['data']);
     List<dynamic> listOfProjects = response.data['data'];
@@ -97,7 +98,8 @@ class LabOperator implements NotebookInterface {
     return experimentCollection!;
   }
 
-  Future<List<ProtocolModel>> getProtocols(ExperimentModel experimentModel) async {
+  Future<List<ProtocolModel>> getProtocols(
+      ExperimentModel experimentModel) async {
     List<ProtocolModel> protocolList = [];
     ProtocolModel protocolModel;
     List<String> stepsList = [];

@@ -86,17 +86,6 @@ extension ActivityHelper on ActivityService {
           tutorialController.update();
         }
         break;
-      case "isInternetAvailable":
-        var val = methodCall.arguments as bool;
-        if (val == false) {
-          experimentController.loadingState = LoadingState.noInternet;
-          ErrorConfig.errorMessage = "You are not connected to the internet";
-          experimentController.update();
-        } else {
-          experimentController.loadingState = LoadingState.done;
-          experimentController.update();
-        }
-        break;
       case "toggleSpeechActive":
         var toggleVal = methodCall.arguments as bool;
         experimentController.speechActive = toggleVal;

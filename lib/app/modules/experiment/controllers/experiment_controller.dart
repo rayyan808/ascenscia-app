@@ -3,6 +3,7 @@ import 'dart:convert' as JSON;
 import 'dart:convert';
 import 'dart:io' as io;
 import 'dart:math';
+import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart';
 import 'package:ascenscia/app/app_api_url.dart';
 import 'package:ascenscia/app/app_config.dart';
 import 'package:ascenscia/app/data/api/notebook_api.dart';
@@ -44,9 +45,9 @@ class ExperimentController extends GetxController {
   NotificationService notificationService = Get.find<NotificationService>();
   SettingsService settingsService = Get.find<SettingsService>();
   TimelineService timelineService = Get.find<TimelineService>();
-  HomeController homeController = Get.find<HomeController>();
   ElementaService elementaService = Get.find<ElementaService>();
   NotebookAPI notebookAPI = Get.find<NotebookAPI>();
+  late StreamSubscription<InternetStatus> listener;
   int selectedIndex = 0;
   int selectedStep = -1;
   int untranscribedNotesBadge = 0;
@@ -107,12 +108,43 @@ class ExperimentController extends GetxController {
   @override
   void onInit() async {
     super.onInit();
+    loadingState = LoadingState.waiting;
+    update();
     experimentModel = Get.arguments as ExperimentModel;
     protocolModel = experimentModel.protocols[protocolIndex];
+    /*================== Internet Listener Stream =============================*/
+    listener = InternetConnection()
+        .onStatusChange
+        .listen((InternetStatus status) async {
+      switch (status) {
+        case InternetStatus.connected:
+          if (loadingState == LoadingState.noInternet) {
+            initVoiceAssistant(await loadProtocol(protocolIndex));
+            notificationService.notifyClientSuccess("Internet connected!");
+            platformService.setIsInternetAvailable(true);
+            loadingState = LoadingState.done;
+            update();
+          }
+          break;
+        case InternetStatus.disconnected:
+          platformService.setIsInternetAvailable(false);
+          loadingState = LoadingState.noInternet;
+          notificationService
+              .notifyClientError("Internet failed. Auto-saving progress!");
+          saveExperiment();
+          activityService.stopVoiceAssistant();
+          disableInternetDependentWidgets();
+          update();
+          break;
+      }
+    });
+    /*===============================================*/
   }
 
   @override
   void onReady() async {
+    loadingState = LoadingState.waiting;
+    update();
     notesService.assignExperimentController(this);
     notesService.reset();
     // timelineService.reset()
@@ -161,9 +193,7 @@ class ExperimentController extends GetxController {
       emptyProtocol = false;
       activityService.invokeMethod("setNoProtocolMode", false);
     }
-    loadingState = LoadingState.done;
     initVoiceAssistant(await loadProtocol(protocolIndex));
-    update();
     notificationService.notifyClientSuccess("Voice mode turned on!");
     await getTables();
     await getOriginalUrl();
@@ -173,21 +203,21 @@ class ExperimentController extends GetxController {
     // @TODO: Rayyan if you want to refactor this is where i places the code
     // When we open the experiment it should sync with the step active in laboperator, and then make a call to the backend to get the laboperator intents
     if (settingsService.getAPI() == "LabOperator") {
-      loadingState = LoadingState.waiting;
-      update();
       updateStepLabOperator();
       await activityService.invokeMethod("setLabOperatorMode", true);
     }
     notesServiceStream = notesService.controller.stream.listen((event) {
       update();
     });
+    loadingState = LoadingState.done;
+    update();
   }
 
   @override
   void onClose() {
-    notesServiceStream
-        .cancel(); //@TODO: Add check to see if notesServiceStream was initialized, otherwise no need to cancel null object
     super.onClose();
+    listener.cancel();
+    notesServiceStream.cancel();
   }
 
   createProtocolNamesList() {
@@ -522,6 +552,9 @@ class ExperimentController extends GetxController {
     elementaService.createEvent('override_wakeword', {});
   }
 
+  void disableInternetDependentWidgets() {
+    //@TODO: Lirry grey out/disable mic button and anything else that needs internet
+  }
   void onStopButtonTap() {
     stopButton = false;
     update();

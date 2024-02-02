@@ -2,6 +2,7 @@ import 'package:ascenscia/app/data/api/notebook_api.dart';
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/models/experiment_model.dart';
 import 'package:ascenscia/app/data/models/protocol_model.dart';
+import 'package:ascenscia/app/modules/home/controllers/home_controller.dart';
 import 'package:ascenscia/app/routes/app_pages.dart';
 import 'package:ascenscia/app/services/elementa_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
@@ -53,6 +54,8 @@ class ProtocolsController extends GetxController {
     if (settingsService.getAPI() == "LabFolder") {
       experimentModel.studyID = experimentModel.protocols[index].expJournalID;
     }
+    //Unload resources no longer relevant to Get.back()
+    Get.delete<HomeController>();
     Get.offAndToNamed(Routes.EXPERIMENT,
         arguments: experimentModel, parameters: {'index': index.toString()});
     Get.delete<ProtocolsController>();

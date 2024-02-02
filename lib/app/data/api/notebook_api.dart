@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:ascenscia/app/app_enum.dart';
+import 'package:ascenscia/app/app_errors.dart';
 import 'package:ascenscia/app/data/api/notebooks/biovia.dart';
 import 'package:ascenscia/app/data/api/notebooks/drive.dart';
 import 'package:ascenscia/app/data/api/notebooks/elabftw.dart';
@@ -100,9 +101,9 @@ class NotebookAPI extends GetxService {
     loadingState = lS;
     try {
       return await notebookInterface!.getExperiments();
+    } on ELNSessionExpired {
+      throw ELNSessionExpired();
     } on SocketException catch (e) {
-      throw e;
-    } catch (e) {
       debugPrint("[Notebook API] Error during getAll:");
       print(e);
       throw e;
