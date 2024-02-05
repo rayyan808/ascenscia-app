@@ -133,7 +133,6 @@ class ExperimentController extends GetxController {
               .notifyClientError("Internet failed. Auto-saving progress!");
           saveExperiment();
           activityService.stopVoiceAssistant();
-          disableInternetDependentWidgets();
           update();
           break;
       }
@@ -552,9 +551,6 @@ class ExperimentController extends GetxController {
     elementaService.createEvent('override_wakeword', {});
   }
 
-  void disableInternetDependentWidgets() {
-    //@TODO: Lirry grey out/disable mic button and anything else that needs internet
-  }
   void onStopButtonTap() {
     stopButton = false;
     update();
