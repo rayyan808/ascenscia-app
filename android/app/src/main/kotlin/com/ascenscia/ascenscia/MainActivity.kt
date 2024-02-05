@@ -227,7 +227,7 @@ class MainActivity: FlutterActivity() {
                 startActivity( Intent(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS));
             }
             else if(call.method == "isInternetAvailable"){
-                IS_INTERNET_AVAILABLE = call.arguments as Int
+                IS_INTERNET_AVAILABLE = call.arguments as Boolean
             }
             else if(call.method == "setNoteCutoff"){
                 NOTE_CUTOFF = call.arguments as Int
