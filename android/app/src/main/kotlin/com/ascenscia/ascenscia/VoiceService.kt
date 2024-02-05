@@ -69,7 +69,6 @@ class VoiceService : Service(), Player.Listener {
     private var wifiLock: WifiManager.WifiLock? = null
     private var microphoneStream : MicrophoneStream? = null
     /*===================== SERVICE MANAGEMENT ====================*/
-    private var connectionManager : ConnectionManager? = null
     private var audioEngine : AudioEngine? = null
     /*================= AZURE SDK ====================*/
     private var synthesizer: SpeechSynthesizer? = null
@@ -220,7 +219,6 @@ class VoiceService : Service(), Player.Listener {
         super.onCreate()
         firebaseAnalytics = Firebase.analytics
         incorrectClosure = false
-        connectionManager = ConnectionManager(applicationContext)
         dir = applicationContext.getExternalFilesDir(null)
         microphoneStream = MicrophoneStream.instance
         microphoneStream?.initMic()
@@ -377,9 +375,7 @@ class VoiceService : Service(), Player.Listener {
                 } else{
                 wakewordOverride = true
                 keywordRecognizer?.stopRecognitionAsync()
-                if (connectionManager?.isOnline() == true) {
-                    keywordActivated()
-                }}
+                keywordActivated()
             }
             else if (call.method == "stopNote") {
                 manuallyStopNote()
@@ -607,7 +603,6 @@ class VoiceService : Service(), Player.Listener {
     }
     /*==================== WAKEWORD HANDLER   ================================*/
     private fun keywordActivated() {
-        if(connectionManager?.isOnline() == true) {
             isWakewordActive = false
             wakewordWaiting = false
             updateSpinnerUI(true)
@@ -629,8 +624,6 @@ class VoiceService : Service(), Player.Listener {
             } else {
                 howCanIHelp()
             }
-        } else {
-            updateSpinnerUI(false)
         }
     }
     private fun wakewordCancelled(event: SpeechRecognitionCanceledEventArgs) {
