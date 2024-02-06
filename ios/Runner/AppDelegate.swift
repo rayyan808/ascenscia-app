@@ -16,7 +16,8 @@ import Network
     private var wakewordRecognizer: SPXKeywordRecognizer? = nil;
     private var stopTTSRecognizer: SPXKeywordRecognizer? = nil;
     private var stopNoteRecognizer: SPXKeywordRecognizer? = nil;
-    private var speechConfig : SPXSpeechConfiguration?;
+    private var speechRecognitionConfig : SPXSpeechConfiguration?;
+    private var speechSynthesisConfig : SPXSpeechConfiguration?;
     private var speechConfigNLU : SPXSpeechConfiguration?;
     private var audioConfiguration: SPXAudioConfiguration? = nil;
     private var wakewordModel: SPXKeywordRecognitionModel? = nil;
@@ -94,9 +95,9 @@ import Network
         print("Loading AudioQueueRecorder")
         try! loadAudioQueueRecorder()
         try! loadAzureResources()
-        //speechConfig?.enableAudioLogging();
-        //speechConfig?.endpointId = "abfa373528fe4205aaf3e60e8b1f8d16";
-        speechConfig!.speechRecognitionLanguage = CURRENT_LANGUAGE;
+        //speechRecognitionConfig?.enableAudioLogging();
+        //speechRecognitionConfig?.endpointId = "abfa373528fe4205aaf3e60e8b1f8d16";
+        speechRecognitionConfig!.speechRecognitionLanguage = CURRENT_LANGUAGE;
         speechConfigNLU!.speechRecognitionLanguage = CURRENT_LANGUAGE;
         audioConfiguration = SPXAudioConfiguration(microphone: nil);
         try! loadStopTTSRecognizer();
@@ -232,12 +233,18 @@ private func loadAudioQueueRecorder() throws -> Void {
                     /*========== AZURE LOGGING ============*/
             let documentsDirectoryPathString = NSSearchPathForDirectoriesInDomains(.documentDirectory, .userDomainMask, true).first!
             let documentsDirectoryPath = NSURL(string: documentsDirectoryPathString)!
-            let logFilePath = documentsDirectoryPath.appendingPathComponent("azure.log")
+            let sttLogFilePath = documentsDirectoryPath.appendingPathComponent("stt-log.log")
+            let ttsLogFilePath = documentsDirectoryPath.appendingPathComponent("tts-log.log")
+            let nluLogFilePath = documentsDirectoryPath.appendingPathComponent("nlu-log.log")
             let model = URL(fileURLWithPath:Bundle.main.path(forResource: "ascenscia", ofType: "table")!);
             wakewordModel = try SPXKeywordRecognitionModel(fromFile: model.path);
-            speechConfig = try SPXSpeechConfiguration.init(subscription: "8a490f415de745bd86b0ba8edb8b1e6e", region: "westeurope");
+            
+            speechRecognitionConfig = try SPXSpeechConfiguration.init(host: "ws://onpremdev.westeurope.cloudapp.azure.com:8000");
+            speechSynthesisConfig = try SPXSpeechConfiguration.init(host: "http://onpremdev.westeurope.cloudapp.azure.com:9000");
             speechConfigNLU = try SPXSpeechConfiguration.init(subscription: "580ca395d1d84ed09b6a2ea92b942bf3", region: "westeurope");
-            self.speechConfig!.setPropertyTo(logFilePath!.absoluteString, by: SPXPropertyId.speechLogFilename)
+            self.speechRecognitionConfig!.setPropertyTo(sttLogFilePath!.absoluteString, by: SPXPropertyId.speechLogFilename)
+            self.speechSynthesisConfig!.setPropertyTo(ttsLogFilePath!.absoluteString, by: SPXPropertyId.speechLogFilename)
+            self.speechConfigNLU!.setPropertyTo(nluLogFilePath!.absoluteString, by: SPXPropertyId.speechLogFilename)
         } catch let error {
             throw RuntimeError("Error during Azure Model and Configuration loading: " + error.localizedDescription)
         }
@@ -398,7 +405,7 @@ GeneratedPluginRegistrant.register(with: self)
         case "setLanguage":
             let str = call.arguments as! String
             print("[iOS] Setting the language to \(str)")
-            speechConfig!.speechRecognitionLanguage = str;
+            speechRecognitionConfig!.speechRecognitionLanguage = str;
             CURRENT_LANGUAGE = str;
             speechConfigNLU!.speechRecognitionLanguage = str;
             break;
@@ -721,7 +728,7 @@ GeneratedPluginRegistrant.register(with: self)
 //        guard let audioConfig = SPXAudioConfiguration(wavFileInput: audioPath.path) else { print("Error during getText audioConfig ini"); return };
 //        do {
 //            print("Transcribing Note Audio File..");
-//            let noteRecognizer = try SPXSpeechRecognizer(speechConfiguration: speechConfig!, audioConfiguration: audioConfig);
+//            let noteRecognizer = try SPXSpeechRecognizer(speechConfiguration: speechRecognitionConfig!, audioConfiguration: audioConfig);
 //            currentNoteTranscriptConcat = ""; //reset note concat string
 //            noteRecognizer.addRecognizedEventHandler(handleRecognized)
 //            noteRecognizer.addSpeechEndDetectedEventHandler(handleSpeechEnd)
@@ -741,7 +748,7 @@ GeneratedPluginRegistrant.register(with: self)
         do {
             var concatTranscription : String = ""
             print("Transcribing Note Audio File..");
-            noteRecognizer = try SPXSpeechRecognizer(speechConfiguration: speechConfig!, audioConfiguration: audioConfig);
+            noteRecognizer = try SPXSpeechRecognizer(speechConfiguration: speechRecognitionConfig!, audioConfiguration: audioConfig);
             
             noteRecognizer?.addRecognizedEventHandler({(_,eventArgs) -> () in
                 concatTranscription += eventArgs.result.text!
@@ -827,8 +834,8 @@ GeneratedPluginRegistrant.register(with: self)
         toggleTTSActive(v: true)
         lastSpoken = inputText;
         print("Speaking: " + inputText);
-            speechConfig!.speechSynthesisLanguage = CURRENT_TTS_LANGUAGE;
-            synthesizer = try! SPXSpeechSynthesizer(speechConfig!);
+            speechSynthesisConfig!.speechSynthesisLanguage = CURRENT_TTS_LANGUAGE;
+            synthesizer = try! SPXSpeechSynthesizer(speechSynthesisConfig!);
             synthesizer?.addSynthesisCompletedEventHandler(synthesisCompletedEventHandler);
             try! self.stopTTSRecognizer?.recognizeOnceAsync(self.stopTTSInvoked, keywordModel: self.stopTTSModel!);
             let result = try! self.synthesizer?.startSpeakingText(inputText)
@@ -856,8 +863,8 @@ GeneratedPluginRegistrant.register(with: self)
         toggleTTSActive(v: true)
         lastSpoken = inputText;
         print("Speaking: " + inputText);
-            speechConfig!.speechSynthesisLanguage = CURRENT_PROTOCOL_TTS_LANGUAGE;
-            synthesizer = try! SPXSpeechSynthesizer(speechConfig!);
+            speechSynthesisConfig!.speechSynthesisLanguage = CURRENT_PROTOCOL_TTS_LANGUAGE;
+            synthesizer = try! SPXSpeechSynthesizer(speechSynthesisConfig!);
             synthesizer?.addSynthesisCompletedEventHandler(synthesisCompletedEventHandler);
             try! self.stopTTSRecognizer?.recognizeOnceAsync(self.stopTTSInvoked, keywordModel: self.stopTTSModel!);
             let result = try! self.synthesizer?.startSpeakingSsml(ssml)
