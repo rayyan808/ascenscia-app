@@ -3,6 +3,7 @@ import 'dart:convert' as JSON;
 import 'dart:convert';
 import 'dart:io' as io;
 import 'dart:math';
+import 'package:audioplayers/audioplayers.dart';
 import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart';
 import 'package:ascenscia/app/app_api_url.dart';
 import 'package:ascenscia/app/app_config.dart';
@@ -134,6 +135,11 @@ class ExperimentController extends GetxController {
           saveExperiment();
           activityService.stopVoiceAssistant();
           update();
+          if(selectedIndex == 0 || selectedIndex == 1){
+            final player = AudioPlayer();
+            await player.play(AssetSource('audio/nointernet.wav'));
+            //await player.dispose();
+          }
           break;
       }
     });
@@ -173,6 +179,7 @@ class ExperimentController extends GetxController {
             });
     experimentName = experimentModel.name;
     activityService.latchExperimentController();
+    
     // Set the language through the activity channel
     activityService.invokeMethod("setLanguage", settingsService.getLanguage());
     activityService.invokeMethod(
@@ -183,8 +190,8 @@ class ExperimentController extends GetxController {
     // Set the voice speed
     activityService.invokeMethod(
         "setVoiceSpeed", settingsService.getVoiceSpeed());
+    
     // IF THERE IS NO PROTOCOL SECTION
-
     if (protocolModel.descriptions[0] == "NO PROTOCOL FOUND") {
       emptyProtocol = true;
       activityService.invokeMethod("setNoProtocolMode", true);
