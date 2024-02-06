@@ -376,7 +376,7 @@ class VoiceService : Service(), Player.Listener {
                 wakewordOverride = true
                 keywordRecognizer?.stopRecognitionAsync()
                 keywordActivated()
-            }
+            }}
             else if (call.method == "stopNote") {
                 manuallyStopNote()
             }
@@ -395,7 +395,6 @@ class VoiceService : Service(), Player.Listener {
         }
 
         /*============================== EXOPLAYER  API ==========================*/
-
 
         startObservers()
         logger.i(logTag, "SERVICE CREATED")
@@ -625,7 +624,7 @@ class VoiceService : Service(), Player.Listener {
                 howCanIHelp()
             }
         }
-    }
+        
     private fun wakewordCancelled(event: SpeechRecognitionCanceledEventArgs) {
         logger.i(
             logTag,
@@ -1121,6 +1120,7 @@ class VoiceService : Service(), Player.Listener {
             }
         //}) //End of UI Thread
     } //End of Classify
+
     private fun extractIntentResultValue(x: String) : Int? {
         val jsonTokenizer = JSONTokener(x)
         val jsonObject : JSONObject = jsonTokenizer.nextValue() as JSONObject
