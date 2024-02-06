@@ -140,12 +140,15 @@ extension ActivityHelper on ActivityService {
           tutorialController.update();
         } else {
           var filePath = methodCall.arguments["audioFile"] as String;
-          experimentController.currentNote.audioFile = filePath.substring(7);
+          experimentController.currentNote.audioFile = filePath;
           print("Flutter got ${methodCall.arguments["audioFile"]}");
           debugPrint("READING AUDIO FILE FOR LENGTH..");
           final player = AudioPlayer(); // Create a player
           final duration = await player.setUrl(// Load a URL
               filePath);
+          if (io.Platform.isIOS) {
+            experimentController.currentNote.audioFile = filePath.substring(7);
+          }
           experimentController.currentNote.audioLength = duration.toString();
           if (io.Platform.isAndroid) {
             //If user has an android device, the values are passed from the backend state object
