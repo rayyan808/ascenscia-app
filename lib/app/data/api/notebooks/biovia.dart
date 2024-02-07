@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:ascenscia/app/app_enum.dart';
+import 'package:ascenscia/app/app_errors.dart';
 import 'package:ascenscia/app/data/api/notebooks/notebook_interface.dart';
 import 'package:ascenscia/app/data/models/experiment_collection.dart';
 import 'package:ascenscia/app/data/models/note_model.dart';
@@ -53,7 +54,7 @@ class Biovia implements NotebookInterface {
   Future<bool> authenticate() async {
     try {
       print("Checking if token is null..");
-      if(token == null){
+      if (token == null) {
         print("Tokenn null");
         var bytes = utf8.encode("$username:$password");
         var base64Str = base64.encode(bytes);
@@ -67,14 +68,14 @@ class Biovia implements NotebookInterface {
           token = jsonResponse['notebook'][0]['value'];
           return true;
         }
-      } else{ 
-       var response = await networkService.get(BioviaApi.me); 
-       if(response.statusCode == 200){
-        return true;
-       } else {
-        return false;
-       }
-      }  
+      } else {
+        var response = await networkService.get(BioviaApi.me);
+        if (response.statusCode == 200) {
+          return true;
+        } else {
+          return false;
+        }
+      }
     } catch (e) {
       reportEvent("authenticaton-failure", {"Error": e.toString()});
       return false;
@@ -84,11 +85,12 @@ class Biovia implements NotebookInterface {
   @override
   Future<ExperimentCollection> getExperiments([String? identifier]) async {
     var skip = currentPage * 20;
-    var response = await networkService.get(sprintf(BioviaApi.experiments, [skip]));
+    var response =
+        await networkService.get(sprintf(BioviaApi.experiments, [skip]));
     if (response.statusCode == 401) {
       return (await authenticate()
           ? getExperiments()
-          : throw "Session Expired and Re-Authentication failed");
+          : throw ELNSessionExpired());
     }
     List<dynamic> listOfProjects = response.data;
     if (experimentCollection == null) {
@@ -106,7 +108,7 @@ class Biovia implements NotebookInterface {
     if (response.statusCode == 401) {
       return (await authenticate()
           ? getExperiments()
-          : throw "Session Expired and Re-Authentication failed");
+          : throw ELNSessionExpired());
     }
     List<dynamic> listOfProjects = response.data;
     experimentCollection = ExperimentCollection.fromBioviaJson(listOfProjects);
@@ -212,7 +214,8 @@ class Biovia implements NotebookInterface {
     /// FIRST SEND THE IMAGE NOTES
     try {
       for (var note in notes) {
-        if (note.serverState == NoteModelServerState.sent || note.serverState == NoteModelServerState.editedSent) {
+        if (note.serverState == NoteModelServerState.sent ||
+            note.serverState == NoteModelServerState.editedSent) {
           debugPrint('note that was sent found!');
         } else {
           if (note.isImage == true) {
@@ -235,7 +238,8 @@ class Biovia implements NotebookInterface {
     // FOR THE REMAINING TEXT NOTES, COMBINE THEM TOGETHER
     try {
       for (var note in notes) {
-        if (note.serverState == NoteModelServerState.sent || note.serverState == NoteModelServerState.editedSent) {
+        if (note.serverState == NoteModelServerState.sent ||
+            note.serverState == NoteModelServerState.editedSent) {
           debugPrint('note that was sent found!');
         } else {
           // ADD DESCRIPTION TO ONE STRING
@@ -245,10 +249,10 @@ class Biovia implements NotebookInterface {
             await createNote(note, experimentID, notesDescriptions)
                 .then((value) {
               for (note in notes) {
-                if(note.serverState == NoteModelServerState.editedNotSent){
+                if (note.serverState == NoteModelServerState.editedNotSent) {
                   note.serverState = NoteModelServerState.editedSent;
                   controller.add(note);
-                } else{
+                } else {
                   note.serverState = NoteModelServerState.sent;
                   controller.add(note);
                 }

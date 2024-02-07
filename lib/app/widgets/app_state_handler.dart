@@ -77,7 +77,10 @@ class PausedStateWidget extends StatelessWidget {
         Container(
             height: 30,
             width: 100,
-            child: Icon(Icons.pause_circle, color: Theme.of(context).colorScheme.secondary,)),
+            child: Icon(
+              Icons.pause_circle,
+              color: Theme.of(context).colorScheme.secondary,
+            )),
         SizedBox(
           height: 5,
         ),
@@ -201,16 +204,6 @@ class NotConnectionStateWidget extends StatelessWidget {
         SizedBox(
           height: 30,
         ),
-        ElevatedButton(
-          style: ElevatedButton.styleFrom(
-            primary: Theme.of(context).colorScheme.primary,
-          ),
-          onPressed: onRetry,
-          child: Text(
-            "Retry",
-            style: Theme.of(context).textTheme.button,
-          ),
-        )
       ],
     );
   }

@@ -69,7 +69,6 @@ class VoiceService : Service(), Player.Listener {
     private var wifiLock: WifiManager.WifiLock? = null
     private var microphoneStream : MicrophoneStream? = null
     /*===================== SERVICE MANAGEMENT ====================*/
-    private var connectionManager : ConnectionManager? = null
     private var audioEngine : AudioEngine? = null
     /*================= AZURE SDK ====================*/
     private var synthesizer: SpeechSynthesizer? = null
@@ -220,7 +219,6 @@ class VoiceService : Service(), Player.Listener {
         super.onCreate()
         firebaseAnalytics = Firebase.analytics
         incorrectClosure = false
-        connectionManager = ConnectionManager(applicationContext)
         dir = applicationContext.getExternalFilesDir(null)
         microphoneStream = MicrophoneStream.instance
         microphoneStream?.initMic()
@@ -261,9 +259,7 @@ class VoiceService : Service(), Player.Listener {
         activityChannel.setMethodCallHandler {
             // Note: this method is invoked on the main thread.
                 call, result ->
-            if(call.method == "isInternetAvailable"){
-                result.success(connectionManager?.isOnline())
-            } else if(call.method == "protocolStarted"){
+            if(call.method == "protocolStarted"){
                 experimentObject.selectedStep = 0
             } else if(call.method == "stopTTS") {
                 if(speechActive.value == true){
@@ -309,9 +305,7 @@ class VoiceService : Service(), Player.Listener {
                 //logger.i(logTag, "index: ${experimentObject.selectedStep} protocols = ${experimentObject.protocols} notes = ${experimentObject.protocolStepCount} samples= ${experimentObject.samples}")
 
             } else if (call.method == "startVoiceAssistant") {
-               /// if(isInternetAvailable()) {
                     togglePipeline(true)
-             //   }
             }
             else if(call.method == "setWakeword"){
                 val str = call.arguments as String
@@ -381,10 +375,8 @@ class VoiceService : Service(), Player.Listener {
                 } else{
                 wakewordOverride = true
                 keywordRecognizer?.stopRecognitionAsync()
-                if (connectionManager?.isOnline() == true) {
-                    keywordActivated()
-                }}
-            }
+                keywordActivated()
+            }}
             else if (call.method == "stopNote") {
                 manuallyStopNote()
             }
@@ -403,7 +395,6 @@ class VoiceService : Service(), Player.Listener {
         }
 
         /*============================== EXOPLAYER  API ==========================*/
-
 
         startObservers()
         logger.i(logTag, "SERVICE CREATED")
@@ -520,17 +511,23 @@ class VoiceService : Service(), Player.Listener {
                 if (newMicState) {
                     //MicrophoneStream object is ready, attach new Recognizers
                     refreshAudioSetup()
-                    //Restart lifecycle
-                    if(listeningForIntents){
-                        listeningForIntents = false
-                        logger.i(logTag,"Listening for Intents..")
-                        intentRecognizer!!.recognizeOnceAsync()
-                    } else if(wakewordWaiting) {
-                        updateSpinnerUI(false)
-                        wakewordWaiting = false
-                        logger.i(logTag, "Listening for Wakeword..")
-                        keywordRecognizer!!.recognizeOnceAsync(wakewordModel)
+                    if(IS_INTERNET_AVAILABLE == false){
+                        //@TODO: Play audio file with "No internet"
+                        logger.i(logTag, "Tried to Refresh Recognizers with no internet!")
+                    } else {
+                        //Restart lifecycle
+                        if(listeningForIntents){
+                            listeningForIntents = false
+                            logger.i(logTag,"Listening for Intents..")
+                            intentRecognizer!!.recognizeOnceAsync()
+                        } else if(wakewordWaiting) {
+                            updateSpinnerUI(false)
+                            wakewordWaiting = false
+                            logger.i(logTag, "Listening for Wakeword..")
+                            keywordRecognizer!!.recognizeOnceAsync(wakewordModel)
+                        }
                     }
+                    
                 }
             }
         }
@@ -605,7 +602,6 @@ class VoiceService : Service(), Player.Listener {
     }
     /*==================== WAKEWORD HANDLER   ================================*/
     private fun keywordActivated() {
-        if(connectionManager?.isOnline() == true) {
             isWakewordActive = false
             wakewordWaiting = false
             updateSpinnerUI(true)
@@ -627,11 +623,8 @@ class VoiceService : Service(), Player.Listener {
             } else {
                 howCanIHelp()
             }
-        } else {
-            sendInternetToFlutter(connectionManager!!.isOnline())
-            updateSpinnerUI(false)
         }
-    }
+        
     private fun wakewordCancelled(event: SpeechRecognitionCanceledEventArgs) {
         logger.i(
             logTag,
@@ -1127,6 +1120,7 @@ class VoiceService : Service(), Player.Listener {
             }
         //}) //End of UI Thread
     } //End of Classify
+
     private fun extractIntentResultValue(x: String) : Int? {
         val jsonTokenizer = JSONTokener(x)
         val jsonObject : JSONObject = jsonTokenizer.nextValue() as JSONObject
@@ -1235,11 +1229,6 @@ class VoiceService : Service(), Player.Listener {
             } else {
                 experimentObject.timelineEvents = experimentObject.timelineEvents.plus(Pair("makeAStepNote", "${experimentObject.selectedStep +1} | ${LocalDateTime.now()}"))
             }
-        }
-    }
-    private fun sendInternetToFlutter(available: Boolean){
-        runOnUiThread {
-            activityChannel.invokeMethod("isInternetAvailable", available)
         }
     }
 

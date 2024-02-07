@@ -24,7 +24,6 @@ class MainActivity: FlutterActivity() {
     var voiceAssisantActivated : Boolean = false
     private lateinit var serviceSetupResult : MethodChannel.Result;
     private val logTag = javaClass.simpleName
-    private val connectionManager : ConnectionManager = ConnectionManager(this.context)
     private val permissionManager : PermissionManager = PermissionManager(this.context, this)
     private var bluetoothManager : BluetoothManager = BluetoothManager(this.context)
     private var audioEngine : AudioEngine? = null
@@ -227,6 +226,9 @@ class MainActivity: FlutterActivity() {
             else if(call.method == "redirectToBluetoothSettings"){
                 startActivity( Intent(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS));
             }
+            else if(call.method == "isInternetAvailable"){
+                IS_INTERNET_AVAILABLE = call.arguments as Boolean
+            }
             else if(call.method == "setNoteCutoff"){
                 NOTE_CUTOFF = call.arguments as Int
             }
@@ -249,9 +251,6 @@ class MainActivity: FlutterActivity() {
                 voiceAssisantActivated = false
                 stopService()
                 unbindService()
-            } else if(call.method == "isInternetAvailable"){
-                logger.i(logTag, "[Main Activity] Internet Availability..")
-                result.success(connectionManager.isOnline())
             } else {
                 logger.i(logTag, "Method not implemented")
                 result.notImplemented()

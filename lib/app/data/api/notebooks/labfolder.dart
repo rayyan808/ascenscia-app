@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:ascenscia/app/app_api_url.dart';
 import 'package:ascenscia/app/app_enum.dart';
+import 'package:ascenscia/app/app_errors.dart';
 import 'package:ascenscia/app/data/api/notebooks/notebook_interface.dart';
 import 'package:ascenscia/app/data/models/note_model.dart';
 import 'package:ascenscia/app/services/elementa_service.dart';
@@ -76,6 +77,11 @@ class LabFolder implements NotebookInterface {
   Future<ExperimentCollection> getExperiments([String? identifier]) async {
     dynamic listOfProjects =
         await networkService.get(sprintf(LabFolderApi.projects, []));
+    if (listOfProjects.statusCode == 401) {
+      return (await authenticate()
+          ? getExperiments()
+          : throw ELNSessionExpired());
+    }
     List<dynamic> list = listOfProjects.data;
     //Obtain a list of experiments and form an Experiment collection
     experimentCollection = ExperimentCollection.fromLabFolderJson(list);
@@ -86,6 +92,11 @@ class LabFolder implements NotebookInterface {
   Future<ExperimentCollection> searchExperiments([String? identifier]) async {
     dynamic listOfProjects =
         await networkService.get(sprintf(LabFolderApi.projects, []));
+    if (listOfProjects.statusCode == 401) {
+      return (await authenticate()
+          ? getExperiments()
+          : throw ELNSessionExpired());
+    }
     List<dynamic> list = listOfProjects.data;
     //Obtain a list of experiments and form an Experiment collection
     experimentCollection = ExperimentCollection.fromLabFolderJson(list);
@@ -106,10 +117,11 @@ class LabFolder implements NotebookInterface {
     }
 
     */
-  Future<List<ProtocolModel>> getProtocols(ExperimentModel experimentModel) async {
+  Future<List<ProtocolModel>> getProtocols(
+      ExperimentModel experimentModel) async {
     // Empty current list
     experimentModel.protocols = [];
-    
+
     List<ProtocolModel> protocolList = [];
     //Query all entries with studyID and add all protocols inside the project
     debugPrint("Getting protocols inside project ${experimentModel.projectID}");
@@ -174,18 +186,19 @@ class LabFolder implements NotebookInterface {
   Future<bool> sendNotesToServer(ExperimentModel experimentModel) async {
     try {
       for (var note in notes) {
-        if (note.serverState == NoteModelServerState.sent || note.serverState == NoteModelServerState.editedSent) {
+        if (note.serverState == NoteModelServerState.sent ||
+            note.serverState == NoteModelServerState.editedSent) {
           debugPrint('note that was sent found!');
         } else {
           var entryID = experimentModel.studyID;
           await createNote(note, entryID).then((value) {
-            if(note.serverState == NoteModelServerState.editedNotSent){
-                  note.serverState = NoteModelServerState.editedSent;
-                  controller.add(note);
-                } else{
-                  note.serverState = NoteModelServerState.sent;
-                  controller.add(note);
-                }
+            if (note.serverState == NoteModelServerState.editedNotSent) {
+              note.serverState = NoteModelServerState.editedSent;
+              controller.add(note);
+            } else {
+              note.serverState = NoteModelServerState.sent;
+              controller.add(note);
+            }
           }); /*.catchError((onError) {
           
           note.serverState = NoteModelServerState.failed;
