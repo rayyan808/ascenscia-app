@@ -145,8 +145,6 @@ extension ActivityHelper on ActivityService {
           await player.setSourceDeviceFile(// Load a URL
               filePath);
           final duration = player.getDuration();
-          print("DURATION");
-          print(duration);
           if (io.Platform.isIOS) {
             experimentController.currentNote.audioFile = filePath.substring(7);
           }
