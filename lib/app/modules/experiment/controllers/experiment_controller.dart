@@ -123,6 +123,11 @@ class ExperimentController extends GetxController {
             initVoiceAssistant(await loadProtocol(protocolIndex));
             notificationService.notifyClientSuccess("Internet connected!");
             platformService.setIsInternetAvailable(true);
+            if(selectedIndex == 0 || selectedIndex == 1){
+              final player = AudioPlayer();
+              await player.play(AssetSource('audio/internetrestored.wav'));
+            //await player.dispose();
+          }
             loadingState = LoadingState.done;
             update();
           }
