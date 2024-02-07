@@ -1,16 +1,14 @@
 import 'dart:convert';
 import 'dart:io' as io;
-
-import 'package:ascenscia/app/app_config.dart';
 import 'package:ascenscia/app/app_constants.dart';
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/models/note_model.dart';
 import 'package:ascenscia/app/modules/tutorial/controllers/tutorial_controller.dart';
 import 'package:ascenscia/app/services/activity_service.dart';
+import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
-import 'package:just_audio/just_audio.dart';
 import 'package:path_provider/path_provider.dart';
 
 extension ActivityHelper on ActivityService {
@@ -144,8 +142,11 @@ extension ActivityHelper on ActivityService {
           print("Flutter got ${methodCall.arguments["audioFile"]}");
           debugPrint("READING AUDIO FILE FOR LENGTH..");
           final player = AudioPlayer(); // Create a player
-          final duration = await player.setUrl(// Load a URL
+          await player.setSourceDeviceFile(// Load a URL
               filePath);
+          final duration = player.getDuration();
+          print("DURATION");
+          print(duration);
           if (io.Platform.isIOS) {
             experimentController.currentNote.audioFile = filePath.substring(7);
           }
