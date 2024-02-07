@@ -126,7 +126,6 @@ class ExperimentController extends GetxController {
             if(selectedIndex == 0 || selectedIndex == 1){
               final player = AudioPlayer();
               await player.play(AssetSource('audio/internetrestored.wav'));
-            //await player.dispose();
           }
             loadingState = LoadingState.done;
             update();
@@ -143,7 +142,6 @@ class ExperimentController extends GetxController {
           if(selectedIndex == 0 || selectedIndex == 1){
             final player = AudioPlayer();
             await player.play(AssetSource('audio/nointernet.wav'));
-            //await player.dispose();
           }
           break;
       }
