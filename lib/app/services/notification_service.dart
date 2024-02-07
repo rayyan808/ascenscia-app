@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:audioplayers/audioplayers.dart';
 
 import '../ui_constants.dart';
 
@@ -46,5 +47,13 @@ class NotificationService extends GetxService {
         backgroundColor: Theme.of(context!).colorScheme.primary,
         colorText: Colors.orangeAccent,
         snackPosition: SnackPosition.TOP);
+  }
+
+  void playLocalAudio(String path) async{
+    var player = AudioPlayer();
+    await player.play(AssetSource(path));
+    player.onPlayerComplete.listen((_) {
+              player.dispose();
+    });
   }
 }

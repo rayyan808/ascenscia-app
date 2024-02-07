@@ -3,7 +3,6 @@ import 'dart:convert' as JSON;
 import 'dart:convert';
 import 'dart:io' as io;
 import 'dart:math';
-import 'package:audioplayers/audioplayers.dart';
 import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart';
 import 'package:ascenscia/app/app_api_url.dart';
 import 'package:ascenscia/app/app_config.dart';
@@ -124,9 +123,8 @@ class ExperimentController extends GetxController {
             notificationService.notifyClientSuccess("Internet connected!");
             platformService.setIsInternetAvailable(true);
             if(selectedIndex == 0 || selectedIndex == 1){
-              final player = AudioPlayer();
-              await player.play(AssetSource('audio/internetrestored.wav'));
-          }
+              notificationService.playLocalAudio('audio/internetrestored.wav');
+            }
             loadingState = LoadingState.done;
             update();
           }
@@ -140,11 +138,10 @@ class ExperimentController extends GetxController {
           activityService.stopVoiceAssistant();
           update();
           if(selectedIndex == 0 || selectedIndex == 1){
-            final player = AudioPlayer();
-            await player.play(AssetSource('audio/nointernet.wav'));
+            notificationService.playLocalAudio('audio/nointernet.wav');
           }
           break;
-      }
+      } 
     });
     /*===============================================*/
   }
