@@ -21,6 +21,7 @@ environment:
   sdk: ">=3.1.4"
 
 dependencies:
+  audioplayers: ^5.2.1
   bubble: ^1.2.1
   intro_slider: ^3.0.5
   url_launcher: ^6.1.2
@@ -68,7 +69,6 @@ dependencies:
   firebase_crashlytics: ^3.0.11
   excel: ^3.0.0
   mobile_scanner: 3.5.2
-  just_audio: ^0.9.31
   flutter_dotenv: ^5.0.2
   dropdown_search: ^5.0.6
   ua_client_hints: ^1.1.3
@@ -124,6 +124,8 @@ flutter:
     - assets/images/ascenscia_splash_hq_5s.gif
     - assets/images/ElementaAvatar.png
     - assets/images/ascenscia_icon.png
+    - assets/audio/nointernet.wav
+    - assets/audio/internetrestored.wav
     - assets/elementa-d5d50-bb8f3755618b.json
     - .public.env
 
