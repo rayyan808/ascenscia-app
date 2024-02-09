@@ -118,7 +118,7 @@ class RSpace implements NotebookInterface {
     // Get main protocol and add to processing list
     var mainProtocolSections = sections.where(
         (element) => element['name'].toString().contains('Protocol Step'));
-    debugPrint('protocol sections are: ' + mainProtocolSections.toString());
+    //debugPrint('protocol sections are: ' + mainProtocolSections.toString());
     processingList.add(mainProtocolSections);
 
     // Get subprotocols and add to processing list
@@ -322,11 +322,20 @@ class RSpace implements NotebookInterface {
               throw new Exception();
             });
           } else if (note.isStepNote == true) {
+            
             // THE THE ID OF THE STEPNOTE AND THE ORIGINAL CONTENT (WE ADD THE PLUS 1 BECAUSE THE 0th INDEX IS FOR NORMAL NOTES)
-            var id = originalHTMLText[note.stepNumber + 1]['id'].toString();
-            String content =
-                originalHTMLText[note.stepNumber + 1]['content'].toString();
+            // MULTI PROTOCOL STEPNUMBER RESOLVING
+            var id;
+            String content;
 
+            if(note.protocolNumber != 0){
+              Map<dynamic, dynamic> foundName = originalHTMLText.firstWhere((element) => element['name'].toString() == ("Subprotocol ${note.protocolNumber} step ${note.stepNumber + 1}")) as Map;
+              id = foundName['id'].toString();
+              content = foundName['content'].toString();
+            } else {
+              id = originalHTMLText[note.stepNumber + 1]['id'].toString();
+              content = originalHTMLText[note.stepNumber + 1]['content'].toString();
+            }
             content = content +
                 ''' \n <p><strong><span style="color: #e03e2d;"> Ascenscia step note taken at ${note.timeStamp.substring(0, 17).replaceAll("T", " ")} ${note.description} ${note.translation} </span></strong></p>''';
 
@@ -363,8 +372,6 @@ class RSpace implements NotebookInterface {
               var combinedNotes = new Map();
               combinedNotes['id'] = generalNotesID;
               combinedNotes['content'] = generalNotesContent;
-              print(combinedNotes);
-              print(experimentID);
               await createNote(experimentID, combinedNotes).then((value) {
                 // SET ALL GENERAL NOTES TO SENT
                 for (note in notes) {
@@ -403,8 +410,6 @@ class RSpace implements NotebookInterface {
     var decoded = json.decode(notes);
     String id = decoded['id'];
     String content = decoded['content'];
-    print(id);
-    print(content);
 
     await networkService
         .put(sprintf(rootUrl + 'documents/%s', [experimentID]), body: {
@@ -492,12 +497,12 @@ class RSpace implements NotebookInterface {
 
     // LOOP OVER PROTOCOL STEPS AND ADD TO HTMLSTEPS
     var listedProcs = protocolSections.toList();
-    print(listedProcs);
     for (int i = 0; i < protocolSections.length; i++) {
       var element = listedProcs[i];
       var mapping = new Map();
       mapping['id'] = element['id'];
       mapping['content'] = element['content'];
+      mapping['name'] = element['name'];
       htmlStepsWithFieldID.add(mapping);
     }
     return htmlStepsWithFieldID;
