@@ -118,7 +118,6 @@ class RSpace implements NotebookInterface {
     // Get main protocol and add to processing list
     var mainProtocolSections = sections.where(
         (element) => element['name'].toString().contains('Protocol Step'));
-    //debugPrint('protocol sections are: ' + mainProtocolSections.toString());
     processingList.add(mainProtocolSections);
 
     // Get subprotocols and add to processing list
