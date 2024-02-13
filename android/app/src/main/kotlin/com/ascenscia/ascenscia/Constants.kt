@@ -4,7 +4,7 @@ import android.media.MediaRecorder
 import android.os.Handler
 import android.os.Looper
 import androidx.lifecycle.MutableLiveData
-import com.konovalov.vad.VadConfig
+import com.konovalov.vad.yamnet.config.Mode
 import io.flutter.plugin.common.MethodChannel
 import org.json.JSONObject
 
@@ -146,7 +146,7 @@ var STOP_NOTE_MODEL = "stop_note_wakeword.table"
 var NOTE_CUTOFF : Int = 40
 var GAP_LIMIT : Int = 3
 var VAD_AGGRESSION : String = "veryAggressive"
-var VAD_AGGRESSION_MAP : Map<String, VadConfig.Mode> = mapOf("quality" to VadConfig.Mode.NORMAL, "aggressive" to VadConfig.Mode.AGGRESSIVE,"veryAggressive" to VadConfig.Mode.VERY_AGGRESSIVE,"lowBitRate" to VadConfig.Mode.LOW_BITRATE)
+var VAD_AGGRESSION_MAP : Map<String, Mode> = mapOf("quality" to Mode.NORMAL, "aggressive" to Mode.AGGRESSIVE,"veryAggressive" to Mode.VERY_AGGRESSIVE)
 
 
 

@@ -7,7 +7,10 @@ import android.media.AudioFormat
 import android.media.AudioRecord
 import android.media.MediaRecorder
 import android.os.Environment
-import com.konovalov.vad.*
+import com.konovalov.vad.yamnet.Vad
+import com.konovalov.vad.yamnet.VadYamnet
+import com.konovalov.vad.yamnet.config.FrameSize
+import com.konovalov.vad.yamnet.config.SampleRate
 import java.io.*
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -51,7 +54,7 @@ class NoteManager {
     fun setMicrophoneStream(stream : MicrophoneStream){
         this.microphoneStream = stream
     }
-    private var vad : Vad? = null
+    private var vad : VadYamnet? = null
     private var bufferSizeInByte:Int = 0//Minimum recording buffer
   // private var audioRecorder:AudioRecord? = null//Recording object
     private var isRecord = false
@@ -60,14 +63,14 @@ class NoteManager {
     fun start(name : String):Int {
         WAVPath = "$name.wav"
         PCMPath = "$name.pcm"
-        val config = VadConfig.newBuilder()
-            .setSampleRate(VadConfig.SampleRate.SAMPLE_RATE_16K)
-            .setFrameSize(VadConfig.FrameSize.FRAME_SIZE_480)
-            .setMode(VAD_AGGRESSION_MAP[VAD_AGGRESSION])
-            .setSilenceDurationMillis(500)
-            .setVoiceDurationMillis(500)
-            .build()
-        vad = Vad(config)
+        val vad =
+            Vad.builder()
+                    .setSampleRate(SampleRate.SAMPLE_RATE_16K)
+                    .setFrameSize(FrameSize.FRAME_SIZE_487)
+                    .setMode(VAD_AGGRESSION_MAP[VAD_AGGRESSION]!!)
+                    .setSilenceDurationMs(500)
+                    .setSpeechDurationMs(500)
+                    .build()
         return if(isRecord) {
             -1
         } else{
@@ -82,12 +85,9 @@ class NoteManager {
     }
 
     fun stop() {
-        //audioRecorder?.stop()
-        //audioRecorder?.release()
-        vad?.stop()
+        vad?.close()
         isRecord = false
         AudioRecordToFile().interrupt()
-        //audioRecorder = null
     }
     var total: Long = 0
     private fun writeDateTOFile() {
@@ -106,7 +106,7 @@ class NoteManager {
         writeWavFileHeader(out)
         var length = 0
         logger.i(logTag, "Starting Voice Activity Detection..")
-        vad!!.start()
+  
         while (isRecord) {
             length = this.microphoneStream!!.read(audioData)//Get audio data
             if (AudioRecord.ERROR_INVALID_OPERATION != length) {
@@ -123,25 +123,23 @@ class NoteManager {
     var counter = 0
     var consecutiveSpeech = 0
     private fun detectSpeech(buffer: ShortArray) {
-        vad!!.addContinuousSpeechListener(buffer, object : VadListener {
-            override fun onSpeechDetected() {
-                //logger.i(logTag, "Speech detected.")
+        val speech = "Speech"
+        val soundCategory = vad!!.classifyAudio(speech, buffer)
+        when(soundCategory.label) {
+            speech -> {
                 consecutiveSpeech++
                 if(consecutiveSpeech == GAP_LIMIT) {
                     consecutiveSpeech = 0
                     counter = 0
                 }
             }
-
-            override fun onNoiseDetected() {
-                //logger.i(logTag, "Noise detected...")
+            else -> {
                 counter++
                 if(counter > NOTE_CUTOFF){
                     finishNote(false)
                 }
-
             }
-        })
+        }
     }
     fun finishNote(override: Boolean){
         logger.i(logTag, "Finishing Note [override: $override]")
