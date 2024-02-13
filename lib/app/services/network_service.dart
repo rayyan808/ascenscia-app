@@ -99,10 +99,12 @@ class NetworkService extends GetxService {
           break;
 
         case "Biovia":
+        if (settingsService.currentSettings.accessToken != 'empty') {
           options.headers.addAll({
-            'Cookie': 'AuthorizationEln = ' +
+            'Authorization': 'Basic ' +
                 settingsService.currentSettings.accessToken
           });
+        }
           break;
       }
 

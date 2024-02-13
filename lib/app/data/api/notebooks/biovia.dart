@@ -65,7 +65,7 @@ class Biovia implements NotebookInterface {
         if (jsonResponse['notebook'][0]['value'] == null) {
           return false;
         } else {
-          token = jsonResponse['notebook'][0]['value'];
+          token = base64Str;
           return true;
         }
       } else {
