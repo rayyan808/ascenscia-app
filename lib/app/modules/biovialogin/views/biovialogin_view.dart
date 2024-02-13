@@ -21,6 +21,7 @@ class _BioviaLoginViewWithState extends State<BioviaLoginView> {
 
   TextEditingController textEditingControllerUsername = TextEditingController();
   TextEditingController textEditingControllerPassword = TextEditingController();
+  TextEditingController textEditingControllerUrl = TextEditingController(text: "https://sandbox.sciencecloud.com/");
 
   @override
   Widget build(BuildContext context) {
@@ -97,11 +98,22 @@ class _BioviaLoginViewWithState extends State<BioviaLoginView> {
                           ),
                           TextFormField(
                             controller: textEditingControllerPassword,
-                            textInputAction: TextInputAction.done,
+                            textInputAction: TextInputAction.next,
                             obscureText: true,
                             decoration: InputDecoration(hintText: "Password", fillColor: Theme.of(context).colorScheme.surface),
                             onChanged: (value) {
                               controller.password = value;
+                            },
+                          ),
+                          SizedBox(
+                            height: 20,
+                          ),
+                          TextFormField(
+                            controller: textEditingControllerUrl,
+                            textInputAction: TextInputAction.done,
+                            decoration: InputDecoration(hintText: "URL", fillColor: Theme.of(context).colorScheme.surface),
+                            onChanged: (value) {
+                              controller.url = value;
                             },
                           ),
                         ],
@@ -115,7 +127,7 @@ class _BioviaLoginViewWithState extends State<BioviaLoginView> {
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12))),
                       onPressed: () {
-                        if(textEditingControllerUsername.text.isEmpty || textEditingControllerPassword.text.isEmpty){
+                        if(textEditingControllerUsername.text.isEmpty || textEditingControllerPassword.text.isEmpty || textEditingControllerUrl.text.isEmpty){
                           controller.notificationService.notifyClientError("Unable to login: Not all fields are filled in.");
                         }
                         else{
