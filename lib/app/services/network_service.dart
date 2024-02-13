@@ -162,7 +162,7 @@ class NetworkService extends GetxService {
     try {
       _dio!.options.headers.addAll({"content-Type": "application/json"});
       _dio!.options.headers
-          .addAll({"referer": "https://sandbox.sciencecloud.com/"});
+          .addAll({"X-Requested-With": "HTTP Client"});
       return await _dio!.post(url,
           data: body,
           queryParameters: query,
@@ -186,7 +186,7 @@ class NetworkService extends GetxService {
     try {
       _dio!.options.headers.addAll({"content-Type": "application/xml"});
       _dio!.options.headers
-          .addAll({"referer": "https://sandbox.sciencecloud.com/"});
+          .addAll({"X-Requested-With": "HTTP Client"});
       return await _dio!.post(url,
           data: body,
           queryParameters: query,
