@@ -241,10 +241,6 @@ class HomeController extends GetxController {
         break;
       case 4:
         notificationService.notifyClient("VAD set to sensitive");
-        platformService.setVADAggressiveness("lowBitRate");
-        break;
-      case 5:
-        notificationService.notifyClient("VAD set to very sensitive");
         platformService.setVADAggressiveness("quality");
         break;
     }

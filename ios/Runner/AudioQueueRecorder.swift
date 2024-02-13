@@ -341,8 +341,6 @@ extension VoiceActivityDetector.DetectionAggressiveness {
     switch self {
     case .quality:
       return "quality"
-    case .lowBitRate:
-      return "lowBitRate"
     case .aggressive:
       return "aggressive"
     case .veryAggressive:

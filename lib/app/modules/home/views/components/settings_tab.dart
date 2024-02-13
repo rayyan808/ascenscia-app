@@ -272,7 +272,6 @@ class _SettingsTabWithState extends State<SettingsTab> {
           2: 'Very strict',
           3: 'Strict',
           4: 'Sensitive',
-          5: 'Very sensitive',
         },
         selected: 2,
         onChange: (value) {
