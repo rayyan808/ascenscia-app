@@ -720,7 +720,7 @@ class ExperimentController extends GetxController {
   }
 
   void cancelMultiSelect() {
-    notesService.notes.map((n) => n.isMultiSelected = false);
+    notesService.notes.forEach((n) => n.isMultiSelected = false);
     selectingState = SelectingState.single;
     update();
   }
