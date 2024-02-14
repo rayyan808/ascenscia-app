@@ -122,7 +122,7 @@ class ExperimentController extends GetxController {
             initVoiceAssistant(await loadProtocol(protocolIndex));
             notificationService.notifyClientSuccess("Internet connected!");
             platformService.setIsInternetAvailable(true);
-            if(selectedIndex == 0 || selectedIndex == 1){
+            if (selectedIndex == 0 || selectedIndex == 1) {
               notificationService.playLocalAudio('audio/internetrestored.wav');
             }
             loadingState = LoadingState.done;
@@ -137,11 +137,11 @@ class ExperimentController extends GetxController {
           saveExperiment();
           activityService.stopVoiceAssistant();
           update();
-          if(selectedIndex == 0 || selectedIndex == 1){
+          if (selectedIndex == 0 || selectedIndex == 1) {
             notificationService.playLocalAudio('audio/nointernet.wav');
           }
           break;
-      } 
+      }
     });
     /*===============================================*/
   }
@@ -179,7 +179,7 @@ class ExperimentController extends GetxController {
             });
     experimentName = experimentModel.name;
     activityService.latchExperimentController();
-    
+
     // Set the language through the activity channel
     activityService.invokeMethod("setLanguage", settingsService.getLanguage());
     activityService.invokeMethod(
@@ -190,7 +190,7 @@ class ExperimentController extends GetxController {
     // Set the voice speed
     activityService.invokeMethod(
         "setVoiceSpeed", settingsService.getVoiceSpeed());
-    
+
     // IF THERE IS NO PROTOCOL SECTION
     if (protocolModel.descriptions[0] == "NO PROTOCOL FOUND") {
       emptyProtocol = true;
@@ -720,9 +720,7 @@ class ExperimentController extends GetxController {
   }
 
   void cancelMultiSelect() {
-    for (var note in notesService.notes) {
-      note.isMultiSelected = false;
-    }
+    notesService.notes.forEach((n) => n.isMultiSelected = false);
     selectingState = SelectingState.single;
     update();
   }

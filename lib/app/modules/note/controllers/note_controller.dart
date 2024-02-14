@@ -77,10 +77,9 @@ class NoteController extends GetxController {
     var result = await Get.dialog(ConfirmDelete());
     if (result == true) {
       notesService.deleteNote(note);
-      Get.back();
-    } else {
-      Get.back();
     }
+    update();
+    Get.back();
   }
 
   Future<bool> playNote() async {
