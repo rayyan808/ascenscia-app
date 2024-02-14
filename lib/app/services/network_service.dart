@@ -257,10 +257,11 @@ class NetworkService extends GetxService {
       return await _dio!
           .get(url, queryParameters: query, options: Options(headers: headers));
     } catch (e) {
-      if (e is DioError) {
+      if (e is DioException) {
         // The request was made and the server responded with a status code
         // that falls out of the range of 2xx and is also not 304.
-        throw Exception("${e.message}");
+        print("${e.response!.data['httpCode']} error : ${e.response!.data['message']}");
+        throw Exception("${e.response!.data['httpCode']} error : ${e.response!.data['message']}");
       } else if (e is SocketException) {
         // Error was caught during SEND/RETRIEVE CYCLE of Setup + Request (Network)
         throw SocketException("Check your internet connection");

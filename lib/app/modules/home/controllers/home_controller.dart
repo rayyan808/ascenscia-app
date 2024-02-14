@@ -530,10 +530,9 @@ class HomeController extends GetxController {
   onExperimentTap(ExperimentModel experimentModel) async {
     loadingState = LoadingState.waiting;
     update();
-    bool safeContinue = false;
-    resetPageData();
+    //resetPageData();
     experimentModel.protocols = [];
-    try {
+    try { 
       List<ProtocolModel> protocols =
           await notebookAPI.notebookInterface!.getProtocols(experimentModel);
       var multiProtocol = experimentModel.protocols.length > 0;
@@ -558,7 +557,11 @@ class HomeController extends GetxController {
     } catch (e) {
       loadingState = LoadingState.error;
       debugPrint('THERE WAS AN ERROR!');
-      ErrorConfig.errorMessage = e.toString();
+      if (ErrorMsgMapping.errors.keys.contains(e.toString())) {
+        ErrorConfig.errorMessage = ErrorMsgMapping.errors[e.toString()]!;
+      } else{ 
+        ErrorConfig.errorMessage = e.toString();
+      }
       update();
       return;
     }
