@@ -169,8 +169,8 @@ class ElementaLoginController extends GetxController {
 
   void resetPassword(String email, String organization, String url) async {
     var params = {
-      "email": email,
-      "organization": organization,
+      "email": email.removeAllWhitespace,
+      "organization": organization.removeAllWhitespace,
     };
     try {
       var response = await networkService
