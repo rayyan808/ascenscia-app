@@ -41,6 +41,7 @@ class BioviaLoginController extends GetxController {
       settingsService.setAPI("empty");
       settingsService.saveSettings();
       Get.offAndToNamed(Routes.ELN);
+      Get.delete<BioviaLoginController>();
     }
   }
 }
