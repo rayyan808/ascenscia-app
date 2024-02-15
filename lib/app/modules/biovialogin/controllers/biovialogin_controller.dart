@@ -1,5 +1,5 @@
+import 'package:ascenscia/app/app_api_url.dart';
 import 'package:ascenscia/app/app_config.dart';
-import 'package:ascenscia/app/app_constants.dart';
 import 'package:ascenscia/app/data/api/notebook_api.dart';
 import 'package:ascenscia/app/routes/app_pages.dart';
 import 'package:ascenscia/app/services/network_service.dart';
@@ -15,7 +15,7 @@ class BioviaLoginController extends GetxController {
   NotificationService notificationService = Get.find();
   String username = "";
   String password = "";
-  String url = AppConstants.standardBioviaUrl;
+  String url = BioviaApi.standardBioviaUrl;
 
   @override
   void onInit() {

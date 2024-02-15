@@ -1,4 +1,4 @@
-import 'package:ascenscia/app/app_constants.dart';
+import 'package:ascenscia/app/app_api_url.dart';
 import 'package:ascenscia/app/modules/biovialogin/controllers/biovialogin_controller.dart';
 import 'package:ascenscia/app/routes/app_pages.dart';
 import 'package:ascenscia/app/ui_constants.dart';
@@ -22,7 +22,7 @@ class _BioviaLoginViewWithState extends State<BioviaLoginView> {
 
   TextEditingController textEditingControllerUsername = TextEditingController();
   TextEditingController textEditingControllerPassword = TextEditingController();
-  TextEditingController textEditingControllerUrl = TextEditingController(text: AppConstants.standardBioviaUrl);
+  TextEditingController textEditingControllerUrl = TextEditingController(text: BioviaApi.standardBioviaUrl);
 
   @override
   Widget build(BuildContext context) {
