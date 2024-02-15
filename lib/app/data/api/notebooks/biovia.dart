@@ -278,9 +278,10 @@ class Biovia implements NotebookInterface {
     print(sprintf(BioviaApi.noteObject.toString(), [descriptions]));
     var noteObject = BioviaApi.noteObject;
     noteObject['sectiondata'][0]['Formats'][0]['Content'] = descriptions;
-    var response = await networkService.postBiovia(
-        sprintf(BioviaApi.sections, [experimentID]),
-        body: noteObject);
+    var response = await networkService.post(
+        sprintf(BioviaApi.sections,[experimentID]),
+        body: noteObject,
+        headers: {"X-Requested-With": "HTTP Client"});
     if (response.statusCode != 201) {
       return false;
     }

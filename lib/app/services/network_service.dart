@@ -144,31 +144,7 @@ class NetworkService extends GetxService {
           queryParameters: query,
           options: Options(headers: headers));
     } catch (e) {
-      if (e is DioError) {
-        print(e.response);
-        // The request was made and the server responded with a status code
-        // that falls out of the range of 2xx and is also not 304.
-        throw Exception("${e.message}");
-      } else if (e is SocketException) {
-        // Error was caught during SEND/RETRIEVE CYCLE of Setup + Request (Network)
-        throw SocketException("Check your internet connection");
-      } else {
-        throw Exception("There was a generic networking error $e");
-      }
-    }
-  }
-
-  Future<Response> postBiovia(url, {body, headers, query}) async {
-    try {
-      _dio!.options.headers.addAll({"content-Type": "application/json"});
-      _dio!.options.headers
-          .addAll({"X-Requested-With": "HTTP Client"});
-      return await _dio!.post(url,
-          data: body,
-          queryParameters: query,
-          options: Options(headers: headers));
-    } catch (e) {
-      if (e is DioError) {
+      if (e is DioException) {
         print(e.response);
         // The request was made and the server responded with a status code
         // that falls out of the range of 2xx and is also not 304.
