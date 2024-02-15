@@ -28,6 +28,8 @@ class AppConstants {
     "Sir yes sir"
   ];
 
+  static String standardBioviaUrl = "https://sandbox.sciencecloud.com/";
+
   static Map<String, String> stopNoteVariants = {
     ". Stop note." : ".",
     ". Stop notes." : ".",
