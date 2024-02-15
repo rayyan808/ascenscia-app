@@ -25,7 +25,7 @@ class LabFolderController extends GetxController {
         "LabFolder", "empty", "https://labfolder.labforward.app/api/v2/");
     AppConfig.rootUrl = "https://labfolder.labforward.app/api/v2/";
     var res = await notebookAPI
-        .loadAPI("LabFolder", {"user": username, "password": password});
+        .loadAPI("LabFolder", {"user": username.removeAllWhitespace, "password": password.removeAllWhitespace});
     if (res) {
       settingsService.setCredentials("LabFolder", notebookAPI.getToken(),
           "https://labfolder.labforward.app/api/v2/");

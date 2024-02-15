@@ -21,7 +21,7 @@ class ElabFTWLoginController extends GetxController {
   }
 
  Future<void> login() async{
-    settingsService.setCredentials("ElabFTW", apiKey, connectionUrl);
+    settingsService.setCredentials("ElabFTW", apiKey.removeAllWhitespace, connectionUrl.removeAllWhitespace);
     settingsService.saveCredentials();
     AppConfig.rootUrl = connectionUrl;
     try {
