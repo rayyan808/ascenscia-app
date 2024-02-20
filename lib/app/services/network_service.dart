@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
+import 'package:ascenscia/app/utilities/networking/LabOperatorInterceptor.dart';
 import 'package:dio/io.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
@@ -61,47 +62,47 @@ class NetworkService extends GetxService {
         //leaf checker
         validateCertificate: (X509Certificate? cert, String host, int port) =>
             true);
+    var currentAPI = settingsService.getAPI();
+    switch (currentAPI) {
+      case "LabOperator" || "LabForward":
+        _dio?.interceptors.add(LabOperatorInterceptor());
+        break;
+    }
     _dio?.interceptors.add(
         InterceptorsWrapper(onRequest: (RequestOptions options, handler) async {
       //options.path = AppConfig.rootUrl;
 
       // if (settingsService.currentSettings.accessToken != "empty") {
-      var tok = settingsService.getAPI();
+
       options.headers.addAll(await userAgentClientHintsHeader());
-      switch (tok) {
+      switch (currentAPI) {
         case "RSpace":
-          options.headers
-              .addAll({'apiKey': settingsService.currentSettings.accessToken});
+          options.headers.addAll({'apiKey': settingsService.getAccessToken()});
           break;
         case "ElabFTW":
-          options.headers.addAll(
-              {'Authorization': settingsService.currentSettings.accessToken});
+          options.headers
+              .addAll({'Authorization': settingsService.getAccessToken()});
           break;
         case "ElabJournal":
-          options.headers.addAll(
-              {'Authorization': settingsService.currentSettings.accessToken});
+          options.headers
+              .addAll({'Authorization': settingsService.getAccessToken()});
           break;
         case "LabFolder":
           // ONLY ADD AUTHORIZATION HEADER WHEN LOGGED IN
           if (settingsService.currentSettings.accessToken != 'empty') {
-            options.headers.addAll({
-              'Authorization':
-                  'Token ' + settingsService.currentSettings.accessToken
-            });
+            options.headers.addAll(
+                {'Authorization': 'Token ' + settingsService.getAccessToken()});
           }
 
           break;
         case "LabOperator":
-          options.headers.addAll({
-            'Authorization':
-                'Bearer ' + settingsService.currentSettings.accessToken
-          });
+          options.headers.addAll(
+              {'Authorization': 'Bearer ' + settingsService.getAccessToken()});
           break;
 
         case "Biovia":
           options.headers.addAll({
-            'Cookie': 'AuthorizationEln = ' +
-                settingsService.currentSettings.accessToken
+            'Cookie': 'AuthorizationEln = ' + settingsService.getAccessToken()
           });
           break;
       }

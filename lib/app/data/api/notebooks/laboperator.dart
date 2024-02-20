@@ -14,6 +14,7 @@ import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/services/timeline_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_web_auth_2/flutter_web_auth_2.dart';
 import 'package:sprintf/sprintf.dart';
 
 import '../../models/experiment_model.dart';
@@ -52,9 +53,20 @@ class LabOperator implements NotebookInterface {
     try {
       Map<String, String> params = LabOperatorApi.authObject;
       params['client_id'] = clientId;
-      params['client_secret'] = clientSecret;
-      params['grant_type'] = "client_credentials";
-      var response = await networkService.post(LabOperatorApi.login,
+      params['grant_type'] = "authorization_code";
+      params['redirect_uri'] = NativeConfigs.callBackSchema;
+
+      var requestUrl = sprintf(
+          LabOperatorApi.oAuthLogin, [clientId, NativeConfigs.callBackSchema]);
+
+      print(requestUrl);
+      final result = await FlutterWebAuth2.authenticate(
+          url: requestUrl, callbackUrlScheme: "https");
+
+      print(result);
+      final authCode = Uri.parse(result).queryParameters['code'];
+      params['code'] = authCode!;
+      var response = await networkService.post(LabOperatorApi.oAuthExchange,
           body: jsonEncode(params));
       if (response.statusCode != 200) throw "Token Invalid";
       token = response.data['access_token']!;

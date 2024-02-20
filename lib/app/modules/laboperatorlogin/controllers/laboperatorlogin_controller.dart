@@ -5,7 +5,6 @@ import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notification_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:get/get.dart';
-
 import 'package:flutter/foundation.dart';
 
 class LabOperatorController extends GetxController {
@@ -26,7 +25,6 @@ class LabOperatorController extends GetxController {
 
   void login() async {
     appid = appid.removeAllWhitespace;
-    secret = secret.removeAllWhitespace;
     orgName = orgName.removeAllWhitespace;
 
     settingsService.setCredentials(

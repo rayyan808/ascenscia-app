@@ -1,0 +1,120 @@
+import 'dart:io';
+
+import 'package:ascenscia/app/app_api_url.dart';
+import 'package:ascenscia/app/services/settings_service.dart';
+import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
+import 'package:get/get.dart' as GetX;
+
+class LabOperatorInterceptor extends InterceptorsWrapper {
+  Dio retryDio = Dio(BaseOptions(
+      connectTimeout: new Duration(seconds: 60),
+      receiveTimeout: new Duration(seconds: 60)));
+  Dio _dio = Dio(BaseOptions(
+      connectTimeout: new Duration(seconds: 60),
+      receiveTimeout: new Duration(seconds: 60)));
+  bool retry = false;
+  SettingsService settingsService = GetX.Get.find<SettingsService>();
+  @override
+  void onError(DioException error, ErrorInterceptorHandler handler) async {
+    print(error.requestOptions.path);
+    if (retry) {
+      handler.resolve(error.response!);
+      retry = false;
+      return;
+    }
+    if (error.response?.statusCode == 403 ||
+        error.response?.statusCode == 401) {
+      debugPrint("Access Token no longer valid! Let's get a new one..");
+      try {
+        if (!retry) {
+          retry = true;
+          var response = await attemptRefreshToken();
+          retry = false;
+          debugPrint(
+              "Response from attempt refresh: ${response.statusCode!.toString()}");
+          if (response.data['access_token'] == null ||
+              response.data['refresh_token'] == null) {
+            throw "Failed to Refresh Token! Handle Fallback logic";
+          } else {
+            debugPrint("Updating Access and Refresh Tokens...");
+            var refreshToken = response.data['refresh_token'];
+            settingsService.setRefreshToken(refreshToken!);
+            var accessToken = response.data['accessToken'];
+            settingsService.setAccessToken(accessToken!);
+            await settingsService.saveCredentials();
+            print("Retrying original query...");
+            var newRequestOptions = error.requestOptions;
+            newRequestOptions.headers['Authorization'] =
+                'Bearer ' + accessToken!;
+            var retryAttemptResponse = await _retry(newRequestOptions);
+            handler.resolve(retryAttemptResponse);
+            return;
+          }
+        }
+      } catch (e) {
+        debugPrint(e.toString());
+        debugPrint("Failed to Refresh Token, calling Handler.resolve");
+        if (error.response == null) {
+          handler.resolve(new Response(requestOptions: RequestOptions()));
+        } else {
+          handler.resolve(error.response!);
+        }
+        return;
+      }
+    }
+    if (error.response == null) {
+      handler.resolve(new Response(requestOptions: RequestOptions()));
+    } else {
+      handler.resolve(error.response!);
+    }
+  }
+
+  Future<Response<dynamic>> attemptRefreshToken() async {
+    final username = settingsService.getElementaUsername();
+    final organization = settingsService.getOrganization();
+    final refreshToken = settingsService.getElementaRefreshToken();
+    _dio.options.headers.addAll({
+      "Accept": "application/json",
+      "Content-Type": 'application/json',
+      "Access-Control-Allow-Origin": '*',
+      "Authorization": 'Bearer ' + refreshToken
+    });
+    Map<String, String> body = {
+      "client_secret": username,
+      "refresh_token": refreshToken,
+      "client_id": organization,
+      "redirect_uri": NativeConfigs.callBackSchema
+    };
+    debugPrint(
+        "sending to ${LabOperatorApi.oAuthRefresh} with $refreshToken $username $organization...");
+    try {
+      return await _dio.post(LabOperatorApi.oAuthRefresh,
+          data: body, queryParameters: null);
+    } catch (e) {
+      if (e is DioError) {
+        // The request was made and the server responded with a status code
+        // that falls out of the range of 2xx and is also not 304.
+        debugPrint("Caught inside AttemptRefresh catch");
+        debugPrint(e.message);
+        throw e;
+      } else if (e is SocketException) {
+        // Error was caught during SEND/RETRIEVE CYCLE of Setup + Request (Network)
+        throw SocketException("Check your internet connection");
+      } else {
+        throw Exception("Error during validate: $e");
+      }
+    }
+  }
+
+  Future<Response<dynamic>> _retry(RequestOptions requestOptions) async {
+    final options = new Options(
+      method: requestOptions.method,
+      headers: requestOptions.headers,
+    );
+    return retryDio.request<dynamic>(requestOptions.path,
+        data: requestOptions.data,
+        queryParameters: requestOptions.queryParameters,
+        options: options);
+  }
+}

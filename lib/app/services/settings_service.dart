@@ -32,7 +32,8 @@ class SettingsService extends GetxService {
       wakeword: 'ascenscia.table',
       agreementSigned: false,
       showLockscreenOverlay: false,
-      elementaRefreshToken: "empty");
+      elementaRefreshToken: "empty",
+      refreshToken: 'empty');
 
   SettingsModel loadSettings() {
     this.currentSettings.applicationID =
@@ -48,6 +49,9 @@ class SettingsService extends GetxService {
         box.read('elementaToken') != null ? box.read('elementaToken') : "";
     this.currentSettings.accessToken =
         box.read('accessToken') != null ? box.read('accessToken') : "empty";
+    this.currentSettings.refreshToken =
+        box.read('refreshToken') != null ? box.read('refreshToken') : "empty";
+
     this.currentSettings.elementaRefreshToken =
         box.read('elementaRefreshToken') != null
             ? box.read('elementaRefreshToken')
@@ -62,7 +66,7 @@ class SettingsService extends GetxService {
     this.currentSettings.rootURL =
         box.read('rootURL') != null ? box.read('rootURL') : "empty";
     this.currentSettings.tutorialVirgin = box.read('tutorialVirgin') ?? true;
-     this.currentSettings.darkMode = box.read('darkMode') ?? false;
+    this.currentSettings.darkMode = box.read('darkMode') ?? false;
     this.currentSettings.currentAPI =
         box.read('API') != null ? box.read('API') : "empty";
     this.currentSettings.isDataPrivate = box.read('isDataPrivate') ?? false;
@@ -128,7 +132,7 @@ class SettingsService extends GetxService {
     return this.currentSettings.isDataPrivate;
   }
 
-  void setDarkMode(bool val){
+  void setDarkMode(bool val) {
     this.currentSettings.darkMode = val;
     box.write('darkMode', val);
   }
@@ -145,6 +149,24 @@ class SettingsService extends GetxService {
   void setElementaUrl(String url) {
     this.currentSettings.elementaUrl = url;
     box.write('elementaUrl', url);
+  }
+
+  void setAccessToken(String token) {
+    this.currentSettings.accessToken = token;
+    box.write('accessToken', token);
+  }
+
+  String getAccessToken() {
+    return this.currentSettings.accessToken;
+  }
+
+  void setRefreshToken(String token) {
+    this.currentSettings.refreshToken = token;
+    box.write('refreshToken', token);
+  }
+
+  String getRefreshToken() {
+    return this.currentSettings.refreshToken;
   }
 
   void setElementaRefreshToken(String token) {
@@ -250,9 +272,11 @@ class SettingsService extends GetxService {
     box.write('secret', this.currentSettings.secret);
     box.write('elnOrganization', this.currentSettings.elnOrganization);
     box.write('elementaUsername', this.currentSettings.elementaUsername);
+    box.write('refreshToken', this.currentSettings.refreshToken);
     box.write('accessToken', this.currentSettings.accessToken);
     box.write('elementaToken', this.currentSettings.elementaToken);
-    box.write('elementaRefreshToken', this.currentSettings.elementaRefreshToken);
+    box.write(
+        'elementaRefreshToken', this.currentSettings.elementaRefreshToken);
     box.write('elementaUrl', this.currentSettings.elementaUrl);
     box.write('rootURL', this.currentSettings.rootURL);
     box.write('API', this.currentSettings.currentAPI);
