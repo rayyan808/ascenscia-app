@@ -530,10 +530,9 @@ class HomeController extends GetxController {
   onExperimentTap(ExperimentModel experimentModel) async {
     loadingState = LoadingState.waiting;
     update();
-    bool safeContinue = false;
-    resetPageData();
+    //resetPageData();
     experimentModel.protocols = [];
-    try {
+    try { 
       List<ProtocolModel> protocols =
           await notebookAPI.notebookInterface!.getProtocols(experimentModel);
       var multiProtocol = experimentModel.protocols.length > 0;
@@ -556,9 +555,13 @@ class HomeController extends GetxController {
         return;
       }
     } catch (e) {
+      if(e is ELNProtocolException){
+        ErrorConfig.errorMessage = e.message;
+      } else {
+        ErrorConfig.errorMessage = e.toString();
+      }
       loadingState = LoadingState.error;
-      debugPrint('THERE WAS AN ERROR!');
-      ErrorConfig.errorMessage = e.toString();
+      debugPrint('THERE WAS AN ERROR LOADING PROTOCOLS!');
       update();
       return;
     }

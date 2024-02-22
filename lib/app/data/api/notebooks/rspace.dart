@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:ascenscia/app/app_config.dart';
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/app_errors.dart';
 import 'package:ascenscia/app/data/api/notebooks/notebook_interface.dart';
@@ -11,6 +12,7 @@ import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/services/notification_service.dart';
 import 'package:ascenscia/app/services/timeline_service.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -103,9 +105,21 @@ class RSpace implements NotebookInterface {
     dynamic experimentID = experimentModel.experimentID;
     List<ProtocolModel> protocolList = [];
     var processingList = [];
-
-    var x = await networkService
+    var x;
+    try{
+       x = await networkService
         .get(sprintf(rootUrl + RSpaceApi.protocols, [experimentID]));
+    } catch(e){
+      if (e is DioException) {
+        String message = "Error getting this RSpace protocol";
+        if(e.response!.data["message"] == "failed to lazily initialize a collection of role: com.researchspace.model.inventory.Container.barcodes, could not initialize proxy - no Session"){
+          message = "This error occurs when you load samples in to your experiment that are on your workbench. Currently we are working together with RSpace for a solution! In the meantime, please remove the samples from this experiment in order to load it.";
+        }
+        throw ELNProtocolException(message);
+      } else{
+        throw e;
+      }
+    }
     // Find the right fields that contain the 'protocol step' title, and convert them in to protocol steps
     // debugPrint('data from this experiment: ' + x.data.toString());
     var sections = x.data['fields'];
