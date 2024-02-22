@@ -117,7 +117,7 @@ class RSpace implements NotebookInterface {
         }
         throw ELNProtocolException(message);
       } else{
-        throw Exception("Error getting this RSpace protocol");
+        throw e;
       }
     }
     // Find the right fields that contain the 'protocol step' title, and convert them in to protocol steps
