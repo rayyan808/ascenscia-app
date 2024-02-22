@@ -296,9 +296,13 @@ class Biovia implements NotebookInterface {
     List<int> postData = File(note.audioFile).readAsBytesSync();
     var xml =
         sprintf(BioviaApi.xml, [note.imageCaption, base64.encode(postData)]);
-    var response = await networkService.postBioviaImg(
+    var response = await networkService.postImg(
       sprintf(BioviaApi.sections, [experimentID]),
       body: xml,
+      headers: {
+        "X-Requested-With": "HTTP Client",
+        "content-Type": "application/xml"
+      }
     );
     if (response.statusCode != 201) {
       return false;

@@ -158,38 +158,14 @@ class NetworkService extends GetxService {
     }
   }
 
-  Future<Response> postBioviaImg(url, {body, headers, query}) async {
+  Future<Response> postImg(url, {body, headers, query}) async {
     try {
-      _dio!.options.headers.addAll({"content-Type": "application/xml"});
-      _dio!.options.headers
-          .addAll({"X-Requested-With": "HTTP Client"});
+      //_dio?.options.headers.addAll({"content-Type": "image/jpeg"});
+      //sprint(_dio?.options.headers.toString());
       return await _dio!.post(url,
           data: body,
           queryParameters: query,
           options: Options(headers: headers));
-    } catch (e) {
-      if (e is DioError) {
-        print(e.response);
-        // The request was made and the server responded with a status code
-        // that falls out of the range of 2xx and is also not 304.
-        throw Exception("${e.message}");
-      } else if (e is SocketException) {
-        // Error was caught during SEND/RETRIEVE CYCLE of Setup + Request (Network)
-        throw SocketException("Check your internet connection");
-      } else {
-        throw Exception("There was a generic networking error $e");
-      }
-    }
-  }
-
-  Future<Response> postImg(url, {body, headers, query}) async {
-    try {
-      _dio?.options.headers.addAll({"content-Type": "image/jpeg"});
-
-      return await _dio!.post(url,
-          data: body,
-          queryParameters: query,
-          options: Options(headers: {'Content-Type': 'image/jpeg'}));
     } catch (e) {
       if (e is DioError) {
         print(e.response);
