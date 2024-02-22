@@ -160,8 +160,6 @@ class NetworkService extends GetxService {
 
   Future<Response> postImg(url, {body, headers, query}) async {
     try {
-      //_dio?.options.headers.addAll({"content-Type": "image/jpeg"});
-      //sprint(_dio?.options.headers.toString());
       return await _dio!.post(url,
           data: body,
           queryParameters: query,
