@@ -261,7 +261,10 @@ class NetworkService extends GetxService {
         // The request was made and the server responded with a status code
         // that falls out of the range of 2xx and is also not 304.
         print("${e.response!.data['httpCode']} error : ${e.response!.data['message']}");
-        throw Exception("${e.response!.data['httpCode']} error : ${e.response!.data['message']}");
+        throw DioException( requestOptions: e.requestOptions,
+        response: e.response,
+        type: e.type,
+        error: e.error,);
       } else if (e is SocketException) {
         // Error was caught during SEND/RETRIEVE CYCLE of Setup + Request (Network)
         throw SocketException("Check your internet connection");

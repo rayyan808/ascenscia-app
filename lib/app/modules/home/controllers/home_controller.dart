@@ -555,13 +555,13 @@ class HomeController extends GetxController {
         return;
       }
     } catch (e) {
-      loadingState = LoadingState.error;
-      debugPrint('THERE WAS AN ERROR!');
-      if (ErrorMsgMapping.errors.keys.contains(e.toString())) {
-        ErrorConfig.errorMessage = ErrorMsgMapping.errors[e.toString()]!;
-      } else{ 
+      if(e is ELNProtocolException){
+        ErrorConfig.errorMessage = e.message;
+      } else {
         ErrorConfig.errorMessage = e.toString();
       }
+      loadingState = LoadingState.error;
+      debugPrint('THERE WAS AN ERROR LOADING PROTOCOLS!');
       update();
       return;
     }
