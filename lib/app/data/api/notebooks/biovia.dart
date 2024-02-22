@@ -65,7 +65,7 @@ class Biovia implements NotebookInterface {
         if (jsonResponse['notebook'][0]['value'] == null) {
           return false;
         } else {
-          token = jsonResponse['notebook'][0]['value'];
+          token = base64Str;
           return true;
         }
       } else {
@@ -278,9 +278,10 @@ class Biovia implements NotebookInterface {
     print(sprintf(BioviaApi.noteObject.toString(), [descriptions]));
     var noteObject = BioviaApi.noteObject;
     noteObject['sectiondata'][0]['Formats'][0]['Content'] = descriptions;
-    var response = await networkService.postBiovia(
-        sprintf(BioviaApi.sections, [experimentID]),
-        body: noteObject);
+    var response = await networkService.post(
+        sprintf(BioviaApi.sections,[experimentID]),
+        body: noteObject,
+        headers: {"X-Requested-With": "HTTP Client"});
     if (response.statusCode != 201) {
       return false;
     }
@@ -295,9 +296,13 @@ class Biovia implements NotebookInterface {
     List<int> postData = File(note.audioFile).readAsBytesSync();
     var xml =
         sprintf(BioviaApi.xml, [note.imageCaption, base64.encode(postData)]);
-    var response = await networkService.postBioviaImg(
+    var response = await networkService.postImg(
       sprintf(BioviaApi.sections, [experimentID]),
       body: xml,
+      headers: {
+        "X-Requested-With": "HTTP Client",
+        "content-Type": "application/xml"
+      }
     );
     if (response.statusCode != 201) {
       return false;

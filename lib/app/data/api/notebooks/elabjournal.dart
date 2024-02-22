@@ -532,10 +532,8 @@ class ElabJournal implements NotebookInterface {
                       note.imageCaption
                     ]),
                     body: Stream.fromIterable(
-                        postData.map((e) => [e])), //create a Stream<List<int>>
-                    headers: {
-                      "contentType": 'image/jpeg', // set content-length
-                    },
+                        postData.map((e) => [e])),                   //create a Stream<List<int>>
+                    headers: {'Content-Type': 'image/jpeg'}
                   )
                   .then((value) => {
                         debugPrint('the reponse after image upload was: $value')

@@ -142,7 +142,7 @@ class ElnController extends GetxController {
   }
 
   Future<void> loginBiovia() async {
-    if (settingsService.getRootURL() == "https://sandbox.sciencecloud.com/" &&
+    if (settingsService.getRootURL() != "empty" &&
         settingsService.getToken() != "empty") {
       debugPrint("Attempting to verify previous access token..");
       AppConfig.rootUrl = settingsService.getRootURL();
