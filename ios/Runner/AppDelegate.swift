@@ -12,7 +12,7 @@ import Network
     private var connectionStatus: Bool = true
     /*================= AZURE SDK ====================*/
     private var synthesizer: SPXSpeechSynthesizer? = nil;
-    private var intentRecognizer: SPXIntentRecognizer? = nil;
+    private var intentRecognizer: SPXSpeechRecognizer? = nil;
     private var wakewordRecognizer: SPXKeywordRecognizer? = nil;
     private var stopTTSRecognizer: SPXKeywordRecognizer? = nil;
     private var stopNoteRecognizer: SPXKeywordRecognizer? = nil;
@@ -29,6 +29,7 @@ import Network
     private var timerActive :  Bool = false
     private var labOperatorMode : Bool = false
     private var noProtocolMode : Bool = false
+    private var luisAppID : String = "";
     private var timerCount : Int = 0
     private var ttsActive : Bool = false
     private var intentFilter : String? = nil
@@ -283,8 +284,15 @@ private func loadAudioQueueRecorder() throws -> Void {
     // LOAD IN INTENTS FROM CONSTANTS
     private func loadIntentRecognizer() throws -> Void {
         do {
-        intentRecognizer = try SPXIntentRecognizer(speechConfiguration: speechConfigNLU!, audioConfiguration: audioConfiguration!);
-        if(labOperatorMode == true){
+            intentRecognizer = try SPXSpeechRecognizer(speechConfiguration: speechRecognitionConfig!, audioConfiguration: audioConfiguration!);
+            if(labOperatorMode){
+                    luisAppID = "b2c76734-0400-4dba-a53f-a4268d3c97bb";
+            } else {
+                    luisAppID = LANGUAGE_APPIDS[CURRENT_LANGUAGE]!;
+            }
+        }
+    }
+       /* if(labOperatorMode == true){
         let intentModel = SPXLanguageUnderstandingModel.init(appId: "b2c76734-0400-4dba-a53f-a4268d3c97bb");
             for intent in  INTENTS_LABOPERATORMODE{
                     print(intent);
@@ -311,8 +319,7 @@ private func loadAudioQueueRecorder() throws -> Void {
         }
         } catch let error {
             throw RuntimeError("Error during Intent Recognizer setup: " + error.localizedDescription)
-        }
-    }
+        }*/
     private func toggleTTSActive(v: Bool){
         ttsActive = v;
         DispatchQueue.main.async {
@@ -784,9 +791,16 @@ GeneratedPluginRegistrant.register(with: self)
             self.checkProcess();
         }
     }
+    private func handleIntentSpeechRecognized(result: SPXSpeechRecognitionResult){
+        print("Calling LUIS for utterance: \(String(describing: result.text))")
+        if(result.text == ""){
+            handleIntentRecognized(intentID: "", entity: [:])
+        }
+        callLuisAPI(query: result.text!);
+    }
     private func handleRecognized(recognizer: SPXSpeechRecognizer, eventArgs: SPXSpeechRecognitionEventArgs){
-        print("Recognized utterance: \(eventArgs.result.text)")
-        currentNoteTranscriptConcat += (eventArgs.result.text as? String)!;
+        print("Recognized utterance: \(String(describing: eventArgs.result.text))")
+        currentNoteTranscriptConcat += (eventArgs.result.text)!;
     }
     /* Callback function from WAV Azure ASR
      * Notifies all observers of Note Transcript Completion.*/
@@ -797,7 +811,7 @@ GeneratedPluginRegistrant.register(with: self)
             print("Note ASR cancelled, details: \(cancellationDetails.errorDetails!) ");
             return;
         }
-        if let x = result.text as? String{
+        if let x = result.text{
             print("[AppDelegate (Thread: " + Thread.current.description + "] Note Transcription recieved: " + x);
             
             DispatchQueue.main.async {
@@ -847,7 +861,7 @@ GeneratedPluginRegistrant.register(with: self)
     }
         /*============================== TEXT-TO-SPEECH ===========================*/
     func speakTextProtocol(inputText: String) {
-        if let speaker = LANGUAGE_SPEAKER[CURRENT_PROTOCOL_TTS_LANGUAGE] as? String {
+        if let speaker = LANGUAGE_SPEAKER[CURRENT_PROTOCOL_TTS_LANGUAGE] {
         // Remove underscores, and special characters
         var cleanText = inputText.replacingOccurrences(of: "_", with: " ").replacingOccurrences(of: "&", with: "&amp;").replacingOccurrences(of: "'", with: "&apos;").replacingOccurrences(of: ">", with: "&gt;").replacingOccurrences(of: "<", with: "&lt;").replacingOccurrences(of: "\"", with: "&quot;")
         var ssml = """
@@ -913,37 +927,41 @@ GeneratedPluginRegistrant.register(with: self)
         }
         
     }
-    func extractIntentValue(result: SPXIntentRecognitionResult) -> Int? {
-        
-        let final : Int? = nil
-        let x = result.properties?.getPropertyBy(SPXPropertyId.languageUnderstandingServiceResponseJsonResult);
-        print(x!);
-        if let json = (try? JSONSerialization.jsonObject(with: Data(x!.utf8), options: JSONSerialization.ReadingOptions.mutableContainers)) as? [String:Any] {
-            if let entities = json["entities"] as? [[String:Any]] {
-                print(entities);
-                if(!entities.isEmpty){
-                    if let res = entities[0]["resolution"] as? [String:Any] {
-                        if let val = res["value"] as? String {
-                            print(val);
-                            return Int(val)
-                        }
-                        if let val = res["value"] as? Int {
-                            print(val)
-                            return val
-                        }
-                    }
+    func extractIntentValue(entity: Dictionary<String, Any>) -> Int? {
+        print(entity);
+        if(!entity.isEmpty){
+            if let res = entity["resolution"] as? Dictionary<String, Any> {
+                if let val = res["value"] as? String {
+                    print(val);
+                    return Int(val)
+                }
+                if let val = res["value"] as? Int {
+                    print(val)
+                    return val
                 }
             }
         }
-        return final
+        return nil
     }
-    /*==================== INTENT RECOGNITION ===============================*/
-    func handleIntentRecognized(result: SPXIntentRecognitionResult){
-        let intentID : String? = result.intentId; 
-        print("Intent Recognized: " + intentID! + "total text: " + result.text!);
-        Analytics.logEvent(intentID!, parameters: ["reason" : result.reason, "description": result.description])
+    func callLuisAPI(query: String) {
+        DispatchQueue.main.async {
+            activityChannel?.invokeMethod("predictLUIS", arguments: [query, self.luisAppID], result: {
+                (result:Any?) ->  () in
+                print("Got LUIS prediction response")
+                print(result);
+                if let object = result as? Dictionary<String, Any>{
+                    let intent = object["intent"] as! String
+                    let entity = object["entity"] as! Dictionary<String, Any>
+                    self.handleIntentRecognized(intentID: intent, entity: entity);
+                }
+            });
+        }
+    }
+    /*==================== LUIS REST API INTENT RECOGNITION (VIA SpeechRecognizer) ===============================*/
+    func handleIntentRecognized(intentID: String, entity: Dictionary<String, Any>){
+        print("Intent Recognized: " + intentID);
         if(intentFilter != nil){
-            if(intentID! != intentFilter){
+            if(intentID != intentFilter){
                 //Filter is enabled and the intent given was invalid
                 speakText(inputText: "This was not the intent you should speak.");
             } else {
@@ -958,7 +976,7 @@ GeneratedPluginRegistrant.register(with: self)
             }
             return; //Exit routine
         }
-        switch intentID! {
+        switch intentID {
        case "None":
            speakText(inputText: sorry_i_didnt_get_that);
             break;
@@ -1038,8 +1056,8 @@ GeneratedPluginRegistrant.register(with: self)
             break;
         case "setTimer":
             if(!timerActive){
-                if let res = extractIntentValue(result:result) {
-                print("Extracted value: \(result)")
+                if let res = extractIntentValue(entity: entity) {
+                print("Extracted value: \(entity)")
                 speakText(inputText: "\(starting_timer_for) \(res) \(minutes_text)")
                 DispatchQueue.main.async {
                     var timerhasended = self.your_timer_has_ended
@@ -1084,8 +1102,8 @@ GeneratedPluginRegistrant.register(with: self)
             }
         /*============== INTENT: SAMPLE SEARCH      ==================*/
         case "sampleSearch":
-            if let res = extractIntentValue(result:result) {
-                print("Extracted value: \(result)")
+            if let res = extractIntentValue(entity:entity) {
+                print("Extracted value: \(entity)")
                 let indexAdjustedResult = res - 1
                 if(indexAdjustedResult > -1) {
                     DispatchQueue.main.async {
@@ -1108,8 +1126,8 @@ GeneratedPluginRegistrant.register(with: self)
             break;
         /* ============= INTENT: SWITCH PROTOCOL ==================*/
         case "switchProtocol":
-            if let res = extractIntentValue(result:result) {
-                print("Extracted value: \(result)")
+            if let res = extractIntentValue(entity:entity) {
+                print("Extracted value: \(entity)")
                 print("Extracted intent value \(res)")
                 let indexAdjustedResult = res - 1
                 print(indexAdjustedResult)
@@ -1173,13 +1191,16 @@ GeneratedPluginRegistrant.register(with: self)
         /*============ INTENT: JUMP TO A STEP NUMBER =============*/
     case "jump":
         DispatchQueue.main.async {
-            //@TODO: Hard-coded value for jump, remove intent from total text and try to convert that to int
-            activityChannel?.invokeMethod("jump", arguments: result.properties?.getPropertyBy(SPXPropertyId.languageUnderstandingServiceResponseJsonResult),result: {
-                (result:Any?) ->  () in
-                if let x = result as? String{
-                    self.speakTextProtocol(inputText: x);
+            if let x = entity["resolution"] as? Dictionary<String, Any>{
+                if let y = x["value"] as? Int {
+                    activityChannel?.invokeMethod("jump", arguments: nil,result: {
+                        (result:Any?) -> () in
+                        if let x = result as? String{
+                            self.speakTextProtocol(inputText: x);
+                        }
+                    })
                 }
-            });
+            }
         }
         break;
         /* =============== INENT: MAKE A NOTE ===============*/
@@ -1401,7 +1422,7 @@ GeneratedPluginRegistrant.register(with: self)
     private func startIntentRecognizer() throws {
         print("starting intent recognizer");
         do {
-            try intentRecognizer!.recognizeOnceAsync(handleIntentRecognized);
+            try intentRecognizer!.recognizeOnceAsync(handleIntentSpeechRecognized);
         } catch let error {
             throw RuntimeError(error.localizedDescription)
         }

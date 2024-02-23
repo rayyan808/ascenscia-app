@@ -16,8 +16,17 @@ import 'package:path_provider/path_provider.dart';
 extension ActivityHelper on ActivityService {
   /*================================================= METHOD HANDLERS FOR API ========================================================== */
   /*This function handles the Callback between Native Code and Dart  */
-  Future<dynamic> activityMethodCallHandler(MethodCall methodCall) async {
+  Future<dynamic> activityMethodCallHandler(
+    MethodCall methodCall,
+  ) async {
     switch (methodCall.method) {
+      case "predictLUIS":
+        print("PREDICT LUIS FLUTTER");
+        print(methodCall.arguments);
+        var arr = methodCall.arguments as List<dynamic>;
+        print(arr[0]);
+        print(arr[1]);
+        return await predictLUIS(arr[0] as String, arr[1] as String);
       case "wakewordActivated":
         if (tutorialController.currentIndex == 1) {
           tutorialController.firstStepSuccess = true;
@@ -276,7 +285,7 @@ extension ActivityHelper on ActivityService {
       case "makeAStepNote":
         return _performMakeAStepNote();
       case "jump":
-        return _performJump(extractIntentValue(methodCall.arguments as String));
+        return _performJump(methodCall.arguments as int);
       case "next":
         return _performNextStep();
       case "help":

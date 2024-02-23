@@ -9,6 +9,11 @@ class ErrorConfig {
   static String requestOptions = "";
 }
 
+class LUISConfig {
+  static String endpoint =
+      "http://onpremdev.westeurope.cloudapp.azure.com:7000/luis/v2.0/apps/%s?q=%s";
+}
+
 class LoadingConfig {
   static int itemNumber = 1;
   static String msg = "Getting things ready";

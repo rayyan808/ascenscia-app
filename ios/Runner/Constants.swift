@@ -20,7 +20,12 @@ let Thread_Group_TTS = DispatchGroup();
 let Thread_Group_Command = DispatchGroup();
 let Thread_Group_Note = DispatchGroup();
 
+struct LuisPOSTMessage: Encodable {
 
+    let appId: String
+    let q: String
+
+}
 
 struct RuntimeError: Error {
     let message: String;
