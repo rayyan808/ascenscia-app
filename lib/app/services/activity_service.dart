@@ -67,11 +67,23 @@ class ActivityService extends GetxService {
       "Accept": "application/json",
       "Content-Type": 'application/json'
     });
-    print(res);
-    var obj = jsonDecode(res.data);
-    var intent = obj['topScoringIntent']['intent'];
-    var entity = obj['entities'][0] ?? null;
+    var objEncoded = json.encode(res.data);
+    var obj2 = json.decode(objEncoded);
+    print("OBJ2");
+    print(obj2);
+    print(obj2['topScoringIntent']['intent']);
+    print(obj2['entities']);
+    var intent = obj2!['topScoringIntent']['intent'];
     print(intent);
+    var entities = obj2!['entities'] as List;
+    var entity;
+    if(entities.isEmpty){
+      print("entities is empty");
+      entity = {'empty': 'empty'};
+    } else {
+      print("entities is not empty!");
+      entity = entities[0];
+    }
     print(entity);
     return {"intent": intent, "entity": entity};
   }

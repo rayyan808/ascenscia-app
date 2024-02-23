@@ -944,6 +944,7 @@ GeneratedPluginRegistrant.register(with: self)
         return nil
     }
     func callLuisAPI(query: String) {
+        
         DispatchQueue.main.async {
             activityChannel?.invokeMethod("predictLUIS", arguments: [query, self.luisAppID], result: {
                 (result:Any?) ->  () in
@@ -1190,6 +1191,7 @@ GeneratedPluginRegistrant.register(with: self)
         break;
         /*============ INTENT: JUMP TO A STEP NUMBER =============*/
     case "jump":
+        print("in the jump intent");
         DispatchQueue.main.async {
             if let x = entity["resolution"] as? Dictionary<String, Any>{
                 if let y = x["value"] as? Int {
