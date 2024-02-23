@@ -6,10 +6,13 @@
 	<string>development</string>
 	<key>com.apple.developer.associated-domains</key>
 	<array>
-		<string>webcredentials:https://ascenscia.app</string>
-		<string>webcredentials:https://*.ascenscia.app</string>
-		<string>applinks:https://ascenscia.app</string>
-		<string>applinks:https://*.ascenscia.app</string>
+
+
+		<string>applinks:ascenscia.app</string>
+		<string>applinks:dev.ascenscia.app</string>
+		<string>applinks:vm1.ascenscia.app</string>
+		<string>applinks:vm2.ascenscia.app</string>
+		<string>applinks:staging.ascenscia.app</string>
 	</array>
 </dict>
 </plist>

@@ -346,7 +346,8 @@ GeneratedPluginRegistrant.register(with: self)
         } catch let error as NSError {
             print("Error during AudioSession setup:" + error.localizedDescription)
         }
-    return super.application(application, didFinishLaunchingWithOptions: launchOptions)
+    super.application(application, didFinishLaunchingWithOptions: launchOptions)
+    return true;
   }
     
     /*============================== ACTIVITY CHANNEL API ==========================*/
