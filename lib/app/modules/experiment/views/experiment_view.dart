@@ -39,6 +39,8 @@ class _ExperimentViewWithState extends State<ExperimentView> {
   NotesService notesService = Get.find<NotesService>();
   final settingsService = Get.find<SettingsService>();
   int _bottomNavIndex = 0;
+  var iconsExperimentHeaders = [Icons.info, Icons.swap_horiz_outlined];
+  var textExperimentHeaders = ['Current experiment', 'Switch'];
   var iconList = [Icons.list, Icons.biotech, Icons.notes, Icons.timeline];
   var textList = ['Protocol', 'Samples', 'Notes', 'Timeline'];
 
@@ -47,38 +49,117 @@ class _ExperimentViewWithState extends State<ExperimentView> {
     return SafeArea(
       top: false,
       child: Scaffold(
+      drawer: Drawer(
+        width: 200,
+      child: Column(
+        children: [
+          DrawerHeader(
+            child: Column(
+              children:[
+               Container(
+                   //padding: EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                border: Border.all(
+                      width: 1.0,
+                      color: Theme.of(context).colorScheme.background),
+                  borderRadius:
+                      BorderRadius.circular(10)),
+              height: 80,
+              width: 80,
+              child: Image.asset(
+                "assets/images/ascenscia_icon.png",
+                fit: BoxFit.cover,
+                height: double.infinity,
+                width: double.infinity,
+              )),
+            ]),
+            // decoration: BoxDecoration(
+            //   color: Colors.transparent()
+            // ),
+          ),
+          Expanded(
+            child: ListView.builder(
+              itemCount: iconsExperimentHeaders.length,
+              itemBuilder: (context, index) {
+                return ListTile(
+                  leading: Icon(iconsExperimentHeaders[index]),
+                  title: Text(textExperimentHeaders[index], style: Theme.of(context).textTheme.displaySmall,),
+                  onTap: () {
+                    // Handle tap on item
+                    Navigator.pop(context); // Close the drawer
+                  },
+                );
+              },
+            ),
+          ),
+          Divider(),
+          Expanded(
+            flex: 4,
+            child: Column(children: [
+              ListView.builder(
+              itemCount: iconList.length,
+              itemBuilder: (context, index) {
+                return ListTile(
+                  leading: Icon(iconList[index]),
+                  title: Text(textList[index], style: Theme.of(context).textTheme.displaySmall,),
+                  onTap: () {
+                    // Handle tap on item
+                    _bottomNavIndex = index;
+                    experimentController.changeTab(index);
+                    refresh();
+                    Navigator.pop(context); // Close the drawer
+                  },
+                );
+              },
+            ),
+
+            ],)
+          ),
+          Divider(),
+          ListTile(
+            leading: Icon(Icons.exit_to_app),
+            title: Text('Exit', style: Theme.of(context).textTheme.displaySmall,),
+            onTap: () {
+              // Handle exit action
+              Navigator.pop(context); // Close the drawer
+              // Add your exit logic here
+            },
+          ),
+        ],
+      ),
+    ),
       floatingActionButton: _bottomNavIndex == 2
           ? _fab()
           : _bottomNavIndex == 3
               ? _shareButton()
               : _micButton(),
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
       extendBody: true,
-      bottomNavigationBar: _animatedNavBar(),
+      //bottomNavigationBar: _animatedNavBar(),
       appBar: ExperimentAppBar(
         title: Text(
           textList[_bottomNavIndex],
           style: Theme.of(context).textTheme.displayMedium,
         ),
-        leading: Container(
-            margin: EdgeInsets.fromLTRB(18, 12, 16, 12),
-            child: ElevatedButton.icon(
-              style: ElevatedButton.styleFrom(
-                primary: Theme.of(context).colorScheme.surface,
-              ),
-              onPressed: () {
-                experimentController.willExitExperiment();
-              },
-              icon: Icon(Icons.exit_to_app,
-                  color: Theme.of(context).colorScheme.secondary, size: 20.0),
-              label: Text(
-                "Exit",
-                style: GoogleFonts.rubik(
-                    color: Theme.of(context).colorScheme.secondary,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w400),
-              ),
-            )),
+        // leading: Container(
+        //     margin: EdgeInsets.fromLTRB(18, 12, 16, 12),
+        //     child: ElevatedButton.icon(
+        //       style: ElevatedButton.styleFrom(
+        //         primary: Theme.of(context).colorScheme.surface,
+        //       ),
+        //       onPressed: () {
+        //         experimentController.willExitExperiment();
+        //       },
+        //       icon: Icon(Icons.exit_to_app,
+        //           color: Theme.of(context).colorScheme.secondary, size: 20.0),
+        //       label: Text(
+        //         "Exit",
+        //         style: GoogleFonts.rubik(
+        //             color: Theme.of(context).colorScheme.secondary,
+        //             fontSize: 16,
+        //             fontWeight: FontWeight.w400),
+        //       ),
+        //     )),
         actions: [
           IconButton(
               onPressed: () {
@@ -100,7 +181,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
       ),
       body: GetBuilder<ExperimentController>(
         builder: (_) => Container(
-          padding: EdgeInsets.all(0),
+          padding: EdgeInsets.fromLTRB(0, 0, 0, 50),
           width: double.infinity,
           height: double.infinity,
           decoration:
@@ -397,7 +478,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
             ],
           );
         },
-        height: 70,
+       height: 70,
         activeIndex: _bottomNavIndex,
         gapLocation: GapLocation.center,
         notchSmoothness: NotchSmoothness.defaultEdge,
