@@ -250,11 +250,9 @@ class ElabJournal implements NotebookInterface {
     var protocolSections =
         sections.where((element) => element['sectionType'] == "PROCEDURE");
     var listedProcs = protocolSections.toList();
-    print('ALL PROTOCOLS');
-    print(listedProcs);
+    // sort protocols based on elab order
     listedProcs.sort((a, b) => (a['order'] as int).compareTo(b['order'] as int));
-    print('SORTED PROTOCOLS');
-    print(listedProcs);
+
 
     // IF THERE ARE NO PROCEDURE SECTIONS
 
