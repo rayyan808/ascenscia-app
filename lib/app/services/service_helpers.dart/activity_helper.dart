@@ -21,14 +21,9 @@ extension ActivityHelper on ActivityService {
   ) async {
     switch (methodCall.method) {
       case "predictLUIS":
-        print("PREDICT LUIS FLUTTER");
-        print(methodCall.arguments);
         var map = io.Platform.isIOS
             ? methodCall.arguments
             : (jsonDecode(methodCall.arguments)) as Map<String, dynamic>;
-        print(map);
-        print(map["query"]);
-        print(map["luisAppID"]);
         return await predictLUIS(
             map["query"] as String, map["luisAppID"] as String);
       case "wakewordActivated":

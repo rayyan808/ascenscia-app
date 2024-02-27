@@ -68,12 +68,9 @@ class ActivityService extends GetxService {
       "Content-Type": 'application/json'
     });
     var objEncoded = json.encode(res.data);
-    print(objEncoded);
     var obj2 = json.decode(objEncoded);
     var intent = obj2!['prediction']['topIntent'];
-    print(intent);
     var entities = obj2!['prediction']['entities'];
-    print(entities);
     var number =
         entities == null || entities.isEmpty ? {} : entities["number"][0];
     print("Intent Value: $number");
