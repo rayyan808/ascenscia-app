@@ -72,8 +72,8 @@ class ActivityService extends GetxService {
     var obj2 = json.decode(objEncoded);
     var intent = obj2!['prediction']['topIntent'];
     print(intent);
-    var entities = obj2!['entities'] as dynamic;
-    var number = entities == null || entities.isEmpty ? {} : entities["number"];
+    var entities = obj2!['prediction']['entities'] as dynamic;
+    var number = entities == null || entities.isEmpty ? {} : entities["number"][0];
     print("Intent Value: $number");
     return {"intent": intent, "number": number};
   }
