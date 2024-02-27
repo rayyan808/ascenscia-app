@@ -32,6 +32,7 @@ class SettingsService extends GetxService {
       wakeword: 'ascenscia.table',
       agreementSigned: false,
       showLockscreenOverlay: false,
+      onPremMode : false,
       elementaRefreshToken: "empty");
 
   SettingsModel loadSettings() {
@@ -76,6 +77,8 @@ class SettingsService extends GetxService {
     this.currentSettings.agreementSigned = box.read('agreementSigned') ?? false;
     this.currentSettings.showLockscreenOverlay =
         box.read('showLockscreenOverlay') ?? false;
+     this.currentSettings.onPremMode =
+        box.read('onPremMode') ?? false;
     return this.currentSettings;
   }
 
@@ -256,6 +259,7 @@ class SettingsService extends GetxService {
     box.write('elementaUrl', this.currentSettings.elementaUrl);
     box.write('rootURL', this.currentSettings.rootURL);
     box.write('API', this.currentSettings.currentAPI);
+    box.write('onPremMode', this.currentSettings.onPremMode);
   }
 
   bool hasValidElabJournalQR() {
@@ -323,6 +327,14 @@ class SettingsService extends GetxService {
 
   bool gettutorialVirgin() {
     return this.currentSettings.tutorialVirgin;
+  }
+
+  void setOnPremMode(bool val) {
+    this.currentSettings.onPremMode = val;
+  }
+
+  bool getOnPremMode() {
+    return this.currentSettings.onPremMode;
   }
 
   void printCredentials() {

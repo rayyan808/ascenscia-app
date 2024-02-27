@@ -4,6 +4,7 @@ class SettingsModel {
   bool darkMode = false;
   bool agreementSigned = false;
   bool showLockscreenOverlay = false;
+  bool onPremMode = false;
   String accessToken = "empty";
   String elementaUrl = "empty";
   String elementaToken = "empty";
@@ -38,6 +39,7 @@ class SettingsModel {
       required this.language,
       required this.voiceSpeed,
       required this.ttsLanguage,
+      required this.onPremMode,
       required this.protocolTTSLanguage,
       required this.translationLanguage,
       required this.agreementSigned,
@@ -69,6 +71,7 @@ class SettingsModel {
     this.agreementSigned = json['agreementSigned'];
     this.showLockscreenOverlay = json['showLockscreenOverlay'];
     this.elementaRefreshToken = json['elementaRefreshToken'];
+    this.onPremMode = json['onPremMode'];
     return;
   }
 
@@ -94,6 +97,7 @@ class SettingsModel {
     data['protocolTTSLanguage'] = this.protocolTTSLanguage;
     data['agreementSigned'] = this.agreementSigned;
     data['showLockscreenOverlay'] = this.showLockscreenOverlay;
+    data['onPremMode'] = this.onPremMode;
     return data;
   }
 }
