@@ -13,6 +13,8 @@ import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/services/timeline_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:html/parser.dart';
 import 'package:sprintf/sprintf.dart';
 
@@ -433,6 +435,16 @@ class ElabJournal implements NotebookInterface {
     int sendingNotesCount = 0;
     int notesLen = checkLengthNotesElab();
     String notesDescriptions = "";
+    DateTime currentDate = DateTime.now();
+    String onlyDate = '${currentDate.year}-${currentDate.month}-${currentDate.day}';
+
+    // SETUP CATEGORIES FOR PROTOOCOLS IN EXPERIMENT
+    List<Map<String,String>> noteCategories = [{"General Ascenscia Notes" : ""}];
+      
+    experimentModel.protocols.forEach((element) {
+        noteCategories.add({element.name: ""});
+      });
+      print(noteCategories);
 
     /// FIRST SEND THE IMAGE NOTES
     try {
@@ -457,19 +469,33 @@ class ElabJournal implements NotebookInterface {
       print(ex.message);
     }
 
-    // FOR THE REMAINING TEXT NOTES, COMBINE THEM TOGETHER
-    try {
+    // FOR THE REMAINING TEXT NOTES, SORT STEPNOTES BY PROTOCOL NAME, AND ADD GENERAL NOTES TOGETHER
+    try {      
       for (var note in notes) {
         if (note.serverState == NoteModelServerState.sent ||
             note.serverState == NoteModelServerState.editedSent) {
           debugPrint('note that was sent found!');
         } else {
-          // ADD DESCRIPTION TO ONE STRING
-          notesDescriptions = notesDescriptions + note.elabFormatting();
-          print(notesDescriptions);
+          if(!note.isStepNote) {
+                noteCategories[0]['General Ascenscia Notes'] = noteCategories[0]['General Ascenscia Notes']! + note.elabFormatting();
+          }
+          // IF STEPNOTE, MATCH TO PROTOCOL NAME IN MAPPING AND COMBINE TEXT ELSE PUT IN GENERAL
+          noteCategories.forEach((protocolNameMap) {
+              print(protocolNameMap.keys);
+              print(note.protocolName);
+              if(protocolNameMap.keys.contains(note.protocolName)){
+                print('got a match! ${note.protocolName} + ${protocolNameMap.keys}');
+                protocolNameMap[note.protocolName] = protocolNameMap[note.protocolName]! + note.elabFormatting();
+              }
+           });
+        
           sendingNotesCount++;
           if (sendingNotesCount == notesLen) {
-            await createNote(note, experimentID, notesDescriptions)
+            noteCategories.forEach((element) async {
+            var cleanedValue = element.values.toString().substring(1, element.values.toString().length - 1);
+            var cleanedKey =  element.keys.toString().substring(1, element.keys.toString().length - 1);
+            if(cleanedValue != ""){
+            await createNote(experimentID, cleanedValue, "Ascenscia Notes for $cleanedKey at ${onlyDate}")
                 .then((value) {
               for (note in notes) {
                 if (note.serverState == NoteModelServerState.editedNotSent) {
@@ -485,9 +511,9 @@ class ElabJournal implements NotebookInterface {
               controller.add(note);
               throw new Exception();
             });
+            }});
           }
         }
-
         timelineService.noteSent(note.audioLength);
       }
       elementaService.createEvent('send_to_eln', {});
@@ -498,11 +524,11 @@ class ElabJournal implements NotebookInterface {
     }
   }
 
-  Future<bool> createNote(NoteModel note, experimentID, descriptions) async {
+  Future<bool> createNote(experimentID, descriptions, String sectionHeader) async {
     debugPrint('the descriptions are' + descriptions);
     var response = await networkService.post(
         sprintf(AppApiUrl.sections, [experimentID]),
-        body: {"sectionType": "PARAGRAPH", "sectionHeader": "Ascenscia Notes"});
+        body: {"sectionType": "PARAGRAPH", "sectionHeader": sectionHeader});
     var expJournalID = response.data;
     response = await networkService.put(
         sprintf(AppApiUrl.sectionContent, [expJournalID]),
@@ -645,8 +671,5 @@ class ElabJournal implements NotebookInterface {
     }
   }
 }
-/* Use experiment studyID to obtain study name 
-    Future<dynamic> getGroupName(dynamic studyID) async {
-      var studyResponse = await networkService.get(sprintf(AppApiUrl.studies,[studyID]));
-      return studyResponse.data['data'][0]['name'];
-    }*/
+
+
