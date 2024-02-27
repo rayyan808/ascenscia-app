@@ -1016,11 +1016,11 @@ GeneratedPluginRegistrant.register(with: self)
         case "setTimer":
             if(!timerActive){
                 if number != nil {
-                print("Extracted value: \(number)")
-                speakText(inputText: "\(starting_timer_for) \(number) \(minutes_text)")
+                print("Extracted value: \(number!)")
+                speakText(inputText: "\(starting_timer_for) \(number!) \(minutes_text)")
                 DispatchQueue.main.async {
                     var timerhasended = self.your_timer_has_ended
-                    var count = 60 * number
+                    var count = 60 * number!
                     self.timerActive = true
                     self.timer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true, block: { [weak self] timer in
                         count -= 1
@@ -1062,8 +1062,8 @@ GeneratedPluginRegistrant.register(with: self)
         /*============== INTENT: SAMPLE SEARCH      ==================*/
         case "sampleSearch":
             if number != nil {
-                print("Extracted value: \(number)")
-                let indexAdjustedResult = number - 1
+                print("Extracted value: \(number!)")
+                let indexAdjustedResult = number! - 1
                 if(indexAdjustedResult > -1) {
                     DispatchQueue.main.async {
                         activityChannel?.invokeMethod("sampleSearch", arguments: indexAdjustedResult, result: {(result:Any?) -> () in
@@ -1086,8 +1086,8 @@ GeneratedPluginRegistrant.register(with: self)
         /* ============= INTENT: SWITCH PROTOCOL ==================*/
         case "switchProtocol":
             if number != nil {
-                print("Extracted intent value \(number)")
-                let indexAdjustedResult = res - 1
+                print("Extracted intent value \(number!)")
+                let indexAdjustedResult = number! - 1
                 print(indexAdjustedResult)
                 DispatchQueue.main.async {
                     activityChannel?.invokeMethod("switchProtocol", arguments: indexAdjustedResult);

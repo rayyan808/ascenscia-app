@@ -23,7 +23,10 @@ extension ActivityHelper on ActivityService {
       case "predictLUIS":
         print("PREDICT LUIS FLUTTER");
         print(methodCall.arguments);
-        var map = (jsonDecode(methodCall.arguments)) as Map<String, dynamic>;
+        var map = io.Platform.isIOS
+            ? methodCall.arguments
+            : (jsonDecode(methodCall.arguments)) as Map<String, dynamic>;
+        print(map);
         print(map["query"]);
         print(map["luisAppID"]);
         return await predictLUIS(
