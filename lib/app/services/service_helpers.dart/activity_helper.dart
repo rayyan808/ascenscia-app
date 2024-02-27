@@ -23,10 +23,11 @@ extension ActivityHelper on ActivityService {
       case "predictLUIS":
         print("PREDICT LUIS FLUTTER");
         print(methodCall.arguments);
-        var arr = methodCall.arguments as List<dynamic>;
-        print(arr[0]);
-        print(arr[1]);
-        return await predictLUIS(arr[0] as String, arr[1] as String);
+        var map = (jsonDecode(methodCall.arguments)) as Map<String, dynamic>;
+        print(map["query"]);
+        print(map["luisAppID"]);
+        return await predictLUIS(
+            map["query"] as String, map["luisAppID"] as String);
       case "wakewordActivated":
         if (tutorialController.currentIndex == 1) {
           tutorialController.firstStepSuccess = true;

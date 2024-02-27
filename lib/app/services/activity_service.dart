@@ -68,24 +68,14 @@ class ActivityService extends GetxService {
       "Content-Type": 'application/json'
     });
     var objEncoded = json.encode(res.data);
+    print(objEncoded);
     var obj2 = json.decode(objEncoded);
-    print("OBJ2");
-    print(obj2);
-    print(obj2['topScoringIntent']['intent']);
-    print(obj2['entities']);
-    var intent = obj2!['topScoringIntent']['intent'];
+    var intent = obj2!['prediction']['topIntent'];
     print(intent);
-    var entities = obj2!['entities'] as List;
-    var entity;
-    if(entities.isEmpty){
-      print("entities is empty");
-      entity = {'empty': 'empty'};
-    } else {
-      print("entities is not empty!");
-      entity = entities[0];
-    }
-    print(entity);
-    return {"intent": intent, "entity": entity};
+    var entities = obj2!['entities'] as dynamic;
+    var number = entities == null || entities.isEmpty ? {} : entities["number"];
+    print("Intent Value: $number");
+    return {"intent": intent, "number": number};
   }
 
   /* Notifies Wakeword Recognizer to abort lifecycle trigger after Wakeword Recognition */
