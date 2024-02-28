@@ -72,12 +72,13 @@ class VoiceService : Service(), Player.Listener {
     private var audioEngine : AudioEngine? = null
     /*================= AZURE SDK ====================*/
     private var synthesizer: SpeechSynthesizer? = null
-    private var intentRecognizer: IntentRecognizer? = null
+    private var intentRecognizer: SpeechRecognizer? = null
     private var keywordRecognizer: KeywordRecognizer? = null
     private var intentModel: LanguageUnderstandingModel? = LanguageUnderstandingModel.fromAppId("e76c5d71-abeb-4968-ac13-f92471a2a127")
     private var listeningForIntents: Boolean = false
     private var speechConfig: SpeechConfig? = null
     private var speechConfigNLU: SpeechConfig? = null
+    private var luisAppID : String = "";
     private var audioConfiguration: AudioConfig? = null
     private var wakewordModel: KeywordRecognitionModel? = null
     private var sourceLanguageConfig : SourceLanguageConfig? = null
@@ -329,11 +330,12 @@ class VoiceService : Service(), Player.Listener {
                 val str = call.arguments as String
                 CURRENT_VOICE_SPEED = str;
             }else if(call.method == "setLabOperatorMode"){
-                intentModel = LanguageUnderstandingModel.fromAppId("b2c76734-0400-4dba-a53f-a4268d3c97bb");
                 labOperatorMode = call.arguments as Boolean
+                initializeIntentRecognizer();
             } 
             else if(call.method == "setNoProtocolMode"){
                 noProtocolMode = call.arguments as Boolean
+                initializeIntentRecognizer();
             }else if(call.method == "setLanguageTTS"){
                 val str = call.arguments as String
                 CURRENT_TTS_LANGUAGE = str;
@@ -440,24 +442,14 @@ class VoiceService : Service(), Player.Listener {
     }
     private fun initializeIntentRecognizer(){
         speechConfigNLU?.speechRecognitionLanguage = CURRENT_LANGUAGE
-        intentRecognizer = IntentRecognizer(speechConfigNLU, audioConfiguration)
-        intentRecognizer!!.recognized.addEventListener { _, e -> handleIntentRecognized(e) }
+        intentRecognizer = SpeechRecognizer(speechConfig!!, audioConfiguration)
+        intentRecognizer!!.recognized.addEventListener { _, e -> handleIntentSpeechRecognized(e) }
         intentRecognizer!!.canceled.addEventListener { _, e -> handleIntentCancelled(e) }
 
-        // LOAD IN THE INTENTS FROM THE CONSTANTS
         if(labOperatorMode){
-            for(i in 0 until INTENTS_LABOPERATORMODE.size){
-                    intentRecognizer!!.addIntent(intentModel, INTENTS_LABOPERATORMODE[i], INTENTS_LABOPERATORMODE[i])
-            }
-        }else if (noProtocolMode){
-            for(i in 0 until INTENTS_NOPROTOCOLMODE.size){
-                    intentRecognizer!!.addIntent(intentModel, INTENTS_NOPROTOCOLMODE[i], INTENTS_NOPROTOCOLMODE[i])
-            }
-        }else{
-            for(i in 0 until INTENTS_PROTOCOLMODE.size){
-                    intentRecognizer!!.addIntent(intentModel, INTENTS_PROTOCOLMODE[i], INTENTS_PROTOCOLMODE[i])
-            }
-        
+            luisAppID = "b2c76734-0400-4dba-a53f-a4268d3c97bb";
+        } else {
+            luisAppID = LANGUAGE_APPIDS[CURRENT_LANGUAGE]!!;
         }
     }
     private fun notificationToDisplayServiceInfor(): Notification {
@@ -803,25 +795,56 @@ class VoiceService : Service(), Player.Listener {
         }
     }
     /*==================== INTENT RECOGNITION ===============================*/
-    private fun handleIntentCancelled(e: IntentRecognitionCanceledEventArgs){
+    private fun handleIntentCancelled(e: SpeechRecognitionCanceledEventArgs){
         logger.i(logTag, "Intent Recognizer was cancelled. ${e.reason} ${e.errorDetails}")
         if(incorrectClosure) {
             intentRecognizer?.close()
         }
     }
-    private fun handleIntentRecognized(e: IntentRecognitionEventArgs) {
+    private fun handleIntentSpeechRecognized(event: SpeechRecognitionEventArgs){
+        val result = event.getResult()
+        if(result.text == ""){
+            handleIntentRecognized("", null)
+        }
+        logger.i(logTag, "Sending ${result.text} to Flutter...")
+        callLuisAPI(result.text);
+    }
+    private fun callLuisAPI(query: String){
+        val input : HashMap<String, Any> = hashMapOf();
+        input["query"] = query;
+        input["luisAppID"] = luisAppID;
+
+        runOnUiThread {
+            activityChannel.invokeMethod("predictLUIS", Gson().toJson(input), object: MethodChannel.Result {
+                override fun success(result: Any?) {
+                    println("MethodChannel.Result， success: $result")
+                    val mappedResult: HashMap<String, Any> = result as HashMap<String, Any>
+                    val intent = mappedResult["intent"];
+                    val number = mappedResult["number"];
+
+                    handleIntentRecognized(intent as String, number as? Int);
+                }
+
+                override fun error(errorCode: String, errorMessage: String?, errorDetails: Any?) {
+                    println("callFlutterMethod error: $errorCode, $errorMessage,$errorDetails")
+                }
+
+                override fun notImplemented() {
+                    throw Throwable("Android side not implebnted for Call LUIS API");
+                }
+            });
+        }
+    }
+    private fun handleIntentRecognized(intent: String, number: Int?) {
+        logger.i(logTag, intent);
+        logger.i(logTag, number.toString());
         wakewordOverride = false //No longer in a state of overriding
-        val jsonResult = e.result.properties.getProperty(PropertyId.LanguageUnderstandingServiceResponse_JsonResult)
-        logger.i(logTag, jsonResult) //(leaving this so can uncomment when testing recognized intents)
-        val result: IntentRecognitionResult = e.result
         val b : Bundle = Bundle()
-        b.putString("jsonResult", jsonResult)
-        b.putString("reason", result.reason.toString())
-        firebaseAnalytics.logEvent(result.intentId!!, b)
+        firebaseAnalytics.logEvent(intent, b)
         //val timeStamp: String = SimpleDateFormat("yyyyMMdd_HHmmss").format(Date())
         //runOnUiThread(java.lang.Runnable {
             if(intentFilter != null){
-                if(result.intentId!! != intentFilter) {
+                if(intent != intentFilter) {
                     logger.i(logTag, "ENABLED BUT NO INTENT FOUND")
                     //Filter is enabled and the intent was NOT valid, utilize empty-block to restart lifecycle
                     speakText("This was not the command you should say.") //No intent recognized
@@ -838,44 +861,44 @@ class VoiceService : Service(), Player.Listener {
                 }
                 return; //Exit routine
             }
-            if(result.intentId!!  == "secretSalsa"){
+            if(intent  == "secretSalsa"){
                 speakText("Everybody say way hoe. way hoe")
             }
-            else if(result.intentId!!  == "None"){
+            else if(intent  == "None"){
                 //speakText("Sorry, I didn't get that.")
                 speakText(SORRY_I_DIDNT_GET_THAT[CURRENT_TTS_LANGUAGE]!!)
             
-            } else if (result.intentId!! == "makeANote") {
+            } else if (intent == "makeANote") {
                 makeANote()
             } 
             // LABOPERATOR COMMANDS
             // @TODO Rayyan if you want to refactor this is where i places the code
 
-            else if (result.intentId!! == "continue") {
+            else if (intent == "continue") {
                 speakText("performing continue command for this substep")
                 runOnUiThread {
                         activityChannel.invokeMethod("labOperatorCommand", "continue")
                 }
             }
-            else if (result.intentId!! == "confirm") {
+            else if (intent == "confirm") {
                 speakText("performing confirm command for this substep")
                 runOnUiThread {
                         activityChannel.invokeMethod("labOperatorCommand", "confirm")
                 }
             }
-            else if (result.intentId!! == "done") {
+            else if (intent == "done") {
                 speakText("performing done command for this substep")
                 runOnUiThread {
                         activityChannel.invokeMethod("labOperatorCommand", "done")
                 }
             }
-            else if (result.intentId!! == "tare") {
+            else if (intent == "tare") {
                 speakText("performing tare command for this substep")
                 runOnUiThread {
                         activityChannel.invokeMethod("labOperatorCommand", "set_zero")
                 }
             }
-            else if (result.intentId!! == "print") {
+            else if (intent == "print") {
                 speakText("performing print command for this substep")
                    runOnUiThread {
                         activityChannel.invokeMethod("labOperatorCommand", "print")
@@ -883,42 +906,42 @@ class VoiceService : Service(), Player.Listener {
             }
 
             // LABOPERATOR DEMO IUTA COMMANDS
-            else if (result.intentId!! == "weiter") {
+            else if (intent == "weiter") {
                 speakText("Wir gehen jetzt weiter in das protokoll")
                 runOnUiThread {
                         activityChannel.invokeMethod("labOperatorCommand", "print")
                 }
             }
-            else if (result.intentId!! == "uberspringen") {
+            else if (intent == "uberspringen") {
                 speakText("OK, ich überspringe diese sub-step")
                 runOnUiThread {
                         activityChannel.invokeMethod("labOperatorCommand", "next")
                 }
             }
-            else if (result.intentId!! == "bestatigen") {
+            else if (intent == "bestatigen") {
                 speakText("Bestätigen")
                    runOnUiThread {
                         activityChannel.invokeMethod("labOperatorCommand", "print")
                 }
-            } else if (result.intentId!! == "pause") {
+            } else if (intent == "pause") {
                 speakText("Ich pausiere diese workflow")
                    runOnUiThread {
                         activityChannel.invokeMethod("labOperatorWorkflowRunStatePatch", false)
                 }
-            } else if (result.intentId!! == "start") {
+            } else if (intent == "start") {
                 speakText("Ich starte diese workflow")
                    runOnUiThread {
                         activityChannel.invokeMethod("labOperatorWorkflowRunStatePatch", true)
                 }
-            } else if (result.intentId!! == "sendNote") {
+            } else if (intent == "sendNote") {
                 speakText("Die notiz wird nach LabOperator gesended")
                    runOnUiThread {
                         activityChannel.invokeMethod("labOperatorSendNotes", null)
                 }
-            } else if (result.intentId!! == "startProtocol") {
+            } else if (intent == "startProtocol") {
                 if(experimentObject.protocolCount > 0) {
                     experimentObject.selectedStep = 0
-                    experimentObject.timelineEvents = experimentObject.timelineEvents.plus(Pair(result.intentId!!, "| ${LocalDateTime.now()}"))
+                    experimentObject.timelineEvents = experimentObject.timelineEvents.plus(Pair(intent, "| ${LocalDateTime.now()}"))
                     //activityChannel.invokeMethod("selectedIndex", experimentObject.selectedStep) //Update UI
                     experimentObject.didModifyExperiment = true
                     experimentObject.experimentStarted = true
@@ -928,7 +951,7 @@ class VoiceService : Service(), Player.Listener {
                     logger.i(logTag, "[DEBUG] Invoking Start Protocol (no protocols found)")
                     speakText(THIS_EXPERIMENT_DOESNT_HAVE_A_PROTOCOL[CURRENT_TTS_LANGUAGE]!!)
                 }
-            } else if (result.intentId!! == "makeAStepNote") {
+            } else if (intent == "makeAStepNote") {
                 if(experimentObject.selectedStep <0){
                     speakText(YOU_CANT_MAKE_A_STEPNOTE[CURRENT_TTS_LANGUAGE]!!)
                 } else {
@@ -942,7 +965,7 @@ class VoiceService : Service(), Player.Listener {
                     updateStopButtonUI(true)
                     updateUI()
                 }
-            } else if (result.intentId!! == "next") {
+            } else if (intent == "next") {
                 when {
                     experimentObject.selectedStep < 0 -> {
                         speakText(YOU_DID_NOT_START_THE_PROTOCOL[CURRENT_TTS_LANGUAGE]!!)
@@ -952,14 +975,14 @@ class VoiceService : Service(), Player.Listener {
                     }
                     else -> {
                         experimentObject.didModifyExperiment = true
-                        experimentObject.timelineEvents = experimentObject.timelineEvents.plus(Pair(result.intentId!!, "Stepped from ${experimentObject.selectedStep+1} to ${experimentObject.selectedStep+1+1} | ${LocalDateTime.now()}"))
+                        experimentObject.timelineEvents = experimentObject.timelineEvents.plus(Pair(intent, "Stepped from ${experimentObject.selectedStep+1} to ${experimentObject.selectedStep+1+1} | ${LocalDateTime.now()}"))
                         experimentObject.selectedStep++
                         updateUI()
                         speakTextProtocolStep(experimentObject.protocolSteps[experimentObject.selectedStep])
                         //activityChannel.invokeMethod("selectedIndex", experimentObject.selectedStep) //Update UI
                     }
                 }
-            } else if (result.intentId!! == "previous") {
+            } else if (intent == "previous") {
                 when {
                     experimentObject.selectedStep < 0 -> {
                         speakText(YOU_DID_NOT_START_THE_PROTOCOL[CURRENT_TTS_LANGUAGE]!!)
@@ -969,36 +992,35 @@ class VoiceService : Service(), Player.Listener {
                     }
                     else -> {
                         experimentObject.didModifyExperiment = true
-                        experimentObject.timelineEvents = experimentObject.timelineEvents.plus(Pair(result.intentId!!, "Stepped from ${experimentObject.selectedStep+1} to ${experimentObject.selectedStep+1-1} | ${LocalDateTime.now()}"))
+                        experimentObject.timelineEvents = experimentObject.timelineEvents.plus(Pair(intent, "Stepped from ${experimentObject.selectedStep+1} to ${experimentObject.selectedStep+1-1} | ${LocalDateTime.now()}"))
                         experimentObject.selectedStep--
                         updateUI()
                         speakTextProtocolStep(experimentObject.protocolSteps[experimentObject.selectedStep])
                         //activityChannel.invokeMethod("selectedIndex", experimentObject.selectedStep) //Update UI //@TODO: Create updateUI function that is toggled when UI active ONLY
                     }
                 }
-            } else if (result.intentId!! == "repeat") {
+            } else if (intent == "repeat") {
                 if(experimentObject.selectedStep < 0){
                     speakText(YOU_DID_NOT_START_THE_PROTOCOL[CURRENT_TTS_LANGUAGE]!!)
                 } else {
                     updateUI()
                     speakTextProtocolStep(experimentObject.protocolSteps[experimentObject.selectedStep])
                 }
-            } else if (result.intentId!! == "help") {
+            } else if (intent == "help") {
                 speakText("I can help you in a lot of ways.. First you have to start your experiment by saying Start Protocol" +
                     "Navigate your protocol with the commands Next Previous and Repeat..." +
                     "You can also jump to a step by saying Jump to.. followed by the step you want to navigate to" +
                     " Make notes by saying Make a note... or Make a note on a certain step by saying" +
                     "Make a step note.. You can always check the help section, which is on the top right of this screen." +
                     "I hope you have a wonderful experiment!")
-            } else if (result.intentId!! == "jump") {
+            } else if (intent == "jump") {
                 if(experimentObject.selectedStep == -1){
                     speakText(YOU_DID_NOT_START_THE_PROTOCOL[CURRENT_TTS_LANGUAGE]!!)
                 } else {
-                    val x = extractIntentResultValue(jsonResult)?.minus(1)
-                    if (x != null) {
-                        if(x > -1 && x < experimentObject.protocolStepCount) {
-                            experimentObject.timelineEvents = experimentObject.timelineEvents.plus(Pair(result.intentId!!, "Jumped from ${experimentObject.selectedStep + 1} to ${x+1} | ${LocalDateTime.now()}"))
-                            experimentObject.selectedStep = x
+                    if (number != null) {
+                        if(number > -1 && number < experimentObject.protocolStepCount) {
+                            experimentObject.timelineEvents = experimentObject.timelineEvents.plus(Pair(intent, "Jumped from ${experimentObject.selectedStep + 1} to ${number+1} | ${LocalDateTime.now()}"))
+                            experimentObject.selectedStep = number
                             experimentObject.didModifyExperiment = true
                             updateUI()
                             speakTextProtocolStep(experimentObject.protocolSteps[experimentObject.selectedStep])
@@ -1010,46 +1032,42 @@ class VoiceService : Service(), Player.Listener {
                     }
                 }
 
-            } else if (result.intentId!! == "switchProtocol") {
+            } else if (intent == "switchProtocol") {
                 logger.i(logTag, "Switching protocol was called");
-                val x = extractIntentResultValue(jsonResult)?.minus(1)
-                logger.i(logTag, "$x");
                 logger.i(logTag, "${experimentObject.protocolCount}");
-                if ( x != null  && x > -1 && x < experimentObject.protocolCount) {
-                speakText("Switching to protocol ${x?.plus(1)}");
+                if ( number != null  && number > -1 && number < experimentObject.protocolCount) {
+                speakText("Switching to protocol ${number?.plus(1)}");
                     runOnUiThread {
-                        activityChannel.invokeMethod("switchProtocol", x)
+                        activityChannel.invokeMethod("switchProtocol", number)
                     } 
                 }
                 else 
                 {
                     speakText("No protocol found with this number") //TODO ADD MULITLANGUAGE
                 }
-            }else if (result.intentId!! == "sampleSearch") {
-                val x : Int? = extractIntentResultValue(jsonResult)?.minus(1)
-
-                if ( x != null  && x > -1 && x < experimentObject.sampleCount) {
-                         experimentObject.timelineEvents = experimentObject.timelineEvents.plus(Pair(result.intentId!!, "Searched for sample $x | ${LocalDateTime.now()}"))
+            }else if (intent == "sampleSearch") {
+                if ( number != null  && number > -1 && number < experimentObject.sampleCount) {
+                         experimentObject.timelineEvents = experimentObject.timelineEvents.plus(Pair(intent, "Searched for sample $number | ${LocalDateTime.now()}"))
                         updateUI()
                         var comma = ", "
-                        var finalStr = "${YOUR_SAMPLE_WITH_NAME[CURRENT_TTS_LANGUAGE]!!} ${experimentObject.samples[x].name} ${IS_LOCATED_AT[CURRENT_TTS_LANGUAGE]!!} "
-                    if(experimentObject.samples[x].location != "Location undefined") { finalStr += "${experimentObject.samples[x].location} .. "}
-                        if(experimentObject.samples[x].locationDrawer != "Drawer undefined") { finalStr += "${experimentObject.samples[x].locationDrawer} .. "}
-                        if(experimentObject.samples[x].locationBox != "Box undefined") { finalStr += "${experimentObject.samples[x].locationBox} .. " }
-                        if(experimentObject.samples[x].locationPosition != -1) { finalStr += "Position ${experimentObject.samples[x].locationPosition}." }
+                        var finalStr = "${YOUR_SAMPLE_WITH_NAME[CURRENT_TTS_LANGUAGE]!!} ${experimentObject.samples[number].name} ${IS_LOCATED_AT[CURRENT_TTS_LANGUAGE]!!} "
+                    if(experimentObject.samples[number].location != "Location undefined") { finalStr += "${experimentObject.samples[number].location} .. "}
+                        if(experimentObject.samples[number].locationDrawer != "Drawer undefined") { finalStr += "${experimentObject.samples[number].locationDrawer} .. "}
+                        if(experimentObject.samples[number].locationBox != "Box undefined") { finalStr += "${experimentObject.samples[number].locationBox} .. " }
+                        if(experimentObject.samples[number].locationPosition != -1) { finalStr += "Position ${experimentObject.samples[number].locationPosition}." }
                         speakText(finalStr) //Non-Nuetral phrase restarts lifecycle
                     } else {
                         speakText(INVALID_SAMPLE_NUMBER[CURRENT_TTS_LANGUAGE]!!)
                     }
             }
-            else if (result.intentId!! == "setTimer") {
+            else if (intent == "setTimer") {
                 if(!timerRunning){
-                val timeInMinutes = extractIntentResultValue(jsonResult)
+                val timeInMinutes = number;
                 if(timeInMinutes != null) {
                     speakText("${STARTING_TIMER_FOR[CURRENT_TTS_LANGUAGE]!!} $timeInMinutes ${MINUTES[CURRENT_TTS_LANGUAGE]!!}")
                     val timeInMs = timeInMinutes * 60 * 1000
                     logger.i(logTag, "[Set Timer Intent] Setting timer for ${timeInMs.toLong()} (ms)")
-                    experimentObject.timelineEvents = experimentObject.timelineEvents.plus(Pair(result.intentId!!, "Timer set for ${timeInMinutes} minute(s) | ${LocalDateTime.now()} "))
+                    experimentObject.timelineEvents = experimentObject.timelineEvents.plus(Pair(intent, "Timer set for ${timeInMinutes} minute(s) | ${LocalDateTime.now()} "))
                     updateUI()
                     timerRunning = true
                     runOnUiThread {
@@ -1077,7 +1095,7 @@ class VoiceService : Service(), Player.Listener {
                 } else {
                     speakText(THERE_IS_ALREADY_A_TIMER_RUNNING[CURRENT_TTS_LANGUAGE]!!)
                 }
-                } else if (result.intentId!! == "timerUpdate") {
+                } else if (intent == "timerUpdate") {
                 if(timerRunning){
                     val timeLeftinMinutes = (timeLeft / 1000) / 60
                     val timeLeftinSeconds = (timeLeft / 1000) % 60
@@ -1089,7 +1107,7 @@ class VoiceService : Service(), Player.Listener {
                 } else {
                     speakText(THERE_IS_NO_TIMER_RUNNING[CURRENT_TTS_LANGUAGE]!!)
                 }
-            } else if (result.intentId!! == "stopTimer") {
+            } else if (intent == "stopTimer") {
                 if(timerRunning){
                     logger.i(logTag, "Stop timer called")
                     timeLeft = 0
@@ -1120,25 +1138,6 @@ class VoiceService : Service(), Player.Listener {
             }
         //}) //End of UI Thread
     } //End of Classify
-
-    private fun extractIntentResultValue(x: String) : Int? {
-        val jsonTokenizer = JSONTokener(x)
-        val jsonObject : JSONObject = jsonTokenizer.nextValue() as JSONObject
-        return if(jsonObject.isNull("entities")) {
-            if (jsonObject.getString("query").contains("too")) { //Azure commonly misinterprets 2 for "too"
-                2
-            } else {  //Did not recognize as potential Integer
-                logger.i(logTag, "[INTENT RESULT EXTRACTOR] Did not recognize as potential integer")
-                null
-            }
-        } else {
-            val entity = jsonObject.getJSONArray("entities")[0] as JSONObject
-            val resStr = entity.getJSONObject("resolution").get("value") as String?
-            val res: Int? = resStr?.toInt()
-            logger.i(logTag, "[INTENT RESULT EXTRACTOR] Found resolution value [$res]")
-            res
-        }
-    }
     /*======================== ACTIVITY-SERVICE UI COMMUNICATION =========================*/
     private fun updateStopButtonUI(value: Boolean) {
         if(attachedToUI) {
