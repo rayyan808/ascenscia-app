@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:ascenscia/app/app_enum.dart';
+import 'package:ascenscia/app/app_errors.dart';
 import 'package:ascenscia/app/data/api/notebooks/notebook_interface.dart';
 import 'package:ascenscia/app/data/models/experiment_collection.dart';
 import 'package:ascenscia/app/data/models/experiment_model.dart';
@@ -161,6 +162,11 @@ class ElabJournal implements NotebookInterface {
     buildQuery();
     var res1 =
         await networkService.get(sprintf(experimentQuery, [currentPage]));
+    if (res1.statusCode == 401) {
+      return (await authenticate()
+          ? getExperiments()
+          : throw ELNSessionExpired());
+    }
     collectionResponse = res1.data;
     for (var v in collectionResponse['data']) {
       if (!experimentList
@@ -200,6 +206,11 @@ class ElabJournal implements NotebookInterface {
     buildQuery();
     var res1 =
         await networkService.get(sprintf(searchQuery, [currentPage, query]));
+    if (res1.statusCode == 401) {
+      return (await authenticate()
+          ? getExperiments()
+          : throw ELNSessionExpired());
+    }
     collectionResponse = res1.data;
     print(collectionResponse);
     for (var v in collectionResponse['data']) {
@@ -521,10 +532,8 @@ class ElabJournal implements NotebookInterface {
                       note.imageCaption
                     ]),
                     body: Stream.fromIterable(
-                        postData.map((e) => [e])), //create a Stream<List<int>>
-                    headers: {
-                      "contentType": 'image/jpeg', // set content-length
-                    },
+                        postData.map((e) => [e])),                   //create a Stream<List<int>>
+                    headers: {'Content-Type': 'image/jpeg'}
                   )
                   .then((value) => {
                         debugPrint('the reponse after image upload was: $value')

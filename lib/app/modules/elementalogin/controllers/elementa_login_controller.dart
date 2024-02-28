@@ -32,6 +32,7 @@ class ElementaLoginController extends GetxController {
   bool spinnerStop = false;
   bool passwordSent = false;
   bool tutorialVirgin = true;
+  bool inputOnPremMode = false;
 
   @override
   void onInit() async {
@@ -54,6 +55,7 @@ class ElementaLoginController extends GetxController {
     String savedUsername = settingsService.getElementaUsername();
     String savedOrganization = settingsService.getOrganization();
     String savedUrl = settingsService.getElementaUrl();
+    bool onPremMode = settingsService.getOnPremMode();
 
     if (accessToken != "" && savedUsername != "" && savedOrganization != "") {
       try {
@@ -67,7 +69,7 @@ class ElementaLoginController extends GetxController {
         if (response.statusCode == 200) {
           //DIO Interceptor has injected the new tokens, we dont need to re-save
           await loadConfig(
-              null, null, savedUsername, savedOrganization, savedUrl);
+              null, null, savedUsername, savedOrganization, savedUrl, onPremMode);
           redirect();
           loadingState = false;
           update();
@@ -88,6 +90,11 @@ class ElementaLoginController extends GetxController {
   }
 
   Future<void> newLogin() async {
+    inputUrl = inputUrl.removeAllWhitespace;
+    inputUsername = inputUsername.removeAllWhitespace;
+    inputOrganization = inputOrganization.removeAllWhitespace;
+    inputPassword = inputPassword.removeAllWhitespace;
+
     if (switcherValue == 'Cloud') {
       inputUrl = AppConfig.ascensciaRootUrl;
     }
@@ -95,7 +102,7 @@ class ElementaLoginController extends GetxController {
     try {
       //bubbles up a DioError for Notifications
       var response = await elementaService.elementaLogin(
-          inputUsername.replaceAll(' ', ''),
+          inputUsername,
           inputOrganization,
           inputPassword,
           AppConfig.ascensciaRootUrl); //Throwable
@@ -110,7 +117,7 @@ class ElementaLoginController extends GetxController {
           var accessToken = response.data['accessToken']!;
           var refreshToken = response.data['refreshToken']!;
           await loadConfig(accessToken, refreshToken, inputUsername,
-              inputOrganization, inputUrl);
+              inputOrganization, inputUrl, inputOnPremMode);
           redirect();
         } else {
           throw Exception("Server responded with null data");
@@ -132,11 +139,12 @@ class ElementaLoginController extends GetxController {
   }
 
   Future<void> loadConfig(String? accessToken, String? refreshToken,
-      String username, String organization, String url) async {
+      String username, String organization, String url, bool onPremMode) async {
     if (refreshToken != null)
       settingsService.setElementaRefreshToken(refreshToken);
     if (accessToken != null) settingsService.setElementaToken(accessToken);
     settingsService.setElementaUsername(username);
+    settingsService.setOnPremMode(onPremMode);
     settingsService.setOrganization(organization);
     settingsService.setElementaUrl(url);
     await settingsService.saveCredentials();
@@ -147,6 +155,10 @@ class ElementaLoginController extends GetxController {
       debugPrint("Failed to load User Schema. Redirecting to Login!");
       throw "Failed to load User Schema!";
     }
+  }
+
+  void setOnPremMode(value){
+    settingsService.setOnPremMode(value);
   }
 
   void redirect() {
@@ -164,8 +176,8 @@ class ElementaLoginController extends GetxController {
 
   void resetPassword(String email, String organization, String url) async {
     var params = {
-      "email": email,
-      "organization": organization,
+      "email": email.removeAllWhitespace,
+      "organization": organization.removeAllWhitespace,
     };
     try {
       var response = await networkService

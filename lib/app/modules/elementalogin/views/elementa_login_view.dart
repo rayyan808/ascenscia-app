@@ -27,6 +27,7 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
   int initialLabelIndex = 0;
   final List<String> options = ['Cloud', 'Local'];
   bool _isVisible = true;
+  bool _onPremMode = false;
 
   final List<FocusNode> _focusNodes = [
     FocusNode(),
@@ -198,6 +199,20 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                                             controller.inputUrl = value;
                                           },
                                         )
+                                      : Container(),
+                                  controller.switcherValue == "Local"
+                                      ? Row(
+                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        children: [
+                                        Text("On-premise deployment", style: TextStyle(color: Theme.of(context).colorScheme.secondary)),
+                                      Switch(value: _onPremMode, 
+                                      activeColor: Theme.of(context).colorScheme.primary,
+                                      onChanged: (value) => {
+                                        setState((){
+                                           _onPremMode = value;
+                                        }),
+                                        controller.inputOnPremMode = value
+                                      })])
                                       : Container(),
                                   SizedBox(
                                     height: 20,

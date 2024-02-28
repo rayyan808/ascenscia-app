@@ -40,9 +40,7 @@ import Network
     private var catchWakeword : Bool  = false
     private var intentOverride : Bool = false
     /*=====================================================*/
-    //Updates Flutter UI with Internet Connectivity
-    let monitor = NWPathMonitor()
-    let queue = DispatchQueue(label: "Monitor")
+    private var isInternetAvailable: Bool = true
     //Updates Flutter UI with the note transcription
     var noteTranscribed = "emptyAudioFilePath" {
         didSet {
@@ -91,7 +89,6 @@ import Network
     
     override init() {
         super.init();
-        observeWiFi()
         try! loadElementaAssets()
         print("Loading AudioQueueRecorder")
         try! loadAudioQueueRecorder()
@@ -114,21 +111,6 @@ import Network
     }
     private func deallocateVAD() -> Void {
         voiceActivityDetector = nil
-    }
-    private func observeWiFi() -> Void {
-
-        monitor.pathUpdateHandler = { pathUpdateHandler in
-            if pathUpdateHandler.status == .satisfied {
-                self.connectionStatus = true
-               // return true
-                //platformChannel?.invokeMethod("connectionStatus", arguments: true)
-            } else {
-                self.connectionStatus = false
-               // return false
-                //platformChannel?.invokeMethod("connectionStatus", arguments: false)
-            }
-        }
-        monitor.start(queue: queue)
     }
 private func loadElementaAssets() throws -> Void {
     do {
@@ -301,26 +283,23 @@ private func loadAudioQueueRecorder() throws -> Void {
     private var healthyCancel = true
     private var listeningForIntent = false
     private func releaseAzure() throws -> Void {
-        if(listeningForWakeword == true){
-            listeningForWakeword = false;
-            print("Stopping Wakeword Recognizer..");
-            do {
-                try wakewordRecognizer?.stopRecognitionAsync( {(bool: Bool,err: Error?) -> Void in
-                    if(!bool){
-                        print("Error during release of Wakeword Recognizer: " + err!.localizedDescription);
-                    } else {
-                        self.listeningForWakeword = false;
-                        self.healthyCancel = true;
-                        print("Stopped listening to WakeWord Recognizer.");
-                    }
-                });
-                if(listeningForIntent){
-                    try! intentRecognizer?.stopContinuousRecognition()
-                    listeningForIntent = false
+        listeningForWakeword = false;
+        print("Stopping All Recognizers and Synthesizers..");
+        do {
+            try wakewordRecognizer?.stopRecognitionAsync( {(bool: Bool,err: Error?) -> Void in
+                if(!bool){
+                    print("Error during release of Wakeword Recognizer: " + err!.localizedDescription);
+                } else {
+                    self.listeningForWakeword = false;
+                    self.healthyCancel = true;
+                    print("Stopped listening to WakeWord Recognizer.");
                 }
-            } catch let error {
-                throw RuntimeError("Error during release of Azure resources..: " + error.localizedDescription);
-            }
+            });
+            try! intentRecognizer?.stopContinuousRecognition()
+            listeningForIntent = false
+            try! synthesizer?.stopSpeaking();
+        } catch let error {
+            throw RuntimeError("Error during release of Azure resources..: " + error.localizedDescription);
         }
     }
     
@@ -430,9 +409,8 @@ GeneratedPluginRegistrant.register(with: self)
             break;
         case "stopVoiceAssistant":
             print("Stop voice assistant called..")
-            stopTimer();
-            monitor.cancel()
             togglePipeline(false);
+            stopTimer();
             break;
         case "transcribeNote":
             let str = call.arguments as! String
@@ -476,7 +454,6 @@ GeneratedPluginRegistrant.register(with: self)
                     howCanIHelp()
                 }
             } else {
-                sendInternetToFlutter(value: false)
                 updateSpinner(value: false)
             }
             break;
@@ -494,6 +471,9 @@ GeneratedPluginRegistrant.register(with: self)
     /* Main Activity Communicator */
     func platformHandler(call: FlutterMethodCall, result: @escaping FlutterResult) {
         switch call.method {
+        case "isInternetAvailable":
+            isInternetAvailable = call.arguments as! Bool;
+            break;
         case "setNoteCutoff":
             NOTE_CUTOFF = call.arguments as! Int;
             break;
@@ -512,10 +492,6 @@ GeneratedPluginRegistrant.register(with: self)
             let x = call.arguments as! Double;
            // print("Setting Low Pass Threshold to: \(x)")
             lowPassThreshold = x;
-            break;
-        case "isInternetAvailable":
-            print("[iOS] INTERNET AVAILABLE: \(connectionStatus)")
-            result(connectionStatus)
             break;
         default:
             break;
@@ -641,7 +617,6 @@ GeneratedPluginRegistrant.register(with: self)
                     howCanIHelp();
                 } else {
                     updateSpinner(value: false);
-                    sendInternetToFlutter(value: false)
                 }
             }
             break;
@@ -651,24 +626,29 @@ GeneratedPluginRegistrant.register(with: self)
     }
     @objc
     private func startWakeword() throws -> Void {
-        if(playingNote == true){
-            ///We cannot activate recognizer during playback. Re-try in a bit
-            perform(#selector(startWakeword), with: nil, afterDelay: 5)
-            notifyClient(toast: "Please wait for Note Audio to finish playback.")
-        } else {
-            if(listeningForWakeword == false){
-                listeningForWakeword = true;
-                do {
-                    print("Listening for Wakeword..");
-                    try self.wakewordRecognizer?.recognizeOnceAsync(self.wakewordActivated, keywordModel: self.wakewordModel!)
-                    updateSpinner(value: false);
-                    
-                } catch let error {
-                    throw RuntimeError(error.localizedDescription);
-                }
+        if(isInternetAvailable){
+            if(playingNote == true){
+                ///We cannot activate recognizer during playback. Re-try in a bit
+                perform(#selector(startWakeword), with: nil, afterDelay: 5)
+                notifyClient(toast: "Please wait for Note Audio to finish playback.")
             } else {
-            print("Error: Tried to activate wakeword when already listening..");
+                if(listeningForWakeword == false){
+                    listeningForWakeword = true;
+                    do {
+                        print("Listening for Wakeword..");
+                        try self.wakewordRecognizer?.recognizeOnceAsync(self.wakewordActivated, keywordModel: self.wakewordModel!)
+                        updateSpinner(value: false);
+                        
+                    } catch let error {
+                        throw RuntimeError(error.localizedDescription);
+                    }
+                } else {
+                print("Error: Tried to activate wakeword when already listening..");
+                }
             }
+        } else {
+            //@TODO: Play some Audio file saying "You do not have internet access"
+            print("Attempting to Start Wakeword with no internet!");
         }
     }
     private func wakewordCancelled(recog: SPXKeywordRecognizer, eventArg: SPXKeywordRecognitionCanceledEventArgs) {
@@ -1227,11 +1207,6 @@ GeneratedPluginRegistrant.register(with: self)
         DispatchQueue.main.async {
             activityChannel?.invokeMethod("toggleStopButton", arguments: value);
         }
-    }
-    private func sendInternetToFlutter(value: Bool){
-         DispatchQueue.main.async {
-                activityChannel?.invokeMethod("isInternetAvailable", arguments: value);
-            }
     }
     private func makeANote(){
         print("[INTENT] Make a Note");

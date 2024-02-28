@@ -33,13 +33,13 @@ class NotesService extends GetxService {
     var deleted = await activityService.deleteFile(note.audioFile) as bool;
     if (deleted) {
       print("File deleted.");
-      var index = notes.indexOf(note);
-      if (index != -1) notes.removeAt(index);
-      experimentController.saveableQueryExecuted(true);
-      experimentController.update();
     } else {
-      print("Failed to delete file.");
+      print("Failed to delete file from native.");
     }
+    var index = notes.indexOf(note);
+    if (index != -1) notes.removeAt(index);
+    experimentController.saveableQueryExecuted(true);
+    experimentController.update();
   }
 
   void addNote(NoteModel noteModel) async {

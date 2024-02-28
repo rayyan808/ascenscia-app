@@ -1,16 +1,14 @@
 import 'dart:convert';
 import 'dart:io' as io;
-
-import 'package:ascenscia/app/app_config.dart';
 import 'package:ascenscia/app/app_constants.dart';
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/models/note_model.dart';
 import 'package:ascenscia/app/modules/tutorial/controllers/tutorial_controller.dart';
 import 'package:ascenscia/app/services/activity_service.dart';
+import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
-import 'package:just_audio/just_audio.dart';
 import 'package:path_provider/path_provider.dart';
 
 extension ActivityHelper on ActivityService {
@@ -94,17 +92,6 @@ extension ActivityHelper on ActivityService {
           tutorialController.update();
         }
         break;
-      case "isInternetAvailable":
-        var val = methodCall.arguments as bool;
-        if (val == false) {
-          experimentController.loadingState = LoadingState.noInternet;
-          ErrorConfig.errorMessage = "You are not connected to the internet";
-          experimentController.update();
-        } else {
-          experimentController.loadingState = LoadingState.done;
-          experimentController.update();
-        }
-        break;
       case "toggleSpeechActive":
         var toggleVal = methodCall.arguments as bool;
         experimentController.speechActive = toggleVal;
@@ -159,12 +146,16 @@ extension ActivityHelper on ActivityService {
           tutorialController.update();
         } else {
           var filePath = methodCall.arguments["audioFile"] as String;
-          experimentController.currentNote.audioFile = filePath.substring(7);
+          experimentController.currentNote.audioFile = filePath;
           print("Flutter got ${methodCall.arguments["audioFile"]}");
           debugPrint("READING AUDIO FILE FOR LENGTH..");
           final player = AudioPlayer(); // Create a player
-          final duration = await player.setUrl(// Load a URL
+          await player.setSourceDeviceFile(// Load a URL
               filePath);
+          final duration = player.getDuration();
+          if (io.Platform.isIOS) {
+            experimentController.currentNote.audioFile = filePath.substring(7);
+          }
           experimentController.currentNote.audioLength = duration.toString();
           if (io.Platform.isAndroid) {
             //If user has an android device, the values are passed from the backend state object

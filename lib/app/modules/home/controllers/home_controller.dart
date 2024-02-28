@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:ascenscia/app/app_enum.dart';
+import 'package:ascenscia/app/app_errors.dart';
 import 'package:ascenscia/app/app_theme.dart';
 import 'package:ascenscia/app/data/api/notebook_api.dart';
 import 'package:ascenscia/app/data/models/experiment_collection.dart';
@@ -20,7 +22,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_settings_screens/flutter_settings_screens.dart';
 import 'package:get/get.dart';
-import 'package:package_info_plus/package_info_plus.dart';
+import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart';
 
 import '/app/app_config.dart';
 
@@ -60,6 +62,7 @@ class HomeController extends GetxController {
   bool loadingExperimentsForNewPage = false;
   bool bluetoothToggleStatus = false;
   bool lockStudy = true;
+  late StreamSubscription<InternetStatus> listener;
 
   //Future<bool?> bluetoothToggleStatus() => bluetoothService.attemptSwitch();
   String filter = "";
@@ -94,11 +97,31 @@ class HomeController extends GetxController {
   }
 
   @override
+  void onClose() async {
+    super.onClose();
+    await listener.cancel();
+  }
+
+  @override
   void onInit() async {
-    PackageInfo packageInfo = await PackageInfo.fromPlatform();
-    version = packageInfo.version;
-    buildNumber = packageInfo.buildNumber;
     super.onInit();
+    /*================== Internet Listener Stream =============================*/
+    listener =
+        InternetConnection().onStatusChange.listen((InternetStatus status) {
+      switch (status) {
+        case InternetStatus.connected:
+          if (loadingState == LoadingState.noInternet)
+            notificationService.notifyClientSuccess("Internet connected!");
+          loadingState = LoadingState.done;
+          break;
+        case InternetStatus.disconnected:
+          loadingState = LoadingState.noInternet;
+          notificationService.notifyClientError("Internet failed.");
+          break;
+      }
+      update();
+    });
+    /*===============================================*/
   }
 
   void handleStatusChange(String value) {
@@ -388,11 +411,13 @@ class HomeController extends GetxController {
 
   void getExperiments() async {
     loadingExperimentsForNewPage = true;
-    //loadingState = LoadingState.waiting;
+    loadingState = LoadingState.waiting;
     //update();
     //Check for valid internet connection
-    var str = await platformService.isInternetAvailable() ? "YES" : "NO";
+
     try {
+      if (await InternetConnection().hasInternetAccess == false)
+        throw NoInternetException();
       Future<ExperimentCollection> experimentCollection =
           notebookAPI.getAll(loadingState);
       finalExperimentCollection = await experimentCollection;
@@ -416,7 +441,14 @@ class HomeController extends GetxController {
                 loadingState = LoadingState.empty,
               }
           });
-    } catch (e) {
+    } on NoInternetException catch (e) {
+      loadingState = LoadingState.noInternet;
+      notificationService.notifyClientError(e.message);
+      print("NO INTERNET EXCEPTION CAUGHT");
+    } on ELNSessionExpired catch (e) {
+      notificationService.notifyClientError(e.message);
+      logoutFromELN();
+    } on Exception catch (e) {
       debugPrint("Error during Experiment Collection retrieval. $e");
       loadingState = LoadingState.error;
       ErrorConfig.errorMessage = e.toString();
@@ -463,8 +495,8 @@ class HomeController extends GetxController {
     hasMoreExperiments = true;
     update();
     loadingState = LoadingState.waiting;
-    //Check for valid internet connection
-    var str = await platformService.isInternetAvailable() ? "YES" : "NO";
+    if (await InternetConnection().hasInternetAccess == false)
+      throw NoInternetException();
     try {
       Future<ExperimentCollection> experimentCollection =
           notebookAPI.searchAllExperiments(loadingState, query);
@@ -498,10 +530,9 @@ class HomeController extends GetxController {
   onExperimentTap(ExperimentModel experimentModel) async {
     loadingState = LoadingState.waiting;
     update();
-    bool safeContinue = false;
-    resetPageData();
+    //resetPageData();
     experimentModel.protocols = [];
-    try {
+    try { 
       List<ProtocolModel> protocols =
           await notebookAPI.notebookInterface!.getProtocols(experimentModel);
       var multiProtocol = experimentModel.protocols.length > 0;
@@ -519,14 +550,18 @@ class HomeController extends GetxController {
         protocols.forEach((protocol) {
           experimentModel.addProtocol(protocol);
         });
-        Get.delete<ExperimentController>().whenComplete(
-            () => Get.toNamed(Routes.PROTOCOLS, arguments: experimentModel));
+        Get.delete<ExperimentController>().whenComplete(() =>
+            Get.offAndToNamed(Routes.PROTOCOLS, arguments: experimentModel));
         return;
       }
     } catch (e) {
+      if(e is ELNProtocolException){
+        ErrorConfig.errorMessage = e.message;
+      } else {
+        ErrorConfig.errorMessage = e.toString();
+      }
       loadingState = LoadingState.error;
-      debugPrint('THERE WAS AN ERROR!');
-      ErrorConfig.errorMessage = e.toString();
+      debugPrint('THERE WAS AN ERROR LOADING PROTOCOLS!');
       update();
       return;
     }

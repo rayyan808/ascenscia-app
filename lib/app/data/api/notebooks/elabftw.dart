@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:ascenscia/app/app_enum.dart';
+import 'package:ascenscia/app/app_errors.dart';
 import 'package:ascenscia/app/data/api/notebooks/notebook_interface.dart';
 import 'package:ascenscia/app/data/models/experiment_collection.dart';
 import 'package:ascenscia/app/data/models/note_model.dart';
@@ -68,7 +69,7 @@ class ElabFTW implements NotebookInterface {
     if (response.statusCode == 401) {
       return (await authenticate()
           ? getExperiments()
-          : throw "Session Expired and Re-Authentication failed");
+          : throw ELNSessionExpired());
     }
     List<dynamic> listOfProjects = response.data;
     experimentCollection = ExperimentCollection.fromElabftwJson(listOfProjects);
@@ -184,7 +185,8 @@ class ElabFTW implements NotebookInterface {
     // FOR THE REMAINING TEXT NOTES, COMBINE THEM TOGETHER
     try {
       for (var note in notes) {
-        if (note.serverState == NoteModelServerState.sent || note.serverState == NoteModelServerState.editedSent) {
+        if (note.serverState == NoteModelServerState.sent ||
+            note.serverState == NoteModelServerState.editedSent) {
           debugPrint('note that was sent found!');
         } else {
           // ADD DESCRIPTION TO ONE STRING
@@ -194,10 +196,10 @@ class ElabFTW implements NotebookInterface {
             await createNote(note, experimentID, notesDescriptions)
                 .then((value) {
               for (note in notes) {
-                if(note.serverState == NoteModelServerState.editedNotSent){
+                if (note.serverState == NoteModelServerState.editedNotSent) {
                   note.serverState = NoteModelServerState.editedSent;
                   controller.add(note);
-                } else{
+                } else {
                   note.serverState = NoteModelServerState.sent;
                   controller.add(note);
                 }
