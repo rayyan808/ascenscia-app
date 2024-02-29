@@ -310,6 +310,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
           5: 'German',
           6: 'Finnish'
         },
+        enabled: settingsService.getOnPremiseMode() ? false : true,
         selected: controller.languageIndex,
         onChange: (value) {
           controller.setLanguage(UiConstants.languageEncodings[value]!);
@@ -343,6 +344,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
           4: 'Japanese',
           5: 'German',
         },
+        enabled: settingsService.getOnPremiseMode() ? false : true,
         selected: controller.translationIndex,
         onChange: (value) {
           controller.setTranslationLanguage(
@@ -362,6 +364,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
           5: 'German'
         },
         selected: 2,
+        enabled: settingsService.getOnPremiseMode() ? false : true,
         onChange: (value) {
           controller.setTTSLanguage(UiConstants.languageEncodings[value]!);
           debugPrint('General TTS language : $value');
@@ -378,7 +381,9 @@ class _SettingsTabWithState extends State<SettingsTab> {
           4: 'Spanish',
           5: 'German'
         },
+        
         selected: 2,
+        enabled: settingsService.getOnPremiseMode() ? false : true,
         onChange: (value) {
           controller
               .setProtocolTTSLanguage(UiConstants.languageEncodings[value]!);
