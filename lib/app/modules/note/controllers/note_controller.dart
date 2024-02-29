@@ -155,7 +155,8 @@ class NoteController extends GetxController {
         notificationService.notifyClientError(
             "Error translating: Incorrect response from translation serivce");
       } else {
-        note.translation = "TRANSLATION :  \n" + translation.toString();
+        note.translation = "Translation :  \n" + translation.toString();
+        note.serverState = NoteModelServerState.editedNotSent;
         update();
         elementaService.createEvent('translate_note', {});
       }
