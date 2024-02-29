@@ -1,8 +1,8 @@
+import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:audioplayers/audioplayers.dart';
 
-import '../ui_constants.dart';
 
 class NotificationService extends GetxService {
   BuildContext? context = Get.context;
@@ -11,7 +11,7 @@ class NotificationService extends GetxService {
     Get.snackbar("Message: ", s,
         duration: Duration(seconds: 2),
         margin: EdgeInsets.all(10),
-        backgroundColor: Theme.of(context!).colorScheme.primary,
+        backgroundColor: UiConstants.primaryColor,
         colorText: Colors.white,
         forwardAnimationCurve: Curves.bounceIn,
         snackPosition: SnackPosition.TOP);
