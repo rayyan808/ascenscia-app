@@ -169,6 +169,8 @@ class ExperimentController extends GetxController {
           samples: samples);
       debugPrint("Platform service await complete.");
     }
+
+    await activityService.invokeMethod("setAzureConfig", packAzureConfig());
     await activityService
         .invokeMethod("setWakeword", settingsService.getWakeword())
         .then((v) => {
@@ -180,7 +182,6 @@ class ExperimentController extends GetxController {
             });
     experimentName = experimentModel.name;
     activityService.latchExperimentController();
-    await activityService.invokeMethod("setAzureConfig", packAzureConfig());
 
     activityService.invokeMethod("setLanguage", settingsService.getLanguage());
     activityService.invokeMethod(

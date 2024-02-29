@@ -321,9 +321,10 @@ class VoiceService : Service(), Player.Listener {
             }
             else if(call.method == "setAzureConfig"){
                 val args = call.arguments as? HashMap<String, Any>
+                var success = false;
                 args?.let {
                     logger.i(logTag, args.toString())
-                    val onPremiseMode = args["onPremiseMode"] as? Boolean ?: false
+                    onPremiseMode = args["onPremiseMode"] as? Boolean ?: false
                     if (!onPremiseMode) {
                         subscriptionKey = args["subscriptionKey"] as? String ?: "failure"
                         region = args["region"] as? String ?: ""
@@ -331,7 +332,9 @@ class VoiceService : Service(), Player.Listener {
                         azureTTSEndpoint = args["azureTTSEndpoint"] as? String ?: "failure"
                         azureSTTEndpoint = args["azureSTTEndpoint"] as? String ?: "failure"
                     }
+                    success = true
                 }
+                result.success(success);
             }
             else if(call.method == "setSTTEndpoint"){
                 azureSTTEndpoint = call.arguments as String
@@ -348,11 +351,9 @@ class VoiceService : Service(), Player.Listener {
                 CURRENT_VOICE_SPEED = str;
             }else if(call.method == "setLabOperatorMode"){
                 labOperatorMode = call.arguments as Boolean
-                initializeIntentRecognizer();
             } 
             else if(call.method == "setNoProtocolMode"){
                 noProtocolMode = call.arguments as Boolean
-                initializeIntentRecognizer();
             }else if(call.method == "setLanguageTTS"){
                 val str = call.arguments as String
                 CURRENT_TTS_LANGUAGE = str;
