@@ -56,12 +56,12 @@ class ActivityService extends GetxService {
   }
 
   Future<Map<String, dynamic>> predictLUIS(String query, String appID) async {
-    print("Flutter is calling DIO for LUIS query: " +
-        query +
-        "on APP ID: " +
-        appID);
-    print(LUISConfig.endpoint);
-    var url = sprintf(LUISConfig.endpoint, [appID, query]);
+    var onPremiseMode = settingsService.getOnPremiseMode();
+    var url = sprintf(
+        onPremiseMode
+            ? AzureConfig.onPremiseLUISEndpoint
+            : AzureConfig.cloudLUISEndpoint,
+        [appID, query]);
     print("URL: " + url);
     var res = await networkService.get(url, headers: {
       "Accept": "application/json",

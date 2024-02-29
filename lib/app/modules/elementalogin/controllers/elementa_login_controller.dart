@@ -51,11 +51,10 @@ class ElementaLoginController extends GetxController {
 
   void stateWatcher() async {
     String accessToken = settingsService.getElementaToken();
-    String refreshToken = settingsService.getElementaRefreshToken();
     String savedUsername = settingsService.getElementaUsername();
     String savedOrganization = settingsService.getOrganization();
     String savedUrl = settingsService.getElementaUrl();
-    bool onPremiseMode = settingsService.getonPremiseMode();
+    bool onPremiseMode = settingsService.getOnPremiseMode();
 
     if (accessToken != "" && savedUsername != "" && savedOrganization != "") {
       try {
@@ -149,7 +148,7 @@ class ElementaLoginController extends GetxController {
       settingsService.setElementaRefreshToken(refreshToken);
     if (accessToken != null) settingsService.setElementaToken(accessToken);
     settingsService.setElementaUsername(username);
-    settingsService.setonPremiseMode(onPremiseMode);
+    settingsService.setOnPremiseMode(onPremiseMode);
     settingsService.setOrganization(organization);
     settingsService.setElementaUrl(url);
     await settingsService.saveCredentials();
@@ -162,8 +161,8 @@ class ElementaLoginController extends GetxController {
     }
   }
 
-  void setonPremiseMode(value) {
-    settingsService.setonPremiseMode(value);
+  void setOnPremiseMode(value) {
+    settingsService.setOnPremiseMode(value);
   }
 
   void redirect() {

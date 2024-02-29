@@ -3,6 +3,7 @@ import 'dart:convert' as JSON;
 import 'dart:convert';
 import 'dart:io' as io;
 import 'dart:math';
+import 'package:ascenscia/app/modules/experiment/controllers/helpers/helper.dart';
 import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart';
 import 'package:ascenscia/app/app_api_url.dart';
 import 'package:ascenscia/app/app_config.dart';
@@ -179,8 +180,8 @@ class ExperimentController extends GetxController {
             });
     experimentName = experimentModel.name;
     activityService.latchExperimentController();
+    await activityService.invokeMethod("setAzureConfig", packAzureConfig());
 
-    // Set the language through the activity channel
     activityService.invokeMethod("setLanguage", settingsService.getLanguage());
     activityService.invokeMethod(
         "setLanguageTTS", settingsService.getTTSLanguage());

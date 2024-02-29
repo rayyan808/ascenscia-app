@@ -76,12 +76,18 @@ class VoiceService : Service(), Player.Listener {
     private var keywordRecognizer: KeywordRecognizer? = null
     private var intentModel: LanguageUnderstandingModel? = LanguageUnderstandingModel.fromAppId("e76c5d71-abeb-4968-ac13-f92471a2a127")
     private var listeningForIntents: Boolean = false
-    private var speechConfig: SpeechConfig? = null
-    private var speechConfigNLU: SpeechConfig? = null
+    private var speechRecognitionConfig: SpeechConfig? = null
+    private var speechSynthesisConfig: SpeechConfig? = null
     private var luisAppID : String = "";
     private var audioConfiguration: AudioConfig? = null
     private var wakewordModel: KeywordRecognitionModel? = null
     private var sourceLanguageConfig : SourceLanguageConfig? = null
+
+    private lateinit var azureTTSEndpoint : String;
+    private lateinit var azureSTTEndpoint : String;
+    private lateinit var onPremiseMode : Bool = false;
+    private lateinit var subscriptionKey : String = "";
+    private lateinit var region : String = "";
     /*================= GOOGLE ===================== */
     private lateinit var firebaseAnalytics: FirebaseAnalytics
     /*=============== ELEMENTA =======================*/
@@ -233,18 +239,11 @@ class VoiceService : Service(), Player.Listener {
 
         wifiLock?.acquire()
         /*============ MAIN INITILIAZATION ===============*/
-        sourceLanguageConfig = SourceLanguageConfig.fromLanguage("en-US")
-        speechConfig = SpeechConfig.fromSubscription("8a490f415de745bd86b0ba8edb8b1e6e", "westeurope")
-        speechConfigNLU = SpeechConfig.fromSubscription("580ca395d1d84ed09b6a2ea92b942bf3", "westeurope")
-        speechConfig?.setSpeechSynthesisVoiceName("en-US-JennyNeural");
-        val logFile = File(dir, "logfile_speech.txt")
-        speechConfig?.setProperty(PropertyId.Speech_LogFilename, logFile.absolutePath)
+        
         val first = Uri.parse("asset:///positive-beep.wav")
         val second = Uri.parse("asset:///negative-beep.wav")
         positiveBeep = MediaItem.fromUri(first)
         negativeBeep = MediaItem.fromUri(second)
-        wakewordModel = KeywordRecognitionModel.fromFile(copyAssetToCacheAndGetFilePath("ascenscia.table")!!.path)
-        speechConfig!!.enableAudioLogging()
         noteManager = NoteManager()
       //  if(microphoneStream != null) {
             noteManager!!.onCreate(this.applicationContext, microphoneStream!!)
@@ -319,11 +318,28 @@ class VoiceService : Service(), Player.Listener {
                     result.success(false)
                 }
             }
+            else if(call.method == "setAzureConfig"){
+                val args = call.arguments as? HashMap<String, Any>
+                args?.let {
+                    logger.i(logTag, args.toString())
+                    val onPremiseMode = args["onPremiseMode"] as? Boolean ?: false
+                    if (!onPremiseMode) {
+                        subscriptionKey = args["subscriptionKey"] as? String ?: "failure"
+                        region = args["region"] as? String ?: ""
+                    } else {
+                        azureTTSEndpoint = args["azureTTSEndpoint"] as? String ?: "failure"
+                        azureSTTEndpoint = args["azureSTTEndpoint"] as? String ?: "failure"
+                    }
+                }
+            }
+            else if(call.method == "setSTTEndpoint"){
+                azureSTTEndpoint = call.arguments as String
+            }
             else if(call.method == "setLanguage"){
                 val str = call.arguments as String
                 intentModel = LanguageUnderstandingModel.fromAppId(LANGUAGE_APPIDS[str]!!)
                 CURRENT_LANGUAGE = str;
-                speechConfigNLU?.speechRecognitionLanguage = str
+                speechRecognitionConfig?.speechRecognitionLanguage = str
                 sourceLanguageConfig = SourceLanguageConfig.fromLanguage(str)
             // @TODO Rayyan if you want to refactor this is where i places the code
             } else if(call.method == "setVoiceSpeed"){
@@ -441,8 +457,8 @@ class VoiceService : Service(), Player.Listener {
         keywordRecognizer!!.canceled.addEventListener { _, e -> this.wakewordCancelled(e) }
     }
     private fun initializeIntentRecognizer(){
-        speechConfigNLU?.speechRecognitionLanguage = CURRENT_LANGUAGE
-        intentRecognizer = SpeechRecognizer(speechConfig!!, audioConfiguration)
+        speechRecognitionConfig?.speechRecognitionLanguage = CURRENT_LANGUAGE
+        intentRecognizer = SpeechRecognizer(speechRecognitionConfig!!, audioConfiguration)
         intentRecognizer!!.recognized.addEventListener { _, e -> handleIntentSpeechRecognized(e) }
         intentRecognizer!!.canceled.addEventListener { _, e -> handleIntentCancelled(e) }
 
@@ -487,6 +503,19 @@ class VoiceService : Service(), Player.Listener {
         if(pipelineToggle != pipelineState ) {
             pipelineState = pipelineToggle
             if (pipelineToggle) {
+                logger.i(logTag, "Loading Azure Resources..");
+                sourceLanguageConfig = SourceLanguageConfig.fromLanguage("en-US")
+                if(onPremiseMode){
+                    speechRecognitionConfig = SpeechConfig.fromEndpoint(azureSTTEndpoint)
+                    speechSynthesisConfig = SpeechConfig.fromEndpoint(azureTTSEndpoint)
+                } else {
+                    speechConfig = SpeechConfig.fromSubscription(subscriptionKey, region)
+                }
+                speechSynthesisConfig?.setSpeechSynthesisVoiceName("en-US-JennyNeural");
+                val logFile = File(dir, "logfile_speech.txt")
+                speechSynthesisConfig?.setProperty(PropertyId.Speech_LogFilename, logFile.absolutePath)
+                wakewordModel = KeywordRecognitionModel.fromFile(copyAssetToCacheAndGetFilePath("ascenscia.table")!!.path)
+                speechRecognitionConfig!!.enableAudioLogging()
                 wakewordWaiting = true
                 verifyMicrophoneStream()
             } else {
@@ -661,7 +690,7 @@ class VoiceService : Service(), Player.Listener {
         var currentNoteTranscriptConcat = ""
         val audioConfig: AudioConfig = AudioConfig.fromWavFileInput(audioPath)
         try {
-            val noteRecognizer = SpeechRecognizer(speechConfig!!, sourceLanguageConfig, audioConfig)
+            val noteRecognizer = SpeechRecognizer(speechRecognitionConfig!!, sourceLanguageConfig, audioConfig)
             // val phraseList: PhraseListGrammar = PhraseListGrammar.fromRecognizer(noteRecognizer)
             // for (s in abbreviationsList) {
             //     phraseList.addPhrase(s)
@@ -685,9 +714,9 @@ class VoiceService : Service(), Player.Listener {
  fun speakText(s: String) {
         speechActive.postValue(true)
         currentSpeech = s
-            speechConfig?.setSpeechSynthesisLanguage(CURRENT_TTS_LANGUAGE)
-            speechConfig?.setSpeechSynthesisVoiceName(LANGUAGE_SPEAKER[CURRENT_TTS_LANGUAGE]!!)
-            synthesizer = SpeechSynthesizer(speechConfig)
+            speechSynthesisConfig?.setSpeechSynthesisLanguage(CURRENT_TTS_LANGUAGE)
+            speechSynthesisConfig?.setSpeechSynthesisVoiceName(LANGUAGE_SPEAKER[CURRENT_TTS_LANGUAGE]!!)
+            synthesizer = SpeechSynthesizer(speechSynthesisConfig)
             
            // val fut = synthesizer?.getVoicesAsync().await()
                // logger.i(logTag, fut.toString())
@@ -714,9 +743,9 @@ class VoiceService : Service(), Player.Listener {
             """
         speechActive.postValue(true)
         currentSpeech = s
-            speechConfig?.setSpeechSynthesisLanguage(CURRENT_PROTOCOL_TTS_LANGUAGE)
-            speechConfig?.setSpeechSynthesisVoiceName(LANGUAGE_SPEAKER[CURRENT_PROTOCOL_TTS_LANGUAGE]!!)
-            synthesizer = SpeechSynthesizer(speechConfig)
+            speechSynthesisConfig?.setSpeechSynthesisLanguage(CURRENT_PROTOCOL_TTS_LANGUAGE)
+            speechSynthesisConfig?.setSpeechSynthesisVoiceName(LANGUAGE_SPEAKER[CURRENT_PROTOCOL_TTS_LANGUAGE]!!)
+            synthesizer = SpeechSynthesizer(speechSynthesisConfig)
 
            // val fut = synthesizer?.getVoicesAsync().await()
             // logger.i(logTag, fut.toString())
@@ -805,9 +834,11 @@ class VoiceService : Service(), Player.Listener {
         val result = event.getResult()
         if(result.text == ""){
             handleIntentRecognized("", null)
+        } else {
+            logger.i(logTag, "Sending ${result.text} to Flutter...")
+            callLuisAPI(result.text);
         }
-        logger.i(logTag, "Sending ${result.text} to Flutter...")
-        callLuisAPI(result.text);
+        
     }
     private fun callLuisAPI(query: String){
         val input : HashMap<String, Any> = hashMapOf();

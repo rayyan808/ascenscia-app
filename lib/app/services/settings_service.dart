@@ -329,11 +329,11 @@ class SettingsService extends GetxService {
     return this.currentSettings.tutorialVirgin;
   }
 
-  void setonPremiseMode(bool val) {
+  void setOnPremiseMode(bool val) {
     this.currentSettings.onPremiseMode = val;
   }
 
-  bool getonPremiseMode() {
+  bool getOnPremiseMode() {
     return this.currentSettings.onPremiseMode;
   }
 

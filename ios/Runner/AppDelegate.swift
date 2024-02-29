@@ -18,11 +18,16 @@ import Network
     private var stopNoteRecognizer: SPXKeywordRecognizer? = nil;
     private var speechRecognitionConfig : SPXSpeechConfiguration?;
     private var speechSynthesisConfig : SPXSpeechConfiguration?;
-    private var speechConfigNLU : SPXSpeechConfiguration?;
     private var audioConfiguration: SPXAudioConfiguration? = nil;
     private var wakewordModel: SPXKeywordRecognitionModel? = nil;
     private var stopNoteModel: SPXKeywordRecognitionModel? = nil;
     private var stopTTSModel: SPXKeywordRecognitionModel? = nil;
+
+    private lazy var azureTTSEndpoint : String = "";
+    private lazy var azureSTTEndpoint : String = "";
+    private lazy var onPremiseMode : Bool = false;
+    private lazy var subscriptionKey : String = "";
+    private lazy var region : String = "";
     /*==================== ELEMENTA =======================*/
     private var transcriptionResult : FlutterResult? = nil;
     private var voiceActivityDetector : VoiceActivityDetector? = nil;
@@ -92,14 +97,6 @@ import Network
         try! loadElementaAssets()
         print("Loading AudioQueueRecorder")
         try! loadAudioQueueRecorder()
-        try! loadAzureResources()
-        //speechRecognitionConfig?.enableAudioLogging();
-        //speechRecognitionConfig?.endpointId = "abfa373528fe4205aaf3e60e8b1f8d16";
-        speechRecognitionConfig!.speechRecognitionLanguage = CURRENT_LANGUAGE;
-        speechConfigNLU!.speechRecognitionLanguage = CURRENT_LANGUAGE;
-        audioConfiguration = SPXAudioConfiguration(microphone: nil);
-        try! loadStopTTSRecognizer();
-        try! loadStopNoteRecognizer();
                /*============ OBSERVER INI ===========*/
         NotificationCenter.default.addObserver(self, selector: #selector(requestVADResponse(_:)), name: .audioBufferNotification, object: nil);        NotificationCenter.default.addObserver(self, selector: #selector(observeNoteAudio(_:)), name: .audioPathNotification, object: nil);
         NotificationCenter.default.addObserver(self, selector: #selector(observeNoteRecorded(_:)), name: .audioRecordedNotification, object: nil);
@@ -210,7 +207,7 @@ private func loadAudioQueueRecorder() throws -> Void {
     print("Setting up Audio Queue Buffers..")
     try audioQueueRecorder!.setupBuffer()
 }
-    private func loadAzureResources() throws -> Void {
+private func loadAzureResources() throws -> Void {
         do {
             
                     /*========== AZURE LOGGING ============*/
@@ -221,13 +218,19 @@ private func loadAudioQueueRecorder() throws -> Void {
             let nluLogFilePath = documentsDirectoryPath.appendingPathComponent("nlu-log.log")
             let model = URL(fileURLWithPath:Bundle.main.path(forResource: "ascenscia", ofType: "table")!);
             wakewordModel = try SPXKeywordRecognitionModel(fromFile: model.path);
-            
-            speechRecognitionConfig = try SPXSpeechConfiguration.init(host: "ws://onpremdev.westeurope.cloudapp.azure.com:8000");
-            speechSynthesisConfig = try SPXSpeechConfiguration.init(host: "http://onpremdev.westeurope.cloudapp.azure.com:9000");
-            speechConfigNLU = try SPXSpeechConfiguration.init(subscription: "580ca395d1d84ed09b6a2ea92b942bf3", region: "westeurope");
+            if(onPremiseMode){
+                print("Spooling up Config with On Premise Configs")
+                speechRecognitionConfig = try SPXSpeechConfiguration.init(host: azureSTTEndpoint);
+                speechSynthesisConfig = try SPXSpeechConfiguration.init(host: azureTTSEndpoint);
+            } else {
+
+                print("Spooling up Config with Cloud Config")
+                speechRecognitionConfig = try SPXSpeechConfiguration(subscription: subscriptionKey, region: region)
+                speechSynthesisConfig = try SPXSpeechConfiguration(subscription: subscriptionKey, region: region)
+            }
+            speechRecognitionConfig!.speechRecognitionLanguage = CURRENT_LANGUAGE;
             self.speechRecognitionConfig!.setPropertyTo(sttLogFilePath!.absoluteString, by: SPXPropertyId.speechLogFilename)
             self.speechSynthesisConfig!.setPropertyTo(ttsLogFilePath!.absoluteString, by: SPXPropertyId.speechLogFilename)
-            self.speechConfigNLU!.setPropertyTo(nluLogFilePath!.absoluteString, by: SPXPropertyId.speechLogFilename)
         } catch let error {
             throw RuntimeError("Error during Azure Model and Configuration loading: " + error.localizedDescription)
         }
@@ -346,11 +349,9 @@ GeneratedPluginRegistrant.register(with: self)
             break;
         case "setLabOperatorMode":
             labOperatorMode = call.arguments as! Bool
-            try! loadIntentRecognizer()
             break;
         case "setNoProtocolMode":
             noProtocolMode = call.arguments as! Bool
-            try! loadIntentRecognizer()
             break;
         case "stopTTS":
             try! synthesizer?.stopSpeaking()
@@ -360,12 +361,27 @@ GeneratedPluginRegistrant.register(with: self)
             intentOverride = true
             try! intentRecognizer?.stopContinuousRecognition()
             break;
+        case "setAzureConfig":
+            if let args = call.arguments as? Dictionary<String, Any> {
+                print(args);
+                onPremiseMode = args["onPremiseMode"] as! Bool
+                if(!onPremiseMode){
+                    subscriptionKey = args["subscriptionKey"] as! String
+                    region = args["region"] as! String
+                } else {
+                    azureTTSEndpoint = args["azureTTSEndpoint"] as! String
+                    azureSTTEndpoint = args["azureSTTEndpoint"] as! String
+                }
+            }
+            result(true);
+            break;
+        case "setSTTEndpoint":
+            break;
         case "setLanguage":
             let str = call.arguments as! String
             print("[iOS] Setting the language to \(str)")
-            speechRecognitionConfig!.speechRecognitionLanguage = str;
             CURRENT_LANGUAGE = str;
-            speechConfigNLU!.speechRecognitionLanguage = str;
+            
             break;
         case "setVoiceSpeed":
             let str = call.arguments as! String
@@ -747,8 +763,9 @@ GeneratedPluginRegistrant.register(with: self)
         print("Calling LUIS for utterance: \(String(describing: result.text))")
         if(result.text == ""){
             handleIntentRecognized(intentID: "", number: nil)
+        } else {
+            callLuisAPI(query: result.text!);
         }
-        callLuisAPI(query: result.text!);
     }
     private func handleRecognized(recognizer: SPXSpeechRecognizer, eventArgs: SPXSpeechRecognitionEventArgs){
         print("Recognized utterance: \(String(describing: eventArgs.result.text))")
@@ -1178,6 +1195,14 @@ GeneratedPluginRegistrant.register(with: self)
         if(pipelineToggle != pipelineState){
             pipelineState = pipelineToggle
             if(pipelineToggle){
+                print("Loading Azure Resources....")
+                try! loadAzureResources()
+                //speechRecognitionConfig?.enableAudioLogging();
+                //speechRecognitionConfig?.endpointId = "abfa373528fe4205aaf3e60e8b1f8d16";
+                speechRecognitionConfig!.speechRecognitionLanguage = CURRENT_LANGUAGE;
+                audioConfiguration = SPXAudioConfiguration(microphone: nil);
+                try! loadStopTTSRecognizer();
+                try! loadStopNoteRecognizer();
                 print("Turning on Wakeword, current val:" + listeningForWakeword.description);
                 try! loadWakeword();
                 try! startWakeword();
