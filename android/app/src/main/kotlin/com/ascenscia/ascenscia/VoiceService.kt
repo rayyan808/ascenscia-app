@@ -34,6 +34,7 @@ import org.json.JSONTokener
 import java.io.File
 import java.io.FileOutputStream
 import java.io.InputStream
+import java.net.URI
 import java.time.LocalDateTime
 import java.util.*
 
@@ -83,11 +84,11 @@ class VoiceService : Service(), Player.Listener {
     private var wakewordModel: KeywordRecognitionModel? = null
     private var sourceLanguageConfig : SourceLanguageConfig? = null
 
-    private lateinit var azureTTSEndpoint : String;
-    private lateinit var azureSTTEndpoint : String;
-    private lateinit var onPremiseMode : Bool = false;
-    private lateinit var subscriptionKey : String = "";
-    private lateinit var region : String = "";
+    private var azureTTSEndpoint : String = "";
+    private var azureSTTEndpoint : String = "";
+    private var onPremiseMode : Boolean = false;
+    private var subscriptionKey : String = "";
+    private var region : String = "";
     /*================= GOOGLE ===================== */
     private lateinit var firebaseAnalytics: FirebaseAnalytics
     /*=============== ELEMENTA =======================*/
@@ -506,10 +507,11 @@ class VoiceService : Service(), Player.Listener {
                 logger.i(logTag, "Loading Azure Resources..");
                 sourceLanguageConfig = SourceLanguageConfig.fromLanguage("en-US")
                 if(onPremiseMode){
-                    speechRecognitionConfig = SpeechConfig.fromEndpoint(azureSTTEndpoint)
-                    speechSynthesisConfig = SpeechConfig.fromEndpoint(azureTTSEndpoint)
+                    speechRecognitionConfig = SpeechConfig.fromEndpoint(URI(azureSTTEndpoint))
+                    speechSynthesisConfig = SpeechConfig.fromEndpoint(URI(azureTTSEndpoint))
                 } else {
-                    speechConfig = SpeechConfig.fromSubscription(subscriptionKey, region)
+                    speechRecognitionConfig = SpeechConfig.fromSubscription(subscriptionKey, region)
+                    speechSynthesisConfig = SpeechConfig.fromSubscription(subscriptionKey, region)
                 }
                 speechSynthesisConfig?.setSpeechSynthesisVoiceName("en-US-JennyNeural");
                 val logFile = File(dir, "logfile_speech.txt")
