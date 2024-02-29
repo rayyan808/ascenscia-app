@@ -443,7 +443,6 @@ class ElabJournal implements NotebookInterface {
     experimentModel.protocols.forEach((element) {
         noteCategories.add({element.name: ""});
       });
-      print(noteCategories);
 
     /// FIRST SEND THE IMAGE NOTES
     try {
@@ -480,10 +479,8 @@ class ElabJournal implements NotebookInterface {
           }
           // IF STEPNOTE, MATCH TO PROTOCOL NAME IN MAPPING AND COMBINE TEXT ELSE PUT IN GENERAL
           noteCategories.forEach((protocolNameMap) {
-              print(protocolNameMap.keys);
-              print(note.protocolName);
               if(protocolNameMap.keys.contains(note.protocolName)){
-                print('got a match! ${note.protocolName} + ${protocolNameMap.keys}');
+                debugPrint('got a match! ${note.protocolName} + ${protocolNameMap.keys}');
                 protocolNameMap[note.protocolName] = protocolNameMap[note.protocolName]! + note.elabFormatting();
               }
            });
@@ -494,16 +491,16 @@ class ElabJournal implements NotebookInterface {
             var cleanedValue = element.values.toString().substring(1, element.values.toString().length - 1);
             var cleanedKey =  element.keys.toString().substring(1, element.keys.toString().length - 1);
             if(cleanedValue != ""){
-              print("ELEMENT CALLED");
-            await createNote(experimentID, cleanedValue, "Ascenscia Notes for $cleanedKey at ${onlyDate}")
-                .then((value) {}).catchError((onError) {
-              note.serverState = NoteModelServerState.failed;
-              controller.add(note);
-              throw new Exception();
+              await createNote(experimentID, cleanedValue, "Ascenscia Notes for $cleanedKey at ${onlyDate}")
+                  .then((value) {}).catchError((onError) {
+                note.serverState = NoteModelServerState.failed;
+                controller.add(note);
+                throw new Exception();
+              });
+            }
+            var setToSent = await setNotesToSent(notes);
             });
-            }});
           }
-        var setToSent = await setNotesToSent(notes);
         }
         timelineService.noteSent(note.audioLength);
       }
@@ -641,9 +638,10 @@ class ElabJournal implements NotebookInterface {
   int checkLengthNotesElab() {
     var count = 0;
     for (var note in notes) {
-      if (note.isImage == false &&
-          note.serverState != NoteModelServerState.sent) {
-        count++;
+      if(note.isImage == false){
+        if(note.serverState ==  NoteModelServerState.unsent || note.serverState == NoteModelServerState.editedNotSent || note.serverState == NoteModelServerState.failed){
+           count++;
+        }
       }
     }
     debugPrint('the count is $count');
@@ -653,15 +651,13 @@ class ElabJournal implements NotebookInterface {
   Future<bool> setNotesToSent(notes) async {
       for (var note in notes) {
         if (note.serverState == NoteModelServerState.editedNotSent) {
-                  print('found one');
                   note.serverState = NoteModelServerState.editedSent;
                   controller.add(note);
           } else if(note.serverState == NoteModelServerState.unsent) {
-                  print('found unsent');
                   note.serverState = NoteModelServerState.sent;
                   controller.add(note);
-                } else {
-                  debugPrint('FOUND CORRPUTED NOTE');
+          } else {
+                  debugPrint('Note wasnt edited or sent');
                 }
       }
     return true;
