@@ -508,8 +508,8 @@ class VoiceService : Service(), Player.Listener {
                 logger.i(logTag, "Loading Azure Resources..");
                 sourceLanguageConfig = SourceLanguageConfig.fromLanguage("en-US")
                 if(onPremiseMode){
-                    speechRecognitionConfig = SpeechConfig.fromEndpoint(URI(azureSTTEndpoint))
-                    speechSynthesisConfig = SpeechConfig.fromEndpoint(URI(azureTTSEndpoint))
+                    speechRecognitionConfig = SpeechConfig.fromHost(URI(azureSTTEndpoint))
+                    speechSynthesisConfig = SpeechConfig.fromHost(URI(azureTTSEndpoint))
                 } else {
                     speechRecognitionConfig = SpeechConfig.fromSubscription(subscriptionKey, region)
                     speechSynthesisConfig = SpeechConfig.fromSubscription(subscriptionKey, region)
