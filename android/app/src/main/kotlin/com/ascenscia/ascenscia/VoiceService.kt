@@ -855,7 +855,6 @@ class VoiceService : Service(), Player.Listener {
                     val mappedResult: HashMap<String, Any> = result as HashMap<String, Any>
                     val intent = mappedResult["intent"];
                     val number = mappedResult["number"];
-
                     handleIntentRecognized(intent as String, number as? Int);
                 }
 
@@ -1054,7 +1053,7 @@ class VoiceService : Service(), Player.Listener {
                     if (number != null) {
                         if(number > -1 && number < experimentObject.protocolStepCount) {
                             experimentObject.timelineEvents = experimentObject.timelineEvents.plus(Pair(intent, "Jumped from ${experimentObject.selectedStep + 1} to ${number+1} | ${LocalDateTime.now()}"))
-                            experimentObject.selectedStep = number
+                            experimentObject.selectedStep = number -1;
                             experimentObject.didModifyExperiment = true
                             updateUI()
                             speakTextProtocolStep(experimentObject.protocolSteps[experimentObject.selectedStep])
