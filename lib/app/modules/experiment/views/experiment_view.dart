@@ -1,9 +1,12 @@
 import 'dart:io';
 import 'package:animated_bottom_navigation_bar/animated_bottom_navigation_bar.dart';
 import 'package:ascenscia/app/app_enum.dart';
+import 'package:ascenscia/app/modules/experiment/views/components/datatable_overlay.dart';
+import 'package:ascenscia/app/modules/experiment/views/components/excel_preview_overlay.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/experiment_tab.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/notes_tab.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/overlay_locked_screen.dart';
+import 'package:ascenscia/app/modules/experiment/views/components/protocol_webview.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/samples_tab.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/timeline_tab.dart';
 import 'package:ascenscia/app/routes/app_pages.dart';
@@ -39,21 +42,25 @@ class _ExperimentViewWithState extends State<ExperimentView> {
   NotesService notesService = Get.find<NotesService>();
   final settingsService = Get.find<SettingsService>();
   int _bottomNavIndex = 0;
-  var iconsExperimentHeaders = [Icons.info, Icons.swap_horiz_outlined];
-  var textExperimentHeaders = ['Current experiment', 'Switch'];
-  var iconList = [Icons.list, Icons.biotech, Icons.notes, Icons.timeline];
-  var textList = ['Protocol', 'Samples', 'Notes', 'Timeline'];
+  var iconsExperimentHeaders = [Icons.info];
+  var textExperimentHeaders = ['Current experiment'];
+  var iconList = [Icons.list, Icons.biotech, Icons.notes, Icons.timeline, Icons.inventory_sharp,  Icons.table_view_outlined, Icons.calculate];
+  var textList = ['Protocols', 'Samples', 'Notes', 'Timeline', 'Original Protocol', 'Tables', 'Custom'];
 
   @override
   Widget build(BuildContext context) {
     return SafeArea(
       top: false,
+      bottom: false,
       child: Scaffold(
       drawer: Drawer(
-        width: 200,
+        backgroundColor: Theme.of(context).colorScheme.surface,
+        width: 210,
       child: Column(
         children: [
-          DrawerHeader(
+          Container(
+            height: 120,
+            child: DrawerHeader(
             child: Column(
               children:[
                Container(
@@ -72,18 +79,19 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                 height: double.infinity,
                 width: double.infinity,
               )),
-            ]),
+            ])),
             // decoration: BoxDecoration(
             //   color: Colors.transparent()
             // ),
           ),
           Expanded(
+            flex: 1,
             child: ListView.builder(
               itemCount: iconsExperimentHeaders.length,
               itemBuilder: (context, index) {
                 return ListTile(
-                  leading: Icon(iconsExperimentHeaders[index]),
-                  title: Text(textExperimentHeaders[index], style: Theme.of(context).textTheme.displaySmall,),
+                  //leading: Icon(iconsExperimentHeaders[index]),
+                  title: Text(experimentController.experimentName, style: Theme.of(context).textTheme.displaySmall,),
                   onTap: () {
                     // Handle tap on item
                     Navigator.pop(context); // Close the drawer
@@ -94,11 +102,94 @@ class _ExperimentViewWithState extends State<ExperimentView> {
           ),
           Divider(),
           Expanded(
-            flex: 4,
-            child: Column(children: [
-              ListView.builder(
+            flex: 5,
+            child: ListView.builder(
               itemCount: iconList.length,
               itemBuilder: (context, index) {
+                if(index == 0){
+                  return ExpansionTile(
+                  leading: Icon(iconList[0], color: Theme.of(context).colorScheme.onBackground,),
+                  iconColor:  Theme.of(context).colorScheme.onBackground,
+                  collapsedIconColor: Theme.of(context).colorScheme.onBackground,
+                  title: Text(textList[0], style: Theme.of(context).textTheme.displaySmall,),
+                  children: [
+                    ListView.builder(
+                      shrinkWrap: true,
+                       itemCount: experimentController.protocolNamesList.length,
+                       itemBuilder: (context, index){
+                        return ListTile(title: Text(experimentController.protocolNamesList[index]), 
+                        onTap: () {
+                            _bottomNavIndex = index;
+                            experimentController.changeTab(index);
+                            refresh();
+                        },);
+                      })
+                  ],
+                  );
+                } 
+                else if(index == 2){
+                  return ListTile(
+                    leading: Icon(iconList[index]),
+                    trailing: Visibility( 
+                      visible: experimentController.untranscribedNotesBadge > 0 ? true : false,
+                      child: Container(
+                      padding: EdgeInsets.all(8), // Adjust padding as needed
+                      decoration: BoxDecoration(
+                        color: Colors.red, // Set badge background color
+                        shape: BoxShape.circle, // Set badge border radius
+                      ),
+                      child: Text(
+                        experimentController.untranscribedNotesBadge.toString(), // Set badge text
+                        style: Theme.of(context).textTheme.displaySmall?.copyWith(fontSize: 12),
+                      ),
+                    )),
+                    title: Text(textList[index], style: Theme.of(context).textTheme.displaySmall,),
+                    onTap: () {
+                    // Handle tap on item
+                    _bottomNavIndex = index;
+                    experimentController.changeTab(index);
+                    refresh();
+                    Navigator.pop(context); // Close the drawer
+                  },
+                );
+                } else if(index == 4){
+                  return Visibility(
+                    visible: experimentController.hasCalculatedValues,
+                    child: ListTile(
+                    leading: Icon(iconList[index]),
+                    title: Text(textList[index], style: Theme.of(context).textTheme.displaySmall,),
+                    onTap: () {
+                     Navigator.pop(context);
+                     Get.dialog(WebViewer()); // Close the drawer
+                    // DO SOMETHING
+                  },
+                  ));
+                } else if(index == 5){
+                  return Visibility(
+                    visible: experimentController.hasTables,
+                    child: ListTile(
+                    leading: Icon(iconList[index]),
+                    title: Text(textList[index], style: Theme.of(context).textTheme.displaySmall,),
+                    onTap: () {
+                       Navigator.pop(context);
+                      Get.dialog(DataTableOverlay());
+                    // DO SOMETHING
+                  },
+                  ));
+                } else if(index == 6){ // EXCEL SECTIONS
+                  return Visibility(
+                    visible: experimentController.hasCustomSections,
+                    child: ListTile(
+                    leading: Icon(iconList[index]),
+                    title: Text(textList[index], style: Theme.of(context).textTheme.displaySmall,),
+                    onTap: () {
+                    // DO SOMETHING
+                     Navigator.pop(context);
+                     Get.dialog(ExcelPreviewOverlay());
+                  },
+                  ));
+                }
+                else{
                 return ListTile(
                   leading: Icon(iconList[index]),
                   title: Text(textList[index], style: Theme.of(context).textTheme.displaySmall,),
@@ -110,30 +201,33 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                     Navigator.pop(context); // Close the drawer
                   },
                 );
-              },
+              }},
             ),
-
-            ],)
           ),
           Divider(),
+          ListTile(
+            leading: Icon(Icons.help),
+            title: Text('Help', style: Theme.of(context).textTheme.displaySmall,),
+            onTap: () {
+              Get.toNamed(Routes.HELP);
+            },
+          ),
           ListTile(
             leading: Icon(Icons.exit_to_app),
             title: Text('Exit', style: Theme.of(context).textTheme.displaySmall,),
             onTap: () {
-              // Handle exit action
-              Navigator.pop(context); // Close the drawer
-              // Add your exit logic here
+               experimentController.willExitExperiment();
             },
           ),
         ],
       ),
     ),
-      floatingActionButton: _bottomNavIndex == 2
-          ? _fab()
-          : _bottomNavIndex == 3
-              ? _shareButton()
-              : _micButton(),
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
+      // floatingActionButton: _bottomNavIndex == 2
+      //     ? _fab()
+      //     : _bottomNavIndex == 3
+      //         ? _shareButton()
+      //         : _micButton(),
+      // floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
       extendBody: true,
       //bottomNavigationBar: _animatedNavBar(),
       appBar: ExperimentAppBar(
@@ -141,25 +235,6 @@ class _ExperimentViewWithState extends State<ExperimentView> {
           textList[_bottomNavIndex],
           style: Theme.of(context).textTheme.displayMedium,
         ),
-        // leading: Container(
-        //     margin: EdgeInsets.fromLTRB(18, 12, 16, 12),
-        //     child: ElevatedButton.icon(
-        //       style: ElevatedButton.styleFrom(
-        //         primary: Theme.of(context).colorScheme.surface,
-        //       ),
-        //       onPressed: () {
-        //         experimentController.willExitExperiment();
-        //       },
-        //       icon: Icon(Icons.exit_to_app,
-        //           color: Theme.of(context).colorScheme.secondary, size: 20.0),
-        //       label: Text(
-        //         "Exit",
-        //         style: GoogleFonts.rubik(
-        //             color: Theme.of(context).colorScheme.secondary,
-        //             fontSize: 16,
-        //             fontWeight: FontWeight.w400),
-        //       ),
-        //     )),
         actions: [
           IconButton(
               onPressed: () {
@@ -170,13 +245,6 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                 Icons.lock,
                 color: Theme.of(context).colorScheme.primary,
               )),
-          IconButton(
-            icon: Icon(Icons.help_outline),
-            color: Theme.of(context).colorScheme.primary,
-            onPressed: () {
-              Get.toNamed(Routes.HELP);
-            },
-          ),
         ],
       ),
       body: GetBuilder<ExperimentController>(
@@ -245,7 +313,8 @@ class _ExperimentViewWithState extends State<ExperimentView> {
 
   _fab() {
     return GetBuilder<ExperimentController>(
-        builder: (experimentController) => SpeedDial(
+        builder: (experimentController) => Padding(padding: const EdgeInsets.only(bottom: 20.0),
+child : SpeedDial(
               animatedIcon: AnimatedIcons.menu_close,
               foregroundColor: Theme.of(context).colorScheme.secondary,
               backgroundColor: Theme.of(context).colorScheme.surface,
@@ -301,12 +370,13 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                               Theme.of(context).colorScheme.secondary,
                           onTap: () => {notesService.willMakePhoto()}),
                     ],
-            ));
+            )));
   }
 
   _shareButton() {
     return GetBuilder<ExperimentController>(
-        builder: (controller) => SpeedDial(
+        builder: (controller) => Padding( padding: const EdgeInsets.only(bottom: 20.0),child: SpeedDial 
+        (
               animatedIcon: AnimatedIcons.menu_close,
               foregroundColor: Theme.of(context).colorScheme.secondary,
               backgroundColor: Theme.of(context).colorScheme.surface,
@@ -334,12 +404,13 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                             }
                         }),
               ],
-            ));
+            )));
   }
 
   _micButton() {
     return GetBuilder<ExperimentController>(
-      builder: (controller) => _bottomNavIndex == 2
+      builder: (controller) => Padding(padding: const EdgeInsets.only(bottom: 20.0), child:
+_bottomNavIndex == 2
           ? FloatingActionButton(
               backgroundColor: Theme.of(context).colorScheme.surface,
               elevation: 5,
@@ -396,8 +467,8 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                         backgroundColor: Theme.of(context).colorScheme.surface,
                         elevation: 4,
                         child: settingsService.currentSettings.darkMode ? 
-                        Lottie.asset('assets/lottie/mic_dark.json') : 
-                        Lottie.asset('assets/lottie/mic_.json'),
+                        Lottie.asset('assets/lottie/speaking_wave.json') : 
+                        Lottie.asset('assets/lottie/speaking_wave.json'),
                         onPressed: () {
                           if (experimentController.speechActive == true) {
                             experimentController.onStopTTSTap();
@@ -419,7 +490,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                       },
                       //params
                     ),
-    );
+    ));
   }
 
   _animatedNavBar() {

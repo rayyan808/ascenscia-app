@@ -16,6 +16,7 @@ import 'package:ascenscia/app/widgets/app_state_handler.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:lottie/lottie.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 
 import 'datatable_overlay.dart';
@@ -153,12 +154,12 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                                                 width: double.infinity,
                                                 padding: EdgeInsets.all(10),
                                                 decoration: BoxDecoration(
-                                                    boxShadow: [
-                                                      BoxShadow(
-                                                          color: Theme.of(context).colorScheme.shadow,
-                                                          spreadRadius: 1,
-                                                          blurRadius: 5)
-                                                    ],
+                                                    // boxShadow: [
+                                                    //   BoxShadow(
+                                                    //       color: Theme.of(context).colorScheme.shadow,
+                                                    //       spreadRadius: 1,
+                                                    //       blurRadius: 5)
+                                                    // ],
                                                     color: Theme.of(context).unselectedWidgetColor,
                                                     borderRadius:
                                                         BorderRadius.only(
@@ -308,96 +309,22 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                                                             )])),
                                             ),
                                           ),
-                                          !experimentController.hasTables &&
-                                                  !experimentController
-                                                      .hasCalculatedValues
-                                              ? SizedBox(
-                                                  height: 20,
-                                                )
-                                              : Container(),
                                         ],
                                       ),
                                     ),
                                   ),
+                                
                                 ],
                               ),
                             )))),
-      Row(
-        children: [
-          experimentController.hasTables
-              ? Expanded(
-                  flex: 1,
-                  child: Container(
-                    alignment: Alignment.centerLeft,
-                    padding: EdgeInsets.fromLTRB(20, 0, 20, 40),
-                    child: ElevatedButton.icon(
-                      style: ElevatedButton.styleFrom(
-                        elevation: 5,
-                        primary: Theme.of(context).colorScheme.surface,
-                        //side: BorderSide(width: 2.0, color: Theme.of(context).colorScheme.secondary,)
-                      ),
-                      onPressed: () => Get.dialog(DataTableOverlay()),
-                      icon: Icon(
-                        Icons.table_view_outlined,
-                        color: Theme.of(context).colorScheme.secondary,
-                      ),
-                      label: Text(
-                        'Tables',
-                        style: TextStyle(color: Theme.of(context).colorScheme.secondary),
-                      ),
-                    ),
-                  ))
-              : Container(),
-          experimentController.hasCalculatedValues
-              ? Expanded(
-                  flex: 1,
-                  child: Container(
-                    alignment: Alignment.centerLeft,
-                    padding: EdgeInsets.fromLTRB(20, 0, 20, 40),
-                    child: ElevatedButton.icon(
-                      style: ElevatedButton.styleFrom(
-                        elevation: 5,
-                        backgroundColor: Theme.of(context).colorScheme.surface,
-                        //side: BorderSide(width: 2.0, color: Theme.of(context).colorScheme.secondary,)
-                      ),
-                      onPressed: () => Get.dialog(WebViewer()),
-                      icon: Icon(
-                        Icons.inventory_sharp,
-                        color: Theme.of(context).colorScheme.secondary,
-                      ),
-                      label: Text(
-                        'Original Protocol',
-                        style: TextStyle(color: Theme.of(context).colorScheme.secondary).copyWith(fontSize: 16),
-                      ),
-                    ),
-                  ))
-              : Container(),
-          experimentController.hasCustomSections
-              ? Expanded(
-                  flex: 1,
-                  child: Container(
-                    alignment: Alignment.centerLeft,
-                    padding: EdgeInsets.fromLTRB(20, 0, 20, 40),
-                    child: ElevatedButton.icon(
-                      style: ElevatedButton.styleFrom(
-                        elevation: 5,
-                        primary: Theme.of(context).colorScheme.surface,
-                        //side: BorderSide(width: 2.0, color: Theme.of(context).colorScheme.secondary,)
-                      ),
-                      onPressed: () => Get.dialog(ExcelPreviewOverlay()),
-                      icon: Icon(
-                        Icons.calculate,
-                        color: Theme.of(context).colorScheme.secondary,
-                      ),
-                      label: Text(
-                        'Custom',
-                        style: TextStyle(color: Theme.of(context).colorScheme.secondary),
-                      ),
-                    ),
-                  ))
-              : Container(),
-        ],
-      ),
+                            SizedBox(height: 20,),
+                            
+                            Center(child: Text("Listening for commands..", style: Theme.of(context).textTheme.displaySmall!.copyWith(fontSize: 12))),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                            children: [ SizedBox(height: 100, child: Lottie.asset('assets/lottie/sound_wave_2.json', fit: BoxFit.fitWidth, frameRate: FrameRate(30)))]),
+                             Center(child: Text("Tap the wave to cancel", style: Theme.of(context).textTheme.displaySmall!.copyWith(fontSize: 10))),
+                            
     ]);
   }
 
