@@ -149,15 +149,15 @@ class NoteModel {
   elabFormatting() {
     String noteDescription = "";
     if (isStepNote) {
-      noteDescription += "Step note taken for step  ${stepNumber + 1} in protocol $protocolName\n";
-      noteDescription += "$stepDescription\n\n";
+      noteDescription += "<b>Step note taken for step  ${stepNumber + 1} in Protocol $protocolName </b>";
+      noteDescription += "$stepDescription<br>";
     }
     noteDescription +=
-        "Taken at: ${timeStamp.substring(0, 16).replaceAll("T", " ")}\n";
-    noteDescription += "Note:\n";
-    noteDescription += description;
-    noteDescription += translation;
-    noteDescription += "\n";
+        "<b>Taken at: </b> ${timeStamp.substring(0, 16).replaceAll("T", " ")}<br>";
+    noteDescription += "<b>Note: </b> ";
+    noteDescription += "$description <br>";
+    translation != "" ? noteDescription += "$translation<br>" : noteDescription += "";
+    noteDescription += "<br>";
 
     return noteDescription;
   }
