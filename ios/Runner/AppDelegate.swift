@@ -12,22 +12,29 @@ import Network
     private var connectionStatus: Bool = true
     /*================= AZURE SDK ====================*/
     private var synthesizer: SPXSpeechSynthesizer? = nil;
-    private var intentRecognizer: SPXIntentRecognizer? = nil;
+    private var intentRecognizer: SPXSpeechRecognizer? = nil;
     private var wakewordRecognizer: SPXKeywordRecognizer? = nil;
     private var stopTTSRecognizer: SPXKeywordRecognizer? = nil;
     private var stopNoteRecognizer: SPXKeywordRecognizer? = nil;
-    private var speechConfig : SPXSpeechConfiguration?;
-    private var speechConfigNLU : SPXSpeechConfiguration?;
+    private var speechRecognitionConfig : SPXSpeechConfiguration?;
+    private var speechSynthesisConfig : SPXSpeechConfiguration?;
     private var audioConfiguration: SPXAudioConfiguration? = nil;
     private var wakewordModel: SPXKeywordRecognitionModel? = nil;
     private var stopNoteModel: SPXKeywordRecognitionModel? = nil;
     private var stopTTSModel: SPXKeywordRecognitionModel? = nil;
+
+    private lazy var azureTTSEndpoint : String = "";
+    private lazy var azureSTTEndpoint : String = "";
+    private lazy var onPremiseMode : Bool = false;
+    private lazy var subscriptionKey : String = "";
+    private lazy var region : String = "";
     /*==================== ELEMENTA =======================*/
     private var transcriptionResult : FlutterResult? = nil;
     private var voiceActivityDetector : VoiceActivityDetector? = nil;
     private var timerActive :  Bool = false
     private var labOperatorMode : Bool = false
     private var noProtocolMode : Bool = false
+    private var luisAppID : String = "";
     private var timerCount : Int = 0
     private var ttsActive : Bool = false
     private var intentFilter : String? = nil
@@ -90,14 +97,6 @@ import Network
         try! loadElementaAssets()
         print("Loading AudioQueueRecorder")
         try! loadAudioQueueRecorder()
-        try! loadAzureResources()
-        //speechConfig?.enableAudioLogging();
-        //speechConfig?.endpointId = "abfa373528fe4205aaf3e60e8b1f8d16";
-        speechConfig!.speechRecognitionLanguage = CURRENT_LANGUAGE;
-        speechConfigNLU!.speechRecognitionLanguage = CURRENT_LANGUAGE;
-        audioConfiguration = SPXAudioConfiguration(microphone: nil);
-        try! loadStopTTSRecognizer();
-        try! loadStopNoteRecognizer();
                /*============ OBSERVER INI ===========*/
         NotificationCenter.default.addObserver(self, selector: #selector(requestVADResponse(_:)), name: .audioBufferNotification, object: nil);        NotificationCenter.default.addObserver(self, selector: #selector(observeNoteAudio(_:)), name: .audioPathNotification, object: nil);
         NotificationCenter.default.addObserver(self, selector: #selector(observeNoteRecorded(_:)), name: .audioRecordedNotification, object: nil);
@@ -208,18 +207,30 @@ private func loadAudioQueueRecorder() throws -> Void {
     print("Setting up Audio Queue Buffers..")
     try audioQueueRecorder!.setupBuffer()
 }
-    private func loadAzureResources() throws -> Void {
+private func loadAzureResources() throws -> Void {
         do {
             
                     /*========== AZURE LOGGING ============*/
             let documentsDirectoryPathString = NSSearchPathForDirectoriesInDomains(.documentDirectory, .userDomainMask, true).first!
             let documentsDirectoryPath = NSURL(string: documentsDirectoryPathString)!
-            let logFilePath = documentsDirectoryPath.appendingPathComponent("azure.log")
+            let sttLogFilePath = documentsDirectoryPath.appendingPathComponent("stt-log.log")
+            let ttsLogFilePath = documentsDirectoryPath.appendingPathComponent("tts-log.log")
+            let nluLogFilePath = documentsDirectoryPath.appendingPathComponent("nlu-log.log")
             let model = URL(fileURLWithPath:Bundle.main.path(forResource: "ascenscia", ofType: "table")!);
             wakewordModel = try SPXKeywordRecognitionModel(fromFile: model.path);
-            speechConfig = try SPXSpeechConfiguration.init(subscription: "8a490f415de745bd86b0ba8edb8b1e6e", region: "westeurope");
-            speechConfigNLU = try SPXSpeechConfiguration.init(subscription: "580ca395d1d84ed09b6a2ea92b942bf3", region: "westeurope");
-            self.speechConfig!.setPropertyTo(logFilePath!.absoluteString, by: SPXPropertyId.speechLogFilename)
+            if(onPremiseMode){
+                print("Spooling up Config with On Premise Configs")
+                speechRecognitionConfig = try SPXSpeechConfiguration.init(host: azureSTTEndpoint);
+                speechSynthesisConfig = try SPXSpeechConfiguration.init(host: azureTTSEndpoint);
+            } else {
+
+                print("Spooling up Config with Cloud Config")
+                speechRecognitionConfig = try SPXSpeechConfiguration(subscription: subscriptionKey, region: region)
+                speechSynthesisConfig = try SPXSpeechConfiguration(subscription: subscriptionKey, region: region)
+            }
+            speechRecognitionConfig!.speechRecognitionLanguage = CURRENT_LANGUAGE;
+            self.speechRecognitionConfig!.setPropertyTo(sttLogFilePath!.absoluteString, by: SPXPropertyId.speechLogFilename)
+            self.speechSynthesisConfig!.setPropertyTo(ttsLogFilePath!.absoluteString, by: SPXPropertyId.speechLogFilename)
         } catch let error {
             throw RuntimeError("Error during Azure Model and Configuration loading: " + error.localizedDescription)
         }
@@ -258,34 +269,12 @@ private func loadAudioQueueRecorder() throws -> Void {
     // LOAD IN INTENTS FROM CONSTANTS
     private func loadIntentRecognizer() throws -> Void {
         do {
-        intentRecognizer = try SPXIntentRecognizer(speechConfiguration: speechConfigNLU!, audioConfiguration: audioConfiguration!);
-        if(labOperatorMode == true){
-        let intentModel = SPXLanguageUnderstandingModel.init(appId: "b2c76734-0400-4dba-a53f-a4268d3c97bb");
-            for intent in  INTENTS_LABOPERATORMODE{
-                    print(intent);
-                    intentRecognizer!.addIntent(intent, from: intentModel!, mappingToId: intent)
+            intentRecognizer = try SPXSpeechRecognizer(speechConfiguration: speechRecognitionConfig!, audioConfiguration: audioConfiguration!);
+            if(labOperatorMode){
+                    luisAppID = "b2c76734-0400-4dba-a53f-a4268d3c97bb";
+            } else {
+                    luisAppID = LANGUAGE_APPIDS[CURRENT_LANGUAGE]!;
             }
-        } else if(noProtocolMode == true){
-        if let appId = LANGUAGE_APPIDS[CURRENT_LANGUAGE]{
-            let intentModel = SPXLanguageUnderstandingModel.init(appId: appId);
-             for intent in  INTENTS_NOPROTOCOLMODE{
-                    intentRecognizer!.addIntent(intent, from: intentModel!, mappingToId: intent)
-            }
-        } else {
-            print("There was an error unwrapping the mapping")
-        }
-        } else{
-            if let appId = LANGUAGE_APPIDS[CURRENT_LANGUAGE]{
-            let intentModel = SPXLanguageUnderstandingModel.init(appId: appId);
-             for intent in  INTENTS_PROTOCOLMODE{
-                    intentRecognizer!.addIntent(intent, from: intentModel!, mappingToId: intent)
-            }
-        } else{
-            print("There was an error unwrapping the mapping")
-        }
-        }
-        } catch let error {
-            throw RuntimeError("Error during Intent Recognizer setup: " + error.localizedDescription)
         }
     }
     private func toggleTTSActive(v: Bool){
@@ -360,11 +349,9 @@ GeneratedPluginRegistrant.register(with: self)
             break;
         case "setLabOperatorMode":
             labOperatorMode = call.arguments as! Bool
-            try! loadIntentRecognizer()
             break;
         case "setNoProtocolMode":
             noProtocolMode = call.arguments as! Bool
-            try! loadIntentRecognizer()
             break;
         case "stopTTS":
             try! synthesizer?.stopSpeaking()
@@ -374,12 +361,27 @@ GeneratedPluginRegistrant.register(with: self)
             intentOverride = true
             try! intentRecognizer?.stopContinuousRecognition()
             break;
+        case "setAzureConfig":
+            if let args = call.arguments as? Dictionary<String, Any> {
+                print(args);
+                onPremiseMode = args["onPremiseMode"] as! Bool
+                if(!onPremiseMode){
+                    subscriptionKey = args["subscriptionKey"] as! String
+                    region = args["region"] as! String
+                } else {
+                    azureTTSEndpoint = args["azureTTSEndpoint"] as! String
+                    azureSTTEndpoint = args["azureSTTEndpoint"] as! String
+                }
+            }
+            result(true);
+            break;
+        case "setSTTEndpoint":
+            break;
         case "setLanguage":
             let str = call.arguments as! String
             print("[iOS] Setting the language to \(str)")
-            speechConfig!.speechRecognitionLanguage = str;
             CURRENT_LANGUAGE = str;
-            speechConfigNLU!.speechRecognitionLanguage = str;
+            
             break;
         case "setVoiceSpeed":
             let str = call.arguments as! String
@@ -701,7 +703,7 @@ GeneratedPluginRegistrant.register(with: self)
 //        guard let audioConfig = SPXAudioConfiguration(wavFileInput: audioPath.path) else { print("Error during getText audioConfig ini"); return };
 //        do {
 //            print("Transcribing Note Audio File..");
-//            let noteRecognizer = try SPXSpeechRecognizer(speechConfiguration: speechConfig!, audioConfiguration: audioConfig);
+//            let noteRecognizer = try SPXSpeechRecognizer(speechConfiguration: speechRecognitionConfig!, audioConfiguration: audioConfig);
 //            currentNoteTranscriptConcat = ""; //reset note concat string
 //            noteRecognizer.addRecognizedEventHandler(handleRecognized)
 //            noteRecognizer.addSpeechEndDetectedEventHandler(handleSpeechEnd)
@@ -721,7 +723,7 @@ GeneratedPluginRegistrant.register(with: self)
         do {
             var concatTranscription : String = ""
             print("Transcribing Note Audio File..");
-            noteRecognizer = try SPXSpeechRecognizer(speechConfiguration: speechConfig!, audioConfiguration: audioConfig);
+            noteRecognizer = try SPXSpeechRecognizer(speechConfiguration: speechRecognitionConfig!, audioConfiguration: audioConfig);
             
             noteRecognizer?.addRecognizedEventHandler({(_,eventArgs) -> () in
                 concatTranscription += eventArgs.result.text!
@@ -757,9 +759,17 @@ GeneratedPluginRegistrant.register(with: self)
             self.checkProcess();
         }
     }
+    private func handleIntentSpeechRecognized(result: SPXSpeechRecognitionResult){
+        print("Calling LUIS for utterance: \(String(describing: result.text))")
+        if(result.text == ""){
+            handleIntentRecognized(intentID: "", number: nil)
+        } else {
+            callLuisAPI(query: result.text!);
+        }
+    }
     private func handleRecognized(recognizer: SPXSpeechRecognizer, eventArgs: SPXSpeechRecognitionEventArgs){
-        print("Recognized utterance: \(eventArgs.result.text)")
-        currentNoteTranscriptConcat += (eventArgs.result.text as? String)!;
+        print("Recognized utterance: \(String(describing: eventArgs.result.text))")
+        currentNoteTranscriptConcat += (eventArgs.result.text)!;
     }
     /* Callback function from WAV Azure ASR
      * Notifies all observers of Note Transcript Completion.*/
@@ -770,7 +780,7 @@ GeneratedPluginRegistrant.register(with: self)
             print("Note ASR cancelled, details: \(cancellationDetails.errorDetails!) ");
             return;
         }
-        if let x = result.text as? String{
+        if let x = result.text{
             print("[AppDelegate (Thread: " + Thread.current.description + "] Note Transcription recieved: " + x);
             
             DispatchQueue.main.async {
@@ -807,8 +817,8 @@ GeneratedPluginRegistrant.register(with: self)
         toggleTTSActive(v: true)
         lastSpoken = inputText;
         print("Speaking: " + inputText);
-            speechConfig!.speechSynthesisLanguage = CURRENT_TTS_LANGUAGE;
-            synthesizer = try! SPXSpeechSynthesizer(speechConfig!);
+            speechSynthesisConfig!.speechSynthesisLanguage = CURRENT_TTS_LANGUAGE;
+            synthesizer = try! SPXSpeechSynthesizer(speechSynthesisConfig!);
             synthesizer?.addSynthesisCompletedEventHandler(synthesisCompletedEventHandler);
             try! self.stopTTSRecognizer?.recognizeOnceAsync(self.stopTTSInvoked, keywordModel: self.stopTTSModel!);
             let result = try! self.synthesizer?.startSpeakingText(inputText)
@@ -820,7 +830,7 @@ GeneratedPluginRegistrant.register(with: self)
     }
         /*============================== TEXT-TO-SPEECH ===========================*/
     func speakTextProtocol(inputText: String) {
-        if let speaker = LANGUAGE_SPEAKER[CURRENT_PROTOCOL_TTS_LANGUAGE] as? String {
+        if let speaker = LANGUAGE_SPEAKER[CURRENT_PROTOCOL_TTS_LANGUAGE] {
         // Remove underscores, and special characters
         var cleanText = inputText.replacingOccurrences(of: "_", with: " ").replacingOccurrences(of: "&", with: "&amp;").replacingOccurrences(of: "'", with: "&apos;").replacingOccurrences(of: ">", with: "&gt;").replacingOccurrences(of: "<", with: "&lt;").replacingOccurrences(of: "\"", with: "&quot;")
         var ssml = """
@@ -836,8 +846,8 @@ GeneratedPluginRegistrant.register(with: self)
         toggleTTSActive(v: true)
         lastSpoken = inputText;
         print("Speaking: " + inputText);
-            speechConfig!.speechSynthesisLanguage = CURRENT_PROTOCOL_TTS_LANGUAGE;
-            synthesizer = try! SPXSpeechSynthesizer(speechConfig!);
+            speechSynthesisConfig!.speechSynthesisLanguage = CURRENT_PROTOCOL_TTS_LANGUAGE;
+            synthesizer = try! SPXSpeechSynthesizer(speechSynthesisConfig!);
             synthesizer?.addSynthesisCompletedEventHandler(synthesisCompletedEventHandler);
             try! self.stopTTSRecognizer?.recognizeOnceAsync(self.stopTTSInvoked, keywordModel: self.stopTTSModel!);
             let result = try! self.synthesizer?.startSpeakingSsml(ssml)
@@ -886,37 +896,28 @@ GeneratedPluginRegistrant.register(with: self)
         }
         
     }
-    func extractIntentValue(result: SPXIntentRecognitionResult) -> Int? {
-        
-        let final : Int? = nil
-        let x = result.properties?.getPropertyBy(SPXPropertyId.languageUnderstandingServiceResponseJsonResult);
-        print(x!);
-        if let json = (try? JSONSerialization.jsonObject(with: Data(x!.utf8), options: JSONSerialization.ReadingOptions.mutableContainers)) as? [String:Any] {
-            if let entities = json["entities"] as? [[String:Any]] {
-                print(entities);
-                if(!entities.isEmpty){
-                    if let res = entities[0]["resolution"] as? [String:Any] {
-                        if let val = res["value"] as? String {
-                            print(val);
-                            return Int(val)
-                        }
-                        if let val = res["value"] as? Int {
-                            print(val)
-                            return val
-                        }
-                    }
+    func callLuisAPI(query: String) {
+        var input : Dictionary<String, Any> = [:]
+        input["query"] = query
+        input["luisAppID"] = luisAppID
+        DispatchQueue.main.async {
+            activityChannel?.invokeMethod("predictLUIS", arguments: input, result: {
+                (result:Any?) ->  () in
+                print("Got LUIS prediction response")
+                print(result);
+                if let object = result as? Dictionary<String, Any>{
+                    let intent = object["intent"] as! String
+                    let number = object["number"] as? Int
+                    self.handleIntentRecognized(intentID: intent, number: number);
                 }
-            }
+            });
         }
-        return final
     }
-    /*==================== INTENT RECOGNITION ===============================*/
-    func handleIntentRecognized(result: SPXIntentRecognitionResult){
-        let intentID : String? = result.intentId; 
-        print("Intent Recognized: " + intentID! + "total text: " + result.text!);
-        Analytics.logEvent(intentID!, parameters: ["reason" : result.reason, "description": result.description])
+    /*==================== LUIS REST API INTENT RECOGNITION (VIA SpeechRecognizer) ===============================*/
+    func handleIntentRecognized(intentID: String, number: Int?){
+        print("Intent Recognized: " + intentID);
         if(intentFilter != nil){
-            if(intentID! != intentFilter){
+            if(intentID != intentFilter){
                 //Filter is enabled and the intent given was invalid
                 speakText(inputText: "This was not the intent you should speak.");
             } else {
@@ -931,7 +932,7 @@ GeneratedPluginRegistrant.register(with: self)
             }
             return; //Exit routine
         }
-        switch intentID! {
+        switch intentID {
        case "None":
            speakText(inputText: sorry_i_didnt_get_that);
             break;
@@ -1011,12 +1012,12 @@ GeneratedPluginRegistrant.register(with: self)
             break;
         case "setTimer":
             if(!timerActive){
-                if let res = extractIntentValue(result:result) {
-                print("Extracted value: \(result)")
-                speakText(inputText: "\(starting_timer_for) \(res) \(minutes_text)")
+                if number != nil {
+                print("Extracted value: \(number!)")
+                speakText(inputText: "\(starting_timer_for) \(number!) \(minutes_text)")
                 DispatchQueue.main.async {
                     var timerhasended = self.your_timer_has_ended
-                    var count = 60 * res
+                    var count = 60 * number!
                     self.timerActive = true
                     self.timer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true, block: { [weak self] timer in
                         count -= 1
@@ -1057,9 +1058,9 @@ GeneratedPluginRegistrant.register(with: self)
             }
         /*============== INTENT: SAMPLE SEARCH      ==================*/
         case "sampleSearch":
-            if let res = extractIntentValue(result:result) {
-                print("Extracted value: \(result)")
-                let indexAdjustedResult = res - 1
+            if number != nil {
+                print("Extracted value: \(number!)")
+                let indexAdjustedResult = number! - 1
                 if(indexAdjustedResult > -1) {
                     DispatchQueue.main.async {
                         activityChannel?.invokeMethod("sampleSearch", arguments: indexAdjustedResult, result: {(result:Any?) -> () in
@@ -1081,10 +1082,9 @@ GeneratedPluginRegistrant.register(with: self)
             break;
         /* ============= INTENT: SWITCH PROTOCOL ==================*/
         case "switchProtocol":
-            if let res = extractIntentValue(result:result) {
-                print("Extracted value: \(result)")
-                print("Extracted intent value \(res)")
-                let indexAdjustedResult = res - 1
+            if number != nil {
+                print("Extracted intent value \(number!)")
+                let indexAdjustedResult = number! - 1
                 print(indexAdjustedResult)
                 DispatchQueue.main.async {
                     activityChannel?.invokeMethod("switchProtocol", arguments: indexAdjustedResult);
@@ -1145,14 +1145,14 @@ GeneratedPluginRegistrant.register(with: self)
         break;
         /*============ INTENT: JUMP TO A STEP NUMBER =============*/
     case "jump":
+        print("in the jump intent");
         DispatchQueue.main.async {
-            //@TODO: Hard-coded value for jump, remove intent from total text and try to convert that to int
-            activityChannel?.invokeMethod("jump", arguments: result.properties?.getPropertyBy(SPXPropertyId.languageUnderstandingServiceResponseJsonResult),result: {
-                (result:Any?) ->  () in
+            activityChannel?.invokeMethod("jump", arguments: number, result: {
+                (result:Any?) -> () in
                 if let x = result as? String{
                     self.speakTextProtocol(inputText: x);
                 }
-            });
+            })
         }
         break;
         /* =============== INENT: MAKE A NOTE ===============*/
@@ -1195,6 +1195,14 @@ GeneratedPluginRegistrant.register(with: self)
         if(pipelineToggle != pipelineState){
             pipelineState = pipelineToggle
             if(pipelineToggle){
+                print("Loading Azure Resources....")
+                try! loadAzureResources()
+                //speechRecognitionConfig?.enableAudioLogging();
+                //speechRecognitionConfig?.endpointId = "abfa373528fe4205aaf3e60e8b1f8d16";
+                speechRecognitionConfig!.speechRecognitionLanguage = CURRENT_LANGUAGE;
+                audioConfiguration = SPXAudioConfiguration(microphone: nil);
+                try! loadStopTTSRecognizer();
+                try! loadStopNoteRecognizer();
                 print("Turning on Wakeword, current val:" + listeningForWakeword.description);
                 try! loadWakeword();
                 try! startWakeword();
@@ -1369,7 +1377,7 @@ GeneratedPluginRegistrant.register(with: self)
     private func startIntentRecognizer() throws {
         print("starting intent recognizer");
         do {
-            try intentRecognizer!.recognizeOnceAsync(handleIntentRecognized);
+            try intentRecognizer!.recognizeOnceAsync(handleIntentSpeechRecognized);
         } catch let error {
             throw RuntimeError(error.localizedDescription)
         }

@@ -32,6 +32,7 @@ class SettingsService extends GetxService {
       wakeword: 'ascenscia.table',
       agreementSigned: false,
       showLockscreenOverlay: false,
+      onPremiseMode: false,
       elementaRefreshToken: "empty");
 
   SettingsModel loadSettings() {
@@ -62,7 +63,7 @@ class SettingsService extends GetxService {
     this.currentSettings.rootURL =
         box.read('rootURL') != null ? box.read('rootURL') : "empty";
     this.currentSettings.tutorialVirgin = box.read('tutorialVirgin') ?? true;
-     this.currentSettings.darkMode = box.read('darkMode') ?? false;
+    this.currentSettings.darkMode = box.read('darkMode') ?? false;
     this.currentSettings.currentAPI =
         box.read('API') != null ? box.read('API') : "empty";
     this.currentSettings.isDataPrivate = box.read('isDataPrivate') ?? false;
@@ -76,6 +77,7 @@ class SettingsService extends GetxService {
     this.currentSettings.agreementSigned = box.read('agreementSigned') ?? false;
     this.currentSettings.showLockscreenOverlay =
         box.read('showLockscreenOverlay') ?? false;
+    this.currentSettings.onPremiseMode = box.read('onPremiseMode') ?? false;
     return this.currentSettings;
   }
 
@@ -128,7 +130,7 @@ class SettingsService extends GetxService {
     return this.currentSettings.isDataPrivate;
   }
 
-  void setDarkMode(bool val){
+  void setDarkMode(bool val) {
     this.currentSettings.darkMode = val;
     box.write('darkMode', val);
   }
@@ -252,10 +254,12 @@ class SettingsService extends GetxService {
     box.write('elementaUsername', this.currentSettings.elementaUsername);
     box.write('accessToken', this.currentSettings.accessToken);
     box.write('elementaToken', this.currentSettings.elementaToken);
-    box.write('elementaRefreshToken', this.currentSettings.elementaRefreshToken);
+    box.write(
+        'elementaRefreshToken', this.currentSettings.elementaRefreshToken);
     box.write('elementaUrl', this.currentSettings.elementaUrl);
     box.write('rootURL', this.currentSettings.rootURL);
     box.write('API', this.currentSettings.currentAPI);
+    box.write('onPremiseMode', this.currentSettings.onPremiseMode);
   }
 
   bool hasValidElabJournalQR() {
@@ -323,6 +327,14 @@ class SettingsService extends GetxService {
 
   bool gettutorialVirgin() {
     return this.currentSettings.tutorialVirgin;
+  }
+
+  void setOnPremiseMode(bool val) {
+    this.currentSettings.onPremiseMode = val;
+  }
+
+  bool getOnPremiseMode() {
+    return this.currentSettings.onPremiseMode;
   }
 
   void printCredentials() {
