@@ -5,6 +5,7 @@ import 'package:ascenscia/app/modules/experiment/views/components/note_card.dart
 import 'package:ascenscia/app/modules/experiment/views/components/sending_notes.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/summarizing_notes.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/transcribing_notes.dart';
+import 'package:ascenscia/app/modules/note/views/components/confirm_delete.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
@@ -150,7 +151,10 @@ class NotesTab extends StatelessWidget {
           },
           child: Text(
             "Cancel".toUpperCase(),
-            style: Theme.of(Get.context!).textTheme.labelLarge!.copyWith(color: Colors.white),
+            style: Theme.of(Get.context!)
+                .textTheme
+                .labelLarge!
+                .copyWith(color: Colors.white),
           ),
         ),
         SizedBox(
@@ -161,8 +165,11 @@ class NotesTab extends StatelessWidget {
               primary: UiConstants.redAccent,
               shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12))),
-          onPressed: () {
-            notesService.deleteMultipleNotes();
+          onPressed: () async {
+            var result = await Get.dialog(ConfirmDelete());
+            if (result == true) {
+              notesService.deleteMultipleNotes();
+            }
           },
           child: Text(
             "Delete".toUpperCase(),
