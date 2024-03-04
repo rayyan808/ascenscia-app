@@ -54,6 +54,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
       bottom: false,
       child: Scaffold(
       drawer: Drawer(
+        
         backgroundColor: Theme.of(context).colorScheme.surface,
         width: 210,
       child: Column(
@@ -222,12 +223,12 @@ class _ExperimentViewWithState extends State<ExperimentView> {
         ],
       ),
     ),
-      // floatingActionButton: _bottomNavIndex == 2
-      //     ? _fab()
-      //     : _bottomNavIndex == 3
-      //         ? _shareButton()
-      //         : _micButton(),
-      // floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
+      floatingActionButton: _bottomNavIndex == 2
+          ? _fab()
+          : _bottomNavIndex == 3
+              ? _shareButton()
+              : _micButton(),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
       extendBody: true,
       //bottomNavigationBar: _animatedNavBar(),
       appBar: ExperimentAppBar(
@@ -303,8 +304,28 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                   duration: Duration(milliseconds: 300),
                   child: _getChild(),
                 )),
-              ],
-            ),
+                experimentController.spinnerState ? Column(children:[
+                    Center(child: Text(
+                      experimentController.speechActive ? "Speaking.." : 
+                      experimentController.stopButton ? "Recording your note.." :
+                      "Listening for commands..", 
+                    style: Theme.of(context).textTheme.displaySmall!.copyWith(fontSize: 12))),
+                    Row(mainAxisAlignment: MainAxisAlignment.center,
+                            children: [ GestureDetector(
+                              onLongPress: () => {
+                                // LOGIC FOR CANCELING HERE
+                                if(experimentController.stopButton){
+                                  experimentController.onStopButtonTap()
+                                } else if(experimentController.speechActive){
+                                  experimentController.onStopTTSTap()
+                                } else{
+                                  experimentController.manuallyStopIntentRecognizer(),
+                                }
+                              },
+                              child: SizedBox(height: 100, child: Lottie.asset('assets/lottie/sound_wave_2.json', fit: BoxFit.fitWidth, frameRate: FrameRate(30))))]),
+                    Center(child: Text("Tap and hold the wave to cancel", style: Theme.of(context).textTheme.displaySmall!.copyWith(fontSize: 10))),
+              ]) : Container(),
+            ]),
           ),
         ),
       ),
@@ -409,8 +430,11 @@ child : SpeedDial(
 
   _micButton() {
     return GetBuilder<ExperimentController>(
-      builder: (controller) => Padding(padding: const EdgeInsets.only(bottom: 20.0), child:
-_bottomNavIndex == 2
+      builder: (controller) => Padding(padding: const EdgeInsets.only(bottom: 20.0), child: 
+      Visibility(
+        visible: controller.spinnerState == true ? false : true,
+        child:
+          _bottomNavIndex == 2
           ? FloatingActionButton(
               backgroundColor: Theme.of(context).colorScheme.surface,
               elevation: 5,
@@ -490,7 +514,7 @@ _bottomNavIndex == 2
                       },
                       //params
                     ),
-    ));
+    )));
   }
 
   _animatedNavBar() {

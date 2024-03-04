@@ -317,14 +317,7 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                                 ],
                               ),
                             )))),
-                            SizedBox(height: 20,),
-                            
-                            Center(child: Text("Listening for commands..", style: Theme.of(context).textTheme.displaySmall!.copyWith(fontSize: 12))),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                            children: [ SizedBox(height: 100, child: Lottie.asset('assets/lottie/sound_wave_2.json', fit: BoxFit.fitWidth, frameRate: FrameRate(30)))]),
-                             Center(child: Text("Tap the wave to cancel", style: Theme.of(context).textTheme.displaySmall!.copyWith(fontSize: 10))),
-                            
+                            SizedBox(height: 40,),              
     ]);
   }
 
