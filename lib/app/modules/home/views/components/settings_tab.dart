@@ -55,7 +55,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
                             offset: Offset(1, 1))
                       ],
                       borderRadius: BorderRadius.circular(20),
-                      color: Theme.of(context).colorScheme.background,
+                      color: Theme.of(context).colorScheme.surface,
                     ),
                     child: Column(
                       children: [
@@ -68,8 +68,8 @@ class _SettingsTabWithState extends State<SettingsTab> {
                         buildBTAdvanced(),
                         buildDarkModeButton(),
                         Platform.isIOS ? buildTutorial() : Container(),
-                        buildLogoutEln(),
-                        buildLogout(),
+                        // buildLogoutEln(),
+                        // buildLogout(),
                       ],
                     ))
               ],
