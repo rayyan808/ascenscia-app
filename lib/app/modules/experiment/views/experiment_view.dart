@@ -286,11 +286,11 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                             ),
                             experimentController.timerTime == 0
                                 ? Text("Inactive",
-                                    style: GoogleFonts.karla(
+                                    style: GoogleFonts.openSans(
                                         color: Colors.white,
                                         fontWeight: FontWeight.w600))
                                 : Text("${experimentController.timerString}",
-                                    style: GoogleFonts.karla(
+                                    style: GoogleFonts.openSans(
                                         color: Colors.white,
                                         fontSize: 20,
                                         fontWeight: FontWeight.w600)),
@@ -542,7 +542,7 @@ _bottomNavIndex == 2
                 child: Text(
                   textList[index],
                   maxLines: 1,
-                  style: GoogleFonts.karla(
+                  style: GoogleFonts.openSans(
                       color: color, fontSize: 12, fontWeight: FontWeight.w600),
                 ),
               )

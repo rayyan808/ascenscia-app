@@ -176,7 +176,7 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                                                     Text(
                                                   '${widget.experimentName} (${widget.protocol.name})',
                                                   softWrap: true,
-                                                  style: GoogleFonts.rubik(
+                                                  style: GoogleFonts.openSans(
                                                       color: Colors.white,
                                                       fontSize: 16,
                                                       fontWeight:
