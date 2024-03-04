@@ -46,7 +46,7 @@ class HomeController extends GetxController {
   ExperimentCollection finalExperimentCollection =
       ExperimentCollection.fromExperimentList([]);
 
-  int selectedIndex = 1;
+  int selectedIndex = 0;
   int languageIndex = 2;
   int ttsLanguageIndex = 2;
   int ttsProtocolLanguageIndex = 2;
@@ -355,10 +355,10 @@ class HomeController extends GetxController {
   void setAppBarTitle(int index) {
     switch (index) {
       case 0:
-        appbarTitle = "Settings";
+        appbarTitle = "My experiments";
         break;
       case 1:
-        appbarTitle = "My experiments";
+        appbarTitle = "Settings";
         break;
       case 2:
         appbarTitle = "Profile";
