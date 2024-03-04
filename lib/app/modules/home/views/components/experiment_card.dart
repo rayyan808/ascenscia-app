@@ -68,9 +68,7 @@ class ExperimentCard extends StatelessWidget {
                                           ),
                                           TextSpan(
                                             text: "  ${experiment.groupName}",
-                                            style: TextStyle(
-                                                color: Theme.of(context).indicatorColor,
-                                                fontSize: 14),
+                                            style: Theme.of(context).textTheme.displaySmall!.copyWith(fontSize: 12)
                                           )
                                         ]
                                     ),
@@ -86,9 +84,7 @@ class ExperimentCard extends StatelessWidget {
                                       ),
                                       TextSpan(
                                         text: "  ${experiment.projectID}",
-                                        style: TextStyle(
-                                            color: Theme.of(context).indicatorColor,
-                                            fontSize: 14),
+                                        style: Theme.of(context).textTheme.displaySmall!.copyWith(fontSize: 12)
                                       )
                                     ]
                                 ),
@@ -105,9 +101,7 @@ class ExperimentCard extends StatelessWidget {
                                         ),
                                         TextSpan(
                                           text: "  ${experiment.studyID}",
-                                          style: TextStyle(
-                                              color: Theme.of(context).indicatorColor,
-                                              fontSize: 14),
+                                          style: Theme.of(context).textTheme.displaySmall!.copyWith(fontSize: 12)
                                         )
                                       ]
                                   ),
