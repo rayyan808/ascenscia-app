@@ -18,6 +18,7 @@ class _LabOperatorLoginViewWithState extends State<LabOperatorLoginView> {
   LabOperatorController controller = Get.find();
 
   TextEditingController textEditingControllerClientID = TextEditingController();
+  TextEditingController textEditingControllerClientSecret = TextEditingController();
 
   bool _isVisible = true;
 
@@ -137,13 +138,28 @@ class _LabOperatorLoginViewWithState extends State<LabOperatorLoginView> {
                       ),
                       TextFormField(
                         controller: textEditingControllerClientID,
-                        focusNode: _focusNodes[1],
+                        focusNode: _focusNodes[0],
                         textInputAction: TextInputAction.next,
                         decoration: InputDecoration(
                             hintText: "App ID",
                             fillColor: Theme.of(context).colorScheme.surface),
                         onChanged: (value) {
                           controller.appid = value;
+                        },
+                      ),
+                      SizedBox(
+                        height: 10,
+                      ),
+                      TextFormField(
+                        controller: textEditingControllerClientSecret,
+                        obscureText: true,
+                        focusNode: _focusNodes[1],
+                        textInputAction: TextInputAction.done,
+                        decoration: InputDecoration(
+                            hintText: "Client Secret",
+                            fillColor: Theme.of(context).colorScheme.surface),
+                        onChanged: (value) {
+                          controller.secret = value;
                         },
                       ),
                       SizedBox(
@@ -160,7 +176,7 @@ class _LabOperatorLoginViewWithState extends State<LabOperatorLoginView> {
                           shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(12))),
                       onPressed: () {
-                        if (textEditingControllerClientID.text.isEmpty) {
+                        if (textEditingControllerClientID.text.isEmpty || textEditingControllerClientSecret.text.isEmpty) {
                           controller.notificationService.notifyClientError(
                               "Unable to login: Not all fields are filled in.");
                         } else {
