@@ -77,6 +77,44 @@ class ActivityService extends GetxService {
     return {"intent": intent, "number": number};
   }
 
+    Future<String> predictZeta(String query) async {
+      print(query);
+      print("PREDICTING ZETA");
+    var url = "https://api.zeta-alpha.com/v0/service/chats/responses?tenant=ascenscia";
+    print("URL: " + url);
+    var res = await networkService.post(url, headers: {
+      "Accept": "application/json",
+      "Content-Type": 'application/json',
+      "X-Auth" : "ffa28301.1d2b4d91af808a3ae63dc90emSwb-42zTsJ5eOPib57ZFJlg3vM2piBx8dr6gz8eDOhsFHZeXcdk_MaF8r_FkC7fscKM9HZDvkpu-3_QIr23aA"
+    }, body: '''{"context": {
+        "from_document_ids": {
+            "document_ids": [
+                "298adc10dd065ed98277fa0459500ca83a7b78bd_0"
+            ],
+            "retrieval_unit": "document",
+            "context_fields": [
+                "metadata.dcmi.title",
+                "metadata.dcmi.abstract",
+                "metadata.dcmi.date",
+                "representations.main.text"
+            ]
+        }
+    },
+    "conversation": [
+        {
+            "sender": "user",
+            "content": "$query"
+        }
+    ],
+    "bot_type": "default_evidence"
+    }''');
+    var objEncoded = json.encode(res.data);
+    var obj2 = json.decode(objEncoded);
+    print(obj2['conversation'][1]['content']);
+    var result = obj2['conversation'][1]['content'].toString().replaceAll("<sup>doc1_chunk1</sup>", "");
+    return result;
+  }
+
   /* Notifies Wakeword Recognizer to abort lifecycle trigger after Wakeword Recognition */
   void setWakewordCatcher(bool _val) {
     ActivityService.activityChannel.invokeMethod("catchWakeword", _val);

@@ -24,6 +24,12 @@ extension ActivityHelper on ActivityService {
             : (jsonDecode(methodCall.arguments)) as Map<String, dynamic>;
         return await predictLUIS(
             map["query"] as String, map["luisAppID"] as String);
+      case "predictZeta":
+        var map = io.Platform.isIOS
+            ? methodCall.arguments
+            : (jsonDecode(methodCall.arguments)) as Map<String, dynamic>;
+        return await predictZeta(
+            map["query"] as String);
       case "wakewordActivated":
         if (tutorialController.currentIndex == 1) {
           tutorialController.firstStepSuccess = true;
