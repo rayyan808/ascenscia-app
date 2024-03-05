@@ -14,8 +14,9 @@ import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/services/timeline_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_web_auth_2/flutter_web_auth_2.dart';
 import 'package:sprintf/sprintf.dart';
+import 'package:uni_links/uni_links.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../models/experiment_model.dart';
 import '../../models/protocol_model.dart';
@@ -52,6 +53,7 @@ class LabOperator implements NotebookInterface {
   Future<bool> authenticate() async {
     try {
       Map<String, String> params = LabOperatorApi.authObject;
+      params['client_secret'] = clientSecret;
       params['client_id'] = clientId;
       params['grant_type'] = "authorization_code";
       params['redirect_uri'] = NativeConfigs.callBackSchema;
@@ -60,16 +62,35 @@ class LabOperator implements NotebookInterface {
           LabOperatorApi.oAuthLogin, [clientId, NativeConfigs.callBackSchema]);
 
       print(requestUrl);
-      final result = await FlutterWebAuth2.authenticate(
-          url: requestUrl, callbackUrlScheme: "https");
-
+      launchUrl(Uri.parse(requestUrl), mode: LaunchMode.externalApplication);
+      uriLinkStream.listen((Uri? link) async {
+        if (link != null) {
+          print("DEEP LINK: $link");
+          print(link.queryParameters.toString());
+          final authCode = link.queryParameters["code"]!;
+          params['code'] = authCode;
+          print("Getting access token from code: $authCode");
+          print(params);
+          var response = await networkService.post(LabOperatorApi.oAuthExchange,
+              body: params,
+              headers: {"Content-Type": "application/x-www-form-urlencoded"});
+          print(response.data);
+          if (response.statusCode != 200) throw "Token Invalid";
+          token = response.data['access_token']!;
+          uriLinkStream.drain();
+        }
+        //Currently we only support Deep Links for LabOperator OAUTH
+      }, onError: (err) {
+        // Handle exception by warning the user their action did not succeed
+      });
+      /*final result = await FlutterWebAuth2.authenticate(
+          url: requestUrl, callbackUrlScheme: "https");*/
+      /* var result = {};
       print(result);
-      final authCode = Uri.parse(result).queryParameters['code'];
-      params['code'] = authCode!;
-      var response = await networkService.post(LabOperatorApi.oAuthExchange,
-          body: jsonEncode(params));
-      if (response.statusCode != 200) throw "Token Invalid";
-      token = response.data['access_token']!;
+      
+      ;
+      //Convert Code to Token
+      ;*/
       return true;
     } catch (e) {
       reportEvent("authenticaton-failure", {"Error": e.toString()});
