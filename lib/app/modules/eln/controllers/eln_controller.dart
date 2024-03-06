@@ -198,15 +198,12 @@ class ElnController extends GetxController {
 
       // SETTING THE APPURL TO MAIN LABOPERATOR FOR AUTH
       AppConfig.rootUrl = "https://laboperator.labforward.app/";
-      var auth = await notebookAPI.loadAPI("LabOperator", {
-        "clientId": oAuthCredentials['applicationID'],
-        "clientSecret": oAuthCredentials['secret']
-      });
+      var auth = await notebookAPI
+          .loadAPI("LabOperator", {"settingsService": settingsService});
       debugPrint('TOKEN! ${notebookAPI.getToken()}');
       if (auth) {
         // WHEN THE TOKEN IS THERE, SWITCH THE ROOT URL TO THE ORGANIZATION
-        AppConfig.rootUrl =
-            "https://laboperator.labforward.app/api/v2/${oAuthCredentials['organization']}/";
+        AppConfig.rootUrl = "https://laboperator.labforward.app/api/v2/";
         disposeAndTransfer();
       } else {
         //Auto-login failure

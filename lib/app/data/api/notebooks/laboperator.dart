@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:ascenscia/app/app_errors.dart';
+import 'package:ascenscia/app/services/settings_service.dart';
+import 'package:ascenscia/app/utilities/networking/LabOperatorInterceptor.dart';
 import 'package:dio/dio.dart';
 
 import 'package:ascenscia/app/app_api_url.dart';
@@ -37,6 +39,8 @@ class LabOperator implements NotebookInterface {
   late ElementaService elementaService;
   @override
   late NetworkService networkService;
+  late SettingsService settingsService;
+  LabOperatorInterceptor apiService = new LabOperatorInterceptor();
   /*======== NOTE MANAGEMENT ======*/
   @override
   late NotesService notesService;
@@ -46,9 +50,9 @@ class LabOperator implements NotebookInterface {
   /*==============================*/
   /*============= ELN Specific Parameters ==========*/
   late String rootUrl;
-  late String clientId;
-  late String clientSecret;
-  dynamic token;
+  late String clientId = LabOperatorApi.clientID;
+  late String clientSecret = LabOperatorApi.clientSecret;
+  late dynamic token;
   @override
   Future<bool> authenticate() async {
     try {
@@ -61,37 +65,26 @@ class LabOperator implements NotebookInterface {
       var requestUrl = sprintf(
           LabOperatorApi.oAuthLogin, [clientId, NativeConfigs.callBackSchema]);
 
-      print(requestUrl);
-      launchUrl(Uri.parse(requestUrl), mode: LaunchMode.externalApplication);
-      uriLinkStream.listen((Uri? link) async {
+      await launchUrl(Uri.parse(requestUrl),
+          mode: LaunchMode.externalApplication);
+      await for (Uri? link in uriLinkStream) {
         if (link != null) {
           print("DEEP LINK: $link");
           print(link.queryParameters.toString());
           final authCode = link.queryParameters["code"]!;
           params['code'] = authCode;
-          print("Getting access token from code: $authCode");
-          print(params);
-          var response = await networkService.post(LabOperatorApi.oAuthExchange,
+          var response = await apiService.post(LabOperatorApi.oAuthExchange,
               body: params,
               headers: {"Content-Type": "application/x-www-form-urlencoded"});
-          print(response.data);
           if (response.statusCode != 200) throw "Token Invalid";
           token = response.data['access_token']!;
+          settingsService.setAccessToken(token);
+          settingsService.setRefreshToken(response.data['refresh_token']!);
           uriLinkStream.drain();
+          return true;
         }
-        //Currently we only support Deep Links for LabOperator OAUTH
-      }, onError: (err) {
-        // Handle exception by warning the user their action did not succeed
-      });
-      /*final result = await FlutterWebAuth2.authenticate(
-          url: requestUrl, callbackUrlScheme: "https");*/
-      /* var result = {};
-      print(result);
-      
-      ;
-      //Convert Code to Token
-      ;*/
-      return true;
+      }
+      return false;
     } catch (e) {
       reportEvent("authenticaton-failure", {"Error": e.toString()});
       return false;
@@ -100,8 +93,9 @@ class LabOperator implements NotebookInterface {
 
   @override
   Future<ExperimentCollection> getExperiments([String? identifier]) async {
+    print("get experiments laboop");
     Response response =
-        await networkService.get(sprintf(LabOperatorApi.workflows, []));
+        await apiService.get(sprintf(LabOperatorApi.workflows, []));
     if (response.statusCode == 401) {
       return (await authenticate()
           ? getExperiments()
@@ -117,7 +111,7 @@ class LabOperator implements NotebookInterface {
   @override
   Future<ExperimentCollection> searchExperiments([String? identifier]) async {
     Response response =
-        await networkService.get(sprintf(LabOperatorApi.workflows, []));
+        await apiService.get(sprintf(LabOperatorApi.workflows, []));
     if (response.statusCode == 401) {
       return await authenticate()
           ? searchExperiments()
@@ -138,7 +132,7 @@ class LabOperator implements NotebookInterface {
     List<String> stepsList = [];
     //Query all entries with studyID and add all protocols inside the project
     debugPrint("Getting protocols inside project ${experimentModel.projectID}");
-    Response rawResponse = await networkService.get(
+    Response rawResponse = await apiService.get(
         sprintf(LabOperatorApi.workflow, ["${experimentModel.projectID}"]));
     if (rawResponse.statusCode == 401) {
       return await authenticate()
@@ -243,7 +237,7 @@ class LabOperator implements NotebookInterface {
       };
       print(params);
       var response;
-      response = await networkService.post(
+      response = await apiService.post(
           sprintf(LabOperatorApi.comments, []), //elements/text
           body: params);
       if (response.statusCode != 201) {
@@ -265,10 +259,7 @@ class LabOperator implements NotebookInterface {
     elementaService = y;
     notesService = z;
     rootUrl = root;
-    if (args['clientId'] != null || args['clientSecret'] != null) {
-      clientId = args['clientId'];
-      clientSecret = args['clientSecret'];
-    }
+    settingsService = args["settingsService"]!;
   }
 
   @override

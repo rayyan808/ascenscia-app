@@ -18,7 +18,8 @@ class _LabOperatorLoginViewWithState extends State<LabOperatorLoginView> {
   LabOperatorController controller = Get.find();
 
   TextEditingController textEditingControllerClientID = TextEditingController();
-  TextEditingController textEditingControllerClientSecret = TextEditingController();
+  TextEditingController textEditingControllerClientSecret =
+      TextEditingController();
 
   bool _isVisible = true;
 
@@ -176,12 +177,7 @@ class _LabOperatorLoginViewWithState extends State<LabOperatorLoginView> {
                           shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(12))),
                       onPressed: () {
-                        if (textEditingControllerClientID.text.isEmpty || textEditingControllerClientSecret.text.isEmpty) {
-                          controller.notificationService.notifyClientError(
-                              "Unable to login: Not all fields are filled in.");
-                        } else {
-                          controller.login();
-                        }
+                        controller.login();
                       },
                       child: Text(
                         "Login".toUpperCase(),

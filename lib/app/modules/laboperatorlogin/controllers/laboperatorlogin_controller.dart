@@ -31,15 +31,15 @@ class LabOperatorController extends GetxController {
         "LabOperator", "empty", "https://laboperator.labforward.app/");
     AppConfig.rootUrl = "https://laboperator.labforward.app/";
     var res = await notebookAPI
-        .loadAPI("LabOperator", {"clientId": appid, "clientSecret": secret});
+        .loadAPI("LabOperator", {"settingsService": settingsService});
+    print("Result from loadAPI: $res");
     if (res) {
       settingsService.setCredentials("LabOperator", notebookAPI.getToken(),
-          "https://laboperator.labforward.app/api/v2/$orgName/");
-      settingsService.setOAuthCredentials(appid, secret, orgName);
+          "https://laboperator.labforward.app/api/v2/");
       debugPrint('TOKEN! ${notebookAPI.getToken()}');
 
       // SET NEW ROOT URL BECAUSE WE LOGGED IN SUCCESFULLY
-      AppConfig.rootUrl = "https://laboperator.labforward.app/api/v2/$orgName/";
+      AppConfig.rootUrl = "https://laboperator.labforward.app/api/v2/";
       Get.offAndToNamed(Routes.HOME);
       settingsService.saveCredentials();
       Get.delete<LabOperatorController>();

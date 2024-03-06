@@ -187,12 +187,6 @@ class SettingsService extends GetxService {
     return this.currentSettings.elementaUrl;
   }
 
-  void setOAuthCredentials(String appID, String privKey, String organization) {
-    this.currentSettings.applicationID = appID;
-    this.currentSettings.secret = privKey;
-    this.currentSettings.elnOrganization = organization;
-  }
-
   Map<String, String> getOAuthCredentials() {
     return {
       "applicationID": this.currentSettings.applicationID,

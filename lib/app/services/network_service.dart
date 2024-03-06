@@ -63,11 +63,6 @@ class NetworkService extends GetxService {
         validateCertificate: (X509Certificate? cert, String host, int port) =>
             true);
     var currentAPI = settingsService.getAPI();
-    switch (currentAPI) {
-      case "LabOperator" || "LabForward":
-        _dio?.interceptors.add(LabOperatorInterceptor());
-        break;
-    }
     _dio?.interceptors.add(
         InterceptorsWrapper(onRequest: (RequestOptions options, handler) async {
       //options.path = AppConfig.rootUrl;

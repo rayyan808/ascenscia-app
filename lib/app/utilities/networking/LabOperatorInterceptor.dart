@@ -1,10 +1,12 @@
 import 'dart:io';
 
 import 'package:ascenscia/app/app_api_url.dart';
+import 'package:ascenscia/app/app_errors.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart' as GetX;
+import 'package:ua_client_hints/ua_client_hints.dart';
 
 class LabOperatorInterceptor extends InterceptorsWrapper {
   Dio retryDio = Dio(BaseOptions(
@@ -15,6 +17,17 @@ class LabOperatorInterceptor extends InterceptorsWrapper {
       receiveTimeout: new Duration(seconds: 60)));
   bool retry = false;
   SettingsService settingsService = GetX.Get.find<SettingsService>();
+
+  @override
+  void onRequest(
+      RequestOptions options, RequestInterceptorHandler handler) async {
+    options.headers.addAll(await userAgentClientHintsHeader());
+    options.headers
+        .addAll({'Authorization': 'Token ' + settingsService.getAccessToken()});
+
+    super.onRequest(options, handler);
+  }
+
   @override
   void onError(DioException error, ErrorInterceptorHandler handler) async {
     print(error.requestOptions.path);
@@ -116,5 +129,47 @@ class LabOperatorInterceptor extends InterceptorsWrapper {
         data: requestOptions.data,
         queryParameters: requestOptions.queryParameters,
         options: options);
+  }
+
+  Future<Response> get(url, {headers, query}) async {
+    try {
+      return await _dio!
+          .get(url, queryParameters: query, options: Options(headers: headers));
+    } catch (e) {
+      if (e is DioError) {
+        switch (e.response?.statusCode) {
+          case 401:
+            throw ELNRequestSyntax(e.requestOptions.path);
+          default:
+            throw e;
+        }
+      } else if (e is SocketException) {
+        // Error was caught during SEND/RETRIEVE CYCLE of Setup + Request (Network)
+        throw SocketException("Check your internet connection");
+      } else {
+        throw Exception("There was a generic networking error $e");
+      }
+    }
+  }
+
+  Future<Response> post(url, {body, headers, query}) async {
+    try {
+      return await _dio!.post(url,
+          data: body,
+          queryParameters: query,
+          options: Options(headers: headers));
+    } catch (e) {
+      if (e is DioError) {
+        print(e.response);
+        // The request was made and the server responded with a status code
+        // that falls out of the range of 2xx and is also not 304.
+        throw Exception("${e.message}");
+      } else if (e is SocketException) {
+        // Error was caught during SEND/RETRIEVE CYCLE of Setup + Request (Network)
+        throw SocketException("Check your internet connection");
+      } else {
+        throw Exception("There was a generic networking error $e");
+      }
+    }
   }
 }

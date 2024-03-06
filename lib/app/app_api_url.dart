@@ -102,6 +102,8 @@ class LabFolderApi {
 }
 
 class LabOperatorApi {
+  static final String clientID = "ZIKbeVkQbC6e0DInPFfP";
+  static final String clientSecret = "t4gh25OQB2W9mOqvOp8qwXCGiptHwmex";
   static final String oAuthLogin =
       "https://account.labforward.app/realms/labforward/protocol/openid-connect/auth?response_type=code&client_id=%s&redirect_uri=%s&scope=profile+offline_access";
   static final String oAuthExchange =

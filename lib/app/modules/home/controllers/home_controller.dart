@@ -448,6 +448,9 @@ class HomeController extends GetxController {
     } on ELNSessionExpired catch (e) {
       notificationService.notifyClientError(e.message);
       logoutFromELN();
+    } on ELNRequestSyntax catch (e) {
+      loadingState = LoadingState.error;
+      ErrorConfig.errorMessage = " ${e.message} : ${e.urlRequest}";
     } on Exception catch (e) {
       debugPrint("Error during Experiment Collection retrieval. $e");
       loadingState = LoadingState.error;
