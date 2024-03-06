@@ -109,28 +109,49 @@ class _ExperimentViewWithState extends State<ExperimentView> {
               itemBuilder: (context, index) {
                 if(index == 0){
                   return ExpansionTile(
-                  leading: Icon(iconList[0], color: Theme.of(context).colorScheme.onBackground,),
-                  iconColor:  Theme.of(context).colorScheme.onBackground,
-                  collapsedIconColor: Theme.of(context).colorScheme.onBackground,
-                  title: Text(textList[0], style: Theme.of(context).textTheme.displaySmall,),
+                  leading: Icon(iconList[0], color: _bottomNavIndex == index ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.secondary,),
+                  iconColor: _bottomNavIndex == index ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.secondary,
+                  collapsedIconColor: _bottomNavIndex == index ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.secondary,
+                  title: Text(textList[0], style: Theme.of(context).textTheme.displaySmall!.copyWith(
+                    color: _bottomNavIndex == index ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.secondary,
+                  ),),
                   children: [
                     ListView.builder(
                       shrinkWrap: true,
                        itemCount: experimentController.protocolNamesList.length,
                        itemBuilder: (context, index){
-                        return ListTile(title: Text(experimentController.protocolNamesList[index]), 
+                        return ListTile(title: Text(experimentController.protocolNamesList[index], style: Theme.of(context).textTheme.displaySmall!.copyWith(
+                          color: experimentController.protocolIndex == index ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.secondary,
+                        ),), 
                         onTap: () {
-                            _bottomNavIndex = index;
-                            experimentController.changeTab(index);
-                            refresh();
+                          if(_bottomNavIndex != 0){
+                             _bottomNavIndex = 0;
+                            experimentController.changeTab(0);
+                          }
+                          experimentController.switchProtocols(index);
+                          refresh();
                         },);
                       })
                   ],
                   );
-                } 
+                } else if(index == 1){
+                  return Visibility(
+                    visible: experimentController.samples.length <= 1 ? false : true,
+                    child: ListTile(
+                    leading: Icon(iconList[index]),
+                    iconColor: Theme.of(context).colorScheme.secondary,
+                    title: Text(textList[index], style: Theme.of(context).textTheme.displaySmall,),
+                    onTap: () {
+                     Navigator.pop(context);
+                     Get.dialog(WebViewer()); // Close the drawer
+                    // DO SOMETHING
+                  },
+                  ));
+                }
                 else if(index == 2){
                   return ListTile(
                     leading: Icon(iconList[index]),
+                    iconColor: _bottomNavIndex == 2 ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.secondary,
                     trailing: Visibility( 
                       visible: experimentController.untranscribedNotesBadge > 0 ? true : false,
                       child: Container(
@@ -141,10 +162,12 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                       ),
                       child: Text(
                         experimentController.untranscribedNotesBadge.toString(), // Set badge text
-                        style: Theme.of(context).textTheme.displaySmall?.copyWith(fontSize: 12),
+                        style: Theme.of(context).textTheme.displaySmall?.copyWith(fontSize: 12, color: Colors.white),
                       ),
                     )),
-                    title: Text(textList[index], style: Theme.of(context).textTheme.displaySmall,),
+                    title: Text(textList[index], style: Theme.of(context).textTheme.displaySmall!.copyWith(
+                      color:  _bottomNavIndex == 2 ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.secondary,
+                    )),
                     onTap: () {
                     // Handle tap on item
                     _bottomNavIndex = index;
@@ -158,6 +181,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                     visible: experimentController.hasCalculatedValues,
                     child: ListTile(
                     leading: Icon(iconList[index]),
+                    iconColor: Theme.of(context).colorScheme.secondary,
                     title: Text(textList[index], style: Theme.of(context).textTheme.displaySmall,),
                     onTap: () {
                      Navigator.pop(context);
@@ -170,6 +194,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                     visible: experimentController.hasTables,
                     child: ListTile(
                     leading: Icon(iconList[index]),
+                    iconColor: Theme.of(context).colorScheme.secondary,
                     title: Text(textList[index], style: Theme.of(context).textTheme.displaySmall,),
                     onTap: () {
                        Navigator.pop(context);
@@ -182,6 +207,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                     visible: experimentController.hasCustomSections,
                     child: ListTile(
                     leading: Icon(iconList[index]),
+                    iconColor: Theme.of(context).colorScheme.secondary,
                     title: Text(textList[index], style: Theme.of(context).textTheme.displaySmall,),
                     onTap: () {
                     // DO SOMETHING
@@ -193,7 +219,10 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                 else{
                 return ListTile(
                   leading: Icon(iconList[index]),
-                  title: Text(textList[index], style: Theme.of(context).textTheme.displaySmall,),
+                  iconColor: _bottomNavIndex == index ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.secondary,
+                  title: Text(textList[index], style: Theme.of(context).textTheme.displaySmall!.copyWith(
+                    color: _bottomNavIndex == index ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.secondary,
+                  )),
                   onTap: () {
                     // Handle tap on item
                     _bottomNavIndex = index;
@@ -208,14 +237,19 @@ class _ExperimentViewWithState extends State<ExperimentView> {
           Divider(),
           ListTile(
             leading: Icon(Icons.help),
-            title: Text('Help', style: Theme.of(context).textTheme.displaySmall,),
+            iconColor: Theme.of(context).colorScheme.secondary,
+            title: Text('Help', style: Theme.of(context).textTheme.displaySmall!.copyWith(
+              color: Theme.of(context).colorScheme.secondary,
+            )),
             onTap: () {
               Get.toNamed(Routes.HELP);
             },
           ),
           ListTile(
             leading: Icon(Icons.exit_to_app),
-            title: Text('Exit', style: Theme.of(context).textTheme.displaySmall,),
+            iconColor: Theme.of(context).colorScheme.secondary,
+            title: Text('Exit', style: Theme.of(context).textTheme.displaySmall!.copyWith(
+              color: Theme.of(context).colorScheme.secondary)),
             onTap: () {
                experimentController.willExitExperiment();
             },
