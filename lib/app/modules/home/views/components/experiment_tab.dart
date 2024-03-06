@@ -110,7 +110,7 @@ class _ExperimentTabState extends State<ExperimentTab> {
                     fillColor: Theme.of(context).colorScheme.surface,
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
-                      borderSide: BorderSide(color: Theme.of(context).colorScheme.shadow, width: 0)
+                      borderSide: BorderSide(color: Theme.of(context).colorScheme.shadow, width: 0.1)
                     ),
                       labelStyle: Theme.of(context).textTheme.labelLarge!.copyWith(color: Theme.of(context).colorScheme.secondary),
                       hintText: "Search name",
