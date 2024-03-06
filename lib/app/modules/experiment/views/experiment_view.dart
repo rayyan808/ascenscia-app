@@ -124,14 +124,15 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                           color: experimentController.protocolIndex == index ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.secondary,
                         ),), 
                         onTap: () {
-                          if(_bottomNavIndex != 0){
-                             _bottomNavIndex = 0;
-                            experimentController.changeTab(0);
-                          }
-                          experimentController.switchProtocols(index);
-                          Navigator.pop(context);
-                          refresh();
-                        },);
+                          if(!experimentController.spinnerState){
+                            if(_bottomNavIndex != 0){
+                              _bottomNavIndex = 0;
+                              experimentController.changeTab(0);
+                            }
+                            experimentController.switchProtocols(index);
+                            Navigator.pop(context);
+                            refresh();
+                        }},);
                       })
                   ],
                   );
@@ -145,11 +146,12 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                       color: _bottomNavIndex == index ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.secondary,
                     )),
                     onTap: () {
+                      if(!experimentController.spinnerState){
                       _bottomNavIndex = index;
                       experimentController.changeTab(index);
                       refresh();
                       Navigator.pop(context);
-                  },
+                  }},
                   )
                   );
                 }
@@ -175,11 +177,12 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                     )),
                     onTap: () {
                     // Handle tap on item
-                    _bottomNavIndex = index;
-                    experimentController.changeTab(index);
-                    refresh();
-                    Navigator.pop(context); // Close the drawer
-                  },
+                    if(!experimentController.spinnerState){
+                      _bottomNavIndex = index;
+                      experimentController.changeTab(index);
+                      refresh();
+                      Navigator.pop(context); // Close the drawer
+                  }},
                 );
                 } else if(index == 4){
                   return Visibility(
@@ -229,12 +232,12 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                     color: _bottomNavIndex == index ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.secondary,
                   )),
                   onTap: () {
-                    // Handle tap on item
-                    _bottomNavIndex = index;
-                    experimentController.changeTab(index);
-                    refresh();
-                    Navigator.pop(context); // Close the drawer
-                  },
+                    if(!experimentController.spinnerState){
+                      _bottomNavIndex = index;
+                      experimentController.changeTab(index);
+                      refresh();
+                      Navigator.pop(context); // Close the drawer
+                  }},
                 );
               }},
             ),
