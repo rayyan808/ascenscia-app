@@ -16,9 +16,10 @@ class SettingsService extends GetxService {
       darkMode: false,
       elementaUsername: "",
       elementaToken: "",
+      elementaOrganization: "",
       elementaUrl: "",
       accessToken: "empty",
-      organization: "empty",
+      elnOrganization: "empty",
       voiceSpeed: "+0",
       rootURL: "empty",
       currentAPI: "empty",
@@ -28,7 +29,6 @@ class SettingsService extends GetxService {
       protocolTTSLanguage: "en-US",
       applicationID: "empty",
       secret: "empty",
-      elnOrganization: "empty",
       wakeword: 'ascenscia.table',
       agreementSigned: false,
       showLockscreenOverlay: false,
@@ -59,8 +59,10 @@ class SettingsService extends GetxService {
     this.currentSettings.elementaUsername = box.read('elementaUsername') != null
         ? box.read('elementaUsername')
         : "";
-    this.currentSettings.organization =
-        box.read('organization') != null ? box.read('organization') : "";
+    this.currentSettings.elementaOrganization =
+        box.read('elementaOrganization') != null
+            ? box.read('elementaOrganization')
+            : "";
     this.currentSettings.elementaUrl =
         box.read('elementaUrl') != null ? box.read('elementaUrl') : "";
     this.currentSettings.rootURL =
@@ -141,9 +143,14 @@ class SettingsService extends GetxService {
     return this.currentSettings.darkMode;
   }
 
-  void setOrganization(String org) {
-    this.currentSettings.organization = org;
-    box.write('organization', org);
+  void setELNOrganization(String org) {
+    this.currentSettings.elnOrganization = org;
+    box.write('elnOrganization', org);
+  }
+
+  void setElementaOrganization(String org) {
+    this.currentSettings.elementaOrganization = org;
+    box.write('elementaOrganization', org);
   }
 
   void setElementaUrl(String url) {
@@ -179,8 +186,12 @@ class SettingsService extends GetxService {
     return this.currentSettings.elementaRefreshToken;
   }
 
-  String getOrganization() {
-    return this.currentSettings.organization;
+  String getELNOrganization() {
+    return this.currentSettings.elnOrganization;
+  }
+
+  String getElementaOrganization() {
+    return this.currentSettings.elementaOrganization;
   }
 
   String getElementaUrl() {

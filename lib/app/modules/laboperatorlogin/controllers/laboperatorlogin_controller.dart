@@ -26,7 +26,7 @@ class LabOperatorController extends GetxController {
   void login() async {
     appid = appid.removeAllWhitespace;
     orgName = orgName.removeAllWhitespace;
-
+    print("WE GOT VALUE: $orgName");
     settingsService.setCredentials(
         "LabOperator", "empty", "https://laboperator.labforward.app/");
     AppConfig.rootUrl = "https://laboperator.labforward.app/";
@@ -35,11 +35,13 @@ class LabOperatorController extends GetxController {
     print("Result from loadAPI: $res");
     if (res) {
       settingsService.setCredentials("LabOperator", notebookAPI.getToken(),
-          "https://laboperator.labforward.app/api/v2/");
+          "https://laboperator.labforward.app/api/v2/$orgName/");
+      settingsService.setELNOrganization(orgName);
+      settingsService.saveCredentials();
       debugPrint('TOKEN! ${notebookAPI.getToken()}');
 
       // SET NEW ROOT URL BECAUSE WE LOGGED IN SUCCESFULLY
-      AppConfig.rootUrl = "https://laboperator.labforward.app/api/v2/";
+      AppConfig.rootUrl = "https://laboperator.labforward.app/api/v2/$orgName/";
       Get.offAndToNamed(Routes.HOME);
       settingsService.saveCredentials();
       Get.delete<LabOperatorController>();

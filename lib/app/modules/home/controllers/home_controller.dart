@@ -613,7 +613,7 @@ class HomeController extends GetxController {
     settingsService.setElementaToken("");
     settingsService.setElementaUsername("");
     settingsService.setElementaRefreshToken("");
-    settingsService.setOrganization("");
+    settingsService.setElementaOrganization("");
     await settingsService.saveCredentials();
     Get.offAndToNamed(Routes.ELEMENTALOGIN);
     Get.delete<HomeController>();

@@ -87,7 +87,6 @@ class ElnController extends GetxController {
 
   Future<void> choose() async {
     debugPrint("choose");
-    settingsService.loadSettings();
     switch (index) {
       case 0: //ElabJournal
         await loginElab();
@@ -191,19 +190,17 @@ class ElnController extends GetxController {
             .getRootURL()
             .contains("https://laboperator.labforward.app/") &&
         settingsService.getToken() != "empty") {
-      debugPrint("Attempting to verify previous client ID and secret..");
-
-      Map<String, String> oAuthCredentials =
-          settingsService.getOAuthCredentials();
-
       // SETTING THE APPURL TO MAIN LABOPERATOR FOR AUTH
       AppConfig.rootUrl = "https://laboperator.labforward.app/";
+      var organization = settingsService.getELNOrganization();
+      print("READING STORAGE VALUE: $organization");
       var auth = await notebookAPI
           .loadAPI("LabOperator", {"settingsService": settingsService});
       debugPrint('TOKEN! ${notebookAPI.getToken()}');
       if (auth) {
         // WHEN THE TOKEN IS THERE, SWITCH THE ROOT URL TO THE ORGANIZATION
-        AppConfig.rootUrl = "https://laboperator.labforward.app/api/v2/";
+        AppConfig.rootUrl =
+            "https://laboperator.labforward.app/api/v2/$organization/";
         disposeAndTransfer();
       } else {
         //Auto-login failure
@@ -292,7 +289,7 @@ class ElnController extends GetxController {
     settingsService.setElementaToken("");
     settingsService.setElementaUsername("");
     settingsService.setElementaRefreshToken("");
-    settingsService.setOrganization("");
+    settingsService.setElementaOrganization("");
     await settingsService.saveCredentials();
     settingsService.saveSettings();
     Get.offAndToNamed(Routes.ELEMENTALOGIN);

@@ -84,9 +84,8 @@ class LabOperatorInterceptor extends InterceptorsWrapper {
   }
 
   Future<Response<dynamic>> attemptRefreshToken() async {
-    final username = settingsService.getElementaUsername();
-    final organization = settingsService.getOrganization();
-    final refreshToken = settingsService.getElementaRefreshToken();
+    final organization = settingsService.getELNOrganization();
+    final refreshToken = settingsService.getRefreshToken();
     _dio.options.headers.addAll({
       "Accept": "application/json",
       "Content-Type": 'application/json',
@@ -94,13 +93,13 @@ class LabOperatorInterceptor extends InterceptorsWrapper {
       "Authorization": 'Bearer ' + refreshToken
     });
     Map<String, String> body = {
-      "client_secret": username,
+      "client_secret": LabOperatorApi.clientSecret,
       "refresh_token": refreshToken,
       "client_id": organization,
       "redirect_uri": NativeConfigs.callBackSchema
     };
     debugPrint(
-        "sending to ${LabOperatorApi.oAuthRefresh} with $refreshToken $username $organization...");
+        "sending to ${LabOperatorApi.oAuthRefresh} with $refreshToken ${LabOperatorApi.clientSecret} $organization...");
     try {
       return await _dio.post(LabOperatorApi.oAuthRefresh,
           data: body, queryParameters: null);
@@ -139,6 +138,7 @@ class LabOperatorInterceptor extends InterceptorsWrapper {
       if (e is DioError) {
         switch (e.response?.statusCode) {
           case 401:
+            print(e.message);
             throw ELNRequestSyntax(e.requestOptions.path);
           default:
             throw e;

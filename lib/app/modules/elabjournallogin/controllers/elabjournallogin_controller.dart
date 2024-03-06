@@ -20,11 +20,6 @@ class ElabJournalLoginController extends GetxController {
   int userID = 0;
   qrState QRState = qrState.closed;
 
-  @override
-  void onInit() async {
-    SettingsModel currentSettings = settingsService.loadSettings();
-  }
-
   void openQR() {
     QRState = qrState.open;
     update();

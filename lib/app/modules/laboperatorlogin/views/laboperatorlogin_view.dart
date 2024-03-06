@@ -17,9 +17,7 @@ class LabOperatorLoginView extends StatefulWidget {
 class _LabOperatorLoginViewWithState extends State<LabOperatorLoginView> {
   LabOperatorController controller = Get.find();
 
-  TextEditingController textEditingControllerClientID = TextEditingController();
-  TextEditingController textEditingControllerClientSecret =
-      TextEditingController();
+  TextEditingController textEditingControllerOrg = TextEditingController();
 
   bool _isVisible = true;
 
@@ -137,31 +135,25 @@ class _LabOperatorLoginViewWithState extends State<LabOperatorLoginView> {
                       SizedBox(
                         height: 10,
                       ),
+                      SizedBox(
+                        height: 10,
+                      ),
                       TextFormField(
-                        controller: textEditingControllerClientID,
+                        controller: textEditingControllerOrg,
                         focusNode: _focusNodes[0],
                         textInputAction: TextInputAction.next,
                         decoration: InputDecoration(
-                            hintText: "App ID",
+                            hintText: "Organization Name",
                             fillColor: Theme.of(context).colorScheme.surface),
                         onChanged: (value) {
-                          controller.appid = value;
+                          controller.orgName = value;
                         },
                       ),
                       SizedBox(
                         height: 10,
                       ),
-                      TextFormField(
-                        controller: textEditingControllerClientSecret,
-                        obscureText: true,
-                        focusNode: _focusNodes[1],
-                        textInputAction: TextInputAction.done,
-                        decoration: InputDecoration(
-                            hintText: "Client Secret",
-                            fillColor: Theme.of(context).colorScheme.surface),
-                        onChanged: (value) {
-                          controller.secret = value;
-                        },
+                      SizedBox(
+                        height: 10,
                       ),
                       SizedBox(
                         height: 10,

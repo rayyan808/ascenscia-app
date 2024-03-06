@@ -133,7 +133,7 @@ class ElementaService extends GetxService {
 
   Future<network.Response<dynamic>> attemptRefreshToken() async {
     final username = settingsService.getElementaUsername();
-    final organization = settingsService.getOrganization();
+    final organization = settingsService.getElementaOrganization();
     final refreshToken = settingsService.getElementaRefreshToken();
     _dio.options.headers.addAll({
       "Accept": "application/json",

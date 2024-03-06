@@ -52,7 +52,7 @@ class ElementaLoginController extends GetxController {
     String accessToken = settingsService.getElementaToken();
     String refreshToken = settingsService.getElementaRefreshToken();
     String savedUsername = settingsService.getElementaUsername();
-    String savedOrganization = settingsService.getOrganization();
+    String savedOrganization = settingsService.getElementaOrganization();
     String savedUrl = settingsService.getElementaUrl();
 
     if (accessToken != "" && savedUsername != "" && savedOrganization != "") {
@@ -142,7 +142,7 @@ class ElementaLoginController extends GetxController {
       settingsService.setElementaRefreshToken(refreshToken);
     if (accessToken != null) settingsService.setElementaToken(accessToken);
     settingsService.setElementaUsername(username);
-    settingsService.setOrganization(organization);
+    settingsService.setElementaOrganization(organization);
     settingsService.setElementaUrl(url);
     await settingsService.saveCredentials();
     elementaService.initializeElementaConfig(organization, url);
