@@ -85,8 +85,8 @@ class _HomeViewWithState extends State<HomeView> {
                     itemCount: drawerIcons.length,
                     itemBuilder: (context, index) {
                       return ListTile(
-                        leading: Icon(drawerIcons[index], color: homeController.selectedIndex == index ? UiConstants.primaryColor : Theme.of(context).colorScheme.onBackground),
-                        title: Text(drawerTitles[index], style: Theme.of(context).textTheme.displaySmall!.copyWith(color: homeController.selectedIndex == index ? UiConstants.primaryColor : Theme.of(context).colorScheme.onBackground)),
+                        leading: Icon(drawerIcons[index], color: homeController.selectedIndex == index ? UiConstants.primaryColor : Theme.of(context).colorScheme.secondary),
+                        title: Text(drawerTitles[index], style: Theme.of(context).textTheme.displaySmall!.copyWith(color: homeController.selectedIndex == index ? UiConstants.primaryColor :  Theme.of(context).colorScheme.secondary)),
                         onTap: () {
                           // Handle tap on item
                           currentIndex = index;
@@ -100,8 +100,8 @@ class _HomeViewWithState extends State<HomeView> {
                 ),
                 Divider(),
                 ListTile(
-                  leading: Icon(Icons.logout, color:  Theme.of(context).colorScheme.onBackground,),
-                  title: Text('Logout from ELN', style: Theme.of(context).textTheme.displaySmall!.copyWith(color: Theme.of(context).colorScheme.onBackground)),
+                  leading: Icon(Icons.logout, color:   Theme.of(context).colorScheme.secondary,),
+                  title: Text('Logout from ELN', style: Theme.of(context).textTheme.displaySmall!.copyWith(color:  Theme.of(context).colorScheme.secondary)),
                   onTap: () {
                     homeController.logoutFromELN();
                   },
