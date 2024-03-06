@@ -129,6 +129,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                             experimentController.changeTab(0);
                           }
                           experimentController.switchProtocols(index);
+                          Navigator.pop(context);
                           refresh();
                         },);
                       })
@@ -136,15 +137,18 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                   );
                 } else if(index == 1){
                   return Visibility(
-                    visible: experimentController.samples.length <= 1 ? false : true,
+                    visible: experimentController.samples.length < 1 ? false : true,
                     child: ListTile(
                     leading: Icon(iconList[index]),
-                    iconColor: Theme.of(context).colorScheme.secondary,
-                    title: Text(textList[index], style: Theme.of(context).textTheme.displaySmall,),
+                    iconColor: _bottomNavIndex == index ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.secondary,
+                    title: Text(textList[index], style: Theme.of(context).textTheme.displaySmall!.copyWith(
+                      color: _bottomNavIndex == index ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.secondary,
+                    )),
                     onTap: () {
-                     Navigator.pop(context);
-                     Get.dialog(WebViewer()); // Close the drawer
-                    // DO SOMETHING
+                      _bottomNavIndex = index;
+                      experimentController.changeTab(index);
+                      refresh();
+                      Navigator.pop(context);
                   },
                   ));
                 }
