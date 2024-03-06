@@ -112,10 +112,12 @@ class _ExperimentTabState extends State<ExperimentTab> {
                       borderRadius: BorderRadius.circular(10),
                       borderSide: BorderSide(color: Theme.of(context).colorScheme.shadow, width: 0)
                     ),
-                      labelStyle: Theme.of(context).textTheme.displaySmall,
+                      labelStyle: Theme.of(context).textTheme.labelLarge!.copyWith(color: Theme.of(context).colorScheme.secondary),
                       hintText: "Search name",
                       suffixIcon: Padding(padding: EdgeInsetsDirectional.only(end: 12.0),
-                      child: IconButton(icon: Icon(Icons.close), onPressed: () => {homeController.filter.length > 0 ? {_textEditingController.clear(), homeController.filter = "", homeController.resetPageData()}: print('empty')})),
+                      child: Visibility(
+                        visible: homeController.filter.length > 0 ? true: false,
+                        child: IconButton(icon: Icon(Icons.close), onPressed: () => {homeController.filter.length > 0 ? {_textEditingController.clear(), homeController.filter = "", homeController.resetPageData()}: print('empty')}))),
                       prefixIcon: Container(
                         padding: EdgeInsets.only(left: 10),
                         height: 30,
