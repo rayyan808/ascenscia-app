@@ -119,6 +119,7 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                                   ToggleSwitch(
                                     minWidth: 100.0,
                                     initialLabelIndex: initialLabelIndex,
+                                    
                                     cornerRadius: 20.0,
                                     activeFgColor: Theme.of(context).colorScheme.background,
                                     inactiveBgColor:
@@ -147,6 +148,7 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                                   TextFormField(
                                     focusNode: _focusNodes[0],
                                     initialValue: "",
+                                    style: Theme.of(context).textTheme.labelLarge!.copyWith(color: Theme.of(context).colorScheme.secondary),
                                     textInputAction: TextInputAction.next,
                                     decoration:
                                         InputDecoration(hintText: "Username", fillColor: Theme.of(context).colorScheme.surface),
@@ -160,6 +162,7 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                                   TextFormField(
                                     focusNode: _focusNodes[1],
                                     initialValue: "",
+                                    style: Theme.of(context).textTheme.labelLarge!.copyWith(color: Theme.of(context).colorScheme.secondary),
                                     textInputAction: TextInputAction.next,
                                     obscureText: true,
                                     decoration:
@@ -174,6 +177,7 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                                   TextFormField(
                                     focusNode: _focusNodes[2],
                                     initialValue: "",
+                                    style: Theme.of(context).textTheme.labelLarge!.copyWith(color: Theme.of(context).colorScheme.secondary),
                                     textInputAction:
                                         controller.switcherValue == "Local"
                                             ? TextInputAction.next
@@ -192,6 +196,7 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                                           focusNode: _focusNodes[3],
                                           initialValue: "",
                                           textInputAction: TextInputAction.done,
+                                          style: Theme.of(context).textTheme.labelLarge!.copyWith(color: Theme.of(context).colorScheme.secondary),
                                           decoration: InputDecoration(
                                               hintText: "Local URL" ,fillColor: Theme.of(context).colorScheme.surface),
                                           onChanged: (value) {
@@ -207,7 +212,7 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                                       children: [
                                         TextSpan(
                                           text: 'Forgot password',
-                                          style: TextStyle(color: Theme.of(context).colorScheme.primary),
+                                          style: Theme.of(context).textTheme.labelLarge!.copyWith(color: UiConstants.primaryColor),
                                           recognizer: TapGestureRecognizer()
                                             ..onTap = () {
                                               Get.dialog(

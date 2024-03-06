@@ -143,6 +143,7 @@ class _LabOperatorLoginViewWithState extends State<LabOperatorLoginView> {
                         controller: textEditingControllerOrg,
                         focusNode: _focusNodes[0],
                         textInputAction: TextInputAction.next,
+                        style: Theme.of(context).textTheme.labelLarge!.copyWith(color: Theme.of(context).colorScheme.secondary),
                         decoration: InputDecoration(hintText: "Organization Name", fillColor: Theme.of(context).colorScheme.surface),
                         onChanged: (value) {
                           controller.orgName = value;
@@ -155,6 +156,7 @@ class _LabOperatorLoginViewWithState extends State<LabOperatorLoginView> {
                         controller: textEditingControllerClientID,
                         focusNode: _focusNodes[1],
                         textInputAction: TextInputAction.next,
+                        style: Theme.of(context).textTheme.labelLarge!.copyWith(color: Theme.of(context).colorScheme.secondary),
                         decoration: InputDecoration(hintText: "App ID", fillColor: Theme.of(context).colorScheme.surface),
                         onChanged: (value) {
                           controller.appid = value;
@@ -167,6 +169,7 @@ class _LabOperatorLoginViewWithState extends State<LabOperatorLoginView> {
                         controller: textEditingControllerSecret,
                         focusNode: _focusNodes[2],
                         textInputAction: TextInputAction.done,
+                        style: Theme.of(context).textTheme.labelLarge!.copyWith(color: Theme.of(context).colorScheme.secondary),
                         decoration: InputDecoration(hintText: "Secret", fillColor: Theme.of(context).colorScheme.surface),
                         onChanged: (value) {
                           controller.secret = value;

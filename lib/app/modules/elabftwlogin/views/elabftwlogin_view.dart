@@ -87,6 +87,7 @@ class _ElabFTWLoginViewWithState extends State<ElabFTWLoginView> {
                           TextFormField(
                             controller: textEditingControllerUrl,
                             textInputAction: TextInputAction.done,
+                            style: Theme.of(context).textTheme.labelLarge!.copyWith(color: Theme.of(context).colorScheme.secondary),
                             decoration: InputDecoration(hintText: "Connection url", fillColor: Theme.of(context).colorScheme.surface),
                             onChanged: (value) {
                               controller.connectionUrl = value;
@@ -97,6 +98,7 @@ class _ElabFTWLoginViewWithState extends State<ElabFTWLoginView> {
                           ),
                           TextFormField(
                             controller: textEditingControllerApiKey,
+                             style: Theme.of(context).textTheme.labelLarge!.copyWith(color: Theme.of(context).colorScheme.secondary),
                             textInputAction: TextInputAction.done,
                             obscureText: true,
                             decoration: InputDecoration(hintText: "API Key", fillColor: Theme.of(context).colorScheme.surface),

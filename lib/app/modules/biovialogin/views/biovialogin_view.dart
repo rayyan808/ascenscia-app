@@ -86,6 +86,7 @@ class _BioviaLoginViewWithState extends State<BioviaLoginView> {
                           ),
                           TextFormField(
                             controller: textEditingControllerUsername,
+                            style: Theme.of(context).textTheme.labelLarge!.copyWith(color: Theme.of(context).colorScheme.secondary),
                             textInputAction: TextInputAction.done,
                             decoration: InputDecoration(hintText: "Username", fillColor: Theme.of(context).colorScheme.surface),
                             onChanged: (value) {
@@ -98,6 +99,7 @@ class _BioviaLoginViewWithState extends State<BioviaLoginView> {
                           TextFormField(
                             controller: textEditingControllerPassword,
                             textInputAction: TextInputAction.done,
+                            style: Theme.of(context).textTheme.labelLarge!.copyWith(color: Theme.of(context).colorScheme.secondary),
                             obscureText: true,
                             decoration: InputDecoration(hintText: "Password", fillColor: Theme.of(context).colorScheme.surface),
                             onChanged: (value) {
