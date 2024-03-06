@@ -119,12 +119,7 @@ class NoteView extends GetView<NoteController> {
                                                     Platform.isAndroid
                                                         ? '${noteController.durationReadable(noteController.noteDuration)}s'
                                                         : '${noteController.noteDuration}s',
-                                                    style: TextStyle(
-                                                        color: UiConstants
-                                                          .primaryColor,
-                                                        fontSize: 12,
-                                                        fontWeight:
-                                                            FontWeight.bold),
+                                                    style: Theme.of(context).textTheme.bodySmall!.copyWith(fontSize: 12, fontWeight: FontWeight.bold),
                                                   ),
                                                 )),
                                           ],
@@ -200,26 +195,31 @@ class NoteView extends GetView<NoteController> {
               SpeedDialChild(
                   child: Icon(Icons.edit),
                   label: 'Edit note',
+                  labelStyle: Theme.of(context!).textTheme.bodyMedium,
                   foregroundColor: Theme.of(context!).colorScheme.secondary,
                   onTap: () => {controller.edit()}),
               SpeedDialChild(
                   child: Icon(Icons.translate),
                   label: 'Translate note',
+                  labelStyle: Theme.of(context!).textTheme.bodyMedium,
                   foregroundColor: Theme.of(context!).colorScheme.secondary,
                   onTap: () => {controller.translate()}),
               SpeedDialChild(
                   child: Icon(Icons.star),
                   label: 'Protocolize',
+                  labelStyle: Theme.of(context!).textTheme.bodyMedium,
                   foregroundColor: Theme.of(context!).colorScheme.secondary,
                   onTap: () => {controller.protocolizeNote()}),
               SpeedDialChild(
                   child: Icon(Icons.share),
                   label: 'Share note',
+                  labelStyle: Theme.of(context!).textTheme.bodyMedium,
                   foregroundColor: Theme.of(context!).colorScheme.secondary,
                   onTap: () => {controller.shareNote()}),
               SpeedDialChild(
                   child: Icon(Icons.delete),
                   label: 'Delete note',
+                  labelStyle: Theme.of(context!).textTheme.bodyMedium,
                   foregroundColor: UiConstants.redAccent,
                   onTap: () => controller.deleteNote()),
             ]
@@ -227,16 +227,19 @@ class NoteView extends GetView<NoteController> {
               SpeedDialChild(
                   child: Icon(Icons.edit),
                   label: 'Edit note',
+                  labelStyle: Theme.of(context!).textTheme.bodyMedium,
                   foregroundColor: Theme.of(context!).colorScheme.secondary,
                   onTap: () => {controller.edit()}),
               SpeedDialChild(
                   child: Icon(Icons.share),
                   label: 'Share note',
+                  labelStyle: Theme.of(context!).textTheme.bodyMedium,
                   foregroundColor: Theme.of(context!).colorScheme.secondary,
                   onTap: () => {controller.shareNote()}),
               SpeedDialChild(
                   child: Icon(Icons.delete),
                   label: 'Delete note',
+                  labelStyle: Theme.of(context!).textTheme.bodyMedium,
                   foregroundColor: UiConstants.redAccent,
                   onTap: () => controller.deleteNote()),
             ],
@@ -254,6 +257,7 @@ class NoteView extends GetView<NoteController> {
             minLines: 3,
             maxLines: 10,
             initialValue: noteController.note.description,
+            style: Theme.of(context).textTheme.labelLarge,
             onChanged: (value) {
               noteController.newNoteDescrption = value;
             },

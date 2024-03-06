@@ -20,7 +20,7 @@ class ProtocolsView extends GetView<ProtocolsController> {
         leading: IconButton(
           icon: Icon(
             Icons.arrow_back,
-            color: Theme.of(context).unselectedWidgetColor,
+            color: Theme.of(context).colorScheme.secondary,
           ),
           onPressed: () async {
             Get.back();

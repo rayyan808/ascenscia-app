@@ -94,10 +94,7 @@ class _NoteCardWithState extends State<NoteCard> {
                                                       "LabOperator"
                                                   ? "Note for step ${controller.currentStepLabOperator}.${controller.currentSubStep}"
                                                   : "Note for step ${widget.note.stepNumber + 1}, ${controller.protocolNamesList[widget.note.protocolNumber]}",
-                                              style: TextStyle(
-                                                  color: Colors.white,
-                                                  fontSize: 12,
-                                                  fontWeight: FontWeight.bold),
+                                              style: Theme.of(context).textTheme.displayLarge!.copyWith(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.white),
                                             ),
                                           )),
                                     ),
@@ -115,10 +112,7 @@ class _NoteCardWithState extends State<NoteCard> {
                                     widthFactor: 1.2,
                                     child: Text(
                                       "${widget.note.timeStamp.substring(0, 16).replaceAll('T', ' ')}",
-                                      style: TextStyle(
-                                          color: Colors.white,
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.bold),
+                                      style: Theme.of(context).textTheme.displayLarge!.copyWith(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.white),
                                     ),
                                   )),
                             ),
@@ -163,10 +157,7 @@ class _NoteCardWithState extends State<NoteCard> {
                                                               .editedSent
                                                       ? "Note edited, sent"
                                                       : "Note not sent",
-                                      style: TextStyle(
-                                          color: Colors.white,
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.bold),
+                                      style: Theme.of(context).textTheme.displayLarge!.copyWith(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.white),
                                     ),
                                   )),
                             )
@@ -237,7 +228,6 @@ class _NoteCardWithState extends State<NoteCard> {
                   ),
                 )
             ]),
-            //_getOverLay()
           ],
         ),
       );
@@ -255,33 +245,4 @@ class _NoteCardWithState extends State<NoteCard> {
     }
     return Container();
   }
-
-  // _getOverLay() {
-  //   if (widget.note.serverState == NoteModelServerState.sent)
-  //     return Container(
-  //       color: Colors.white70,
-  //       width: double.infinity,
-  //       // height: context.size.height,
-  //       child: Center(
-  //           child: Icon(
-  //         Icons.check_circle,
-  //         size: 50,
-  //         color: Colors.green,
-  //       )),
-  //     );
-  //   if (widget.note.serverState == NoteModelServerState.failed)
-  //     return Container(
-  //       color: Colors.white70,
-  //       width: double.infinity,
-  //       // height: double.infinity,
-  //       child: Center(
-  //           child: Icon(
-  //         Icons.error_outline,
-  //         size: 50,
-  //         color: UiConstants.redAccent,
-  //       )),
-  //     );
-  //   else
-  //     return Container();
-  // }
 }

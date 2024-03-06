@@ -138,6 +138,11 @@ var appDarkTheme = ThemeData(
             color: UiConstants.whiteColor,
             fontSize: 16,
             fontWeight: FontWeight.w400),
+        bodyMedium: GoogleFonts.openSans(
+            color: UiConstants.secondaryDarkColor,
+            fontSize: 14,
+            fontWeight: FontWeight.w400
+            ),
         
     ),
     listTileTheme: ListTileThemeData(

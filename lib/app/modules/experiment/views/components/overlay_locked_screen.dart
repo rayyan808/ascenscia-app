@@ -75,14 +75,14 @@ class _LockedScreenOverlayWithState extends State<LockedScreenOverlay> {
                             onSubmit: () async {
                               Wakelock.disable();
                               Get.back();},
-                            elevation: 1,
+                            elevation: 0,
                             textStyle: Theme.of(context)
                                 .textTheme
                                 .headline2!
                                 .copyWith(color: Colors.grey, fontSize: 16),
                             text: "slide to unlock",
                             innerColor: Theme.of(context).colorScheme.primary,
-                            outerColor: Theme.of(context).colorScheme.surface,
+                            outerColor: UiConstants.surfaceDarkColor,
                             sliderButtonIconSize: 10,
                             sliderRotate: false,
                             height: 50,
