@@ -39,7 +39,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
               height: 5,
             ),
             Center(
-              child: Text("Version number: ${controller.version}"),
+              child: Text("Version number: ${controller.version}", style: Theme.of(context).textTheme.labelLarge!.copyWith(color: Theme.of(context).colorScheme.secondary)),
             ),
             SettingsGroup(
               title: '',
