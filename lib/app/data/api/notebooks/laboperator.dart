@@ -61,7 +61,7 @@ class LabOperator implements NotebookInterface {
       params['client_id'] = clientId;
       params['grant_type'] = "authorization_code";
       params['redirect_uri'] = NativeConfigs.callBackSchema;
-
+      params['scope'] = "read+write";
       var requestUrl = sprintf(
           LabOperatorApi.oAuthLogin, [clientId, NativeConfigs.callBackSchema]);
 
@@ -93,7 +93,7 @@ class LabOperator implements NotebookInterface {
 
   @override
   Future<ExperimentCollection> getExperiments([String? identifier]) async {
-    print("get experiments laboop");
+    print(LabOperatorApi.workflows);
     Response response =
         await apiService.get(sprintf(LabOperatorApi.workflows, []));
     if (response.statusCode == 401) {

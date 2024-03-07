@@ -22,8 +22,8 @@ class LabOperatorInterceptor extends InterceptorsWrapper {
   void onRequest(
       RequestOptions options, RequestInterceptorHandler handler) async {
     options.headers.addAll(await userAgentClientHintsHeader());
-    options.headers
-        .addAll({'Authorization': 'Token ' + settingsService.getAccessToken()});
+    options.headers.addAll(
+        {'Authorization': 'Bearer ' + settingsService.getAccessToken()});
 
     super.onRequest(options, handler);
   }
@@ -132,12 +132,13 @@ class LabOperatorInterceptor extends InterceptorsWrapper {
 
   Future<Response> get(url, {headers, query}) async {
     try {
+      
       return await _dio!
           .get(url, queryParameters: query, options: Options(headers: headers));
     } catch (e) {
       if (e is DioError) {
         switch (e.response?.statusCode) {
-          case 401:
+          case 400:
             print(e.message);
             throw ELNRequestSyntax(e.requestOptions.path);
           default:
