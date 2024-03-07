@@ -57,7 +57,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
         
         backgroundColor: Theme.of(context).colorScheme.surface,
         width: 210,
-      child: Column(
+      child: SafeArea(child: Column(
         children: [
           Container(
             height: 120,
@@ -264,7 +264,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
           ),
         ],
       ),
-    ),
+    )),
       floatingActionButton: _bottomNavIndex == 2
           ? _fab()
           : _bottomNavIndex == 3

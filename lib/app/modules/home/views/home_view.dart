@@ -51,7 +51,7 @@ class _HomeViewWithState extends State<HomeView> {
           drawer: Drawer(
               backgroundColor: Theme.of(context).colorScheme.surface,
               width: 210,
-            child: Column(
+            child: SafeArea(child: Column(
               children: [
                 Container(
                   height: 120,
@@ -117,7 +117,7 @@ class _HomeViewWithState extends State<HomeView> {
                 //SizedBox(height: 10)
               ],
             ),
-          ),
+          )),
           body: Container(
             padding: EdgeInsets.fromLTRB(0, 0, 0, 10),
             width: double.infinity,
