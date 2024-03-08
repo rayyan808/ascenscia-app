@@ -1,5 +1,9 @@
+import 'dart:convert';
+
+import 'package:ascenscia/app/app_config.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
 import 'package:ascenscia/app/modules/tutorial/controllers/tutorial_controller.dart';
+import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/services/platform_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
@@ -7,6 +11,7 @@ import 'package:ascenscia/app/services/timeline_service.dart';
 import 'package:ascenscia/app/services/user_stats_service.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'package:sprintf/sprintf.dart';
 import './service_helpers.dart/activity_helper.dart';
 import 'dart:io' as io;
 
@@ -15,6 +20,7 @@ import 'package:flutter/foundation.dart';
 class ActivityService extends GetxService {
   SettingsService settingsService = Get.find<SettingsService>();
   PlatformService platformService = Get.find<PlatformService>();
+  NetworkService networkService = Get.find<NetworkService>();
   late NotesService notesService;
   late UserStatsService userStatsService;
   late TimelineService timelineService;
@@ -47,6 +53,28 @@ class ActivityService extends GetxService {
   Future<dynamic> deleteFile(String audioPath) {
     return ActivityService.activityChannel
         .invokeMethod("deleteFile", audioPath);
+  }
+
+  Future<Map<String, dynamic>> predictLUIS(String query, String appID) async {
+    var onPremiseMode = settingsService.getOnPremiseMode();
+    var url = sprintf(
+        onPremiseMode
+            ? AzureConfig.onPremiseLUISEndpoint
+            : AzureConfig.cloudLUISEndpoint,
+        [appID, query]);
+    print("URL: " + url);
+    var res = await networkService.get(url, headers: {
+      "Accept": "application/json",
+      "Content-Type": 'application/json'
+    });
+    var objEncoded = json.encode(res.data);
+    var obj2 = json.decode(objEncoded);
+    var intent = obj2!['prediction']['topIntent'];
+    var entities = obj2!['prediction']['entities'];
+    var number =
+        entities == null || entities.isEmpty ? {} : entities["number"][0];
+    print("Intent Value: $number");
+    return {"intent": intent, "number": number};
   }
 
   /* Notifies Wakeword Recognizer to abort lifecycle trigger after Wakeword Recognition */

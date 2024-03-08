@@ -77,10 +77,9 @@ class NoteController extends GetxController {
     var result = await Get.dialog(ConfirmDelete());
     if (result == true) {
       notesService.deleteNote(note);
-      Get.back();
-    } else {
-      Get.back();
     }
+    update();
+    Get.back();
   }
 
   Future<bool> playNote() async {
@@ -156,7 +155,8 @@ class NoteController extends GetxController {
         notificationService.notifyClientError(
             "Error translating: Incorrect response from translation serivce");
       } else {
-        note.translation = "TRANSLATION :  \n" + translation.toString();
+        note.translation = "Translation :  \n" + translation.toString();
+        note.serverState = NoteModelServerState.editedNotSent;
         update();
         elementaService.createEvent('translate_note', {});
       }

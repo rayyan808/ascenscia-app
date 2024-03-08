@@ -34,6 +34,10 @@ class PlatformService extends GetxService {
     return await platformChannel.invokeMethod("checkAllPermissions");
   }
 
+  void setIsInternetAvailable(bool val) {
+    platformChannel.invokeMethod("isInternetAvailable", val);
+  }
+
   void setBTProfile(String val) {
     platformChannel.invokeMethod("setBTProfile", val);
   }
@@ -60,12 +64,6 @@ class PlatformService extends GetxService {
 
   void setLowPass(double val) {
     platformChannel.invokeMethod("setLowPass", val * 0.01);
-  }
-
-  Future<bool> isInternetAvailable() async {
-    final bool result =
-        await platformChannel.invokeMethod("isInternetAvailable");
-    return result;
   }
 
   /* Only invoked for Android */

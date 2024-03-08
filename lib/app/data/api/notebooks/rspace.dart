@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:ascenscia/app/app_config.dart';
 import 'package:ascenscia/app/app_enum.dart';
+import 'package:ascenscia/app/app_errors.dart';
 import 'package:ascenscia/app/data/api/notebooks/notebook_interface.dart';
 import 'package:ascenscia/app/data/models/experiment_collection.dart';
 import 'package:ascenscia/app/data/models/note_model.dart';
@@ -10,6 +12,7 @@ import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/services/notification_service.dart';
 import 'package:ascenscia/app/services/timeline_service.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -66,6 +69,11 @@ class RSpace implements NotebookInterface {
         sprintf("%s" + RSpaceApi.experiments, [rootUrl, currentPage]);
     debugPrint("Requesting to $endpoint");
     var response = await networkService.get(endpoint);
+    if (response.statusCode == 401) {
+      return (await authenticate()
+          ? getExperiments()
+          : throw ELNSessionExpired());
+    }
     if (experimentCollection == null) {
       experimentCollection = ExperimentCollection.fromRSpaceJson(response.data);
     } else {
@@ -80,6 +88,11 @@ class RSpace implements NotebookInterface {
     var endpoint = sprintf("%s" + RSpaceApi.search, [rootUrl, query]);
     debugPrint("Searching for experiment at $endpoint");
     var response = await networkService.get(sprintf(RSpaceApi.search, [query]));
+    if (response.statusCode == 401) {
+      return (await authenticate()
+          ? getExperiments()
+          : throw ELNSessionExpired());
+    }
     experimentCollection = ExperimentCollection.fromRSpaceJson(response.data);
     return experimentCollection!;
   }
@@ -92,9 +105,21 @@ class RSpace implements NotebookInterface {
     dynamic experimentID = experimentModel.experimentID;
     List<ProtocolModel> protocolList = [];
     var processingList = [];
-
-    var x = await networkService
+    var x;
+    try{
+       x = await networkService
         .get(sprintf(rootUrl + RSpaceApi.protocols, [experimentID]));
+    } catch(e){
+      if (e is DioException) {
+        String message = "Error getting this RSpace protocol";
+        if(e.response!.data["message"] == "failed to lazily initialize a collection of role: com.researchspace.model.inventory.Container.barcodes, could not initialize proxy - no Session"){
+          message = "This error occurs when you load samples in to your experiment that are on your workbench. Currently we are working together with RSpace for a solution! In the meantime, please remove the samples from this experiment in order to load it.";
+        }
+        throw ELNProtocolException(message);
+      } else{
+        throw e;
+      }
+    }
     // Find the right fields that contain the 'protocol step' title, and convert them in to protocol steps
     // debugPrint('data from this experiment: ' + x.data.toString());
     var sections = x.data['fields'];
@@ -107,7 +132,6 @@ class RSpace implements NotebookInterface {
     // Get main protocol and add to processing list
     var mainProtocolSections = sections.where(
         (element) => element['name'].toString().contains('Protocol Step'));
-    debugPrint('protocol sections are: ' + mainProtocolSections.toString());
     processingList.add(mainProtocolSections);
 
     // Get subprotocols and add to processing list
@@ -311,11 +335,20 @@ class RSpace implements NotebookInterface {
               throw new Exception();
             });
           } else if (note.isStepNote == true) {
+            
             // THE THE ID OF THE STEPNOTE AND THE ORIGINAL CONTENT (WE ADD THE PLUS 1 BECAUSE THE 0th INDEX IS FOR NORMAL NOTES)
-            var id = originalHTMLText[note.stepNumber + 1]['id'].toString();
-            String content =
-                originalHTMLText[note.stepNumber + 1]['content'].toString();
+            // MULTI PROTOCOL STEPNUMBER RESOLVING
+            var id;
+            String content;
 
+            if(note.protocolNumber != 0){
+              Map<dynamic, dynamic> foundName = originalHTMLText.firstWhere((element) => element['name'].toString() == ("Subprotocol ${note.protocolNumber} step ${note.stepNumber + 1}")) as Map;
+              id = foundName['id'].toString();
+              content = foundName['content'].toString();
+            } else {
+              id = originalHTMLText[note.stepNumber + 1]['id'].toString();
+              content = originalHTMLText[note.stepNumber + 1]['content'].toString();
+            }
             content = content +
                 ''' \n <p><strong><span style="color: #e03e2d;"> Ascenscia step note taken at ${note.timeStamp.substring(0, 17).replaceAll("T", " ")} ${note.description} ${note.translation} </span></strong></p>''';
 
@@ -326,13 +359,13 @@ class RSpace implements NotebookInterface {
 
             // SEND TO API
             await createStepNote(experimentID, combinedNotes).then((value) {
-              if(note.serverState == NoteModelServerState.editedNotSent){
-                  note.serverState = NoteModelServerState.editedSent;
-                  controller.add(note);
-                } else{
-                  note.serverState = NoteModelServerState.sent;
-                  controller.add(note);
-                }
+              if (note.serverState == NoteModelServerState.editedNotSent) {
+                note.serverState = NoteModelServerState.editedSent;
+                controller.add(note);
+              } else {
+                note.serverState = NoteModelServerState.sent;
+                controller.add(note);
+              }
             }).catchError((onError) {
               note.serverState = NoteModelServerState.failed;
               controller.add(note);
@@ -352,19 +385,18 @@ class RSpace implements NotebookInterface {
               var combinedNotes = new Map();
               combinedNotes['id'] = generalNotesID;
               combinedNotes['content'] = generalNotesContent;
-              print(combinedNotes);
-              print(experimentID);
               await createNote(experimentID, combinedNotes).then((value) {
                 // SET ALL GENERAL NOTES TO SENT
                 for (note in notes) {
                   if (note.isStepNote == false && note.isImage == false) {
-                  if(note.serverState == NoteModelServerState.editedNotSent){
-                  note.serverState = NoteModelServerState.editedSent;
-                  controller.add(note);
-                } else{
-                  note.serverState = NoteModelServerState.sent;
-                  controller.add(note);
-                }
+                    if (note.serverState ==
+                        NoteModelServerState.editedNotSent) {
+                      note.serverState = NoteModelServerState.editedSent;
+                      controller.add(note);
+                    } else {
+                      note.serverState = NoteModelServerState.sent;
+                      controller.add(note);
+                    }
                   }
                 }
               }).catchError((onError) {
@@ -391,8 +423,6 @@ class RSpace implements NotebookInterface {
     var decoded = json.decode(notes);
     String id = decoded['id'];
     String content = decoded['content'];
-    print(id);
-    print(content);
 
     await networkService
         .put(sprintf(rootUrl + 'documents/%s', [experimentID]), body: {
@@ -480,12 +510,12 @@ class RSpace implements NotebookInterface {
 
     // LOOP OVER PROTOCOL STEPS AND ADD TO HTMLSTEPS
     var listedProcs = protocolSections.toList();
-    print(listedProcs);
     for (int i = 0; i < protocolSections.length; i++) {
       var element = listedProcs[i];
       var mapping = new Map();
       mapping['id'] = element['id'];
       mapping['content'] = element['content'];
+      mapping['name'] = element['name'];
       htmlStepsWithFieldID.add(mapping);
     }
     return htmlStepsWithFieldID;

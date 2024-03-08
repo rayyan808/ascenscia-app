@@ -1,23 +1,29 @@
 import 'dart:convert';
 import 'dart:io' as io;
-
-import 'package:ascenscia/app/app_config.dart';
 import 'package:ascenscia/app/app_constants.dart';
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/models/note_model.dart';
 import 'package:ascenscia/app/modules/tutorial/controllers/tutorial_controller.dart';
 import 'package:ascenscia/app/services/activity_service.dart';
+import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
-import 'package:just_audio/just_audio.dart';
 import 'package:path_provider/path_provider.dart';
 
 extension ActivityHelper on ActivityService {
   /*================================================= METHOD HANDLERS FOR API ========================================================== */
   /*This function handles the Callback between Native Code and Dart  */
-  Future<dynamic> activityMethodCallHandler(MethodCall methodCall) async {
+  Future<dynamic> activityMethodCallHandler(
+    MethodCall methodCall,
+  ) async {
     switch (methodCall.method) {
+      case "predictLUIS":
+        var map = io.Platform.isIOS
+            ? methodCall.arguments
+            : (jsonDecode(methodCall.arguments)) as Map<String, dynamic>;
+        return await predictLUIS(
+            map["query"] as String, map["luisAppID"] as String);
       case "wakewordActivated":
         if (tutorialController.currentIndex == 1) {
           tutorialController.firstStepSuccess = true;
@@ -86,17 +92,6 @@ extension ActivityHelper on ActivityService {
           tutorialController.update();
         }
         break;
-      case "isInternetAvailable":
-        var val = methodCall.arguments as bool;
-        if (val == false) {
-          experimentController.loadingState = LoadingState.noInternet;
-          ErrorConfig.errorMessage = "You are not connected to the internet";
-          experimentController.update();
-        } else {
-          experimentController.loadingState = LoadingState.done;
-          experimentController.update();
-        }
-        break;
       case "toggleSpeechActive":
         var toggleVal = methodCall.arguments as bool;
         experimentController.speechActive = toggleVal;
@@ -151,12 +146,16 @@ extension ActivityHelper on ActivityService {
           tutorialController.update();
         } else {
           var filePath = methodCall.arguments["audioFile"] as String;
-          experimentController.currentNote.audioFile = filePath.substring(7);
+          experimentController.currentNote.audioFile = filePath;
           print("Flutter got ${methodCall.arguments["audioFile"]}");
           debugPrint("READING AUDIO FILE FOR LENGTH..");
           final player = AudioPlayer(); // Create a player
-          final duration = await player.setUrl(// Load a URL
+          await player.setSourceDeviceFile(// Load a URL
               filePath);
+          final duration = player.getDuration();
+          if (io.Platform.isIOS) {
+            experimentController.currentNote.audioFile = filePath.substring(7);
+          }
           experimentController.currentNote.audioLength = duration.toString();
           if (io.Platform.isAndroid) {
             //If user has an android device, the values are passed from the backend state object
@@ -276,7 +275,7 @@ extension ActivityHelper on ActivityService {
       case "makeAStepNote":
         return _performMakeAStepNote();
       case "jump":
-        return _performJump(extractIntentValue(methodCall.arguments as String));
+        return _performJump(methodCall.arguments as int);
       case "next":
         return _performNextStep();
       case "help":

@@ -149,7 +149,7 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                                     padding: EdgeInsets.all(20),
                                     child: Column(
                                       children: [
-                                        Container(
+                                        experimentController.loadingState != LoadingState.noInternet ? Container(
                                             child: Container(
                                                 width: double.infinity,
                                                 padding: EdgeInsets.all(10),
@@ -189,7 +189,7 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                                                 onPressed: ()=> Get.dialog(ChooseProtocolOverlay())) : Container()
 
                                                   ],
-                                                ))),
+                                                ))): Container(),
                                         Expanded(
                                           child: AppStateHandler(
                                           state: widget.loadingstate,

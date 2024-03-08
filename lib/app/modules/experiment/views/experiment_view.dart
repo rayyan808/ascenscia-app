@@ -49,7 +49,8 @@ class _ExperimentViewWithState extends State<ExperimentView> {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
+    return GetBuilder<ExperimentController>(
+      builder: (controller) => SafeArea(
       top: false,
       bottom: false,
       child: Scaffold(
@@ -265,10 +266,12 @@ class _ExperimentViewWithState extends State<ExperimentView> {
         ],
       ),
     )),
-      floatingActionButton: _bottomNavIndex == 2
+      floatingActionButton: experimentController.loadingState == LoadingState.noInternet ?
+           Container() :    
+          _bottomNavIndex == 2
           ? _fab()
           : _bottomNavIndex == 3
-              ? _shareButton()
+              ? _shareButton() 
               : _micButton(),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
       extendBody: true,
@@ -371,7 +374,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
           ),
         ),
       ),
-    ));
+    )));
   }
 
   _fab() {
@@ -565,7 +568,7 @@ child : SpeedDial(
 
   _animatedNavBar() {
     return GetBuilder<ExperimentController>(
-      builder: (controller) => AnimatedBottomNavigationBar.builder(
+      builder: (controller) => experimentController.loadingState == LoadingState.noInternet ? Container( height: 5,) :  AnimatedBottomNavigationBar.builder(
         backgroundColor: Theme.of(context).colorScheme.surface,
         splashColor: Theme.of(context).colorScheme.background,
         tabBuilder: (int index, bool isActive) {
