@@ -17,6 +17,7 @@ var appMainTheme = ThemeData(
       shadow: UiConstants.shadowColor,
       surface: UiConstants.whiteColor,
       tertiary: UiConstants.secondaryColor, // USER FOR OVERLAYS
+      surfaceVariant: Colors.white54 // USED FOR SETTINGSBACKGROUND
     ),
     disabledColor: UiConstants.primaryColorFaded,
     indicatorColor: UiConstants.informationTextColor,
@@ -38,23 +39,26 @@ var appMainTheme = ThemeData(
             borderRadius: new BorderRadius.circular(10.0))),
     textTheme: TextTheme(
         
-        displaySmall: GoogleFonts.rubik(
+        displaySmall:GoogleFonts.openSans(
             color: UiConstants.secondaryColor,
             fontSize: 18,
             fontWeight: FontWeight.w400
             ),
-        displayMedium: GoogleFonts.rubik(
+        displayMedium: GoogleFonts.openSans(
             color: UiConstants.secondaryColor,
             fontSize: 24,
             fontWeight: FontWeight.w400),
-        displayLarge: GoogleFonts.rubik(
+        displayLarge: GoogleFonts.openSans(
             color: UiConstants.secondaryColor,
             fontSize: 22,
             fontWeight: FontWeight.w400),
-        labelLarge: GoogleFonts.rubik(
+        labelLarge: GoogleFonts.openSans(
             color: UiConstants.whiteColor,
             fontSize: 16,
             fontWeight: FontWeight.w400),
+    ),
+    listTileTheme: ListTileThemeData(
+      tileColor: UiConstants.whiteColor,
     ),
     
     inputDecorationTheme: InputDecorationTheme(
@@ -95,6 +99,7 @@ var appDarkTheme = ThemeData(
       shadow: UiConstants.shadowDarkColor,
       surface: UiConstants.surfaceDarkColor,
       tertiary: UiConstants.surfaceDarkColor, // USER FOR OVERLAYS
+      surfaceVariant: UiConstants.backgroundDarkColor,
     ),
     canvasColor: UiConstants.backgroundDarkColor,
     unselectedWidgetColor: UiConstants.primaryColor, // USED FOR TITLE OF EXPEIMENT
@@ -116,24 +121,32 @@ var appDarkTheme = ThemeData(
         shape: RoundedRectangleBorder(
             borderRadius: new BorderRadius.circular(10.0))),
     textTheme: TextTheme(
-        displaySmall: GoogleFonts.rubik(
+        displaySmall: GoogleFonts.openSans(
             color: UiConstants.secondaryDarkColor,
             fontSize: 18,
             fontWeight: FontWeight.w400
             ),
-        displayMedium: GoogleFonts.rubik(
+        displayMedium: GoogleFonts.openSans(
             color: UiConstants.secondaryDarkColor,
             fontSize: 24,
             fontWeight: FontWeight.w400),
-        displayLarge: GoogleFonts.rubik(
+        displayLarge: GoogleFonts.openSans(
             color: UiConstants.secondaryDarkColor,
             fontSize: 22,
             fontWeight: FontWeight.w400),
-        labelLarge: GoogleFonts.rubik(
+        labelLarge: GoogleFonts.openSans(
             color: UiConstants.whiteColor,
             fontSize: 16,
             fontWeight: FontWeight.w400),
+        bodyMedium: GoogleFonts.openSans(
+            color: UiConstants.secondaryDarkColor,
+            fontSize: 14,
+            fontWeight: FontWeight.w400
+            ),
         
+    ),
+    listTileTheme: ListTileThemeData(
+      tileColor: UiConstants.surfaceDarkColor,
     ),
     
     inputDecorationTheme: InputDecorationTheme(

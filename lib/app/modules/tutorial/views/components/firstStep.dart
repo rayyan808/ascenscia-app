@@ -98,7 +98,7 @@ class firstStepState extends State<firstStep> {
                   tutorialController.firstStepSuccess
                       ? Lottie.asset('assets/lottie/qrsuccess2.json',
                           repeat: false, width: 150)
-                      : Lottie.asset('assets/lottie/mic_pulse.json',
+                      : Lottie.asset('assets/lottie/mic_pulse_purple.json',
                           repeat: true, width: 150)
                   //           ElevatedButton(
                   //           style: ElevatedButton.styleFrom(shape: RoundedRectangleBorder(

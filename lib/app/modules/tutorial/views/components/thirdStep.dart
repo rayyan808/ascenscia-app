@@ -85,7 +85,7 @@ class thirdStepState extends State<thirdStep>{
                           height: 20,
                         ),
                         tutorialController.thirdStepSuccess ? Lottie.asset('assets/lottie/qrsuccess2.json', repeat: false, width: 60)  :
-                        Lottie.asset('assets/lottie/mic_pulse.json', repeat: true, width: 60)
+                        Lottie.asset('assets/lottie/mic_pulse_purple.json', repeat: true, width: 60)
                         //           ElevatedButton(
                         //           style: ElevatedButton.styleFrom(shape: RoundedRectangleBorder(
                         //           borderRadius: BorderRadius.circular(12))),

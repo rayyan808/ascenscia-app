@@ -1,12 +1,10 @@
 import 'package:ascenscia/app/modules/home/views/components/profile_tab.dart';
 import 'package:ascenscia/app/modules/home/views/components/settings_tab.dart';
 import 'package:ascenscia/app/ui_constants.dart';
-import 'package:ascenscia/app/widgets/app_state_handler.dart';
 import 'package:ascenscia/app/widgets/main_app_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:ascenscia/app/modules/home/controllers/home_controller.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'components/experiment_tab.dart';
 
 class HomeView extends StatefulWidget {
@@ -19,6 +17,13 @@ class HomeView extends StatefulWidget {
 class _HomeViewWithState extends State<HomeView> {
   HomeController homeController = Get.find<HomeController>();
   int currentIndex = 1;
+  List drawerIcons = [Icons.science, Icons.settings, Icons.account_circle ];
+  List drawerTitles= ["Experiments", "Settings", "Profile"];
+  
+  void refresh() {
+    setState(() {});
+  }
+  
 
   @override
   Widget build(BuildContext context) {
@@ -36,81 +41,91 @@ class _HomeViewWithState extends State<HomeView> {
                     homeController.appbarTitle,
                     style: Theme.of(context).textTheme.displayLarge,
                   ),
-            leading: Text(""),
+            leading: Builder(
+        builder: (context) => Center(child: IconButton(
+            icon: new Icon(Icons.menu),
+            color: Theme.of(context).colorScheme.secondary,
+            onPressed: () => Scaffold.of(context).openDrawer()))),
             actions: [],
           ),
-          bottomNavigationBar: SizedBox(
-              child: BottomNavigationBar(
-            unselectedItemColor:
-                Theme.of(context).indicatorColor.withOpacity(0.5),
-            currentIndex: currentIndex,
-            onTap: (index) => {
-              (setState(() => {
-                    currentIndex = index,
-                    homeController.setSelectedIndex(index)
-                  }))
-            },
-            iconSize: 24,
-            selectedItemColor: Theme.of(context).colorScheme.primary,
-            selectedLabelStyle: GoogleFonts.karla(
-                color: Theme.of(context).colorScheme.primary,
-                fontSize: 12,
-                fontWeight: FontWeight.w600),
-            unselectedLabelStyle: GoogleFonts.karla(
-                color: Theme.of(context).colorScheme.secondary,
-                fontSize: 12,
-                fontWeight: FontWeight.w600),
-            //unselectedItemColor: Theme.of(context).colorScheme.primaryFaded,
-            elevation: 8.0,
-            backgroundColor: Theme.of(context).colorScheme.surface,
-            items: [
-              BottomNavigationBarItem(
-                icon: Icon(Icons.settings),
-                label: "Settings",
-              ),
-              BottomNavigationBarItem(
-                icon: Icon(Icons.science),
-                label: "Experiments",
-              ),
-              BottomNavigationBarItem(
-                icon: Icon(Icons.account_circle),
-                label: "Profile",
-              ),
-            ],
+          drawer: Drawer(
+              backgroundColor: Theme.of(context).colorScheme.surface,
+              width: 210,
+            child: SafeArea(child: Column(
+              children: [
+                Container(
+                  height: 120,
+                  child: DrawerHeader(
+                  child: Column(
+                    children:[
+                    Container(
+                        //padding: EdgeInsets.all(20),
+                      decoration: BoxDecoration(
+                      border: Border.all(
+                            width: 1.0,
+                            color: Theme.of(context).colorScheme.background),
+                        borderRadius:
+                            BorderRadius.circular(10)),
+                    height: 80,
+                    width: 80,
+                    child: Image.asset(
+                      "assets/images/ascenscia_icon.png",
+                      fit: BoxFit.cover,
+                      height: double.infinity,
+                      width: double.infinity,
+                    )),
+                  ])),
+                  // decoration: BoxDecoration(
+                  //   color: Colors.transparent()
+                  // ),
+                ),
+                Expanded(
+                  flex: 5,
+                  child: ListView.builder(
+                    itemCount: drawerIcons.length,
+                    itemBuilder: (context, index) {
+                      return ListTile(
+                        leading: Icon(drawerIcons[index], color: homeController.selectedIndex == index ? UiConstants.primaryColor : Theme.of(context).colorScheme.secondary),
+                        title: Text(drawerTitles[index], style: Theme.of(context).textTheme.displaySmall!.copyWith(color: homeController.selectedIndex == index ? UiConstants.primaryColor :  Theme.of(context).colorScheme.secondary)),
+                        onTap: () {
+                          // Handle tap on item
+                          currentIndex = index;
+                          homeController.setSelectedIndex(index);
+                          refresh();
+                          Navigator.pop(context); // Close the drawer
+                        },
+                      );
+                    },
+                  ),
+                ),
+                Divider(),
+                ListTile(
+                  leading: Icon(Icons.logout, color:   Theme.of(context).colorScheme.secondary,),
+                  title: Text('Logout from ELN', style: Theme.of(context).textTheme.displaySmall!.copyWith(color:  Theme.of(context).colorScheme.secondary)),
+                  onTap: () {
+                    homeController.logoutFromELN();
+                  },
+                ),
+                ListTile(
+                  leading: Icon(Icons.logout, color: Colors.redAccent,),
+                  title: Text('Logout', style: Theme.of(context).textTheme.displaySmall!.copyWith(color: Colors.redAccent)),
+                  onTap: () {
+                    homeController.logoutFromElementa();
+                  },
+                ),
+                Divider(),
+                //SizedBox(height: 10)
+              ],
+            ),
           )),
           body: Container(
-            padding: EdgeInsets.all(0),
+            padding: EdgeInsets.fromLTRB(0, 0, 0, 10),
             width: double.infinity,
             height: double.infinity,
             decoration:
                 BoxDecoration(color: Theme.of(context).colorScheme.background),
             child: Column(
               children: [
-                // DefaultTabController(
-                //     length: 3,
-                //     child: TabBar(
-                //       onTap: (index) {
-                //         homeController.setSelectedIndex(index);
-                //       },
-                //       indicatorColor: Theme.of(context).colorScheme.primary,
-                //       labelColor: Theme.of(context).colorScheme.secondary,
-                //       labelStyle: Theme.of(context)
-                //           .textTheme
-                //           .displayLarge!
-                //           .copyWith(fontSize: 13),
-                //       indicatorWeight: 5,
-                //       tabs: [
-                //         Tab(
-                //           text: "EXPERIMENTS",
-                //         ),
-                //         Tab(
-                //           text: "SETTINGS",
-                //         ),
-                //         Tab(
-                //           text: "PROFILE",
-                //         )
-                //       ],
-                //     )),
                 GetBuilder<HomeController>(
                   builder: (_) => Expanded(
                     child: AnimatedSwitcher(
@@ -127,14 +142,14 @@ class _HomeViewWithState extends State<HomeView> {
 
   _getChild() {
     //@TODO: Add lottie waiting symbol
-    if (homeController.selectedIndex == 1) {
+    if (homeController.selectedIndex == 0) {
       debugPrint("[HOME VIEW] displaying Experiments Tab");
       return ExperimentTab(
         getExperiments: homeController.getExperiments,
         onTap: homeController.onExperimentTap,
         state: homeController.loadingState,
       );
-    } else if (homeController.selectedIndex == 0) {
+    } else if (homeController.selectedIndex == 1) {
       debugPrint("[HOME VIEW] displaying Settings Tab");
       return SettingsTab();
     } else if (homeController.selectedIndex == 2) {

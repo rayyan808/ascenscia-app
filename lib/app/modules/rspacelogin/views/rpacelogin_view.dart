@@ -122,6 +122,7 @@ class _RSpaceLoginViewWithState extends State<RSpaceLoginView> {
                           ? TextFormField(
                               initialValue: '',
                               textInputAction: TextInputAction.done,
+                              style: Theme.of(context).textTheme.labelLarge!.copyWith(color: Theme.of(context).colorScheme.secondary),
                               decoration: InputDecoration(
                                   hintText: "Custom RSpace URL", fillColor: Theme.of(context).colorScheme.surface),
                               onChanged: (value) {
@@ -137,6 +138,7 @@ class _RSpaceLoginViewWithState extends State<RSpaceLoginView> {
                       TextFormField(
                         initialValue: '',
                         textInputAction: TextInputAction.done,
+                        style: Theme.of(context).textTheme.labelLarge!.copyWith(color: Theme.of(context).colorScheme.secondary),
                         decoration:
                             InputDecoration(hintText: "RSpace API code", fillColor: Theme.of(context).colorScheme.surface),
                         onChanged: (value) {

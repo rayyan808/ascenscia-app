@@ -38,7 +38,7 @@ class ProtocolCard extends StatelessWidget {
                 child: Center(
                     child: Text(
                       settingsService.getAPI() == "LabOperator" ? protocolStep.split(":")[1] : "${index + 1}",
-                      style:  GoogleFonts.rubik(
+                      style:  GoogleFonts.openSans(
                                         color: isActive? Colors.white : Theme.of(context).colorScheme.background,
                                         fontWeight: FontWeight.w400,
                                         fontSize: 16)

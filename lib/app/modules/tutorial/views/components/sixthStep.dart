@@ -135,7 +135,7 @@ class sixthStepState extends State<sixthStep>{
                                   ]),)],
                         ),
                         tutorialController.sixthStepSuccess ? Lottie.asset('assets/lottie/qrsuccess2.json', repeat: false, width: 80)  :
-                        Lottie.asset('assets/lottie/mic_pulse.json', repeat: true, width: 80)
+                        Lottie.asset('assets/lottie/mic_pulse_purple.json', repeat: true, width: 80)
                         //           ElevatedButton(
                         //           style: ElevatedButton.styleFrom(shape: RoundedRectangleBorder(
                         //           borderRadius: BorderRadius.circular(12))),

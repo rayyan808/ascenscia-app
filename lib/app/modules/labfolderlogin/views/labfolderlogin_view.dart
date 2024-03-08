@@ -84,6 +84,7 @@ class _LabFolderLoginViewWithState extends State<LabFolderLoginView> {
                           TextFormField(
                             initialValue: '',
                             textInputAction: TextInputAction.done,
+                            style: Theme.of(context).textTheme.labelLarge!.copyWith(color: Theme.of(context).colorScheme.secondary),
                             decoration: InputDecoration(hintText: "Username", fillColor: Theme.of(context).colorScheme.surface),
                             onChanged: (value) {
                               controller.username = value;
@@ -95,6 +96,7 @@ class _LabFolderLoginViewWithState extends State<LabFolderLoginView> {
                           TextFormField(
                             initialValue: '',
                             textInputAction: TextInputAction.done,
+                            style: Theme.of(context).textTheme.labelLarge!.copyWith(color: Theme.of(context).colorScheme.secondary),
                             obscureText: true,
                             decoration: InputDecoration(hintText: "Password", fillColor: Theme.of(context).colorScheme.surface),
                             onChanged: (value) {
