@@ -26,7 +26,6 @@ class MainActivity: FlutterActivity() {
     private val logTag = javaClass.simpleName
     private val permissionManager : PermissionManager = PermissionManager(this.context, this)
     private var bluetoothManager : BluetoothManager = BluetoothManager(this.context)
-    private var audioEngine : AudioEngine? = null
     /*====================== MAIN ACTIVITY =========================*/
 
 
@@ -116,7 +115,7 @@ class MainActivity: FlutterActivity() {
             MethodChannel(flutterEngine.dartExecutor.binaryMessenger, BLUETOOTH_CHANNEL)
         exoPlayerChannel =
             MethodChannel(flutterEngine.dartExecutor.binaryMessenger, EXOPLAYER_CHANNEL)
-        audioEngine = AudioEngine()
+
         mainChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, MAIN_CHANNEL)
         logger.i(logTag, "Flutter Engine Configured")
         startObservers()

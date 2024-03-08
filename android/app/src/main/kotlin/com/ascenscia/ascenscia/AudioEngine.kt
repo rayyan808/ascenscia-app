@@ -1,14 +1,47 @@
 package com.ascenscia.ascenscia
 
+import android.content.Context
+import android.content.Context.AUDIO_SERVICE
+import android.media.AudioAttributes
+import android.media.AudioFocusRequest
+import android.media.AudioManager
+import android.media.AudioManager.OnAudioFocusChangeListener
 import android.media.MediaPlayer
 import android.net.Uri
 import kotlin.concurrent.fixedRateTimer
 
-class AudioEngine {
-    var logTag = "Audio Engine"
-    /*==================== PLAYBACK FUNCTIONS ===================*/
+class AudioEngine(applicationContext: Context) {
+    private var logTag = "Audio Engine"
+    /*==================== PL AYBACK FUNCTIONS ===================*/
     private var mediaPlayer: MediaPlayer? = MediaPlayer()
+    private var audioManager = applicationContext.getSystemService(AUDIO_SERVICE) as AudioManager?
+    private var audioAttributes : AudioAttributes = AudioAttributes.Builder()
+        .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+        .setUsage(AudioAttributes.USAGE_ASSISTANT)
+        .build()
+    private var audioFocusListener =
+        OnAudioFocusChangeListener { focusChange: Int ->
+            when (focusChange) {
+                AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> {}
+                AudioManager.AUDIOFOCUS_GAIN -> {}
+                AudioManager.AUDIOFOCUS_LOSS ->             // Implement logic to stop audio playback
+                    audioManager!!.abandonAudioFocusRequest(audioFocusRequest)
+            }
+        }
+    private var audioFocusRequest : AudioFocusRequest =
+        AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
+            .setAudioAttributes(audioAttributes)
+            .setAcceptsDelayedFocusGain(true)
+            .setOnAudioFocusChangeListener(audioFocusListener)
+            .build()
 
+
+    fun requestAudioFocus(){
+        audioManager?.requestAudioFocus(audioFocusRequest)
+    }
+    fun releaseAudioFocus(){
+        audioManager?.abandonAudioFocusRequest(audioFocusRequest)
+    }
     init {
         exoPlayerChannel.setMethodCallHandler { call, result ->
             if(call.method == "loadAudio"){

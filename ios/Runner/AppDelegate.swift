@@ -87,7 +87,8 @@ import Network
     private var sorry_i_didnt_get_that = "Sorry, I didn't get that";
 
     private var lastSpoken = "";
-    /*=============== EARCON SOUNDS   ======================*/
+    /*=============== AVAudio Configs   ======================*/
+    private lazy var audioSession: AVAudioSession? = nil;
     private lazy var positiveBeep: AVAudioPlayer? = nil;
     private lazy var negativeBeep: AVAudioPlayer? = nil;
     private lazy var notePlayer: AVAudioPlayer? = nil;
@@ -325,19 +326,22 @@ private func loadAzureResources() throws -> Void {
                                            binaryMessenger: controller.binaryMessenger);
     playbackChannel?.setMethodCallHandler(playbackChannelHandler)
 GeneratedPluginRegistrant.register(with: self)
-    let audioSession = AVAudioSession.sharedInstance()
+    audioSession = AVAudioSession.sharedInstance()
         do {
             //try audioSession.automaticallyConfiguresApplicationAudioSession = false
-            try audioSession.setCategory(AVAudioSession.Category.playAndRecord, mode: AVAudioSession.Mode.default,
-                                         options: [AVAudioSession.CategoryOptions.defaultToSpeaker, AVAudioSession.CategoryOptions.allowBluetooth, AVAudioSession.CategoryOptions.allowAirPlay])
-            try audioSession.setActive(true, options: AVAudioSession.SetActiveOptions.notifyOthersOnDeactivation)
+            try audioSession?.setCategory(AVAudioSession.Category.playAndRecord, mode: AVAudioSession.Mode.default,
+                                         options: [AVAudioSession.CategoryOptions.defaultToSpeaker,
+                                                   AVAudioSession.CategoryOptions.duckOthers,
+                                                   AVAudioSession.CategoryOptions.mixWithOthers,
+                                            AVAudioSession.CategoryOptions.allowBluetooth, AVAudioSession.CategoryOptions.allowAirPlay])
+            
+            try audioSession?.setActive(true, options: AVAudioSession.SetActiveOptions.notifyOthersOnDeactivation)
             
         } catch let error as NSError {
             print("Error during AudioSession setup:" + error.localizedDescription)
         }
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
-    
     /*============================== ACTIVITY CHANNEL API ==========================*/
     func activityHandler(call: FlutterMethodCall, result: @escaping FlutterResult) {
         switch call.method {
@@ -849,6 +853,7 @@ GeneratedPluginRegistrant.register(with: self)
             speechSynthesisConfig!.speechSynthesisLanguage = CURRENT_PROTOCOL_TTS_LANGUAGE;
             synthesizer = try! SPXSpeechSynthesizer(speechSynthesisConfig!);
             synthesizer?.addSynthesisCompletedEventHandler(synthesisCompletedEventHandler);
+            
             try! self.stopTTSRecognizer?.recognizeOnceAsync(self.stopTTSInvoked, keywordModel: self.stopTTSModel!);
             let result = try! self.synthesizer?.startSpeakingSsml(ssml)
             if result!.reason == SPXResultReason.canceled
@@ -871,6 +876,7 @@ GeneratedPluginRegistrant.register(with: self)
         try! synthesizer?.stopSpeaking();
         print("Stopping Stop TTS Recognizer..")
         try! self.stopTTSRecognizer?.stopRecognitionAsync({(bool: Bool,err: Error?) -> Void in print(err?.localizedDescription)});
+        
         if(makingNote == true){
             print("Starting Stop Note Recognizer..");
             try! self.stopNoteRecognizer!.recognizeOnceAsync(self.stopNoteInvoked, keywordModel: self.stopNoteModel!);
