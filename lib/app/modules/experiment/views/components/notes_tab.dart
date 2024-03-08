@@ -166,8 +166,8 @@ class NotesTab extends StatelessWidget {
               shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12))),
           onPressed: () async {
-            var result = await Get.dialog(ConfirmDelete());
-            if (result == true) {
+            var confirmDelete = await Get.dialog(ConfirmDelete());
+            if (confirmDelete) {
               notesService.deleteMultipleNotes();
             }
           },
