@@ -761,7 +761,11 @@ class UiConstants {
     },
 
     "stop_speaking": {
-      "en-US": "Stop speaking"
+      "en-US": "Stop speaking",
+      "es-ES": "Stop speaking",
+      "fr-FR": "Stop speaking",
+      "de-DE": "Stop speaking",
+      "fi-FI": "Stop speaking",
     },
 
     "stop_note_by_saying": {
@@ -773,9 +777,12 @@ class UiConstants {
     },
 
     "stop_note": {
-      "en-US": "Stop note"
+      "en-US": "Stop note",
+      "es-ES": "Stop note",
+      "fr-FR": "Stop note",
+      "de-DE": "Stop note",
+      "fi-FI": "Stop note",
     },
-
 
     "feedback": {
       "en-US": "feedback",
