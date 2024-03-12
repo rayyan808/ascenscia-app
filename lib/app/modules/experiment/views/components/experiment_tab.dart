@@ -182,12 +182,6 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                                                       fontWeight:
                                                           FontWeight.w500),
                                                 )), 
-                                                experimentController.protocolNamesList.length > 1 ? IconButton(icon: Icon(Icons.swap_horiz, color: Colors.white),
-                                                padding: EdgeInsets.zero,
-                                                constraints: BoxConstraints(),
-                                  
-                                                onPressed: ()=> Get.dialog(ChooseProtocolOverlay())) : Container()
-
                                                   ],
                                                 ))): Container(),
                                         Expanded(
