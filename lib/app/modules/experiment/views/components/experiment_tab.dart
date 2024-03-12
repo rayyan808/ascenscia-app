@@ -4,7 +4,6 @@ import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/app_theme.dart';
 import 'package:ascenscia/app/data/models/protocol_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
-import 'package:ascenscia/app/modules/experiment/views/components/choose_protocol_overlay.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/excel_preview_overlay.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/mic_button.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/protocol_card.dart';
