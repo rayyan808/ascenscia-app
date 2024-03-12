@@ -34,7 +34,7 @@ target 'Runner' do
   pod 'Firebase/Analytics', '10.3.0'
   pod 'Firebase/Crashlytics', '10.3.0'
   pod 'FirebaseFirestore', :git => 'https://github.com/firebase/firebase-ios-sdk.git', :branch => 'master'
-  pod 'MicrosoftCognitiveServicesSpeech-iOS', '1.35.0'
+  pod 'MicrosoftCognitiveServicesSpeech-iOS', '1.30.0'
   flutter_install_all_ios_pods File.dirname(File.realpath(__FILE__))
 end
 
