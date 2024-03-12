@@ -408,8 +408,7 @@ child : SpeedDial(
                           foregroundColor:
                               Theme.of(context).colorScheme.secondary,
                           onTap: () => {
-                                notesService.willMakePhoto(),
-                                timelineService.photoTaken()
+                                notesService.willMakePhoto()
                               }),
                       SpeedDialChild(
                           child: Icon(Icons.star),
