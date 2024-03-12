@@ -367,7 +367,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                                   experimentController.manuallyStopIntentRecognizer(),
                                 }
                               },
-                              child: SizedBox(height: 100, child: Lottie.asset('assets/lottie/sound_wave_2.json', fit: BoxFit.fitWidth, frameRate: FrameRate(30))))]),
+                              child: SizedBox(height: 100, child: Lottie.asset('assets/lottie/sound_wave_2.json', fit: BoxFit.fitWidth, frameRate: FrameRate.max)))]),
                     Center(child: Text("Tap and hold the wave to cancel", style: Theme.of(context).textTheme.displaySmall!.copyWith(fontSize: 10))),
               ]) : Container(),
             ]),
