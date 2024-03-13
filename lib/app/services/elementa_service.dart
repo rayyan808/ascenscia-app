@@ -243,7 +243,6 @@ class ElementaService extends GetxService {
       var queryUrl = sprintf(elementaURL! + ElementaApi.getUserByUsername,
           [organization, username]);
       var res = await _dio.get(queryUrl);
-      debugPrint("Parsing Data Model into Schema");
       var user = UserSchema.fromJson(res.data!);
       this.currentActivity!.user_id = user.id;
     } catch (e) {

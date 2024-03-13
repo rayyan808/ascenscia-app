@@ -53,7 +53,6 @@ class Biovia implements NotebookInterface {
   @override
   Future<bool> authenticate() async {
     try {
-      print("Checking if token is null..");
       if (token == null) {
         print("Tokenn null");
         var bytes = utf8.encode("$username:$password");
@@ -279,7 +278,7 @@ class Biovia implements NotebookInterface {
     var noteObject = BioviaApi.noteObject;
     noteObject['sectiondata'][0]['Formats'][0]['Content'] = descriptions;
     var response = await networkService.post(
-        sprintf(BioviaApi.sections,[experimentID]),
+        sprintf(BioviaApi.sections, [experimentID]),
         body: noteObject,
         headers: {"X-Requested-With": "HTTP Client"});
     if (response.statusCode != 201) {
@@ -297,13 +296,12 @@ class Biovia implements NotebookInterface {
     var xml =
         sprintf(BioviaApi.xml, [note.imageCaption, base64.encode(postData)]);
     var response = await networkService.postImg(
-      sprintf(BioviaApi.sections, [experimentID]),
-      body: xml,
-      headers: {
-        "X-Requested-With": "HTTP Client",
-        "content-Type": "application/xml"
-      }
-    );
+        sprintf(BioviaApi.sections, [experimentID]),
+        body: xml,
+        headers: {
+          "X-Requested-With": "HTTP Client",
+          "content-Type": "application/xml"
+        });
     if (response.statusCode != 201) {
       return false;
     }
