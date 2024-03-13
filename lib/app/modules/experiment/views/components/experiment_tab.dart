@@ -4,7 +4,6 @@ import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/app_theme.dart';
 import 'package:ascenscia/app/data/models/protocol_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
-import 'package:ascenscia/app/modules/experiment/views/components/choose_protocol_overlay.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/excel_preview_overlay.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/mic_button.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/protocol_card.dart';
@@ -182,12 +181,6 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                                                       fontWeight:
                                                           FontWeight.w500),
                                                 )), 
-                                                experimentController.protocolNamesList.length > 1 ? IconButton(icon: Icon(Icons.swap_horiz, color: Colors.white),
-                                                padding: EdgeInsets.zero,
-                                                constraints: BoxConstraints(),
-                                  
-                                                onPressed: ()=> Get.dialog(ChooseProtocolOverlay())) : Container()
-
                                                   ],
                                                 ))): Container(),
                                         Expanded(
