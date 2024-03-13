@@ -1,16 +1,11 @@
-import 'package:ascenscia/app/data/api/notebook_api.dart';
 import 'package:ascenscia/app/data/models/experiment_collection.dart';
 import 'package:ascenscia/app/modules/home/controllers/home_controller.dart';
-import 'package:ascenscia/app/modules/home/views/components/dropdown_button.dart';
 import 'package:ascenscia/app/modules/home/views/components/dropdown_button_projects.dart';
-import 'package:ascenscia/app/modules/home/views/components/dropdown_button_studies.dart';
-import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class FilterExperimentsOverlayProjectsStudies extends StatefulWidget {
-  final NotebookAPI notebookAPI;
-  const FilterExperimentsOverlayProjectsStudies({required this.notebookAPI});
+  const FilterExperimentsOverlayProjectsStudies();
 
   @override
   State<FilterExperimentsOverlayProjectsStudies> createState() =>
@@ -23,9 +18,9 @@ class _FilterExperimentsOverlayProjectsStudiesState
 
   @override
   Widget build(BuildContext context) {
-    ExperimentCollection experimentCollection =
-        widget.notebookAPI.getCollection();
     HomeController homeController = Get.find<HomeController>();
+    ExperimentCollection experimentCollection =
+        homeController.finalExperimentCollection;
     var projectList = ['Any'];
     projectList.addAll(List.from(experimentCollection.projects.values));
     var studyList = ['Any'];
@@ -79,7 +74,7 @@ class _FilterExperimentsOverlayProjectsStudiesState
                       Expanded(
                           child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                           shadowColor: Colors.transparent,
+                          shadowColor: Colors.transparent,
                           primary: Theme.of(context).colorScheme.shadow,
                         ),
                         onPressed: () {
@@ -96,7 +91,7 @@ class _FilterExperimentsOverlayProjectsStudiesState
                       Expanded(
                           child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                           shadowColor: Colors.transparent,
+                          shadowColor: Colors.transparent,
                           primary: Theme.of(context).colorScheme.primary,
                         ),
                         onPressed: () {

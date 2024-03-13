@@ -61,8 +61,8 @@ class _DropdownButtonFilterProjectsState
                     hintText: 'Search',
                     focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.all(Radius.circular(5.0)),
-                        borderSide:
-                            BorderSide(color: Theme.of(context).colorScheme.primary)),
+                        borderSide: BorderSide(
+                            color: Theme.of(context).colorScheme.primary)),
                   )),
               showSearchBox: true,
             ),
@@ -81,8 +81,10 @@ class _DropdownButtonFilterProjectsState
                     .setQueryParameters({widget.identifier: newValue});
                 dropdownValue = newValue;
                 var newDrops = ['Any'];
-                newDrops.addAll(
-                    notebookAPI.getCollection().studies.values.toList());
+                print("CALL FROM DROPDOWN BUTTON");
+                newDrops.addAll(homeController
+                    .finalExperimentCollection.studies.values
+                    .toList());
                 if (newDrops.length > 0) {
                   Future.delayed(
                       Duration.zero,
@@ -100,8 +102,8 @@ class _DropdownButtonFilterProjectsState
                       () => setState(() {
                             widget.dropDownItemsStudies = [];
                             studiesLoadingState = LoadingState.done;
-                          })).then(
-                      (value) => debugPrint("NO STUDIES FOUND ASSINGING TO NULL"));
+                          })).then((value) =>
+                      debugPrint("NO STUDIES FOUND ASSINGING TO NULL"));
                 }
               } else {
                 throw ("NULL DROP DOWN VALUE.");
@@ -146,7 +148,9 @@ class _DropdownButtonFilterProjectsState
                                   borderRadius:
                                       BorderRadius.all(Radius.circular(5.0)),
                                   borderSide: BorderSide(
-                                      color: Theme.of(context).colorScheme.primary)),
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .primary)),
                             )),
                         showSearchBox: true,
                       ),
