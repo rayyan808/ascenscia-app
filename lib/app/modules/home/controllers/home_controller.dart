@@ -196,11 +196,11 @@ class HomeController extends GetxController {
     AppConfig.researchField = settingsService.getResearchField();
     getSettings();
     setImgUrl();
-    getExperiments();
     if (Platform.isAndroid && !bluetoothManagerBooted) {
       bluetoothAvailable = await platformService.startBluetoothManager();
       bluetoothManagerBooted = true;
     }
+    getExperiments(null);
   }
 
   void getSettings() async {
@@ -407,7 +407,7 @@ class HomeController extends GetxController {
     settingsService.setDarkMode(darkMode);
   }
 
-  void getExperiments() async {
+  void getExperiments(String? query) async {
     loadingExperimentsForNewPage = true;
     loadingState = LoadingState.waiting;
     //update();
@@ -416,7 +416,9 @@ class HomeController extends GetxController {
     try {
       if (await InternetConnection().hasInternetAccess == false)
         throw NoInternetException();
-      finalExperimentCollection = await notebookAPI.getAll();
+      finalExperimentCollection = query == null
+          ? await notebookAPI.getAll()
+          : await notebookAPI.searchAllExperiments(query);
       if ((finalExperimentCollection.data.length) > 0) {
         print(
             "[HOME CONTROLLER] Experiment API has formulated experiments. Loading State: done");
@@ -452,7 +454,7 @@ class HomeController extends GetxController {
     currentExperimentCollectionLength = 0;
     hasMoreExperiments = true;
     notebookAPI.resetPageData();
-    getExperiments();
+    getExperiments(null);
     update();
   }
 
@@ -476,44 +478,6 @@ class HomeController extends GetxController {
     });
     update();
     //}
-  }
-
-  void searchExperiments(String query) async {
-    finalExperimentCollection = ExperimentCollection.fromExperimentList([]);
-    currentExperimentCollectionLength = 0;
-    hasMoreExperiments = true;
-    update();
-    loadingState = LoadingState.waiting;
-    if (await InternetConnection().hasInternetAccess == false)
-      throw NoInternetException();
-    try {
-      Future<ExperimentCollection> experimentCollection =
-          notebookAPI.searchAllExperiments(query);
-      finalExperimentCollection = await experimentCollection;
-      experimentCollection.then((collection) => {
-            finalExperimentCollection = collection,
-            if ((collection.data.length) > 0)
-              {
-                print(
-                    "[HOME CONTROLLER] Experiment API has formulated experiments. Loading State: done"),
-                loadingState = LoadingState.done,
-                hasMoreExperiments = false
-              }
-            else
-              {
-                print(
-                    "[HOME CONTROLLER] Experiment API returned no data object. Loading State: empty"),
-                loadingState = LoadingState.empty,
-              }
-          });
-    } catch (e) {
-      debugPrint("Error during Experiment Collection retrieval. $e");
-      loadingState = LoadingState.error;
-      ErrorConfig.errorMessage = e.toString();
-    } finally {
-      debugPrint("UPDATING..");
-      update();
-    }
   }
 
   onExperimentTap(ExperimentModel experimentModel) async {

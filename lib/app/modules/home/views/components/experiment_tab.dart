@@ -1,24 +1,18 @@
 import 'package:ascenscia/app/app_enum.dart';
-import 'package:ascenscia/app/data/api/notebook_api.dart';
 import 'package:ascenscia/app/data/models/experiment_collection.dart';
 import 'package:ascenscia/app/data/models/experiment_model.dart';
 import 'package:ascenscia/app/modules/home/controllers/home_controller.dart';
 import 'package:ascenscia/app/modules/home/views/components/experiment_card.dart';
 import 'package:ascenscia/app/modules/home/views/components/filter_experiments_overlay.dart';
-import 'package:ascenscia/app/services/notification_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
-import 'package:ascenscia/app/ui_constants.dart';
-import 'package:ascenscia/app/utilities/hex_color.dart';
 import 'package:ascenscia/app/widgets/advanced_transition.dart';
 import 'package:ascenscia/app/widgets/app_state_handler.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/physics.dart';
 import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
 
 class ExperimentTab extends StatefulWidget {
   final Function(ExperimentModel) onTap;
-  final Function() getExperiments;
+  final Function(String? query) getExperiments;
   final LoadingState state;
 
   const ExperimentTab({
@@ -59,7 +53,7 @@ class _ExperimentTabState extends State<ExperimentTab> {
                 settingsService.getAPI() == "RSpace" ||
                 settingsService.getAPI() == "Biovia") {
               debugPrint('Reached end of the list. LOADING MORE EXPERIMENTS');
-              widget.getExperiments();
+              widget.getExperiments(null);
             }
           }
         }
@@ -67,9 +61,8 @@ class _ExperimentTabState extends State<ExperimentTab> {
     });
 
     Future<void> _pullRefresh() async {
-      // await Future.delayed(Duration(seconds: 1));
       homeController.resetPageData();
-      widget.getExperiments();
+      widget.getExperiments(null);
     }
 
     return Container(
@@ -94,7 +87,7 @@ class _ExperimentTabState extends State<ExperimentTab> {
                         if (value.length > 3) {
                           if (settingsService.getAPI() == 'RSpace' ||
                               settingsService.getAPI() == 'ElabJournal') {
-                            homeController.searchExperiments(value);
+                            homeController.getExperiments(value);
                           } else {
                             homeController.filterExperiments();
                           }
