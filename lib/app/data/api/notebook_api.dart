@@ -25,7 +25,6 @@ import '../../app_config.dart';
 
 class NotebookAPI extends GetxService {
   SettingsService settingsService = Get.find<SettingsService>();
-  late LoadingState loadingState;
   int currentPage = 0;
   late NotebookInterface? notebookInterface;
   late ElabJournal elabJournal;
@@ -63,7 +62,7 @@ class NotebookAPI extends GetxService {
     var networkService = Get.find<NetworkService>();
     networkService.destroy();
     networkService.ini();
-    notebookInterface?.initialize(
+    notebookInterface!.initialize(
         Get.put(TimelineService()),
         networkService,
         Get.find<ElementaService>(),
@@ -96,9 +95,7 @@ class NotebookAPI extends GetxService {
   }
 
   /* Serves as an API Switch Router for Experiment Collections requests from Home Controller */
-  Future<ExperimentCollection> getAll(LoadingState lS,
-      [String? identifier]) async {
-    loadingState = lS;
+  Future<ExperimentCollection> getAll() async {
     try {
       return await notebookInterface!.getExperiments();
     } on ELNSessionExpired {
@@ -111,10 +108,7 @@ class NotebookAPI extends GetxService {
   }
 
   /* Serves as an API Switch Router for Experiment Collections requests from Home Controller */
-  Future<ExperimentCollection> searchAllExperiments(
-      LoadingState lS, String query,
-      [String? identifier]) async {
-    loadingState = lS;
+  Future<ExperimentCollection> searchAllExperiments(String query) async {
     try {
       return await notebookInterface!.searchExperiments(query);
     } on SocketException catch (e) {
