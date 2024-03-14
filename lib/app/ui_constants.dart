@@ -760,13 +760,7 @@ class UiConstants {
       "fi-FI": "Pakota Ascenscia lopettamaan puhuminen sanomalla",
     },
 
-    "stop_speaking": {
-      "en-US": "Stop speaking",
-      "es-ES": "Stop speaking",
-      "fr-FR": "Stop speaking",
-      "de-DE": "Stop speaking",
-      "fi-FI": "Stop speaking",
-    },
+    "stop_speaking": "Stop speaking",
 
     "stop_note_by_saying": {
       "en-US": "Stop your note, by saying",
@@ -776,13 +770,7 @@ class UiConstants {
       "fi-FI": "Lopeta muistiinpanosi sanomalla",
     },
 
-    "stop_note": {
-      "en-US": "Stop note",
-      "es-ES": "Stop note",
-      "fr-FR": "Stop note",
-      "de-DE": "Stop note",
-      "fi-FI": "Stop note",
-    },
+    "stop_note": "Stop note",
 
     "feedback": {
       "en-US": "feedback",

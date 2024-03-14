@@ -191,7 +191,7 @@ class HelpView extends GetView<HelpController> {
                                   style: Theme.of(context).textTheme.displaySmall!.copyWith(color: Theme.of(context).colorScheme.secondary)),
                               TextSpan(
                                   text:
-                                      '${UiConstants.UIElementsLanguage['stop_speaking'][controller.language]}"',
+                                      '${UiConstants.UIElementsLanguage['stop_speaking']}"',
                                   style:  Theme.of(context).textTheme.displaySmall!.copyWith(fontWeight: FontWeight.bold, color: UiConstants.primaryColor)),
                             ])) : Container(),
                         SizedBox(
@@ -206,7 +206,7 @@ class HelpView extends GetView<HelpController> {
                                   style: Theme.of(context).textTheme.displaySmall!.copyWith(color: Theme.of(context).colorScheme.secondary)),
                               TextSpan(
                                   text:
-                                      '${UiConstants.UIElementsLanguage['stop_note'][controller.language]}"',
+                                      '${UiConstants.UIElementsLanguage['stop_note']}"',
                                   style:  Theme.of(context).textTheme.displaySmall!.copyWith(fontWeight: FontWeight.bold, color: UiConstants.primaryColor)), 
                             ])
                             ): Container()  
