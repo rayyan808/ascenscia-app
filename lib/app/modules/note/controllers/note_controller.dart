@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
 import 'package:ascenscia/app/services/activity_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
@@ -25,6 +26,7 @@ class NoteController extends GetxController {
   SettingsService settingsService = Get.find<SettingsService>();
   ElementaService elementaService = Get.find<ElementaService>();
   TimelineService timelineService = Get.find<TimelineService>();
+  ExperimentController experimentController = Get.find<ExperimentController>();
   NoteState noteState = NoteState.normal;
   NetworkService networkService = Get.find<NetworkService>();
   NotificationService notificationService = Get.find<NotificationService>();
@@ -77,6 +79,7 @@ class NoteController extends GetxController {
     var result = await Get.dialog(ConfirmDelete());
     if (result == true) {
       notesService.deleteNote(note);
+      experimentController.saveableQueryExecuted(true);
     }
     update();
     Get.back();
@@ -157,6 +160,7 @@ class NoteController extends GetxController {
       } else {
         note.translation = "Translation :  \n" + translation.toString();
         note.serverState = NoteModelServerState.editedNotSent;
+        experimentController.saveableQueryExecuted(true);
         update();
         elementaService.createEvent('translate_note', {});
       }
@@ -186,6 +190,7 @@ class NoteController extends GetxController {
       var protocol = jsonResponse["choices"][0]["text"].toString().trim();
       note.description = protocol;
       noteState = NoteState.normal;
+      experimentController.saveableQueryExecuted(true);
     } catch (e) {
       throw Exception("Failed to generate protocol");
     } finally {
@@ -199,6 +204,7 @@ class NoteController extends GetxController {
     timelineService.editedNote(note.description, newNoteDescrption);
     if (oldNoteDescription != newNoteDescrption) {
       note.serverState = NoteModelServerState.editedNotSent;
+      experimentController.saveableQueryExecuted(true);
     }
     note.description = newNoteDescrption;
     update();
