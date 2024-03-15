@@ -202,6 +202,7 @@ class NoteController extends GetxController {
     }
     note.description = newNoteDescrption;
     update();
+    Get.back();
   }
 
   void edit() {
