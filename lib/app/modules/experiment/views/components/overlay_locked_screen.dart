@@ -35,13 +35,44 @@ class _LockedScreenOverlayWithState extends State<LockedScreenOverlay> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Text(
-                            "Locked screen mode",
-                            style: Theme.of(context)
-                                .textTheme
-                                .displayLarge!
-                                .copyWith(color: Colors.grey, fontSize: 24),
+                          // Text(
+                          //   "Locked screen mode",
+                          //   style: Theme.of(context)
+                          //       .textTheme
+                          //       .displayLarge!
+                          //       .copyWith(color: Colors.grey, fontSize: 24),
+                          // ),
+                          SizedBox(
+                            height: 20,
                           ),
+                controller.timerTime != 0
+                    ? Container(
+                        alignment: Alignment.center,
+                        padding: EdgeInsets.fromLTRB(10, 5, 10, 5),
+                        decoration: BoxDecoration(
+                            color: controller.timerTime == 0
+                                ? Theme.of(context).disabledColor
+                                : Theme.of(context).colorScheme.primary,
+                            borderRadius: BorderRadius.circular(10)),
+                        width: 110,
+                        height: 40,
+                        child: Row(
+                          children: [
+                            Container(
+                              child: Icon(
+                                Icons.timer,
+                                color: Theme.of(context).colorScheme.background,
+                              ),
+                            ),
+                            SizedBox(
+                              width: 5,
+                            ),
+                            Text("${controller.timerString}",
+                                    style: Theme.of(context).textTheme.labelLarge!.copyWith(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w600)),
+                          ],
+                        ),
+                      ) : Container(),
+                     Container(),
                           SizedBox(
                             height: 20,
                           ),
@@ -55,19 +86,6 @@ class _LockedScreenOverlayWithState extends State<LockedScreenOverlay> {
                                           color: Colors.grey, fontSize: 22),
                                 )
                               : Container(),
-                          SizedBox(
-                            height: 20,
-                          ),
-                          Text(
-                            "Tip: lower your screen brightness to save more battery",
-                            style: Theme.of(context)
-                                .textTheme
-                                .displayLarge!
-                                .copyWith(
-                                    color: Colors.grey,
-                                    fontSize: 14,
-                                    fontStyle: FontStyle.italic),
-                          ),
                           SizedBox(
                             height: 20,
                           ),
@@ -86,7 +104,20 @@ class _LockedScreenOverlayWithState extends State<LockedScreenOverlay> {
                             sliderButtonIconSize: 10,
                             sliderRotate: false,
                             height: 50,
-                          )
+                          ),
+                          SizedBox(
+                            height: 20,
+                          ),
+                          Text(
+                            "Tip: lower your screen brightness to save more battery",
+                            style: Theme.of(context)
+                                .textTheme
+                                .displayLarge!
+                                .copyWith(
+                                    color: Colors.grey,
+                                    fontSize: 12,
+                                    fontStyle: FontStyle.italic),
+                          ),
                         ],
                       ),
                     ),
