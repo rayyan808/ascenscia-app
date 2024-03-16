@@ -146,7 +146,7 @@ class NoteModel {
     return {"contents": noteDescription};
   }
 
-  elabFormatting() {
+  htmlFormatting() {
     String noteDescription = "";
     if (isStepNote) {
       noteDescription += "<b>Step note taken for step  ${stepNumber + 1} in Protocol $protocolName </b>";

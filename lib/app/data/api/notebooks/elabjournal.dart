@@ -475,13 +475,13 @@ class ElabJournal implements NotebookInterface {
           debugPrint('note that was sent found!');
         } else {
           if(!note.isStepNote) {
-                noteCategories[0]['General Ascenscia Notes'] = noteCategories[0]['General Ascenscia Notes']! + note.elabFormatting();
+                noteCategories[0]['General Ascenscia Notes'] = noteCategories[0]['General Ascenscia Notes']! + note.htmlFormatting();
           }
           // IF STEPNOTE, MATCH TO PROTOCOL NAME IN MAPPING AND COMBINE TEXT ELSE PUT IN GENERAL
           noteCategories.forEach((protocolNameMap) {
               if(protocolNameMap.keys.contains(note.protocolName)){
                 debugPrint('got a match! ${note.protocolName} + ${protocolNameMap.keys}');
-                protocolNameMap[note.protocolName] = protocolNameMap[note.protocolName]! + note.elabFormatting();
+                protocolNameMap[note.protocolName] = protocolNameMap[note.protocolName]! + note.htmlFormatting();
               }
            });
         

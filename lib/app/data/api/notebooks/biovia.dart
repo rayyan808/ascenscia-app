@@ -242,7 +242,7 @@ class Biovia implements NotebookInterface {
           debugPrint('note that was sent found!');
         } else {
           // ADD DESCRIPTION TO ONE STRING
-          notesDescriptions = notesDescriptions + note.elabFormatting();
+          notesDescriptions = notesDescriptions + note.htmlFormatting();
           sendingNotesCount++;
           if (sendingNotesCount == notesLen) {
             await createNote(note, experimentID, notesDescriptions)
