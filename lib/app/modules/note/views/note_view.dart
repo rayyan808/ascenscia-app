@@ -257,7 +257,7 @@ class NoteView extends GetView<NoteController> {
             minLines: 3,
             maxLines: 10,
             initialValue: noteController.note.description,
-            style: Theme.of(context).textTheme.labelLarge,
+            style: Theme.of(context).textTheme.labelLarge!.copyWith(color: Theme.of(context).colorScheme.secondary),
             onChanged: (value) {
               noteController.newNoteDescrption = value;
             },
@@ -277,10 +277,7 @@ class NoteView extends GetView<NoteController> {
           ),
           Text(
             'Protocolizing your note..',
-            style: Theme.of(context)
-                .textTheme
-                .displayLarge!
-                .copyWith(fontSize: 18),
+            style: Theme.of(context).textTheme.labelLarge!.copyWith(color: Theme.of(context).colorScheme.secondary)
           )
         ]),
       );
