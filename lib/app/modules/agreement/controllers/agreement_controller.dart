@@ -1,11 +1,9 @@
-import 'package:ascenscia/app/data/models/settings_model.dart';
 import 'package:ascenscia/app/routes/app_pages.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:get/get.dart';
 
 class AgreementController extends GetxController {
   SettingsService settingsService = Get.find();
-
 
   @override
   void onInit() async {
@@ -24,6 +22,5 @@ class AgreementController extends GetxController {
     settingsService.setAgreementSigned(true);
     settingsService.saveSettings();
     Get.offAllNamed(Routes.ELEMENTALOGIN);
-    }
-
+  }
 }

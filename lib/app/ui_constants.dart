@@ -779,3 +779,21 @@ class UiConstants {
     },
   };
 }
+
+
+final class DialogTitle {
+  static final String areYouSure = "Are you sure?";
+}
+
+final class DialogMessage {
+  static final String acceptAgreement = "By clicking 'OK', you are indicating that you no longer wish to accept the terms of service. Consequently, you will lose access to this application.";
+}
+
+final class SettingsTitle {
+  static final String termsOfService = "Terms of Service";
+}
+
+final class SettingsSubtitle {
+    static final String accepted = "Accepted";
+}
+
