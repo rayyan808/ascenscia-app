@@ -52,7 +52,7 @@ class BioviaApi {
       {
         "datatypeid": "30",
         "Formats": [
-          {"Mimetype": "text/plain", "Content": "%s"}
+          {"Mimetype": "text/html", "Content": "%s"}
         ]
       }
     ]
