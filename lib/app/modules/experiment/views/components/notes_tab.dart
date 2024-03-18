@@ -5,9 +5,9 @@ import 'package:ascenscia/app/modules/experiment/views/components/note_card.dart
 import 'package:ascenscia/app/modules/experiment/views/components/sending_notes.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/summarizing_notes.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/transcribing_notes.dart';
-import 'package:ascenscia/app/modules/note/views/components/confirm_delete.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
+import 'package:ascenscia/app/widgets/confirm_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -166,7 +166,7 @@ class NotesTab extends StatelessWidget {
               shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12))),
           onPressed: () async {
-            var confirmDelete = await Get.dialog(ConfirmDelete());
+            var confirmDelete = await Get.dialog(ConfirmDialog(title: DialogTitles.areYouSure, content: DialogMessage.deleteNote, cancelAction: DialogActions.cancel, proceedAction: DialogActions.delete));
             if (confirmDelete) {
               notesService.deleteMultipleNotes();
             }

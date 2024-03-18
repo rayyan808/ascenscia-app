@@ -784,3 +784,19 @@ class UiConstants {
     },
   };
 }
+
+class DialogTitles {
+  static final String areYouSure = "Are you sure?";
+}
+
+class DialogMessage {
+  static final String endExperiment = "You are about to end this experiment. Do you want to save your progress and continue later?";
+  static final String deleteNote = "You are about to delete this note. After deleting you can't access it anymore?";
+}
+
+class DialogActions {
+  static final String logout = "Logout";
+  static final String cancel = "Cancel";
+  static final String delete = "Delete";
+  static final String doNotSave = "Don't save";
+}

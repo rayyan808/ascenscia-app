@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:ascenscia/app/services/activity_service.dart';
+import 'package:ascenscia/app/ui_constants.dart';
+import 'package:ascenscia/app/widgets/confirm_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:ascenscia/app/app_api_url.dart';
@@ -74,7 +76,7 @@ class NoteController extends GetxController {
   }
 
   void deleteNote() async {
-    var result = await Get.dialog(ConfirmDelete());
+    var result = await Get.dialog(ConfirmDialog(title: DialogTitles.areYouSure, content: DialogMessage.deleteNote, cancelAction: DialogActions.cancel, proceedAction: DialogActions.delete));
     if (result == true) {
       notesService.deleteNote(note);
     }
