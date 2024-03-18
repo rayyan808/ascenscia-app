@@ -1,10 +1,12 @@
+import 'package:ascenscia/app/modules/home/controllers/home_controller.dart';
 import 'package:ascenscia/app/modules/home/views/components/profile_tab.dart';
 import 'package:ascenscia/app/modules/home/views/components/settings_tab.dart';
 import 'package:ascenscia/app/ui_constants.dart';
+import 'package:ascenscia/app/widgets/confirm_dialog.dart';
 import 'package:ascenscia/app/widgets/main_app_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:ascenscia/app/modules/home/controllers/home_controller.dart';
+
 import 'components/experiment_tab.dart';
 
 class HomeView extends StatefulWidget {
@@ -51,21 +53,22 @@ class _HomeViewWithState extends State<HomeView> {
           drawer: Drawer(
               backgroundColor: Theme.of(context).colorScheme.surface,
               width: 210,
-            child: SafeArea(child: Column(
+            child: SafeArea(
+              child: Column(
               children: [
                 Container(
                   height: 120,
                   child: DrawerHeader(
-                  child: Column(
-                    children:[
+                  child: Column(children:[
                     Container(
                         //padding: EdgeInsets.all(20),
                       decoration: BoxDecoration(
                       border: Border.all(
                             width: 1.0,
-                            color: Theme.of(context).colorScheme.background),
-                        borderRadius:
-                            BorderRadius.circular(10)),
+                            color: Theme.of(context)
+                              .colorScheme
+                              .background),
+                        borderRadius: BorderRadius.circular(10)),
                     height: 80,
                     width: 80,
                     child: Image.asset(
@@ -100,17 +103,23 @@ class _HomeViewWithState extends State<HomeView> {
                 ),
                 Divider(),
                 ListTile(
-                  leading: Icon(Icons.logout, color:   Theme.of(context).colorScheme.secondary,),
-                  title: Text('Logout from ELN', style: Theme.of(context).textTheme.displaySmall!.copyWith(color:  Theme.of(context).colorScheme.secondary)),
-                  onTap: () {
-                    homeController.logoutFromELN();
+                  leading: Icon(Icons.logout, color:Theme.of(context).colorScheme.secondary,),
+                  title: Text("Logout from ELN", style: Theme.of(context).textTheme.displaySmall!.copyWith(color:  Theme.of(context).colorScheme.secondary)),
+                  onTap: () async {
+                      var confirmLogout = await Get.dialog(ConfirmDialog(title: DialogTitle.areYouSure, content: DialogMessage.logoutEln, cancelAction: DialogActions.cancel, proceedAction: DialogActions.logout));
+                        if (confirmLogout) {
+                          homeController.logoutFromELN();
+                        }
                   },
                 ),
                 ListTile(
                   leading: Icon(Icons.logout, color: Colors.redAccent,),
-                  title: Text('Logout', style: Theme.of(context).textTheme.displaySmall!.copyWith(color: Colors.redAccent)),
-                  onTap: () {
-                    homeController.logoutFromElementa();
+                  title: Text("Logout", style: Theme.of(context).textTheme.displaySmall!.copyWith(color: Colors.redAccent)),
+                  onTap: () async {
+                  var confirmLogout = await Get.dialog(ConfirmDialog(title: DialogTitle.areYouSure, content: DialogMessage.logoutAccount, cancelAction: DialogActions.cancel, proceedAction: DialogActions.logout));
+                        if (confirmLogout) {
+                          homeController.logoutFromElementa();
+                        }
                   },
                 ),
                 Divider(),
