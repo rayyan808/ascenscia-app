@@ -35,57 +35,50 @@ class _LockedScreenOverlayWithState extends State<LockedScreenOverlay> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          // Text(
-                          //   "Locked screen mode",
-                          //   style: Theme.of(context)
-                          //       .textTheme
-                          //       .displayLarge!
-                          //       .copyWith(color: Colors.grey, fontSize: 24),
-                          // ),
                           SizedBox(
                             height: 20,
                           ),
-                controller.timerTime != 0
-                    ? Container(
-                        alignment: Alignment.center,
-                        padding: EdgeInsets.fromLTRB(10, 5, 10, 5),
-                        decoration: BoxDecoration(
-                            color: controller.timerTime == 0
-                                ? Theme.of(context).disabledColor
-                                : Theme.of(context).colorScheme.primary,
-                            borderRadius: BorderRadius.circular(10)),
-                        width: 110,
-                        height: 40,
-                        child: Row(
-                          children: [
-                            Container(
-                              child: Icon(
-                                Icons.timer,
-                                color: Theme.of(context).colorScheme.background,
+                          controller.timerTime != 0
+                          ? Container(
+                              alignment: Alignment.center,
+                              padding: EdgeInsets.fromLTRB(10, 5, 10, 5),
+                              decoration: BoxDecoration(
+                                  color: controller.timerTime == 0
+                                      ? Theme.of(context).disabledColor
+                                      : Theme.of(context).colorScheme.primary,
+                                  borderRadius: BorderRadius.circular(10)),
+                              width: 110,
+                              height: 40,
+                              child: Row(
+                                children: [
+                                  Container(
+                                    child: Icon(
+                                      Icons.timer,
+                                      color: Theme.of(context).colorScheme.background,
+                                    ),
+                                  ),
+                                  SizedBox(
+                                    width: 5,
+                                  ),
+                                  Text("${controller.timerString}",
+                                          style: Theme.of(context).textTheme.labelLarge!.copyWith(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w600)),
+                                ],
                               ),
-                            ),
-                            SizedBox(
-                              width: 5,
-                            ),
-                            Text("${controller.timerString}",
-                                    style: Theme.of(context).textTheme.labelLarge!.copyWith(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w600)),
-                          ],
-                        ),
-                      ) : Container(),
-                     Container(),
-                          SizedBox(
-                            height: 20,
-                          ),
-                          controller.selectedStep != -1
-                              ? Text(
-                                  'Current step: ${controller.protocolModel.descriptions[controller.selectedStep]}',
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .displayLarge!
-                                      .copyWith(
-                                          color: Colors.grey, fontSize: 22),
-                                )
-                              : Container(),
+                            ) : Container(),
+                          Container(),
+                                SizedBox(
+                                  height: 20,
+                                ),
+                                controller.selectedStep != -1
+                                    ? Text(
+                                        'Current step: ${controller.protocolModel.descriptions[controller.selectedStep]}',
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .displayLarge!
+                                            .copyWith(
+                                                color: Colors.grey, fontSize: 22),
+                                      )
+                                    : Container(),
                           SizedBox(
                             height: 20,
                           ),
