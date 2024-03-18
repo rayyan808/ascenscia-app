@@ -204,10 +204,7 @@ class _NoteCardWithState extends State<NoteCard> {
                   ? Image.file(File(widget.note.audioFile))
                   : Text(
                       widget.note.description,
-                      style: Theme.of(context)
-                          .textTheme
-                          .displayLarge!
-                          .copyWith(fontSize: 16),
+                      style: Theme.of(context).textTheme.labelLarge!.copyWith(color: Theme.of(context).colorScheme.secondary),
                     ),
               if (widget.note.translation != "")
                 SizedBox(
@@ -221,10 +218,7 @@ class _NoteCardWithState extends State<NoteCard> {
                       borderRadius: BorderRadius.circular(5)),
                   child: Text(
                     widget.note.translation,
-                    style: Theme.of(context)
-                        .textTheme
-                        .displayLarge!
-                        .copyWith(fontSize: 16),
+                    style:Theme.of(context).textTheme.labelLarge!.copyWith(color: Theme.of(context).colorScheme.secondary),
                   ),
                 )
             ]),
