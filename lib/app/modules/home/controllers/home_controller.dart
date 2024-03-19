@@ -410,8 +410,6 @@ class HomeController extends GetxController {
   void getExperiments(String? query) async {
     loadingExperimentsForNewPage = true;
     loadingState = LoadingState.waiting;
-    //update();
-    //Check for valid internet connection
 
     try {
       if (await InternetConnection().hasInternetAccess == false)
@@ -435,7 +433,6 @@ class HomeController extends GetxController {
     } on NoInternetException catch (e) {
       loadingState = LoadingState.noInternet;
       notificationService.notifyClientError(e.message);
-      print("NO INTERNET EXCEPTION CAUGHT");
     } on ELNSessionExpired catch (e) {
       notificationService.notifyClientError(e.message);
       logoutFromELN();
@@ -445,7 +442,7 @@ class HomeController extends GetxController {
       ErrorConfig.errorMessage = e.toString();
     } finally {
       loadingExperimentsForNewPage = false;
-      debugPrint("UPDATING..");
+      debugPrint("[Home Controller] UPDATING..");
       update();
     }
   }
@@ -486,27 +483,15 @@ class HomeController extends GetxController {
     //resetPageData();
     experimentModel.protocols = [];
     try {
-      List<ProtocolModel> protocols =
-          await notebookAPI.notebookInterface!.getProtocols(experimentModel);
+      experimentModel.protocols
+          .addAll(await notebookAPI.getProtocols(experimentModel));
       var multiProtocol = experimentModel.protocols.length > 0;
-      if (protocols[0].descriptions.length == 0) {
-        //Empty/Bad Syntax
-        // loadingState = LoadingState
-        //     .error; //@TODO: LIRRY convert this away from error into no protocols logo like in samples page
-        // ErrorConfig.errorMessage = "No Protocols found";
-        // update();
-        return;
-      } else {
-        debugPrint("MULTI PROTOCOL IS $multiProtocol");
-        loadingState = LoadingState.done;
-        update();
-        protocols.forEach((protocol) {
-          experimentModel.addProtocol(protocol);
-        });
-        Get.delete<ExperimentController>().whenComplete(() =>
-            Get.offAndToNamed(Routes.PROTOCOLS, arguments: experimentModel));
-        return;
-      }
+      debugPrint("MULTI PROTOCOL IS $multiProtocol");
+      loadingState = LoadingState.done;
+      update();
+      Get.delete<ExperimentController>().whenComplete(() =>
+          Get.offAndToNamed(Routes.PROTOCOLS, arguments: experimentModel));
+      return;
     } catch (e) {
       if (e is ELNProtocolException) {
         ErrorConfig.errorMessage = e.message;
@@ -557,6 +542,7 @@ class HomeController extends GetxController {
     } catch (e) {
       debugPrint('ERROR IN DISPOSAL: $e');
     }
+    notebookAPI.dispose();
     await Get.delete<NotebookAPI>();
     Get.offAndToNamed(Routes.ELN);
     Get.delete<HomeController>();
