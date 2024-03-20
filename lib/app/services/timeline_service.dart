@@ -13,7 +13,7 @@ class TimelineService extends GetxService {
     events = [];
   }
 
-  void updateTimeline(Map<dynamic, dynamic> backendEvents) {
+  void updateTimelineWithIntent(Map<dynamic, dynamic> backendEvents) {
     backendEvents.forEach((key, vv) {
       String v = vv.toString();
       var timeStamp = v.substring(
@@ -32,17 +32,26 @@ class TimelineService extends GetxService {
         case "makeAStepNote":
           noteComplete(int.parse(value));
           break;
-        case "setTimer":
-          timerSet(value);
-          break;
         case "jump":
-          jumpComplete(value);
+          jumpComplete(int.parse(value));
           break;
         case "startProtocol":
           protocolStarted();
           break;
+        case "repeat":
+          repeatedStep();
+          break;
         case "sampleSearch":
           sampleSearched(int.parse(value));
+          break;
+        case "switchProtocol":
+          switchedProtocol(int.parse(value));
+          break;
+        case "setTimer":
+          timerSet(int.parse(value));
+          break;
+        case "stopTimer":
+          stoppedTimer();
           break;
         default:
       }
@@ -54,7 +63,6 @@ class TimelineService extends GetxService {
   }
 
   void protocolStarted() {
-    //@TODO: Implement Stub
     events.add(new TimelineEventModel(
         timeStamp: getISOTime(),
         eventString: "Protocol started.",
@@ -105,6 +113,16 @@ class TimelineService extends GetxService {
         id: 1));
   }
 
+    void repeatedStep() {
+    events.add(new TimelineEventModel(
+        timeStamp: getISOTime(),
+        eventString: "Repeated step",
+        eventType: TIMELINE_EVENT_TYPE.EXPERIMENT_ACTION.name,
+        eventIcon: Icons.repeat,
+        eventColor: Colors.yellow,
+        id: 1));
+  }
+
   void stepComplete(int origin, int dest) {
     events.add(new TimelineEventModel(
         timeStamp: getISOTime(),
@@ -115,10 +133,10 @@ class TimelineService extends GetxService {
         id: 1));
   }
 
-  void jumpComplete(String nativeString) {
+  void jumpComplete(int jumpNr) {
     events.add(new TimelineEventModel(
         timeStamp: getISOTime(),
-        eventString: nativeString,
+        eventString: "Jumped to step $jumpNr",
         eventType: TIMELINE_EVENT_TYPE.INTENT.name,
         eventIcon: Icons.check,
         eventColor: Colors.lightGreen,
@@ -135,15 +153,36 @@ class TimelineService extends GetxService {
         id: 1));
   }
 
-  void timerSet(String params) {
+  void switchedProtocol(int protocolNr) {
     events.add(new TimelineEventModel(
         timeStamp: getISOTime(),
-        eventString: params,
+        eventString: "Switched to protocol ${protocolNr + 1}.",
         eventType: TIMELINE_EVENT_TYPE.INTENT.name,
-        eventIcon: Icons.timer,
-        eventColor: Colors.yellow,
+        eventIcon: Icons.move_down_rounded,
+        eventColor: Theme.of(context!).colorScheme.primary,
         id: 1));
   }
+
+  void timerSet(dynamic minutes) {
+    events.add(new TimelineEventModel(
+        timeStamp: getISOTime(),
+        eventString: "Timer set for $minutes minutes",
+        eventType: TIMELINE_EVENT_TYPE.INTENT.name,
+        eventIcon: Icons.timer,
+        eventColor: Colors.lightGreen,
+        id: 1));
+  }
+
+  void stoppedTimer() {
+    events.add(new TimelineEventModel(
+        timeStamp: getISOTime(),
+        eventString: "Manually stopped timer",
+        eventType: TIMELINE_EVENT_TYPE.INTENT.name,
+        eventIcon: Icons.timer,
+        eventColor: UiConstants.redAccent,
+        id: 1));
+  }
+
 
   void photoTaken() {
     events.add(new TimelineEventModel(
