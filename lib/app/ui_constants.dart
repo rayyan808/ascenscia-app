@@ -822,6 +822,7 @@ class DialogActions {
 }
 
 final class SettingsTitle {
+  static final String darkMode = "Dark mode";
   static final String termsOfService = "Terms of Service";
 }
 

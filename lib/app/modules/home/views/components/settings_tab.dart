@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:ascenscia/app/modules/home/controllers/home_controller.dart';
+import 'package:ascenscia/app/modules/home/views/components/settings_switch_tile.dart';
 import 'package:ascenscia/app/routes/app_pages.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
@@ -242,22 +243,28 @@ class _SettingsTabWithState extends State<SettingsTab> {
         });
       });
 
-  Widget buildDarkModeButton() => SwitchSettingsTile(
-      title: 'Dark mode',
-      leading: Icon(
-        Icons.sunny,
-        color: Theme.of(context).iconTheme.color,
-      ),
-      enabled: true,
-      enabledLabel: 'Enabled',
-      disabledLabel: 'Disabled',
-      defaultValue: settingsService.getDarkMode(),
-      settingKey: 'key-lock-button',
-      onChange: (value) async {
-        setState(() {
-          controller.setDarkMode(value);
-        });
-      });
+  Widget buildDarkModeButton() => SwitchListTile.adaptive(
+        title: Text(SettingsTitle.darkMode,
+            style: TextStyle(fontWeight: FontWeight.w500)),
+        subtitle: settingsService.getDarkMode()
+            ? Text('Enabled',
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onBackground))
+            : Text('Disabled',
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onBackground)),
+        secondary: Icon(
+          Icons.sunny,
+          color: Theme.of(context).iconTheme.color,
+        ),
+        activeColor: Theme.of(context).colorScheme.secondary,
+        value: settingsService.getDarkMode(),
+        onChanged: (bool value) async {
+          setState(() {
+            controller.setDarkMode(value);
+          });
+        },
+      );
 
   Widget buildVADSensitivity() => DropDownSettingsTile<int>(
         title: 'Sensitivty',
@@ -453,8 +460,13 @@ class _SettingsTabWithState extends State<SettingsTab> {
       );
 
   Widget buildTermsOfService() => SwitchListTile.adaptive(
-        title: Text(SettingsTitle.termsOfService, style: TextStyle(fontWeight: FontWeight.w500)),
-        subtitle: Text(SettingsSubtitle.accepted, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onBackground)),
+        title: Text(SettingsTitle.termsOfService,
+            style: TextStyle(fontWeight: FontWeight.w500)),
+        subtitle: Text(SettingsSubtitle.accepted,
+            style: Theme.of(context)
+                .textTheme
+                .bodySmall
+                ?.copyWith(color: Theme.of(context).colorScheme.onBackground)),
         secondary: Icon(
           Icons.check,
           color: Theme.of(context).iconTheme.color,
@@ -469,7 +481,8 @@ class _SettingsTabWithState extends State<SettingsTab> {
             settingsService.setAgreementSigned(value);
             settingsService.saveSettings();
             Get.offAllNamed(Routes.SPLASH);
-          };
+          }
+          ;
         },
       );
 }
