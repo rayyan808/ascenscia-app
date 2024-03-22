@@ -57,7 +57,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
                         buildWakeword(),
                         buildLanguage(),
                         Platform.isAndroid ? buildBTConnect() : Container(),
-                        buildAudioData(),
+                        buildPrivateMode(),
                         //buildLockButton(),
                         buildVoice(),
                         buildBTAdvanced(),
@@ -206,25 +206,6 @@ class _SettingsTabWithState extends State<SettingsTab> {
           },
         );
 
-  Widget buildAudioData() => SwitchSettingsTile(
-      title: 'Private mode',
-      subtitle: 'Turn off protocolize, summarize, and translation',
-      leading: Icon(
-        Icons.construction,
-        color: Theme.of(context).iconTheme.color,
-      ),
-      enabled: true,
-      defaultValue: true,
-      enabledLabel: 'Enabled',
-      disabledLabel: 'Disabled',
-      settingKey: 'key-audio-data',
-      onChange: (value) async {
-        setState(() {
-          Settings.setValue('key-audio-data', value);
-          settingsService.setDataPrivacy(!value);
-        });
-      });
-
   Widget buildLockButton() => SwitchSettingsTile(
       title: 'Show lock screen button',
       subtitle: 'Alternative to user locking their screen',
@@ -243,21 +224,28 @@ class _SettingsTabWithState extends State<SettingsTab> {
         });
       });
 
-  Widget buildDarkModeButton() => SwitchListTile.adaptive(
-        title: Text(SettingsTitle.darkMode,
-            style: TextStyle(fontWeight: FontWeight.w500)),
-        subtitle: settingsService.getDarkMode()
-            ? Text('Enabled',
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.onBackground))
-            : Text('Disabled',
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.onBackground)),
-        secondary: Icon(
+  Widget buildPrivateMode() => SettingsSwitchTile(
+      title: 'Private mode',
+      subtitleOne: 'Turn off protocolize, summarize, and translation',
+      icon: Icon(
+        Icons.construction,
+        color: Theme.of(context).iconTheme.color,
+      ),
+      value: !settingsService.getDataPrivacy(),
+      onChanged: (value) async {
+        setState(() {
+          settingsService.setDataPrivacy(!value);
+        });
+      });
+
+  Widget buildDarkModeButton() => SettingsSwitchTile(
+        title: SettingsTitle.darkMode,
+        icon: Icon(
           Icons.sunny,
           color: Theme.of(context).iconTheme.color,
         ),
-        activeColor: Theme.of(context).colorScheme.secondary,
+        subtitleOne: 'Enabled',
+        subtitleTwo: 'Disabled',
         value: settingsService.getDarkMode(),
         onChanged: (bool value) async {
           setState(() {
@@ -459,19 +447,14 @@ class _SettingsTabWithState extends State<SettingsTab> {
         },
       );
 
-  Widget buildTermsOfService() => SwitchListTile.adaptive(
-        title: Text(SettingsTitle.termsOfService,
-            style: TextStyle(fontWeight: FontWeight.w500)),
-        subtitle: Text(SettingsSubtitle.accepted,
-            style: Theme.of(context)
-                .textTheme
-                .bodySmall
-                ?.copyWith(color: Theme.of(context).colorScheme.onBackground)),
-        secondary: Icon(
+
+  Widget buildTermsOfService() => SettingsSwitchTile(
+        title: SettingsTitle.termsOfService,
+        icon: Icon(
           Icons.check,
           color: Theme.of(context).iconTheme.color,
         ),
-        activeColor: Theme.of(context).colorScheme.secondary,
+        subtitleOne: SettingsSubtitle.accepted,
         value: settingsService.agreementSigned(),
         onChanged: (bool value) async {
           var confirmSetAgreement = await Get.dialog(ConfirmDialog(
