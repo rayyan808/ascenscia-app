@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:ascenscia/app/modules/home/controllers/home_controller.dart';
+import 'package:ascenscia/app/modules/home/views/components/settings_dropdown_tile.dart';
 import 'package:ascenscia/app/modules/home/views/components/settings_simple_tile.dart';
 import 'package:ascenscia/app/modules/home/views/components/settings_switch_tile.dart';
 import 'package:ascenscia/app/modules/home/views/settings_screen.dart';
@@ -90,7 +91,6 @@ class _SettingsTabWithState extends State<SettingsTab> {
           buildBTProfile(),
         ],
       ));
-   
 
   Widget buildVoice() => SettingsSimpleTile(
       title: Text('Voice'),
@@ -122,7 +122,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
           buildASRLanguage(),
           buildTranslation(),
           buildTTSLanguage(),
-          buildProtocolTTSLanguage()
+          buildProtocolTTSLanguage(),
         ],
       ));
 
@@ -140,7 +140,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
   // Widget buildLogoutEln() => SimpleSettingsTile(
   //     title: 'Logout from connection',
   //     subtitle: '',
-  //     leading: Icon(
+  //     leading: Icon(R
   //       Icons.logout,
   //       color: Theme.of(context).iconTheme.color,
   //     ),
@@ -156,7 +156,8 @@ class _SettingsTabWithState extends State<SettingsTab> {
       title: Text('Bluetooth'),
       subtitle: controller.bluetoothAvailable
           ? Text('Available')
-          : Text('Not available'), //@TODO Variable for paired add connected to the list of possbilities
+          : Text(
+              'Not available'), //@TODO Variable for paired add connected to the list of possbilities
       icon: Icon(
         Icons.bluetooth,
         color: Theme.of(context).iconTheme.color,
@@ -295,6 +296,26 @@ class _SettingsTabWithState extends State<SettingsTab> {
         },
       );
 
+  // TODO: remove later -> former Widget
+  // Widget buildASRLanguage() => DropDownSettingsTile<int>(
+  //       title: 'Language',
+  //       subtitle: 'For speech recognition and commands',
+  //       settingKey: 'key-language',
+  //       values: <int, String>{
+  //         2: 'English',
+  //         3: 'French',
+  //         4: 'Spanish',
+  //         5: 'German',
+  //         6: 'Finnish'
+  //       },
+  //       enabled: settingsService.getOnPremiseMode() ? false : true,
+  //       selected: controller.languageIndex,
+  //       onChange: (value) {
+  //         controller.setLanguage(UiConstants.languageEncodings[value]!);
+  //         debugPrint('Language : $value');
+  //       },
+  //     );
+
   Widget buildASRLanguage() => DropDownSettingsTile<int>(
         title: 'Language',
         subtitle: 'For speech recognition and commands',
@@ -314,14 +335,30 @@ class _SettingsTabWithState extends State<SettingsTab> {
         },
       );
 
-  Widget buildWakeword() => DropDownSettingsTile<int>(
+  // TODO: Remove later -> former widget
+  // Widget buildWakeword() => DropDownSettingsTile<int>(
+  //       title: 'Wakeword',
+  //       leading: Icon(
+  //         Icons.record_voice_over_rounded,
+  //         color: Theme.of(context).iconTheme.color,
+  //       ),
+  //       subtitle: 'to activate commands',
+  //       settingKey: 'key-wakeword',
+  //       values: <int, String>{2: 'Ascenscia', 3: 'Hey Elly', 4: 'Elementa'},
+  //       selected: controller.wakewordIndex,
+  //       onChange: (value) {
+  //         controller.setWakeword(UiConstants.wakewordEncodings[value]!);
+  //         debugPrint('Wakeword : $value');
+  //       },
+  //     );
+
+  Widget buildWakeword() => SettingsDropDownTile<int>(
         title: 'Wakeword',
         leading: Icon(
           Icons.record_voice_over_rounded,
           color: Theme.of(context).iconTheme.color,
         ),
         subtitle: 'to activate commands',
-        settingKey: 'key-wakeword',
         values: <int, String>{2: 'Ascenscia', 3: 'Hey Elly', 4: 'Elementa'},
         selected: controller.wakewordIndex,
         onChange: (value) {
@@ -384,7 +421,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
               .setProtocolTTSLanguage(UiConstants.languageEncodings[value]!);
           debugPrint('Protocol TTS language : $value');
         },
-      );
+      ); 
 
   Widget buildVADCuttoff() => DropDownSettingsTile<int>(
         title: 'Cut off time',
@@ -452,7 +489,6 @@ class _SettingsTabWithState extends State<SettingsTab> {
           debugPrint('The BT profile set to : $value');
         },
       );
-
 
   Widget buildTermsOfService() => SettingsSwitchTile(
         title: SettingsTitle.termsOfService,
