@@ -1,7 +1,9 @@
 import 'dart:io';
 
 import 'package:ascenscia/app/modules/home/controllers/home_controller.dart';
+import 'package:ascenscia/app/modules/home/views/components/settings_simple_tile.dart';
 import 'package:ascenscia/app/modules/home/views/components/settings_switch_tile.dart';
+import 'package:ascenscia/app/modules/home/views/settings_screen.dart';
 import 'package:ascenscia/app/routes/app_pages.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
@@ -74,29 +76,30 @@ class _SettingsTabWithState extends State<SettingsTab> {
         ),
       ));
 
-  Widget buildBTAdvanced() => SimpleSettingsTile(
-      title: 'Bluetooth advanced',
-      subtitle: 'Mode, profile',
-      leading: Icon(
+  Widget buildBTAdvanced() => SettingsSimpleTile(
+      title: Text('Bluetooth advanced'),
+      subtitle: Text('Mode, profile'),
+      icon: Icon(
         Icons.bluetooth,
         color: Theme.of(context).iconTheme.color,
       ),
-      child: SettingsScreen(
+      child: AscensciaSettingsScreen(
         title: 'Bluetooth Advanced',
         children: <Widget>[
           buildBluetoothAudio(),
           buildBTProfile(),
         ],
       ));
+   
 
-  Widget buildVoice() => SimpleSettingsTile(
-      title: 'Voice',
-      subtitle: 'Sensitivity, Cut off, Gap, Voice Speed',
-      leading: Icon(
+  Widget buildVoice() => SettingsSimpleTile(
+      title: Text('Voice'),
+      subtitle: Text('Sensitivity, Cut off, Gap, Voice Speed'),
+      icon: Icon(
         Icons.keyboard_voice,
         color: Theme.of(context).iconTheme.color,
       ),
-      child: SettingsScreen(
+      child: AscensciaSettingsScreen(
         title: 'Voice settings',
         children: <Widget>[
           buildVADSensitivity(),
@@ -106,14 +109,14 @@ class _SettingsTabWithState extends State<SettingsTab> {
         ],
       ));
 
-  Widget buildLanguage() => SimpleSettingsTile(
-      title: 'Language',
-      subtitle: 'Commands, Translation, Responses, Protocol',
-      leading: Icon(
+  Widget buildLanguage() => SettingsSimpleTile(
+      title: Text('Language'),
+      subtitle: Text('Commands, Translation, Responses, Protocol'),
+      icon: Icon(
         Icons.language,
         color: Theme.of(context).iconTheme.color,
       ),
-      child: SettingsScreen(
+      child: AscensciaSettingsScreen(
         title: 'Language settings',
         children: <Widget>[
           buildASRLanguage(),
@@ -123,36 +126,38 @@ class _SettingsTabWithState extends State<SettingsTab> {
         ],
       ));
 
-  Widget buildLogout() => SimpleSettingsTile(
-      title: 'Logout',
-      subtitle: '',
-      leading: Icon(
-        Icons.logout,
-        color: Colors.redAccent,
-      ),
-      onTap: () => {controller.logoutFromElementa()});
+  // TODO: Remove -> unused
+  // Widget buildLogout() => SimpleSettingsTile(
+  //     title: 'Logout',
+  //     subtitle: '',
+  //     leading: Icon(
+  //       Icons.logout,
+  //       color: Colors.redAccent,
+  //     ),
+  //     onTap: () => {controller.logoutFromElementa()});
 
-  Widget buildTutorial() => SimpleSettingsTile(
-      title: 'Tutorial',
-      subtitle: '',
-      leading: Icon(Icons.help),
+  // TODO: Remove -> unused
+  // Widget buildLogoutEln() => SimpleSettingsTile(
+  //     title: 'Logout from connection',
+  //     subtitle: '',
+  //     leading: Icon(
+  //       Icons.logout,
+  //       color: Theme.of(context).iconTheme.color,
+  //     ),
+  //     onTap: () => {controller.logoutFromELN()});
+
+  Widget buildTutorial() => SettingsSimpleTile(
+      title: Text('Tutorial'),
+      subtitle: Text(''),
+      icon: Icon(Icons.help),
       onTap: () => {controller.tutorial()});
 
-  Widget buildLogoutEln() => SimpleSettingsTile(
-      title: 'Logout from connection',
-      subtitle: '',
-      leading: Icon(
-        Icons.logout,
-        color: Theme.of(context).iconTheme.color,
-      ),
-      onTap: () => {controller.logoutFromELN()});
-
-  Widget buildBTConnect() => SimpleSettingsTile(
-      title: 'Bluetooth',
+  Widget buildBTConnect() => SettingsSimpleTile(
+      title: Text('Bluetooth'),
       subtitle: controller.bluetoothAvailable
-          ? 'Available'
-          : 'Not available', //@TODO Variable for paired add connected to the list of possbilities
-      leading: Icon(
+          ? Text('Available')
+          : Text('Not available'), //@TODO Variable for paired add connected to the list of possbilities
+      icon: Icon(
         Icons.bluetooth,
         color: Theme.of(context).iconTheme.color,
       ),
@@ -206,23 +211,24 @@ class _SettingsTabWithState extends State<SettingsTab> {
           },
         );
 
-  Widget buildLockButton() => SwitchSettingsTile(
-      title: 'Show lock screen button',
-      subtitle: 'Alternative to user locking their screen',
-      leading: Icon(
-        Icons.lock,
-        color: Theme.of(context).iconTheme.color,
-      ),
-      enabled: true,
-      defaultValue: settingsService.getLockscreenOverlay(),
-      settingKey: 'key-lock-button',
-      onChange: (value) async {
-        setState(() {
-          Settings.setValue('key-lock-button', value);
-          settingsService.setLockscreenOverlay(value);
-          debugPrint('lock is : $value');
-        });
-      });
+  // TODO: Remove -> unused
+  // Widget buildLockButton() => SwitchSettingsTile(
+  //     title: 'Show lock screen button',
+  //     subtitle: 'Alternative to user locking their screen',
+  //     leading: Icon(
+  //       Icons.lock,
+  //       color: Theme.of(context).iconTheme.color,
+  //     ),
+  //     enabled: true,
+  //     defaultValue: settingsService.getLockscreenOverlay(),
+  //     settingKey: 'key-lock-button',
+  //     onChange: (value) async {
+  //       setState(() {
+  //         Settings.setValue('key-lock-button', value);
+  //         settingsService.setLockscreenOverlay(value);
+  //         debugPrint('lock is : $value');
+  //       });
+  //     });
 
   Widget buildPrivateMode() => SettingsSwitchTile(
       title: 'Private mode',
