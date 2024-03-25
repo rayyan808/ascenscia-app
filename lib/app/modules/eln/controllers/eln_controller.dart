@@ -27,6 +27,7 @@ class ElnController extends GetxController {
     isAPISaved(settingsService.getAPI()).then((signedIn) {
       if (!signedIn) {
         this.loadingState = LoadingState.done;
+        selectedAPI = UiConstants.elnTiles.entries.first.key;
         update();
       } else {
         this.disposeAndTransfer();
