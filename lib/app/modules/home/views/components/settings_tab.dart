@@ -12,6 +12,7 @@ import 'package:ascenscia/app/widgets/confirm_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_settings_screens/flutter_settings_screens.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
 
 class SettingsTab extends StatefulWidget {
   @override
@@ -23,6 +24,9 @@ class SettingsTab extends StatefulWidget {
 class _SettingsTabWithState extends State<SettingsTab> {
   SettingsService settingsService = Get.find();
   HomeController controller = Get.find();
+
+  final settingsBox = GetStorage();
+
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -57,7 +61,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
                     ),
                     child: Column(
                       children: [
-                        buildWakeword(),
+                        buildWakewordOld(),
                         buildLanguage(),
                         Platform.isAndroid ? buildBTConnect() : Container(),
                         buildPrivateMode(),
@@ -297,7 +301,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
       );
 
   // TODO: remove later -> former Widget
-  // Widget buildASRLanguage() => DropDownSettingsTile<int>(
+  // Widget buildASRLanguageOld() => DropDownSettingsTile<int>(
   //       title: 'Language',
   //       subtitle: 'For speech recognition and commands',
   //       settingKey: 'key-language',
@@ -336,29 +340,14 @@ class _SettingsTabWithState extends State<SettingsTab> {
       );
 
   // TODO: Remove later -> former widget
-  // Widget buildWakewordOld() => DropDownSettingsTile<int>(
-  //       title: 'Wakeword',
-  //       leading: Icon(
-  //         Icons.record_voice_over_rounded,
-  //         color: Theme.of(context).iconTheme.color,
-  //       ),
-  //       subtitle: 'to activate commands',
-  //       settingKey: 'key-wakeword',
-  //       values: <int, String>{2: 'Ascenscia', 3: 'Hey Elly', 4: 'Elementa'},
-  //       selected: controller.wakewordIndex,
-  //       onChange: (value) {
-  //         controller.setWakeword(UiConstants.wakewordEncodings[value]!);
-  //         debugPrint('Wakeword : $value');
-  //       },
-  //     );
-
-  Widget buildWakeword() => SettingsDropDownTile<int>(
+  Widget buildWakewordOld() => DropDownSettingsTile<int>(
         title: 'Wakeword',
         leading: Icon(
           Icons.record_voice_over_rounded,
           color: Theme.of(context).iconTheme.color,
         ),
         subtitle: 'to activate commands',
+        settingKey: 'key-wakeword',
         values: <int, String>{2: 'Ascenscia', 3: 'Hey Elly', 4: 'Elementa'},
         selected: controller.wakewordIndex,
         onChange: (value) {
@@ -366,6 +355,24 @@ class _SettingsTabWithState extends State<SettingsTab> {
           debugPrint('Wakeword : $value');
         },
       );
+
+  Widget buildWakeword() => 
+    SettingsDropDownTile<int>(
+          title: 'Wakeword',
+          leading: Icon(
+            Icons.record_voice_over_rounded,
+            color: Theme.of(context).iconTheme.color,
+          ),
+          cacheKey: 'key-wakeword',
+          subtitle: 'to activate commands',
+          values: <int, String>{2: 'Ascenscia', 3: 'Hey Elly', 4: 'Elementa'},
+          selected: controller.wakewordIndex,
+          onChange: (value) {
+            controller.setWakeword(UiConstants.wakewordEncodings[value]!);
+            settingsBox.write('key-wakeword', value);
+            debugPrint('Wakeword : $value');
+          },
+  );
 
   // TODO: Remove later -> former widget
   // Widget buildTranslationOld() => DropDownSettingsTile<int>(
@@ -390,6 +397,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
   Widget buildTranslation() => SettingsDropDownTile<int>(
         title: 'Translation language',
         subtitle: 'Language to translate your notes',
+        cacheKey: 'key-translation',
         values: <int, String>{
           2: 'English',
           3: 'French',
@@ -406,10 +414,10 @@ class _SettingsTabWithState extends State<SettingsTab> {
       );
 
   // TODO: Remove later -> former widget
-  // Widget buildTTSLanguageOld() => SettingsDropDownTile<int>(
+  // Widget buildTTSLanguageOld() => DropDownSettingsTile<int>(
   //       title: 'General TTS language',
   //       subtitle: 'Text-to-speech language',
-  //       // settingKey: 'key-general-narration-language',
+  //       settingKey: 'key-general-narration-language',
   //       values: <int, String>{
   //         2: 'English',
   //         3: 'French',
@@ -427,7 +435,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
   Widget buildTTSLanguage() => SettingsDropDownTile<int>(
         title: 'General TTS language',
         subtitle: 'Text-to-speech language',
-        // settingKey: 'key-general-narration-language',
+        cacheKey: 'key-general-narration-language',
         values: <int, String>{
           2: 'English',
           3: 'French',
@@ -465,6 +473,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
   Widget buildProtocolTTSLanguage() => SettingsDropDownTile<int>(
         title: 'Protocol language',
         subtitle: 'Text-to-speech language',
+        cacheKey: 'key-protocol-narration-language',
         values: <int, String>{
           2: 'English',
           3: 'French',
