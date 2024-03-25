@@ -156,8 +156,6 @@ class RSpace implements NotebookInterface {
     for (int i = 0; i < processingList.length; i++) {
       // convert the steps
       var steps = convertedSteps(processingList[i]);
-      print('printing steps');
-      print(steps);
       if (steps.length == 0) {
         protocolList
             .add(new ProtocolModel(descriptions: ['NO PROTOCOL FOUND']));

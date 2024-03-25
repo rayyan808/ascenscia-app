@@ -480,17 +480,16 @@ class HomeController extends GetxController {
   onExperimentTap(ExperimentModel experimentModel) async {
     loadingState = LoadingState.waiting;
     update();
-    //resetPageData();
-    experimentModel.protocols = [];
+    experimentModel.removeProtocols();
     try {
-      experimentModel.protocols
-          .addAll(await notebookAPI.getProtocols(experimentModel));
-      var multiProtocol = experimentModel.protocols.length > 0;
-      debugPrint("MULTI PROTOCOL IS $multiProtocol");
+      List<ProtocolModel> protocols =
+          await notebookAPI.getProtocols(experimentModel);
+      experimentModel.addProtocols(protocols);
       loadingState = LoadingState.done;
       update();
+
       Get.delete<ExperimentController>().whenComplete(() =>
-          Get.offAndToNamed(Routes.PROTOCOLS, arguments: experimentModel));
+          Get.offAndToNamed(Routes.EXPERIMENT, arguments: experimentModel));
       return;
     } catch (e) {
       if (e is ELNProtocolException) {
@@ -499,11 +498,9 @@ class HomeController extends GetxController {
         ErrorConfig.errorMessage = e.toString();
       }
       loadingState = LoadingState.error;
-      debugPrint('THERE WAS AN ERROR LOADING PROTOCOLS!');
       update();
       return;
     }
-    //await protocolApi.getAll(experimentModel);
   }
 
   setBluetoothToggle(bool val) async {
