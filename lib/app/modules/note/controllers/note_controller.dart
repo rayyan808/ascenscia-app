@@ -6,13 +6,14 @@ import 'package:ascenscia/app/app_constants.dart';
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/models/note_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
-import 'package:ascenscia/app/modules/note/views/components/confirm_delete.dart';
 import 'package:ascenscia/app/services/elementa_service.dart';
 import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/services/notification_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/services/timeline_service.dart';
+import 'package:ascenscia/app/ui_constants.dart';
+import 'package:ascenscia/app/widgets/confirm_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -75,7 +76,7 @@ class NoteController extends GetxController {
   }
 
   void deleteNote() async {
-    var result = await Get.dialog(ConfirmDelete());
+    var result = await Get.dialog(ConfirmDialog(title: DialogTitle.areYouSure, content: DialogMessage.deleteNote, cancelAction: DialogActions.cancel, proceedAction: DialogActions.delete));
     if (result == true) {
       notesService.deleteNote(note);
       experimentController.saveableQueryExecuted(true);

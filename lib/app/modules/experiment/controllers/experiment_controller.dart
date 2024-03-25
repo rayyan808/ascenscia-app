@@ -519,7 +519,8 @@ class ExperimentController extends GetxController {
     }
     if (androidState.didModifyExperiment || didModifyExperiment) {
       var result = await Get.dialog(
-          ConfirmGoBack()); //Confirm Return value syntax of getm.dialog
+        ConfirmGoBack()
+          ); //Confirm Return value syntax of getm.dialog
       if (result == true) {
         //Save & Exit
         await saveExperiment();
