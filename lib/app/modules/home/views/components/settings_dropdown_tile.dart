@@ -44,15 +44,17 @@ class _SettingsDropDownTileState<T> extends State<SettingsDropDownTile<T>> {
           subtitle: Text(widget.subtitle),
           leading: widget.leading,
           enabled: widget.enabled,
-          trailing: DropdownButton<T>(
-              value: _selectedValue,
-              onChanged: (newValue) => _handleDropDownChange(newValue),
-              items: widget.values.entries.map((map) {
-                return DropdownMenuItem(
-                  value: map.key,
-                  child: Text(map.value),
-                );
-              }).toList()))
+          trailing: DropdownButtonHideUnderline(
+            child: DropdownButton<T>(
+                value: _selectedValue,
+                onChanged: (newValue) => _handleDropDownChange(newValue),
+                items: widget.values.entries.map((map) {
+                  return DropdownMenuItem(
+                    value: map.key,
+                    child: Text(map.value),
+                  );
+                }).toList()),
+          ))
     ]);
   }
 
