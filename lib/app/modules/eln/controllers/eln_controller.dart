@@ -11,7 +11,6 @@ import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 
 import 'package:flutter/foundation.dart';
-import '../../../data/api/notebook_api.dart';
 
 class ElnController extends GetxController {
   int index = 0;

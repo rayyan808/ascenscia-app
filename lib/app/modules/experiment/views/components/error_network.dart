@@ -1,6 +1,5 @@
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 
 class ErrorNetworkOverlay extends StatelessWidget {
@@ -17,7 +16,7 @@ class ErrorNetworkOverlay extends StatelessWidget {
               padding: EdgeInsets.all(20),
               decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(10),
-                  color: Theme.of(context!).colorScheme.onPrimaryContainer),
+                  color: Theme.of(context).colorScheme.onPrimaryContainer),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -45,7 +44,7 @@ class ErrorNetworkOverlay extends StatelessWidget {
                       Expanded(
                           child: ElevatedButton(
                             style: ElevatedButton.styleFrom(
-                              primary: UiConstants.redAccent,
+                              backgroundColor: UiConstants.redAccent,
                             ),
                             onPressed: () {
                               // TODO THIS GOES TO THE LOG IN SCREEN
@@ -53,7 +52,7 @@ class ErrorNetworkOverlay extends StatelessWidget {
                             },
                             child: Text(
                               "OK".toUpperCase(),
-                              style: Theme.of(context).textTheme.button,
+                              style: Theme.of(context).textTheme.labelLarge,
                             ),
                           )),
                     ],

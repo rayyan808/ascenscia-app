@@ -1,13 +1,10 @@
-import 'package:carousel_slider/carousel_slider.dart';
-import 'package:ascenscia/app/app_enum.dart';
+import 'package:ascenscia/app/app_constants.dart';
 import 'package:ascenscia/app/modules/eln/controllers/eln_controller.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
-import 'package:ascenscia/app/utilities/hex_color.dart';
-import 'package:ascenscia/app/widgets/cached_network_image.dart';
+import 'package:carousel_slider/carousel_slider.dart';
 import 'package:dots_indicator/dots_indicator.dart';
 import 'package:flutter/material.dart';
-import 'package:ascenscia/app/app_constants.dart';
 import 'package:get/get.dart';
 
 

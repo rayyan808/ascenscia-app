@@ -1,18 +1,19 @@
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
-import 'package:dio/io.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:http/http.dart' as http;
-import 'package:dio/dio.dart';
+
 import 'package:ascenscia/app/app_api_url.dart';
-import 'package:ascenscia/app/services/elementa_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
+import 'package:dio/dio.dart';
+import 'package:dio/io.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:get/get.dart' hide Response, MultipartFile, FormData;
+import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart';
 import 'package:ua_client_hints/ua_client_hints.dart';
+
 import '../app_config.dart';
-import 'package:flutter/foundation.dart';
 
 class NetworkService extends GetxService {
   SettingsService settingsService = Get.find<SettingsService>();
@@ -111,7 +112,6 @@ class NetworkService extends GetxService {
       // } else {
       //   debugPrint("USER TRIED LOGGING IN WITH NO ACCESS TOKEN SET");
       //  }
-      Map<String, dynamic> requestInfo = options.headers;
       /*options.headers.entries.forEach((element) {
         print(element);
       });
@@ -165,7 +165,7 @@ class NetworkService extends GetxService {
           queryParameters: query,
           options: Options(headers: headers));
     } catch (e) {
-      if (e is DioError) {
+      if (e is DioException) {
         print(e.response);
         // The request was made and the server responded with a status code
         // that falls out of the range of 2xx and is also not 304.
@@ -243,7 +243,7 @@ class NetworkService extends GetxService {
           body: json.encode(body), headers: headers);
       return response;
     } catch (e) {
-      if (e is DioError) {
+      if (e is DioException) {
         print(e);
         // The request was made and the server responded with a status code
         // that falls out of the range of 2xx and is also not 304.
@@ -267,7 +267,7 @@ class NetworkService extends GetxService {
       return await http.post(Uri.parse(OpenAIUrl.openAIUrl),
           headers: headers, body: json.encode(body));
     } catch (e) {
-      if (e is DioError) {
+      if (e is DioException) {
         print(e.response);
         // The request was made and the server responded with a status code
         // that falls out of the range of 2xx and is also not 304.

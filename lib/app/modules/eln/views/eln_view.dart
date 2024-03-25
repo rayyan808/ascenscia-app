@@ -1,15 +1,13 @@
 import 'package:ascenscia/app/app_enum.dart';
+import 'package:ascenscia/app/modules/eln/controllers/eln_controller.dart';
 import 'package:ascenscia/app/modules/eln/views/components/carousel.dart';
-import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
-import 'package:ascenscia/app/widgets/app_state_handler.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:ascenscia/app/modules/eln/controllers/eln_controller.dart';
 import 'package:lottie/lottie.dart';
 
 class ElnView extends GetView<ElnController> {
-  ElnController controller = Get.find<ElnController>();
+  final ElnController controller = Get.find<ElnController>();
   @override
   Widget build(BuildContext context) {
     return GetBuilder<ElnController>(
@@ -101,14 +99,14 @@ class ElnView extends GetView<ElnController> {
                   ),
                   ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      primary: Theme.of(context).colorScheme.primary,
+                      backgroundColor: Theme.of(context).colorScheme.primary,
                     ),
                     onPressed: () {
                       controller.logOut();
                     },
                     child: Text(
                       "Return to login".toUpperCase(),
-                      style: Theme.of(context).textTheme.button,
+                      style: Theme.of(context).textTheme.labelLarge,
                     ),
                   )
                 ]),

@@ -1,6 +1,4 @@
 import 'package:ascenscia/app/data/models/experiment_model.dart';
-import 'package:ascenscia/app/data/models/protocol_model.dart';
-
 import 'package:flutter/foundation.dart';
 
 class ExperimentCollection {

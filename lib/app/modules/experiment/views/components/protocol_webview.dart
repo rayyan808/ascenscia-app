@@ -1,16 +1,15 @@
-import 'dart:async';
 import 'dart:io';
+
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
-import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:get/get.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class WebViewer extends StatefulWidget {
-  ExperimentController experimentController = Get.find<ExperimentController>();
-  SettingsService settingsService = Get.find<SettingsService>();
+  final ExperimentController experimentController = Get.find<ExperimentController>();
+  final SettingsService settingsService = Get.find<SettingsService>();
   @override
   _WebViewerState createState() => new _WebViewerState();
 }
@@ -111,11 +110,9 @@ class _WebViewerState extends State<WebViewer> {
 
                         if (![ "http", "https", "file", "chrome",
                           "data", "javascript", "about"].contains(uri.scheme)) {
-                          if (await canLaunch(url)) {
-                            // Launch the App
-                            await launch(
-                              url,
-                            );
+                            final checkUrl = Uri(path: url);
+                          if (await canLaunchUrl(checkUrl)) {
+                            await launchUrl(checkUrl);
                             // and cancel the request
                             return NavigationActionPolicy.CANCEL;
                           }
@@ -175,7 +172,7 @@ class _WebViewerState extends State<WebViewer> {
                   // ),
                   ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      primary: Theme.of(context).colorScheme.secondary,
+                      backgroundColor: Theme.of(context).colorScheme.secondary,
                     ),
                     child: Icon(Icons.refresh),
                     onPressed: () {

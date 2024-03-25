@@ -2,8 +2,6 @@ import 'package:ascenscia/app/app_api_url.dart';
 import 'package:ascenscia/app/modules/biovialogin/controllers/biovialogin_controller.dart';
 import 'package:ascenscia/app/routes/app_pages.dart';
 import 'package:ascenscia/app/ui_constants.dart';
-import 'package:ascenscia/app/utilities/hex_color.dart';
-import 'package:ascenscia/app/widgets/cached_network_image.dart';
 import 'package:ascenscia/app/widgets/main_app_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -18,7 +16,6 @@ class BioviaLoginView extends StatefulWidget {
 
 class _BioviaLoginViewWithState extends State<BioviaLoginView> {
   BioviaLoginController controller = Get.find();
-  bool _valueCheck = false;
 
   TextEditingController textEditingControllerUsername = TextEditingController();
   TextEditingController textEditingControllerPassword = TextEditingController();
@@ -139,7 +136,7 @@ class _BioviaLoginViewWithState extends State<BioviaLoginView> {
                       },
                       child: Text(
                         "Login".toUpperCase(),
-                        style: Theme.of(Get.context!).textTheme.button,
+                        style: Theme.of(Get.context!).textTheme.labelLarge,
                       ),
                     ),
                   ),

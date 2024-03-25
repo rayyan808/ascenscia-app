@@ -1,7 +1,6 @@
 import 'package:ascenscia/app/app_api_url.dart';
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/api/notebook_api.dart';
-import 'package:ascenscia/app/data/models/settings_model.dart';
 import 'package:ascenscia/app/routes/app_pages.dart';
 import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notification_service.dart';
@@ -19,11 +18,6 @@ class ElabJournalLoginController extends GetxController {
   String password = ":7LSHoA4";
   int userID = 0;
   qrState QRState = qrState.closed;
-
-  @override
-  void onInit() async {
-    SettingsModel currentSettings = settingsService.loadSettings();
-  }
 
   void openQR() {
     QRState = qrState.open;

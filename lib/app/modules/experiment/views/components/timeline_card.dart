@@ -1,13 +1,8 @@
-import 'package:ascenscia/app/app_enum.dart';
-import 'package:ascenscia/app/data/models/note_model.dart';
 import 'package:ascenscia/app/data/models/timeline_event_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
-import 'package:ascenscia/app/ui_constants.dart';
-import 'package:ascenscia/app/utilities/hex_color.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:timeline_tile/timeline_tile.dart';
 import 'package:get/get.dart';
+import 'package:timeline_tile/timeline_tile.dart';
 
 class TimelineCard extends StatefulWidget {
   late final TimelineEventModel event;
@@ -21,7 +16,6 @@ class TimelineCard extends StatefulWidget {
 }
 
 class _TimelineCardWithState extends State<TimelineCard> {
-  bool _trancribingLoadingState = false;
   ExperimentController controller = Get.find<ExperimentController>();
 
   @override

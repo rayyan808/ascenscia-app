@@ -1,7 +1,4 @@
-import 'package:ascenscia/app/app_theme.dart';
 import 'package:ascenscia/app/modules/agreement/controllers/agreement_controller.dart';
-import "package:ascenscia/main.dart";
-import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 

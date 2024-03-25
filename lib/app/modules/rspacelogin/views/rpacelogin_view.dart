@@ -16,7 +16,6 @@ class RSpaceLoginView extends StatefulWidget {
 
 class _RSpaceLoginViewWithState extends State<RSpaceLoginView> {
   RSpaceLoginController controller = Get.find();
-  bool _valueCheck = false;
   final List<String> items = ['RSpace Community', 'RSpace Demos', 'Custom'];
   String dropdownValue = "";
   String customUrlValue = "";
@@ -103,7 +102,7 @@ class _RSpaceLoginViewWithState extends State<RSpaceLoginView> {
                         }).toList(),
                         style: Theme.of(Get.context!)
                             .textTheme
-                            .button!
+                            .labelLarge!
                             .copyWith(color: Theme.of(context).colorScheme.secondary),
                         value: dropdownValue,
                         onChanged: (String? newValue) {
@@ -160,11 +159,11 @@ class _RSpaceLoginViewWithState extends State<RSpaceLoginView> {
                               borderRadius: BorderRadius.circular(12))),
                       onPressed: () {
                         if (dropdownValue == "Custom" &&
-                            customUrlValue != null) {
+                            customUrlValue != "") {
                           //&& customUrlValue
                           debugPrint('selected custom!');
                           print(customUrlValue);
-                          controller.login(customUrlValue!.replaceAll(' ', ''));
+                          controller.login(customUrlValue.replaceAll(' ', ''));
                         } else {
                           controller.login(UiConstants
                               .rspaceURLs[dropdownValue]!

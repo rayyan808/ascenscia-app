@@ -1,6 +1,5 @@
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 
 class ConfirmDelete extends StatelessWidget {
@@ -44,7 +43,7 @@ class ConfirmDelete extends StatelessWidget {
                       Expanded(
                           child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          primary: Theme.of(context).colorScheme.shadow,
+                          backgroundColor: Theme.of(context).colorScheme.shadow,
                           shadowColor: Colors.transparent
                         ),
                         onPressed: () {
@@ -61,14 +60,14 @@ class ConfirmDelete extends StatelessWidget {
                       Expanded(
                           child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          primary: UiConstants.redAccent,
+                          backgroundColor: UiConstants.redAccent,
                         ),
                         onPressed: () {
                           Get.back(result: true);
                         },
                         child: Text(
                           "Delete".toUpperCase(),
-                          style: Theme.of(context).textTheme.button,
+                          style: Theme.of(context).textTheme.labelLarge,
                         ),
                       )),
                     ],

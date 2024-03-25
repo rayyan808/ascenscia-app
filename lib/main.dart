@@ -1,8 +1,6 @@
 import 'dart:async';
 import 'dart:io';
-import 'package:flutter/foundation.dart';
-import 'package:ascenscia/provider/theme_provider.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
+
 import 'package:ascenscia/app/app_theme.dart';
 import 'package:ascenscia/app/data/api/notebook_api.dart';
 import 'package:ascenscia/app/services/activity_service.dart';
@@ -12,18 +10,21 @@ import 'package:ascenscia/app/services/notification_service.dart';
 import 'package:ascenscia/app/services/platform_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/services/user_stats_service.dart';
-import 'package:ascenscia/app/ui_constants.dart';
+import 'package:ascenscia/provider/theme_provider.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:provider/provider.dart';
+
 import 'app/routes/app_pages.dart';
-import 'package:firebase_core/firebase_core.dart';
-import 'firebase_options.dart';
 import 'app/services/bluetooth_service.dart';
+import 'firebase_options.dart';
 
 //@todo: Make all services go to elenta server then forward the to the correct intergation
 void main() async {
@@ -101,10 +102,9 @@ void main() async {
 
     return ChangeNotifierProvider(create: (context) => ThemeProvider());
   },
-      (error, stackTrace) => {
-            FirebaseCrashlytics.instance
+      (error, stackTrace) => FirebaseCrashlytics.instance
                 .recordError(error, stackTrace, fatal: true)
-          });
+          );
           
 }
 

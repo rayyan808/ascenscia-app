@@ -1,9 +1,7 @@
 import 'package:ascenscia/app/app_constants.dart';
 import 'package:ascenscia/app/data/models/timeline_event_model.dart';
-import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:get/state_manager.dart';
 
 class TimelineService extends GetxService {
   List<TimelineEventModel> events = [];
@@ -16,8 +14,6 @@ class TimelineService extends GetxService {
   void updateTimeline(Map<dynamic, dynamic> backendEvents) {
     backendEvents.forEach((key, vv) {
       String v = vv.toString();
-      var timeStamp = v.substring(
-          v.indexOf('|') + 1); //extract all content after | seperator
       var value = v.substring(0, v.indexOf('|'));
       switch (key) {
         case "makeANote":

@@ -13,15 +13,13 @@ import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/services/timeline_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
 import 'package:html/parser.dart';
 import 'package:sprintf/sprintf.dart';
 
-import '/app/app_api_url.dart';
-import '/app/app_config.dart';
 import '../../models/protocol_model.dart';
 import '../../models/sample_model.dart';
+import '/app/app_api_url.dart';
+import '/app/app_config.dart';
 
 class ElabJournal implements NotebookInterface {
   /*=================== NOTEBOOK OVERRIDES =================*/
@@ -175,7 +173,6 @@ class ElabJournal implements NotebookInterface {
           .any((element) => element.experimentID == v['experimentID'])) {
         LoadingConfig.msg = "Experiment ${v['name']}";
         v['projectID'] = projectRegister[v['projectID']];
-        var groupID = v['groupID'];
         v['studyID'] = studyRegister[v[
             'studyID']]; //Assign the study ID's name from register ///getGroupName(v['studyID']);
         ExperimentModel m = ExperimentModel.fromJson(v);
@@ -220,7 +217,6 @@ class ElabJournal implements NotebookInterface {
           .any((element) => element.experimentID == v['experimentID'])) {
         LoadingConfig.msg = "Experiment ${v['name']}";
         v['projectID'] = projectRegister[v['projectID']];
-        var groupID = v['groupID'];
         v['studyID'] = studyRegister[v[
             'studyID']]; //Assign the study ID's name from register ///getGroupName(v['studyID']);
         ExperimentModel m = ExperimentModel.fromJson(v);
@@ -498,7 +494,6 @@ class ElabJournal implements NotebookInterface {
                 throw new Exception();
               });
             }
-            var setToSent = await setNotesToSent(notes);
             });
           }
         }
@@ -532,7 +527,7 @@ class ElabJournal implements NotebookInterface {
 
   Future<bool> createImageNote(NoteModel note, experimentID) async {
     List<int> postData = File(note.audioFile).readAsBytesSync();
-    var response2 = await networkService
+    await networkService
         .post(sprintf(AppApiUrl.sections, [experimentID]), body: {
       "sectionType": "IMAGE",
       "sectionHeader": "Ascenscia Photo Note"
@@ -555,7 +550,7 @@ class ElabJournal implements NotebookInterface {
                   .then((value) => {
                         debugPrint('the reponse after image upload was: $value')
                       })
-                  .whenComplete(() => {debugPrint("FINALLY.")})
+                  .whenComplete(() => debugPrint("FINALLY."))
             });
 
     return true;
@@ -618,7 +613,6 @@ class ElabJournal implements NotebookInterface {
           element.getElementsByClassName('stepTitle').length > 0;
       if (checkIfNotAttachement == true) {
         var string = element.getElementsByClassName("stepTitle")[0].innerHtml;
-        var stepName = element.getElementsByClassName("stepName")[0].innerHtml;
         // if (stepName.toString().contains('Step')) {
         string +=
             " " + element.getElementsByClassName("stepContents")[0].innerHtml;

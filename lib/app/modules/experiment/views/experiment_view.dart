@@ -404,7 +404,7 @@ child : SpeedDial(
                       SpeedDialChild(
                           child: Icon(Icons.camera_alt),
                           label: 'Add photo note',
-                          labelStyle: Theme.of(context!).textTheme.bodyMedium,
+                          labelStyle: Theme.of(context).textTheme.bodyMedium,
                           foregroundColor:
                               Theme.of(context).colorScheme.secondary,
                           onTap: () => {
@@ -413,7 +413,7 @@ child : SpeedDial(
                       SpeedDialChild(
                           child: Icon(Icons.star),
                           label: 'Summarize notes',
-                          labelStyle: Theme.of(context!).textTheme.bodyMedium,
+                          labelStyle: Theme.of(context).textTheme.bodyMedium,
                           foregroundColor:
                               Theme.of(context).colorScheme.secondary,
                           onTap: () => {notesService.summarizeNotes()})
@@ -422,7 +422,7 @@ child : SpeedDial(
                       SpeedDialChild(
                           child: Icon(Icons.cloud_upload),
                           label: 'Upload notes',
-                           labelStyle: Theme.of(context!).textTheme.bodyMedium,
+                           labelStyle: Theme.of(context).textTheme.bodyMedium,
                           foregroundColor:
                               Theme.of(context).colorScheme.secondary,
                           onTap: () => {
@@ -434,7 +434,7 @@ child : SpeedDial(
                       SpeedDialChild(
                           child: Icon(Icons.camera_alt),
                           label: 'Add photo note',
-                          labelStyle: Theme.of(context!).textTheme.bodyMedium,
+                          labelStyle: Theme.of(context).textTheme.bodyMedium,
                           foregroundColor:
                               Theme.of(context).colorScheme.secondary,
                           onTap: () => {notesService.willMakePhoto()}),

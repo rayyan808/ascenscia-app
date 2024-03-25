@@ -28,7 +28,7 @@ var appMainTheme = ThemeData(
     primaryColor: UiConstants.primaryColor, //@TODO: Removed buttonColor due to deprecation, do we need a replacement?
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
-        primary: UiConstants.primaryColor,
+        backgroundColor: UiConstants.primaryColor,
       ),
     ),
     iconTheme: IconThemeData(color: UiConstants.secondaryColor),
@@ -111,7 +111,7 @@ var appDarkTheme = ThemeData(
     primaryColor: UiConstants.primaryDarkColor, //@TODO: Removed buttonColor due to deprecation, do we need a replacement?
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
-        primary: UiConstants.primaryDarkColor,
+        backgroundColor: UiConstants.primaryDarkColor,
       ),
     ),
     iconTheme: IconThemeData(color: UiConstants.iconDarkColor),

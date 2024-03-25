@@ -1,18 +1,12 @@
-import 'package:bubble/bubble.dart';
-import 'package:ascenscia/app/modules/experiment/views/components/protocol_card.dart';
 import 'package:ascenscia/app/modules/tutorial/controllers/tutorial_controller.dart';
-import 'package:ascenscia/app/modules/tutorial/views/components/tutorialProtocolCard.dart';
 import 'package:ascenscia/app/services/activity_service.dart';
-import 'package:ascenscia/app/services/service_helpers.dart/activity_helper.dart';
-import 'package:ascenscia/app/ui_constants.dart';
+import 'package:bubble/bubble.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:lottie/lottie.dart';
-import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 
 class eightStep extends StatefulWidget{
-  ActivityService activityService = Get.find<ActivityService>();
+  final ActivityService activityService = Get.find<ActivityService>();
 
   @override
   State<StatefulWidget> createState() {
@@ -40,7 +34,7 @@ class eightStepState extends State<eightStep>{
                   width: MediaQuery.of(context).size.width * 0.8,
                   padding: EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                      color:Theme.of(context!).colorScheme.background,
+                      color:Theme.of(context).colorScheme.background,
                       borderRadius: BorderRadius.circular(10)),
                   child:  Column(
                       children: [
@@ -48,7 +42,7 @@ class eightStepState extends State<eightStep>{
                           children: [
                             Expanded(child:
                             Bubble(
-                              color: Theme.of(context!).colorScheme.surface,
+                              color: Theme.of(context).colorScheme.surface,
                                 margin: BubbleEdges.only(top: 10),
                                 nip: BubbleNip.rightTop,
                                  borderColor: Theme.of(context).colorScheme.secondary,
@@ -73,7 +67,7 @@ class eightStepState extends State<eightStep>{
                           height: 80,
                         ),
                         FloatingActionButton(
-                          backgroundColor: Theme.of(context!).colorScheme.surface,
+                          backgroundColor: Theme.of(context).colorScheme.surface,
                           elevation: 5,
                           child: !tutorialController.spinnerState ? Icon(
                             Icons.mic, color: Theme.of(context).iconTheme.color, size: 30,) : Icon(Icons.stop, color: Theme.of(context).iconTheme.color, size: 30,),
