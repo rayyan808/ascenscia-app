@@ -336,7 +336,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
       );
 
   // TODO: Remove later -> former widget
-  // Widget buildWakeword() => DropDownSettingsTile<int>(
+  // Widget buildWakewordOld() => DropDownSettingsTile<int>(
   //       title: 'Wakeword',
   //       leading: Icon(
   //         Icons.record_voice_over_rounded,
@@ -367,10 +367,29 @@ class _SettingsTabWithState extends State<SettingsTab> {
         },
       );
 
-  Widget buildTranslation() => DropDownSettingsTile<int>(
+  // TODO: Remove later -> former widget
+  // Widget buildTranslationOld() => DropDownSettingsTile<int>(
+  //       title: 'Translation language',
+  //       subtitle: 'Language to translate your notes',
+  //       settingKey: 'key-translation',
+  //       values: <int, String>{
+  //         2: 'English',
+  //         3: 'French',
+  //         4: 'Japanese',
+  //         5: 'German',
+  //       },
+  //       enabled: settingsService.getOnPremiseMode() ? false : true,
+  //       selected: controller.translationIndex,
+  //       onChange: (value) {
+  //         controller.setTranslationLanguage(
+  //             UiConstants.languageEncodingsTranslation[value]!);
+  //         debugPrint('Translation language : $value');
+  //       },
+  //     );
+
+  Widget buildTranslation() => SettingsDropDownTile<int>(
         title: 'Translation language',
         subtitle: 'Language to translate your notes',
-        settingKey: 'key-translation',
         values: <int, String>{
           2: 'English',
           3: 'French',
@@ -386,10 +405,29 @@ class _SettingsTabWithState extends State<SettingsTab> {
         },
       );
 
-  Widget buildTTSLanguage() => DropDownSettingsTile<int>(
+  // TODO: Remove later -> former widget
+  // Widget buildTTSLanguageOld() => SettingsDropDownTile<int>(
+  //       title: 'General TTS language',
+  //       subtitle: 'Text-to-speech language',
+  //       // settingKey: 'key-general-narration-language',
+  //       values: <int, String>{
+  //         2: 'English',
+  //         3: 'French',
+  //         4: 'Spanish',
+  //         5: 'German'
+  //       },
+  //       selected: 2,
+  //       enabled: settingsService.getOnPremiseMode() ? false : true,
+  //       onChange: (value) {
+  //         controller.setTTSLanguage(UiConstants.languageEncodings[value]!);
+  //         debugPrint('General TTS language : $value');
+  //       },
+  //     );
+
+  Widget buildTTSLanguage() => SettingsDropDownTile<int>(
         title: 'General TTS language',
         subtitle: 'Text-to-speech language',
-        settingKey: 'key-general-narration-language',
+        // settingKey: 'key-general-narration-language',
         values: <int, String>{
           2: 'English',
           3: 'French',
@@ -404,10 +442,29 @@ class _SettingsTabWithState extends State<SettingsTab> {
         },
       );
 
-  Widget buildProtocolTTSLanguage() => DropDownSettingsTile<int>(
+  // TODO: Remove later -> former widget
+  // Widget buildProtocolTTSLanguageOld() => DropDownSettingsTile<int>(
+  //       title: 'Protocol language',
+  //       subtitle: 'Text-to-speech language',
+  //       settingKey: 'key-protocol-narration-language',
+  //       values: <int, String>{
+  //         2: 'English',
+  //         3: 'French',
+  //         4: 'Spanish',
+  //         5: 'German'
+  //       },
+  //       selected: 2,
+  //       enabled: settingsService.getOnPremiseMode() ? false : true,
+  //       onChange: (value) {
+  //         controller
+  //             .setProtocolTTSLanguage(UiConstants.languageEncodings[value]!);
+  //         debugPrint('Protocol TTS language : $value');
+  //       },
+  //     ); 
+
+  Widget buildProtocolTTSLanguage() => SettingsDropDownTile<int>(
         title: 'Protocol language',
         subtitle: 'Text-to-speech language',
-        settingKey: 'key-protocol-narration-language',
         values: <int, String>{
           2: 'English',
           3: 'French',
