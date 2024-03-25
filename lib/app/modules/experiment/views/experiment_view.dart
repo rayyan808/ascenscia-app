@@ -57,7 +57,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
       drawer: Drawer(
         
         backgroundColor: Theme.of(context).colorScheme.surface,
-        width: 210,
+        width: 230,
       child: SafeArea(child: Column(
         children: [
           Container(
