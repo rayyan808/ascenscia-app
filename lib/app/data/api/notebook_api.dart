@@ -12,11 +12,13 @@ import 'package:ascenscia/app/data/api/notebooks/rspace.dart';
 import 'package:ascenscia/app/data/models/experiment_collection.dart';
 import 'package:ascenscia/app/data/models/experiment_model.dart';
 import 'package:ascenscia/app/data/models/protocol_model.dart';
+import 'package:ascenscia/app/data/models/sample_model.dart';
 import 'package:ascenscia/app/services/elementa_service.dart';
 import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/services/timeline_service.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 
@@ -108,12 +110,29 @@ class NotebookAPI extends GetxService {
     }
   }
 
-  Future<List<ProtocolModel>> getProtocols(ExperimentModel model) {
+  Future<List<ProtocolModel>> getProtocols(ExperimentModel model) async {
     try {
-      return notebookInterface.getProtocols(model);
+      return await notebookInterface.getProtocols(model);
     } on ELNSessionExpired {
       throw ELNSessionExpired();
     }
+  }
+
+  Future<List<SampleModel>> getSamples(ExperimentModel model) async {
+    try {
+      return await notebookInterface.getSamples(model);
+    } on DioException catch (e) {
+      switch (e.response?.statusCode) {
+        case 403:
+          throw ELNInvalidPermissions(
+              "getSamples", e.message ?? "ELN did not authorize this action");
+        case 404:
+          throw ELNUnavailable("getSamples");
+      }
+    } on ELNSessionExpired {
+      throw ELNSessionExpired();
+    }
+    return [];
   }
 
   /* Serves as an API Switch Router for Experiment Collections requests from Home Controller */
