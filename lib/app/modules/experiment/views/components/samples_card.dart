@@ -1,7 +1,4 @@
-import 'package:ascenscia/app/data/models/protocol_model.dart';
 import 'package:ascenscia/app/data/models/sample_model.dart';
-import 'package:ascenscia/app/ui_constants.dart';
-import 'package:ascenscia/app/utilities/hex_color.dart';
 import 'package:flutter/material.dart';
 
 class SampleCard extends StatelessWidget {

@@ -91,7 +91,6 @@ class Biovia implements NotebookInterface {
           ? getExperiments()
           : throw ELNSessionExpired());
     }
-    List<dynamic> listOfProjects = response.data;
     if (experimentCollection == null) {
       experimentCollection = ExperimentCollection.fromBioviaJson(response.data);
     } else {
@@ -134,7 +133,6 @@ class Biovia implements NotebookInterface {
     // debugPrint('protocol sections are: ' + protocolSections.toString());
     var listedProcs = protocolSections.toList();
     if (listedProcs.length == 0) {
-      ProtocolModel y = new ProtocolModel(descriptions: steps);
       notificationService
           .notifyClientError('This experiment is not formatted for Ascenscia');
       protocolList.add(new ProtocolModel(descriptions: ['NO PROTOCOL FOUND']));

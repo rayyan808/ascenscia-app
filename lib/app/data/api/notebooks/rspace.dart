@@ -17,10 +17,10 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:sprintf/sprintf.dart';
 
-import '/app/app_api_url.dart';
 import '../../models/experiment_model.dart';
 import '../../models/protocol_model.dart';
 import '../../models/sample_model.dart';
+import '/app/app_api_url.dart';
 
 class RSpace implements NotebookInterface {
   NotificationService notificationService = Get.find<NotificationService>();
@@ -194,7 +194,6 @@ class RSpace implements NotebookInterface {
     var listedProcs = protocolSections.toList();
     if (listedProcs.length == 0) {
       debugPrint('no protocol found');
-      ProtocolModel y = new ProtocolModel(descriptions: steps);
       notificationService
           .notifyClientError('This experiment is not formatted for Ascenscia');
       return [];

@@ -1,5 +1,4 @@
 import 'package:ascenscia/app/app_enum.dart';
-import 'package:image_picker/image_picker.dart';
 
 class NoteModel {
   //@TODO: Refactor attributes, Rami has alot of useless bullshit/repetition in here

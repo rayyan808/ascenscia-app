@@ -4,7 +4,6 @@ import 'package:ascenscia/app/routes/app_pages.dart';
 import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notification_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
-import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class LabFolderController extends GetxController {

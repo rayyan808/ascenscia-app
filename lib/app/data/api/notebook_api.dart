@@ -1,6 +1,5 @@
 import 'dart:io';
 
-import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/app_errors.dart';
 import 'package:ascenscia/app/data/api/notebooks/biovia.dart';
 import 'package:ascenscia/app/data/api/notebooks/drive.dart';
@@ -22,8 +21,8 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 
-import './notebooks/elabjournal.dart';
 import '../../app_config.dart';
+import './notebooks/elabjournal.dart';
 /*=========================== EXPERIMENT API SWITCH ROUTER ================= */
 /* Serves an abstract API request from HomeController for a collection of available user Experiments via NotebookInterfaces */
 

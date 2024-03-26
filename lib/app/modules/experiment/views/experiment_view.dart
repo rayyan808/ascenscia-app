@@ -57,7 +57,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
       drawer: Drawer(
         
         backgroundColor: Theme.of(context).colorScheme.surface,
-        width: 210,
+        width: 230,
       child: SafeArea(child: Column(
         children: [
           Container(
@@ -388,57 +388,37 @@ child : SpeedDial(
                   experimentController.selectingState == SelectingState.single
                       ? true
                       : false,
-              children: settingsService.getDataPrivacy()
-                  ? [
-                      SpeedDialChild(
-                          child: Icon(Icons.cloud_upload),
-                          label: 'Upload notes',
-                          foregroundColor:
-                              Theme.of(context).colorScheme.secondary,
-                          onTap: () => {
-                                if (notesService.notes.length != 0 &&
-                                    experimentController.selectingState !=
-                                        SelectingState.multi)
-                                  {experimentController.sendToEln()}
-                              }),
-                      SpeedDialChild(
-                          child: Icon(Icons.camera_alt),
-                          label: 'Add photo note',
-                          labelStyle: Theme.of(context!).textTheme.bodyMedium,
-                          foregroundColor:
-                              Theme.of(context).colorScheme.secondary,
-                          onTap: () => {
-                                notesService.willMakePhoto()
-                              }),
-                      SpeedDialChild(
-                          child: Icon(Icons.star),
-                          label: 'Summarize notes',
-                          labelStyle: Theme.of(context!).textTheme.bodyMedium,
-                          foregroundColor:
-                              Theme.of(context).colorScheme.secondary,
-                          onTap: () => {notesService.summarizeNotes()})
-                    ]
-                  : [
-                      SpeedDialChild(
-                          child: Icon(Icons.cloud_upload),
-                          label: 'Upload notes',
-                           labelStyle: Theme.of(context!).textTheme.bodyMedium,
-                          foregroundColor:
-                              Theme.of(context).colorScheme.secondary,
-                          onTap: () => {
-                                if (notesService.notes.length != 0 &&
-                                    experimentController.selectingState !=
-                                        SelectingState.multi)
-                                  {experimentController.sendToEln()}
-                              }),
-                      SpeedDialChild(
-                          child: Icon(Icons.camera_alt),
-                          label: 'Add photo note',
-                          labelStyle: Theme.of(context!).textTheme.bodyMedium,
-                          foregroundColor:
-                              Theme.of(context).colorScheme.secondary,
-                          onTap: () => {notesService.willMakePhoto()}),
-                    ],
+              children: [
+                       ...[
+              if (notesService.notes.isNotEmpty)
+                SpeedDialChild(
+                    child: Icon(Icons.cloud_upload),
+                    label: 'Upload notes',
+                    foregroundColor: Theme.of(context).colorScheme.secondary,
+                    onTap: () => {
+                          if (notesService.notes.length != 0 &&
+                              experimentController.selectingState !=
+                                  SelectingState.multi)
+                            {experimentController.sendToEln()}
+                        }),
+            ],
+            SpeedDialChild(
+                child: Icon(Icons.camera_alt),
+                label: 'Add photo note',
+                labelStyle: Theme.of(context).textTheme.bodyMedium,
+                foregroundColor: Theme.of(context).colorScheme.secondary,
+                onTap: () => {notesService.willMakePhoto()}),
+            ...[
+              if (notesService.notes.length > 1 &&
+                  settingsService.getDataPrivacy())
+                SpeedDialChild(
+                    child: Icon(Icons.star),
+                    label: 'Summarize notes',
+                    labelStyle: Theme.of(context).textTheme.bodyMedium,
+                    foregroundColor: Theme.of(context).colorScheme.secondary,
+                    onTap: () => {notesService.summarizeNotes()})
+            ],
+                  ]
             )));
   }
 

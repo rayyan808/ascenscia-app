@@ -1,16 +1,11 @@
-import 'package:ascenscia/app/app_api_url.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
-import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
-import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
-import 'package:sprintf/sprintf.dart';
 
 class ExcelPreviewOverlay extends StatefulWidget {
-  ExperimentController experimentController = Get.find<ExperimentController>();
-  SettingsService settingsService = Get.find<SettingsService>();
+  final ExperimentController experimentController = Get.find<ExperimentController>();
+  final SettingsService settingsService = Get.find<SettingsService>();
 
   @override
   State<ExcelPreviewOverlay> createState() => _ExcelPreviewOverlayState();
@@ -60,14 +55,14 @@ class _ExcelPreviewOverlayState extends State<ExcelPreviewOverlay> {
                           Expanded(
                               child: ElevatedButton(
                             style: ElevatedButton.styleFrom(
-                              primary: Theme.of(context).colorScheme.shadow,
+                              backgroundColor: Theme.of(context).colorScheme.shadow,
                             ),
                             onPressed: () {
                               Get.back();
                             },
                             child: Text(
                               "Back".toUpperCase(),
-                              style: Theme.of(context).textTheme.button,
+                              style: Theme.of(context).textTheme.labelLarge,
                             ),
                           )),
                         ],

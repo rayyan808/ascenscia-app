@@ -1,8 +1,6 @@
 import 'package:ascenscia/app/modules/laboperatorlogin/controllers/laboperatorlogin_controller.dart';
 import 'package:ascenscia/app/routes/app_pages.dart';
 import 'package:ascenscia/app/ui_constants.dart';
-import 'package:ascenscia/app/utilities/hex_color.dart';
-import 'package:ascenscia/app/widgets/cached_network_image.dart';
 import 'package:ascenscia/app/widgets/main_app_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -21,7 +19,6 @@ class _LabOperatorLoginViewWithState extends State<LabOperatorLoginView> {
   TextEditingController textEditingControllerClientID = TextEditingController();
   TextEditingController textEditingControllerSecret = TextEditingController();
 
-  bool _valueCheck = false;
   bool _isVisible = true;
 
   final List<FocusNode> _focusNodes = [
@@ -197,7 +194,7 @@ class _LabOperatorLoginViewWithState extends State<LabOperatorLoginView> {
                       },
                       child: Text(
                         "Login".toUpperCase(),
-                        style: Theme.of(Get.context!).textTheme.button,
+                        style: Theme.of(Get.context!).textTheme.labelLarge,
                       ),
                     ),
                   ),

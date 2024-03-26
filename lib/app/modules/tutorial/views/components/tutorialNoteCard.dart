@@ -2,11 +2,9 @@ import 'dart:io';
 
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/models/note_model.dart';
-import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:ascenscia/app/utilities/hex_color.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 
 class TutorialNoteCard extends StatefulWidget {
   late final NoteModel note;
@@ -27,7 +25,7 @@ class _TutorialNoteCardWithState extends State<TutorialNoteCard> {
         child: Hero(
             tag: "note-card-${widget.note.id}",
             child: Material(
-              color: Theme.of(context!).colorScheme.background,
+              color: Theme.of(context).colorScheme.background,
               child: Padding(
                 padding:
                 const EdgeInsets.only(bottom: 20.0, left: 2, right: 2, top: 2),
@@ -42,12 +40,12 @@ class _TutorialNoteCardWithState extends State<TutorialNoteCard> {
                       ),boxShadow: [
                     BoxShadow(
                         color: HexColor("#efefef"), spreadRadius: 1, blurRadius: 1)
-                  ], color: Theme.of(context!).colorScheme.surface, borderRadius: BorderRadius.circular(10)):
+                  ], color: Theme.of(context).colorScheme.surface, borderRadius: BorderRadius.circular(10)):
                   BoxDecoration(
                       boxShadow: [
                         BoxShadow(
                             color: HexColor("#efefef"), spreadRadius: 1, blurRadius: 1)
-                      ], color: Theme.of(context!).colorScheme.surface, borderRadius: BorderRadius.circular(10)
+                      ], color: Theme.of(context).colorScheme.surface, borderRadius: BorderRadius.circular(10)
                   ),
                   child: Material(
                     type: MaterialType.transparency,
@@ -119,7 +117,7 @@ class _TutorialNoteCardWithState extends State<TutorialNoteCard> {
                       BoxShadow(
                           color: HexColor("#efefef"), spreadRadius: 1, blurRadius: 1)
                     ],
-                        color: Theme.of(context!).colorScheme.surface, borderRadius: BorderRadius.circular(5)),
+                        color: Theme.of(context).colorScheme.surface, borderRadius: BorderRadius.circular(5)),
                     child: Text(
                       widget.note.translation,
                       style:

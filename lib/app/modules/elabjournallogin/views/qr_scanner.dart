@@ -1,11 +1,10 @@
-import 'dart:io';
+import 'package:ascenscia/app/modules/elabjournallogin/controllers/elabjournallogin_controller.dart';
 import 'package:ascenscia/app/routes/app_pages.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:lottie/lottie.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
-import 'package:ascenscia/app/modules/elabjournallogin/controllers/elabjournallogin_controller.dart';
-import 'package:get/get.dart';
 
 class QRScanner extends StatefulWidget {
   @override

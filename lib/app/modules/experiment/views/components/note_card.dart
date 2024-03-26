@@ -6,7 +6,6 @@ import 'package:ascenscia/app/modules/experiment/controllers/experiment_controll
 import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
-import 'package:ascenscia/app/utilities/hex_color.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -182,7 +181,7 @@ class _NoteCardWithState extends State<NoteCard> {
           width: double.infinity,
           child: ElevatedButton(
             style: ElevatedButton.styleFrom(
-              primary: Theme.of(context).colorScheme.primary,
+              backgroundColor: Theme.of(context).colorScheme.primary,
             ),
             onPressed: () {
               setState(() {
@@ -192,7 +191,7 @@ class _NoteCardWithState extends State<NoteCard> {
             },
             child: Text(
               "get transcription".toUpperCase(),
-              style: Theme.of(context).textTheme.button,
+              style: Theme.of(context).textTheme.labelLarge,
             ),
           ));
     } else if (widget.note.transcriptState == NoteModelTranscriptState.done) {
@@ -230,7 +229,7 @@ class _NoteCardWithState extends State<NoteCard> {
           width: double.infinity,
           child: ElevatedButton(
               style: ElevatedButton.styleFrom(
-                primary: Theme.of(context).colorScheme.primary,
+                backgroundColor: Theme.of(context).colorScheme.primary,
               ),
               onPressed: () {
                 print(widget.note.transcriptState);

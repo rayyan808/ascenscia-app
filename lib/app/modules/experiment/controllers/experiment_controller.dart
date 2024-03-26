@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert' as JSON;
 import 'dart:convert';
 import 'dart:io' as io;
 import 'dart:math';
@@ -8,33 +7,34 @@ import 'package:ascenscia/app/modules/experiment/controllers/helpers/helper.dart
 import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart';
 import 'package:ascenscia/app/app_api_url.dart';
 import 'package:ascenscia/app/app_config.dart';
+import 'package:ascenscia/app/app_constants.dart';
+import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/api/notebook_api.dart';
+import 'package:ascenscia/app/data/models/experiment_model.dart';
+import 'package:ascenscia/app/data/models/note_model.dart';
 import 'package:ascenscia/app/data/models/protocol_model.dart';
 import 'package:ascenscia/app/data/models/sample_model.dart';
 import 'package:ascenscia/app/data/models/state_model.dart';
 import 'package:ascenscia/app/data/models/timeline_event_model.dart';
+import 'package:ascenscia/app/modules/experiment/controllers/helpers/helper.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/confirm_eln.dart';
-import 'package:ascenscia/app/modules/home/controllers/home_controller.dart';
+import 'package:ascenscia/app/modules/experiment/views/components/confirm_go_back.dart';
+import 'package:ascenscia/app/routes/app_pages.dart';
 import 'package:ascenscia/app/services/activity_service.dart';
 import 'package:ascenscia/app/services/elementa_service.dart';
+import 'package:ascenscia/app/services/network_service.dart';
+import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/services/notification_service.dart';
 import 'package:ascenscia/app/services/platform_service.dart';
 import 'package:ascenscia/app/services/service_helpers.dart/activity_helper.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/services/timeline_service.dart';
 import 'package:ascenscia/app/services/user_stats_service.dart';
-import 'package:flutter/services.dart';
-import 'package:ascenscia/app/app_constants.dart';
-import 'package:ascenscia/app/app_enum.dart';
-import 'package:ascenscia/app/data/models/experiment_model.dart';
-import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:flutter/material.dart';
-import 'package:get_storage/get_storage.dart';
-import 'package:ascenscia/app/data/models/note_model.dart';
-import 'package:ascenscia/app/modules/experiment/views/components/confirm_go_back.dart';
-import 'package:ascenscia/app/routes/app_pages.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
-import 'package:ascenscia/app/services/network_service.dart';
+import 'package:get_storage/get_storage.dart';
+import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 import 'package:sprintf/sprintf.dart';
 
@@ -334,8 +334,6 @@ class ExperimentController extends GetxController {
         '${idList.length}.${response.data['data']['attributes']['current_substep'] + 1}';
 
     // FIND INDEX THAT MATCHES THE SUBSTEP ON LABOPERATOR, UPDATE UI AND ANDROID STATE
-    int itemIndex = protocolModel.descriptions
-        .indexWhere((item) => item.contains(currentStepLabOperator));
     var newStep = protocolModel.descriptions
         .indexWhere((item) => item.contains(currentStepLabOperator));
     selectedStep = newStep;
@@ -352,7 +350,7 @@ class ExperimentController extends GetxController {
   // Here we send the trigger to laboperator to execute the command
   performLabOperatorCommand(String command) async {
     // SEND API REQUEST WITH THE COMMAND
-    var response = await networkService.post(
+    await networkService.post(
         sprintf(LabOperatorApi.workflowStepTrigger, [currentStepID]),
         body: {
           "data": {"type": "manual", "substep": currentSubStep, "key": command}
@@ -370,7 +368,8 @@ class ExperimentController extends GetxController {
       update();
       Map<String, Map<String, dynamic>> params = LabOperatorApi.statusObject;
       params['data']!['attributes']['state'] = state ? "active" : "paused";
-      var response = await networkService.patch(
+
+      await networkService.patch(
           sprintf(
               LabOperatorApi.workflowStatus, ["${experimentModel.projectID}"]),
           body: jsonEncode(params));

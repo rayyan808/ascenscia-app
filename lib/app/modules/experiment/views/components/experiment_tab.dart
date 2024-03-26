@@ -1,24 +1,15 @@
 import 'dart:math';
 
 import 'package:ascenscia/app/app_enum.dart';
-import 'package:ascenscia/app/app_theme.dart';
 import 'package:ascenscia/app/data/models/protocol_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
-import 'package:ascenscia/app/modules/experiment/views/components/excel_preview_overlay.dart';
-import 'package:ascenscia/app/modules/experiment/views/components/mic_button.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/protocol_card.dart';
-import 'package:ascenscia/app/modules/experiment/views/components/protocol_webview.dart';
 import 'package:ascenscia/app/ui_constants.dart';
-import 'package:ascenscia/app/utilities/hex_color.dart';
-import 'package:ascenscia/app/widgets/advanced_transition.dart';
 import 'package:ascenscia/app/widgets/app_state_handler.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:lottie/lottie.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
-
-import 'datatable_overlay.dart';
 
 class ExperimentTab extends StatefulWidget {
   final ProtocolModel protocol;

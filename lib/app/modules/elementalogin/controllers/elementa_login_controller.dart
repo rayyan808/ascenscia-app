@@ -125,9 +125,9 @@ class ElementaLoginController extends GetxController {
     } catch (e) {
       print(e);
       switch (e.runtimeType) {
-        case DioError:
+        case DioException:
           notificationService
-              .notifyClientError("${(e as DioError).response!.data!}");
+              .notifyClientError("${(e as DioException).response!.data!}");
           break;
         default:
           print(e);

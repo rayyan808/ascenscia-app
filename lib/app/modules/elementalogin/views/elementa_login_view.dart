@@ -1,14 +1,12 @@
 import 'package:ascenscia/app/modules/elementalogin/controllers/elementa_login_controller.dart';
 import 'package:ascenscia/app/modules/elementalogin/views/components/forgot_password_overlay.dart';
-import 'package:ascenscia/app/services/elementa_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
-import 'package:ascenscia/app/utilities/hex_color.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:toggle_switch/toggle_switch.dart';
 import 'package:get/get.dart';
 import 'package:lottie/lottie.dart';
+import 'package:toggle_switch/toggle_switch.dart';
 
 class ElementaLoginView extends StatefulWidget {
   @override
@@ -21,7 +19,6 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
   final ElementaLoginController controller =
       Get.find<ElementaLoginController>();
   SettingsService settingsService = Get.find();
-  bool _valueCheck = false;
 
   String inputUrl = '';
   int initialLabelIndex = 0;
@@ -143,7 +140,7 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                                       setState(() {
                                         initialLabelIndex = index!;
                                         controller.switcherValue =
-                                            controller.options[index!];
+                                            controller.options[index];
                                       });
                                       print(controller.switcherValue);
                                     },
