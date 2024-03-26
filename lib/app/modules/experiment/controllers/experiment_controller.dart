@@ -2,7 +2,9 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io' as io;
 import 'dart:math';
-
+import 'package:ascenscia/app/app_errors.dart';
+import 'package:ascenscia/app/modules/experiment/controllers/helpers/helper.dart';
+import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart';
 import 'package:ascenscia/app/app_api_url.dart';
 import 'package:ascenscia/app/app_config.dart';
 import 'package:ascenscia/app/app_constants.dart';
@@ -111,6 +113,11 @@ class ExperimentController extends GetxController {
     loadingState = LoadingState.waiting;
     update();
     experimentModel = Get.arguments as ExperimentModel;
+    if (experimentModel.protocols.isEmpty) {
+      loadingState = LoadingState.empty;
+      update();
+      return;
+    }
     protocolModel = experimentModel.protocols[protocolIndex];
     /*================== Internet Listener Stream =============================*/
     listener = InternetConnection()
@@ -200,7 +207,7 @@ class ExperimentController extends GetxController {
       emptyProtocol = false;
       activityService.invokeMethod("setNoProtocolMode", false);
     }
-    initVoiceAssistant(await loadProtocol(protocolIndex));
+    await initVoiceAssistant(await loadProtocol(protocolIndex));
     notificationService.notifyClientSuccess("Voice mode turned on!");
     await getTables();
     await getOriginalUrl();
@@ -236,8 +243,9 @@ class ExperimentController extends GetxController {
   getSamples() async {
     try {
       debugPrint("Loading samples from Notebook API");
-      samples =
-          await notebookAPI.notebookInterface!.getSamples(experimentModel);
+      samples = await notebookAPI.getSamples(experimentModel);
+    } on ELNInvalidPermissions catch (e) {
+      notificationService.notifyClient("${e.action}:${e.message}");
     } on FormatException catch (e) {
       loadingState = LoadingState.error;
       ErrorConfig.errorMessage = e.message;
@@ -396,9 +404,6 @@ class ExperimentController extends GetxController {
 
   /* Traverse through the ExperimentModel to obtain the correct Protocol, either the first (and only) element or at the index provided*/
   Future<ProtocolModel> loadProtocol([int? index]) async {
-    if (Get.parameters['index'] != null) {
-      protocolIndex = int.parse(Get.parameters['index']!);
-    }
     protocolModel = experimentModel.protocols[protocolIndex];
     return protocolModel;
   }
@@ -473,11 +478,7 @@ class ExperimentController extends GetxController {
                 selectedStep = selectedStep
               }
             else
-              {
-                debugPrint("Loading Protocol Models.."),
-                protocolModel = procs,
-                selectedStep = selectedStep
-              },
+              {protocolModel = procs, selectedStep = selectedStep},
             update(),
             activityService.startVoiceAssisant(),
             voiceModeActive = true,
@@ -519,8 +520,7 @@ class ExperimentController extends GetxController {
     }
     if (androidState.didModifyExperiment || didModifyExperiment) {
       var result = await Get.dialog(
-        ConfirmGoBack()
-          ); //Confirm Return value syntax of getm.dialog
+          ConfirmGoBack()); //Confirm Return value syntax of getm.dialog
       if (result == true) {
         //Save & Exit
         await saveExperiment();

@@ -28,7 +28,6 @@ import 'firebase_options.dart';
 
 //@todo: Make all services go to elenta server then forward the to the correct intergation
 void main() async {
-
   // Use runZoned to ensure that Flutter runs in the same zone
   runZonedGuarded(() async {
     // Set BindingBase.debugZoneErrorsAreFatal to true as the first statement
@@ -72,8 +71,6 @@ void main() async {
     Get.lazyPut(() => BluetoothService());
     // Lazy initialization of NotebookAPI
     Get.lazyPut<NotebookAPI>(() => NotebookAPI());
-    
-    
 
     // Run the main Flutter application
     runApp(
@@ -97,15 +94,11 @@ void main() async {
     Get.put<PlatformService>(PlatformService(), permanent: true);
     Get.put<ActivityService>(ActivityService(), permanent: true);
     Get.lazyPut(() => BluetoothService());
-    Get.lazyPut<NotebookAPI>(() => NotebookAPI());
-
 
     return ChangeNotifierProvider(create: (context) => ThemeProvider());
   },
       (error, stackTrace) => FirebaseCrashlytics.instance
-                .recordError(error, stackTrace, fatal: true)
-          );
-          
+          .recordError(error, stackTrace, fatal: true));
 }
 
 Future<void> initializeFlutterFire() async {

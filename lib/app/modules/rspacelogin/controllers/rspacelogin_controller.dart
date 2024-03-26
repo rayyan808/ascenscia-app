@@ -23,7 +23,7 @@ class RSpaceLoginController extends GetxController {
     settingsService.saveCredentials();
     AppConfig.rootUrl = sendUrl;
     try {
-      var auth = await notebookAPI.loadAPI("RSpace");
+      var auth = await notebookAPI.loadAPI("RSpace", {"token": token});
       if (!auth) throw "UNAUTHORIZED";
     } catch (e) {
       debugPrint("CAUGHT: $e");
@@ -32,8 +32,8 @@ class RSpaceLoginController extends GetxController {
       settingsService.setCredentials("empty", "empty", "empty");
       settingsService.setAPI("empty");
       settingsService.saveSettings();
-      Get.offAndToNamed(Routes.ELN);
-      Get.delete<RSpaceLoginController>();
+      await Get.delete<RSpaceLoginController>();
+      await Get.offAndToNamed(Routes.ELN);
       return;
     }
     Get.offAndToNamed(Routes.HOME);

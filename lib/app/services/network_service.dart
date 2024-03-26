@@ -70,13 +70,8 @@ class NetworkService extends GetxService {
       var tok = settingsService.getAPI();
       options.headers.addAll(await userAgentClientHintsHeader());
       switch (tok) {
-        case "RSpace":
-          options.headers
-              .addAll({'apiKey': settingsService.currentSettings.accessToken});
-          break;
         case "ElabFTW":
-          options.headers.addAll(
-              {'Authorization': settingsService.currentSettings.accessToken});
+          options.headers.addAll({'Authorization': settingsService.getToken()});
           break;
         case "ElabJournal":
           options.headers.addAll(
@@ -100,12 +95,12 @@ class NetworkService extends GetxService {
           break;
 
         case "Biovia":
-        if (settingsService.currentSettings.accessToken != 'empty') {
-          options.headers.addAll({
-            'Authorization': 'Basic ' +
-                settingsService.currentSettings.accessToken
-          });
-        }
+          if (settingsService.currentSettings.accessToken != 'empty') {
+            options.headers.addAll({
+              'Authorization':
+                  'Basic ' + settingsService.currentSettings.accessToken
+            });
+          }
           break;
       }
 
@@ -212,11 +207,14 @@ class NetworkService extends GetxService {
       if (e is DioException) {
         // The request was made and the server responded with a status code
         // that falls out of the range of 2xx and is also not 304.
-        print("${e.response!.data['httpCode']} error : ${e.response!.data['message']}");
-        throw DioException( requestOptions: e.requestOptions,
-        response: e.response,
-        type: e.type,
-        error: e.error,);
+        print(
+            "${e.response!.data['httpCode']} error : ${e.response!.data['message']}");
+        throw DioException(
+          requestOptions: e.requestOptions,
+          response: e.response,
+          type: e.type,
+          error: e.error,
+        );
       } else if (e is SocketException) {
         // Error was caught during SEND/RETRIEVE CYCLE of Setup + Request (Network)
         throw SocketException("Check your internet connection");

@@ -13,3 +13,14 @@ class ELNProtocolException implements Exception {
   ELNProtocolException(this.message);
 }
 
+class ELNInvalidPermissions implements Exception {
+  String message = "You do not have permissions for action: ";
+  String action;
+  ELNInvalidPermissions(this.action, this.message);
+}
+
+class ELNUnavailable implements Exception {
+  String message = "The server didn't respond.";
+  String action;
+  ELNUnavailable(this.action);
+}
