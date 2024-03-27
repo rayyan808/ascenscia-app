@@ -418,99 +418,64 @@ Future<List<SampleModel>> getSamples(ExperimentModel model) async {
     return expJournalIDList;
   }
 
-  Future<bool> sendNotesToServer(ExperimentModel experimentModel) async {
+  Future<void> sendNotesToServer(ExperimentModel experimentModel) async {
     dynamic experimentID = experimentModel.experimentID;
-    // Sending notes count is used to check if it is the last note
-    int sendingNotesCount = 0;
-    int notesLen = checkLengthNotesElab();
     DateTime currentDate = DateTime.now();
-    String onlyDate =
+    String dayMonthYear =
         '${currentDate.year}-${currentDate.month}-${currentDate.day}';
 
-    // SETUP CATEGORIES FOR PROTOOCOLS IN EXPERIMENT
-    List<Map<String, String>> noteCategories = [
-      {"General Ascenscia Notes": ""}
-    ];
+    Map<String, String> noteCategories = {"General Ascenscia Notes": ""};
 
     experimentModel.protocols.forEach((element) {
-      noteCategories.add({element.name: ""});
+      noteCategories[element.name] = "";
     });
 
-    /// FIRST SEND THE IMAGE NOTES
-    try {
-      for (var note in notes) {
-        if (note.serverState == NoteModelServerState.sent) {
-          debugPrint('note that was sent found!');
-        } else {
-          if (note.isImage == true) {
-            debugPrint("Image note found, throwing through notes api..");
-            await createImageNote(note, experimentID).then((value) {
-              note.serverState = NoteModelServerState.sent;
-              controller.add(note);
-            }).catchError((onError) {
-              note.serverState = NoteModelServerState.failed;
-              controller.add(note);
-              throw new Exception();
-            });
-          }
-        }
+    var photoNotes = notes
+        .where((n) => n.isImage && n.serverState != NoteModelServerState.sent);
+    var textNotes = notes
+        .where((n) => !n.isImage && n.serverState != NoteModelServerState.sent);
+
+    for (var note in photoNotes) {
+      var uploaded = await createImageNote(note, experimentID);
+      if (uploaded) {
+        note.serverState = NoteModelServerState.sent;
+      } else {
+        note.serverState = NoteModelServerState.failed;
+        controller.add(note);
       }
-    } on PlatformException catch (ex) {
-      print(ex.message);
     }
 
-    // FOR THE REMAINING TEXT NOTES, SORT STEPNOTES BY PROTOCOL NAME, AND ADD GENERAL NOTES TOGETHER
-    try {
-      for (var note in notes) {
-        if (note.serverState == NoteModelServerState.sent ||
-            note.serverState == NoteModelServerState.editedSent) {
-          debugPrint('note that was sent found!');
-        } else {
-          if (!note.isStepNote) {
-            noteCategories[0]['General Ascenscia Notes'] = noteCategories[0]
-                    ['General Ascenscia Notes']! +
-                note.htmlFormatting();
-          }
-          // IF STEPNOTE, MATCH TO PROTOCOL NAME IN MAPPING AND COMBINE TEXT ELSE PUT IN GENERAL
-          noteCategories.forEach((protocolNameMap) {
-            if (protocolNameMap.keys.contains(note.protocolName)) {
-              debugPrint(
-                  'got a match! ${note.protocolName} + ${protocolNameMap.keys}');
-              protocolNameMap[note.protocolName] =
-                  protocolNameMap[note.protocolName]! + note.htmlFormatting();
-            }
-          });
-
-          sendingNotesCount++;
-          if (sendingNotesCount == notesLen) {
-            noteCategories.forEach((element) async {
-              var cleanedValue = element.values
-                  .toString()
-                  .substring(1, element.values.toString().length - 1);
-              var cleanedKey = element.keys
-                  .toString()
-                  .substring(1, element.keys.toString().length - 1);
-              if (cleanedValue != "") {
-                await createNote(experimentID, cleanedValue,
-                        "Ascenscia Notes for $cleanedKey at ${onlyDate}")
-                    .then((value) {})
-                    .catchError((onError) {
-                  note.serverState = NoteModelServerState.failed;
-                  controller.add(note);
-                  throw new Exception();
-                });
-              }
-            });
-          }
-        }
-        timelineService.noteSent(note.audioLength);
+    for (var note in textNotes) {
+      if (note.isStepNote) {
+        noteCategories[note.protocolName] =
+            noteCategories[note.protocolName]! + note.htmlFormatting();
+      } else {
+        noteCategories['General Ascenscia Notes'] =
+            noteCategories['General Ascenscia Notes']! + note.htmlFormatting();
       }
-      elementaService.createEvent('send_to_eln', {});
-      return true;
-    } on PlatformException catch (ex) {
-      print(ex.message);
-      return false;
     }
+    
+    var aggregatedNotes = noteCategories.entries.toList();
+    for (var i = 0; i < aggregatedNotes.length; i++) {
+      var noteValue = aggregatedNotes[i].value;
+      if (noteValue.isNotEmpty) {
+        var keyValue = aggregatedNotes[i].key;
+        var uploaded = await createNote(experimentID, noteValue,
+            "Ascenscia Notes for $keyValue at $dayMonthYear");
+        textNotes.where((n) => n.protocolName == keyValue || keyValue == "General Ascenscia Notes").forEach((n) {
+          n.serverState = uploaded
+              ? NoteModelServerState.sent
+              : NoteModelServerState.failed;
+          if (uploaded) {
+            timelineService.noteSent(n.audioLength);
+          } else {
+            controller.add(n);
+          }
+        });
+      }
+    }
+    elementaService.createEvent('send_to_eln', {});
+    return;
   }
 
   Future<bool> createNote(
@@ -523,7 +488,7 @@ Future<List<SampleModel>> getSamples(ExperimentModel model) async {
     response = await networkService.put(
         sprintf(AppApiUrl.sectionContent, [expJournalID]),
         body: {"contents": descriptions.toString()});
-    return true;
+    return response.statusCode == 200 || response.statusCode == 201 || response.statusCode == 204;
   }
 
   @override
@@ -534,32 +499,21 @@ Future<List<SampleModel>> getSamples(ExperimentModel model) async {
 
   Future<bool> createImageNote(NoteModel note, experimentID) async {
     List<int> postData = File(note.audioFile).readAsBytesSync();
-    await networkService
-        .post(sprintf(AppApiUrl.sections, [experimentID]), body: {
-      "sectionType": "IMAGE",
-      "sectionHeader": "Ascenscia Photo Note"
-    }, headers: {
-      "contentType": 'application/json'
-    }).then((response) => {
-              debugPrint('first response: $response'),
-              networkService
-                  .postImg(
-                      sprintf(AppApiUrl.images, [
-                        response.data,
-                        note.audioFile
-                            .substring(note.audioFile.lastIndexOf('/') + 1),
-                        note.imageCaption
-                      ]),
-                      body: Stream.fromIterable(postData
-                          .map((e) => [e])), //create a Stream<List<int>>
-                      headers: {'Content-Type': 'image/jpeg'})
-                  .then((value) => {
-                        debugPrint('the reponse after image upload was: $value')
-                      })
-                  .whenComplete(() => debugPrint("FINALLY."))
-            });
+    var response = await networkService.post(
+        sprintf(AppApiUrl.sections, [experimentID]),
+        body: {"sectionType": "IMAGE", "sectionHeader": "Ascenscia Photo Note"},
+        headers: {"contentType": 'application/json'});
 
-    return true;
+    var uploadStatus = await networkService.postImg(
+        sprintf(AppApiUrl.images, [
+          response.data,
+          note.audioFile.substring(note.audioFile.lastIndexOf('/') + 1),
+          note.imageCaption
+        ]),
+        body: Stream.fromIterable(
+            postData.map((e) => [e])), //create a Stream<List<int>>
+        headers: {'Content-Type': 'image/jpeg'});
+    return uploadStatus.statusCode == 200;
   }
 
   @override
@@ -633,36 +587,6 @@ Future<List<SampleModel>> getSamples(ExperimentModel model) async {
       }
     });
     return protocols;
-  }
-
-  int checkLengthNotesElab() {
-    var count = 0;
-    for (var note in notes) {
-      if (note.isImage == false) {
-        if (note.serverState == NoteModelServerState.unsent ||
-            note.serverState == NoteModelServerState.editedNotSent ||
-            note.serverState == NoteModelServerState.failed) {
-          count++;
-        }
-      }
-    }
-    debugPrint('the count is $count');
-    return count;
-  }
-
-  Future<bool> setNotesToSent(notes) async {
-    for (var note in notes) {
-      if (note.serverState == NoteModelServerState.editedNotSent) {
-        note.serverState = NoteModelServerState.editedSent;
-        controller.add(note);
-      } else if (note.serverState == NoteModelServerState.unsent) {
-        note.serverState = NoteModelServerState.sent;
-        controller.add(note);
-      } else {
-        debugPrint('Note wasnt edited or sent');
-      }
-    }
-    return true;
   }
 
   Future<String> getCalculatedValuesProtocol(protVersion) async {

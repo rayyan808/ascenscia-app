@@ -18,6 +18,11 @@ class ELNProtocolException implements Exception {
   ELNProtocolException(this.message);
 }
 
+class ELNNoteSendingFailed implements Exception {
+  String message = "Failed to send Note";
+  ELNNoteSendingFailed(this.message);
+}
+
 class ELNInvalidPermissions implements Exception {
   String message = "You do not have permissions for action: ";
   String action;

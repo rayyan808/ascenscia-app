@@ -88,6 +88,7 @@ class NoteModel {
     imageCaption = imgData[1];
     isImage = true;
     transcriptState = NoteModelTranscriptState.done;
+    serverState = NoteModelServerState.unsent;
     timeStamp = DateTime.now().toString().substring(0, 16).replaceAll("T", " ");
   }
   NoteModel.fromText(String text) {
@@ -95,6 +96,7 @@ class NoteModel {
     description = text;
     isTextOnly = true;
     transcriptState = NoteModelTranscriptState.done;
+    serverState = NoteModelServerState.unsent;
     timeStamp = DateTime.now().toString().substring(0, 16).replaceAll("T", " ");
   }
   Map<String, dynamic> toJson() {
@@ -104,9 +106,9 @@ class NoteModel {
       "description": description,
       "translation": translation,
       "stepNumber": stepNumber,
-      "protocolNumber" : protocolNumber,
-      "protocolName" : protocolName,
-      "labOperatorStepID" : labOperatorStepID,
+      "protocolNumber": protocolNumber,
+      "protocolName": protocolName,
+      "labOperatorStepID": labOperatorStepID,
       "isSelected": isSelected,
       "isStepNote": isStepNote,
       "imageCaption": imageCaption,
@@ -127,10 +129,10 @@ class NoteModel {
       "description": description,
       "translation": translation,
       "stepNumber": stepNumber,
-      "protocolNumer" : protocolNumber,
-      "labOperatorStepID" : labOperatorStepID,
+      "protocolNumer": protocolNumber,
+      "labOperatorStepID": labOperatorStepID,
       "imageCaption": imageCaption,
-      "protocolName" : protocolName,
+      "protocolName": protocolName,
       "isSelected": isSelected,
       "isImage": isImage,
       "isTextOnly": isTextOnly,
@@ -148,20 +150,23 @@ class NoteModel {
   htmlFormatting() {
     String noteDescription = "";
     if (isStepNote) {
-      noteDescription += "<b>Step note taken for step  ${stepNumber + 1} in Protocol $protocolName </b>";
+      noteDescription +=
+          "<b>Step note taken for step  ${stepNumber + 1} in Protocol $protocolName </b>";
       noteDescription += "$stepDescription<br>";
     }
     noteDescription +=
         "<b>Taken at: </b> ${timeStamp.substring(0, 16).replaceAll("T", " ")}<br>";
     noteDescription += "<b>Note: </b> ";
     noteDescription += "$description <br>";
-    translation != "" ? noteDescription += "$translation<br>" : noteDescription += "";
+    translation != ""
+        ? noteDescription += "$translation<br>"
+        : noteDescription += "";
     noteDescription += "<br>";
 
     return noteDescription;
   }
 
-  toServerLabOperator(){
+  toServerLabOperator() {
     String noteDescription = "";
     noteDescription +=
         "Taken at: ${timeStamp.substring(0, 16).replaceAll("T", " ")}\n";

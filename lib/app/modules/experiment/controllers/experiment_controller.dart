@@ -756,8 +756,7 @@ class ExperimentController extends GetxController {
     try {
       sendToElnState = LoadingState.waiting;
       update();
-      bool jobDone = await notebookAPI.notebookInterface!
-          .sendNotesToServer(experimentModel);
+      bool jobDone = await notebookAPI.sendNotesToServer(experimentModel);
       if (jobDone == true) {
         settingsService.getAPI() == "LabOperator"
             ? debugPrint('job done')

@@ -147,6 +147,16 @@ class NotebookAPI extends GetxService {
     }
   }
 
+  Future<bool> sendNotesToServer(ExperimentModel experimentModel) async {
+    try {
+      await notebookInterface!.sendNotesToServer(experimentModel);
+      return true;
+    } on ELNNoteSendingFailed catch (e) {
+      print(e.message);
+      return false;
+    }
+  }
+
   ExperimentCollection getCollection() {
     try {
       return notebookInterface!.experimentCollection!;
