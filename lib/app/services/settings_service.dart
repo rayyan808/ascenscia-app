@@ -130,6 +130,13 @@ class SettingsService extends GetxService {
     return this.currentSettings.isDataPrivate;
   }
 
+  void resetAscensciaCredentials() {
+    setElementaToken("");
+    setElementaUsername("");
+    setElementaRefreshToken("");
+    setOrganization("");
+  }
+
   void setDarkMode(bool val) {
     this.currentSettings.darkMode = val;
     box.write('darkMode', val);
@@ -275,12 +282,16 @@ class SettingsService extends GetxService {
     return currentSettings.rootURL;
   }
 
-  void setCredentials(String apiName, String accessTok, String rtURL) {
+  void setElnCredentials(String apiName, String accessTok, String rtURL) {
     this.currentSettings.currentAPI = apiName;
     this.currentSettings.accessToken = accessTok;
     this.currentSettings.rootURL = rtURL;
     AppConfig.rootUrl = rtURL;
     saveCredentials();
+  }
+
+  void resetELNCredentials() {
+    setElnCredentials("empty", "empty", "empty");
   }
 
   List<String> getCredentials() {
@@ -297,6 +308,7 @@ class SettingsService extends GetxService {
 
   void setElementaToken(String v) {
     this.currentSettings.elementaToken = v;
+    box.write('elementaToken', v);
   }
 
   String getElementaToken() {

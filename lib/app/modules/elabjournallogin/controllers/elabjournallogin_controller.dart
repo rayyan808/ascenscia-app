@@ -48,7 +48,7 @@ class ElabJournalLoginController extends GetxController {
       String accessToken = rawString.substring(midPoint + 1, rawString.length);
       rootURL = "https://" + rootURL + "/api/v1/"; //Clean-up
       if (securityCheck(accessToken)) {
-        settingsService.setCredentials("ElabJournal", accessToken, rootURL);
+        settingsService.setElnCredentials("ElabJournal", accessToken, rootURL);
         debugPrint("CALLING LOAD API..");
         var authenticated = await notebookAPI.loadAPI("ElabJournal");
         debugPrint("GOT AUITHENTICATED: $authenticated");

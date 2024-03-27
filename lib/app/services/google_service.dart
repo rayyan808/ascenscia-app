@@ -103,7 +103,7 @@ class GoogleService extends GetxService {
         return false;
       }
 
-      settingsService.setCredentials("Google", accessToken, GoogleApi.rootUrl);
+      settingsService.setElnCredentials("Google", accessToken, GoogleApi.rootUrl);
       notificationService.notifyClientSuccess("Google Sign-In success!");
       await setupSharedDrive();
       return true;

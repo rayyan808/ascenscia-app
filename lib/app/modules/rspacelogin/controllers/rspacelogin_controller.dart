@@ -19,7 +19,7 @@ class RSpaceLoginController extends GetxController {
   Future<void> login(String sendUrl) async {
     debugPrint('the url in the login function is' + sendUrl);
     debugPrint('the token in the login function is ' + token);
-    settingsService.setCredentials("RSpace", token, sendUrl);
+    settingsService.setElnCredentials("RSpace", token, sendUrl);
     settingsService.saveCredentials();
     AppConfig.rootUrl = sendUrl;
     try {
@@ -29,7 +29,7 @@ class RSpaceLoginController extends GetxController {
       debugPrint("CAUGHT: $e");
       AppConfig.rootUrl = "";
       notificationService.notifyClientError("Check API Credentials");
-      settingsService.setCredentials("empty", "empty", "empty");
+      settingsService.setElnCredentials("empty", "empty", "empty");
       settingsService.setAPI("empty");
       settingsService.saveSettings();
       await Get.delete<RSpaceLoginController>();

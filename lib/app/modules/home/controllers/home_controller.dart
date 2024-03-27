@@ -436,6 +436,7 @@ class HomeController extends GetxController {
     } on ELNSessionExpired catch (e) {
       notificationService.notifyClientError(e.message);
       logoutFromELN();
+      disposeAndRouteTo(Routes.ELN);
     } on Exception catch (e) {
       debugPrint("Error during Experiment Collection retrieval. $e");
       loadingState = LoadingState.error;
@@ -520,11 +521,16 @@ class HomeController extends GetxController {
 
   tutorial() async {
     selectedIndex = 1;
-    Get.offAndToNamed(Routes.TUTORIAL);
+    disposeAndRouteTo(Routes.TUTORIAL);
+  }
+
+  logoutFromAscenscia() async {
+    settingsService.resetAscensciaCredentials();
+    logoutFromELN();
+    disposeAndRouteTo(Routes.ELEMENTALOGIN);
   }
 
   logoutFromELN() async {
-    debugPrint("Logging out of ELN..");
     if (settingsService.getAPI() == "Google") {
       var googleService = Get.find<GoogleService>();
       await googleService.signOut();
@@ -532,26 +538,17 @@ class HomeController extends GetxController {
     }
     await Get.delete<NetworkService>();
     Get.delete<ExperimentController>();
-    settingsService.setCredentials("empty", "empty", "empty");
-    settingsService.unmakeAdmin();
+    settingsService.resetELNCredentials();
     try {
       notebookAPI.dispose();
+      await Get.delete<NotebookAPI>();
     } catch (e) {
       debugPrint('ERROR IN DISPOSAL: $e');
     }
-    notebookAPI.dispose();
-    await Get.delete<NotebookAPI>();
-    Get.offAndToNamed(Routes.ELN);
-    Get.delete<HomeController>();
   }
 
-  logoutFromElementa() async {
-    settingsService.setElementaToken("");
-    settingsService.setElementaUsername("");
-    settingsService.setElementaRefreshToken("");
-    settingsService.setOrganization("");
-    await settingsService.saveCredentials();
-    Get.offAndToNamed(Routes.ELEMENTALOGIN);
+  disposeAndRouteTo(String route) {
+    Get.offAndToNamed(route);
     Get.delete<HomeController>();
   }
 }

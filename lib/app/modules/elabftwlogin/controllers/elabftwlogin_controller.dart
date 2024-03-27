@@ -21,7 +21,7 @@ class ElabFTWLoginController extends GetxController {
   }
 
  Future<void> login() async{
-    settingsService.setCredentials("ElabFTW", apiKey.removeAllWhitespace, connectionUrl.removeAllWhitespace);
+    settingsService.setElnCredentials("ElabFTW", apiKey.removeAllWhitespace, connectionUrl.removeAllWhitespace);
     settingsService.saveCredentials();
     AppConfig.rootUrl = connectionUrl;
     try {
@@ -31,7 +31,7 @@ class ElabFTWLoginController extends GetxController {
       debugPrint("CAUGHT: $e");
       AppConfig.rootUrl = "";
       notificationService.notifyClientError("Check API Credentials");
-      settingsService.setCredentials("empty", "empty", "empty");
+      settingsService.setElnCredentials("empty", "empty", "empty");
       settingsService.setAPI("empty");
       settingsService.saveSettings();
       Get.offAndToNamed(Routes.ELN);

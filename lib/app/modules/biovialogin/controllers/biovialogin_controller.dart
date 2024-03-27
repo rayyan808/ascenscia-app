@@ -22,20 +22,20 @@ class BioviaLoginController extends GetxController {
   }
 
   void login() async {
-    settingsService.setCredentials("Biovia", "empty", url);
+    settingsService.setElnCredentials("Biovia", "empty", url);
     AppConfig.rootUrl = url;
     var res = await notebookAPI.loadAPI("Biovia", {
       "user": username.removeAllWhitespace,
       "password": password.removeAllWhitespace
     });
     if (res) {
-      settingsService.setCredentials("Biovia", notebookAPI.getToken(), url);
+      settingsService.setElnCredentials("Biovia", notebookAPI.getToken(), url);
       settingsService.saveCredentials();
       Get.offAndToNamed(Routes.HOME);
       Get.delete<BioviaLoginController>();
     } else {
       notificationService.notifyClientError("Login Failed.");
-      settingsService.setCredentials("empty", "empty", "empty");
+      settingsService.setElnCredentials("empty", "empty", "empty");
       AppConfig.rootUrl = "";
       settingsService.setAPI("empty");
       settingsService.saveSettings();

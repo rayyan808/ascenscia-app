@@ -89,12 +89,12 @@ class ElnController extends GetxController {
       } else {
         //Auto-login failure
         notebookAPI.nullifyToken();
-        settingsService.setCredentials("empty", "empty", "empty");
+        settingsService.setElnCredentials("empty", "empty", "empty");
         Get.offAndToNamed(Routes.LABFOLDERLOGIN);
       }
     } else {
       //Auto-login not possible, continue to normal login
-      settingsService.setCredentials("empty", "empty", "empty");
+      settingsService.setElnCredentials("empty", "empty", "empty");
       Get.offAndToNamed(Routes.LABFOLDERLOGIN);
     }
     return;
@@ -111,12 +111,12 @@ class ElnController extends GetxController {
       } else {
         //Auto-login failure
         notebookAPI.nullifyToken();
-        settingsService.setCredentials("empty", "empty", "empty");
+        settingsService.setElnCredentials("empty", "empty", "empty");
         Get.offAndToNamed(Routes.BIOVIALOGIN);
       }
     } else {
       //Auto-login not possible, continue to normal login
-      settingsService.setCredentials("empty", "empty", "empty");
+      settingsService.setElnCredentials("empty", "empty", "empty");
       Get.offAndToNamed(Routes.BIOVIALOGIN);
     }
     return;
@@ -133,12 +133,12 @@ class ElnController extends GetxController {
       } else {
         //Auto-login failure
         notebookAPI.nullifyToken();
-        settingsService.setCredentials("empty", "empty", "empty");
+        settingsService.setElnCredentials("empty", "empty", "empty");
         Get.offAndToNamed(Routes.ELABFTWLOGIN);
       }
     } else {
       //Auto-login not possible, continue to normal login
-      settingsService.setCredentials("empty", "empty", "empty");
+      settingsService.setElnCredentials("empty", "empty", "empty");
       Get.offAndToNamed(Routes.ELABFTWLOGIN);
     }
     return;
@@ -166,12 +166,12 @@ class ElnController extends GetxController {
       } else {
         //Auto-login failure
         notebookAPI.nullifyToken();
-        settingsService.setCredentials("empty", "empty", "empty");
+        settingsService.setElnCredentials("empty", "empty", "empty");
         Get.offAndToNamed(Routes.LABOPERATORLOGIN);
       }
     } else {
       //Auto-login not possible, continue to normal login
-      settingsService.setCredentials("empty", "empty", "empty");
+      settingsService.setElnCredentials("empty", "empty", "empty");
       Get.offAndToNamed(Routes.LABOPERATORLOGIN);
     }
     return;
@@ -217,7 +217,7 @@ class ElnController extends GetxController {
   /*=============== GOOGLE ================*/
   Future<void> googleSignIn() async {
     try {
-      settingsService.setCredentials("Google", "empty", "empty");
+      settingsService.setElnCredentials("Google", "empty", "empty");
       settingsService.saveSettings();
       var auth = await notebookAPI.loadAPI(
           "Google", {"GoogleService": Get.put<GoogleService>(GoogleService())});
@@ -239,7 +239,7 @@ class ElnController extends GetxController {
   }
 
   void logOut() async {
-    settingsService.setCredentials("empty", "empty", "empty");
+    settingsService.setElnCredentials("empty", "empty", "empty");
     settingsService.unmakeAdmin();
     settingsService.setElementaToken("");
     settingsService.setElementaUsername("");
