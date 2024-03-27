@@ -33,6 +33,7 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
     FocusNode(),
     FocusNode(),
     FocusNode(),
+    FocusNode(),
     FocusNode()
   ];
 
@@ -151,6 +152,33 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                                   SizedBox(
                                     height: 20,
                                   ),
+                                  controller.switcherValue == "Local"
+                                      ? Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.spaceBetween,
+                                          children: [
+                                              Text("On-premise deployment",
+                                                  style: TextStyle(
+                                                      color: Theme.of(context)
+                                                          .colorScheme
+                                                          .secondary)),
+                                              Switch(
+                                                  value: _onPremiseMode,
+                                                  activeColor: Theme.of(context)
+                                                      .colorScheme
+                                                      .primary,
+                                                  onChanged: (value) => {
+                                                        setState(() {
+                                                          _onPremiseMode =
+                                                              value;
+                                                        }),
+                                                        controller
+                                                                .inputonPremiseMode =
+                                                            value
+                                                      })
+                                            ])
+                                      : Container(),
+                                  SizedBox(height: 10,),
                                   TextFormField(
                                     focusNode: _focusNodes[0],
                                     initialValue: "",
@@ -222,32 +250,24 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                                           },
                                         )
                                       : Container(),
-                                  controller.switcherValue == "Local"
-                                      ? Row(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.spaceBetween,
-                                          children: [
-                                              Text("On-premise deployment",
-                                                  style: TextStyle(
-                                                      color: Theme.of(context)
-                                                          .colorScheme
-                                                          .secondary)),
-                                              Switch(
-                                                  value: _onPremiseMode,
-                                                  activeColor: Theme.of(context)
-                                                      .colorScheme
-                                                      .primary,
-                                                  onChanged: (value) => {
-                                                        setState(() {
-                                                          _onPremiseMode =
-                                                              value;
-                                                        }),
-                                                        controller
-                                                                .inputonPremiseMode =
-                                                            value
-                                                      })
-                                            ])
+                                  SizedBox(height: 20,),
+                                  controller.switcherValue == "Local" && _onPremiseMode == true
+                                      ? TextFormField(
+                                          focusNode: _focusNodes[4],
+                                          initialValue: "",
+                                          textInputAction: TextInputAction.done,
+                                          style: Theme.of(context).textTheme.labelLarge!.copyWith(color: Theme.of(context).colorScheme.secondary),
+                                          decoration: InputDecoration(
+                                              hintText: "Ascenscia speech URL",
+                                              fillColor: Theme.of(context)
+                                                  .colorScheme
+                                                  .surface),
+                                          onChanged: (value) {
+                                            controller.speechURL = value;
+                                          },
+                                        )
                                       : Container(),
+                                  
                                   SizedBox(
                                     height: 20,
                                   ),
