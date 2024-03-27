@@ -292,38 +292,51 @@ class ElabJournal implements NotebookInterface {
   }
 
   @override
-  Future<List<SampleModel>> getSamples(ExperimentModel model) async {
+Future<List<SampleModel>> getSamples(ExperimentModel model) async {
+  List<SampleModel> samples = [];
+  try {
     var experimentID = model.experimentID;
     var response =
         await networkService.get(sprintf(AppApiUrl.sections, [experimentID]));
 
     var sections = response.data["data"] as List;
-    var section = sections.firstWhere(
-        (element) => element["sectionType"] == "SAMPLESIN",
-        orElse: () => null);
-    if (section == null) return [];
-    var expJournalID = section["expJournalID"];
-    response =
-        await networkService.get(sprintf(AppApiUrl.samples, [expJournalID]));
-    List<SampleModel> samples = [];
-    if (response.data != null) {
-      var sample = List<dynamic>.from(response.data['data']);
-      for (var i = 0; i < sample.length; i++) {
-        var sample = response.data['data'][i];
-        //USE BARCODE TO GENERATE MODEL
-        var sampleResponse = await networkService
-            .get(sprintf(AppApiUrl.samplesFromBarcodes, [sample['barcode']]));
-        SampleModel sampleModel =
-            SampleModel.fromJson(sampleResponse.data['data'][0]);
-        samples.add(sampleModel);
-        print(sampleModel.toJson());
-      }
-      print("Samples length at ELab: ${samples}");
+    var sampleSections = sections.where((section) =>
+        section["sectionType"] == "SAMPLESIN").toList();
+
+    if (sampleSections.isEmpty) {
       return samples;
     }
-    debugPrint('No samples found for this experiment!');
-    return [];
+    for (var section in sampleSections) {
+      var expJournalID = section["expJournalID"];
+      response =
+          await networkService.get(sprintf(AppApiUrl.samples, [expJournalID]));
+      if (response.data != null) {
+        var sampleData = List<dynamic>.from(response.data['data']);
+        for (var data in sampleData) {
+          try {
+            var sampleResponse = await networkService.get(
+                sprintf(AppApiUrl.samplesFromBarcodes, [data['barcode']]));
+            if (sampleResponse.data != null &&
+                sampleResponse.data['data'] != null &&
+                sampleResponse.data['data'].isNotEmpty) {
+              SampleModel sampleModel = SampleModel.fromJson(
+                  sampleResponse.data['data'][0]);
+              samples.add(sampleModel);
+            }
+          } catch (e) {
+            debugPrint("Error fetching sample: $e");
+            // Continue to the next sample if there is an error fetching this one
+          }
+        }
+      }
+    }
+  } catch (e) {
+    throw ELNSamplesException(e.toString());
   }
+  return samples;
+}
+
+
 
   @override
   Future<String> getOriginalProtocol(ExperimentModel model) async {

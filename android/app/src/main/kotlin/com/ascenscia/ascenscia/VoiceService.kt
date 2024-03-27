@@ -1077,14 +1077,14 @@ class VoiceService : Service(), Player.Listener {
                     speakText("No protocol found with this number") //TODO ADD MULITLANGUAGE
                 }
             }else if (intent == "sampleSearch") {
-                if ( number != null  && number > -1 && number < experimentObject.sampleCount) {
+                if ( number != null  && number > 0 && number.minus(1) < experimentObject.sampleCount) {
                          experimentObject.timelineEvents = experimentObject.timelineEvents.plus(Pair(intent, "Searched for sample $number | ${LocalDateTime.now()}"))
                         updateUI()
-                        var finalStr = "${YOUR_SAMPLE_WITH_NAME[CURRENT_TTS_LANGUAGE]!!} ${experimentObject.samples[number].name} ${IS_LOCATED_AT[CURRENT_TTS_LANGUAGE]!!} "
-                    if(experimentObject.samples[number].location != "Location undefined") { finalStr += "${experimentObject.samples[number].location} .. "}
-                        if(experimentObject.samples[number].locationDrawer != "Drawer undefined") { finalStr += "${experimentObject.samples[number].locationDrawer} .. "}
-                        if(experimentObject.samples[number].locationBox != "Box undefined") { finalStr += "${experimentObject.samples[number].locationBox} .. " }
-                        if(experimentObject.samples[number].locationPosition != -1) { finalStr += "Position ${experimentObject.samples[number].locationPosition}." }
+                        var finalStr = "${YOUR_SAMPLE_WITH_NAME[CURRENT_TTS_LANGUAGE]!!} ${experimentObject.samples[number.minus(1)].name} ${IS_LOCATED_AT[CURRENT_TTS_LANGUAGE]!!} "
+                    if(experimentObject.samples[number.minus(1)].location != "Location undefined") { finalStr += "${experimentObject.samples[number.minus(1)].location} .. "}
+                        if(experimentObject.samples[number.minus(1)].locationDrawer != "Drawer undefined") { finalStr += "${experimentObject.samples[number.minus(1)].locationDrawer} .. "}
+                        if(experimentObject.samples[number.minus(1)].locationBox != "Box undefined") { finalStr += "${experimentObject.samples[number.minus(1)].locationBox} .. " }
+                        if(experimentObject.samples[number.minus(1)].locationPosition != -1) { finalStr += "Position ${experimentObject.samples[number.minus(1)].locationPosition}." }
                         speakText(finalStr) //Non-Nuetral phrase restarts lifecycle
                     } else {
                         speakText(INVALID_SAMPLE_NUMBER[CURRENT_TTS_LANGUAGE]!!)

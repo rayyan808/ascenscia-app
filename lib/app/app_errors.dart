@@ -8,6 +8,11 @@ class ELNSessionExpired implements Exception {
   ELNSessionExpired();
 }
 
+class ELNSamplesException implements Exception {
+  String message = "Error loading samples";
+  ELNSamplesException(this.message);
+}
+
 class ELNProtocolException implements Exception {
   String message = "Test e";
   ELNProtocolException(this.message);
