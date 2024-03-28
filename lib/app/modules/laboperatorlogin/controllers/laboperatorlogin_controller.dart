@@ -26,14 +26,15 @@ class LabOperatorController extends GetxController {
   void login() async {
     appid = appid.removeAllWhitespace;
     orgName = orgName.removeAllWhitespace;
-    settingsService.setCredentials(
+
+    settingsService.setElnCredentials(
         "LabOperator", "empty", "https://laboperator.labforward.app/");
     AppConfig.rootUrl = "https://laboperator.labforward.app/";
     var res = await notebookAPI
         .loadAPI("LabOperator", {"settingsService": settingsService});
     print("Result from loadAPI: $res");
     if (res) {
-      settingsService.setCredentials("LabOperator", notebookAPI.getToken(),
+      settingsService.setElnCredentials("LabOperator", notebookAPI.getToken(),
           "https://laboperator.labforward.app/api/v2/$orgName/");
       settingsService.setELNOrganization(orgName);
       settingsService.saveCredentials();
@@ -46,7 +47,7 @@ class LabOperatorController extends GetxController {
       Get.delete<LabOperatorController>();
     } else {
       notificationService.notifyClientError("Login Failed.");
-      settingsService.setCredentials("empty", "empty", "empty");
+      settingsService.setElnCredentials("empty", "empty", "empty");
       Get.offAndToNamed(Routes.ELN);
     }
   }

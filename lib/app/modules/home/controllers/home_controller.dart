@@ -48,7 +48,7 @@ class HomeController extends GetxController {
   ExperimentCollection finalExperimentCollection =
       ExperimentCollection.fromExperimentList([]);
 
-  int selectedIndex = 1;
+  int selectedIndex = 0;
   int languageIndex = 2;
   int ttsLanguageIndex = 2;
   int ttsProtocolLanguageIndex = 2;
@@ -186,8 +186,6 @@ class HomeController extends GetxController {
   @override
   void onReady() async {
     super.onReady();
-    print(
-        "Home Controller Ready with Experiment API notebook: ${notebookAPI.notebookInterface.toString()}");
     setupEnvironment();
   }
 
@@ -198,11 +196,11 @@ class HomeController extends GetxController {
     AppConfig.researchField = settingsService.getResearchField();
     getSettings();
     setImgUrl();
-    getExperiments();
     if (Platform.isAndroid && !bluetoothManagerBooted) {
       bluetoothAvailable = await platformService.startBluetoothManager();
       bluetoothManagerBooted = true;
     }
+    getExperiments(null);
   }
 
   void getSettings() async {
@@ -378,10 +376,10 @@ class HomeController extends GetxController {
   void setAppBarTitle(int index) {
     switch (index) {
       case 0:
-        appbarTitle = "Settings";
+        appbarTitle = "My experiments";
         break;
       case 1:
-        appbarTitle = "My experiments";
+        appbarTitle = "Settings";
         break;
       case 2:
         appbarTitle = "Profile";
@@ -409,55 +407,46 @@ class HomeController extends GetxController {
     settingsService.setDarkMode(darkMode);
   }
 
-  void getExperiments() async {
+  void getExperiments(String? query) async {
     loadingExperimentsForNewPage = true;
     loadingState = LoadingState.waiting;
-    //update();
-    //Check for valid internet connection
 
     try {
       if (await InternetConnection().hasInternetAccess == false)
         throw NoInternetException();
-      Future<ExperimentCollection> experimentCollection =
-          notebookAPI.getAll(loadingState);
-      finalExperimentCollection = await experimentCollection;
-      experimentCollection.then((collection) => {
-            //finalExperimentCollection = collection,
-            if ((collection.data.length) > 0)
-              {
-                print(
-                    "[HOME CONTROLLER] Experiment API has formulated experiments. Loading State: done"),
-                if (collection.data.length <
-                    currentExperimentCollectionLength + 20)
-                  {
-                    hasMoreExperiments = false,
-                  },
-                loadingState = LoadingState.done
-              }
-            else
-              {
-                print(
-                    "[HOME CONTROLLER] Experiment API returned no data object. Loading State: empty"),
-                loadingState = LoadingState.empty,
-              }
-          });
+      finalExperimentCollection = query == null
+          ? await notebookAPI.getAll()
+          : await notebookAPI.searchAllExperiments(query);
+      if ((finalExperimentCollection.data.length) > 0) {
+        print(
+            "[HOME CONTROLLER] Experiment API has formulated experiments. Loading State: done");
+        if (finalExperimentCollection.data.length <
+            currentExperimentCollectionLength + 20) {
+          hasMoreExperiments = false;
+        }
+        loadingState = LoadingState.done;
+      } else {
+        print(
+            "[HOME CONTROLLER] Experiment API returned no data object. Loading State: empty");
+        loadingState = LoadingState.empty;
+      }
     } on NoInternetException catch (e) {
       loadingState = LoadingState.noInternet;
       notificationService.notifyClientError(e.message);
-      print("NO INTERNET EXCEPTION CAUGHT");
     } on ELNSessionExpired catch (e) {
       notificationService.notifyClientError(e.message);
       logoutFromELN();
     } on ELNRequestSyntax catch (e) {
       loadingState = LoadingState.error;
       ErrorConfig.errorMessage = " ${e.message} : ${e.urlRequest}";
+      disposeAndRouteTo(Routes.ELN);
     } on Exception catch (e) {
       debugPrint("Error during Experiment Collection retrieval. $e");
       loadingState = LoadingState.error;
       ErrorConfig.errorMessage = e.toString();
     } finally {
       loadingExperimentsForNewPage = false;
-      debugPrint("UPDATING..");
+      debugPrint("[Home Controller] UPDATING..");
       update();
     }
   }
@@ -466,7 +455,7 @@ class HomeController extends GetxController {
     currentExperimentCollectionLength = 0;
     hasMoreExperiments = true;
     notebookAPI.resetPageData();
-    getExperiments();
+    getExperiments(null);
     update();
   }
 
@@ -492,80 +481,30 @@ class HomeController extends GetxController {
     //}
   }
 
-  void searchExperiments(String query) async {
-    finalExperimentCollection = ExperimentCollection.fromExperimentList([]);
-    currentExperimentCollectionLength = 0;
-    hasMoreExperiments = true;
-    update();
-    loadingState = LoadingState.waiting;
-    if (await InternetConnection().hasInternetAccess == false)
-      throw NoInternetException();
-    try {
-      Future<ExperimentCollection> experimentCollection =
-          notebookAPI.searchAllExperiments(loadingState, query);
-      finalExperimentCollection = await experimentCollection;
-      experimentCollection.then((collection) => {
-            finalExperimentCollection = collection,
-            if ((collection.data.length) > 0)
-              {
-                print(
-                    "[HOME CONTROLLER] Experiment API has formulated experiments. Loading State: done"),
-                loadingState = LoadingState.done,
-                hasMoreExperiments = false
-              }
-            else
-              {
-                print(
-                    "[HOME CONTROLLER] Experiment API returned no data object. Loading State: empty"),
-                loadingState = LoadingState.empty,
-              }
-          });
-    } catch (e) {
-      debugPrint("Error during Experiment Collection retrieval. $e");
-      loadingState = LoadingState.error;
-      ErrorConfig.errorMessage = e.toString();
-    } finally {
-      debugPrint("UPDATING..");
-      update();
-    }
-  }
-
   onExperimentTap(ExperimentModel experimentModel) async {
     loadingState = LoadingState.waiting;
     update();
-    bool safeContinue = false;
-    resetPageData();
-    experimentModel.protocols = [];
+    experimentModel.removeProtocols();
     try {
       List<ProtocolModel> protocols =
-          await notebookAPI.notebookInterface!.getProtocols(experimentModel);
-      var multiProtocol = experimentModel.protocols.length > 0;
-      if (protocols[0].descriptions.length == 0) {
-        //Empty/Bad Syntax
-        // loadingState = LoadingState
-        //     .error; //@TODO: LIRRY convert this away from error into no protocols logo like in samples page
-        // ErrorConfig.errorMessage = "No Protocols found";
-        // update();
-        return;
-      } else {
-        debugPrint("MULTI PROTOCOL IS $multiProtocol");
-        loadingState = LoadingState.done;
-        update();
-        protocols.forEach((protocol) {
-          experimentModel.addProtocol(protocol);
-        });
-        Get.delete<ExperimentController>().whenComplete(() =>
-            Get.offAndToNamed(Routes.PROTOCOLS, arguments: experimentModel));
-        return;
-      }
+          await notebookAPI.getProtocols(experimentModel);
+      experimentModel.addProtocols(protocols);
+      loadingState = LoadingState.done;
+      update();
+
+      Get.delete<ExperimentController>().whenComplete(() =>
+          Get.offAndToNamed(Routes.EXPERIMENT, arguments: experimentModel));
+      return;
     } catch (e) {
+      if (e is ELNProtocolException) {
+        ErrorConfig.errorMessage = e.message;
+      } else {
+        ErrorConfig.errorMessage = e.toString();
+      }
       loadingState = LoadingState.error;
-      debugPrint('THERE WAS AN ERROR!');
-      ErrorConfig.errorMessage = e.toString();
       update();
       return;
     }
-    //await protocolApi.getAll(experimentModel);
   }
 
   setBluetoothToggle(bool val) async {
@@ -585,11 +524,16 @@ class HomeController extends GetxController {
 
   tutorial() async {
     selectedIndex = 1;
-    Get.offAndToNamed(Routes.TUTORIAL);
+    disposeAndRouteTo(Routes.TUTORIAL);
+  }
+
+  logoutFromAscenscia() async {
+    settingsService.resetAscensciaCredentials();
+    logoutFromELN();
+    disposeAndRouteTo(Routes.ELEMENTALOGIN);
   }
 
   logoutFromELN() async {
-    debugPrint("Logging out of ELN..");
     if (settingsService.getAPI() == "Google") {
       var googleService = Get.find<GoogleService>();
       await googleService.signOut();
@@ -597,25 +541,17 @@ class HomeController extends GetxController {
     }
     await Get.delete<NetworkService>();
     Get.delete<ExperimentController>();
-    settingsService.setCredentials("empty", "empty", "empty");
-    settingsService.unmakeAdmin();
+    settingsService.resetELNCredentials();
     try {
       notebookAPI.dispose();
+      await Get.delete<NotebookAPI>();
     } catch (e) {
       debugPrint('ERROR IN DISPOSAL: $e');
     }
-    await Get.delete<NotebookAPI>();
-    Get.offAndToNamed(Routes.ELN);
-    Get.delete<HomeController>();
   }
 
-  logoutFromElementa() async {
-    settingsService.setElementaToken("");
-    settingsService.setElementaUsername("");
-    settingsService.setElementaRefreshToken("");
-    settingsService.setElementaOrganization("");
-    await settingsService.saveCredentials();
-    Get.offAndToNamed(Routes.ELEMENTALOGIN);
+  disposeAndRouteTo(String route) {
+    Get.offAndToNamed(route);
     Get.delete<HomeController>();
   }
 }

@@ -13,13 +13,13 @@ class HelpView extends GetView<HelpController> {
     return Scaffold(
       appBar: MainAppBAar(
         title: Text(
-          'Voice commmands',
+          'Voice commands',
           style: Theme.of(context).textTheme.displayLarge,
         ),
         leading: IconButton(
           icon: Icon(
             Icons.arrow_back,
-            color: Theme.of(context).unselectedWidgetColor
+            color: Theme.of(context).colorScheme.secondary
           ),
           onPressed: () async {
             Get.back();
@@ -47,21 +47,14 @@ class HelpView extends GetView<HelpController> {
                               TextSpan(
                                   text:
                                       '${UiConstants.UIElementsLanguage['wake_me_up_by_saying'][controller.language]}\n"',
-                                  style: TextStyle(
-                                      color: Theme.of(context).indicatorColor,
-                                      fontSize: 18)),
+                                  style: Theme.of(context).textTheme.displaySmall!.copyWith(color: Theme.of(context).colorScheme.secondary)),
                               TextSpan(
                                   text: "Ascenscia",
-                                  style: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      color: Theme.of(context).indicatorColor,
-                                      fontSize: 18)),
+                                  style: Theme.of(context).textTheme.displaySmall!.copyWith(fontWeight: FontWeight.bold, color: UiConstants.primaryColor)),
                               TextSpan(
                                   text:
                                       '"\n ${UiConstants.UIElementsLanguage['and_then_say_your_command'][controller.language]}',
-                                  style: TextStyle(
-                                      color: Theme.of(context).indicatorColor,
-                                      fontSize: 18)),
+                                  style: Theme.of(context).textTheme.displaySmall!.copyWith(color: Theme.of(context).colorScheme.secondary)),
                             ])),
                         SizedBox(
                           height: 20,
@@ -72,21 +65,14 @@ class HelpView extends GetView<HelpController> {
                               TextSpan(
                                   text:
                                       '${UiConstants.UIElementsLanguage['start_your_protocol_by_saying'][controller.language]}\n"',
-                                  style: TextStyle(
-                                      color: Theme.of(context).indicatorColor,
-                                      fontSize: 18)),
+                                  style: Theme.of(context).textTheme.displaySmall!.copyWith(color: Theme.of(context).colorScheme.secondary)),
                               TextSpan(
                                   text:
                                       "${UiConstants.UIElementsLanguage['start_protocol'][controller.language]}",
-                                  style: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      color: Theme.of(context).indicatorColor,
-                                      fontSize: 18)),
+                                  style: Theme.of(context).textTheme.displaySmall!.copyWith(fontWeight: FontWeight.bold, color: UiConstants.primaryColor)),
                               TextSpan(
                                   text: '"',
-                                  style: TextStyle(
-                                      color: Theme.of(context).indicatorColor,
-                                      fontSize: 18)),
+                                  style: Theme.of(context).textTheme.displaySmall!.copyWith(color: Theme.of(context).colorScheme.secondary)),
                             ])),
                         SizedBox(
                           height: 20,
@@ -97,34 +83,11 @@ class HelpView extends GetView<HelpController> {
                               TextSpan(
                                   text:
                                       '${UiConstants.UIElementsLanguage['navigate_your_protocol_by_saying'][controller.language]}\n"',
-                                  style: TextStyle(
-                                      color: Theme.of(context).indicatorColor,
-                                      fontSize: 18)),
+                                  style: Theme.of(context).textTheme.displaySmall!.copyWith(color: Theme.of(context).colorScheme.secondary)),
                               TextSpan(
                                   text:
                                       "${UiConstants.UIElementsLanguage['next_previous_repeat_or_jump'][controller.language]}",
-                                  style: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      color: Theme.of(context).indicatorColor,
-                                      fontSize: 18)),
-                              // TextSpan(
-                              //     text: ", \"Previous\"",
-                              //     style: TextStyle(
-                              //         fontWeight: FontWeight.bold,
-                              //         color: Theme.of(context).indicatorColor,
-                              //         fontSize: 18)),
-                              // TextSpan(
-                              //     text: ", \"Repeat\" ",
-                              //     style: TextStyle(
-                              //         fontWeight: FontWeight.bold,
-                              //         color: Theme.of(context).indicatorColor,
-                              //         fontSize: 18)),
-                              // TextSpan(
-                              //     text: "or \"Jump to ..\". ",
-                              //     style: TextStyle(
-                              //         fontWeight: FontWeight.bold,
-                              //         color: Theme.of(context).indicatorColor,
-                              //         fontSize: 18)),
+                                  style: Theme.of(context).textTheme.displaySmall!.copyWith(fontWeight: FontWeight.bold, color: UiConstants.primaryColor)),
                             ])),
                         SizedBox(
                           height: 20,
@@ -135,34 +98,22 @@ class HelpView extends GetView<HelpController> {
                               TextSpan(
                                   text:
                                       '${UiConstants.UIElementsLanguage['make_a_note_by_saying'][controller.language]}\n"',
-                                  style: TextStyle(
-                                      color: Theme.of(context).indicatorColor,
-                                      fontSize: 18)),
+                                  style: Theme.of(context).textTheme.displaySmall!.copyWith(color: Theme.of(context).colorScheme.secondary)),
                               TextSpan(
                                   text:
                                       "${UiConstants.UIElementsLanguage['make_a_note'][controller.language]}",
-                                  style: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      color: Theme.of(context).indicatorColor,
-                                      fontSize: 18)),
+                                  style: Theme.of(context).textTheme.displaySmall!.copyWith(fontWeight: FontWeight.bold, color: UiConstants.primaryColor)),
                               TextSpan(
                                   text:
-                                      '".\n ${UiConstants.UIElementsLanguage['if_you_want_to_make_a_note_step'][controller.language]} \n"',
-                                  style: TextStyle(
-                                      color: Theme.of(context).indicatorColor,
-                                      fontSize: 18)),
+                                      '"\n ${UiConstants.UIElementsLanguage['if_you_want_to_make_a_note_step'][controller.language]} \n"',
+                                  style: Theme.of(context).textTheme.displaySmall!.copyWith(color: Theme.of(context).colorScheme.secondary)),
                               TextSpan(
                                   text:
                                       "${UiConstants.UIElementsLanguage['make_a_step_note'][controller.language]}",
-                                  style: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      color: Theme.of(context).indicatorColor,
-                                      fontSize: 18)),
+                                  style: Theme.of(context).textTheme.displaySmall!.copyWith(fontWeight: FontWeight.bold, color: UiConstants.primaryColor)),
                               TextSpan(
                                   text: '"',
-                                  style: TextStyle(
-                                      color: Theme.of(context).indicatorColor,
-                                      fontSize: 18)),
+                                  style: Theme.of(context).textTheme.displaySmall!.copyWith(color: Theme.of(context).colorScheme.secondary)),
                             ])),
                         SizedBox(
                           height: 20,
@@ -173,22 +124,15 @@ class HelpView extends GetView<HelpController> {
                               TextSpan(
                                   text:
                                       '${UiConstants.UIElementsLanguage['find_your_samples_by_saying'][controller.language]} \n"',
-                                  style: TextStyle(
-                                      color: Theme.of(context).indicatorColor,
-                                      fontSize: 18)),
+                                  style: Theme.of(context).textTheme.displaySmall!.copyWith(color: Theme.of(context).colorScheme.secondary)),
                               TextSpan(
                                   text:
                                       "${UiConstants.UIElementsLanguage['find_sample'][controller.language]}",
-                                  style: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      color: Theme.of(context).indicatorColor,
-                                      fontSize: 18)),
+                                  style:  Theme.of(context).textTheme.displaySmall!.copyWith(fontWeight: FontWeight.bold, color: UiConstants.primaryColor)),
                               TextSpan(
                                   text:
-                                      '".\n${UiConstants.UIElementsLanguage['with_the_sample_number'][controller.language]}',
-                                  style: TextStyle(
-                                      color: Theme.of(context).indicatorColor,
-                                      fontSize: 18)),
+                                      '"\n${UiConstants.UIElementsLanguage['with_the_sample_number'][controller.language]}',
+                                  style: Theme.of(context).textTheme.displaySmall!.copyWith(color: Theme.of(context).colorScheme.secondary)),
                             ])),
                         SizedBox(
                           height: 20,
@@ -199,16 +143,11 @@ class HelpView extends GetView<HelpController> {
                               TextSpan(
                                   text:
                                       '${UiConstants.UIElementsLanguage['set_a_timer_by_saying'][controller.language]}\n"',
-                                  style: TextStyle(
-                                      color: Theme.of(context).indicatorColor,
-                                      fontSize: 18)),
+                                  style: Theme.of(context).textTheme.displaySmall!.copyWith(color: Theme.of(context).colorScheme.secondary)),
                               TextSpan(
                                   text:
                                       '${UiConstants.UIElementsLanguage['set_a_timer'][controller.language]}"',
-                                  style: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      color: Theme.of(context).indicatorColor,
-                                      fontSize: 18)),
+                                  style:  Theme.of(context).textTheme.displaySmall!.copyWith(fontWeight: FontWeight.bold, color: UiConstants.primaryColor)),
                             ])),
                                                     SizedBox(
                           height: 20,
@@ -219,37 +158,31 @@ class HelpView extends GetView<HelpController> {
                               TextSpan(
                                   text:
                                       '${UiConstants.UIElementsLanguage['ask_how_much_time_is_left'][controller.language]}\n"',
-                                  style: TextStyle(
-                                      color: Theme.of(context).indicatorColor,
-                                      fontSize: 18)),
+                                  style: Theme.of(context).textTheme.displaySmall!.copyWith(color: Theme.of(context).colorScheme.secondary)),
                               TextSpan(
                                   text:
                                       '${UiConstants.UIElementsLanguage['how_much_time_left'][controller.language]}"',
-                                  style: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      color: Theme.of(context).indicatorColor,
-                                      fontSize: 18)),
+                                  style:  Theme.of(context).textTheme.displaySmall!.copyWith(fontWeight: FontWeight.bold, color: UiConstants.primaryColor)),
                             ])),
                         SizedBox(
-                          height: 10,
+                          height: 20,
                         ),
-                        RichText(
+                         RichText(
                             textAlign: TextAlign.center,
                             text: TextSpan(children: [
                               TextSpan(
                                   text:
-                                      '${UiConstants.UIElementsLanguage['stop_your_timer'][controller.language]}\n"',
-                                  style: TextStyle(
-                                      color: UiConstants.informationTextColor,
-                                      fontSize: 18)),
+                                      '${UiConstants.UIElementsLanguage['switch_to_protocol_by_saying'][controller.language]}\n"',
+                                  style: Theme.of(context).textTheme.displaySmall!.copyWith(color: Theme.of(context).colorScheme.secondary)),
                               TextSpan(
                                   text:
-                                      '${UiConstants.UIElementsLanguage['stop_timer'][controller.language]}"',
-                                  style: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      color: UiConstants.informationTextColor,
-                                      fontSize: 18)),
-                            ])),
+                                      "${UiConstants.UIElementsLanguage['switch_to_protocol'][controller.language]}",
+                                  style:  Theme.of(context).textTheme.displaySmall!.copyWith(fontWeight: FontWeight.bold, color: UiConstants.primaryColor)),
+                              TextSpan(
+                                  text:
+                                      '"\n${UiConstants.UIElementsLanguage['with_the_protocol_number'][controller.language]}',
+                                  style: Theme.of(context).textTheme.displaySmall!.copyWith(color: Theme.of(context).colorScheme.secondary)),
+                        ])),
                         SizedBox(
                           height: 20,
                         ),
@@ -258,17 +191,12 @@ class HelpView extends GetView<HelpController> {
                             text: TextSpan(children: [
                               TextSpan(
                                   text:
-                                      '${UiConstants.UIElementsLanguage['make_ascenscia_stop_speaking'][controller.language]}\n"',
-                                  style: TextStyle(
-                                      color: UiConstants.informationTextColor,
-                                      fontSize: 18)),
+                                      '${UiConstants.UIElementsLanguage['stop_your_timer'][controller.language]}\n"',
+                                  style: Theme.of(context).textTheme.displaySmall!.copyWith(color: Theme.of(context).colorScheme.secondary)),
                               TextSpan(
                                   text:
-                                      '${UiConstants.UIElementsLanguage['stop_speaking'][controller.language]}"',
-                                  style: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      color: UiConstants.informationTextColor,
-                                      fontSize: 18)),
+                                      '${UiConstants.UIElementsLanguage['stop_timer'][controller.language]}"',
+                                  style:  Theme.of(context).textTheme.displaySmall!.copyWith(fontWeight: FontWeight.bold, color: UiConstants.primaryColor)),
                             ])),
                         SizedBox(
                           height: 20,
@@ -278,17 +206,27 @@ class HelpView extends GetView<HelpController> {
                             text: TextSpan(children: [
                               TextSpan(
                                   text:
-                                      '${UiConstants.UIElementsLanguage['stop_note_by_saying'][controller.language]}\n"',
-                                  style: TextStyle(
-                                      color: UiConstants.informationTextColor,
-                                      fontSize: 18)),
+                                      '${UiConstants.UIElementsLanguage['make_ascenscia_stop_speaking'][controller.language]}\n"',
+                                  style: Theme.of(context).textTheme.displaySmall!.copyWith(color: Theme.of(context).colorScheme.secondary)),
                               TextSpan(
                                   text:
-                                      '${UiConstants.UIElementsLanguage['stop_note'][controller.language]}"',
-                                  style: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      color: UiConstants.informationTextColor,
-                                      fontSize: 18)), 
+                                      '${UiConstants.UIElementsLanguage['stop_speaking']}"',
+                                  style:  Theme.of(context).textTheme.displaySmall!.copyWith(fontWeight: FontWeight.bold, color: UiConstants.primaryColor)),
+                            ])) : Container(),
+                        SizedBox(
+                          height: 20,
+                        ),
+                        Platform.isIOS ? RichText(
+                            textAlign: TextAlign.center,
+                            text: TextSpan(children: [
+                              TextSpan(
+                                  text:
+                                      '${UiConstants.UIElementsLanguage['stop_note_by_saying'][controller.language]}\n"',
+                                  style: Theme.of(context).textTheme.displaySmall!.copyWith(color: Theme.of(context).colorScheme.secondary)),
+                              TextSpan(
+                                  text:
+                                      '${UiConstants.UIElementsLanguage['stop_note']}"',
+                                  style:  Theme.of(context).textTheme.displaySmall!.copyWith(fontWeight: FontWeight.bold, color: UiConstants.primaryColor)), 
                             ])
                             ): Container()  
                       ],

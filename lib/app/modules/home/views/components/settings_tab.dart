@@ -1,15 +1,13 @@
 import 'dart:io';
 
-import 'package:ascenscia/app/app_theme.dart';
 import 'package:ascenscia/app/modules/home/controllers/home_controller.dart';
-import 'package:ascenscia/app/services/notification_service.dart';
+import 'package:ascenscia/app/routes/app_pages.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
-import 'package:ascenscia/app/utilities/hex_color.dart';
+import 'package:ascenscia/app/widgets/confirm_dialog.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
-import 'dart:io' as io;
 import 'package:flutter_settings_screens/flutter_settings_screens.dart';
+import 'package:get/get.dart';
 
 class SettingsTab extends StatefulWidget {
   @override
@@ -22,12 +20,6 @@ class _SettingsTabWithState extends State<SettingsTab> {
   SettingsService settingsService = Get.find();
   HomeController controller = Get.find();
 
-  var _isSelected = false;
-  var _isDisabled = false;
-  var _nightMode = false;
-  var _lowPassSlider = 5.0;
-  var _silenceWindowSlider = 1.0;
-
   @override
   Widget build(BuildContext context) => Scaffold(
       backgroundColor: Theme.of(context).colorScheme.background,
@@ -39,7 +31,9 @@ class _SettingsTabWithState extends State<SettingsTab> {
               height: 5,
             ),
             Center(
-              child: Text("Version number: ${controller.version}"),
+              child: Text("Version number: ${controller.version}",
+                  style: Theme.of(context).textTheme.labelLarge!.copyWith(
+                      color: Theme.of(context).colorScheme.secondary)),
             ),
             SettingsGroup(
               title: '',
@@ -55,7 +49,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
                             offset: Offset(1, 1))
                       ],
                       borderRadius: BorderRadius.circular(20),
-                      color: Theme.of(context).colorScheme.background,
+                      color: Theme.of(context).colorScheme.surface,
                     ),
                     child: Column(
                       children: [
@@ -68,8 +62,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
                         buildBTAdvanced(),
                         buildDarkModeButton(),
                         Platform.isIOS ? buildTutorial() : Container(),
-                        buildLogoutEln(),
-                        buildLogout(),
+                        buildTermsOfService(),
                       ],
                     ))
               ],
@@ -127,29 +120,11 @@ class _SettingsTabWithState extends State<SettingsTab> {
         ],
       ));
 
-  Widget buildLogout() => SimpleSettingsTile(
-      title: 'Logout',
-      subtitle: '',
-      leading: Icon(
-        Icons.logout,
-        color: Colors.redAccent,
-      ),
-      onTap: () => {controller.logoutFromElementa()});
-
   Widget buildTutorial() => SimpleSettingsTile(
       title: 'Tutorial',
       subtitle: '',
       leading: Icon(Icons.help),
       onTap: () => {controller.tutorial()});
-
-  Widget buildLogoutEln() => SimpleSettingsTile(
-      title: 'Logout from connection',
-      subtitle: '',
-      leading: Icon(
-        Icons.logout,
-        color: Theme.of(context).iconTheme.color,
-      ),
-      onTap: () => {controller.logoutFromELN()});
 
   Widget buildBTConnect() => SimpleSettingsTile(
       title: 'Bluetooth',
@@ -310,6 +285,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
           5: 'German',
           6: 'Finnish'
         },
+        enabled: settingsService.getOnPremiseMode() ? false : true,
         selected: controller.languageIndex,
         onChange: (value) {
           controller.setLanguage(UiConstants.languageEncodings[value]!);
@@ -343,6 +319,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
           4: 'Japanese',
           5: 'German',
         },
+        enabled: settingsService.getOnPremiseMode() ? false : true,
         selected: controller.translationIndex,
         onChange: (value) {
           controller.setTranslationLanguage(
@@ -362,6 +339,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
           5: 'German'
         },
         selected: 2,
+        enabled: settingsService.getOnPremiseMode() ? false : true,
         onChange: (value) {
           controller.setTTSLanguage(UiConstants.languageEncodings[value]!);
           debugPrint('General TTS language : $value');
@@ -379,6 +357,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
           5: 'German'
         },
         selected: 2,
+        enabled: settingsService.getOnPremiseMode() ? false : true,
         onChange: (value) {
           controller
               .setProtocolTTSLanguage(UiConstants.languageEncodings[value]!);
@@ -450,6 +429,27 @@ class _SettingsTabWithState extends State<SettingsTab> {
         selected: 2,
         onChange: (value) {
           debugPrint('The BT profile set to : $value');
+        },
+      );
+
+  Widget buildTermsOfService() => SwitchListTile.adaptive(
+        title: Text(SettingsTitle.termsOfService, style: TextStyle(fontWeight: FontWeight.w500)),
+        subtitle: Text(SettingsSubtitle.accepted, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onBackground)),
+        secondary: Icon(
+          Icons.check,
+          color: Theme.of(context).iconTheme.color,
+        ),
+        activeColor: Theme.of(context).colorScheme.secondary,
+        value: settingsService.agreementSigned(),
+        onChanged: (bool value) async {
+          var confirmSetAgreement = await Get.dialog(ConfirmDialog(
+              title: DialogTitle.areYouSure,
+              content: DialogMessage.acceptAgreement));
+          if (confirmSetAgreement == true) {
+            settingsService.setAgreementSigned(value);
+            settingsService.saveSettings();
+            Get.offAllNamed(Routes.SPLASH);
+          };
         },
       );
 }

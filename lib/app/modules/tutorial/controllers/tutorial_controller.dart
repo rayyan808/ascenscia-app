@@ -1,5 +1,6 @@
-import 'dart:io';
 import 'dart:io' as io;
+import 'dart:io';
+
 import 'package:ascenscia/app/app_constants.dart';
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/models/note_model.dart';
@@ -22,7 +23,6 @@ import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:intro_slider/intro_slider.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -306,6 +306,13 @@ class TutorialController extends GetxController {
   Future<void> getNoteTranscript(NoteModel noteModel) async {
     noteModel.transcriptState = NoteModelTranscriptState.loading;
     var audioPath = noteModel.audioFile;
+    if (io.Platform.isIOS) {
+      final io.Directory? directory = await getApplicationDocumentsDirectory();
+      var filename = noteModel.audioFile.substring(
+          noteModel.audioFile.lastIndexOf(io.Platform.pathSeparator));
+      audioPath = directory!.path + io.Platform.pathSeparator + filename;
+      audioPath = audioPath.substring(1);
+    }
     var result =
         await activityService.invokeMethod("transcribeNote", audioPath);
     debugPrint("Note Transcription Response.");
@@ -417,7 +424,7 @@ class TutorialController extends GetxController {
   Widget renderDoneBtn() {
     return ElevatedButton(
         style: ElevatedButton.styleFrom(
-          primary: UiConstants.redAccent,
+          backgroundColor: UiConstants.redAccent,
         ),
         onPressed: () => willExitTutorial(),
         child:

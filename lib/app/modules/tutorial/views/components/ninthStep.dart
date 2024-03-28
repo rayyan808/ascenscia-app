@@ -1,18 +1,13 @@
-import 'package:bubble/bubble.dart';
-import 'package:ascenscia/app/modules/experiment/views/components/protocol_card.dart';
 import 'package:ascenscia/app/modules/tutorial/controllers/tutorial_controller.dart';
-import 'package:ascenscia/app/modules/tutorial/views/components/tutorialProtocolCard.dart';
 import 'package:ascenscia/app/services/activity_service.dart';
-import 'package:ascenscia/app/services/service_helpers.dart/activity_helper.dart';
 import 'package:ascenscia/app/ui_constants.dart';
+import 'package:bubble/bubble.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:lottie/lottie.dart';
-import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 
 class ninthStep extends StatefulWidget{
-  ActivityService activityService = Get.find<ActivityService>();
+  final ActivityService activityService = Get.find<ActivityService>();
 
   @override
   State<StatefulWidget> createState() {
@@ -40,7 +35,7 @@ class ninthStepState extends State<ninthStep>{
                   width: MediaQuery.of(context).size.width * 0.8,
                   padding: EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                      color: Theme.of(context!).colorScheme.background,
+                      color: Theme.of(context).colorScheme.background,
                       borderRadius: BorderRadius.circular(10)),
                   child:  Column(
                       children: [
@@ -48,7 +43,7 @@ class ninthStepState extends State<ninthStep>{
                           children: [
                             Expanded(child:
                             Bubble(
-                              color: Theme.of(context!).colorScheme.surface,
+                              color: Theme.of(context).colorScheme.surface,
                                 margin: BubbleEdges.only(top: 10),
                                 nip: BubbleNip.rightTop,
                                  borderColor: Theme.of(context).colorScheme.secondary,
@@ -76,20 +71,20 @@ class ninthStepState extends State<ninthStep>{
                           height: 10,
                         ), //params
                         tutorialController.showNoteStopButton ? FloatingActionButton(
-                          backgroundColor: Theme.of(context!).colorScheme.surface,
+                          backgroundColor: Theme.of(context).colorScheme.surface,
                           elevation: 5,
                           child: Icon(Icons.stop, color: Theme.of(context).colorScheme.secondary, size: 30,),
                           onPressed: () { tutorialController.onStopTap();
                           }, //params
                         ) : tutorialController.ninthStepShowMicButton ? FloatingActionButton(
-                            backgroundColor: Theme.of(context!).colorScheme.surface,
+                            backgroundColor: Theme.of(context).colorScheme.surface,
                             elevation: 5,
                             child: !tutorialController.spinnerStateNote ? Icon(
                               Icons.mic, color: Theme.of(context).iconTheme.color, size: 30,) : Lottie.asset('assets/lottie/mic_.json'),
                             onPressed: () { !tutorialController.spinnerStateNote ? tutorialController.onMicTapNote() : debugPrint('already activated');
                             }): Container(),
                         tutorialController.ninthStepSuccess ? Lottie.asset('assets/lottie/qrsuccess2.json', repeat: false, width: 80)  :
-                        Lottie.asset('assets/lottie/mic_pulse.json', repeat: true, width: 80),
+                        Lottie.asset('assets/lottie/mic_pulse_purple.json', repeat: true, width: 80),
                         SizedBox(
                           height: 10,
                         ),

@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io' as io;
+
 import 'package:ascenscia/app/app_constants.dart';
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/models/note_model.dart';
@@ -14,8 +15,16 @@ import 'package:path_provider/path_provider.dart';
 extension ActivityHelper on ActivityService {
   /*================================================= METHOD HANDLERS FOR API ========================================================== */
   /*This function handles the Callback between Native Code and Dart  */
-  Future<dynamic> activityMethodCallHandler(MethodCall methodCall) async {
+  Future<dynamic> activityMethodCallHandler(
+    MethodCall methodCall,
+  ) async {
     switch (methodCall.method) {
+      case "predictLUIS":
+        var map = io.Platform.isIOS
+            ? methodCall.arguments
+            : (jsonDecode(methodCall.arguments)) as Map<String, dynamic>;
+        return await predictLUIS(
+            map["query"] as String, map["luisAppID"] as String);
       case "wakewordActivated":
         if (tutorialController.currentIndex == 1) {
           tutorialController.firstStepSuccess = true;
@@ -113,7 +122,6 @@ extension ActivityHelper on ActivityService {
         experimentController.notifyClient(methodCall.arguments.toString());
         break;
       case "selectedStep":
-        var old = experimentController.selectedStep;
         experimentController.selectedStep = methodCall.arguments;
         if (io.Platform.isAndroid)
           experimentController.androidState.selectedStep =
@@ -267,7 +275,7 @@ extension ActivityHelper on ActivityService {
       case "makeAStepNote":
         return _performMakeAStepNote();
       case "jump":
-        return _performJump(extractIntentValue(methodCall.arguments as String));
+        return _performJump(methodCall.arguments as int);
       case "next":
         return _performNextStep();
       case "help":

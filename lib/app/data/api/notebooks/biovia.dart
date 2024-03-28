@@ -53,7 +53,6 @@ class Biovia implements NotebookInterface {
   @override
   Future<bool> authenticate() async {
     try {
-      print("Checking if token is null..");
       if (token == null) {
         print("Tokenn null");
         var bytes = utf8.encode("$username:$password");
@@ -65,7 +64,7 @@ class Biovia implements NotebookInterface {
         if (jsonResponse['notebook'][0]['value'] == null) {
           return false;
         } else {
-          token = jsonResponse['notebook'][0]['value'];
+          token = base64Str;
           return true;
         }
       } else {
@@ -92,7 +91,6 @@ class Biovia implements NotebookInterface {
           ? getExperiments()
           : throw ELNSessionExpired());
     }
-    List<dynamic> listOfProjects = response.data;
     if (experimentCollection == null) {
       experimentCollection = ExperimentCollection.fromBioviaJson(response.data);
     } else {
@@ -135,7 +133,6 @@ class Biovia implements NotebookInterface {
     // debugPrint('protocol sections are: ' + protocolSections.toString());
     var listedProcs = protocolSections.toList();
     if (listedProcs.length == 0) {
-      ProtocolModel y = new ProtocolModel(descriptions: steps);
       notificationService
           .notifyClientError('This experiment is not formatted for Ascenscia');
       protocolList.add(new ProtocolModel(descriptions: ['NO PROTOCOL FOUND']));
@@ -243,7 +240,7 @@ class Biovia implements NotebookInterface {
           debugPrint('note that was sent found!');
         } else {
           // ADD DESCRIPTION TO ONE STRING
-          notesDescriptions = notesDescriptions + note.elabFormatting();
+          notesDescriptions = notesDescriptions + note.htmlFormatting();
           sendingNotesCount++;
           if (sendingNotesCount == notesLen) {
             await createNote(note, experimentID, notesDescriptions)
@@ -278,9 +275,10 @@ class Biovia implements NotebookInterface {
     print(sprintf(BioviaApi.noteObject.toString(), [descriptions]));
     var noteObject = BioviaApi.noteObject;
     noteObject['sectiondata'][0]['Formats'][0]['Content'] = descriptions;
-    var response = await networkService.postBiovia(
+    var response = await networkService.post(
         sprintf(BioviaApi.sections, [experimentID]),
-        body: noteObject);
+        body: noteObject,
+        headers: {"X-Requested-With": "HTTP Client"});
     if (response.statusCode != 201) {
       return false;
     }
@@ -295,10 +293,13 @@ class Biovia implements NotebookInterface {
     List<int> postData = File(note.audioFile).readAsBytesSync();
     var xml =
         sprintf(BioviaApi.xml, [note.imageCaption, base64.encode(postData)]);
-    var response = await networkService.postBioviaImg(
-      sprintf(BioviaApi.sections, [experimentID]),
-      body: xml,
-    );
+    var response = await networkService.postImg(
+        sprintf(BioviaApi.sections, [experimentID]),
+        body: xml,
+        headers: {
+          "X-Requested-With": "HTTP Client",
+          "content-Type": "application/xml"
+        });
     if (response.statusCode != 201) {
       return false;
     }

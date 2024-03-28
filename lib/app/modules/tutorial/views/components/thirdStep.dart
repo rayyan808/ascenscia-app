@@ -1,15 +1,12 @@
-import 'package:bubble/bubble.dart';
 import 'package:ascenscia/app/modules/tutorial/controllers/tutorial_controller.dart';
 import 'package:ascenscia/app/services/activity_service.dart';
-import 'package:ascenscia/app/services/service_helpers.dart/activity_helper.dart';
-import 'package:ascenscia/app/ui_constants.dart';
+import 'package:bubble/bubble.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:lottie/lottie.dart';
 
 class thirdStep extends StatefulWidget{
-  ActivityService activityService = Get.find<ActivityService>();
-  bool success = false;
+  final ActivityService activityService = Get.find<ActivityService>();
 
   @override
   State<StatefulWidget> createState() {
@@ -41,7 +38,7 @@ class thirdStepState extends State<thirdStep>{
                   width: MediaQuery.of(context).size.width * 0.8,
                   padding: EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                      color: Theme.of(context!).colorScheme.background,
+                      color: Theme.of(context).colorScheme.background,
                       borderRadius: BorderRadius.circular(10)),
                   child:  Column(
                       children: [
@@ -49,7 +46,7 @@ class thirdStepState extends State<thirdStep>{
                           children: [
                             Expanded(child:
                             Bubble(
-                              color: Theme.of(context!).colorScheme.surface,
+                              color: Theme.of(context).colorScheme.surface,
                                 margin: BubbleEdges.only(top: 10),
                                 nip: BubbleNip.rightTop,
                                  borderColor: Theme.of(context).colorScheme.secondary,
@@ -74,7 +71,7 @@ class thirdStepState extends State<thirdStep>{
                           height: 80,
                         ),
                         FloatingActionButton(
-                          backgroundColor: Theme.of(context!).colorScheme.surface,
+                          backgroundColor: Theme.of(context).colorScheme.surface,
                           elevation: 5,
                           child: !tutorialController.spinnerState ? Icon(
                             Icons.mic, color: Theme.of(context).iconTheme.color, size: 30,) : Lottie.asset('assets/lottie/mic_.json'),
@@ -85,7 +82,7 @@ class thirdStepState extends State<thirdStep>{
                           height: 20,
                         ),
                         tutorialController.thirdStepSuccess ? Lottie.asset('assets/lottie/qrsuccess2.json', repeat: false, width: 60)  :
-                        Lottie.asset('assets/lottie/mic_pulse.json', repeat: true, width: 60)
+                        Lottie.asset('assets/lottie/mic_pulse_purple.json', repeat: true, width: 60)
                         //           ElevatedButton(
                         //           style: ElevatedButton.styleFrom(shape: RoundedRectangleBorder(
                         //           borderRadius: BorderRadius.circular(12))),

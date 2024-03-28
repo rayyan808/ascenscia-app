@@ -1,15 +1,12 @@
-import 'package:bubble/bubble.dart';
 import 'package:ascenscia/app/modules/tutorial/controllers/tutorial_controller.dart';
 import 'package:ascenscia/app/services/activity_service.dart';
-import 'package:ascenscia/app/services/service_helpers.dart/activity_helper.dart';
-import 'package:ascenscia/app/ui_constants.dart';
+import 'package:bubble/bubble.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:lottie/lottie.dart';
 
 class secondStep extends StatefulWidget{
-  ActivityService activityService = Get.find<ActivityService>();
-  bool success = false;
+  final ActivityService activityService = Get.find<ActivityService>();
 
   @override
   State<StatefulWidget> createState() {
@@ -39,7 +36,7 @@ class secondStepState extends State<secondStep>{
                   width: MediaQuery.of(context).size.width * 0.8,
                   padding: EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                      color: Theme.of(context!).colorScheme.background,
+                      color: Theme.of(context).colorScheme.background,
                       borderRadius: BorderRadius.circular(10)),
                   child:  Column(
                       children: [
@@ -47,7 +44,7 @@ class secondStepState extends State<secondStep>{
                           children: [
                             Expanded(child:
                             Bubble(
-                              color: Theme.of(context!).colorScheme.surface,
+                              color: Theme.of(context).colorScheme.surface,
                                 margin: BubbleEdges.only(top: 10),
                                 nip: BubbleNip.rightTop,
                                  borderColor: Theme.of(context).colorScheme.secondary,
@@ -91,15 +88,15 @@ class secondStepState extends State<secondStep>{
                           children: [
                             Expanded(
                               child:   tutorialController.secondStepFirstActivation ? Lottie.asset('assets/lottie/qrsuccess2.json', repeat: false, width: 150)  :
-                              Lottie.asset('assets/lottie/mic_pulse.json', repeat: true, width: 150),
+                              Lottie.asset('assets/lottie/mic_pulse_purple.json', repeat: true, width: 150),
                             ),
                             Expanded(
                               child:   tutorialController.secondStepSecondActivation ? Lottie.asset('assets/lottie/qrsuccess2.json', repeat: false, width: 150)  :
-                              Lottie.asset('assets/lottie/mic_pulse.json', repeat: true, width: 150),
+                              Lottie.asset('assets/lottie/mic_pulse_purple.json', repeat: true, width: 150),
                             ),
                             Expanded(
                               child:   tutorialController.secondStepThirdActivation ? Lottie.asset('assets/lottie/qrsuccess2.json', repeat: false, width: 150)  :
-                              Lottie.asset('assets/lottie/mic_pulse.json', repeat: true, width: 150),
+                              Lottie.asset('assets/lottie/mic_pulse_purple.json', repeat: true, width: 150),
                             ),
                           ],
                         )

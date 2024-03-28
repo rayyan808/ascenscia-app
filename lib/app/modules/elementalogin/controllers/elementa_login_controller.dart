@@ -32,6 +32,7 @@ class ElementaLoginController extends GetxController {
   bool spinnerStop = false;
   bool passwordSent = false;
   bool tutorialVirgin = true;
+  bool inputonPremiseMode = false;
 
   @override
   void onInit() async {
@@ -50,10 +51,10 @@ class ElementaLoginController extends GetxController {
 
   void stateWatcher() async {
     String accessToken = settingsService.getElementaToken();
-    String refreshToken = settingsService.getElementaRefreshToken();
     String savedUsername = settingsService.getElementaUsername();
     String savedOrganization = settingsService.getElementaOrganization();
     String savedUrl = settingsService.getElementaUrl();
+    bool onPremiseMode = settingsService.getOnPremiseMode();
 
     if (accessToken != "" && savedUsername != "" && savedOrganization != "") {
       try {
@@ -66,8 +67,8 @@ class ElementaLoginController extends GetxController {
         print("Response from verify Session: ${response.statusCode}");
         if (response.statusCode == 200) {
           //DIO Interceptor has injected the new tokens, we dont need to re-save
-          await loadConfig(
-              null, null, savedUsername, savedOrganization, savedUrl);
+          await loadConfig(null, null, savedUsername, savedOrganization,
+              savedUrl, onPremiseMode);
           redirect();
           loadingState = false;
           update();
@@ -115,7 +116,7 @@ class ElementaLoginController extends GetxController {
           var accessToken = response.data['accessToken']!;
           var refreshToken = response.data['refreshToken']!;
           await loadConfig(accessToken, refreshToken, inputUsername,
-              inputOrganization, inputUrl);
+              inputOrganization, inputUrl, inputonPremiseMode);
           redirect();
         } else {
           throw Exception("Server responded with null data");
@@ -124,9 +125,9 @@ class ElementaLoginController extends GetxController {
     } catch (e) {
       print(e);
       switch (e.runtimeType) {
-        case DioError:
+        case DioException:
           notificationService
-              .notifyClientError("${(e as DioError).response!.data!}");
+              .notifyClientError("${(e as DioException).response!.data!}");
           break;
         default:
           print(e);
@@ -136,12 +137,18 @@ class ElementaLoginController extends GetxController {
     }
   }
 
-  Future<void> loadConfig(String? accessToken, String? refreshToken,
-      String username, String organization, String url) async {
+  Future<void> loadConfig(
+      String? accessToken,
+      String? refreshToken,
+      String username,
+      String organization,
+      String url,
+      bool onPremiseMode) async {
     if (refreshToken != null)
       settingsService.setElementaRefreshToken(refreshToken);
     if (accessToken != null) settingsService.setElementaToken(accessToken);
     settingsService.setElementaUsername(username);
+    settingsService.setOnPremiseMode(onPremiseMode);
     settingsService.setElementaOrganization(organization);
     settingsService.setElementaUrl(url);
     await settingsService.saveCredentials();
@@ -152,6 +159,10 @@ class ElementaLoginController extends GetxController {
       debugPrint("Failed to load User Schema. Redirecting to Login!");
       throw "Failed to load User Schema!";
     }
+  }
+
+  void setOnPremiseMode(value) {
+    settingsService.setOnPremiseMode(value);
   }
 
   void redirect() {

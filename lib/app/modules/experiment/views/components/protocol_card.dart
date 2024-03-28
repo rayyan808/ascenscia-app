@@ -1,6 +1,5 @@
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
-import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -38,7 +37,7 @@ class ProtocolCard extends StatelessWidget {
                 child: Center(
                     child: Text(
                       settingsService.getAPI() == "LabOperator" ? protocolStep.split(":")[1] : "${index + 1}",
-                      style:  GoogleFonts.rubik(
+                      style:  GoogleFonts.openSans(
                                         color: isActive? Colors.white : Theme.of(context).colorScheme.background,
                                         fontWeight: FontWeight.w400,
                                         fontSize: 16)

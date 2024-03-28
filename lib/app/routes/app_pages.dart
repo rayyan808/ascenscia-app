@@ -9,8 +9,6 @@ import 'package:ascenscia/app/modules/labfolderlogin/bindings/labfolderlogin_bin
 import 'package:ascenscia/app/modules/labfolderlogin/views/labfolderlogin_view.dart';
 import 'package:ascenscia/app/modules/laboperatorlogin/bindings/laboperatorlogin_binding.dart';
 import 'package:ascenscia/app/modules/laboperatorlogin/views/laboperatorlogin_view.dart';
-import 'package:ascenscia/app/modules/protocols/bindings/protocols_binding.dart';
-import 'package:ascenscia/app/modules/protocols/views/protocols_view.dart';
 import 'package:ascenscia/app/modules/rspacelogin/bindings/rspacelogin_binding.dart';
 import 'package:ascenscia/app/modules/rspacelogin/views/rpacelogin_view.dart';
 import 'package:ascenscia/app/modules/tutorial/bindings/tutorial_binding.dart';
@@ -69,11 +67,6 @@ class AppPages {
       name: Routes.SPLASH,
       page: () => SplashView(),
       binding: SplashBinding(),
-    ),
-    GetPage(
-      name: Routes.PROTOCOLS,
-      page: () => ProtocolsView(),
-      binding: ProtocolsBinding(),
     ),
     GetPage(
       name: Routes.ELEMENTALOGIN,

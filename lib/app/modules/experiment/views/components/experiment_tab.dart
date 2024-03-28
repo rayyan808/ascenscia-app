@@ -1,24 +1,15 @@
 import 'dart:math';
 
 import 'package:ascenscia/app/app_enum.dart';
-import 'package:ascenscia/app/app_theme.dart';
 import 'package:ascenscia/app/data/models/protocol_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
-import 'package:ascenscia/app/modules/experiment/views/components/choose_protocol_overlay.dart';
-import 'package:ascenscia/app/modules/experiment/views/components/excel_preview_overlay.dart';
-import 'package:ascenscia/app/modules/experiment/views/components/mic_button.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/protocol_card.dart';
-import 'package:ascenscia/app/modules/experiment/views/components/protocol_webview.dart';
 import 'package:ascenscia/app/ui_constants.dart';
-import 'package:ascenscia/app/utilities/hex_color.dart';
-import 'package:ascenscia/app/widgets/advanced_transition.dart';
 import 'package:ascenscia/app/widgets/app_state_handler.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
-
-import 'datatable_overlay.dart';
 
 class ExperimentTab extends StatefulWidget {
   final ProtocolModel protocol;
@@ -153,12 +144,12 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                                                 width: double.infinity,
                                                 padding: EdgeInsets.all(10),
                                                 decoration: BoxDecoration(
-                                                    boxShadow: [
-                                                      BoxShadow(
-                                                          color: Theme.of(context).colorScheme.shadow,
-                                                          spreadRadius: 1,
-                                                          blurRadius: 5)
-                                                    ],
+                                                    // boxShadow: [
+                                                    //   BoxShadow(
+                                                    //       color: Theme.of(context).colorScheme.shadow,
+                                                    //       spreadRadius: 1,
+                                                    //       blurRadius: 5)
+                                                    // ],
                                                     color: Theme.of(context).unselectedWidgetColor,
                                                     borderRadius:
                                                         BorderRadius.only(
@@ -175,18 +166,12 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                                                     Text(
                                                   '${widget.experimentName} (${widget.protocol.name})',
                                                   softWrap: true,
-                                                  style: GoogleFonts.rubik(
+                                                  style: GoogleFonts.openSans(
                                                       color: Colors.white,
                                                       fontSize: 16,
                                                       fontWeight:
                                                           FontWeight.w500),
                                                 )), 
-                                                experimentController.protocolNamesList.length > 1 ? IconButton(icon: Icon(Icons.swap_horiz, color: Colors.white),
-                                                padding: EdgeInsets.zero,
-                                                constraints: BoxConstraints(),
-                                  
-                                                onPressed: ()=> Get.dialog(ChooseProtocolOverlay())) : Container()
-
                                                   ],
                                                 ))): Container(),
                                         Expanded(
@@ -308,96 +293,15 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                                                             )])),
                                             ),
                                           ),
-                                          !experimentController.hasTables &&
-                                                  !experimentController
-                                                      .hasCalculatedValues
-                                              ? SizedBox(
-                                                  height: 20,
-                                                )
-                                              : Container(),
                                         ],
                                       ),
                                     ),
                                   ),
+                                
                                 ],
                               ),
                             )))),
-      experimentController.loadingState != LoadingState.noInternet ? Row(
-        children: [
-          experimentController.hasTables
-              ? Expanded(
-                  flex: 1,
-                  child: Container(
-                    alignment: Alignment.centerLeft,
-                    padding: EdgeInsets.fromLTRB(20, 0, 20, 40),
-                    child: ElevatedButton.icon(
-                      style: ElevatedButton.styleFrom(
-                        elevation: 5,
-                        primary: Theme.of(context).colorScheme.surface,
-                        //side: BorderSide(width: 2.0, color: Theme.of(context).colorScheme.secondary,)
-                      ),
-                      onPressed: () => Get.dialog(DataTableOverlay()),
-                      icon: Icon(
-                        Icons.table_view_outlined,
-                        color: Theme.of(context).colorScheme.secondary,
-                      ),
-                      label: Text(
-                        'Tables',
-                        style: TextStyle(color: Theme.of(context).colorScheme.secondary),
-                      ),
-                    ),
-                  ))
-              : Container(),
-          experimentController.hasCalculatedValues
-              ? Expanded(
-                  flex: 1,
-                  child: Container(
-                    alignment: Alignment.centerLeft,
-                    padding: EdgeInsets.fromLTRB(20, 0, 20, 40),
-                    child: ElevatedButton.icon(
-                      style: ElevatedButton.styleFrom(
-                        elevation: 5,
-                        backgroundColor: Theme.of(context).colorScheme.surface,
-                        //side: BorderSide(width: 2.0, color: Theme.of(context).colorScheme.secondary,)
-                      ),
-                      onPressed: () => Get.dialog(WebViewer()),
-                      icon: Icon(
-                        Icons.inventory_sharp,
-                        color: Theme.of(context).colorScheme.secondary,
-                      ),
-                      label: Text(
-                        'Original Protocol',
-                        style: TextStyle(color: Theme.of(context).colorScheme.secondary).copyWith(fontSize: 16),
-                      ),
-                    ),
-                  ))
-              : Container(),
-          experimentController.hasCustomSections
-              ? Expanded(
-                  flex: 1,
-                  child: Container(
-                    alignment: Alignment.centerLeft,
-                    padding: EdgeInsets.fromLTRB(20, 0, 20, 40),
-                    child: ElevatedButton.icon(
-                      style: ElevatedButton.styleFrom(
-                        elevation: 5,
-                        primary: Theme.of(context).colorScheme.surface,
-                        //side: BorderSide(width: 2.0, color: Theme.of(context).colorScheme.secondary,)
-                      ),
-                      onPressed: () => Get.dialog(ExcelPreviewOverlay()),
-                      icon: Icon(
-                        Icons.calculate,
-                        color: Theme.of(context).colorScheme.secondary,
-                      ),
-                      label: Text(
-                        'Custom',
-                        style: TextStyle(color: Theme.of(context).colorScheme.secondary),
-                      ),
-                    ),
-                  ))
-              : Container(),
-        ],
-      ): Container(),
+                            SizedBox(height: 40,),              
     ]);
   }
 

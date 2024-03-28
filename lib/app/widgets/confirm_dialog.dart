@@ -1,9 +1,17 @@
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 
-class ConfirmDelete extends StatelessWidget {
+class ConfirmDialog extends StatelessWidget {
+  final String title;
+  final String content;
+  final String? proceedAction;
+  final String? cancelAction;
+
+
+  ConfirmDialog({required this.title, required this.content, this.proceedAction, this.cancelAction});
+
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -23,7 +31,7 @@ class ConfirmDelete extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    "Are you sure?",
+                    title,
                     style: Theme.of(context)
                         .textTheme
                         .displayLarge!
@@ -33,7 +41,7 @@ class ConfirmDelete extends StatelessWidget {
                     height: 20,
                   ),
                   Text(
-                    "You are about to delete this note. After deleting you can't access it anymore.?",
+                    content,
                     style: TextStyle(color: Colors.white),
                   ),
                   SizedBox(
@@ -44,14 +52,14 @@ class ConfirmDelete extends StatelessWidget {
                       Expanded(
                           child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          primary: Theme.of(context).colorScheme.shadow,
+                          backgroundColor: Theme.of(context).colorScheme.shadow,
                           shadowColor: Colors.transparent
                         ),
                         onPressed: () {
                           Get.back(result: false);
                         },
                         child: Text(
-                          "Cancel".toUpperCase(),
+                          (cancelAction ?? "Cancel").toUpperCase(),
                           style: Theme.of(context).textTheme.labelLarge!.copyWith(color: Colors.grey.shade600),
                         ),
                       )),
@@ -61,13 +69,13 @@ class ConfirmDelete extends StatelessWidget {
                       Expanded(
                           child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          primary: UiConstants.redAccent,
+                          backgroundColor: UiConstants.redAccent,
                         ),
                         onPressed: () {
                           Get.back(result: true);
                         },
                         child: Text(
-                          "Delete".toUpperCase(),
+                         (proceedAction ?? "Ok").toUpperCase(),
                           style: Theme.of(context).textTheme.button,
                         ),
                       )),

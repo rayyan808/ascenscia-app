@@ -1,10 +1,10 @@
-import '/app/app_config.dart';
 import 'package:ascenscia/app/data/models/settings_model.dart';
-import 'package:ascenscia/app/services/elementa_service.dart';
 import 'package:ascenscia/app/services/notification_service.dart';
-import 'package:get/get.dart';
 import 'package:flutter/foundation.dart';
+import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
+
+import '/app/app_config.dart';
 
 class SettingsService extends GetxService {
   NotificationService notificationService = Get.find();
@@ -32,8 +32,8 @@ class SettingsService extends GetxService {
       wakeword: 'ascenscia.table',
       agreementSigned: false,
       showLockscreenOverlay: false,
-      elementaRefreshToken: "empty",
-      refreshToken: 'empty');
+      onPremiseMode: false,
+      elementaRefreshToken: "empty");
 
   SettingsModel loadSettings() {
     this.currentSettings.applicationID =
@@ -82,6 +82,7 @@ class SettingsService extends GetxService {
     this.currentSettings.agreementSigned = box.read('agreementSigned') ?? false;
     this.currentSettings.showLockscreenOverlay =
         box.read('showLockscreenOverlay') ?? false;
+    this.currentSettings.onPremiseMode = box.read('onPremiseMode') ?? false;
     return this.currentSettings;
   }
 
@@ -132,6 +133,13 @@ class SettingsService extends GetxService {
 
   bool getDataPrivacy() {
     return this.currentSettings.isDataPrivate;
+  }
+
+  void resetAscensciaCredentials() {
+    setElementaToken("");
+    setElementaUsername("");
+    setElementaRefreshToken("");
+    setOrganization("");
   }
 
   void setDarkMode(bool val) {
@@ -285,6 +293,7 @@ class SettingsService extends GetxService {
     box.write('elementaUrl', this.currentSettings.elementaUrl);
     box.write('rootURL', this.currentSettings.rootURL);
     box.write('API', this.currentSettings.currentAPI);
+    box.write('onPremiseMode', this.currentSettings.onPremiseMode);
   }
 
   bool hasValidElabJournalQR() {
@@ -300,12 +309,16 @@ class SettingsService extends GetxService {
     return currentSettings.rootURL;
   }
 
-  void setCredentials(String apiName, String accessTok, String rtURL) {
+  void setElnCredentials(String apiName, String accessTok, String rtURL) {
     this.currentSettings.currentAPI = apiName;
     this.currentSettings.accessToken = accessTok;
     this.currentSettings.rootURL = rtURL;
     AppConfig.rootUrl = rtURL;
     saveCredentials();
+  }
+
+  void resetELNCredentials() {
+    setElnCredentials("empty", "empty", "empty");
   }
 
   List<String> getCredentials() {
@@ -322,6 +335,7 @@ class SettingsService extends GetxService {
 
   void setElementaToken(String v) {
     this.currentSettings.elementaToken = v;
+    box.write('elementaToken', v);
   }
 
   String getElementaToken() {
@@ -352,6 +366,14 @@ class SettingsService extends GetxService {
 
   bool gettutorialVirgin() {
     return this.currentSettings.tutorialVirgin;
+  }
+
+  void setOnPremiseMode(bool val) {
+    this.currentSettings.onPremiseMode = val;
+  }
+
+  bool getOnPremiseMode() {
+    return this.currentSettings.onPremiseMode;
   }
 
   void printCredentials() {

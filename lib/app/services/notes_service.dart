@@ -164,6 +164,7 @@ class NotesService extends GetxService {
       throw Exception("Failed to summarize");
     } finally {
       experimentController.summarizingState = LoadingState.done;
+      experimentController.saveableQueryExecuted(true);
       experimentController.update();
     }
   }

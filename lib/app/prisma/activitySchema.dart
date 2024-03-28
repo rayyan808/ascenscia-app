@@ -1,4 +1,3 @@
-import 'dart:ffi';
 import './timelineSchema.dart';
 
 class ActivitySchema {

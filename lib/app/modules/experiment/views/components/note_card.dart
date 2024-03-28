@@ -6,7 +6,6 @@ import 'package:ascenscia/app/modules/experiment/controllers/experiment_controll
 import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
-import 'package:ascenscia/app/utilities/hex_color.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -61,12 +60,6 @@ class _NoteCardWithState extends State<NoteCard> {
                                 .withOpacity(0.8),
                             width: 2,
                           ),
-                          boxShadow: [
-                            BoxShadow(
-                                color: HexColor("#efefef"),
-                                spreadRadius: 1,
-                                blurRadius: 1)
-                          ],
                           color: Theme.of(context).colorScheme.surface,
                           borderRadius: BorderRadius.circular(10))
                       : BoxDecoration(
@@ -100,10 +93,7 @@ class _NoteCardWithState extends State<NoteCard> {
                                                       "LabOperator"
                                                   ? "Note for step ${controller.currentStepLabOperator}.${controller.currentSubStep}"
                                                   : "Note for step ${widget.note.stepNumber + 1}, ${controller.protocolNamesList[widget.note.protocolNumber]}",
-                                              style: TextStyle(
-                                                  color: Colors.white,
-                                                  fontSize: 12,
-                                                  fontWeight: FontWeight.bold),
+                                              style: Theme.of(context).textTheme.displayLarge!.copyWith(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.white),
                                             ),
                                           )),
                                     ),
@@ -121,10 +111,7 @@ class _NoteCardWithState extends State<NoteCard> {
                                     widthFactor: 1.2,
                                     child: Text(
                                       "${widget.note.timeStamp.substring(0, 16).replaceAll('T', ' ')}",
-                                      style: TextStyle(
-                                          color: Colors.white,
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.bold),
+                                      style: Theme.of(context).textTheme.displayLarge!.copyWith(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.white),
                                     ),
                                   )),
                             ),
@@ -169,10 +156,7 @@ class _NoteCardWithState extends State<NoteCard> {
                                                               .editedSent
                                                       ? "Note edited, sent"
                                                       : "Note not sent",
-                                      style: TextStyle(
-                                          color: Colors.white,
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.bold),
+                                      style: Theme.of(context).textTheme.displayLarge!.copyWith(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.white),
                                     ),
                                   )),
                             )
@@ -197,7 +181,7 @@ class _NoteCardWithState extends State<NoteCard> {
           width: double.infinity,
           child: ElevatedButton(
             style: ElevatedButton.styleFrom(
-              primary: Theme.of(context).colorScheme.primary,
+              backgroundColor: Theme.of(context).colorScheme.primary,
             ),
             onPressed: () {
               setState(() {
@@ -207,7 +191,7 @@ class _NoteCardWithState extends State<NoteCard> {
             },
             child: Text(
               "get transcription".toUpperCase(),
-              style: Theme.of(context).textTheme.button,
+              style: Theme.of(context).textTheme.labelLarge,
             ),
           ));
     } else if (widget.note.transcriptState == NoteModelTranscriptState.done) {
@@ -219,10 +203,7 @@ class _NoteCardWithState extends State<NoteCard> {
                   ? Image.file(File(widget.note.audioFile))
                   : Text(
                       widget.note.description,
-                      style: Theme.of(context)
-                          .textTheme
-                          .displayLarge!
-                          .copyWith(fontSize: 16),
+                      style: Theme.of(context).textTheme.labelLarge!.copyWith(color: Theme.of(context).colorScheme.secondary),
                     ),
               if (widget.note.translation != "")
                 SizedBox(
@@ -236,14 +217,10 @@ class _NoteCardWithState extends State<NoteCard> {
                       borderRadius: BorderRadius.circular(5)),
                   child: Text(
                     widget.note.translation,
-                    style: Theme.of(context)
-                        .textTheme
-                        .displayLarge!
-                        .copyWith(fontSize: 16),
+                    style:Theme.of(context).textTheme.labelLarge!.copyWith(color: Theme.of(context).colorScheme.secondary),
                   ),
                 )
             ]),
-            //_getOverLay()
           ],
         ),
       );
@@ -252,7 +229,7 @@ class _NoteCardWithState extends State<NoteCard> {
           width: double.infinity,
           child: ElevatedButton(
               style: ElevatedButton.styleFrom(
-                primary: Theme.of(context).colorScheme.primary,
+                backgroundColor: Theme.of(context).colorScheme.primary,
               ),
               onPressed: () {
                 print(widget.note.transcriptState);
@@ -261,33 +238,4 @@ class _NoteCardWithState extends State<NoteCard> {
     }
     return Container();
   }
-
-  // _getOverLay() {
-  //   if (widget.note.serverState == NoteModelServerState.sent)
-  //     return Container(
-  //       color: Colors.white70,
-  //       width: double.infinity,
-  //       // height: context.size.height,
-  //       child: Center(
-  //           child: Icon(
-  //         Icons.check_circle,
-  //         size: 50,
-  //         color: Colors.green,
-  //       )),
-  //     );
-  //   if (widget.note.serverState == NoteModelServerState.failed)
-  //     return Container(
-  //       color: Colors.white70,
-  //       width: double.infinity,
-  //       // height: double.infinity,
-  //       child: Center(
-  //           child: Icon(
-  //         Icons.error_outline,
-  //         size: 50,
-  //         color: UiConstants.redAccent,
-  //       )),
-  //     );
-  //   else
-  //     return Container();
-  // }
 }

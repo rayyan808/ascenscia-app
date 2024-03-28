@@ -1,10 +1,6 @@
 import 'package:ascenscia/app/data/models/experiment_model.dart';
-import 'package:ascenscia/app/data/models/settings_model.dart';
 import 'package:ascenscia/app/modules/home/controllers/home_controller.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
-import 'package:ascenscia/app/ui_constants.dart';
-import 'package:ascenscia/app/utilities/hex_color.dart';
-import 'package:ascenscia/app/widgets/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -68,9 +64,7 @@ class ExperimentCard extends StatelessWidget {
                                           ),
                                           TextSpan(
                                             text: "  ${experiment.groupName}",
-                                            style: TextStyle(
-                                                color: Theme.of(context).indicatorColor,
-                                                fontSize: 14),
+                                            style: Theme.of(context).textTheme.displaySmall!.copyWith(fontSize: 12)
                                           )
                                         ]
                                     ),
@@ -86,9 +80,7 @@ class ExperimentCard extends StatelessWidget {
                                       ),
                                       TextSpan(
                                         text: "  ${experiment.projectID}",
-                                        style: TextStyle(
-                                            color: Theme.of(context).indicatorColor,
-                                            fontSize: 14),
+                                        style: Theme.of(context).textTheme.displaySmall!.copyWith(fontSize: 12)
                                       )
                                     ]
                                 ),
@@ -105,9 +97,7 @@ class ExperimentCard extends StatelessWidget {
                                         ),
                                         TextSpan(
                                           text: "  ${experiment.studyID}",
-                                          style: TextStyle(
-                                              color: Theme.of(context).indicatorColor,
-                                              fontSize: 14),
+                                          style: Theme.of(context).textTheme.displaySmall!.copyWith(fontSize: 12)
                                         )
                                       ]
                                   ),

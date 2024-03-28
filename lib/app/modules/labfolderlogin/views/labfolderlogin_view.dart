@@ -1,8 +1,6 @@
 import 'package:ascenscia/app/modules/labfolderlogin/controllers/labfolderlogin_controller.dart';
 import 'package:ascenscia/app/routes/app_pages.dart';
 import 'package:ascenscia/app/ui_constants.dart';
-import 'package:ascenscia/app/utilities/hex_color.dart';
-import 'package:ascenscia/app/widgets/cached_network_image.dart';
 import 'package:ascenscia/app/widgets/main_app_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -17,7 +15,6 @@ class LabFolderLoginView extends StatefulWidget {
 
 class _LabFolderLoginViewWithState extends State<LabFolderLoginView> {
   LabFolderController controller = Get.find();
-  bool _valueCheck = false;
 
   @override
   Widget build(BuildContext context) {
@@ -84,6 +81,7 @@ class _LabFolderLoginViewWithState extends State<LabFolderLoginView> {
                           TextFormField(
                             initialValue: '',
                             textInputAction: TextInputAction.done,
+                            style: Theme.of(context).textTheme.labelLarge!.copyWith(color: Theme.of(context).colorScheme.secondary),
                             decoration: InputDecoration(hintText: "Username", fillColor: Theme.of(context).colorScheme.surface),
                             onChanged: (value) {
                               controller.username = value;
@@ -95,6 +93,7 @@ class _LabFolderLoginViewWithState extends State<LabFolderLoginView> {
                           TextFormField(
                             initialValue: '',
                             textInputAction: TextInputAction.done,
+                            style: Theme.of(context).textTheme.labelLarge!.copyWith(color: Theme.of(context).colorScheme.secondary),
                             obscureText: true,
                             decoration: InputDecoration(hintText: "Password", fillColor: Theme.of(context).colorScheme.surface),
                             onChanged: (value) {
@@ -116,7 +115,7 @@ class _LabFolderLoginViewWithState extends State<LabFolderLoginView> {
                       },
                       child: Text(
                         "Login".toUpperCase(),
-                        style: Theme.of(Get.context!).textTheme.button,
+                        style: Theme.of(Get.context!).textTheme.labelLarge,
                       ),
                     ),
                   ),

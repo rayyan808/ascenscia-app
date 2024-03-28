@@ -870,7 +870,7 @@ PODS:
   - image_picker_ios (0.0.1):
     - Flutter
   - leveldb-library (1.22.2)
-  - MicrosoftCognitiveServicesSpeech-iOS (1.35.0)
+  - MicrosoftCognitiveServicesSpeech-iOS (1.30.0)
   - MLImage (1.0.0-beta4)
   - MLKitBarcodeScanning (3.0.0):
     - MLKitCommon (~> 9.0)
@@ -931,7 +931,7 @@ DEPENDENCIES:
   - google_sign_in_ios (from `.symlinks/plugins/google_sign_in_ios/ios`)
   - GoogleMLKit/BarcodeScanning
   - image_picker_ios (from `.symlinks/plugins/image_picker_ios/ios`)
-  - MicrosoftCognitiveServicesSpeech-iOS (= 1.35.0)
+  - MicrosoftCognitiveServicesSpeech-iOS (= 1.30.0)
   - mobile_scanner (from `.symlinks/plugins/mobile_scanner/ios`)
   - path_provider_foundation (from `.symlinks/plugins/path_provider_foundation/darwin`)
   - share_plus (from `.symlinks/plugins/share_plus/ios`)
@@ -1058,7 +1058,7 @@ SPEC CHECKSUMS:
   GTMSessionFetcher: 3a63d75eecd6aa32c2fc79f578064e1214dfdec2
   image_picker_ios: b786a5dcf033a8336a657191401bfdf12017dabb
   leveldb-library: f03246171cce0484482ec291f88b6d563699ee06
-  MicrosoftCognitiveServicesSpeech-iOS: b25ac5b5925c7136e962473660434d9a1e757ba3
+  MicrosoftCognitiveServicesSpeech-iOS: f53991647f295e18407619816a8064908a8700f4
   MLImage: 7bb7c4264164ade9bf64f679b40fb29c8f33ee9b
   MLKitBarcodeScanning: 04e264482c5f3810cb89ebc134ef6b61e67db505
   MLKitCommon: c1b791c3e667091918d91bda4bba69a91011e390
@@ -1076,6 +1076,6 @@ SPEC CHECKSUMS:
   url_launcher_ios: ae1517e5e344f5544fb090b079e11f399dfbe4d2
   wakelock: d0fc7c864128eac40eba1617cb5264d9c940b46f
 
-PODFILE CHECKSUM: 26e6ecc25479b9bc252f6bbb863fb30eb1bbf235
+PODFILE CHECKSUM: 2be0d87ce0826ff8156aedf669430ae6e5946bc5
 
 COCOAPODS: 1.14.3

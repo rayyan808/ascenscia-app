@@ -1,16 +1,11 @@
-import 'package:ascenscia/app/data/api/notebook_api.dart';
 import 'package:ascenscia/app/data/models/experiment_collection.dart';
 import 'package:ascenscia/app/modules/home/controllers/home_controller.dart';
-import 'package:ascenscia/app/modules/home/views/components/dropdown_button.dart';
 import 'package:ascenscia/app/modules/home/views/components/dropdown_button_projects.dart';
-import 'package:ascenscia/app/modules/home/views/components/dropdown_button_studies.dart';
-import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class FilterExperimentsOverlayProjectsStudies extends StatefulWidget {
-  final NotebookAPI notebookAPI;
-  const FilterExperimentsOverlayProjectsStudies({required this.notebookAPI});
+  const FilterExperimentsOverlayProjectsStudies();
 
   @override
   State<FilterExperimentsOverlayProjectsStudies> createState() =>
@@ -23,9 +18,9 @@ class _FilterExperimentsOverlayProjectsStudiesState
 
   @override
   Widget build(BuildContext context) {
-    ExperimentCollection experimentCollection =
-        widget.notebookAPI.getCollection();
     HomeController homeController = Get.find<HomeController>();
+    ExperimentCollection experimentCollection =
+        homeController.finalExperimentCollection;
     var projectList = ['Any'];
     projectList.addAll(List.from(experimentCollection.projects.values));
     var studyList = ['Any'];
@@ -48,7 +43,7 @@ class _FilterExperimentsOverlayProjectsStudiesState
               padding: EdgeInsets.all(20),
               decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(10),
-                  color: Theme.of(context!).colorScheme.tertiary),
+                  color: Theme.of(context).colorScheme.tertiary),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -80,14 +75,14 @@ class _FilterExperimentsOverlayProjectsStudiesState
                           child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
                            shadowColor: Colors.transparent,
-                          primary: Theme.of(context).colorScheme.shadow,
+                          backgroundColor: Theme.of(context).colorScheme.shadow,
                         ),
                         onPressed: () {
                           Get.back();
                         },
                         child: Text(
                           "Back".toUpperCase(),
-                          style: Theme.of(context).textTheme.button,
+                          style: Theme.of(context).textTheme.labelLarge,
                         ),
                       )),
                       SizedBox(
@@ -97,7 +92,7 @@ class _FilterExperimentsOverlayProjectsStudiesState
                           child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
                            shadowColor: Colors.transparent,
-                          primary: Theme.of(context).colorScheme.primary,
+                          backgroundColor: Theme.of(context).colorScheme.primary,
                         ),
                         onPressed: () {
                           homeController.resetPageData();
@@ -105,7 +100,7 @@ class _FilterExperimentsOverlayProjectsStudiesState
                         },
                         child: Text(
                           "Apply".toUpperCase(),
-                          style: Theme.of(context).textTheme.button,
+                          style: Theme.of(context).textTheme.labelLarge,
                         ),
                       )),
                     ],

@@ -1,16 +1,14 @@
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/api/notebook_api.dart';
 import 'package:ascenscia/app/modules/home/controllers/home_controller.dart';
-import 'package:ascenscia/app/modules/home/views/components/dropdown_button_studies.dart';
-import 'package:ascenscia/app/ui_constants.dart';
+import 'package:dropdown_search/dropdown_search.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:dropdown_search/dropdown_search.dart';
 
 class DropdownButtonFilterProjects extends StatefulWidget {
-  HomeController homeController = Get.find();
+  final HomeController homeController = Get.find();
   final List<String> dropDownitems;
-  List<String> dropDownItemsStudies;
+  final List<String> dropDownItemsStudies;
   final String identifier;
   DropdownButtonFilterProjects(
       {Key? key,
@@ -61,8 +59,8 @@ class _DropdownButtonFilterProjectsState
                     hintText: 'Search',
                     focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.all(Radius.circular(5.0)),
-                        borderSide:
-                            BorderSide(color: Theme.of(context).colorScheme.primary)),
+                        borderSide: BorderSide(
+                            color: Theme.of(context).colorScheme.primary)),
                   )),
               showSearchBox: true,
             ),
@@ -81,13 +79,15 @@ class _DropdownButtonFilterProjectsState
                     .setQueryParameters({widget.identifier: newValue});
                 dropdownValue = newValue;
                 var newDrops = ['Any'];
-                newDrops.addAll(
-                    notebookAPI.getCollection().studies.values.toList());
+                print("CALL FROM DROPDOWN BUTTON");
+                newDrops.addAll(homeController
+                    .finalExperimentCollection.studies.values
+                    .toList());
                 if (newDrops.length > 0) {
                   Future.delayed(
                       Duration.zero,
                       () => setState(() {
-                            widget.dropDownItemsStudies = newDrops;
+                            widget.dropDownItemsStudies.addAll(newDrops);
                           })).then((value) => print(
                       "Injecting studies \n ${widget.dropDownItemsStudies}"));
                   setState(() {
@@ -98,10 +98,9 @@ class _DropdownButtonFilterProjectsState
                   Future.delayed(
                       Duration.zero,
                       () => setState(() {
-                            widget.dropDownItemsStudies = [];
                             studiesLoadingState = LoadingState.done;
-                          })).then(
-                      (value) => debugPrint("NO STUDIES FOUND ASSINGING TO NULL"));
+                          })).then((value) =>
+                      debugPrint("NO STUDIES FOUND ASSINGING TO NULL"));
                 }
               } else {
                 throw ("NULL DROP DOWN VALUE.");
@@ -115,7 +114,7 @@ class _DropdownButtonFilterProjectsState
         height: 20,
       ),
       Text(
-        "${widget.dropDownItemsStudies == null ? "Choose project first" : "Study"}",
+        "${widget.dropDownItemsStudies.isEmpty ? "Choose project first" : "Study"}",
         style: Theme.of(context)
             .textTheme
             .displayLarge!
@@ -124,7 +123,7 @@ class _DropdownButtonFilterProjectsState
       SizedBox(
         height: 5,
       ),
-      widget.dropDownItemsStudies == null
+      widget.dropDownItemsStudies.isEmpty
           ? Container()
           : Container(
               padding: EdgeInsets.all(2),
@@ -146,7 +145,9 @@ class _DropdownButtonFilterProjectsState
                                   borderRadius:
                                       BorderRadius.all(Radius.circular(5.0)),
                                   borderSide: BorderSide(
-                                      color: Theme.of(context).colorScheme.primary)),
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .primary)),
                             )),
                         showSearchBox: true,
                       ),

@@ -1,8 +1,6 @@
 import 'package:ascenscia/app/modules/elabftwlogin/controllers/elabftwlogin_controller.dart';
 import 'package:ascenscia/app/routes/app_pages.dart';
 import 'package:ascenscia/app/ui_constants.dart';
-import 'package:ascenscia/app/utilities/hex_color.dart';
-import 'package:ascenscia/app/widgets/cached_network_image.dart';
 import 'package:ascenscia/app/widgets/main_app_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -17,7 +15,6 @@ class ElabFTWLoginView extends StatefulWidget {
 
 class _ElabFTWLoginViewWithState extends State<ElabFTWLoginView> {
   ElabFTWLoginController controller = Get.find();
-  bool _valueCheck = false;
 
   TextEditingController textEditingControllerUrl = TextEditingController();
   TextEditingController textEditingControllerApiKey = TextEditingController();
@@ -87,6 +84,7 @@ class _ElabFTWLoginViewWithState extends State<ElabFTWLoginView> {
                           TextFormField(
                             controller: textEditingControllerUrl,
                             textInputAction: TextInputAction.done,
+                            style: Theme.of(context).textTheme.labelLarge!.copyWith(color: Theme.of(context).colorScheme.secondary),
                             decoration: InputDecoration(hintText: "Connection url", fillColor: Theme.of(context).colorScheme.surface),
                             onChanged: (value) {
                               controller.connectionUrl = value;
@@ -97,6 +95,7 @@ class _ElabFTWLoginViewWithState extends State<ElabFTWLoginView> {
                           ),
                           TextFormField(
                             controller: textEditingControllerApiKey,
+                             style: Theme.of(context).textTheme.labelLarge!.copyWith(color: Theme.of(context).colorScheme.secondary),
                             textInputAction: TextInputAction.done,
                             obscureText: true,
                             decoration: InputDecoration(hintText: "API Key", fillColor: Theme.of(context).colorScheme.surface),
@@ -124,7 +123,7 @@ class _ElabFTWLoginViewWithState extends State<ElabFTWLoginView> {
                       },
                       child: Text(
                         "Login".toUpperCase(),
-                        style: Theme.of(Get.context!).textTheme.button,
+                        style: Theme.of(Get.context!).textTheme.labelLarge,
                       ),
                     ),
                   ),

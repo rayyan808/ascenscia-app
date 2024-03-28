@@ -1,6 +1,4 @@
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
-import 'package:ascenscia/app/modules/experiment/views/components/overlay_locked_screen.dart';
-import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:lottie/lottie.dart';
@@ -38,7 +36,7 @@ class _MicButtonWithState extends State<MicButton> {
               Container(
               height: 56,
               width: 56,
-              child: Lottie.asset('assets/lottie/mic_pulse.json'),
+              child: Lottie.asset('assets/lottie/mic_pulse_purple.json'),
               )
                   : FloatingActionButton(
               elevation: 5,

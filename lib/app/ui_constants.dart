@@ -1,5 +1,3 @@
-
-
 import 'package:ascenscia/app/utilities/hex_color.dart';
 import 'package:flutter/material.dart';
 
@@ -7,7 +5,7 @@ class UiConstants {
   static final Color primaryColor = Color(0xFF665EFF);
   static final Color whiteColor = Color.fromARGB(255, 255, 255, 255);
   static final Color primaryColorFaded = Color.fromRGBO(102, 94, 255, 0.133);
-  static final Color secondaryColor = Color.fromARGB(	255, 69,	79,	99);
+  static final Color secondaryColor = Color.fromARGB(255, 69, 79, 99);
   static final Color secondaryColorFaded = Color.fromARGB(34, 27, 31, 39);
   static final Color textColor = Color.fromARGB(34, 27, 31, 39);
   static final Color shadowColor = Color.fromARGB(255, 207, 205, 205);
@@ -22,7 +20,8 @@ class UiConstants {
   static final Color primaryDarkColor = Color.fromARGB(255, 141, 135, 248);
   static final Color primaryDarkColorFaded = Color.fromARGB(125, 255, 255, 255);
   static final secondaryDarkColor = HexColor("#d9e4fa");
-  static final Color secondaryDarkColorFaded = Color.fromARGB(125, 255, 255, 255);
+  static final Color secondaryDarkColorFaded =
+      Color.fromARGB(125, 255, 255, 255);
   static final Color shadowDarkColor = Color.fromARGB(255, 70, 68, 68);
   static final Color surfaceDarkColor = HexColor("#1E1E1E");
   static final Color textDarkColor = Color.fromARGB(255, 210, 211, 214);
@@ -38,8 +37,8 @@ class UiConstants {
     "RSpace": 1,
     "LabFolder": 2,
     "LabOperator": 3,
-    "Biovia" : 4,
-    "ElabFTW" : 5
+    "Biovia": 4,
+    "ElabFTW": 5
   };
   static final Map<int, String> languageEncodingsTranslation = {
     2: "EN",
@@ -59,7 +58,7 @@ class UiConstants {
     3: "heyelly.table",
     4: "keyword.table"
   };
-  static final Map<int,String> voiceSpeedEncodings = {
+  static final Map<int, String> voiceSpeedEncodings = {
     2: "-30",
     3: "-15",
     4: "+0",
@@ -344,7 +343,7 @@ class UiConstants {
     },
 
     // Save overlay
-    "are_you_sure": {
+    "are_you_sure":  {
       "en-US": "Are you sure?",
       "es-ES": "¿Está seguro?",
       "fr-FR": "Vous êtes sûr?"
@@ -553,11 +552,7 @@ class UiConstants {
       "fr-FR": "Bluetooth avancé"
     },
 
-    "logout": {
-      "en-US": "Logout",
-      "es-ES": "Cierre de sesión",
-      "fr-FR": "Déconnexion"
-    },
+  
 
     "mode": {"en-US": "Mode", "es-ES": "Modo", "fr-FR": "Mode"},
 
@@ -565,6 +560,13 @@ class UiConstants {
       "en-US": "Logout from connection",
       "es-ES": "Cierre de la conexión",
       "fr-FR": "Déconnexion de la connexion"
+    },
+
+    // Authentication
+    "logout": {
+      "en-US": "Logout",
+      "es-ES": "Cierre de sesión",
+      "fr-FR": "Déconnexion"
     },
 
     // Locked screen overlay
@@ -621,7 +623,6 @@ class UiConstants {
       "fi-FI": "Aloita protokolla sanomalla",
     },
 
-
     "start_protocol": {
       "en-US": "Start protocol",
       "es-ES": "Inicio protocolo",
@@ -668,7 +669,8 @@ class UiConstants {
       "fr-FR": "Prendre une note pour une certaine étape en disant",
       "de-DE":
           "Wenn Sie eine Notiz für einen bestimmten Schritt machen wollen, sagen Sie",
-      "fi-FI": "Jos haluat tehdä muistiinpanon tiettyä vaihetta varten, sano vaikka",
+      "fi-FI":
+          "Jos haluat tehdä muistiinpanon tiettyä vaihetta varten, sano vaikka",
     },
 
     "make_a_step_note": {
@@ -749,7 +751,31 @@ class UiConstants {
       "es-ES": "Detener mi temporizador",
       "fr-FR": "Arrêter minuteur",
       "de-DE": "timer anhalten",
-      "fi-FI": "Pysäytä ajastin", 
+      "fi-FI": "Pysäytä ajastin",
+    },
+
+    "switch_to_protocol_by_saying": {
+      "en-US": "Switch to protocol by saying",
+      "es-ES": "Cambie al protocolo diciendo",
+      "fr-FR": "Passez au protocole en disant",
+      "de-DE": "Wechseln Sie zum Protokoll, indem Sie sagen",
+      "fi-FI": "Siirry protokollaan sanomalla",
+    },
+
+    "switch_to_protocol": {
+      "en-US": "Switch to protocol ..",
+      "es-ES": "Cambiar al protocolo ..",
+      "fr-FR": "Passage au protocole ..",
+      "de-DE": "Umschalten auf protokoll ..",
+      "fi-FI": "Siirry protokollaan ..",
+    },
+
+    "with_the_protocol_number": {
+      "en-US": "Using the numerical order of your protocol within the experiment",
+      "es-ES": "Usando el orden numérico de su protocolo dentro del experimento",
+      "fr-FR": "En utilisant l'ordre numérique de votre protocole dans l'expérience",
+      "de-DE": "Verwenden Sie die numerische Reihenfolge Ihres Protokolls innerhalb des Experiments",
+      "fi-FI": "Käyttämällä kokeessa protokollasi numeerista järjestystä",
     },
 
     "make_ascenscia_stop_speaking": {
@@ -760,9 +786,7 @@ class UiConstants {
       "fi-FI": "Pakota Ascenscia lopettamaan puhuminen sanomalla",
     },
 
-    "stop_speaking": {
-      "en-US": "Stop speaking"
-    },
+    "stop_speaking": "Stop speaking",
 
     "stop_note_by_saying": {
       "en-US": "Stop your note, by saying",
@@ -772,10 +796,7 @@ class UiConstants {
       "fi-FI": "Lopeta muistiinpanosi sanomalla",
     },
 
-    "stop_note": {
-      "en-US": "Stop note"
-    },
-
+    "stop_note": "Stop note",
 
     "feedback": {
       "en-US": "feedback",
@@ -784,3 +805,29 @@ class UiConstants {
     },
   };
 }
+
+class DialogTitle {
+  static final String areYouSure = "Are you sure?";
+}
+
+class DialogMessage {
+  static final String deleteNote = "You are about to delete this note. After deleting you can't access it anymore?";
+  static final String acceptAgreement = "By clicking 'OK', you are indicating that you no longer wish to accept the terms of service. Consequently, you will lose access to this application.";
+  static final String logoutAccount  =  "You will be signed out of your account and need to sign in again to access your account.";
+  static final String logoutEln  =  "You will be signed out of your ELN and need to sign in again to access your ELN.";
+}
+
+class DialogActions {
+  static final String logout = "Logout";
+  static final String cancel = "Cancel";
+  static final String delete = "Delete";
+}
+
+final class SettingsTitle {
+  static final String termsOfService = "Terms of Service";
+}
+
+final class SettingsSubtitle {
+    static final String accepted = "Accepted";
+}
+

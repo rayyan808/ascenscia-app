@@ -1,11 +1,9 @@
+import 'package:ascenscia/app/modules/elabjournallogin/controllers/elabjournallogin_controller.dart';
 import 'package:ascenscia/app/modules/elabjournallogin/views/qr_scanner.dart';
 import 'package:ascenscia/app/routes/app_pages.dart';
-import 'package:ascenscia/app/ui_constants.dart';
 import 'package:ascenscia/app/widgets/main_app_bar.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:get/get.dart';
-import 'package:ascenscia/app/modules/elabjournallogin/controllers/elabjournallogin_controller.dart';
 
 class ElabJournalLoginView extends GetView<ElabJournalLoginController> {
   @override

@@ -1,7 +1,6 @@
 import 'package:ascenscia/app/app_api_url.dart';
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/api/notebook_api.dart';
-import 'package:ascenscia/app/data/models/settings_model.dart';
 import 'package:ascenscia/app/routes/app_pages.dart';
 import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notification_service.dart';
@@ -49,7 +48,7 @@ class ElabJournalLoginController extends GetxController {
       String accessToken = rawString.substring(midPoint + 1, rawString.length);
       rootURL = "https://" + rootURL + "/api/v1/"; //Clean-up
       if (securityCheck(accessToken)) {
-        settingsService.setCredentials("ElabJournal", accessToken, rootURL);
+        settingsService.setElnCredentials("ElabJournal", accessToken, rootURL);
         debugPrint("CALLING LOAD API..");
         var authenticated = await notebookAPI.loadAPI("ElabJournal");
         debugPrint("GOT AUITHENTICATED: $authenticated");

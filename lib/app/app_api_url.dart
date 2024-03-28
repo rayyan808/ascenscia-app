@@ -37,6 +37,7 @@ class AppApiUrl {
 }
 
 class BioviaApi {
+  static final String standardBioviaUrl = "https://sandbox.sciencecloud.com/";
   static final String login =
       AppConfig.rootUrl + "project/api/v1/security/tokens";
   static final String me = AppConfig.rootUrl + "experiments/api/v1/me";
@@ -55,7 +56,7 @@ class BioviaApi {
       {
         "datatypeid": "30",
         "Formats": [
-          {"Mimetype": "text/plain", "Content": "%s"}
+          {"Mimetype": "text/html", "Content": "%s"}
         ]
       }
     ]

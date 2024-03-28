@@ -1,22 +1,15 @@
-import 'package:bubble/bubble.dart';
 import 'package:ascenscia/app/app_enum.dart';
-import 'package:ascenscia/app/modules/experiment/views/components/note_card.dart';
-import 'package:ascenscia/app/modules/experiment/views/components/protocol_card.dart';
-import 'package:ascenscia/app/modules/note/controllers/note_controller.dart';
 import 'package:ascenscia/app/modules/tutorial/controllers/tutorial_controller.dart';
 import 'package:ascenscia/app/modules/tutorial/views/components/tutorialNoteCard.dart';
-import 'package:ascenscia/app/modules/tutorial/views/components/tutorialProtocolCard.dart';
 import 'package:ascenscia/app/services/activity_service.dart';
-import 'package:ascenscia/app/services/service_helpers.dart/activity_helper.dart';
 import 'package:ascenscia/app/ui_constants.dart';
+import 'package:bubble/bubble.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:lottie/lottie.dart';
-import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 
 class tenthStep extends StatefulWidget{
-  ActivityService activityService = Get.find<ActivityService>();
+  final ActivityService activityService = Get.find<ActivityService>();
 
   @override
   State<StatefulWidget> createState() {
@@ -47,7 +40,7 @@ class tenthStepState extends State<tenthStep> {
                         .width * 0.8,
                     padding: EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                        color: Theme.of(context!).colorScheme.background,
+                        color: Theme.of(context).colorScheme.background,
                         borderRadius: BorderRadius.circular(10)),
                     child: Column(
                         children: [
@@ -55,7 +48,7 @@ class tenthStepState extends State<tenthStep> {
                             children: [
                               Expanded(child:
                               Bubble(
-                                color: Theme.of(context!).colorScheme.surface,
+                                color: Theme.of(context).colorScheme.surface,
                                   margin: BubbleEdges.only(top: 10),
                                   nip: BubbleNip.rightTop,
                                    borderColor: Theme.of(context).colorScheme.secondary,
@@ -85,11 +78,11 @@ class tenthStepState extends State<tenthStep> {
                             children: [
                               Container(
                                 child:   tutorialController.playBackNote ? Lottie.asset('assets/lottie/qrsuccess2.json', repeat: false, width: 60)  :
-                                Lottie.asset('assets/lottie/mic_pulse.json', repeat: true, width: 60),
+                                Lottie.asset('assets/lottie/mic_pulse_purple.json', repeat: true, width: 60),
                               ),
                               Container(
                                 child:   tutorialController.editNote ? Lottie.asset('assets/lottie/qrsuccess2.json', repeat: false, width: 60)  :
-                                Lottie.asset('assets/lottie/mic_pulse.json', repeat: true, width: 60),
+                                Lottie.asset('assets/lottie/mic_pulse_purple.json', repeat: true, width: 60),
                               ),
                             ],
                           ),
@@ -187,7 +180,7 @@ class tenthStepState extends State<tenthStep> {
                                 ),
                                 tutorialController.noteState == NoteState.edit ? Container() :
                                 FloatingActionButton(
-                                  backgroundColor: Theme.of(context!).colorScheme.surface,
+                                  backgroundColor: Theme.of(context).colorScheme.surface,
                                   elevation: 5,
                                   child: Icon(Icons.edit, color: Theme.of(context).colorScheme.secondary, size: 30,),
                                   onPressed: () { tutorialController.edit();
@@ -230,7 +223,7 @@ class tenthStepState extends State<tenthStep> {
       ),
           FloatingActionButton(
               foregroundColor: Theme.of(context).colorScheme.surface,
-              backgroundColor: Theme.of(context!).colorScheme.surface,
+              backgroundColor: Theme.of(context).colorScheme.surface,
               child: Icon(Icons.save, color: Theme.of(context).colorScheme.secondary,),
               onPressed: tutorialController.save)
         ],

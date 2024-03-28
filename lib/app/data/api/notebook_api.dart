@@ -1,6 +1,5 @@
 import 'dart:io';
 
-import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/app_errors.dart';
 import 'package:ascenscia/app/data/api/notebooks/biovia.dart';
 import 'package:ascenscia/app/data/api/notebooks/drive.dart';
@@ -10,31 +9,34 @@ import 'package:ascenscia/app/data/api/notebooks/laboperator.dart';
 import 'package:ascenscia/app/data/api/notebooks/notebook_interface.dart';
 import 'package:ascenscia/app/data/api/notebooks/rspace.dart';
 import 'package:ascenscia/app/data/models/experiment_collection.dart';
+import 'package:ascenscia/app/data/models/experiment_model.dart';
+import 'package:ascenscia/app/data/models/protocol_model.dart';
+import 'package:ascenscia/app/data/models/sample_model.dart';
 import 'package:ascenscia/app/services/elementa_service.dart';
 import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/services/timeline_service.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 
-import './notebooks/elabjournal.dart';
 import '../../app_config.dart';
+import './notebooks/elabjournal.dart';
 /*=========================== EXPERIMENT API SWITCH ROUTER ================= */
 /* Serves an abstract API request from HomeController for a collection of available user Experiments via NotebookInterfaces */
 
 class NotebookAPI extends GetxService {
   SettingsService settingsService = Get.find<SettingsService>();
-  late LoadingState loadingState;
   int currentPage = 0;
-  late NotebookInterface? notebookInterface;
+  late NotebookInterface notebookInterface;
   late ElabJournal elabJournal;
 
   /* Performs setup of independant API modules and returns an authentication check for verification
   Overload: ELN specific Parameters for initialization & authentication */
   Future<bool> loadAPI(String api, [Map<String, dynamic>? params]) async {
     //THROWABLE FUNCTION
-    debugPrint("Got params $params");
+    debugPrint("[Notebook API] Got params $params");
     switch (api) {
       case "ElabJournal":
         notebookInterface = ElabJournal();
@@ -63,21 +65,20 @@ class NotebookAPI extends GetxService {
     var networkService = Get.find<NetworkService>();
     networkService.destroy();
     networkService.ini();
-    notebookInterface?.initialize(
+    notebookInterface.initialize(
         Get.put(TimelineService()),
         networkService,
         Get.find<ElementaService>(),
         Get.put(NotesService()),
         AppConfig.rootUrl,
         params);
-    return notebookInterface!.authenticate();
+    return notebookInterface.authenticate();
   }
 
   /* Invoked for disposal of Notebook Interface when ELN Logged out */
-  void dispose() {
+  void dispose() async {
     try {
-      nullifyToken();
-      notebookInterface = null;
+      await Get.delete<NotebookAPI>();
     } catch (e) {
       debugPrint("[Notebook API] Error during disposable:");
       print(e);
@@ -88,7 +89,7 @@ class NotebookAPI extends GetxService {
   void nullifyToken() {
     try {
       debugPrint("Nullifying Token..");
-      notebookInterface!.token = null;
+      notebookInterface.token = null;
     } catch (e) {
       debugPrint("[Notebook API] Error during NullifyToken:");
       print(e);
@@ -96,11 +97,9 @@ class NotebookAPI extends GetxService {
   }
 
   /* Serves as an API Switch Router for Experiment Collections requests from Home Controller */
-  Future<ExperimentCollection> getAll(LoadingState lS,
-      [String? identifier]) async {
-    loadingState = lS;
+  Future<ExperimentCollection> getAll() async {
     try {
-      return await notebookInterface!.getExperiments();
+      return await notebookInterface.getExperiments();
     } on ELNSessionExpired {
       throw ELNSessionExpired();
     } on SocketException catch (e) {
@@ -110,11 +109,33 @@ class NotebookAPI extends GetxService {
     }
   }
 
+  Future<List<ProtocolModel>> getProtocols(ExperimentModel model) async {
+    try {
+      return await notebookInterface.getProtocols(model);
+    } on ELNSessionExpired {
+      throw ELNSessionExpired();
+    }
+  }
+
+  Future<List<SampleModel>> getSamples(ExperimentModel model) async {
+    try {
+      return await notebookInterface.getSamples(model);
+    } on DioException catch (e) {
+      switch (e.response?.statusCode) {
+        case 403:
+          throw ELNInvalidPermissions(
+              "getSamples", e.message ?? "ELN did not authorize this action");
+        case 404:
+          throw ELNUnavailable("getSamples");
+      }
+    } on ELNSessionExpired {
+      throw ELNSessionExpired();
+    }
+    return [];
+  }
+
   /* Serves as an API Switch Router for Experiment Collections requests from Home Controller */
-  Future<ExperimentCollection> searchAllExperiments(
-      LoadingState lS, String query,
-      [String? identifier]) async {
-    loadingState = lS;
+  Future<ExperimentCollection> searchAllExperiments(String query) async {
     try {
       return await notebookInterface!.searchExperiments(query);
     } on SocketException catch (e) {
@@ -123,6 +144,16 @@ class NotebookAPI extends GetxService {
       debugPrint("[Notebook API] Error during searchAllExperiments:");
       print(e);
       throw e;
+    }
+  }
+
+  Future<bool> sendNotesToServer(ExperimentModel experimentModel) async {
+    try {
+      await notebookInterface!.sendNotesToServer(experimentModel);
+      return true;
+    } on ELNNoteSendingFailed catch (e) {
+      print(e.message);
+      return false;
     }
   }
 

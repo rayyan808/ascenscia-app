@@ -141,7 +141,7 @@ class Drive implements NotebookInterface {
           materials.add(new SampleModel(name: currRow[1]?.value));
         }
       }
-    } on FormatException catch (f) {
+    } on FormatException {
       throw FormatException("Your protocol was not in a valid syntax.");
     } catch (e) {
       throw Exception("$e");

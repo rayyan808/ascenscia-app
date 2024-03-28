@@ -1,22 +1,20 @@
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
-import 'package:ascenscia/app/services/settings_service.dart';
-import 'package:dio/dio.dart' as network;
+
 import 'package:ascenscia/app/app_api_url.dart';
 import 'package:ascenscia/app/data/models/timeline_event_model.dart';
 import 'package:ascenscia/app/prisma/activitySchema.dart';
 import 'package:ascenscia/app/prisma/timelineEventSchema.dart';
 import 'package:ascenscia/app/prisma/timelineSchema.dart';
 import 'package:ascenscia/app/prisma/userSchema.dart';
+import 'package:ascenscia/app/services/settings_service.dart';
+import 'package:dio/dio.dart' as network;
 import 'package:dio/io.dart';
+import 'package:firebase_analytics/firebase_analytics.dart';
+import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:sprintf/sprintf.dart';
-import 'package:firebase_analytics/firebase_analytics.dart';
-
-import 'package:flutter/foundation.dart';
-
-import '../app_constants.dart';
 
 class ElementaService extends GetxService {
   SettingsService settingsService = Get.find<SettingsService>();
@@ -152,7 +150,7 @@ class ElementaService extends GetxService {
       return await _dio.post(elementaURL! + ElementaApi.refreshToken,
           data: body, queryParameters: null);
     } catch (e) {
-      if (e is network.DioError) {
+      if (e is network.DioException) {
         // The request was made and the server responded with a status code
         // that falls out of the range of 2xx and is also not 304.
         debugPrint("Caught inside AttemptRefresh catch");
@@ -183,7 +181,7 @@ class ElementaService extends GetxService {
       return await _dio.post(url + ElementaApi.login,
           data: body, queryParameters: null);
     } catch (e) {
-      if (e is network.DioError) {
+      if (e is network.DioException) {
         // The request was made and the server responded with a status code
         // that falls out of the range of 2xx and is also not 304.
         throw e;
@@ -207,7 +205,7 @@ class ElementaService extends GetxService {
       });
       return await _dio.get(url + ElementaApi.verifySession);
     } catch (e) {
-      if (e is network.DioError) {
+      if (e is network.DioException) {
         print(e.response);
         // The request was made and the server responded with a status code
         // that falls out of the range of 2xx and is also not 304.
@@ -243,7 +241,6 @@ class ElementaService extends GetxService {
       var queryUrl = sprintf(elementaURL! + ElementaApi.getUserByUsername,
           [organization, username]);
       var res = await _dio.get(queryUrl);
-      debugPrint("Parsing Data Model into Schema");
       var user = UserSchema.fromJson(res.data!);
       this.currentActivity!.user_id = user.id;
     } catch (e) {

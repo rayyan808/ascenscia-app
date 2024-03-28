@@ -7,13 +7,17 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
 import 'package:dio/dio.dart';
 import 'package:ascenscia/app/app_api_url.dart';
-import 'package:ascenscia/app/services/elementa_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
+import 'package:dio/dio.dart';
+import 'package:dio/io.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:get/get.dart' hide Response, MultipartFile, FormData;
+import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart';
 import 'package:ua_client_hints/ua_client_hints.dart';
+
 import '../app_config.dart';
-import 'package:flutter/foundation.dart';
 
 class NetworkService extends GetxService {
   SettingsService settingsService = Get.find<SettingsService>();
@@ -105,7 +109,6 @@ class NetworkService extends GetxService {
       // } else {
       //   debugPrint("USER TRIED LOGGING IN WITH NO ACCESS TOKEN SET");
       //  }
-      Map<String, dynamic> requestInfo = options.headers;
       /*options.headers.entries.forEach((element) {
         print(element);
       });
@@ -138,55 +141,7 @@ class NetworkService extends GetxService {
           queryParameters: query,
           options: Options(headers: headers));
     } catch (e) {
-      if (e is DioError) {
-        print(e.response);
-        // The request was made and the server responded with a status code
-        // that falls out of the range of 2xx and is also not 304.
-        throw Exception("${e.message}");
-      } else if (e is SocketException) {
-        // Error was caught during SEND/RETRIEVE CYCLE of Setup + Request (Network)
-        throw SocketException("Check your internet connection");
-      } else {
-        throw Exception("There was a generic networking error $e");
-      }
-    }
-  }
-
-  Future<Response> postBiovia(url, {body, headers, query}) async {
-    try {
-      _dio!.options.headers.addAll({"content-Type": "application/json"});
-      _dio!.options.headers
-          .addAll({"referer": "https://sandbox.sciencecloud.com/"});
-      return await _dio!.post(url,
-          data: body,
-          queryParameters: query,
-          options: Options(headers: headers));
-    } catch (e) {
-      if (e is DioError) {
-        print(e.response);
-        // The request was made and the server responded with a status code
-        // that falls out of the range of 2xx and is also not 304.
-        throw Exception("${e.message}");
-      } else if (e is SocketException) {
-        // Error was caught during SEND/RETRIEVE CYCLE of Setup + Request (Network)
-        throw SocketException("Check your internet connection");
-      } else {
-        throw Exception("There was a generic networking error $e");
-      }
-    }
-  }
-
-  Future<Response> postBioviaImg(url, {body, headers, query}) async {
-    try {
-      _dio!.options.headers.addAll({"content-Type": "application/xml"});
-      _dio!.options.headers
-          .addAll({"referer": "https://sandbox.sciencecloud.com/"});
-      return await _dio!.post(url,
-          data: body,
-          queryParameters: query,
-          options: Options(headers: headers));
-    } catch (e) {
-      if (e is DioError) {
+      if (e is DioException) {
         print(e.response);
         // The request was made and the server responded with a status code
         // that falls out of the range of 2xx and is also not 304.
@@ -202,14 +157,12 @@ class NetworkService extends GetxService {
 
   Future<Response> postImg(url, {body, headers, query}) async {
     try {
-      _dio?.options.headers.addAll({"content-Type": "image/jpeg"});
-
       return await _dio!.post(url,
           data: body,
           queryParameters: query,
-          options: Options(headers: {'Content-Type': 'image/jpeg'}));
+          options: Options(headers: headers));
     } catch (e) {
-      if (e is DioError) {
+      if (e is DioException) {
         print(e.response);
         // The request was made and the server responded with a status code
         // that falls out of the range of 2xx and is also not 304.
@@ -253,10 +206,17 @@ class NetworkService extends GetxService {
       return await _dio!
           .get(url, queryParameters: query, options: Options(headers: headers));
     } catch (e) {
-      if (e is DioError) {
+      if (e is DioException) {
         // The request was made and the server responded with a status code
         // that falls out of the range of 2xx and is also not 304.
-        throw Exception("${e.message}");
+        print(
+            "${e.response!.data['httpCode']} error : ${e.response!.data['message']}");
+        throw DioException(
+          requestOptions: e.requestOptions,
+          response: e.response,
+          type: e.type,
+          error: e.error,
+        );
       } else if (e is SocketException) {
         // Error was caught during SEND/RETRIEVE CYCLE of Setup + Request (Network)
         throw SocketException("Check your internet connection");
@@ -283,7 +243,7 @@ class NetworkService extends GetxService {
           body: json.encode(body), headers: headers);
       return response;
     } catch (e) {
-      if (e is DioError) {
+      if (e is DioException) {
         print(e);
         // The request was made and the server responded with a status code
         // that falls out of the range of 2xx and is also not 304.
@@ -307,7 +267,7 @@ class NetworkService extends GetxService {
       return await http.post(Uri.parse(OpenAIUrl.openAIUrl),
           headers: headers, body: json.encode(body));
     } catch (e) {
-      if (e is DioError) {
+      if (e is DioException) {
         print(e.response);
         // The request was made and the server responded with a status code
         // that falls out of the range of 2xx and is also not 304.

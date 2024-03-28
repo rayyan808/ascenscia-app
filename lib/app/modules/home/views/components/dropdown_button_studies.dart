@@ -1,5 +1,4 @@
 import 'package:ascenscia/app/data/api/notebook_api.dart';
-import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 

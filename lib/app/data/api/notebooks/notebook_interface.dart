@@ -1,5 +1,3 @@
-import 'dart:developer';
-
 import 'package:ascenscia/app/data/models/experiment_collection.dart';
 import 'package:ascenscia/app/data/models/protocol_model.dart';
 import 'package:ascenscia/app/services/elementa_service.dart';
@@ -30,7 +28,7 @@ abstract class NotebookInterface {
   Future<List<SampleModel>> getSamples(ExperimentModel experimentID);
   Future<List<List>> getTables(ExperimentModel experimentModel);
   Future<String> getOriginalProtocol(ExperimentModel experimentModel);
-  Future<bool> sendNotesToServer(ExperimentModel experimentModel);
+  Future<void> sendNotesToServer(ExperimentModel experimentModel);
   Future<List<String>> getCustomSections(ExperimentModel experimentModel);
   Future<bool> authenticate();
   void reportEvent(String eventName, Map<String, dynamic> params) {
