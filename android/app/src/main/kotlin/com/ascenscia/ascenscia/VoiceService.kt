@@ -1066,10 +1066,10 @@ class VoiceService : Service(), Player.Listener {
             } else if (intent == "switchProtocol") {
                 logger.i(logTag, "Switching protocol was called") 
                 logger.i(logTag, "${experimentObject.protocolCount}") 
-                if ( number != null  && number > -1 && number < experimentObject.protocolCount) {
-                speakText("Switching to protocol ${number.plus(1)}")
+                if ( number != null  && number > 0 && number.minus(1) < experimentObject.protocolCount) {
+                speakText("Switching to protocol ${number}")
                     runOnUiThread {
-                        activityChannel.invokeMethod("switchProtocol", number)
+                        activityChannel.invokeMethod("switchProtocol", number.minus(1))
                     } 
                 }
                 else 
