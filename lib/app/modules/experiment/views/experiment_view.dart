@@ -260,6 +260,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
             title: Text('Exit', style: Theme.of(context).textTheme.displaySmall!.copyWith(
               color: Theme.of(context).colorScheme.secondary)),
             onTap: () {
+              Navigator.pop(context); // Close the drawer
                experimentController.willExitExperiment();
             },
           ),
