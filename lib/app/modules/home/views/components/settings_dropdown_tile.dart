@@ -1,5 +1,7 @@
+import 'package:ascenscia/app/modules/home/controllers/home_controller.dart';
 import 'package:ascenscia/app/modules/home/settings/settings_observer.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 class SettingsDropDownTile<T> extends StatefulWidget {
   final String title;
@@ -32,6 +34,8 @@ class SettingsDropDownTile<T> extends StatefulWidget {
 
 class _SettingsDropDownTileState<T> extends State<SettingsDropDownTile<T>> {
   late T _selectedValue;
+    HomeController controller = Get.find();
+
 
   @override
   void initState() {
@@ -42,37 +46,40 @@ class _SettingsDropDownTileState<T> extends State<SettingsDropDownTile<T>> {
   @override
   Widget build(BuildContext context) {
     return Column(children: <Widget>[
-      SettingsValueListenableBuilder(
-          cacheKey: widget.cacheKey,
-          defaultValue: widget.selected,
-          builder: (BuildContext context, T value, Function(T) onChanged) {
-            return ListTile(
-              title: Text(widget.title),
-              subtitle: Text(widget.subtitle),
-              leading: widget.leading,
-              enabled: widget.enabled,
-              trailing: DropdownButtonHideUnderline(
-                child: DropdownButton<T>(
-                    value: _selectedValue,
-                    onChanged: (newValue) => _handleDropDownChange(newValue),
-                    items: widget.values.entries.map((map) {
-                      return DropdownMenuItem(
-                        value: map.key,
-                        child: Text(map.value),
-                      );
-                    }).toList()),
-              ),
-            );
-          })
+      GetBuilder<HomeController>(
+        builder: (_) => SettingsValueListenableBuilder(
+            cacheKey: widget.cacheKey,
+            defaultValue: widget.selected,
+            builder: (BuildContext context, T value, Function(T) onChanged) {
+              return ListTile(
+                title: Text(widget.title),
+                subtitle: Text(widget.subtitle),
+                leading: widget.leading,
+                enabled: widget.enabled,
+                trailing: DropdownButtonHideUnderline(
+                  child: DropdownButton<T>(
+                      value: _selectedValue,
+                      onChanged: (newValue) => _handleDropDownChange(newValue),
+                      items: widget.values.entries.map((map) {
+                        return DropdownMenuItem(
+                          value: map.key,
+                          child: Text(map.value),
+                        );
+                      }).toList()),
+                ),
+              );
+            }),
+      )
     ]);
   }
 
   Future<void> _handleDropDownChange(T? value) async {
-
     if (value == null) return;
     _selectedValue = value;
     setState(() {
       widget.onChange.call(value);
     });
+    controller.getSettings();
+    controller.update();
   }
 }
