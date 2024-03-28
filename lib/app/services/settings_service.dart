@@ -17,6 +17,7 @@ class SettingsService extends GetxService {
       elementaUsername: "",
       elementaToken: "",
       elementaUrl: "",
+      onPremiseURL: "",
       accessToken: "empty",
       organization: "empty",
       voiceSpeed: "+0",
@@ -78,6 +79,8 @@ class SettingsService extends GetxService {
     this.currentSettings.showLockscreenOverlay =
         box.read('showLockscreenOverlay') ?? false;
     this.currentSettings.onPremiseMode = box.read('onPremiseMode') ?? false;
+    this.currentSettings.onPremiseURL =
+        box.read('onPremiseURL') != null ? box.read('onPremiseURL') : "";
     return this.currentSettings;
   }
 
@@ -156,6 +159,12 @@ class SettingsService extends GetxService {
     box.write('elementaUrl', url);
   }
 
+  void setonPremiseURL(String url) {
+    this.currentSettings.onPremiseURL = url;
+    AppConfig.onPremiseEndpoint = url;
+    box.write('onPremiseURL', url);
+  }
+
   void setElementaRefreshToken(String token) {
     this.currentSettings.elementaRefreshToken = token;
     box.write('elementaRefreshToken', token);
@@ -172,6 +181,10 @@ class SettingsService extends GetxService {
 
   String getElementaUrl() {
     return this.currentSettings.elementaUrl;
+  }
+
+  String getonPremiseURL() {
+    return this.currentSettings.onPremiseURL;
   }
 
   void setOAuthCredentials(String appID, String privKey, String organization) {
@@ -267,6 +280,7 @@ class SettingsService extends GetxService {
     box.write('rootURL', this.currentSettings.rootURL);
     box.write('API', this.currentSettings.currentAPI);
     box.write('onPremiseMode', this.currentSettings.onPremiseMode);
+    box.write('onPremiseURL', this.currentSettings.onPremiseURL);
   }
 
   bool hasValidElabJournalQR() {

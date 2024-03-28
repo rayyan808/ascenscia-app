@@ -79,20 +79,20 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                     child: SafeArea(
                       child: controller.loadingState == false
                           ? Column(children: [
-                               Visibility(
-                                    visible: _isVisible,
-                                    child: SizedBox(
-                                height: 20,
-                              )),
+                              Visibility(
+                                  visible: _isVisible,
+                                  child: SizedBox(
+                                    height: 20,
+                                  )),
                               Expanded(
                                   child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.center,
                                 children: [
                                   Visibility(
-                                    visible: _isVisible,
-                                    child: SizedBox(
-                                height: 20,
-                              )),
+                                      visible: _isVisible,
+                                      child: SizedBox(
+                                        height: 20,
+                                      )),
                                   Visibility(
                                     visible: _isVisible,
                                     child: Container(
@@ -115,42 +115,50 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                                         )),
                                   ),
                                   Visibility(
-                                    visible: _isVisible,
-                                    child: SizedBox(
-                                height: 20,
-                              )),
-                              Visibility(
-                                    visible: _isVisible,
-                                    child:
-                                  ToggleSwitch(
-                                    minWidth: 100.0,
-                                    initialLabelIndex: initialLabelIndex,
-                                    
-                                    cornerRadius: 20.0,
-                                    activeFgColor: Theme.of(context)
-                                        .colorScheme
-                                        .background,
-                                    inactiveBgColor:
-                                        Theme.of(context).colorScheme.surface,
-                                    inactiveFgColor:
-                                        Theme.of(context).colorScheme.secondary,
-                                    totalSwitches: 2,
-                                    labels: ['Cloud', 'Local'],
-                                    icons: [Icons.cloud, Icons.home],
-                                    activeBgColors: [
-                                      [Theme.of(context).colorScheme.secondary],
-                                      [Theme.of(context).colorScheme.secondary]
-                                    ],
-                                    onToggle: (index) {
-                                      debugPrint('switched to: $index');
-                                      setState(() {
-                                        initialLabelIndex = index!;
-                                        controller.switcherValue =
-                                            controller.options[index];
-                                      });
-                                      print(controller.switcherValue);
-                                    },
-                                  )),
+                                      visible: _isVisible,
+                                      child: SizedBox(
+                                        height: 20,
+                                      )),
+                                  Visibility(
+                                      visible: _isVisible,
+                                      child: ToggleSwitch(
+                                        minWidth: 100.0,
+                                        initialLabelIndex: initialLabelIndex,
+                                        cornerRadius: 20.0,
+                                        activeFgColor: Theme.of(context)
+                                            .colorScheme
+                                            .background,
+                                        inactiveBgColor: Theme.of(context)
+                                            .colorScheme
+                                            .surface,
+                                        inactiveFgColor: Theme.of(context)
+                                            .colorScheme
+                                            .secondary,
+                                        totalSwitches: 2,
+                                        labels: ['Cloud', 'Local'],
+                                        icons: [Icons.cloud, Icons.home],
+                                        activeBgColors: [
+                                          [
+                                            Theme.of(context)
+                                                .colorScheme
+                                                .secondary
+                                          ],
+                                          [
+                                            Theme.of(context)
+                                                .colorScheme
+                                                .secondary
+                                          ]
+                                        ],
+                                        onToggle: (index) {
+                                          debugPrint('switched to: $index');
+                                          setState(() {
+                                            initialLabelIndex = index!;
+                                            controller.switcherValue =
+                                                controller.options[index];
+                                          });
+                                          print(controller.switcherValue);
+                                        },
+                                      )),
                                   SizedBox(
                                     height: 20,
                                   ),
@@ -180,11 +188,19 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                                                       })
                                             ])
                                       : Container(),
-                                  SizedBox(height: 10,),
+                                  SizedBox(
+                                    height: 10,
+                                  ),
                                   TextFormField(
                                     focusNode: _focusNodes[0],
                                     initialValue: "",
-                                    style: Theme.of(context).textTheme.labelLarge!.copyWith(color: Theme.of(context).colorScheme.secondary),
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .labelLarge!
+                                        .copyWith(
+                                            color: Theme.of(context)
+                                                .colorScheme
+                                                .secondary),
                                     textInputAction: TextInputAction.next,
                                     decoration: InputDecoration(
                                         hintText: "Username",
@@ -201,7 +217,13 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                                   TextFormField(
                                     focusNode: _focusNodes[1],
                                     initialValue: "",
-                                    style: Theme.of(context).textTheme.labelLarge!.copyWith(color: Theme.of(context).colorScheme.secondary),
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .labelLarge!
+                                        .copyWith(
+                                            color: Theme.of(context)
+                                                .colorScheme
+                                                .secondary),
                                     textInputAction: TextInputAction.next,
                                     obscureText: true,
                                     decoration: InputDecoration(
@@ -219,7 +241,13 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                                   TextFormField(
                                     focusNode: _focusNodes[2],
                                     initialValue: "",
-                                    style: Theme.of(context).textTheme.labelLarge!.copyWith(color: Theme.of(context).colorScheme.secondary),
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .labelLarge!
+                                        .copyWith(
+                                            color: Theme.of(context)
+                                                .colorScheme
+                                                .secondary),
                                     textInputAction:
                                         controller.switcherValue == "Local"
                                             ? TextInputAction.next
@@ -241,7 +269,13 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                                           focusNode: _focusNodes[3],
                                           initialValue: "",
                                           textInputAction: TextInputAction.done,
-                                          style: Theme.of(context).textTheme.labelLarge!.copyWith(color: Theme.of(context).colorScheme.secondary),
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .labelLarge!
+                                              .copyWith(
+                                                  color: Theme.of(context)
+                                                      .colorScheme
+                                                      .secondary),
                                           decoration: InputDecoration(
                                               hintText: "Local URL",
                                               fillColor: Theme.of(context)
@@ -252,24 +286,33 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                                           },
                                         )
                                       : Container(),
-                                  SizedBox(height: 10,),
-                                  controller.switcherValue == "Local" && _onPremiseMode == true
+                                  SizedBox(
+                                    height: 10,
+                                  ),
+                                  controller.switcherValue == "Local" &&
+                                          _onPremiseMode == true
                                       ? TextFormField(
                                           focusNode: _focusNodes[4],
                                           initialValue: "",
                                           textInputAction: TextInputAction.done,
-                                          style: Theme.of(context).textTheme.labelLarge!.copyWith(color: Theme.of(context).colorScheme.secondary),
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .labelLarge!
+                                              .copyWith(
+                                                  color: Theme.of(context)
+                                                      .colorScheme
+                                                      .secondary),
                                           decoration: InputDecoration(
                                               hintText: "Ascenscia speech URL",
                                               fillColor: Theme.of(context)
                                                   .colorScheme
                                                   .surface),
                                           onChanged: (value) {
-                                            controller.speechURL = value;
+                                            controller.inputonPremiseURL =
+                                                value;
                                           },
                                         )
                                       : Container(),
-                                  
                                   SizedBox(
                                     height: 20,
                                   ),
@@ -278,7 +321,12 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                                       children: [
                                         TextSpan(
                                           text: 'Forgot password',
-                                          style: Theme.of(context).textTheme.labelLarge!.copyWith(color: UiConstants.primaryColor),
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .labelLarge!
+                                              .copyWith(
+                                                  color:
+                                                      UiConstants.primaryColor),
                                           recognizer: TapGestureRecognizer()
                                             ..onTap = () {
                                               Get.dialog(
