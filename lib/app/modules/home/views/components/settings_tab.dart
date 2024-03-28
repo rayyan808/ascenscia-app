@@ -80,37 +80,21 @@ class _SettingsTabWithState extends State<SettingsTab> {
         ),
       ));
 
-  Widget buildBTAdvanced() => SettingsSimpleTile(
-      title: Text('Bluetooth advanced'),
-      subtitle: Text('Mode, profile'),
-      leading: Icon(
-        Icons.bluetooth,
-        color: Theme.of(context).iconTheme.color,
-      ),
-      child: AscensciaSettingsScreen(
-        title: 'Bluetooth Advanced',
-        children: <Widget>[
-          buildBluetoothAudio(),
-          buildBTProfile(),
-        ],
-      ));
-
-  Widget buildVoice() => SettingsSimpleTile(
-      title: Text('Voice'),
-      subtitle: Text('Sensitivity, Cut off, Gap, Voice Speed'),
-      leading: Icon(
-        Icons.keyboard_voice,
-        color: Theme.of(context).iconTheme.color,
-      ),
-      child: AscensciaSettingsScreen(
-        title: 'Voice settings',
-        children: <Widget>[
-          buildVADSensitivity(),
-          buildVADCuttoff(),
-          buildVADReactivation(),
-          buildVoiceSpeed(),
-        ],
-      ));
+  Widget buildWakeword() => SettingsDropDownTile<int>(
+        title: 'Wakeword',
+        leading: Icon(
+          Icons.record_voice_over_rounded,
+          color: Theme.of(context).iconTheme.color,
+        ),
+        cacheKey: 'key-wakeword',
+        subtitle: 'to activate commands',
+        values: <int, String>{2: 'Ascenscia', 3: 'Hey Elly', 4: 'Elementa'},
+        selected: controller.wakewordIndex,
+        onChange: (value) {
+          controller.setWakeword(UiConstants.wakewordEncodings[value]!);
+          debugPrint('Wakeword : $value');
+        },
+      );
 
   Widget buildLanguage() => SettingsSimpleTile(
       title: Text('Language'),
@@ -128,230 +112,6 @@ class _SettingsTabWithState extends State<SettingsTab> {
           buildProtocolTTSLanguage(),
         ],
       ));
-
-  // TODO: Remove -> unused
-  // Widget buildLogout() => SimpleSettingsTile(
-  //     title: 'Logout',
-  //     subtitle: '',
-  //     leading: Icon(
-  //       Icons.logout,
-  //       color: Colors.redAccent,
-  //     ),
-  //     onTap: () => {controller.logoutFromElementa()});
-
-  // TODO: Remove -> unused
-  // Widget buildLogoutEln() => SimpleSettingsTile(
-  //     title: 'Logout from connection',
-  //     subtitle: '',
-  //     leading: Icon(R
-  //       Icons.logout,
-  //       color: Theme.of(context).iconTheme.color,
-  //     ),
-  //     onTap: () => {controller.logoutFromELN()});
-
-  Widget buildTutorial() => SettingsSimpleTile(
-      title: Text('Tutorial'),
-      subtitle: Text(''),
-      leading: Icon(Icons.help),
-      onTap: () => {controller.tutorial()});
-
-  Widget buildBTConnect() => SettingsSimpleTile(
-      title: Text('Bluetooth'),
-      subtitle: controller.bluetoothAvailable
-          ? Text('Available')
-          : Text(
-              'Not available'), //@TODO Variable for paired add connected to the list of possbilities
-      leading: Icon(
-        Icons.bluetooth,
-        color: Theme.of(context).iconTheme.color,
-      ),
-      onTap: () => {
-            // GO TO SETTINGS,
-            controller.redirectToBluetoothSettings(),
-          });
-
-  // TODO: remove -> unused
-  // Widget buildBluetoothConnect() => controller.bluetoothToggleStatus == false
-  //     ? SwitchSettingsTile(
-  //         title: 'BT Headset connect',
-  //         subtitle: controller.bluetoothAvailable
-  //             ? 'Use BT Microphone'
-  //             : 'BT turned off',
-  //         leading: Icon(
-  //           Icons.bluetooth,
-  //           color: Theme.of(context).iconTheme.color,
-  //         ),
-  //         enabled: controller.bluetoothAvailable,
-  //         defaultValue: false,
-  //         enabledLabel: 'Enabled',
-  //         disabledLabel: 'Disabled',
-  //         settingKey: 'key-bt-connect',
-  //         onChange: (value) async {
-  //           controller.redirectToBluetoothSettings();
-  //           setState(() {
-  //             Settings.setValue('key-bt-connect', value);
-  //           });
-  //         },
-  //       )
-  //     : SwitchSettingsTile(
-  //         title: 'BT Headset connect',
-  //         subtitle: controller.bluetoothAvailable
-  //             ? 'Use BT Microphone'
-  //             : 'BT turned off',
-  //         leading: Icon(
-  //           Icons.bluetooth,
-  //           color: Theme.of(context).iconTheme.color,
-  //         ),
-  //         enabled: controller.bluetoothAvailable,
-  //         defaultValue: true,
-  //         enabledLabel: 'Enabled',
-  //         disabledLabel: 'Disabled',
-  //         settingKey: 'key-bt-connect',
-  //         onChange: (value) async {
-  //           //value = await controller.attemptSwitch();
-  //           controller.redirectToBluetoothSettings();
-  //           setState(() {
-  //             Settings.setValue('key-bt-connect', value);
-  //           });
-  //         },
-  //       );
-
-  // TODO: Remove -> unused
-  // Widget buildLockButton() => SwitchSettingsTile(
-  //     title: 'Show lock screen button',
-  //     subtitle: 'Alternative to user locking their screen',
-  //     leading: Icon(
-  //       Icons.lock,
-  //       color: Theme.of(context).iconTheme.color,
-  //     ),
-  //     enabled: true,
-  //     defaultValue: settingsService.getLockscreenOverlay(),
-  //     settingKey: 'key-lock-button',
-  //     onChange: (value) async {
-  //       setState(() {
-  //         Settings.setValue('key-lock-button', value);
-  //         settingsService.setLockscreenOverlay(value);
-  //         debugPrint('lock is : $value');
-  //       });
-  //     });
-
-  Widget buildPrivateMode() => SettingsSwitchTile(
-      title: 'Private mode',
-      subtitleOne: 'Turn off protocolize, summarize, and translation',
-      icon: Icon(
-        Icons.construction,
-        color: Theme.of(context).iconTheme.color,
-      ),
-      value: !settingsService.getDataPrivacy(),
-      onChanged: (value) async {
-        setState(() {
-          settingsService.setDataPrivacy(!value);
-        });
-      });
-
-  Widget buildDarkModeButton() => SettingsSwitchTile(
-        title: SettingsTitle.darkMode,
-        icon: Icon(
-          Icons.sunny,
-          color: Theme.of(context).iconTheme.color,
-        ),
-        subtitleOne: 'Enabled',
-        subtitleTwo: 'Disabled',
-        value: settingsService.getDarkMode(),
-        onChanged: (bool value) async {
-          setState(() {
-            controller.setDarkMode(value);
-          });
-        },
-      );
-
-    Widget buildVADSensitivity() => SettingsDropDownTile<int>(
-        title: 'Sensitivty',
-        subtitle: 'How strict the engine is in detecting speech',
-        cacheKey: 'key-vad',
-        values: <int, String>{
-          2: 'Very strict',
-          3: 'Strict',
-          4: 'Sensitive',
-          5: 'Very sensitive',
-        },
-        selected: controller.voiceSensitivityIndex,
-        onChange: (value) {
-          controller.setVADSensitivity(value);
-          debugPrint('VAD Sensitivity : $value');
-        },
-    );
-
-    Widget buildVADCuttoff() => SettingsDropDownTile<int>(
-        title: 'Cut off time',
-        subtitle:
-            'Time it takes the assistant to automatically stop recording after you stopped dictating',
-        cacheKey: 'key-cutt-off',
-        values: <int, String>{
-          2: 'Very slow (5s)',
-          3: 'Slow (4s)',
-          4: 'Medium (3s)',
-          5: 'Fast (2s)',
-          6: 'Very fast (1s)'
-        },
-        selected: controller.voiceCutOffTime,
-        onChange: (value) {
-          controller.setVADCutOff(value);
-          debugPrint('Cut off set to : $value');
-        },
-      );
-
-  Widget buildVADReactivation() => SettingsDropDownTile<int>(
-        title: 'Reactivation',
-        subtitle: 'Time it takes to reset silence count',
-        cacheKey: 'key-vad-reactivation',
-        values: <int, String>{
-          2: 'Very slow',
-          3: 'Slow',
-          4: 'Medium',
-          5: 'Fast',
-          6: 'Very fast'
-        },
-        selected: controller.voiceReactivation,
-        onChange: (value) {
-          controller.setVADReactivation(value);
-          debugPrint('VAD reactivation set to : $value');
-        },
-      );
-
-    Widget buildVoiceSpeed() => SettingsDropDownTile<int>(
-        title: 'Voice speed',
-        subtitle: 'How fast Ascenscia reads protocol steps',
-        cacheKey: 'key-vad-voice-speed',
-        values: <int, String>{
-          2: 'Very slow',
-          3: 'Slow',
-          4: 'Medium',
-          5: 'Fast',
-          6: 'Very fast'
-        },
-        selected: controller.voiceSpeedIndex,
-        onChange: (value) {
-          controller.setVoiceSpeed(value);
-          debugPrint('Voice speed set to : $value');
-        },
-      );    
-
-  Widget buildWakeword() => SettingsDropDownTile<int>(
-        title: 'Wakeword',
-        leading: Icon(
-          Icons.record_voice_over_rounded,
-          color: Theme.of(context).iconTheme.color,
-        ),
-        cacheKey: 'key-wakeword',
-        subtitle: 'to activate commands',
-        values: <int, String>{2: 'Ascenscia', 3: 'Hey Elly', 4: 'Elementa'},
-        selected: controller.wakewordIndex,
-        onChange: (value) {
-          controller.setWakeword(UiConstants.wakewordEncodings[value]!);
-          debugPrint('Wakeword : $value');
-        },
-      );
 
   Widget buildASRLanguage() => SettingsDropDownTile<int>(
         title: 'Language',
@@ -428,6 +188,139 @@ class _SettingsTabWithState extends State<SettingsTab> {
         },
       );
 
+  Widget buildBTConnect() => SettingsSimpleTile(
+      title: Text('Bluetooth'),
+      subtitle: controller.bluetoothAvailable
+          ? Text('Available')
+          : Text(
+              'Not available'), //@TODO Variable for paired add connected to the list of possbilities
+      leading: Icon(
+        Icons.bluetooth,
+        color: Theme.of(context).iconTheme.color,
+      ),
+      onTap: () => {
+            // GO TO SETTINGS,
+            controller.redirectToBluetoothSettings(),
+          });
+
+  Widget buildPrivateMode() => SettingsSwitchTile(
+      title: 'Private mode',
+      subtitleOne: 'Turn off protocolize, summarize, and translation',
+      icon: Icon(
+        Icons.construction,
+        color: Theme.of(context).iconTheme.color,
+      ),
+      value: !settingsService.getDataPrivacy(),
+      onChanged: (value) async {
+        setState(() {
+          settingsService.setDataPrivacy(!value);
+        });
+      });
+
+  Widget buildVoice() => SettingsSimpleTile(
+      title: Text('Voice'),
+      subtitle: Text('Sensitivity, Cut off, Gap, Voice Speed'),
+      leading: Icon(
+        Icons.keyboard_voice,
+        color: Theme.of(context).iconTheme.color,
+      ),
+      child: AscensciaSettingsScreen(
+        title: 'Voice settings',
+        children: <Widget>[
+          buildVADSensitivity(),
+          buildVADCuttoff(),
+          buildVADReactivation(),
+          buildVoiceSpeed(),
+        ],
+      ));
+
+  Widget buildVADSensitivity() => SettingsDropDownTile<int>(
+        title: 'Sensitivty',
+        subtitle: 'How strict the engine is in detecting speech',
+        cacheKey: 'key-vad',
+        values: <int, String>{
+          2: 'Very strict',
+          3: 'Strict',
+          4: 'Sensitive',
+          5: 'Very sensitive',
+        },
+        selected: controller.voiceSensitivityIndex,
+        onChange: (value) {
+          controller.setVADSensitivity(value);
+          debugPrint('VAD Sensitivity : $value');
+        },
+      );
+
+  Widget buildVADCuttoff() => SettingsDropDownTile<int>(
+        title: 'Cut off time',
+        subtitle:
+            'Time it takes the assistant to automatically stop recording after you stopped dictating',
+        cacheKey: 'key-cutt-off',
+        values: <int, String>{
+          2: 'Very slow (5s)',
+          3: 'Slow (4s)',
+          4: 'Medium (3s)',
+          5: 'Fast (2s)',
+          6: 'Very fast (1s)'
+        },
+        selected: controller.voiceCutOffTime,
+        onChange: (value) {
+          controller.setVADCutOff(value);
+          debugPrint('Cut off set to : $value');
+        },
+      );
+
+  Widget buildVADReactivation() => SettingsDropDownTile<int>(
+        title: 'Reactivation',
+        subtitle: 'Time it takes to reset silence count',
+        cacheKey: 'key-vad-reactivation',
+        values: <int, String>{
+          2: 'Very slow',
+          3: 'Slow',
+          4: 'Medium',
+          5: 'Fast',
+          6: 'Very fast'
+        },
+        selected: controller.voiceReactivation,
+        onChange: (value) {
+          controller.setVADReactivation(value);
+          debugPrint('VAD reactivation set to : $value');
+        },
+      );
+
+  Widget buildVoiceSpeed() => SettingsDropDownTile<int>(
+        title: 'Voice speed',
+        subtitle: 'How fast Ascenscia reads protocol steps',
+        cacheKey: 'key-vad-voice-speed',
+        values: <int, String>{
+          2: 'Very slow',
+          3: 'Slow',
+          4: 'Medium',
+          5: 'Fast',
+          6: 'Very fast'
+        },
+        selected: controller.voiceSpeedIndex,
+        onChange: (value) {
+          controller.setVoiceSpeed(value);
+          debugPrint('Voice speed set to : $value');
+        },
+      );
+
+  Widget buildBTAdvanced() => SettingsSimpleTile(
+      title: Text('Bluetooth advanced'),
+      subtitle: Text('Mode, profile'),
+      leading: Icon(
+        Icons.bluetooth,
+        color: Theme.of(context).iconTheme.color,
+      ),
+      child: AscensciaSettingsScreen(
+        title: 'Bluetooth Advanced',
+        children: <Widget>[
+          buildBluetoothAudio(),
+          buildBTProfile(),
+        ],
+      ));
+
   Widget buildBluetoothAudio() => SettingsDropDownTile<int>(
         title: 'BT Mode',
         cacheKey: 'key-bt-mode',
@@ -435,7 +328,6 @@ class _SettingsTabWithState extends State<SettingsTab> {
         selected: 2,
         onChange: (value) {
           debugPrint('BT Mode set to : $value');
-          // settingsBox.write('key-bt-mode', value);
           controller.setBluetoothProfile(UiConstants.bluetoothProfiles[value]!);
         },
       );
@@ -453,12 +345,33 @@ class _SettingsTabWithState extends State<SettingsTab> {
           7: 'SAP',
           8: 'GATT Server'
         },
-        selected: settingsBox.read('key-bt-profile') ?? 2,
+        selected: 2,
         onChange: (value) {
-          settingsBox.write('key-bt-profile', value);
           debugPrint('The BT profile set to : $value');
         },
       );
+
+  Widget buildDarkModeButton() => SettingsSwitchTile(
+        title: SettingsTitle.darkMode,
+        icon: Icon(
+          Icons.sunny,
+          color: Theme.of(context).iconTheme.color,
+        ),
+        subtitleOne: 'Enabled',
+        subtitleTwo: 'Disabled',
+        value: settingsService.getDarkMode(),
+        onChanged: (bool value) async {
+          setState(() {
+            controller.setDarkMode(value);
+          });
+        },
+      );
+
+  Widget buildTutorial() => SettingsSimpleTile(
+      title: Text('Tutorial'),
+      subtitle: Text(''),
+      leading: Icon(Icons.help),
+      onTap: () => {controller.tutorial()});
 
   Widget buildTermsOfService() => SettingsSwitchTile(
         title: SettingsTitle.termsOfService,
@@ -480,4 +393,87 @@ class _SettingsTabWithState extends State<SettingsTab> {
           ;
         },
       );
+
+  // Widget buildLockButton() => SwitchSettingsTile(
+  //     title: 'Show lock screen button',
+  //     subtitle: 'Alternative to user locking their screen',
+  //     leading: Icon(
+  //       Icons.lock,
+  //       color: Theme.of(context).iconTheme.color,
+  //     ),
+  //     enabled: true,
+  //     defaultValue: settingsService.getLockscreenOverlay(),
+  //     settingKey: 'key-lock-button',
+  //     onChange: (value) async {
+  //       setState(() {
+  //         Settings.setValue('key-lock-button', value);
+  //         settingsService.setLockscreenOverlay(value);
+  //         debugPrint('lock is : $value');
+  //       });
+  //     });    
+
+  // Widget buildLogout() => SimpleSettingsTile(
+  //     title: 'Logout',
+  //     subtitle: '',
+  //     leading: Icon(
+  //       Icons.logout,
+  //       color: Colors.redAccent,
+  //     ),
+  //     onTap: () => {controller.logoutFromElementa()});
+
+  // Widget buildLogoutEln() => SimpleSettingsTile(
+  //     title: 'Logout from connection',
+  //     subtitle: '',
+  //     leading: Icon(R
+  //       Icons.logout,
+  //       color: Theme.of(context).iconTheme.color,
+  //     ),
+  //     onTap: () => {controller.logoutFromELN()});
+
+  // Widget buildBluetoothConnect() => controller.bluetoothToggleStatus == false
+  //     ? SwitchSettingsTile(
+  //         title: 'BT Headset connect',
+  //         subtitle: controller.bluetoothAvailable
+  //             ? 'Use BT Microphone'
+  //             : 'BT turned off',
+  //         leading: Icon(
+  //           Icons.bluetooth,
+  //           color: Theme.of(context).iconTheme.color,
+  //         ),
+  //         enabled: controller.bluetoothAvailable,
+  //         defaultValue: false,
+  //         enabledLabel: 'Enabled',
+  //         disabledLabel: 'Disabled',
+  //         settingKey: 'key-bt-connect',
+  //         onChange: (value) async {
+  //           controller.redirectToBluetoothSettings();
+  //           setState(() {
+  //             Settings.setValue('key-bt-connect', value);
+  //           });
+  //         },
+  //       )
+  //     : SwitchSettingsTile(
+  //         title: 'BT Headset connect',
+  //         subtitle: controller.bluetoothAvailable
+  //             ? 'Use BT Microphone'
+  //             : 'BT turned off',
+  //         leading: Icon(
+  //           Icons.bluetooth,
+  //           color: Theme.of(context).iconTheme.color,
+  //         ),
+  //         enabled: controller.bluetoothAvailable,
+  //         defaultValue: true,
+  //         enabledLabel: 'Enabled',
+  //         disabledLabel: 'Disabled',
+  //         settingKey: 'key-bt-connect',
+  //         onChange: (value) async {
+  //           //value = await controller.attemptSwitch();
+  //           controller.redirectToBluetoothSettings();
+  //           setState(() {
+  //             Settings.setValue('key-bt-connect', value);
+  //           });
+  //         },
+  //       );
+
+  
 }
