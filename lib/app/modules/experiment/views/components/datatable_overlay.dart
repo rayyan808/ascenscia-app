@@ -1,11 +1,9 @@
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
-import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 
 class DataTableOverlay extends StatefulWidget {
-  ExperimentController experimentController = Get.find<ExperimentController>();
+  final ExperimentController experimentController = Get.find<ExperimentController>();
 
   @override
   State<DataTableOverlay> createState() => _DataTableOverlayState();
@@ -79,14 +77,14 @@ class  _DataTableOverlayState extends State<DataTableOverlay>{
                           child: ElevatedButton(
                             style: ElevatedButton.styleFrom(
                                shadowColor: Colors.transparent,
-                              primary: Theme.of(context).colorScheme.shadow,
+                              backgroundColor: Theme.of(context).colorScheme.shadow,
                             ),
                             onPressed: () {
                               Get.back();
                             },
                             child: Text(
                               "Back".toUpperCase(),
-                              style: Theme.of(context).textTheme.button,
+                              style: Theme.of(context).textTheme.labelLarge,
                             ),
                           )),
                     ],

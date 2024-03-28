@@ -754,6 +754,30 @@ class UiConstants {
       "fi-FI": "Pysäytä ajastin",
     },
 
+    "switch_to_protocol_by_saying": {
+      "en-US": "Switch to protocol by saying",
+      "es-ES": "Cambie al protocolo diciendo",
+      "fr-FR": "Passez au protocole en disant",
+      "de-DE": "Wechseln Sie zum Protokoll, indem Sie sagen",
+      "fi-FI": "Siirry protokollaan sanomalla",
+    },
+
+    "switch_to_protocol": {
+      "en-US": "Switch to protocol ..",
+      "es-ES": "Cambiar al protocolo ..",
+      "fr-FR": "Passage au protocole ..",
+      "de-DE": "Umschalten auf protokoll ..",
+      "fi-FI": "Siirry protokollaan ..",
+    },
+
+    "with_the_protocol_number": {
+      "en-US": "Using the numerical order of your protocol within the experiment",
+      "es-ES": "Usando el orden numérico de su protocolo dentro del experimento",
+      "fr-FR": "En utilisant l'ordre numérique de votre protocole dans l'expérience",
+      "de-DE": "Verwenden Sie die numerische Reihenfolge Ihres Protokolls innerhalb des Experiments",
+      "fi-FI": "Käyttämällä kokeessa protokollasi numeerista järjestystä",
+    },
+
     "make_ascenscia_stop_speaking": {
       "en-US": "Make Ascenscia stop speaking, by saying",
       "es-ES": "Haz que Ascenscia deje de hablar, diciendo",
@@ -787,14 +811,16 @@ class DialogTitle {
 }
 
 class DialogMessage {
+  static final String deleteNote = "You are about to delete this note. After deleting you can't access it anymore?";
   static final String acceptAgreement = "By clicking 'OK', you are indicating that you no longer wish to accept the terms of service. Consequently, you will lose access to this application.";
   static final String logoutAccount  =  "You will be signed out of your account and need to sign in again to access your account.";
   static final String logoutEln  =  "You will be signed out of your ELN and need to sign in again to access your ELN.";
 }
 
 class DialogActions {
-    static final String cancel = "Cancel";
-    static final String logout = "Logout";
+  static final String logout = "Logout";
+  static final String cancel = "Cancel";
+  static final String delete = "Delete";
 }
 
 final class SettingsTitle {

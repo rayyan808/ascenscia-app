@@ -1,6 +1,4 @@
 
-import 'package:ascenscia/app/services/notification_service.dart';
-import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 //@deprecated 
 class BluetoothService extends GetxService { 

@@ -1,39 +1,40 @@
 import 'dart:async';
-import 'dart:convert' as JSON;
 import 'dart:convert';
 import 'dart:io' as io;
 import 'dart:math';
+import 'package:ascenscia/app/app_errors.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/helpers/helper.dart';
 import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart';
 import 'package:ascenscia/app/app_api_url.dart';
 import 'package:ascenscia/app/app_config.dart';
+import 'package:ascenscia/app/app_constants.dart';
+import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/api/notebook_api.dart';
+import 'package:ascenscia/app/data/models/experiment_model.dart';
+import 'package:ascenscia/app/data/models/note_model.dart';
 import 'package:ascenscia/app/data/models/protocol_model.dart';
 import 'package:ascenscia/app/data/models/sample_model.dart';
 import 'package:ascenscia/app/data/models/state_model.dart';
 import 'package:ascenscia/app/data/models/timeline_event_model.dart';
+import 'package:ascenscia/app/modules/experiment/controllers/helpers/helper.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/confirm_eln.dart';
-import 'package:ascenscia/app/modules/home/controllers/home_controller.dart';
+import 'package:ascenscia/app/modules/experiment/views/components/confirm_go_back.dart';
+import 'package:ascenscia/app/routes/app_pages.dart';
 import 'package:ascenscia/app/services/activity_service.dart';
 import 'package:ascenscia/app/services/elementa_service.dart';
+import 'package:ascenscia/app/services/network_service.dart';
+import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/services/notification_service.dart';
 import 'package:ascenscia/app/services/platform_service.dart';
 import 'package:ascenscia/app/services/service_helpers.dart/activity_helper.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/services/timeline_service.dart';
 import 'package:ascenscia/app/services/user_stats_service.dart';
-import 'package:flutter/services.dart';
-import 'package:ascenscia/app/app_constants.dart';
-import 'package:ascenscia/app/app_enum.dart';
-import 'package:ascenscia/app/data/models/experiment_model.dart';
-import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:flutter/material.dart';
-import 'package:get_storage/get_storage.dart';
-import 'package:ascenscia/app/data/models/note_model.dart';
-import 'package:ascenscia/app/modules/experiment/views/components/confirm_go_back.dart';
-import 'package:ascenscia/app/routes/app_pages.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
-import 'package:ascenscia/app/services/network_service.dart';
+import 'package:get_storage/get_storage.dart';
+import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 import 'package:sprintf/sprintf.dart';
 
@@ -112,6 +113,11 @@ class ExperimentController extends GetxController {
     loadingState = LoadingState.waiting;
     update();
     experimentModel = Get.arguments as ExperimentModel;
+    if (experimentModel.protocols.isEmpty) {
+      loadingState = LoadingState.empty;
+      update();
+      return;
+    }
     protocolModel = experimentModel.protocols[protocolIndex];
     /*================== Internet Listener Stream =============================*/
     listener = InternetConnection()
@@ -201,7 +207,7 @@ class ExperimentController extends GetxController {
       emptyProtocol = false;
       activityService.invokeMethod("setNoProtocolMode", false);
     }
-    initVoiceAssistant(await loadProtocol(protocolIndex));
+    await initVoiceAssistant(await loadProtocol(protocolIndex));
     notificationService.notifyClientSuccess("Voice mode turned on!");
     await getTables();
     await getOriginalUrl();
@@ -237,8 +243,9 @@ class ExperimentController extends GetxController {
   getSamples() async {
     try {
       debugPrint("Loading samples from Notebook API");
-      samples =
-          await notebookAPI.notebookInterface!.getSamples(experimentModel);
+      samples = await notebookAPI.getSamples(experimentModel);
+    } on ELNInvalidPermissions catch (e) {
+      notificationService.notifyClient("${e.action}:${e.message}");
     } on FormatException catch (e) {
       loadingState = LoadingState.error;
       ErrorConfig.errorMessage = e.message;
@@ -327,8 +334,6 @@ class ExperimentController extends GetxController {
         '${idList.length}.${response.data['data']['attributes']['current_substep'] + 1}';
 
     // FIND INDEX THAT MATCHES THE SUBSTEP ON LABOPERATOR, UPDATE UI AND ANDROID STATE
-    int itemIndex = protocolModel.descriptions
-        .indexWhere((item) => item.contains(currentStepLabOperator));
     var newStep = protocolModel.descriptions
         .indexWhere((item) => item.contains(currentStepLabOperator));
     selectedStep = newStep;
@@ -345,7 +350,7 @@ class ExperimentController extends GetxController {
   // Here we send the trigger to laboperator to execute the command
   performLabOperatorCommand(String command) async {
     // SEND API REQUEST WITH THE COMMAND
-    var response = await networkService.post(
+    await networkService.post(
         sprintf(LabOperatorApi.workflowStepTrigger, [currentStepID]),
         body: {
           "data": {"type": "manual", "substep": currentSubStep, "key": command}
@@ -363,7 +368,8 @@ class ExperimentController extends GetxController {
       update();
       Map<String, Map<String, dynamic>> params = LabOperatorApi.statusObject;
       params['data']!['attributes']['state'] = state ? "active" : "paused";
-      var response = await networkService.patch(
+
+      await networkService.patch(
           sprintf(
               LabOperatorApi.workflowStatus, ["${experimentModel.projectID}"]),
           body: jsonEncode(params));
@@ -398,9 +404,6 @@ class ExperimentController extends GetxController {
 
   /* Traverse through the ExperimentModel to obtain the correct Protocol, either the first (and only) element or at the index provided*/
   Future<ProtocolModel> loadProtocol([int? index]) async {
-    if (Get.parameters['index'] != null) {
-      protocolIndex = int.parse(Get.parameters['index']!);
-    }
     protocolModel = experimentModel.protocols[protocolIndex];
     return protocolModel;
   }
@@ -475,11 +478,7 @@ class ExperimentController extends GetxController {
                 selectedStep = selectedStep
               }
             else
-              {
-                debugPrint("Loading Protocol Models.."),
-                protocolModel = procs,
-                selectedStep = selectedStep
-              },
+              {protocolModel = procs, selectedStep = selectedStep},
             update(),
             activityService.startVoiceAssisant(),
             voiceModeActive = true,
@@ -757,8 +756,7 @@ class ExperimentController extends GetxController {
     try {
       sendToElnState = LoadingState.waiting;
       update();
-      bool jobDone = await notebookAPI.notebookInterface!
-          .sendNotesToServer(experimentModel);
+      bool jobDone = await notebookAPI.sendNotesToServer(experimentModel);
       if (jobDone == true) {
         settingsService.getAPI() == "LabOperator"
             ? debugPrint('job done')

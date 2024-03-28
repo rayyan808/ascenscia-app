@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:ascenscia/app/app_config.dart';
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/app_errors.dart';
 import 'package:ascenscia/app/data/api/notebooks/notebook_interface.dart';
@@ -18,10 +17,10 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:sprintf/sprintf.dart';
 
-import '/app/app_api_url.dart';
 import '../../models/experiment_model.dart';
 import '../../models/protocol_model.dart';
 import '../../models/sample_model.dart';
+import '/app/app_api_url.dart';
 
 class RSpace implements NotebookInterface {
   NotificationService notificationService = Get.find<NotificationService>();
@@ -51,8 +50,9 @@ class RSpace implements NotebookInterface {
   Future<bool> authenticate() async {
     try {
       debugPrint("Requesting to ${RSpaceApi.whoAmI}");
-      var statusResponse =
-          await networkService.get(sprintf(rootUrl + RSpaceApi.whoAmI, []));
+      var statusResponse = await networkService.get(
+          sprintf(rootUrl + RSpaceApi.whoAmI, []),
+          headers: {'apiKey': token});
       if (statusResponse.statusCode != 200) {
         reportEvent("AUTHORIZATION FAILED", {'api': 'RSpace'});
         return false;
@@ -67,8 +67,9 @@ class RSpace implements NotebookInterface {
   Future<ExperimentCollection> getExperiments([String? identifier]) async {
     var endpoint =
         sprintf("%s" + RSpaceApi.experiments, [rootUrl, currentPage]);
-    debugPrint("Requesting to $endpoint");
-    var response = await networkService.get(endpoint);
+    debugPrint("[RSpace Interface] Requesting to $endpoint");
+    var response =
+        await networkService.get(endpoint, headers: {'apiKey': token});
     if (response.statusCode == 401) {
       return (await authenticate()
           ? getExperiments()
@@ -87,7 +88,8 @@ class RSpace implements NotebookInterface {
   Future<ExperimentCollection> searchExperiments(String query) async {
     var endpoint = sprintf("%s" + RSpaceApi.search, [rootUrl, query]);
     debugPrint("Searching for experiment at $endpoint");
-    var response = await networkService.get(sprintf(RSpaceApi.search, [query]));
+    var response = await networkService
+        .get(sprintf(RSpaceApi.search, [query]), headers: {'apiKey': token});
     if (response.statusCode == 401) {
       return (await authenticate()
           ? getExperiments()
@@ -106,17 +108,20 @@ class RSpace implements NotebookInterface {
     List<ProtocolModel> protocolList = [];
     var processingList = [];
     var x;
-    try{
-       x = await networkService
-        .get(sprintf(rootUrl + RSpaceApi.protocols, [experimentID]));
-    } catch(e){
+    try {
+      x = await networkService.get(
+          sprintf(rootUrl + RSpaceApi.protocols, [experimentID]),
+          headers: {'apiKey': token});
+    } catch (e) {
       if (e is DioException) {
         String message = "Error getting this RSpace protocol";
-        if(e.response!.data["message"] == "failed to lazily initialize a collection of role: com.researchspace.model.inventory.Container.barcodes, could not initialize proxy - no Session"){
-          message = "This error occurs when you load samples in to your experiment that are on your workbench. Currently we are working together with RSpace for a solution! In the meantime, please remove the samples from this experiment in order to load it.";
+        if (e.response!.data["message"] ==
+            "failed to lazily initialize a collection of role: com.researchspace.model.inventory.Container.barcodes, could not initialize proxy - no Session") {
+          message =
+              "This error occurs when you load samples in to your experiment that are on your workbench. Currently we are working together with RSpace for a solution! In the meantime, please remove the samples from this experiment in order to load it.";
         }
         throw ELNProtocolException(message);
-      } else{
+      } else {
         throw e;
       }
     }
@@ -151,8 +156,6 @@ class RSpace implements NotebookInterface {
     for (int i = 0; i < processingList.length; i++) {
       // convert the steps
       var steps = convertedSteps(processingList[i]);
-      print('printing steps');
-      print(steps);
       if (steps.length == 0) {
         protocolList
             .add(new ProtocolModel(descriptions: ['NO PROTOCOL FOUND']));
@@ -189,10 +192,8 @@ class RSpace implements NotebookInterface {
   List<String> convertedSteps(dynamic protocolSections) {
     List<String> steps = [];
     var listedProcs = protocolSections.toList();
-    print(listedProcs);
     if (listedProcs.length == 0) {
       debugPrint('no protocol found');
-      ProtocolModel y = new ProtocolModel(descriptions: steps);
       notificationService
           .notifyClientError('This experiment is not formatted for Ascenscia');
       return [];
@@ -227,76 +228,67 @@ class RSpace implements NotebookInterface {
 
   @override
   Future<List<SampleModel>> getSamples(ExperimentModel model) async {
-    if (rootUrl.contains('community')) {
+    var experimentID = model.experimentID;
+    var position = "";
+    var result = await networkService.get(
+        sprintf(rootUrl.substring(0, rootUrl.length - 3) + RSpaceApi.samples,
+            [experimentID]),
+        headers: {
+          'apiKey': token
+        }); //@TODO: LIRRY: Magic number code smell, why is this here?
+    List<SampleModel> samples = [];
+    // CHECK IF THERE IS NO SAMPLE SECTION
+    if (result.data.toString() == '[]') {
+      debugPrint('No sample section found!');
       return [];
     } else {
-      var experimentID = model.experimentID;
-      var position = "";
-      var result = await networkService.get(sprintf(
-          rootUrl.substring(0, rootUrl.length - 3) + RSpaceApi.samples,
-          [experimentID]));
-      List<SampleModel> samples = [];
-      // CHECK IF THERE IS NO SAMPLE SECTION
-      if (result.data.toString() == '[]') {
-        debugPrint('No sample section found!');
-        return [];
-      } else {
-        // CHECK IF SAMPLE SECTION EXISTS BUT IS EMPTY
-        if (result.data[0]['materials'] != null) {
-          result.data[0]['materials'].forEach((sample) async {
-            // CHECK IF THERE IS NESTED CONTAINERS
-            if (sample['invRec']['parentContainers'][0]['parentContainers']
-                    .toString() !=
-                '[]') {
-              debugPrint("This sample has a nested parent container");
-              print(
-                  'Container is ${sample['invRec']['parentContainers'][0]['parentContainers']}');
-              var name = sample['invRec']['name'];
-              var location = sample['invRec']['parentContainers'][0]
-                  ['parentContainers'][0]['name'];
-              var locationDrawer =
-                  sample['invRec']['parentContainers'][0]['name'];
+      // CHECK IF SAMPLE SECTION EXISTS BUT IS EMPTY
+      if (result.data[0]['materials'] != null) {
+        result.data[0]['materials'].forEach((sample) async {
+          // CHECK IF THERE IS NESTED CONTAINERS
+          if (sample['invRec']['parentContainers'][0]['parentContainers']
+                  .toString() !=
+              '[]') {
+            debugPrint("This sample has a nested parent container");
+            var name = sample['invRec']['name'];
+            var location = sample['invRec']['parentContainers'][0]
+                ['parentContainers'][0]['name'];
+            var locationDrawer =
+                sample['invRec']['parentContainers'][0]['name'];
 
-              // CHECK IF THE CTYPE IS A GRID, SO WE CAN GET A POSITION
-              print(sample['invRec']['parentContainers'][0]['cType']);
-              if (sample['invRec']['parentContainers'][0]['cType'] == "GRID") {
-                debugPrint('Found a grid in the nested container');
-                print(sample['invRec']['parentLocation']);
-                var columnPosition =
-                    sample['invRec']['parentLocation']['coordX'];
-                var rowPosition = sample['invRec']['parentLocation']['coordY'];
-                position = "Column $columnPosition, Row $rowPosition";
-              }
-              SampleModel sampleModel = new SampleModel(
-                  name: name,
-                  location: location,
-                  locationDrawer: locationDrawer,
-                  locationBox: position);
-              samples.add(sampleModel);
-            } else {
-              var name = sample['invRec']['name'];
-              var location = sample['invRec']['parentContainers'][0]['name'];
-              print(sample['invRec']['parentContainers'][0]['cType']);
-
-              // CHECK IF THE CTYPE IS A GRID, SO WE CAN GET A POSITION
-              if (sample['invRec']['parentContainers'][0]['cType'] == "GRID") {
-                debugPrint('Found a grid in the single container');
-                print(sample['invRec']['parentLocation']);
-                var columnPosition =
-                    sample['invRec']['parentLocation']['coordX'];
-                var rowPosition = sample['invRec']['parentLocation']['coordY'];
-                position = "Column $columnPosition, Row $rowPosition";
-              }
-              SampleModel sampleModel = new SampleModel(
-                  name: name, location: location, locationBox: position);
-              samples.add(sampleModel);
+            // CHECK IF THE CTYPE IS A GRID, SO WE CAN GET A POSITION
+            if (sample['invRec']['parentContainers'][0]['cType'] == "GRID") {
+              debugPrint('Found a grid in the nested container');
+              var columnPosition = sample['invRec']['parentLocation']['coordX'];
+              var rowPosition = sample['invRec']['parentLocation']['coordY'];
+              position = "Column $columnPosition, Row $rowPosition";
             }
-          });
-          return samples;
-        }
-        debugPrint('No samples found in sample section!');
-        return [];
+            SampleModel sampleModel = new SampleModel(
+                name: name,
+                location: location,
+                locationDrawer: locationDrawer,
+                locationBox: position);
+            samples.add(sampleModel);
+          } else {
+            var name = sample['invRec']['name'];
+            var location = sample['invRec']['parentContainers'][0]['name'];
+
+            // CHECK IF THE CTYPE IS A GRID, SO WE CAN GET A POSITION
+            if (sample['invRec']['parentContainers'][0]['cType'] == "GRID") {
+              debugPrint('Found a grid in the single container');
+              var columnPosition = sample['invRec']['parentLocation']['coordX'];
+              var rowPosition = sample['invRec']['parentLocation']['coordY'];
+              position = "Column $columnPosition, Row $rowPosition";
+            }
+            SampleModel sampleModel = new SampleModel(
+                name: name, location: location, locationBox: position);
+            samples.add(sampleModel);
+          }
+        });
+        return samples;
       }
+      debugPrint('No samples found in sample section!');
+      return [];
     }
   }
 
@@ -335,19 +327,23 @@ class RSpace implements NotebookInterface {
               throw new Exception();
             });
           } else if (note.isStepNote == true) {
-            
             // THE THE ID OF THE STEPNOTE AND THE ORIGINAL CONTENT (WE ADD THE PLUS 1 BECAUSE THE 0th INDEX IS FOR NORMAL NOTES)
             // MULTI PROTOCOL STEPNUMBER RESOLVING
             var id;
             String content;
 
-            if(note.protocolNumber != 0){
-              Map<dynamic, dynamic> foundName = originalHTMLText.firstWhere((element) => element['name'].toString() == ("Subprotocol ${note.protocolNumber} step ${note.stepNumber + 1}")) as Map;
+            if (note.protocolNumber != 0) {
+              Map<dynamic,
+                  dynamic> foundName = originalHTMLText.firstWhere((element) =>
+                      element['name'].toString() ==
+                      ("Subprotocol ${note.protocolNumber} step ${note.stepNumber + 1}"))
+                  as Map;
               id = foundName['id'].toString();
               content = foundName['content'].toString();
             } else {
               id = originalHTMLText[note.stepNumber + 1]['id'].toString();
-              content = originalHTMLText[note.stepNumber + 1]['content'].toString();
+              content =
+                  originalHTMLText[note.stepNumber + 1]['content'].toString();
             }
             content = content +
                 ''' \n <p><strong><span style="color: #e03e2d;"> Ascenscia step note taken at ${note.timeStamp.substring(0, 17).replaceAll("T", " ")} ${note.description} ${note.translation} </span></strong></p>''';
@@ -418,7 +414,6 @@ class RSpace implements NotebookInterface {
   }
 
   Future<bool> createNote(experimentID, combinedNotes) async {
-    print(combinedNotes);
     var notes = json.encode(combinedNotes);
     var decoded = json.decode(notes);
     String id = decoded['id'];
@@ -429,6 +424,8 @@ class RSpace implements NotebookInterface {
       "fields": [
         {'id': id, 'content': content}
       ]
+    }, headers: {
+      'apiKey': token
     });
     return true;
   }
@@ -443,13 +440,16 @@ class RSpace implements NotebookInterface {
       "fields": [
         {'id': id, 'content': content}
       ]
+    }, headers: {
+      'apiKey': token
     });
     return true;
   }
 
   Future<bool> createImageNote(NoteModel note) async {
     await networkService.postMultiPart(sprintf(rootUrl + RSpaceApi.images, []),
-        note.audioFile, note.imageCaption);
+        note.audioFile, note.imageCaption,
+        headers: {'apiKey': token});
     return true;
   }
 
@@ -462,6 +462,7 @@ class RSpace implements NotebookInterface {
     elementaService = y;
     notesService = z;
     rootUrl = root;
+    token = args["token"];
   }
 
   @override
@@ -484,8 +485,9 @@ class RSpace implements NotebookInterface {
   Future<List<Map<dynamic, dynamic>>> getOriginalHtmlSteps(experimentID) async {
     var htmlStepsWithFieldID = <Map>[];
     // GET ALL ORIGINAL STEPS IN HTML AND PUT IN LIST
-    var x = await networkService
-        .get(sprintf(rootUrl + RSpaceApi.protocols, [experimentID]));
+    var x = await networkService.get(
+        sprintf(rootUrl + RSpaceApi.protocols, [experimentID]),
+        headers: {'apiKey': token});
     var sections = x.data['fields'];
     var protocolSections = sections.where((element) =>
         element['name'].toString().contains('Protocol Step') ||

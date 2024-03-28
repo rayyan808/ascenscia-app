@@ -63,8 +63,6 @@ class _SettingsTabWithState extends State<SettingsTab> {
                         buildDarkModeButton(),
                         Platform.isIOS ? buildTutorial() : Container(),
                         buildTermsOfService(),
-                        // buildLogoutEln(),
-                        // buildLogout(),
                       ],
                     ))
               ],
@@ -122,29 +120,11 @@ class _SettingsTabWithState extends State<SettingsTab> {
         ],
       ));
 
-  Widget buildLogout() => SimpleSettingsTile(
-      title: 'Logout',
-      subtitle: '',
-      leading: Icon(
-        Icons.logout,
-        color: Colors.redAccent,
-      ),
-      onTap: () => {controller.logoutFromElementa()});
-
   Widget buildTutorial() => SimpleSettingsTile(
       title: 'Tutorial',
       subtitle: '',
       leading: Icon(Icons.help),
       onTap: () => {controller.tutorial()});
-
-  Widget buildLogoutEln() => SimpleSettingsTile(
-      title: 'Logout from connection',
-      subtitle: '',
-      leading: Icon(
-        Icons.logout,
-        color: Theme.of(context).iconTheme.color,
-      ),
-      onTap: () => {controller.logoutFromELN()});
 
   Widget buildBTConnect() => SimpleSettingsTile(
       title: 'Bluetooth',

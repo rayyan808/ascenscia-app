@@ -43,7 +43,7 @@ class _FilterExperimentsOverlayState extends State<FilterExperimentsOverlay> {
               padding: EdgeInsets.all(20),
               decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(10),
-                  color: Theme.of(context!).colorScheme.tertiary),
+                  color: Theme.of(context).colorScheme.tertiary),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -80,14 +80,15 @@ class _FilterExperimentsOverlayState extends State<FilterExperimentsOverlay> {
                       Expanded(
                           child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                            primary: Theme.of(context).colorScheme.shadow,
-                            shadowColor: Colors.transparent),
+                          backgroundColor: Theme.of(context).colorScheme.shadow,
+                           shadowColor: Colors.transparent
+                        ),
                         onPressed: () {
                           Get.back();
                         },
                         child: Text(
                           "Back".toUpperCase(),
-                          style: Theme.of(context).textTheme.button,
+                          style: Theme.of(context).textTheme.labelLarge,
                         ),
                       )),
                       SizedBox(
@@ -96,14 +97,15 @@ class _FilterExperimentsOverlayState extends State<FilterExperimentsOverlay> {
                       Expanded(
                           child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                            primary: Theme.of(context).colorScheme.primary,
-                            shadowColor: Colors.transparent),
+                          backgroundColor: Theme.of(context).colorScheme.primary,
+                           shadowColor: Colors.transparent
+                        ),
                         onPressed: () {
                           Get.dialog(FilterExperimentsOverlayProjectsStudies());
                         },
                         child: Text(
                           "Next".toUpperCase(),
-                          style: Theme.of(context).textTheme.button,
+                          style: Theme.of(context).textTheme.labelLarge,
                         ),
                       )),
                     ],

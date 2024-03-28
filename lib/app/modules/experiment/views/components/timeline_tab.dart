@@ -1,21 +1,15 @@
 
 import 'package:ascenscia/app/app_enum.dart';
-import 'package:ascenscia/app/data/models/note_model.dart';
 import 'package:ascenscia/app/data/models/timeline_event_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
-import 'package:ascenscia/app/modules/experiment/views/components/note_card.dart';
-import 'package:ascenscia/app/modules/experiment/views/components/sending_notes.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/timeline_card.dart';
-import 'package:ascenscia/app/modules/experiment/views/components/transcribing_notes.dart';
-import 'package:ascenscia/app/services/notes_service.dart';
-import 'package:ascenscia/app/ui_constants.dart';
 import 'package:ascenscia/app/widgets/advanced_transition.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class TimelineTab extends StatelessWidget {
-  ExperimentController experimentController = Get.find<ExperimentController>();
-  BuildContext? context = Get.context;
+  final ExperimentController experimentController = Get.find<ExperimentController>();
+  final BuildContext? context = Get.context;
   final List<TimelineEventModel> events;
   final LoadingState transcriptionState;
   TimelineTab({required this.events, required this.transcriptionState});

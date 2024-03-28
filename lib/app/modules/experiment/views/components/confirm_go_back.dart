@@ -1,6 +1,5 @@
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 
 class ConfirmGoBack extends StatelessWidget {
@@ -17,7 +16,7 @@ class ConfirmGoBack extends StatelessWidget {
               padding: EdgeInsets.all(20),
               decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(10),
-                  color: Theme.of(context!).colorScheme.tertiary),
+                  color: Theme.of(context).colorScheme.tertiary),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -43,7 +42,7 @@ class ConfirmGoBack extends StatelessWidget {
                       width: double.infinity,
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          primary: Theme.of(context).colorScheme.primary,
+                          backgroundColor: Theme.of(context).colorScheme.primary,
                            shadowColor: Colors.transparent
                         ),
                         onPressed: () {
@@ -51,7 +50,7 @@ class ConfirmGoBack extends StatelessWidget {
                         },
                         child: Text(
                           "Save".toUpperCase(),
-                          style: Theme.of(context).textTheme.button,
+                          style: Theme.of(context).textTheme.labelLarge,
                         ),
                       )),
                   SizedBox(
@@ -61,7 +60,7 @@ class ConfirmGoBack extends StatelessWidget {
                       width: double.infinity,
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          primary: UiConstants.redAccent,
+                          backgroundColor: UiConstants.redAccent,
                            shadowColor: Colors.transparent
                         ),
                         onPressed: () {
@@ -69,7 +68,7 @@ class ConfirmGoBack extends StatelessWidget {
                         },
                         child: Text(
                           "Don't Save".toUpperCase(),
-                          style: Theme.of(context).textTheme.button,
+                          style: Theme.of(context).textTheme.labelLarge,
                         ),
                       )),
                   SizedBox(

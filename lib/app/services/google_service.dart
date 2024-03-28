@@ -1,23 +1,20 @@
-import 'dart:ffi';
 import 'dart:io' as dartIO;
-import 'dart:typed_data';
 
-import 'package:flutter/foundation.dart';
-import 'package:ascenscia/app/data/models/note_model.dart';
-import 'package:ascenscia/app/routes/app_pages.dart';
 import 'package:ascenscia/app/app_api_url.dart';
+import 'package:ascenscia/app/data/models/experiment_model.dart';
+import 'package:ascenscia/app/data/models/note_model.dart';
 import 'package:ascenscia/app/services/elementa_service.dart';
 import 'package:ascenscia/app/services/google_auth_client.dart';
 import 'package:ascenscia/app/services/notification_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
+import 'package:excel/excel.dart';
+import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
+import 'package:google_sign_in/google_sign_in.dart' as signIn;
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:googleapis/drive/v3.dart' as drive;
-import 'package:google_sign_in/google_sign_in.dart' as signIn;
-import 'package:ascenscia/app/data/models/experiment_model.dart';
 import 'package:googleapis/drive/v3.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:excel/excel.dart';
 
 /*============================================ HOW IT WORKS //@TODO: Lirry start here ========================================*/
 /* tHE EXPERIMENT API class invokes Google Services when Google is the current API. The entry point is getExperiments.
@@ -106,7 +103,7 @@ class GoogleService extends GetxService {
         return false;
       }
 
-      settingsService.setCredentials("Google", accessToken, GoogleApi.rootUrl);
+      settingsService.setElnCredentials("Google", accessToken, GoogleApi.rootUrl);
       notificationService.notifyClientSuccess("Google Sign-In success!");
       await setupSharedDrive();
       return true;
@@ -221,12 +218,11 @@ class GoogleService extends GetxService {
                 'response': 'File List was null'
               });
           throw Exception("Could not locate your experiments folder..");
-        }
-        fileList.files!.forEach((e) => {
-              //For each file found in the FileList, download the actual file contents by providing the id and name
+        } 
+        //For each file found in the FileList, download the actual file contents by providing the id and name
+        fileList.files!.forEach((e) => 
               temp.add(ExperimentModel.fromGoogleDrive(
-                  e.id!, e.name!, workingDirectory?.name))
-            });
+                  e.id!, e.name!, workingDirectory?.name)));
         pageToken = fileList.nextPageToken;
         experimentList.addAll(temp);
       }
@@ -397,12 +393,11 @@ class GoogleService extends GetxService {
     }
     //Append Notes into Note column, Step-Notes overwrite relevant row numbersd
     Excel ex = Excel.decodeBytes(experimentFile.readAsBytesSync());
-    Sheet sheet = ex.sheets.entries.first.value;
 
     for (var i = 0; i < notes.length; i++) {
       NoteModel note = notes[i];
       if (note.isImage) {
-        var res = await uploadFile(
+        await uploadFile(
             dartIO.File(note.audioFile),
             "Image Note ${DateTime.now().toString().substring(0, 16).replaceAll("T", " ")}.jpeg",
             experimentName);

@@ -9,13 +9,12 @@ import 'package:ascenscia/app/services/platform_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/services/timeline_service.dart';
 import 'package:ascenscia/app/services/user_stats_service.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:sprintf/sprintf.dart';
-import './service_helpers.dart/activity_helper.dart';
-import 'dart:io' as io;
 
-import 'package:flutter/foundation.dart';
+import './service_helpers.dart/activity_helper.dart';
 
 class ActivityService extends GetxService {
   SettingsService settingsService = Get.find<SettingsService>();

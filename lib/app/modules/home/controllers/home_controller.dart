@@ -410,8 +410,6 @@ class HomeController extends GetxController {
   void getExperiments(String? query) async {
     loadingExperimentsForNewPage = true;
     loadingState = LoadingState.waiting;
-    //update();
-    //Check for valid internet connection
 
     try {
       if (await InternetConnection().hasInternetAccess == false)
@@ -435,17 +433,17 @@ class HomeController extends GetxController {
     } on NoInternetException catch (e) {
       loadingState = LoadingState.noInternet;
       notificationService.notifyClientError(e.message);
-      print("NO INTERNET EXCEPTION CAUGHT");
     } on ELNSessionExpired catch (e) {
       notificationService.notifyClientError(e.message);
       logoutFromELN();
+      disposeAndRouteTo(Routes.ELN);
     } on Exception catch (e) {
       debugPrint("Error during Experiment Collection retrieval. $e");
       loadingState = LoadingState.error;
       ErrorConfig.errorMessage = e.toString();
     } finally {
       loadingExperimentsForNewPage = false;
-      debugPrint("UPDATING..");
+      debugPrint("[Home Controller] UPDATING..");
       update();
     }
   }
@@ -483,30 +481,17 @@ class HomeController extends GetxController {
   onExperimentTap(ExperimentModel experimentModel) async {
     loadingState = LoadingState.waiting;
     update();
-    //resetPageData();
-    experimentModel.protocols = [];
+    experimentModel.removeProtocols();
     try {
       List<ProtocolModel> protocols =
-          await notebookAPI.notebookInterface!.getProtocols(experimentModel);
-      var multiProtocol = experimentModel.protocols.length > 0;
-      if (protocols[0].descriptions.length == 0) {
-        //Empty/Bad Syntax
-        // loadingState = LoadingState
-        //     .error; //@TODO: LIRRY convert this away from error into no protocols logo like in samples page
-        // ErrorConfig.errorMessage = "No Protocols found";
-        // update();
-        return;
-      } else {
-        debugPrint("MULTI PROTOCOL IS $multiProtocol");
-        loadingState = LoadingState.done;
-        update();
-        protocols.forEach((protocol) {
-          experimentModel.addProtocol(protocol);
-        });
-        Get.delete<ExperimentController>().whenComplete(() =>
-            Get.offAndToNamed(Routes.PROTOCOLS, arguments: experimentModel));
-        return;
-      }
+          await notebookAPI.getProtocols(experimentModel);
+      experimentModel.addProtocols(protocols);
+      loadingState = LoadingState.done;
+      update();
+
+      Get.delete<ExperimentController>().whenComplete(() =>
+          Get.offAndToNamed(Routes.EXPERIMENT, arguments: experimentModel));
+      return;
     } catch (e) {
       if (e is ELNProtocolException) {
         ErrorConfig.errorMessage = e.message;
@@ -514,11 +499,9 @@ class HomeController extends GetxController {
         ErrorConfig.errorMessage = e.toString();
       }
       loadingState = LoadingState.error;
-      debugPrint('THERE WAS AN ERROR LOADING PROTOCOLS!');
       update();
       return;
     }
-    //await protocolApi.getAll(experimentModel);
   }
 
   setBluetoothToggle(bool val) async {
@@ -538,11 +521,16 @@ class HomeController extends GetxController {
 
   tutorial() async {
     selectedIndex = 1;
-    Get.offAndToNamed(Routes.TUTORIAL);
+    disposeAndRouteTo(Routes.TUTORIAL);
+  }
+
+  logoutFromAscenscia() async {
+    settingsService.resetAscensciaCredentials();
+    logoutFromELN();
+    disposeAndRouteTo(Routes.ELEMENTALOGIN);
   }
 
   logoutFromELN() async {
-    debugPrint("Logging out of ELN..");
     if (settingsService.getAPI() == "Google") {
       var googleService = Get.find<GoogleService>();
       await googleService.signOut();
@@ -550,25 +538,17 @@ class HomeController extends GetxController {
     }
     await Get.delete<NetworkService>();
     Get.delete<ExperimentController>();
-    settingsService.setCredentials("empty", "empty", "empty");
-    settingsService.unmakeAdmin();
+    settingsService.resetELNCredentials();
     try {
       notebookAPI.dispose();
+      await Get.delete<NotebookAPI>();
     } catch (e) {
       debugPrint('ERROR IN DISPOSAL: $e');
     }
-    await Get.delete<NotebookAPI>();
-    Get.offAndToNamed(Routes.ELN);
-    Get.delete<HomeController>();
   }
 
-  logoutFromElementa() async {
-    settingsService.setElementaToken("");
-    settingsService.setElementaUsername("");
-    settingsService.setElementaRefreshToken("");
-    settingsService.setOrganization("");
-    await settingsService.saveCredentials();
-    Get.offAndToNamed(Routes.ELEMENTALOGIN);
+  disposeAndRouteTo(String route) {
+    Get.offAndToNamed(route);
     Get.delete<HomeController>();
   }
 }

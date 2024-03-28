@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io' as io;
+
 import 'package:ascenscia/app/app_constants.dart';
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/models/note_model.dart';
@@ -121,7 +122,6 @@ extension ActivityHelper on ActivityService {
         experimentController.notifyClient(methodCall.arguments.toString());
         break;
       case "selectedStep":
-        var old = experimentController.selectedStep;
         experimentController.selectedStep = methodCall.arguments;
         if (io.Platform.isAndroid)
           experimentController.androidState.selectedStep =

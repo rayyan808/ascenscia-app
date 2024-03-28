@@ -1,20 +1,15 @@
-import 'package:bubble/bubble.dart';
-import 'package:ascenscia/app/modules/experiment/views/components/protocol_card.dart';
 import 'package:ascenscia/app/modules/tutorial/controllers/tutorial_controller.dart';
 import 'package:ascenscia/app/modules/tutorial/views/components/tutorialProtocolCard.dart';
 import 'package:ascenscia/app/services/activity_service.dart';
-import 'package:ascenscia/app/services/service_helpers.dart/activity_helper.dart';
-import 'package:ascenscia/app/ui_constants.dart';
+import 'package:bubble/bubble.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:lottie/lottie.dart';
-import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 
 class fifthStep extends StatefulWidget{
-  ActivityService activityService = Get.find<ActivityService>();
-  bool success = false;
-  List steps = ['Practice with Ascenscia', 'Learn more commands', 'Make my life in the lab easy!'];
+  final ActivityService activityService = Get.find<ActivityService>();
+  final List steps = ['Practice with Ascenscia', 'Learn more commands', 'Make my life in the lab easy!'];
 
   @override
   State<StatefulWidget> createState() {
@@ -43,7 +38,7 @@ class fifthStepState extends State<fifthStep>{
                   width: MediaQuery.of(context).size.width * 0.8,
                   padding: EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                      color:Theme.of(context!).colorScheme.background,
+                      color:Theme.of(context).colorScheme.background,
                       borderRadius: BorderRadius.circular(10)),
                   child:  Column(
                       children: [
@@ -51,7 +46,7 @@ class fifthStepState extends State<fifthStep>{
                           children: [
                             Expanded(child:
                             Bubble(
-                              color: Theme.of(context!).colorScheme.surface,
+                              color: Theme.of(context).colorScheme.surface,
                                 margin: BubbleEdges.only(top: 10),
                                 nip: BubbleNip.rightTop,
                                 borderColor: Theme.of(context).colorScheme.secondary,
@@ -126,7 +121,7 @@ class fifthStepState extends State<fifthStep>{
                                                 spreadRadius: 1,
                                                 blurRadius: 5)
                                           ],
-                                          color: Theme.of(context!).colorScheme.surface,
+                                          color: Theme.of(context).colorScheme.surface,
                                           borderRadius: BorderRadius.only(
                                               bottomLeft: Radius.circular(10),
                                               bottomRight: Radius.circular(10)

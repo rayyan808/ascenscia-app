@@ -13,15 +13,13 @@ import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/services/timeline_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
 import 'package:html/parser.dart';
 import 'package:sprintf/sprintf.dart';
 
-import '/app/app_api_url.dart';
-import '/app/app_config.dart';
 import '../../models/protocol_model.dart';
 import '../../models/sample_model.dart';
+import '/app/app_api_url.dart';
+import '/app/app_config.dart';
 
 class ElabJournal implements NotebookInterface {
   /*=================== NOTEBOOK OVERRIDES =================*/
@@ -175,7 +173,6 @@ class ElabJournal implements NotebookInterface {
           .any((element) => element.experimentID == v['experimentID'])) {
         LoadingConfig.msg = "Experiment ${v['name']}";
         v['projectID'] = projectRegister[v['projectID']];
-        var groupID = v['groupID'];
         v['studyID'] = studyRegister[v[
             'studyID']]; //Assign the study ID's name from register ///getGroupName(v['studyID']);
         ExperimentModel m = ExperimentModel.fromJson(v);
@@ -220,7 +217,6 @@ class ElabJournal implements NotebookInterface {
           .any((element) => element.experimentID == v['experimentID'])) {
         LoadingConfig.msg = "Experiment ${v['name']}";
         v['projectID'] = projectRegister[v['projectID']];
-        var groupID = v['groupID'];
         v['studyID'] = studyRegister[v[
             'studyID']]; //Assign the study ID's name from register ///getGroupName(v['studyID']);
         ExperimentModel m = ExperimentModel.fromJson(v);
@@ -242,7 +238,7 @@ class ElabJournal implements NotebookInterface {
   Future<List<ProtocolModel>> getProtocols(
       ExperimentModel experimentModel) async {
     print(
-        "[PROTOCOL API] Getting all protocols for experiment ${experimentModel.experimentID}");
+        "[ELABJOURNAL] Getting all protocols for experiment ${experimentModel.experimentID}");
     //Reset the experiment models protocols and make new list
     experimentModel.protocols = [];
     List<ProtocolModel> protocolList = [];
@@ -253,8 +249,8 @@ class ElabJournal implements NotebookInterface {
         sections.where((element) => element['sectionType'] == "PROCEDURE");
     var listedProcs = protocolSections.toList();
     // sort protocols based on elab order
-    listedProcs.sort((a, b) => (a['order'] as int).compareTo(b['order'] as int));
-
+    listedProcs
+        .sort((a, b) => (a['order'] as int).compareTo(b['order'] as int));
 
     // IF THERE ARE NO PROCEDURE SECTIONS
 
@@ -296,43 +292,56 @@ class ElabJournal implements NotebookInterface {
   }
 
   @override
-  Future<List<SampleModel>> getSamples(ExperimentModel model) async {
+Future<List<SampleModel>> getSamples(ExperimentModel model) async {
+  List<SampleModel> samples = [];
+  try {
     var experimentID = model.experimentID;
     var response =
         await networkService.get(sprintf(AppApiUrl.sections, [experimentID]));
 
     var sections = response.data["data"] as List;
-    var section = sections.firstWhere(
-        (element) => element["sectionType"] == "SAMPLESIN",
-        orElse: () => null);
-    if (section == null) return [];
-    var expJournalID = section["expJournalID"];
-    response =
-        await networkService.get(sprintf(AppApiUrl.samples, [expJournalID]));
-    List<SampleModel> samples = [];
-    if (response.data != null) {
-      var sample = List<dynamic>.from(response.data['data']);
-      for (var i = 0; i < sample.length; i++) {
-        var sample = response.data['data'][i];
-        //USE BARCODE TO GENERATE MODEL
-        var sampleResponse = await networkService
-            .get(sprintf(AppApiUrl.samplesFromBarcodes, [sample['barcode']]));
-        SampleModel sampleModel =
-            SampleModel.fromJson(sampleResponse.data['data'][0]);
-        samples.add(sampleModel);
-        print(sampleModel.toJson());
-      }
-      print("Samples length at ELab: ${samples}");
+    var sampleSections = sections.where((section) =>
+        section["sectionType"] == "SAMPLESIN").toList();
+
+    if (sampleSections.isEmpty) {
       return samples;
     }
-    debugPrint('No samples found for this experiment!');
-    return [];
+    for (var section in sampleSections) {
+      var expJournalID = section["expJournalID"];
+      response =
+          await networkService.get(sprintf(AppApiUrl.samples, [expJournalID]));
+      if (response.data != null) {
+        var sampleData = List<dynamic>.from(response.data['data']);
+        for (var data in sampleData) {
+          try {
+            var sampleResponse = await networkService.get(
+                sprintf(AppApiUrl.samplesFromBarcodes, [data['barcode']]));
+            if (sampleResponse.data != null &&
+                sampleResponse.data['data'] != null &&
+                sampleResponse.data['data'].isNotEmpty) {
+              SampleModel sampleModel = SampleModel.fromJson(
+                  sampleResponse.data['data'][0]);
+              samples.add(sampleModel);
+            }
+          } catch (e) {
+            debugPrint("Error fetching sample: $e");
+            // Continue to the next sample if there is an error fetching this one
+          }
+        }
+      }
+    }
+  } catch (e) {
+    throw ELNSamplesException(e.toString());
   }
+  return samples;
+}
+
+
 
   @override
   Future<String> getOriginalProtocol(ExperimentModel model) async {
     print(
-        "[PROTOCOL API] Getting origina protocol for experiment ${model.experimentID}");
+        "[ELAB JOURNAL] Getting original protocol for experiment ${model.experimentID}");
     //Reset the experiment models protocols
     String url = "";
     var response = await networkService
@@ -388,26 +397,6 @@ class ElabJournal implements NotebookInterface {
     return [];
   }
 
-  // @override
-  // Future<Image> getExcel(ExperimentModel model) async {
-  //   var experimentID = model.experimentID;
-  //   var response =
-  //       await networkService.get(sprintf(AppApiUrl.sections, [experimentID]));
-  //   var sections = response.data["data"] as List;
-  //   var section = sections.firstWhere(
-  //       (element) => element["sectionType"] == "CUSTOM",
-  //       orElse: () => null);
-  //   if (section == null) return [];
-  //   var expJournalID = section["expJournalID"];
-  //   response = await networkService
-  //       .get(sprintf(AppApiUrl.excelPreview, [expJournalID]));
-  //   if (response.data != null) {
-  //     return response.data;
-  //   }
-  //   debugPrint('No excel found for this experiment!');
-  //   return;
-  // }
-
   @override
   Future<List<String>> getCustomSections(ExperimentModel model) async {
     var experimentID = model.experimentID;
@@ -429,90 +418,68 @@ class ElabJournal implements NotebookInterface {
     return expJournalIDList;
   }
 
-  Future<bool> sendNotesToServer(ExperimentModel experimentModel) async {
+  Future<void> sendNotesToServer(ExperimentModel experimentModel) async {
     dynamic experimentID = experimentModel.experimentID;
-    // Sending notes count is used to check if it is the last note
-    int sendingNotesCount = 0;
-    int notesLen = checkLengthNotesElab();
     DateTime currentDate = DateTime.now();
-    String onlyDate = '${currentDate.year}-${currentDate.month}-${currentDate.day}';
+    String dayMonthYear =
+        '${currentDate.year}-${currentDate.month}-${currentDate.day}';
 
-    // SETUP CATEGORIES FOR PROTOOCOLS IN EXPERIMENT
-    List<Map<String,String>> noteCategories = [{"General Ascenscia Notes" : ""}];
-      
+    Map<String, String> noteCategories = {"General Ascenscia Notes": ""};
+
     experimentModel.protocols.forEach((element) {
-        noteCategories.add({element.name: ""});
-      });
+      noteCategories[element.name] = "";
+    });
 
-    /// FIRST SEND THE IMAGE NOTES
-    try {
-      for (var note in notes) {
-        if (note.serverState == NoteModelServerState.sent) {
-          debugPrint('note that was sent found!');
-        } else {
-          if (note.isImage == true) {
-            debugPrint("Image note found, throwing through notes api..");
-            await createImageNote(note, experimentID).then((value) {
-              note.serverState = NoteModelServerState.sent;
-              controller.add(note);
-            }).catchError((onError) {
-              note.serverState = NoteModelServerState.failed;
-              controller.add(note);
-              throw new Exception();
-            });
-          }
-        }
+    var photoNotes = notes
+        .where((n) => n.isImage && n.serverState != NoteModelServerState.sent);
+    var textNotes = notes
+        .where((n) => !n.isImage && n.serverState != NoteModelServerState.sent);
+
+    for (var note in photoNotes) {
+      var uploaded = await createImageNote(note, experimentID);
+      if (uploaded) {
+        note.serverState = NoteModelServerState.sent;
+      } else {
+        note.serverState = NoteModelServerState.failed;
+        controller.add(note);
       }
-    } on PlatformException catch (ex) {
-      print(ex.message);
     }
 
-    // FOR THE REMAINING TEXT NOTES, SORT STEPNOTES BY PROTOCOL NAME, AND ADD GENERAL NOTES TOGETHER
-    try {      
-      for (var note in notes) {
-        if (note.serverState == NoteModelServerState.sent ||
-            note.serverState == NoteModelServerState.editedSent) {
-          debugPrint('note that was sent found!');
-        } else {
-          if(!note.isStepNote) {
-                noteCategories[0]['General Ascenscia Notes'] = noteCategories[0]['General Ascenscia Notes']! + note.htmlFormatting();
-          }
-          // IF STEPNOTE, MATCH TO PROTOCOL NAME IN MAPPING AND COMBINE TEXT ELSE PUT IN GENERAL
-          noteCategories.forEach((protocolNameMap) {
-              if(protocolNameMap.keys.contains(note.protocolName)){
-                debugPrint('got a match! ${note.protocolName} + ${protocolNameMap.keys}');
-                protocolNameMap[note.protocolName] = protocolNameMap[note.protocolName]! + note.htmlFormatting();
-              }
-           });
-        
-          sendingNotesCount++;
-          if (sendingNotesCount == notesLen) {
-            noteCategories.forEach((element) async {
-            var cleanedValue = element.values.toString().substring(1, element.values.toString().length - 1);
-            var cleanedKey =  element.keys.toString().substring(1, element.keys.toString().length - 1);
-            if(cleanedValue != ""){
-              await createNote(experimentID, cleanedValue, "Ascenscia Notes for $cleanedKey at ${onlyDate}")
-                  .then((value) {}).catchError((onError) {
-                note.serverState = NoteModelServerState.failed;
-                controller.add(note);
-                throw new Exception();
-              });
-            }
-            var setToSent = await setNotesToSent(notes);
-            });
-          }
-        }
-        timelineService.noteSent(note.audioLength);
+    for (var note in textNotes) {
+      if (note.isStepNote) {
+        noteCategories[note.protocolName] =
+            noteCategories[note.protocolName]! + note.htmlFormatting();
+      } else {
+        noteCategories['General Ascenscia Notes'] =
+            noteCategories['General Ascenscia Notes']! + note.htmlFormatting();
       }
-      elementaService.createEvent('send_to_eln', {});
-      return true;
-    } on PlatformException catch (ex) {
-      print(ex.message);
-      return false;
     }
+    
+    var aggregatedNotes = noteCategories.entries.toList();
+    for (var i = 0; i < aggregatedNotes.length; i++) {
+      var noteValue = aggregatedNotes[i].value;
+      if (noteValue.isNotEmpty) {
+        var keyValue = aggregatedNotes[i].key;
+        var uploaded = await createNote(experimentID, noteValue,
+            "Ascenscia Notes for $keyValue at $dayMonthYear");
+        textNotes.where((n) => n.protocolName == keyValue || keyValue == "General Ascenscia Notes").forEach((n) {
+          n.serverState = uploaded
+              ? NoteModelServerState.sent
+              : NoteModelServerState.failed;
+          if (uploaded) {
+            timelineService.noteSent(n.audioLength);
+          } else {
+            controller.add(n);
+          }
+        });
+      }
+    }
+    elementaService.createEvent('send_to_eln', {});
+    return;
   }
 
-  Future<bool> createNote(experimentID, descriptions, String sectionHeader) async {
+  Future<bool> createNote(
+      experimentID, descriptions, String sectionHeader) async {
     debugPrint('the descriptions are' + descriptions);
     var response = await networkService.post(
         sprintf(AppApiUrl.sections, [experimentID]),
@@ -521,7 +488,7 @@ class ElabJournal implements NotebookInterface {
     response = await networkService.put(
         sprintf(AppApiUrl.sectionContent, [expJournalID]),
         body: {"contents": descriptions.toString()});
-    return true;
+    return response.statusCode == 200 || response.statusCode == 201 || response.statusCode == 204;
   }
 
   @override
@@ -532,33 +499,21 @@ class ElabJournal implements NotebookInterface {
 
   Future<bool> createImageNote(NoteModel note, experimentID) async {
     List<int> postData = File(note.audioFile).readAsBytesSync();
-    var response2 = await networkService
-        .post(sprintf(AppApiUrl.sections, [experimentID]), body: {
-      "sectionType": "IMAGE",
-      "sectionHeader": "Ascenscia Photo Note"
-    }, headers: {
-      "contentType": 'application/json'
-    }).then((response) => {
-              debugPrint('first response: $response'),
-              networkService
-                  .postImg(
-                    sprintf(AppApiUrl.images, [
-                      response.data,
-                      note.audioFile
-                          .substring(note.audioFile.lastIndexOf('/') + 1),
-                      note.imageCaption
-                    ]),
-                    body: Stream.fromIterable(
-                        postData.map((e) => [e])),                   //create a Stream<List<int>>
-                    headers: {'Content-Type': 'image/jpeg'}
-                  )
-                  .then((value) => {
-                        debugPrint('the reponse after image upload was: $value')
-                      })
-                  .whenComplete(() => {debugPrint("FINALLY.")})
-            });
+    var response = await networkService.post(
+        sprintf(AppApiUrl.sections, [experimentID]),
+        body: {"sectionType": "IMAGE", "sectionHeader": "Ascenscia Photo Note"},
+        headers: {"contentType": 'application/json'});
 
-    return true;
+    var uploadStatus = await networkService.postImg(
+        sprintf(AppApiUrl.images, [
+          response.data,
+          note.audioFile.substring(note.audioFile.lastIndexOf('/') + 1),
+          note.imageCaption
+        ]),
+        body: Stream.fromIterable(
+            postData.map((e) => [e])), //create a Stream<List<int>>
+        headers: {'Content-Type': 'image/jpeg'});
+    return uploadStatus.statusCode == 200;
   }
 
   @override
@@ -618,7 +573,6 @@ class ElabJournal implements NotebookInterface {
           element.getElementsByClassName('stepTitle').length > 0;
       if (checkIfNotAttachement == true) {
         var string = element.getElementsByClassName("stepTitle")[0].innerHtml;
-        var stepName = element.getElementsByClassName("stepName")[0].innerHtml;
         // if (stepName.toString().contains('Step')) {
         string +=
             " " + element.getElementsByClassName("stepContents")[0].innerHtml;
@@ -635,34 +589,6 @@ class ElabJournal implements NotebookInterface {
     return protocols;
   }
 
-  int checkLengthNotesElab() {
-    var count = 0;
-    for (var note in notes) {
-      if(note.isImage == false){
-        if(note.serverState ==  NoteModelServerState.unsent || note.serverState == NoteModelServerState.editedNotSent || note.serverState == NoteModelServerState.failed){
-           count++;
-        }
-      }
-    }
-    debugPrint('the count is $count');
-    return count;
-  }
-
-  Future<bool> setNotesToSent(notes) async {
-      for (var note in notes) {
-        if (note.serverState == NoteModelServerState.editedNotSent) {
-                  note.serverState = NoteModelServerState.editedSent;
-                  controller.add(note);
-          } else if(note.serverState == NoteModelServerState.unsent) {
-                  note.serverState = NoteModelServerState.sent;
-                  controller.add(note);
-          } else {
-                  debugPrint('Note wasnt edited or sent');
-                }
-      }
-    return true;
-  }
-
   Future<String> getCalculatedValuesProtocol(protVersion) async {
     var response = await networkService
         .get(sprintf(AppApiUrl.protocolVersion, [protVersion]));
@@ -675,5 +601,3 @@ class ElabJournal implements NotebookInterface {
     }
   }
 }
-
-
