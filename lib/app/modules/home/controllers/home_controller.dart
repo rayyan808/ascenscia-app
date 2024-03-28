@@ -58,10 +58,6 @@ class HomeController extends GetxController {
   int currentExperimentCollectionLength = 0;
   bool hasMoreExperiments = true;
 
-  int voiceSensitivityIndex = 2;
-  int voiceCutOffIndex = 4;
-  int voiceReactivationIndex = 4;
-
   LoadingState loadingState = LoadingState.waiting;
   bool loadingExperimentsForNewPage = false;
   bool bluetoothToggleStatus = false;
@@ -232,8 +228,6 @@ class HomeController extends GetxController {
   }
 
   void setVADSensitivity(int index) {
-    voiceSensitivityIndex = index;
-
     switch (index) {
       case 2:
         notificationService.notifyClient("VAD set to very strict");
@@ -255,8 +249,6 @@ class HomeController extends GetxController {
   }
 
   void setVADCutOff(int index) {
-    voiceCutOffIndex = index;
-
     switch (index) {
       case 2:
         notificationService.notifyClient("VAD cut off set to very slow");
@@ -282,8 +274,6 @@ class HomeController extends GetxController {
   }
 
   void setVADReactivation(int index) {
-    voiceReactivationIndex = index;
-
     switch (index) {
       case 2:
         notificationService.notifyClient("VAD reactivation set to very slow");
