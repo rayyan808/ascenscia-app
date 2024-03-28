@@ -732,8 +732,8 @@ class VoiceService : Service(), Player.Listener {
             audioEngine?.requestAudioFocus()
          val cleanText = s.replace("_", " ").replace("&", "&amp ").replace("'", "&apos ").replace(">", "&gt ").replace("<", "&lt ").replace("\"", "&quot ")
          val ssml = """
-            <speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="$CURRENT_TTS_LANGUAGE">
-                <voice name="${LANGUAGE_SPEAKER[CURRENT_TTS_LANGUAGE]!!}">
+            <speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="$CURRENT_PROTOCOL_TTS_LANGUAGE">
+                <voice name="${LANGUAGE_SPEAKER[CURRENT_PROTOCOL_TTS_LANGUAGE]!!}">
                     <lexicon uri="https://lexiconssml.blob.core.windows.net/lexicon/lexicon.xml"/>
                     <prosody rate="${CURRENT_VOICE_SPEED}.00%" pitch="+0Hz">
                         $cleanText
