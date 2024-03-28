@@ -24,6 +24,7 @@ class ElementaLoginController extends GetxController {
   String inputPassword = "";
   String inputOrganization = "";
   String inputUrl = AppConfig.ascensciaRootUrl;
+  String speechURL = AppConfig.ascensciaRootUrl;
   final List<String> options = ['Cloud', 'Local'];
   String switcherValue = 'Cloud';
 

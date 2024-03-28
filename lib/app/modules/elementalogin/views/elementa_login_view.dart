@@ -30,6 +30,7 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
     FocusNode(),
     FocusNode(),
     FocusNode(),
+    FocusNode(),
     FocusNode()
   ];
 
@@ -78,20 +79,20 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                     child: SafeArea(
                       child: controller.loadingState == false
                           ? Column(children: [
-                              SizedBox(
+                               Visibility(
+                                    visible: _isVisible,
+                                    child: SizedBox(
                                 height: 20,
-                              ),
-                              // Text(
-                              //   'Log in',
-                              //   style: Theme.of(context).textTheme.displayLarge,
-                              // ),
+                              )),
                               Expanded(
                                   child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.center,
                                 children: [
-                                  SizedBox(
-                                    height: 20,
-                                  ),
+                                  Visibility(
+                                    visible: _isVisible,
+                                    child: SizedBox(
+                                height: 20,
+                              )),
                                   Visibility(
                                     visible: _isVisible,
                                     child: Container(
@@ -113,9 +114,14 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                                           width: double.infinity,
                                         )),
                                   ),
-                                  SizedBox(
-                                    height: 20,
-                                  ),
+                                  Visibility(
+                                    visible: _isVisible,
+                                    child: SizedBox(
+                                height: 20,
+                              )),
+                              Visibility(
+                                    visible: _isVisible,
+                                    child:
                                   ToggleSwitch(
                                     minWidth: 100.0,
                                     initialLabelIndex: initialLabelIndex,
@@ -144,10 +150,37 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                                       });
                                       print(controller.switcherValue);
                                     },
-                                  ),
+                                  )),
                                   SizedBox(
                                     height: 20,
                                   ),
+                                  controller.switcherValue == "Local"
+                                      ? Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.spaceBetween,
+                                          children: [
+                                              Text("On-premise deployment",
+                                                  style: TextStyle(
+                                                      color: Theme.of(context)
+                                                          .colorScheme
+                                                          .secondary)),
+                                              Switch(
+                                                  value: _onPremiseMode,
+                                                  activeColor: Theme.of(context)
+                                                      .colorScheme
+                                                      .primary,
+                                                  onChanged: (value) => {
+                                                        setState(() {
+                                                          _onPremiseMode =
+                                                              value;
+                                                        }),
+                                                        controller
+                                                                .inputonPremiseMode =
+                                                            value
+                                                      })
+                                            ])
+                                      : Container(),
+                                  SizedBox(height: 10,),
                                   TextFormField(
                                     focusNode: _focusNodes[0],
                                     initialValue: "",
@@ -219,32 +252,24 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                                           },
                                         )
                                       : Container(),
-                                  controller.switcherValue == "Local"
-                                      ? Row(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.spaceBetween,
-                                          children: [
-                                              Text("On-premise deployment",
-                                                  style: TextStyle(
-                                                      color: Theme.of(context)
-                                                          .colorScheme
-                                                          .secondary)),
-                                              Switch(
-                                                  value: _onPremiseMode,
-                                                  activeColor: Theme.of(context)
-                                                      .colorScheme
-                                                      .primary,
-                                                  onChanged: (value) => {
-                                                        setState(() {
-                                                          _onPremiseMode =
-                                                              value;
-                                                        }),
-                                                        controller
-                                                                .inputonPremiseMode =
-                                                            value
-                                                      })
-                                            ])
+                                  SizedBox(height: 10,),
+                                  controller.switcherValue == "Local" && _onPremiseMode == true
+                                      ? TextFormField(
+                                          focusNode: _focusNodes[4],
+                                          initialValue: "",
+                                          textInputAction: TextInputAction.done,
+                                          style: Theme.of(context).textTheme.labelLarge!.copyWith(color: Theme.of(context).colorScheme.secondary),
+                                          decoration: InputDecoration(
+                                              hintText: "Ascenscia speech URL",
+                                              fillColor: Theme.of(context)
+                                                  .colorScheme
+                                                  .surface),
+                                          onChanged: (value) {
+                                            controller.speechURL = value;
+                                          },
+                                        )
                                       : Container(),
+                                  
                                   SizedBox(
                                     height: 20,
                                   ),
