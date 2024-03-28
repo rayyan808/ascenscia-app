@@ -65,6 +65,12 @@ class UiConstants {
     5: "+15",
     6: "+30"
   };
+   static final Map<int, String> voiceSensitivityEncodings = {
+    2: "veryAggressive",
+    3: "aggressive",
+    4: "lowBitRate",
+    5: "quality",
+  };
   // static final Map<String, String> encodingsToLanguage = {"en-US" : "English", "fr-FR": "French", "ja-JP" : "Japanese"};
   static final Map<int, String> bluetoothProfiles = {
     2: "Normal",

@@ -8,7 +8,7 @@ class SettingsDropDownTile<T> extends StatefulWidget {
   final String subtitle;
   final T selected;
   final Map<T, String> values;
-  final String cacheKey;
+  final String? cacheKey;
 
   final Widget? leading;
 
@@ -24,7 +24,7 @@ class SettingsDropDownTile<T> extends StatefulWidget {
     required this.onChange,
     this.subtitle = '',
     this.leading,
-    required this.cacheKey,
+    this.cacheKey,
   });
 
   @override
@@ -48,7 +48,7 @@ class _SettingsDropDownTileState<T> extends State<SettingsDropDownTile<T>> {
     return Column(children: <Widget>[
       GetBuilder<HomeController>(
         builder: (_) => SettingsValueListenableBuilder(
-            cacheKey: widget.cacheKey,
+            cacheKey: widget.cacheKey ?? '',
             defaultValue: widget.selected,
             builder: (BuildContext context, T value, Function(T) onChanged) {
               return ListTile(

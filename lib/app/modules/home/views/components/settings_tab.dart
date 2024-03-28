@@ -27,7 +27,6 @@ class _SettingsTabWithState extends State<SettingsTab> {
 
   final settingsBox = GetStorage();
 
-
   @override
   Widget build(BuildContext context) => Scaffold(
       backgroundColor: Theme.of(context).colorScheme.background,
@@ -266,27 +265,46 @@ class _SettingsTabWithState extends State<SettingsTab> {
         },
       );
 
-  Widget buildVADSensitivity() => DropDownSettingsTile<int>(
+    Widget buildVADSensitivity() => SettingsDropDownTile<int>(
         title: 'Sensitivty',
         subtitle: 'How strict the engine is in detecting speech',
-        settingKey: 'key-vad',
+        cacheKey: 'key-vad',
         values: <int, String>{
           2: 'Very strict',
           3: 'Strict',
           4: 'Sensitive',
           5: 'Very sensitive',
         },
-        selected: 2,
+        selected: controller.voiceSensitivityIndex,
         onChange: (value) {
           controller.setVADSensitivity(value);
           debugPrint('VAD Sensitivity : $value');
         },
+    );
+
+    Widget buildVADCuttoff() => SettingsDropDownTile<int>(
+        title: 'Cut off time',
+        subtitle:
+            'Time it takes the assistant to automatically stop recording after you stopped dictating',
+        cacheKey: 'key-cutt-off',
+        values: <int, String>{
+          2: 'Very slow (5s)',
+          3: 'Slow (4s)',
+          4: 'Medium (3s)',
+          5: 'Fast (2s)',
+          6: 'Very fast (1s)'
+        },
+        selected: controller.voiceCutOffTime,
+        onChange: (value) {
+          controller.setVADCutOff(value);
+          debugPrint('Cut off set to : $value');
+        },
       );
 
-  Widget buildVoiceSpeed() => DropDownSettingsTile<int>(
-        title: 'Voice speed',
-        subtitle: 'How fast Ascenscia reads protocol steps',
-        settingKey: 'key-vad-voice-speed',
+  Widget buildVADReactivation() => SettingsDropDownTile<int>(
+        title: 'Reactivation',
+        subtitle: 'Time it takes to reset silence count',
+        cacheKey: 'key-vad-reactivation',
         values: <int, String>{
           2: 'Very slow',
           3: 'Slow',
@@ -294,12 +312,30 @@ class _SettingsTabWithState extends State<SettingsTab> {
           5: 'Fast',
           6: 'Very fast'
         },
-        selected: 4,
+        selected: controller.voiceReactivation,
+        onChange: (value) {
+          controller.setVADReactivation(value);
+          debugPrint('VAD reactivation set to : $value');
+        },
+      );
+
+    Widget buildVoiceSpeed() => SettingsDropDownTile<int>(
+        title: 'Voice speed',
+        subtitle: 'How fast Ascenscia reads protocol steps',
+        cacheKey: 'key-vad-voice-speed',
+        values: <int, String>{
+          2: 'Very slow',
+          3: 'Slow',
+          4: 'Medium',
+          5: 'Fast',
+          6: 'Very fast'
+        },
+        selected: controller.voiceSpeedIndex,
         onChange: (value) {
           controller.setVoiceSpeed(value);
           debugPrint('Voice speed set to : $value');
         },
-      );
+      );    
 
   Widget buildWakeword() => SettingsDropDownTile<int>(
         title: 'Wakeword',
@@ -335,23 +371,6 @@ class _SettingsTabWithState extends State<SettingsTab> {
           debugPrint('Language : $value');
         },
       );
-
-  // TODO: Remove later -> former widget
-  // Widget buildWakewordOld() => DropDownSettingsTile<int>(
-  //       title: 'Wakeword',
-  //       leading: Icon(
-  //         Icons.record_voice_over_rounded,
-  //         color: Theme.of(context).iconTheme.color,
-  //       ),
-  //       subtitle: 'to activate commands',
-  //       settingKey: 'key-wakeword',
-  //       values: <int, String>{2: 'Ascenscia', 3: 'Hey Elly', 4: 'Elementa'},
-  //       selected: controller.wakewordIndex,
-  //       onChange: (value) {
-  //         controller.setWakeword(UiConstants.wakewordEncodings[value]!);
-  //         debugPrint('Wakeword : $value');
-  //       },
-  //     );
 
   Widget buildTranslation() => SettingsDropDownTile<int>(
         title: 'Translation language',
@@ -409,58 +428,22 @@ class _SettingsTabWithState extends State<SettingsTab> {
         },
       );
 
-  Widget buildVADCuttoff() => SettingsDropDownTile<int>(
-        title: 'Cut off time',
-        subtitle:
-            'Time it takes the assistant to automatically stop recording after you stopped dictating',
-        cacheKey: 'key-cutt-off',
-        values: <int, String>{
-          2: 'Very slow (5s)',
-          3: 'Slow (4s)',
-          4: 'Medium (3s)',
-          5: 'Fast (2s)',
-          6: 'Very fast (1s)'
-        },
-        selected: 4,
-        onChange: (value) {
-          controller.setVADCutOff(value);
-          debugPrint('Cut off set to : $value');
-        },
-      );
-
-  Widget buildVADReactivation() => DropDownSettingsTile<int>(
-        title: 'Reactivation',
-        subtitle: 'Time it takes to reset silence count',
-        settingKey: 'key-vad-reactivation',
-        values: <int, String>{
-          2: 'Very slow',
-          3: 'Slow',
-          4: 'Medium',
-          5: 'Fast',
-          6: 'Very fast'
-        },
-        selected: 4,
-        onChange: (value) {
-          controller.setVADReactivation(value);
-          debugPrint('VAD reactivation set to : $value');
-        },
-      );
-
-  Widget buildBluetoothAudio() => DropDownSettingsTile<int>(
+  Widget buildBluetoothAudio() => SettingsDropDownTile<int>(
         title: 'BT Mode',
-        settingKey: 'key-bt-mode',
+        cacheKey: 'key-bt-mode',
         values: UiConstants.bluetoothProfiles,
         selected: 2,
         onChange: (value) {
           debugPrint('BT Mode set to : $value');
+          // settingsBox.write('key-bt-mode', value);
           controller.setBluetoothProfile(UiConstants.bluetoothProfiles[value]!);
         },
       );
 
-  Widget buildBTProfile() => DropDownSettingsTile<int>(
+  Widget buildBTProfile() => SettingsDropDownTile<int>(
         title: 'BT Profile',
         subtitle: 'Advanced',
-        settingKey: 'key-bt-profile',
+        cacheKey: 'key-bt-profile',
         values: <int, String>{
           2: 'Headset',
           3: 'Hearing Aid',
@@ -470,8 +453,9 @@ class _SettingsTabWithState extends State<SettingsTab> {
           7: 'SAP',
           8: 'GATT Server'
         },
-        selected: 2,
+        selected: settingsBox.read('key-bt-profile') ?? 2,
         onChange: (value) {
+          settingsBox.write('key-bt-profile', value);
           debugPrint('The BT profile set to : $value');
         },
       );

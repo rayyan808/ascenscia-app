@@ -20,6 +20,9 @@ class SettingsService extends GetxService {
       accessToken: "empty",
       organization: "empty",
       voiceSpeed: "+0",
+      voiceSensitivity: "veryAggressive",
+      voiceCutOffTime: 4,
+      voiceReactivation: 4,
       rootURL: "empty",
       currentAPI: "empty",
       language: "en-US",
@@ -40,6 +43,12 @@ class SettingsService extends GetxService {
         box.read('applicationID') != null ? box.read('applicationID') : "empty";
     this.currentSettings.voiceSpeed =
         box.read('voiceSpeed') != null ? box.read('voiceSpeed') : "+0";
+    this.currentSettings.voiceSensitivity =
+        box.read('voiceSensitivity') ?? "Very strict";  
+    this.currentSettings.voiceCutOffTime =
+        box.read('voiceCutOffTime') ?? 4;   
+    this.currentSettings.voiceReactivation =
+        box.read('voiceReactivation') ?? 4;   
     this.currentSettings.elnOrganization = box.read('elnOrganization') != null
         ? box.read('elnOrganization')
         : "empty";
@@ -244,6 +253,9 @@ class SettingsService extends GetxService {
     box.write(
         'showLockscreenOverlay', this.currentSettings.showLockscreenOverlay);
     box.write('voiceSpeed', this.currentSettings.voiceSpeed);
+    box.write('voiceSensitivity', this.currentSettings.voiceSensitivity);
+    box.write('voiceCutOffTime', this.currentSettings.voiceCutOffTime);
+    box.write('voiceReactivation', this.currentSettings.voiceReactivation);
     saveCredentials();
   }
 
@@ -311,6 +323,33 @@ class SettingsService extends GetxService {
 
   String getVoiceSpeed() {
     return this.currentSettings.voiceSpeed;
+  }
+
+  void setVoiceSensitivity(String sensitivity) {
+    this.currentSettings.voiceSensitivity = sensitivity;
+    box.write('voiceSensitivity', sensitivity);
+  }
+
+  String getVoiceSensitivity() {
+    return this.currentSettings.voiceSensitivity;
+  }
+
+  void setVoiceCutOffTime(int cutOffTime) {
+    this.currentSettings.voiceCutOffTime = cutOffTime;
+    box.write('voiceCutOffTime', cutOffTime);
+  }
+
+  int getVoiceCutOffTime() {
+    return this.currentSettings.voiceCutOffTime;
+  }
+
+  void setVoiceReactivation(int reactivation){
+    this.currentSettings.voiceReactivation = reactivation;
+    box.write('voiceReactivation', reactivation);
+  }
+
+  int getVoiceReactivation() {
+    return this.currentSettings.voiceReactivation;
   }
 
   void setResearchField(String researchField) {

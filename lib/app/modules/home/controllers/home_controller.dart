@@ -53,10 +53,14 @@ class HomeController extends GetxController {
   int ttsLanguageIndex = 2;
   int ttsProtocolLanguageIndex = 2;
   int translationIndex = 3;
-  int voiceSpeedIndex = 4;
   int wakewordIndex = 2;
   int currentExperimentCollectionLength = 0;
   bool hasMoreExperiments = true;
+
+  int voiceSpeedIndex = 4;
+  int voiceSensitivityIndex = 2;
+  int voiceCutOffTime = 4;
+  int voiceReactivation = 4;
 
   LoadingState loadingState = LoadingState.waiting;
   bool loadingExperimentsForNewPage = false;
@@ -72,6 +76,7 @@ class HomeController extends GetxController {
   String ttsProtocolLanguage = "English";
   String wakeword = "ascenscia.table";
   String voiceSpeed = "+0";
+  String voiceSensitivity = "aggressive";
   bool bluetoothManagerBooted = false;
 
 /*This function handles the Callback between Native Code and Dart  */
@@ -225,24 +230,35 @@ class HomeController extends GetxController {
     voiceSpeed = settingsService.getVoiceSpeed();
     voiceSpeedIndex = UiConstants.voiceSpeedEncodings.keys.firstWhere(
         (element) => UiConstants.voiceSpeedEncodings[element] == voiceSpeed);
+
+    voiceSensitivity = settingsService.getVoiceSensitivity();
+    voiceSensitivityIndex = UiConstants.voiceSpeedEncodings.keys.firstWhere(
+        (element) => UiConstants.voiceSensitivityEncodings[element] == voiceSensitivity);
+
+    voiceCutOffTime = settingsService.getVoiceCutOffTime();
+    voiceReactivation =settingsService.getVoiceReactivation();
   }
 
   void setVADSensitivity(int index) {
     switch (index) {
       case 2:
         notificationService.notifyClient("VAD set to very strict");
+        settingsService.setVoiceSensitivity("veryAggressive");
         platformService.setVADAggressiveness("veryAggressive");
         break;
       case 3:
         notificationService.notifyClient("VAD set to strict");
+        settingsService.setVoiceSensitivity("aggressive");
         platformService.setVADAggressiveness("aggressive");
         break;
       case 4:
         notificationService.notifyClient("VAD set to sensitive");
+        settingsService.setVoiceSensitivity("lowBitRate");
         platformService.setVADAggressiveness("lowBitRate");
         break;
       case 5:
         notificationService.notifyClient("VAD set to very sensitive");
+        settingsService.setVoiceSensitivity("quality");
         platformService.setVADAggressiveness("quality");
         break;
     }
@@ -252,22 +268,27 @@ class HomeController extends GetxController {
     switch (index) {
       case 2:
         notificationService.notifyClient("VAD cut off set to very slow");
+        settingsService.setVoiceCutOffTime(index);
         platformService.setNoteCutoff(11);
         break;
       case 3:
         notificationService.notifyClient("VAD cut off is set to slow");
+        settingsService.setVoiceCutOffTime(index);
         platformService.setNoteCutoff(9);
         break;
       case 4:
         notificationService.notifyClient("VAD cut off is set to medium");
+        settingsService.setVoiceCutOffTime(index);
         platformService.setNoteCutoff(7);
         break;
       case 5:
         notificationService.notifyClient("VAD cut off is set to fast");
+        settingsService.setVoiceCutOffTime(index);
         platformService.setNoteCutoff(5);
         break;
       case 6:
         notificationService.notifyClient("VAD cut off is set to very fast");
+        settingsService.setVoiceCutOffTime(index);
         platformService.setNoteCutoff(3);
         break;
     }
@@ -277,23 +298,27 @@ class HomeController extends GetxController {
     switch (index) {
       case 2:
         notificationService.notifyClient("VAD reactivation set to very slow");
+        settingsService.setVoiceReactivation(index);
         platformService.setGapLimit(7);
         break;
       case 3:
         notificationService.notifyClient("VAD reactivation is set to slow");
+        settingsService.setVoiceReactivation(index);
         platformService.setGapLimit(5);
         break;
       case 4:
         notificationService.notifyClient("VAD reactivation is set to medium");
+        settingsService.setVoiceReactivation(index);
         platformService.setGapLimit(3);
         break;
       case 5:
         notificationService.notifyClient("VAD reactivation is set to fast");
+        settingsService.setVoiceReactivation(index);
         platformService.setGapLimit(2);
         break;
       case 6:
-        notificationService
-            .notifyClient("VAD reactivation is set to very fast");
+        notificationService.notifyClient("VAD reactivation is set to very fast");
+        settingsService.setVoiceReactivation(index);
         platformService.setGapLimit(1);
         break;
     }
@@ -528,6 +553,7 @@ class HomeController extends GetxController {
   }
 
   setBluetoothProfile(String val) async {
+    // settingsService.setBTProfile(val);
     platformService.setBTProfile(val);
   }
 
