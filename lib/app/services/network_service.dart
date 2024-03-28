@@ -77,6 +77,10 @@ class NetworkService extends GetxService {
           options.headers.addAll(
               {'Authorization': settingsService.currentSettings.accessToken});
           break;
+        case "RSpace":
+          options.headers
+              .addAll({'apiKey': settingsService.currentSettings.accessToken});
+          break;
         case "LabFolder":
           // ONLY ADD AUTHORIZATION HEADER WHEN LOGGED IN
           if (settingsService.currentSettings.accessToken != 'empty') {
