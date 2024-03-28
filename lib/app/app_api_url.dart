@@ -1,7 +1,7 @@
 import 'package:ascenscia/app/app_config.dart';
 
 class NativeConfigs {
-  static final callBackSchema = "https://vm1.ascenscia.app";
+  static final callBackSchema = "https://dev.ascenscia.app";
 }
 
 //@TODO: Abstract constants to allow switching between APIs
@@ -102,8 +102,8 @@ class LabFolderApi {
 }
 
 class LabOperatorApi {
-  static final String clientID = "ZIKbeVkQbC6e0DInPFfP";
-  static final String clientSecret = "t4gh25OQB2W9mOqvOp8qwXCGiptHwmex";
+  static final String clientID = "fWRncrYvVJWQJ4Ck6F7k";
+  static final String clientSecret = "MsXXn4OyIYuKKIfE6tbwzJs9AGfPTlNh";
   static final String oAuthLogin =
       "https://account.labforward.app/realms/labforward/protocol/openid-connect/auth?response_type=code&client_id=%s&redirect_uri=%s&scope=openid+profile+offline_access";
   static final String oAuthExchange =

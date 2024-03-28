@@ -61,7 +61,7 @@ class LabOperator implements NotebookInterface {
       params['client_id'] = clientId;
       params['grant_type'] = "authorization_code";
       params['redirect_uri'] = NativeConfigs.callBackSchema;
-      params['scope'] = "read+write";
+      params['scope'] = "openid+profile+offline_access";
       var requestUrl = sprintf(
           LabOperatorApi.oAuthLogin, [clientId, NativeConfigs.callBackSchema]);
 
@@ -80,7 +80,7 @@ class LabOperator implements NotebookInterface {
           token = response.data['access_token']!;
           settingsService.setAccessToken(token);
           settingsService.setRefreshToken(response.data['refresh_token']!);
-          uriLinkStream.drain();
+          await uriLinkStream.drain();
           return true;
         }
       }

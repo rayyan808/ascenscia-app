@@ -26,7 +26,6 @@ class LabOperatorController extends GetxController {
   void login() async {
     appid = appid.removeAllWhitespace;
     orgName = orgName.removeAllWhitespace;
-    print("WE GOT VALUE: $orgName");
     settingsService.setCredentials(
         "LabOperator", "empty", "https://laboperator.labforward.app/");
     AppConfig.rootUrl = "https://laboperator.labforward.app/";

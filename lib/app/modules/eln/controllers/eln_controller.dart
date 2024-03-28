@@ -27,15 +27,6 @@ class ElnController extends GetxController {
     var previousAPI = settingsService.getAPI();
     currentSettings = settingsService.currentSettings;
     index = UiConstants.elnTiles[previousAPI]!; //Tile indexing
-    isAPISaved(settingsService.getAPI()).then((signedIn) {
-      if (!signedIn) {
-        this.loadingState =
-            LoadingState.done; //Done implies we show the Carousal normally
-        update();
-      } else {
-        this.disposeAndTransfer();
-      }
-    }); //Logical Indexing
   }
 
   void setIndex(int chosenIndex) {
@@ -297,10 +288,17 @@ class ElnController extends GetxController {
   }
 
   @override
-  void onReady() {}
-
-  @override
-  void onClose() {}
+  void onReady() {
+    isAPISaved(settingsService.getAPI()).then((signedIn) {
+      if (!signedIn) {
+        this.loadingState =
+            LoadingState.done; //Done implies we show the Carousal normally
+        update();
+      } else {
+        this.disposeAndTransfer();
+      }
+    }); //Logical Indexing
+  }
 
   void increment() => count.value++;
 }
