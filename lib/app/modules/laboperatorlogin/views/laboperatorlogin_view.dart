@@ -144,7 +144,7 @@ class _LabOperatorLoginViewWithState extends State<LabOperatorLoginView> {
                             hintText: "Organization Name",
                             fillColor: Theme.of(context).colorScheme.surface),
                         onChanged: (value) {
-                          controller.orgName = value;
+                          controller.orgName = value.toLowerCase();
                         },
                       ),
                       SizedBox(

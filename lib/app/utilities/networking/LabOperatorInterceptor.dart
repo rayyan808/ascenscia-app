@@ -19,16 +19,6 @@ class LabOperatorInterceptor extends InterceptorsWrapper {
   SettingsService settingsService = GetX.Get.find<SettingsService>();
 
   @override
-  void onRequest(
-      RequestOptions options, RequestInterceptorHandler handler) async {
-    options.headers.addAll(await userAgentClientHintsHeader());
-    options.headers.addAll(
-        {'Authorization': 'Bearer ' + settingsService.getAccessToken()});
-
-    super.onRequest(options, handler);
-  }
-
-  @override
   void onError(DioException error, ErrorInterceptorHandler handler) async {
     print(error.requestOptions.path);
     if (retry) {
@@ -132,7 +122,6 @@ class LabOperatorInterceptor extends InterceptorsWrapper {
 
   Future<Response> get(url, {headers, query}) async {
     try {
-      
       return await _dio!
           .get(url, queryParameters: query, options: Options(headers: headers));
     } catch (e) {

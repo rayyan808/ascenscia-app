@@ -33,7 +33,8 @@ class SettingsService extends GetxService {
       agreementSigned: false,
       showLockscreenOverlay: false,
       onPremiseMode: false,
-      elementaRefreshToken: "empty");
+      elementaRefreshToken: "empty",
+      refreshToken: '');
 
   SettingsModel loadSettings() {
     this.currentSettings.applicationID =
@@ -139,7 +140,7 @@ class SettingsService extends GetxService {
     setElementaToken("");
     setElementaUsername("");
     setElementaRefreshToken("");
-    setOrganization("");
+    setElementaOrganization("");
   }
 
   void setDarkMode(bool val) {
@@ -327,6 +328,7 @@ class SettingsService extends GetxService {
 
   void setToken(String v) {
     this.currentSettings.accessToken = v;
+    box.write('accessToken', v);
   }
 
   String getToken() {

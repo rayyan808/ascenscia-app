@@ -75,9 +75,6 @@ class NetworkService extends GetxService {
 
       options.headers.addAll(await userAgentClientHintsHeader());
       switch (currentAPI) {
-        case "RSpace":
-          options.headers.addAll({'apiKey': settingsService.getAccessToken()});
-          break;
         case "ElabFTW":
           options.headers
               .addAll({'Authorization': settingsService.getAccessToken()});

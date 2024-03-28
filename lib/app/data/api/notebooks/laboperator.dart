@@ -56,35 +56,9 @@ class LabOperator implements NotebookInterface {
   @override
   Future<bool> authenticate() async {
     try {
-      Map<String, String> params = LabOperatorApi.authObject;
-      params['client_secret'] = clientSecret;
-      params['client_id'] = clientId;
-      params['grant_type'] = "authorization_code";
-      params['redirect_uri'] = NativeConfigs.callBackSchema;
-      params['scope'] = "openid+profile+offline_access";
-      var requestUrl = sprintf(
-          LabOperatorApi.oAuthLogin, [clientId, NativeConfigs.callBackSchema]);
-
-      await launchUrl(Uri.parse(requestUrl),
-          mode: LaunchMode.externalApplication);
-      await for (Uri? link in uriLinkStream) {
-        if (link != null) {
-          print("DEEP LINK: $link");
-          print(link.queryParameters.toString());
-          final authCode = link.queryParameters["code"]!;
-          params['code'] = authCode;
-          var response = await apiService.post(LabOperatorApi.oAuthExchange,
-              body: params,
-              headers: {"Content-Type": "application/x-www-form-urlencoded"});
-          if (response.statusCode != 200) throw "Token Invalid";
-          token = response.data['access_token']!;
-          settingsService.setAccessToken(token);
-          settingsService.setRefreshToken(response.data['refresh_token']!);
-          await uriLinkStream.drain();
-          return true;
-        }
-      }
-      return false;
+      var statusResponse = await apiService.get(LabOperatorApi.me,
+          headers: {'Authorization': 'Bearer ' + token});
+      return statusResponse.statusCode == 200;
     } catch (e) {
       reportEvent("authenticaton-failure", {"Error": e.toString()});
       return false;
@@ -94,8 +68,9 @@ class LabOperator implements NotebookInterface {
   @override
   Future<ExperimentCollection> getExperiments([String? identifier]) async {
     print(LabOperatorApi.workflows);
-    Response response =
-        await apiService.get(sprintf(LabOperatorApi.workflows, []));
+    Response response = await apiService.get(
+        sprintf(LabOperatorApi.workflows, []),
+        headers: {'Authorization': 'Bearer ' + token});
     if (response.statusCode == 401) {
       return (await authenticate()
           ? getExperiments()
@@ -110,8 +85,9 @@ class LabOperator implements NotebookInterface {
 
   @override
   Future<ExperimentCollection> searchExperiments([String? identifier]) async {
-    Response response =
-        await apiService.get(sprintf(LabOperatorApi.workflows, []));
+    Response response = await apiService.get(
+        sprintf(LabOperatorApi.workflows, []),
+        headers: {'Authorization': 'Bearer ' + token});
     if (response.statusCode == 401) {
       return await authenticate()
           ? searchExperiments()
@@ -132,8 +108,10 @@ class LabOperator implements NotebookInterface {
     List<String> stepsList = [];
     //Query all entries with studyID and add all protocols inside the project
     debugPrint("Getting protocols inside project ${experimentModel.projectID}");
+    print(sprintf(LabOperatorApi.workflow, ["${experimentModel.projectID}"]));
     Response rawResponse = await apiService.get(
-        sprintf(LabOperatorApi.workflow, ["${experimentModel.projectID}"]));
+        sprintf(LabOperatorApi.workflow, ["${experimentModel.projectID}"]),
+        headers: {'Authorization': 'Bearer ' + token});
     if (rawResponse.statusCode == 401) {
       return await authenticate()
           ? getProtocols(experimentModel)
@@ -237,9 +215,10 @@ class LabOperator implements NotebookInterface {
       };
       print(params);
       var response;
-      response = await apiService.post(
-          sprintf(LabOperatorApi.comments, []), //elements/text
-          body: params);
+      response = await apiService
+          .post(sprintf(LabOperatorApi.comments, []), //elements/text
+              body: params,
+              headers: {'Authorization': 'Bearer ' + token});
       if (response.statusCode != 201) {
         return false;
       }
@@ -260,6 +239,7 @@ class LabOperator implements NotebookInterface {
     notesService = z;
     rootUrl = root;
     settingsService = args["settingsService"]!;
+    token = settingsService.getAccessToken();
   }
 
   @override
