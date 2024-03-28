@@ -319,7 +319,7 @@ class HomeController extends GetxController {
         break;
       case 6:
         notificationService
-            .notifyClient("Voice speed reactivation is set to very fast");
+            .notifyClient("Voice speed is set to very fast");
         settingsService.setVoiceSpeed("+30");
         break;
     }
