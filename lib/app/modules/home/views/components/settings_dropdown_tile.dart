@@ -35,8 +35,8 @@ class _SettingsDropDownTileState<T> extends State<SettingsDropDownTile<T>> {
 
   @override
   void initState() {
-    _selectedValue = widget.selected;
     super.initState();
+    _selectedValue = widget.selected;
   }
 
   @override
