@@ -9,7 +9,7 @@ class SettingsSimpleTile extends StatelessWidget {
 
   final TextStyle? subtitleTextStyle;
 
-  final Icon? icon;
+  final Widget? leading;
 
   final bool enabled;
 
@@ -26,21 +26,21 @@ class SettingsSimpleTile extends StatelessWidget {
     this.subtitleTextStyle,
     this.child,
     this.enabled = true,
-    this.icon,
+    this.leading,
     this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
     return ListTile(
-      leading: icon,
+      leading: leading,
       title: title,
       subtitle: subtitle,
       titleTextStyle: titleTextStyle,
       subtitleTextStyle: subtitleTextStyle,
       enabled: enabled,
-      onTap: () { _handleTap(context);
-
+      onTap: () {
+         _handleTap(context);
       }
       
       ,
