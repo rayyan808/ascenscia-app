@@ -125,7 +125,9 @@ class _ExperimentTabState extends State<ExperimentTab> {
                                                         .clear(),
                                                     homeController.filter = "",
                                                     homeController
-                                                        .resetPageData()
+                                                        .resetPageData(),
+                                                    homeController
+                                                        .getExperiments(null)
                                                   }
                                                 : print('empty')
                                           }))),

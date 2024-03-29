@@ -76,7 +76,11 @@ class NoteController extends GetxController {
   }
 
   void deleteNote() async {
-    var result = await Get.dialog(ConfirmDialog(title: DialogTitle.areYouSure, content: DialogMessage.deleteNote, cancelAction: DialogActions.cancel, proceedAction: DialogActions.delete));
+    var result = await Get.dialog(ConfirmDialog(
+        title: DialogTitle.areYouSure,
+        content: DialogMessage.deleteNote,
+        cancelAction: DialogActions.cancel,
+        proceedAction: DialogActions.delete));
     if (result == true) {
       notesService.deleteNote(note);
       experimentController.saveableQueryExecuted(true);
@@ -228,9 +232,9 @@ class NoteController extends GetxController {
   Future<dynamic> exoPlayerCallback(MethodCall methodCall) async {
     switch (methodCall.method) {
       case "noteTimestamp":
-        debugPrint("noteTimestamp called at noteStamp");
         noteCurrentPlayBackTime = methodCall.arguments;
         percentageProgress = noteCurrentPlayBackTime / noteDuration;
+        debugPrint("noteTimestamp called. Percentage: $percentageProgress");
         update();
         break;
       case "audioFinished":
