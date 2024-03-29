@@ -318,8 +318,7 @@ class HomeController extends GetxController {
         settingsService.setVoiceSpeed("+15");
         break;
       case 6:
-        notificationService
-            .notifyClient("Voice speed is set to very fast");
+        notificationService.notifyClient("Voice speed is set to very fast");
         settingsService.setVoiceSpeed("+30");
         break;
     }
@@ -410,7 +409,7 @@ class HomeController extends GetxController {
   void getExperiments(String? query) async {
     loadingExperimentsForNewPage = true;
     loadingState = LoadingState.waiting;
-
+    resetPageData();
     try {
       if (await InternetConnection().hasInternetAccess == false)
         throw NoInternetException();
@@ -452,7 +451,6 @@ class HomeController extends GetxController {
     currentExperimentCollectionLength = 0;
     hasMoreExperiments = true;
     notebookAPI.resetPageData();
-    getExperiments(null);
     update();
   }
 
@@ -536,10 +534,11 @@ class HomeController extends GetxController {
       await googleService.signOut();
       await Get.delete<GoogleService>();
     }
-    await Get.delete<NetworkService>();
-    Get.delete<ExperimentController>();
     settingsService.resetELNCredentials();
     try {
+      await Get.delete<NetworkService>();
+      await Get.delete<ExperimentController>();
+      await Get.delete<HomeController>();
       notebookAPI.dispose();
       await Get.delete<NotebookAPI>();
     } catch (e) {

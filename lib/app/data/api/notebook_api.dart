@@ -137,7 +137,7 @@ class NotebookAPI extends GetxService {
   /* Serves as an API Switch Router for Experiment Collections requests from Home Controller */
   Future<ExperimentCollection> searchAllExperiments(String query) async {
     try {
-      return await notebookInterface!.searchExperiments(query);
+      return await notebookInterface.searchExperiments(query);
     } on SocketException catch (e) {
       throw e;
     } catch (e) {
@@ -149,7 +149,7 @@ class NotebookAPI extends GetxService {
 
   Future<bool> sendNotesToServer(ExperimentModel experimentModel) async {
     try {
-      await notebookInterface!.sendNotesToServer(experimentModel);
+      await notebookInterface.sendNotesToServer(experimentModel);
       return true;
     } on ELNNoteSendingFailed catch (e) {
       print(e.message);
@@ -159,7 +159,7 @@ class NotebookAPI extends GetxService {
 
   ExperimentCollection getCollection() {
     try {
-      return notebookInterface!.experimentCollection!;
+      return notebookInterface.experimentCollection!;
     } catch (e) {
       debugPrint("[Notebook API] Error during getCollection:");
       print(e);
@@ -168,26 +168,26 @@ class NotebookAPI extends GetxService {
   }
 
   void resetPageData() async {
-    notebookInterface!.resetPageData();
-    await notebookInterface!.setQueryParameters({'page': 'true'});
+    notebookInterface.resetPageData();
+    // await notebookInterface.setQueryParameters({'page': 'true'});
     // homeController.getExperiments();
   }
 
   Future<void> setQueryParameters(Map<dynamic, String> params) async {
-    await notebookInterface!.setQueryParameters(params);
+    await notebookInterface.setQueryParameters(params);
   }
 
   /* Serves as an abstract page toggler for API requests*/
   void incrementCurrentPage() {
-    this.notebookInterface!.currentPage++;
+    this.notebookInterface.currentPage++;
   }
 
   void decrementCurrentPage() {
-    this.notebookInterface!.currentPage--;
+    this.notebookInterface.currentPage--;
   }
 
   /* Serve the interfaces LATE assigned token */
   dynamic getToken() {
-    return this.notebookInterface!.token;
+    return this.notebookInterface.token;
   }
 }
