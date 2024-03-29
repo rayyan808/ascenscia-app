@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:ascenscia/app/modules/home/controllers/home_controller.dart';
 import 'package:ascenscia/app/modules/home/views/components/settings_dropdown_tile.dart';
+import 'package:ascenscia/app/modules/home/views/components/settings_group.dart';
 import 'package:ascenscia/app/modules/home/views/components/settings_simple_tile.dart';
 import 'package:ascenscia/app/modules/home/views/components/settings_switch_tile.dart';
 import 'package:ascenscia/app/modules/home/views/settings_screen.dart';
@@ -10,7 +11,6 @@ import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:ascenscia/app/widgets/confirm_dialog.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_settings_screens/flutter_settings_screens.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 
@@ -42,7 +42,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
                   style: Theme.of(context).textTheme.labelLarge!.copyWith(
                       color: Theme.of(context).colorScheme.secondary)),
             ),
-            SettingsGroup(
+            AscensciaSettingsGroup(
               title: '',
               children: <Widget>[
                 Container(
@@ -64,12 +64,12 @@ class _SettingsTabWithState extends State<SettingsTab> {
                         buildLanguage(),
                         Platform.isAndroid ? buildBTConnect() : Container(),
                         buildPrivateMode(),
-                        //buildLockButton(),
                         buildVoice(),
                         buildBTAdvanced(),
                         buildDarkModeButton(),
                         Platform.isIOS ? buildTutorial() : Container(),
                         buildTermsOfService(),
+                        // buildLockButton(),
                         // buildLogoutEln(),
                         // buildLogout(),
                       ],
@@ -409,7 +409,16 @@ class _SettingsTabWithState extends State<SettingsTab> {
   //         settingsService.setLockscreenOverlay(value);
   //         debugPrint('lock is : $value');
   //       });
-  //     });    
+  //     });
+  
+  // Widget buildLogoutEln() => SimpleSettingsTile(
+  //     title: 'Logout from connection',
+  //     subtitle: '',
+  //     leading: Icon(R
+  //       Icons.logout,
+  //       color: Theme.of(context).iconTheme.color,
+  //     ),
+  //     onTap: () => {controller.logoutFromELN()});    
 
   // Widget buildLogout() => SimpleSettingsTile(
   //     title: 'Logout',
@@ -419,15 +428,6 @@ class _SettingsTabWithState extends State<SettingsTab> {
   //       color: Colors.redAccent,
   //     ),
   //     onTap: () => {controller.logoutFromElementa()});
-
-  // Widget buildLogoutEln() => SimpleSettingsTile(
-  //     title: 'Logout from connection',
-  //     subtitle: '',
-  //     leading: Icon(R
-  //       Icons.logout,
-  //       color: Theme.of(context).iconTheme.color,
-  //     ),
-  //     onTap: () => {controller.logoutFromELN()});
 
   // Widget buildBluetoothConnect() => controller.bluetoothToggleStatus == false
   //     ? SwitchSettingsTile(
@@ -473,6 +473,4 @@ class _SettingsTabWithState extends State<SettingsTab> {
   //           });
   //         },
   //       );
-
-  
 }
