@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
-class AscensciaSettingsGroup extends StatelessWidget {
+class SettingsGroup extends StatelessWidget {
   final String title;
   final String subtitle;
   final List<Widget> children;
 
-  AscensciaSettingsGroup({
+  SettingsGroup({
     required this.title,
     required this.children,
     this.subtitle = '',

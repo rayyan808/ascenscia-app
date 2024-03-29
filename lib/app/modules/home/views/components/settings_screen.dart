@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
-class AscensciaSettingsScreen extends StatelessWidget {
+class SettingsScreen extends StatelessWidget {
   final String title;
   final List<Widget> children;
 
-  AscensciaSettingsScreen({
+  SettingsScreen({
     this.title = 'Settings',
     required this.children,
   });

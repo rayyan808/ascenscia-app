@@ -5,7 +5,7 @@ import 'package:ascenscia/app/modules/home/views/components/settings_dropdown_ti
 import 'package:ascenscia/app/modules/home/views/components/settings_group.dart';
 import 'package:ascenscia/app/modules/home/views/components/settings_simple_tile.dart';
 import 'package:ascenscia/app/modules/home/views/components/settings_switch_tile.dart';
-import 'package:ascenscia/app/modules/home/views/settings_screen.dart';
+import 'package:ascenscia/app/modules/home/views/components/settings_screen.dart';
 import 'package:ascenscia/app/routes/app_pages.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
@@ -39,7 +39,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
                   style: Theme.of(context).textTheme.labelLarge!.copyWith(
                       color: Theme.of(context).colorScheme.secondary)),
             ),
-            AscensciaSettingsGroup(
+            SettingsGroup(
               title: '',
               children: <Widget>[
                 Container(
@@ -99,7 +99,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
         Icons.language,
         color: Theme.of(context).iconTheme.color,
       ),
-      child: AscensciaSettingsScreen(
+      child: SettingsScreen(
         title: SettingsTitle.languageSettings,
         children: <Widget>[
           buildASRLanguage(),
@@ -184,7 +184,8 @@ class _SettingsTabWithState extends State<SettingsTab> {
       title: SettingsTitle.bluetooth,
       subtitle: controller.bluetoothAvailable
           ? SettingsSubtitle.available
-          : SettingsSubtitle.notAvailable, //@TODO Variable for paired add connected to the list of possbilities
+          : SettingsSubtitle
+              .notAvailable, //@TODO Variable for paired add connected to the list of possbilities
       leading: Icon(
         Icons.bluetooth,
         color: Theme.of(context).iconTheme.color,
@@ -215,7 +216,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
         Icons.keyboard_voice,
         color: Theme.of(context).iconTheme.color,
       ),
-      child: AscensciaSettingsScreen(
+      child: SettingsScreen(
         title: 'Voice settings',
         children: <Widget>[
           buildVADSensitivity(),
@@ -300,7 +301,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
         Icons.bluetooth,
         color: Theme.of(context).iconTheme.color,
       ),
-      child: AscensciaSettingsScreen(
+      child: SettingsScreen(
         title: SettingsTitle.bluetoothAdvanced,
         children: <Widget>[
           buildBTAudio(),
@@ -342,7 +343,9 @@ class _SettingsTabWithState extends State<SettingsTab> {
           Icons.sunny,
           color: Theme.of(context).iconTheme.color,
         ),
-        subtitle: settingsService.getDarkMode() ? SettingsSubtitle.enabled : SettingsSubtitle.disabled,
+        subtitle: settingsService.getDarkMode()
+            ? SettingsSubtitle.enabled
+            : SettingsSubtitle.disabled,
         value: settingsService.getDarkMode(),
         onChanged: (bool value) async {
           setState(() {
