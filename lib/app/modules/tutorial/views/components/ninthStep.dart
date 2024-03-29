@@ -69,39 +69,45 @@ class ninthStepState extends State<ninthStep>{
                         ),
                         SizedBox(
                           height: 10,
-                        ), //params
-                        tutorialController.showNoteStopButton ? FloatingActionButton(
-                          backgroundColor: Theme.of(context).colorScheme.surface,
-                          elevation: 5,
-                          child: Icon(Icons.stop, color: Theme.of(context).colorScheme.secondary, size: 30,),
-                          onPressed: () { tutorialController.onStopTap();
-                          }, //params
-                        ) : tutorialController.ninthStepShowMicButton ? FloatingActionButton(
+                        ),
+
+                        // MIC BUTTON
+                        !tutorialController.showNoteStopButton ? FloatingActionButton(
                             backgroundColor: Theme.of(context).colorScheme.surface,
                             elevation: 5,
-                            child: !tutorialController.spinnerStateNote ? Icon(
-                              Icons.mic, color: Theme.of(context).iconTheme.color, size: 30,) : Lottie.asset('assets/lottie/mic_.json'),
+                            child: Icon( Icons.mic, color: Theme.of(context).iconTheme.color, size: 30,),
                             onPressed: () { !tutorialController.spinnerStateNote ? tutorialController.onMicTapNote() : debugPrint('already activated');
                             }): Container(),
+
+                        // WAVE
+                        tutorialController.spinnerStateNote ? Column(children:[
+                          Center(child: Text(
+                            tutorialController.showNoteStopButton ? "Recording your note.." :
+                            "Listening for commands..", 
+                          style: Theme.of(context).textTheme.displaySmall!.copyWith(fontSize: 12))),
+                          Row(mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [ GestureDetector(
+                                    onLongPress: () => {
+                                      // LOGIC FOR CANCELING HERE
+                                      if(tutorialController.showNoteStopButton){
+                                        tutorialController.onStopTap()
+                                      }
+                                    },
+                                    child: SizedBox(height: 100, child: Lottie.asset('assets/lottie/sound_wave_2.json', fit: BoxFit.fitWidth, frameRate: FrameRate.max)))]),
+                          Center(child: Text("Tap and hold the wave to cancel", style: Theme.of(context).textTheme.displaySmall!.copyWith(fontSize: 10))),
+                          ]) : Container(),
+
+                        // SUCCESS
                         tutorialController.ninthStepSuccess ? Lottie.asset('assets/lottie/qrsuccess2.json', repeat: false, width: 80)  :
-                        Lottie.asset('assets/lottie/mic_pulse_purple.json', repeat: true, width: 80),
-                        SizedBox(
-                          height: 10,
-                        ),
-                        tutorialController.audioPathReady ? ElevatedButton
-                          (style: ElevatedButton.styleFrom(backgroundColor: UiConstants.primaryColor),
-                            onPressed: () => tutorialController.onSkipPress(),
-                          child: Text("Go to my note!"),) : Container(),
-                        //           ElevatedButton(
-                        //           style: ElevatedButton.styleFrom(shape: RoundedRectangleBorder(
-                        //           borderRadius: BorderRadius.circular(12))),
-                        //               child: Text('Press me'),
-                        //               onPressed: () =>
-                        //               setState(() {
-                        //               widget.success = true;
-                        //               })
-                        // )
-                      ]))
+                          Lottie.asset('assets/lottie/mic_pulse_purple.json', repeat: true, width: 80),
+                          SizedBox(
+                            height: 10,
+                          ),
+                          tutorialController.audioPathReady ? ElevatedButton
+                            (style: ElevatedButton.styleFrom(backgroundColor: UiConstants.primaryColor),
+                              onPressed: () => tutorialController.onSkipPress(),
+                            child: Text("Go to my note!"),) : Container(),
+                        ]))
           ));
   }
 }

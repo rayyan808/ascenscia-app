@@ -21,7 +21,7 @@ class eightStepState extends State<eightStep>{
   @override
   void initState() {
     super.initState();
-    widget.activityService.speakTTS("Remember the mic button? When you are making a note you can use it to stop your note. If you don't press it I will wait until you finished speaking. Let's try it out!");
+    widget.activityService.speakTTS("Remember the wave? When you are making a note you can use it to stop your note. If you don't press it I will wait until you finished speaking. Let's try it out!");
     widget.activityService.setWakewordCatcher(true);
   }
 
@@ -46,7 +46,7 @@ class eightStepState extends State<eightStep>{
                                 margin: BubbleEdges.only(top: 10),
                                 nip: BubbleNip.rightTop,
                                  borderColor: Theme.of(context).colorScheme.secondary,
-                                child: Text("Click the stop button to make me stop taking your note.",
+                                child: Text("Tap and hold the wave to make me stop taking your note.",
                                     textAlign: TextAlign.center, style: TextStyle(
                                         color: Theme.of(context).colorScheme.secondary,
                                         fontWeight: FontWeight.w500,
@@ -66,28 +66,27 @@ class eightStepState extends State<eightStep>{
                         SizedBox(
                           height: 80,
                         ),
-                        FloatingActionButton(
-                          backgroundColor: Theme.of(context).colorScheme.surface,
-                          elevation: 5,
-                          child: !tutorialController.spinnerState ? Icon(
-                            Icons.mic, color: Theme.of(context).iconTheme.color, size: 30,) : Icon(Icons.stop, color: Theme.of(context).iconTheme.color, size: 30,),
-                          onPressed: () { tutorialController.onStopTap();
-                          }, //params
-                        ),
+                    Column(children:[
+                    Center(child: Text(
+                      "Recording your note..", 
+                    style: Theme.of(context).textTheme.displaySmall!.copyWith(fontSize: 12))),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        GestureDetector(
+                              onLongPress: () => {
+                                tutorialController.onStopTap()
+                              },
+                              child:
+                          SizedBox(
+                            height: 100, 
+                            child: Lottie.asset('assets/lottie/sound_wave_2.json', 
+                            fit: BoxFit.fitWidth, frameRate: FrameRate.max)))])]),
                         SizedBox(
                           height: 10,
                         ),
                         tutorialController.eightStepSuccess ? Lottie.asset('assets/lottie/qrsuccess2.json', repeat: false, width: 60)  :
                         Lottie.asset('assets/lottie/mic_pulse_purple.json', repeat: true, width: 60)
-                        //           ElevatedButton(
-                        //           style: ElevatedButton.styleFrom(shape: RoundedRectangleBorder(
-                        //           borderRadius: BorderRadius.circular(12))),
-                        //               child: Text('Press me'),
-                        //               onPressed: () =>
-                        //               setState(() {
-                        //               widget.success = true;
-                        //               })
-                        // )
                       ]))
           ));
   }

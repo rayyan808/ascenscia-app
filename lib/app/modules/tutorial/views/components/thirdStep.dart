@@ -70,29 +70,26 @@ class thirdStepState extends State<thirdStep>{
                         SizedBox(
                           height: 80,
                         ),
-                        FloatingActionButton(
+                        !tutorialController.spinnerState ? FloatingActionButton(
                           backgroundColor: Theme.of(context).colorScheme.surface,
                           elevation: 5,
-                          child: !tutorialController.spinnerState ? Icon(
-                            Icons.mic, color: Theme.of(context).iconTheme.color, size: 30,) : Lottie.asset('assets/lottie/mic_.json'),
+                          child: Icon(
+                            Icons.mic, color: Theme.of(context).iconTheme.color, size: 30,),
                           onPressed: () { tutorialController.onMicTap();
                           }, //params
-                        ),
+                        ): Column(children:[
+                    Center(child: Text(
+                      "Listening for commands..", 
+                    style: Theme.of(context).textTheme.displaySmall!.copyWith(fontSize: 12))),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                            children: [SizedBox(height: 100, child: Lottie.asset('assets/lottie/sound_wave_2.json', fit: BoxFit.fitWidth, frameRate: FrameRate.max))])]),
                         SizedBox(
                           height: 20,
                         ),
                         tutorialController.thirdStepSuccess ? Lottie.asset('assets/lottie/qrsuccess2.json', repeat: false, width: 60)  :
                         Lottie.asset('assets/lottie/mic_pulse_purple.json', repeat: true, width: 60)
-                        //           ElevatedButton(
-                        //           style: ElevatedButton.styleFrom(shape: RoundedRectangleBorder(
-                        //           borderRadius: BorderRadius.circular(12))),
-                        //               child: Text('Press me'),
-                        //               onPressed: () =>
-                        //               setState(() {
-                        //               widget.success = true;
-                        //               })
-                        // )
-                      ]))
-          ));
+                      
+          ]))));
   }
 }
