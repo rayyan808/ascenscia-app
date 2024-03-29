@@ -161,7 +161,7 @@ class ElementaLoginController extends GetxController {
     settingsService.setonPremiseURL(onPremiseURL);
     settingsService.setOrganization(organization);
     settingsService.setElementaUrl(url);
-    await settingsService.saveCredentials();
+    settingsService.saveCredentials();
     elementaService.initializeElementaConfig(organization, url);
     try {
       elementaService.fillUserSchema(username, organization);

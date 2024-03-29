@@ -17,10 +17,7 @@ class RSpaceLoginController extends GetxController {
   }
 
   Future<void> login(String sendUrl) async {
-    debugPrint('the url in the login function is' + sendUrl);
-    debugPrint('the token in the login function is ' + token);
     settingsService.setElnCredentials("RSpace", token, sendUrl);
-    settingsService.saveCredentials();
     AppConfig.rootUrl = sendUrl;
     try {
       var auth = await notebookAPI.loadAPI("RSpace", {"token": token});

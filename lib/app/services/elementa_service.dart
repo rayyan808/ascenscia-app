@@ -66,7 +66,7 @@ class ElementaService extends GetxService {
               settingsService.setElementaRefreshToken(refreshToken!);
               var elementaToken = response.data['accessToken'];
               settingsService.setElementaToken(elementaToken!);
-              await settingsService.saveCredentials();
+              settingsService.saveCredentials();
               print("Retrying original query...");
               var newRequestOptions = error.requestOptions;
               newRequestOptions.headers['Authorization'] =

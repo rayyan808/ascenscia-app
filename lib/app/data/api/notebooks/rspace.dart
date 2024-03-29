@@ -472,8 +472,9 @@ class RSpace implements NotebookInterface {
   }
 
   @override
-  Future<void> setQueryParameters(Map<dynamic, String> params) {
-    throw ("UNIMPLEMENTED");
+  Future<void> setQueryParameters(Map<dynamic, String> params) async {
+    print("[RSPACE] setQueryParameters not implemented");
+    return;
   }
 
   @override

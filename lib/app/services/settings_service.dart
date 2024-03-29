@@ -267,7 +267,7 @@ class SettingsService extends GetxService {
     saveCredentials();
   }
 
-  Future<void> saveCredentials() async {
+  void saveCredentials() async {
     box.write('applicationID', this.currentSettings.applicationID);
     box.write('secret', this.currentSettings.secret);
     box.write('elnOrganization', this.currentSettings.elnOrganization);
