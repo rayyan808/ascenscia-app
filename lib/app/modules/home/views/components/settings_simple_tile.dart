@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
 class SettingsSimpleTile extends StatelessWidget {
-  final Widget title;
+  final String title;
 
-  final Widget? subtitle;
+  final String? subtitle;
 
   final TextStyle? titleTextStyle;
 
@@ -16,7 +16,6 @@ class SettingsSimpleTile extends StatelessWidget {
   final Widget? child;
 
   final VoidCallback? onTap;
-
 
   const SettingsSimpleTile({
     super.key,
@@ -33,17 +32,19 @@ class SettingsSimpleTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListTile(
+      title: Text(title, style: TextStyle(fontWeight: FontWeight.w500)),
+      subtitle: Text(subtitle ?? '',
+          style: Theme.of(context)
+              .textTheme
+              .bodyMedium
+              ?.copyWith(color: Theme.of(context).colorScheme.onBackground)),
       leading: leading,
-      title: title,
-      subtitle: subtitle,
       titleTextStyle: titleTextStyle,
       subtitleTextStyle: subtitleTextStyle,
       enabled: enabled,
       onTap: () {
-         _handleTap(context);
-      }
-      
-      ,
+        _handleTap(context);
+      },
       trailing: child != null ? getIcon(context) : Text(''),
     );
   }
@@ -55,7 +56,7 @@ class SettingsSimpleTile extends StatelessWidget {
     );
   }
 
-void _handleTap(BuildContext context) {
+  void _handleTap(BuildContext context) {
     onTap?.call();
 
     if (child != null) {
@@ -65,7 +66,3 @@ void _handleTap(BuildContext context) {
     }
   }
 }
-
-
-
- 
