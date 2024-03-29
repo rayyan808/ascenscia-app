@@ -61,6 +61,7 @@ class HomeController extends GetxController {
   int voiceSensitivityIndex = 2;
   int voiceCutOffTime = 4;
   int voiceReactivation = 4;
+  int bluetoothProfileIndex = 2;
 
   LoadingState loadingState = LoadingState.waiting;
   bool loadingExperimentsForNewPage = false;
@@ -77,6 +78,7 @@ class HomeController extends GetxController {
   String wakeword = "ascenscia.table";
   String voiceSpeed = "+0";
   String voiceSensitivity = "aggressive";
+  String bluetoothProfile = "Normal";
   bool bluetoothManagerBooted = false;
 
 /*This function handles the Callback between Native Code and Dart  */
@@ -227,16 +229,23 @@ class HomeController extends GetxController {
     wakeword = settingsService.getWakeword();
     wakewordIndex = UiConstants.wakewordEncodings.keys.firstWhere(
         (element) => UiConstants.wakewordEncodings[element] == wakeword);
+
     voiceSpeed = settingsService.getVoiceSpeed();
     voiceSpeedIndex = UiConstants.voiceSpeedEncodings.keys.firstWhere(
         (element) => UiConstants.voiceSpeedEncodings[element] == voiceSpeed);
 
     voiceSensitivity = settingsService.getVoiceSensitivity();
     voiceSensitivityIndex = UiConstants.voiceSpeedEncodings.keys.firstWhere(
-        (element) => UiConstants.voiceSensitivityEncodings[element] == voiceSensitivity);
+        (element) =>
+            UiConstants.voiceSensitivityEncodings[element] == voiceSensitivity);
 
     voiceCutOffTime = settingsService.getVoiceCutOffTime();
-    voiceReactivation =settingsService.getVoiceReactivation();
+    voiceReactivation = settingsService.getVoiceReactivation();
+
+    bluetoothProfile = settingsService.getBluetoothProfile();
+    bluetoothProfileIndex = UiConstants.bluetoothProfiles.keys.firstWhere(
+        (element) =>
+            UiConstants.bluetoothProfiles[element] == bluetoothProfile);
   }
 
   void setVADSensitivity(int index) {
@@ -317,7 +326,8 @@ class HomeController extends GetxController {
         platformService.setGapLimit(2);
         break;
       case 6:
-        notificationService.notifyClient("VAD reactivation is set to very fast");
+        notificationService
+            .notifyClient("VAD reactivation is set to very fast");
         settingsService.setVoiceReactivation(index);
         platformService.setGapLimit(1);
         break;
@@ -552,9 +562,39 @@ class HomeController extends GetxController {
     update();
   }
 
-  setBluetoothProfile(String val) async {
-    // settingsService.setBTProfile(val);
-    platformService.setBTProfile(val);
+  setBluetoothProfile(int val) async {
+    switch (val) {
+      case 2:
+        settingsService.setBluetoothProfile("Normal");
+        platformService.setBTProfile("Normal");
+
+        break;
+      case 3:
+        settingsService.setBluetoothProfile("Communication");
+        platformService.setBTProfile("Communication");
+
+        break;
+      case 4:
+        settingsService.setBluetoothProfile("Voice Recognition");
+        platformService.setBTProfile("Voice Recognition");
+
+        break;
+      case 5:
+        settingsService.setBluetoothProfile("Voice Call");
+        platformService.setBTProfile("Voice Call");
+        break;
+      case 6:
+        settingsService.setBluetoothProfile("Default");
+        platformService.setBTProfile("Default");
+
+        break;
+      case 7:
+        settingsService.setBluetoothProfile("Unprocessed");
+        platformService.setBTProfile("Unprocessed");
+
+        break;
+    }
+    ;
   }
 
   Future<bool> isBluetoothHeadsetConected() {

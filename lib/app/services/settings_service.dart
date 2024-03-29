@@ -23,6 +23,7 @@ class SettingsService extends GetxService {
       voiceSensitivity: "veryAggressive",
       voiceCutOffTime: 4,
       voiceReactivation: 4,
+      bluetoothProfile: "Normal",
       rootURL: "empty",
       currentAPI: "empty",
       language: "en-US",
@@ -48,7 +49,9 @@ class SettingsService extends GetxService {
     this.currentSettings.voiceCutOffTime =
         box.read('voiceCutOffTime') ?? 4;   
     this.currentSettings.voiceReactivation =
-        box.read('voiceReactivation') ?? 4;   
+        box.read('voiceReactivation') ?? 4;  
+    this.currentSettings.bluetoothProfile =
+        box.read('bluetoothProfile') ?? "Normal";     
     this.currentSettings.elnOrganization = box.read('elnOrganization') != null
         ? box.read('elnOrganization')
         : "empty";
@@ -256,6 +259,7 @@ class SettingsService extends GetxService {
     box.write('voiceSensitivity', this.currentSettings.voiceSensitivity);
     box.write('voiceCutOffTime', this.currentSettings.voiceCutOffTime);
     box.write('voiceReactivation', this.currentSettings.voiceReactivation);
+    box.write('bluetoothProfile', this.currentSettings.bluetoothProfile);
     saveCredentials();
   }
 
@@ -350,6 +354,15 @@ class SettingsService extends GetxService {
 
   int getVoiceReactivation() {
     return this.currentSettings.voiceReactivation;
+  }
+
+  void setBluetoothProfile(String bluetoothProfile) {
+    this.currentSettings.bluetoothProfile = bluetoothProfile;
+    box.write('bluetoothProfile', bluetoothProfile);
+  }
+
+   String getBluetoothProfile() {
+    return this.currentSettings.bluetoothProfile;
   }
 
   void setResearchField(String researchField) {

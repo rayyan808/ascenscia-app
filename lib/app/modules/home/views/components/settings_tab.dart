@@ -316,19 +316,18 @@ class _SettingsTabWithState extends State<SettingsTab> {
       child: AscensciaSettingsScreen(
         title: 'Bluetooth Advanced',
         children: <Widget>[
-          buildBluetoothAudio(),
+          buildBTAudio(),
           buildBTProfile(),
         ],
       ));
 
-  Widget buildBluetoothAudio() => SettingsDropDownTile<int>(
+  Widget buildBTAudio() => SettingsDropDownTile<int>(
         title: 'BT Mode',
-        cacheKey: 'key-bt-mode',
         values: UiConstants.bluetoothProfiles,
-        selected: 2,
+        selected: controller.bluetoothProfileIndex,
         onChange: (value) {
+          controller.setBluetoothProfile(value);
           debugPrint('BT Mode set to : $value');
-          controller.setBluetoothProfile(UiConstants.bluetoothProfiles[value]!);
         },
       );
 
