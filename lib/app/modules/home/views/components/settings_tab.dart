@@ -12,7 +12,6 @@ import 'package:ascenscia/app/ui_constants.dart';
 import 'package:ascenscia/app/widgets/confirm_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
 
 class SettingsTab extends StatefulWidget {
   @override
@@ -24,8 +23,6 @@ class SettingsTab extends StatefulWidget {
 class _SettingsTabWithState extends State<SettingsTab> {
   SettingsService settingsService = Get.find();
   HomeController controller = Get.find();
-
-  final settingsBox = GetStorage();
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -82,12 +79,11 @@ class _SettingsTabWithState extends State<SettingsTab> {
 
   Widget buildWakeword() => SettingsDropDownTile<int>(
         title: 'Wakeword',
+        subtitle: 'to activate commands',
         leading: Icon(
           Icons.record_voice_over_rounded,
           color: Theme.of(context).iconTheme.color,
         ),
-        cacheKey: 'key-wakeword',
-        subtitle: 'to activate commands',
         values: <int, String>{2: 'Ascenscia', 3: 'Hey Elly', 4: 'Elementa'},
         selected: controller.wakewordIndex,
         onChange: (value) {
@@ -97,8 +93,8 @@ class _SettingsTabWithState extends State<SettingsTab> {
       );
 
   Widget buildLanguage() => SettingsSimpleTile(
-      title: Text('Language'),
-      subtitle: Text('Commands, Translation, Responses, Protocol'),
+      title: 'Language',
+      subtitle: 'Commands, Translation, Responses, Protocol',
       leading: Icon(
         Icons.language,
         color: Theme.of(context).iconTheme.color,
@@ -116,7 +112,6 @@ class _SettingsTabWithState extends State<SettingsTab> {
   Widget buildASRLanguage() => SettingsDropDownTile<int>(
         title: 'Language',
         subtitle: 'For speech recognition and commands',
-        cacheKey: 'key-language',
         values: <int, String>{
           2: 'English',
           3: 'French',
@@ -135,7 +130,6 @@ class _SettingsTabWithState extends State<SettingsTab> {
   Widget buildTranslation() => SettingsDropDownTile<int>(
         title: 'Translation language',
         subtitle: 'Language to translate your notes',
-        cacheKey: 'key-translation',
         values: <int, String>{
           2: 'English',
           3: 'French',
@@ -154,7 +148,6 @@ class _SettingsTabWithState extends State<SettingsTab> {
   Widget buildTTSLanguage() => SettingsDropDownTile<int>(
         title: 'General TTS language',
         subtitle: 'Text-to-speech language',
-        cacheKey: 'key-general-narration-language',
         values: <int, String>{
           2: 'English',
           3: 'French',
@@ -172,7 +165,6 @@ class _SettingsTabWithState extends State<SettingsTab> {
   Widget buildProtocolTTSLanguage() => SettingsDropDownTile<int>(
         title: 'Protocol language',
         subtitle: 'Text-to-speech language',
-        cacheKey: 'key-protocol-narration-language',
         values: <int, String>{
           2: 'English',
           3: 'French',
@@ -189,11 +181,10 @@ class _SettingsTabWithState extends State<SettingsTab> {
       );
 
   Widget buildBTConnect() => SettingsSimpleTile(
-      title: Text('Bluetooth'),
+      title: 'Bluetooth',
       subtitle: controller.bluetoothAvailable
-          ? Text('Available')
-          : Text(
-              'Not available'), //@TODO Variable for paired add connected to the list of possbilities
+          ? 'Available'
+          : 'Not available', //@TODO Variable for paired add connected to the list of possbilities
       leading: Icon(
         Icons.bluetooth,
         color: Theme.of(context).iconTheme.color,
@@ -205,7 +196,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
 
   Widget buildPrivateMode() => SettingsSwitchTile(
       title: 'Private mode',
-      subtitleOne: 'Turn off protocolize, summarize, and translation',
+      subtitle: 'Turn off protocolize, summarize, and translation',
       icon: Icon(
         Icons.construction,
         color: Theme.of(context).iconTheme.color,
@@ -218,8 +209,8 @@ class _SettingsTabWithState extends State<SettingsTab> {
       });
 
   Widget buildVoice() => SettingsSimpleTile(
-      title: Text('Voice'),
-      subtitle: Text('Sensitivity, Cut off, Gap, Voice Speed'),
+      title: 'Voice',
+      subtitle: 'Sensitivity, Cut off, Gap, Voice Speed',
       leading: Icon(
         Icons.keyboard_voice,
         color: Theme.of(context).iconTheme.color,
@@ -237,7 +228,6 @@ class _SettingsTabWithState extends State<SettingsTab> {
   Widget buildVADSensitivity() => SettingsDropDownTile<int>(
         title: 'Sensitivty',
         subtitle: 'How strict the engine is in detecting speech',
-        cacheKey: 'key-vad',
         values: <int, String>{
           2: 'Very strict',
           3: 'Strict',
@@ -255,7 +245,6 @@ class _SettingsTabWithState extends State<SettingsTab> {
         title: 'Cut off time',
         subtitle:
             'Time it takes the assistant to automatically stop recording after you stopped dictating',
-        cacheKey: 'key-cutt-off',
         values: <int, String>{
           2: 'Very slow (5s)',
           3: 'Slow (4s)',
@@ -273,7 +262,6 @@ class _SettingsTabWithState extends State<SettingsTab> {
   Widget buildVADReactivation() => SettingsDropDownTile<int>(
         title: 'Reactivation',
         subtitle: 'Time it takes to reset silence count',
-        cacheKey: 'key-vad-reactivation',
         values: <int, String>{
           2: 'Very slow',
           3: 'Slow',
@@ -291,7 +279,6 @@ class _SettingsTabWithState extends State<SettingsTab> {
   Widget buildVoiceSpeed() => SettingsDropDownTile<int>(
         title: 'Voice speed',
         subtitle: 'How fast Ascenscia reads protocol steps',
-        cacheKey: 'key-vad-voice-speed',
         values: <int, String>{
           2: 'Very slow',
           3: 'Slow',
@@ -307,8 +294,8 @@ class _SettingsTabWithState extends State<SettingsTab> {
       );
 
   Widget buildBTAdvanced() => SettingsSimpleTile(
-      title: Text('Bluetooth advanced'),
-      subtitle: Text('Mode, profile'),
+      title: 'Bluetooth advanced',
+      subtitle: 'Mode, profile',
       leading: Icon(
         Icons.bluetooth,
         color: Theme.of(context).iconTheme.color,
@@ -334,7 +321,6 @@ class _SettingsTabWithState extends State<SettingsTab> {
   Widget buildBTProfile() => SettingsDropDownTile<int>(
         title: 'BT Profile',
         subtitle: 'Advanced',
-        cacheKey: 'key-bt-profile',
         values: <int, String>{
           2: 'Headset',
           3: 'Hearing Aid',
@@ -356,8 +342,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
           Icons.sunny,
           color: Theme.of(context).iconTheme.color,
         ),
-        subtitleOne: 'Enabled',
-        subtitleTwo: 'Disabled',
+        subtitle: settingsService.getDarkMode() ? 'Enabled' : 'Disabled',
         value: settingsService.getDarkMode(),
         onChanged: (bool value) async {
           setState(() {
@@ -367,8 +352,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
       );
 
   Widget buildTutorial() => SettingsSimpleTile(
-      title: Text('Tutorial'),
-      subtitle: Text(''),
+      title: 'Tutorial',
       leading: Icon(Icons.help),
       onTap: () => {controller.tutorial()});
 
@@ -378,7 +362,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
           Icons.check,
           color: Theme.of(context).iconTheme.color,
         ),
-        subtitleOne: SettingsSubtitle.accepted,
+        subtitle: SettingsSubtitle.accepted,
         value: settingsService.agreementSigned(),
         onChanged: (bool value) async {
           var confirmSetAgreement = await Get.dialog(ConfirmDialog(
@@ -410,7 +394,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
   //         debugPrint('lock is : $value');
   //       });
   //     });
-  
+
   // Widget buildLogoutEln() => SimpleSettingsTile(
   //     title: 'Logout from connection',
   //     subtitle: '',
@@ -418,7 +402,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
   //       Icons.logout,
   //       color: Theme.of(context).iconTheme.color,
   //     ),
-  //     onTap: () => {controller.logoutFromELN()});    
+  //     onTap: () => {controller.logoutFromELN()});
 
   // Widget buildLogout() => SimpleSettingsTile(
   //     title: 'Logout',
