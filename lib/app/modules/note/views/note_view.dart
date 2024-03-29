@@ -26,8 +26,8 @@ class NoteView extends GetView<NoteController> {
                       FloatingActionButtonLocation.centerDocked,
                   floatingActionButton:
                       noteController.noteState != NoteState.edit
-                          ? _fab()
-                          : _fabSave(),
+                          ? _fab(noteController)
+                          : _fabSave(noteController),
                   appBar: MainAppBAar(
                     title: Text(
                       'Note details',
@@ -112,8 +112,8 @@ class NoteView extends GetView<NoteController> {
                                             child: LinearProgressIndicator(
                                               backgroundColor:
                                                   UiConstants.primaryColorFaded,
-                                              value: noteController
-                                                  .percentageProgress,
+                                              value:
+                                                  controller.percentageProgress,
                                               color: Theme.of(context)
                                                   .unselectedWidgetColor,
                                             ),
@@ -183,8 +183,7 @@ class NoteView extends GetView<NoteController> {
     );
   }
 
-  _fabSave() {
-    NoteController controller = Get.find<NoteController>();
+  _fabSave(NoteController controller) {
     return FloatingActionButton(
         foregroundColor: Theme.of(context!).colorScheme.secondary,
         backgroundColor: Theme.of(context!).colorScheme.surface,
@@ -195,8 +194,7 @@ class NoteView extends GetView<NoteController> {
         onPressed: controller.save);
   }
 
-  _fab() {
-    NoteController controller = Get.find<NoteController>();
+  _fab(NoteController controller) {
     SettingsService settingService = Get.find<SettingsService>();
     return SpeedDial(
       animatedIcon: AnimatedIcons.menu_close,
@@ -259,8 +257,8 @@ class NoteView extends GetView<NoteController> {
     );
   }
 
-  _getNoteByState(NoteController noteController, BuildContext context) {
-    if (noteController.noteState == NoteState.edit)
+  _getNoteByState(NoteController controller, BuildContext context) {
+    if (controller.noteState == NoteState.edit)
       return Expanded(
         // padding: EdgeInsets.only(bottom: 20),
         child: Container(
@@ -269,18 +267,18 @@ class NoteView extends GetView<NoteController> {
             autofocus: true,
             minLines: 3,
             maxLines: 10,
-            initialValue: noteController.note.description,
+            initialValue: controller.note.description,
             style: Theme.of(context)
                 .textTheme
                 .labelLarge!
                 .copyWith(color: Theme.of(context).colorScheme.secondary),
             onChanged: (value) {
-              noteController.newNoteDescrption = value;
+              controller.newNoteDescrption = value;
             },
           ),
         ),
       );
-    else if (noteController.noteState == NoteState.loading) {
+    else if (controller.noteState == NoteState.loading) {
       return Container(
         height: 100,
         width: 250,
@@ -303,8 +301,8 @@ class NoteView extends GetView<NoteController> {
         height: 500,
         child: SingleChildScrollView(
             child: NoteCard(
-          note: noteController.note,
-          onTap: (NoteModel) {},
+          note: controller.note,
+          onTap: (_) {},
         )),
       );
   }
