@@ -65,7 +65,7 @@ class UiConstants {
     5: "+15",
     6: "+30"
   };
-   static final Map<int, String> voiceSensitivityEncodings = {
+  static final Map<int, String> voiceSensitivityEncodings = {
     2: "veryAggressive",
     3: "aggressive",
     4: "lowBitRate",
@@ -349,7 +349,7 @@ class UiConstants {
     },
 
     // Save overlay
-    "are_you_sure":  {
+    "are_you_sure": {
       "en-US": "Are you sure?",
       "es-ES": "¿Está seguro?",
       "fr-FR": "Vous êtes sûr?"
@@ -557,8 +557,6 @@ class UiConstants {
       "es-ES": "Bluetooth avanzado",
       "fr-FR": "Bluetooth avancé"
     },
-
-  
 
     "mode": {"en-US": "Mode", "es-ES": "Modo", "fr-FR": "Mode"},
 
@@ -777,10 +775,14 @@ class UiConstants {
     },
 
     "with_the_protocol_number": {
-      "en-US": "Using the numerical order of your protocol within the experiment",
-      "es-ES": "Usando el orden numérico de su protocolo dentro del experimento",
-      "fr-FR": "En utilisant l'ordre numérique de votre protocole dans l'expérience",
-      "de-DE": "Verwenden Sie die numerische Reihenfolge Ihres Protokolls innerhalb des Experiments",
+      "en-US":
+          "Using the numerical order of your protocol within the experiment",
+      "es-ES":
+          "Usando el orden numérico de su protocolo dentro del experimento",
+      "fr-FR":
+          "En utilisant l'ordre numérique de votre protocole dans l'expérience",
+      "de-DE":
+          "Verwenden Sie die numerische Reihenfolge Ihres Protokolls innerhalb des Experiments",
       "fi-FI": "Käyttämällä kokeessa protokollasi numeerista järjestystä",
     },
 
@@ -817,22 +819,68 @@ class DialogTitle {
 }
 
 class DialogMessage {
-  static final String acceptAgreement = "By clicking 'OK', you are indicating that you no longer wish to accept the terms of service. Consequently, you will lose access to this application.";
-  static final String logoutAccount  =  "You will be signed out of your account and need to sign in again to access your account.";
-  static final String logoutEln  =  "You will be signed out of your ELN and need to sign in again to access your ELN.";
+  static final String acceptAgreement =
+      "By clicking 'OK', you are indicating that you no longer wish to accept the terms of service. Consequently, you will lose access to this application.";
+  static final String logoutAccount =
+      "You will be signed out of your account and need to sign in again to access your account.";
+  static final String logoutEln =
+      "You will be signed out of your ELN and need to sign in again to access your ELN.";
 }
 
 class DialogActions {
-    static final String cancel = "Cancel";
-    static final String logout = "Logout";
+  static final String cancel = "Cancel";
+  static final String logout = "Logout";
 }
 
 final class SettingsTitle {
+  static final String wakeword = "Wakeword";
+  static final String language = "Language";
+  static final String translationLanguage = "Translation language";
+  static final String languageSettings = "Language settings";
+  static final String generalTTSLanguage = "General TTS language";
+  static final String protocolLanguage = "Protocol language";
+  static final String privateMode = "Private mode";
+  static final String voice = "Voice";
+  static final String sensitivity = "Sensitivity";
+  static final String cutOffTime = "Cut off time";
+  static final String reactivation = "Reactivation";
+  static final String voiceSpeed = "Voice speed";
+  static final String bluetooth = "Bluetooth";
+  static final String bluetoothAdvanced = "Bluetooth Advanced";
+  static final String bluetoothMode = "BT Mode";
+  static final String bluetoothProfile = "BT Profile";
   static final String darkMode = "Dark mode";
+  static final String tutorial = "Tutorial";
   static final String termsOfService = "Terms of Service";
 }
 
 final class SettingsSubtitle {
-    static final String accepted = "Accepted";
-}
+  static final String activateCommands = "to activate commands";
+  static final String accepted = "Accepted";
+  static final String languageSettings =
+      "Commands, Translation, Responses, Protocol";
+  static final String languageSpeechRecognition =
+      "For speech recognition and commands";
+  static final String languageTranslateNotes =
+      "Language to translate your notes";
+  static final String languageTTS = "Text-to-speech language";
+  static final String privateTurnOff =
+      "Turn off protocolize, summarize, and translation";
+  static final String voiceSettings = "Sensitivity, Cut off, Gap, Voice Speed";
+  static final String voiceSensitivity =
+      "How strict the engine is in detecting speech";
+  static final String voiceCutOffTime =
+      "Time it takes the assistant to automatically stop recording after you stopped dictating";
+  static final String voiceReactivation =
+      "Time it takes to reset silence count";
+  static final String voiceSpeed = "How fast Ascenscia reads protocol steps";
+  static final String bluetoothSettings = "Mode, profile";
+  static final String bluetoothAdvanced = "Advanced";
 
+
+  // Generic
+  static final String available = "Available";
+  static final String notAvailable = "Not available";
+  static final String enabled = "Enabled";
+  static final String disabled = "Disabled";
+}

@@ -78,8 +78,8 @@ class _SettingsTabWithState extends State<SettingsTab> {
       ));
 
   Widget buildWakeword() => SettingsDropDownTile<int>(
-        title: 'Wakeword',
-        subtitle: 'to activate commands',
+        title: SettingsTitle.wakeword,
+        subtitle: SettingsSubtitle.activateCommands,
         leading: Icon(
           Icons.record_voice_over_rounded,
           color: Theme.of(context).iconTheme.color,
@@ -93,14 +93,14 @@ class _SettingsTabWithState extends State<SettingsTab> {
       );
 
   Widget buildLanguage() => SettingsSimpleTile(
-      title: 'Language',
-      subtitle: 'Commands, Translation, Responses, Protocol',
+      title: SettingsTitle.language,
+      subtitle: SettingsSubtitle.languageSettings,
       leading: Icon(
         Icons.language,
         color: Theme.of(context).iconTheme.color,
       ),
       child: AscensciaSettingsScreen(
-        title: 'Language settings',
+        title: SettingsTitle.languageSettings,
         children: <Widget>[
           buildASRLanguage(),
           buildTranslation(),
@@ -110,8 +110,8 @@ class _SettingsTabWithState extends State<SettingsTab> {
       ));
 
   Widget buildASRLanguage() => SettingsDropDownTile<int>(
-        title: 'Language',
-        subtitle: 'For speech recognition and commands',
+        title: SettingsTitle.language,
+        subtitle: SettingsSubtitle.languageSpeechRecognition,
         values: <int, String>{
           2: 'English',
           3: 'French',
@@ -128,8 +128,8 @@ class _SettingsTabWithState extends State<SettingsTab> {
       );
 
   Widget buildTranslation() => SettingsDropDownTile<int>(
-        title: 'Translation language',
-        subtitle: 'Language to translate your notes',
+        title: SettingsTitle.translationLanguage,
+        subtitle: SettingsSubtitle.languageTranslateNotes,
         values: <int, String>{
           2: 'English',
           3: 'French',
@@ -146,8 +146,8 @@ class _SettingsTabWithState extends State<SettingsTab> {
       );
 
   Widget buildTTSLanguage() => SettingsDropDownTile<int>(
-        title: 'General TTS language',
-        subtitle: 'Text-to-speech language',
+        title: SettingsTitle.generalTTSLanguage,
+        subtitle: SettingsSubtitle.languageTTS,
         values: <int, String>{
           2: 'English',
           3: 'French',
@@ -163,8 +163,8 @@ class _SettingsTabWithState extends State<SettingsTab> {
       );
 
   Widget buildProtocolTTSLanguage() => SettingsDropDownTile<int>(
-        title: 'Protocol language',
-        subtitle: 'Text-to-speech language',
+        title: SettingsTitle.protocolLanguage,
+        subtitle: SettingsSubtitle.languageTTS,
         values: <int, String>{
           2: 'English',
           3: 'French',
@@ -181,10 +181,10 @@ class _SettingsTabWithState extends State<SettingsTab> {
       );
 
   Widget buildBTConnect() => SettingsSimpleTile(
-      title: 'Bluetooth',
+      title: SettingsTitle.bluetooth,
       subtitle: controller.bluetoothAvailable
-          ? 'Available'
-          : 'Not available', //@TODO Variable for paired add connected to the list of possbilities
+          ? SettingsSubtitle.available
+          : SettingsSubtitle.notAvailable, //@TODO Variable for paired add connected to the list of possbilities
       leading: Icon(
         Icons.bluetooth,
         color: Theme.of(context).iconTheme.color,
@@ -195,8 +195,8 @@ class _SettingsTabWithState extends State<SettingsTab> {
           });
 
   Widget buildPrivateMode() => SettingsSwitchTile(
-      title: 'Private mode',
-      subtitle: 'Turn off protocolize, summarize, and translation',
+      title: SettingsTitle.privateMode,
+      subtitle: SettingsSubtitle.privateTurnOff,
       icon: Icon(
         Icons.construction,
         color: Theme.of(context).iconTheme.color,
@@ -209,8 +209,8 @@ class _SettingsTabWithState extends State<SettingsTab> {
       });
 
   Widget buildVoice() => SettingsSimpleTile(
-      title: 'Voice',
-      subtitle: 'Sensitivity, Cut off, Gap, Voice Speed',
+      title: SettingsTitle.voice,
+      subtitle: SettingsSubtitle.voiceSettings,
       leading: Icon(
         Icons.keyboard_voice,
         color: Theme.of(context).iconTheme.color,
@@ -226,7 +226,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
       ));
 
   Widget buildVADSensitivity() => SettingsDropDownTile<int>(
-        title: 'Sensitivty',
+        title: SettingsTitle.sensitivity,
         subtitle: 'How strict the engine is in detecting speech',
         values: <int, String>{
           2: 'Very strict',
@@ -242,7 +242,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
       );
 
   Widget buildVADCuttoff() => SettingsDropDownTile<int>(
-        title: 'Cut off time',
+        title: SettingsTitle.cutOffTime,
         subtitle:
             'Time it takes the assistant to automatically stop recording after you stopped dictating',
         values: <int, String>{
@@ -260,8 +260,8 @@ class _SettingsTabWithState extends State<SettingsTab> {
       );
 
   Widget buildVADReactivation() => SettingsDropDownTile<int>(
-        title: 'Reactivation',
-        subtitle: 'Time it takes to reset silence count',
+        title: SettingsTitle.reactivation,
+        subtitle: SettingsSubtitle.voiceReactivation,
         values: <int, String>{
           2: 'Very slow',
           3: 'Slow',
@@ -277,8 +277,8 @@ class _SettingsTabWithState extends State<SettingsTab> {
       );
 
   Widget buildVoiceSpeed() => SettingsDropDownTile<int>(
-        title: 'Voice speed',
-        subtitle: 'How fast Ascenscia reads protocol steps',
+        title: SettingsTitle.voiceSpeed,
+        subtitle: SettingsSubtitle.voiceSpeed,
         values: <int, String>{
           2: 'Very slow',
           3: 'Slow',
@@ -294,14 +294,14 @@ class _SettingsTabWithState extends State<SettingsTab> {
       );
 
   Widget buildBTAdvanced() => SettingsSimpleTile(
-      title: 'Bluetooth advanced',
-      subtitle: 'Mode, profile',
+      title: SettingsTitle.bluetoothAdvanced,
+      subtitle: SettingsSubtitle.bluetoothSettings,
       leading: Icon(
         Icons.bluetooth,
         color: Theme.of(context).iconTheme.color,
       ),
       child: AscensciaSettingsScreen(
-        title: 'Bluetooth Advanced',
+        title: SettingsTitle.bluetoothAdvanced,
         children: <Widget>[
           buildBTAudio(),
           buildBTProfile(),
@@ -309,7 +309,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
       ));
 
   Widget buildBTAudio() => SettingsDropDownTile<int>(
-        title: 'BT Mode',
+        title: SettingsTitle.bluetoothMode,
         values: UiConstants.bluetoothProfiles,
         selected: controller.bluetoothProfileIndex,
         onChange: (value) {
@@ -319,8 +319,8 @@ class _SettingsTabWithState extends State<SettingsTab> {
       );
 
   Widget buildBTProfile() => SettingsDropDownTile<int>(
-        title: 'BT Profile',
-        subtitle: 'Advanced',
+        title: SettingsTitle.bluetoothProfile,
+        subtitle: SettingsSubtitle.bluetoothAdvanced,
         values: <int, String>{
           2: 'Headset',
           3: 'Hearing Aid',
@@ -342,7 +342,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
           Icons.sunny,
           color: Theme.of(context).iconTheme.color,
         ),
-        subtitle: settingsService.getDarkMode() ? 'Enabled' : 'Disabled',
+        subtitle: settingsService.getDarkMode() ? SettingsSubtitle.enabled : SettingsSubtitle.disabled,
         value: settingsService.getDarkMode(),
         onChanged: (bool value) async {
           setState(() {
@@ -352,7 +352,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
       );
 
   Widget buildTutorial() => SettingsSimpleTile(
-      title: 'Tutorial',
+      title: SettingsTitle.tutorial,
       leading: Icon(Icons.help),
       onTap: () => {controller.tutorial()});
 
