@@ -3,8 +3,7 @@ import 'package:flutter/material.dart';
 class SettingsSwitchTile extends StatefulWidget {
   final String title;
   final Icon icon;
-  final String subtitleOne;
-  final String? subtitleTwo;
+  final String subtitle;
   final bool value;
   final Function(bool onChanged)? onChanged;
 
@@ -12,8 +11,7 @@ class SettingsSwitchTile extends StatefulWidget {
       {super.key,
       required this.title,
       required this.icon,
-      required this.subtitleOne,
-      this.subtitleTwo,
+      required this.subtitle,
       required this.value,
       this.onChanged});
 
@@ -27,16 +25,11 @@ class _SettingsSwitchTileState extends State<SettingsSwitchTile> {
     return SwitchListTile.adaptive(
         title:
             Text(widget.title, style: TextStyle(fontWeight: FontWeight.w500)),
-        subtitle: widget.subtitleTwo == null ? Text(widget.subtitleOne,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.onBackground)) : 
-                    widget.value
-            ? Text(widget.subtitleOne,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.onBackground))
-            : Text('Disabled',
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.onBackground)),
+        subtitle: Text(widget.subtitle,
+            style: Theme.of(context)
+                .textTheme
+                .bodyMedium
+                ?.copyWith(color: Theme.of(context).colorScheme.onBackground)),
         secondary: widget.icon,
         activeColor: Theme.of(context).colorScheme.secondary,
         value: widget.value,
