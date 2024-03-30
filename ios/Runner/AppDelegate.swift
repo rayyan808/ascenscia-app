@@ -453,16 +453,7 @@ GeneratedPluginRegistrant.register(with: self)
         case "overrideWakeword":
             if(connectionStatus && ttsActive == false){
                 print("Manually overriding wakeword..");
-                if(catchWakeword == true){
-                    catchWakeword = false;
-                    listeningForWakeword = false;
-                     DispatchQueue.main.async {
-                        activityChannel?.invokeMethod("wakewordActivated", arguments: nil);
-                     }
-                    playBleep = -1;
-                    playAudio(positiveBeep!);
-                }
-                else if(listeningForWakeword == true){
+                 if(listeningForWakeword == true){
                     print("Stopping wakeword...");
                     listeningForWakeword = false;
                     self.healthyCancel = true
@@ -619,16 +610,6 @@ GeneratedPluginRegistrant.register(with: self)
             break;
         case SPXResultReason.recognizedKeyword:
             if(listeningForWakeword == true && ttsActive == false){
-                if(catchWakeword){
-                    catchWakeword = false;
-                    listeningForWakeword = false;
-                    playAudio(positiveBeep!) //Play a Positive Beep, but use the lifecycle flow of Negative
-                    playBleep = -1 //Allows us to restart the wakeword without affecting lifecycle
-                    DispatchQueue.main.async {
-                        activityChannel?.invokeMethod("wakewordActivated", arguments: nil);
-                    }
-                    return;
-                }
                 if(connectionStatus){
                     print("Wakeword Activated.");
                     listeningForWakeword = false;

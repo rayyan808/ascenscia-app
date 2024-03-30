@@ -61,7 +61,6 @@ class _SettingsTabWithState extends State<SettingsTab> {
                         buildVoice(),
                         buildBTAdvanced(),
                         buildDarkModeButton(),
-                        Platform.isIOS ? buildTutorial() : Container(),
                         buildTermsOfService(),
                       ],
                     ))
@@ -119,12 +118,6 @@ class _SettingsTabWithState extends State<SettingsTab> {
           buildProtocolTTSLanguage()
         ],
       ));
-
-  Widget buildTutorial() => SimpleSettingsTile(
-      title: 'Tutorial',
-      subtitle: '',
-      leading: Icon(Icons.help),
-      onTap: () => {controller.tutorial()});
 
   Widget buildBTConnect() => SimpleSettingsTile(
       title: 'Bluetooth',

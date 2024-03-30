@@ -514,11 +514,6 @@ class HomeController extends GetxController {
         as Future<bool>;
   }
 
-  tutorial() async {
-    selectedIndex = 1;
-    disposeAndRouteTo(Routes.TUTORIAL);
-  }
-
   logoutFromAscenscia() async {
     settingsService.resetAscensciaCredentials();
     logoutFromELN();

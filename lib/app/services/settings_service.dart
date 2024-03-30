@@ -11,7 +11,6 @@ class SettingsService extends GetxService {
   final box = GetStorage();
 
   late SettingsModel currentSettings = new SettingsModel(
-      tutorialVirgin: true,
       isDataPrivate: false,
       darkMode: false,
       elementaUsername: "",
@@ -63,7 +62,6 @@ class SettingsService extends GetxService {
         box.read('elementaUrl') != null ? box.read('elementaUrl') : "";
     this.currentSettings.rootURL =
         box.read('rootURL') != null ? box.read('rootURL') : "empty";
-    this.currentSettings.tutorialVirgin = box.read('tutorialVirgin') ?? true;
     this.currentSettings.darkMode = box.read('darkMode') ?? false;
     this.currentSettings.currentAPI =
         box.read('API') != null ? box.read('API') : "empty";
@@ -251,7 +249,6 @@ class SettingsService extends GetxService {
 
   Future<void> saveSettings() async {
     debugPrint("Writing Settings file..");
-    box.write('tutorialVirgin', this.currentSettings.tutorialVirgin);
     box.write('darkMode', this.currentSettings.darkMode);
     box.write('admin', this.currentSettings.admin);
     box.write('isDataPrivate', this.currentSettings.isDataPrivate);
@@ -347,13 +344,6 @@ class SettingsService extends GetxService {
     return this.currentSettings.researchField;
   }
 
-  void setTutorialVirgin(bool val) {
-    this.currentSettings.tutorialVirgin = val;
-  }
-
-  bool gettutorialVirgin() {
-    return this.currentSettings.tutorialVirgin;
-  }
 
   void setOnPremiseMode(bool val) {
     this.currentSettings.onPremiseMode = val;

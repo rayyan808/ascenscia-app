@@ -17,5 +17,4 @@ abstract class Routes {
   static const BIOVIALOGIN = '/biovialogin';
   static const ELABFTWLOGIN = '/elabftwlogin';
   static const PROTOCOLS = '/protocols';
-  static const TUTORIAL = '/tutorial';
 }

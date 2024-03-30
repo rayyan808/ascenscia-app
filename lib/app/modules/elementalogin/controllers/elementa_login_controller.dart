@@ -32,14 +32,12 @@ class ElementaLoginController extends GetxController {
   bool checkBox = false;
   bool spinnerStop = false;
   bool passwordSent = false;
-  bool tutorialVirgin = true;
   bool inputonPremiseMode = false;
 
   @override
   void onInit() async {
     loadingState = true;
     stateWatcher();
-    tutorialVirgin = settingsService.gettutorialVirgin();
     if (io.Platform.isAndroid)
       platformService
           .checkAllPermissions(); //@TODO: Add confirmation callback for iOS
@@ -176,15 +174,7 @@ class ElementaLoginController extends GetxController {
   }
 
   void redirect() {
-    if (tutorialVirgin) {
-      if (io.Platform.isAndroid) {
-        Get.offAndToNamed(Routes.ELN);
-      } else {
-        Get.offAndToNamed(Routes.TUTORIAL);
-      }
-    } else {
       Get.offAndToNamed(Routes.ELN);
-    }
     Get.delete<ElementaLoginController>();
   }
 

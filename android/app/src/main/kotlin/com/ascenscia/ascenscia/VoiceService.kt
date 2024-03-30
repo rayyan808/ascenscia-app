@@ -373,25 +373,10 @@ class VoiceService : Service(), Player.Listener {
                 stopSelf()
             }
             else if (call.method == "overrideWakeword") {
-                if(catchWakeword) {
-                    logger.i(logTag, "Catched wakeword!")
-                    negativeTone.startTone(ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD, 200) // 200 is duration in ms
-                    this.playBleep = -1
-                    runOnUiThread {
-                        activityChannel.invokeMethod("wakewordActivated", null)
-                    }
-                    runBlocking {
-                        launch {
-                            delay(210) //@TODO: Note ms duration of Tone OR attach mediaPlayer completion callback for .WAV
-                            onIsBeepFinished()
-                        }
-                    }
-                    catchWakeword = false 
-                } else{
                 wakewordOverride = true
                 keywordRecognizer?.stopRecognitionAsync()
                 keywordActivated()
-            }}
+            }
             else if (call.method == "stopNote") {
                 manuallyStopNote()
             }
@@ -624,23 +609,7 @@ class VoiceService : Service(), Player.Listener {
             isWakewordActive = false
             wakewordWaiting = false
             updateSpinnerUI(true)
-            //speakText("How can I help?")
-            if(catchWakeword) {
-                logger.i(logTag, "Catched wakeword!")
-                negativeTone.startTone(ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD, 200) // 200 is duration in ms
-                this.playBleep = -1
-                runOnUiThread {
-                    activityChannel.invokeMethod("wakewordActivated", null)
-                }
-                runBlocking {
-                    launch {
-                        delay(210) //@TODO: Note ms duration of Tone OR attach mediaPlayer completion callback for .WAV
-                        onIsBeepFinished()
-                    }
-                }
-                catchWakeword = false 
-            } else {
-                howCanIHelp()
+            howCanIHelp()
             }
         }
         
@@ -649,19 +618,6 @@ class VoiceService : Service(), Player.Listener {
             logTag,
             "Wakeword was cancelled. ${event.reason} ${event.errorDetails} ${event.errorCode}"
         )
-        if(catchWakeword){
-            logger.i(
-                logTag,
-                "Wakeword WAS CATCHED AND NOW HUH"
-            )
-            listeningForIntents = false
-            wakewordWaiting = true
-            verifyMicrophoneStream() 
-        } else {
-            logger.i(
-                logTag,
-                "SOME NORMAL SHIT GOING ON"
-            )
             isWakewordActive = false
             //Unless we attempted a shutdown or overrided the wakeword, attempt to restart
             when {

@@ -1,5 +1,4 @@
 class SettingsModel {
-  bool tutorialVirgin = true;
   bool isDataPrivate = false;
   bool darkMode = false;
   bool agreementSigned = false;
@@ -27,7 +26,7 @@ class SettingsModel {
   String elnOrganization = "empty";
 
   SettingsModel(
-      {required this.tutorialVirgin,
+      {
       required this.isDataPrivate,
       required this.darkMode,
       required this.elementaUsername,
@@ -56,7 +55,6 @@ class SettingsModel {
     this.elnOrganization = json['elnOrganization'];
     this.applicationID = json['applicationID'];
     this.secret = json['secret'];
-    this.tutorialVirgin = json['tutorialVirgin'];
     this.elementaUsername = json['elementaUsername'];
     this.accessToken = json['accessToken'];
     this.organization = json['organization'];
@@ -84,7 +82,6 @@ class SettingsModel {
     data['applicationID'] = this.applicationID;
     data['secret'] = this.secret;
     data['elementaUsername'] = this.elementaUsername;
-    data['tutorialVirgin'] = this.tutorialVirgin;
     data['accessToken'] = this.accessToken;
     data['elementaRefreshToken'] = this.elementaRefreshToken;
     data['organization'] = this.organization;
