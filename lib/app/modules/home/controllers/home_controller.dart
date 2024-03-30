@@ -119,7 +119,6 @@ class HomeController extends GetxController {
           notificationService.notifyClientError("Internet failed.");
           break;
       }
-      update();
     });
     /*===============================================*/
   }
@@ -398,7 +397,6 @@ class HomeController extends GetxController {
 
   void setQueryParameters(Map<dynamic, String> params) {
     notebookAPI.setQueryParameters(params);
-    update();
   }
 
   void setDarkMode(bool darkMode) {
@@ -409,7 +407,6 @@ class HomeController extends GetxController {
   void getExperiments(String? query) async {
     loadingExperimentsForNewPage = true;
     loadingState = LoadingState.waiting;
-    resetPageData();
     try {
       if (await InternetConnection().hasInternetAccess == false)
         throw NoInternetException();
@@ -538,16 +535,15 @@ class HomeController extends GetxController {
     try {
       await Get.delete<NetworkService>();
       await Get.delete<ExperimentController>();
-      await Get.delete<HomeController>();
       notebookAPI.dispose();
-      await Get.delete<NotebookAPI>();
     } catch (e) {
       debugPrint('ERROR IN DISPOSAL: $e');
     }
   }
 
-  disposeAndRouteTo(String route) {
-    Get.offAndToNamed(route);
-    Get.delete<HomeController>();
+  disposeAndRouteTo(String route) async {
+    finalExperimentCollection = ExperimentCollection.fromExperimentList([]);
+    await Get.delete<HomeController>();
+    await Get.offAndToNamed(route);
   }
 }

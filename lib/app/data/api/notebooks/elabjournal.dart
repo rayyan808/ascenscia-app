@@ -530,12 +530,13 @@ class ElabJournal implements NotebookInterface {
     }
     if (params['project'] == 'Any') {
       currentProject = null;
-      getStudies();
-    } else if (params['project'] != null && params['project'] != currentProject)
+    } else if (params['project'] != null &&
+        params['project'] != currentProject) {
       currentProject = projectRegister.entries
           .firstWhere((element) => element.value == params['project'],
               orElse: null)
           .key;
+    }
     await getStudies();
     if (params['study'] == 'Any') {
       currentStudy = null;
@@ -545,7 +546,8 @@ class ElabJournal implements NotebookInterface {
           .firstWhere((element) => element.value == params['study'],
               orElse: null)
           .key;
-    //  experimentQuery = sprintf(experimentQuery, [currentPage, currentProject, currentStudy]);
+    // experimentQuery =
+    //   sprintf(experimentQuery, [currentPage, currentProject, currentStudy]);
   }
 
   void buildQuery() {

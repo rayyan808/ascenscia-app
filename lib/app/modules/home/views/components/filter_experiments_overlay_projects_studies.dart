@@ -74,7 +74,7 @@ class _FilterExperimentsOverlayProjectsStudiesState
                       Expanded(
                           child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                           shadowColor: Colors.transparent,
+                          shadowColor: Colors.transparent,
                           backgroundColor: Theme.of(context).colorScheme.shadow,
                         ),
                         onPressed: () {
@@ -91,11 +91,13 @@ class _FilterExperimentsOverlayProjectsStudiesState
                       Expanded(
                           child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                           shadowColor: Colors.transparent,
-                          backgroundColor: Theme.of(context).colorScheme.primary,
+                          shadowColor: Colors.transparent,
+                          backgroundColor:
+                              Theme.of(context).colorScheme.primary,
                         ),
                         onPressed: () {
                           homeController.resetPageData();
+                          homeController.getExperiments(null);
                           Get.back(closeOverlays: true);
                         },
                         child: Text(

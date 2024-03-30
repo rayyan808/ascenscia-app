@@ -75,7 +75,7 @@ class _DropdownButtonFilterProjectsState
             onChanged: (String? newValue) async {
               studiesLoadingState = LoadingState.waiting;
               if (newValue != null) {
-                await notebookAPI
+                homeController
                     .setQueryParameters({widget.identifier: newValue});
                 dropdownValue = newValue;
                 var newDrops = ['Any'];
@@ -167,7 +167,8 @@ class _DropdownButtonFilterProjectsState
                               //dropdownValue = widget.dropDownitems[0];
                             });
                             dropdownValueStudies = newValue;
-                            notebookAPI.setQueryParameters({'study': newValue});
+                            homeController
+                                .setQueryParameters({'study': newValue});
                           } else {
                             debugPrint("NULL DROP DOWN VALUE.");
                           }
