@@ -74,7 +74,7 @@ class _ForgotPasswordOverlayWithState extends State<ForgotPasswordOverlay> {
                                     Expanded(
                                         child: ElevatedButton(
                                       style: ElevatedButton.styleFrom(
-                                        primary: Theme.of(context).colorScheme.primary
+                                        backgroundColor: Theme.of(context).colorScheme.primary
                                       ),
                                       onPressed: () {
                                         controller.passwordSent = false;
@@ -84,7 +84,7 @@ class _ForgotPasswordOverlayWithState extends State<ForgotPasswordOverlay> {
                                       child: Text(
                                         "Return".toUpperCase(),
                                         style:
-                                            Theme.of(context).textTheme.button,
+                                            Theme.of(context).textTheme.labelLarge,
                                       ),
                                     )),
                                   ],
@@ -170,7 +170,7 @@ class _ForgotPasswordOverlayWithState extends State<ForgotPasswordOverlay> {
                                     Expanded(
                                         child: ElevatedButton(
                                       style: ElevatedButton.styleFrom(
-                                        primary: Theme.of(context).colorScheme.shadow,
+                                        backgroundColor: Theme.of(context).colorScheme.shadow,
                                       ),
                                       onPressed: () {
                                         Get.back();
@@ -178,7 +178,8 @@ class _ForgotPasswordOverlayWithState extends State<ForgotPasswordOverlay> {
                                       child: Text(
                                         "Back".toUpperCase(),
                                         style:
-                                            Theme.of(context).textTheme.button,
+                                            Theme.of(context).textTheme.labelLarge
+                                            ,
                                       ),
                                     )),
                                     SizedBox(
@@ -205,7 +206,7 @@ class _ForgotPasswordOverlayWithState extends State<ForgotPasswordOverlay> {
                                       child: Text(
                                         "Send email".toUpperCase(),
                                         style:
-                                            Theme.of(context).textTheme.button,
+                                            Theme.of(context).textTheme.labelLarge,
                                       ),
                                     )),
                                   ],

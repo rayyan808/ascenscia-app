@@ -373,25 +373,10 @@ class VoiceService : Service(), Player.Listener {
                 stopSelf()
             }
             else if (call.method == "overrideWakeword") {
-                if(catchWakeword) {
-                    logger.i(logTag, "Catched wakeword!")
-                    negativeTone.startTone(ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD, 200) // 200 is duration in ms
-                    this.playBleep = -1
-                    runOnUiThread {
-                        activityChannel.invokeMethod("wakewordActivated", null)
-                    }
-                    runBlocking {
-                        launch {
-                            delay(210) //@TODO: Note ms duration of Tone OR attach mediaPlayer completion callback for .WAV
-                            onIsBeepFinished()
-                        }
-                    }
-                    catchWakeword = false 
-                } else{
                 wakewordOverride = true
                 keywordRecognizer?.stopRecognitionAsync()
                 keywordActivated()
-            }}
+            }
             else if (call.method == "stopNote") {
                 manuallyStopNote()
             }
@@ -624,23 +609,7 @@ class VoiceService : Service(), Player.Listener {
             isWakewordActive = false
             wakewordWaiting = false
             updateSpinnerUI(true)
-            //speakText("How can I help?")
-            if(catchWakeword) {
-                logger.i(logTag, "Catched wakeword!")
-                negativeTone.startTone(ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD, 200) // 200 is duration in ms
-                this.playBleep = -1
-                runOnUiThread {
-                    activityChannel.invokeMethod("wakewordActivated", null)
-                }
-                runBlocking {
-                    launch {
-                        delay(210) //@TODO: Note ms duration of Tone OR attach mediaPlayer completion callback for .WAV
-                        onIsBeepFinished()
-                    }
-                }
-                catchWakeword = false 
-            } else {
-                howCanIHelp()
+            howCanIHelp()
             }
         }
         
@@ -649,19 +618,6 @@ class VoiceService : Service(), Player.Listener {
             logTag,
             "Wakeword was cancelled. ${event.reason} ${event.errorDetails} ${event.errorCode}"
         )
-        if(catchWakeword){
-            logger.i(
-                logTag,
-                "Wakeword WAS CATCHED AND NOW HUH"
-            )
-            listeningForIntents = false
-            wakewordWaiting = true
-            verifyMicrophoneStream() 
-        } else {
-            logger.i(
-                logTag,
-                "SOME NORMAL SHIT GOING ON"
-            )
             isWakewordActive = false
             //Unless we attempted a shutdown or overrided the wakeword, attempt to restart
             when {
@@ -732,8 +688,8 @@ class VoiceService : Service(), Player.Listener {
             audioEngine?.requestAudioFocus()
          val cleanText = s.replace("_", " ").replace("&", "&amp ").replace("'", "&apos ").replace(">", "&gt ").replace("<", "&lt ").replace("\"", "&quot ")
          val ssml = """
-            <speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="$CURRENT_TTS_LANGUAGE">
-                <voice name="${LANGUAGE_SPEAKER[CURRENT_TTS_LANGUAGE]!!}">
+            <speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="$CURRENT_PROTOCOL_TTS_LANGUAGE">
+                <voice name="${LANGUAGE_SPEAKER[CURRENT_PROTOCOL_TTS_LANGUAGE]!!}">
                     <lexicon uri="https://lexiconssml.blob.core.windows.net/lexicon/lexicon.xml"/>
                     <prosody rate="${CURRENT_VOICE_SPEED}.00%" pitch="+0Hz">
                         $cleanText
@@ -1066,10 +1022,10 @@ class VoiceService : Service(), Player.Listener {
             } else if (intent == "switchProtocol") {
                 logger.i(logTag, "Switching protocol was called") 
                 logger.i(logTag, "${experimentObject.protocolCount}") 
-                if ( number != null  && number > -1 && number < experimentObject.protocolCount) {
-                speakText("Switching to protocol ${number.plus(1)}")
+                if ( number != null  && number > 0 && number.minus(1) < experimentObject.protocolCount) {
+                speakText("Switching to protocol ${number}")
                     runOnUiThread {
-                        activityChannel.invokeMethod("switchProtocol", number)
+                        activityChannel.invokeMethod("switchProtocol", number.minus(1))
                     } 
                 }
                 else 
@@ -1077,14 +1033,14 @@ class VoiceService : Service(), Player.Listener {
                     speakText("No protocol found with this number") //TODO ADD MULITLANGUAGE
                 }
             }else if (intent == "sampleSearch") {
-                if ( number != null  && number > -1 && number < experimentObject.sampleCount) {
+                if ( number != null  && number > 0 && number.minus(1) < experimentObject.sampleCount) {
                          experimentObject.timelineEvents = experimentObject.timelineEvents.plus(Pair(intent, "Searched for sample $number | ${LocalDateTime.now()}"))
                         updateUI()
-                        var finalStr = "${YOUR_SAMPLE_WITH_NAME[CURRENT_TTS_LANGUAGE]!!} ${experimentObject.samples[number].name} ${IS_LOCATED_AT[CURRENT_TTS_LANGUAGE]!!} "
-                    if(experimentObject.samples[number].location != "Location undefined") { finalStr += "${experimentObject.samples[number].location} .. "}
-                        if(experimentObject.samples[number].locationDrawer != "Drawer undefined") { finalStr += "${experimentObject.samples[number].locationDrawer} .. "}
-                        if(experimentObject.samples[number].locationBox != "Box undefined") { finalStr += "${experimentObject.samples[number].locationBox} .. " }
-                        if(experimentObject.samples[number].locationPosition != -1) { finalStr += "Position ${experimentObject.samples[number].locationPosition}." }
+                        var finalStr = "${YOUR_SAMPLE_WITH_NAME[CURRENT_TTS_LANGUAGE]!!} ${experimentObject.samples[number.minus(1)].name} ${IS_LOCATED_AT[CURRENT_TTS_LANGUAGE]!!} "
+                    if(experimentObject.samples[number.minus(1)].location != "Location undefined") { finalStr += "${experimentObject.samples[number.minus(1)].location} .. "}
+                        if(experimentObject.samples[number.minus(1)].locationDrawer != "Drawer undefined") { finalStr += "${experimentObject.samples[number.minus(1)].locationDrawer} .. "}
+                        if(experimentObject.samples[number.minus(1)].locationBox != "Box undefined") { finalStr += "${experimentObject.samples[number.minus(1)].locationBox} .. " }
+                        if(experimentObject.samples[number.minus(1)].locationPosition != -1) { finalStr += "Position ${experimentObject.samples[number.minus(1)].locationPosition}." }
                         speakText(finalStr) //Non-Nuetral phrase restarts lifecycle
                     } else {
                         speakText(INVALID_SAMPLE_NUMBER[CURRENT_TTS_LANGUAGE]!!)

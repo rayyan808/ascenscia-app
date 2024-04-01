@@ -1,4 +1,3 @@
-import 'dart:ffi';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -7,23 +6,6 @@ import 'package:get/get.dart';
 
 class PlatformService extends GetxService {
   static const platformChannel = const MethodChannel('elementa.api/platform');
-  PlatformService() {
-    platformChannel.setMethodCallHandler(platformMethodCallHandler);
-  }
-  Future<dynamic> platformMethodCallHandler(MethodCall methodCall) async {
-    switch (methodCall.method) {
-      case "averageVolume":
-        var data = methodCall.arguments as int;
-
-        break;
-      case "connectStatus":
-        var data = methodCall.arguments as bool;
-
-        break;
-      default:
-        break;
-    }
-  }
 
   Future<bool> startService() async {
     debugPrint("Starting Android Service..");

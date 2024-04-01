@@ -1,19 +1,19 @@
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
 import 'package:ascenscia/app/services/elementa_service.dart';
-import 'package:ascenscia/app/ui_constants.dart';
-import 'package:flutter_rating_bar/flutter_rating_bar.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
+import 'package:flutter_rating_bar/flutter_rating_bar.dart';
 import 'package:get/get.dart';
 
 class ConfirmEln extends StatelessWidget {
-  ExperimentController experimentController = Get.find<ExperimentController>();
-  ElementaService elementaService = Get.find<ElementaService>();
-  String newText = "";
-  String feedbackRating = "";
+  final ExperimentController experimentController =
+      Get.find<ExperimentController>();
+  final ElementaService elementaService = Get.find<ElementaService>();
 
   @override
   Widget build(BuildContext context) {
+    String newText = "";
+    String feedbackRating = "";
+
     return Scaffold(
       backgroundColor: Colors.black.withOpacity(0.7),
       body: Padding(
@@ -25,7 +25,7 @@ class ConfirmEln extends StatelessWidget {
               padding: EdgeInsets.all(20),
               decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(10),
-                  color: Theme.of(context!).colorScheme.tertiary),
+                  color: Theme.of(context).colorScheme.tertiary),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -42,9 +42,9 @@ class ConfirmEln extends StatelessWidget {
                   ),
                   Text(
                     "We hope you had a productive session with Ascenscia. How was your experience today?",
-                    style:  Theme.of(context)
+                    style: Theme.of(context)
                         .textTheme
-                    .bodyText1!
+                        .bodyLarge!
                         .copyWith(color: Colors.white, fontSize: 15),
                   ),
                   SizedBox(
@@ -74,7 +74,8 @@ class ConfirmEln extends StatelessWidget {
                     minLines: 3,
                     maxLines: 3,
                     decoration: new InputDecoration(
-                        hintText: "If you have comments please share them here"),
+                        hintText:
+                            "If you have comments please share them here"),
                     onChanged: (value) {
                       newText = value;
                     },
@@ -87,15 +88,15 @@ class ConfirmEln extends StatelessWidget {
                       Expanded(
                           child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                           shadowColor: Colors.transparent,
-                          primary: Theme.of(context).colorScheme.shadow,
+                          shadowColor: Colors.transparent,
+                          backgroundColor: Theme.of(context).colorScheme.shadow,
                         ),
                         onPressed: () {
                           Get.back();
                         },
                         child: Text(
                           "Skip".toUpperCase(),
-                          style: Theme.of(context).textTheme.button,
+                          style: Theme.of(context).textTheme.labelLarge,
                         ),
                       )),
                       SizedBox(
@@ -103,22 +104,23 @@ class ConfirmEln extends StatelessWidget {
                       ),
                       Expanded(
                           child: ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                               shadowColor: Colors.transparent,
-                              primary: Theme.of(context).colorScheme.primary,
-                            ),
-                            onPressed: () {
-                              // SEND TO ELEMENTA
-                              String feedback = newText + feedbackRating;
-                              elementaService.uploadString(feedback, "Feedback");
-                              Get.back();
-                              experimentController.willExitExperiment();
-                            },
-                            child: Text(
-                              "Send & Exit".toUpperCase(),
-                              style: Theme.of(context).textTheme.button,
-                            ),
-                          )),
+                        style: ElevatedButton.styleFrom(
+                          shadowColor: Colors.transparent,
+                          backgroundColor:
+                              Theme.of(context).colorScheme.primary,
+                        ),
+                        onPressed: () {
+                          // SEND TO ELEMENTA
+                          String feedback = newText + feedbackRating;
+                          elementaService.uploadString(feedback, "Feedback");
+                          Get.back();
+                          experimentController.willExitExperiment();
+                        },
+                        child: Text(
+                          "Exit".toUpperCase(),
+                          style: Theme.of(context).textTheme.labelLarge,
+                        ),
+                      )),
                     ],
                   )
                 ],

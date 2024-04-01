@@ -1,13 +1,13 @@
-import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
+
 import '../../controllers/help_controller.dart';
 
 class FeedbackDialog extends StatelessWidget {
-  String newText = "initial";
   @override
   Widget build(BuildContext context) {
+  String newText = "initial";
+
     return GestureDetector(
       onTap: () => {
         FocusManager.instance.primaryFocus?.unfocus(),
@@ -24,7 +24,7 @@ class FeedbackDialog extends StatelessWidget {
                 padding: EdgeInsets.all(20),
                 decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(10),
-                    color: Theme.of(context!).colorScheme.onPrimaryContainer),
+                    color: Theme.of(context).colorScheme.onPrimaryContainer),
                 child: SingleChildScrollView(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -73,7 +73,7 @@ class FeedbackDialog extends StatelessWidget {
                               child: ElevatedButton(
                             style: ElevatedButton.styleFrom(
                                shadowColor: Colors.transparent,
-                              primary: Theme.of(context).colorScheme.secondary,
+                              backgroundColor: Theme.of(context).colorScheme.secondary,
                             ),
                             onPressed: () {
                               Get.back();
@@ -90,7 +90,7 @@ class FeedbackDialog extends StatelessWidget {
                               child: ElevatedButton(
                             style: ElevatedButton.styleFrom(
                                shadowColor: Colors.transparent,
-                              primary: Theme.of(context).colorScheme.primary,
+                              backgroundColor: Theme.of(context).colorScheme.primary,
                             ),
                             onPressed: () {
                               HelpController().uploadFeedback(newText);
@@ -98,7 +98,7 @@ class FeedbackDialog extends StatelessWidget {
                             },
                             child: Text(
                               "Send".toUpperCase(),
-                              style: Theme.of(context).textTheme.button,
+                              style: Theme.of(context).textTheme.labelLarge,
                             ),
                           )),
                         ],

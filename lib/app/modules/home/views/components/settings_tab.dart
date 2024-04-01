@@ -64,11 +64,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
                         buildVoice(),
                         buildBTAdvanced(),
                         buildDarkModeButton(),
-                        Platform.isIOS ? buildTutorial() : Container(),
                         buildTermsOfService(),
-                        // buildLockButton(),
-                        // buildLogoutEln(),
-                        // buildLogout(),
                       ],
                     ))
               ],
@@ -357,7 +353,9 @@ class _SettingsTabWithState extends State<SettingsTab> {
   Widget buildTutorial() => SettingsSimpleTile(
       title: SettingsTitle.tutorial,
       leading: Icon(Icons.help),
-      onTap: () => {controller.tutorial()});
+      onTap: () => {
+        // controller.tutorial()
+      });
 
   Widget buildTermsOfService() => SettingsSwitchTile(
         title: SettingsTitle.termsOfService,

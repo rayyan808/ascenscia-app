@@ -1,8 +1,8 @@
 import 'package:ascenscia/app/data/api/notebook_api.dart';
-import 'package:ascenscia/app/ui_constants.dart';
+import 'package:ascenscia/app/modules/home/controllers/home_controller.dart';
+import 'package:dropdown_search/dropdown_search.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:dropdown_search/dropdown_search.dart';
 
 class DropDownButtonFilter extends StatefulWidget {
   final List<String> dropDownitems;
@@ -17,6 +17,7 @@ class DropDownButtonFilter extends StatefulWidget {
 
 class _DropDownButtonFilterState extends State<DropDownButtonFilter> {
   String dropdownValue = "";
+  HomeController homeController = Get.find<HomeController>();
   @override
   void initState() {
     super.initState();
@@ -25,7 +26,6 @@ class _DropDownButtonFilterState extends State<DropDownButtonFilter> {
 
   @override
   Widget build(BuildContext context) {
-    NotebookAPI notebookAPI = Get.find<NotebookAPI>();
     return Container(
         padding: EdgeInsets.all(2),
         child: DropdownSearch<String>(
@@ -45,8 +45,9 @@ class _DropDownButtonFilterState extends State<DropDownButtonFilter> {
               setState(() {
                 if (newValue != null) {
                   dropdownValue = newValue;
-                  notebookAPI.setQueryParameters({widget.identifier: newValue});
-                  this.reassemble();
+                  homeController
+                      .setQueryParameters({widget.identifier: newValue});
+                  //   this.reassemble();
                 } else {
                   debugPrint("NULL DROP DOWN VALUE.");
                 }

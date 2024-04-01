@@ -1,20 +1,20 @@
 import 'dart:convert';
 import 'dart:io';
-import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
-import 'package:ascenscia/app/services/activity_service.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/foundation.dart';
+
 import 'package:ascenscia/app/app_api_url.dart';
 import 'package:ascenscia/app/app_constants.dart';
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/models/note_model.dart';
-import 'package:ascenscia/app/modules/note/views/components/confirm_delete.dart';
+import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
 import 'package:ascenscia/app/services/elementa_service.dart';
 import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/services/notification_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/services/timeline_service.dart';
+import 'package:ascenscia/app/ui_constants.dart';
+import 'package:ascenscia/app/widgets/confirm_dialog.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:path_provider/path_provider.dart';
@@ -76,7 +76,11 @@ class NoteController extends GetxController {
   }
 
   void deleteNote() async {
-    var result = await Get.dialog(ConfirmDelete());
+    var result = await Get.dialog(ConfirmDialog(
+        title: DialogTitle.areYouSure,
+        content: DialogMessage.deleteNote,
+        cancelAction: DialogActions.cancel,
+        proceedAction: DialogActions.delete));
     if (result == true) {
       notesService.deleteNote(note);
       experimentController.saveableQueryExecuted(true);
@@ -125,9 +129,10 @@ class NoteController extends GetxController {
     // IMAGE NOTE
     if (note.isImage) {
       if (Platform.isAndroid) {
-        Share.shareFiles([note.audioFile], text: "Photo taken with Elementa");
+        Share.shareXFiles([XFile(note.audioFile)],
+            text: "Photo taken with Elementa");
       } else {
-        Share.shareFiles([note.audioFile],
+        Share.shareXFiles([XFile(note.audioFile)],
             text: "Photo taken with Elementa",
             sharePositionOrigin: Rect.fromLTWH(0, 0, 2, 2 / 2));
       }
@@ -135,9 +140,9 @@ class NoteController extends GetxController {
     // AUDIO/TEXT NOTE
     else {
       if (Platform.isAndroid) {
-        Share.shareFiles([absolutePath], text: note.description);
+        Share.shareXFiles([XFile(absolutePath)], text: note.description);
       } else {
-        Share.shareFiles([absolutePath],
+        Share.shareXFiles([XFile(absolutePath)],
             text: note.description,
             sharePositionOrigin: Rect.fromLTWH(0, 0, 2, 2 / 2));
       }
@@ -227,9 +232,9 @@ class NoteController extends GetxController {
   Future<dynamic> exoPlayerCallback(MethodCall methodCall) async {
     switch (methodCall.method) {
       case "noteTimestamp":
-        debugPrint("noteTimestamp called at noteStamp");
         noteCurrentPlayBackTime = methodCall.arguments;
         percentageProgress = noteCurrentPlayBackTime / noteDuration;
+        debugPrint("noteTimestamp called. Percentage: $percentageProgress");
         update();
         break;
       case "audioFinished":

@@ -1,9 +1,9 @@
 import 'dart:convert';
 import 'dart:io' as io;
+
 import 'package:ascenscia/app/app_constants.dart';
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/models/note_model.dart';
-import 'package:ascenscia/app/modules/tutorial/controllers/tutorial_controller.dart';
 import 'package:ascenscia/app/services/activity_service.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
@@ -24,74 +24,6 @@ extension ActivityHelper on ActivityService {
             : (jsonDecode(methodCall.arguments)) as Map<String, dynamic>;
         return await predictLUIS(
             map["query"] as String, map["luisAppID"] as String);
-      case "wakewordActivated":
-        if (tutorialController.currentIndex == 1) {
-          tutorialController.firstStepSuccess = true;
-          tutorialController.update();
-          await Future.delayed(Duration(seconds: 2));
-          tutorialController.goToTab(2);
-          tutorialController.update();
-        } else if (tutorialController.currentIndex == 2) {
-          tutorialController.succesFullActivations++;
-          if (tutorialController.succesFullActivations == 1) {
-            tutorialController.secondStepFirstActivation = true;
-            speakTTS('${tutorialController.succesFullActivations.toString()}');
-            tutorialController.update();
-            setWakewordCatcher(false);
-            setWakewordCatcher(true);
-          } else if (tutorialController.succesFullActivations == 2) {
-            tutorialController.secondStepSecondActivation = true;
-            speakTTS('${tutorialController.succesFullActivations.toString()}');
-            tutorialController.update();
-            setWakewordCatcher(false);
-            setWakewordCatcher(true);
-          } else {
-            tutorialController.secondStepThirdActivation = true;
-            speakTTS('${tutorialController.succesFullActivations.toString()}');
-            tutorialController.update();
-            await Future.delayed(Duration(seconds: 2));
-            setWakewordCatcher(false);
-            tutorialController.update();
-            tutorialController.goToTab(3);
-          }
-        }
-        break;
-      case "intentCaught":
-        if (tutorialController.currentIndex == 4) {
-          tutorialController.fourthStepSuccess = true;
-          tutorialController.fourthStepSelectedStep = 0;
-          tutorialController.update();
-          speakTTS(
-              'Awesome! Now I will narrate your first protocol step to you. In this case that would be "Practice with Ascenscia"');
-          await Future.delayed(Duration(seconds: 8));
-          setWakewordCatcher(false);
-          tutorialController.goToTab(5);
-          tutorialController.update();
-        } else if (tutorialController.currentIndex == 5) {
-          tutorialController.fifthStepSuccess = true;
-          tutorialController.fifthStepSelectedStep = 1;
-          tutorialController.update();
-          speakTTS(
-              'Amazing! In a real experiment I would say: Step 2: Learn more commands');
-          await Future.delayed(Duration(seconds: 7));
-          setWakewordCatcher(false);
-          tutorialController.goToTab(6);
-          tutorialController.update();
-        } else if (tutorialController.currentIndex == 6) {
-          tutorialController.sixthStepSuccess = true;
-          tutorialController.sixthStepSelectedStep = 2;
-          tutorialController.update();
-          speakTTS(
-              'You rock! In a real experiment I would say: Step 3: Make my life in the lab easy!');
-          await Future.delayed(Duration(seconds: 7));
-          setWakewordCatcher(false);
-          tutorialController.goToTab(7);
-          tutorialController.update();
-        } else if (tutorialController.currentIndex == 9) {
-          tutorialController.showNoteStopButton = true;
-          tutorialController.update();
-        }
-        break;
       case "toggleSpeechActive":
         var toggleVal = methodCall.arguments as bool;
         experimentController.speechActive = toggleVal;
@@ -121,7 +53,6 @@ extension ActivityHelper on ActivityService {
         experimentController.notifyClient(methodCall.arguments.toString());
         break;
       case "selectedStep":
-        var old = experimentController.selectedStep;
         experimentController.selectedStep = methodCall.arguments;
         if (io.Platform.isAndroid)
           experimentController.androidState.selectedStep =
@@ -131,20 +62,6 @@ extension ActivityHelper on ActivityService {
         experimentController.update();
         break;
       case "makeNoteWithAudioPath":
-        bool tutorial = Get.isRegistered<TutorialController>();
-        if (tutorial && tutorialController.currentIndex == 9) {
-          tutorialController.tutorialNote.audioFile =
-              methodCall.arguments["audioFile"] as String;
-          await tutorialController
-              .getNoteTranscript(tutorialController.tutorialNote);
-          tutorialController.ninthStepSuccess = true;
-          tutorialController.showNoteStopButton = false;
-          tutorialController.update();
-          speakTTS(
-              "Success! Your note is transcribed and ready to see! Just click the button to continue.");
-          tutorialController.audioPathReady = true;
-          tutorialController.update();
-        } else {
           var filePath = methodCall.arguments["audioFile"] as String;
           experimentController.currentNote.audioFile = filePath;
           print("Flutter got ${methodCall.arguments["audioFile"]}");
@@ -157,6 +74,7 @@ extension ActivityHelper on ActivityService {
             experimentController.currentNote.audioFile = filePath.substring(7);
           }
           experimentController.currentNote.audioLength = duration.toString();
+
           if (io.Platform.isAndroid) {
             //If user has an android device, the values are passed from the backend state object
             bool? isStepVal = methodCall.arguments["isStepNote"];
@@ -182,10 +100,12 @@ extension ActivityHelper on ActivityService {
                     .getNoteTranscript(experimentController.currentNote);
                 experimentController.update();
               }
-            } else {
+            }
+             else {
               experimentController.currentNote.stepNumber = -2;
             }
-          } else {
+          }
+          else {
             //If user has an iOS device, the values are stored within the flutter variables
             experimentController.currentNote.timeStamp =
                 DateTime.now().toString();
@@ -222,7 +142,6 @@ extension ActivityHelper on ActivityService {
                   experimentController.currentNote.stepNumber + 1);
           experimentController.update();
           experimentController.resetNote();
-        }
         break;
       case "sampleSearch": //iOS only
         return _performSampleSearch(methodCall.arguments as int);

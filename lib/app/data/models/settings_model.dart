@@ -1,5 +1,4 @@
 class SettingsModel {
-  bool tutorialVirgin = true;
   bool isDataPrivate = false;
   bool darkMode = false;
   bool agreementSigned = false;
@@ -7,6 +6,7 @@ class SettingsModel {
   bool onPremiseMode = false;
   String accessToken = "empty";
   String elementaUrl = "empty";
+  String onPremiseURL = "empty";
   String elementaToken = "empty";
   String elementaRefreshToken = "empty";
   String rootURL = "empty";
@@ -30,7 +30,7 @@ class SettingsModel {
   String elnOrganization = "empty";
 
   SettingsModel(
-      {required this.tutorialVirgin,
+      {
       required this.isDataPrivate,
       required this.darkMode,
       required this.elementaUsername,
@@ -48,6 +48,7 @@ class SettingsModel {
       required this.bluetoothProfile,
       required this.ttsLanguage,
       required this.onPremiseMode,
+      required this.onPremiseURL,
       required this.protocolTTSLanguage,
       required this.translationLanguage,
       required this.agreementSigned,
@@ -62,7 +63,6 @@ class SettingsModel {
     this.elnOrganization = json['elnOrganization'];
     this.applicationID = json['applicationID'];
     this.secret = json['secret'];
-    this.tutorialVirgin = json['tutorialVirgin'];
     this.elementaUsername = json['elementaUsername'];
     this.accessToken = json['accessToken'];
     this.organization = json['organization'];
@@ -75,6 +75,7 @@ class SettingsModel {
     this.voiceReactivation = json['voiceReactivation'];
     this.bluetoothProfile = json['bluetoothProfile'];
     this.wakeword = json['wakeword'];
+    this.onPremiseURL = json['onPremiseURL'];
     this.elementaToken = json['elementaToken'];
     this.language = json['language'];
     this.translationLanguage = json['translationLanguage'];
@@ -93,7 +94,6 @@ class SettingsModel {
     data['applicationID'] = this.applicationID;
     data['secret'] = this.secret;
     data['elementaUsername'] = this.elementaUsername;
-    data['tutorialVirgin'] = this.tutorialVirgin;
     data['accessToken'] = this.accessToken;
     data['elementaRefreshToken'] = this.elementaRefreshToken;
     data['organization'] = this.organization;
@@ -106,6 +106,7 @@ class SettingsModel {
     data['bluetoothProfile'] = this.bluetoothProfile;
     data['wakeword'] = this.wakeword;
     data['API'] = this.currentAPI;
+    data['onPremiseURL'] = this.onPremiseURL;
     data['elementaToken'] = this.elementaToken;
     data['language'] = this.language;
     data['translationLanguage'] = this.translationLanguage;

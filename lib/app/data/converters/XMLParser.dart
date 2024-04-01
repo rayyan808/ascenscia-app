@@ -1,10 +1,8 @@
 import 'dart:io' as dartIO;
 
-import 'package:flutter/foundation.dart';
-import 'package:ascenscia/app/data/models/protocol_model.dart';
 import 'package:ascenscia/app/data/models/note_model.dart';
-import 'package:ascenscia/app/services/notes_service.dart';
-import 'package:get/get.dart';
+import 'package:ascenscia/app/data/models/protocol_model.dart';
+import 'package:flutter/foundation.dart';
 import 'package:xml/xml.dart';
 
 class XMLParser {
@@ -13,8 +11,6 @@ class XMLParser {
   /* Called by Google Service onc3 */
   void parseXMLAsModels(String rawXML) {
     final document = XmlDocument.parse(rawXML);
-    var experimentName =
-        document.getElement("elementa-experiment")?.attributes.first.value;
     List<String> protocols = [];
     List<NoteModel> notes = [];
 

@@ -9,12 +9,8 @@ import 'package:ascenscia/app/modules/labfolderlogin/bindings/labfolderlogin_bin
 import 'package:ascenscia/app/modules/labfolderlogin/views/labfolderlogin_view.dart';
 import 'package:ascenscia/app/modules/laboperatorlogin/bindings/laboperatorlogin_binding.dart';
 import 'package:ascenscia/app/modules/laboperatorlogin/views/laboperatorlogin_view.dart';
-import 'package:ascenscia/app/modules/protocols/bindings/protocols_binding.dart';
-import 'package:ascenscia/app/modules/protocols/views/protocols_view.dart';
 import 'package:ascenscia/app/modules/rspacelogin/bindings/rspacelogin_binding.dart';
 import 'package:ascenscia/app/modules/rspacelogin/views/rpacelogin_view.dart';
-import 'package:ascenscia/app/modules/tutorial/bindings/tutorial_binding.dart';
-import 'package:ascenscia/app/modules/tutorial/views/tutorial_view.dart';
 import 'package:get/get.dart';
 
 import 'package:ascenscia/app/modules/eln/bindings/eln_binding.dart';
@@ -71,11 +67,6 @@ class AppPages {
       binding: SplashBinding(),
     ),
     GetPage(
-      name: Routes.PROTOCOLS,
-      page: () => ProtocolsView(),
-      binding: ProtocolsBinding(),
-    ),
-    GetPage(
       name: Routes.ELEMENTALOGIN,
       page: () => ElementaLoginView(),
       binding: ElementaLoginBinding(),
@@ -115,11 +106,6 @@ class AppPages {
       name: Routes.HELP,
       page: () => HelpView(),
       binding: HelpBinding(),
-    ),
-    GetPage(
-      name: Routes.TUTORIAL,
-      page: () => TutorialView(),
-      binding: TutorialBinding(),
     ),
   ];
 }

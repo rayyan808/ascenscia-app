@@ -30,7 +30,8 @@ class ExperimentModel {
     this.name = projectName;
     this.projectID = projectID;
   }
-  ExperimentModel.fromBioviaJson(String? projectName, dynamic experimentID, int projectID) {
+  ExperimentModel.fromBioviaJson(
+      String? projectName, dynamic experimentID, int projectID) {
     this.name = projectName == null ? "Untitled experiment" : projectName;
     this.projectID = projectID;
     this.experimentID = experimentID;
@@ -70,8 +71,12 @@ class ExperimentModel {
     return data;
   }
 
-  void addProtocol(ProtocolModel x) {
-    this.protocols.add(x);
+  void addProtocols(List<ProtocolModel> x) {
+    this.protocols.addAll(x);
+  }
+
+  void removeProtocols() {
+    this.protocols.clear();
   }
 
   void printDetails() {

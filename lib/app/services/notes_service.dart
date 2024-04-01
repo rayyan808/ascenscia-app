@@ -30,11 +30,14 @@ class NotesService extends GetxService {
   int transcribeCount = 1;
   Future<void> deleteNote(note) async {
     print("DELETING FROM NATIVE..");
-    var deleted = await activityService.deleteFile(note.audioFile) as bool;
-    if (deleted) {
-      print("File deleted.");
-    } else {
-      print("Failed to delete file from native.");
+    print(note.audioFile);
+    if(note.audioFile != ""){
+       var deleted = await activityService.deleteFile(note.audioFile) as bool;
+      if (deleted) {
+        print("File deleted.");
+      } else {
+        print("Failed to delete file from native.");
+      }
     }
     var index = notes.indexOf(note);
     if (index != -1) notes.removeAt(index);

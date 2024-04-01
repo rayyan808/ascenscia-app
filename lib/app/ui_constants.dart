@@ -830,6 +830,12 @@ class DialogMessage {
 class DialogActions {
   static final String cancel = "Cancel";
   static final String logout = "Logout";
+  static final String delete = "Delete";
+
+  static final String deleteNote = "You are about to delete this note. After deleting you can't access it anymore?";
+  static final String acceptAgreement = "By clicking 'OK', you are indicating that you no longer wish to accept the terms of service. Consequently, you will lose access to this application.";
+  static final String logoutAccount  =  "You will be signed out of your account and need to sign in again to access your account.";
+  static final String logoutEln  =  "You will be signed out of your ELN and need to sign in again to access your ELN.";
 }
 
 final class SettingsTitle {

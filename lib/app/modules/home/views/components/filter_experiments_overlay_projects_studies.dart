@@ -43,7 +43,7 @@ class _FilterExperimentsOverlayProjectsStudiesState
               padding: EdgeInsets.all(20),
               decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(10),
-                  color: Theme.of(context!).colorScheme.tertiary),
+                  color: Theme.of(context).colorScheme.tertiary),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -75,14 +75,14 @@ class _FilterExperimentsOverlayProjectsStudiesState
                           child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
                           shadowColor: Colors.transparent,
-                          primary: Theme.of(context).colorScheme.shadow,
+                          backgroundColor: Theme.of(context).colorScheme.shadow,
                         ),
                         onPressed: () {
                           Get.back();
                         },
                         child: Text(
                           "Back".toUpperCase(),
-                          style: Theme.of(context).textTheme.button,
+                          style: Theme.of(context).textTheme.labelLarge,
                         ),
                       )),
                       SizedBox(
@@ -92,15 +92,17 @@ class _FilterExperimentsOverlayProjectsStudiesState
                           child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
                           shadowColor: Colors.transparent,
-                          primary: Theme.of(context).colorScheme.primary,
+                          backgroundColor:
+                              Theme.of(context).colorScheme.primary,
                         ),
                         onPressed: () {
                           homeController.resetPageData();
+                          homeController.getExperiments(null);
                           Get.back(closeOverlays: true);
                         },
                         child: Text(
                           "Apply".toUpperCase(),
-                          style: Theme.of(context).textTheme.button,
+                          style: Theme.of(context).textTheme.labelLarge,
                         ),
                       )),
                     ],
