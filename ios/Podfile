@@ -34,7 +34,7 @@ target 'Runner' do
   pod 'Firebase/Analytics'
   pod 'Firebase/Crashlytics'
   pod 'Firebase/Firestore'
-  pod 'MicrosoftCognitiveServicesSpeech-iOS', '1.30.0'
+  pod 'MicrosoftCognitiveServicesSpeech-iOS', '1.35.0'
   flutter_install_all_ios_pods File.dirname(File.realpath(__FILE__))
 end
 
