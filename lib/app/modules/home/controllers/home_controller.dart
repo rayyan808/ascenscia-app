@@ -20,7 +20,6 @@ import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_settings_screens/flutter_settings_screens.dart';
 import 'package:get/get.dart';
 import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart';
 
@@ -197,7 +196,6 @@ class HomeController extends GetxController {
 
   void setupEnvironment() async {
     elementaService.createEvent("enter_home", {});
-    Settings.setValue('key-bt-connect', false);
     bluetoothChannel.setMethodCallHandler(bluetoothMethodCallHandler);
     AppConfig.researchField = settingsService.getResearchField();
     getSettings();
@@ -536,7 +534,6 @@ class HomeController extends GetxController {
 
   setBluetoothToggle(bool val) async {
     bluetoothToggleStatus = val;
-    await Settings.setValue<bool>('key-bt-connect', val);
     update();
   }
 
