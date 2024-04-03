@@ -245,7 +245,7 @@ class ElnController extends GetxController {
     settingsService.setElementaUsername("");
     settingsService.setElementaRefreshToken("");
     settingsService.setElementaOrganization("");
-    await settingsService.saveCredentials();
+    settingsService.saveCredentials();
     settingsService.saveSettings();
     Get.offAndToNamed(Routes.ELEMENTALOGIN);
     await Get.delete<ElnController>();
