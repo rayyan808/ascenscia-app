@@ -45,7 +45,7 @@ class LabOperatorInterceptor extends InterceptorsWrapper {
             settingsService.setRefreshToken(refreshToken!);
             var accessToken = response.data['accessToken'];
             settingsService.setAccessToken(accessToken!);
-            await settingsService.saveCredentials();
+            settingsService.saveCredentials();
             print("Retrying original query...");
             var newRequestOptions = error.requestOptions;
             newRequestOptions.headers['Authorization'] =
