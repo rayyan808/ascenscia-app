@@ -85,7 +85,6 @@ class SettingsModel {
     data['applicationID'] = this.applicationID;
     data['secret'] = this.secret;
     data['elementaUsername'] = this.elementaUsername;
-    data['tutorialVirgin'] = this.tutorialVirgin;
     data['refreshToken'] = this.refreshToken;
     data['accessToken'] = this.accessToken;
     data['elementaRefreshToken'] = this.elementaRefreshToken;
