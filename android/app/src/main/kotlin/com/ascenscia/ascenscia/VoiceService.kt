@@ -610,7 +610,6 @@ class VoiceService : Service(), Player.Listener {
             wakewordWaiting = false
             updateSpinnerUI(true)
             howCanIHelp()
-            }
         }
         
     private fun wakewordCancelled(event: SpeechRecognitionCanceledEventArgs) {
@@ -635,7 +634,6 @@ class VoiceService : Service(), Player.Listener {
                     verifyMicrophoneStream()
                 }
             }
-        }
     }
 
     /*============================== WAV-TO-TEXT ============================*/
