@@ -241,8 +241,7 @@ private func loadAzureResources() throws -> Void {
             let str = WAKEWORD_MODEL.components(separatedBy: ".")[0]
             let model = URL(fileURLWithPath:Bundle.main.path(forResource: str, ofType: "table")!);
             wakewordModel = try SPXKeywordRecognitionModel(fromFile: model.path);
-            wakewordRecognizer = try SPXKeywordRecognizer(audioConfiguration!);
-            wakewordRecognizer?.addCanceledEventHandler(wakewordCancelled)
+            reloadWakewordRecognizer()
         } catch let error{
             throw RuntimeError("Error during Wakeword Load: " + error.localizedDescription)
         }
@@ -454,16 +453,7 @@ GeneratedPluginRegistrant.register(with: self)
         case "overrideWakeword":
             if(connectionStatus && ttsActive == false){
                 print("Manually overriding wakeword..");
-                if(catchWakeword == true){
-                    catchWakeword = false;
-                    listeningForWakeword = false;
-                     DispatchQueue.main.async {
-                        activityChannel?.invokeMethod("wakewordActivated", arguments: nil);
-                     }
-                    playBleep = -1;
-                    playAudio(positiveBeep!);
-                }
-                else if(listeningForWakeword == true){
+                 if(listeningForWakeword == true){
                     print("Stopping wakeword...");
                     listeningForWakeword = false;
                     self.healthyCancel = true
@@ -620,16 +610,6 @@ GeneratedPluginRegistrant.register(with: self)
             break;
         case SPXResultReason.recognizedKeyword:
             if(listeningForWakeword == true && ttsActive == false){
-                if(catchWakeword){
-                    catchWakeword = false;
-                    listeningForWakeword = false;
-                    playAudio(positiveBeep!) //Play a Positive Beep, but use the lifecycle flow of Negative
-                    playBleep = -1 //Allows us to restart the wakeword without affecting lifecycle
-                    DispatchQueue.main.async {
-                        activityChannel?.invokeMethod("wakewordActivated", arguments: nil);
-                    }
-                    return;
-                }
                 if(connectionStatus){
                     print("Wakeword Activated.");
                     listeningForWakeword = false;
@@ -644,6 +624,7 @@ GeneratedPluginRegistrant.register(with: self)
         default:
             print("Wakeword Recognizer recieved uncaught SPXResultReason.");
         }
+        reloadWakewordRecognizer()
     }
     @objc
     private func startWakeword() throws -> Void {
@@ -660,6 +641,7 @@ GeneratedPluginRegistrant.register(with: self)
                         try self.wakewordRecognizer?.recognizeOnceAsync(self.wakewordActivated, keywordModel: self.wakewordModel!)
                         updateSpinner(value: false);
                         
+                        
                     } catch let error {
                         throw RuntimeError(error.localizedDescription);
                     }
@@ -671,6 +653,10 @@ GeneratedPluginRegistrant.register(with: self)
             //@TODO: Play some Audio file saying "You do not have internet access"
             print("Attempting to Start Wakeword with no internet!");
         }
+    }
+    private func reloadWakewordRecognizer() {
+        wakewordRecognizer = try! SPXKeywordRecognizer(self.audioConfiguration!);
+        wakewordRecognizer?.addCanceledEventHandler(wakewordCancelled)
     }
     private func wakewordCancelled(recog: SPXKeywordRecognizer, eventArg: SPXKeywordRecognitionCanceledEventArgs) {
         
@@ -819,10 +805,12 @@ GeneratedPluginRegistrant.register(with: self)
     }
     /*============================== TEXT-TO-SPEECH ===========================*/
     func speakText(inputText: String) {
+        if let speaker = LANGUAGE_SPEAKER[CURRENT_TTS_LANGUAGE] {
         toggleTTSActive(v: true)
         lastSpoken = inputText;
         print("Speaking: " + inputText);
             speechSynthesisConfig!.speechSynthesisLanguage = CURRENT_TTS_LANGUAGE;
+            speechSynthesisConfig!.speechSynthesisVoiceName = speaker;
             synthesizer = try! SPXSpeechSynthesizer(speechSynthesisConfig!);
             synthesizer?.addSynthesisCompletedEventHandler(synthesisCompletedEventHandler);
             try! self.stopTTSRecognizer?.recognizeOnceAsync(self.stopTTSInvoked, keywordModel: self.stopTTSModel!);
@@ -832,6 +820,7 @@ GeneratedPluginRegistrant.register(with: self)
                 let cancellationDetails = try! SPXSpeechSynthesisCancellationDetails(fromCanceledSynthesisResult: result!)
                 print("cancelled, detail: \(cancellationDetails.errorDetails!) ")
             }
+        }
     }
         /*============================== TEXT-TO-SPEECH ===========================*/
     func speakTextProtocol(inputText: String) {

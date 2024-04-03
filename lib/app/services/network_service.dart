@@ -83,6 +83,10 @@ class NetworkService extends GetxService {
           options.headers
               .addAll({'Authorization': settingsService.getAccessToken()});
           break;
+        case "RSpace":
+          options.headers
+              .addAll({'apiKey': settingsService.currentSettings.accessToken});
+          break;
         case "LabFolder":
           // ONLY ADD AUTHORIZATION HEADER WHEN LOGGED IN
           if (settingsService.currentSettings.accessToken != 'empty') {
@@ -206,8 +210,9 @@ class NetworkService extends GetxService {
       if (e is DioException) {
         // The request was made and the server responded with a status code
         // that falls out of the range of 2xx and is also not 304.
-        print(
-            "${e.response!.data['httpCode']} error : ${e.response!.data['message']}");
+        print(e.message);
+        print(e.response);
+        print(e.response?.statusCode);
         throw DioException(
           requestOptions: e.requestOptions,
           response: e.response,

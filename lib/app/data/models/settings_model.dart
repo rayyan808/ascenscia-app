@@ -1,5 +1,4 @@
 class SettingsModel {
-  bool tutorialVirgin = true;
   bool isDataPrivate = false;
   bool darkMode = false;
   bool agreementSigned = false;
@@ -8,6 +7,7 @@ class SettingsModel {
   String accessToken = "empty";
   String refreshToken = "";
   String elementaUrl = "empty";
+  String onPremiseURL = "empty";
   String elementaToken = "empty";
   String elementaRefreshToken = "empty";
   String rootURL = "empty";
@@ -27,8 +27,7 @@ class SettingsModel {
   String elnOrganization = "empty";
 
   SettingsModel(
-      {required this.tutorialVirgin,
-      required this.isDataPrivate,
+      {required this.isDataPrivate,
       required this.darkMode,
       required this.elementaUsername,
       required this.elementaToken,
@@ -41,6 +40,7 @@ class SettingsModel {
       required this.voiceSpeed,
       required this.ttsLanguage,
       required this.onPremiseMode,
+      required this.onPremiseURL,
       required this.protocolTTSLanguage,
       required this.translationLanguage,
       required this.agreementSigned,
@@ -56,7 +56,6 @@ class SettingsModel {
     this.elnOrganization = json['elnOrganization'];
     this.applicationID = json['applicationID'];
     this.secret = json['secret'];
-    this.tutorialVirgin = json['tutorialVirgin'];
     this.elementaUsername = json['elementaUsername'];
 
     this.refreshToken = json['refreshToken'];
@@ -67,6 +66,7 @@ class SettingsModel {
     this.currentAPI = json['API'];
     this.voiceSpeed = json['voiceSpeed'];
     this.wakeword = json['wakeword'];
+    this.onPremiseURL = json['onPremiseURL'];
     this.elementaToken = json['elementaToken'];
     this.language = json['language'];
     this.translationLanguage = json['translationLanguage'];
@@ -95,6 +95,7 @@ class SettingsModel {
     data['voiceSpeed'] = this.voiceSpeed;
     data['wakeword'] = this.wakeword;
     data['API'] = this.currentAPI;
+    data['onPremiseURL'] = this.onPremiseURL;
     data['elementaToken'] = this.elementaToken;
     data['language'] = this.language;
     data['translationLanguage'] = this.translationLanguage;

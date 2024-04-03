@@ -36,7 +36,7 @@ class _AgreementViewState extends State<AgreementView> {
                 child: Stack(
                   children: <Widget>[
                     InAppWebViewer(
-                        url: 'https://ascenscia.github.io/privacy/'),
+                        url: 'https://docs.google.com/gview?embedded=true&url=https://ascenscia.github.io/privacy/privacy_policy.pdf'),
                   ],
                 ),
               ),

@@ -94,6 +94,7 @@ class _ExperimentTabState extends State<ExperimentTab> {
                         }
                         if (value.length == 0) {
                           homeController.resetPageData();
+                          homeController.getExperiments(null);
                         }
                       },
                       decoration: InputDecoration(
@@ -125,7 +126,9 @@ class _ExperimentTabState extends State<ExperimentTab> {
                                                         .clear(),
                                                     homeController.filter = "",
                                                     homeController
-                                                        .resetPageData()
+                                                        .resetPageData(),
+                                                    homeController
+                                                        .getExperiments(null)
                                                   }
                                                 : print('empty')
                                           }))),
@@ -192,6 +195,7 @@ class _ExperimentTabState extends State<ExperimentTab> {
                   state: widget.state,
                   onRetry: () {
                     homeController.resetPageData();
+                    homeController.getExperiments(null);
                   },
                   child: RefreshIndicator(
                     onRefresh: _pullRefresh,

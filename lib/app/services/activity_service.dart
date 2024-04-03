@@ -2,7 +2,6 @@ import 'dart:convert';
 
 import 'package:ascenscia/app/app_config.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
-import 'package:ascenscia/app/modules/tutorial/controllers/tutorial_controller.dart';
 import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/services/platform_service.dart';
@@ -25,7 +24,6 @@ class ActivityService extends GetxService {
   late TimelineService timelineService;
   static const activityChannel = const MethodChannel('elementa.api/spokestack');
   late ExperimentController experimentController;
-  late TutorialController tutorialController;
 
   Future<T?> invokeMethod<T>(String method, [dynamic arguments]) {
     // activityChannel.invokeMap
@@ -86,10 +84,6 @@ class ActivityService extends GetxService {
     timelineService = Get.find<TimelineService>();
     userStatsService = Get.find<UserStatsService>();
     notesService = Get.find<NotesService>();
-  }
-
-  void latchTutorialController() {
-    tutorialController = Get.find<TutorialController>();
   }
 
   @override

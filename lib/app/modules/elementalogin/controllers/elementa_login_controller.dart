@@ -24,6 +24,7 @@ class ElementaLoginController extends GetxController {
   String inputPassword = "";
   String inputOrganization = "";
   String inputUrl = AppConfig.ascensciaRootUrl;
+  String inputonPremiseURL = "onpremdev.westeurope.cloudapp.azure.com";
   final List<String> options = ['Cloud', 'Local'];
   String switcherValue = 'Cloud';
 
@@ -31,14 +32,12 @@ class ElementaLoginController extends GetxController {
   bool checkBox = false;
   bool spinnerStop = false;
   bool passwordSent = false;
-  bool tutorialVirgin = true;
   bool inputonPremiseMode = false;
 
   @override
   void onInit() async {
     loadingState = true;
     stateWatcher();
-    tutorialVirgin = settingsService.gettutorialVirgin();
     if (io.Platform.isAndroid)
       platformService
           .checkAllPermissions(); //@TODO: Add confirmation callback for iOS
@@ -55,6 +54,7 @@ class ElementaLoginController extends GetxController {
     String savedOrganization = settingsService.getElementaOrganization();
     String savedUrl = settingsService.getElementaUrl();
     bool onPremiseMode = settingsService.getOnPremiseMode();
+    String onPremiseUrl = settingsService.getonPremiseURL();
 
     if (accessToken != "" && savedUsername != "" && savedOrganization != "") {
       try {
@@ -68,7 +68,7 @@ class ElementaLoginController extends GetxController {
         if (response.statusCode == 200) {
           //DIO Interceptor has injected the new tokens, we dont need to re-save
           await loadConfig(null, null, savedUsername, savedOrganization,
-              savedUrl, onPremiseMode);
+              savedUrl, onPremiseMode, onPremiseUrl);
           redirect();
           loadingState = false;
           update();
@@ -115,8 +115,14 @@ class ElementaLoginController extends GetxController {
           print("reading accessToken");
           var accessToken = response.data['accessToken']!;
           var refreshToken = response.data['refreshToken']!;
-          await loadConfig(accessToken, refreshToken, inputUsername,
-              inputOrganization, inputUrl, inputonPremiseMode);
+          await loadConfig(
+              accessToken,
+              refreshToken,
+              inputUsername,
+              inputOrganization,
+              inputUrl,
+              inputonPremiseMode,
+              inputonPremiseURL);
           redirect();
         } else {
           throw Exception("Server responded with null data");
@@ -143,15 +149,17 @@ class ElementaLoginController extends GetxController {
       String username,
       String organization,
       String url,
-      bool onPremiseMode) async {
+      bool onPremiseMode,
+      String onPremiseURL) async {
     if (refreshToken != null)
       settingsService.setElementaRefreshToken(refreshToken);
     if (accessToken != null) settingsService.setElementaToken(accessToken);
     settingsService.setElementaUsername(username);
     settingsService.setOnPremiseMode(onPremiseMode);
+    settingsService.setonPremiseURL(onPremiseURL);
     settingsService.setElementaOrganization(organization);
     settingsService.setElementaUrl(url);
-    await settingsService.saveCredentials();
+    settingsService.saveCredentials();
     elementaService.initializeElementaConfig(organization, url);
     try {
       elementaService.fillUserSchema(username, organization);
@@ -166,15 +174,7 @@ class ElementaLoginController extends GetxController {
   }
 
   void redirect() {
-    if (tutorialVirgin) {
-      if (io.Platform.isAndroid) {
-        Get.offAndToNamed(Routes.ELN);
-      } else {
-        Get.offAndToNamed(Routes.TUTORIAL);
-      }
-    } else {
-      Get.offAndToNamed(Routes.ELN);
-    }
+    Get.offAndToNamed(Routes.ELN);
     Get.delete<ElementaLoginController>();
   }
 

@@ -119,7 +119,6 @@ class HomeController extends GetxController {
           notificationService.notifyClientError("Internet failed.");
           break;
       }
-      update();
     });
     /*===============================================*/
   }
@@ -318,8 +317,7 @@ class HomeController extends GetxController {
         settingsService.setVoiceSpeed("+15");
         break;
       case 6:
-        notificationService
-            .notifyClient("Voice speed reactivation is set to very fast");
+        notificationService.notifyClient("Voice speed is set to very fast");
         settingsService.setVoiceSpeed("+30");
         break;
     }
@@ -399,7 +397,6 @@ class HomeController extends GetxController {
 
   void setQueryParameters(Map<dynamic, String> params) {
     notebookAPI.setQueryParameters(params);
-    update();
   }
 
   void setDarkMode(bool darkMode) {
@@ -410,7 +407,6 @@ class HomeController extends GetxController {
   void getExperiments(String? query) async {
     loadingExperimentsForNewPage = true;
     loadingState = LoadingState.waiting;
-
     try {
       if (await InternetConnection().hasInternetAccess == false)
         throw NoInternetException();
@@ -455,7 +451,6 @@ class HomeController extends GetxController {
     currentExperimentCollectionLength = 0;
     hasMoreExperiments = true;
     notebookAPI.resetPageData();
-    getExperiments(null);
     update();
   }
 
@@ -522,11 +517,6 @@ class HomeController extends GetxController {
         as Future<bool>;
   }
 
-  tutorial() async {
-    selectedIndex = 1;
-    disposeAndRouteTo(Routes.TUTORIAL);
-  }
-
   logoutFromAscenscia() async {
     settingsService.resetAscensciaCredentials();
     logoutFromELN();
@@ -539,19 +529,19 @@ class HomeController extends GetxController {
       await googleService.signOut();
       await Get.delete<GoogleService>();
     }
-    await Get.delete<NetworkService>();
-    Get.delete<ExperimentController>();
     settingsService.resetELNCredentials();
     try {
+      await Get.delete<NetworkService>();
+      await Get.delete<ExperimentController>();
       notebookAPI.dispose();
-      await Get.delete<NotebookAPI>();
     } catch (e) {
       debugPrint('ERROR IN DISPOSAL: $e');
     }
   }
 
-  disposeAndRouteTo(String route) {
-    Get.offAndToNamed(route);
-    Get.delete<HomeController>();
+  disposeAndRouteTo(String route) async {
+    finalExperimentCollection = ExperimentCollection.fromExperimentList([]);
+    await Get.delete<HomeController>();
+    await Get.offAndToNamed(route);
   }
 }

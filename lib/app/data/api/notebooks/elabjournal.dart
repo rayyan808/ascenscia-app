@@ -91,9 +91,7 @@ class ElabJournal implements NotebookInterface {
     for (var p in studies['data']) {
       studyRegister.addAll({p['studyID']: p['name']});
     }
-    debugPrint("New study Register \n $studyRegister");
     experimentCollection!.studies = studyRegister;
-    print(experimentCollection!.studies);
     return studyRegister.entries.length > 0;
   }
 
@@ -292,51 +290,50 @@ class ElabJournal implements NotebookInterface {
   }
 
   @override
-Future<List<SampleModel>> getSamples(ExperimentModel model) async {
-  List<SampleModel> samples = [];
-  try {
-    var experimentID = model.experimentID;
-    var response =
-        await networkService.get(sprintf(AppApiUrl.sections, [experimentID]));
+  Future<List<SampleModel>> getSamples(ExperimentModel model) async {
+    List<SampleModel> samples = [];
+    try {
+      var experimentID = model.experimentID;
+      var response =
+          await networkService.get(sprintf(AppApiUrl.sections, [experimentID]));
 
-    var sections = response.data["data"] as List;
-    var sampleSections = sections.where((section) =>
-        section["sectionType"] == "SAMPLESIN").toList();
+      var sections = response.data["data"] as List;
+      var sampleSections = sections
+          .where((section) => section["sectionType"] == "SAMPLESIN")
+          .toList();
 
-    if (sampleSections.isEmpty) {
-      return samples;
-    }
-    for (var section in sampleSections) {
-      var expJournalID = section["expJournalID"];
-      response =
-          await networkService.get(sprintf(AppApiUrl.samples, [expJournalID]));
-      if (response.data != null) {
-        var sampleData = List<dynamic>.from(response.data['data']);
-        for (var data in sampleData) {
-          try {
-            var sampleResponse = await networkService.get(
-                sprintf(AppApiUrl.samplesFromBarcodes, [data['barcode']]));
-            if (sampleResponse.data != null &&
-                sampleResponse.data['data'] != null &&
-                sampleResponse.data['data'].isNotEmpty) {
-              SampleModel sampleModel = SampleModel.fromJson(
-                  sampleResponse.data['data'][0]);
-              samples.add(sampleModel);
+      if (sampleSections.isEmpty) {
+        return samples;
+      }
+      for (var section in sampleSections) {
+        var expJournalID = section["expJournalID"];
+        response = await networkService
+            .get(sprintf(AppApiUrl.samples, [expJournalID]));
+        if (response.data != null) {
+          var sampleData = List<dynamic>.from(response.data['data']);
+          for (var data in sampleData) {
+            try {
+              var sampleResponse = await networkService.get(
+                  sprintf(AppApiUrl.samplesFromBarcodes, [data['barcode']]));
+              if (sampleResponse.data != null &&
+                  sampleResponse.data['data'] != null &&
+                  sampleResponse.data['data'].isNotEmpty) {
+                SampleModel sampleModel =
+                    SampleModel.fromJson(sampleResponse.data['data'][0]);
+                samples.add(sampleModel);
+              }
+            } catch (e) {
+              debugPrint("Error fetching sample: $e");
+              // Continue to the next sample if there is an error fetching this one
             }
-          } catch (e) {
-            debugPrint("Error fetching sample: $e");
-            // Continue to the next sample if there is an error fetching this one
           }
         }
       }
+    } catch (e) {
+      throw ELNSamplesException(e.toString());
     }
-  } catch (e) {
-    throw ELNSamplesException(e.toString());
+    return samples;
   }
-  return samples;
-}
-
-
 
   @override
   Future<String> getOriginalProtocol(ExperimentModel model) async {
@@ -454,7 +451,7 @@ Future<List<SampleModel>> getSamples(ExperimentModel model) async {
             noteCategories['General Ascenscia Notes']! + note.htmlFormatting();
       }
     }
-    
+
     var aggregatedNotes = noteCategories.entries.toList();
     for (var i = 0; i < aggregatedNotes.length; i++) {
       var noteValue = aggregatedNotes[i].value;
@@ -462,7 +459,11 @@ Future<List<SampleModel>> getSamples(ExperimentModel model) async {
         var keyValue = aggregatedNotes[i].key;
         var uploaded = await createNote(experimentID, noteValue,
             "Ascenscia Notes for $keyValue at $dayMonthYear");
-        textNotes.where((n) => n.protocolName == keyValue || keyValue == "General Ascenscia Notes").forEach((n) {
+        textNotes
+            .where((n) =>
+                n.protocolName == keyValue ||
+                keyValue == "General Ascenscia Notes")
+            .forEach((n) {
           n.serverState = uploaded
               ? NoteModelServerState.sent
               : NoteModelServerState.failed;
@@ -488,7 +489,9 @@ Future<List<SampleModel>> getSamples(ExperimentModel model) async {
     response = await networkService.put(
         sprintf(AppApiUrl.sectionContent, [expJournalID]),
         body: {"contents": descriptions.toString()});
-    return response.statusCode == 200 || response.statusCode == 201 || response.statusCode == 204;
+    return response.statusCode == 200 ||
+        response.statusCode == 201 ||
+        response.statusCode == 204;
   }
 
   @override
@@ -527,12 +530,13 @@ Future<List<SampleModel>> getSamples(ExperimentModel model) async {
     }
     if (params['project'] == 'Any') {
       currentProject = null;
-      getStudies();
-    } else if (params['project'] != null && params['project'] != currentProject)
+    } else if (params['project'] != null &&
+        params['project'] != currentProject) {
       currentProject = projectRegister.entries
           .firstWhere((element) => element.value == params['project'],
               orElse: null)
           .key;
+    }
     await getStudies();
     if (params['study'] == 'Any') {
       currentStudy = null;
@@ -542,7 +546,8 @@ Future<List<SampleModel>> getSamples(ExperimentModel model) async {
           .firstWhere((element) => element.value == params['study'],
               orElse: null)
           .key;
-    //  experimentQuery = sprintf(experimentQuery, [currentPage, currentProject, currentStudy]);
+    // experimentQuery =
+    //   sprintf(experimentQuery, [currentPage, currentProject, currentStudy]);
   }
 
   void buildQuery() {
