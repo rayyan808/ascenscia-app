@@ -275,9 +275,7 @@ class SettingsService extends GetxService {
   }
 
   String getAPI() {
-    return this.currentSettings.currentAPI == "empty"
-        ? box.read('API')
-        : this.currentSettings.currentAPI;
+    return this.currentSettings.currentAPI;
   }
 
   Future<void> saveSettings() async {
