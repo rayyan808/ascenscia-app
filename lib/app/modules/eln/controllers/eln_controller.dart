@@ -54,6 +54,8 @@ class ElnController extends GetxController {
   Future<void> callAPILogin() async {
     var isTokenValid = settingsService.getToken() != "empty";
     var rootUrl = settingsService.getRootURL();
+    settingsService.setElnOrganization(selectedAPI);
+
     switch (selectedAPI) {
       case "ElabJournal":
         await loginElab(isTokenValid, rootUrl);
