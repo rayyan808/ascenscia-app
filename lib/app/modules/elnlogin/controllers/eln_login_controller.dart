@@ -220,9 +220,7 @@ class ElnLoginController extends GetxController {
     }
   }
 
-  // RSpace TODO: make String required it is added in the view
   Future<void> rSpaceLogin(String sendUrl) async {
-    var token = "";
     settingsService.setElnCredentials("RSpace", token, sendUrl);
     AppConfig.rootUrl = sendUrl;
     try {
