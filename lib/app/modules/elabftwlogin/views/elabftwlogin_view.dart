@@ -1,4 +1,4 @@
-import 'package:ascenscia/app/modules/elabftwlogin/controllers/elabftwlogin_controller.dart';
+import 'package:ascenscia/app/modules/elnlogin/controllers/eln_login_controller.dart';
 import 'package:ascenscia/app/routes/app_pages.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:ascenscia/app/widgets/main_app_bar.dart';
@@ -14,7 +14,7 @@ class ElabFTWLoginView extends StatefulWidget {
 }
 
 class _ElabFTWLoginViewWithState extends State<ElabFTWLoginView> {
-  ElabFTWLoginController controller = Get.find();
+  ElnLoginController controller = Get.find();
 
   TextEditingController textEditingControllerUrl = TextEditingController();
   TextEditingController textEditingControllerApiKey = TextEditingController();
@@ -118,7 +118,7 @@ class _ElabFTWLoginViewWithState extends State<ElabFTWLoginView> {
                           controller.notificationService.notifyClientError("Unable to login: Not all fields are filled in.");
                         }
                         else{
-                          controller.login();
+                          controller.elabFTWLogin();
                         }
                       },
                       child: Text(

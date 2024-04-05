@@ -1,14 +1,14 @@
-import 'package:ascenscia/app/modules/elabjournallogin/controllers/elabjournallogin_controller.dart';
 import 'package:ascenscia/app/modules/elabjournallogin/views/qr_scanner.dart';
+import 'package:ascenscia/app/modules/elnlogin/controllers/eln_login_controller.dart';
 import 'package:ascenscia/app/routes/app_pages.dart';
 import 'package:ascenscia/app/widgets/main_app_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-class ElabJournalLoginView extends GetView<ElabJournalLoginController> {
+class ElabJournalLoginView extends GetView<ElnLoginController> {
   @override
   Widget build(BuildContext context) {
-    return GetBuilder<ElabJournalLoginController>(
+    return GetBuilder<ElnLoginController>(
         builder: (loginController) => Scaffold(
               extendBodyBehindAppBar: true,
               resizeToAvoidBottomInset: false,

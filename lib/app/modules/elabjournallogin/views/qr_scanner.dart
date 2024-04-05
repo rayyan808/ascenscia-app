@@ -1,4 +1,4 @@
-import 'package:ascenscia/app/modules/elabjournallogin/controllers/elabjournallogin_controller.dart';
+import 'package:ascenscia/app/modules/elnlogin/controllers/eln_login_controller.dart';
 import 'package:ascenscia/app/routes/app_pages.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
@@ -13,7 +13,7 @@ class QRScanner extends StatefulWidget {
 
 class _QRScannerState extends State<QRScanner> {
   final qrKey = GlobalKey(debugLabel: 'QR');
-  final loginController = Get.find<ElabJournalLoginController>();
+  final loginController = Get.find<ElnLoginController>();
   MobileScannerController controller = MobileScannerController(
       detectionSpeed: DetectionSpeed.noDuplicates, detectionTimeoutMs: 1500);
   Barcode? barcode;

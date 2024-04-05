@@ -1,3 +1,4 @@
+import 'package:ascenscia/app/modules/elnlogin/controllers/eln_login_controller.dart';
 import 'package:ascenscia/app/modules/labfolderlogin/controllers/labfolderlogin_controller.dart';
 import 'package:ascenscia/app/routes/app_pages.dart';
 import 'package:ascenscia/app/ui_constants.dart';
@@ -14,7 +15,7 @@ class LabFolderLoginView extends StatefulWidget {
 }
 
 class _LabFolderLoginViewWithState extends State<LabFolderLoginView> {
-  LabFolderController controller = Get.find();
+  ElnLoginController controller = Get.find();
 
   @override
   Widget build(BuildContext context) {
@@ -111,7 +112,7 @@ class _LabFolderLoginViewWithState extends State<LabFolderLoginView> {
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12))),
                       onPressed: () {
-                        controller.login();
+                        controller.labFolderLogin();
                       },
                       child: Text(
                         "Login".toUpperCase(),

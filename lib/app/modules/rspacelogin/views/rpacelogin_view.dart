@@ -1,3 +1,4 @@
+import 'package:ascenscia/app/modules/elnlogin/controllers/eln_login_controller.dart';
 import 'package:ascenscia/app/modules/rspacelogin/controllers/rspacelogin_controller.dart';
 import 'package:ascenscia/app/routes/app_pages.dart';
 import 'package:ascenscia/app/ui_constants.dart';
@@ -15,7 +16,7 @@ class RSpaceLoginView extends StatefulWidget {
 }
 
 class _RSpaceLoginViewWithState extends State<RSpaceLoginView> {
-  RSpaceLoginController controller = Get.find();
+  ElnLoginController controller = Get.find();
   final List<String> items = ['RSpace Community', 'RSpace Demos', 'Custom'];
   String dropdownValue = "";
   String customUrlValue = "";
@@ -163,9 +164,9 @@ class _RSpaceLoginViewWithState extends State<RSpaceLoginView> {
                           //&& customUrlValue
                           debugPrint('selected custom!');
                           print(customUrlValue);
-                          controller.login(customUrlValue.replaceAll(' ', ''));
+                          controller.rSpaceLogin(customUrlValue.replaceAll(' ', ''));
                         } else {
-                          controller.login(UiConstants
+                          controller.rSpaceLogin(UiConstants
                               .rspaceURLs[dropdownValue]!
                               .replaceAll(' ', ''));
                         }

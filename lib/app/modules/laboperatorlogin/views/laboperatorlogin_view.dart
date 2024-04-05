@@ -1,3 +1,4 @@
+import 'package:ascenscia/app/modules/elnlogin/controllers/eln_login_controller.dart';
 import 'package:ascenscia/app/modules/laboperatorlogin/controllers/laboperatorlogin_controller.dart';
 import 'package:ascenscia/app/routes/app_pages.dart';
 import 'package:ascenscia/app/ui_constants.dart';
@@ -13,7 +14,7 @@ class LabOperatorLoginView extends StatefulWidget {
 }
 
 class _LabOperatorLoginViewWithState extends State<LabOperatorLoginView> {
-  LabOperatorController controller = Get.find();
+  ElnLoginController controller = Get.find();
 
   TextEditingController textEditingControllerOrg = TextEditingController();
   TextEditingController textEditingControllerClientID = TextEditingController();
@@ -189,7 +190,7 @@ class _LabOperatorLoginViewWithState extends State<LabOperatorLoginView> {
                           controller.notificationService.notifyClientError("Unable to login: Not all fields are filled in.");
                         }
                         else{
-                          controller.login();
+                          controller.labOperatorLogin();
                         }
                       },
                       child: Text(

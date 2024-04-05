@@ -1,5 +1,6 @@
 import 'package:ascenscia/app/app_api_url.dart';
 import 'package:ascenscia/app/modules/biovialogin/controllers/biovialogin_controller.dart';
+import 'package:ascenscia/app/modules/elnlogin/controllers/eln_login_controller.dart';
 import 'package:ascenscia/app/routes/app_pages.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:ascenscia/app/widgets/main_app_bar.dart';
@@ -15,7 +16,7 @@ class BioviaLoginView extends StatefulWidget {
 }
 
 class _BioviaLoginViewWithState extends State<BioviaLoginView> {
-  BioviaLoginController controller = Get.find();
+  ElnLoginController controller = Get.find();
 
   TextEditingController textEditingControllerUsername = TextEditingController();
   TextEditingController textEditingControllerPassword = TextEditingController();
@@ -131,7 +132,7 @@ class _BioviaLoginViewWithState extends State<BioviaLoginView> {
                           controller.notificationService.notifyClientError("Unable to login: Not all fields are filled in.");
                         }
                         else{
-                          controller.login();
+                          controller.bioviaLogin();
                         }
                       },
                       child: Text(
