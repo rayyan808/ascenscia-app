@@ -14,9 +14,20 @@ class ElnLoginController extends GetxController {
   SettingsService settingsService = Get.find();
   NetworkService networkService = Get.find();
   NotificationService notificationService = Get.find();
+
+  String elnOrganization = "";
+
+
   String username = "";
   String password = "";
-  String elnOrganization = "";
+
+  String token = "";
+  String apiKey = "";
+
+
+  String connectionUrl = "";
+  String customUrlValue = "";
+  String url = "";
 
   // When are these used? when not?
   String orgName = "";
@@ -30,10 +41,11 @@ class ElnLoginController extends GetxController {
   }
 
   void login() async {
+    
   }
 
 // BIOVIA
-  void loginBioVia() async {
+  void bioviaLogin() async {
     String url = BioviaApi.standardBioviaUrl;
     settingsService.setElnCredentials("Biovia", "empty", url);
     AppConfig.rootUrl = url;
@@ -90,7 +102,7 @@ class ElnLoginController extends GetxController {
   }
 
   // elab journal
-  Future<bool> qrLoginElab(String rawString) async {
+  Future<bool> elabJournalLogin(String rawString) async {
     try {
       debugPrint("Recieved raw QR value: " + rawString);
       int midPoint = rawString.lastIndexOf(';');
@@ -133,7 +145,7 @@ class ElnLoginController extends GetxController {
     }
   }
 
-  Future<void> loginElabFTW() async {
+  Future<void> elabFTWLogin() async {
     String connectionUrl = "";
     String apiKey = "";
     settingsService.setElnCredentials("ElabFTW", apiKey.removeAllWhitespace,
@@ -158,7 +170,7 @@ class ElnLoginController extends GetxController {
   }
 
   // Labfolder
-  void loginLabFolder() async {
+  void labFolderLogin() async {
     print(settingsService.currentSettings.currentAPI);
 
     settingsService.setElnCredentials(
@@ -180,7 +192,7 @@ class ElnLoginController extends GetxController {
     }
   }
 
-  void loginLabOperator() async {
+  void labOperatorLogin() async {
     appid = appid.removeAllWhitespace;
     secret = secret.removeAllWhitespace;
     orgName = orgName.removeAllWhitespace;
@@ -209,9 +221,9 @@ class ElnLoginController extends GetxController {
   }
 
   // RSpace TODO: make String required it is added in the view
-  Future<void> loginRSpace(String sendUrl) async {
+  Future<void> rSpaceLogin(String sendUrl) async {
     var token = "";
-    settingsService.setElnCredentials("RSpace", token, sendUrl!);
+    settingsService.setElnCredentials("RSpace", token, sendUrl);
     AppConfig.rootUrl = sendUrl;
     try {
       var auth = await notebookAPI.loadAPI("RSpace", {"token": token});
