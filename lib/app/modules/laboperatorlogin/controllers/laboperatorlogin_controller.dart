@@ -46,20 +46,26 @@ class LabOperatorController extends GetxController {
       if (link != null) {
         print("DEEP LINK: $link");
         print(link.queryParameters.toString());
+        uriLinkStream.drain();
         final authCode = link.queryParameters["code"]!;
         params['code'] = authCode;
         print("Sending OAUTH Exchange..");
-        var response = await networkService.post(LabOperatorApi.oAuthExchange,
-            body: params,
-            headers: {"Content-Type": "application/x-www-form-urlencoded"});
-        print(response.data);
-        if (response.statusCode != 200) throw "Token Invalid";
-        settingsService.setElnCredentials(
-            "LabOperator",
-            response.data['access_token']!,
-            "https://laboperator.labforward.app/");
-        settingsService.setRefreshToken(response.data['refresh_token']!);
-        uriLinkStream.drain();
+        try {
+          var response = await networkService.post(LabOperatorApi.oAuthExchange,
+              body: params,
+              headers: {"Content-Type": "application/x-www-form-urlencoded"});
+
+          if (response.statusCode != 200) throw "Token Invalid";
+          settingsService.setElnCredentials(
+              "LabOperator",
+              response.data['access_token']!,
+              "https://laboperator.labforward.app/");
+          settingsService.setRefreshToken(response.data['refresh_token']!);
+        } catch (e) {
+          print("CAUGHT EXCEPTION HERE.");
+        }
+
+        break;
       }
     }
     var res = await notebookAPI
@@ -76,6 +82,7 @@ class LabOperatorController extends GetxController {
       AppConfig.rootUrl = "https://laboperator.labforward.app/api/v2/$orgName/";
       Get.offAndToNamed(Routes.HOME);
       settingsService.saveCredentials();
+      uriLinkStream.drain();
       Get.delete<LabOperatorController>();
     } else {
       notificationService.notifyClientError("Login Failed.");
