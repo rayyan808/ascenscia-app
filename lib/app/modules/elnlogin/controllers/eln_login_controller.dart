@@ -17,13 +17,11 @@ class ElnLoginController extends GetxController {
 
   String elnOrganization = "";
 
-
   String username = "";
   String password = "";
 
   String token = "";
   String apiKey = "";
-
 
   String connectionUrl = "";
   String customUrlValue = "";
@@ -40,8 +38,42 @@ class ElnLoginController extends GetxController {
     super.onInit();
   }
 
-  void login() async {
-    
+  void login(String eln) async {
+    switch (eln) {
+      // Constants gebruiken
+      // case "ElabJournal":
+      // elabJournalLogin(rawString)
+      // case "RSpace":
+      // rSpaceLogin(sendUrl);
+      case "LabFolder":
+        labFolderLogin();
+      case "LabOperator":
+        labOperatorLogin();
+      case "Biovia":
+        bioviaLogin();
+      case "ElabFTW":
+        elabFTWLogin();
+      default:
+        print('Eln not found');
+        break;
+    }
+
+    // String url =
+    // settingsService.setElnCredentials(apiName, accessTok, rtURL);
+    // AppConfig.rootUrl;
+
+    // Call check if is correct (try catch)???
+    // var result =
+    // if (result) {
+    // setCredentials
+    // saveCredentails
+    // getOffAndToNamed
+    // Delete ELN LoginCOntroller
+
+    // } else {
+    // error
+
+    // }
   }
 
 // BIOVIA
@@ -146,8 +178,6 @@ class ElnLoginController extends GetxController {
   }
 
   Future<void> elabFTWLogin() async {
-    String connectionUrl = "";
-    String apiKey = "";
     settingsService.setElnCredentials("ElabFTW", apiKey.removeAllWhitespace,
         connectionUrl.removeAllWhitespace);
     settingsService.saveCredentials();
