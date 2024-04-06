@@ -15,33 +15,34 @@ class ElnLoginController extends GetxController {
   NetworkService networkService = Get.find();
   NotificationService notificationService = Get.find();
 
+  // TODO: Make ENUM out of this & use with login()
   String elnOrganization = "";
 
-  String username = "";
-  String password = "";
+  // USERNAME / PASSWORD
+  String username = ""; // user by LabFolder / Biovia
+  String password = ""; // user by LabFolder / Biovia
 
-  String token = "";
-  String apiKey = "";
+  // TOKEN / KEY / SECRET
+  String token = ""; // used by RSPACE
+  String apiKey = ""; // used by ElabFTW
+  String secret = ""; // used by LabOperator
 
-  String connectionUrl = "";
-  String customUrlValue = "";
-  String url = "";
-  String rSpaceSendUrl = "";
+  // URL
+  String connectionUrl = ""; // used by ElabFTW
+  String customUrlValue = ""; // unused
+  String url = ""; // unused in this controller, but used by biovia
+  String rSpaceSendUrl = ""; // used by RSpace
 
-  // When are these used? when not?
-  String orgName = "";
-  String appid = "";
-  String secret = "";
+  // ORG / APPID
+  String orgName = ""; // used by LabOperator
+  String appid = ""; // used by LabOperator
 
-  // Why is this used in the other ones
   @override
   void onInit() {
     super.onInit();
   }
 
   void login(String eln) async {
-    print('eln $eln');
-
     switch (eln) {
       case "RSpace":
         rSpaceLogin();
@@ -57,23 +58,6 @@ class ElnLoginController extends GetxController {
         print('Eln not found');
         break;
     }
-
-    // String url =
-    // settingsService.setElnCredentials(apiName, accessTok, rtURL);
-    // AppConfig.rootUrl;
-
-    // Call check if is correct (try catch)???
-    // var result =
-    // if (result) {
-    // setCredentials
-    // saveCredentails
-    // getOffAndToNamed
-    // Delete ELN LoginCOntroller
-
-    // } else {
-    // error
-
-    // }
   }
 
 // BIOVIA
@@ -101,7 +85,8 @@ class ElnLoginController extends GetxController {
     }
   }
 
-  Future<bool> qrLogin(String rawString) async {
+  // ElabJournal
+  Future<bool> elabJournalLogin(String rawString) async {
     try {
       debugPrint("Recieved raw QR value: " + rawString);
       int midPoint = rawString.lastIndexOf(';');
@@ -133,8 +118,7 @@ class ElnLoginController extends GetxController {
     return false;
   }
 
-  // elab journal
-  Future<bool> elabJournalLogin(String rawString) async {
+  Future<bool> qrLogin(String rawString) async {
     try {
       debugPrint("Recieved raw QR value: " + rawString);
       int midPoint = rawString.lastIndexOf(';');
@@ -177,6 +161,7 @@ class ElnLoginController extends GetxController {
     }
   }
 
+  // ElabFTW
   Future<void> elabFTWLogin() async {
     settingsService.setElnCredentials("ElabFTW", apiKey.removeAllWhitespace,
         connectionUrl.removeAllWhitespace);
@@ -199,7 +184,7 @@ class ElnLoginController extends GetxController {
     Get.offAndToNamed(Routes.HOME);
   }
 
-  // Labfolder
+  // LabFolder
   void labFolderLogin() async {
     settingsService.setElnCredentials(
         "LabFolder", "empty", "https://labfolder.labforward.app/api/v2/");
@@ -220,6 +205,7 @@ class ElnLoginController extends GetxController {
     }
   }
 
+  // LabOperator
   void labOperatorLogin() async {
     appid = appid.removeAllWhitespace;
     secret = secret.removeAllWhitespace;
@@ -248,12 +234,14 @@ class ElnLoginController extends GetxController {
     }
   }
 
+  // RSPACE
   Future<void> rSpaceLogin() async {
     settingsService.setElnCredentials("RSpace", token, rSpaceSendUrl);
     AppConfig.rootUrl = rSpaceSendUrl;
     try {
       var auth = await notebookAPI.loadAPI("RSpace", {"token": token});
       if (!auth) throw "UNAUTHORIZED";
+      notificationService.notifyClientSuccess("Log in success!");
     } catch (e) {
       debugPrint("CAUGHT: $e");
       AppConfig.rootUrl = "";
