@@ -26,6 +26,7 @@ class ElnLoginController extends GetxController {
   String connectionUrl = "";
   String customUrlValue = "";
   String url = "";
+  String rSpaceSendUrl = "";
 
   // When are these used? when not?
   String orgName = "";
@@ -39,12 +40,11 @@ class ElnLoginController extends GetxController {
   }
 
   void login(String eln) async {
+    print('eln $eln');
+
     switch (eln) {
-      // Constants gebruiken
-      // case "ElabJournal":
-      // elabJournalLogin(rawString)
-      // case "RSpace":
-      // rSpaceLogin(sendUrl);
+      case "RSpace":
+        rSpaceLogin();
       case "LabFolder":
         labFolderLogin();
       case "LabOperator":
@@ -201,8 +201,6 @@ class ElnLoginController extends GetxController {
 
   // Labfolder
   void labFolderLogin() async {
-    print(settingsService.currentSettings.currentAPI);
-
     settingsService.setElnCredentials(
         "LabFolder", "empty", "https://labfolder.labforward.app/api/v2/");
     AppConfig.rootUrl = "https://labfolder.labforward.app/api/v2/";
@@ -250,9 +248,9 @@ class ElnLoginController extends GetxController {
     }
   }
 
-  Future<void> rSpaceLogin(String sendUrl) async {
-    settingsService.setElnCredentials("RSpace", token, sendUrl);
-    AppConfig.rootUrl = sendUrl;
+  Future<void> rSpaceLogin() async {
+    settingsService.setElnCredentials("RSpace", token, rSpaceSendUrl);
+    AppConfig.rootUrl = rSpaceSendUrl;
     try {
       var auth = await notebookAPI.loadAPI("RSpace", {"token": token});
       if (!auth) throw "UNAUTHORIZED";
