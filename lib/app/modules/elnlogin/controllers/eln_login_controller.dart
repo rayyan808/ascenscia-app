@@ -61,10 +61,9 @@ class ElnLoginController extends GetxController {
       rootURL = "https://" + rootURL + "/api/v1/"; //Clean-up
 
       if (securityCheck(accessToken)) {
-        settingsService.setElnCredentials(
-            ElnNames.elabJournal, accessToken, rootURL);
+        settingsService.setElnCredentials("ElabJournal", accessToken, rootURL);
         debugPrint("CALLING LOAD API..");
-        var authenticated = await notebookAPI.loadAPI(ElnNames.elabJournal);
+        var authenticated = await notebookAPI.loadAPI("ElabJournal");
         debugPrint("GOT AUTHENTICATED: $authenticated");
         if (authenticated) {
           debugPrint("User credentials verified, storing session..");
@@ -95,10 +94,10 @@ class ElnLoginController extends GetxController {
 
   // RSPACE
   Future<void> loginRSpace() async {
-    settingsService.setElnCredentials(ElnNames.rSpace, token, url);
+    settingsService.setElnCredentials("RSpace", token, url);
     AppConfig.rootUrl = url;
     try {
-      var auth = await notebookAPI.loadAPI(ElnNames.rSpace, {"token": token});
+      var auth = await notebookAPI.loadAPI("RSpace", {"token": token});
       if (!auth) throw "UNAUTHORIZED";
       loginSucceeded();
     } catch (e) {
@@ -109,16 +108,16 @@ class ElnLoginController extends GetxController {
 
   // LabFolder
   void loginLabFolder() async {
-    settingsService.setElnCredentials(ElnNames.labFolder, "empty",
-        "https://labfolder.labforward.app/api/v2/");
+    settingsService.setElnCredentials(
+        "LabFolder", "empty", "https://labfolder.labforward.app/api/v2/");
     AppConfig.rootUrl = "https://labfolder.labforward.app/api/v2/";
-    var res = await notebookAPI.loadAPI(ElnNames.labFolder, {
+    var res = await notebookAPI.loadAPI("LabFolder", {
       "user": username.removeAllWhitespace,
       "password": password.removeAllWhitespace
     });
     if (res) {
-      settingsService.setElnCredentials(ElnNames.labFolder,
-          notebookAPI.getToken(), "https://labfolder.labforward.app/api/v2/");
+      settingsService.setElnCredentials("LabFolder", notebookAPI.getToken(),
+          "https://labfolder.labforward.app/api/v2/");
       loginSucceeded();
     } else {
       loginFailed();
@@ -132,15 +131,13 @@ class ElnLoginController extends GetxController {
     orgName = orgName.removeAllWhitespace;
 
     settingsService.setElnCredentials(
-        ElnNames.labOperator, "empty", "https://laboperator.labforward.app/");
+        "LabOperator", "empty", "https://laboperator.labforward.app/");
     AppConfig.rootUrl = "https://laboperator.labforward.app/";
-    var res = await notebookAPI.loadAPI(
-        ElnNames.labOperator, {"clientId": appid, "clientSecret": secret});
+    var res = await notebookAPI
+        .loadAPI("LabOperator", {"clientId": appid, "clientSecret": secret});
 
     if (res) {
-      settingsService.setElnCredentials(
-          ElnNames.labOperator,
-          notebookAPI.getToken(),
+      settingsService.setElnCredentials("LabOperator", notebookAPI.getToken(),
           "https://laboperator.labforward.app/api/v2/$orgName/");
       settingsService.setOAuthCredentials(appid, secret, orgName);
       debugPrint('TOKEN! ${notebookAPI.getToken()}');
@@ -156,15 +153,14 @@ class ElnLoginController extends GetxController {
 
   // BIOVIA
   void loginBiovia() async {
-    settingsService.setElnCredentials(ElnNames.biovia, "empty", url);
+    settingsService.setElnCredentials("Biovia", "empty", url);
     AppConfig.rootUrl = url;
-    var res = await notebookAPI.loadAPI(ElnNames.biovia, {
+    var res = await notebookAPI.loadAPI("Biovia", {
       "user": username.removeAllWhitespace,
       "password": password.removeAllWhitespace
     });
     if (res) {
-      settingsService.setElnCredentials(
-          ElnNames.biovia, notebookAPI.getToken(), url);
+      settingsService.setElnCredentials("Biovia", notebookAPI.getToken(), url);
       settingsService.saveCredentials();
       loginSucceeded();
     } else {
@@ -175,11 +171,11 @@ class ElnLoginController extends GetxController {
   // ElabFTW
   Future<void> loginElabFTW() async {
     settingsService.setElnCredentials(
-        ElnNames.elabFTW, apiKey.removeAllWhitespace, url.removeAllWhitespace);
+        "ElabFTW", apiKey.removeAllWhitespace, url.removeAllWhitespace);
     settingsService.saveCredentials();
     AppConfig.rootUrl = url;
     try {
-      var auth = await notebookAPI.loadAPI(ElnNames.elabFTW);
+      var auth = await notebookAPI.loadAPI("ElabFTW");
       if (!auth) throw "UNAUTHORIZED";
       loginSucceeded();
     } catch (e) {
