@@ -80,7 +80,7 @@ class ElnLoginController extends GetxController {
       int midPoint = qrCode.lastIndexOf(';');
       String rootURL = qrCode.substring(0, midPoint);
       String accessToken = qrCode.substring(midPoint + 1, qrCode.length);
-      rootURL = "https://" + rootURL + "/api/v1/sdf"; //Clean-up
+      rootURL = "https://" + rootURL + "/api/v1/"; //Clean-up
 
       if (securityCheck(accessToken)) {
         settingsService.setElnCredentials("ElabJournal", accessToken, rootURL);
