@@ -1,4 +1,3 @@
-import 'package:ascenscia/app/app_api_url.dart';
 import 'package:ascenscia/app/app_config.dart';
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/api/notebook_api.dart';
@@ -16,29 +15,23 @@ class ElnLoginController extends GetxController {
   NetworkService networkService = Get.find();
   NotificationService notificationService = Get.find();
 
-  // TODO: Make ENUM out of this & use with login()
-  String elnOrganization = "";
+  // USERNAME / PASSWORD (LabFolder / Biovia)
+  String username = "";
+  String password = "";
 
-  // USERNAME / PASSWORD
-  String username = ""; // user by LabFolder / Biovia
-  String password = ""; // user by LabFolder / Biovia
-
-  // TOKEN / KEY / SECRET
+  // TOKEN / API KEY / SECRET
   String token = ""; // used by RSPACE
   String apiKey = ""; // used by ElabFTW
   String secret = ""; // used by LabOperator
 
-  // URL
-  String connectionUrl = ""; // used by ElabFTW
-  String customUrlValue = ""; // unused
-  String url = ""; // unused in this controller, but used by biovia
-  String rSpaceSendUrl = ""; // used by RSpace
+  // URL (ElabFTW, RSPACE, Biovia)
+  String url = "";
 
-  // ORG / APPID
-  String orgName = ""; // used by LabOperator
-  String appid = ""; // used by LabOperator
+  // ORG / APP ID (LabOperator)
+  String orgName = "";
+  String appid = "";
 
-  // QrCode
+  // QR Code
   String qrCode = "";
 
   @override
@@ -65,7 +58,6 @@ class ElnLoginController extends GetxController {
 
 // BIOVIA
   void loginBiovia() async {
-    String url = BioviaApi.standardBioviaUrl;
     settingsService.setElnCredentials("Biovia", "empty", url);
     AppConfig.rootUrl = url;
     var res = await notebookAPI.loadAPI("Biovia", {
@@ -75,55 +67,40 @@ class ElnLoginController extends GetxController {
     if (res) {
       settingsService.setElnCredentials("Biovia", notebookAPI.getToken(), url);
       settingsService.saveCredentials();
-      Get.offAndToNamed(Routes.HOME);
-      Get.delete<ElnLoginController>();
+      loginSucceeded();
     } else {
-      notificationService.notifyClientError("Login Failed.");
-      settingsService.setElnCredentials("empty", "empty", "empty");
-      AppConfig.rootUrl = "";
-      settingsService.setAPI("empty");
-      settingsService.saveSettings();
-      Get.offAndToNamed(Routes.ELN);
-      Get.delete<ElnLoginController>();
+      loginFailed();
     }
   }
 
   // ElabJournal
   void loginElabJournal() async {
-    String rawString = qrCode;
     try {
-      debugPrint("Recieved raw QR value: " + rawString);
-      int midPoint = rawString.lastIndexOf(';');
-      String rootURL = rawString.substring(0, midPoint);
-      String accessToken = rawString.substring(midPoint + 1, rawString.length);
-      rootURL = "https://" + rootURL + "/api/v1/"; //Clean-up
+      debugPrint("Recieved raw QR value: " + qrCode);
+      int midPoint = qrCode.lastIndexOf(';');
+      String rootURL = qrCode.substring(0, midPoint);
+      String accessToken = qrCode.substring(midPoint + 1, qrCode.length);
+      rootURL = "https://" + rootURL + "/api/v1/sdf"; //Clean-up
+
       if (securityCheck(accessToken)) {
         settingsService.setElnCredentials("ElabJournal", accessToken, rootURL);
         debugPrint("CALLING LOAD API..");
         var authenticated = await notebookAPI.loadAPI("ElabJournal");
-        debugPrint("GOT AUITHENTICATED: $authenticated");
+        debugPrint("GOT AUTHENTICATED: $authenticated");
         if (authenticated) {
           debugPrint("User credentials verified, storing session..");
-          notificationService.notifyClientSuccess("Log in success!");
-          Get.offAndToNamed(Routes.HOME);
-          // return true;
+          loginSucceeded();
         } else {
-          notificationService
-              .notifyClientError("Error: Credentials not verified");
-          Get.snackbar("Error", "Invalid QR.",
-              backgroundColor: UiConstants.redAccent, colorText: Colors.white);
-          //         }
+          loginFailed(errorMessage: "Error: Invalid QR");
         }
       }
       print(
           "User credentials were not verified. Re-directing user back to QR Scan.");
       Get.offAndToNamed(Routes.ELEMENTALOGIN);
-      // return false;
     } catch (ex) {
-      Get.snackbar("Error", "Failed to read QR",
-          backgroundColor: UiConstants.redAccent, colorText: Colors.white);
+      loginFailed(
+          exception: ex.toString(), errorMessage: "Error: Failed to read QR");
     }
-    // return false;
   }
 
   bool securityCheck(String accessToken) {
@@ -139,25 +116,19 @@ class ElnLoginController extends GetxController {
 
   // ElabFTW
   Future<void> loginElabFTW() async {
-    settingsService.setElnCredentials("ElabFTW", apiKey.removeAllWhitespace,
-        connectionUrl.removeAllWhitespace);
+    settingsService.setElnCredentials(
+        "ElabFTW", apiKey.removeAllWhitespace, url.removeAllWhitespace);
     settingsService.saveCredentials();
-    AppConfig.rootUrl = connectionUrl;
+    AppConfig.rootUrl = url;
     try {
       var auth = await notebookAPI.loadAPI("ElabFTW");
       if (!auth) throw "UNAUTHORIZED";
+      loginSucceeded();
     } catch (e) {
-      debugPrint("CAUGHT: $e");
-      AppConfig.rootUrl = "";
-      notificationService.notifyClientError("Check API Credentials");
-      settingsService.setElnCredentials("empty", "empty", "empty");
-      settingsService.setAPI("empty");
-      settingsService.saveSettings();
-      Get.offAndToNamed(Routes.ELN);
-      Get.delete<ElnLoginController>();
+      loginFailed(
+          exception: e.toString(), errorMessage: "Check API Credentials");
       return;
     }
-    Get.offAndToNamed(Routes.HOME);
   }
 
   // LabFolder
@@ -172,12 +143,9 @@ class ElnLoginController extends GetxController {
     if (res) {
       settingsService.setElnCredentials("LabFolder", notebookAPI.getToken(),
           "https://labfolder.labforward.app/api/v2/");
-      Get.offAndToNamed(Routes.HOME);
-      Get.delete<ElnLoginController>();
+      loginSucceeded();
     } else {
-      notificationService.notifyClientError("Login Failed.");
-      settingsService.setElnCredentials("empty", "empty", "empty");
-      Get.offAndToNamed(Routes.ELN);
+      loginFailed();
     }
   }
 
@@ -192,6 +160,7 @@ class ElnLoginController extends GetxController {
     AppConfig.rootUrl = "https://laboperator.labforward.app/";
     var res = await notebookAPI
         .loadAPI("LabOperator", {"clientId": appid, "clientSecret": secret});
+
     if (res) {
       settingsService.setElnCredentials("LabOperator", notebookAPI.getToken(),
           "https://laboperator.labforward.app/api/v2/$orgName/");
@@ -200,35 +169,47 @@ class ElnLoginController extends GetxController {
 
       // SET NEW ROOT URL BECAUSE WE LOGGED IN SUCCESFULLY
       AppConfig.rootUrl = "https://laboperator.labforward.app/api/v2/$orgName/";
-      Get.offAndToNamed(Routes.HOME);
       settingsService.saveCredentials();
-      Get.delete<ElnLoginController>();
+      loginSucceeded();
     } else {
-      notificationService.notifyClientError("Login Failed.");
-      settingsService.setElnCredentials("empty", "empty", "empty");
-      Get.offAndToNamed(Routes.ELN);
+      loginFailed();
     }
   }
 
   // RSPACE
   Future<void> loginRSpace() async {
-    settingsService.setElnCredentials("RSpace", token, rSpaceSendUrl);
-    AppConfig.rootUrl = rSpaceSendUrl;
+    settingsService.setElnCredentials("RSpace", token, url);
+    AppConfig.rootUrl = url;
     try {
       var auth = await notebookAPI.loadAPI("RSpace", {"token": token});
       if (!auth) throw "UNAUTHORIZED";
-      notificationService.notifyClientSuccess("Log in success!");
+      loginSucceeded();
     } catch (e) {
-      debugPrint("CAUGHT: $e");
-      AppConfig.rootUrl = "";
-      notificationService.notifyClientError("Check API Credentials");
-      settingsService.setElnCredentials("empty", "empty", "empty");
-      settingsService.setAPI("empty");
-      settingsService.saveSettings();
-      await Get.delete<ElnLoginController>();
-      await Get.offAndToNamed(Routes.ELN);
+      loginFailed(exception: e.toString());
       return;
     }
+  }
+
+  void loginSucceeded() {
+    notificationService.notifyClientSuccess("Login succeeded!");
     Get.offAndToNamed(Routes.HOME);
+    Get.delete<ElnLoginController>();
+  }
+
+  void loginFailed(
+      {String? exception,
+      String? errorMessage,
+      String? snackbarTitle,
+      String? snackBarMessage}) {
+    if (exception != null) {
+      debugPrint("CAUGHT: $exception");
+    }
+    AppConfig.rootUrl = "";
+    notificationService.notifyClientError(errorMessage ?? "Login failed.");
+    settingsService.setElnCredentials("empty", "empty", "empty");
+    settingsService.setAPI("empty");
+    settingsService.saveSettings();
+    Get.delete<ElnLoginController>();
+    Get.offAndToNamed(Routes.ELN);
   }
 }
