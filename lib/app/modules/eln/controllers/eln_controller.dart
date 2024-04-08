@@ -92,12 +92,12 @@ class ElnController extends GetxController {
         //Auto-login failure
         notebookAPI.nullifyToken();
         settingsService.setElnCredentials("empty", "empty", "empty");
-        Get.offAndToNamed(Routes.LABFOLDERLOGIN);
+        Get.offAndToNamed(Routes.ELNLOGIN);
       }
     } else {
       //Auto-login not possible, continue to normal login
       settingsService.setElnCredentials("empty", "empty", "empty");
-      Get.offAndToNamed(Routes.LABFOLDERLOGIN);
+      Get.offAndToNamed(Routes.ELNLOGIN);
     }
     return;
   }
@@ -114,12 +114,12 @@ class ElnController extends GetxController {
         //Auto-login failure
         notebookAPI.nullifyToken();
         settingsService.setElnCredentials("empty", "empty", "empty");
-        Get.offAndToNamed(Routes.BIOVIALOGIN);
+        Get.offAndToNamed(Routes.ELNLOGIN);
       }
     } else {
       //Auto-login not possible, continue to normal login
       settingsService.setElnCredentials("empty", "empty", "empty");
-      Get.offAndToNamed(Routes.BIOVIALOGIN);
+      Get.offAndToNamed(Routes.ELNLOGIN);
     }
     return;
   }
@@ -136,12 +136,12 @@ class ElnController extends GetxController {
         //Auto-login failure
         notebookAPI.nullifyToken();
         settingsService.setElnCredentials("empty", "empty", "empty");
-        Get.offAndToNamed(Routes.ELABFTWLOGIN);
+        Get.offAndToNamed(Routes.ELNLOGIN);
       }
     } else {
       //Auto-login not possible, continue to normal login
       settingsService.setElnCredentials("empty", "empty", "empty");
-      Get.offAndToNamed(Routes.ELABFTWLOGIN);
+      Get.offAndToNamed(Routes.ELNLOGIN);
     }
     return;
   }
@@ -169,12 +169,12 @@ class ElnController extends GetxController {
         //Auto-login failure
         notebookAPI.nullifyToken();
         settingsService.setElnCredentials("empty", "empty", "empty");
-        Get.offAndToNamed(Routes.LABOPERATORLOGIN);
+        Get.offAndToNamed(Routes.ELNLOGIN);
       }
     } else {
       //Auto-login not possible, continue to normal login
       settingsService.setElnCredentials("empty", "empty", "empty");
-      Get.offAndToNamed(Routes.LABOPERATORLOGIN);
+      Get.offAndToNamed(Routes.ELNLOGIN);
     }
     return;
   }
@@ -189,7 +189,7 @@ class ElnController extends GetxController {
         return;
       }
     } //Wasn't verified at this point
-    Get.offAndToNamed(Routes.ELABJOURNALLOGIN);
+    Get.offAndToNamed(Routes.ELNLOGIN);
   }
 
   /*============= RSPACE LOGIN ================= */
@@ -205,13 +205,13 @@ class ElnController extends GetxController {
       } else {
         //Wasn't verified at this point
         AppConfig.rootUrl = "empty";
-        Get.offAndToNamed(Routes.RSPACELOGIN);
+        Get.offAndToNamed(Routes.ELNLOGIN);
         Get.delete<ElnController>();
         return;
       }
     } else {
       AppConfig.rootUrl = "empty";
-      Get.offAndToNamed(Routes.RSPACELOGIN);
+      Get.offAndToNamed(Routes.ELNLOGIN);
       Get.delete<ElnController>();
     }
   }
