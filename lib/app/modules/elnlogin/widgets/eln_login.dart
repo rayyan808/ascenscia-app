@@ -1,3 +1,4 @@
+import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/modules/elnlogin/controllers/eln_login_controller.dart';
 import 'package:ascenscia/app/modules/elnlogin/views/eln_login_view.dart';
 import 'package:ascenscia/app/modules/elnlogin/widgets/eln_login_image.dart';
@@ -11,20 +12,22 @@ class ElnLogin extends StatefulWidget {
   const ElnLogin({
     super.key,
     required this.title,
-    this.imageUrl,
-    this.cachedNetworkImage,
     required this.eln,
-    required this.formItems,
+    this.imageUrl,
+    this.isCachedNetworkImage,
+    this.qrCode,
+    this.formItems,
     this.dropdownItems,
     this.selectedDropdown,
     this.onPressed,
   });
 
   final String title;
+  final ElnType eln;
   final String? imageUrl;
-  final bool? cachedNetworkImage;
-  final String eln;
-  final List<FormItem> formItems;
+  final bool? isCachedNetworkImage;
+  final Widget? qrCode;
+  final List<FormItem>? formItems;
   final List<String>? dropdownItems;
   final Function(String)? selectedDropdown;
   final Function()? onPressed;
@@ -44,7 +47,9 @@ class _ElnLoginState extends State<ElnLogin> {
     super.initState();
     _dropDownItems = widget.dropdownItems;
     _dropdownValue = _dropDownItems?[0];
-    _shownFormItems = shownFormItems(_dropdownValue ?? null);
+    if (widget.formItems != null) {
+      _shownFormItems = shownFormItems(_dropdownValue ?? null);
+    }
   }
 
   @override
@@ -72,121 +77,137 @@ class _ElnLoginState extends State<ElnLogin> {
           ),
           actions: [],
         ),
-        body: Container(
-          padding: EdgeInsets.all(20),
-          width: double.infinity,
-          height: double.infinity,
-          decoration:
-              BoxDecoration(color: Theme.of(context).colorScheme.background),
-          child: SafeArea(
-            child: Column(
-              children: [
-                Expanded(
+        body: widget.qrCode != null
+            ? widget.qrCode
+            : Container(
+                padding: EdgeInsets.all(20),
+                width: double.infinity,
+                height: double.infinity,
+                decoration: BoxDecoration(
+                    color: Theme.of(context).colorScheme.background),
+                child: SafeArea(
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      // Image
-                      ElnLoginImage(
-                          imageUrl: widget.imageUrl!,
-                          cachedNetworkImage: widget.cachedNetworkImage),
-                      if (_dropDownItems != null) ...[
-                        DropdownButton(
-                          items: _dropDownItems
-                              ?.map<DropdownMenuItem<String>>((String value) {
-                            return DropdownMenuItem<String>(
-                              value: value,
-                              child: Text(value),
-                            );
-                          }).toList(),
-                          style: Theme.of(Get.context!)
-                              .textTheme
-                              .labelLarge!
-                              .copyWith(
-                                  color:
-                                      Theme.of(context).colorScheme.secondary),
-                          value: _dropdownValue,
-                          onChanged: (String? newValue) {
-                            setState(() {
-                              if (newValue != null) {
-                                _dropdownValue = newValue;
-                                _shownFormItems = shownFormItems(newValue);
-                                selectedDropdownItem(newValue);
-                              }
-                            });
-                          },
-                          isExpanded: true,
-                        ),
-                      ],
-
-                      ListView.builder(
-                        shrinkWrap: true,
-                        itemCount: _shownFormItems.length,
-                        itemBuilder: ((context, index) {
-                          return Column(
-                            children: [
-                              SizedBox(
-                                height: 20,
-                              ),
-                              TextFormField(
-                                  initialValue:
-                                      _shownFormItems[index].initialValue ?? '',
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .labelLarge!
-                                      .copyWith(
-                                          color: Theme.of(context)
-                                              .colorScheme
-                                              .secondary),
-                                  textInputAction: TextInputAction.done,
-                                  obscureText:
-                                      _shownFormItems[index].obscureText ==
-                                          true,
-                                  decoration: InputDecoration(
-                                      hintText: _shownFormItems[index].hintText,
-                                      fillColor: Theme.of(context)
-                                          .colorScheme
-                                          .surface),
-                                  onChanged: _shownFormItems[index].onChanged),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            if (widget.imageUrl != null) ...[
+                              // Image
+                              ElnLoginImage(
+                                  imageUrl: widget.imageUrl!,
+                                  cachedNetworkImage:
+                                      widget.isCachedNetworkImage),
                             ],
-                          );
-                        }),
-                      ),
-                      SizedBox(
-                        height: 20,
-                      ),
-                      Column(
-                        children: [
-                          SizedBox(
-                            height: 45,
-                            width: MediaQuery.of(context).size.width * 0.7,
-                            child: ElevatedButton(
-                              style: ElevatedButton.styleFrom(
-                                  backgroundColor: UiConstants.primaryColor,
-                                  shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(12))),
-                              onPressed: widget.onPressed ??
-                                  () {
-                                    controller.login(widget.eln);
-                                  },
-                              child: Text(
-                                "Login".toUpperCase(),
-                                style:
-                                    Theme.of(Get.context!).textTheme.labelLarge,
+                            if (_dropDownItems != null) ...[
+                              DropdownButton(
+                                items: _dropDownItems
+                                    ?.map<DropdownMenuItem<String>>(
+                                        (String value) {
+                                  return DropdownMenuItem<String>(
+                                    value: value,
+                                    child: Text(value),
+                                  );
+                                }).toList(),
+                                style: Theme.of(Get.context!)
+                                    .textTheme
+                                    .labelLarge!
+                                    .copyWith(
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .secondary),
+                                value: _dropdownValue,
+                                onChanged: (String? newValue) {
+                                  setState(() {
+                                    if (newValue != null) {
+                                      _dropdownValue = newValue;
+                                      _shownFormItems =
+                                          shownFormItems(newValue);
+                                      selectedDropdownItem(newValue);
+                                    }
+                                  });
+                                },
+                                isExpanded: true,
                               ),
+                            ],
+                            if (widget.formItems != null) ...[
+                              ListView.builder(
+                                shrinkWrap: true,
+                                itemCount: _shownFormItems.length,
+                                itemBuilder: ((context, index) {
+                                  return Column(
+                                    children: [
+                                      SizedBox(
+                                        height: 20,
+                                      ),
+                                      TextFormField(
+                                          initialValue: _shownFormItems[index]
+                                                  .initialValue ??
+                                              '',
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .labelLarge!
+                                              .copyWith(
+                                                  color: Theme.of(context)
+                                                      .colorScheme
+                                                      .secondary),
+                                          textInputAction: TextInputAction.done,
+                                          obscureText: _shownFormItems[index]
+                                                  .obscureText ==
+                                              true,
+                                          decoration: InputDecoration(
+                                              hintText: _shownFormItems[index]
+                                                  .hintText,
+                                              fillColor: Theme.of(context)
+                                                  .colorScheme
+                                                  .surface),
+                                          onChanged:
+                                              _shownFormItems[index].onChanged),
+                                    ],
+                                  );
+                                }),
+                              ),
+                            ],
+                            SizedBox(
+                              height: 20,
                             ),
-                          ),
-                        ],
-                      ),
-                      SizedBox(
-                        height: 20,
+                            Column(
+                              children: [
+                                SizedBox(
+                                  height: 45,
+                                  width:
+                                      MediaQuery.of(context).size.width * 0.7,
+                                  child: ElevatedButton(
+                                    style: ElevatedButton.styleFrom(
+                                        backgroundColor:
+                                            UiConstants.primaryColor,
+                                        shape: RoundedRectangleBorder(
+                                            borderRadius:
+                                                BorderRadius.circular(12))),
+                                    onPressed: widget.onPressed ??
+                                        () {
+                                          controller.login(widget.eln);
+                                        },
+                                    child: Text(
+                                      "Login".toUpperCase(),
+                                      style: Theme.of(Get.context!)
+                                          .textTheme
+                                          .labelLarge,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            SizedBox(
+                              height: 20,
+                            ),
+                          ],
+                        ),
                       ),
                     ],
                   ),
                 ),
-              ],
-            ),
-          ),
-        ),
+              ),
       ),
     );
   }
@@ -198,11 +219,11 @@ class _ElnLoginState extends State<ElnLogin> {
   List<FormItem> shownFormItems(String? dropdownValue) {
     switch (dropdownValue) {
       case "RSpace Community":
-        return [widget.formItems[1]];
+        return [widget.formItems![1]];
       case "RSpace Demos":
-        return [widget.formItems[1]];
+        return [widget.formItems![1]];
       default:
-        return widget.formItems;
+        return widget.formItems!;
     }
   }
 }

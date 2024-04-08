@@ -1,4 +1,4 @@
-import 'package:ascenscia/app/modules/elabjournallogin/views/qr_scanner.dart';
+import 'package:ascenscia/app/modules/elnlogin/widgets/qr_scanner.dart';
 import 'package:ascenscia/app/modules/elnlogin/controllers/eln_login_controller.dart';
 import 'package:ascenscia/app/routes/app_pages.dart';
 import 'package:ascenscia/app/widgets/main_app_bar.dart';
