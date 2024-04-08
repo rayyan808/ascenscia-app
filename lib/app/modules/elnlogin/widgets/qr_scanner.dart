@@ -77,7 +77,7 @@ class _QRScannerState extends State<QRScanner> {
           if (code.contains(';')) {
 
             loginController.qrCode = code;
-            loginController.login(ElnType.elabJournal);
+            loginController.login(Eln.elabJournal);
 
 
 

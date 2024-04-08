@@ -14,7 +14,7 @@ enum FeedbackState { normal, edit }
 
 enum ChosenConnection { elab, rspace, drive }
 
-enum ElnType {
+enum Eln {
   elabJournal("ElabJournal"),
   rSpace("RSpace"),
   labFolder("LabFolder"),
@@ -22,10 +22,10 @@ enum ElnType {
   biovia("Biovia"),
   elabFTW("ElabFTW");
 
-  const ElnType(this.name);
+  const Eln(this.name);
 
   final String name;
 
-  static ElnType getTypeByTitle(String name) =>
-      ElnType.values.firstWhere((element) => element.name == name);
+  static Eln getTypeByTitle(String name) =>
+      Eln.values.firstWhere((element) => element.name == name);
 }

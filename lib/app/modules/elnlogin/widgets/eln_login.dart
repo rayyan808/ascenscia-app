@@ -23,7 +23,7 @@ class ElnLogin extends StatefulWidget {
   });
 
   final String title;
-  final ElnType eln;
+  final Eln eln;
   final String? imageUrl;
   final bool? isCachedNetworkImage;
   final Widget? qrCode;
