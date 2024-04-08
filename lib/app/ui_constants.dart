@@ -343,7 +343,7 @@ class UiConstants {
     },
 
     // Save overlay
-    "are_you_sure":  {
+    "are_you_sure": {
       "en-US": "Are you sure?",
       "es-ES": "¿Está seguro?",
       "fr-FR": "Vous êtes sûr?"
@@ -551,8 +551,6 @@ class UiConstants {
       "es-ES": "Bluetooth avanzado",
       "fr-FR": "Bluetooth avancé"
     },
-
-  
 
     "mode": {"en-US": "Mode", "es-ES": "Modo", "fr-FR": "Mode"},
 
@@ -771,10 +769,14 @@ class UiConstants {
     },
 
     "with_the_protocol_number": {
-      "en-US": "Using the numerical order of your protocol within the experiment",
-      "es-ES": "Usando el orden numérico de su protocolo dentro del experimento",
-      "fr-FR": "En utilisant l'ordre numérique de votre protocole dans l'expérience",
-      "de-DE": "Verwenden Sie die numerische Reihenfolge Ihres Protokolls innerhalb des Experiments",
+      "en-US":
+          "Using the numerical order of your protocol within the experiment",
+      "es-ES":
+          "Usando el orden numérico de su protocolo dentro del experimento",
+      "fr-FR":
+          "En utilisant l'ordre numérique de votre protocole dans l'expérience",
+      "de-DE":
+          "Verwenden Sie die numerische Reihenfolge Ihres Protokolls innerhalb des Experiments",
       "fi-FI": "Käyttämällä kokeessa protokollasi numeerista järjestystä",
     },
 
@@ -811,10 +813,14 @@ class DialogTitle {
 }
 
 class DialogMessage {
-  static final String deleteNote = "You are about to delete this note. After deleting you can't access it anymore?";
-  static final String acceptAgreement = "By clicking 'OK', you are indicating that you no longer wish to accept the terms of service. Consequently, you will lose access to this application.";
-  static final String logoutAccount  =  "You will be signed out of your account and need to sign in again to access your account.";
-  static final String logoutEln  =  "You will be signed out of your ELN and need to sign in again to access your ELN.";
+  static final String deleteNote =
+      "You are about to delete this note. After deleting you can't access it anymore?";
+  static final String acceptAgreement =
+      "By clicking 'OK', you are indicating that you no longer wish to accept the terms of service. Consequently, you will lose access to this application.";
+  static final String logoutAccount =
+      "You will be signed out of your account and need to sign in again to access your account.";
+  static final String logoutEln =
+      "You will be signed out of your ELN and need to sign in again to access your ELN.";
 }
 
 class DialogActions {
@@ -823,11 +829,56 @@ class DialogActions {
   static final String delete = "Delete";
 }
 
+final class SnackBarMessage {
+  static final String loginFailed = "Login failed.";
+  static final String loginSucceeded = "Login succeeded.";
+}
+
 final class SettingsTitle {
   static final String termsOfService = "Terms of Service";
 }
 
 final class SettingsSubtitle {
-    static final String accepted = "Accepted";
+  static final String accepted = "Accepted";
 }
 
+final class ElnNames {
+  static final String elabJournal = "ElabJournal";
+  static final String rSpace = "RSpace";
+  static final String labFolder = "LabFolder";
+  static final String labOperator = "LabOperator";
+  static final String biovia = "Biovia";
+  static final String elabFTW = "ElabFTW";
+}
+
+final class ElnTitles {
+  static final String elabJournal = "Scan QR";
+  static final String rSpace = "RSpace login";
+  static final String labFolder = "LabFolder";
+  static final String labOperator = "LabOperator";
+  static final String biovia = "BIOVIA Notebook";
+  static final String elabFTW = "ElabFTW";
+}
+
+final class ElnImages {
+  static final String rSpace =
+      "https://store-images.s-microsoft.com/image/apps.27424.9f613b82-c06d-4945-b485-c937d1143fe1.06557e50-7d0d-41e9-a5b7-a9cd600985a2.20461b29-72e5-4386-a343-bc325e561076.png";
+  static final String labFolder =
+      "assets/images/connection_logos/labfolder.png";
+  static final String labOperator =
+      "assets/images/connection_logos/laboperator.png";
+  static final String biovia = "assets/images/connection_logos/biovia_logo.png";
+  static final String elabFTW =
+      "assets/images/connection_logos/elabftw-logo.png";
+}
+
+final class ElnHintText {
+  static final String username = "Username";
+  static final String password = "Password";
+  static final String organizationName = "Organization Name";
+  static final String appId = "App Id";
+  static final String secret = "Secret";
+  static final String url = "URL";
+  static final String connectionUrl = "Connection url";
+  static final String apiKey = "API Key";
+}
