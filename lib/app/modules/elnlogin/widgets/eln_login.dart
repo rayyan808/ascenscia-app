@@ -100,34 +100,37 @@ class _ElnLoginState extends State<ElnLogin> {
                                       widget.isCachedNetworkImage),
                             ],
                             if (_dropDownItems != null) ...[
-                              DropdownButton(
-                                items: _dropDownItems
-                                    ?.map<DropdownMenuItem<String>>(
-                                        (String value) {
-                                  return DropdownMenuItem<String>(
-                                    value: value,
-                                    child: Text(value),
-                                  );
-                                }).toList(),
-                                style: Theme.of(Get.context!)
-                                    .textTheme
-                                    .labelLarge!
-                                    .copyWith(
-                                        color: Theme.of(context)
-                                            .colorScheme
-                                            .secondary),
-                                value: _dropdownValue,
-                                onChanged: (String? newValue) {
-                                  setState(() {
-                                    if (newValue != null) {
-                                      _dropdownValue = newValue;
-                                      _shownFormItems =
-                                          shownFormItems(newValue);
-                                      selectedDropdownItem(newValue);
-                                    }
-                                  });
-                                },
-                                isExpanded: true,
+                              Padding(
+                                padding: const EdgeInsets.only(top: 20.0),
+                                child: DropdownButton(
+                                  items: _dropDownItems
+                                      ?.map<DropdownMenuItem<String>>(
+                                          (String value) {
+                                    return DropdownMenuItem<String>(
+                                      value: value,
+                                      child: Text(value),
+                                    );
+                                  }).toList(),
+                                  style: Theme.of(Get.context!)
+                                      .textTheme
+                                      .labelLarge!
+                                      .copyWith(
+                                          color: Theme.of(context)
+                                              .colorScheme
+                                              .secondary),
+                                  value: _dropdownValue,
+                                  onChanged: (String? newValue) {
+                                    setState(() {
+                                      if (newValue != null) {
+                                        _dropdownValue = newValue;
+                                        _shownFormItems =
+                                            shownFormItems(newValue);
+                                        selectedDropdownItem(newValue);
+                                      }
+                                    });
+                                  },
+                                  isExpanded: true,
+                                ),
                               ),
                             ],
                             if (widget.formItems != null) ...[
@@ -137,40 +140,40 @@ class _ElnLoginState extends State<ElnLogin> {
                                 itemBuilder: ((context, index) {
                                   return Column(
                                     children: [
-                                      SizedBox(
-                                        height: 20,
+                                      Padding(
+                                        padding:
+                                            const EdgeInsets.only(top: 20.0),
+                                        child: TextFormField(
+                                            initialValue: _shownFormItems[index]
+                                                    .initialValue ??
+                                                '',
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .labelLarge!
+                                                .copyWith(
+                                                    color: Theme.of(context)
+                                                        .colorScheme
+                                                        .secondary),
+                                            textInputAction:
+                                                TextInputAction.done,
+                                            obscureText: _shownFormItems[index]
+                                                    .obscureText ==
+                                                true,
+                                            decoration: InputDecoration(
+                                                hintText: _shownFormItems[index]
+                                                    .hintText,
+                                                fillColor: Theme.of(context)
+                                                    .colorScheme
+                                                    .surface),
+                                            onChanged: _shownFormItems[index]
+                                                .onChanged),
                                       ),
-                                      TextFormField(
-                                          initialValue: _shownFormItems[index]
-                                                  .initialValue ??
-                                              '',
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .labelLarge!
-                                              .copyWith(
-                                                  color: Theme.of(context)
-                                                      .colorScheme
-                                                      .secondary),
-                                          textInputAction: TextInputAction.done,
-                                          obscureText: _shownFormItems[index]
-                                                  .obscureText ==
-                                              true,
-                                          decoration: InputDecoration(
-                                              hintText: _shownFormItems[index]
-                                                  .hintText,
-                                              fillColor: Theme.of(context)
-                                                  .colorScheme
-                                                  .surface),
-                                          onChanged:
-                                              _shownFormItems[index].onChanged),
                                     ],
                                   );
                                 }),
                               ),
                             ],
-                            SizedBox(
-                              height: 20,
-                            ),
+                            Spacer(),
                             Column(
                               children: [
                                 SizedBox(
@@ -197,9 +200,6 @@ class _ElnLoginState extends State<ElnLogin> {
                                   ),
                                 ),
                               ],
-                            ),
-                            SizedBox(
-                              height: 20,
                             ),
                           ],
                         ),
