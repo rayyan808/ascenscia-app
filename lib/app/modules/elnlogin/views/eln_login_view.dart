@@ -12,12 +12,12 @@ class ElnLoginView extends GetView<ElnLoginController> {
   Widget build(BuildContext context) {
     return GetBuilder<ElnLoginController>(
       builder: (loginController) {
-        ElnType elnType = ElnType.getTypeByTitle(
+        Eln elnType = Eln.getTypeByTitle(
             controller.settingsService.getElnOrganization());
         switch (elnType) {
-          case ElnType.elabJournal:
+          case Eln.elabJournal:
             return ElnLogin(
-              title: "Scan QR",
+              title: ElnTitles.elabJournal,
               eln: elnType,
               qrCode: Container(
                 padding: EdgeInsets.all(30),
@@ -30,16 +30,16 @@ class ElnLoginView extends GetView<ElnLoginController> {
                 ),
               ),
             );
-          case ElnType.rSpace:
+          case Eln.rSpace:
             bool isCustomUrl = false;
             String rSpaceSendUrl = controller.url =
                 UiConstants.rspaceURLs['RSpace Community']!.replaceAll(' ', '');
             return ElnLogin(
-              title: "RSpace Login",
+              title: ElnTitles.rSpace,
               eln: elnType,
               isCachedNetworkImage: true,
               imageUrl:
-                  "https://store-images.s-microsoft.com/image/apps.27424.9f613b82-c06d-4945-b485-c937d1143fe1.06557e50-7d0d-41e9-a5b7-a9cd600985a2.20461b29-72e5-4386-a343-bc325e561076.png",
+                  ElnImages.rSpace,
               formItems: [
                 FormItem(
                     hintText: "Custom RSpace URL",
@@ -69,90 +69,89 @@ class ElnLoginView extends GetView<ElnLoginController> {
                     isCustomUrl = true;
                 }
               },
-              // TODO; make constant out of these and use this everywhere
             );
-          case ElnType.labFolder:
+          case Eln.labFolder:
             return ElnLogin(
-              title: "LabFolder",
+              title: ElnTitles.labFolder,
               eln: elnType,
-              imageUrl: "assets/images/connection_logos/labfolder.png",
+              imageUrl: ElnImages.labFolder,
               formItems: [
                 FormItem(
-                    hintText: 'Username',
+                    hintText: ElnHintText.username,
                     onChanged: (value) {
                       controller.username = value;
                     }),
                 FormItem(
-                    hintText: 'Password',
+                    hintText: ElnHintText.password,
                     obscureText: true,
                     onChanged: (value) {
                       controller.password = value;
                     }),
               ],
             );
-          case ElnType.labOperator:
+          case Eln.labOperator:
             return ElnLogin(
-              title: "LabOperator",
+              title: ElnTitles.labOperator,
               eln: elnType,
-              imageUrl: "assets/images/connection_logos/laboperator.png",
+              imageUrl: ElnImages.labOperator,
               formItems: [
                 FormItem(
-                    hintText: 'Organization Name',
+                    hintText: ElnHintText.organizationName,
                     onChanged: (value) {
                       controller.orgName = value;
                     }),
                 FormItem(
-                    hintText: 'App Id',
+                    hintText: ElnHintText.apiKey,
                     onChanged: (value) {
                       controller.appid = value;
                     }),
                 FormItem(
-                    hintText: 'Secret',
+                    hintText: ElnHintText.secret,
                     onChanged: (value) {
                       controller.secret = value;
                     }),
               ],
             );
-          case ElnType.biovia:
+          case Eln.biovia:
             controller.url = BioviaApi.standardBioviaUrl;
 
             return ElnLogin(
-              title: "BIOVIA Notebook",
+              title: ElnTitles.biovia,
               eln: elnType,
-              imageUrl: "assets/images/connection_logos/biovia_logo.png",
+              imageUrl: ElnImages.biovia,
               formItems: [
                 FormItem(
-                    hintText: 'Username',
+                    hintText: ElnHintText.username,
                     onChanged: (value) {
                       controller.username = value;
                     }),
                 FormItem(
-                    hintText: 'Password',
+                    hintText: ElnHintText.password,
                     obscureText: true,
                     onChanged: (value) {
                       controller.password = value;
                     }),
                 FormItem(
                     initialValue: BioviaApi.standardBioviaUrl,
-                    hintText: 'URL',
+                    hintText: ElnHintText.url,
                     onChanged: (value) {
                       controller.url = value;
                     }),
               ],
             );
-          case ElnType.elabFTW:
+          case Eln.elabFTW:
             return ElnLogin(
-              title: "ElabFTW",
+              title: ElnTitles.elabFTW,
               eln: elnType,
-              imageUrl: "assets/images/connection_logos/elabftw-logo.png",
+              imageUrl: ElnImages.elabFTW,
               formItems: [
                 FormItem(
-                    hintText: 'Connection url',
+                    hintText: ElnHintText.connectionUrl,
                     onChanged: (value) {
                       controller.url = value;
                     }),
                 FormItem(
-                    hintText: 'API Key',
+                    hintText: ElnHintText.apiKey,
                     obscureText: true,
                     onChanged: (value) {
                       controller.apiKey = value;
