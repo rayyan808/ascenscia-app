@@ -96,7 +96,7 @@ class _SciNoteLoginViewWithState extends State<SciNoteLoginView> {
                                 child: Container(
                                     padding: EdgeInsets.all(5),
                                     child: Image.asset(
-                                      "assets/images/connection_logos/laboperator.png",
+                                      "assets/images/connection_logos/scinote-logo.png",
                                       fit: BoxFit.contain,
                                       height: double.infinity,
                                       width: double.infinity,
@@ -142,7 +142,7 @@ class _SciNoteLoginViewWithState extends State<SciNoteLoginView> {
                         focusNode: _focusNodes[0],
                         textInputAction: TextInputAction.next,
                         decoration: InputDecoration(
-                            hintText: "Organization Name",
+                            hintText: "Server Name",
                             fillColor: Theme.of(context).colorScheme.surface),
                         onChanged: (value) {
                           controller.orgName = value.toLowerCase();
