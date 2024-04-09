@@ -211,7 +211,7 @@ class ElabFTW implements NotebookInterface {
             });
           }
         }
-        timelineService.noteSent(note.audioLength);
+        timelineService.noteSent();
       }
       elementaService.createEvent('send_to_eln', {});
       return true;

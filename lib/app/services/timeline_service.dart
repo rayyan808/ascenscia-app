@@ -81,10 +81,10 @@ class TimelineService extends GetxService {
         id: 1));
   }
 
-  void noteSent(String noteLength) {
+  void noteSent() {
     events.add(new TimelineEventModel(
         timeStamp: getISOTime(),
-        eventString: "Note uploaded to ELN ($noteLength)",
+        eventString: "Note uploaded to ELN",
         eventType: TIMELINE_EVENT_TYPE.UPLOAD.name,
         eventIcon: Icons.rate_review,
         eventColor: Theme.of(context!).colorScheme.primary,
