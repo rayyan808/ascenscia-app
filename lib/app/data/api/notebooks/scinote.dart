@@ -20,6 +20,7 @@ class Scinote implements NotebookInterface {
 
   dynamic currentTeam; //Stringed Int
   dynamic currentProject; //Stringed Int
+  dynamic currentSciNoteExperiment;
 
   @override
   late ElementaService elementaService;
@@ -42,10 +43,19 @@ class Scinote implements NotebookInterface {
   @override
   var token;
   late String rootUrl;
+
   @override
-  Future<bool> authenticate() {
-    // TODO: implement authenticate
-    throw UnimplementedError();
+  Future<bool> authenticate() async{
+   try {
+      var authed = await getTeams();
+      return authed ? await getProjects() && await getSciNoteExperiments() : false;
+    } catch (e) {
+      //Any sort of throw should cancel authentication process
+      
+      reportEvent(
+          "authenticaton failure", {'token': token, 'error': e.toString()});
+      return false;
+    }
   }
 
   @override
@@ -64,6 +74,10 @@ class Scinote implements NotebookInterface {
       teamRegister.addAll({g['id']: g['attributes']['name']});
     }
     experimentCollection!.teams = teamRegister;
+    // SET THE FIRST TEAM AS STANDARD
+    if(teamRegister.keys.toList().isNotEmpty){
+      currentTeam = experimentCollection!.teams.keys.toList().first;
+    }
     return true;
   }
 
@@ -73,6 +87,16 @@ class Scinote implements NotebookInterface {
     experimentCollection!.data = []; //Empty the previous search results
     await getProjects();
     await getSciNoteExperiments();
+    return true;
+  }
+
+  Future<bool> setActiveProject(dynamic teamId) async {
+    //TODO
+    return true;
+  }
+
+  Future<bool> setActiveSciNoteExperiment(dynamic teamId) async {
+   // TODO
     return true;
   }
 
@@ -93,7 +117,6 @@ class Scinote implements NotebookInterface {
     return projectRegister.entries.length > 0;
   }
 
-    /* Obtain and store the users available experiments */
     // @TODO: FIND SUITABLE NAME FOR THIS
   Future<bool> getSciNoteExperiments() async {
     var query = AppConfig.rootUrl;
@@ -102,11 +125,11 @@ class Scinote implements NotebookInterface {
     }
     var res = (await networkService.get(query + SciNoteApi.experiments));
     print(res.statusCode);
-    var studies = res.data;
-    debugPrint("Refreshing experiments using project $currentProject");
+    var sciNoteExperiments = res.data;
+    debugPrint("Refreshing tasks using project $currentProject");
     print(query);
     sciNoteExperimentRegister = {};
-    for (var p in studies['data']) {
+    for (var p in sciNoteExperiments['data']) {
       sciNoteExperimentRegister.addAll({p['id']: p['attributes']['name']});
     }
     experimentCollection!.sciNoteExperiments = sciNoteExperimentRegister;
@@ -116,8 +139,31 @@ class Scinote implements NotebookInterface {
  // IN SCINOTE, EXPERIMENTS -> TASKS (AND EXPERIMENTS ARE WHAT STUDIES ARE IN ELAB)
   @override
   Future<ExperimentCollection> getExperiments() {
-    // TODO: implement getExperiments
+     debugPrint("Getting Experiments (tasks) from SCINOTE");
+    Map<String, dynamic> collectionResponse;
+    List<ExperimentModel> experimentList = [];
+    buildQuery();
+    
+    
     throw UnimplementedError();
+  }
+
+  void buildQuery() {
+    experimentQuery = AppConfig.rootUrl;
+     if (currentTeam != null) {
+      experimentQuery += "team/$currentTeam/";
+    }
+    if (currentProject != null) {
+      experimentQuery += "project/$currentProject/";
+    }
+    if (currentSciNoteExperiment != null) {
+      experimentQuery += "experiment/$currentSciNoteExperiment/";
+    } else {
+      // TAKE THE FIRST EXPERIMENT
+      experimentQuery += "experiment/${sciNoteExperimentRegister.keys.toList().first}/";
+    }
+    experimentQuery += "tasks/";
+    debugPrint("Using query: $experimentQuery");
   }
 
   @override
