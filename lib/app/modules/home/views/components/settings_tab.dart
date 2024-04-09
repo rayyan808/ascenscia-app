@@ -54,6 +54,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
                     child: Column(
                       children: [
                         buildWakeword(),
+                         buildAccsstoken(),
                         buildLanguage(),
                         Platform.isAndroid ? buildBTConnect() : Container(),
                         buildAudioData(),
@@ -132,6 +133,22 @@ class _SettingsTabWithState extends State<SettingsTab> {
             // GO TO SETTINGS,
             controller.redirectToBluetoothSettings(),
           });
+
+
+Widget buildAccsstoken() => SimpleSettingsTile(
+      title: 'Invalidate accesstoken',
+      subtitle: " ",//@TODO Variable for paired add connected to the list of possbilities
+      leading: Icon(
+        Icons.code,
+        color: Theme.of(context).iconTheme.color,
+      ),
+      onTap: () async => {
+           
+            debugPrint("INVALIDATED TOKEN"),
+           settingsService.setToken("invalidtoken"),
+           await settingsService.saveSettings(),
+          });
+
 
   Widget buildBluetoothConnect() => controller.bluetoothToggleStatus == false
       ? SwitchSettingsTile(

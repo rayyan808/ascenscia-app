@@ -5,13 +5,14 @@ class SettingsModel {
   bool showLockscreenOverlay = false;
   bool onPremiseMode = false;
   String accessToken = "empty";
+  String refreshToken = "";
   String elementaUrl = "empty";
   String onPremiseURL = "empty";
   String elementaToken = "empty";
   String elementaRefreshToken = "empty";
   String rootURL = "empty";
   String elementaUsername = "empty";
-  String organization = "empty";
+  String elementaOrganization = "empty";
   String translationLanguage = "FR";
   String wakeword = 'ascenscia.table';
   bool admin = false;
@@ -26,8 +27,7 @@ class SettingsModel {
   String elnOrganization = "empty";
 
   SettingsModel(
-      {
-      required this.isDataPrivate,
+      {required this.isDataPrivate,
       required this.darkMode,
       required this.elementaUsername,
       required this.elementaToken,
@@ -45,19 +45,22 @@ class SettingsModel {
       required this.translationLanguage,
       required this.agreementSigned,
       required this.showLockscreenOverlay,
-      required this.organization,
+      required this.elementaOrganization,
       required this.applicationID,
       required this.secret,
       required this.elnOrganization,
-      required this.elementaRefreshToken});
+      required this.elementaRefreshToken,
+      required this.refreshToken});
 
   SettingsModel.fromJson(Map<String, dynamic> json) {
     this.elnOrganization = json['elnOrganization'];
     this.applicationID = json['applicationID'];
     this.secret = json['secret'];
     this.elementaUsername = json['elementaUsername'];
+
+    this.refreshToken = json['refreshToken'];
     this.accessToken = json['accessToken'];
-    this.organization = json['organization'];
+    this.elementaOrganization = json['elementaOrganization'];
     this.elementaUrl = json['elementaUrl'];
     this.rootURL = json['rootURL'];
     this.currentAPI = json['API'];
@@ -82,9 +85,10 @@ class SettingsModel {
     data['applicationID'] = this.applicationID;
     data['secret'] = this.secret;
     data['elementaUsername'] = this.elementaUsername;
+    data['refreshToken'] = this.refreshToken;
     data['accessToken'] = this.accessToken;
     data['elementaRefreshToken'] = this.elementaRefreshToken;
-    data['organization'] = this.organization;
+    data['elementaOrganization'] = this.elementaOrganization;
     data['elementaUrl'] = this.elementaUrl;
     data['rootURL'] = this.rootURL;
     data['voiceSpeed'] = this.voiceSpeed;

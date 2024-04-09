@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:ascenscia/app/app_errors.dart';
+import 'package:ascenscia/app/services/settings_service.dart';
+import 'package:ascenscia/app/utilities/networking/LabOperatorInterceptor.dart';
 import 'package:dio/dio.dart';
 
 import 'package:ascenscia/app/app_api_url.dart';
@@ -15,6 +17,8 @@ import 'package:ascenscia/app/services/timeline_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:sprintf/sprintf.dart';
+import 'package:uni_links/uni_links.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../models/experiment_model.dart';
 import '../../models/protocol_model.dart';
@@ -35,6 +39,8 @@ class LabOperator implements NotebookInterface {
   late ElementaService elementaService;
   @override
   late NetworkService networkService;
+  late SettingsService settingsService;
+  LabOperatorInterceptor apiService = new LabOperatorInterceptor();
   /*======== NOTE MANAGEMENT ======*/
   @override
   late NotesService notesService;
@@ -44,21 +50,15 @@ class LabOperator implements NotebookInterface {
   /*==============================*/
   /*============= ELN Specific Parameters ==========*/
   late String rootUrl;
-  late String clientId;
-  late String clientSecret;
-  dynamic token;
+  late String clientId = LabOperatorApi.clientID;
+  late String clientSecret = LabOperatorApi.clientSecret;
+  late dynamic token;
   @override
   Future<bool> authenticate() async {
     try {
-      Map<String, String> params = LabOperatorApi.authObject;
-      params['client_id'] = clientId;
-      params['client_secret'] = clientSecret;
-      params['grant_type'] = "client_credentials";
-      var response = await networkService.post(LabOperatorApi.login,
-          body: jsonEncode(params));
-      if (response.statusCode != 200) throw "Token Invalid";
-      token = response.data['access_token']!;
-      return true;
+      var statusResponse = await apiService.get(LabOperatorApi.me,
+          headers: {'Authorization': 'Bearer ' + token});
+      return statusResponse.statusCode == 200;
     } catch (e) {
       reportEvent("authenticaton-failure", {"Error": e.toString()});
       return false;
@@ -67,8 +67,10 @@ class LabOperator implements NotebookInterface {
 
   @override
   Future<ExperimentCollection> getExperiments([String? identifier]) async {
-    Response response =
-        await networkService.get(sprintf(LabOperatorApi.workflows, []));
+    print(LabOperatorApi.workflows);
+    Response response = await apiService.get(
+        sprintf(LabOperatorApi.workflows, []),
+        headers: {'Authorization': 'Bearer ' + token});
     if (response.statusCode == 401) {
       return (await authenticate()
           ? getExperiments()
@@ -83,8 +85,9 @@ class LabOperator implements NotebookInterface {
 
   @override
   Future<ExperimentCollection> searchExperiments([String? identifier]) async {
-    Response response =
-        await networkService.get(sprintf(LabOperatorApi.workflows, []));
+    Response response = await apiService.get(
+        sprintf(LabOperatorApi.workflows, []),
+        headers: {'Authorization': 'Bearer ' + token});
     if (response.statusCode == 401) {
       return await authenticate()
           ? searchExperiments()
@@ -105,8 +108,10 @@ class LabOperator implements NotebookInterface {
     List<String> stepsList = [];
     //Query all entries with studyID and add all protocols inside the project
     debugPrint("Getting protocols inside project ${experimentModel.projectID}");
-    Response rawResponse = await networkService.get(
-        sprintf(LabOperatorApi.workflow, ["${experimentModel.projectID}"]));
+    print(sprintf(LabOperatorApi.workflow, ["${experimentModel.projectID}"]));
+    Response rawResponse = await apiService.get(
+        sprintf(LabOperatorApi.workflow, ["${experimentModel.projectID}"]),
+        headers: {'Authorization': 'Bearer ' + token});
     if (rawResponse.statusCode == 401) {
       return await authenticate()
           ? getProtocols(experimentModel)
@@ -210,9 +215,10 @@ class LabOperator implements NotebookInterface {
       };
       print(params);
       var response;
-      response = await networkService.post(
-          sprintf(LabOperatorApi.comments, []), //elements/text
-          body: params);
+      response = await apiService
+          .post(sprintf(LabOperatorApi.comments, []), //elements/text
+              body: params,
+              headers: {'Authorization': 'Bearer ' + token});
       if (response.statusCode != 201) {
         return false;
       }
@@ -232,10 +238,8 @@ class LabOperator implements NotebookInterface {
     elementaService = y;
     notesService = z;
     rootUrl = root;
-    if (args['clientId'] != null || args['clientSecret'] != null) {
-      clientId = args['clientId'];
-      clientSecret = args['clientSecret'];
-    }
+    settingsService = args["settingsService"]!;
+    token = settingsService.getAccessToken();
   }
 
   @override
