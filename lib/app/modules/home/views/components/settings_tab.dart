@@ -10,6 +10,7 @@ import 'package:ascenscia/app/routes/app_pages.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:ascenscia/app/widgets/confirm_dialog.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -65,6 +66,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
                         buildBTAdvanced(),
                         buildDarkModeButton(),
                         buildTermsOfService(),
+                        kDebugMode ? buildDeveloperSettings() : Container(),
                       ],
                     ))
               ],
@@ -221,6 +223,40 @@ class _SettingsTabWithState extends State<SettingsTab> {
           buildVoiceSpeed(),
         ],
       ));
+
+  Widget buildDeveloperSettings() => SettingsSimpleTile(
+      title: "Developer",
+      subtitle: "",
+      leading: Icon(
+        Icons.code,
+        color: Theme.of(context).iconTheme.color,
+      ),
+      child: SettingsScreen(
+        title: 'Developer',
+        children: <Widget>[
+          buildResetRefreshToken(),
+        ],
+      ));
+
+
+ Widget buildResetRefreshToken() => SettingsSwitchTile(
+        title: "Change ELN Accesstoken",
+        icon: Icon(
+          Icons.abc,
+          color: Theme.of(context).iconTheme.color,
+        ),
+        subtitle: "",
+        value: false,
+        onChanged: (bool value) async {
+          setState(() {
+            if(value){
+              debugPrint("Current token invalidated!");
+              settingsService.setToken("invalidtoken");
+              settingsService.saveSettings();
+            }
+          });
+        },
+      );
 
   Widget buildVADSensitivity() => SettingsDropDownTile<int>(
         title: SettingsTitle.sensitivity,
