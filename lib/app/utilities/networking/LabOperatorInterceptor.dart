@@ -19,60 +19,63 @@ class LabOperatorInterceptor extends InterceptorsWrapper {
   SettingsService settingsService = GetX.Get.find<SettingsService>();
 
   @override
-  void onError(DioException error, ErrorInterceptorHandler handler) async {
-    print(error.requestOptions.path);
-    if (retry) {
-      handler.resolve(error.response!);
-      retry = false;
-      return;
-    }
-    if (error.response?.statusCode == 403 ||
-        error.response?.statusCode == 401) {
-      debugPrint("Access Token no longer valid! Let's get a new one..");
-      try {
-        if (!retry) {
-          retry = true;
-          var response = await attemptRefreshToken();
-          retry = false;
-          debugPrint(
-              "Response from attempt refresh: ${response.statusCode!.toString()}");
-          if (response.data['access_token'] == null ||
-              response.data['refresh_token'] == null) {
-            throw "Failed to Refresh Token! Handle Fallback logic";
-          } else {
-            debugPrint("Updating Access and Refresh Tokens...");
-            var refreshToken = response.data['refresh_token'];
-            settingsService.setRefreshToken(refreshToken!);
-            var accessToken = response.data['accessToken'];
-            settingsService.setAccessToken(accessToken!);
-            settingsService.saveCredentials();
-            print("Retrying original query...");
-            var newRequestOptions = error.requestOptions;
-            newRequestOptions.headers['Authorization'] =
-                'Bearer ' + accessToken!;
-            var retryAttemptResponse = await _retry(newRequestOptions);
-            handler.resolve(retryAttemptResponse);
-            return;
-          }
-        }
-      } catch (e) {
-        debugPrint(e.toString());
-        debugPrint("Failed to Refresh Token, calling Handler.resolve");
-        if (error.response == null) {
-          handler.resolve(new Response(requestOptions: RequestOptions()));
-        } else {
-          handler.resolve(error.response!);
-        }
+  void onError(DioException error, ErrorInterceptorHandler handler) async {}
+
+  LabOperatorInterceptor() {
+    _dio.interceptors.add(InterceptorsWrapper(onError: (error, handler) async {
+      print(error.requestOptions.path);
+      if (retry) {
+        handler.resolve(error.response!);
+        retry = false;
         return;
       }
-    }
-    if (error.response == null) {
-      handler.resolve(new Response(requestOptions: RequestOptions()));
-    } else {
-      handler.resolve(error.response!);
-    }
+      if (error.response?.statusCode == 403 ||
+          error.response?.statusCode == 401) {
+        debugPrint("Access Token no longer valid! Let's get a new one..");
+        try {
+          if (!retry) {
+            retry = true;
+            var response = await attemptRefreshToken();
+            retry = false;
+            debugPrint(
+                "Response from attempt refresh: ${response.statusCode!.toString()}");
+            if (response.data['access_token'] == null ||
+                response.data['refresh_token'] == null) {
+              throw "Failed to Refresh Token! Handle Fallback logic";
+            } else {
+              debugPrint("Updating Access and Refresh Tokens...");
+              var refreshToken = response.data['refresh_token'];
+              settingsService.setRefreshToken(refreshToken!);
+              var accessToken = response.data['accessToken'];
+              settingsService.setAccessToken(accessToken!);
+              settingsService.saveCredentials();
+              print("Retrying original query...");
+              var newRequestOptions = error.requestOptions;
+              newRequestOptions.headers['Authorization'] =
+                  'Bearer ' + accessToken!;
+              var retryAttemptResponse = await _retry(newRequestOptions);
+              handler.resolve(retryAttemptResponse);
+              return;
+            }
+          }
+        } catch (e) {
+          debugPrint(e.toString());
+          debugPrint("Failed to Refresh Token, calling Handler.resolve");
+          if (error.response == null) {
+            handler.resolve(new Response(requestOptions: RequestOptions()));
+          } else {
+            handler.resolve(error.response!);
+          }
+          return;
+        }
+      }
+      if (error.response == null) {
+        handler.resolve(new Response(requestOptions: RequestOptions()));
+      } else {
+        handler.resolve(error.response!);
+      }
+    }));
   }
-
   Future<Response<dynamic>> attemptRefreshToken() async {
     final organization = settingsService.getELNOrganization();
     final refreshToken = settingsService.getRefreshToken();
