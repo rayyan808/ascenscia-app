@@ -1,5 +1,9 @@
 import 'package:ascenscia/app/app_config.dart';
 
+class NativeConfigs {
+  static final callBackSchema = "https://dev.ascenscia.app";
+}
+
 //@TODO: Abstract constants to allow switching between APIs
 class AppApiUrl {
   static final String login = AppConfig.rootUrl + "auth/user";
@@ -37,8 +41,8 @@ class BioviaApi {
   static final String login =
       AppConfig.rootUrl + "project/api/v1/security/tokens";
   static final String me = AppConfig.rootUrl + "experiments/api/v1/me";
-  static final String experiments =
-      AppConfig.rootUrl + "experiments/api/v1/experiments?\$top=20\&\$skip=%s\&\$format=json";
+  static final String experiments = AppConfig.rootUrl +
+      "experiments/api/v1/experiments?\$top=20\&\$skip=%s\&\$format=json";
   static final String search = AppConfig.rootUrl +
       "experiments/api/v1/experiments?\$filter=%s\&\$format=json";
   static final String protocols = AppConfig.rootUrl +
@@ -99,6 +103,14 @@ class LabFolderApi {
 }
 
 class LabOperatorApi {
+  static final String clientID = "fWRncrYvVJWQJ4Ck6F7k";
+  static final String clientSecret = "MsXXn4OyIYuKKIfE6tbwzJs9AGfPTlNh";
+  static final String oAuthLogin =
+      "https://account.labforward.app/realms/labforward/protocol/openid-connect/auth?response_type=code&client_id=%s&redirect_uri=%s&scope=openid+profile+offline_access";
+  static final String oAuthExchange =
+      "https://account.labforward.app/realms/labforward/protocol/openid-connect/token";
+  static final String oAuthRefresh =
+      "https://account.labforward.app/realms/labforward/protocol/openid-connect/token";
   static final String login = AppConfig.rootUrl + "oauth/token";
   static final String me = AppConfig.rootUrl + "me";
   static final String workflows = AppConfig.rootUrl +
