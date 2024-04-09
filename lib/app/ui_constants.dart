@@ -31,6 +31,7 @@ class UiConstants {
   static final redAccent = HexColor("#FF4F9A");
   static final modalBackground = HexColor("#2A2E43");
   static final modalDarkBackground = HexColor("#9ba3d1");
+  
   static final Map<String, int> elnTiles = {
     "ElabJournal": 0,
     "empty": 0,
@@ -38,7 +39,8 @@ class UiConstants {
     "LabFolder": 2,
     "LabOperator": 3,
     "Biovia": 4,
-    "ElabFTW": 5
+    "ElabFTW": 5,
+    "SciNote" : 6,
   };
   static final Map<int, String> languageEncodingsTranslation = {
     2: "EN",

@@ -11,6 +11,8 @@ import 'package:ascenscia/app/modules/laboperatorlogin/bindings/laboperatorlogin
 import 'package:ascenscia/app/modules/laboperatorlogin/views/laboperatorlogin_view.dart';
 import 'package:ascenscia/app/modules/rspacelogin/bindings/rspacelogin_binding.dart';
 import 'package:ascenscia/app/modules/rspacelogin/views/rpacelogin_view.dart';
+import 'package:ascenscia/app/modules/scinotelogin/bindings/scinotelogin_binding.dart';
+import 'package:ascenscia/app/modules/scinotelogin/views/scinotelogin_view.dart';
 import 'package:get/get.dart';
 
 import 'package:ascenscia/app/modules/eln/bindings/eln_binding.dart';
@@ -106,6 +108,11 @@ class AppPages {
       name: Routes.HELP,
       page: () => HelpView(),
       binding: HelpBinding(),
+    ),
+    GetPage(
+      name: Routes.SCINOTELOGIN,
+      page: () => SciNoteLoginView(),
+      binding: SciNoteLoginBinding(),
     ),
   ];
 }

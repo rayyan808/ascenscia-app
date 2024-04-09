@@ -11,7 +11,7 @@ import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/services/timeline_service.dart';
 import 'package:flutter/foundation.dart';
 
-class Scinote implements NotebookInterface {
+class SciNote implements NotebookInterface {
   @override
   late int currentPage;
   Map<dynamic, String> teamRegister = {};

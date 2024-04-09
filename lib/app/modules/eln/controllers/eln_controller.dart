@@ -73,6 +73,9 @@ class ElnController extends GetxController {
       case "ElabFTW":
         await loginElabFTW(isTokenValid, rootUrl);
         break;
+      case "SciNote":
+        await loginSciNote(isTokenValid, rootUrl);
+        break;
       default:
         debugPrint("Logical error, callAPILogin with $selectedAPI");
     }
@@ -173,6 +176,35 @@ class ElnController extends GetxController {
       //Auto-login not possible, continue to normal login
       settingsService.setElnCredentials("empty", "empty", "empty");
       Get.offAndToNamed(Routes.LABOPERATORLOGIN);
+    }
+    return;
+  }
+
+   Future<void> loginSciNote(bool isTokenValid, String rootUrl) async {
+    if (isTokenValid) {
+      debugPrint("Attempting to verify previous client ID and secret..");
+      var organization = settingsService.getELNOrganization();
+      print("READING STORAGE VALUE: $organization");
+
+      AppConfig.rootUrl = "https://ascenscia-test.scinote.net/";
+
+      var auth = await notebookAPI
+          .loadAPI("SciNote", {"settingsService": settingsService});
+      debugPrint('TOKEN! ${notebookAPI.getToken()}');
+
+      if (auth) {
+        // WHEN THE TOKEN IS THERE, SWITCH THE ROOT URL TO THE ORGANIZATION
+        disposeAndTransfer();
+      } else {
+        //Auto-login failure
+        notebookAPI.nullifyToken();
+        settingsService.setElnCredentials("empty", "empty", "empty");
+        Get.offAndToNamed(Routes.SCINOTELOGIN);
+      }
+    } else {
+      //Auto-login not possible, continue to normal login
+      settingsService.setElnCredentials("empty", "empty", "empty");
+      Get.offAndToNamed(Routes.SCINOTELOGIN);
     }
     return;
   }

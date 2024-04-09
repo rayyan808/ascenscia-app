@@ -39,8 +39,8 @@ class NotebookAPI extends GetxService {
     //THROWABLE FUNCTION
     debugPrint("[Notebook API] Got params $params");
     switch (api) {
-      case "Scinote":
-        notebookInterface = Scinote();
+      case "SciNote":
+        notebookInterface = SciNote();
       case "ElabJournal":
         notebookInterface = ElabJournal();
         break;
