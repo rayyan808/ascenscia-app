@@ -162,6 +162,12 @@ class RSpaceApi {
   static String samples = "inventory/v1/listOfMaterials/forDocument/%s";
 }
 
+class SciNoteApi {
+  static String teams = "teams";
+  static String projects = "projects";
+  static String experiments = "experiments";
+}
+
 class ElabftwApi {
   static String experiments = "experiments";
   static String experiment = "experiments/%s";

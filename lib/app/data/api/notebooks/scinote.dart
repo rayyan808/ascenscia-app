@@ -1,3 +1,5 @@
+import 'package:ascenscia/app/app_api_url.dart';
+import 'package:ascenscia/app/app_config.dart';
 import 'package:ascenscia/app/data/api/notebooks/notebook_interface.dart';
 import 'package:ascenscia/app/data/models/experiment_collection.dart';
 import 'package:ascenscia/app/data/models/experiment_model.dart';
@@ -7,10 +9,17 @@ import 'package:ascenscia/app/services/elementa_service.dart';
 import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/services/timeline_service.dart';
+import 'package:flutter/foundation.dart';
 
 class Scinote implements NotebookInterface {
   @override
   late int currentPage;
+  Map<dynamic, String> teamRegister = {};
+  Map<dynamic, String> projectRegister = {};
+  Map<dynamic, String> sciNoteExperimentRegister = {};
+
+  dynamic currentTeam; //Stringed Int
+  dynamic currentProject; //Stringed Int
 
   @override
   late ElementaService elementaService;
@@ -45,6 +54,66 @@ class Scinote implements NotebookInterface {
     throw UnimplementedError();
   }
 
+  Future<bool> getTeams() async {
+    var teams = await networkService.get(AppConfig.rootUrl + SciNoteApi.teams);
+    if (teams.statusCode == 401) {
+      reportEvent("AUTHORIZATION FAILED", {'api': 'SciNote'});
+      return false;
+    }
+    for (var g in teams.data['data']) {
+      teamRegister.addAll({g['id']: g['attributes']['name']});
+    }
+    experimentCollection!.teams = teamRegister;
+    return true;
+  }
+
+  Future<bool> setActiveTeam(dynamic teamId) async {
+    currentTeam = teamId;
+    debugPrint("ASSIGNING NEW ACTIVE TEAM AS $teamId");
+    experimentCollection!.data = []; //Empty the previous search results
+    await getProjects();
+    await getSciNoteExperiments();
+    return true;
+  }
+
+  /* Obtain and store the users available projects */
+  Future<bool> getProjects() async {
+    var query = AppConfig.rootUrl;
+    if (currentTeam != null) {
+      query += "teams/$currentTeam/";
+    }
+    var projects =
+        (await networkService.get(query + SciNoteApi.projects));
+    projectRegister = {};
+    for (var p in projects.data['data']) {
+      print(p);
+      projectRegister.addAll({p['id']: p['attributes']['name']});
+    }
+    experimentCollection!.projects = projectRegister;
+    return projectRegister.entries.length > 0;
+  }
+
+    /* Obtain and store the users available experiments */
+    // @TODO: FIND SUITABLE NAME FOR THIS
+  Future<bool> getSciNoteExperiments() async {
+    var query = AppConfig.rootUrl;
+    if (currentProject != null && currentTeam != null) {
+      query += "teams/$currentTeam/project/$currentProject/";
+    }
+    var res = (await networkService.get(query + SciNoteApi.experiments));
+    print(res.statusCode);
+    var studies = res.data;
+    debugPrint("Refreshing experiments using project $currentProject");
+    print(query);
+    sciNoteExperimentRegister = {};
+    for (var p in studies['data']) {
+      sciNoteExperimentRegister.addAll({p['id']: p['attributes']['name']});
+    }
+    experimentCollection!.sciNoteExperiments = sciNoteExperimentRegister;
+    return sciNoteExperimentRegister.entries.length > 0;
+  }
+
+ // IN SCINOTE, EXPERIMENTS -> TASKS (AND EXPERIMENTS ARE WHAT STUDIES ARE IN ELAB)
   @override
   Future<ExperimentCollection> getExperiments() {
     // TODO: implement getExperiments

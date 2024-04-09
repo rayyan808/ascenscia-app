@@ -116,6 +116,7 @@ class ElabJournal implements NotebookInterface {
       reportEvent("AUTHORIZATION FAILED", {'api': 'ElabJournal'});
       return false;
     }
+    groupRegister = {};
     for (var g in groups.data['data']) {
       groupRegister.addAll({g['groupID']: g['name']});
     }

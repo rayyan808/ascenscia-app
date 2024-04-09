@@ -7,9 +7,14 @@ class ExperimentCollection {
   int maxRecords = 0;
   int totalRecords = 0;
   List<ExperimentModel> data = [];
+  // ELAB
   Map<dynamic, String> groups = {};
   Map<dynamic, String> projects = {};
   Map<dynamic, String> studies = {};
+  // SCINOTE
+  Map<dynamic, String> teams = {};
+  Map<dynamic, String> sciNoteExperiments = {};
+
   String? identifier; //null for non-elab users as of 27 May
   ExperimentCollection(
       {this.recordCount = 0,
