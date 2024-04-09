@@ -16,7 +16,8 @@ class SciNoteLoginView extends StatefulWidget {
 class _SciNoteLoginViewWithState extends State<SciNoteLoginView> {
    SciNoteLoginController controller = Get.find();
 
-  TextEditingController textEditingControllerOrg = TextEditingController();
+  TextEditingController textEditingControllerServerName = TextEditingController();
+  TextEditingController textEditingControllerAuthCode = TextEditingController();
 
   bool _isVisible = true;
 
@@ -138,21 +139,49 @@ class _SciNoteLoginViewWithState extends State<SciNoteLoginView> {
                         height: 10,
                       ),
                       TextFormField(
-                        controller: textEditingControllerOrg,
+                        controller: textEditingControllerServerName,
                         focusNode: _focusNodes[0],
-                        textInputAction: TextInputAction.next,
+                        textInputAction: TextInputAction.done,
                         decoration: InputDecoration(
                             hintText: "Server Name",
                             fillColor: Theme.of(context).colorScheme.surface),
                         onChanged: (value) {
-                          controller.orgName = value.toLowerCase();
+                          controller.serverName = value;
                         },
                       ),
                       SizedBox(
                         height: 10,
                       ),
                       SizedBox(
+                    height: 45,
+                    width: MediaQuery.of(context).size.width * 0.7,
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                          backgroundColor: UiConstants.primaryColor,
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12))),
+                      onPressed: () {
+                        controller.getAuthCode();
+                      },
+                      child: Text(
+                        "Get Authorization code".toUpperCase(),
+                        style: Theme.of(Get.context!).textTheme.labelLarge,
+                      ),
+                    ),
+                  ),
+                      SizedBox(
                         height: 10,
+                      ),
+                      TextFormField(
+                        controller: textEditingControllerAuthCode,
+                        focusNode: _focusNodes[1],
+                        textInputAction: TextInputAction.next,
+                        decoration: InputDecoration(
+                            hintText: "Authorization code (copy from website)",
+                            fillColor: Theme.of(context).colorScheme.surface),
+                        onChanged: (value) {
+                          controller.authCode = value;
+                        },
                       ),
                       SizedBox(
                         height: 10,
@@ -164,11 +193,16 @@ class _SciNoteLoginViewWithState extends State<SciNoteLoginView> {
                     width: MediaQuery.of(context).size.width * 0.7,
                     child: ElevatedButton(
                       style: ElevatedButton.styleFrom(
-                          backgroundColor: UiConstants.primaryColor,
+                          backgroundColor: controller.authCode != "" ? UiConstants.primaryColor : Colors.grey.shade400,
                           shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(12))),
                       onPressed: () {
-                        controller.login();
+                        if(controller.authCode != ""){
+                          controller.login();
+                        }
+                        else{
+                          debugPrint('put something innn');
+                        }
                       },
                       child: Text(
                         "Login".toUpperCase(),

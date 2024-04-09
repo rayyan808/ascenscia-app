@@ -16,26 +16,28 @@ class SciNoteLoginController extends GetxController {
   SettingsService settingsService = Get.find();
   NetworkService networkService = Get.find();
   NotificationService notificationService = Get.find();
-  String username = "";
-  String password = "";
   String orgName = "";
   String appid = "";
   String secret = "";
+  String serverName = "";
+  String authCode = "";
 
   @override
   void onInit() {
     super.onInit();
   }
 
-  void login() async {
-    appid = appid.removeAllWhitespace;
-    orgName = orgName.removeAllWhitespace.toLowerCase();
-
-    var requestUrl = sprintf("https://ascenscia-test.scinote.net/" + SciNoteApi.oAuthAuthorize,
+  void getAuthCode() async {
+    var requestUrl = sprintf(serverName + SciNoteApi.oAuthAuthorize,
         [SciNoteApi.clientID, SciNoteApi.redirectUri]);
     print(requestUrl);
     await launchUrl(Uri.parse(requestUrl),
-        mode: LaunchMode.externalApplication);
+        mode: LaunchMode.inAppWebView);
+  }
+
+  void login() async {
+    // RAYYAN WORK YOUR MAGIC
+
 
 
     // await for (Uri? link in uriLinkStream) {
