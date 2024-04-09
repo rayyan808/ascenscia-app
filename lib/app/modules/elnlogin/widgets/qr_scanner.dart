@@ -78,21 +78,6 @@ class _QRScannerState extends State<QRScanner> {
 
             loginController.qrCode = code;
             loginController.login(Eln.elabJournal);
-
-
-
-
-            // loginController.elabJournalLogin(code).then((value) => {
-            //       if (value)
-            //         {Get.offAndToNamed(Routes.HOME), this.controller.dispose()}
-            //       else
-            //         {
-            //           Get.snackbar("Error", "Invalid QR.",
-            //               backgroundColor: UiConstants.redAccent,
-            //               colorText: Colors.white)
-            //         }
-            //     }
-            //     );
           }
         }
       });
