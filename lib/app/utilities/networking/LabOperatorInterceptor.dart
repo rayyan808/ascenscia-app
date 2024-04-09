@@ -44,9 +44,10 @@ class LabOperatorInterceptor extends InterceptorsWrapper {
               throw "Failed to Refresh Token! Handle Fallback logic";
             } else {
               debugPrint("Updating Access and Refresh Tokens...");
+              print(response.data);
               var refreshToken = response.data['refresh_token'];
               settingsService.setRefreshToken(refreshToken!);
-              var accessToken = response.data['accessToken'];
+              var accessToken = response.data['access_token'];
               settingsService.setAccessToken(accessToken!);
               settingsService.saveCredentials();
               print("Retrying original query...");
@@ -80,22 +81,20 @@ class LabOperatorInterceptor extends InterceptorsWrapper {
     final organization = settingsService.getELNOrganization();
     final refreshToken = settingsService.getRefreshToken();
     _dio.options.headers.addAll({
-      "Accept": "application/json",
-      "Content-Type": 'application/json',
-      "Access-Control-Allow-Origin": '*',
-      "Authorization": 'Bearer ' + refreshToken
+      "Content-Type": 'application/x-www-form-urlencoded',
     });
-    Map<String, String> body = {
-      "client_secret": LabOperatorApi.clientSecret,
-      "refresh_token": refreshToken,
-      "client_id": organization,
-      "redirect_uri": NativeConfigs.callBackSchema
+    var data = {
+      'client_secret': '${LabOperatorApi.clientSecret}',
+      'client_id': '${LabOperatorApi.clientID}',
+      'refresh_token': '$refreshToken',
+      'redirect_uri': '${NativeConfigs.callBackSchema}',
+      'grant_type': 'refresh_token'
     };
     debugPrint(
-        "sending to ${LabOperatorApi.oAuthRefresh} with $refreshToken ${LabOperatorApi.clientSecret} $organization...");
+        "sending to ${LabOperatorApi.oAuthRefresh} with $refreshToken ${LabOperatorApi.clientSecret} ${LabOperatorApi.clientID}...");
     try {
       return await _dio.post(LabOperatorApi.oAuthRefresh,
-          data: body, queryParameters: null);
+          data: data, queryParameters: null);
     } catch (e) {
       if (e is DioError) {
         // The request was made and the server responded with a status code
