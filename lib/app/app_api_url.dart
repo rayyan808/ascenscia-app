@@ -187,6 +187,7 @@ class SciNoteApi {
   static String teams = "teams";
   static String projects = "projects";
   static String experiments = "experiments";
+   static final String oAuthExchange = "oauth/token";
 }
 
 class ElabftwApi {
