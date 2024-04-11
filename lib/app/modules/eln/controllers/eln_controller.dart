@@ -183,10 +183,7 @@ class ElnController extends GetxController {
    Future<void> loginSciNote(bool isTokenValid, String rootUrl) async {
     if (isTokenValid) {
       debugPrint("Attempting to verify previous client ID and secret..");
-      var organization = settingsService.getELNOrganization();
-      print("READING STORAGE VALUE: $organization");
-
-      AppConfig.rootUrl = "https://ascenscia-test.scinote.net/";
+      AppConfig.rootUrl = "https://ascenscia-test.scinote.net/api/";
 
       var auth = await notebookAPI
           .loadAPI("SciNote", {"settingsService": settingsService});

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:ascenscia/app/app_api_url.dart';
 import 'package:ascenscia/app/app_config.dart';
 import 'package:ascenscia/app/data/api/notebook_api.dart';
@@ -5,6 +7,7 @@ import 'package:ascenscia/app/routes/app_pages.dart';
 import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notification_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
+import 'package:dio/dio.dart';
 import 'package:get/get.dart';
 import 'package:flutter/foundation.dart';
 import 'package:sprintf/sprintf.dart';
@@ -18,7 +21,7 @@ class SciNoteLoginController extends GetxController {
   String orgName = "";
   String appid = "";
   String secret = "";
-  String serverName = "";
+  String serverName = "https://ascenscia-test.scinote.net/";
   String authCode = "";
 
   @override
@@ -49,17 +52,24 @@ class SciNoteLoginController extends GetxController {
               headers: {"Content-Type": "application/x-www-form-urlencoded"});
       debugPrint("RESPONSE $response");
       if (response.statusCode != 200) throw "Token Invalid";
+      AppConfig.rootUrl = serverName + "api/";
       settingsService.setElnCredentials(
               "SciNote",
               response.data['access_token']!,
-              serverName + "api/v1/");
+              AppConfig.rootUrl);
       settingsService.setRefreshToken(response.data['refresh_token']!);
+      
       debugPrint("GOT TOKENS!");
       debugPrint("ACCESS TOKEN ${settingsService.getToken()}");
       debugPrint("REFRESH TOKEN ${settingsService.getRefreshToken()}"); 
-      Get.offAndToNamed(Routes.HOME);
-      settingsService.saveCredentials();
-      Get.delete<SciNoteLoginController>();
+      
+      
+      var auth = await notebookAPI.loadAPI("SciNote", {"settingsService": settingsService});
+      if(auth){
+        Get.offAndToNamed(Routes.HOME);
+        settingsService.saveCredentials();
+        Get.delete<SciNoteLoginController>();
+      }
     }
     catch(e){
       debugPrint(e.toString());

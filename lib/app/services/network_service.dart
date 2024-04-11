@@ -99,6 +99,12 @@ class NetworkService extends GetxService {
           options.headers.addAll(
               {'Authorization': 'Bearer ' + settingsService.getAccessToken()});
           break;
+        
+        case "SciNote":
+          options.headers.addAll(
+              {'Authorization': 'Bearer ' + settingsService.getAccessToken()});
+          break;
+
 
         case "Biovia":
           options.headers.addAll({
@@ -203,6 +209,9 @@ class NetworkService extends GetxService {
   }
 
   Future<Response> get(url, {headers, query}) async {
+    debugPrint("IN GET FUNC");
+    debugPrint("URL $url");
+    debugPrint("HEADERS $headers");
     try {
       return await _dio!
           .get(url, queryParameters: query, options: Options(headers: headers));
@@ -210,6 +219,7 @@ class NetworkService extends GetxService {
       if (e is DioException) {
         // The request was made and the server responded with a status code
         // that falls out of the range of 2xx and is also not 304.
+        debugPrint("EXCEPTION");
         print(e.message);
         print(e.response);
         print(e.response?.statusCode);
