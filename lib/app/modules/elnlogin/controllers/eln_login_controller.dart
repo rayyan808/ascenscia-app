@@ -37,68 +37,44 @@ class ElnLoginController extends GetxController {
   void login(Eln elnType) async {
     switch (elnType) {
       case Eln.elabJournal:
-        loginElabJournal();
+        loginEln(elnType.name);
       case Eln.rSpace:
-        loginRSpace();
+        loginEln(elnType.name,
+            token: token.removeAllWhitespace, params: {"token": token});
+      case Eln.biovia:
+        loginEln(elnType.name, params: {
+          "user": username.removeAllWhitespace,
+          "password": password.removeAllWhitespace
+        });
+      case Eln.elabFTW:
+        loginEln(elnType.name, token: apiKey.removeAllWhitespace);
       case Eln.labFolder:
         loginLabFolder();
       case Eln.labOperator:
         loginLabOperator();
-      case Eln.biovia:
-        loginBiovia();
-      case Eln.elabFTW:
-        loginElabFTW();
     }
   }
 
-  // ElabJournal
-  void loginElabJournal() async {
-    try {
-      debugPrint("Recieved raw QR value: " + qrCode);
-      int midPoint = qrCode.lastIndexOf(';');
-      String rootURL = qrCode.substring(0, midPoint);
-      String accessToken = qrCode.substring(midPoint + 1, qrCode.length);
-      rootURL = "https://" + rootURL + "/api/v1/"; //Clean-up
-
+  void loginEln(String eln,
+      {String? token, Map<String, dynamic>? params}) async {
+    if (eln == "ElabJournal") {
+      final (String accessToken, String rootURL) = qrCheck();
       if (securityCheck(accessToken)) {
-        settingsService.setElnCredentials("ElabJournal", accessToken, rootURL);
-        debugPrint("CALLING LOAD API..");
-        var authenticated = await notebookAPI.loadAPI("ElabJournal");
-        debugPrint("GOT AUTHENTICATED: $authenticated");
-        if (authenticated) {
-          debugPrint("User credentials verified, storing session..");
-          loginSucceeded();
-        } else {
-          loginFailed(errorMessage: "Error: Invalid QR");
-        }
+        token = accessToken;
+        url = rootURL;
       }
-      print(
-          "User credentials were not verified. Re-directing user back to QR Scan.");
-      Get.offAndToNamed(Routes.ELEMENTALOGIN);
-    } catch (ex) {
-      loginFailed(
-          exception: ex.toString(), errorMessage: "Error: Failed to read QR");
     }
-  }
-
-  bool securityCheck(String accessToken) {
-    //primitive length check security
-    int len = accessToken.length;
-    if (len == 32) {
-      return true;
-    } else {
-      //ca5ce8584e398562e1fa16a8f5a2631
-      return false;
-    }
-  }
-
-  // RSPACE
-  Future<void> loginRSpace() async {
-    settingsService.setElnCredentials("RSpace", token, url);
+    settingsService.setElnCredentials(eln, token ?? "empty", url);
+    settingsService.saveCredentials();
     AppConfig.rootUrl = url;
     try {
-      var auth = await notebookAPI.loadAPI("RSpace", {"token": token});
+      var auth = await notebookAPI.loadAPI(eln, params ?? null);
       if (!auth) throw "UNAUTHORIZED";
+
+      if (eln != "ElabFTW" && eln != "ElabJournal") {
+        settingsService.setElnCredentials(eln, notebookAPI.getToken(), url);
+        settingsService.saveCredentials();
+      }
       loginSucceeded();
     } catch (e) {
       loginFailed(exception: e.toString());
@@ -106,7 +82,6 @@ class ElnLoginController extends GetxController {
     }
   }
 
-  // LabFolder
   void loginLabFolder() async {
     settingsService.setElnCredentials(
         "LabFolder", "empty", "https://labfolder.labforward.app/api/v2/");
@@ -124,7 +99,6 @@ class ElnLoginController extends GetxController {
     }
   }
 
-  // LabOperator
   void loginLabOperator() async {
     appid = appid.removeAllWhitespace;
     secret = secret.removeAllWhitespace;
@@ -151,37 +125,24 @@ class ElnLoginController extends GetxController {
     }
   }
 
-  // BIOVIA
-  void loginBiovia() async {
-    settingsService.setElnCredentials("Biovia", "empty", url);
-    AppConfig.rootUrl = url;
-    var res = await notebookAPI.loadAPI("Biovia", {
-      "user": username.removeAllWhitespace,
-      "password": password.removeAllWhitespace
-    });
-    if (res) {
-      settingsService.setElnCredentials("Biovia", notebookAPI.getToken(), url);
-      settingsService.saveCredentials();
-      loginSucceeded();
-    } else {
-      loginFailed();
-    }
+  (String accessToken, String rootURL) qrCheck() {
+    debugPrint("Recieved raw QR value: " + qrCode);
+    int midPoint = qrCode.lastIndexOf(';');
+    String rootURL = qrCode.substring(0, midPoint);
+    String accessToken = qrCode.substring(midPoint + 1, qrCode.length);
+    rootURL = "https://" + rootURL + "/api/v1/"; //Clean-up
+
+    return (accessToken, rootURL);
   }
 
-  // ElabFTW
-  Future<void> loginElabFTW() async {
-    settingsService.setElnCredentials(
-        "ElabFTW", apiKey.removeAllWhitespace, url.removeAllWhitespace);
-    settingsService.saveCredentials();
-    AppConfig.rootUrl = url;
-    try {
-      var auth = await notebookAPI.loadAPI("ElabFTW");
-      if (!auth) throw "UNAUTHORIZED";
-      loginSucceeded();
-    } catch (e) {
-      loginFailed(
-          exception: e.toString(), errorMessage: "Check API Credentials");
-      return;
+  bool securityCheck(String accessToken) {
+    //primitive length check security
+    int len = accessToken.length;
+    if (len == 32) {
+      return true;
+    } else {
+      //ca5ce8584e398562e1fa16a8f5a2631
+      return false;
     }
   }
 
