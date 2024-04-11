@@ -468,7 +468,7 @@ class ElabJournal implements NotebookInterface {
               ? NoteModelServerState.sent
               : NoteModelServerState.failed;
           if (uploaded) {
-            timelineService.noteSent(n.audioLength);
+            timelineService.noteSent();
           } else {
             controller.add(n);
           }

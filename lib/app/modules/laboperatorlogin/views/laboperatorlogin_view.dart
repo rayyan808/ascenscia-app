@@ -16,16 +16,10 @@ class _LabOperatorLoginViewWithState extends State<LabOperatorLoginView> {
   LabOperatorController controller = Get.find();
 
   TextEditingController textEditingControllerOrg = TextEditingController();
-  TextEditingController textEditingControllerClientID = TextEditingController();
-  TextEditingController textEditingControllerSecret = TextEditingController();
 
   bool _isVisible = true;
 
-  final List<FocusNode> _focusNodes = [
-    FocusNode(),
-    FocusNode(),
-    FocusNode()
-  ];
+  final List<FocusNode> _focusNodes = [FocusNode(), FocusNode(), FocusNode()];
 
   @override
   void initState() {
@@ -85,28 +79,28 @@ class _LabOperatorLoginViewWithState extends State<LabOperatorLoginView> {
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       Visibility(
-                      visible: _isVisible,
-                        child: Column (children: [
-                          SizedBox(
-                        height: 40,
-                      ),
-                       Container(
-                          //padding: EdgeInsets.all(20),
-                          //   decoration: BoxDecoration(
-                          //       border: Border.all(
-                          //           width: 1.0, color: HexColor("#E1E1E1")),
-                          //       borderRadius: BorderRadius.circular(10)),
-                          height: 150,
-                          width: 150,
-                          child: Container(
-                              padding: EdgeInsets.all(5),
-                              child: Image.asset(
-                                "assets/images/connection_logos/laboperator.png",
-                                fit: BoxFit.contain,
-                                height: double.infinity,
-                                width: double.infinity,
-                              ))),
-                    ])),
+                          visible: _isVisible,
+                          child: Column(children: [
+                            SizedBox(
+                              height: 40,
+                            ),
+                            Container(
+                                //padding: EdgeInsets.all(20),
+                                //   decoration: BoxDecoration(
+                                //       border: Border.all(
+                                //           width: 1.0, color: HexColor("#E1E1E1")),
+                                //       borderRadius: BorderRadius.circular(10)),
+                                height: 150,
+                                width: 150,
+                                child: Container(
+                                    padding: EdgeInsets.all(5),
+                                    child: Image.asset(
+                                      "assets/images/connection_logos/laboperator.png",
+                                      fit: BoxFit.contain,
+                                      height: double.infinity,
+                                      width: double.infinity,
+                                    ))),
+                          ])),
                       SizedBox(
                         height: 20,
                       ),
@@ -131,8 +125,14 @@ class _LabOperatorLoginViewWithState extends State<LabOperatorLoginView> {
                       //   onChanged: (value) {
                       //     controller.password = value;
                       //   },
-    
+
                       // ),
+                      SizedBox(
+                        height: 10,
+                      ),
+                      SizedBox(
+                        height: 10,
+                      ),
                       SizedBox(
                         height: 10,
                       ),
@@ -140,38 +140,21 @@ class _LabOperatorLoginViewWithState extends State<LabOperatorLoginView> {
                         controller: textEditingControllerOrg,
                         focusNode: _focusNodes[0],
                         textInputAction: TextInputAction.next,
-                        style: Theme.of(context).textTheme.labelLarge!.copyWith(color: Theme.of(context).colorScheme.secondary),
-                        decoration: InputDecoration(hintText: "Organization Name", fillColor: Theme.of(context).colorScheme.surface),
+                        decoration: InputDecoration(
+                            hintText: "Organization Name",
+                            fillColor: Theme.of(context).colorScheme.surface),
                         onChanged: (value) {
-                          controller.orgName = value;
+                          controller.orgName = value.toLowerCase();
                         },
                       ),
                       SizedBox(
                         height: 10,
                       ),
-                      TextFormField(
-                        controller: textEditingControllerClientID,
-                        focusNode: _focusNodes[1],
-                        textInputAction: TextInputAction.next,
-                        style: Theme.of(context).textTheme.labelLarge!.copyWith(color: Theme.of(context).colorScheme.secondary),
-                        decoration: InputDecoration(hintText: "App ID", fillColor: Theme.of(context).colorScheme.surface),
-                        onChanged: (value) {
-                          controller.appid = value;
-                        },
-    
-                      ),SizedBox(
+                      SizedBox(
                         height: 10,
                       ),
-                      TextFormField(
-                        controller: textEditingControllerSecret,
-                        focusNode: _focusNodes[2],
-                        textInputAction: TextInputAction.done,
-                        style: Theme.of(context).textTheme.labelLarge!.copyWith(color: Theme.of(context).colorScheme.secondary),
-                        decoration: InputDecoration(hintText: "Secret", fillColor: Theme.of(context).colorScheme.surface),
-                        onChanged: (value) {
-                          controller.secret = value;
-                        },
-    
+                      SizedBox(
+                        height: 10,
                       ),
                     ],
                   )),
@@ -179,18 +162,12 @@ class _LabOperatorLoginViewWithState extends State<LabOperatorLoginView> {
                     height: 45,
                     width: MediaQuery.of(context).size.width * 0.7,
                     child: ElevatedButton(
-                      
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: UiConstants.primaryColor,
+                          backgroundColor: UiConstants.primaryColor,
                           shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(12))),
                       onPressed: () {
-                        if(textEditingControllerClientID.text.isEmpty || textEditingControllerOrg.text.isEmpty || textEditingControllerSecret.text.isEmpty){
-                          controller.notificationService.notifyClientError("Unable to login: Not all fields are filled in.");
-                        }
-                        else{
-                          controller.login();
-                        }
+                        controller.login();
                       },
                       child: Text(
                         "Login".toUpperCase(),

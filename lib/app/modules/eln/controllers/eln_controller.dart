@@ -155,15 +155,15 @@ class ElnController extends GetxController {
 
       // SETTING THE APPURL TO MAIN LABOPERATOR FOR AUTH
       AppConfig.rootUrl = "https://laboperator.labforward.app/";
-      var auth = await notebookAPI.loadAPI("LabOperator", {
-        "clientId": oAuthCredentials['applicationID'],
-        "clientSecret": oAuthCredentials['secret']
-      });
+      var organization = settingsService.getELNOrganization();
+      print("READING STORAGE VALUE: $organization");
+      var auth = await notebookAPI
+          .loadAPI("LabOperator", {"settingsService": settingsService});
       debugPrint('TOKEN! ${notebookAPI.getToken()}');
       if (auth) {
         // WHEN THE TOKEN IS THERE, SWITCH THE ROOT URL TO THE ORGANIZATION
         AppConfig.rootUrl =
-            "https://laboperator.labforward.app/api/v2/${oAuthCredentials['organization']}/";
+            "https://laboperator.labforward.app/api/v2/$organization/";
         disposeAndTransfer();
       } else {
         //Auto-login failure
@@ -246,7 +246,7 @@ class ElnController extends GetxController {
     settingsService.setElementaToken("");
     settingsService.setElementaUsername("");
     settingsService.setElementaRefreshToken("");
-    settingsService.setOrganization("");
+    settingsService.setElementaOrganization("");
     settingsService.saveCredentials();
     settingsService.saveSettings();
     Get.offAndToNamed(Routes.ELEMENTALOGIN);
@@ -254,10 +254,17 @@ class ElnController extends GetxController {
   }
 
   @override
-  void onReady() {}
-
-  @override
-  void onClose() {}
+  void onReady() {
+    isAPISaved(settingsService.getAPI()).then((signedIn) {
+      if (!signedIn) {
+        this.loadingState =
+            LoadingState.done; //Done implies we show the Carousal normally
+        update();
+      } else {
+        this.disposeAndTransfer();
+      }
+    }); //Logical Indexing
+  }
 
   void increment() => count.value++;
 }

@@ -8,6 +8,12 @@ class ELNSessionExpired implements Exception {
   ELNSessionExpired();
 }
 
+class ELNRequestSyntax implements Exception {
+  String message = "The Syntax of the request is incorrect";
+  String urlRequest;
+  ELNRequestSyntax(this.urlRequest);
+}
+
 class ELNSamplesException implements Exception {
   String message = "Error loading samples";
   ELNSamplesException(this.message);

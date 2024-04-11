@@ -15,10 +15,11 @@ class SettingsService extends GetxService {
       darkMode: false,
       elementaUsername: "",
       elementaToken: "",
+      elementaOrganization: "",
       elementaUrl: "",
       onPremiseURL: "",
       accessToken: "empty",
-      organization: "empty",
+      elnOrganization: "empty",
       voiceSpeed: "+0",
       rootURL: "empty",
       currentAPI: "empty",
@@ -28,12 +29,12 @@ class SettingsService extends GetxService {
       protocolTTSLanguage: "en-US",
       applicationID: "empty",
       secret: "empty",
-      elnOrganization: "empty",
       wakeword: 'ascenscia.table',
       agreementSigned: false,
       showLockscreenOverlay: false,
       onPremiseMode: false,
-      elementaRefreshToken: "empty");
+      elementaRefreshToken: "empty",
+      refreshToken: '');
 
   SettingsModel loadSettings() {
     this.currentSettings.applicationID =
@@ -49,6 +50,9 @@ class SettingsService extends GetxService {
         box.read('elementaToken') != null ? box.read('elementaToken') : "";
     this.currentSettings.accessToken =
         box.read('accessToken') != null ? box.read('accessToken') : "empty";
+    this.currentSettings.refreshToken =
+        box.read('refreshToken') != null ? box.read('refreshToken') : "empty";
+
     this.currentSettings.elementaRefreshToken =
         box.read('elementaRefreshToken') != null
             ? box.read('elementaRefreshToken')
@@ -56,8 +60,10 @@ class SettingsService extends GetxService {
     this.currentSettings.elementaUsername = box.read('elementaUsername') != null
         ? box.read('elementaUsername')
         : "";
-    this.currentSettings.organization =
-        box.read('organization') != null ? box.read('organization') : "";
+    this.currentSettings.elementaOrganization =
+        box.read('elementaOrganization') != null
+            ? box.read('elementaOrganization')
+            : "";
     this.currentSettings.elementaUrl =
         box.read('elementaUrl') != null ? box.read('elementaUrl') : "";
     this.currentSettings.rootURL =
@@ -144,7 +150,7 @@ class SettingsService extends GetxService {
     setElementaToken("");
     setElementaUsername("");
     setElementaRefreshToken("");
-    setOrganization("");
+    setElementaOrganization("");
   }
 
   void setDarkMode(bool val) {
@@ -156,9 +162,14 @@ class SettingsService extends GetxService {
     return this.currentSettings.darkMode;
   }
 
-  void setOrganization(String org) {
-    this.currentSettings.organization = org;
-    box.write('organization', org);
+  void setELNOrganization(String org) {
+    this.currentSettings.elnOrganization = org;
+    box.write('elnOrganization', org);
+  }
+
+  void setElementaOrganization(String org) {
+    this.currentSettings.elementaOrganization = org;
+    box.write('elementaOrganization', org);
   }
 
   void setElementaUrl(String url) {
@@ -172,6 +183,24 @@ class SettingsService extends GetxService {
     box.write('onPremiseURL', url);
   }
 
+  void setAccessToken(String token) {
+    this.currentSettings.accessToken = token;
+    box.write('accessToken', token);
+  }
+
+  String getAccessToken() {
+    return this.currentSettings.accessToken;
+  }
+
+  void setRefreshToken(String token) {
+    this.currentSettings.refreshToken = token;
+    box.write('refreshToken', token);
+  }
+
+  String getRefreshToken() {
+    return this.currentSettings.refreshToken;
+  }
+
   void setElementaRefreshToken(String token) {
     this.currentSettings.elementaRefreshToken = token;
     box.write('elementaRefreshToken', token);
@@ -182,8 +211,12 @@ class SettingsService extends GetxService {
     return this.currentSettings.elementaRefreshToken;
   }
 
-  String getOrganization() {
-    return this.currentSettings.organization;
+  String getELNOrganization() {
+    return this.currentSettings.elnOrganization;
+  }
+
+  String getElementaOrganization() {
+    return this.currentSettings.elementaOrganization;
   }
 
   String getElementaUrl() {
@@ -251,9 +284,7 @@ class SettingsService extends GetxService {
   }
 
   String getAPI() {
-    return this.currentSettings.currentAPI == "empty"
-        ? box.read('API')
-        : this.currentSettings.currentAPI;
+    return this.currentSettings.currentAPI;
   }
 
   Future<void> saveSettings() async {
@@ -278,6 +309,7 @@ class SettingsService extends GetxService {
     box.write('secret', this.currentSettings.secret);
     box.write('elnOrganization', this.currentSettings.elnOrganization);
     box.write('elementaUsername', this.currentSettings.elementaUsername);
+    box.write('refreshToken', this.currentSettings.refreshToken);
     box.write('accessToken', this.currentSettings.accessToken);
     box.write('elementaToken', this.currentSettings.elementaToken);
     box.write(
@@ -320,6 +352,7 @@ class SettingsService extends GetxService {
 
   void setToken(String v) {
     this.currentSettings.accessToken = v;
+    box.write('accessToken', v);
   }
 
   String getToken() {
@@ -352,7 +385,6 @@ class SettingsService extends GetxService {
   String getResearchField() {
     return this.currentSettings.researchField;
   }
-
 
   void setOnPremiseMode(bool val) {
     this.currentSettings.onPremiseMode = val;
