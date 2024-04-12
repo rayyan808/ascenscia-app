@@ -4,6 +4,7 @@ import 'package:ascenscia/app/data/models/experiment_model.dart';
 import 'package:ascenscia/app/modules/home/controllers/home_controller.dart';
 import 'package:ascenscia/app/modules/home/views/components/experiment_card.dart';
 import 'package:ascenscia/app/modules/home/views/components/filter_experiments_overlay.dart';
+import 'package:ascenscia/app/modules/home/views/components/filter_teams_overlay.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/widgets/advanced_transition.dart';
 import 'package:ascenscia/app/widgets/app_state_handler.dart';
@@ -177,6 +178,8 @@ class _ExperimentTabState extends State<ExperimentTab> {
                         onPressed: () {
                           settingsService.getAPI() == "ElabJournal"
                               ? Get.dialog(FilterExperimentsOverlay())
+                              : settingsService.getAPI() == "SciNote" ?
+                              Get.dialog(FilterTeamsOverlay())
                               : debugPrint(
                                   'No filters available for this connection');
                         },

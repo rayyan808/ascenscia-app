@@ -88,6 +88,7 @@ class   SciNote implements NotebookInterface {
     }
     experimentCollection!.teams = teamRegister;
     print("TEAMREGISTER $teamRegister");
+    print("COLLECTION ${experimentCollection!.teams}");
     // SET THE FIRST TEAM AS STANDARD
     if(teamRegister.keys.toList().isNotEmpty){
       currentTeam = experimentCollection!.teams.keys.toList().first;
@@ -175,8 +176,11 @@ class   SciNote implements NotebookInterface {
     buildQuery(false);
     var res = await networkService.get(experimentQuery,  headers: {'Authorization': 'Bearer ' + token} );
     print(res.data['data']);
-    var test = new ExperimentCollection.fromSciNoteJson(res.data['data'], currentProjectName, currentSciNoteExperimentName);
-    return test;
+    experimentCollection = new ExperimentCollection.fromSciNoteJson(res.data['data'], currentProjectName, currentSciNoteExperimentName);
+    experimentCollection!.teams = teamRegister;
+    experimentCollection!.projects = projectRegister;
+    experimentCollection!.sciNoteExperiments = sciNoteExperimentRegister;
+    return experimentCollection!;
   }
 
   void buildQuery(bool useV2) {

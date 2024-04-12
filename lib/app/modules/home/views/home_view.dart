@@ -39,7 +39,10 @@ class _HomeViewWithState extends State<HomeView> {
                     "Active workflow runs",
                     style: Theme.of(context).textTheme.displayLarge,
                   )
-                : Text(
+                : homeController.settingsService.getAPI() == "SciNote" ? Text(
+                    "My tasks",
+                    style: Theme.of(context).textTheme.displayLarge,
+                  )  : Text(
                     homeController.appbarTitle,
                     style: Theme.of(context).textTheme.displayLarge,
                   ),
