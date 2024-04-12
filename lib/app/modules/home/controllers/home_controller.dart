@@ -22,6 +22,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_settings_screens/flutter_settings_screens.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart';
 
 import '/app/app_config.dart';
@@ -47,6 +48,8 @@ class HomeController extends GetxController {
   NotebookAPI notebookAPI = Get.find<NotebookAPI>();
   ExperimentCollection finalExperimentCollection =
       ExperimentCollection.fromExperimentList([]);
+
+  final apiCache = GetStorage();
 
   int selectedIndex = 0;
   int languageIndex = 2;
@@ -405,6 +408,9 @@ class HomeController extends GetxController {
   }
 
   void getExperiments(String? query) async {
+    // TODO: check if apiCache.write('cached-experiments', cachedExperiments is empty);
+    // If cachedExperiments isNotEmpty then use to display these, instead of making a new call
+
     loadingExperimentsForNewPage = true;
     loadingState = LoadingState.waiting;
     try {
@@ -413,6 +419,11 @@ class HomeController extends GetxController {
       finalExperimentCollection = query == null
           ? await notebookAPI.getAll()
           : await notebookAPI.searchAllExperiments(query);
+
+      final cachedExperiments = finalExperimentCollection.toExperimentList();
+
+      apiCache.write('cached-experiments', cachedExperiments);
+
       if ((finalExperimentCollection.data.length) > 0) {
         print(
             "[HOME CONTROLLER] Experiment API has formulated experiments. Loading State: done");
