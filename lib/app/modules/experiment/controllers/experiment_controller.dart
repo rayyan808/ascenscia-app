@@ -210,8 +210,11 @@ class ExperimentController extends GetxController {
     await initVoiceAssistant(await loadProtocol(protocolIndex));
     notificationService.notifyClientSuccess("Voice mode turned on!");
     await getTables();
-    await getOriginalUrl();
-    await getCustomSections();
+
+    if (settingsService.getAPI() == "ElabJournal") {
+      await getOriginalUrl();
+      await getCustomSections();
+    }
     createProtocolNamesList();
     loadExperiment();
     // @TODO: Rayyan if you want to refactor this is where i places the code
