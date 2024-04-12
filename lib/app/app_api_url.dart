@@ -191,6 +191,8 @@ class SciNoteApi {
   static String projects = "projects";
   static String experiments = "experiments";
   static String protocols = "protocols/%s/steps";
+  static String checklists = "checklists";
+  static String checklistItems = "checklist_items";
 }
 
 class ElabftwApi {

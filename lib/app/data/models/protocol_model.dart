@@ -4,6 +4,7 @@ class ProtocolModel {
   dynamic containerID =
       null; //Used by LabFolder to identify data element within entryID==expJournalID
   dynamic expJournalID = "";
+  dynamic id = "";
   int selectedProtocolStep = -1;
   ProtocolModel({
     required this.descriptions

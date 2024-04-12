@@ -201,6 +201,43 @@ class   SciNote implements NotebookInterface {
     debugPrint("Using query: $experimentQuery");
   }
 
+  String buildProtocolQuery(bool checklist, bool checklistItems, ExperimentModel experimentModel, [dynamic stepID, dynamic checklistID]) {
+     buildQuery(true);
+     var protocolStepsQuery = experimentQuery;
+
+     protocolStepsQuery +=  experimentModel.experimentID.toString();
+     protocolStepsQuery += "/";
+     protocolStepsQuery += sprintf(SciNoteApi.protocols, [experimentModel.experimentID.toString()]);
+
+     debugPrint("UNTIL PROTOCOLS");
+     debugPrint(protocolStepsQuery);
+    
+     if(checklist){
+      // RETURNS ALL CHECKLISTS
+      protocolStepsQuery += "/";
+      protocolStepsQuery += stepID;
+      protocolStepsQuery += "/";
+      protocolStepsQuery += SciNoteApi.checklists;
+      
+      debugPrint("UNTIL CHECKLISTS");
+      debugPrint(protocolStepsQuery);
+    
+     }
+     if(checklistItems){
+      // RETURNS ALL CHECKLIST ITEMS
+      protocolStepsQuery += "/";
+      protocolStepsQuery += checklistID;
+      protocolStepsQuery += "/";
+      protocolStepsQuery += SciNoteApi.checklistItems;
+
+      debugPrint("UNTIL CHECKLIST ITEMS");
+      debugPrint(protocolStepsQuery);
+     }
+     return protocolStepsQuery;
+  }
+
+
+
   @override
   Future<String> getOriginalProtocol(ExperimentModel experimentModel) {
     
@@ -212,27 +249,68 @@ class   SciNote implements NotebookInterface {
   Future<List<ProtocolModel>> getProtocols(ExperimentModel experimentModel) async {
     debugPrint("[SCINOTE] Getting all protocols for experiment ${experimentModel.experimentID}");
     //Reset the experiment models protocols and make new list
-    buildQuery(true);
     experimentModel.protocols = [];
     List<ProtocolModel> protocolList = [];
-    var requestUrl = experimentQuery + experimentModel.experimentID.toString() + "/" + sprintf(SciNoteApi.protocols, [experimentModel.experimentID.toString()]);
-    var response = await networkService
+
+    // TOP LEVEL, ASCENSCIA PROTOCOL (FOR SCINOTE CALLED STEPS)
+    var requestUrl = buildProtocolQuery(false, false, experimentModel);
+    var protocols = await networkService
         .get(requestUrl,  headers: {'Authorization': 'Bearer ' + token} );
-    print(response.data['data']);
-    
-    throw UnimplementedError();
+    print(protocols.data['data']);
+    print(protocols.data['data'].length);
+    for (var p in protocols.data['data']) {
+      // PRINT ID
+      print("ID AND NAME FOUND");
+      print(p['id']);
+      print(p['attributes']['name']); // THIS SHOULD BE PROTOCOL NAME
+      // CHECK HERE IF WE HAVE CHECKLISTS
+      if(p['relationships']['checklists']['data'].toString() != "[]"){
+        // IT HAS A CHECK LIST, WHICH IS OUR PROTOCOL STEPS
+        debugPrint("HAS A CHECKLIST!");
+        debugPrint(p['relationships']['checklists']['data'].toString());
+        var stepID = p['id'];
+        requestUrl = buildProtocolQuery(true, false, experimentModel, stepID);
+        var checkLists = await networkService.get(requestUrl,  headers: {'Authorization': 'Bearer ' + token} );
+        print(checkLists.data['data']);
+        // FOR ALL CHECKLISTS GET THE STEPS AND ADD IN DESCRIPTIONS FOR PROTOCOL MODEL
+        for(var checklist in checkLists.data['data']){
+          List<String> protSteps = [];
+          debugPrint("GETTING CHECKLIST STEPS!");
+          var checklistID = checklist['id'];
+          requestUrl = buildProtocolQuery(true, true, experimentModel, stepID, checklistID);
+          var checkListSteps = await networkService.get(requestUrl,  headers: {'Authorization': 'Bearer ' + token} );
+          for(var step in checkListSteps.data['data']){
+              // TODO ALSO ADD ID OF STEP SO WE CAN CHECK OFF THE STEPS IN THE FUTURE
+              protSteps.add(step['attributes']['text'].toString());
+              print("ADDED ${step['attributes']['text'].toString()}");
+          }
+          var prot = new ProtocolModel(descriptions: protSteps);
+          prot.name = prot.name = p['attributes']['name'];
+          protocolList.add(prot);
+        }
+      } else {
+        debugPrint( "NO CHECKLIST FOUND");
+        var prot = new ProtocolModel(descriptions: ["NO PROTOCOL FOUND"]);
+        prot.name = p['attributes']['name'];
+        protocolList.add(prot);
+      }
+    }
+    // FOR EACH PROTOCOL, TAKE THE ID AND GET THE CHECKLISTS OF THAT STEP ID
+
+    return protocolList;
   }
 
   @override
-  Future<List<SampleModel>> getSamples(ExperimentModel experimentID) {
-    // TODO: implement getSamples
-    throw UnimplementedError();
+  Future<List<SampleModel>> getSamples(ExperimentModel experimentID) async{
+    List<SampleModel> empty = [];
+    return empty;
   }
 
   @override
-  Future<List<List>> getTables(ExperimentModel experimentModel) {
+  Future<List<List>> getTables(ExperimentModel experimentModel) async {
     // TODO: implement getTables
-    throw UnimplementedError();
+    List<List> empty = [];
+    return empty;
   }
 
   @override

@@ -30,7 +30,7 @@ class SciNoteLoginController extends GetxController {
   }
 
   void getAuthCode() async {
-    var requestUrl = sprintf(serverName + SciNoteApi.oAuthAuthorize,
+    var requestUrl = sprintf("https://ascenscia-test.scinote.net/"+ SciNoteApi.oAuthAuthorize,
         [SciNoteApi.clientID, SciNoteApi.redirectUri]);
     print(requestUrl);
     await launchUrl(Uri.parse(requestUrl),
