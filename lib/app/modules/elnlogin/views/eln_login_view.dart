@@ -12,8 +12,8 @@ class ElnLoginView extends GetView<ElnLoginController> {
   Widget build(BuildContext context) {
     return GetBuilder<ElnLoginController>(
       builder: (loginController) {
-        Eln elnType = Eln.getTypeByTitle(
-            controller.settingsService.getElnOrganization());
+        Eln elnType =
+            Eln.getTypeByTitle(controller.settingsService.getElnOrganization());
         switch (elnType) {
           case Eln.elabJournal:
             return ElnLogin(
@@ -23,8 +23,8 @@ class ElnLoginView extends GetView<ElnLoginController> {
                 padding: EdgeInsets.all(30),
                 width: double.infinity,
                 height: double.infinity,
-                decoration:
-                    BoxDecoration(color: Theme.of(context).colorScheme.background),
+                decoration: BoxDecoration(
+                    color: Theme.of(context).colorScheme.background),
                 child: SafeArea(
                   child: QRScanner(),
                 ),
@@ -38,8 +38,7 @@ class ElnLoginView extends GetView<ElnLoginController> {
               title: ElnTitles.rSpace,
               eln: elnType,
               isCachedNetworkImage: true,
-              imageUrl:
-                  ElnImages.rSpace,
+              imageUrl: ElnImages.rSpace,
               formItems: [
                 FormItem(
                     hintText: "Custom RSpace URL",
@@ -98,17 +97,7 @@ class ElnLoginView extends GetView<ElnLoginController> {
                 FormItem(
                     hintText: ElnHintText.organizationName,
                     onChanged: (value) {
-                      controller.orgName = value;
-                    }),
-                FormItem(
-                    hintText: ElnHintText.apiKey,
-                    onChanged: (value) {
-                      controller.appid = value;
-                    }),
-                FormItem(
-                    hintText: ElnHintText.secret,
-                    onChanged: (value) {
-                      controller.secret = value;
+                      controller.orgName = value.toLowerCase();
                     }),
               ],
             );

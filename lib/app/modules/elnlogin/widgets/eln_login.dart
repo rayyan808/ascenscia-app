@@ -19,7 +19,6 @@ class ElnLogin extends StatefulWidget {
     this.formItems,
     this.dropdownItems,
     this.selectedDropdown,
-    this.onPressed,
   });
 
   final String title;
@@ -30,7 +29,6 @@ class ElnLogin extends StatefulWidget {
   final List<FormItem>? formItems;
   final List<String>? dropdownItems;
   final Function(String)? selectedDropdown;
-  final Function()? onPressed;
 
   @override
   State<ElnLogin> createState() => _ElnLoginState();
@@ -187,10 +185,9 @@ class _ElnLoginState extends State<ElnLogin> {
                                         shape: RoundedRectangleBorder(
                                             borderRadius:
                                                 BorderRadius.circular(12))),
-                                    onPressed: widget.onPressed ??
-                                        () {
-                                          controller.login(widget.eln);
-                                        },
+                                    onPressed: () {
+                                      controller.login(widget.eln);
+                                    },
                                     child: Text(
                                       "Login".toUpperCase(),
                                       style: Theme.of(Get.context!)
