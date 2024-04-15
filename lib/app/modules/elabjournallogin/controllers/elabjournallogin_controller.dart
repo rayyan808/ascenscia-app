@@ -51,9 +51,7 @@ class ElabJournalLoginController extends GetxController {
       if (securityCheck(accessToken)) {
         settingsService.setElnCredentials("ElabJournal", accessToken, rootURL);
         debugPrint("CALLING LOAD API..");
-        debugPrint("Current AppConfig.rootURL = ${AppConfig.rootUrl}");
         var authenticated = await notebookAPI.loadAPI("ElabJournal", rootURL);
-        debugPrint("GOT AUITHENTICATED: $authenticated");
         if (authenticated) {
           debugPrint("User credentials verified, storing session..");
           notificationService.notifyClientSuccess("Log in success!");

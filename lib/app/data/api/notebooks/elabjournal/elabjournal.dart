@@ -49,7 +49,6 @@ class ElabJournal implements NotebookInterface {
   dynamic currentGroup; //Stringed Int
   dynamic currentStudy;
   late String experimentQuery;
-  late String searchQuery;
   @override
   late String rootURL;
   @override
@@ -61,11 +60,6 @@ class ElabJournal implements NotebookInterface {
     notesService = z;
     rootURL = root;
     elementaService = y;
-    experimentQuery = rootURL + ElabJournalAPI.experiments;
-
-    debugPrint("ELAB JOURNAL query: $experimentQuery");
-    searchQuery = rootURL + ElabJournalAPI.search;
-    debugPrint("ELAB JOURNAL SARCH: $searchQuery");
   }
 
   /* ElabJournal provides no API status checking mechanism, so we use getGroups to validify */
@@ -105,7 +99,6 @@ class ElabJournal implements NotebookInterface {
 
   /* Obtain and store the users available projects */
   Future<bool> getProjects() async {
-    debugPrint(ElabJournalAPI.projects);
     //var query = ElabJournalAPI.projects;
     //if(currentStudy != null) query += sprintf("&projectID=%s",[currentStudy]);
     var projects = (await networkService
@@ -121,7 +114,6 @@ class ElabJournal implements NotebookInterface {
 
   /* Obtain and Store the users available groups post-authentication */
   Future<bool> getGroups() async {
-    debugPrint(ElabJournalAPI.groups);
     var groups =
         await networkService.get(sprintf(rootURL + ElabJournalAPI.groups, []));
     if (groups.statusCode == 401) {
@@ -168,7 +160,6 @@ class ElabJournal implements NotebookInterface {
 
   /* Called by Home Controller when ElabJorunal API is active */
   Future<ExperimentCollection> getExperiments() async {
-    debugPrint("Getting Experiments from ELABJOURNAL");
     Map<String, dynamic> collectionResponse;
     List<ExperimentModel> experimentList = [];
     buildQuery();
@@ -190,9 +181,7 @@ class ElabJournal implements NotebookInterface {
         ExperimentModel m = ExperimentModel.fromJson(v);
         m.groupName = groupRegister[m.groupID]!;
         experimentList.add(m);
-        // debugPrint("Added Experiment with ${experimentList.last.projectID} and  ${experimentList.last.studyID} inside Group ${m.groupName}");
       }
-      //  debugPrint('the experiment with name ${v['name']} has the projectname ${projectResponse.data['data'][0]['longName']} and the study name ${studyResponse.data['data'][0]['name']} ');
     }
     if (experimentCollection == null) {
       //First Page = 0
@@ -215,8 +204,8 @@ class ElabJournal implements NotebookInterface {
     Map<String, dynamic> collectionResponse;
     List<ExperimentModel> experimentList = [];
     buildQuery();
-    var res1 =
-        await networkService.get(sprintf(searchQuery, [currentPage, query]));
+    var res1 = await networkService
+        .get(sprintf(rootURL + ElabJournalAPI.search, [currentPage, query]));
     if (res1.statusCode == 401) {
       return (await authenticate()
           ? getExperiments()
@@ -281,22 +270,17 @@ class ElabJournal implements NotebookInterface {
       var checkIfContainsCalculatedValues =
           response.data.toString().contains('protVar');
       if (checkIfContainsCalculatedValues) {
-        print(
-            'THIS EXPERIMENT HAS CALCULATED VALUES ${checkIfContainsCalculatedValues}');
         var protVersionID = response.data["meta"][0]['val'];
-        debugPrint('prot version ID = $protVersionID');
         await getCalculatedValuesProtocol(protVersionID);
       }
 
       // PARSING TEXT PROTOCOL FOR VOICE ASSISTANT
 
       if (response.data["contents"] != null) {
-        debugPrint("PARSING PROTOCOL");
         List<String> steps = await convert(response.data["contents"]);
         ProtocolModel y = ProtocolModel(descriptions: steps);
         y.name = element['sectionHeader'];
         y.expJournalID = element['expJournalID'].toString();
-        debugPrint('adding protocol');
         protocolList.add(y);
       }
     }
@@ -566,7 +550,7 @@ class ElabJournal implements NotebookInterface {
 
   void buildQuery() {
     experimentQuery =
-        rootURL + sprintf(rootURL + ElabJournalAPI.experiments, [currentPage]);
+        sprintf(rootURL + ElabJournalAPI.experiments, [currentPage]);
     if (currentProject != null) {
       experimentQuery += sprintf("&projectID=%s", [currentProject]);
     }
@@ -612,7 +596,6 @@ class ElabJournal implements NotebookInterface {
   Future<String> getCalculatedValuesProtocol(protVersion) async {
     var response = await networkService
         .get(sprintf(rootURL + ElabJournalAPI.protocolVersion, [protVersion]));
-    debugPrint('RESPONSE FROM PROTVERSION: ${response.data["appViewURL"]}');
 
     if (response.data != null) {
       return response.data["appViewURL"];
