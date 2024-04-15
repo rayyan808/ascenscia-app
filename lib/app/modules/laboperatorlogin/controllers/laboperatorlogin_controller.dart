@@ -80,9 +80,6 @@ class LabOperatorController extends GetxController {
       settingsService.setELNOrganization(orgName);
       settingsService.saveCredentials();
       debugPrint('TOKEN! ${notebookAPI.getToken()}');
-
-      // SET NEW ROOT URL BECAUSE WE LOGGED IN SUCCESFULLY
-      AppConfig.rootUrl = "https://laboperator.labforward.app/api/v2/$orgName/";
       Get.offAndToNamed(Routes.HOME);
       settingsService.saveCredentials();
       uriLinkStream.drain();

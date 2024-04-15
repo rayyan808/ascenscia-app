@@ -22,7 +22,6 @@ import '../app_config.dart';
 class NetworkService extends GetxService {
   SettingsService settingsService = Get.find<SettingsService>();
   Dio? _dio = Dio(BaseOptions(
-      baseUrl: AppConfig.rootUrl,
       connectTimeout: new Duration(seconds: 60), // 60 seconds
       receiveTimeout: new Duration(seconds: 60) // 60 seconds
       ));
@@ -31,7 +30,6 @@ class NetworkService extends GetxService {
     _dio?.close();
     _dio = null;
     _dio = new Dio(BaseOptions(
-        baseUrl: AppConfig.rootUrl,
         connectTimeout: new Duration(seconds: 60), // 60 seconds
         receiveTimeout: new Duration(seconds: 60) // 60 seconds
         ));
@@ -69,10 +67,6 @@ class NetworkService extends GetxService {
     var currentAPI = settingsService.getAPI();
     _dio?.interceptors.add(
         InterceptorsWrapper(onRequest: (RequestOptions options, handler) async {
-      //options.path = AppConfig.rootUrl;
-
-      // if (settingsService.currentSettings.accessToken != "empty") {
-
       options.headers.addAll(await userAgentClientHintsHeader());
       switch (currentAPI) {
         case "ElabFTW":
@@ -106,23 +100,6 @@ class NetworkService extends GetxService {
           });
           break;
       }
-
-      // } else {
-      //   debugPrint("USER TRIED LOGGING IN WITH NO ACCESS TOKEN SET");
-      //  }
-      /*options.headers.entries.forEach((element) {
-        print(element);
-      });
-      options.queryParameters.forEach((key, value) {
-        debugPrint("$key: $value");
-      });
-      options.headers.forEach((key, value) {
-        print(value);
-      });
-      debugPrint("Requesting ${options.path.toString()}");
-      debugPrint("Base url: ${options.baseUrl}");
-      print(options.method);*/
-      //  requestInfo.addAll({'url': options.path.toString()});
       handler.next(options);
     }));
     print(_dio?.interceptors.length);

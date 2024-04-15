@@ -60,8 +60,8 @@ class Biovia implements NotebookInterface {
         var bytes = utf8.encode("$username:$password");
         var base64Str = base64.encode(bytes);
         var headers = {"Authorization": "Basic $base64Str"};
-        var response =
-            await networkService.get(BioviaAPI.login, headers: headers);
+        var response = await networkService.get(rootURL + BioviaAPI.login,
+            headers: headers);
         var jsonResponse = jsonDecode(response.data);
         if (jsonResponse['notebook'][0]['value'] == null) {
           return false;
@@ -70,7 +70,7 @@ class Biovia implements NotebookInterface {
           return true;
         }
       } else {
-        var response = await networkService.get(BioviaAPI.me);
+        var response = await networkService.get(rootURL + BioviaAPI.me);
         if (response.statusCode == 200) {
           return true;
         } else {

@@ -53,7 +53,7 @@ class ElnController extends GetxController {
 
   Future<void> callAPILogin() async {
     var isTokenValid = settingsService.getToken() != "empty";
-    var rootUrl = settingsService.getRootURL();
+    var rootUrl = settingsService.getSavedRootURL();
     switch (selectedAPI) {
       case "ElabJournal":
         await loginElab(isTokenValid, rootUrl);
@@ -81,7 +81,6 @@ class ElnController extends GetxController {
   Future<void> loginLabFolder(bool isTokenValid, String rootUrl) async {
     if (isTokenValid) {
       debugPrint("Attempting to verify previous access token..");
-      AppConfig.rootUrl = rootUrl;
       var auth = await notebookAPI
           .loadAPI("LabFolder", rootUrl, {"token": settingsService.getToken()});
       if (auth) {
@@ -103,7 +102,6 @@ class ElnController extends GetxController {
   Future<void> loginBiovia(bool isTokenValid, String rootUrl) async {
     if (isTokenValid) {
       debugPrint("Attempting to verify previous access token..");
-      AppConfig.rootUrl = rootUrl;
       var auth = await notebookAPI
           .loadAPI("Biovia", rootUrl, {"token": settingsService.getToken()});
       if (auth) {
@@ -125,7 +123,6 @@ class ElnController extends GetxController {
   Future<void> loginElabFTW(bool isTokenValid, String rootUrl) async {
     if (isTokenValid) {
       debugPrint("Attempting to verify previous access token..");
-      AppConfig.rootUrl = rootUrl;
       var auth = await notebookAPI
           .loadAPI("ElabFTW", rootUrl, {"token": settingsService.getToken()});
       if (auth) {
@@ -148,20 +145,13 @@ class ElnController extends GetxController {
     if (isTokenValid) {
       debugPrint("Attempting to verify previous client ID and secret..");
 
-      Map<String, String> oAuthCredentials =
-          settingsService.getOAuthCredentials();
-
-      // SETTING THE APPURL TO MAIN LABOPERATOR FOR AUTH
-      AppConfig.rootUrl = "https://laboperator.labforward.app/";
       var organization = settingsService.getELNOrganization();
       print("READING STORAGE VALUE: $organization");
+      rootUrl = "https://laboperator.labforward.app/api/v2/$organization/";
       var auth = await notebookAPI.loadAPI(
           "LabOperator", rootUrl, {"settingsService": settingsService});
       debugPrint('TOKEN! ${notebookAPI.getToken()}');
       if (auth) {
-        // WHEN THE TOKEN IS THERE, SWITCH THE ROOT URL TO THE ORGANIZATION
-        AppConfig.rootUrl =
-            "https://laboperator.labforward.app/api/v2/$organization/";
         disposeAndTransfer();
       } else {
         //Auto-login failure
@@ -180,7 +170,6 @@ class ElnController extends GetxController {
   Future<void> loginElab(bool isTokenValid, String rootUrl) async {
     if (isTokenValid) {
       debugPrint("Attempting to verify previous credentials..");
-      AppConfig.rootUrl = rootUrl;
       var auth = await notebookAPI.loadAPI("ElabJournal", rootUrl);
       if (auth) {
         disposeAndTransfer();
@@ -193,8 +182,6 @@ class ElnController extends GetxController {
   /*============= RSPACE LOGIN ================= */
   Future<void> loginRSpace(bool isTokenValid, String rootUrl) async {
     if (isTokenValid) {
-      AppConfig.rootUrl = rootUrl;
-      debugPrint("setting root URL to: ${AppConfig.rootUrl}");
       var auth = await notebookAPI
           .loadAPI("RSpace", rootUrl, {"token": settingsService.getToken()});
       if (auth) {
@@ -202,13 +189,11 @@ class ElnController extends GetxController {
         return;
       } else {
         //Wasn't verified at this point
-        AppConfig.rootUrl = "empty";
         Get.offAndToNamed(Routes.RSPACELOGIN);
         Get.delete<ElnController>();
         return;
       }
     } else {
-      AppConfig.rootUrl = "empty";
       Get.offAndToNamed(Routes.RSPACELOGIN);
       Get.delete<ElnController>();
     }

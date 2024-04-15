@@ -46,13 +46,11 @@ class SettingsService extends GetxService {
     this.currentSettings.voiceSpeed =
         box.read('voiceSpeed') != null ? box.read('voiceSpeed') : "+0";
     this.currentSettings.voiceSensitivity =
-        box.read('voiceSensitivity') ?? "aggressive";  
-    this.currentSettings.voiceCutOffTime =
-        box.read('voiceCutOffTime') ?? 4;   
-    this.currentSettings.voiceReactivation =
-        box.read('voiceReactivation') ?? 4;  
+        box.read('voiceSensitivity') ?? "aggressive";
+    this.currentSettings.voiceCutOffTime = box.read('voiceCutOffTime') ?? 4;
+    this.currentSettings.voiceReactivation = box.read('voiceReactivation') ?? 4;
     this.currentSettings.bluetoothProfile =
-        box.read('bluetoothProfile') ?? "Normal";     
+        box.read('bluetoothProfile') ?? "Normal";
     this.currentSettings.elnOrganization = box.read('elnOrganization') != null
         ? box.read('elnOrganization')
         : "empty";
@@ -337,7 +335,7 @@ class SettingsService extends GetxService {
     }
   }
 
-  String getRootURL() {
+  String getSavedRootURL() {
     return currentSettings.rootURL;
   }
 
@@ -345,7 +343,6 @@ class SettingsService extends GetxService {
     this.currentSettings.currentAPI = apiName;
     this.currentSettings.accessToken = accessTok;
     this.currentSettings.rootURL = rtURL;
-    AppConfig.rootUrl = rtURL;
     saveCredentials();
   }
 
@@ -403,7 +400,7 @@ class SettingsService extends GetxService {
     return this.currentSettings.voiceCutOffTime;
   }
 
-  void setVoiceReactivation(int reactivation){
+  void setVoiceReactivation(int reactivation) {
     this.currentSettings.voiceReactivation = reactivation;
     box.write('voiceReactivation', reactivation);
   }
@@ -417,7 +414,7 @@ class SettingsService extends GetxService {
     box.write('bluetoothProfile', bluetoothProfile);
   }
 
-   String getBluetoothProfile() {
+  String getBluetoothProfile() {
     return this.currentSettings.bluetoothProfile;
   }
 

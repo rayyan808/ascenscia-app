@@ -22,8 +22,6 @@ class BioviaLoginController extends GetxController {
   }
 
   void login() async {
-    //   settingsService.setElnCredentials(
-    //       "Biovia", "empty", BioviaAPI.standardBioviaUrl);
     var res = await notebookAPI.loadAPI("Biovia", BioviaAPI.standardBioviaUrl, {
       "user": username.removeAllWhitespace,
       "password": password.removeAllWhitespace
@@ -37,7 +35,6 @@ class BioviaLoginController extends GetxController {
     } else {
       notificationService.notifyClientError("Login Failed.");
       settingsService.setElnCredentials("empty", "empty", "empty");
-      AppConfig.rootUrl = "";
       settingsService.setAPI("empty");
       settingsService.saveSettings();
       Get.offAndToNamed(Routes.ELN);

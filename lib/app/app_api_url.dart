@@ -4,18 +4,6 @@ class NativeConfigs {
   static final callBackSchema = "https://dev.ascenscia.app";
 }
 
-//@TODO: Abstract constants to allow switching between APIs
-
-class GoogleApi {
-  static final String rootUrl = "https://www.googleapis.com/auth/drive/";
-  static final String experiments = rootUrl + "experiments";
-  static final String protocols = AppConfig.rootUrl + "protocols";
-  static final String notes = AppConfig.rootUrl + "notes";
-  static final String sections = AppConfig.rootUrl + "experiments/%s/sections";
-  static final String sectionContent =
-      AppConfig.rootUrl + "experiments/sections/%s/content";
-}
-
 class ElementaApi {
   static final String login = "api/auth/login";
   static final String refreshToken = "api/auth/refresh";
@@ -26,16 +14,6 @@ class ElementaApi {
   static final String uploadActivity = "api/activities/upload";
   static final String getUserByUsername =
       "api/users/%s/username/%s"; //organization//username
-}
-
-class RSpaceApi {
-  static String experiments = "documents?pageNumber=%s&pageSize=20";
-  static String search = "documents?query=%s";
-  static String protocols = "documents/%s";
-  static String whoAmI = "userDetails/whoami";
-  static String images = "files";
-  // INVENTORY FOR SAMPLES
-  static String samples = "inventory/v1/listOfMaterials/forDocument/%s";
 }
 
 class DeeplTranslateUrl {

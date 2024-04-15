@@ -24,13 +24,11 @@ class ElabFTWLoginController extends GetxController {
     settingsService.setElnCredentials("ElabFTW", apiKey.removeAllWhitespace,
         connectionUrl.removeAllWhitespace);
     settingsService.saveCredentials();
-    AppConfig.rootUrl = connectionUrl;
     try {
       var auth = await notebookAPI.loadAPI("ElabFTW", connectionUrl);
       if (!auth) throw "UNAUTHORIZED";
     } catch (e) {
       debugPrint("CAUGHT: $e");
-      AppConfig.rootUrl = "";
       notificationService.notifyClientError("Check API Credentials");
       settingsService.setElnCredentials("empty", "empty", "empty");
       settingsService.setAPI("empty");
