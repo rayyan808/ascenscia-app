@@ -23,7 +23,6 @@ class ElnController extends GetxController {
   Future<bool> isAPISaved(String previousAPI) async {
     if (previousAPI != "empty") {
       debugPrint('User was signed into $previousAPI, Attempting re-login..');
-      //invoke choose function manually
       selectedAPI = previousAPI;
       await callAPILogin();
       return true;
@@ -35,9 +34,12 @@ class ElnController extends GetxController {
 
   Future<void> callAPILogin() async {
     var isAPIValid = settingsService.getAPI() != "empty";
-    var isTokenValid = settingsService.getAccessToken() != "empty";
     if (!isAPIValid) {
       settingsService.setAPI(selectedAPI);
+    }
+    var isTokenValid = settingsService.getAccessToken() != "empty";
+    if (!isTokenValid) {
+      Get.offAndToNamed(Routes.ELNLOGIN);
     }
     var rootUrl = settingsService.getSavedRootURL();
     switch (selectedAPI) {
@@ -71,18 +73,9 @@ class ElnController extends GetxController {
           "LabFolder", rootUrl, settingsService.getAccessToken());
       if (auth) {
         disposeAndTransfer();
-      } else {
-        //Auto-login failure
-        notebookAPI.nullifyToken();
-        settingsService.setElnCredentials("empty", "empty", "empty");
-        Get.offAndToNamed(Routes.ELNLOGIN);
+        return;
       }
-    } else {
-      //Auto-login not possible, continue to normal login
-      settingsService.setElnCredentials("empty", "empty", "empty");
-      Get.offAndToNamed(Routes.ELNLOGIN);
     }
-    return;
   }
 
   Future<void> loginBiovia(bool isTokenValid, String rootUrl) async {
@@ -92,18 +85,9 @@ class ElnController extends GetxController {
           "Biovia", rootUrl, settingsService.getAccessToken());
       if (auth) {
         disposeAndTransfer();
-      } else {
-        //Auto-login failure
-        notebookAPI.nullifyToken();
-        settingsService.setElnCredentials("empty", "empty", "empty");
-        Get.offAndToNamed(Routes.ELNLOGIN);
+        return;
       }
-    } else {
-      //Auto-login not possible, continue to normal login
-      settingsService.setElnCredentials("empty", "empty", "empty");
-      Get.offAndToNamed(Routes.ELNLOGIN);
     }
-    return;
   }
 
   Future<void> loginElabFTW(bool isTokenValid, String rootUrl) async {
@@ -113,18 +97,9 @@ class ElnController extends GetxController {
           "ElabFTW", rootUrl, settingsService.getAccessToken());
       if (auth) {
         disposeAndTransfer();
-      } else {
-        //Auto-login failure
-        notebookAPI.nullifyToken();
-        settingsService.setElnCredentials("empty", "empty", "empty");
-        Get.offAndToNamed(Routes.ELNLOGIN);
+        return;
       }
-    } else {
-      //Auto-login not possible, continue to normal login
-      settingsService.setElnCredentials("empty", "empty", "empty");
-      Get.offAndToNamed(Routes.ELNLOGIN);
     }
-    return;
   }
 
   Future<void> loginLabOperator(bool isTokenValid, String rootUrl) async {
@@ -139,18 +114,9 @@ class ElnController extends GetxController {
       debugPrint('TOKEN! ${notebookAPI.getToken()}');
       if (auth) {
         disposeAndTransfer();
-      } else {
-        //Auto-login failure
-        notebookAPI.nullifyToken();
-        settingsService.setElnCredentials("empty", "empty", "empty");
-        Get.offAndToNamed(Routes.ELNLOGIN);
+        return;
       }
-    } else {
-      //Auto-login not possible, continue to normal login
-      settingsService.setElnCredentials("empty", "empty", "empty");
-      Get.offAndToNamed(Routes.ELNLOGIN);
     }
-    return;
   }
 
   Future<void> loginElab(bool isTokenValid, String rootUrl) async {
@@ -162,8 +128,7 @@ class ElnController extends GetxController {
         disposeAndTransfer();
         return;
       }
-    } //Wasn't verified at this point
-    Get.offAndToNamed(Routes.ELNLOGIN);
+    }
   }
 
   /*============= RSPACE LOGIN ================= */
@@ -174,15 +139,7 @@ class ElnController extends GetxController {
       if (auth) {
         disposeAndTransfer();
         return;
-      } else {
-        //Wasn't verified at this point
-        Get.offAndToNamed(Routes.ELNLOGIN);
-        Get.delete<ElnController>();
-        return;
       }
-    } else {
-      Get.offAndToNamed(Routes.ELNLOGIN);
-      Get.delete<ElnController>();
     }
   }
 

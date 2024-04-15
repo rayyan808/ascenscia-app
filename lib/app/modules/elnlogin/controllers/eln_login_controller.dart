@@ -114,11 +114,12 @@ class ElnLoginController extends GetxController {
           if (response.statusCode != 200) throw "Token Invalid";
           String token = response.data['access_token']!;
           settingsService.setRefreshToken(response.data['refresh_token']!);
+          settingsService.setELNOrganization(orgName);
           switch (product) {
             case "LabFolder":
               return (token, LabFolderAPI.defaultURL);
             case "LabOperator":
-              return (token, "${LabOperatorAPI.defaultURL} + $orgName/");
+              return (token, "${LabOperatorAPI.defaultURL}");
           }
         } catch (e) {
           loginFailed(product, token, LabOperatorAPI.oAuthExchange);

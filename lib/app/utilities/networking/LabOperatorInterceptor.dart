@@ -31,6 +31,7 @@ class LabOperatorInterceptor extends InterceptorsWrapper {
       }
       if (error.response?.statusCode == 403 ||
           error.response?.statusCode == 401) {
+        debugPrint(error.response?.data.toString());
         debugPrint("Access Token no longer valid! Let's get a new one..");
         try {
           if (!retry) {

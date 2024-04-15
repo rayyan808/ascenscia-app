@@ -58,7 +58,8 @@ class LabOperator implements NotebookInterface {
   @override
   Future<bool> authenticate() async {
     try {
-      var statusResponse = await apiService.get(rootURL + LabOperatorAPI.me);
+      var statusResponse = await apiService.get(rootURL + LabOperatorAPI.me,
+          headers: {'Authorization': 'Bearer ' + token});
       return statusResponse.statusCode == 200;
     } catch (e) {
       reportEvent("authenticaton-failure", {"Error": e.toString()});
@@ -69,8 +70,9 @@ class LabOperator implements NotebookInterface {
   @override
   Future<ExperimentCollection> getExperiments([String? identifier]) async {
     debugPrint(rootURL + LabOperatorAPI.workflows);
-    Response response =
-        await apiService.get(sprintf(rootURL + LabOperatorAPI.workflows, []));
+    Response response = await apiService.get(
+        sprintf(rootURL + LabOperatorAPI.workflows, []),
+        headers: {'Authorization': 'Bearer ' + token});
     if (response.statusCode == 401) {
       return (await authenticate()
           ? getExperiments()
@@ -234,14 +236,14 @@ class LabOperator implements NotebookInterface {
 
   @override
   void initialize(TimelineService t, NetworkService x, ElementaService y,
-      NotesService z, String root, String token,
+      NotesService z, String root, String accessToken,
       [args]) {
     timelineService = t;
     networkService = x;
     elementaService = y;
     notesService = z;
     rootURL = root;
-    token = token;
+    token = accessToken;
   }
 
   @override

@@ -51,15 +51,17 @@ class RSpace implements NotebookInterface {
   late String rootURL;
   Future<bool> authenticate() async {
     try {
-      debugPrint("Requesting to ${RSpaceAPI.whoAmI}");
+      debugPrint("Requesting to ${rootURL} ${RSpaceAPI.whoAmI}");
       var statusResponse = await networkService.get(
           sprintf(rootURL + RSpaceAPI.whoAmI, []),
           headers: {'apiKey': token});
       if (statusResponse.statusCode != 200) {
+        debugPrint(statusResponse.data);
         reportEvent("AUTHORIZATION FAILED", {'api': 'RSpace'});
         return false;
       }
-    } catch (_) {
+    } catch (e) {
+      throw e;
       return false;
     }
     return true;
@@ -457,14 +459,14 @@ class RSpace implements NotebookInterface {
 
   @override
   void initialize(TimelineService t, NetworkService x, ElementaService y,
-      NotesService z, String root, String token,
+      NotesService z, String root, String accessToken,
       [args]) {
     timelineService = t;
     networkService = x;
     elementaService = y;
     notesService = z;
     rootURL = root;
-    token = token;
+    token = accessToken;
   }
 
   @override

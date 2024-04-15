@@ -1,5 +1,5 @@
 class LabOperatorAPI {
-  static final String defaultURL = "https://laboperator.labforward.app/";
+  static final String defaultURL = "https://laboperator.labforward.app/api/v2/";
   static final String clientID = "fWRncrYvVJWQJ4Ck6F7k";
   static final String clientSecret = "MsXXn4OyIYuKKIfE6tbwzJs9AGfPTlNh";
   static final String oAuthLogin =

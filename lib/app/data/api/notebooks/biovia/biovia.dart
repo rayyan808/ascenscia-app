@@ -320,14 +320,14 @@ class Biovia implements NotebookInterface {
 
   @override
   void initialize(TimelineService t, NetworkService x, ElementaService y,
-      NotesService z, String root, String token,
+      NotesService z, String root, String accessToken,
       [args]) {
     timelineService = t;
     networkService = x;
     elementaService = y;
     notesService = z;
     rootURL = root;
-    token = token;
+    token = accessToken;
   }
 
   @override
