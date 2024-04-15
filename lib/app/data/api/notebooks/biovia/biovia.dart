@@ -72,7 +72,7 @@ class Biovia implements NotebookInterface {
         }
       } else {
         var response = await networkService.get(rootURL + BioviaAPI.me,
-            headers: {'Cookie': 'AuthorizationEln = $token'});
+            headers: {'Authorization': 'Basic $token'});
         if (response.statusCode == 200) {
           return true;
         } else {
@@ -90,7 +90,7 @@ class Biovia implements NotebookInterface {
     var skip = currentPage * 20;
     var response = await networkService.get(
         sprintf(rootURL + BioviaAPI.experiments, [skip]),
-        headers: {'Cookie': 'AuthorizationEln = $token'});
+        headers: {'Authorization': 'Basic $token'});
     if (response.statusCode == 401) {
       return (await authenticate()
           ? getExperiments()
@@ -109,7 +109,7 @@ class Biovia implements NotebookInterface {
   Future<ExperimentCollection> searchExperiments(String query) async {
     var response = await networkService.get(
         sprintf(rootURL + BioviaAPI.search, [query]),
-        headers: {'Cookie': 'AuthorizationEln = $token'});
+        headers: {'Authorization': 'Basic $token'});
     if (response.statusCode == 401) {
       return (await authenticate()
           ? getExperiments()
@@ -129,7 +129,7 @@ class Biovia implements NotebookInterface {
     List<String> steps = [];
     var x = await networkService.get(
         sprintf(rootURL + BioviaAPI.protocols, [experimentID]),
-        headers: {'Cookie': 'AuthorizationEln = $token'});
+        headers: {'Authorization': 'Basic $token'});
     var sections = x.data;
     if (sections[0]['name'] == 'Data') {
       protocolList.add(new ProtocolModel(descriptions: ['NO PROTOCOL FOUND']));
@@ -288,7 +288,7 @@ class Biovia implements NotebookInterface {
         body: noteObject,
         headers: {
           "X-Requested-With": "HTTP Client",
-          'Cookie': 'AuthorizationEln = $token'
+          'Authorization': 'Basic $token'
         });
     if (response.statusCode != 201) {
       return false;
@@ -310,7 +310,7 @@ class Biovia implements NotebookInterface {
         headers: {
           "X-Requested-With": "HTTP Client",
           "content-Type": "application/xml",
-          'Cookie': 'AuthorizationEln = $token'
+          'Authorization': 'Basic $token'
         });
     if (response.statusCode != 201) {
       return false;
