@@ -17,9 +17,9 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:sprintf/sprintf.dart';
 
-import '../../models/experiment_model.dart';
-import '../../models/protocol_model.dart';
-import '../../models/sample_model.dart';
+import '../../../models/experiment_model.dart';
+import '../../../models/protocol_model.dart';
+import '../../../models/sample_model.dart';
 import '/app/app_api_url.dart';
 
 class RSpace implements NotebookInterface {
@@ -32,7 +32,7 @@ class RSpace implements NotebookInterface {
   @override
   int currentPage = 0;
   @override
-  late String experimentQuery = rootUrl + 'documents';
+  late String experimentQuery = rootURL + 'documents';
   @override
   late NetworkService networkService;
   @override
@@ -46,12 +46,13 @@ class RSpace implements NotebookInterface {
   StreamController<NoteModel> controller =
       StreamController<NoteModel>.broadcast();
   /*==============================*/
-  late String rootUrl;
+  @override
+  late String rootURL;
   Future<bool> authenticate() async {
     try {
       debugPrint("Requesting to ${RSpaceApi.whoAmI}");
       var statusResponse = await networkService.get(
-          sprintf(rootUrl + RSpaceApi.whoAmI, []),
+          sprintf(rootURL + RSpaceApi.whoAmI, []),
           headers: {'apiKey': token});
       if (statusResponse.statusCode != 200) {
         reportEvent("AUTHORIZATION FAILED", {'api': 'RSpace'});
@@ -65,8 +66,7 @@ class RSpace implements NotebookInterface {
 
   @override
   Future<ExperimentCollection> getExperiments([String? identifier]) async {
-    var endpoint =
-        sprintf("%s" + RSpaceApi.experiments, [rootUrl, currentPage]);
+    var endpoint = sprintf(rootURL + RSpaceApi.experiments, [currentPage]);
     debugPrint("[RSpace Interface] Requesting to $endpoint");
     var response =
         await networkService.get(endpoint, headers: {'apiKey': token});
@@ -86,10 +86,11 @@ class RSpace implements NotebookInterface {
 
   @override
   Future<ExperimentCollection> searchExperiments(String query) async {
-    var endpoint = sprintf("%s" + RSpaceApi.search, [rootUrl, query]);
+    var endpoint = sprintf(rootURL + RSpaceApi.search, [query]);
     debugPrint("Searching for experiment at $endpoint");
-    var response = await networkService
-        .get(sprintf(RSpaceApi.search, [query]), headers: {'apiKey': token});
+    var response = await networkService.get(
+        sprintf(rootURL + RSpaceApi.search, [query]),
+        headers: {'apiKey': token});
     if (response.statusCode == 401) {
       return (await authenticate()
           ? getExperiments()
@@ -110,7 +111,7 @@ class RSpace implements NotebookInterface {
     var x;
     try {
       x = await networkService.get(
-          sprintf(rootUrl + RSpaceApi.protocols, [experimentID]),
+          sprintf(rootURL + RSpaceApi.protocols, [experimentID]),
           headers: {'apiKey': token});
     } catch (e) {
       if (e is DioException) {
@@ -231,7 +232,7 @@ class RSpace implements NotebookInterface {
     var experimentID = model.experimentID;
     var position = "";
     var result = await networkService.get(
-        sprintf(rootUrl.substring(0, rootUrl.length - 3) + RSpaceApi.samples,
+        sprintf(rootURL.substring(0, rootURL.length - 3) + RSpaceApi.samples,
             [experimentID]),
         headers: {
           'apiKey': token
@@ -420,7 +421,7 @@ class RSpace implements NotebookInterface {
     String content = decoded['content'];
 
     await networkService
-        .put(sprintf(rootUrl + 'documents/%s', [experimentID]), body: {
+        .put(sprintf(rootURL + 'documents/%s', [experimentID]), body: {
       "fields": [
         {'id': id, 'content': content}
       ]
@@ -436,7 +437,7 @@ class RSpace implements NotebookInterface {
     String id = decoded['id'];
     String content = decoded['content'];
     await networkService
-        .put(sprintf(rootUrl + 'documents/%s', [experimentID]), body: {
+        .put(sprintf(rootURL + 'documents/%s', [experimentID]), body: {
       "fields": [
         {'id': id, 'content': content}
       ]
@@ -447,7 +448,7 @@ class RSpace implements NotebookInterface {
   }
 
   Future<bool> createImageNote(NoteModel note) async {
-    await networkService.postMultiPart(sprintf(rootUrl + RSpaceApi.images, []),
+    await networkService.postMultiPart(sprintf(rootURL + RSpaceApi.images, []),
         note.audioFile, note.imageCaption,
         headers: {'apiKey': token});
     return true;
@@ -461,7 +462,7 @@ class RSpace implements NotebookInterface {
     networkService = x;
     elementaService = y;
     notesService = z;
-    rootUrl = root;
+    rootURL = root;
     token = args["token"];
   }
 
@@ -487,7 +488,7 @@ class RSpace implements NotebookInterface {
     var htmlStepsWithFieldID = <Map>[];
     // GET ALL ORIGINAL STEPS IN HTML AND PUT IN LIST
     var x = await networkService.get(
-        sprintf(rootUrl + RSpaceApi.protocols, [experimentID]),
+        sprintf(rootURL + RSpaceApi.protocols, [experimentID]),
         headers: {'apiKey': token});
     var sections = x.data['fields'];
     var protocolSections = sections.where((element) =>

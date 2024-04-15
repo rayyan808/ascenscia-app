@@ -17,6 +17,7 @@ abstract class NotebookInterface {
   ElementaService elementaService = Get.find<ElementaService>();
   late String experimentQuery;
   late dynamic token;
+  late String rootURL;
   int currentPage = 0;
   void initialize(TimelineService t, NetworkService x, ElementaService y,
       NotesService z, String rootUrl,

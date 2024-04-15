@@ -6,112 +6,6 @@ class NativeConfigs {
 
 //@TODO: Abstract constants to allow switching between APIs
 
-class BioviaApi {
-  static final String standardBioviaUrl = "https://sandbox.sciencecloud.com/";
-  static final String login =
-      AppConfig.rootUrl + "project/api/v1/security/tokens";
-  static final String me = AppConfig.rootUrl + "experiments/api/v1/me";
-  static final String experiments = AppConfig.rootUrl +
-      "experiments/api/v1/experiments?\$top=20\&\$skip=%s\&\$format=json";
-  static final String search = AppConfig.rootUrl +
-      "experiments/api/v1/experiments?\$filter=%s\&\$format=json";
-  static final String protocols = AppConfig.rootUrl +
-      "experiments/api/v1/experiments/%s/sections?\$format=json\&\$expand=sectiondata";
-  static final String sections = AppConfig.rootUrl +
-      "experiments/api/v1/experiments/%s/sections?\$format=json\&\$expand=sectiondata";
-  static final Map<String, dynamic> noteObject = {
-    "sectiontypeid": "32",
-    "title": "Ascenscia Notes",
-    "sectiondata": [
-      {
-        "datatypeid": "30",
-        "Formats": [
-          {"Mimetype": "text/html", "Content": "%s"}
-        ]
-      }
-    ]
-  };
-  static final xml =
-      '''<Section xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
-        <sectiontypeid>11</sectiontypeid>
-        <title>Ascenscia image: %s </title>
-        <sectiondata>
-          <Data>
-            <datatypeid>1</datatypeid>
-            <Properties xsi:type="ImageParagraphMetaData">
-                <!--Put filename for image 1 here. Properties tag is optional, If omitted, default filename will be generated -->
-              <FileName>image.jpg</FileName>
-            </Properties>
-            <Formats>
-              <Format>
-                <!--image/jpeg or image/png can be used, make sure it matches the Content!-->
-                <Mimetype>image/jpeg</Mimetype>
-                <!--Insert Base64-encoded image file data for the first page image this Content tag -->
-                <Content xsi:type="xsd:base64Binary">%s
-                </Content>
-              </Format>
-            </Formats>
-          </Data>
-        </sectiondata>
-      </Section>
-                ''';
-}
-
-class LabFolderApi {
-  static final String login = AppConfig.rootUrl + "auth/login";
-  static final String me = AppConfig.rootUrl + "me";
-  static final String projects =
-      AppConfig.rootUrl + "projects"; //Every project is an Experiment
-  static final String protocols = AppConfig.rootUrl +
-      "entries?limit=50&project_ids=%s"; //Every project contains multiple entries
-  static final String protocol = AppConfig.rootUrl + "elements/data/%s";
-  static final String table = AppConfig.rootUrl + "elements/table/%s";
-  static final String newEntry = AppConfig.rootUrl + "entries";
-  static final String notes = AppConfig.rootUrl + "elements/text";
-  static final String noteImage =
-      AppConfig.rootUrl + "elements/file?entry_id=%s&file_name=%s";
-}
-
-class LabOperatorApi {
-  static final String clientID = "fWRncrYvVJWQJ4Ck6F7k";
-  static final String clientSecret = "MsXXn4OyIYuKKIfE6tbwzJs9AGfPTlNh";
-  static final String oAuthLogin =
-      "https://account.labforward.app/realms/labforward/protocol/openid-connect/auth?response_type=code&client_id=%s&redirect_uri=%s&scope=openid+profile+offline_access";
-  static final String oAuthExchange =
-      "https://account.labforward.app/realms/labforward/protocol/openid-connect/token";
-  static final String oAuthRefresh =
-      "https://account.labforward.app/realms/labforward/protocol/openid-connect/token";
-  static final String login = AppConfig.rootUrl + "oauth/token";
-  static final String me = AppConfig.rootUrl + "me";
-  static final String workflows = AppConfig.rootUrl +
-      "workflow_runs?page[workflow_runs][size]=9999&filter[workflow_runs][state]=active"; //Every project is an Experiment
-  static final String workflow =
-      AppConfig.rootUrl + "workflow_runs/%s?template=true";
-  static final String workflowStatus =
-      AppConfig.rootUrl + "workflow_runs/%s/status";
-  static final String workflowStep = AppConfig.rootUrl + "workflow_steps/%s";
-  static final String workflowStepTrigger =
-      AppConfig.rootUrl + "workflow_steps/%s/trigger";
-  static final String protocol = AppConfig.rootUrl + "elements/data/%s";
-  static final String table = AppConfig.rootUrl + "elements/table/%s";
-  static final String newEntry = AppConfig.rootUrl + "entries";
-  static final String comments = AppConfig.rootUrl + "comments";
-  static final String noteImage =
-      AppConfig.rootUrl + "elements/file?entry_id=%s&file_name=%s";
-  static final Map<String, String> authObject = {
-    "scope": "read write",
-    "grant_type": "client_credentials",
-    "client_id": "clientId",
-    "client_secret": "clientSecret"
-  };
-  static final Map<String, Map<String, dynamic>> statusObject = {
-    "data": {
-      "type": "workflow_run",
-      "attributes": {"state": "%s"}
-    }
-  };
-}
-
 class GoogleApi {
   static final String rootUrl = "https://www.googleapis.com/auth/drive/";
   static final String experiments = rootUrl + "experiments";
@@ -142,15 +36,6 @@ class RSpaceApi {
   static String images = "files";
   // INVENTORY FOR SAMPLES
   static String samples = "inventory/v1/listOfMaterials/forDocument/%s";
-}
-
-class ElabftwApi {
-  static String experiments = "experiments";
-  static String experiment = "experiments/%s";
-  static String protocols = "experiments/%s";
-  static String status = "info";
-  static String images = "experiments/%s/uploads";
-  static String notes = "experiments/%s/comments";
 }
 
 class DeeplTranslateUrl {

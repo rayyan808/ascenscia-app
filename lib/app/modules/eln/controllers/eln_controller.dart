@@ -214,25 +214,6 @@ class ElnController extends GetxController {
     }
   }
 
-  /*=============== GOOGLE ================*/
-  Future<void> googleSignIn() async {
-    try {
-      settingsService.setElnCredentials("Google", "empty", "empty");
-      settingsService.saveSettings();
-      var auth = await notebookAPI.loadAPI("Google", "empty",
-          {"GoogleService": Get.put<GoogleService>(GoogleService())});
-      if (auth) {
-        disposeAndTransfer();
-        return;
-      }
-    } catch (error) {
-      NotificationService notificationService = Get.put(NotificationService());
-      notificationService.notifyClientError("Login failed.");
-      print(error);
-    }
-    Get.offAndToNamed(Routes.ELN);
-  }
-
   void disposeAndTransfer() {
     Get.offAndToNamed(Routes.HOME);
     Get.delete<ElnController>();

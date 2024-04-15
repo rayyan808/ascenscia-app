@@ -1,6 +1,7 @@
 import 'package:ascenscia/app/app_api_url.dart';
 import 'package:ascenscia/app/app_config.dart';
 import 'package:ascenscia/app/data/api/notebook_api.dart';
+import 'package:ascenscia/app/data/api/notebooks/laboperator/constants.dart';
 import 'package:ascenscia/app/routes/app_pages.dart';
 import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notification_service.dart';
@@ -31,14 +32,14 @@ class LabOperatorController extends GetxController {
     appid = appid.removeAllWhitespace;
     orgName = orgName.removeAllWhitespace.toLowerCase();
 
-    Map<String, String> params = LabOperatorApi.authObject;
-    params['client_secret'] = LabOperatorApi.clientSecret;
-    params['client_id'] = LabOperatorApi.clientID;
+    Map<String, String> params = LabOperatorAPI.authObject;
+    params['client_secret'] = LabOperatorAPI.clientSecret;
+    params['client_id'] = LabOperatorAPI.clientID;
     params['grant_type'] = "authorization_code";
     params['redirect_uri'] = NativeConfigs.callBackSchema;
     params['scope'] = "openid+profile+offline_access";
-    var requestUrl = sprintf(LabOperatorApi.oAuthLogin,
-        [LabOperatorApi.clientID, NativeConfigs.callBackSchema]);
+    var requestUrl = sprintf(LabOperatorAPI.oAuthLogin,
+        [LabOperatorAPI.clientID, NativeConfigs.callBackSchema]);
 
     await launchUrl(Uri.parse(requestUrl),
         mode: LaunchMode.externalApplication);
@@ -51,7 +52,7 @@ class LabOperatorController extends GetxController {
         params['code'] = authCode;
         print("Sending OAUTH Exchange..");
         try {
-          var response = await networkService.post(LabOperatorApi.oAuthExchange,
+          var response = await networkService.post(LabOperatorAPI.oAuthExchange,
               body: params,
               headers: {"Content-Type": "application/x-www-form-urlencoded"});
 

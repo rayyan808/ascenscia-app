@@ -1,5 +1,4 @@
 class ElabJournalAPI {
-  static final String rootUrl = "https://elabjournal.com/api/v1/";
   static final String login = "auth/user";
   static String experiments = "experiments?\$records=20&\$page=%s";
   static String search = "experiments?\$page=%s&\$records=20&searchName=%s";

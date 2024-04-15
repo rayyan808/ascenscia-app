@@ -2,11 +2,11 @@ import 'dart:io';
 
 import 'package:ascenscia/app/app_api_url.dart';
 import 'package:ascenscia/app/app_errors.dart';
+import 'package:ascenscia/app/data/api/notebooks/laboperator/constants.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart' as GetX;
-import 'package:ua_client_hints/ua_client_hints.dart';
 
 class LabOperatorInterceptor extends InterceptorsWrapper {
   Dio retryDio = Dio(BaseOptions(
@@ -84,16 +84,16 @@ class LabOperatorInterceptor extends InterceptorsWrapper {
       "Content-Type": 'application/x-www-form-urlencoded',
     });
     var data = {
-      'client_secret': '${LabOperatorApi.clientSecret}',
-      'client_id': '${LabOperatorApi.clientID}',
+      'client_secret': '${LabOperatorAPI.clientSecret}',
+      'client_id': '${LabOperatorAPI.clientID}',
       'refresh_token': '$refreshToken',
       'redirect_uri': '${NativeConfigs.callBackSchema}',
       'grant_type': 'refresh_token'
     };
     debugPrint(
-        "sending to ${LabOperatorApi.oAuthRefresh} with $refreshToken ${LabOperatorApi.clientSecret} ${LabOperatorApi.clientID}...");
+        "sending to ${LabOperatorAPI.oAuthRefresh} with $refreshToken ${LabOperatorAPI.clientSecret} ${LabOperatorAPI.clientID}...");
     try {
-      return await _dio.post(LabOperatorApi.oAuthRefresh,
+      return await _dio.post(LabOperatorAPI.oAuthRefresh,
           data: data, queryParameters: null);
     } catch (e) {
       if (e is DioError) {

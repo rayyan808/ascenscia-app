@@ -1,9 +1,8 @@
 import 'dart:async';
-import 'dart:convert';
-import 'dart:io';
 
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/app_errors.dart';
+import 'package:ascenscia/app/data/api/notebooks/elabftw/constants.dart';
 import 'package:ascenscia/app/data/api/notebooks/notebook_interface.dart';
 import 'package:ascenscia/app/data/models/experiment_collection.dart';
 import 'package:ascenscia/app/data/models/note_model.dart';
@@ -18,11 +17,11 @@ import 'package:get/get.dart';
 import 'package:sprintf/sprintf.dart';
 
 import '/app/app_api_url.dart';
-import '../../models/experiment_model.dart';
-import '../../models/protocol_model.dart';
-import '../../models/sample_model.dart';
+import '../../../models/experiment_model.dart';
+import '../../../models/protocol_model.dart';
+import '../../../models/sample_model.dart';
 
-class Biovia implements NotebookInterface {
+class ElabFTW implements NotebookInterface {
   NotificationService notificationService = Get.find<NotificationService>();
   /*=================== NOTEBOOK OVERRIDES =================*/
   @override
@@ -32,7 +31,7 @@ class Biovia implements NotebookInterface {
   @override
   int currentPage = 0;
   @override
-  late String experimentQuery = rootUrl + 'documents';
+  late String experimentQuery = rootURL + 'documents';
   @override
   late NetworkService networkService;
   @override
@@ -47,125 +46,79 @@ class Biovia implements NotebookInterface {
       StreamController<NoteModel>.broadcast();
   /*==============================*/
   /*============= ELN Specific Parameters ==========*/
-  late String username;
-  late String password;
-  late String rootUrl;
+  @override
+  late String rootURL;
   @override
   Future<bool> authenticate() async {
     try {
-      if (token == null) {
-        print("Tokenn null");
-        var bytes = utf8.encode("$username:$password");
-        var base64Str = base64.encode(bytes);
-        var headers = {"Authorization": "Basic $base64Str"};
-        var response =
-            await networkService.get(BioviaApi.login, headers: headers);
-        var jsonResponse = jsonDecode(response.data);
-        if (jsonResponse['notebook'][0]['value'] == null) {
-          return false;
-        } else {
-          token = base64Str;
-          return true;
-        }
-      } else {
-        var response = await networkService.get(BioviaApi.me);
-        if (response.statusCode == 200) {
-          return true;
-        } else {
-          return false;
-        }
+      debugPrint("Requesting to ${rootURL + ElabFTWAPI.status}");
+      var statusResponse =
+          await networkService.get(sprintf(rootURL + ElabFTWAPI.status, []));
+      if (statusResponse.statusCode != 200) {
+        reportEvent("AUTHORIZATION FAILED", {'api': 'ElabFTW'});
+        return false;
       }
-    } catch (e) {
-      reportEvent("authenticaton-failure", {"Error": e.toString()});
+    } catch (_) {
       return false;
     }
+    return true;
   }
 
   @override
   Future<ExperimentCollection> getExperiments([String? identifier]) async {
-    var skip = currentPage * 20;
     var response =
-        await networkService.get(sprintf(BioviaApi.experiments, [skip]));
-    if (response.statusCode == 401) {
-      return (await authenticate()
-          ? getExperiments()
-          : throw ELNSessionExpired());
-    }
-    if (experimentCollection == null) {
-      experimentCollection = ExperimentCollection.fromBioviaJson(response.data);
-    } else {
-      experimentCollection!
-          .addPage(ExperimentCollection.fromBioviaJson(response.data).data);
-    }
-    return experimentCollection!;
-  }
-
-  @override
-  Future<ExperimentCollection> searchExperiments(String query) async {
-    var response = await networkService.get(sprintf(BioviaApi.search, [query]));
+        await networkService.get(sprintf(rootURL + ElabFTWAPI.experiments, []));
     if (response.statusCode == 401) {
       return (await authenticate()
           ? getExperiments()
           : throw ELNSessionExpired());
     }
     List<dynamic> listOfProjects = response.data;
-    experimentCollection = ExperimentCollection.fromBioviaJson(listOfProjects);
+    experimentCollection = ExperimentCollection.fromElabftwJson(listOfProjects);
     return experimentCollection!;
+  }
+
+  @override
+  Future<ExperimentCollection> searchExperiments(String query) async {
+    throw "UNIMPLEMENTED";
   }
 
   @override
   Future<List<ProtocolModel>> getProtocols(
       ExperimentModel experimentModel) async {
-    experimentModel.protocols = [];
-    List<ProtocolModel> protocolList = [];
     dynamic experimentID = experimentModel.experimentID;
+    List<ProtocolModel> protocolList = [];
     List<String> steps = [];
-    var x =
-        await networkService.get(sprintf(BioviaApi.protocols, [experimentID]));
+    var x = await networkService
+        .get(sprintf(rootURL + ElabFTWAPI.experiment, [experimentID]));
     var sections = x.data;
-    if (sections[0]['name'] == 'Data') {
-      protocolList.add(new ProtocolModel(descriptions: ['NO PROTOCOL FOUND']));
-      return protocolList;
-    }
-
-    var protocolSections = sections.where((element) =>
-        element['title'].toString().contains('Ascenscia Protocol'));
+    var protocolSections = sections['steps'];
+    print(protocolSections);
     // debugPrint('protocol sections are: ' + protocolSections.toString());
     var listedProcs = protocolSections.toList();
     if (listedProcs.length == 0) {
-      notificationService
-          .notifyClientError('This experiment is not formatted for Ascenscia');
-      protocolList.add(new ProtocolModel(descriptions: ['NO PROTOCOL FOUND']));
+      debugPrint('no protocol found');
+      ProtocolModel y = new ProtocolModel(descriptions: ["NO PROTOCOL FOUND"]);
+      protocolList.add(y);
+      notificationService.notifyClientError(
+          'No protcol steps found, you can still make notes!');
       return protocolList;
     }
-
     // Convert the protocol steps, add to list of protocol steps.
     for (int i = 0; i < listedProcs.length; i++) {
-      steps = [];
       var element = listedProcs[i];
-      if (element['sectiondata'] != "") {
-        // debugPrint('this has sectiondata!');
-        // print(element['sectiondata'][0]['Formats'][0]['Content']);
-        var rawSteps = element['sectiondata'][0]['Formats'][0]['Content'];
-        var splitted = rawSteps.split(RegExp(r'~(\d+):'));
-        splitted.forEach((step) => {
-              if (step != "") {steps.add(step)}
-            });
+      if (element['body'] != "") {
+        steps.add(element['body']);
       }
-      if (steps.length == 0) {
-        protocolList
-            .add(new ProtocolModel(descriptions: ['NO PROTOCOL FOUND']));
-        return protocolList;
-      }
-      ProtocolModel y = new ProtocolModel(descriptions: steps);
-      try {
-        String name = element['title'].split('- ')[1];
-        y.name = name;
-      } catch (error) {
-        print('error');
-      }
-      protocolList.add(y);
+      ;
     }
+    if (steps.length == 0) {
+      var y = new ProtocolModel(descriptions: ["NO PROTOCOL FOUND"]);
+      protocolList.add(y);
+      return protocolList;
+    }
+    var z = new ProtocolModel(descriptions: steps);
+    protocolList.add(z);
     return protocolList;
   }
 
@@ -189,7 +142,7 @@ class Biovia implements NotebookInterface {
     return [];
   }
 
-  int checkLengthNotesBiovia() {
+  int checkLengthNotesElabftw() {
     var count = 0;
     for (var note in notes) {
       if (note.isImage == false &&
@@ -205,14 +158,13 @@ class Biovia implements NotebookInterface {
     dynamic experimentID = experimentModel.experimentID;
     // Sending notes count is used to check if it is the last note
     int sendingNotesCount = 0;
-    int notesLen = checkLengthNotesBiovia();
+    int notesLen = checkLengthNotesElabftw();
     String notesDescriptions = "";
 
     /// FIRST SEND THE IMAGE NOTES
     try {
       for (var note in notes) {
-        if (note.serverState == NoteModelServerState.sent ||
-            note.serverState == NoteModelServerState.editedSent) {
+        if (note.serverState == NoteModelServerState.sent) {
           debugPrint('note that was sent found!');
         } else {
           if (note.isImage == true) {
@@ -257,7 +209,7 @@ class Biovia implements NotebookInterface {
             }).catchError((onError) {
               note.serverState = NoteModelServerState.failed;
               controller.add(note);
-              throw new Exception();
+              throw new Exception(onError);
             });
           }
         }
@@ -272,13 +224,10 @@ class Biovia implements NotebookInterface {
   }
 
   Future<bool> createNote(NoteModel note, experimentID, descriptions) async {
-    print(sprintf(BioviaApi.noteObject.toString(), [descriptions]));
-    var noteObject = BioviaApi.noteObject;
-    noteObject['sectiondata'][0]['Formats'][0]['Content'] = descriptions;
-    var response = await networkService.post(
-        sprintf(BioviaApi.sections, [experimentID]),
-        body: noteObject,
-        headers: {"X-Requested-With": "HTTP Client"});
+    var body = {"comment": descriptions};
+    print(sprintf(rootURL + ElabFTWAPI.notes, [experimentID]));
+    var response = await networkService
+        .post(sprintf(rootURL + ElabFTWAPI.notes, [experimentID]), body: body);
     if (response.statusCode != 201) {
       return false;
     }
@@ -290,16 +239,10 @@ class Biovia implements NotebookInterface {
   }
 
   Future<bool> createImageNote(NoteModel note, experimentID) async {
-    List<int> postData = File(note.audioFile).readAsBytesSync();
-    var xml =
-        sprintf(BioviaApi.xml, [note.imageCaption, base64.encode(postData)]);
-    var response = await networkService.postImg(
-        sprintf(BioviaApi.sections, [experimentID]),
-        body: xml,
-        headers: {
-          "X-Requested-With": "HTTP Client",
-          "content-Type": "application/xml"
-        });
+    var response = await networkService.postMultiPart(
+        sprintf(rootURL + ElabFTWAPI.images, [experimentID]),
+        note.audioFile,
+        note.imageCaption);
     if (response.statusCode != 201) {
       return false;
     }
@@ -314,20 +257,12 @@ class Biovia implements NotebookInterface {
     networkService = x;
     elementaService = y;
     notesService = z;
-    rootUrl = root;
-    if (args == null) throw "No Initialization Parameters";
-    if (args['token'] != null) {
-      token = args['token'];
-    } else {
-      token = null;
-      username = args['user']!; //Throwing null check contingency
-      password = args['password']!;
-    }
+    rootURL = root;
   }
 
   @override
   void reportEvent(String eventName, Map<String, dynamic> params) {
-    params.addAll({'api': 'Biovia'});
+    params.addAll({'api': 'ElabFTW'});
     elementaService.createEvent(eventName, params);
   }
 
