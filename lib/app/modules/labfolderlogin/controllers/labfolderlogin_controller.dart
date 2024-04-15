@@ -22,9 +22,11 @@ class LabFolderController extends GetxController {
   void login() async {
     settingsService.setElnCredentials(
         "LabFolder", "empty", "https://labfolder.labforward.app/api/v2/");
-    AppConfig.rootUrl = "https://labfolder.labforward.app/api/v2/";
-    var res = await notebookAPI
-        .loadAPI("LabFolder", {"user": username.removeAllWhitespace, "password": password.removeAllWhitespace});
+    const rootUrl = "https://labfolder.labforward.app/api/v2/";
+    var res = await notebookAPI.loadAPI("LabFolder", rootUrl, {
+      "user": username.removeAllWhitespace,
+      "password": password.removeAllWhitespace
+    });
     if (res) {
       settingsService.setElnCredentials("LabFolder", notebookAPI.getToken(),
           "https://labfolder.labforward.app/api/v2/");

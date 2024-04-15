@@ -22,7 +22,7 @@ import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 
 import '../../app_config.dart';
-import './notebooks/elabjournal.dart';
+import 'notebooks/elabjournal/elabjournal.dart';
 /*=========================== EXPERIMENT API SWITCH ROUTER ================= */
 /* Serves an abstract API request from HomeController for a collection of available user Experiments via NotebookInterfaces */
 
@@ -34,7 +34,8 @@ class NotebookAPI extends GetxService {
 
   /* Performs setup of independant API modules and returns an authentication check for verification
   Overload: ELN specific Parameters for initialization & authentication */
-  Future<bool> loadAPI(String api, [Map<String, dynamic>? params]) async {
+  Future<bool> loadAPI(String api, String rootUrl,
+      [Map<String, dynamic>? params]) async {
     //THROWABLE FUNCTION
     debugPrint("[Notebook API] Got params $params");
     switch (api) {
@@ -65,13 +66,8 @@ class NotebookAPI extends GetxService {
     var networkService = Get.find<NetworkService>();
     networkService.destroy();
     networkService.ini();
-    notebookInterface.initialize(
-        Get.put(TimelineService()),
-        networkService,
-        Get.find<ElementaService>(),
-        Get.put(NotesService()),
-        AppConfig.rootUrl,
-        params);
+    notebookInterface.initialize(Get.put(TimelineService()), networkService,
+        Get.find<ElementaService>(), Get.put(NotesService()), rootUrl, params);
     return notebookInterface.authenticate();
   }
 

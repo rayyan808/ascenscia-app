@@ -305,12 +305,6 @@ class ExperimentController extends GetxController {
     }
   }
 
-  getExcelPreview(int expJournalID) async {
-    var response = await networkService
-        .get(sprintf(AppApiUrl.excelPreview, [expJournalID]));
-    return response.data;
-  }
-
   // @TODO: Rayyan if you want to refactor this is where i places the code
   // This is where we sync with laboperator, so we know which step is active to send the trigger to
   updateStepLabOperator() async {

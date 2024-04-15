@@ -20,7 +20,7 @@ class RSpaceLoginController extends GetxController {
     settingsService.setElnCredentials("RSpace", token, sendUrl);
     AppConfig.rootUrl = sendUrl;
     try {
-      var auth = await notebookAPI.loadAPI("RSpace", {"token": token});
+      var auth = await notebookAPI.loadAPI("RSpace", sendUrl, {"token": token});
       if (!auth) throw "UNAUTHORIZED";
     } catch (e) {
       debugPrint("CAUGHT: $e");

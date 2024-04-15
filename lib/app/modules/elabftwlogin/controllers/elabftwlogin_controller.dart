@@ -20,12 +20,13 @@ class ElabFTWLoginController extends GetxController {
     super.onInit();
   }
 
- Future<void> login() async{
-    settingsService.setElnCredentials("ElabFTW", apiKey.removeAllWhitespace, connectionUrl.removeAllWhitespace);
+  Future<void> login() async {
+    settingsService.setElnCredentials("ElabFTW", apiKey.removeAllWhitespace,
+        connectionUrl.removeAllWhitespace);
     settingsService.saveCredentials();
     AppConfig.rootUrl = connectionUrl;
     try {
-      var auth = await notebookAPI.loadAPI("ElabFTW");
+      var auth = await notebookAPI.loadAPI("ElabFTW", connectionUrl);
       if (!auth) throw "UNAUTHORIZED";
     } catch (e) {
       debugPrint("CAUGHT: $e");

@@ -1,4 +1,5 @@
 import 'package:ascenscia/app/app_api_url.dart';
+import 'package:ascenscia/app/app_config.dart';
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/api/notebook_api.dart';
 import 'package:ascenscia/app/routes/app_pages.dart';
@@ -50,7 +51,8 @@ class ElabJournalLoginController extends GetxController {
       if (securityCheck(accessToken)) {
         settingsService.setElnCredentials("ElabJournal", accessToken, rootURL);
         debugPrint("CALLING LOAD API..");
-        var authenticated = await notebookAPI.loadAPI("ElabJournal");
+        debugPrint("Current AppConfig.rootURL = ${AppConfig.rootUrl}");
+        var authenticated = await notebookAPI.loadAPI("ElabJournal", rootURL);
         debugPrint("GOT AUITHENTICATED: $authenticated");
         if (authenticated) {
           debugPrint("User credentials verified, storing session..");
@@ -81,12 +83,5 @@ class ElabJournalLoginController extends GetxController {
       //ca5ce8584e398562e1fa16a8f5a2631
       return false;
     }
-  }
-
-  Future<int> getUserID(String token) async {
-    var response = await networkService
-        .get(AppApiUrl.login, headers: {"Authorization": token});
-    var userID = response.data['user']['userID'];
-    return userID;
   }
 }

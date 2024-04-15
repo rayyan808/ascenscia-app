@@ -68,8 +68,10 @@ class LabOperatorController extends GetxController {
         break;
       }
     }
-    var res = await notebookAPI
-        .loadAPI("LabOperator", {"settingsService": settingsService});
+    var res = await notebookAPI.loadAPI(
+        "LabOperator",
+        "https://laboperator.labforward.app/",
+        {"settingsService": settingsService});
     print("Result from loadAPI: $res");
     if (res) {
       settingsService.setElnCredentials("LabOperator", notebookAPI.getToken(),

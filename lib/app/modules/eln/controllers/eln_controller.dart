@@ -83,7 +83,7 @@ class ElnController extends GetxController {
       debugPrint("Attempting to verify previous access token..");
       AppConfig.rootUrl = rootUrl;
       var auth = await notebookAPI
-          .loadAPI("LabFolder", {"token": settingsService.getToken()});
+          .loadAPI("LabFolder", rootUrl, {"token": settingsService.getToken()});
       if (auth) {
         disposeAndTransfer();
       } else {
@@ -105,7 +105,7 @@ class ElnController extends GetxController {
       debugPrint("Attempting to verify previous access token..");
       AppConfig.rootUrl = rootUrl;
       var auth = await notebookAPI
-          .loadAPI("Biovia", {"token": settingsService.getToken()});
+          .loadAPI("Biovia", rootUrl, {"token": settingsService.getToken()});
       if (auth) {
         disposeAndTransfer();
       } else {
@@ -127,7 +127,7 @@ class ElnController extends GetxController {
       debugPrint("Attempting to verify previous access token..");
       AppConfig.rootUrl = rootUrl;
       var auth = await notebookAPI
-          .loadAPI("ElabFTW", {"token": settingsService.getToken()});
+          .loadAPI("ElabFTW", rootUrl, {"token": settingsService.getToken()});
       if (auth) {
         disposeAndTransfer();
       } else {
@@ -155,8 +155,8 @@ class ElnController extends GetxController {
       AppConfig.rootUrl = "https://laboperator.labforward.app/";
       var organization = settingsService.getELNOrganization();
       print("READING STORAGE VALUE: $organization");
-      var auth = await notebookAPI
-          .loadAPI("LabOperator", {"settingsService": settingsService});
+      var auth = await notebookAPI.loadAPI(
+          "LabOperator", rootUrl, {"settingsService": settingsService});
       debugPrint('TOKEN! ${notebookAPI.getToken()}');
       if (auth) {
         // WHEN THE TOKEN IS THERE, SWITCH THE ROOT URL TO THE ORGANIZATION
@@ -181,7 +181,7 @@ class ElnController extends GetxController {
     if (isTokenValid) {
       debugPrint("Attempting to verify previous credentials..");
       AppConfig.rootUrl = rootUrl;
-      var auth = await notebookAPI.loadAPI("ElabJournal");
+      var auth = await notebookAPI.loadAPI("ElabJournal", rootUrl);
       if (auth) {
         disposeAndTransfer();
         return;
@@ -196,7 +196,7 @@ class ElnController extends GetxController {
       AppConfig.rootUrl = rootUrl;
       debugPrint("setting root URL to: ${AppConfig.rootUrl}");
       var auth = await notebookAPI
-          .loadAPI("RSpace", {"token": settingsService.getToken()});
+          .loadAPI("RSpace", rootUrl, {"token": settingsService.getToken()});
       if (auth) {
         disposeAndTransfer();
         return;
@@ -219,8 +219,8 @@ class ElnController extends GetxController {
     try {
       settingsService.setElnCredentials("Google", "empty", "empty");
       settingsService.saveSettings();
-      var auth = await notebookAPI.loadAPI(
-          "Google", {"GoogleService": Get.put<GoogleService>(GoogleService())});
+      var auth = await notebookAPI.loadAPI("Google", "empty",
+          {"GoogleService": Get.put<GoogleService>(GoogleService())});
       if (auth) {
         disposeAndTransfer();
         return;

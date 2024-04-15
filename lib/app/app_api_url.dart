@@ -5,36 +5,6 @@ class NativeConfigs {
 }
 
 //@TODO: Abstract constants to allow switching between APIs
-class AppApiUrl {
-  static final String login = AppConfig.rootUrl + "auth/user";
-  static final String experiments =
-      AppConfig.rootUrl + "experiments?\$records=20&\$page=%s";
-  static final String search =
-      AppConfig.rootUrl + "experiments?\$page=%s&\$records=20&searchName=%s";
-  static final String study = AppConfig.rootUrl + "studies?studyID=%s";
-  static final String studies = AppConfig.rootUrl + "studies";
-  static final String project = AppConfig.rootUrl + "projects?projectID=%s";
-  static final String projects = AppConfig.rootUrl + "projects";
-  static final String groups = AppConfig.rootUrl + "groups";
-  static final String activeGroups = AppConfig.rootUrl + "groups/active";
-  static final String protocols = AppConfig.rootUrl + "protocols";
-  static final String notes = AppConfig.rootUrl + "notes";
-  static final String sections = AppConfig.rootUrl + "experiments/%s/sections";
-  static final String sectionContent =
-      AppConfig.rootUrl + "experiments/sections/%s/content";
-  static final String images = AppConfig.rootUrl +
-      "experiments/sections/%s/images?fileName=%s&description=%s";
-  static final String samples =
-      AppConfig.rootUrl + "experiments/sections/%s/samples";
-  static final String samplesFromBarcodes =
-      AppConfig.rootUrl + "samples/forBarcodes?barcodes=%s&\$expand=location";
-  static final String tables =
-      AppConfig.rootUrl + "experiments/sections/%s/datatable";
-  static final String excelPreview =
-      AppConfig.rootUrl + "experiments/sections/%s/excel/preview";
-  static final String protocolVersion =
-      AppConfig.rootUrl + "protocols/version/%s?&\$expand=vars";
-}
 
 class BioviaApi {
   static final String standardBioviaUrl = "https://sandbox.sciencecloud.com/";

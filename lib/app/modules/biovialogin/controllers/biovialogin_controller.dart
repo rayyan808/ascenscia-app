@@ -24,7 +24,7 @@ class BioviaLoginController extends GetxController {
   void login() async {
     settingsService.setElnCredentials("Biovia", "empty", url);
     AppConfig.rootUrl = url;
-    var res = await notebookAPI.loadAPI("Biovia", {
+    var res = await notebookAPI.loadAPI("Biovia", url, {
       "user": username.removeAllWhitespace,
       "password": password.removeAllWhitespace
     });
