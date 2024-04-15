@@ -21,6 +21,10 @@ class SettingsService extends GetxService {
       accessToken: "empty",
       elnOrganization: "empty",
       voiceSpeed: "+0",
+      voiceSensitivity: "aggressive",
+      voiceCutOffTime: 4,
+      voiceReactivation: 4,
+      bluetoothProfile: "empty",
       rootURL: "empty",
       currentAPI: "empty",
       language: "en-US",
@@ -41,6 +45,14 @@ class SettingsService extends GetxService {
         box.read('applicationID') != null ? box.read('applicationID') : "empty";
     this.currentSettings.voiceSpeed =
         box.read('voiceSpeed') != null ? box.read('voiceSpeed') : "+0";
+    this.currentSettings.voiceSensitivity =
+        box.read('voiceSensitivity') ?? "aggressive";  
+    this.currentSettings.voiceCutOffTime =
+        box.read('voiceCutOffTime') ?? 4;   
+    this.currentSettings.voiceReactivation =
+        box.read('voiceReactivation') ?? 4;  
+    this.currentSettings.bluetoothProfile =
+        box.read('bluetoothProfile') ?? "Normal";     
     this.currentSettings.elnOrganization = box.read('elnOrganization') != null
         ? box.read('elnOrganization')
         : "empty";
@@ -301,6 +313,10 @@ class SettingsService extends GetxService {
     box.write(
         'showLockscreenOverlay', this.currentSettings.showLockscreenOverlay);
     box.write('voiceSpeed', this.currentSettings.voiceSpeed);
+    box.write('voiceSensitivity', this.currentSettings.voiceSensitivity);
+    box.write('voiceCutOffTime', this.currentSettings.voiceCutOffTime);
+    box.write('voiceReactivation', this.currentSettings.voiceReactivation);
+    box.write('bluetoothProfile', this.currentSettings.bluetoothProfile);
     saveCredentials();
   }
 
@@ -376,6 +392,42 @@ class SettingsService extends GetxService {
 
   String getVoiceSpeed() {
     return this.currentSettings.voiceSpeed;
+  }
+
+  void setVoiceSensitivity(String sensitivity) {
+    this.currentSettings.voiceSensitivity = sensitivity;
+    box.write('voiceSensitivity', sensitivity);
+  }
+
+  String getVoiceSensitivity() {
+    return this.currentSettings.voiceSensitivity;
+  }
+
+  void setVoiceCutOffTime(int cutOffTime) {
+    this.currentSettings.voiceCutOffTime = cutOffTime;
+    box.write('voiceCutOffTime', cutOffTime);
+  }
+
+  int getVoiceCutOffTime() {
+    return this.currentSettings.voiceCutOffTime;
+  }
+
+  void setVoiceReactivation(int reactivation){
+    this.currentSettings.voiceReactivation = reactivation;
+    box.write('voiceReactivation', reactivation);
+  }
+
+  int getVoiceReactivation() {
+    return this.currentSettings.voiceReactivation;
+  }
+
+  void setBluetoothProfile(String bluetoothProfile) {
+    this.currentSettings.bluetoothProfile = bluetoothProfile;
+    box.write('bluetoothProfile', bluetoothProfile);
+  }
+
+   String getBluetoothProfile() {
+    return this.currentSettings.bluetoothProfile;
   }
 
   void setResearchField(String researchField) {

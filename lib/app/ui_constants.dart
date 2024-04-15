@@ -65,6 +65,12 @@ class UiConstants {
     5: "+15",
     6: "+30"
   };
+  static final Map<int, String> voiceSensitivityEncodings = {
+    2: "veryAggressive",
+    3: "aggressive",
+    4: "lowBitRate",
+    5: "quality",
+  };
   // static final Map<String, String> encodingsToLanguage = {"en-US" : "English", "fr-FR": "French", "ja-JP" : "Japanese"};
   static final Map<int, String> bluetoothProfiles = {
     2: "Normal",
@@ -824,8 +830,8 @@ class DialogMessage {
 }
 
 class DialogActions {
-  static final String logout = "Logout";
   static final String cancel = "Cancel";
+  static final String logout = "Logout";
   static final String delete = "Delete";
 }
 
@@ -835,6 +841,24 @@ final class SnackBarMessage {
 }
 
 final class SettingsTitle {
+  static final String wakeword = "Wakeword";
+  static final String language = "Language";
+  static final String translationLanguage = "Translation language";
+  static final String languageSettings = "Language settings";
+  static final String generalTTSLanguage = "General TTS language";
+  static final String protocolLanguage = "Protocol language";
+  static final String privateMode = "Private mode";
+  static final String voice = "Voice";
+  static final String sensitivity = "Sensitivity";
+  static final String cutOffTime = "Cut off time";
+  static final String reactivation = "Reactivation";
+  static final String voiceSpeed = "Voice speed";
+  static final String bluetooth = "Bluetooth";
+  static final String bluetoothAdvanced = "Bluetooth Advanced";
+  static final String bluetoothMode = "BT Mode";
+  static final String bluetoothProfile = "BT Profile";
+  static final String darkMode = "Dark mode";
+  static final String tutorial = "Tutorial";
   static final String termsOfService = "Terms of Service";
 }
 
@@ -881,4 +905,31 @@ final class ElnHintText {
   static final String url = "URL";
   static final String connectionUrl = "Connection url";
   static final String apiKey = "API Key";
+  static final String activateCommands = "to activate commands";
+  static final String accepted = "Accepted";
+  static final String languageSettings =
+      "Commands, Translation, Responses, Protocol";
+  static final String languageSpeechRecognition =
+      "For speech recognition and commands";
+  static final String languageTranslateNotes =
+      "Language to translate your notes";
+  static final String languageTTS = "Text-to-speech language";
+  static final String privateTurnOff =
+      "Turn off protocolize, summarize, and translation";
+  static final String voiceSettings = "Sensitivity, Cut off, Gap, Voice Speed";
+  static final String voiceSensitivity =
+      "How strict the engine is in detecting speech";
+  static final String voiceCutOffTime =
+      "Time it takes the assistant to automatically stop recording after you stopped dictating";
+  static final String voiceReactivation =
+      "Time it takes to reset silence count";
+  static final String voiceSpeed = "How fast Ascenscia reads protocol steps";
+  static final String bluetoothSettings = "Mode, profile";
+  static final String bluetoothAdvanced = "Advanced";
+
+  // Generic
+  static final String available = "Available";
+  static final String notAvailable = "Not available";
+  static final String enabled = "Enabled";
+  static final String disabled = "Disabled";
 }
