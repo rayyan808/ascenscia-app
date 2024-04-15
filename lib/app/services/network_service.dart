@@ -1,11 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
-import 'package:ascenscia/app/utilities/networking/LabOperatorInterceptor.dart';
-import 'package:dio/io.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:http/http.dart' as http;
-import 'package:dio/dio.dart';
+
 import 'package:ascenscia/app/app_api_url.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:dio/dio.dart';
