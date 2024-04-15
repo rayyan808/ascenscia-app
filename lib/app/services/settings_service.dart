@@ -149,6 +149,15 @@ class SettingsService extends GetxService {
     return this.currentSettings.isDataPrivate;
   }
 
+  void setElnOrganization(String val) {
+    this.currentSettings.elnOrganization = val;
+        box.write('elnOrganization', this.currentSettings.elnOrganization);
+  }
+
+  String getElnOrganization() {
+    return this.currentSettings.elnOrganization;
+  }
+
   void resetAscensciaCredentials() {
     setElementaToken("");
     setElementaUsername("");

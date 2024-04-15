@@ -835,6 +835,11 @@ class DialogActions {
   static final String delete = "Delete";
 }
 
+final class SnackBarMessage {
+  static final String loginFailed = "Login failed.";
+  static final String loginSucceeded = "Login succeeded.";
+}
+
 final class SettingsTitle {
   static final String wakeword = "Wakeword";
   static final String language = "Language";
@@ -858,6 +863,74 @@ final class SettingsTitle {
 }
 
 final class SettingsSubtitle {
+  static final String activateCommands = "to activate commands";
+  static final String accepted = "Accepted";
+  static final String languageSettings =
+      "Commands, Translation, Responses, Protocol";
+  static final String languageSpeechRecognition =
+      "For speech recognition and commands";
+  static final String languageTranslateNotes =
+      "Language to translate your notes";
+  static final String languageTTS = "Text-to-speech language";
+  static final String privateTurnOff =
+      "Turn off protocolize, summarize, and translation";
+  static final String voiceSettings = "Sensitivity, Cut off, Gap, Voice Speed";
+  static final String voiceSensitivity =
+      "How strict the engine is in detecting speech";
+  static final String voiceCutOffTime =
+      "Time it takes the assistant to automatically stop recording after you stopped dictating";
+  static final String voiceReactivation =
+      "Time it takes to reset silence count";
+  static final String voiceSpeed = "How fast Ascenscia reads protocol steps";
+  static final String bluetoothSettings = "Mode, profile";
+  static final String bluetoothAdvanced = "Advanced";
+
+  // Generic
+  static final String available = "Available";
+  static final String notAvailable = "Not available";
+  static final String enabled = "Enabled";
+  static final String disabled = "Disabled";
+}
+
+final class ElnNames {
+  static final String elabJournal = "ElabJournal";
+  static final String rSpace = "RSpace";
+  static final String labFolder = "LabFolder";
+  static final String labOperator = "LabOperator";
+  static final String biovia = "Biovia";
+  static final String elabFTW = "ElabFTW";
+}
+
+final class ElnTitles {
+  static final String elabJournal = "Scan QR";
+  static final String rSpace = "RSpace login";
+  static final String labFolder = "LabFolder";
+  static final String labOperator = "LabOperator";
+  static final String biovia = "BIOVIA Notebook";
+  static final String elabFTW = "ElabFTW";
+}
+
+final class ElnImages {
+  static final String rSpace =
+      "https://store-images.s-microsoft.com/image/apps.27424.9f613b82-c06d-4945-b485-c937d1143fe1.06557e50-7d0d-41e9-a5b7-a9cd600985a2.20461b29-72e5-4386-a343-bc325e561076.png";
+  static final String labFolder =
+      "assets/images/connection_logos/labfolder.png";
+  static final String labOperator =
+      "assets/images/connection_logos/laboperator.png";
+  static final String biovia = "assets/images/connection_logos/biovia_logo.png";
+  static final String elabFTW =
+      "assets/images/connection_logos/elabftw-logo.png";
+}
+
+final class ElnHintText {
+  static final String username = "Username";
+  static final String password = "Password";
+  static final String organizationName = "Organization Name";
+  static final String appId = "App Id";
+  static final String secret = "Secret";
+  static final String url = "URL";
+  static final String connectionUrl = "Connection url";
+  static final String apiKey = "API Key";
   static final String activateCommands = "to activate commands";
   static final String accepted = "Accepted";
   static final String languageSettings =
