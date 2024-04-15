@@ -32,7 +32,9 @@ class _ForgotPasswordOverlayWithState extends State<ForgotPasswordOverlay> {
               backgroundColor: Colors.black.withOpacity(0.7),
               body: Padding(
                 padding: const EdgeInsets.fromLTRB(10, 0, 10, 0),
-                child: Column(
+                child: Center(
+                  child: SingleChildScrollView(
+                  child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Container(
@@ -217,7 +219,10 @@ class _ForgotPasswordOverlayWithState extends State<ForgotPasswordOverlay> {
                   ],
                 ),
               ),
-            ));
+            )
+          )
+        )
+      );
   }
 
   String? validateEmail(String? value) {
