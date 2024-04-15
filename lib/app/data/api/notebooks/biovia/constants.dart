@@ -1,5 +1,5 @@
 class BioviaAPI {
-  static final String standardBioviaUrl = "https://sandbox.sciencecloud.com/";
+  static final String defaultURL = "https://sandbox.sciencecloud.com/";
   static final String login = "project/api/v1/security/tokens";
   static final String me = "experiments/api/v1/me";
   static String experiments =

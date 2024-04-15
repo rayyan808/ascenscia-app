@@ -49,29 +49,14 @@ class LabFolder implements NotebookInterface {
   @override
   late String rootURL;
   dynamic token;
+
   @override
   Future<bool> authenticate() async {
     try {
-      if (token == null) {
-        //Manual Login
-        var params = {"user": username, "password": password};
-
-        var response = await networkService.post(LabFolderAPI.login,
-            body: jsonEncode(params),
-            headers: {'Authorization': 'Token ' + token});
-        if (response.data['token'] == null) {
-          throw "";
-        } else {
-          token = response.data['token'];
-          return true;
-        }
-      } else {
-        //Auto-Login attempt
-        var status = await networkService.get(
-            sprintf(rootURL + LabFolderAPI.me, []),
-            headers: {'Authorization': 'Token ' + token});
-        return status.statusCode == 200;
-      }
+      var status = await networkService.get(
+          sprintf(rootURL + LabFolderAPI.me, []),
+          headers: {'Authorization': 'Token ' + token});
+      return status.statusCode == 200;
     } catch (e) {
       reportEvent("authenticaton-failure", {"Error": e.toString()});
       return false;
@@ -254,20 +239,14 @@ class LabFolder implements NotebookInterface {
 
   @override
   void initialize(TimelineService t, NetworkService x, ElementaService y,
-      NotesService z, String root,
+      NotesService z, String root, String token,
       [args]) {
     timelineService = t;
     networkService = x;
     elementaService = y;
     notesService = z;
     rootURL = root;
-    if (args == null) throw "No Initialization Parameters";
-    if (args['token'] != null) {
-      token = args['token'];
-    } else {
-      username = args['user']!; //Throwing null check contingency
-      password = args['password']!;
-    }
+    token = token;
   }
 
   @override

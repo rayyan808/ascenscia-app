@@ -20,7 +20,7 @@ abstract class NotebookInterface {
   late String rootURL;
   int currentPage = 0;
   void initialize(TimelineService t, NetworkService x, ElementaService y,
-      NotesService z, String rootUrl,
+      NotesService z, String rootUrl, String token,
       [dynamic args]);
   Future<void> setQueryParameters(Map<dynamic, String> params);
   Future<ExperimentCollection> getExperiments();

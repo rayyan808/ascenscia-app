@@ -52,7 +52,7 @@ class ElnController extends GetxController {
   }
 
   Future<void> callAPILogin() async {
-    var isTokenValid = settingsService.getToken() != "empty";
+    var isTokenValid = settingsService.getAccessToken() != "empty";
     var rootUrl = settingsService.getSavedRootURL();
     switch (selectedAPI) {
       case "ElabJournal":
@@ -81,8 +81,8 @@ class ElnController extends GetxController {
   Future<void> loginLabFolder(bool isTokenValid, String rootUrl) async {
     if (isTokenValid) {
       debugPrint("Attempting to verify previous access token..");
-      var auth = await notebookAPI
-          .loadAPI("LabFolder", rootUrl, {"token": settingsService.getToken()});
+      var auth = await notebookAPI.loadAPI(
+          "LabFolder", rootUrl, settingsService.getAccessToken());
       if (auth) {
         disposeAndTransfer();
       } else {
@@ -102,8 +102,8 @@ class ElnController extends GetxController {
   Future<void> loginBiovia(bool isTokenValid, String rootUrl) async {
     if (isTokenValid) {
       debugPrint("Attempting to verify previous access token..");
-      var auth = await notebookAPI
-          .loadAPI("Biovia", rootUrl, {"token": settingsService.getToken()});
+      var auth = await notebookAPI.loadAPI(
+          "Biovia", rootUrl, settingsService.getAccessToken());
       if (auth) {
         disposeAndTransfer();
       } else {
@@ -123,8 +123,8 @@ class ElnController extends GetxController {
   Future<void> loginElabFTW(bool isTokenValid, String rootUrl) async {
     if (isTokenValid) {
       debugPrint("Attempting to verify previous access token..");
-      var auth = await notebookAPI
-          .loadAPI("ElabFTW", rootUrl, {"token": settingsService.getToken()});
+      var auth = await notebookAPI.loadAPI(
+          "ElabFTW", rootUrl, settingsService.getAccessToken());
       if (auth) {
         disposeAndTransfer();
       } else {
@@ -149,7 +149,7 @@ class ElnController extends GetxController {
       print("READING STORAGE VALUE: $organization");
       rootUrl = "https://laboperator.labforward.app/api/v2/$organization/";
       var auth = await notebookAPI.loadAPI(
-          "LabOperator", rootUrl, {"settingsService": settingsService});
+          "LabOperator", rootUrl, settingsService.getAccessToken());
       debugPrint('TOKEN! ${notebookAPI.getToken()}');
       if (auth) {
         disposeAndTransfer();
@@ -170,7 +170,8 @@ class ElnController extends GetxController {
   Future<void> loginElab(bool isTokenValid, String rootUrl) async {
     if (isTokenValid) {
       debugPrint("Attempting to verify previous credentials..");
-      var auth = await notebookAPI.loadAPI("ElabJournal", rootUrl);
+      var auth = await notebookAPI.loadAPI(
+          "ElabJournal", rootUrl, settingsService.getAccessToken());
       if (auth) {
         disposeAndTransfer();
         return;
@@ -182,20 +183,18 @@ class ElnController extends GetxController {
   /*============= RSPACE LOGIN ================= */
   Future<void> loginRSpace(bool isTokenValid, String rootUrl) async {
     if (isTokenValid) {
-      var auth = await notebookAPI
-          .loadAPI("RSpace", rootUrl, {"token": settingsService.getToken()});
+      var auth = await notebookAPI.loadAPI(
+          "RSpace", rootUrl, settingsService.getAccessToken());
       if (auth) {
         disposeAndTransfer();
         return;
       } else {
         //Wasn't verified at this point
-        AppConfig.rootUrl = "empty";
         Get.offAndToNamed(Routes.ELNLOGIN);
         Get.delete<ElnController>();
         return;
       }
     } else {
-      AppConfig.rootUrl = "empty";
       Get.offAndToNamed(Routes.ELNLOGIN);
       Get.delete<ElnController>();
     }

@@ -234,14 +234,14 @@ class LabOperator implements NotebookInterface {
 
   @override
   void initialize(TimelineService t, NetworkService x, ElementaService y,
-      NotesService z, String root,
+      NotesService z, String root, String token,
       [args]) {
     timelineService = t;
     networkService = x;
     elementaService = y;
     notesService = z;
     rootURL = root;
-    token = args["token"];
+    token = token;
   }
 
   @override

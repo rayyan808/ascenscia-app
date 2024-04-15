@@ -320,22 +320,14 @@ class Biovia implements NotebookInterface {
 
   @override
   void initialize(TimelineService t, NetworkService x, ElementaService y,
-      NotesService z, String root,
+      NotesService z, String root, String token,
       [args]) {
     timelineService = t;
     networkService = x;
     elementaService = y;
     notesService = z;
     rootURL = root;
-    debugPrint(rootURL);
-    if (args == null) throw "No Initialization Parameters";
-    if (args['token'] != null) {
-      token = args['token'];
-    } else {
-      token = null;
-      username = args['user']!; //Throwing null check contingency
-      password = args['password']!;
-    }
+    token = token;
   }
 
   @override

@@ -31,7 +31,7 @@ class NotebookAPI extends GetxService {
 
   /* Performs setup of independant API modules and returns an authentication check for verification
   Overload: ELN specific Parameters for initialization & authentication */
-  Future<bool> loadAPI(String api, String rootUrl,
+  Future<bool> loadAPI(String api, String rootUrl, String token,
       [Map<String, dynamic>? params]) async {
     //THROWABLE FUNCTION
     debugPrint("[Notebook API] Got params $params");
@@ -60,8 +60,14 @@ class NotebookAPI extends GetxService {
     var networkService = Get.find<NetworkService>();
     networkService.destroy();
     networkService.ini();
-    notebookInterface.initialize(Get.put(TimelineService()), networkService,
-        Get.find<ElementaService>(), Get.put(NotesService()), rootUrl, params);
+    notebookInterface.initialize(
+        Get.put(TimelineService()),
+        networkService,
+        Get.find<ElementaService>(),
+        Get.put(NotesService()),
+        rootUrl,
+        token,
+        params);
     return notebookInterface.authenticate();
   }
 
