@@ -174,21 +174,21 @@ class SettingsService extends GetxService {
     box.write('onPremiseURL', url);
   }
 
-  void setAccessToken(String token) {
+  void setELNAccessToken(String token) {
     this.currentSettings.accessToken = token;
     box.write('accessToken', token);
   }
 
-  String getAccessToken() {
+  String getELNAccessToken() {
     return this.currentSettings.accessToken;
   }
 
-  void setRefreshToken(String token) {
+  void setELNRefreshToken(String token) {
     this.currentSettings.refreshToken = token;
     box.write('refreshToken', token);
   }
 
-  String getRefreshToken() {
+  String getELNRefreshToken() {
     return this.currentSettings.refreshToken;
   }
 
@@ -339,15 +339,6 @@ class SettingsService extends GetxService {
 
   List<String> getCredentials() {
     return [this.currentSettings.accessToken, this.currentSettings.rootURL];
-  }
-
-  void setToken(String v) {
-    this.currentSettings.accessToken = v;
-    box.write('accessToken', v);
-  }
-
-  String getToken() {
-    return this.currentSettings.accessToken;
   }
 
   void setElementaToken(String v) {

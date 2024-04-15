@@ -1,7 +1,6 @@
 import 'package:ascenscia/app/app_config.dart';
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/api/notebook_api.dart';
-import 'package:ascenscia/app/data/models/settings_model.dart';
 import 'package:ascenscia/app/routes/app_pages.dart';
 import 'package:ascenscia/app/services/google_service.dart';
 import 'package:ascenscia/app/services/notification_service.dart';
@@ -19,20 +18,6 @@ class ElnController extends GetxController {
   NotebookAPI notebookAPI = Get.find<NotebookAPI>();
   SettingsService settingsService = Get.find<SettingsService>();
   LoadingState loadingState = LoadingState.waiting;
-  @override
-  void onInit() async {
-    super.onInit();
-    selectedAPI = settingsService.getAPI();
-    isAPISaved(settingsService.getAPI()).then((signedIn) {
-      if (!signedIn) {
-        this.loadingState = LoadingState.done;
-        selectedAPI = UiConstants.elnTiles.entries.first.key;
-        update();
-      } else {
-        this.disposeAndTransfer();
-      }
-    });
-  }
 
   void setSelectedAPI(String chosen) {
     selectedAPI = chosen;
@@ -52,7 +37,7 @@ class ElnController extends GetxController {
   }
 
   Future<void> callAPILogin() async {
-    var isTokenValid = settingsService.getToken() != "empty";
+    var isTokenValid = settingsService.getELNAccessToken() != "empty";
     var rootUrl = settingsService.getRootURL();
     switch (selectedAPI) {
       case "ElabJournal":
@@ -86,7 +71,7 @@ class ElnController extends GetxController {
       debugPrint("Attempting to verify previous access token..");
       AppConfig.rootUrl = rootUrl;
       var auth = await notebookAPI
-          .loadAPI("LabFolder", {"token": settingsService.getToken()});
+          .loadAPI("LabFolder", {"token": settingsService.getELNAccessToken()});
       if (auth) {
         disposeAndTransfer();
       } else {
@@ -108,7 +93,7 @@ class ElnController extends GetxController {
       debugPrint("Attempting to verify previous access token..");
       AppConfig.rootUrl = rootUrl;
       var auth = await notebookAPI
-          .loadAPI("Biovia", {"token": settingsService.getToken()});
+          .loadAPI("Biovia", {"token": settingsService.getELNAccessToken()});
       if (auth) {
         disposeAndTransfer();
       } else {
@@ -130,7 +115,7 @@ class ElnController extends GetxController {
       debugPrint("Attempting to verify previous access token..");
       AppConfig.rootUrl = rootUrl;
       var auth = await notebookAPI
-          .loadAPI("ElabFTW", {"token": settingsService.getToken()});
+          .loadAPI("ElabFTW", {"token": settingsService.getELNAccessToken()});
       if (auth) {
         disposeAndTransfer();
       } else {
@@ -151,15 +136,12 @@ class ElnController extends GetxController {
     if (isTokenValid) {
       debugPrint("Attempting to verify previous client ID and secret..");
 
-      Map<String, String> oAuthCredentials =
-          settingsService.getOAuthCredentials();
-
       // SETTING THE APPURL TO MAIN LABOPERATOR FOR AUTH
       AppConfig.rootUrl = "https://laboperator.labforward.app/";
       var organization = settingsService.getELNOrganization();
       print("READING STORAGE VALUE: $organization");
-      var auth = await notebookAPI
-          .loadAPI("LabOperator", {"settingsService": settingsService});
+      var auth = await notebookAPI.loadAPI(
+          "LabOperator", {"token": settingsService.getELNAccessToken()});
       debugPrint('TOKEN! ${notebookAPI.getToken()}');
       if (auth) {
         // WHEN THE TOKEN IS THERE, SWITCH THE ROOT URL TO THE ORGANIZATION
@@ -180,13 +162,13 @@ class ElnController extends GetxController {
     return;
   }
 
-   Future<void> loginSciNote(bool isTokenValid, String rootUrl) async {
+  Future<void> loginSciNote(bool isTokenValid, String rootUrl) async {
     if (isTokenValid) {
       debugPrint("Attempting to verify previous client ID and secret..");
       AppConfig.rootUrl = "https://ascenscia-test.scinote.net/api/";
 
       var auth = await notebookAPI
-          .loadAPI("SciNote", {"settingsService": settingsService});
+          .loadAPI("SciNote", {"token": settingsService.getELNAccessToken()});
       debugPrint('TOKEN! ${notebookAPI.getToken()}');
 
       if (auth) {
@@ -225,7 +207,7 @@ class ElnController extends GetxController {
       AppConfig.rootUrl = rootUrl;
       debugPrint("setting root URL to: ${AppConfig.rootUrl}");
       var auth = await notebookAPI
-          .loadAPI("RSpace", {"token": settingsService.getToken()});
+          .loadAPI("RSpace", {"token": settingsService.getELNAccessToken()});
       if (auth) {
         disposeAndTransfer();
         return;
@@ -282,15 +264,16 @@ class ElnController extends GetxController {
 
   @override
   void onReady() {
-    isAPISaved(settingsService.getAPI()).then((signedIn) {
+    selectedAPI = settingsService.getAPI();
+    isAPISaved(selectedAPI).then((signedIn) {
       if (!signedIn) {
-        this.loadingState =
-            LoadingState.done; //Done implies we show the Carousal normally
+        this.loadingState = LoadingState.done;
+        selectedAPI = UiConstants.elnTiles.entries.first.key;
         update();
       } else {
         this.disposeAndTransfer();
       }
-    }); //Logical Indexing
+    });
   }
 
   void increment() => count.value++;

@@ -54,7 +54,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
                     child: Column(
                       children: [
                         buildWakeword(),
-                         buildAccsstoken(),
+                        buildAccsstoken(),
                         buildLanguage(),
                         Platform.isAndroid ? buildBTConnect() : Container(),
                         buildAudioData(),
@@ -134,21 +134,19 @@ class _SettingsTabWithState extends State<SettingsTab> {
             controller.redirectToBluetoothSettings(),
           });
 
-
-Widget buildAccsstoken() => SimpleSettingsTile(
+  Widget buildAccsstoken() => SimpleSettingsTile(
       title: 'Invalidate accesstoken',
-      subtitle: " ",//@TODO Variable for paired add connected to the list of possbilities
+      subtitle:
+          " ", //@TODO Variable for paired add connected to the list of possbilities
       leading: Icon(
         Icons.code,
         color: Theme.of(context).iconTheme.color,
       ),
       onTap: () async => {
-           
             debugPrint("INVALIDATED TOKEN"),
-           settingsService.setToken("invalidtoken"),
-           await settingsService.saveSettings(),
+            settingsService.setELNAccessToken("invalidtoken"),
+            await settingsService.saveSettings(),
           });
-
 
   Widget buildBluetoothConnect() => controller.bluetoothToggleStatus == false
       ? SwitchSettingsTile(
@@ -443,8 +441,13 @@ Widget buildAccsstoken() => SimpleSettingsTile(
       );
 
   Widget buildTermsOfService() => SwitchListTile.adaptive(
-        title: Text(SettingsTitle.termsOfService, style: TextStyle(fontWeight: FontWeight.w500)),
-        subtitle: Text(SettingsSubtitle.accepted, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onBackground)),
+        title: Text(SettingsTitle.termsOfService,
+            style: TextStyle(fontWeight: FontWeight.w500)),
+        subtitle: Text(SettingsSubtitle.accepted,
+            style: Theme.of(context)
+                .textTheme
+                .bodySmall
+                ?.copyWith(color: Theme.of(context).colorScheme.onBackground)),
         secondary: Icon(
           Icons.check,
           color: Theme.of(context).iconTheme.color,
@@ -459,7 +462,8 @@ Widget buildAccsstoken() => SimpleSettingsTile(
             settingsService.setAgreementSigned(value);
             settingsService.saveSettings();
             Get.offAllNamed(Routes.SPLASH);
-          };
+          }
+          ;
         },
       );
 }

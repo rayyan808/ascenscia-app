@@ -99,6 +99,16 @@ class NotebookAPI extends GetxService {
     }
   }
 
+  void updateAccessToken() {
+    try {
+      debugPrint("Syncing Notebook API with Settings Service...");
+      notebookInterface.token = settingsService.getELNAccessToken();
+    } catch (e) {
+      debugPrint("[Notebook API] Error during updateAccessToken");
+      print(e);
+    }
+  }
+
   /* Serves as an API Switch Router for Experiment Collections requests from Home Controller */
   Future<ExperimentCollection> getAll() async {
     try {

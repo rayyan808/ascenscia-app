@@ -6,7 +6,6 @@ import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart' as GetX;
-import 'package:ua_client_hints/ua_client_hints.dart';
 
 class LabOperatorInterceptor extends InterceptorsWrapper {
   Dio retryDio = Dio(BaseOptions(
@@ -46,9 +45,9 @@ class LabOperatorInterceptor extends InterceptorsWrapper {
               debugPrint("Updating Access and Refresh Tokens...");
               print(response.data);
               var refreshToken = response.data['refresh_token'];
-              settingsService.setRefreshToken(refreshToken!);
+              settingsService.setELNRefreshToken(refreshToken!);
               var accessToken = response.data['access_token'];
-              settingsService.setAccessToken(accessToken!);
+              settingsService.setELNAccessToken(accessToken!);
               settingsService.saveCredentials();
               print("Retrying original query...");
               var newRequestOptions = error.requestOptions;
@@ -79,7 +78,7 @@ class LabOperatorInterceptor extends InterceptorsWrapper {
   }
   Future<Response<dynamic>> attemptRefreshToken() async {
     final organization = settingsService.getELNOrganization();
-    final refreshToken = settingsService.getRefreshToken();
+    final refreshToken = settingsService.getELNRefreshToken();
     _dio.options.headers.addAll({
       "Content-Type": 'application/x-www-form-urlencoded',
     });

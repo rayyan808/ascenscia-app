@@ -1,19 +1,14 @@
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
-import 'package:ascenscia/app/utilities/networking/LabOperatorInterceptor.dart';
 import 'package:dio/io.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
 import 'package:dio/dio.dart';
 import 'package:ascenscia/app/app_api_url.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
-import 'package:dio/dio.dart';
-import 'package:dio/io.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:get/get.dart' hide Response, MultipartFile, FormData;
-import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart';
 import 'package:ua_client_hints/ua_client_hints.dart';
 
@@ -58,7 +53,7 @@ class NetworkService extends GetxService {
     _dio!.httpClientAdapter = IOHttpClientAdapter(
         createHttpClient: () {
           HttpClient client = HttpClient();
-          //root checker (HORRIBLY INSECURE WORKAROUND)
+          //root checker (HORRIBLY INSECURE WORKAROUND) //@TODO: Make a ticket
           client.badCertificateCallback =
               (X509Certificate? cert, String host, int port) => true;
           return client;
@@ -69,66 +64,48 @@ class NetworkService extends GetxService {
     var currentAPI = settingsService.getAPI();
     _dio?.interceptors.add(
         InterceptorsWrapper(onRequest: (RequestOptions options, handler) async {
-      //options.path = AppConfig.rootUrl;
-
-      // if (settingsService.currentSettings.accessToken != "empty") {
-
       options.headers.addAll(await userAgentClientHintsHeader());
       switch (currentAPI) {
         case "ElabFTW":
           options.headers
-              .addAll({'Authorization': settingsService.getAccessToken()});
+              .addAll({'Authorization': settingsService.getELNAccessToken()});
           break;
         case "ElabJournal":
           options.headers
-              .addAll({'Authorization': settingsService.getAccessToken()});
+              .addAll({'Authorization': settingsService.getELNAccessToken()});
           break;
         case "RSpace":
           options.headers
-              .addAll({'apiKey': settingsService.currentSettings.accessToken});
+              .addAll({'apiKey': settingsService.getELNAccessToken()});
           break;
         case "LabFolder":
           // ONLY ADD AUTHORIZATION HEADER WHEN LOGGED IN
           if (settingsService.currentSettings.accessToken != 'empty') {
-            options.headers.addAll(
-                {'Authorization': 'Token ' + settingsService.getAccessToken()});
+            options.headers.addAll({
+              'Authorization': 'Token ' + settingsService.getELNAccessToken()
+            });
           }
 
           break;
         case "LabOperator":
-          options.headers.addAll(
-              {'Authorization': 'Bearer ' + settingsService.getAccessToken()});
-          break;
-        
-        case "SciNote":
-          options.headers.addAll(
-              {'Authorization': 'Bearer ' + settingsService.getAccessToken()});
+          options.headers.addAll({
+            'Authorization': 'Bearer ' + settingsService.getELNAccessToken()
+          });
           break;
 
+        case "SciNote":
+          options.headers.addAll({
+            'Authorization': 'Bearer ' + settingsService.getELNAccessToken()
+          });
+          break;
 
         case "Biovia":
           options.headers.addAll({
-            'Cookie': 'AuthorizationEln = ' + settingsService.getAccessToken()
+            'Cookie':
+                'AuthorizationEln = ' + settingsService.getELNAccessToken()
           });
           break;
       }
-
-      // } else {
-      //   debugPrint("USER TRIED LOGGING IN WITH NO ACCESS TOKEN SET");
-      //  }
-      /*options.headers.entries.forEach((element) {
-        print(element);
-      });
-      options.queryParameters.forEach((key, value) {
-        debugPrint("$key: $value");
-      });
-      options.headers.forEach((key, value) {
-        print(value);
-      });
-      debugPrint("Requesting ${options.path.toString()}");
-      debugPrint("Base url: ${options.baseUrl}");
-      print(options.method);*/
-      //  requestInfo.addAll({'url': options.path.toString()});
       handler.next(options);
     }));
     print(_dio?.interceptors.length);

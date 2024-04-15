@@ -60,7 +60,7 @@ class LabOperatorController extends GetxController {
               "LabOperator",
               response.data['access_token']!,
               "https://laboperator.labforward.app/");
-          settingsService.setRefreshToken(response.data['refresh_token']!);
+          settingsService.setELNRefreshToken(response.data['refresh_token']!);
         } catch (e) {
           print("CAUGHT EXCEPTION HERE.");
         }
@@ -69,7 +69,7 @@ class LabOperatorController extends GetxController {
       }
     }
     var res = await notebookAPI
-        .loadAPI("LabOperator", {"settingsService": settingsService});
+        .loadAPI("LabOperator", {"token": settingsService.getELNAccessToken()});
     print("Result from loadAPI: $res");
     if (res) {
       settingsService.setElnCredentials("LabOperator", notebookAPI.getToken(),

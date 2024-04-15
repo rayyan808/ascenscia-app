@@ -39,7 +39,6 @@ class LabOperator implements NotebookInterface {
   late ElementaService elementaService;
   @override
   late NetworkService networkService;
-  late SettingsService settingsService;
   LabOperatorInterceptor apiService = new LabOperatorInterceptor();
   /*======== NOTE MANAGEMENT ======*/
   @override
@@ -238,8 +237,7 @@ class LabOperator implements NotebookInterface {
     elementaService = y;
     notesService = z;
     rootUrl = root;
-    settingsService = args["settingsService"]!;
-    token = settingsService.getAccessToken();
+    token = args["token"];
   }
 
   @override
