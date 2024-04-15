@@ -33,7 +33,7 @@ class UiConstants {
   static final modalDarkBackground = HexColor("#9ba3d1");
   static final Map<String, int> elnTiles = {
     "ElabJournal": 0,
-    "empty": 0,
+    //"empty": 0,
     "RSpace": 1,
     "LabFolder": 2,
     "LabOperator": 3,

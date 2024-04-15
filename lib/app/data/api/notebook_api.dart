@@ -34,7 +34,7 @@ class NotebookAPI extends GetxService {
   Future<bool> loadAPI(String api, String rootUrl, String token,
       [Map<String, dynamic>? params]) async {
     //THROWABLE FUNCTION
-    debugPrint("[Notebook API] Got params $params");
+    debugPrint("[Notebook API] Got params $api $rootUrl $token");
     switch (api) {
       case "ElabJournal":
         notebookInterface = ElabJournal();

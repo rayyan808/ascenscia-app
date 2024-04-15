@@ -53,13 +53,13 @@ class ElabJournal implements NotebookInterface {
   late String rootURL;
   @override
   void initialize(TimelineService t, NetworkService x, ElementaService y,
-      NotesService z, String root, String token,
+      NotesService z, String root, String accessToken,
       [args]) {
     timelineService = t;
     networkService = x;
     notesService = z;
     rootURL = root;
-    token = token;
+    token = accessToken;
     elementaService = y;
   }
 
@@ -78,7 +78,7 @@ class ElabJournal implements NotebookInterface {
 
   /* Obtain and store the users available studies */
   Future<bool> getStudies() async {
-    var query = ElabJournalAPI.studies;
+    var query = rootURL + ElabJournalAPI.studies;
 
     if (currentProject != null) {
       query += sprintf("?projectID=%s", [currentProject]);

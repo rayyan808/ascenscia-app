@@ -48,34 +48,36 @@ class ElnLoginController extends GetxController {
     String accessToken = token;
     String rootURL = inputURL;
     switch (elnType) {
-      case Eln.elabJournal:
+      case Eln.ElabJournal:
         (accessToken, rootURL) = authenticateElabJournal();
         break;
-      case Eln.rSpace:
+      case Eln.RSpace:
         //The only ELN which inputs tokens directly
         break;
-      case Eln.biovia:
+      case Eln.Biovia:
         (accessToken, rootURL) = authenticateBiovia();
         break;
-      case Eln.elabFTW:
+      case Eln.ElabFTW:
         loginEln(elnType.name, apiKey, rootURL);
         break;
-      case Eln.labFolder:
+      case Eln.LabFolder:
         (accessToken, rootURL) =
-            await authenticateLabForward(Eln.labFolder.name);
+            await authenticateLabForward(Eln.LabFolder.name);
         break;
-      case Eln.labOperator:
+      case Eln.LabOperator:
         (accessToken, rootURL) =
-            await authenticateLabForward(Eln.labOperator.name);
+            await authenticateLabForward(Eln.LabOperator.name);
         break;
     }
     loginEln(elnType.name, accessToken, rootURL);
   }
 
   void loginEln(String eln, String token, String rootURL) async {
-    var auth = await notebookAPI.loadAPI(eln, rootURL, {'token': token});
-    if (!auth) loginFailed(eln, token, rootURL);
-
+    var auth = await notebookAPI.loadAPI(eln, rootURL, token);
+    if (!auth) {
+      loginFailed(eln, token, rootURL);
+      return;
+    }
     settingsService.setElnCredentials(eln, notebookAPI.getToken(), rootURL);
     debugPrint('TOKEN! ${notebookAPI.getToken()}');
     settingsService.saveCredentials();

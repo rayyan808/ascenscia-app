@@ -14,9 +14,10 @@ class ElnLoginView extends GetView<ElnLoginController> {
   Widget build(BuildContext context) {
     return GetBuilder<ElnLoginController>(
       builder: (loginController) {
-        Eln elnType = Eln.getTypeByTitle(settingsService.getELNOrganization());
+        Eln elnType = Eln.getTypeByTitle(settingsService.getAPI());
+
         switch (elnType) {
-          case Eln.elabJournal:
+          case Eln.ElabJournal:
             return ElnLogin(
               title: ElnTitles.elabJournal,
               eln: elnType,
@@ -31,7 +32,7 @@ class ElnLoginView extends GetView<ElnLoginController> {
                 ),
               ),
             );
-          case Eln.rSpace:
+          case Eln.RSpace:
             bool isCustomUrl = false;
             String rSpaceSendUrl = controller.inputURL =
                 UiConstants.rspaceURLs['RSpace Community']!.removeAllWhitespace;
@@ -70,7 +71,7 @@ class ElnLoginView extends GetView<ElnLoginController> {
                 }
               },
             );
-          case Eln.labFolder:
+          case Eln.LabFolder:
             return ElnLogin(
               title: ElnTitles.labFolder,
               eln: elnType,
@@ -89,7 +90,7 @@ class ElnLoginView extends GetView<ElnLoginController> {
                     }),
               ],
             );
-          case Eln.labOperator:
+          case Eln.LabOperator:
             return ElnLogin(
               title: ElnTitles.labOperator,
               eln: elnType,
@@ -103,7 +104,7 @@ class ElnLoginView extends GetView<ElnLoginController> {
                     }),
               ],
             );
-          case Eln.biovia:
+          case Eln.Biovia:
             controller.inputURL = BioviaAPI.defaultURL;
 
             return ElnLogin(
@@ -130,7 +131,7 @@ class ElnLoginView extends GetView<ElnLoginController> {
                     }),
               ],
             );
-          case Eln.elabFTW:
+          case Eln.ElabFTW:
             return ElnLogin(
               title: ElnTitles.elabFTW,
               eln: elnType,

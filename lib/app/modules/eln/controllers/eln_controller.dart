@@ -1,10 +1,6 @@
-import 'package:ascenscia/app/app_config.dart';
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/api/notebook_api.dart';
-import 'package:ascenscia/app/data/models/settings_model.dart';
 import 'package:ascenscia/app/routes/app_pages.dart';
-import 'package:ascenscia/app/services/google_service.dart';
-import 'package:ascenscia/app/services/notification_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:get/get.dart';
@@ -19,20 +15,6 @@ class ElnController extends GetxController {
   NotebookAPI notebookAPI = Get.find<NotebookAPI>();
   SettingsService settingsService = Get.find<SettingsService>();
   LoadingState loadingState = LoadingState.waiting;
-  @override
-  void onInit() async {
-    super.onInit();
-    selectedAPI = settingsService.getAPI();
-    isAPISaved(settingsService.getAPI()).then((signedIn) {
-      if (!signedIn) {
-        this.loadingState = LoadingState.done;
-        selectedAPI = UiConstants.elnTiles.entries.first.key;
-        update();
-      } else {
-        this.disposeAndTransfer();
-      }
-    });
-  }
 
   void setSelectedAPI(String chosen) {
     selectedAPI = chosen;
@@ -52,7 +34,11 @@ class ElnController extends GetxController {
   }
 
   Future<void> callAPILogin() async {
+    var isAPIValid = settingsService.getAPI() != "empty";
     var isTokenValid = settingsService.getAccessToken() != "empty";
+    if (!isAPIValid) {
+      settingsService.setAPI(selectedAPI);
+    }
     var rootUrl = settingsService.getSavedRootURL();
     switch (selectedAPI) {
       case "ElabJournal":
@@ -220,15 +206,16 @@ class ElnController extends GetxController {
 
   @override
   void onReady() {
+    selectedAPI = settingsService.getAPI();
     isAPISaved(settingsService.getAPI()).then((signedIn) {
       if (!signedIn) {
-        this.loadingState =
-            LoadingState.done; //Done implies we show the Carousal normally
+        this.loadingState = LoadingState.done;
+        selectedAPI = UiConstants.elnTiles.entries.first.key;
         update();
       } else {
         this.disposeAndTransfer();
       }
-    }); //Logical Indexing
+    });
   }
 
   void increment() => count.value++;
