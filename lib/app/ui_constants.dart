@@ -819,14 +819,14 @@ class DialogTitle {
 }
 
 class DialogMessage {
-  static final String deleteNote =
-      "You are about to delete this note. After deleting you can't access it anymore?";
   static final String acceptAgreement =
       "By clicking 'OK', you are indicating that you no longer wish to accept the terms of service. Consequently, you will lose access to this application.";
   static final String logoutAccount =
       "You will be signed out of your account and need to sign in again to access your account.";
   static final String logoutEln =
       "You will be signed out of your ELN and need to sign in again to access your ELN.";
+  static final String deleteNote =
+      "You are about to delete this note. After deleting you can't access it anymore?";
 }
 
 class DialogActions {
@@ -863,7 +863,33 @@ final class SettingsTitle {
 }
 
 final class SettingsSubtitle {
+  static final String activateCommands = "to activate commands";
   static final String accepted = "Accepted";
+  static final String languageSettings =
+      "Commands, Translation, Responses, Protocol";
+  static final String languageSpeechRecognition =
+      "For speech recognition and commands";
+  static final String languageTranslateNotes =
+      "Language to translate your notes";
+  static final String languageTTS = "Text-to-speech language";
+  static final String privateTurnOff =
+      "Turn off protocolize, summarize, and translation";
+  static final String voiceSettings = "Sensitivity, Cut off, Gap, Voice Speed";
+  static final String voiceSensitivity =
+      "How strict the engine is in detecting speech";
+  static final String voiceCutOffTime =
+      "Time it takes the assistant to automatically stop recording after you stopped dictating";
+  static final String voiceReactivation =
+      "Time it takes to reset silence count";
+  static final String voiceSpeed = "How fast Ascenscia reads protocol steps";
+  static final String bluetoothSettings = "Mode, profile";
+  static final String bluetoothAdvanced = "Advanced";
+
+  // Generic
+  static final String available = "Available";
+  static final String notAvailable = "Not available";
+  static final String enabled = "Enabled";
+  static final String disabled = "Disabled";
 }
 
 final class ElnNames {
