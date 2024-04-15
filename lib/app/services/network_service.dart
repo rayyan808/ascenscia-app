@@ -64,42 +64,9 @@ class NetworkService extends GetxService {
         //leaf checker
         validateCertificate: (X509Certificate? cert, String host, int port) =>
             true);
-    var currentAPI = settingsService.getAPI();
     _dio?.interceptors.add(
         InterceptorsWrapper(onRequest: (RequestOptions options, handler) async {
       options.headers.addAll(await userAgentClientHintsHeader());
-      switch (currentAPI) {
-        case "ElabFTW":
-          options.headers
-              .addAll({'Authorization': settingsService.getAccessToken()});
-          break;
-        case "ElabJournal":
-          options.headers
-              .addAll({'Authorization': settingsService.getAccessToken()});
-          break;
-        case "RSpace":
-          options.headers
-              .addAll({'apiKey': settingsService.currentSettings.accessToken});
-          break;
-        case "LabFolder":
-          // ONLY ADD AUTHORIZATION HEADER WHEN LOGGED IN
-          if (settingsService.currentSettings.accessToken != 'empty') {
-            options.headers.addAll(
-                {'Authorization': 'Token ' + settingsService.getAccessToken()});
-          }
-
-          break;
-        case "LabOperator":
-          options.headers.addAll(
-              {'Authorization': 'Bearer ' + settingsService.getAccessToken()});
-          break;
-
-        case "Biovia":
-          options.headers.addAll({
-            'Cookie': 'AuthorizationEln = ' + settingsService.getAccessToken()
-          });
-          break;
-      }
       handler.next(options);
     }));
     print(_dio?.interceptors.length);
@@ -157,6 +124,7 @@ class NetworkService extends GetxService {
   Future<Response> postMultiPart(url, String img, String caption,
       {body, headers, query}) async {
     var formData = FormData.fromMap({
+      //@TODO: We don't need a switcher here, use the interfaces to pass the correct field name
       // RSpace and ElabFTW use different namings for the caption
       settingsService.getAPI() == "RSpace" ? 'caption' : 'comment': caption,
       'file': await MultipartFile.fromFile(img,
@@ -181,6 +149,7 @@ class NetworkService extends GetxService {
 
   Future<Response> get(url, {headers, query}) async {
     try {
+      debugPrint(url);
       return await _dio!
           .get(url, queryParameters: query, options: Options(headers: headers));
     } catch (e) {

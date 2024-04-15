@@ -52,8 +52,9 @@ class ElabFTW implements NotebookInterface {
   Future<bool> authenticate() async {
     try {
       debugPrint("Requesting to ${rootURL + ElabFTWAPI.status}");
-      var statusResponse =
-          await networkService.get(sprintf(rootURL + ElabFTWAPI.status, []));
+      var statusResponse = await networkService.get(
+          sprintf(rootURL + ElabFTWAPI.status, []),
+          headers: {'Authorization': token});
       if (statusResponse.statusCode != 200) {
         reportEvent("AUTHORIZATION FAILED", {'api': 'ElabFTW'});
         return false;
@@ -66,8 +67,9 @@ class ElabFTW implements NotebookInterface {
 
   @override
   Future<ExperimentCollection> getExperiments([String? identifier]) async {
-    var response =
-        await networkService.get(sprintf(rootURL + ElabFTWAPI.experiments, []));
+    var response = await networkService.get(
+        sprintf(rootURL + ElabFTWAPI.experiments, []),
+        headers: {'Authorization': token});
     if (response.statusCode == 401) {
       return (await authenticate()
           ? getExperiments()
@@ -89,8 +91,9 @@ class ElabFTW implements NotebookInterface {
     dynamic experimentID = experimentModel.experimentID;
     List<ProtocolModel> protocolList = [];
     List<String> steps = [];
-    var x = await networkService
-        .get(sprintf(rootURL + ElabFTWAPI.experiment, [experimentID]));
+    var x = await networkService.get(
+        sprintf(rootURL + ElabFTWAPI.experiment, [experimentID]),
+        headers: {'Authorization': token});
     var sections = x.data;
     var protocolSections = sections['steps'];
     print(protocolSections);
@@ -226,8 +229,10 @@ class ElabFTW implements NotebookInterface {
   Future<bool> createNote(NoteModel note, experimentID, descriptions) async {
     var body = {"comment": descriptions};
     print(sprintf(rootURL + ElabFTWAPI.notes, [experimentID]));
-    var response = await networkService
-        .post(sprintf(rootURL + ElabFTWAPI.notes, [experimentID]), body: body);
+    var response = await networkService.post(
+        sprintf(rootURL + ElabFTWAPI.notes, [experimentID]),
+        body: body,
+        headers: {'Authorization': token});
     if (response.statusCode != 201) {
       return false;
     }
@@ -242,7 +247,8 @@ class ElabFTW implements NotebookInterface {
     var response = await networkService.postMultiPart(
         sprintf(rootURL + ElabFTWAPI.images, [experimentID]),
         note.audioFile,
-        note.imageCaption);
+        note.imageCaption,
+        headers: {'Authorization': token});
     if (response.statusCode != 201) {
       return false;
     }

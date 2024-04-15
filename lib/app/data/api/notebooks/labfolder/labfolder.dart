@@ -57,7 +57,8 @@ class LabFolder implements NotebookInterface {
         var params = {"user": username, "password": password};
 
         var response = await networkService.post(LabFolderAPI.login,
-            body: jsonEncode(params));
+            body: jsonEncode(params),
+            headers: {'Authorization': 'Token ' + token});
         if (response.data['token'] == null) {
           throw "";
         } else {
@@ -66,8 +67,9 @@ class LabFolder implements NotebookInterface {
         }
       } else {
         //Auto-Login attempt
-        var status =
-            await networkService.get(sprintf(rootURL + LabFolderAPI.me, []));
+        var status = await networkService.get(
+            sprintf(rootURL + LabFolderAPI.me, []),
+            headers: {'Authorization': 'Token ' + token});
         return status.statusCode == 200;
       }
     } catch (e) {
@@ -78,8 +80,9 @@ class LabFolder implements NotebookInterface {
 
   @override
   Future<ExperimentCollection> getExperiments([String? identifier]) async {
-    dynamic listOfProjects =
-        await networkService.get(sprintf(rootURL + LabFolderAPI.projects, []));
+    dynamic listOfProjects = await networkService.get(
+        sprintf(rootURL + LabFolderAPI.projects, []),
+        headers: {'Authorization': 'Token ' + token});
     if (listOfProjects.statusCode == 401) {
       return (await authenticate()
           ? getExperiments()
@@ -93,8 +96,9 @@ class LabFolder implements NotebookInterface {
 
   @override
   Future<ExperimentCollection> searchExperiments([String? identifier]) async {
-    dynamic listOfProjects =
-        await networkService.get(sprintf(rootURL + LabFolderAPI.projects, []));
+    dynamic listOfProjects = await networkService.get(
+        sprintf(rootURL + LabFolderAPI.projects, []),
+        headers: {'Authorization': 'Token ' + token});
     if (listOfProjects.statusCode == 401) {
       return (await authenticate()
           ? getExperiments()
@@ -128,8 +132,10 @@ class LabFolder implements NotebookInterface {
     List<ProtocolModel> protocolList = [];
     //Query all entries with studyID and add all protocols inside the project
     debugPrint("Getting protocols inside project ${experimentModel.projectID}");
-    dynamic listOfEntries = await networkService.get(sprintf(
-        rootURL + LabFolderAPI.protocols, ["${experimentModel.projectID}"]));
+    dynamic listOfEntries = await networkService.get(
+        sprintf(
+            rootURL + LabFolderAPI.protocols, ["${experimentModel.projectID}"]),
+        headers: {'Authorization': 'Token ' + token});
     ProtocolModel protocolModel = new ProtocolModel(descriptions: []);
     print(listOfEntries);
     for (var i = 0; i < listOfEntries.data.length; i++) {
@@ -154,7 +160,8 @@ class LabFolder implements NotebookInterface {
   Future<ProtocolModel> fillProtocolInformation(ProtocolModel protocol) async {
     debugPrint("${protocol.name} : ${protocol.containerID}");
     dynamic dataElement = await networkService.get(
-        sprintf(rootURL + LabFolderAPI.protocol, ["${protocol.containerID}"]));
+        sprintf(rootURL + LabFolderAPI.protocol, ["${protocol.containerID}"]),
+        headers: {'Authorization': 'Token ' + token});
     print(dataElement);
     dataElement.data['data_elements'].forEach((dataE) => {
           protocol.name = dataE['title'], //{type, title}
@@ -226,7 +233,8 @@ class LabFolder implements NotebookInterface {
     if (!note.isImage) {
       response = await networkService
           .post(sprintf(rootURL + LabFolderAPI.notes, []), //elements/text
-              body: {"entry_id": entryID, "content": note.toServerLabFolder()});
+              body: {"entry_id": entryID, "content": note.toServerLabFolder()},
+              headers: {'Authorization': 'Token ' + token});
     } else {
       var requestUrl = sprintf(
           LabFolderAPI.noteImage, [entryID.toString(), note.imageCaption]);
@@ -236,7 +244,8 @@ class LabFolder implements NotebookInterface {
           body: Stream.fromIterable(fileData.map((e) => [e])),
           //query: {"entry_id": entryID.toString()}, //create a Stream<List<int>>
           headers: {
-            "contentType": 'image/jpeg', // set content-length
+            "contentType": 'image/jpeg',
+            'Authorization': 'Token ' + token
           });
     }
     debugPrint("Status code for note creation: ${response.statusCode}");

@@ -84,7 +84,8 @@ class ElabJournal implements NotebookInterface {
     }
 
     debugPrint(query);
-    var res = (await networkService.get(query));
+    var res =
+        (await networkService.get(query, headers: {'Authorization': token}));
     print(res.statusCode);
     var studies = res.data;
     debugPrint("Refreshing studies using projectID $currentProject");
@@ -101,8 +102,9 @@ class ElabJournal implements NotebookInterface {
   Future<bool> getProjects() async {
     //var query = ElabJournalAPI.projects;
     //if(currentStudy != null) query += sprintf("&projectID=%s",[currentStudy]);
-    var projects = (await networkService
-            .get(sprintf(rootURL + ElabJournalAPI.projects, [])))
+    var projects = (await networkService.get(
+            sprintf(rootURL + ElabJournalAPI.projects, []),
+            headers: {'Authorization': token}))
         .data;
     projectRegister = {};
     for (var p in projects['data']) {
@@ -114,8 +116,9 @@ class ElabJournal implements NotebookInterface {
 
   /* Obtain and Store the users available groups post-authentication */
   Future<bool> getGroups() async {
-    var groups =
-        await networkService.get(sprintf(rootURL + ElabJournalAPI.groups, []));
+    var groups = await networkService.get(
+        sprintf(rootURL + ElabJournalAPI.groups, []),
+        headers: {'Authorization': token});
     if (groups.statusCode == 401) {
       reportEvent("AUTHORIZATION FAILED", {'api': 'ElabJournal'});
       return false;
@@ -129,14 +132,16 @@ class ElabJournal implements NotebookInterface {
 
   /* Use experiment projectID to obtain project name */
   Future<dynamic> getProjectName(dynamic x) async {
-    var projectResponse = await networkService
-        .get(sprintf(rootURL + ElabJournalAPI.project, [x]));
+    var projectResponse = await networkService.get(
+        sprintf(rootURL + ElabJournalAPI.project, [x]),
+        headers: {'Authorization': token});
     return projectResponse.data['data'][0]['longName'];
   }
 
   Future<dynamic> getActiveGroup() async {
-    var activeResponse = (await networkService
-            .get(sprintf(rootURL + ElabJournalAPI.activeGroups, [])))
+    var activeResponse = (await networkService.get(
+            sprintf(rootURL + ElabJournalAPI.activeGroups, []),
+            headers: {'Authorization': token}))
         .data;
     return activeResponse['groupID'];
   }
@@ -146,7 +151,8 @@ class ElabJournal implements NotebookInterface {
     debugPrint("ASSIGNING NEW ACTIVE GROUP AS ${group.key}");
     var activationResponse = (await networkService.put(
         sprintf(rootURL + ElabJournalAPI.activeGroups, []),
-        body: group.key));
+        body: group.key,
+        headers: {'Authorization': token}));
     if (activationResponse.statusCode == 204) {
       print(
           "Assigned new group ID $groupID with response ${activationResponse.statusCode}");
@@ -163,8 +169,8 @@ class ElabJournal implements NotebookInterface {
     Map<String, dynamic> collectionResponse;
     List<ExperimentModel> experimentList = [];
     buildQuery();
-    var res1 =
-        await networkService.get(sprintf(experimentQuery, [currentPage]));
+    var res1 = await networkService.get(sprintf(experimentQuery, [currentPage]),
+        headers: {'Authorization': token});
     if (res1.statusCode == 401) {
       return (await authenticate()
           ? getExperiments()
@@ -204,8 +210,9 @@ class ElabJournal implements NotebookInterface {
     Map<String, dynamic> collectionResponse;
     List<ExperimentModel> experimentList = [];
     buildQuery();
-    var res1 = await networkService
-        .get(sprintf(rootURL + ElabJournalAPI.search, [currentPage, query]));
+    var res1 = await networkService.get(
+        sprintf(rootURL + ElabJournalAPI.search, [currentPage, query]),
+        headers: {'Authorization': token});
     if (res1.statusCode == 401) {
       return (await authenticate()
           ? getExperiments()
@@ -243,8 +250,10 @@ class ElabJournal implements NotebookInterface {
     //Reset the experiment models protocols and make new list
     experimentModel.protocols = [];
     List<ProtocolModel> protocolList = [];
-    var response = await networkService.get(sprintf(
-        rootURL + ElabJournalAPI.sections, [experimentModel.experimentID]));
+    var response = await networkService.get(
+        sprintf(
+            rootURL + ElabJournalAPI.sections, [experimentModel.experimentID]),
+        headers: {'Authorization': token});
     var sections = response.data["data"] as List;
     var protocolSections =
         sections.where((element) => element['sectionType'] == "PROCEDURE");
@@ -264,7 +273,8 @@ class ElabJournal implements NotebookInterface {
       // var element = listedProcs[i];
       var expJournalID = element["expJournalID"];
       var response = await networkService.get(
-          sprintf(rootURL + ElabJournalAPI.sectionContent, [expJournalID]));
+          sprintf(rootURL + ElabJournalAPI.sectionContent, [expJournalID]),
+          headers: {'Authorization': token});
       // CHECK FOR CALULATED VALUES AND GET ORIGINAL PROTOCOL FOR VALUES
 
       var checkIfContainsCalculatedValues =
@@ -292,8 +302,9 @@ class ElabJournal implements NotebookInterface {
     List<SampleModel> samples = [];
     try {
       var experimentID = model.experimentID;
-      var response = await networkService
-          .get(sprintf(rootURL + ElabJournalAPI.sections, [experimentID]));
+      var response = await networkService.get(
+          sprintf(rootURL + ElabJournalAPI.sections, [experimentID]),
+          headers: {'Authorization': token});
 
       var sections = response.data["data"] as List;
       var sampleSections = sections
@@ -305,14 +316,17 @@ class ElabJournal implements NotebookInterface {
       }
       for (var section in sampleSections) {
         var expJournalID = section["expJournalID"];
-        response = await networkService
-            .get(sprintf(rootURL + ElabJournalAPI.samples, [expJournalID]));
+        response = await networkService.get(
+            sprintf(rootURL + ElabJournalAPI.samples, [expJournalID]),
+            headers: {'Authorization': token});
         if (response.data != null) {
           var sampleData = List<dynamic>.from(response.data['data']);
           for (var data in sampleData) {
             try {
-              var sampleResponse = await networkService.get(sprintf(
-                  ElabJournalAPI.samplesFromBarcodes, [data['barcode']]));
+              var sampleResponse = await networkService.get(
+                  sprintf(
+                      ElabJournalAPI.samplesFromBarcodes, [data['barcode']]),
+                  headers: {'Authorization': token});
               if (sampleResponse.data != null &&
                   sampleResponse.data['data'] != null &&
                   sampleResponse.data['data'].isNotEmpty) {
@@ -339,8 +353,9 @@ class ElabJournal implements NotebookInterface {
         "[ELAB JOURNAL] Getting original protocol for experiment ${model.experimentID}");
     //Reset the experiment models protocols
     String url = "";
-    var response = await networkService
-        .get(sprintf(rootURL + ElabJournalAPI.sections, [model.experimentID]));
+    var response = await networkService.get(
+        sprintf(rootURL + ElabJournalAPI.sections, [model.experimentID]),
+        headers: {'Authorization': token});
     var sections = response.data["data"] as List;
     var protocolSections =
         sections.where((element) => element['sectionType'] == "PROCEDURE");
@@ -350,7 +365,8 @@ class ElabJournal implements NotebookInterface {
       var element = listedProcs[i];
       var expJournalID = element["expJournalID"];
       var response = await networkService.get(
-          sprintf(rootURL + ElabJournalAPI.sectionContent, [expJournalID]));
+          sprintf(rootURL + ElabJournalAPI.sectionContent, [expJournalID]),
+          headers: {'Authorization': token});
 
       // CHECK FOR CALULATED VALUES AND GET ORIGINAL PROTOCOL FOR VALUES
       var checkIfContainsCalculatedValues = true;
@@ -371,8 +387,9 @@ class ElabJournal implements NotebookInterface {
   @override
   Future<List<List>> getTables(ExperimentModel model) async {
     var experimentID = model.experimentID;
-    var response = await networkService
-        .get(sprintf(rootURL + ElabJournalAPI.sections, [experimentID]));
+    var response = await networkService.get(
+        sprintf(rootURL + ElabJournalAPI.sections, [experimentID]),
+        headers: {'Authorization': token});
 
     var sections = response.data["data"] as List;
     var section = sections.firstWhere(
@@ -380,8 +397,9 @@ class ElabJournal implements NotebookInterface {
         orElse: () => null);
     if (section == null) return [];
     var expJournalID = section["expJournalID"];
-    response = await networkService
-        .get(sprintf(rootURL + ElabJournalAPI.tables, [expJournalID]));
+    response = await networkService.get(
+        sprintf(rootURL + ElabJournalAPI.tables, [expJournalID]),
+        headers: {'Authorization': token});
     if (response.data != null) {
       List<List> table = [];
       debugPrint('${response.data}');
@@ -396,8 +414,9 @@ class ElabJournal implements NotebookInterface {
   Future<List<String>> getCustomSections(ExperimentModel model) async {
     var experimentID = model.experimentID;
     List<String> expJournalIDList = [];
-    var response = await networkService
-        .get(sprintf(rootURL + ElabJournalAPI.sections, [experimentID]));
+    var response = await networkService.get(
+        sprintf(rootURL + ElabJournalAPI.sections, [experimentID]),
+        headers: {'Authorization': token});
     var sections = response.data["data"] as List;
     //debugPrint('SECTIONS ARE');
     //print(sections);
@@ -482,11 +501,13 @@ class ElabJournal implements NotebookInterface {
     debugPrint('the descriptions are' + descriptions);
     var response = await networkService.post(
         sprintf(rootURL + ElabJournalAPI.sections, [experimentID]),
-        body: {"sectionType": "PARAGRAPH", "sectionHeader": sectionHeader});
+        body: {"sectionType": "PARAGRAPH", "sectionHeader": sectionHeader},
+        headers: {'Authorization': token});
     var expJournalID = response.data;
     response = await networkService.put(
         sprintf(rootURL + ElabJournalAPI.sectionContent, [expJournalID]),
-        body: {"contents": descriptions.toString()});
+        body: {"contents": descriptions.toString()},
+        headers: {'Authorization': token});
     return response.statusCode == 200 ||
         response.statusCode == 201 ||
         response.statusCode == 204;
@@ -503,7 +524,7 @@ class ElabJournal implements NotebookInterface {
     var response = await networkService.post(
         sprintf(rootURL + ElabJournalAPI.sections, [experimentID]),
         body: {"sectionType": "IMAGE", "sectionHeader": "Ascenscia Photo Note"},
-        headers: {"contentType": 'application/json'});
+        headers: {"contentType": 'application/json', 'Authorization': token});
 
     var uploadStatus = await networkService.postImg(
         sprintf(rootURL + ElabJournalAPI.images, [
@@ -513,7 +534,7 @@ class ElabJournal implements NotebookInterface {
         ]),
         body: Stream.fromIterable(
             postData.map((e) => [e])), //create a Stream<List<int>>
-        headers: {'Content-Type': 'image/jpeg'});
+        headers: {'Content-Type': 'image/jpeg', 'Authorization': token});
     return uploadStatus.statusCode == 200;
   }
 
@@ -594,8 +615,9 @@ class ElabJournal implements NotebookInterface {
   }
 
   Future<String> getCalculatedValuesProtocol(protVersion) async {
-    var response = await networkService
-        .get(sprintf(rootURL + ElabJournalAPI.protocolVersion, [protVersion]));
+    var response = await networkService.get(
+        sprintf(rootURL + ElabJournalAPI.protocolVersion, [protVersion]),
+        headers: {'Authorization': token});
 
     if (response.data != null) {
       return response.data["appViewURL"];

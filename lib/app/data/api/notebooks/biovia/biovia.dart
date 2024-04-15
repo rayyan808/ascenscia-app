@@ -67,10 +67,12 @@ class Biovia implements NotebookInterface {
           return false;
         } else {
           token = base64Str;
+          debugPrint(token);
           return true;
         }
       } else {
-        var response = await networkService.get(rootURL + BioviaAPI.me);
+        var response = await networkService.get(rootURL + BioviaAPI.me,
+            headers: {'Cookie': 'AuthorizationEln = $token'});
         if (response.statusCode == 200) {
           return true;
         } else {
@@ -86,8 +88,9 @@ class Biovia implements NotebookInterface {
   @override
   Future<ExperimentCollection> getExperiments([String? identifier]) async {
     var skip = currentPage * 20;
-    var response = await networkService
-        .get(sprintf(rootURL + BioviaAPI.experiments, [skip]));
+    var response = await networkService.get(
+        sprintf(rootURL + BioviaAPI.experiments, [skip]),
+        headers: {'Cookie': 'AuthorizationEln = $token'});
     if (response.statusCode == 401) {
       return (await authenticate()
           ? getExperiments()
@@ -104,8 +107,9 @@ class Biovia implements NotebookInterface {
 
   @override
   Future<ExperimentCollection> searchExperiments(String query) async {
-    var response =
-        await networkService.get(sprintf(rootURL + BioviaAPI.search, [query]));
+    var response = await networkService.get(
+        sprintf(rootURL + BioviaAPI.search, [query]),
+        headers: {'Cookie': 'AuthorizationEln = $token'});
     if (response.statusCode == 401) {
       return (await authenticate()
           ? getExperiments()
@@ -123,8 +127,9 @@ class Biovia implements NotebookInterface {
     List<ProtocolModel> protocolList = [];
     dynamic experimentID = experimentModel.experimentID;
     List<String> steps = [];
-    var x = await networkService
-        .get(sprintf(rootURL + BioviaAPI.protocols, [experimentID]));
+    var x = await networkService.get(
+        sprintf(rootURL + BioviaAPI.protocols, [experimentID]),
+        headers: {'Cookie': 'AuthorizationEln = $token'});
     var sections = x.data;
     if (sections[0]['name'] == 'Data') {
       protocolList.add(new ProtocolModel(descriptions: ['NO PROTOCOL FOUND']));
@@ -281,7 +286,10 @@ class Biovia implements NotebookInterface {
     var response = await networkService.post(
         sprintf(rootURL + BioviaAPI.sections, [experimentID]),
         body: noteObject,
-        headers: {"X-Requested-With": "HTTP Client"});
+        headers: {
+          "X-Requested-With": "HTTP Client",
+          'Cookie': 'AuthorizationEln = $token'
+        });
     if (response.statusCode != 201) {
       return false;
     }
@@ -301,7 +309,8 @@ class Biovia implements NotebookInterface {
         body: xml,
         headers: {
           "X-Requested-With": "HTTP Client",
-          "content-Type": "application/xml"
+          "content-Type": "application/xml",
+          'Cookie': 'AuthorizationEln = $token'
         });
     if (response.statusCode != 201) {
       return false;
@@ -318,6 +327,7 @@ class Biovia implements NotebookInterface {
     elementaService = y;
     notesService = z;
     rootURL = root;
+    debugPrint(rootURL);
     if (args == null) throw "No Initialization Parameters";
     if (args['token'] != null) {
       token = args['token'];

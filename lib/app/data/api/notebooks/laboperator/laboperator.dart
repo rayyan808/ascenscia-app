@@ -58,8 +58,7 @@ class LabOperator implements NotebookInterface {
   @override
   Future<bool> authenticate() async {
     try {
-      var statusResponse = await apiService.get(LabOperatorAPI.me,
-          headers: {'Authorization': 'Bearer ' + token});
+      var statusResponse = await apiService.get(rootURL + LabOperatorAPI.me);
       return statusResponse.statusCode == 200;
     } catch (e) {
       reportEvent("authenticaton-failure", {"Error": e.toString()});
@@ -69,15 +68,15 @@ class LabOperator implements NotebookInterface {
 
   @override
   Future<ExperimentCollection> getExperiments([String? identifier]) async {
-    print(LabOperatorAPI.workflows);
-    Response response = await apiService.get(
-        sprintf(rootURL + LabOperatorAPI.workflows, []),
-        headers: {'Authorization': 'Bearer ' + token});
+    debugPrint(rootURL + LabOperatorAPI.workflows);
+    Response response =
+        await apiService.get(sprintf(rootURL + LabOperatorAPI.workflows, []));
     if (response.statusCode == 401) {
       return (await authenticate()
           ? getExperiments()
           : throw ELNSessionExpired());
     }
+    debugPrint(response.data);
     List<dynamic> listOfProjects = response.data['data'];
     //Obtain a list of experiments and form an Experiment collection
     experimentCollection = /*listOfProjects == null ? ExperimentCollection.fromExperimentList([]) :*/
@@ -242,8 +241,7 @@ class LabOperator implements NotebookInterface {
     elementaService = y;
     notesService = z;
     rootURL = root;
-    settingsService = args["settingsService"]!;
-    token = settingsService.getAccessToken();
+    token = args["token"];
   }
 
   @override
