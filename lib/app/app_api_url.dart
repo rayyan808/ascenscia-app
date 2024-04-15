@@ -193,6 +193,10 @@ class SciNoteApi {
   static String protocols = "protocols/%s/steps";
   static String checklists = "checklists";
   static String checklistItems = "checklist_items";
+  static String images = "attachments";
+  static String stepNote = "step_texts";
+  static String results = "results";
+  static String resultText = "texts";
 }
 
 class ElabftwApi {

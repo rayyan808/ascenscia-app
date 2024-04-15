@@ -34,7 +34,7 @@ class SciNoteLoginController extends GetxController {
         "https://ascenscia-test.scinote.net/" + SciNoteApi.oAuthAuthorize,
         [SciNoteApi.clientID, SciNoteApi.redirectUri]);
     print(requestUrl);
-    await launchUrl(Uri.parse(requestUrl), mode: LaunchMode.inAppWebView);
+    await launchUrl(Uri.parse(requestUrl), mode: LaunchMode.externalApplication);
   }
 
   void login() async {

@@ -78,7 +78,7 @@ class _DropdownButtonFilterProjectsState
                 homeController
                     .setQueryParameters({widget.identifier: newValue});
                 dropdownValue = newValue;
-                var newDrops = ['Any'];
+                var newDrops = [''];
                 print("CALL FROM DROPDOWN BUTTON");
                 newDrops.addAll(homeController
                     .finalExperimentCollection.studies.values

@@ -478,7 +478,8 @@ class ExperimentController extends GetxController {
                     "Loading State Model.."), //@todo this should await service start
                 activityService.invokeMethod(
                     "loadState", jsonEncode(androidState.toJson())),
-                selectedStep = selectedStep
+                selectedStep = selectedStep,
+                protocolModel = procs,
               }
             else
               {protocolModel = procs, selectedStep = selectedStep},
