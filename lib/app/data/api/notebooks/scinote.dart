@@ -288,6 +288,9 @@ class SciNote implements NotebookInterface {
         .get(requestUrl, headers: {'Authorization': 'Bearer ' + token});
     print(protocols.data['data']);
     print(protocols.data['data'].length);
+    // Sort the list on position
+    protocols.data['data']
+        .sort((a, b) => (a['attributes']['position'] as int).compareTo(b['attributes']['position'] as int));
     for (var p in protocols.data['data']) {
       // PRINT ID
       print("ID AND NAME FOUND");
