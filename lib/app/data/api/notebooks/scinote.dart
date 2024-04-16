@@ -317,17 +317,17 @@ class SciNote implements NotebookInterface {
             protSteps.add(step['attributes']['text'].toString());
             print("ADDED ${step['attributes']['text'].toString()}");
           }
-          var prot = new ProtocolModel(descriptions: protSteps);
+          var prot = ProtocolModel(descriptions: protSteps);
           prot.name = prot.name = p['attributes']['name'];
           prot.id = p['id'];
           protocolList.add(prot);
         }
       } else {
         debugPrint("NO CHECKLIST FOUND");
-        var prot = new ProtocolModel(descriptions: ["NO PROTOCOL FOUND"]);
-        prot.name = p['attributes']['name'];
-        prot.id = p['id'];
-        protocolList.add(prot);
+        var emptyProt = ProtocolModel(descriptions: ["NO PROTOCOL FOUND"]);
+        emptyProt.name = p['attributes']['name'];
+        emptyProt.id = p['id'];
+        protocolList.add(emptyProt);
       }
     }
     // FOR EACH PROTOCOL, TAKE THE ID AND GET THE CHECKLISTS OF THAT STEP ID

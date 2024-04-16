@@ -207,6 +207,7 @@ class ExperimentController extends GetxController {
       emptyProtocol = false;
       activityService.invokeMethod("setNoProtocolMode", false);
     }
+
     await initVoiceAssistant(await loadProtocol(protocolIndex));
     notificationService.notifyClientSuccess("Voice mode turned on!");
     await getTables();
@@ -716,6 +717,16 @@ class ExperimentController extends GetxController {
 
     // Switch to new protocol
     protocolIndex = index;
+
+    // IF THERE IS NO PROTOCOL SECTION
+    if (experimentModel.protocols[index].descriptions[0] == "NO PROTOCOL FOUND") {
+      emptyProtocol = true;
+      activityService.invokeMethod("setNoProtocolMode", true);
+    } else {
+      emptyProtocol = false;
+      activityService.invokeMethod("setNoProtocolMode", false);
+    }
+    update();
 
     //Switch selected step to new protocol step for code clarity
     selectedStep = experimentModel.protocols[index].selectedProtocolStep;
