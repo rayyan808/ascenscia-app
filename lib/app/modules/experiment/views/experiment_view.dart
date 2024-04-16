@@ -117,7 +117,8 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                     color: _bottomNavIndex == index ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.secondary,
                   ),),
                   children: [
-                    ListView.builder(
+                      ListView.builder(
+                      physics: ClampingScrollPhysics(),
                       shrinkWrap: true,
                        itemCount: experimentController.protocolNamesList.length,
                        itemBuilder: (context, index){
