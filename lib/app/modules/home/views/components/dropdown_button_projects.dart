@@ -51,7 +51,7 @@ class _DropdownButtonFilterProjectsState
           child: DropdownSearch<String>(
             popupProps: PopupProps.dialog(
               searchFieldProps: TextFieldProps(
-                  autofocus: true,
+                  autofocus: false,
                   decoration: InputDecoration(
                     icon: Icon(
                       Icons.search,
@@ -131,7 +131,7 @@ class _DropdownButtonFilterProjectsState
                   : DropdownSearch<String>(
                       popupProps: PopupProps.dialog(
                         searchFieldProps: TextFieldProps(
-                            autofocus: true,
+                            autofocus: false,
                             decoration: InputDecoration(
                               icon: Icon(
                                 Icons.search,
