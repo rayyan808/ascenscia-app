@@ -1,6 +1,7 @@
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/api/notebook_api.dart';
 import 'package:ascenscia/app/modules/home/controllers/home_controller.dart';
+import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:dropdown_search/dropdown_search.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -25,6 +26,7 @@ class DropdownButtonFilterProjects extends StatefulWidget {
 class _DropdownButtonFilterProjectsState
     extends State<DropdownButtonFilterProjects> {
   HomeController homeController = Get.find<HomeController>();
+  SettingsService settingsService = Get.find<SettingsService>();
   String dropdownValue = "";
   String dropdownValueStudies = "";
   bool showStudy = false;
@@ -40,7 +42,6 @@ class _DropdownButtonFilterProjectsState
 
   @override
   Widget build(BuildContext context) {
-    NotebookAPI notebookAPI = Get.find<NotebookAPI>();
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       SizedBox(
         height: 5,
@@ -67,10 +68,6 @@ class _DropdownButtonFilterProjectsState
             items: widget.dropDownitems,
             selectedItem: dropdownValue,
             dropdownDecoratorProps: DropDownDecoratorProps(
-                // dropdownSearchDecoration: InputDecoration(
-                //   labelText: "Menu mode",
-                //   hintText: "country in menu mode",
-                // ),
                 ),
             onChanged: (String? newValue) async {
               studiesLoadingState = LoadingState.waiting;
@@ -114,7 +111,7 @@ class _DropdownButtonFilterProjectsState
         height: 20,
       ),
       Text(
-        "${widget.dropDownItemsStudies.isEmpty ? "Choose project first" : "Study"}",
+        "${settingsService.getAPI() == "SciNote" ? "Experiment" : "Study"}",
         style: Theme.of(context)
             .textTheme
             .displayLarge!
