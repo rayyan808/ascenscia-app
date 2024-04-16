@@ -1,5 +1,5 @@
 class LabOperatorAPI {
-  static final String defaultURL = "https://laboperator.labforward.app/api/v2/";
+  static String defaultURL = "https://laboperator.labforward.app/api/v2/%s/";
   static final String clientID = "fWRncrYvVJWQJ4Ck6F7k";
   static final String clientSecret = "MsXXn4OyIYuKKIfE6tbwzJs9AGfPTlNh";
   static final String oAuthLogin =
@@ -9,7 +9,7 @@ class LabOperatorAPI {
   static final String oAuthRefresh =
       "https://account.labforward.app/realms/labforward/protocol/openid-connect/token";
   static final String login = "oauth/token";
-  static final String me = "me";
+  static final String applications = "applications";
   static final String workflows =
       "workflow_runs?page[workflow_runs][size]=9999&filter[workflow_runs][state]=active"; //Every project is an Experiment
   static String workflow = "workflow_runs/%s?template=true";

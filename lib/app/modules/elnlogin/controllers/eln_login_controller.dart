@@ -117,9 +117,9 @@ class ElnLoginController extends GetxController {
           settingsService.setELNOrganization(orgName);
           switch (product) {
             case "LabFolder":
-              return (token, LabFolderAPI.defaultURL);
+              return (token, sprintf(LabFolderAPI.defaultURL, [orgName]));
             case "LabOperator":
-              return (token, "${LabOperatorAPI.defaultURL}");
+              return (token, sprintf(LabOperatorAPI.defaultURL, [orgName]));
           }
         } catch (e) {
           loginFailed(product, token, LabOperatorAPI.oAuthExchange);
