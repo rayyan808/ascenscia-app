@@ -13,8 +13,6 @@ import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart';
 import 'package:ua_client_hints/ua_client_hints.dart';
 
-import '../app_config.dart';
-
 class NetworkService extends GetxService {
   SettingsService settingsService = Get.find<SettingsService>();
   Dio? _dio = Dio(BaseOptions(

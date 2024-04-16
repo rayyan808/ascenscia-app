@@ -1,5 +1,7 @@
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/api/notebook_api.dart';
+import 'package:ascenscia/app/data/api/notebooks/labfolder/constants.dart';
+import 'package:ascenscia/app/data/api/notebooks/laboperator/constants.dart';
 import 'package:ascenscia/app/routes/app_pages.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
@@ -7,6 +9,7 @@ import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 
 import 'package:flutter/foundation.dart';
+import 'package:sprintf/sprintf.dart';
 
 class ElnController extends GetxController {
   String selectedAPI = "empty";
@@ -69,8 +72,11 @@ class ElnController extends GetxController {
   Future<void> loginLabFolder(bool isTokenValid, String rootUrl) async {
     if (isTokenValid) {
       debugPrint("Attempting to verify previous access token..");
+      var organization = settingsService.getELNOrganization();
       var auth = await notebookAPI.loadAPI(
-          "LabFolder", rootUrl, settingsService.getAccessToken());
+          "LabFolder",
+          sprintf(LabFolderAPI.defaultURL, [organization]),
+          settingsService.getAccessToken());
       if (auth) {
         disposeAndTransfer();
         return;
@@ -108,9 +114,10 @@ class ElnController extends GetxController {
 
       var organization = settingsService.getELNOrganization();
       print("READING STORAGE VALUE: $organization");
-      rootUrl = "https://laboperator.labforward.app/api/v2/$organization/";
       var auth = await notebookAPI.loadAPI(
-          "LabOperator", rootUrl, settingsService.getAccessToken());
+          "LabOperator",
+          sprintf(LabOperatorAPI.defaultURL, [organization]),
+          settingsService.getAccessToken());
       debugPrint('TOKEN! ${notebookAPI.getToken()}');
       if (auth) {
         disposeAndTransfer();
