@@ -77,17 +77,7 @@ class ElnLoginView extends GetView<ElnLoginController> {
               eln: elnType,
               imageUrl: ElnImages.labFolder,
               formItems: [
-                FormItem(
-                    hintText: ElnHintText.username,
-                    onChanged: (value) {
-                      controller.username = value.removeAllWhitespace;
-                    }),
-                FormItem(
-                    hintText: ElnHintText.password,
-                    obscureText: true,
-                    onChanged: (value) {
-                      controller.password = value.removeAllWhitespace;
-                    }),
+                
               ],
             );
           case Eln.LabOperator:

@@ -55,7 +55,7 @@ class LabFolder implements NotebookInterface {
     try {
       var status = await networkService.get(
           sprintf(rootURL + LabFolderAPI.me, []),
-          headers: {'Authorization': 'Token ' + token});
+          headers: {'Authorization': 'Bearer ' + token});
       return status.statusCode == 200;
     } catch (e) {
       reportEvent("authenticaton-failure", {"Error": e.toString()});
@@ -67,7 +67,7 @@ class LabFolder implements NotebookInterface {
   Future<ExperimentCollection> getExperiments([String? identifier]) async {
     dynamic listOfProjects = await networkService.get(
         sprintf(rootURL + LabFolderAPI.projects, []),
-        headers: {'Authorization': 'Token ' + token});
+        headers: {'Authorization': 'Bearer ' + token});
     if (listOfProjects.statusCode == 401) {
       return (await authenticate()
           ? getExperiments()
@@ -83,7 +83,7 @@ class LabFolder implements NotebookInterface {
   Future<ExperimentCollection> searchExperiments([String? identifier]) async {
     dynamic listOfProjects = await networkService.get(
         sprintf(rootURL + LabFolderAPI.projects, []),
-        headers: {'Authorization': 'Token ' + token});
+        headers: {'Authorization': 'Bearer ' + token});
     if (listOfProjects.statusCode == 401) {
       return (await authenticate()
           ? getExperiments()
@@ -120,7 +120,7 @@ class LabFolder implements NotebookInterface {
     dynamic listOfEntries = await networkService.get(
         sprintf(
             rootURL + LabFolderAPI.protocols, ["${experimentModel.projectID}"]),
-        headers: {'Authorization': 'Token ' + token});
+        headers: {'Authorization': 'Bearer ' + token});
     ProtocolModel protocolModel = new ProtocolModel(descriptions: []);
     print(listOfEntries);
     for (var i = 0; i < listOfEntries.data.length; i++) {
@@ -146,7 +146,7 @@ class LabFolder implements NotebookInterface {
     debugPrint("${protocol.name} : ${protocol.containerID}");
     dynamic dataElement = await networkService.get(
         sprintf(rootURL + LabFolderAPI.protocol, ["${protocol.containerID}"]),
-        headers: {'Authorization': 'Token ' + token});
+        headers: {'Authorization': 'Bearer ' + token});
     print(dataElement);
     dataElement.data['data_elements'].forEach((dataE) => {
           protocol.name = dataE['title'], //{type, title}
@@ -219,7 +219,7 @@ class LabFolder implements NotebookInterface {
       response = await networkService
           .post(sprintf(rootURL + LabFolderAPI.notes, []), //elements/text
               body: {"entry_id": entryID, "content": note.toServerLabFolder()},
-              headers: {'Authorization': 'Token ' + token});
+              headers: {'Authorization': 'Bearer ' + token});
     } else {
       var requestUrl = sprintf(
           LabFolderAPI.noteImage, [entryID.toString(), note.imageCaption]);
@@ -230,7 +230,7 @@ class LabFolder implements NotebookInterface {
           //query: {"entry_id": entryID.toString()}, //create a Stream<List<int>>
           headers: {
             "contentType": 'image/jpeg',
-            'Authorization': 'Token ' + token
+            'Authorization': 'Bearer ' + token
           });
     }
     debugPrint("Status code for note creation: ${response.statusCode}");

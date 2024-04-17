@@ -19,6 +19,9 @@ import 'package:sprintf/sprintf.dart';
 import 'package:uni_links/uni_links.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+
+// To make a new connection, add 
+
 class ElnLoginController extends GetxController {
   NotebookAPI notebookAPI = Get.find<NotebookAPI>();
   SettingsService settingsService = Get.find();
@@ -117,7 +120,7 @@ class ElnLoginController extends GetxController {
           settingsService.setELNOrganization(orgName);
           switch (product) {
             case "LabFolder":
-              return (token, sprintf(LabFolderAPI.defaultURL, [orgName]));
+              return (token, LabFolderAPI.defaultURL);
             case "LabOperator":
               return (token, sprintf(LabOperatorAPI.defaultURL, [orgName]));
           }

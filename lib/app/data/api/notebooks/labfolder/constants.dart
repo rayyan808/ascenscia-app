@@ -1,5 +1,5 @@
 class LabFolderAPI {
-  static String defaultURL = "https://labfolder.labforward.app/api/v2/%s/";
+  static String defaultURL = "https://labfolder.labforward.app/api/v2/";
   static final String login = "auth/login";
   static final String me = "me";
   static final String projects = "projects"; //Every project is an Experiment
