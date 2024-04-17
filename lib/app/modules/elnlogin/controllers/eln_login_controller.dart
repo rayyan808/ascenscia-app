@@ -19,8 +19,7 @@ import 'package:sprintf/sprintf.dart';
 import 'package:uni_links/uni_links.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-
-// To make a new connection, add 
+// To make a new connection, add
 
 class ElnLoginController extends GetxController {
   NotebookAPI notebookAPI = Get.find<NotebookAPI>();
@@ -61,7 +60,7 @@ class ElnLoginController extends GetxController {
         (accessToken, rootURL) = authenticateBiovia();
         break;
       case Eln.ElabFTW:
-        loginEln(elnType.name, apiKey, rootURL);
+        accessToken = apiKey;
         break;
       case Eln.LabFolder:
         (accessToken, rootURL) =
