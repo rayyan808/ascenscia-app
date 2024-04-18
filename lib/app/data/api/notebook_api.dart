@@ -8,7 +8,7 @@ import 'package:ascenscia/app/data/api/notebooks/labfolder.dart';
 import 'package:ascenscia/app/data/api/notebooks/laboperator.dart';
 import 'package:ascenscia/app/data/api/notebooks/notebook_interface.dart';
 import 'package:ascenscia/app/data/api/notebooks/rspace.dart';
-import 'package:ascenscia/app/data/api/notebooks/scinote.dart';
+import 'package:ascenscia/app/data/api/notebooks/scinote/scinote.dart';
 import 'package:ascenscia/app/data/models/experiment_collection.dart';
 import 'package:ascenscia/app/data/models/experiment_model.dart';
 import 'package:ascenscia/app/data/models/protocol_model.dart';
