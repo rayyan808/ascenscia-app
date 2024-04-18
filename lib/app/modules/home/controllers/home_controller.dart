@@ -20,7 +20,6 @@ import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_settings_screens/flutter_settings_screens.dart';
 import 'package:get/get.dart';
 import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart';
 
@@ -53,10 +52,15 @@ class HomeController extends GetxController {
   int ttsLanguageIndex = 2;
   int ttsProtocolLanguageIndex = 2;
   int translationIndex = 3;
-  int voiceSpeedIndex = 4;
   int wakewordIndex = 2;
   int currentExperimentCollectionLength = 0;
   bool hasMoreExperiments = true;
+
+  int voiceSpeedIndex = 4;
+  int voiceSensitivityIndex = 2;
+  int voiceCutOffTime = 4;
+  int voiceReactivation = 4;
+  int bluetoothProfileIndex = 2;
 
   LoadingState loadingState = LoadingState.waiting;
   bool loadingExperimentsForNewPage = false;
@@ -72,6 +76,8 @@ class HomeController extends GetxController {
   String ttsProtocolLanguage = "English";
   String wakeword = "ascenscia.table";
   String voiceSpeed = "+0";
+  String voiceSensitivity = "aggressive";
+  String bluetoothProfile = "Normal";
   bool bluetoothManagerBooted = false;
 
 /*This function handles the Callback between Native Code and Dart  */
@@ -190,7 +196,6 @@ class HomeController extends GetxController {
 
   void setupEnvironment() async {
     elementaService.createEvent("enter_home", {});
-    Settings.setValue('key-bt-connect', false);
     bluetoothChannel.setMethodCallHandler(bluetoothMethodCallHandler);
     AppConfig.researchField = settingsService.getResearchField();
     getSettings();
@@ -221,27 +226,46 @@ class HomeController extends GetxController {
     wakeword = settingsService.getWakeword();
     wakewordIndex = UiConstants.wakewordEncodings.keys.firstWhere(
         (element) => UiConstants.wakewordEncodings[element] == wakeword);
+
     voiceSpeed = settingsService.getVoiceSpeed();
     voiceSpeedIndex = UiConstants.voiceSpeedEncodings.keys.firstWhere(
         (element) => UiConstants.voiceSpeedEncodings[element] == voiceSpeed);
+
+    voiceSensitivity = settingsService.getVoiceSensitivity();
+    voiceSensitivityIndex =
+        UiConstants.voiceSensitivityEncodings.keys.firstWhere((element) {
+      return UiConstants.voiceSensitivityEncodings[element] == voiceSensitivity;
+    });
+
+    voiceCutOffTime = settingsService.getVoiceCutOffTime();
+    voiceReactivation = settingsService.getVoiceReactivation();
+
+    bluetoothProfile = settingsService.getBluetoothProfile();
+    bluetoothProfileIndex = UiConstants.bluetoothProfiles.keys.firstWhere(
+        (element) =>
+            UiConstants.bluetoothProfiles[element] == bluetoothProfile);
   }
 
   void setVADSensitivity(int index) {
     switch (index) {
       case 2:
         notificationService.notifyClient("VAD set to very strict");
+        settingsService.setVoiceSensitivity("veryAggressive");
         platformService.setVADAggressiveness("veryAggressive");
         break;
       case 3:
         notificationService.notifyClient("VAD set to strict");
+        settingsService.setVoiceSensitivity("aggressive");
         platformService.setVADAggressiveness("aggressive");
         break;
       case 4:
         notificationService.notifyClient("VAD set to sensitive");
+        settingsService.setVoiceSensitivity("lowBitRate");
         platformService.setVADAggressiveness("lowBitRate");
         break;
       case 5:
         notificationService.notifyClient("VAD set to very sensitive");
+        settingsService.setVoiceSensitivity("quality");
         platformService.setVADAggressiveness("quality");
         break;
     }
@@ -251,22 +275,27 @@ class HomeController extends GetxController {
     switch (index) {
       case 2:
         notificationService.notifyClient("VAD cut off set to very slow");
+        settingsService.setVoiceCutOffTime(index);
         platformService.setNoteCutoff(11);
         break;
       case 3:
         notificationService.notifyClient("VAD cut off is set to slow");
+        settingsService.setVoiceCutOffTime(index);
         platformService.setNoteCutoff(9);
         break;
       case 4:
         notificationService.notifyClient("VAD cut off is set to medium");
+        settingsService.setVoiceCutOffTime(index);
         platformService.setNoteCutoff(7);
         break;
       case 5:
         notificationService.notifyClient("VAD cut off is set to fast");
+        settingsService.setVoiceCutOffTime(index);
         platformService.setNoteCutoff(5);
         break;
       case 6:
         notificationService.notifyClient("VAD cut off is set to very fast");
+        settingsService.setVoiceCutOffTime(index);
         platformService.setNoteCutoff(3);
         break;
     }
@@ -276,23 +305,28 @@ class HomeController extends GetxController {
     switch (index) {
       case 2:
         notificationService.notifyClient("VAD reactivation set to very slow");
+        settingsService.setVoiceReactivation(index);
         platformService.setGapLimit(7);
         break;
       case 3:
         notificationService.notifyClient("VAD reactivation is set to slow");
+        settingsService.setVoiceReactivation(index);
         platformService.setGapLimit(5);
         break;
       case 4:
         notificationService.notifyClient("VAD reactivation is set to medium");
+        settingsService.setVoiceReactivation(index);
         platformService.setGapLimit(3);
         break;
       case 5:
         notificationService.notifyClient("VAD reactivation is set to fast");
+        settingsService.setVoiceReactivation(index);
         platformService.setGapLimit(2);
         break;
       case 6:
         notificationService
             .notifyClient("VAD reactivation is set to very fast");
+        settingsService.setVoiceReactivation(index);
         platformService.setGapLimit(1);
         break;
     }
@@ -504,12 +538,42 @@ class HomeController extends GetxController {
 
   setBluetoothToggle(bool val) async {
     bluetoothToggleStatus = val;
-    await Settings.setValue<bool>('key-bt-connect', val);
     update();
   }
 
-  setBluetoothProfile(String val) async {
-    platformService.setBTProfile(val);
+  setBluetoothProfile(int val) async {
+    switch (val) {
+      case 2:
+        settingsService.setBluetoothProfile("Normal");
+        platformService.setBTProfile("Normal");
+
+        break;
+      case 3:
+        settingsService.setBluetoothProfile("Communication");
+        platformService.setBTProfile("Communication");
+
+        break;
+      case 4:
+        settingsService.setBluetoothProfile("Voice Recognition");
+        platformService.setBTProfile("Voice Recognition");
+
+        break;
+      case 5:
+        settingsService.setBluetoothProfile("Voice Call");
+        platformService.setBTProfile("Voice Call");
+        break;
+      case 6:
+        settingsService.setBluetoothProfile("Default");
+        platformService.setBTProfile("Default");
+
+        break;
+      case 7:
+        settingsService.setBluetoothProfile("Unprocessed");
+        platformService.setBTProfile("Unprocessed");
+
+        break;
+    }
+    ;
   }
 
   Future<bool> isBluetoothHeadsetConected() {
@@ -524,11 +588,6 @@ class HomeController extends GetxController {
   }
 
   logoutFromELN() async {
-    if (settingsService.getAPI() == "Google") {
-      var googleService = Get.find<GoogleService>();
-      await googleService.signOut();
-      await Get.delete<GoogleService>();
-    }
     settingsService.resetELNCredentials();
     try {
       await Get.delete<NetworkService>();

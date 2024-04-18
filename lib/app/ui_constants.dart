@@ -34,7 +34,7 @@ class UiConstants {
   
   static final Map<String, int> elnTiles = {
     "ElabJournal": 0,
-    "empty": 0,
+    //"empty": 0,
     "RSpace": 1,
     "LabFolder": 2,
     "LabOperator": 3,
@@ -66,6 +66,12 @@ class UiConstants {
     4: "+0",
     5: "+15",
     6: "+30"
+  };
+  static final Map<int, String> voiceSensitivityEncodings = {
+    2: "veryAggressive",
+    3: "aggressive",
+    4: "lowBitRate",
+    5: "quality",
   };
   // static final Map<String, String> encodingsToLanguage = {"en-US" : "English", "fr-FR": "French", "ja-JP" : "Japanese"};
   static final Map<int, String> bluetoothProfiles = {
@@ -345,7 +351,7 @@ class UiConstants {
     },
 
     // Save overlay
-    "are_you_sure":  {
+    "are_you_sure": {
       "en-US": "Are you sure?",
       "es-ES": "¿Está seguro?",
       "fr-FR": "Vous êtes sûr?"
@@ -553,8 +559,6 @@ class UiConstants {
       "es-ES": "Bluetooth avanzado",
       "fr-FR": "Bluetooth avancé"
     },
-
-  
 
     "mode": {"en-US": "Mode", "es-ES": "Modo", "fr-FR": "Mode"},
 
@@ -773,10 +777,14 @@ class UiConstants {
     },
 
     "with_the_protocol_number": {
-      "en-US": "Using the numerical order of your protocol within the experiment",
-      "es-ES": "Usando el orden numérico de su protocolo dentro del experimento",
-      "fr-FR": "En utilisant l'ordre numérique de votre protocole dans l'expérience",
-      "de-DE": "Verwenden Sie die numerische Reihenfolge Ihres Protokolls innerhalb des Experiments",
+      "en-US":
+          "Using the numerical order of your protocol within the experiment",
+      "es-ES":
+          "Usando el orden numérico de su protocolo dentro del experimento",
+      "fr-FR":
+          "En utilisant l'ordre numérique de votre protocole dans l'expérience",
+      "de-DE":
+          "Verwenden Sie die numerische Reihenfolge Ihres Protokolls innerhalb des Experiments",
       "fi-FI": "Käyttämällä kokeessa protokollasi numeerista järjestystä",
     },
 
@@ -813,23 +821,143 @@ class DialogTitle {
 }
 
 class DialogMessage {
-  static final String deleteNote = "You are about to delete this note. After deleting you can't access it anymore?";
-  static final String acceptAgreement = "By clicking 'OK', you are indicating that you no longer wish to accept the terms of service. Consequently, you will lose access to this application.";
-  static final String logoutAccount  =  "You will be signed out of your account and need to sign in again to access your account.";
-  static final String logoutEln  =  "You will be signed out of your ELN and need to sign in again to access your ELN.";
+  static final String acceptAgreement =
+      "By clicking 'OK', you are indicating that you no longer wish to accept the terms of service. Consequently, you will lose access to this application.";
+  static final String logoutAccount =
+      "You will be signed out of your account and need to sign in again to access your account.";
+  static final String logoutEln =
+      "You will be signed out of your ELN and need to sign in again to access your ELN.";
+  static final String deleteNote =
+      "You are about to delete this note. After deleting you can't access it anymore?";
 }
 
 class DialogActions {
-  static final String logout = "Logout";
   static final String cancel = "Cancel";
+  static final String logout = "Logout";
   static final String delete = "Delete";
 }
 
+final class SnackBarMessage {
+  static final String loginFailed = "Login failed.";
+  static final String loginSucceeded = "Login succeeded.";
+}
+
 final class SettingsTitle {
+  static final String wakeword = "Wakeword";
+  static final String language = "Language";
+  static final String translationLanguage = "Translation language";
+  static final String languageSettings = "Language settings";
+  static final String generalTTSLanguage = "General TTS language";
+  static final String protocolLanguage = "Protocol language";
+  static final String privateMode = "Private mode";
+  static final String voice = "Voice";
+  static final String sensitivity = "Sensitivity";
+  static final String cutOffTime = "Cut off time";
+  static final String reactivation = "Reactivation";
+  static final String voiceSpeed = "Voice speed";
+  static final String bluetooth = "Bluetooth";
+  static final String bluetoothAdvanced = "Bluetooth Advanced";
+  static final String bluetoothMode = "BT Mode";
+  static final String bluetoothProfile = "BT Profile";
+  static final String darkMode = "Dark mode";
+  static final String tutorial = "Tutorial";
   static final String termsOfService = "Terms of Service";
 }
 
 final class SettingsSubtitle {
-    static final String accepted = "Accepted";
+  static final String activateCommands = "to activate commands";
+  static final String accepted = "Accepted";
+  static final String languageSettings =
+      "Commands, Translation, Responses, Protocol";
+  static final String languageSpeechRecognition =
+      "For speech recognition and commands";
+  static final String languageTranslateNotes =
+      "Language to translate your notes";
+  static final String languageTTS = "Text-to-speech language";
+  static final String privateTurnOff =
+      "Turn off protocolize, summarize, and translation";
+  static final String voiceSettings = "Sensitivity, Cut off, Gap, Voice Speed";
+  static final String voiceSensitivity =
+      "How strict the engine is in detecting speech";
+  static final String voiceCutOffTime =
+      "Time it takes the assistant to automatically stop recording after you stopped dictating";
+  static final String voiceReactivation =
+      "Time it takes to reset silence count";
+  static final String voiceSpeed = "How fast Ascenscia reads protocol steps";
+  static final String bluetoothSettings = "Mode, profile";
+  static final String bluetoothAdvanced = "Advanced";
+
+  // Generic
+  static final String available = "Available";
+  static final String notAvailable = "Not available";
+  static final String enabled = "Enabled";
+  static final String disabled = "Disabled";
 }
 
+final class ElnNames {
+  static final String elabJournal = "ElabJournal";
+  static final String rSpace = "RSpace";
+  static final String labFolder = "LabFolder";
+  static final String labOperator = "LabOperator";
+  static final String biovia = "Biovia";
+  static final String elabFTW = "ElabFTW";
+}
+
+final class ElnTitles {
+  static final String elabJournal = "Scan QR";
+  static final String rSpace = "RSpace login";
+  static final String labFolder = "LabFolder";
+  static final String labOperator = "LabOperator";
+  static final String biovia = "BIOVIA Notebook";
+  static final String elabFTW = "ElabFTW";
+}
+
+final class ElnImages {
+  static final String rSpace =
+      "https://store-images.s-microsoft.com/image/apps.27424.9f613b82-c06d-4945-b485-c937d1143fe1.06557e50-7d0d-41e9-a5b7-a9cd600985a2.20461b29-72e5-4386-a343-bc325e561076.png";
+  static final String labFolder =
+      "assets/images/connection_logos/labfolder.png";
+  static final String labOperator =
+      "assets/images/connection_logos/laboperator.png";
+  static final String biovia = "assets/images/connection_logos/biovia_logo.png";
+  static final String elabFTW =
+      "assets/images/connection_logos/elabftw-logo.png";
+}
+
+final class ElnHintText {
+  static final String username = "Username";
+  static final String password = "Password";
+  static final String organizationName = "Organization Name";
+  static final String appId = "App Id";
+  static final String secret = "Secret";
+  static final String url = "URL";
+  static final String connectionUrl = "Connection url";
+  static final String apiKey = "API Key";
+  static final String activateCommands = "to activate commands";
+  static final String accepted = "Accepted";
+  static final String languageSettings =
+      "Commands, Translation, Responses, Protocol";
+  static final String languageSpeechRecognition =
+      "For speech recognition and commands";
+  static final String languageTranslateNotes =
+      "Language to translate your notes";
+  static final String languageTTS = "Text-to-speech language";
+  static final String privateTurnOff =
+      "Turn off protocolize, summarize, and translation";
+  static final String voiceSettings = "Sensitivity, Cut off, Gap, Voice Speed";
+  static final String voiceSensitivity =
+      "How strict the engine is in detecting speech";
+  static final String voiceCutOffTime =
+      "Time it takes the assistant to automatically stop recording after you stopped dictating";
+  static final String voiceReactivation =
+      "Time it takes to reset silence count";
+  static final String voiceSpeed = "How fast Ascenscia reads protocol steps";
+  static final String bluetoothSettings = "Mode, profile";
+  static final String bluetoothAdvanced = "Advanced";
+
+  // Generic
+  static final String available = "Available";
+  static final String notAvailable = "Not available";
+  static final String enabled = "Enabled";
+  static final String disabled = "Disabled";
+}

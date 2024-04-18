@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io' as io;
 import 'dart:math';
 import 'package:ascenscia/app/app_errors.dart';
+import 'package:ascenscia/app/data/api/notebooks/laboperator/constants.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/helpers/helper.dart';
 import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart';
 import 'package:ascenscia/app/app_api_url.dart';
@@ -309,18 +310,12 @@ class ExperimentController extends GetxController {
     }
   }
 
-  getExcelPreview(int expJournalID) async {
-    var response = await networkService
-        .get(sprintf(AppApiUrl.excelPreview, [expJournalID]));
-    return response.data;
-  }
-
   // @TODO: Rayyan if you want to refactor this is where i places the code
   // This is where we sync with laboperator, so we know which step is active to send the trigger to
   updateStepLabOperator() async {
     await Future.delayed(Duration(seconds: 3));
     dynamic rawResponse = await networkService.get(
-        sprintf(LabOperatorApi.workflow, ["${experimentModel.projectID}"]));
+        sprintf(LabOperatorAPI.workflow, ["${experimentModel.projectID}"]));
     // inside response(workflow steps -> data) --> loop over list, take all 'id's and find the highest, this is the last step
     var idList = [];
     rawResponse.data['data']['relationships']['workflow_steps']['data']
@@ -332,7 +327,7 @@ class ExperimentController extends GetxController {
 
     // USE THE WORKFLOW STEP ID TO GET THE CURRENT SUBSTEP
     dynamic response = await networkService
-        .get(sprintf(LabOperatorApi.workflowStep, ["${currentStepID}"]));
+        .get(sprintf(LabOperatorAPI.workflowStep, ["${currentStepID}"]));
     currentSubStep = response.data['data']['attributes']['current_substep'];
     currentStepLabOperator =
         '${idList.length}.${response.data['data']['attributes']['current_substep'] + 1}';
@@ -355,7 +350,7 @@ class ExperimentController extends GetxController {
   performLabOperatorCommand(String command) async {
     // SEND API REQUEST WITH THE COMMAND
     await networkService.post(
-        sprintf(LabOperatorApi.workflowStepTrigger, [currentStepID]),
+        sprintf(LabOperatorAPI.workflowStepTrigger, [currentStepID]),
         body: {
           "data": {"type": "manual", "substep": currentSubStep, "key": command}
         });
@@ -370,12 +365,12 @@ class ExperimentController extends GetxController {
           ? loadingState = LoadingState.done
           : loadingState = LoadingState.paused;
       update();
-      Map<String, Map<String, dynamic>> params = LabOperatorApi.statusObject;
+      Map<String, Map<String, dynamic>> params = LabOperatorAPI.statusObject;
       params['data']!['attributes']['state'] = state ? "active" : "paused";
 
       await networkService.patch(
           sprintf(
-              LabOperatorApi.workflowStatus, ["${experimentModel.projectID}"]),
+              LabOperatorAPI.workflowStatus, ["${experimentModel.projectID}"]),
           body: jsonEncode(params));
     } catch (e) {
       debugPrint('error patching status $e');

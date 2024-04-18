@@ -1,3 +1,6 @@
+/*
+
+GOOGLE IS NO LONGER SUPPORTED. THIS SERVICE HAS BEEN KEPT SOLELY FOR REFERENCE PURPOSES FOR TABLE MODE INTEGRATION
 import 'dart:io' as dartIO;
 
 import 'package:ascenscia/app/app_api_url.dart';
@@ -526,3 +529,4 @@ class GoogleService extends GetxService {
           debugPrint("[GOOGLE SERVICE] ERROR During EXPORT ${error} ${stackTrace}")
   });*/
 }
+*/

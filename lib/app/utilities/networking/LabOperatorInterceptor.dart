@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:ascenscia/app/app_api_url.dart';
 import 'package:ascenscia/app/app_errors.dart';
+import 'package:ascenscia/app/data/api/notebooks/laboperator/constants.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
@@ -30,6 +31,7 @@ class LabOperatorInterceptor extends InterceptorsWrapper {
       }
       if (error.response?.statusCode == 403 ||
           error.response?.statusCode == 401) {
+        debugPrint(error.response?.data.toString());
         debugPrint("Access Token no longer valid! Let's get a new one..");
         try {
           if (!retry) {
@@ -45,9 +47,9 @@ class LabOperatorInterceptor extends InterceptorsWrapper {
               debugPrint("Updating Access and Refresh Tokens...");
               print(response.data);
               var refreshToken = response.data['refresh_token'];
-              settingsService.setELNRefreshToken(refreshToken!);
+              settingsService.setRefreshToken(refreshToken!);
               var accessToken = response.data['access_token'];
-              settingsService.setELNAccessToken(accessToken!);
+              settingsService.setAccessToken(accessToken!);
               settingsService.saveCredentials();
               print("Retrying original query...");
               var newRequestOptions = error.requestOptions;
@@ -78,21 +80,21 @@ class LabOperatorInterceptor extends InterceptorsWrapper {
   }
   Future<Response<dynamic>> attemptRefreshToken() async {
     final organization = settingsService.getELNOrganization();
-    final refreshToken = settingsService.getELNRefreshToken();
+    final refreshToken = settingsService.getRefreshToken();
     _dio.options.headers.addAll({
       "Content-Type": 'application/x-www-form-urlencoded',
     });
     var data = {
-      'client_secret': '${LabOperatorApi.clientSecret}',
-      'client_id': '${LabOperatorApi.clientID}',
+      'client_secret': '${LabOperatorAPI.clientSecret}',
+      'client_id': '${LabOperatorAPI.clientID}',
       'refresh_token': '$refreshToken',
       'redirect_uri': '${NativeConfigs.callBackSchema}',
       'grant_type': 'refresh_token'
     };
     debugPrint(
-        "sending to ${LabOperatorApi.oAuthRefresh} with $refreshToken ${LabOperatorApi.clientSecret} ${LabOperatorApi.clientID}...");
+        "sending to ${LabOperatorAPI.oAuthRefresh} with $refreshToken ${LabOperatorAPI.clientSecret} ${LabOperatorAPI.clientID}...");
     try {
-      return await _dio.post(LabOperatorApi.oAuthRefresh,
+      return await _dio.post(LabOperatorAPI.oAuthRefresh,
           data: data, queryParameters: null);
     } catch (e) {
       if (e is DioError) {

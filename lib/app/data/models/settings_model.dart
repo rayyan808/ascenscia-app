@@ -18,7 +18,11 @@ class SettingsModel {
   bool admin = false;
   String currentAPI = "empty";
   String voiceSpeed = "+0";
+  String voiceSensitivity = "aggressive";
+  int voiceCutOffTime = 4;
+  int voiceReactivation = 4;
   String language = "en-US";
+  String bluetoothProfile = "empty";
   String researchField = "empty";
   String ttsLanguage = "en-US";
   String protocolTTSLanguage = "en-US";
@@ -38,6 +42,10 @@ class SettingsModel {
       required this.wakeword,
       required this.language,
       required this.voiceSpeed,
+      required this.voiceSensitivity,
+      required this.voiceCutOffTime,
+      required this.voiceReactivation,
+      required this.bluetoothProfile,
       required this.ttsLanguage,
       required this.onPremiseMode,
       required this.onPremiseURL,
@@ -65,6 +73,10 @@ class SettingsModel {
     this.rootURL = json['rootURL'];
     this.currentAPI = json['API'];
     this.voiceSpeed = json['voiceSpeed'];
+    this.voiceSensitivity = json['voiceSensitivity'];
+    this.voiceCutOffTime = json['voiceCutOffTime'];
+    this.voiceReactivation = json['voiceReactivation'];
+    this.bluetoothProfile = json['bluetoothProfile'];
     this.wakeword = json['wakeword'];
     this.onPremiseURL = json['onPremiseURL'];
     this.elementaToken = json['elementaToken'];
@@ -92,6 +104,10 @@ class SettingsModel {
     data['elementaUrl'] = this.elementaUrl;
     data['rootURL'] = this.rootURL;
     data['voiceSpeed'] = this.voiceSpeed;
+    data['voiceSensitivity'] = this.voiceSensitivity;
+    data['voiceCutOffTime'] = this.voiceCutOffTime;
+    data['voiceReactivation'] = this.voiceReactivation;
+    data['bluetoothProfile'] = this.bluetoothProfile;
     data['wakeword'] = this.wakeword;
     data['API'] = this.currentAPI;
     data['onPremiseURL'] = this.onPremiseURL;
