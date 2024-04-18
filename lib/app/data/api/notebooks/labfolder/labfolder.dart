@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:ascenscia/app/app_api_url.dart';
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/app_errors.dart';
+import 'package:ascenscia/app/data/api/notebooks/labfolder/constants.dart';
 import 'package:ascenscia/app/data/api/notebooks/notebook_interface.dart';
 import 'package:ascenscia/app/data/models/note_model.dart';
 import 'package:ascenscia/app/services/elementa_service.dart';
@@ -16,9 +17,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:sprintf/sprintf.dart';
 
-import '../../models/experiment_model.dart';
-import '../../models/protocol_model.dart';
-import '../../models/sample_model.dart';
+import '../../../models/experiment_model.dart';
+import '../../../models/protocol_model.dart';
+import '../../../models/sample_model.dart';
 
 class LabFolder implements NotebookInterface {
   /*================= INTERFACE OVERRIDES ==========*/
@@ -45,28 +46,17 @@ class LabFolder implements NotebookInterface {
   /*============= ELN Specific Parameters ==========*/
   late String username;
   late String password;
-  late String rootUrl;
+  @override
+  late String rootURL;
   dynamic token;
+
   @override
   Future<bool> authenticate() async {
     try {
-      if (token == null) {
-        //Manual Login
-        var params = {"user": username, "password": password};
-
-        var response = await networkService.post(LabFolderApi.login,
-            body: jsonEncode(params));
-        if (response.data['token'] == null) {
-          throw "";
-        } else {
-          token = response.data['token'];
-          return true;
-        }
-      } else {
-        //Auto-Login attempt
-        var status = await networkService.get(sprintf(LabFolderApi.me, []));
-        return status.statusCode == 200;
-      }
+      var status = await networkService.get(
+          sprintf(rootURL + LabFolderAPI.me, []),
+          headers: {'Authorization': 'Bearer ' + token});
+      return status.statusCode == 200;
     } catch (e) {
       reportEvent("authenticaton-failure", {"Error": e.toString()});
       return false;
@@ -75,8 +65,9 @@ class LabFolder implements NotebookInterface {
 
   @override
   Future<ExperimentCollection> getExperiments([String? identifier]) async {
-    dynamic listOfProjects =
-        await networkService.get(sprintf(LabFolderApi.projects, []));
+    dynamic listOfProjects = await networkService.get(
+        sprintf(rootURL + LabFolderAPI.projects, []),
+        headers: {'Authorization': 'Bearer ' + token});
     if (listOfProjects.statusCode == 401) {
       return (await authenticate()
           ? getExperiments()
@@ -90,8 +81,9 @@ class LabFolder implements NotebookInterface {
 
   @override
   Future<ExperimentCollection> searchExperiments([String? identifier]) async {
-    dynamic listOfProjects =
-        await networkService.get(sprintf(LabFolderApi.projects, []));
+    dynamic listOfProjects = await networkService.get(
+        sprintf(rootURL + LabFolderAPI.projects, []),
+        headers: {'Authorization': 'Bearer ' + token});
     if (listOfProjects.statusCode == 401) {
       return (await authenticate()
           ? getExperiments()
@@ -125,8 +117,10 @@ class LabFolder implements NotebookInterface {
     List<ProtocolModel> protocolList = [];
     //Query all entries with studyID and add all protocols inside the project
     debugPrint("Getting protocols inside project ${experimentModel.projectID}");
-    dynamic listOfEntries = await networkService
-        .get(sprintf(LabFolderApi.protocols, ["${experimentModel.projectID}"]));
+    dynamic listOfEntries = await networkService.get(
+        sprintf(
+            rootURL + LabFolderAPI.protocols, ["${experimentModel.projectID}"]),
+        headers: {'Authorization': 'Bearer ' + token});
     ProtocolModel protocolModel = new ProtocolModel(descriptions: []);
     print(listOfEntries);
     for (var i = 0; i < listOfEntries.data.length; i++) {
@@ -150,8 +144,9 @@ class LabFolder implements NotebookInterface {
 
   Future<ProtocolModel> fillProtocolInformation(ProtocolModel protocol) async {
     debugPrint("${protocol.name} : ${protocol.containerID}");
-    dynamic dataElement = await networkService
-        .get(sprintf(LabFolderApi.protocol, ["${protocol.containerID}"]));
+    dynamic dataElement = await networkService.get(
+        sprintf(rootURL + LabFolderAPI.protocol, ["${protocol.containerID}"]),
+        headers: {'Authorization': 'Bearer ' + token});
     print(dataElement);
     dataElement.data['data_elements'].forEach((dataE) => {
           protocol.name = dataE['title'], //{type, title}
@@ -222,18 +217,20 @@ class LabFolder implements NotebookInterface {
     var response;
     if (!note.isImage) {
       response = await networkService
-          .post(sprintf(LabFolderApi.notes, []), //elements/text
-              body: {"entry_id": entryID, "content": note.toServerLabFolder()});
+          .post(sprintf(rootURL + LabFolderAPI.notes, []), //elements/text
+              body: {"entry_id": entryID, "content": note.toServerLabFolder()},
+              headers: {'Authorization': 'Bearer ' + token});
     } else {
       var requestUrl = sprintf(
-          LabFolderApi.noteImage, [entryID.toString(), note.imageCaption]);
+          LabFolderAPI.noteImage, [entryID.toString(), note.imageCaption]);
       print(requestUrl);
       List<int> fileData = File(note.audioFile).readAsBytesSync();
       response = await networkService.postImg(requestUrl,
           body: Stream.fromIterable(fileData.map((e) => [e])),
           //query: {"entry_id": entryID.toString()}, //create a Stream<List<int>>
           headers: {
-            "contentType": 'image/jpeg', // set content-length
+            "contentType": 'image/jpeg',
+            'Authorization': 'Bearer ' + token
           });
     }
     debugPrint("Status code for note creation: ${response.statusCode}");
@@ -242,20 +239,14 @@ class LabFolder implements NotebookInterface {
 
   @override
   void initialize(TimelineService t, NetworkService x, ElementaService y,
-      NotesService z, String root,
+      NotesService z, String root, String accessToken,
       [args]) {
     timelineService = t;
     networkService = x;
     elementaService = y;
     notesService = z;
-    rootUrl = root;
-    if (args == null) throw "No Initialization Parameters";
-    if (args['token'] != null) {
-      token = args['token'];
-    } else {
-      username = args['user']!; //Throwing null check contingency
-      password = args['password']!;
-    }
+    rootURL = root;
+    token = accessToken;
   }
 
   @override

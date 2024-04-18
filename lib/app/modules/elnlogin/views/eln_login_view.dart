@@ -1,21 +1,23 @@
-import 'package:ascenscia/app/app_api_url.dart';
 import 'package:ascenscia/app/app_enum.dart';
+import 'package:ascenscia/app/data/api/notebooks/biovia/constants.dart';
 import 'package:ascenscia/app/modules/elnlogin/controllers/eln_login_controller.dart';
 import 'package:ascenscia/app/modules/elnlogin/widgets/eln_login.dart';
 import 'package:ascenscia/app/modules/elnlogin/widgets/qr_scanner.dart';
+import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class ElnLoginView extends GetView<ElnLoginController> {
+  final SettingsService settingsService = Get.find<SettingsService>();
   @override
   Widget build(BuildContext context) {
     return GetBuilder<ElnLoginController>(
       builder: (loginController) {
-        Eln elnType =
-            Eln.getTypeByTitle(controller.settingsService.getElnOrganization());
+        Eln elnType = Eln.getTypeByTitle(settingsService.getAPI());
+
         switch (elnType) {
-          case Eln.elabJournal:
+          case Eln.ElabJournal:
             return ElnLogin(
               title: ElnTitles.elabJournal,
               eln: elnType,
@@ -30,10 +32,10 @@ class ElnLoginView extends GetView<ElnLoginController> {
                 ),
               ),
             );
-          case Eln.rSpace:
+          case Eln.RSpace:
             bool isCustomUrl = false;
-            String rSpaceSendUrl = controller.url =
-                UiConstants.rspaceURLs['RSpace Community']!.replaceAll(' ', '');
+            String rSpaceSendUrl = controller.inputURL =
+                UiConstants.rspaceURLs['RSpace Community']!.removeAllWhitespace;
             return ElnLogin(
               title: ElnTitles.rSpace,
               eln: elnType,
@@ -44,13 +46,13 @@ class ElnLoginView extends GetView<ElnLoginController> {
                     hintText: "Custom RSpace URL",
                     onChanged: (value) {
                       isCustomUrl
-                          ? controller.url = value
-                          : controller.url = rSpaceSendUrl;
+                          ? controller.inputURL = value
+                          : controller.inputURL = rSpaceSendUrl;
                     }),
                 FormItem(
                     hintText: 'RSpace API code',
                     onChanged: (value) {
-                      controller.token = value;
+                      controller.token = value.removeAllWhitespace;
                     }),
               ],
               dropdownItems: ['RSpace Community', 'RSpace Demos', 'Custom'],
@@ -58,37 +60,27 @@ class ElnLoginView extends GetView<ElnLoginController> {
                 switch (value) {
                   case 'RSpace Community':
                     isCustomUrl = false;
-                    rSpaceSendUrl = controller.url =
-                        UiConstants.rspaceURLs[value]!.replaceAll(' ', '');
+                    rSpaceSendUrl = controller.inputURL =
+                        UiConstants.rspaceURLs[value]!.removeAllWhitespace;
                   case 'RSpace Demos':
                     isCustomUrl = false;
-                    rSpaceSendUrl = controller.url =
-                        UiConstants.rspaceURLs[value]!.replaceAll(' ', '');
+                    rSpaceSendUrl = controller.inputURL =
+                        UiConstants.rspaceURLs[value]!.removeAllWhitespace;
                   case 'Custom':
                     isCustomUrl = true;
                 }
               },
             );
-          case Eln.labFolder:
+          case Eln.LabFolder:
             return ElnLogin(
               title: ElnTitles.labFolder,
               eln: elnType,
               imageUrl: ElnImages.labFolder,
               formItems: [
-                FormItem(
-                    hintText: ElnHintText.username,
-                    onChanged: (value) {
-                      controller.username = value;
-                    }),
-                FormItem(
-                    hintText: ElnHintText.password,
-                    obscureText: true,
-                    onChanged: (value) {
-                      controller.password = value;
-                    }),
+                
               ],
             );
-          case Eln.labOperator:
+          case Eln.LabOperator:
             return ElnLogin(
               title: ElnTitles.labOperator,
               eln: elnType,
@@ -97,12 +89,13 @@ class ElnLoginView extends GetView<ElnLoginController> {
                 FormItem(
                     hintText: ElnHintText.organizationName,
                     onChanged: (value) {
-                      controller.orgName = value.toLowerCase();
+                      controller.orgName =
+                          value.toLowerCase().removeAllWhitespace;
                     }),
               ],
             );
-          case Eln.biovia:
-            controller.url = BioviaApi.standardBioviaUrl;
+          case Eln.Biovia:
+            controller.inputURL = BioviaAPI.defaultURL;
 
             return ElnLogin(
               title: ElnTitles.biovia,
@@ -112,23 +105,23 @@ class ElnLoginView extends GetView<ElnLoginController> {
                 FormItem(
                     hintText: ElnHintText.username,
                     onChanged: (value) {
-                      controller.username = value;
+                      controller.username = value.removeAllWhitespace;
                     }),
                 FormItem(
                     hintText: ElnHintText.password,
                     obscureText: true,
                     onChanged: (value) {
-                      controller.password = value;
+                      controller.password = value.removeAllWhitespace;
                     }),
                 FormItem(
-                    initialValue: BioviaApi.standardBioviaUrl,
+                    initialValue: BioviaAPI.defaultURL,
                     hintText: ElnHintText.url,
                     onChanged: (value) {
-                      controller.url = value;
+                      controller.inputURL = value.removeAllWhitespace;
                     }),
               ],
             );
-          case Eln.elabFTW:
+          case Eln.ElabFTW:
             return ElnLogin(
               title: ElnTitles.elabFTW,
               eln: elnType,
@@ -137,13 +130,13 @@ class ElnLoginView extends GetView<ElnLoginController> {
                 FormItem(
                     hintText: ElnHintText.connectionUrl,
                     onChanged: (value) {
-                      controller.url = value;
+                      controller.inputURL = value.removeAllWhitespace;
                     }),
                 FormItem(
                     hintText: ElnHintText.apiKey,
                     obscureText: true,
                     onChanged: (value) {
-                      controller.apiKey = value;
+                      controller.apiKey = value.removeAllWhitespace;
                     }),
               ],
             );

@@ -13,12 +13,9 @@ import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart';
 import 'package:ua_client_hints/ua_client_hints.dart';
 
-import '../app_config.dart';
-
 class NetworkService extends GetxService {
   SettingsService settingsService = Get.find<SettingsService>();
   Dio? _dio = Dio(BaseOptions(
-      baseUrl: AppConfig.rootUrl,
       connectTimeout: new Duration(seconds: 60), // 60 seconds
       receiveTimeout: new Duration(seconds: 60) // 60 seconds
       ));
@@ -27,7 +24,6 @@ class NetworkService extends GetxService {
     _dio?.close();
     _dio = null;
     _dio = new Dio(BaseOptions(
-        baseUrl: AppConfig.rootUrl,
         connectTimeout: new Duration(seconds: 60), // 60 seconds
         receiveTimeout: new Duration(seconds: 60) // 60 seconds
         ));
@@ -62,66 +58,9 @@ class NetworkService extends GetxService {
         //leaf checker
         validateCertificate: (X509Certificate? cert, String host, int port) =>
             true);
-    var currentAPI = settingsService.getAPI();
     _dio?.interceptors.add(
         InterceptorsWrapper(onRequest: (RequestOptions options, handler) async {
-      //options.path = AppConfig.rootUrl;
-
-      // if (settingsService.currentSettings.accessToken != "empty") {
-
       options.headers.addAll(await userAgentClientHintsHeader());
-      switch (currentAPI) {
-        case "ElabFTW":
-          options.headers
-              .addAll({'Authorization': settingsService.getAccessToken()});
-          break;
-        case "ElabJournal":
-          options.headers
-              .addAll({'Authorization': settingsService.getAccessToken()});
-          break;
-        case "RSpace":
-          options.headers
-              .addAll({'apiKey': settingsService.currentSettings.accessToken});
-          break;
-        case "LabFolder":
-          // ONLY ADD AUTHORIZATION HEADER WHEN LOGGED IN
-          if (settingsService.currentSettings.accessToken != 'empty') {
-            options.headers.addAll(
-                {'Authorization': 'Token ' + settingsService.getAccessToken()});
-          }
-
-          break;
-        case "LabOperator":
-          options.headers.addAll(
-              {'Authorization': 'Bearer ' + settingsService.getAccessToken()});
-          break;
-
-        case "Biovia":
-           if (settingsService.currentSettings.accessToken != 'empty') {
-            options.headers.addAll({
-              'Authorization':
-                  'Basic ' + settingsService.currentSettings.accessToken
-            });
-          }
-          break;
-      }
-
-      // } else {
-      //   debugPrint("USER TRIED LOGGING IN WITH NO ACCESS TOKEN SET");
-      //  }
-      /*options.headers.entries.forEach((element) {
-        print(element);
-      });
-      options.queryParameters.forEach((key, value) {
-        debugPrint("$key: $value");
-      });
-      options.headers.forEach((key, value) {
-        print(value);
-      });
-      debugPrint("Requesting ${options.path.toString()}");
-      debugPrint("Base url: ${options.baseUrl}");
-      print(options.method);*/
-      //  requestInfo.addAll({'url': options.path.toString()});
       handler.next(options);
     }));
     print(_dio?.interceptors.length);
@@ -179,6 +118,7 @@ class NetworkService extends GetxService {
   Future<Response> postMultiPart(url, String img, String caption,
       {body, headers, query}) async {
     var formData = FormData.fromMap({
+      //@TODO: We don't need a switcher here, use the interfaces to pass the correct field name
       // RSpace and ElabFTW use different namings for the caption
       settingsService.getAPI() == "RSpace" ? 'caption' : 'comment': caption,
       'file': await MultipartFile.fromFile(img,
@@ -203,6 +143,7 @@ class NetworkService extends GetxService {
 
   Future<Response> get(url, {headers, query}) async {
     try {
+      debugPrint(url);
       return await _dio!
           .get(url, queryParameters: query, options: Options(headers: headers));
     } catch (e) {

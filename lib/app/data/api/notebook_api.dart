@@ -1,13 +1,12 @@
 import 'dart:io';
 
 import 'package:ascenscia/app/app_errors.dart';
-import 'package:ascenscia/app/data/api/notebooks/biovia.dart';
-import 'package:ascenscia/app/data/api/notebooks/drive.dart';
-import 'package:ascenscia/app/data/api/notebooks/elabftw.dart';
-import 'package:ascenscia/app/data/api/notebooks/labfolder.dart';
-import 'package:ascenscia/app/data/api/notebooks/laboperator.dart';
+import 'package:ascenscia/app/data/api/notebooks/biovia/biovia.dart';
+import 'package:ascenscia/app/data/api/notebooks/elabftw/elabftw.dart';
+import 'package:ascenscia/app/data/api/notebooks/labfolder/labfolder.dart';
+import 'package:ascenscia/app/data/api/notebooks/laboperator/laboperator.dart';
 import 'package:ascenscia/app/data/api/notebooks/notebook_interface.dart';
-import 'package:ascenscia/app/data/api/notebooks/rspace.dart';
+import 'package:ascenscia/app/data/api/notebooks/rspace/rspace.dart';
 import 'package:ascenscia/app/data/models/experiment_collection.dart';
 import 'package:ascenscia/app/data/models/experiment_model.dart';
 import 'package:ascenscia/app/data/models/protocol_model.dart';
@@ -20,9 +19,7 @@ import 'package:ascenscia/app/services/timeline_service.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
-
-import '../../app_config.dart';
-import './notebooks/elabjournal.dart';
+import 'notebooks/elabjournal/elabjournal.dart';
 /*=========================== EXPERIMENT API SWITCH ROUTER ================= */
 /* Serves an abstract API request from HomeController for a collection of available user Experiments via NotebookInterfaces */
 
@@ -34,15 +31,13 @@ class NotebookAPI extends GetxService {
 
   /* Performs setup of independant API modules and returns an authentication check for verification
   Overload: ELN specific Parameters for initialization & authentication */
-  Future<bool> loadAPI(String api, [Map<String, dynamic>? params]) async {
+  Future<bool> loadAPI(String api, String rootUrl, String token,
+      [Map<String, dynamic>? params]) async {
     //THROWABLE FUNCTION
-    debugPrint("[Notebook API] Got params $params");
+    debugPrint("[Notebook API] Got params $api $rootUrl $token");
     switch (api) {
       case "ElabJournal":
         notebookInterface = ElabJournal();
-        break;
-      case "Google":
-        notebookInterface = Drive();
         break;
       case "RSpace":
         notebookInterface = RSpace();
@@ -70,7 +65,8 @@ class NotebookAPI extends GetxService {
         networkService,
         Get.find<ElementaService>(),
         Get.put(NotesService()),
-        AppConfig.rootUrl,
+        rootUrl,
+        token,
         params);
     return notebookInterface.authenticate();
   }
@@ -189,5 +185,9 @@ class NotebookAPI extends GetxService {
   /* Serve the interfaces LATE assigned token */
   dynamic getToken() {
     return this.notebookInterface.token;
+  }
+
+  String getRootURL() {
+    return this.notebookInterface.rootURL;
   }
 }

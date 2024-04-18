@@ -75,35 +75,9 @@ class _QRScannerState extends State<QRScanner> {
         } else {
           final String code = barcodes[0].rawValue!;
           if (code.contains(';')) {
-
             loginController.qrCode = code;
-            loginController.login(Eln.elabJournal);
+            loginController.login(Eln.ElabJournal);
           }
         }
       });
-/*
-  void onQRViewCreated(QRViewController controller) {
-    
-    this.controller = controller;
-    String code;
-    controller.scannedDataStream.listen((barcode) async => {
-          code = barcode.code ?? "null",
-          if (!loggedIn)
-            { 
-                    this.barcode = barcode,
-                    controller.pauseCamera(),
-                    this.loadingQR = true,
-                    await loginController.qrLogin(code).then((value) => 
-                    {
-                      loggedIn = value,
-                      if (loggedIn) {
-                        this.loadingQR= false,
-                        controller.stopCamera(),
-                        Get.offAndToNamed(Routes.HOME),
-                      }
-                    }),
-                    
-            }
-        });
-  }*/
 }

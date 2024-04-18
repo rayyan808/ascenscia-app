@@ -1,7 +1,12 @@
+import 'dart:convert';
+
 import 'package:ascenscia/app/app_api_url.dart';
 import 'package:ascenscia/app/app_config.dart';
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/api/notebook_api.dart';
+import 'package:ascenscia/app/data/api/notebooks/biovia/constants.dart';
+import 'package:ascenscia/app/data/api/notebooks/labfolder/constants.dart';
+import 'package:ascenscia/app/data/api/notebooks/laboperator/constants.dart';
 import 'package:ascenscia/app/modules/elnlogin/widgets/eln_login.dart';
 import 'package:ascenscia/app/routes/app_pages.dart';
 import 'package:ascenscia/app/services/network_service.dart';
@@ -13,6 +18,8 @@ import 'package:get/get.dart';
 import 'package:sprintf/sprintf.dart';
 import 'package:uni_links/uni_links.dart';
 import 'package:url_launcher/url_launcher.dart';
+
+// To make a new connection, add
 
 class ElnLoginController extends GetxController {
   NotebookAPI notebookAPI = Get.find<NotebookAPI>();
@@ -27,7 +34,7 @@ class ElnLoginController extends GetxController {
   String apiKey = "";
   String secret = "";
 
-  String url = "";
+  String inputURL = "";
 
   String orgName = "";
   String appid = "";
@@ -40,140 +47,103 @@ class ElnLoginController extends GetxController {
   }
 
   void login(Eln elnType) async {
+    String accessToken = token;
+    String rootURL = inputURL;
     switch (elnType) {
-      case Eln.elabJournal:
-        loginEln(elnType.name);
-      case Eln.rSpace:
-        loginEln(elnType.name,
-            token: token.removeAllWhitespace, params: {"token": token});
-      case Eln.biovia:
-        loginEln(elnType.name, params: {
-          "user": username.removeAllWhitespace,
-          "password": password.removeAllWhitespace
-        });
-      case Eln.elabFTW:
-        loginEln(elnType.name, token: apiKey.removeAllWhitespace);
-      case Eln.labFolder:
-        loginLabFolder();
-      case Eln.labOperator:
-        loginEln(elnType.name);
+      case Eln.ElabJournal:
+        (accessToken, rootURL) = authenticateElabJournal();
+        break;
+      case Eln.RSpace:
+        //The only ELN which inputs tokens directly
+        break;
+      case Eln.Biovia:
+        (accessToken, rootURL) = authenticateBiovia();
+        break;
+      case Eln.ElabFTW:
+        accessToken = apiKey;
+        break;
+      case Eln.LabFolder:
+        (accessToken, rootURL) =
+            await authenticateLabForward(Eln.LabFolder.name);
+        break;
+      case Eln.LabOperator:
+        (accessToken, rootURL) =
+            await authenticateLabForward(Eln.LabOperator.name);
+        break;
     }
+    loginEln(elnType.name, accessToken, rootURL);
   }
 
-  void loginEln(String eln,
-      {String? token, Map<String, dynamic>? params}) async {
-    if (eln == "ElabJournal") {
-      final (String accessToken, String rootURL) = qrCheck();
-      if (securityCheck(accessToken)) {
-        token = accessToken;
-        url = rootURL;
-      }
-    }
-
-    settingsService.setElnCredentials(eln, token ?? "empty", url);
-    settingsService.saveCredentials();
-    AppConfig.rootUrl = url;
-
-    try {
-      if (eln == 'LabOperator') {
-        appid = appid.removeAllWhitespace;
-        orgName = orgName.removeAllWhitespace.toLowerCase();
-
-        Map<String, String> params = LabOperatorApi.authObject;
-        params['client_secret'] = LabOperatorApi.clientSecret;
-        params['client_id'] = LabOperatorApi.clientID;
-        params['grant_type'] = "authorization_code";
-        params['redirect_uri'] = NativeConfigs.callBackSchema;
-        params['scope'] = "openid+profile+offline_access";
-        var requestUrl = sprintf(LabOperatorApi.oAuthLogin,
-            [LabOperatorApi.clientID, NativeConfigs.callBackSchema]);
-
-        await launchUrl(Uri.parse(requestUrl),
-            mode: LaunchMode.externalApplication);
-        await for (Uri? link in uriLinkStream) {
-          if (link != null) {
-            print("DEEP LINK: $link");
-            print(link.queryParameters.toString());
-            uriLinkStream.drain();
-            final authCode = link.queryParameters["code"]!;
-            params['code'] = authCode;
-            print("Sending OAUTH Exchange..");
-            try {
-              var response = await networkService
-                  .post(LabOperatorApi.oAuthExchange, body: params, headers: {
-                "Content-Type": "application/x-www-form-urlencoded"
-              });
-
-              if (response.statusCode != 200) throw "Token Invalid";
-              settingsService.setElnCredentials(
-                  "LabOperator",
-                  response.data['access_token']!,
-                  "https://laboperator.labforward.app/");
-              settingsService.setRefreshToken(response.data['refresh_token']!);
-            } catch (e) {
-              loginFailed();
-              print("CAUGHT EXCEPTION HERE.");
-            }
-            break;
-          }
-        }
-      }
-
-      if (eln == "LabOperator") {
-        url = "https://laboperator.labforward.app/api/v2/$orgName/";
-        params = {"settingsService": settingsService};
-      }
-      var auth = await notebookAPI.loadAPI(eln, params ?? null);
-
-      if (!auth) throw "UNAUTHORIZED";
-       if (eln != "ElabFTW" && eln != "ElabJournal") {
-          settingsService.setElnCredentials(eln, notebookAPI.getToken(), url);
-          debugPrint('TOKEN! ${notebookAPI.getToken()}');
-          settingsService.saveCredentials();
-        }
-      loginSucceeded();
-    } catch (e) {
-      loginFailed(exception: e.toString());
+  void loginEln(String eln, String token, String rootURL) async {
+    var auth = await notebookAPI.loadAPI(eln, rootURL, token);
+    if (!auth) {
+      loginFailed(eln, token, rootURL);
       return;
     }
+    settingsService.setElnCredentials(eln, notebookAPI.getToken(), rootURL);
+    debugPrint('TOKEN! ${notebookAPI.getToken()}');
+    settingsService.saveCredentials();
+
+    loginSucceeded();
   }
 
-  void loginLabFolder() async {
-    settingsService.setElnCredentials(
-        "LabFolder", "empty", "https://labfolder.labforward.app/api/v2/");
-    AppConfig.rootUrl = "https://labfolder.labforward.app/api/v2/";
-    var res = await notebookAPI.loadAPI("LabFolder", {
-      "user": username.removeAllWhitespace,
-      "password": password.removeAllWhitespace
-    });
-    if (res) {
-      settingsService.setElnCredentials("LabFolder", notebookAPI.getToken(),
-          "https://labfolder.labforward.app/api/v2/");
-      loginSucceeded();
-    } else {
-      loginFailed();
+  Future<(String accessToken, String rootURL)> authenticateLabForward(
+      String product) async {
+    Map<String, String> params = LabOperatorAPI.authObject;
+    params['client_secret'] = LabOperatorAPI.clientSecret;
+    params['client_id'] = LabOperatorAPI.clientID;
+    params['grant_type'] = "authorization_code";
+    params['redirect_uri'] = NativeConfigs.callBackSchema;
+    params['scope'] = "openid+profile+offline_access";
+    var requestUrl = sprintf(LabOperatorAPI.oAuthLogin,
+        [LabOperatorAPI.clientID, NativeConfigs.callBackSchema]);
+
+    await launchUrl(Uri.parse(requestUrl),
+        mode: LaunchMode.externalApplication);
+    await for (Uri? link in uriLinkStream) {
+      if (link != null) {
+        print("DEEP LINK: $link");
+        print(link.queryParameters.toString());
+        uriLinkStream.drain();
+        final authCode = link.queryParameters["code"]!;
+        params['code'] = authCode;
+        print("Sending OAUTH Exchange..");
+        try {
+          var response = await networkService.post(LabOperatorAPI.oAuthExchange,
+              body: params,
+              headers: {"Content-Type": "application/x-www-form-urlencoded"});
+
+          if (response.statusCode != 200) throw "Token Invalid";
+          String token = response.data['access_token']!;
+          settingsService.setRefreshToken(response.data['refresh_token']!);
+          settingsService.setELNOrganization(orgName);
+          switch (product) {
+            case "LabFolder":
+              return (token, LabFolderAPI.defaultURL);
+            case "LabOperator":
+              return (token, sprintf(LabOperatorAPI.defaultURL, [orgName]));
+          }
+        } catch (e) {
+          loginFailed(product, token, LabOperatorAPI.oAuthExchange);
+          print("CAUGHT EXCEPTION HERE.");
+        }
+      }
     }
+    return ("failure", "failure");
   }
 
-  (String accessToken, String rootURL) qrCheck() {
+  (String accessToken, String rootURL) authenticateElabJournal() {
     debugPrint("Recieved raw QR value: " + qrCode);
     int midPoint = qrCode.lastIndexOf(';');
     String rootURL = qrCode.substring(0, midPoint);
     String accessToken = qrCode.substring(midPoint + 1, qrCode.length);
-    rootURL = "https://" + rootURL + "/api/v1/"; //Clean-up
-
+    rootURL = "https://" + rootURL + "/api/v1/";
     return (accessToken, rootURL);
   }
 
-  bool securityCheck(String accessToken) {
-    //primitive length check security
-    int len = accessToken.length;
-    if (len == 32) {
-      return true;
-    } else {
-      //ca5ce8584e398562e1fa16a8f5a2631
-      return false;
-    }
+  (String accessToken, String rootURL) authenticateBiovia() {
+    var bytes = utf8.encode("$username:$password");
+    return (base64.encode(bytes), BioviaAPI.defaultURL);
   }
 
   void loginSucceeded() {
@@ -184,13 +154,10 @@ class ElnLoginController extends GetxController {
     Get.delete<ElnLoginController>();
   }
 
-  void loginFailed({String? exception, String? errorMessage}) {
-    if (exception != null) {
-      debugPrint("CAUGHT: $exception");
-    }
-    AppConfig.rootUrl = "";
-    notificationService
-        .notifyClientError(errorMessage ?? SnackBarMessage.loginFailed);
+  void loginFailed(String eln, String accessToken, String rootURL) {
+    debugPrint(
+        "ELN: $eln failed with \n Token $accessToken \n and Root URL: \n $rootURL");
+    notificationService.notifyClientError(SnackBarMessage.loginFailed);
     settingsService.setElnCredentials("empty", "empty", "empty");
     settingsService.setAPI("empty");
     settingsService.saveSettings();

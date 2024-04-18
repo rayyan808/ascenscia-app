@@ -15,17 +15,16 @@ enum FeedbackState { normal, edit }
 enum ChosenConnection { elab, rspace, drive }
 
 enum Eln {
-  elabJournal("ElabJournal"),
-  rSpace("RSpace"),
-  labFolder("LabFolder"),
-  labOperator("LabOperator"),
-  biovia("Biovia"),
-  elabFTW("ElabFTW");
+  ElabJournal("ElabJournal"),
+  RSpace("RSpace"),
+  LabFolder("LabFolder"),
+  LabOperator("LabOperator"),
+  Biovia("Biovia"),
+  ElabFTW("ElabFTW");
 
   const Eln(this.name);
 
   final String name;
 
-  static Eln getTypeByTitle(String name) =>
-      Eln.values.firstWhere((element) => element.name == name);
+  static Eln getTypeByTitle(String name) => Eln.values.byName(name);
 }

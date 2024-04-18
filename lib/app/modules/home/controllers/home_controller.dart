@@ -588,11 +588,6 @@ class HomeController extends GetxController {
   }
 
   logoutFromELN() async {
-    if (settingsService.getAPI() == "Google") {
-      var googleService = Get.find<GoogleService>();
-      await googleService.signOut();
-      await Get.delete<GoogleService>();
-    }
     settingsService.resetELNCredentials();
     try {
       await Get.delete<NetworkService>();

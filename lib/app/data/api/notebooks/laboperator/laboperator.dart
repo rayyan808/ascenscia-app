@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:ascenscia/app/app_errors.dart';
+import 'package:ascenscia/app/data/api/notebooks/laboperator/constants.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/utilities/networking/LabOperatorInterceptor.dart';
 import 'package:dio/dio.dart';
@@ -20,9 +21,9 @@ import 'package:sprintf/sprintf.dart';
 import 'package:uni_links/uni_links.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../models/experiment_model.dart';
-import '../../models/protocol_model.dart';
-import '../../models/sample_model.dart';
+import '../../../models/experiment_model.dart';
+import '../../../models/protocol_model.dart';
+import '../../../models/sample_model.dart';
 
 class LabOperator implements NotebookInterface {
   /*================= INTERFACE OVERRIDES ==========*/
@@ -49,14 +50,16 @@ class LabOperator implements NotebookInterface {
       StreamController<NoteModel>.broadcast();
   /*==============================*/
   /*============= ELN Specific Parameters ==========*/
-  late String rootUrl;
-  late String clientId = LabOperatorApi.clientID;
-  late String clientSecret = LabOperatorApi.clientSecret;
+  @override
+  late String rootURL;
+  late String clientId = LabOperatorAPI.clientID;
+  late String clientSecret = LabOperatorAPI.clientSecret;
   late dynamic token;
   @override
   Future<bool> authenticate() async {
     try {
-      var statusResponse = await apiService.get(LabOperatorApi.me,
+      var statusResponse = await apiService.get(
+          rootURL + LabOperatorAPI.applications,
           headers: {'Authorization': 'Bearer ' + token});
       return statusResponse.statusCode == 200;
     } catch (e) {
@@ -67,9 +70,9 @@ class LabOperator implements NotebookInterface {
 
   @override
   Future<ExperimentCollection> getExperiments([String? identifier]) async {
-    print(LabOperatorApi.workflows);
+    debugPrint(rootURL + LabOperatorAPI.workflows);
     Response response = await apiService.get(
-        sprintf(LabOperatorApi.workflows, []),
+        sprintf(rootURL + LabOperatorAPI.workflows, []),
         headers: {'Authorization': 'Bearer ' + token});
     if (response.statusCode == 401) {
       return (await authenticate()
@@ -86,7 +89,7 @@ class LabOperator implements NotebookInterface {
   @override
   Future<ExperimentCollection> searchExperiments([String? identifier]) async {
     Response response = await apiService.get(
-        sprintf(LabOperatorApi.workflows, []),
+        sprintf(rootURL + LabOperatorAPI.workflows, []),
         headers: {'Authorization': 'Bearer ' + token});
     if (response.statusCode == 401) {
       return await authenticate()
@@ -108,9 +111,11 @@ class LabOperator implements NotebookInterface {
     List<String> stepsList = [];
     //Query all entries with studyID and add all protocols inside the project
     debugPrint("Getting protocols inside project ${experimentModel.projectID}");
-    print(sprintf(LabOperatorApi.workflow, ["${experimentModel.projectID}"]));
+    print(sprintf(
+        rootURL + LabOperatorAPI.workflow, ["${experimentModel.projectID}"]));
     Response rawResponse = await apiService.get(
-        sprintf(LabOperatorApi.workflow, ["${experimentModel.projectID}"]),
+        sprintf(rootURL + LabOperatorAPI.workflow,
+            ["${experimentModel.projectID}"]),
         headers: {'Authorization': 'Bearer ' + token});
     if (rawResponse.statusCode == 401) {
       return await authenticate()
@@ -216,7 +221,7 @@ class LabOperator implements NotebookInterface {
       print(params);
       var response;
       response = await apiService
-          .post(sprintf(LabOperatorApi.comments, []), //elements/text
+          .post(sprintf(rootURL + LabOperatorAPI.comments, []), //elements/text
               body: params,
               headers: {'Authorization': 'Bearer ' + token});
       if (response.statusCode != 201) {
@@ -231,15 +236,14 @@ class LabOperator implements NotebookInterface {
 
   @override
   void initialize(TimelineService t, NetworkService x, ElementaService y,
-      NotesService z, String root,
+      NotesService z, String root, String accessToken,
       [args]) {
     timelineService = t;
     networkService = x;
     elementaService = y;
     notesService = z;
-    rootUrl = root;
-    settingsService = args["settingsService"]!;
-    token = settingsService.getAccessToken();
+    rootURL = root;
+    token = accessToken;
   }
 
   @override
