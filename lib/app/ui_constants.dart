@@ -910,6 +910,7 @@ final class ElnTitles {
   static final String labOperator = "LabOperator";
   static final String biovia = "BIOVIA Notebook";
   static final String elabFTW = "ElabFTW";
+  static final String sciNote = "SciNote";
 }
 
 final class ElnImages {
@@ -922,6 +923,8 @@ final class ElnImages {
   static final String biovia = "assets/images/connection_logos/biovia_logo.png";
   static final String elabFTW =
       "assets/images/connection_logos/elabftw-logo.png";
+  static final String sciNote =
+      "assets/images/connection_logos/scinote-logo.png";
 }
 
 final class ElnHintText {

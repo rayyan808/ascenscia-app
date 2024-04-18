@@ -139,7 +139,38 @@ class ElnLoginView extends GetView<ElnLoginController> {
               ],
             );
           case Eln.SciNote:
-          //@TODO: Handle this case. LIRRY
+          return ElnLogin(
+              title: ElnTitles.sciNote,
+              eln: elnType,
+              imageUrl: ElnImages.sciNote,
+              formItems: [
+                FormItem(
+                    button: Padding(
+                      padding: EdgeInsets.only(left: 10), 
+                      child: SizedBox(
+                        height: 50,
+                        child: ElevatedButton(
+                          child: Text("GET CODE"), 
+                          onPressed: () { controller.getSciNoteAuthorizationCode(); },
+                          style: ElevatedButton.styleFrom(
+                              backgroundColor: UiConstants.primaryColor,
+                              shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12)
+                                  ))
+                              ),
+                            )
+                          ),
+                    hintText: "Server name",
+                    onChanged: (value) {
+                      controller.domainPrefix = value.removeAllWhitespace;
+                    }),
+                FormItem(
+                    hintText: "Authorization code (copy from browser)",
+                    onChanged: (value) {
+                      controller.authCode = value.removeAllWhitespace;
+                    }),
+              ],
+            );
         }
       },
     );

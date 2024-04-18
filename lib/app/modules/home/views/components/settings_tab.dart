@@ -108,21 +108,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
         ],
       ));
 
-  Widget buildBTConnect() => SimpleSettingsTile(
-      title: 'Bluetooth',
-      subtitle: controller.bluetoothAvailable
-          ? 'Available'
-          : 'Not available', //@TODO Variable for paired add connected to the list of possbilities
-      leading: Icon(
-        Icons.bluetooth,
-        color: Theme.of(context).iconTheme.color,
-      ),
-      onTap: () => {
-            // GO TO SETTINGS,
-            controller.redirectToBluetoothSettings(),
-          });
-
-  Widget buildAccsstoken() => SimpleSettingsTile(
+  Widget buildAccsstoken() => SettingsSimpleTile(
       title: 'Invalidate accesstoken',
       subtitle:
           " ", //@TODO Variable for paired add connected to the list of possbilities
@@ -136,144 +122,9 @@ class _SettingsTabWithState extends State<SettingsTab> {
             await settingsService.saveSettings(),
           });
 
-  Widget buildBluetoothConnect() => controller.bluetoothToggleStatus == false
-      ? SwitchSettingsTile(
-          title: 'BT Headset connect',
-          subtitle: controller.bluetoothAvailable
-              ? 'Use BT Microphone'
-              : 'BT turned off',
-          leading: Icon(
-            Icons.bluetooth,
-            color: Theme.of(context).iconTheme.color,
-          ),
-          enabled: controller.bluetoothAvailable,
-          defaultValue: false,
-          enabledLabel: 'Enabled',
-          disabledLabel: 'Disabled',
-          settingKey: 'key-bt-connect',
-          onChange: (value) async {
-            controller.redirectToBluetoothSettings();
-            setState(() {
-              Settings.setValue('key-bt-connect', value);
-            });
-          },
-        )
-      : SwitchSettingsTile(
-          title: 'BT Headset connect',
-          subtitle: controller.bluetoothAvailable
-              ? 'Use BT Microphone'
-              : 'BT turned off',
-          leading: Icon(
-            Icons.bluetooth,
-            color: Theme.of(context).iconTheme.color,
-          ),
-          enabled: controller.bluetoothAvailable,
-          defaultValue: true,
-          enabledLabel: 'Enabled',
-          disabledLabel: 'Disabled',
-          settingKey: 'key-bt-connect',
-          onChange: (value) async {
-            //value = await controller.attemptSwitch();
-            controller.redirectToBluetoothSettings();
-            setState(() {
-              Settings.setValue('key-bt-connect', value);
-            });
-          },
-        );
-
-  Widget buildAudioData() => SwitchSettingsTile(
-      title: 'Private mode',
-      subtitle: 'Turn off protocolize, summarize, and translation',
-      leading: Icon(
-        Icons.construction,
-        color: Theme.of(context).iconTheme.color,
-      ),
-      enabled: true,
-      defaultValue: true,
-      enabledLabel: 'Enabled',
-      disabledLabel: 'Disabled',
-      settingKey: 'key-audio-data',
-      onChange: (value) async {
-        setState(() {
-          Settings.setValue('key-audio-data', value);
-          settingsService.setDataPrivacy(!value);
-        });
-      });
-
-  Widget buildLockButton() => SwitchSettingsTile(
-      title: 'Show lock screen button',
-      subtitle: 'Alternative to user locking their screen',
-      leading: Icon(
-        Icons.lock,
-        color: Theme.of(context).iconTheme.color,
-      ),
-      enabled: true,
-      defaultValue: settingsService.getLockscreenOverlay(),
-      settingKey: 'key-lock-button',
-      onChange: (value) async {
-        setState(() {
-          Settings.setValue('key-lock-button', value);
-          settingsService.setLockscreenOverlay(value);
-          debugPrint('lock is : $value');
-        });
-      });
-
-  Widget buildDarkModeButton() => SwitchSettingsTile(
-      title: 'Dark mode',
-      leading: Icon(
-        Icons.sunny,
-        color: Theme.of(context).iconTheme.color,
-      ),
-      enabled: true,
-      enabledLabel: 'Enabled',
-      disabledLabel: 'Disabled',
-      defaultValue: settingsService.getDarkMode(),
-      settingKey: 'key-lock-button',
-      onChange: (value) async {
-        setState(() {
-          controller.setDarkMode(value);
-        });
-      });
-
-  Widget buildVADSensitivity() => DropDownSettingsTile<int>(
-        title: 'Sensitivty',
-        subtitle: 'How strict the engine is in detecting speech',
-        settingKey: 'key-vad',
-        values: <int, String>{
-          2: 'Very strict',
-          3: 'Strict',
-          4: 'Sensitive',
-          5: 'Very sensitive',
-        },
-        selected: 2,
-        onChange: (value) {
-          controller.setVADSensitivity(value);
-          debugPrint('VAD Sensitivity : $value');
-        },
-      );
-
-  Widget buildVoiceSpeed() => DropDownSettingsTile<int>(
-        title: 'Voice speed',
-        subtitle: 'How fast Ascenscia reads protocol steps',
-        settingKey: 'key-vad-voice-speed',
-        values: <int, String>{
-          2: 'Very slow',
-          3: 'Slow',
-          4: 'Medium',
-          5: 'Fast',
-          6: 'Very fast'
-        },
-        selected: 4,
-        onChange: (value) {
-          controller.setVoiceSpeed(value);
-          debugPrint('Voice speed set to : $value');
-        },
-      );
-
-  Widget buildASRLanguage() => DropDownSettingsTile<int>(
+  Widget buildASRLanguage() => SettingsDropDownTile<int>(
         title: 'Language',
         subtitle: 'For speech recognition and commands',
-        settingKey: 'key-language',
         values: <int, String>{
           2: 'English',
           3: 'French',

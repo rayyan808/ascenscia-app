@@ -44,6 +44,7 @@ class ElnLoginController extends GetxController {
 
   String authCode = "";
   String domainPrefix = "";
+
   @override
   void onInit() {
     super.onInit();
@@ -170,14 +171,14 @@ class ElnLoginController extends GetxController {
         headers: {"Content-Type": "application/x-www-form-urlencoded"});
     debugPrint("RESPONSE $response");
     if (response.statusCode != 200) throw "Token Invalid";
-    settingsService.setRefreshToken(response.data['refresh_token']!);
-
+    settingsService.setRefreshToken(response.data['refresh_token']);
+    settingsService.setAccessToken(response.data['access_token']);
     debugPrint("GOT TOKENS!");
     debugPrint("REFRESH TOKEN ${settingsService.getRefreshToken()}");
-    return (settingsService.getAccessToken(), requestUrl + '/api/');
+    return (settingsService.getAccessToken(), requestUrl + 'api/');
   }
 
-  void verifyScinote() async {
+  void getSciNoteAuthorizationCode() async {
     var requestUrl = sprintf(SciNoteApi.defaultUrl + SciNoteApi.oAuthAuthorize,
         [domainPrefix, SciNoteApi.clientID, SciNoteApi.redirectUri]);
     print(requestUrl);

@@ -200,7 +200,7 @@ class _SciNoteLoginViewWithState extends State<SciNoteLoginView> {
                               borderRadius: BorderRadius.circular(12))),
                       onPressed: () {
                         if (controller.authCode != "") {
-                          controller.login();
+                          //controller.login();
                         } else {
                           debugPrint('put something innn');
                         }
