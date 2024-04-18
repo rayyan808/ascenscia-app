@@ -2,8 +2,6 @@ import 'package:ascenscia/app/modules/agreement/bindings/agreement_binding.dart'
 import 'package:ascenscia/app/modules/agreement/views/agreement_view.dart';
 import 'package:ascenscia/app/modules/elementalogin/bindings/elementa_login_binding.dart';
 import 'package:ascenscia/app/modules/elementalogin/views/elementa_login_view.dart';
-import 'package:ascenscia/app/modules/scinotelogin/bindings/scinotelogin_binding.dart';
-import 'package:ascenscia/app/modules/scinotelogin/views/scinotelogin_view.dart';
 import 'package:get/get.dart';
 
 import 'package:ascenscia/app/modules/eln/bindings/eln_binding.dart';
@@ -72,11 +70,6 @@ class AppPages {
       name: Routes.HELP,
       page: () => HelpView(),
       binding: HelpBinding(),
-    ),
-    GetPage(
-      name: Routes.SCINOTELOGIN,
-      page: () => SciNoteLoginView(),
-      binding: SciNoteLoginBinding(),
     ),
   ];
 }
