@@ -76,9 +76,7 @@ class ElnLoginView extends GetView<ElnLoginController> {
               title: ElnTitles.labFolder,
               eln: elnType,
               imageUrl: ElnImages.labFolder,
-              formItems: [
-                
-              ],
+              formItems: [],
             );
           case Eln.LabOperator:
             return ElnLogin(
@@ -140,6 +138,8 @@ class ElnLoginView extends GetView<ElnLoginController> {
                     }),
               ],
             );
+          case Eln.SciNote:
+          //@TODO: Handle this case. LIRRY
         }
       },
     );

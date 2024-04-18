@@ -29,49 +29,5 @@ class SciNoteLoginController extends GetxController {
     super.onInit();
   }
 
-  void getAuthCode() async {
-    var requestUrl = sprintf(
-        "https://ascenscia-test.scinote.net/" + SciNoteApi.oAuthAuthorize,
-        [SciNoteApi.clientID, SciNoteApi.redirectUri]);
-    print(requestUrl);
-    await launchUrl(Uri.parse(requestUrl), mode: LaunchMode.externalApplication);
-  }
-
-  void login() async {
-    try {
-      Map<String, String> params = {};
-      params['client_secret'] = SciNoteApi.clientSecret;
-      params['client_id'] = SciNoteApi.clientID;
-      params['code'] = "$authCode";
-      params['grant_type'] = "authorization_code";
-      params['redirect_uri'] = SciNoteApi.redirectUri;
-
-      var requestUrl = serverName;
-      print(params);
-      var response = await networkService.post(
-          requestUrl + SciNoteApi.oAuthExchange,
-          body: params,
-          headers: {"Content-Type": "application/x-www-form-urlencoded"});
-      debugPrint("RESPONSE $response");
-      if (response.statusCode != 200) throw "Token Invalid";
-      AppConfig.rootUrl = serverName + "api/";
-      settingsService.setElnCredentials(
-          "SciNote", response.data['access_token']!, AppConfig.rootUrl);
-      settingsService.setELNRefreshToken(response.data['refresh_token']!);
-
-      debugPrint("GOT TOKENS!");
-      debugPrint("ACCESS TOKEN ${settingsService.getELNAccessToken()}");
-      debugPrint("REFRESH TOKEN ${settingsService.getELNRefreshToken()}");
-
-      var auth = await notebookAPI
-          .loadAPI("SciNote", {"token": settingsService.getELNAccessToken()});
-      if (auth) {
-        Get.offAndToNamed(Routes.HOME);
-        settingsService.saveCredentials();
-        Get.delete<SciNoteLoginController>();
-      }
-    } catch (e) {
-      debugPrint(e.toString());
-    }
-  }
+  void getAuthCode() async {}
 }

@@ -7,6 +7,7 @@ import 'package:ascenscia/app/data/api/notebook_api.dart';
 import 'package:ascenscia/app/data/api/notebooks/biovia/constants.dart';
 import 'package:ascenscia/app/data/api/notebooks/labfolder/constants.dart';
 import 'package:ascenscia/app/data/api/notebooks/laboperator/constants.dart';
+import 'package:ascenscia/app/data/api/notebooks/scinote/constants.dart';
 import 'package:ascenscia/app/modules/elnlogin/widgets/eln_login.dart';
 import 'package:ascenscia/app/routes/app_pages.dart';
 import 'package:ascenscia/app/services/network_service.dart';
@@ -41,6 +42,8 @@ class ElnLoginController extends GetxController {
 
   String qrCode = "";
 
+  String authCode = "";
+  String domainPrefix = "";
   @override
   void onInit() {
     super.onInit();
@@ -69,6 +72,9 @@ class ElnLoginController extends GetxController {
       case Eln.LabOperator:
         (accessToken, rootURL) =
             await authenticateLabForward(Eln.LabOperator.name);
+        break;
+      case Eln.SciNote:
+        (accessToken, rootURL) = await authenticateScinote();
         break;
     }
     loginEln(elnType.name, accessToken, rootURL);
@@ -144,6 +150,39 @@ class ElnLoginController extends GetxController {
   (String accessToken, String rootURL) authenticateBiovia() {
     var bytes = utf8.encode("$username:$password");
     return (base64.encode(bytes), BioviaAPI.defaultURL);
+  }
+
+  Future<(String accessToken, String rootURL)> authenticateScinote() async {
+    Map<String, String> params = {};
+    params['client_secret'] = SciNoteApi.clientSecret;
+    params['client_id'] = SciNoteApi.clientID;
+    params['code'] = "$authCode"; //@TODO: Input from ELN_login_view
+    params['grant_type'] = "authorization_code";
+    params['redirect_uri'] = SciNoteApi.redirectUri;
+
+    var requestUrl = sprintf(SciNoteApi.defaultUrl, [
+      domainPrefix
+    ]); //@TODO: Link this re-usable variable for Scinote url input (This is jsut the pre-fix domain)
+    print(params);
+    var response = await networkService.post(
+        requestUrl + SciNoteApi.oAuthExchange,
+        body: params,
+        headers: {"Content-Type": "application/x-www-form-urlencoded"});
+    debugPrint("RESPONSE $response");
+    if (response.statusCode != 200) throw "Token Invalid";
+    settingsService.setRefreshToken(response.data['refresh_token']!);
+
+    debugPrint("GOT TOKENS!");
+    debugPrint("REFRESH TOKEN ${settingsService.getRefreshToken()}");
+    return (settingsService.getAccessToken(), requestUrl + '/api/');
+  }
+
+  void verifyScinote() async {
+    var requestUrl = sprintf(SciNoteApi.defaultUrl + SciNoteApi.oAuthAuthorize,
+        [domainPrefix, SciNoteApi.clientID, SciNoteApi.redirectUri]);
+    print(requestUrl);
+    await launchUrl(Uri.parse(requestUrl),
+        mode: LaunchMode.externalApplication);
   }
 
   void loginSucceeded() {

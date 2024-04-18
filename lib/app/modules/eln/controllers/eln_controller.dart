@@ -132,53 +132,15 @@ class ElnController extends GetxController {
   Future<void> loginSciNote(bool isTokenValid, String rootUrl) async {
     if (isTokenValid) {
       debugPrint("Attempting to verify previous client ID and secret..");
-      AppConfig.rootUrl = "https://ascenscia-test.scinote.net/api/";
-
-      var auth = await notebookAPI
-          .loadAPI("SciNote", {"token": settingsService.getELNAccessToken()});
+      var auth = await notebookAPI.loadAPI(
+          "SciNote", rootUrl, settingsService.getAccessToken());
       debugPrint('TOKEN! ${notebookAPI.getToken()}');
 
       if (auth) {
-        // WHEN THE TOKEN IS THERE, SWITCH THE ROOT URL TO THE ORGANIZATION
         disposeAndTransfer();
-      } else {
-        //Auto-login failure
-        notebookAPI.nullifyToken();
-        settingsService.setElnCredentials("empty", "empty", "empty");
-        Get.offAndToNamed(Routes.SCINOTELOGIN);
+        return;
       }
-    } else {
-      //Auto-login not possible, continue to normal login
-      settingsService.setElnCredentials("empty", "empty", "empty");
-      Get.offAndToNamed(Routes.SCINOTELOGIN);
     }
-    return;
-  }
-
-  Future<void> loginSciNote(bool isTokenValid, String rootUrl) async {
-    if (isTokenValid) {
-      debugPrint("Attempting to verify previous client ID and secret..");
-      AppConfig.rootUrl = "https://ascenscia-test.scinote.net/api/";
-
-      var auth = await notebookAPI
-          .loadAPI("SciNote", {"token": settingsService.getELNAccessToken()});
-      debugPrint('TOKEN! ${notebookAPI.getToken()}');
-
-      if (auth) {
-        // WHEN THE TOKEN IS THERE, SWITCH THE ROOT URL TO THE ORGANIZATION
-        disposeAndTransfer();
-      } else {
-        //Auto-login failure
-        notebookAPI.nullifyToken();
-        settingsService.setElnCredentials("empty", "empty", "empty");
-        Get.offAndToNamed(Routes.SCINOTELOGIN);
-      }
-    } else {
-      //Auto-login not possible, continue to normal login
-      settingsService.setElnCredentials("empty", "empty", "empty");
-      Get.offAndToNamed(Routes.SCINOTELOGIN);
-    }
-    return;
   }
 
   Future<void> loginElab(bool isTokenValid, String rootUrl) async {

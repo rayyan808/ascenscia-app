@@ -4,6 +4,7 @@ import 'package:ascenscia/app/app_api_url.dart';
 import 'package:ascenscia/app/app_config.dart';
 import 'package:ascenscia/app/app_errors.dart';
 import 'package:ascenscia/app/data/api/notebook_api.dart';
+import 'package:ascenscia/app/data/api/notebooks/scinote/constants.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
@@ -22,8 +23,9 @@ class SciNoteInterceptor extends InterceptorsWrapper {
 
   @override
   void onError(DioException error, ErrorInterceptorHandler handler) async {}
-
-  SciNoteInterceptor() {
+  late String rootURL;
+  SciNoteInterceptor(String rootURL) {
+    this.rootURL = rootURL;
     _dio.interceptors.add(InterceptorsWrapper(onError: (error, handler) async {
       print(error.requestOptions.path);
       if (retry) {
@@ -48,9 +50,9 @@ class SciNoteInterceptor extends InterceptorsWrapper {
               debugPrint("Updating Access and Refresh Tokens...");
               print(response.data);
               var refreshToken = response.data['refresh_token'];
-              settingsService.setELNRefreshToken(refreshToken!);
+              settingsService.setRefreshToken(refreshToken!);
               var accessToken = response.data['access_token'];
-              settingsService.setELNAccessToken(accessToken!);
+              settingsService.setAccessToken(accessToken!);
               notebookAPI.updateAccessToken();
               settingsService.saveCredentials();
               print("Retrying original query...");
@@ -82,7 +84,7 @@ class SciNoteInterceptor extends InterceptorsWrapper {
   }
 
   Future<Response<dynamic>> attemptRefreshToken() async {
-    final refreshToken = settingsService.getELNRefreshToken();
+    final refreshToken = settingsService.getRefreshToken();
     _dio.options.headers.addAll({
       "Content-Type": 'application/x-www-form-urlencoded',
     });
@@ -94,13 +96,11 @@ class SciNoteInterceptor extends InterceptorsWrapper {
       'grant_type': 'refresh_token'
     };
     debugPrint(
-        "sending to ${AppConfig.rootUrl}${SciNoteApi.v1}${SciNoteApi.oAuthExchange} with $refreshToken ...");
+        "sending to $rootURL${SciNoteApi.oAuthExchange} with $refreshToken ...");
     debugPrint("$data");
     try {
-      return await _dio.post(
-          "https://ascenscia-test.scinote.net/${SciNoteApi.oAuthExchange}",
-          data: data,
-          queryParameters: null);
+      return await _dio.post("$rootURL${SciNoteApi.oAuthExchange}",
+          data: data, queryParameters: null);
     } catch (e) {
       if (e is DioError) {
         // The request was made and the server responded with a status code

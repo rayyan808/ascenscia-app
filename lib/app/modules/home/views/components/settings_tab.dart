@@ -132,7 +132,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
       ),
       onTap: () async => {
             debugPrint("INVALIDATED TOKEN"),
-            settingsService.setELNAccessToken("invalidtoken"),
+            settingsService.setAccessToken("invalidtoken"),
             await settingsService.saveSettings(),
           });
 

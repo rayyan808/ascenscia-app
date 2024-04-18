@@ -7,7 +7,6 @@ import 'package:ascenscia/app/data/api/notebooks/labfolder/labfolder.dart';
 import 'package:ascenscia/app/data/api/notebooks/laboperator/laboperator.dart';
 import 'package:ascenscia/app/data/api/notebooks/notebook_interface.dart';
 import 'package:ascenscia/app/data/api/notebooks/rspace/rspace.dart';
-import 'package:ascenscia/app/data/api/notebooks/rspace.dart';
 import 'package:ascenscia/app/data/api/notebooks/scinote/scinote.dart';
 import 'package:ascenscia/app/data/models/experiment_collection.dart';
 import 'package:ascenscia/app/data/models/experiment_model.dart';
@@ -99,7 +98,7 @@ class NotebookAPI extends GetxService {
   void updateAccessToken() {
     try {
       debugPrint("Syncing Notebook API with Settings Service...");
-      notebookInterface.token = settingsService.getELNAccessToken();
+      notebookInterface.token = settingsService.getAccessToken();
     } catch (e) {
       debugPrint("[Notebook API] Error during updateAccessToken");
       print(e);

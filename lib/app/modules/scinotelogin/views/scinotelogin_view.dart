@@ -1,4 +1,3 @@
-import 'package:ascenscia/app/modules/laboperatorlogin/controllers/laboperatorlogin_controller.dart';
 import 'package:ascenscia/app/modules/scinotelogin/controllers/scinotelogin_controller.dart';
 import 'package:ascenscia/app/routes/app_pages.dart';
 import 'package:ascenscia/app/ui_constants.dart';
