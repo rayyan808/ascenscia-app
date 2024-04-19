@@ -1,3 +1,5 @@
+import 'package:flutter/material.dart';
+
 enum LoadingState { done, waiting, error, empty, noInternet, paused }
 
 enum NoteState { normal, edit, playing, paused, loading }
@@ -27,4 +29,18 @@ enum Eln {
   final String name;
 
   static Eln getTypeByTitle(String name) => Eln.values.byName(name);
+}
+
+enum DeviceType {
+  phone,
+  tablet;
+
+  static DeviceType getDeviceType() {
+    final view = WidgetsBinding.instance.platformDispatcher.views.first;
+    Size size = view.physicalSize;
+    final pixelRatio = view.devicePixelRatio;
+    final shortestSide = size.shortestSide / pixelRatio;
+
+    return shortestSide < 550 ? DeviceType.phone : DeviceType.tablet;
+  }
 }
