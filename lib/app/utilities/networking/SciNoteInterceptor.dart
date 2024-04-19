@@ -57,6 +57,7 @@ class SciNoteInterceptor extends InterceptorsWrapper {
               settingsService.saveCredentials();
               print("Retrying original query...");
               var newRequestOptions = error.requestOptions;
+              print("THIS WAS CALLED");
               newRequestOptions.headers['Authorization'] =
                   'Bearer ' + accessToken!;
               var retryAttemptResponse = await _retry(newRequestOptions);
@@ -98,8 +99,11 @@ class SciNoteInterceptor extends InterceptorsWrapper {
     debugPrint(
         "sending to $rootURL${SciNoteApi.oAuthExchange} with $refreshToken ...");
     debugPrint("$data");
+    
+    // Make new retry url without "/api/"
+    var retryURL = rootURL.substring(0, rootURL.length - 5) + "/"; 
     try {
-      return await _dio.post("$rootURL${SciNoteApi.oAuthExchange}",
+      return await _dio.post("$retryURL${SciNoteApi.oAuthExchange}",
           data: data, queryParameters: null);
     } catch (e) {
       if (e is DioError) {

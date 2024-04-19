@@ -413,7 +413,7 @@ class SciNote implements NotebookInterface {
               }
           }}''';
     try {
-      var uploadStatus = await networkService.post(requestUrl,
+      var uploadStatus = await apiService.post(requestUrl,
           body: data, headers: {'Content-Type': 'application/vnd.api+json', 'Authorization': 'Bearer ' + token});
       statusCode = uploadStatus.statusCode;
     } catch (e) {
@@ -445,12 +445,12 @@ class SciNote implements NotebookInterface {
               }
           }}''';
     try {
-      var response = await networkService.post(requestUrl,
+      var response = await apiService.post(requestUrl,
           body: resultData,
           headers: {'Content-Type': 'application/vnd.api+json', 'Authorization': 'Bearer ' + token});
       var resultID = response.data['data']['id'];
       // TAKE RESULT ID AND USE IT TO POST THE NOTE
-      var uploadStatus = await networkService.post(
+      var uploadStatus = await apiService.post(
           postUrl +
               experimentModel.experimentID.toString() +
               "/" +
@@ -490,7 +490,7 @@ class SciNote implements NotebookInterface {
             "type": "attachments"
           }}''';
     try {
-      var uploadStatus = await networkService.postImg(
+      var uploadStatus = await apiService.post(
           postUrl + "/" + note.protocolID + "/" + SciNoteApi.images,
           body: data,
           headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token});
