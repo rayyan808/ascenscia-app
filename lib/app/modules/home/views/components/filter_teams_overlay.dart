@@ -2,6 +2,7 @@ import 'package:ascenscia/app/data/models/experiment_collection.dart';
 import 'package:ascenscia/app/modules/home/controllers/home_controller.dart';
 import 'package:ascenscia/app/modules/home/views/components/dropdown_button.dart';
 import 'package:ascenscia/app/modules/home/views/components/filter_experiments_overlay_projects_experiments.dart';
+import 'package:ascenscia/app/modules/home/views/components/filter_overlay_layer_two.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -14,7 +15,6 @@ class FilterTeamsOverlay extends StatefulWidget {
 }
 
 class _FilterTeamsOverlayState extends State<FilterTeamsOverlay> {
-  HomeController controller = Get.find<HomeController>();
 
   @override
   Widget build(BuildContext context) {
@@ -51,7 +51,7 @@ class _FilterTeamsOverlayState extends State<FilterTeamsOverlay> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    "Filters",
+                    "Filter Teams",
                     style: Theme.of(context)
                         .textTheme
                         .displayLarge!
@@ -102,8 +102,10 @@ class _FilterTeamsOverlayState extends State<FilterTeamsOverlay> {
                           backgroundColor: Theme.of(context).colorScheme.primary,
                            shadowColor: Colors.transparent
                         ),
-                        onPressed: () {
-                          Get.dialog(FilterExperimentsOverlayProjectsExperiments());
+                        onPressed: () async {
+                          print(homeController.dropDownLayerOne);
+                          await homeController.setQueryParameters({'team': homeController.dropDownLayerOne});
+                          Get.dialog(FilterOverlayLayerTwo());
                         },
                         child: Text(
                           "Next".toUpperCase(),

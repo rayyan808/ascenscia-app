@@ -20,7 +20,7 @@ import 'package:sprintf/sprintf.dart';
 
 class SciNote implements NotebookInterface {
   @override
-  late int currentPage;
+  late int currentPage = 0;
   Map<dynamic, String> teamRegister = {};
   Map<dynamic, String> projectRegister = {};
   Map<dynamic, String> sciNoteExperimentRegister = {};
@@ -111,14 +111,19 @@ class SciNote implements NotebookInterface {
     debugPrint("ASSIGNING NEW ACTIVE TEAM AS $teamId");
     experimentCollection!.data = []; //Empty the previous search results
     await getProjects();
-    await getSciNoteExperiments();
     return true;
   }
 
   Future<bool> setActiveProject(dynamic projectID) async {
     currentProject = projectID;
-    debugPrint("ASSIGNING NEW ACTIVE PROJECT");
+    debugPrint("ASSIGNING NEW ACTIVE PROJECT AS $projectID");
     await getSciNoteExperiments();
+    return true;
+  }
+
+  Future<bool> setActiveSciNoteExperiment(dynamic experimentID) async {
+    currentSciNoteExperiment = experimentID;
+    debugPrint("ASSIGNING NEW ACTIVE EXPERIMENT AS $experimentID");
     return true;
   }
 
@@ -187,14 +192,20 @@ class SciNote implements NotebookInterface {
   @override
   Future<ExperimentCollection> getExperiments() async {
     debugPrint("Getting Experiments (tasks) from SCINOTE");
+    print("CURRENT PAGE $currentPage");
     buildQuery(false);
     var res = await apiService
-        .get(experimentQuery, headers: {'Authorization': 'Bearer ' + token});
+        .get(experimentQuery + "?page[number]=$currentPage&page[size]=10", headers: {'Authorization': 'Bearer ' + token});
     print(res.data['data']);
     print("CURRENT SCINOTE EXPERIMENT NAME");
     print(currentSciNoteExperimentName);
-    experimentCollection = new ExperimentCollection.fromSciNoteJson(
+    if (experimentCollection == null) {
+      experimentCollection = ExperimentCollection.fromSciNoteJson(
         res.data['data'], currentProjectName, currentSciNoteExperimentName);
+    } else {
+      var list = ExperimentCollection.fromSciNoteJson(res.data['data'], currentProjectName, currentSciNoteExperimentName);
+      experimentCollection!.addPage(list.data);
+    }
     experimentCollection!.teams = teamRegister;
     experimentCollection!.projects = projectRegister;
     experimentCollection!.sciNoteExperiments = sciNoteExperimentRegister;
@@ -343,7 +354,7 @@ class SciNote implements NotebookInterface {
 
   @override
   void resetPageData() {
-    currentPage = 0;
+    currentPage = 1;
     experimentCollection!.projects = {};
     experimentCollection!.sciNoteExperiments = {};
     experimentCollection!.data = [];
@@ -421,7 +432,7 @@ class SciNote implements NotebookInterface {
           }}''';
     try {
       var uploadStatus = await networkService.post(requestUrl,
-          body: data, headers: {'Content-Type': 'application/vnd.api+json'});
+          body: data, headers: {'Content-Type': 'application/vnd.api+json', 'Authorization': 'Bearer ' + token});
       statusCode = uploadStatus.statusCode;
     } catch (e) {
       debugPrint(e.toString());
@@ -454,7 +465,7 @@ class SciNote implements NotebookInterface {
     try {
       var response = await networkService.post(requestUrl,
           body: resultData,
-          headers: {'Content-Type': 'application/vnd.api+json'});
+          headers: {'Content-Type': 'application/vnd.api+json', 'Authorization': 'Bearer ' + token});
       var resultID = response.data['data']['id'];
       print("GOT RESULT ID $resultID");
       print("POSTING AT " +
@@ -463,7 +474,7 @@ class SciNote implements NotebookInterface {
           "/" +
           SciNoteApi.results +
           "/" +
-          resultID +
+          resultID + 
           SciNoteApi.resultText);
       var uploadStatus = await networkService.post(
           postUrl +
@@ -472,10 +483,10 @@ class SciNote implements NotebookInterface {
               SciNoteApi.results +
               "/" +
               resultID +
-              "/" +
+              "/" + 
               SciNoteApi.resultText,
           body: resultTextData,
-          headers: {'Content-Type': 'application/vnd.api+json'});
+          headers: {'Content-Type': 'application/vnd.api+json', 'Authorization': 'Bearer ' + token});
       statusCode = uploadStatus.statusCode;
     } catch (e) {
       debugPrint(e.toString());
@@ -508,7 +519,7 @@ class SciNote implements NotebookInterface {
       var uploadStatus = await networkService.postImg(
           postUrl + "/" + note.protocolID + "/" + SciNoteApi.images,
           body: data,
-          headers: {'Content-Type': 'application/json'});
+          headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token});
       statusCode = uploadStatus.statusCode;
     } catch (e) {
       debugPrint(e.toString());
@@ -518,30 +529,36 @@ class SciNote implements NotebookInterface {
 
   @override
   Future<void> setQueryParameters(Map<dynamic, String> params) async {
-    if (params['group'] != null && params['group'] != currentTeam) {
+    print(params);
+    if (params['team'] != null && params['team'] != currentTeam) {
       print("CHANGING CURRENT TEAM");
-      currentTeam = params['group'];
+      currentTeam = params['team'];
       dynamic newTeamID = teamRegister.entries
-          .firstWhere((element) => element.value == currentTeam);
+          .firstWhere((element) => element.value == currentTeam).key;
       setActiveTeam(newTeamID);
     }
-    if (params['project'] == 'Any') {
-      currentProject = null;
-    } else if (params['project'] != null &&
+
+    if (params['project'] != null &&
         params['project'] != currentProject) {
       currentProject = projectRegister.entries
           .firstWhere((element) => element.value == params['project'],
               orElse: null)
           .key;
+      await setActiveProject(currentProject);
     }
-    await getSciNoteExperiments();
-    if (params['study'] == 'Any') {
-      currentSciNoteExperiment = null;
-    }
-    if (params['study'] != null && params['study'] != currentSciNoteExperiment)
+
+    if (params['experiment'] != null &&
+        params['experiment'] != currentSciNoteExperiment){
+      //print(sciNoteExperimentRegister.entries);
       currentSciNoteExperiment = sciNoteExperimentRegister.entries
-          .firstWhere((element) => element.value == params['study'],
+          .firstWhere((element) => element.value == params['experiment'],
               orElse: null)
           .key;
+      currentSciNoteExperimentName = sciNoteExperimentRegister.entries
+          .firstWhere((element) => element.value == params['experiment'],
+              orElse: null)
+          .value;
+      await setActiveSciNoteExperiment(currentSciNoteExperiment);
+    }
   }
 }
