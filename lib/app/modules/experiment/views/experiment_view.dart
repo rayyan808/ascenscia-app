@@ -506,13 +506,6 @@ child : SpeedDial(
                     alignment: Alignment.center,
                     children: <Widget>[
                       Positioned(child: 
-                        Lottie.asset(
-                          'assets/lottie/mic_pulse_lila.json',
-                          height: 80,
-                          width: 80),
-                      ),
-                      
-                      Positioned(child: 
                       InkWell(
                       onLongPress: () =>
                           experimentController.manuallyStopIntentRecognizer(),
@@ -520,6 +513,7 @@ child : SpeedDial(
                         backgroundColor: Theme.of(context).colorScheme.surface,
                         elevation: 4,
                         child: settingsService.currentSettings.darkMode ? 
+                        // TODO: remove asset when refactored
                         Lottie.asset('assets/lottie/speaking_wave.json') : 
                         Lottie.asset('assets/lottie/speaking_wave.json'),
                         onPressed: () {
