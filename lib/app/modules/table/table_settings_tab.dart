@@ -1,10 +1,8 @@
 import 'package:ascenscia/app/modules/home/controllers/home_controller.dart';
 import 'package:ascenscia/app/modules/home/views/components/settings_dropdown_tile.dart';
 import 'package:ascenscia/app/modules/home/views/components/settings_group.dart';
-import 'package:ascenscia/app/modules/home/views/components/settings_icon_dropdown_tile.dart';
 import 'package:ascenscia/app/modules/home/views/components/settings_switch_tile.dart';
 import 'package:ascenscia/app/modules/table/table_controller.dart';
-import 'package:ascenscia/app/services/table_settings_service.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
