@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/app_theme.dart';
 import 'package:ascenscia/app/data/api/notebook_api.dart';
+import 'package:ascenscia/app/modules/table/table_controller.dart';
 import 'package:ascenscia/app/services/activity_service.dart';
 import 'package:ascenscia/app/services/elementa_service.dart';
 import 'package:ascenscia/app/services/network_service.dart';
@@ -44,7 +45,6 @@ void main() async {
     if (Platform.isAndroid) {
       await AndroidInAppWebViewController.setWebContentsDebuggingEnabled(true);
     }
-
 
     // Check for DeviceType
     DeviceType deviceType = DeviceType.getDeviceType();
@@ -106,6 +106,9 @@ void main() async {
       ),
     );
     /* Services are listed in ORDER-OF-DEPENDENCY least imported to most*/
+    Get.lazyPut<TableController>(
+      () => TableController(),
+    );
     Get.lazyPut(() => UserStatsService());
     Get.put<NotificationService>(NotificationService(), permanent: true);
     Get.put<SettingsService>(SettingsService(), permanent: true);
