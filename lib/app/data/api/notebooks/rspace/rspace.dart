@@ -7,6 +7,7 @@ import 'package:ascenscia/app/data/api/notebooks/notebook_interface.dart';
 import 'package:ascenscia/app/data/api/notebooks/rspace/constants.dart';
 import 'package:ascenscia/app/data/models/experiment_collection.dart';
 import 'package:ascenscia/app/data/models/note_model.dart';
+import 'package:ascenscia/app/data/models/table_model.dart';
 import 'package:ascenscia/app/services/elementa_service.dart';
 import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
@@ -297,7 +298,7 @@ class RSpace implements NotebookInterface {
   }
 
   @override
-  Future<List<List>> getTables(ExperimentModel model) async {
+  Future<List<TableModel>> getTables(ExperimentModel model) async {
     return [];
   }
 

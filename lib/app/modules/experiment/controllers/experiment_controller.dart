@@ -71,6 +71,7 @@ class ExperimentController extends GetxController {
   List<List> tables = [[]];
   List<String> excelExpJournalID = [];
   List<String> protocolNamesList = [];
+  List<String> tablesNamesList = [];
   String currentStepID = "";
   String currentStepLabOperator = "";
   int currentSubStep = 0;
@@ -214,6 +215,7 @@ class ExperimentController extends GetxController {
     await getOriginalUrl();
     await getCustomSections();
     createProtocolNamesList();
+    createTableNamesList();
     loadExperiment();
     // @TODO: Rayyan if you want to refactor this is where i places the code
     // When we open the experiment it should sync with the step active in laboperator, and then make a call to the backend to get the laboperator intents
@@ -241,6 +243,12 @@ class ExperimentController extends GetxController {
     });
   }
 
+  createTableNamesList() {
+    experimentModel.tables.forEach((element) {
+      tablesNamesList.add(element.name.toString());
+    });
+  }
+
   getSamples() async {
     try {
       debugPrint("Loading samples from Notebook API");
@@ -263,7 +271,7 @@ class ExperimentController extends GetxController {
 
   getTables() async {
     try {
-      tables = await notebookAPI.notebookInterface!.getTables(experimentModel);
+      experimentModel.tables = await notebookAPI.notebookInterface.getTables(experimentModel);
     } on FormatException catch (e) {
       loadingState = LoadingState.error;
       ErrorConfig.errorMessage = e.message;

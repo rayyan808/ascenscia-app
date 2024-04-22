@@ -19,6 +19,11 @@ class ELNSamplesException implements Exception {
   ELNSamplesException(this.message);
 }
 
+class ELNTablesException implements Exception {
+  String message = "Error loading tables";
+  ELNTablesException(this.message);
+}
+
 class ELNProtocolException implements Exception {
   String message = "Test e";
   ELNProtocolException(this.message);

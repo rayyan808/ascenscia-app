@@ -1,5 +1,6 @@
 import 'package:ascenscia/app/data/models/experiment_collection.dart';
 import 'package:ascenscia/app/data/models/protocol_model.dart';
+import 'package:ascenscia/app/data/models/table_model.dart';
 import 'package:ascenscia/app/services/elementa_service.dart';
 import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
@@ -27,7 +28,7 @@ abstract class NotebookInterface {
   Future<ExperimentCollection> searchExperiments(String query);
   Future<List<ProtocolModel>> getProtocols(ExperimentModel model);
   Future<List<SampleModel>> getSamples(ExperimentModel experimentID);
-  Future<List<List>> getTables(ExperimentModel experimentModel);
+  Future<List<TableModel>> getTables(ExperimentModel experimentModel);
   Future<String> getOriginalProtocol(ExperimentModel experimentModel);
   Future<void> sendNotesToServer(ExperimentModel experimentModel);
   Future<List<String>> getCustomSections(ExperimentModel experimentModel);

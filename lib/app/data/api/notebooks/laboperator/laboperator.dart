@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:ascenscia/app/app_errors.dart';
 import 'package:ascenscia/app/data/api/notebooks/laboperator/constants.dart';
+import 'package:ascenscia/app/data/models/table_model.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/utilities/networking/LabOperatorInterceptor.dart';
 import 'package:dio/dio.dart';
@@ -162,7 +163,7 @@ class LabOperator implements NotebookInterface {
   }
 
   @override
-  Future<List<List>> getTables(ExperimentModel model) async {
+  Future<List<TableModel>> getTables(ExperimentModel model) async {
     return [];
   }
 

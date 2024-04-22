@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:ascenscia/app/data/models/protocol_model.dart';
+import 'package:ascenscia/app/data/models/table_model.dart';
 
 class ExperimentModel {
   dynamic studyID =
@@ -13,6 +14,7 @@ class ExperimentModel {
   bool visible = true;
   Map<String, String> labFolderMap = {};
   List<ProtocolModel> protocols = [];
+  List<TableModel> tables = [];
   /*Abstract constructor to allow different model types*/
   ExperimentModel(
       {required this.studyID,
