@@ -70,6 +70,16 @@ class TimelineService extends GetxService {
         id: 1));
   }
 
+  void deletedNote(String noteText) {
+    events.add(new TimelineEventModel(
+        timeStamp: getISOTime(),
+        eventString: "Deleted note with text: $noteText",
+        eventType: TIMELINE_EVENT_TYPE.EXPERIMENT_ACTION.name,
+        eventIcon: Icons.delete,
+        eventColor: Colors.red,
+        id: 1));
+  }
+
   void noteComplete(int stepNr) {
     String str = stepNr <= -1 ? "Note taken." : "Step-note taken at $stepNr";
     events.add(new TimelineEventModel(

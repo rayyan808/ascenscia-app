@@ -83,6 +83,7 @@ class NoteController extends GetxController {
         proceedAction: DialogActions.delete));
     if (result == true) {
       notesService.deleteNote(note);
+      timelineService.deletedNote(note.description);
       experimentController.saveableQueryExecuted(true);
     }
     update();
