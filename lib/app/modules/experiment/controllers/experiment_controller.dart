@@ -4,6 +4,7 @@ import 'dart:io' as io;
 import 'dart:math';
 import 'package:ascenscia/app/app_errors.dart';
 import 'package:ascenscia/app/data/api/notebooks/laboperator/constants.dart';
+import 'package:ascenscia/app/data/models/table_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/helpers/helper.dart';
 import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart';
 import 'package:ascenscia/app/app_api_url.dart';
@@ -68,7 +69,7 @@ class ExperimentController extends GetxController {
   bool hasCalculatedValues = false;
   bool experimentUploaded = false;
   String originalProtocolUrl = "";
-  List<List> tables = [[]];
+  List<TableModel> tables = [];
   List<String> excelExpJournalID = [];
   List<String> protocolNamesList = [];
   List<String> tablesNamesList = [];
@@ -276,6 +277,7 @@ class ExperimentController extends GetxController {
   getTables() async {
     try {
       experimentModel.tables = await notebookAPI.notebookInterface.getTables(experimentModel);
+      print(experimentModel.tables);
     } on FormatException catch (e) {
       loadingState = LoadingState.error;
       ErrorConfig.errorMessage = e.message;
@@ -288,7 +290,7 @@ class ExperimentController extends GetxController {
       ErrorConfig.errorMessage = e.toString();
       notificationService.notifyClient(e.toString());
     }
-    if (tables.length > 0) {
+    if (experimentModel.tables.length > 0) {
       debugPrint("tables loaded!");
       hasTables = true;
       update();

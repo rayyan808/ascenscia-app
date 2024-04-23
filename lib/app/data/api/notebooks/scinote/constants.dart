@@ -18,6 +18,7 @@ class SciNoteApi {
   static String experiments = "experiments";
   static String protocols = "protocols/%s/steps";
   static String checklists = "checklists";
+  static String tables = "tables";
   static String checklistItems = "checklist_items";
   static String images = "attachments";
   static String stepNote = "step_texts";

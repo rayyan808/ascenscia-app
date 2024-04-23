@@ -202,9 +202,9 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                 } else if(index == 5){
                   return Visibility(
                     visible: experimentController.hasTables,
-                    child:           Expanded(
-            flex: 5,
-            child: ExpansionTile(
+                    child: Expanded(
+                    flex: 5,
+                    child: ExpansionTile(
                   leading: Icon(iconList[5], color: _bottomNavIndex == index ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.secondary,),
                   iconColor: _bottomNavIndex == index ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.secondary,
                   collapsedIconColor: _bottomNavIndex == index ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.secondary,
@@ -220,10 +220,10 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                           color: Theme.of(context).colorScheme.secondary,
                         ),), 
                         onTap: () {
-                          if(!experimentController.spinnerState){
                             Navigator.pop(context);
+                            Get.dialog(DataTableOverlay(tableData : experimentController.experimentModel.tables[index].cellData));
                             refresh();
-                        }},);
+                        },);
                       })
                   ],
                     )

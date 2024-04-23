@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'package:ascenscia/app/app_enum.dart';
+import 'package:ascenscia/app/app_errors.dart';
 import 'package:ascenscia/app/data/api/notebooks/notebook_interface.dart';
 import 'package:ascenscia/app/data/api/notebooks/scinote/constants.dart';
 import 'package:ascenscia/app/data/models/experiment_collection.dart';
@@ -9,6 +10,7 @@ import 'package:ascenscia/app/data/models/experiment_model.dart';
 import 'package:ascenscia/app/data/models/note_model.dart';
 import 'package:ascenscia/app/data/models/protocol_model.dart';
 import 'package:ascenscia/app/data/models/sample_model.dart';
+import 'package:ascenscia/app/data/models/table_model.dart';
 import 'package:ascenscia/app/services/elementa_service.dart';
 import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
@@ -243,6 +245,25 @@ class SciNote implements NotebookInterface {
     return protocolStepsQuery;
   }
 
+   String buildTablesQuery(bool useV2, bool table,
+      ExperimentModel experimentModel,
+      [dynamic stepID]) {
+    // Build basic query
+    buildQuery(useV2);
+    var tablesQuery = experimentQuery;
+    tablesQuery += experimentModel.experimentID.toString() +
+        "/" +
+        sprintf(
+            SciNoteApi.protocols, [experimentModel.experimentID.toString()]);
+
+    if (table) {
+      // RETURNS ALL CHECKLISTS
+      tablesQuery += "/" + stepID + "/" + SciNoteApi.tables;
+    }
+    debugPrint("Using query for tables: $tablesQuery");
+    return tablesQuery;
+  }
+
   @override
   Future<String> getOriginalProtocol(ExperimentModel experimentModel) {
     // TODO: implement getOriginalProtocol
@@ -310,10 +331,35 @@ class SciNote implements NotebookInterface {
   }
 
   @override
-  Future<List<List>> getTables(ExperimentModel experimentModel) async {
-    // TODO: implement getTables
-    List<List> empty = [];
-    return empty;
+  Future<List<TableModel>> getTables(ExperimentModel experimentModel) async {
+    List<TableModel> tableList = [];
+    try{
+      // TOP LEVEL, ASCENSCIA PROTOCOL (FOR SCINOTE CALLED STEPS)
+      var requestUrl = buildProtocolQuery(true, false, false, experimentModel);
+      var protocols = await apiService
+          .get(requestUrl, headers: {'Authorization': 'Bearer ' + token});
+      for (var p in protocols.data['data']) {
+       if (p['relationships']['tables']['data'].toString() != "[]") {
+        // IT HAS A TABLE
+        print("TABLE DETECTED");
+        var stepID = p['id'];
+        requestUrl =
+            buildTablesQuery(true, true, experimentModel, stepID);
+        var tables = await apiService
+            .get(requestUrl, headers: {'Authorization': 'Bearer ' + token});
+        for(var table in tables.data['data']){
+          List<List> tableData = [];
+          var tableJson = json.decode(table['attributes']['contents']);
+          tableJson['data'].forEach((row) => {tableData.add(row.toList())});
+          var finalTable = TableModel(name: table['attributes']['name'], isReadOnly: false, cellData: tableData);
+          tableList.add(finalTable);
+        }
+       }
+      }
+    } catch(e){
+      throw ELNTablesException(e.toString());
+    }
+    return tableList;
   }
 
   @override
