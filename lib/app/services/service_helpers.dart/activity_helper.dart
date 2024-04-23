@@ -80,6 +80,11 @@ extension ActivityHelper on ActivityService {
             bool? isStepVal = methodCall.arguments["isStepNote"];
             experimentController.currentNote.timeStamp =
                 methodCall.arguments["timeStamp"];
+            // Add add current protocol ID for SciNote
+          if (settingsService.getAPI() == "SciNote") {
+                experimentController.currentNote.protocolID =
+                    experimentController.protocolModel.id;
+            }
             if (isStepVal != null && isStepVal == true) {
               experimentController.currentNote.isStepNote = isStepVal;
               experimentController.currentNote.stepNumber =
@@ -100,6 +105,11 @@ extension ActivityHelper on ActivityService {
                     .getNoteTranscript(experimentController.currentNote);
                 experimentController.update();
               }
+              // Add add current protocol ID for SciNote
+              if (settingsService.getAPI() == "SciNote") {
+                experimentController.currentNote.protocolID =
+                    experimentController.protocolModel.id;
+              }
             }
              else {
               experimentController.currentNote.stepNumber = -2;
@@ -119,8 +129,12 @@ extension ActivityHelper on ActivityService {
                 .protocolNamesList[experimentController.protocolIndex];
             experimentController.currentNote.isStepNote =
                 experimentController.wasStepNote;
+          // Add add current protocol ID for SciNote
+              if (settingsService.getAPI() == "SciNote") {
+                experimentController.currentNote.protocolID =
+                    experimentController.protocolModel.id;
+              }
           }
-
           debugPrint("GOT STEP NR: \n");
           debugPrint(" ${experimentController.currentNote.stepNumber}");
           if (settingsService.getAPI() == "LabOperator") {

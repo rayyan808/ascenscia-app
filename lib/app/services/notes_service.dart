@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io' as io;
+import 'dart:math';
 import 'package:ascenscia/app/app_constants.dart';
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/models/note_model.dart';
@@ -10,6 +11,7 @@ import 'package:ascenscia/app/routes/app_pages.dart';
 import 'package:ascenscia/app/services/activity_service.dart';
 import 'package:ascenscia/app/services/elementa_service.dart';
 import 'package:ascenscia/app/services/network_service.dart';
+import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/services/timeline_service.dart';
 import 'package:ascenscia/app/services/user_stats_service.dart';
 import 'package:flutter/foundation.dart';
@@ -26,6 +28,7 @@ class NotesService extends GetxService {
   List<NoteModel> notes = [];
   StreamController<NoteModel> controller =
       StreamController<NoteModel>.broadcast();
+  SettingsService settingsService = Get.find<SettingsService>();
 
   int transcribeCount = 1;
   Future<void> deleteNote(note) async {
@@ -122,7 +125,12 @@ class NotesService extends GetxService {
     if (response != "fail") {
       debugPrint("Picture captured.");
       experimentController.saveableQueryExecuted(true);
-      notes.add(NoteModel.fromImage(response));
+      var imageNote = NoteModel.fromImage(response);
+      if(settingsService.getAPI() == "SciNote"){
+         imageNote.protocolID = experimentController.protocolModel.id;
+        debugPrint("CURRENT PROTOCOL ID! ${experimentController.protocolModel.id};");
+      }
+      notes.add(imageNote);
     }
     timelineService.photoTaken();
     elementaService.createEvent('photo_note', {});

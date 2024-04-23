@@ -59,6 +59,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
                     child: Column(
                       children: [
                         buildWakeword(),
+                        buildAccsstoken(),
                         buildLanguage(),
                         Platform.isAndroid ? buildBTConnect() : Container(),
                         buildPrivateMode(),
@@ -107,9 +108,23 @@ class _SettingsTabWithState extends State<SettingsTab> {
         ],
       ));
 
+  Widget buildAccsstoken() => SettingsSimpleTile(
+      title: 'Invalidate accesstoken',
+      subtitle:
+          " ", //@TODO Variable for paired add connected to the list of possbilities
+      leading: Icon(
+        Icons.code,
+        color: Theme.of(context).iconTheme.color,
+      ),
+      onTap: () async => {
+            debugPrint("INVALIDATED TOKEN"),
+            settingsService.setAccessToken("invalidtoken"),
+            await settingsService.saveSettings(),
+          });
+
   Widget buildASRLanguage() => SettingsDropDownTile<int>(
-        title: SettingsTitle.language,
-        subtitle: SettingsSubtitle.languageSpeechRecognition,
+        title: 'Language',
+        subtitle: 'For speech recognition and commands',
         values: <int, String>{
           2: 'English',
           3: 'French',
@@ -238,8 +253,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
         ],
       ));
 
-
- Widget buildResetRefreshToken() => SettingsSwitchTile(
+  Widget buildResetRefreshToken() => SettingsSwitchTile(
         title: "Change ELN Accesstoken",
         icon: Icon(
           Icons.abc,
@@ -249,7 +263,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
         value: false,
         onChanged: (bool value) async {
           setState(() {
-            if(value){
+            if (value) {
               debugPrint("Current token invalidated!");
               settingsService.setToken("invalidtoken");
               settingsService.saveSettings();

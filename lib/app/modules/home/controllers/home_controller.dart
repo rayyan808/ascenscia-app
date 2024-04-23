@@ -80,6 +80,12 @@ class HomeController extends GetxController {
   String bluetoothProfile = "Normal";
   bool bluetoothManagerBooted = false;
 
+
+  // FILTERING (ELAB AND SCINOTE ONLY)
+  String dropDownLayerOne = "";
+  String dropDownLayerTwo = "";
+  String dropDownLayerThree = "";
+
 /*This function handles the Callback between Native Code and Dart  */
   Future<dynamic> bluetoothMethodCallHandler(MethodCall methodCall) async {
     switch (methodCall.method) {
@@ -429,8 +435,8 @@ class HomeController extends GetxController {
     platformService.setLowPass(val * 0.01);
   }
 
-  void setQueryParameters(Map<dynamic, String> params) {
-    notebookAPI.setQueryParameters(params);
+  Future<void> setQueryParameters(Map<dynamic, String> params) async {
+    await notebookAPI.setQueryParameters(params);
   }
 
   void setDarkMode(bool darkMode) {
@@ -451,7 +457,7 @@ class HomeController extends GetxController {
         print(
             "[HOME CONTROLLER] Experiment API has formulated experiments. Loading State: done");
         if (finalExperimentCollection.data.length <
-            currentExperimentCollectionLength + 20) {
+            currentExperimentCollectionLength + 10) {
           hasMoreExperiments = false;
         }
         loadingState = LoadingState.done;

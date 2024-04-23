@@ -47,6 +47,12 @@ class ExperimentModel {
     this.name = projectName;
     this.projectID = projectID;
   }
+    ExperimentModel.fromSciNoteJson(String name, dynamic experimentID, String projectName, String expName) {
+    this.name = name;
+    this.experimentID = experimentID;
+    this.projectID = projectName;
+    this.studyID = expName;
+  }
   ExperimentModel.fromJson(Map<String, dynamic> json) {
     studyID = json['studyID'];
     projectID = json['projectID'];

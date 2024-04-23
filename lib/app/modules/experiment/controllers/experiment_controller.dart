@@ -209,11 +209,15 @@ class ExperimentController extends GetxController {
       emptyProtocol = false;
       activityService.invokeMethod("setNoProtocolMode", false);
     }
+
     await initVoiceAssistant(await loadProtocol(protocolIndex));
     notificationService.notifyClientSuccess("Voice mode turned on!");
     await getTables();
-    await getOriginalUrl();
-    await getCustomSections();
+
+    if (settingsService.getAPI() == "ElabJournal") {
+      await getOriginalUrl();
+      await getCustomSections();
+    }
     createProtocolNamesList();
     createTableNamesList();
     loadExperiment();
@@ -478,7 +482,8 @@ class ExperimentController extends GetxController {
                     "Loading State Model.."), //@todo this should await service start
                 activityService.invokeMethod(
                     "loadState", jsonEncode(androidState.toJson())),
-                selectedStep = selectedStep
+                selectedStep = selectedStep,
+                protocolModel = procs,
               }
             else
               {protocolModel = procs, selectedStep = selectedStep},
@@ -715,6 +720,16 @@ class ExperimentController extends GetxController {
 
     // Switch to new protocol
     protocolIndex = index;
+
+    // IF THERE IS NO PROTOCOL SECTION
+    if (experimentModel.protocols[index].descriptions[0] == "NO PROTOCOL FOUND") {
+      emptyProtocol = true;
+      activityService.invokeMethod("setNoProtocolMode", true);
+    } else {
+      emptyProtocol = false;
+      activityService.invokeMethod("setNoProtocolMode", false);
+    }
+    update();
 
     //Switch selected step to new protocol step for code clarity
     selectedStep = experimentModel.protocols[index].selectedProtocolStep;

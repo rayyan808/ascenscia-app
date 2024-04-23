@@ -1,5 +1,3 @@
-import 'package:ascenscia/app/app_config.dart';
-
 class NativeConfigs {
   static final callBackSchema = "https://dev.ascenscia.app";
 }

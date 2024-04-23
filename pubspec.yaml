@@ -118,6 +118,9 @@ flutter:
     - assets/images/connection_logos/laboperator.png
     - assets/images/connection_logos/biovia_logo.png
     - assets/images/connection_logos/elabftw-logo.png
+    - assets/images/connection_logos/scinote-logo.png
+    - assets/images/experiment_image.jpg
+    - assets/images/splashpretty.gif
     - assets/images/ascenscia_splash_hq_5s.gif
     - assets/images/ascenscia_icon.png
     - assets/audio/nointernet.wav

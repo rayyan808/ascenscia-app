@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 import 'package:ascenscia/app/app_errors.dart';
 import 'package:ascenscia/app/data/api/notebooks/laboperator/constants.dart';
 import 'package:ascenscia/app/data/models/table_model.dart';
@@ -7,7 +6,6 @@ import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/utilities/networking/LabOperatorInterceptor.dart';
 import 'package:dio/dio.dart';
 
-import 'package:ascenscia/app/app_api_url.dart';
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/api/notebooks/notebook_interface.dart';
 import 'package:ascenscia/app/data/models/note_model.dart';
@@ -19,8 +17,6 @@ import 'package:ascenscia/app/services/timeline_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:sprintf/sprintf.dart';
-import 'package:uni_links/uni_links.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../models/experiment_model.dart';
 import '../../../models/protocol_model.dart';

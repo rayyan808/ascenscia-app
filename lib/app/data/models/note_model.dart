@@ -9,6 +9,7 @@ class NoteModel {
   String timeStamp = "";
   String imageCaption = "";
   String protocolName = "";
+  String protocolID = "";
   bool isSelected = false;
   bool isImage = false;
   bool isMultiSelected = false;
@@ -31,6 +32,7 @@ class NoteModel {
       this.translation = "",
       this.isSelected = false,
       this.isStepNote = false,
+      this.protocolID = "",
       this.imageCaption = "",
       this.isMultiSelected = false,
       this.stepDescription = "",
@@ -50,6 +52,7 @@ class NoteModel {
     translation = json['translation'];
     protocolNumber = json['protocolNumber'];
     isImage = json['isImage'];
+    protocolID = json['protocolID'];
     protocolName = json['protocolName'];
     stepNumber = json['stepNumber'];
     labOperatorStepID = json['labOperatorStepID'];
@@ -85,6 +88,7 @@ class NoteModel {
   NoteModel.fromImage(List imgData) {
     audioFile = imgData[0];
     description = "This is an Image Note.";
+    protocolID = "";
     imageCaption = imgData[1];
     isImage = true;
     transcriptState = NoteModelTranscriptState.done;
@@ -111,6 +115,7 @@ class NoteModel {
       "labOperatorStepID": labOperatorStepID,
       "isSelected": isSelected,
       "isStepNote": isStepNote,
+      "protocolID" : protocolID,
       "imageCaption": imageCaption,
       "isImage": isImage,
       "isTextOnly": isTextOnly,
@@ -134,6 +139,7 @@ class NoteModel {
       "imageCaption": imageCaption,
       "protocolName": protocolName,
       "isSelected": isSelected,
+      "protocolID" : protocolID,
       "isImage": isImage,
       "isTextOnly": isTextOnly,
       "isStepNote": isStepNote,
@@ -147,11 +153,16 @@ class NoteModel {
     return {"contents": noteDescription};
   }
 
-  htmlFormatting() {
+  htmlFormatting([String? scinoteText]) {
     String noteDescription = "";
     if (isStepNote) {
-      noteDescription +=
-          "<b>Step note taken for step  ${stepNumber + 1} in Protocol $protocolName </b>";
+      noteDescription += "<b>Step note taken for ";
+      if(scinoteText != null){
+         noteDescription += "checklist item ";
+      } else {
+        noteDescription += "step ";
+      }
+      noteDescription += "${stepNumber + 1} in Protocol $protocolName </b>";
       noteDescription += "$stepDescription<br>";
     }
     noteDescription +=

@@ -138,7 +138,8 @@ class AppConstants {
     "assets/images/connection_logos/labfolder.png",
     "assets/images/connection_logos/laboperator.png",
     "assets/images/connection_logos/biovia_logo.png",
-    "assets/images/connection_logos/elabftw-logo.png"
+    "assets/images/connection_logos/elabftw-logo.png",
+    "assets/images/connection_logos/scinote-logo.png",
   ];
 
   static List<String> elnTitles = [
@@ -147,7 +148,8 @@ class AppConstants {
     "LabFolder",
     "LabOperator",
     "Notebook",
-    "ElabFTW"
+    "ElabFTW",
+    "SciNote"
   ];
 
   static List<String> elnDescriptions = [
@@ -156,7 +158,8 @@ class AppConstants {
     "by LabForward",
     "by LabForward",
     "by BIOVIA",
-    "by ElabFTW"
+    "by ElabFTW",
+    "by SciNote"
   ];
 
   static String expirementStorage = "expirementStorage";
