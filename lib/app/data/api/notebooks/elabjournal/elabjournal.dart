@@ -410,7 +410,7 @@ class ElabJournal implements NotebookInterface {
           List<List> tableData = [];
           debugPrint('${response.data}');
           response.data.forEach((row) => {tableData.add(row.toList())});
-          var table = TableModel(name: "Test", isReadOnly: false, cellData: tableData);
+          var table = TableModel(name: section['sectionHeader'], isReadOnly: false, cellData: tableData);
           tableList.add(table);
       }
     }} catch (e) {
