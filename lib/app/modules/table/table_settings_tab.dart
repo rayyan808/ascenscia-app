@@ -3,6 +3,7 @@ import 'package:ascenscia/app/modules/home/views/components/settings_dropdown_ti
 import 'package:ascenscia/app/modules/home/views/components/settings_group.dart';
 import 'package:ascenscia/app/modules/home/views/components/settings_switch_tile.dart';
 import 'package:ascenscia/app/modules/table/table_controller.dart';
+import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -19,7 +20,7 @@ class _SettingsTabWithState extends State<TableSettingsTab> {
   // HomeController controller = Get.find();
   var isAutoMode = false;
   var isOnlyNumbers = false;
-  var isAutoSkip= false;
+  var isAutoSkip = false;
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -30,11 +31,6 @@ class _SettingsTabWithState extends State<TableSettingsTab> {
           children: [
             SizedBox(
               height: 5,
-            ),
-            Center(
-              child: Text("Version number: ${''}",
-                  style: Theme.of(context).textTheme.labelLarge!.copyWith(
-                      color: Theme.of(context).colorScheme.secondary)),
             ),
             SettingsGroup(
               title: '',
@@ -62,6 +58,34 @@ class _SettingsTabWithState extends State<TableSettingsTab> {
                     ))
               ],
             ),
+            SizedBox(height: 30),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: UiConstants.shadowColor,
+                ),
+                onPressed: () {},
+                child: Text(
+                  "Back".toUpperCase(),
+                  style: Theme.of(context).textTheme.labelLarge,
+                ),
+              ),
+              SizedBox(
+                width: 30,
+              ),
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: UiConstants.redAccent,
+                ),
+                onPressed: () {},
+                child: Text(
+                  "Next".toUpperCase(),
+                  style: Theme.of(context).textTheme.labelLarge,
+                ),
+              ),
+            ])
           ],
         ),
       ));
@@ -133,7 +157,6 @@ class _SettingsTabWithState extends State<TableSettingsTab> {
     );
   }
 
-  
   Widget buildAutoSkip() {
     return SettingsSwitchTile(
       title: 'Auto skip',
