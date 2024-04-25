@@ -1,4 +1,3 @@
-import 'package:ascenscia/app/modules/home/controllers/home_controller.dart';
 import 'package:ascenscia/app/modules/home/views/components/settings_dropdown_tile.dart';
 import 'package:ascenscia/app/modules/home/views/components/settings_group.dart';
 import 'package:ascenscia/app/modules/home/views/components/settings_switch_tile.dart';
@@ -15,9 +14,7 @@ class TableSettingsTab extends StatefulWidget {
 }
 
 class _SettingsTabWithState extends State<TableSettingsTab> {
-  // TableSettingsService tableSettingsService = Get.find();
   TableController controller = Get.find();
-  // HomeController controller = Get.find();
   var isAutoMode = false;
   var isOnlyNumbers = false;
   var isAutoSkip = false;
@@ -59,16 +56,14 @@ class _SettingsTabWithState extends State<TableSettingsTab> {
               ],
             ),
             SizedBox(height: 30),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
+            Row(mainAxisAlignment: MainAxisAlignment.center, children: [
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: UiConstants.shadowColor,
                 ),
                 onPressed: () {},
                 child: Text(
-                  "Back".toUpperCase(),
+                  ButtonActions.back.toUpperCase(),
                   style: Theme.of(context).textTheme.labelLarge,
                 ),
               ),
@@ -81,7 +76,7 @@ class _SettingsTabWithState extends State<TableSettingsTab> {
                 ),
                 onPressed: () {},
                 child: Text(
-                  "Next".toUpperCase(),
+                  ButtonActions.next.toUpperCase(),
                   style: Theme.of(context).textTheme.labelLarge,
                 ),
               ),
@@ -91,8 +86,8 @@ class _SettingsTabWithState extends State<TableSettingsTab> {
       ));
 
   Widget buildSelectMode() => SettingsDropDownTile<int>(
-        title: 'Select mode',
-        subtitle: 'Check mode, read mode, filling in mode',
+        title: SettingsTitle.selectMode,
+        subtitle: SettingsSubtitle.selectMode,
         leading: Icon(
           Icons.mode_edit,
           color: Theme.of(context).iconTheme.color,
@@ -107,8 +102,8 @@ class _SettingsTabWithState extends State<TableSettingsTab> {
       );
 
   Widget buildDirection() => SettingsDropDownTile<int>(
-        title: 'Direction',
-        subtitle: 'Select desired direction',
+        title: SettingsTitle.direction,
+        subtitle: SettingsSubtitle.direction,
         leading: Icon(
           Icons.directions,
           color: Theme.of(context).iconTheme.color,
@@ -125,8 +120,8 @@ class _SettingsTabWithState extends State<TableSettingsTab> {
 
   Widget buildAutoMode() {
     return SettingsSwitchTile(
-      title: 'Auto mode',
-      subtitle: 'Move to the next cell automatically',
+      title: SettingsTitle.autoMode,
+      subtitle: SettingsSubtitle.autoMode,
       icon: Icon(
         Icons.move_down,
         color: Theme.of(context).iconTheme.color,
@@ -142,8 +137,8 @@ class _SettingsTabWithState extends State<TableSettingsTab> {
 
   Widget buildOnlyNumbers() {
     return SettingsSwitchTile(
-      title: 'Only numbers',
-      subtitle: 'The cells to be filled should only contain numbers',
+      title: SettingsTitle.onlyNumbers,
+      subtitle: SettingsSubtitle.onlyNumbers,
       icon: Icon(
         Icons.numbers,
         color: Theme.of(context).iconTheme.color,
@@ -159,8 +154,8 @@ class _SettingsTabWithState extends State<TableSettingsTab> {
 
   Widget buildAutoSkip() {
     return SettingsSwitchTile(
-      title: 'Auto skip',
-      subtitle: 'Skip already filled in cells automatically',
+      title: SettingsTitle.autoSkip,
+      subtitle: SettingsSubtitle.autoSkip,
       icon: Icon(
         Icons.skip_next,
         color: Theme.of(context).iconTheme.color,

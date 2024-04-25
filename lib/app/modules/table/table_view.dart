@@ -1,6 +1,7 @@
 import 'package:ascenscia/app/modules/table/table_controller.dart';
 import 'package:ascenscia/app/modules/table/table_settings_tab.dart';
 import 'package:ascenscia/app/routes/app_pages.dart';
+import 'package:ascenscia/app/ui_constants.dart';
 import 'package:ascenscia/app/widgets/main_app_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -53,7 +54,7 @@ class _TableViewState extends State<TableView> {
                     ListTile(
                       leading: Icon(Icons.exit_to_app),
                       iconColor: Theme.of(context).colorScheme.secondary,
-                      title: Text('Exit',
+                      title: Text(ButtonActions.exit,
                           style: Theme.of(context)
                               .textTheme
                               .displaySmall!
