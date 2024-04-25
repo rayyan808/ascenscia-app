@@ -61,7 +61,8 @@ class _TableViewState extends State<TableView> {
                                               .colorScheme
                                               .secondary)),
                               onTap: () {
-                                Navigator.pop(context); // Close the drawer
+                                Get.back(); // Close the drawer
+                                Get.offAndToNamed(Routes.HOME);
                               },
                             ),
                           ],

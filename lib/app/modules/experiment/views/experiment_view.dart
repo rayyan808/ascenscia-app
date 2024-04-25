@@ -1,7 +1,8 @@
 import 'dart:io';
+
 import 'package:animated_bottom_navigation_bar/animated_bottom_navigation_bar.dart';
 import 'package:ascenscia/app/app_enum.dart';
-import 'package:ascenscia/app/modules/experiment/views/components/datatable_overlay.dart';
+import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/excel_preview_overlay.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/experiment_tab.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/notes_tab.dart';
@@ -9,22 +10,16 @@ import 'package:ascenscia/app/modules/experiment/views/components/overlay_locked
 import 'package:ascenscia/app/modules/experiment/views/components/protocol_webview.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/samples_tab.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/timeline_tab.dart';
-import 'package:ascenscia/app/modules/home/views/components/settings_screen.dart';
-import 'package:ascenscia/app/modules/home/views/components/settings_tab.dart';
-import 'package:ascenscia/app/modules/note/views/note_view.dart';
-import 'package:ascenscia/app/modules/table/table_settings_tab.dart';
-import 'package:ascenscia/app/modules/table/table_view.dart';
 import 'package:ascenscia/app/routes/app_pages.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/services/timeline_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:ascenscia/app/widgets/experiment_app_bar.dart';
+import 'package:badges/badges.dart' as badges;
 import 'package:flutter/material.dart';
 import 'package:flutter_speed_dial/flutter_speed_dial.dart';
 import 'package:get/get.dart';
-import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
-import 'package:badges/badges.dart' as badges;
 import 'package:google_fonts/google_fonts.dart';
 import 'package:lottie/lottie.dart';
 import 'package:share_plus/share_plus.dart';
@@ -340,9 +335,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                                             .displaySmall,
                                       ),
                                       onTap: () {
-                                        Navigator.pop(context);
-                                        Get.dialog(DataTableOverlay());
-                                        // DO SOMETHING
+                                        Get.toNamed(Routes.TABLE);
                                       },
                                     ));
                               } else if (index == 6) {
@@ -583,47 +576,49 @@ class _ExperimentViewWithState extends State<ExperimentView> {
 
   _fab() {
     return GetBuilder<ExperimentController>(
-        builder: (experimentController) => Padding(padding: const EdgeInsets.only(bottom: 20.0),
-child : SpeedDial(
-              animatedIcon: AnimatedIcons.menu_close,
-              foregroundColor: Theme.of(context).colorScheme.secondary,
-              backgroundColor: Theme.of(context).colorScheme.surface,
-              visible:
-                  experimentController.selectingState == SelectingState.single
-                      ? true
-                      : false,
-              children: [
-                       ...[
-              if (notesService.notes.isNotEmpty)
-                SpeedDialChild(
-                    child: Icon(Icons.cloud_upload),
-                    label: 'Upload notes',
-                    foregroundColor: Theme.of(context).colorScheme.secondary,
-                    onTap: () => {
-                          if (notesService.notes.length != 0 &&
-                              experimentController.selectingState !=
-                                  SelectingState.multi)
-                            {experimentController.sendToEln()}
-                        }),
-            ],
-            SpeedDialChild(
-                child: Icon(Icons.camera_alt),
-                label: 'Add photo note',
-                labelStyle: Theme.of(context).textTheme.bodyMedium,
+        builder: (experimentController) => Padding(
+            padding: const EdgeInsets.only(bottom: 20.0),
+            child: SpeedDial(
+                animatedIcon: AnimatedIcons.menu_close,
                 foregroundColor: Theme.of(context).colorScheme.secondary,
-                onTap: () => {notesService.willMakePhoto()}),
-            ...[
-              if (notesService.notes.length > 1 &&
-                  settingsService.getDataPrivacy())
-                SpeedDialChild(
-                    child: Icon(Icons.star),
-                    label: 'Summarize notes',
-                    labelStyle: Theme.of(context).textTheme.bodyMedium,
-                    foregroundColor: Theme.of(context).colorScheme.secondary,
-                    onTap: () => {notesService.summarizeNotes()})
-            ],
-                  ]
-            )));
+                backgroundColor: Theme.of(context).colorScheme.surface,
+                visible:
+                    experimentController.selectingState == SelectingState.single
+                        ? true
+                        : false,
+                children: [
+                  ...[
+                    if (notesService.notes.isNotEmpty)
+                      SpeedDialChild(
+                          child: Icon(Icons.cloud_upload),
+                          label: 'Upload notes',
+                          foregroundColor:
+                              Theme.of(context).colorScheme.secondary,
+                          onTap: () => {
+                                if (notesService.notes.length != 0 &&
+                                    experimentController.selectingState !=
+                                        SelectingState.multi)
+                                  {experimentController.sendToEln()}
+                              }),
+                  ],
+                  SpeedDialChild(
+                      child: Icon(Icons.camera_alt),
+                      label: 'Add photo note',
+                      labelStyle: Theme.of(context).textTheme.bodyMedium,
+                      foregroundColor: Theme.of(context).colorScheme.secondary,
+                      onTap: () => {notesService.willMakePhoto()}),
+                  ...[
+                    if (notesService.notes.length > 1 &&
+                        settingsService.getDataPrivacy())
+                      SpeedDialChild(
+                          child: Icon(Icons.star),
+                          label: 'Summarize notes',
+                          labelStyle: Theme.of(context).textTheme.bodyMedium,
+                          foregroundColor:
+                              Theme.of(context).colorScheme.secondary,
+                          onTap: () => {notesService.summarizeNotes()})
+                  ],
+                ])));
   }
 
   _shareButton() {
@@ -663,159 +658,182 @@ child : SpeedDial(
 
   _micButton() {
     return GetBuilder<ExperimentController>(
-      builder: (controller) => Padding(padding: const EdgeInsets.only(bottom: 20.0), child: 
-      Visibility(
-        visible: controller.spinnerState == true ? false : true,
-        child:
-          _bottomNavIndex == 2
-          ? FloatingActionButton(
-              backgroundColor: Theme.of(context).colorScheme.surface,
-              elevation: 5,
-              child: Icon(
-                Icons.cloud_upload_outlined,
-                color: notesService.notes.length == 0 ||
-                        experimentController.selectingState ==
-                            SelectingState.multi
-                    ? Colors.grey
-                    : Theme.of(context).colorScheme.secondary,
-                size: 30,
-              ),
-              onPressed: () {
-                if (notesService.notes.length == 0 ||
-                    experimentController.selectingState ==
-                        SelectingState.multi) {
-                  return null;
-                } else {
-                  experimentController.sendToEln();
-                }
-              },
-              //params
-            )
-          : experimentController.stopButton
-              ? FloatingActionButton(
-                  elevation: 5,
-                  onPressed: () {
-                    experimentController.onStopButtonTap();
-                  },
-                  tooltip: 'mic',
-                  backgroundColor: Theme.of(context).colorScheme.surface,
-                  child: Icon(
-                    Icons.stop,
-                    color: Theme.of(context).colorScheme.secondary,
-                    size: 30,
-                  ),
-                )
-              : experimentController.spinnerState
-                  ? Stack(
-                    alignment: Alignment.center,
-                    children: <Widget>[
-                      Positioned(child: 
-                      InkWell(
-                      onLongPress: () =>
-                          experimentController.manuallyStopIntentRecognizer(),
-                      child: FloatingActionButton(
-                        backgroundColor: Theme.of(context).colorScheme.surface,
-                        elevation: 4,
-                        child: settingsService.currentSettings.darkMode ? 
-                        // TODO: remove asset when refactored
-                        Lottie.asset('assets/lottie/speaking_wave.json') : 
-                        Lottie.asset('assets/lottie/speaking_wave.json'),
-                        onPressed: () {
-                          if (experimentController.speechActive == true) {
-                            experimentController.onStopTTSTap();
-                          }
-                        }, //params
-                      ))
-                      )
-                    ],)                  
-                  : FloatingActionButton(
+        builder: (controller) => Padding(
+            padding: const EdgeInsets.only(bottom: 20.0),
+            child: Visibility(
+              visible: controller.spinnerState == true ? false : true,
+              child: _bottomNavIndex == 2
+                  ? FloatingActionButton(
                       backgroundColor: Theme.of(context).colorScheme.surface,
                       elevation: 5,
                       child: Icon(
-                        Icons.mic,
-                        color: Theme.of(context).colorScheme.secondary,
+                        Icons.cloud_upload_outlined,
+                        color: notesService.notes.length == 0 ||
+                                experimentController.selectingState ==
+                                    SelectingState.multi
+                            ? Colors.grey
+                            : Theme.of(context).colorScheme.secondary,
                         size: 30,
                       ),
                       onPressed: () {
-                        experimentController.onMicTap();
+                        if (notesService.notes.length == 0 ||
+                            experimentController.selectingState ==
+                                SelectingState.multi) {
+                          return null;
+                        } else {
+                          experimentController.sendToEln();
+                        }
                       },
                       //params
-                    ),
-    )));
+                    )
+                  : experimentController.stopButton
+                      ? FloatingActionButton(
+                          elevation: 5,
+                          onPressed: () {
+                            experimentController.onStopButtonTap();
+                          },
+                          tooltip: 'mic',
+                          backgroundColor:
+                              Theme.of(context).colorScheme.surface,
+                          child: Icon(
+                            Icons.stop,
+                            color: Theme.of(context).colorScheme.secondary,
+                            size: 30,
+                          ),
+                        )
+                      : experimentController.spinnerState
+                          ? Stack(
+                              alignment: Alignment.center,
+                              children: <Widget>[
+                                Positioned(
+                                    child: InkWell(
+                                        onLongPress: () => experimentController
+                                            .manuallyStopIntentRecognizer(),
+                                        child: FloatingActionButton(
+                                          backgroundColor: Theme.of(context)
+                                              .colorScheme
+                                              .surface,
+                                          elevation: 4,
+                                          child: settingsService
+                                                  .currentSettings.darkMode
+                                              ?
+                                              // TODO: remove asset when refactored
+                                              Lottie.asset(
+                                                  'assets/lottie/speaking_wave.json')
+                                              : Lottie.asset(
+                                                  'assets/lottie/speaking_wave.json'),
+                                          onPressed: () {
+                                            if (experimentController
+                                                    .speechActive ==
+                                                true) {
+                                              experimentController
+                                                  .onStopTTSTap();
+                                            }
+                                          }, //params
+                                        )))
+                              ],
+                            )
+                          : FloatingActionButton(
+                              backgroundColor:
+                                  Theme.of(context).colorScheme.surface,
+                              elevation: 5,
+                              child: Icon(
+                                Icons.mic,
+                                color: Theme.of(context).colorScheme.secondary,
+                                size: 30,
+                              ),
+                              onPressed: () {
+                                experimentController.onMicTap();
+                              },
+                              //params
+                            ),
+            )));
   }
 
   _animatedNavBar() {
     return GetBuilder<ExperimentController>(
-      builder: (controller) => experimentController.loadingState == LoadingState.noInternet ? Container( height: 5,) :  AnimatedBottomNavigationBar.builder(
-        backgroundColor: Theme.of(context).colorScheme.surface,
-        splashColor: Theme.of(context).colorScheme.background,
-        tabBuilder: (int index, bool isActive) {
-          final color = isActive
-              ? Theme.of(context).colorScheme.primary
-              : Theme.of(context).indicatorColor.withOpacity(0.5);
-          return Column(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              index == 2 && experimentController.untranscribedNotesBadge > 0
-                  ? badges.Badge(
-                      showBadge:
-                          experimentController.untranscribedNotesBadge == 0
-                              ? false
-                              : true,
-                      badgeContent: Text(
-                          experimentController.untranscribedNotesBadge == 0
-                              ? ""
-                              : experimentController.untranscribedNotesBadge
-                                  .toString(),
-                          style: const TextStyle(
-                              color: Colors.white, fontSize: 8)),
-                      badgeAnimation: badges.BadgeAnimation.scale(
-                          animationDuration: Duration(milliseconds: 100)),
-                      child: Icon(
-                        iconList[index],
-                        size: 24,
-                        color: color,
+      builder: (controller) => experimentController.loadingState ==
+              LoadingState.noInternet
+          ? Container(
+              height: 5,
+            )
+          : AnimatedBottomNavigationBar.builder(
+              backgroundColor: Theme.of(context).colorScheme.surface,
+              splashColor: Theme.of(context).colorScheme.background,
+              tabBuilder: (int index, bool isActive) {
+                final color = isActive
+                    ? Theme.of(context).colorScheme.primary
+                    : Theme.of(context).indicatorColor.withOpacity(0.5);
+                return Column(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    index == 2 &&
+                            experimentController.untranscribedNotesBadge > 0
+                        ? badges.Badge(
+                            showBadge:
+                                experimentController.untranscribedNotesBadge ==
+                                        0
+                                    ? false
+                                    : true,
+                            badgeContent: Text(
+                                experimentController.untranscribedNotesBadge ==
+                                        0
+                                    ? ""
+                                    : experimentController
+                                        .untranscribedNotesBadge
+                                        .toString(),
+                                style: const TextStyle(
+                                    color: Colors.white, fontSize: 8)),
+                            badgeAnimation: badges.BadgeAnimation.scale(
+                                animationDuration: Duration(milliseconds: 100)),
+                            child: Icon(
+                              iconList[index],
+                              size: 24,
+                              color: color,
+                            ),
+                            position: badges.BadgePosition.topEnd(),
+                          )
+                        : Container(),
+                    index != 2 ||
+                            experimentController.untranscribedNotesBadge == 0
+                        ? Icon(
+                            iconList[index],
+                            size: 24,
+                            color: color,
+                          )
+                        : Container(),
+                    const SizedBox(height: 4),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      child: Text(
+                        textList[index],
+                        maxLines: 1,
+                        style: GoogleFonts.openSans(
+                            color: color,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600),
                       ),
-                      position: badges.BadgePosition.topEnd(),
                     )
-                  : Container(),
-              index != 2 || experimentController.untranscribedNotesBadge == 0
-                  ? Icon(
-                      iconList[index],
-                      size: 24,
-                      color: color,
-                    )
-                  : Container(),
-              const SizedBox(height: 4),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                child: Text(
-                  textList[index],
-                  maxLines: 1,
-                  style: GoogleFonts.openSans(
-                      color: color, fontSize: 12, fontWeight: FontWeight.w600),
-                ),
-              )
-            ],
-          );
-        },
-       height: 70,
-        activeIndex: _bottomNavIndex,
-        gapLocation: GapLocation.center,
-        notchSmoothness: NotchSmoothness.defaultEdge,
-        onTap: !experimentController.stopButton &&
-                !experimentController.spinnerState
-            ? (index) => {
-                  (setState(() => {
-                        _bottomNavIndex = index,
-                        experimentController.changeTab(index)
-                      }))
-                }
-            : (int) {},
-        itemCount: 4,
-        //other params
-      ),
+                  ],
+                );
+              },
+              height: 70,
+              activeIndex: _bottomNavIndex,
+              gapLocation: GapLocation.center,
+              notchSmoothness: NotchSmoothness.defaultEdge,
+              onTap: !experimentController.stopButton &&
+                      !experimentController.spinnerState
+                  ? (index) => {
+                        (setState(() => {
+                              _bottomNavIndex = index,
+                              experimentController.changeTab(index)
+                            }))
+                      }
+                  : (int) {},
+              itemCount: 4,
+              //other params
+            ),
     );
   }
 
@@ -849,9 +867,6 @@ child : SpeedDial(
         summarizingState: experimentController.summarizingState,
         cancelMultiSelect: experimentController.cancelMultiSelect,
       );
-      // TODO check where this should lead to
-    } else if (experimentController.selectedIndex == 5) {
-      return TableView();
     }
     return TimelineTab(
       events: timelineService.events,
