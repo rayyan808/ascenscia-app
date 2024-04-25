@@ -13,15 +13,14 @@ class TableView extends StatefulWidget {
 }
 
 class _TableViewState extends State<TableView> {
-   final TableController controller =
-      Get.find<TableController>();
+  final TableController controller = Get.find<TableController>();
 
-      
   @override
   Widget build(BuildContext context) {
     return GetBuilder<TableController>(
       builder: (controller) => SafeArea(
           top: false,
+          bottom: false,
           child: Scaffold(
             appBar: MainAppBAar(
               title: Text(
@@ -41,34 +40,32 @@ class _TableViewState extends State<TableView> {
               width: 230,
               child: SafeArea(
                 child: Column(
+                  mainAxisAlignment: MainAxisAlignment.end,
                   children: [
                     Container(
-                      height: 120,
                       child: DrawerHeader(
                         child: Column(
-                          children: [
-                            Spacer(),
-                            ListTile(
-                              leading: Icon(Icons.exit_to_app),
-                              iconColor:
-                                  Theme.of(context).colorScheme.secondary,
-                              title: Text('Exit',
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .displaySmall!
-                                      .copyWith(
-                                          color: Theme.of(context)
-                                              .colorScheme
-                                              .secondary)),
-                              onTap: () {
-                                Get.back(); // Close the drawer
-                                Get.offAndToNamed(Routes.HOME);
-                              },
-                            ),
-                          ],
+                          children: [],
                         ),
                       ),
                     ),
+                    Divider(),
+                    ListTile(
+                      leading: Icon(Icons.exit_to_app),
+                      iconColor: Theme.of(context).colorScheme.secondary,
+                      title: Text('Exit',
+                          style: Theme.of(context)
+                              .textTheme
+                              .displaySmall!
+                              .copyWith(
+                                  color:
+                                      Theme.of(context).colorScheme.secondary)),
+                      onTap: () {
+                        Get.back(); // Close the drawer
+                        Get.offAndToNamed(Routes.HOME);
+                      },
+                    ),
+                    Divider(),
                   ],
                 ),
               ),
