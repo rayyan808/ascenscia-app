@@ -15,6 +15,7 @@ import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/services/timeline_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
+import 'package:ascenscia/app/widgets/confirm_dialog.dart';
 import 'package:ascenscia/app/widgets/experiment_app_bar.dart';
 import 'package:badges/badges.dart' as badges;
 import 'package:flutter/material.dart';
@@ -334,8 +335,14 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                                             .textTheme
                                             .displaySmall,
                                       ),
-                                      onTap: () {
-                                        Get.toNamed(Routes.TABLE);
+                                      onTap: () async {
+                                        final bool confirmTableMode = await Get.dialog(
+                                            ConfirmDialog(
+                                                title: DialogTitle.areYouSure,
+                                                content: DialogMessage.tableMode));
+                                        if (confirmTableMode) {
+                                          Get.toNamed(Routes.TABLE);
+                                        }
                                       },
                                     ));
                               } else if (index == 6) {
