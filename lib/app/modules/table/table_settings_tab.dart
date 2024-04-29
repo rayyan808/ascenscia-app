@@ -98,7 +98,7 @@ class _SettingsTabWithState extends State<TableSettingsTab> {
           4: 'Filling in mode'
         },
         selected: 2,
-        onChange: (value) {},
+        onChanged: (value) {},
       );
 
   Widget buildDirection() => SettingsDropDownTile<int>(
@@ -115,14 +115,14 @@ class _SettingsTabWithState extends State<TableSettingsTab> {
           5: 'Left to right',
         },
         selected: 2,
-        onChange: (value) {},
+        onChanged: (value) {},
       );
 
   Widget buildAutoMode() {
     return SettingsSwitchTile(
       title: SettingsTitle.autoMode,
       subtitle: SettingsSubtitle.autoMode,
-      icon: Icon(
+      leading: Icon(
         Icons.move_down,
         color: Theme.of(context).iconTheme.color,
       ),
@@ -139,7 +139,7 @@ class _SettingsTabWithState extends State<TableSettingsTab> {
     return SettingsSwitchTile(
       title: SettingsTitle.onlyNumbers,
       subtitle: SettingsSubtitle.onlyNumbers,
-      icon: Icon(
+      leading: Icon(
         Icons.numbers,
         color: Theme.of(context).iconTheme.color,
       ),
@@ -156,7 +156,7 @@ class _SettingsTabWithState extends State<TableSettingsTab> {
     return SettingsSwitchTile(
       title: SettingsTitle.autoSkip,
       subtitle: SettingsSubtitle.autoSkip,
-      icon: Icon(
+      leading: Icon(
         Icons.skip_next,
         color: Theme.of(context).iconTheme.color,
       ),
