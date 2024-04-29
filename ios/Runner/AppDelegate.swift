@@ -195,11 +195,6 @@ private func loadTTSResponses() throws -> Void{
   }else{
     throw RuntimeError("Error loading in SORRY_I_DIDNT_GET_THAT")
   }
- if let text = STOPPING_YOUR_TIMER[CURRENT_TTS_LANGUAGE]{
-    stopping_your_timer = text
-  }else{
-    throw RuntimeError("Error loading in STOPPING_YOUR_TIMER")
-  }
   if let text = AND[CURRENT_TTS_LANGUAGE]{
     and_text = text
   }else{
