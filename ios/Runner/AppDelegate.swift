@@ -72,7 +72,6 @@ import Network
     private var nuetralPhrases = ["Your timer has ended", "Su temporizador ha terminado", " Ihr Timer ist abgelaufen", "Votre minuterie est terminée"]
   
     private var make_a_step_note = "What is your step note?";
-    private var stopping_your_timer = "Stopping your timer";
     private var make_a_note = "What is your note?";
     private var starting_timer_for = "Starting timer for ";
     private var minutes_text = "minutes";
@@ -1098,7 +1097,7 @@ GeneratedPluginRegistrant.register(with: self)
         case "stopTimer":
             if(timerActive){
                stopTimer()
-               speakText(inputText: stopping_your_timer)
+               speakText(inputText: your_timer_has_ended)
             } else {
                 speakText(inputText: there_is_no_timer_running)
             }

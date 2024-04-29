@@ -1157,7 +1157,7 @@ class VoiceService : Service(), Player.Listener {
                     timerRunning = false
                     timer.cancel()
                     if(speechActive.value == true) { timerNotification = true  } else {
-                        speakText(STOPPING_YOUR_TIMER[CURRENT_TTS_LANGUAGE]!!)
+                        speakText(YOUR_TIMER_HAS_ENDED[CURRENT_TTS_LANGUAGE]!!)
                     }
                     updateTimerUI(true)
                 } else {

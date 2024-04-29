@@ -64,7 +64,6 @@ var LANGUAGE_APPIDS : [String: String] = ["en-US" : "e76c5d71-abeb-4968-ac13-f92
 
 
 // Different responses for different langs
-var STOPPING_YOUR_TIMER : [String: String] = ["en-US":"Stopping timer", "es-ES":"Apagar el temporizador", "de-DE":"Ich stoppe deinen Timer.", "fr-FR":"Arrêt du minuteur"]
 var SORRY_I_DIDNT_GET_THAT : [String: String] = ["en-US":"Sorry, I didn't get that", "es-ES":"Perdón, no lo entendí", "de-DE":"Entschuldigung, das habe ich nicht verstanden.", "fr-FR":"Désolé, je n'ai pas compris."]
 var WHAT_IS_YOUR_NOTE : [String: String] = ["en-US":"What is your note?", "es-ES":"¿Cuál es su nota?", "de-DE":"Wie lautet Ihre Notiz?", "fr-FR":"Quelle est votre note?"]
 var WHAT_IS_YOUR_STEP_NOTE : [String: String] = ["en-US":"What is your step note?", "es-ES":"¿Cuál es su nota de paso?", "de-DE":"Wie lautet Ihre Schrittnotiz", "fr-FR":"Quelle est votre note d'étape ?"]
