@@ -86,8 +86,8 @@ class _SettingsTabWithState extends State<TableSettingsTab> {
       ));
 
   Widget buildSelectMode() => SettingsDropDownTile<int>(
-        title: SettingsTitle.selectMode,
-        subtitle: SettingsSubtitle.selectMode,
+        title: TableSettingsTitle.selectMode,
+        subtitle: TableSettingsSubtitle.selectMode,
         leading: Icon(
           Icons.mode_edit,
           color: Theme.of(context).iconTheme.color,
@@ -102,8 +102,8 @@ class _SettingsTabWithState extends State<TableSettingsTab> {
       );
 
   Widget buildDirection() => SettingsDropDownTile<int>(
-        title: SettingsTitle.direction,
-        subtitle: SettingsSubtitle.direction,
+        title: TableSettingsTitle.direction,
+        subtitle: TableSettingsSubtitle.direction,
         leading: Icon(
           Icons.directions,
           color: Theme.of(context).iconTheme.color,
@@ -120,8 +120,8 @@ class _SettingsTabWithState extends State<TableSettingsTab> {
 
   Widget buildAutoMode() {
     return SettingsSwitchTile(
-      title: SettingsTitle.autoMode,
-      subtitle: SettingsSubtitle.autoMode,
+      title: TableSettingsTitle.autoMode,
+      subtitle: TableSettingsSubtitle.autoMode,
       leading: Icon(
         Icons.move_down,
         color: Theme.of(context).iconTheme.color,
@@ -137,8 +137,8 @@ class _SettingsTabWithState extends State<TableSettingsTab> {
 
   Widget buildOnlyNumbers() {
     return SettingsSwitchTile(
-      title: SettingsTitle.onlyNumbers,
-      subtitle: SettingsSubtitle.onlyNumbers,
+      title: TableSettingsTitle.onlyNumbers,
+      subtitle: TableSettingsSubtitle.onlyNumbers,
       leading: Icon(
         Icons.numbers,
         color: Theme.of(context).iconTheme.color,
@@ -154,8 +154,8 @@ class _SettingsTabWithState extends State<TableSettingsTab> {
 
   Widget buildAutoSkip() {
     return SettingsSwitchTile(
-      title: SettingsTitle.autoSkip,
-      subtitle: SettingsSubtitle.autoSkip,
+      title: TableSettingsTitle.autoSkip,
+      subtitle: TableSettingsSubtitle.autoSkip,
       leading: Icon(
         Icons.skip_next,
         color: Theme.of(context).iconTheme.color,

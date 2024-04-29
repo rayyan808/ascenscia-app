@@ -862,13 +862,6 @@ final class SettingsTitle {
   static final String darkMode = "Dark mode";
   static final String tutorial = "Tutorial";
   static final String termsOfService = "Terms of Service";
-
-  // Table Settings
-  static final String selectMode = "Select mode";
-  static final String direction = "Direction";
-  static final String autoMode = "Auto mode";
-  static final String onlyNumbers = "Only numbers";
-  static final String autoSkip = "Auto skip";
 }
 
 final class SettingsSubtitle {
@@ -899,8 +892,17 @@ final class SettingsSubtitle {
   static final String notAvailable = "Not available";
   static final String enabled = "Enabled";
   static final String disabled = "Disabled";
+}
 
-  // Table Settings
+final class TableSettingsTitle {
+  static final String selectMode = "Select mode";
+  static final String direction = "Direction";
+  static final String autoMode = "Auto mode";
+  static final String onlyNumbers = "Only numbers";
+  static final String autoSkip = "Auto skip";
+}
+
+final class TableSettingsSubtitle {
   static final String selectMode = "Check mode, read mode, filling in mode";
   static final String direction = "Select desired direction";
   static final String autoMode = "Move to the next cell automatically";
