@@ -863,7 +863,7 @@ final class SettingsTitle {
 }
 
 final class SettingsSubtitle {
-  static final String activateCommands = "to activate commands";
+  static final String activateCommands = "To activate commands";
   static final String accepted = "Accepted";
   static final String languageSettings =
       "Commands, Translation, Responses, Protocol";
@@ -931,7 +931,7 @@ final class ElnHintText {
   static final String url = "URL";
   static final String connectionUrl = "Connection url";
   static final String apiKey = "API Key";
-  static final String activateCommands = "to activate commands";
+  static final String activateCommands = "To activate commands";
   static final String accepted = "Accepted";
   static final String languageSettings =
       "Commands, Translation, Responses, Protocol";

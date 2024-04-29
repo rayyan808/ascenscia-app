@@ -58,13 +58,13 @@ class _SettingsTabWithState extends State<SettingsTab> {
                     ),
                     child: Column(
                       children: [
-                        buildWakeword(),
-                        buildLanguage(),
+                        buildWakewordSettings(),
+                        buildLanguageSettings(),
                         Platform.isAndroid ? buildBTConnect() : Container(),
-                        buildPrivateMode(),
-                        buildVoice(),
-                        buildBTAdvanced(),
-                        buildDarkModeButton(),
+                        buildPrivateModeSettings(),
+                        buildVoiceSettings(),
+                        buildBTAdvancedSettings(),
+                        buildDarkMode(),
                         buildTermsOfService(),
                         kDebugMode ? buildDeveloperSettings() : Container(),
                       ],
@@ -75,24 +75,32 @@ class _SettingsTabWithState extends State<SettingsTab> {
         ),
       ));
 
+  Widget buildWakewordSettings() => SettingsSimpleTile(
+      title: SettingsTitle.wakeword,
+      leading: Icon(
+        Icons.record_voice_over_rounded,
+        color: Theme.of(context).iconTheme.color,
+      ),
+      child: SettingsScreen(
+        title: SettingsTitle.wakeword,
+        children: <Widget>[
+          buildWakeword(),
+        ],
+      ));
+
   Widget buildWakeword() => SettingsDropDownTile<int>(
         title: SettingsTitle.wakeword,
         subtitle: SettingsSubtitle.activateCommands,
-        leading: Icon(
-          Icons.record_voice_over_rounded,
-          color: Theme.of(context).iconTheme.color,
-        ),
         values: <int, String>{2: 'Ascenscia', 3: 'Hey Elly', 4: 'Elementa'},
         selected: controller.wakewordIndex,
-        onChange: (value) {
+        onChanged: (value) {
           controller.setWakeword(UiConstants.wakewordEncodings[value]!);
           debugPrint('Wakeword : $value');
         },
       );
 
-  Widget buildLanguage() => SettingsSimpleTile(
+  Widget buildLanguageSettings() => SettingsSimpleTile(
       title: SettingsTitle.language,
-      subtitle: SettingsSubtitle.languageSettings,
       leading: Icon(
         Icons.language,
         color: Theme.of(context).iconTheme.color,
@@ -119,7 +127,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
         },
         enabled: settingsService.getOnPremiseMode() ? false : true,
         selected: controller.languageIndex,
-        onChange: (value) {
+        onChanged: (value) {
           controller.setLanguage(UiConstants.languageEncodings[value]!);
           debugPrint('Language : $value');
         },
@@ -136,7 +144,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
         },
         enabled: settingsService.getOnPremiseMode() ? false : true,
         selected: controller.translationIndex,
-        onChange: (value) {
+        onChanged: (value) {
           controller.setTranslationLanguage(
               UiConstants.languageEncodingsTranslation[value]!);
           debugPrint('Translation language : $value');
@@ -154,7 +162,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
         },
         selected: controller.ttsLanguageIndex,
         enabled: settingsService.getOnPremiseMode() ? false : true,
-        onChange: (value) {
+        onChanged: (value) {
           controller.setTTSLanguage(UiConstants.languageEncodings[value]!);
           debugPrint('General TTS language : $value');
         },
@@ -171,7 +179,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
         },
         selected: controller.ttsProtocolLanguageIndex,
         enabled: settingsService.getOnPremiseMode() ? false : true,
-        onChange: (value) {
+        onChanged: (value) {
           controller
               .setProtocolTTSLanguage(UiConstants.languageEncodings[value]!);
           debugPrint('Protocol TTS language : $value');
@@ -193,13 +201,21 @@ class _SettingsTabWithState extends State<SettingsTab> {
             controller.redirectToBluetoothSettings(),
           });
 
-  Widget buildPrivateMode() => SettingsSwitchTile(
+  Widget buildPrivateModeSettings() => SettingsSimpleTile(
       title: SettingsTitle.privateMode,
-      subtitle: SettingsSubtitle.privateTurnOff,
-      icon: Icon(
+      leading: Icon(
         Icons.construction,
         color: Theme.of(context).iconTheme.color,
       ),
+      child: SettingsScreen(
+        title: SettingsTitle.privateMode,
+        children: <Widget>[buildPrivateMode()],
+      ));
+
+  Widget buildPrivateMode() => SettingsSwitchTile(
+      title: SettingsTitle.privateMode,
+      subtitle: SettingsSubtitle.privateTurnOff,
+      isThreeLine: true,
       value: !settingsService.getDataPrivacy(),
       onChanged: (value) async {
         setState(() {
@@ -207,9 +223,8 @@ class _SettingsTabWithState extends State<SettingsTab> {
         });
       });
 
-  Widget buildVoice() => SettingsSimpleTile(
+  Widget buildVoiceSettings() => SettingsSimpleTile(
       title: SettingsTitle.voice,
-      subtitle: SettingsSubtitle.voiceSettings,
       leading: Icon(
         Icons.keyboard_voice,
         color: Theme.of(context).iconTheme.color,
@@ -224,40 +239,6 @@ class _SettingsTabWithState extends State<SettingsTab> {
         ],
       ));
 
-  Widget buildDeveloperSettings() => SettingsSimpleTile(
-      title: "Developer",
-      subtitle: "",
-      leading: Icon(
-        Icons.code,
-        color: Theme.of(context).iconTheme.color,
-      ),
-      child: SettingsScreen(
-        title: 'Developer',
-        children: <Widget>[
-          buildResetRefreshToken(),
-        ],
-      ));
-
-
- Widget buildResetRefreshToken() => SettingsSwitchTile(
-        title: "Change ELN Accesstoken",
-        icon: Icon(
-          Icons.abc,
-          color: Theme.of(context).iconTheme.color,
-        ),
-        subtitle: "",
-        value: false,
-        onChanged: (bool value) async {
-          setState(() {
-            if(value){
-              debugPrint("Current token invalidated!");
-              settingsService.setToken("invalidtoken");
-              settingsService.saveSettings();
-            }
-          });
-        },
-      );
-
   Widget buildVADSensitivity() => SettingsDropDownTile<int>(
         title: SettingsTitle.sensitivity,
         subtitle: 'How strict the engine is in detecting speech',
@@ -268,7 +249,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
           5: 'Very sensitive',
         },
         selected: controller.voiceSensitivityIndex,
-        onChange: (value) {
+        onChanged: (value) {
           controller.setVADSensitivity(value);
           debugPrint('VAD Sensitivity : $value');
         },
@@ -286,7 +267,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
           6: 'Very fast (1s)'
         },
         selected: controller.voiceCutOffTime,
-        onChange: (value) {
+        onChanged: (value) {
           controller.setVADCutOff(value);
           debugPrint('Cut off set to : $value');
         },
@@ -303,7 +284,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
           6: 'Very fast'
         },
         selected: controller.voiceReactivation,
-        onChange: (value) {
+        onChanged: (value) {
           controller.setVADReactivation(value);
           debugPrint('VAD reactivation set to : $value');
         },
@@ -320,15 +301,14 @@ class _SettingsTabWithState extends State<SettingsTab> {
           6: 'Very fast'
         },
         selected: controller.voiceSpeedIndex,
-        onChange: (value) {
+        onChanged: (value) {
           controller.setVoiceSpeed(value);
           debugPrint('Voice speed set to : $value');
         },
       );
 
-  Widget buildBTAdvanced() => SettingsSimpleTile(
+  Widget buildBTAdvancedSettings() => SettingsSimpleTile(
       title: SettingsTitle.bluetoothAdvanced,
-      subtitle: SettingsSubtitle.bluetoothSettings,
       leading: Icon(
         Icons.bluetooth,
         color: Theme.of(context).iconTheme.color,
@@ -345,7 +325,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
         title: SettingsTitle.bluetoothMode,
         values: UiConstants.bluetoothProfiles,
         selected: controller.bluetoothProfileIndex,
-        onChange: (value) {
+        onChanged: (value) {
           controller.setBluetoothProfile(value);
           debugPrint('BT Mode set to : $value');
         },
@@ -364,20 +344,17 @@ class _SettingsTabWithState extends State<SettingsTab> {
           8: 'GATT Server'
         },
         selected: 2,
-        onChange: (value) {
+        onChanged: (value) {
           debugPrint('The BT profile set to : $value');
         },
       );
 
-  Widget buildDarkModeButton() => SettingsSwitchTile(
+  Widget buildDarkMode() => SettingsSwitchTile(
         title: SettingsTitle.darkMode,
-        icon: Icon(
+        leading: Icon(
           Icons.sunny,
           color: Theme.of(context).iconTheme.color,
         ),
-        subtitle: settingsService.getDarkMode()
-            ? SettingsSubtitle.enabled
-            : SettingsSubtitle.disabled,
         value: settingsService.getDarkMode(),
         onChanged: (bool value) async {
           setState(() {
@@ -388,11 +365,10 @@ class _SettingsTabWithState extends State<SettingsTab> {
 
   Widget buildTermsOfService() => SettingsSwitchTile(
         title: SettingsTitle.termsOfService,
-        icon: Icon(
+        leading: Icon(
           Icons.check,
           color: Theme.of(context).iconTheme.color,
         ),
-        subtitle: SettingsSubtitle.accepted,
         value: settingsService.agreementSigned(),
         onChanged: (bool value) async {
           var confirmSetAgreement = await Get.dialog(ConfirmDialog(
@@ -404,6 +380,36 @@ class _SettingsTabWithState extends State<SettingsTab> {
             Get.offAllNamed(Routes.SPLASH);
           }
           ;
+        },
+      );
+
+  Widget buildDeveloperSettings() => SettingsSimpleTile(
+      title: "Developer",
+      subtitle: "",
+      leading: Icon(
+        Icons.code,
+        color: Theme.of(context).iconTheme.color,
+      ),
+      child: SettingsScreen(
+        title: 'Developer',
+        children: <Widget>[
+          buildResetRefreshToken(),
+        ],
+      ));
+
+  Widget buildResetRefreshToken() => SettingsSwitchTile(
+        title: "Change ELN Accesstoken",
+        isThreeLine: true,
+        subtitle: "",
+        value: false,
+        onChanged: (bool value) async {
+          setState(() {
+            if (value) {
+              debugPrint("Current token invalidated!");
+              settingsService.setToken("invalidtoken");
+              settingsService.saveSettings();
+            }
+          });
         },
       );
 }

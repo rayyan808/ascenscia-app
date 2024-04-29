@@ -2,20 +2,14 @@ import 'package:flutter/material.dart';
 
 class SettingsSimpleTile extends StatelessWidget {
   final String title;
-
   final String? subtitle;
-
   final TextStyle? titleTextStyle;
-
   final TextStyle? subtitleTextStyle;
-
   final Widget? leading;
-
   final bool enabled;
-
   final Widget? child;
-
   final VoidCallback? onTap;
+  final VisualDensity visualDensity;
 
   const SettingsSimpleTile({
     super.key,
@@ -27,11 +21,13 @@ class SettingsSimpleTile extends StatelessWidget {
     this.enabled = true,
     this.leading,
     this.onTap,
+    this.visualDensity = VisualDensity.compact,
   });
 
   @override
   Widget build(BuildContext context) {
     return ListTile(
+      visualDensity: visualDensity,
       title: Text(title, style: TextStyle(fontWeight: FontWeight.w500)),
       subtitle: Text(subtitle ?? '',
           style: Theme.of(context)

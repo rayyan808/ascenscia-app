@@ -9,17 +9,18 @@ class SettingsDropDownTile<T> extends StatefulWidget {
   final Map<T, String> values;
   final Widget? leading;
   final bool enabled;
-
-  final Function(T) onChange;
+  final bool isThreeLine;
+  final Function(T) onChanged;
 
   SettingsDropDownTile({
     required this.title,
     required this.selected,
     required this.values,
     this.enabled = true,
-    required this.onChange,
+    required this.onChanged,
     this.subtitle = '',
     this.leading,
+    this.isThreeLine = true,
   });
 
   @override
@@ -43,6 +44,7 @@ class _SettingsDropDownTileState<T> extends State<SettingsDropDownTile<T>> {
       children: <Widget>[
         GetBuilder<HomeController>(
           builder: (_) => ListTile(
+            isThreeLine: widget.isThreeLine,
             title: Text(widget.title,
                 style: TextStyle(fontWeight: FontWeight.w500)),
             subtitle: Text(widget.subtitle,
@@ -71,7 +73,7 @@ class _SettingsDropDownTileState<T> extends State<SettingsDropDownTile<T>> {
     if (value == null) return;
     _selectedValue = value;
     setState(() {
-      widget.onChange.call(value);
+      widget.onChanged.call(value);
     });
     controller.getSettings();
     controller.update();

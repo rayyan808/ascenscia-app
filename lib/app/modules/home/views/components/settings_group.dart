@@ -6,9 +6,9 @@ class SettingsGroup extends StatelessWidget {
   final List<Widget> children;
 
   SettingsGroup({
-    required this.title,
+    this.title = "",
+    this.subtitle = "",
     required this.children,
-    this.subtitle = '',
   });
 
   @override
@@ -18,14 +18,14 @@ class SettingsGroup extends StatelessWidget {
         padding: const EdgeInsets.only(top: 16.0, left: 16.0, right: 22.0),
         child: Align(
           alignment: Alignment.centerLeft,
+
           child: Text(
-            title.toUpperCase(),
+            title.toUpperCase() ,
             style: groupStyle(context),
           ),
         ),
       ),
     ];
-
     if (subtitle.isNotEmpty) {
       elements.addAll([
         Container(
