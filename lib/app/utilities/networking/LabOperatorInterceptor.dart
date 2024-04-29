@@ -79,7 +79,6 @@ class LabOperatorInterceptor extends InterceptorsWrapper {
     }));
   }
   Future<Response<dynamic>> attemptRefreshToken() async {
-    final organization = settingsService.getELNOrganization();
     final refreshToken = settingsService.getRefreshToken();
     _dio.options.headers.addAll({
       "Content-Type": 'application/x-www-form-urlencoded',
