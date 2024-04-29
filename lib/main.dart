@@ -38,13 +38,12 @@ void main() async {
     WidgetsFlutterBinding.ensureInitialized();
 
     // Use await for dotenv loading
-    await dotenv.load(fileName: ".public.env");
+    await dotenv.load(fileName: ".env");
     await initializeFlutterFire();
     // Enable web contents debugging on Android
     if (Platform.isAndroid) {
       await AndroidInAppWebViewController.setWebContentsDebuggingEnabled(true);
     }
-
 
     // Check for DeviceType
     DeviceType deviceType = DeviceType.getDeviceType();

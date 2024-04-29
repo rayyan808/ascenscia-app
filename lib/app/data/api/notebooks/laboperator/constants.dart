@@ -1,7 +1,9 @@
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+
 class LabOperatorAPI {
   static String defaultURL = "https://laboperator.labforward.app/api/v2/%s/";
-  static final String clientID = "fWRncrYvVJWQJ4Ck6F7k";
-  static final String clientSecret = "MsXXn4OyIYuKKIfE6tbwzJs9AGfPTlNh";
+  static final String clientID = dotenv.get("LABOPERATOR_CLIENT_ID");
+  static final String clientSecret = dotenv.get("LABOPERATOR_CLIENT_SECRET");
   static final String oAuthLogin =
       "https://account.labforward.app/realms/labforward/protocol/openid-connect/auth?response_type=code&client_id=%s&redirect_uri=%s&scope=openid+profile+offline_access";
   static final String oAuthExchange =

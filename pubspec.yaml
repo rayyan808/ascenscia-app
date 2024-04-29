@@ -123,7 +123,7 @@ flutter:
     - assets/audio/nointernet.wav
     - assets/audio/internetrestored.wav
     - assets/elementa-d5d50-bb8f3755618b.json
-    - .public.env
+    - .env
 
 fonts:
   family: Rubik

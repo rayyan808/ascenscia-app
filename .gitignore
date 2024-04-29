@@ -8,9 +8,6 @@
 .buildlog/
 .history
 .svn/
-# Staging 
-.env
-.public.env
 # IntelliJ related
 *.iml
 *.ipr
@@ -30,6 +27,7 @@
 .flutter-plugins-dependencies
 .packages
 .pub-cache/
+.env
 pubspec.lock
 .pub/
 /build/
