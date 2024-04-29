@@ -11,6 +11,8 @@ import 'package:ascenscia/app/data/models/experiment_collection.dart';
 import 'package:ascenscia/app/data/models/experiment_model.dart';
 import 'package:ascenscia/app/data/models/protocol_model.dart';
 import 'package:ascenscia/app/data/models/sample_model.dart';
+import 'package:ascenscia/app/data/models/timeline_event_model.dart';
+import 'package:ascenscia/app/prisma/activitySchema.dart';
 import 'package:ascenscia/app/services/elementa_service.dart';
 import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
@@ -189,5 +191,9 @@ class NotebookAPI extends GetxService {
 
   String getRootURL() {
     return this.notebookInterface.rootURL;
+  }
+
+  Future<bool> uploadTimeline(ActivitySchema activity, ExperimentModel model) {
+    return this.notebookInterface.uploadTimeline(activity, model);
   }
 }

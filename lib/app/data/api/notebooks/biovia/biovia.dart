@@ -8,6 +8,8 @@ import 'package:ascenscia/app/data/api/notebooks/biovia/constants.dart';
 import 'package:ascenscia/app/data/api/notebooks/notebook_interface.dart';
 import 'package:ascenscia/app/data/models/experiment_collection.dart';
 import 'package:ascenscia/app/data/models/note_model.dart';
+import 'package:ascenscia/app/data/models/timeline_event_model.dart';
+import 'package:ascenscia/app/prisma/activitySchema.dart';
 import 'package:ascenscia/app/services/elementa_service.dart';
 import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
@@ -251,8 +253,10 @@ class Biovia implements NotebookInterface {
           notesDescriptions = notesDescriptions + note.htmlFormatting();
           sendingNotesCount++;
           if (sendingNotesCount == notesLen) {
-            await createNote(note, experimentID, notesDescriptions)
-                .then((value) {
+            await createNote(note, {
+              'experimentID': experimentID,
+              'descriptions': notesDescriptions
+            }).then((value) {
               for (note in notes) {
                 if (note.serverState == NoteModelServerState.editedNotSent) {
                   note.serverState = NoteModelServerState.editedSent;
@@ -279,7 +283,9 @@ class Biovia implements NotebookInterface {
     }
   }
 
-  Future<bool> createNote(NoteModel note, experimentID, descriptions) async {
+  Future<bool> createNote(NoteModel note, params) async {
+    var experimentID = params['experimentID'];
+    var descriptions = params['descriptions'];
     print(sprintf(rootURL + BioviaAPI.noteObject.toString(), [descriptions]));
     var noteObject = BioviaAPI.noteObject;
     noteObject['sectiondata'][0]['Formats'][0]['Content'] = descriptions;
@@ -349,5 +355,14 @@ class Biovia implements NotebookInterface {
 
   Future<List<Map<dynamic, dynamic>>> getOriginalHtmlSteps(experimentID) async {
     return [];
+  }
+
+  @override
+  Future<bool> uploadTimeline(
+      ActivitySchema activity, ExperimentModel model) async {
+    return await createNote(NoteModel(audioFile: "", description: ""), {
+      'experimentID': model.experimentID,
+      'descriptions': activity.spread().toString()
+    });
   }
 }

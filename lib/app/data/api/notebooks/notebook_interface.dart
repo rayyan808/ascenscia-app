@@ -1,5 +1,7 @@
 import 'package:ascenscia/app/data/models/experiment_collection.dart';
+import 'package:ascenscia/app/data/models/note_model.dart';
 import 'package:ascenscia/app/data/models/protocol_model.dart';
+import 'package:ascenscia/app/prisma/activitySchema.dart';
 import 'package:ascenscia/app/services/elementa_service.dart';
 import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
@@ -36,5 +38,7 @@ abstract class NotebookInterface {
     elementaService.createEvent(eventName, params);
   }
 
+  Future<bool> uploadTimeline(ActivitySchema activity, ExperimentModel model);
+  Future<bool> createNote(NoteModel note, Map<dynamic, dynamic> params);
   void resetPageData();
 }

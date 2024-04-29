@@ -8,6 +8,8 @@ import 'package:ascenscia/app/app_errors.dart';
 import 'package:ascenscia/app/data/api/notebooks/labfolder/constants.dart';
 import 'package:ascenscia/app/data/api/notebooks/notebook_interface.dart';
 import 'package:ascenscia/app/data/models/note_model.dart';
+import 'package:ascenscia/app/data/models/timeline_event_model.dart';
+import 'package:ascenscia/app/prisma/activitySchema.dart';
 import 'package:ascenscia/app/services/elementa_service.dart';
 import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/data/models/experiment_collection.dart';
@@ -186,7 +188,7 @@ class LabFolder implements NotebookInterface {
           debugPrint('note that was sent found!');
         } else {
           var entryID = experimentModel.studyID;
-          await createNote(note, entryID).then((value) {
+          await createNote(note, {'entryID': entryID}).then((value) {
             if (note.serverState == NoteModelServerState.editedNotSent) {
               note.serverState = NoteModelServerState.editedSent;
               controller.add(note);
@@ -211,8 +213,9 @@ class LabFolder implements NotebookInterface {
     }
   }
 
-  Future<bool> createNote(NoteModel note, entryID) async {
+  Future<bool> createNote(NoteModel note, params) async {
     //Utilize entryID to append a note
+    var entryID = params['entryID'];
     debugPrint("Adding note to $entryID");
     var response;
     if (!note.isImage) {
@@ -263,5 +266,13 @@ class LabFolder implements NotebookInterface {
   @override
   void resetPageData() {
     throw ("UNIMPLEMENTED");
+  }
+
+  @override
+  Future<bool> uploadTimeline(
+      ActivitySchema activity, ExperimentModel model) async {
+    return await createNote(
+        NoteModel(audioFile: "", description: activity.spread().toString()),
+        {'entryID': model.studyID});
   }
 }

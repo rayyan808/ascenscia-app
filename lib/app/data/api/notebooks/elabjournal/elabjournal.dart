@@ -8,6 +8,8 @@ import 'package:ascenscia/app/data/api/notebooks/notebook_interface.dart';
 import 'package:ascenscia/app/data/models/experiment_collection.dart';
 import 'package:ascenscia/app/data/models/experiment_model.dart';
 import 'package:ascenscia/app/data/models/note_model.dart';
+import 'package:ascenscia/app/data/models/timeline_event_model.dart';
+import 'package:ascenscia/app/prisma/activitySchema.dart';
 import 'package:ascenscia/app/services/elementa_service.dart';
 import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
@@ -475,8 +477,12 @@ class ElabJournal implements NotebookInterface {
       var noteValue = aggregatedNotes[i].value;
       if (noteValue.isNotEmpty) {
         var keyValue = aggregatedNotes[i].key;
-        var uploaded = await createNote(experimentID, noteValue,
-            "Ascenscia Notes for $keyValue at $dayMonthYear");
+        var uploaded =
+            await createNote(NoteModel(audioFile: "", description: ""), {
+          'experimentID': experimentID,
+          'descriptions': noteValue,
+          'sectionHeader': "Ascenscia Notes for $keyValue at $dayMonthYear"
+        });
         textNotes
             .where((n) =>
                 n.protocolName == keyValue ||
@@ -497,8 +503,11 @@ class ElabJournal implements NotebookInterface {
     return;
   }
 
-  Future<bool> createNote(
-      experimentID, descriptions, String sectionHeader) async {
+  Future<bool> createNote(NoteModel note, params) async {
+    var descriptions = params['descriptions'];
+    var experimentID = params['experimentID'];
+    var sectionHeader = params['sectionHeader'];
+
     debugPrint('the descriptions are' + descriptions);
     var response = await networkService.post(
         sprintf(rootURL + ElabJournalAPI.sections, [experimentID]),
@@ -625,5 +634,16 @@ class ElabJournal implements NotebookInterface {
     } else {
       return "";
     }
+  }
+
+  @override
+  Future<bool> uploadTimeline(
+      ActivitySchema activity, ExperimentModel model) async {
+    return await createNote(NoteModel(audioFile: "", description: ""), {
+      'experimentID': model.experimentID,
+      'descriptions': activity.spread().toString(),
+      'sectionHeader':
+          "Ascenscia Timeline for ${activity.id} ended at ${activity.ended_at}"
+    });
   }
 }

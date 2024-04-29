@@ -508,7 +508,11 @@ class ExperimentController extends GetxController {
     elementaService.addTimelineToActivity(timelineService.events);
     try {
       var response = await elementaService.uploadActivity();
-      experimentUploaded = response.statusCode == 201 ? true : false;
+
+      var elnResponse = await notebookAPI.uploadTimeline(
+          elementaService.currentActivity!, experimentModel);
+      experimentUploaded =
+          response.statusCode == 201 && elnResponse ? true : false;
     } catch (e) {
       print("Failed to Upload Activity. Saving locally..");
       //@TODO: Local Storage system

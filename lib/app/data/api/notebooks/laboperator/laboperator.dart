@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:ascenscia/app/app_errors.dart';
 import 'package:ascenscia/app/data/api/notebooks/laboperator/constants.dart';
+import 'package:ascenscia/app/data/models/timeline_event_model.dart';
+import 'package:ascenscia/app/prisma/activitySchema.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/utilities/networking/LabOperatorInterceptor.dart';
 import 'package:dio/dio.dart';
@@ -177,7 +179,7 @@ class LabOperator implements NotebookInterface {
         if (note.serverState == NoteModelServerState.sent) {
           debugPrint('note that was sent found!');
         } else {
-          await createNote(note).then((value) {
+          await createNote(note, {}).then((value) {
             note.serverState = NoteModelServerState.sent;
             controller.add(note);
           }); /*.catchError((onError) {
@@ -197,7 +199,7 @@ class LabOperator implements NotebookInterface {
     }
   }
 
-  Future<bool> createNote(NoteModel note) async {
+  Future<bool> createNote(NoteModel note, params) async {
     // IN LABOPERATOR, WE CAN SEND ONLY COMMENTS
     try {
       var params = {
@@ -262,5 +264,13 @@ class LabOperator implements NotebookInterface {
   void resetPageData() {
     currentPage = 0;
     experimentCollection?.data = [];
+  }
+
+  @override
+  Future<bool> uploadTimeline(
+      ActivitySchema activity, ExperimentModel model) async {
+    return await createNote(
+        NoteModel(audioFile: "", description: activity.spread().toString()),
+        {});
   }
 }

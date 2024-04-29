@@ -6,6 +6,8 @@ import 'package:ascenscia/app/data/api/notebooks/elabftw/constants.dart';
 import 'package:ascenscia/app/data/api/notebooks/notebook_interface.dart';
 import 'package:ascenscia/app/data/models/experiment_collection.dart';
 import 'package:ascenscia/app/data/models/note_model.dart';
+import 'package:ascenscia/app/data/models/timeline_event_model.dart';
+import 'package:ascenscia/app/prisma/activitySchema.dart';
 import 'package:ascenscia/app/services/elementa_service.dart';
 import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
@@ -198,8 +200,10 @@ class ElabFTW implements NotebookInterface {
           notesDescriptions = notesDescriptions + note.htmlFormatting();
           sendingNotesCount++;
           if (sendingNotesCount == notesLen) {
-            await createNote(note, experimentID, notesDescriptions)
-                .then((value) {
+            await createNote(note, {
+              'experimentID': experimentID,
+              'descriptions': notesDescriptions
+            }).then((value) {
               for (note in notes) {
                 if (note.serverState == NoteModelServerState.editedNotSent) {
                   note.serverState = NoteModelServerState.editedSent;
@@ -226,8 +230,9 @@ class ElabFTW implements NotebookInterface {
     }
   }
 
-  Future<bool> createNote(NoteModel note, experimentID, descriptions) async {
-    var body = {"comment": descriptions};
+  Future<bool> createNote(NoteModel note, params) async {
+    var body = {"comment": params['descriptions']};
+    var experimentID = params['experimentID'];
     print(sprintf(rootURL + ElabFTWAPI.notes, [experimentID]));
     var response = await networkService.post(
         sprintf(rootURL + ElabFTWAPI.notes, [experimentID]),
@@ -286,5 +291,15 @@ class ElabFTW implements NotebookInterface {
 
   Future<List<Map<dynamic, dynamic>>> getOriginalHtmlSteps(experimentID) async {
     return [];
+  }
+
+  @override
+  Future<bool> uploadTimeline(
+      ActivitySchema activity, ExperimentModel model) async {
+    var result = createNote(NoteModel(audioFile: "", description: ""), {
+      'experimentID': model.experimentID,
+      'descriptions': activity.spread().toString()
+    });
+    return result;
   }
 }

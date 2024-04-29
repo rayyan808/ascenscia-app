@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:ascenscia/app/app_api_url.dart';
+import 'package:ascenscia/app/data/api/notebook_api.dart';
 import 'package:ascenscia/app/data/models/timeline_event_model.dart';
 import 'package:ascenscia/app/prisma/activitySchema.dart';
 import 'package:ascenscia/app/prisma/timelineEventSchema.dart';
@@ -279,7 +280,6 @@ class ElementaService extends GetxService {
 
     var res = await _dio.post(elementaURL! + ElementaApi.uploadActivity,
         data: currentActivity!.spread(), queryParameters: null);
-
     debugPrint("Elementa API responsed with code: ${res.statusCode}");
 
     currentActivity = new ActivitySchema(
