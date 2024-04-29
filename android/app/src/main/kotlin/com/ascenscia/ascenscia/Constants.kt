@@ -135,6 +135,8 @@ var THERE_ARE_NO_STEPS_AFTER : Map<String, String> = mapOf("en-US" to "There are
 var YOUR_SAMPLE_WITH_NAME: Map<String, String> = mapOf("en-US" to "Your sample with name: ", "es-ES" to "Su muestra con nombre: ", "de-DE" to " Ihre Muster mit dem Namen: ", "fr-FR" to "Votre échantillon portant le nom: ")
 var IS_LOCATED_AT: Map<String, String> = mapOf("en-US" to " is located at ", "es-ES" to " se encuentra en ", "de-DE" to " befindet sich unter ", "fr-FR" to " se trouve à ")
 var STOPPING_YOUR_TIMER: Map<String, String> = mapOf("en-US" to "Stopping timer", "es-ES" to "Apagar el temporizador", "de-DE" to "Ich stoppe deinen Timer.", "fr-FR" to "Arrêt du minuteur")
+var AND : Map<String, String> = mapOf("en-US" to "and ", "es-ES" to "y ", "de-DE" to "und ", "fr-FR" to "et ")
+var SECONDS : Map<String, String> = mapOf("en-US" to "seconds", "es-ES" to "segundos", "de-DE" to "Sekunden", "fr-FR" to "secondes")
 
 var CURRENT_TTS_LANGUAGE = "en-US"
 var CURRENT_PROTOCOL_TTS_LANGUAGE = "en-US"
@@ -151,6 +153,6 @@ var VAD_AGGRESSION_MAP : Map<String, VadConfig.Mode> = mapOf("quality" to VadCon
 
 
 
-var INTENTS_PROTOCOLMODE : List<String> = listOf("Test","makeANote", "makeAStepNote", "startProtocol", "next", "previous", "jump", "repeat", "setTimer", "help", "secretSalsa", "sampleSearch", "timerUpdate", "stopTimer", "switchProtocol", "None")
+var INTENTS_PROTOCOLMODE : List<String> = listOf("Test","makeANote", "makeAStepNote", "startProtocol", "next", "previous", "jump", "repeat", "setTimer", "setTimerSeconds", "help", "secretSalsa", "sampleSearch", "timerUpdate", "stopTimer", "switchProtocol", "None")
 var INTENTS_LABOPERATORMODE : List<String> = listOf("uberspringen", "weiter", "bestatigen", "start", "pause", "makeAStepNote", "sendNote")
-var INTENTS_NOPROTOCOLMODE : List<String> = listOf("makeANote", "setTimer", "help", "sampleSearch", "timerUpdate", "stopTimer", "None")
+var INTENTS_NOPROTOCOLMODE : List<String> = listOf("makeANote", "setTimer", "setTimerSeconds", "help", "sampleSearch", "timerUpdate", "stopTimer", "None")

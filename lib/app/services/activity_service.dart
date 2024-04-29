@@ -53,6 +53,8 @@ class ActivityService extends GetxService {
   }
 
   Future<Map<String, dynamic>> predictLUIS(String query, String appID) async {
+    var number = -1;
+    var secondNumber = -1;
     var onPremiseMode = settingsService.getOnPremiseMode();
     var url = sprintf(
         onPremiseMode
@@ -68,10 +70,20 @@ class ActivityService extends GetxService {
     var obj2 = json.decode(objEncoded);
     var intent = obj2!['prediction']['topIntent'];
     var entities = obj2!['prediction']['entities'];
-    var number =
+
+    if(entities != null && entities.toString() != "{}"){
+      if(entities["number"].length == 1){
+       number =
         entities == null || entities.isEmpty ? {} : entities["number"][0];
-    print("Intent Value: $number");
-    return {"intent": intent, "number": number};
+      }
+      if(entities["number"].length == 2){
+        number =
+        entities == null || entities.isEmpty ? {} : entities["number"][0];
+        secondNumber =
+        entities == null || entities.isEmpty ? {} : entities["number"][1];
+      }     
+    }
+    return {"intent": intent, "number": number, "secondNumber" : secondNumber};
   }
 
   /* Notifies Wakeword Recognizer to abort lifecycle trigger after Wakeword Recognition */

@@ -76,6 +76,7 @@ import Network
     private var make_a_note = "What is your note?";
     private var starting_timer_for = "Starting timer for ";
     private var minutes_text = "minutes";
+    private var seconds_text: String = "seconds";
     private var your_note_has_been_saved = "Your note has been saved";
     private var invalid_sample_number = "Invalid sample number";
     private var there_is_no_timer_running = "There is no timer running";
@@ -85,6 +86,7 @@ import Network
     private var minutes_and = "minutes & ";
     private var seconds_left = "Seconds left";
     private var sorry_i_didnt_get_that = "Sorry, I didn't get that";
+    private var and_text : String = "and ";
 
     private var lastSpoken = "";
     /*=============== AVAudio Configs   ======================*/
@@ -194,10 +196,20 @@ private func loadTTSResponses() throws -> Void{
   }else{
     throw RuntimeError("Error loading in SORRY_I_DIDNT_GET_THAT")
   }
-   if let text = STOPPING_YOUR_TIMER[CURRENT_TTS_LANGUAGE]{
+ if let text = STOPPING_YOUR_TIMER[CURRENT_TTS_LANGUAGE]{
     stopping_your_timer = text
   }else{
     throw RuntimeError("Error loading in STOPPING_YOUR_TIMER")
+  }
+  if let text = AND[CURRENT_TTS_LANGUAGE]{
+    and_text = text
+  }else{
+    throw RuntimeError("Error loading in AND")
+  }
+   if let text = SECONDS[CURRENT_TTS_LANGUAGE]{
+    seconds_text = text
+  }else{
+    throw RuntimeError("Error loading in SECONDS")
   }
 }
 
@@ -753,7 +765,7 @@ GeneratedPluginRegistrant.register(with: self)
     private func handleIntentSpeechRecognized(result: SPXSpeechRecognitionResult){
         print("Calling LUIS for utterance: \(String(describing: result.text))")
         if(result.text == ""){
-            handleIntentRecognized(intentID: "", number: nil)
+            handleIntentRecognized(intentID: "", number: nil, secondNumber: nil)
         } else {
             callLuisAPI(query: result.text!);
         }
@@ -904,13 +916,14 @@ GeneratedPluginRegistrant.register(with: self)
                 if let object = result as? Dictionary<String, Any>{
                     let intent = object["intent"] as! String
                     let number = object["number"] as? Int
-                    self.handleIntentRecognized(intentID: intent, number: number);
+                    let secondNumber: Int? = object["secondNumber"] as? Int
+                    self.handleIntentRecognized(intentID: intent, number: number, secondNumber: secondNumber);
                 }
             });
         }
     }
     /*==================== LUIS REST API INTENT RECOGNITION (VIA SpeechRecognizer) ===============================*/
-    func handleIntentRecognized(intentID: String, number: Int?){
+    func handleIntentRecognized(intentID: String, number: Int?, secondNumber: Int?){
         print("Intent Recognized: " + intentID);
         if(intentFilter != nil){
             if(intentID != intentFilter){
@@ -1008,12 +1021,49 @@ GeneratedPluginRegistrant.register(with: self)
             break;
         case "setTimer":
             if(!timerActive){
-                if number != nil {
-                print("Extracted value: \(number!)")
-                speakText(inputText: "\(starting_timer_for) \(number!) \(minutes_text)")
+                if number != -1{
+                    if secondNumber != -1 {
+                        print("Extracted value: \(number!)")
+                        print("Extracted value: \(secondNumber!)")
+                        speakText(inputText: "\(starting_timer_for) \(number!) \(minutes_text) \(and_text) \(secondNumber!) \(seconds_text)")
+                    } else {
+                        print("Extracted value: \(number!)")
+                        speakText(inputText: "\(starting_timer_for) \(number!) \(minutes_text)")
+                    }
                 DispatchQueue.main.async {
                     var timerhasended = self.your_timer_has_ended
                     var count = 60 * number!
+                    if secondNumber != nil {
+                        count = count + secondNumber!;
+                    }
+                    self.timerActive = true
+                    self.timer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true, block: { [weak self] timer in
+                        count -= 1
+                        self?.updateTimerUI(timeLeft: count)
+                        if(count == 0){
+                            self?.timerActive = false
+                            self?.speakText(inputText: timerhasended)
+                            timer.invalidate()
+                        }
+                    })
+                }
+            } else {
+                if let inputText = SORRY_I_DIDNT_GET_THAT[CURRENT_TTS_LANGUAGE] {
+                speakText(inputText: inputText)
+           }
+            }
+            } else {
+                speakText(inputText: there_is_already_a_timer_running)
+            }
+            break;
+            case "setTimerSeconds":
+            if(!timerActive){
+                if number != -1 {
+                print("Extracted value: \(number!)")
+                speakText(inputText: "\(starting_timer_for) \(number!) \(seconds_text)")
+                DispatchQueue.main.async {
+                    var timerhasended = self.your_timer_has_ended
+                    var count = number!
                     self.timerActive = true
                     self.timer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true, block: { [weak self] timer in
                         count -= 1
@@ -1054,7 +1104,7 @@ GeneratedPluginRegistrant.register(with: self)
             }
         /*============== INTENT: SAMPLE SEARCH      ==================*/
         case "sampleSearch":
-            if number != nil {
+            if number != -1 {
                 print("Extracted value: \(number!)")
                 let indexAdjustedResult = number! - 1
                 if(indexAdjustedResult > -1) {
@@ -1078,7 +1128,7 @@ GeneratedPluginRegistrant.register(with: self)
             break;
         /* ============= INTENT: SWITCH PROTOCOL ==================*/
         case "switchProtocol":
-            if number != nil {
+            if number != -1 {
                 print("Extracted intent value \(number!)")
                 let indexAdjustedResult = number! - 1
                 print(indexAdjustedResult)

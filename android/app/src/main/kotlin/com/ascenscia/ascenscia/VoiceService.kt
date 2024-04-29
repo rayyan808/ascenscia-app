@@ -788,7 +788,7 @@ class VoiceService : Service(), Player.Listener {
     private fun handleIntentSpeechRecognized(event: SpeechRecognitionEventArgs){
         val result = event.result
         if(result.text == ""){
-            handleIntentRecognized("", null)
+            handleIntentRecognized("", null, null)
         } else {
             logger.i(logTag, "Sending ${result.text} to Flutter...")
             callLuisAPI(result.text) 
@@ -806,8 +806,9 @@ class VoiceService : Service(), Player.Listener {
                     println("MethodChannel.Result， success: $result")
                     val mappedResult: HashMap<String, Any> = result as HashMap<String, Any>
                     val intent = mappedResult["intent"] 
-                    val number = mappedResult["number"] 
-                    handleIntentRecognized(intent as String, number as? Int) 
+                    val number = mappedResult["number"]
+                    val secondNumber = mappedResult["secondNumber"] 
+                    handleIntentRecognized(intent as String, number as? Int, secondNumber as? Int) 
                 }
 
                 override fun error(errorCode: String, errorMessage: String?, errorDetails: Any?) {
@@ -820,7 +821,7 @@ class VoiceService : Service(), Player.Listener {
             }) 
         }
     }
-    private fun handleIntentRecognized(intent: String, number: Int?) {
+    private fun handleIntentRecognized(intent: String, number: Int?, secondNumber: Int?) {
         logger.i(logTag, intent) 
         logger.i(logTag, number.toString()) 
         wakewordOverride = false //No longer in a state of overriding
@@ -1046,9 +1047,14 @@ class VoiceService : Service(), Player.Listener {
             }
             else if (intent == "setTimer") {
                 if(!timerRunning){
-                    if (number != null) {
-                        speakText("${STARTING_TIMER_FOR[CURRENT_TTS_LANGUAGE]!!} $number ${MINUTES[CURRENT_TTS_LANGUAGE]!!}")
-                        val timeInMs = number * 60 * 1000
+                    if (number != -1) {
+                        var timeInMs = number!! * 60 * 1000
+                        if(secondNumber != -1 ) {
+                            timeInMs = timeInMs + (secondNumber!! * 1000)
+                            speakText("${STARTING_TIMER_FOR[CURRENT_TTS_LANGUAGE]!!} $number ${MINUTES[CURRENT_TTS_LANGUAGE]!!} ${AND[CURRENT_TTS_LANGUAGE]!!} $secondNumber ${SECONDS[CURRENT_TTS_LANGUAGE]!!} ")
+                        } else{
+                            speakText("${STARTING_TIMER_FOR[CURRENT_TTS_LANGUAGE]!!} $number ${MINUTES[CURRENT_TTS_LANGUAGE]!!}")
+                        }
                         logger.i(
                             logTag,
                             "[Set Timer Intent] Setting timer for ${timeInMs.toLong()} (ms)"
@@ -1088,7 +1094,51 @@ class VoiceService : Service(), Player.Listener {
                 } else {
                     speakText(THERE_IS_ALREADY_A_TIMER_RUNNING[CURRENT_TTS_LANGUAGE]!!)
                 }
-                } else if (intent == "timerUpdate") {
+                } else if (intent == "setTimerSeconds") {
+                    if(!timerRunning){
+                        if (number != -1) {
+                            val timeInMs = number!! * 1000
+                            speakText("${STARTING_TIMER_FOR[CURRENT_TTS_LANGUAGE]!!} $number ${SECONDS[CURRENT_TTS_LANGUAGE]!!}")
+                            logger.i(
+                                logTag,
+                                "[Set Timer Intent] Setting timer for ${timeInMs.toLong()} (ms)"
+                            )
+                            experimentObject.timelineEvents = experimentObject.timelineEvents.plus(
+                                Pair(
+                                    intent,
+                                    "Timer set for $number second(s) | ${LocalDateTime.now()} "
+                                )
+                            )
+                            updateUI()
+                            timerRunning = true
+                            runOnUiThread {
+                                timer = object : CountDownTimer(timeInMs.toLong(), 1000) {
+    
+                                    override fun onTick(millisUntilFinished: Long) {
+                                        timeLeft = millisUntilFinished.toInt()
+                                        updateTimerUI(false)
+                                    }
+    
+    
+                                    override fun onFinish() {
+                                        timeLeft = 0
+                                        timerRunning = false
+                                        logger.i(logTag, "[Set Timer Intent] Time ended.")
+                                        if (speechActive.value == true) {
+                                            timerNotification = true
+                                        } else {
+                                            speakText(YOUR_TIMER_HAS_ENDED[CURRENT_TTS_LANGUAGE]!!)
+                                        }
+                                    }
+                                }.start()
+                            }
+                        } else {
+                            speakText(SORRY_I_DIDNT_GET_THE_NUMBER_OF_MINUTES[CURRENT_TTS_LANGUAGE]!!)
+                        }
+                    } else {
+                        speakText(THERE_IS_ALREADY_A_TIMER_RUNNING[CURRENT_TTS_LANGUAGE]!!)
+                    }
+                    } else if (intent == "timerUpdate") {
                 if(timerRunning){
                     val timeLeftinMinutes = (timeLeft / 1000) / 60
                     val timeLeftinSeconds = (timeLeft / 1000) % 60

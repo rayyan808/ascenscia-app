@@ -56,9 +56,9 @@ var WAKEWORD_MODEL : String = "ascenscia.table"
 var STOP_NOTE_MODEL : String = "stop_note_wakeword.table";
 var STOP_TTS_MODEL : String = "stop_tts_wakeword.table";
 
-var INTENTS_PROTOCOLMODE : [String] = ["Test","makeANote", "makeAStepNote", "startProtocol", "next", "previous", "jump", "repeat", "setTimer", "help", "secretSalsa", "sampleSearch", "timerUpdate", "stopTimer", "switchProtocol", "None"]
+var INTENTS_PROTOCOLMODE : [String] = ["Test","makeANote", "makeAStepNote", "startProtocol", "next", "previous", "jump", "repeat", "setTimer", "setTimerSeconds", "help", "secretSalsa", "sampleSearch", "timerUpdate", "stopTimer", "switchProtocol", "None"]
 var INTENTS_LABOPERATORMODE : [String] = ["uberspringen", "weiter", "bestatigen", "start", "pause", "makeAStepNote"]
-var INTENTS_NOPROTOCOLMODE : [String] = ["makeANote", "setTimer", "help", "sampleSearch", "timerUpdate", "stopTimer", "None"]
+var INTENTS_NOPROTOCOLMODE : [String] = ["makeANote", "setTimer", "setTimerSeconds", "help", "sampleSearch", "timerUpdate", "stopTimer", "None"]
 var LANGUAGE_SPEAKER: [String: String] = ["en-US": "en-US-JennyNeural", "es-ES": "es-ES-ElviraNeural", "de-DE": "de-DE-ElkeNeural", "fr-FR": "fr-FR-DeniseNeural"]
 var LANGUAGE_APPIDS : [String: String] = ["en-US" : "e76c5d71-abeb-4968-ac13-f92471a2a127", "es-ES" : "6af0186a-41e4-4163-b14f-339058871941", "fr-FR" : "7b1fc786-75c9-499d-a196-177cab0500f1", "de-DE" : "946146cf-dfa3-4434-ac31-249b649c9a7e", "fi-FI" : "75e9d54d-a596-4fe1-aaf7-d0e239dde9fd"]
 
@@ -88,3 +88,5 @@ var THERE_ARE_NO_STEPS_BEFORE : [String: String] = ["en-US":"There are no steps 
 var THERE_ARE_NO_STEPS_AFTER : [String: String] = ["en-US":"There are no steps after this one.", "es-ES":"No hay pasos después de de éste.", "de-DE":"Nach diesem Schritt gibt es keine weiteren.", "fr-FR":"Il n'y a pas d'autres étapes après celle-ci."]
 var YOUR_SAMPLE_WITH_NAME: [String: String] = ["en-US":"Your sample with name: ", "es-ES":"Su muestra con nombre: ", "de-DE":" Ihre Muster mit dem Namen: ", "fr-FR":"Votre échantillon portant le nom: "]
 var IS_LOCATED_AT: [String: String] = ["en-US":" is located at ", "es-ES":" se encuentra en ", "de-DE":" befindet sich unter ", "fr-FR":" se trouve à "]
+var AND : [String: String] = ["en-US" : "and ", "es-ES" : "y ", "de-DE" : "und ", "fr-FR" : "et "]
+var SECONDS : [String: String] = ["en-US" : "seconds", "es-ES" : "segundos", "de-DE" : "Sekunden", "fr-FR" : "secondes"]
