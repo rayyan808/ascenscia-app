@@ -115,9 +115,23 @@ class _SettingsTabWithState extends State<SettingsTab> {
         ],
       ));
 
+  Widget buildAccsstoken() => SettingsSimpleTile(
+      title: 'Invalidate accesstoken',
+      subtitle:
+          " ", //@TODO Variable for paired add connected to the list of possbilities
+      leading: Icon(
+        Icons.code,
+        color: Theme.of(context).iconTheme.color,
+      ),
+      onTap: () async => {
+            debugPrint("INVALIDATED TOKEN"),
+            settingsService.setAccessToken("invalidtoken"),
+            await settingsService.saveSettings(),
+          });
+
   Widget buildASRLanguage() => SettingsDropDownTile<int>(
-        title: SettingsTitle.language,
-        subtitle: SettingsSubtitle.languageSpeechRecognition,
+        title: 'Language',
+        subtitle: 'For speech recognition and commands',
         values: <int, String>{
           2: 'English',
           3: 'French',
@@ -238,7 +252,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
           buildVoiceSpeed(),
         ],
       ));
-
+  
   Widget buildVADSensitivity() => SettingsDropDownTile<int>(
         title: SettingsTitle.sensitivity,
         subtitle: 'How strict the engine is in detecting speech',

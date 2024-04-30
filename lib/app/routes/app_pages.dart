@@ -2,6 +2,8 @@ import 'package:ascenscia/app/modules/agreement/bindings/agreement_binding.dart'
 import 'package:ascenscia/app/modules/agreement/views/agreement_view.dart';
 import 'package:ascenscia/app/modules/elementalogin/bindings/elementa_login_binding.dart';
 import 'package:ascenscia/app/modules/elementalogin/views/elementa_login_view.dart';
+import 'package:get/get.dart';
+
 import 'package:ascenscia/app/modules/eln/bindings/eln_binding.dart';
 import 'package:ascenscia/app/modules/eln/views/eln_view.dart';
 import 'package:ascenscia/app/modules/elnlogin/bindings/eln_login_binding.dart';
@@ -16,7 +18,6 @@ import 'package:ascenscia/app/modules/note/bindings/note_binding.dart';
 import 'package:ascenscia/app/modules/note/views/note_view.dart';
 import 'package:ascenscia/app/modules/splash/bindings/splash_binding.dart';
 import 'package:ascenscia/app/modules/splash/views/splash_view.dart';
-import 'package:get/get.dart';
 
 part 'app_routes.dart';
 

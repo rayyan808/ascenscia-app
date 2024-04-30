@@ -149,7 +149,7 @@ class SettingsService extends GetxService {
 
   void setElnOrganization(String val) {
     this.currentSettings.elnOrganization = val;
-        box.write('elnOrganization', this.currentSettings.elnOrganization);
+    box.write('elnOrganization', this.currentSettings.elnOrganization);
   }
 
   String getElnOrganization() {

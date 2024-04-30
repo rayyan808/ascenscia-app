@@ -117,7 +117,8 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                     color: _bottomNavIndex == index ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.secondary,
                   ),),
                   children: [
-                    ListView.builder(
+                      ListView.builder(
+                      physics: ClampingScrollPhysics(),
                       shrinkWrap: true,
                        itemCount: experimentController.protocolNamesList.length,
                        itemBuilder: (context, index){
@@ -201,16 +202,32 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                 } else if(index == 5){
                   return Visibility(
                     visible: experimentController.hasTables,
-                    child: ListTile(
-                    leading: Icon(iconList[index]),
-                    iconColor: Theme.of(context).colorScheme.secondary,
-                    title: Text(textList[index], style: Theme.of(context).textTheme.displaySmall,),
-                    onTap: () {
-                       Navigator.pop(context);
-                      Get.dialog(DataTableOverlay());
-                    // DO SOMETHING
-                  },
-                  ));
+                    child: Expanded(
+                    flex: 5,
+                    child: ExpansionTile(
+                  leading: Icon(iconList[5], color: _bottomNavIndex == index ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.secondary,),
+                  iconColor: _bottomNavIndex == index ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.secondary,
+                  collapsedIconColor: _bottomNavIndex == index ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.secondary,
+                  title: Text(textList[5], style: Theme.of(context).textTheme.displaySmall!.copyWith(
+                    color: _bottomNavIndex == index ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.secondary,
+                  ),),
+                  children: [
+                    ListView.builder(
+                      shrinkWrap: true,
+                       itemCount: experimentController.tablesNamesList.length,
+                       itemBuilder: (context, index){
+                        return ListTile(title: Text(experimentController.tablesNamesList[index], style: Theme.of(context).textTheme.displaySmall!.copyWith(
+                          color: Theme.of(context).colorScheme.secondary,
+                        ),), 
+                        onTap: () {
+                            Navigator.pop(context);
+                            Get.dialog(DataTableOverlay(tableData : experimentController.experimentModel.tables[index].cellData));
+                            refresh();
+                        },);
+                      })
+                  ],
+                    )
+                    ));
                 } else if(index == 6){ // EXCEL SECTIONS
                   return Visibility(
                     visible: experimentController.hasCustomSections,

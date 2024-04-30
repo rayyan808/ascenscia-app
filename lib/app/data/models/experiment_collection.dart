@@ -7,9 +7,14 @@ class ExperimentCollection {
   int maxRecords = 0;
   int totalRecords = 0;
   List<ExperimentModel> data = [];
+  // ELAB
   Map<dynamic, String> groups = {};
   Map<dynamic, String> projects = {};
   Map<dynamic, String> studies = {};
+  // SCINOTE
+  Map<dynamic, String> teams = {};
+  Map<dynamic, String> sciNoteExperiments = {};
+
   String? identifier; //null for non-elab users as of 27 May
   ExperimentCollection(
       {this.recordCount = 0,
@@ -42,6 +47,24 @@ class ExperimentCollection {
     });
     data.forEach((element) {
       debugPrint(" ${element.name} : ${element.projectID}");
+    });
+  }
+
+    //From a list of Projects, retrieve and store a list of each entry
+  ExperimentCollection.fromSciNoteJson(List<dynamic> listOfProjects, String projectName, String expName) {
+    //Cast dynamic to List<dynamic>
+    //  List<dynamic> listOfProjects = projectsCombined as List<dynamic>;
+    print(listOfProjects);
+    recordCount = listOfProjects.length;
+    listOfProjects.forEach((projectData) {
+      //if(projectData['title'] == ""){ projectData['title'] = "undefined";}
+      print(projectData['id']);
+      print( projectData['attributes']['name']);
+      data.add(new ExperimentModel.fromSciNoteJson(
+          projectData['attributes']['name'], int.parse(projectData['id']), projectName, expName));
+    });
+    data.forEach((element) {
+      debugPrint(" ${element.name} : ${element.experimentID}");
     });
   }
 

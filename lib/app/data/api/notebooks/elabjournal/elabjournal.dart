@@ -8,6 +8,7 @@ import 'package:ascenscia/app/data/api/notebooks/notebook_interface.dart';
 import 'package:ascenscia/app/data/models/experiment_collection.dart';
 import 'package:ascenscia/app/data/models/experiment_model.dart';
 import 'package:ascenscia/app/data/models/note_model.dart';
+import 'package:ascenscia/app/data/models/table_model.dart';
 import 'package:ascenscia/app/services/elementa_service.dart';
 import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
@@ -124,6 +125,7 @@ class ElabJournal implements NotebookInterface {
       reportEvent("AUTHORIZATION FAILED", {'api': 'ElabJournal'});
       return false;
     }
+    groupRegister = {};
     for (var g in groups.data['data']) {
       groupRegister.addAll({g['groupID']: g['name']});
     }
@@ -386,29 +388,36 @@ class ElabJournal implements NotebookInterface {
   }
 
   @override
-  Future<List<List>> getTables(ExperimentModel model) async {
+  Future<List<TableModel>> getTables(ExperimentModel model) async {
     var experimentID = model.experimentID;
+    List<TableModel> tableList = [];
+    try{
     var response = await networkService.get(
         sprintf(rootURL + ElabJournalAPI.sections, [experimentID]),
         headers: {'Authorization': token});
-
-    var sections = response.data["data"] as List;
-    var section = sections.firstWhere(
-        (element) => element["sectionType"] == "DATATABLE",
-        orElse: () => null);
-    if (section == null) return [];
-    var expJournalID = section["expJournalID"];
-    response = await networkService.get(
+      var sections = response.data["data"] as List;
+      var tableSections = sections
+          .where((section) => section["sectionType"] == "DATATABLE")
+          .toList();
+      if (tableSections.isEmpty) {
+        return [];
+      }
+      for(var section in tableSections){
+        var expJournalID = section["expJournalID"];
+        response = await networkService.get(
         sprintf(rootURL + ElabJournalAPI.tables, [expJournalID]),
         headers: {'Authorization': token});
-    if (response.data != null) {
-      List<List> table = [];
-      debugPrint('${response.data}');
-      response.data.forEach((row) => {print(row), table.add(row.toList())});
-      return table;
+        if (response.data != null) {
+          List<List> tableData = [];
+          debugPrint('${response.data}');
+          response.data.forEach((row) => {tableData.add(row.toList())});
+          var table = TableModel(name: section['sectionHeader'], isReadOnly: false, cellData: tableData);
+          tableList.add(table);
+      }
+    }} catch (e) {
+      throw ELNTableLoadingException(e.toString());
     }
-    debugPrint('No table found for this experiment!');
-    return [];
+    return tableList;
   }
 
   @override

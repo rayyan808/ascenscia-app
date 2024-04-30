@@ -1,15 +1,14 @@
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
-
+import 'package:dio/io.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:http/http.dart' as http;
+import 'package:dio/dio.dart';
 import 'package:ascenscia/app/app_api_url.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
-import 'package:dio/dio.dart';
-import 'package:dio/io.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:get/get.dart' hide Response, MultipartFile, FormData;
-import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart';
 import 'package:ua_client_hints/ua_client_hints.dart';
 
@@ -50,7 +49,7 @@ class NetworkService extends GetxService {
     _dio!.httpClientAdapter = IOHttpClientAdapter(
         createHttpClient: () {
           HttpClient client = HttpClient();
-          //root checker (HORRIBLY INSECURE WORKAROUND)
+          //root checker (HORRIBLY INSECURE WORKAROUND) //@TODO: Make a ticket
           client.badCertificateCallback =
               (X509Certificate? cert, String host, int port) => true;
           return client;
@@ -58,6 +57,7 @@ class NetworkService extends GetxService {
         //leaf checker
         validateCertificate: (X509Certificate? cert, String host, int port) =>
             true);
+    var currentAPI = settingsService.getAPI();
     _dio?.interceptors.add(
         InterceptorsWrapper(onRequest: (RequestOptions options, handler) async {
       options.headers.addAll(await userAgentClientHintsHeader());
@@ -142,6 +142,8 @@ class NetworkService extends GetxService {
   }
 
   Future<Response> get(url, {headers, query}) async {
+    debugPrint("URL $url");
+    debugPrint("HEADERS $headers");
     try {
       debugPrint(url);
       return await _dio!
@@ -150,9 +152,6 @@ class NetworkService extends GetxService {
       if (e is DioException) {
         // The request was made and the server responded with a status code
         // that falls out of the range of 2xx and is also not 304.
-        print(e.message);
-        print(e.response);
-        print(e.response?.statusCode);
         throw DioException(
           requestOptions: e.requestOptions,
           response: e.response,

@@ -4,6 +4,7 @@ import 'dart:io' as io;
 import 'dart:math';
 import 'package:ascenscia/app/app_errors.dart';
 import 'package:ascenscia/app/data/api/notebooks/laboperator/constants.dart';
+import 'package:ascenscia/app/data/models/table_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/helpers/helper.dart';
 import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart';
 import 'package:ascenscia/app/app_api_url.dart';
@@ -68,9 +69,10 @@ class ExperimentController extends GetxController {
   bool hasCalculatedValues = false;
   bool experimentUploaded = false;
   String originalProtocolUrl = "";
-  List<List> tables = [[]];
+  List<TableModel> tables = [];
   List<String> excelExpJournalID = [];
   List<String> protocolNamesList = [];
+  List<String> tablesNamesList = [];
   String currentStepID = "";
   String currentStepLabOperator = "";
   int currentSubStep = 0;
@@ -208,12 +210,17 @@ class ExperimentController extends GetxController {
       emptyProtocol = false;
       activityService.invokeMethod("setNoProtocolMode", false);
     }
+
     await initVoiceAssistant(await loadProtocol(protocolIndex));
     notificationService.notifyClientSuccess("Voice mode turned on!");
     await getTables();
-    await getOriginalUrl();
-    await getCustomSections();
+
+    if (settingsService.getAPI() == "ElabJournal") {
+      await getOriginalUrl();
+      await getCustomSections();
+    }
     createProtocolNamesList();
+    createTableNamesList();
     loadExperiment();
     // @TODO: Rayyan if you want to refactor this is where i places the code
     // When we open the experiment it should sync with the step active in laboperator, and then make a call to the backend to get the laboperator intents
@@ -241,6 +248,12 @@ class ExperimentController extends GetxController {
     });
   }
 
+  createTableNamesList() {
+    experimentModel.tables.forEach((element) {
+      tablesNamesList.add(element.name.toString());
+    });
+  }
+
   getSamples() async {
     try {
       debugPrint("Loading samples from Notebook API");
@@ -263,7 +276,8 @@ class ExperimentController extends GetxController {
 
   getTables() async {
     try {
-      tables = await notebookAPI.notebookInterface!.getTables(experimentModel);
+      experimentModel.tables = await notebookAPI.notebookInterface.getTables(experimentModel);
+      print(experimentModel.tables);
     } on FormatException catch (e) {
       loadingState = LoadingState.error;
       ErrorConfig.errorMessage = e.message;
@@ -276,7 +290,7 @@ class ExperimentController extends GetxController {
       ErrorConfig.errorMessage = e.toString();
       notificationService.notifyClient(e.toString());
     }
-    if (tables.length > 0) {
+    if (experimentModel.tables.length > 0) {
       debugPrint("tables loaded!");
       hasTables = true;
       update();
@@ -470,7 +484,8 @@ class ExperimentController extends GetxController {
                     "Loading State Model.."), //@todo this should await service start
                 activityService.invokeMethod(
                     "loadState", jsonEncode(androidState.toJson())),
-                selectedStep = selectedStep
+                selectedStep = selectedStep,
+                protocolModel = procs,
               }
             else
               {protocolModel = procs, selectedStep = selectedStep},
@@ -707,6 +722,16 @@ class ExperimentController extends GetxController {
 
     // Switch to new protocol
     protocolIndex = index;
+
+    // IF THERE IS NO PROTOCOL SECTION
+    if (experimentModel.protocols[index].descriptions[0] == "NO PROTOCOL FOUND") {
+      emptyProtocol = true;
+      activityService.invokeMethod("setNoProtocolMode", true);
+    } else {
+      emptyProtocol = false;
+      activityService.invokeMethod("setNoProtocolMode", false);
+    }
+    update();
 
     //Switch selected step to new protocol step for code clarity
     selectedStep = experimentModel.protocols[index].selectedProtocolStep;

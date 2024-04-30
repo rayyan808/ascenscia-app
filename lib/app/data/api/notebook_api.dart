@@ -7,6 +7,7 @@ import 'package:ascenscia/app/data/api/notebooks/labfolder/labfolder.dart';
 import 'package:ascenscia/app/data/api/notebooks/laboperator/laboperator.dart';
 import 'package:ascenscia/app/data/api/notebooks/notebook_interface.dart';
 import 'package:ascenscia/app/data/api/notebooks/rspace/rspace.dart';
+import 'package:ascenscia/app/data/api/notebooks/scinote/scinote.dart';
 import 'package:ascenscia/app/data/models/experiment_collection.dart';
 import 'package:ascenscia/app/data/models/experiment_model.dart';
 import 'package:ascenscia/app/data/models/protocol_model.dart';
@@ -36,6 +37,8 @@ class NotebookAPI extends GetxService {
     //THROWABLE FUNCTION
     debugPrint("[Notebook API] Got params $api $rootUrl $token");
     switch (api) {
+      case "SciNote":
+        notebookInterface = SciNote();
       case "ElabJournal":
         notebookInterface = ElabJournal();
         break;
@@ -88,6 +91,16 @@ class NotebookAPI extends GetxService {
       notebookInterface.token = null;
     } catch (e) {
       debugPrint("[Notebook API] Error during NullifyToken:");
+      print(e);
+    }
+  }
+
+  void updateAccessToken() {
+    try {
+      debugPrint("Syncing Notebook API with Settings Service...");
+      notebookInterface.token = settingsService.getAccessToken();
+    } catch (e) {
+      debugPrint("[Notebook API] Error during updateAccessToken");
       print(e);
     }
   }

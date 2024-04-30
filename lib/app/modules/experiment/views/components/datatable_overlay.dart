@@ -3,16 +3,21 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class DataTableOverlay extends StatefulWidget {
-  final ExperimentController experimentController = Get.find<ExperimentController>();
+  final List<List<dynamic>> tableData; // Define tableData as a parameter
+
+  DataTableOverlay({required this.tableData}); // Constructor to accept tableData
 
   @override
   State<DataTableOverlay> createState() => _DataTableOverlayState();
 }
 
-class  _DataTableOverlayState extends State<DataTableOverlay>{
+class _DataTableOverlayState extends State<DataTableOverlay> {
+  final ExperimentController experimentController = Get.find<ExperimentController>();
+
 
   Widget createTable() {
-    List<List> tableData = widget.experimentController.tables;
+    List<List> tableData = widget.tableData;
+    print(widget.tableData);
     List<TableRow> rows = [];
     tableData.forEach((row) {
      rows.add(createRow(row));

@@ -141,30 +141,42 @@ class _ElnLoginState extends State<ElnLogin> {
                                       Padding(
                                         padding:
                                             const EdgeInsets.only(top: 20.0),
-                                        child: TextFormField(
-                                            initialValue: _shownFormItems[index]
-                                                    .initialValue ??
-                                                '',
-                                            style: Theme.of(context)
-                                                .textTheme
-                                                .labelLarge!
-                                                .copyWith(
-                                                    color: Theme.of(context)
+                                        child: Row(
+                                          children: [
+                                            Expanded(
+                                              flex: 5,
+                                              child: TextFormField(
+                                                initialValue: _shownFormItems[index]
+                                                        .initialValue ??
+                                                    '',
+                                                style: Theme.of(context)
+                                                    .textTheme
+                                                    .labelLarge!
+                                                    .copyWith(
+                                                        color: Theme.of(context)
+                                                            .colorScheme
+                                                            .secondary),
+                                                textInputAction:
+                                                    TextInputAction.done,
+                                                obscureText: _shownFormItems[index]
+                                                        .obscureText ==
+                                                    true,
+                                                decoration: InputDecoration(
+                                                    hintText: _shownFormItems[index]
+                                                        .hintText,
+                                                    fillColor: Theme.of(context)
                                                         .colorScheme
-                                                        .secondary),
-                                            textInputAction:
-                                                TextInputAction.done,
-                                            obscureText: _shownFormItems[index]
-                                                    .obscureText ==
-                                                true,
-                                            decoration: InputDecoration(
-                                                hintText: _shownFormItems[index]
-                                                    .hintText,
-                                                fillColor: Theme.of(context)
-                                                    .colorScheme
-                                                    .surface),
-                                            onChanged: _shownFormItems[index]
-                                                .onChanged),
+                                                        .surface),
+                                                onChanged: _shownFormItems[index]
+                                                    .onChanged),
+                                            ),
+                                                  // IF button != null
+                                            _shownFormItems[index].button != null ?  Expanded(
+                                                flex: 2,
+                                                child:  _shownFormItems[index].button!,
+                                              ): 
+                                              Container()
+                                          ]),
                                       ),
                                     ],
                                   );
@@ -230,10 +242,12 @@ class FormItem {
   final Function(String) onChanged;
   final bool? obscureText;
   final String? initialValue;
+  final Widget? button;
 
   FormItem(
       {required this.hintText,
       required this.onChanged,
+      this.button,
       this.obscureText,
       this.initialValue});
 }
