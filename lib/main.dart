@@ -45,7 +45,6 @@ void main() async {
       await AndroidInAppWebViewController.setWebContentsDebuggingEnabled(true);
     }
 
-
     // Check for DeviceType
     DeviceType deviceType = DeviceType.getDeviceType();
 
