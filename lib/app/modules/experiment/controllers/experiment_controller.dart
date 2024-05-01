@@ -11,7 +11,9 @@ import 'package:ascenscia/app/app_api_url.dart';
 import 'package:ascenscia/app/app_config.dart';
 import 'package:ascenscia/app/app_constants.dart';
 import 'package:ascenscia/app/app_enum.dart';
+import 'package:ascenscia/app/app_errors.dart';
 import 'package:ascenscia/app/data/api/notebook_api.dart';
+import 'package:ascenscia/app/data/api/notebooks/laboperator/constants.dart';
 import 'package:ascenscia/app/data/models/experiment_model.dart';
 import 'package:ascenscia/app/data/models/note_model.dart';
 import 'package:ascenscia/app/data/models/protocol_model.dart';
@@ -98,6 +100,7 @@ class ExperimentController extends GetxController {
   bool notesAreTranscribed = true;
   bool stopButton = false;
   int untranscribedNotesCount = 0;
+
   /*==============================================*/
   /*================= LOADING STAES =============*/
 
@@ -599,6 +602,8 @@ class ExperimentController extends GetxController {
     } else if (selectedIndex == 2) {
       isMultiView = true;
       update();
+
+      notesService.untranscribedNotesAmount = untranscribedNotesBadge;
       untranscribedNotesBadge = 0;
       voiceAssistantSwitcher(false);
       notesAreTranscribed = await notesService.checkIfNotesAreTranscribed();
@@ -791,4 +796,6 @@ class ExperimentController extends GetxController {
       update();
     }
   }
+
+
 }

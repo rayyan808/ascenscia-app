@@ -31,11 +31,13 @@ class NotesService extends GetxService {
   SettingsService settingsService = Get.find<SettingsService>();
 
   int transcribeCount = 1;
+  int transcribedNotesCount = 0;
+  int untranscribedNotesAmount = 0;
   Future<void> deleteNote(note) async {
     print("DELETING FROM NATIVE..");
     print(note.audioFile);
-    if(note.audioFile != ""){
-       var deleted = await activityService.deleteFile(note.audioFile) as bool;
+    if (note.audioFile != "") {
+      var deleted = await activityService.deleteFile(note.audioFile) as bool;
       if (deleted) {
         print("File deleted.");
       } else {
@@ -74,15 +76,21 @@ class NotesService extends GetxService {
     // var untranscribedNotes = notes
     //     .where((note) => note.transcriptState != NoteModelTranscriptState.done);
     // untranscribedNotesCount = untranscribedNotes.length;
+    
     for (var i = 0; i < notes.length; i++) {
       if (notes[i].isImage == false) {
         if (notes[i].transcriptState != NoteModelTranscriptState.done) {
           print(notes[i]);
           debugPrint('note ${i}');
+          transcribedNotesCount++;
           await getNoteTranscript(notes[i]);
         }
       }
     }
+
+
+
+    transcribedNotesCount = 0;
     // untranscribedNotes.forEach((element) async {
     //   await getNoteTranscript(element);
     // });
@@ -190,5 +198,9 @@ class NotesService extends GetxService {
     notes.forEach((note) => note.isMultiSelected ? deleteNote(note) : {});
     experimentController.selectingState = SelectingState.single;
     experimentController.update();
+  }
+
+    double getTranscribingNotesProgress() {
+    return (transcribedNotesCount / untranscribedNotesAmount).toDouble();
   }
 }

@@ -31,7 +31,9 @@ class UiConstants {
   static final redAccent = HexColor("#FF4F9A");
   static final modalBackground = HexColor("#2A2E43");
   static final modalDarkBackground = HexColor("#9ba3d1");
-  
+  static final successColor = HexColor('#61D4B2');
+  static final successColorFaded = HexColor('#61D4B2').withOpacity(0.4);
+
   static final Map<String, int> elnTiles = {
     "ElabJournal": 0,
     //"empty": 0,
