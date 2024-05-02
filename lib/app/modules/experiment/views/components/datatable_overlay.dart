@@ -1,9 +1,12 @@
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:get/get.dart';
 
 class DataTableOverlay extends StatefulWidget {
   final ExperimentController experimentController = Get.find<ExperimentController>();
+  final columnLength = 4;
+  final tableData = ["Test head1", "Test head2", "Test head 3", "Test head 4", "1", "1", "1", "1", "1", "1", "1", "1", "1", "1", "1", "1"];
 
   @override
   State<DataTableOverlay> createState() => _DataTableOverlayState();
@@ -11,30 +14,48 @@ class DataTableOverlay extends StatefulWidget {
 
 class  _DataTableOverlayState extends State<DataTableOverlay>{
 
-  Widget createTable() {
-    List<List> tableData = widget.experimentController.tables;
-    List<TableRow> rows = [];
-    tableData.forEach((row) {
-     rows.add(createRow(row));
-    });
-    return Container(
-      child: Table(
-      border: TableBorder.all(),
-        children: rows));
-  }
+  final controllers = List.generate(16, (i) => TextEditingController());
+  final focusnodes = List.generate(16, (i) => FocusNode());
+  int selectedIndex = 0;
 
-  TableRow createRow(List<dynamic> row) {
-    List<Padding> cells = [];
-    row.forEach((cell) {
-      cells.add(Padding(
-          padding: const EdgeInsets.all(5),
-          child: Center
-            (
-              child: Text(cell.toString())
-          )
-          ));
-    });
-  return TableRow(children: cells);
+
+  Widget buildDataTable() {
+    List<DataRow> rows = [];
+
+    // Calculate the number of rows based on the number of elements in tableData
+    int rowCount = widget.tableData.length ~/ 4;
+    print(widget.tableData.length);
+
+    
+
+    // Build the DataRow widgets
+    for (int i = 0; i < rowCount; i++) {
+      List<DataCell> cells = [];
+      for (int j = 0; j < 4; j++) {
+        var key = "$i,$j";
+        controllers[i * 4 + j].text =  widget.tableData[i * 4 + j];
+        cells.add(DataCell(
+            TextFormField(
+              controller: controllers[i * 4 + j],
+              focusNode: focusnodes[i * 4 + j],
+              ),            
+         ));
+      }
+      rows.add(DataRow(cells: cells));
+    }
+
+    // Build the DataTable
+    return InteractiveViewer(
+      constrained: false,
+      child: DataTable(
+      columns: [
+        DataColumn(label: Text('')),
+        DataColumn(label: Text('')),
+        DataColumn(label: Text('')),
+        DataColumn(label: Text('')),
+      ],
+      rows: rows,
+    ));
   }
 
   @override
@@ -64,8 +85,9 @@ class  _DataTableOverlayState extends State<DataTableOverlay>{
                   SingleChildScrollView(
                       scrollDirection: Axis.vertical,
                     child: Container(
+                      height: 300,
                       child:
-                        createTable(),
+                         buildDataTable(),
                     )
                   ),
                   SizedBox(
@@ -84,6 +106,23 @@ class  _DataTableOverlayState extends State<DataTableOverlay>{
                             },
                             child: Text(
                               "Back".toUpperCase(),
+                              style: Theme.of(context).textTheme.labelLarge,
+                            ),
+                          )),
+                          SizedBox(width: 5,),
+                           Expanded(
+                          child: ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                               shadowColor: Colors.transparent,
+                              backgroundColor: Theme.of(context).colorScheme.shadow,
+                            ),
+                            onPressed: () {
+                              //focusnodes[4].requestFocus();
+                              selectedIndex = selectedIndex + 1;
+                              controllers[selectedIndex].text = "blah";
+                            },
+                            child: Text(
+                              "Test".toUpperCase(),
                               style: Theme.of(context).textTheme.labelLarge,
                             ),
                           )),
