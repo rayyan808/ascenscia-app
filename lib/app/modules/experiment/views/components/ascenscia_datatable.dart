@@ -2,9 +2,7 @@ import 'package:flutter/material.dart';
 
 class AscensciaDataTable<T> extends StatefulWidget {
   final dynamic fixedCornerCell;
-  final List<dynamic> fixedColCells;
-  final List<dynamic> fixedRowCells;
-  final List<List<DataCell>> rowsCells;
+  final List<List<dynamic>> rowsCells;
   final Widget Function(dynamic data) cellBuilder;
   final double fixedColWidth;
   final double cellWidth;
@@ -14,8 +12,6 @@ class AscensciaDataTable<T> extends StatefulWidget {
 
   AscensciaDataTable({
     this.fixedCornerCell,
-    required this.fixedColCells,
-    required this.fixedRowCells,
     required this.rowsCells,
     required this.cellBuilder,
     this.fixedColWidth = 100.0,
@@ -34,11 +30,32 @@ class AscensciaDataTableState<T> extends State<AscensciaDataTable<T>> {
   final _rowController = ScrollController();
   final _subTableYController = ScrollController();
   final _subTableXController = ScrollController();
+  var _rowsCells = [];
+  var _newRowCells = [];
+  var _fixedColCells = [];
+  var _fixedRowCells = [];
+
+  @override
+  void initState() {
+    super.initState();
+
+    _rowsCells = widget.rowsCells;
+    _newRowCells = getRowCells();
+    _fixedRowCells = getFixedRowCells();
+    _fixedColCells = getFixedColCells();
+
+    _subTableXController.addListener(() {
+      _rowController.jumpTo(_subTableXController.position.pixels);
+    });
+    _subTableYController.addListener(() {
+      _columnController.jumpTo(_subTableYController.position.pixels);
+    });
+  }
 
   Widget _buildChild(double width, dynamic data) => SizedBox(
       width: width, child: widget.cellBuilder.call(data) ?? Text('$data'));
 
-  Widget _buildFixedCol() => widget.fixedColCells == null
+  Widget _buildFixedCol() => _fixedColCells == null
       ? SizedBox.shrink()
       : Material(
           color: Colors.lightBlueAccent,
@@ -49,17 +66,17 @@ class AscensciaDataTableState<T> extends State<AscensciaDataTable<T>> {
               dataRowHeight: widget.cellHeight,
               columns: [
                 DataColumn(
-                    label: _buildChild(
-                        widget.fixedColWidth, widget.fixedColCells.first))
+                    label:
+                        _buildChild(widget.fixedColWidth, _fixedColCells.first))
               ],
-              rows: widget.fixedColCells
-                  .sublist(widget.fixedRowCells == null ? 1 : 0)
+              rows: _fixedColCells
+                  .sublist(_fixedRowCells == null ? 1 : 0)
                   .map((c) => DataRow(
                       cells: [DataCell(_buildChild(widget.fixedColWidth, c))]))
                   .toList()),
         );
 
-  Widget _buildFixedRow() => widget.fixedRowCells == null
+  Widget _buildFixedRow() => _fixedRowCells == null
       ? SizedBox.shrink()
       : Material(
           color: Colors.greenAccent,
@@ -68,7 +85,7 @@ class AscensciaDataTableState<T> extends State<AscensciaDataTable<T>> {
               columnSpacing: widget.cellSpacing,
               headingRowHeight: widget.cellHeight,
               dataRowHeight: widget.cellHeight,
-              columns: widget.fixedRowCells
+              columns: _fixedRowCells
                   .map((c) =>
                       DataColumn(label: _buildChild(widget.cellWidth, c)))
                   .toList(),
@@ -83,43 +100,45 @@ class AscensciaDataTableState<T> extends State<AscensciaDataTable<T>> {
           headingRowHeight: widget.cellHeight,
           dataRowHeight: widget.cellHeight,
           columns: widget.rowsCells.first
-              .map((c) => DataColumn(label: SizedBox(width: widget.cellWidth, child: c.child,))).toList(),
+              .map((c) => DataColumn(
+                      label: SizedBox(
+                    width: widget.cellWidth,
+                    child: Text(c),
+                  )))
+              .toList(),
           rows: widget.rowsCells
-              .sublist(widget.fixedRowCells == null ? 1 : 0)
-              .map((row) => DataRow(
-                  cells: row
-                      .map((c) => c)
-                      .toList()))
+              .sublist(_fixedRowCells == null ? 1 : 0)
+              .map((row) =>
+                  DataRow(cells: row.map((c) => DataCell(Text(c))).toList()))
               .toList()));
 
-  Widget _buildCornerCell() =>
-      widget.fixedColCells == null || widget.fixedRowCells == null
-          ? SizedBox.shrink()
-          : Material(
-              color: Colors.amberAccent,
-              child: DataTable(
-                  horizontalMargin: widget.cellMargin,
-                  columnSpacing: widget.cellSpacing,
-                  headingRowHeight: widget.cellHeight,
-                  dataRowHeight: widget.cellHeight,
-                  columns: [
-                    DataColumn(
-                        label: _buildChild(
-                            widget.fixedColWidth, widget.fixedCornerCell))
-                  ],
-                  rows: []),
-            );
+  Widget _buildCornerCell() => _fixedColCells == null || _fixedRowCells == null
+      ? SizedBox.shrink()
+      : Material(
+          color: Colors.amberAccent,
+          child: DataTable(
+              horizontalMargin: widget.cellMargin,
+              columnSpacing: widget.cellSpacing,
+              headingRowHeight: widget.cellHeight,
+              dataRowHeight: widget.cellHeight,
+              columns: [
+                DataColumn(
+                    label: _buildChild(
+                        widget.fixedColWidth, widget.fixedCornerCell))
+              ],
+              rows: []),
+        );
 
-  @override
-  void initState() {
-    super.initState();
-    _subTableXController.addListener(() {
-      _rowController.jumpTo(_subTableXController.position.pixels);
-    });
-    _subTableYController.addListener(() {
-      _columnController.jumpTo(_subTableYController.position.pixels);
-    });
-  }
+  // @override
+  // void initState() {
+  //   super.initState();
+  //   _subTableXController.addListener(() {
+  //     _rowController.jumpTo(_subTableXController.position.pixels);
+  //   });
+  //   _subTableYController.addListener(() {
+  //     _columnController.jumpTo(_subTableYController.position.pixels);
+  //   });
+  // }
 
   @override
   Widget build(BuildContext context) {
@@ -161,5 +180,36 @@ class AscensciaDataTableState<T> extends State<AscensciaDataTable<T>> {
         ),
       ],
     );
+  }
+
+  List<dynamic> getFixedRowCells() {
+    final _newRowCells = [];
+    for (int i = 0; i < 4; i++) {
+      // var key = "$i";
+      _newRowCells.add(_rowsCells[i]);
+    }
+    return _newRowCells.first;
+  }
+
+  List<dynamic> getFixedColCells() {
+     final _newColCells = [];
+    for (var element in _rowsCells) {
+      _newColCells.add(element);
+    }
+    return _newColCells.first;
+  }
+
+  // TODO: get the current row cells
+  List<dynamic> getRowCells() {
+    final _newRowCells = [];
+    for (var i = 0; i < _rowsCells.length; i++) {
+      if (i >= 4) {
+        _newRowCells.add(i);
+      }
+      
+    }
+
+    return _newRowCells;
+
   }
 }
