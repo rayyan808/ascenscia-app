@@ -1,6 +1,8 @@
 import 'package:ascenscia/app/modules/experiment/views/components/datatable_overlay.dart';
 import 'package:ascenscia/app/modules/home/views/components/settings_dropdown_tile.dart';
 import 'package:ascenscia/app/modules/home/views/components/settings_group.dart';
+import 'package:ascenscia/app/modules/home/views/components/settings_screen.dart';
+import 'package:ascenscia/app/modules/home/views/components/settings_simple_tile.dart';
 import 'package:ascenscia/app/modules/home/views/components/settings_switch_tile.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
@@ -46,10 +48,11 @@ class _SettingsTabWithState extends State<TableSettingsTab> {
                     ),
                     child: Column(
                       children: [
-                        buildSelectMode(),
-                        buildDirection(),
-                        buildAutoMode(),
-                        buildOnlyNumbers()
+                        buildSelectModeSettings(),
+                        buildDirectionSettings(),
+                        buildAutoSkipSettings(),
+                        buildAutoModeSettings(),
+                        buildOnlyNumbersSettings()
                       ],
                     ))
               ],
@@ -86,13 +89,23 @@ class _SettingsTabWithState extends State<TableSettingsTab> {
         ),
       ));
 
-  Widget buildSelectMode() => SettingsDropDownTile<int>(
+  Widget buildSelectModeSettings() => SettingsSimpleTile(
         title: TableSettingsTitle.selectMode,
-        subtitle: TableSettingsSubtitle.selectMode,
         leading: Icon(
           Icons.mode_edit,
           color: Theme.of(context).iconTheme.color,
         ),
+        child: SettingsScreen(
+          title: TableSettingsTitle.selectMode,
+          children: <Widget>[
+            buildSelectMode(),
+          ],
+        ),
+      );
+
+  Widget buildSelectMode() => SettingsDropDownTile<int>(
+        title: TableSettingsTitle.selectMode,
+        subtitle: TableSettingsSubtitle.selectMode,
         values: <int, String>{
           2: 'Check mode',
           3: 'Read mode',
@@ -102,13 +115,23 @@ class _SettingsTabWithState extends State<TableSettingsTab> {
         onChanged: (value) {},
       );
 
-  Widget buildDirection() => SettingsDropDownTile<int>(
+  Widget buildDirectionSettings() => SettingsSimpleTile(
         title: TableSettingsTitle.direction,
-        subtitle: TableSettingsSubtitle.direction,
         leading: Icon(
           Icons.directions,
           color: Theme.of(context).iconTheme.color,
         ),
+        child: SettingsScreen(
+          title: TableSettingsSubtitle.direction,
+          children: <Widget>[
+            buildDirection(),
+          ],
+        ),
+      );
+
+  Widget buildDirection() => SettingsDropDownTile<int>(
+        title: TableSettingsTitle.direction,
+        subtitle: TableSettingsSubtitle.direction,
         values: <int, String>{
           2: 'Top to bottom',
           3: 'Bottom to top',
@@ -119,14 +142,52 @@ class _SettingsTabWithState extends State<TableSettingsTab> {
         onChanged: (value) {},
       );
 
+  Widget buildAutoSkipSettings() => SettingsSimpleTile(
+        title: TableSettingsTitle.autoSkip,
+        leading: Icon(
+          Icons.skip_next,
+          color: Theme.of(context).iconTheme.color,
+        ),
+        child: SettingsScreen(
+          title: TableSettingsSubtitle.direction,
+          children: <Widget>[
+            buildAutoSkip(),
+          ],
+        ),
+      );
+
+  Widget buildAutoSkip() {
+    return SettingsSwitchTile(
+      title: TableSettingsTitle.autoSkip,
+      subtitle: TableSettingsSubtitle.autoSkip,
+      value: isAutoSkip,
+      onChanged: (bool value) async {
+        setState(() {
+          isAutoSkip = value;
+        });
+      },
+    );
+  }
+
+  Widget buildAutoModeSettings() => SettingsSimpleTile(
+        title: TableSettingsTitle.autoMode,
+        leading: Icon(
+          Icons.move_down,
+          color: Theme.of(context).iconTheme.color,
+        ),
+        child: SettingsScreen(
+          title: TableSettingsTitle.autoMode,
+          children: <Widget>[
+            buildAutoMode(),
+          ],
+        ),
+      );
+
   Widget buildAutoMode() {
     return SettingsSwitchTile(
       title: TableSettingsTitle.autoMode,
       subtitle: TableSettingsSubtitle.autoMode,
-      leading: Icon(
-        Icons.move_down,
-        color: Theme.of(context).iconTheme.color,
-      ),
+      isThreeLine: true,
       value: isAutoMode,
       onChanged: (bool value) {
         setState(() {
@@ -136,35 +197,29 @@ class _SettingsTabWithState extends State<TableSettingsTab> {
     );
   }
 
+  Widget buildOnlyNumbersSettings() => SettingsSimpleTile(
+        title: TableSettingsTitle.onlyNumbers,
+        leading: Icon(
+          Icons.numbers,
+          color: Theme.of(context).iconTheme.color,
+        ),
+        child: SettingsScreen(
+          title: TableSettingsTitle.onlyNumbers,
+          children: <Widget>[
+            buildOnlyNumbers(),
+          ],
+        ),
+      );
+
   Widget buildOnlyNumbers() {
     return SettingsSwitchTile(
       title: TableSettingsTitle.onlyNumbers,
       subtitle: TableSettingsSubtitle.onlyNumbers,
-      leading: Icon(
-        Icons.numbers,
-        color: Theme.of(context).iconTheme.color,
-      ),
+      isThreeLine: true,
       value: isOnlyNumbers,
       onChanged: (bool value) async {
         setState(() {
           isOnlyNumbers = value;
-        });
-      },
-    );
-  }
-
-  Widget buildAutoSkip() {
-    return SettingsSwitchTile(
-      title: TableSettingsTitle.autoSkip,
-      subtitle: TableSettingsSubtitle.autoSkip,
-      leading: Icon(
-        Icons.skip_next,
-        color: Theme.of(context).iconTheme.color,
-      ),
-      value: isAutoSkip,
-      onChanged: (bool value) async {
-        setState(() {
-          isAutoSkip = value;
         });
       },
     );
