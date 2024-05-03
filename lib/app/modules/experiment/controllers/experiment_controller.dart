@@ -279,8 +279,11 @@ class ExperimentController extends GetxController {
 
   getTables() async {
     try {
-      experimentModel.tables = await notebookAPI.notebookInterface.getTables(experimentModel);
+      experimentModel.tables = await notebookAPI.getTables(experimentModel);
       print(experimentModel.tables);
+    } on ELNTableLoadingException catch (e) {
+      loadingState = LoadingState.error;
+      ErrorConfig.errorMessage = e.message;
     } on FormatException catch (e) {
       loadingState = LoadingState.error;
       ErrorConfig.errorMessage = e.message;
@@ -729,7 +732,8 @@ class ExperimentController extends GetxController {
     protocolIndex = index;
 
     // IF THERE IS NO PROTOCOL SECTION
-    if (experimentModel.protocols[index].descriptions[0] == "NO PROTOCOL FOUND") {
+    if (experimentModel.protocols[index].descriptions[0] ==
+        "NO PROTOCOL FOUND") {
       emptyProtocol = true;
       activityService.invokeMethod("setNoProtocolMode", true);
     } else {
@@ -796,6 +800,4 @@ class ExperimentController extends GetxController {
       update();
     }
   }
-
-
 }

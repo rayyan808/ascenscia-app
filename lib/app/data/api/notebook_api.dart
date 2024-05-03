@@ -12,6 +12,7 @@ import 'package:ascenscia/app/data/models/experiment_collection.dart';
 import 'package:ascenscia/app/data/models/experiment_model.dart';
 import 'package:ascenscia/app/data/models/protocol_model.dart';
 import 'package:ascenscia/app/data/models/sample_model.dart';
+import 'package:ascenscia/app/data/models/table_model.dart';
 import 'package:ascenscia/app/services/elementa_service.dart';
 import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
@@ -173,6 +174,16 @@ class NotebookAPI extends GetxService {
       debugPrint("[Notebook API] Error during getCollection:");
       print(e);
       return ExperimentCollection(data: []);
+    }
+  }
+
+  Future<List<TableModel>> getTables(ExperimentModel experimentModel) {
+    try {
+      return notebookInterface.getTables(experimentModel);
+    } catch (e) {
+      debugPrint("[Notebook API] Error during getTables");
+      print(e);
+      throw e;
     }
   }
 
