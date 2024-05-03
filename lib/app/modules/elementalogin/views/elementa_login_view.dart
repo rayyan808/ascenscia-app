@@ -65,7 +65,9 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
   @override
   Widget build(BuildContext context) {
     return GetBuilder<ElementaLoginController>(
-        builder: (controller) => GestureDetector(
+        builder: (controller) =>  PopScope(
+        canPop: false,
+        child: GestureDetector(
             onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
             child: Scaffold(
                 extendBodyBehindAppBar: true,
@@ -382,7 +384,7 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                                         'assets/lottie/loading.json'),
                                   ),
                                 ]),
-                    )))));
+                    ))))));
   }
 
   final MaterialStateProperty<Icon?> thumbIcon =

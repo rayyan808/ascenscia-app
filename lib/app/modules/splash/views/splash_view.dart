@@ -7,10 +7,12 @@ class SplashView extends GetView<SplashController> {
   @override
   Widget build(BuildContext context) {
     //SystemChrome.setEnabledSystemUIOverlays([]);
-    return Scaffold(
+    return PopScope(
+      canPop: false,
+      child: Scaffold(
         backgroundColor: Theme.of(context).colorScheme.primary,
         body: Container(
           child: Center(child: viewcontroleller.gif),
-        ));
+        )));
   }
 }

@@ -10,117 +10,120 @@ class ElnView extends GetView<ElnController> {
   final ElnController controller = Get.find<ElnController>();
   @override
   Widget build(BuildContext context) {
-    return GetBuilder<ElnController>(
-        builder: (controller) => Scaffold(
-              backgroundColor: Theme.of(context).colorScheme.background,
-              body: SafeArea(
-                child: Container(
-                  padding: EdgeInsets.all(20),
-                  width: double.infinity,
-                  height: double.infinity,
-                  decoration: BoxDecoration(
-                      color: Theme.of(context).colorScheme.background),
-                  child: controller.loadingState == LoadingState.done
-                      ? Column(
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          mainAxisAlignment: MainAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                ElevatedButton(
+    return PopScope(
+      canPop: false,
+      child: GetBuilder<ElnController>(
+          builder: (controller) => Scaffold(
+                backgroundColor: Theme.of(context).colorScheme.background,
+                body: SafeArea(
+                  child: Container(
+                    padding: EdgeInsets.all(20),
+                    width: double.infinity,
+                    height: double.infinity,
+                    decoration: BoxDecoration(
+                        color: Theme.of(context).colorScheme.background),
+                    child: controller.loadingState == LoadingState.done
+                        ? Column(
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            mainAxisAlignment: MainAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  ElevatedButton(
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor:
+                                          Theme.of(context).unselectedWidgetColor,
+                                    ),
+                                    onPressed: () {
+                                      controller.logOut();
+                                    },
+                                    child: Text(
+                                      "logout".toUpperCase(),
+                                      style: Theme.of(Get.context!)
+                                          .textTheme
+                                          .labelLarge!
+                                          .copyWith(fontSize: 16),
+                                    ),
+                                  )
+                                ],
+                              ),
+                              SizedBox(
+                                height: 20,
+                              ),
+                              Text(
+                                "Choose Connection",
+                                style:
+                                    Theme.of(Get.context!).textTheme.displayLarge,
+                              ),
+                              SizedBox(
+                                height: 20,
+                              ),
+                              Carousel(),
+                              SizedBox(
+                                height: 20,
+                              ),
+                              SizedBox(
+                                height: 45,
+                                width: MediaQuery.of(context).size.width * 0.7,
+                                child: ElevatedButton(
                                   style: ElevatedButton.styleFrom(
-                                    backgroundColor:
-                                        Theme.of(context).unselectedWidgetColor,
-                                  ),
+                                      backgroundColor: UiConstants.primaryColor,
+                                      shape: RoundedRectangleBorder(
+                                          borderRadius:
+                                              BorderRadius.circular(12))),
                                   onPressed: () {
-                                    controller.logOut();
+                                    controller.callAPILogin();
                                   },
                                   child: Text(
-                                    "logout".toUpperCase(),
+                                    "Choose".toUpperCase(),
                                     style: Theme.of(Get.context!)
                                         .textTheme
                                         .labelLarge!
                                         .copyWith(fontSize: 16),
                                   ),
-                                )
-                              ],
-                            ),
-                            SizedBox(
-                              height: 20,
-                            ),
-                            Text(
-                              "Choose Connection",
-                              style:
-                                  Theme.of(Get.context!).textTheme.displayLarge,
-                            ),
-                            SizedBox(
-                              height: 20,
-                            ),
-                            Carousel(),
-                            SizedBox(
-                              height: 20,
-                            ),
-                            SizedBox(
-                              height: 45,
-                              width: MediaQuery.of(context).size.width * 0.7,
-                              child: ElevatedButton(
-                                style: ElevatedButton.styleFrom(
-                                    backgroundColor: UiConstants.primaryColor,
-                                    shape: RoundedRectangleBorder(
-                                        borderRadius:
-                                            BorderRadius.circular(12))),
-                                onPressed: () {
-                                  controller.callAPILogin();
-                                },
-                                child: Text(
-                                  "Choose".toUpperCase(),
-                                  style: Theme.of(Get.context!)
-                                      .textTheme
-                                      .labelLarge!
-                                      .copyWith(fontSize: 16),
                                 ),
                               ),
-                            ),
-                            SizedBox(
-                              height: 20,
-                            ),
-                          ],
-                        )
-                      : Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                              Text('Fetching ELN data..',
-                                  textAlign: TextAlign.center,
-                                  style: Theme.of(Get.context!)
-                                      .textTheme
-                                      .displayLarge),
                               SizedBox(
-                                height: 10,
+                                height: 20,
                               ),
-                              //Text('${controller.untranscribedNotesCount}', textAlign: TextAlign.center,
-                              //style: Theme.of(Get.context!).textTheme.displayLarge),
-                              Container(
-                                height: 250,
-                                width: 250,
-                                child:
-                                    Lottie.asset('assets/lottie/loading.json'),
-                              ),
-                              ElevatedButton(
-                                style: ElevatedButton.styleFrom(
-                                  primary:
-                                      Theme.of(context).colorScheme.primary,
+                            ],
+                          )
+                        : Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                                Text('Fetching ELN data..',
+                                    textAlign: TextAlign.center,
+                                    style: Theme.of(Get.context!)
+                                        .textTheme
+                                        .displayLarge),
+                                SizedBox(
+                                  height: 10,
                                 ),
-                                onPressed: () {
-                                  controller.logOut();
-                                },
-                                child: Text(
-                                  "Return to login".toUpperCase(),
-                                  style: Theme.of(context).textTheme.button,
+                                //Text('${controller.untranscribedNotesCount}', textAlign: TextAlign.center,
+                                //style: Theme.of(Get.context!).textTheme.displayLarge),
+                                Container(
+                                  height: 250,
+                                  width: 250,
+                                  child:
+                                      Lottie.asset('assets/lottie/loading.json'),
                                 ),
-                              )
-                            ]),
+                                ElevatedButton(
+                                  style: ElevatedButton.styleFrom(
+                                    primary:
+                                        Theme.of(context).colorScheme.primary,
+                                  ),
+                                  onPressed: () {
+                                    controller.logOut();
+                                  },
+                                  child: Text(
+                                    "Return to login".toUpperCase(),
+                                    style: Theme.of(context).textTheme.button,
+                                  ),
+                                )
+                              ]),
+                  ),
                 ),
-              ),
-            ));
+              )),
+    );
   }
 }

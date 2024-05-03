@@ -20,53 +20,56 @@ class _AgreementViewState extends State<AgreementView> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Container(
-        padding: EdgeInsets.all(20),
-        width: double.infinity,
-        height: double.infinity,
-        decoration:
-            BoxDecoration(color: Theme.of(context).colorScheme.background),
-        child: SafeArea(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            mainAxisAlignment: MainAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Stack(
-                  children: <Widget>[
-                    InAppWebViewer(
-                        url: 'https://docs.google.com/gview?embedded=true&url=https://ascenscia.github.io/privacy/privacy_policy.pdf'),
-                  ],
+    return PopScope(
+      canPop: false,
+      child: Scaffold(
+        body: Container(
+          padding: EdgeInsets.all(20),
+          width: double.infinity,
+          height: double.infinity,
+          decoration:
+              BoxDecoration(color: Theme.of(context).colorScheme.background),
+          child: SafeArea(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              mainAxisAlignment: MainAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Stack(
+                    children: <Widget>[
+                      InAppWebViewer(
+                          url: 'https://docs.google.com/gview?embedded=true&url=https://ascenscia.github.io/privacy/privacy_policy.pdf'),
+                    ],
+                  ),
                 ),
-              ),
-              Column(
-                children: [
-                  SizedBox(
-                    height: 40.0,
-                    width: 24.0,
-                    child: Checkbox(
-                      value: agree,
-                      onChanged: (value) {
-                        setState(() {
-                          agree = value ?? false;
-                        });
-                      },
+                Column(
+                  children: [
+                    SizedBox(
+                      height: 40.0,
+                      width: 24.0,
+                      child: Checkbox(
+                        value: agree,
+                        onChanged: (value) {
+                          setState(() {
+                            agree = value ?? false;
+                          });
+                        },
+                      ),
                     ),
-                  ),
-                  Text(
-                    'I have read and accept terms and conditions',
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  SizedBox(
-                    height: 20,
-                  ),
-                  ElevatedButton(
-                      onPressed: agree ? _agreeAndSave : null,
-                      child: Text('Continue')),
-                ],
-              )
-            ],
+                    Text(
+                      'I have read and accept terms and conditions',
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    SizedBox(
+                      height: 20,
+                    ),
+                    ElevatedButton(
+                        onPressed: agree ? _agreeAndSave : null,
+                        child: Text('Continue')),
+                  ],
+                )
+              ],
+            ),
           ),
         ),
       ),
