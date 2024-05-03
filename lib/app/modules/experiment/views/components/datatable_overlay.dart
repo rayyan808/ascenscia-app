@@ -6,18 +6,53 @@ import 'package:get/get.dart';
 class DataTableOverlay extends StatefulWidget {
   final ExperimentController experimentController = Get.find<ExperimentController>();
   final columnLength = 4;
-  final tableData = ["Test head1", "Test head2", "Test head 3", "Test head 4", "1", "1", "1", "1", "1", "1", "1", "1", "1", "1", "1", "1"];
-
+  final tableData = ["Test head1", "Test head2", "Test head 3", "Test head 4", " ", "1", "1", "1", "1", "1", "1", "1", "1", "1", "1", "1"];
+  final fillingInCells = [4, 5, 6, 7, 8, 9, 10];
   @override
   State<DataTableOverlay> createState() => _DataTableOverlayState();
 }
 
-class  _DataTableOverlayState extends State<DataTableOverlay>{
+class  _DataTableOverlayState extends State<DataTableOverlay> with SingleTickerProviderStateMixin{
 
   final controllers = List.generate(16, (i) => TextEditingController());
+  final _transformationController  = new TransformationController();
   final focusnodes = List.generate(16, (i) => FocusNode());
   int selectedIndex = 0;
 
+  late AnimationController _animationController;
+
+  @override
+  void initState() {
+    super.initState();
+    selectedIndex = widget.fillingInCells[0];
+    _animationController =
+        AnimationController(vsync: this, duration: Duration(milliseconds: 500));
+  }
+
+  @override
+  void dispose() {
+    _animationController.dispose();
+    super.dispose();
+  }
+
+    void _onFocusChange() {
+    // Step 4: Update the UI when focus changes
+    setState(() {
+      // You can update any state variables here based on focus changes
+    });
+  }
+
+   // Example function to pan to a specific offset with animation
+  void animateToOffset(Offset offset) {
+    _animationController.reset();
+    _transformationController.value = Matrix4.identity();
+    _animationController.animateTo(
+      1.0,
+      curve: Curves.easeInOut,
+    );
+    _transformationController.value = Matrix4.identity()
+      ..translate(offset.dx, offset.dy);
+  }
 
   Widget buildDataTable() {
     List<DataRow> rows = [];
@@ -27,18 +62,30 @@ class  _DataTableOverlayState extends State<DataTableOverlay>{
     print(widget.tableData.length);
 
     
-
     // Build the DataRow widgets
     for (int i = 0; i < rowCount; i++) {
       List<DataCell> cells = [];
       for (int j = 0; j < 4; j++) {
         var key = "$i,$j";
         controllers[i * 4 + j].text =  widget.tableData[i * 4 + j];
+        int currentCellIndex = i * 4 + j;
+        focusnodes[i * 4 + j].addListener(_onFocusChange);
+        print(currentCellIndex);
+        print(selectedIndex);
+
         cells.add(DataCell(
-            TextFormField(
-              controller: controllers[i * 4 + j],
-              focusNode: focusnodes[i * 4 + j],
-              ),            
+            SizedBox.expand(
+              child: Container(
+                      //padding: const EdgeInsets.symmetric(horizontal: 10),
+                      color: widget.fillingInCells.contains(currentCellIndex) ? Colors.lightGreen : Colors.transparent,
+                child: TextFormField(
+                  decoration: InputDecoration(
+                    fillColor: focusnodes[i * 4 + j].hasFocus ?  Colors.green : Colors.transparent),
+                  controller: controllers[i * 4 + j],
+                  focusNode: focusnodes[i * 4 + j],
+                  ),
+              ),
+            ),            
          ));
       }
       rows.add(DataRow(cells: cells));
@@ -46,8 +93,14 @@ class  _DataTableOverlayState extends State<DataTableOverlay>{
 
     // Build the DataTable
     return InteractiveViewer(
+      transformationController: _transformationController,
       constrained: false,
       child: DataTable(
+        horizontalMargin: 0,
+        columnSpacing: 0,
+         border: TableBorder.all(
+            width: 3.0,
+            color: Colors.black),
       columns: [
         DataColumn(label: Text('')),
         DataColumn(label: Text('')),
@@ -118,8 +171,9 @@ class  _DataTableOverlayState extends State<DataTableOverlay>{
                             ),
                             onPressed: () {
                               //focusnodes[4].requestFocus();
+                              animateToOffset(Offset(-200, 0));
                               selectedIndex = selectedIndex + 1;
-                              controllers[selectedIndex].text = "blah";
+                              focusnodes[selectedIndex].requestFocus();
                             },
                             child: Text(
                               "Test".toUpperCase(),
