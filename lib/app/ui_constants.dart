@@ -911,6 +911,16 @@ final class TableSettingsSubtitle {
   static final String autoSkip = "Skip already filled in cells automatically";
 }
 
+final class TableHelpTitle {
+  static final String startTable = '"Start table"';
+  static final String repeatCell = '"Repeat cell"';
+  static final String nextCell = '"Next cell"';
+  static final String previousCell = '"Previous cell"';
+  static final String skipCells = '"Skip X cells"';
+  static final String adjacentRow = '${'Next row'} or ${'Previous row'}';
+  static final String adjacentColumn = '${'Next column'} or ${'Previous column'}';
+}
+
 final class ElnNames {
   static final String elabJournal = "ElabJournal";
   static final String rSpace = "RSpace";

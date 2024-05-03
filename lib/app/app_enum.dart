@@ -16,6 +16,8 @@ enum FeedbackState { normal, edit }
 
 enum ChosenConnection { elab, rspace, drive }
 
+enum HelpType { experiment, table }
+
 enum Eln {
   ElabJournal("ElabJournal"),
   RSpace("RSpace"),

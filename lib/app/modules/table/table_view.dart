@@ -1,4 +1,6 @@
+import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/modules/table/table_settings_tab.dart';
+import 'package:ascenscia/app/routes/app_pages.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:ascenscia/app/widgets/main_app_bar.dart';
 import 'package:flutter/material.dart';
@@ -46,6 +48,17 @@ class _TableViewState extends State<TableView> {
                   ),
                 ),
                 Divider(),
+                ListTile(
+                  leading: Icon(Icons.help),
+                  iconColor: Theme.of(context).colorScheme.secondary,
+                  title: Text('Help',
+                      style: Theme.of(context).textTheme.displaySmall!.copyWith(
+                            color: Theme.of(context).colorScheme.secondary,
+                          )),
+                  onTap: () {
+                    Get.toNamed(Routes.HELP, arguments: HelpType.table);
+                  },
+                ),
                 ListTile(
                   leading: Icon(Icons.exit_to_app),
                   iconColor: Theme.of(context).colorScheme.secondary,

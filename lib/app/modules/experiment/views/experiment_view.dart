@@ -413,7 +413,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                                         Theme.of(context).colorScheme.secondary,
                                   )),
                           onTap: () {
-                            Get.toNamed(Routes.HELP);
+                            Get.toNamed(Routes.HELP, arguments: HelpType.experiment);
                           },
                         ),
                         ListTile(
