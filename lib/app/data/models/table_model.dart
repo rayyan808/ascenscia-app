@@ -1,8 +1,6 @@
-//enum VerticalDirection { upwards, downwards }
-//These enums are incase of independent axis movement
-//enum HorizontalDirection { left, right }
-
-enum Direction { upwards, downwards, left, right }
+import 'package:ascenscia/app/app_errors.dart';
+import 'package:ascenscia/app/data/converters/Matrix.dart';
+import 'package:flutter/foundation.dart';
 
 class TableModel {
   String name = "Unnamed table";
@@ -11,8 +9,8 @@ class TableModel {
   int numberOfColumns;
   int numberOfRows;
   List<dynamic> matrix;
-  List<dynamic> activeMatrix =
-      []; //sub-matrix used for selected cells i.e Fill in Mode
+  List<int> activeIndices = []; //used for selected cells i.e Fill in Mode
+  int indexPointer = 0;
   Direction movementDirection = Direction.downwards; //Default to downwards
 
   TableModel(
@@ -39,9 +37,28 @@ class TableModel {
     return rows;
   }
 
-  /* Moves the Pointer based off the directional settings. */
+  selectCells(List<Coordinate> coordinates) {
+    activeIndices =
+        coordinates.map((coord) => (coord.x + numberOfRows) + coord.y).toList();
+    debugPrint("Selected Indices updated.");
+  }
+
+  setCurrentCellValue(dynamic value) {
+    matrix[matrixPointer] = value;
+  }
+
+  traverseSelectedMatrix() {
+    if (indexPointer + 1 > activeIndices.length) {
+      throw SelectedTableMovementException();
+    }
+    indexPointer++;
+    matrixPointer = activeIndices[indexPointer];
+  }
+
+  /* Moves the Pointer based off the directional settings.
+  If there are active indices,  */
   //@TODO: Should throw Table Specific Errors when out of bounds
-  movePointer() {
+  traverseMatrix() {
     switch (movementDirection) {
       case Direction.upwards:
         var displacement = matrixPointer - numberOfRows;

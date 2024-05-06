@@ -19,6 +19,11 @@ class ELNSamplesException implements Exception {
   ELNSamplesException(this.message);
 }
 
+class SelectedTableMovementException implements Exception {
+  String message = "No more cells in this direction";
+  SelectedTableMovementException();
+}
+
 class ELNTableLoadingException implements Exception {
   String message = "Error loading tables";
   ELNTableLoadingException(this.message);
