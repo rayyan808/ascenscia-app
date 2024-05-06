@@ -1,11 +1,12 @@
+import 'package:ascenscia/app/data/models/table_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class DataTableOverlay extends StatefulWidget {
-  final List<dynamic> tableData;
-  DataTableOverlay(
-      {required this.tableData}); // Constructor to accept tableData
+  final TableModel tableModel;
+
+  DataTableOverlay({required this.tableModel}); // Constructor to accept matrix
 
   @override
   State<DataTableOverlay> createState() => _DataTableOverlayState();
@@ -16,12 +17,11 @@ class _DataTableOverlayState extends State<DataTableOverlay> {
       Get.find<ExperimentController>();
 
   Widget createTable() {
-    List<dynamic> tableData = widget.tableData;
-    print(widget.tableData);
-    List<TableRow> rows = [];
-    tableData.forEach((row) {
-      rows.add(createRow(row));
-    });
+    TableModel tableModel = widget.tableModel;
+    List<dynamic> matrix = tableModel.matrix;
+    print(matrix);
+    List<TableRow> rows =
+        tableModel.getRows().map((r) => createRow(r)).toList();
     return Container(child: Table(border: TableBorder.all(), children: rows));
   }
 
