@@ -57,25 +57,32 @@ class TableModel {
 
   /* Moves the Pointer based off the directional settings.
   If there are active indices,  */
-  //@TODO: Should throw Table Specific Errors when out of bounds
   traverseMatrix() {
+    var displacement;
     switch (movementDirection) {
       case Direction.upwards:
-        var displacement = matrixPointer - numberOfRows;
-        matrixPointer = displacement >= 0 ? displacement : matrixPointer;
-        //How should we notify user in case of restricted movement
+        displacement = matrixPointer - numberOfRows;
+        if (displacement < 0)
+          throw MatrixMovementException(
+              "No more cells in the upward direction");
         break;
       case Direction.downwards:
-        matrixPointer = (matrixPointer + numberOfRows) % numberOfColumns;
+        displacement = matrixPointer + numberOfRows;
+        if (displacement > numberOfColumns)
+          throw MatrixMovementException(
+              "No more cells in the downwards direction");
         break;
       case Direction.left:
-        matrixPointer = (matrixPointer + 1) % matrix.length;
+        displacement = matrixPointer + 1;
+        if (displacement > matrix.length - 1)
+          throw MatrixMovementException("No more cells in the left direction");
         break;
       case Direction.right:
-        var displacement = (matrixPointer - 1);
-        matrixPointer = displacement >= 0 ? displacement : matrixPointer;
+        displacement = (matrixPointer - 1);
+        if (displacement < 0)
+          throw MatrixMovementException("No more cells in the right direction");
         break;
-      default:
     }
+    matrixPointer = displacement;
   }
 }

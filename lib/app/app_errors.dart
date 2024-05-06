@@ -19,8 +19,13 @@ class ELNSamplesException implements Exception {
   ELNSamplesException(this.message);
 }
 
-class SelectedTableMovementException implements Exception {
+class MatrixMovementException implements Exception {
   String message = "No more cells in this direction";
+  MatrixMovementException(this.message);
+}
+
+class SelectedTableMovementException implements Exception {
+  String message = "No more selected cells in this direction";
   SelectedTableMovementException();
 }
 
