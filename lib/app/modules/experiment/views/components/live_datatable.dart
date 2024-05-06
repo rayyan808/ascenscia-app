@@ -3,10 +3,10 @@ import 'package:flutter/material.dart';
 
 class LiveDataTable<T> extends StatefulWidget {
   final dynamic cornerCell;
-  final List<List<DataCell>> subTable;
-  final List<dynamic>? fillingInCells;
-  final List<dynamic>? headers;
-  final List<dynamic>? rowHeaders;
+  final List<List<String>> table;
+  final List<int>? fillingInCells;
+  // final List<String>? headers;
+  // final List<String>? rowHeaders;
 
   final Widget Function(dynamic data) cellBuilder;
   final double fixedColWidth;
@@ -17,11 +17,11 @@ class LiveDataTable<T> extends StatefulWidget {
 
   LiveDataTable({
     this.cornerCell,
-    required this.subTable,
+    required this.table,
     required this.cellBuilder,
     this.fillingInCells,
-    this.headers,
-    this.rowHeaders,
+    // this.headers,
+    // this.rowHeaders,
     this.fixedColWidth = 100.0,
     this.cellHeight = 70.0,
     this.cellWidth = 140.0,
@@ -39,15 +39,22 @@ class LiveDataTableState<T> extends State<LiveDataTable<T>> {
   final _subTableYController = ScrollController();
   final _subTableXController = ScrollController();
 
-  var _fixedRowHeaders = [];
-  var _fixedHeaders = [];
+  var _table = [];
+  List<List<String>> _subtable = [];
+  List<String> _fixedRowHeaders = [];
+  List<String> _fixedHeaders = [];
+  late String _cornerCell;
 
   @override
   void initState() {
     super.initState();
 
-    _fixedHeaders = widget.headers ?? [];
-    _fixedRowHeaders = widget.rowHeaders ?? [];
+    _table = widget.table;
+    _cornerCell = getCornerCell();
+
+    _fixedHeaders = getFixedHeaders();
+    _fixedRowHeaders = getFixedRowHeaders();
+    _subtable = getSubtable();
 
     _subTableXController.addListener(() {
       _rowController.jumpTo(_subTableXController.position.pixels);
@@ -77,7 +84,7 @@ class LiveDataTableState<T> extends State<LiveDataTable<T>> {
                   controller: _subTableYController,
                   scrollDirection: Axis.vertical,
                   child: LiveSubTable(
-                      subTable: widget.subTable, rowCells: _fixedHeaders),
+                      subTable: _subtable, rowCells: _fixedHeaders),
                 ),
               ),
             ),
@@ -87,7 +94,7 @@ class LiveDataTableState<T> extends State<LiveDataTable<T>> {
           children: <Widget>[
             if (_fixedHeaders.isNotEmpty && _fixedRowHeaders.isNotEmpty) ...[
               CornerCell(
-                text: widget.cornerCell,
+                text: _cornerCell,
               ),
             ],
             Flexible(
@@ -102,6 +109,50 @@ class LiveDataTableState<T> extends State<LiveDataTable<T>> {
         ),
       ],
     );
+  }
+
+  List<String> getFixedHeaders() {
+    final List<String> fixedHeaders = [];
+    final List<List<String>> tableRows = [];
+
+    for (int i = 0; i < 4; i++) {
+      tableRows.add(_table[i]);
+    }
+
+    for (var i = 0; i < tableRows.length; i++) {
+      _fixedHeaders.add(tableRows[i].first);
+    }
+    _fixedHeaders.removeAt(0);
+    return _fixedHeaders;
+  }
+
+  dynamic getCornerCell() {
+    return _table.first.first.toString();
+  }
+
+  List<String> getFixedRowHeaders() {
+    final List<String> _newRowCells = [];
+    for (var row in _table) {
+      _newRowCells.add(row.first);
+    }
+    _newRowCells.removeAt(0);
+
+    return _newRowCells;
+  }
+
+  List<List<String>> getSubtable() {
+    final List<List<String>> _subtable = [];
+    final List<dynamic> _rowList = [];
+    for (var i = 1; i < _table.length; i++) {
+      _rowList.add(_table[i]);
+    }
+
+    for (var i = 0; i < _rowList.length; i++) {
+      _rowList[i].removeAt(0);
+      _subtable.add(_rowList[i]);
+    }
+
+    return _subtable;
   }
 }
 
@@ -177,7 +228,7 @@ class LiveSubTable extends StatelessWidget {
   final double cellMargin;
   final double cellSpacing;
   final List<dynamic> rowCells;
-  final List<List<DataCell>> subTable;
+  final List<List<String>> subTable;
 
   const LiveSubTable(
       {super.key,
@@ -200,7 +251,8 @@ class LiveSubTable extends StatelessWidget {
                 DataColumn(label: SizedBox(width: cellWidth, child: Text(''))))
             .toList(),
         rows: subTable
-            .map((row) => DataRow(cells: row.map((c) => c).toList()))
+            .map((row) =>
+                DataRow(cells: row.map((c) => DataCell(Text(c))).toList()))
             .toList());
   }
 }

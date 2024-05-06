@@ -1,7 +1,6 @@
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/live_datatable.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:get/get.dart';
 
 class DataTableOverlay extends StatefulWidget {
@@ -78,7 +77,7 @@ class _DataTableOverlayState extends State<DataTableOverlay>
   }
 
   Widget buildDataTable() {
-    List<List<DataCell>> rows = [];
+    List<List<String>> rows = [];
 
     // Calculate the number of rows based on the number of elements in tableData
     int rowCount = widget.tableData.length ~/ 4;
@@ -86,7 +85,7 @@ class _DataTableOverlayState extends State<DataTableOverlay>
 
     // Build the DataRow widgets
     for (int i = 0; i < rowCount; i++) {
-      List<DataCell> cells = [];
+      List<String> cells = [];
 
       for (int j = 0; j < 4; j++) {
         // var key = "$i,$j";
@@ -95,26 +94,26 @@ class _DataTableOverlayState extends State<DataTableOverlay>
         focusnodes[i * 4 + j].addListener(_onFocusChange);
         print(currentCellIndex);
         print(selectedIndex);
-        // cells.add(widget.tableData[i * 4 + j]);
+        cells.add(widget.tableData[i * 4 + j]);
 
-        cells.add(DataCell(
-          SizedBox.expand(
-            child: Container(
-              //padding: const EdgeInsets.symmetric(horizontal: 10),
-              color: widget.fillingInCells.contains(currentCellIndex)
-                  ? Colors.lightGreen
-                  : Colors.transparent,
-              child: TextFormField(
-                decoration: InputDecoration(
-                    fillColor: focusnodes[i * 4 + j].hasFocus
-                        ? Colors.green
-                        : Colors.transparent),
-                controller: controllers[i * 4 + j],
-                focusNode: focusnodes[i * 4 + j],
-              ),
-            ),
-          ),
-        ));
+        // cells.add(DataCell(
+        //   SizedBox.expand(
+        //     child: Container(
+        //       //padding: const EdgeInsets.symmetric(horizontal: 10),
+        //       color: widget.fillingInCells.contains(currentCellIndex)
+        //           ? Colors.lightGreen
+        //           : Colors.transparent,
+        //       child: TextFormField(
+        //         decoration: InputDecoration(
+        //             fillColor: focusnodes[i * 4 + j].hasFocus
+        //                 ? Colors.green
+        //                 : Colors.transparent),
+        //         controller: controllers[i * 4 + j],
+        //         focusNode: focusnodes[i * 4 + j],
+        //       ),
+        //     ),
+        //   ),
+        // ));
       }
       rows.add(cells);
     }
@@ -134,10 +133,10 @@ class _DataTableOverlayState extends State<DataTableOverlay>
         transformationController: _transformationController,
         constrained: true,
         child: LiveDataTable(
-          subTable: rows,
+          table: rows,
           cornerCell: 'Samples',
-          headers: _headers,
-          rowHeaders: _fixedColCells,
+          // headers: _headers,
+          // rowHeaders: _fixedColCells,
           cellBuilder: (data) {
             return Text('$data', style: TextStyle(color: Colors.red));
           },
