@@ -1,8 +1,14 @@
 import 'package:flutter/material.dart';
 
-class AscensciaDataTable<T> extends StatefulWidget {
+
+class LiveDataTable<T> extends StatefulWidget {
   final dynamic fixedCornerCell;
-  final List<List<dynamic>> rowsCells;
+  final List<List<DataCell>> subTable;
+  final List<dynamic>? fillingInCells;
+  final List<dynamic>? fixedRowCells;
+  final List<dynamic>? fixedColCells;
+
+
   final Widget Function(dynamic data) cellBuilder;
   final double fixedColWidth;
   final double cellWidth;
@@ -10,10 +16,13 @@ class AscensciaDataTable<T> extends StatefulWidget {
   final double cellMargin;
   final double cellSpacing;
 
-  AscensciaDataTable({
+  LiveDataTable({
     this.fixedCornerCell,
-    required this.rowsCells,
+    required this.subTable,
     required this.cellBuilder,
+    this.fillingInCells,
+    this.fixedRowCells,
+    this.fixedColCells,
     this.fixedColWidth = 100.0,
     this.cellHeight = 70.0,
     this.cellWidth = 140.0,
@@ -22,16 +31,15 @@ class AscensciaDataTable<T> extends StatefulWidget {
   });
 
   @override
-  State<StatefulWidget> createState() => AscensciaDataTableState();
+  State<StatefulWidget> createState() => LiveDataTableState();
 }
 
-class AscensciaDataTableState<T> extends State<AscensciaDataTable<T>> {
+class LiveDataTableState<T> extends State<LiveDataTable<T>> {
   final _columnController = ScrollController();
   final _rowController = ScrollController();
   final _subTableYController = ScrollController();
   final _subTableXController = ScrollController();
   var _rowsCells = [];
-  var _newRowCells = [];
   var _fixedColCells = [];
   var _fixedRowCells = [];
 
@@ -39,10 +47,9 @@ class AscensciaDataTableState<T> extends State<AscensciaDataTable<T>> {
   void initState() {
     super.initState();
 
-    _rowsCells = widget.rowsCells;
-    _newRowCells = getRowCells();
-    _fixedRowCells = getFixedRowCells();
-    _fixedColCells = getFixedColCells();
+    _rowsCells = widget.subTable;
+    _fixedRowCells = widget.fixedRowCells ?? [];
+    _fixedColCells = widget.fixedColCells ?? [];
 
     _subTableXController.addListener(() {
       _rowController.jumpTo(_subTableXController.position.pixels);
@@ -53,9 +60,9 @@ class AscensciaDataTableState<T> extends State<AscensciaDataTable<T>> {
   }
 
   Widget _buildChild(double width, dynamic data) => SizedBox(
-      width: width, child: widget.cellBuilder.call(data) ?? Text('$data'));
+      width: width, child: widget.cellBuilder.call(data));
 
-  Widget _buildFixedCol() => _fixedColCells == null
+  Widget _buildFixedCol() => _fixedColCells.isEmpty
       ? SizedBox.shrink()
       : Material(
           color: Colors.lightBlueAccent,
@@ -70,13 +77,13 @@ class AscensciaDataTableState<T> extends State<AscensciaDataTable<T>> {
                         _buildChild(widget.fixedColWidth, _fixedColCells.first))
               ],
               rows: _fixedColCells
-                  .sublist(_fixedRowCells == null ? 1 : 0)
+                  .sublist(_fixedRowCells.isEmpty ? 1 : 0)
                   .map((c) => DataRow(
                       cells: [DataCell(_buildChild(widget.fixedColWidth, c))]))
                   .toList()),
         );
 
-  Widget _buildFixedRow() => _fixedRowCells == null
+  Widget _buildFixedRow() => _fixedRowCells.isEmpty
       ? SizedBox.shrink()
       : Material(
           color: Colors.greenAccent,
@@ -99,20 +106,20 @@ class AscensciaDataTableState<T> extends State<AscensciaDataTable<T>> {
           columnSpacing: widget.cellSpacing,
           headingRowHeight: widget.cellHeight,
           dataRowHeight: widget.cellHeight,
-          columns: widget.rowsCells.first
+          columns: widget.subTable.first
               .map((c) => DataColumn(
                       label: SizedBox(
                     width: widget.cellWidth,
-                    child: Text(c),
+                    child: c.child,
                   )))
               .toList(),
-          rows: widget.rowsCells
-              .sublist(_fixedRowCells == null ? 1 : 0)
+          rows: widget.subTable
+              .sublist(_fixedRowCells.isEmpty ? 1 : 0)
               .map((row) =>
-                  DataRow(cells: row.map((c) => DataCell(Text(c))).toList()))
+                  DataRow(cells: row.map((c) => c).toList()))
               .toList()));
 
-  Widget _buildCornerCell() => _fixedColCells == null || _fixedRowCells == null
+  Widget _buildCornerCell() => _fixedColCells.isEmpty || _fixedRowCells.isEmpty
       ? SizedBox.shrink()
       : Material(
           color: Colors.amberAccent,
@@ -158,6 +165,7 @@ class AscensciaDataTableState<T> extends State<AscensciaDataTable<T>> {
                 scrollDirection: Axis.horizontal,
                 child: SingleChildScrollView(
                   controller: _subTableYController,
+                  
                   scrollDirection: Axis.vertical,
                   child: _buildSubTable(),
                 ),
@@ -182,34 +190,32 @@ class AscensciaDataTableState<T> extends State<AscensciaDataTable<T>> {
     );
   }
 
-  List<dynamic> getFixedRowCells() {
-    final _newRowCells = [];
-    for (int i = 0; i < 4; i++) {
-      // var key = "$i";
-      _newRowCells.add(_rowsCells[i]);
-    }
-    return _newRowCells.first;
-  }
+  // List<dynamic> getFixedRowCells() {
+  //   final _newRowCells = [];
+  //   for (int i = 0; i < 4; i++) {
+  //     // var key = "$i";
+  //     _newRowCells.add(_rowsCells[i]);
+  //   }
+  //   return _newRowCells.first;
+  // }
 
-  List<dynamic> getFixedColCells() {
-     final _newColCells = [];
-    for (var element in _rowsCells) {
-      _newColCells.add(element);
-    }
-    return _newColCells.first;
-  }
+  // List<dynamic> getFixedColCells() {
+  //   final _newColCells = [];
+  //   for (var element in _rowsCells) {
+  //     _newColCells.add(element);
+  //   }
+  //   return _newColCells.first;
+  // }
 
-  // TODO: get the current row cells
-  List<dynamic> getRowCells() {
-    final _newRowCells = [];
-    for (var i = 0; i < _rowsCells.length; i++) {
-      if (i >= 4) {
-        _newRowCells.add(i);
-      }
-      
-    }
+  // // TODO: get the current row cells
+  // List<dynamic> getRowCells() {
+  //   final _newRowCells = [];
+  //   for (var i = 0; i < _rowsCells.length; i++) {
+  //     if (i >= 4) {
+  //       _newRowCells.add(i);
+  //     }
+  //   }
 
-    return _newRowCells;
-
-  }
+  //   return _newRowCells.removeAt(0);
+  // }
 }

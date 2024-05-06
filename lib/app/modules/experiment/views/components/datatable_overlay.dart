@@ -1,5 +1,5 @@
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
-import 'package:ascenscia/app/modules/experiment/views/components/ascenscia_datatable.dart';
+import 'package:ascenscia/app/modules/experiment/views/components/live_datatable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:get/get.dart';
@@ -9,22 +9,30 @@ class DataTableOverlay extends StatefulWidget {
       Get.find<ExperimentController>();
   final columnLength = 4;
   final tableData = [
-    "Samples",
-    "pH",
-    "Weight",
-    "Size",
-    "Sample 1",
+    // "Samples",
+    // "pH",
+    // "Weight",
+    // "Size",
+    // "Sample 1",
     "1",
-    "1",
-    "1",
-    "Sample 2",
-    "1",
-    "1",
-    "1",
-    "Sample 3",
-    "1",
-    "1",
-    "1",
+    "2",
+    "7",
+    "0",
+    // "Sample 2",
+    "5",
+    "4",
+    "8",
+    "2",
+    // "Sample 3",
+    "0",
+    "3",
+    "8",
+    "5",
+
+    "0",
+    "3",
+    "8",
+    "5",
   ];
   final fillingInCells = [4, 5, 6, 7, 8, 9, 10];
   @override
@@ -74,28 +82,15 @@ class _DataTableOverlayState extends State<DataTableOverlay>
   }
 
   Widget buildDataTable() {
-    List<List<dynamic>> rows = [];
+    List<List<DataCell>> rows = [];
 
     // Calculate the number of rows based on the number of elements in tableData
     int rowCount = widget.tableData.length ~/ 4;
     print(widget.tableData.length);
 
-    // First loop through data headers
-    List<dynamic> headers = [];
-
-    for (int i = 0; i < 4; i++) {
-      var key = "$i";
-      // controllers[i].text =  widget.tableData[i];
-      int currentCellIndex = i;
-      // focusnodes[i].addListener(_onFocusChange);
-
-      headers.add(widget.tableData[i]);
-      widget.tableData.remove(i);
-    }
-
     // Build the DataRow widgets
     for (int i = 0; i < rowCount; i++) {
-      List<dynamic> cells = [];
+      List<DataCell> cells = [];
 
       for (int j = 0; j < 4; j++) {
         // var key = "$i,$j";
@@ -104,27 +99,27 @@ class _DataTableOverlayState extends State<DataTableOverlay>
         focusnodes[i * 4 + j].addListener(_onFocusChange);
         print(currentCellIndex);
         print(selectedIndex);
-        cells.add(widget.tableData[i * 4 + j]);
+        // cells.add(widget.tableData[i * 4 + j]);
 
-        // cells.add(DataCell(
-        //   SizedBox.expand(
-        //     child: Container(
-        //       //padding: const EdgeInsets.symmetric(horizontal: 10),
-        //       color: widget.fillingInCells.contains(currentCellIndex)
-        //           ? Colors.lightGreen
-        //           : Colors.transparent,
-        //       child: TextFormField(
-        //         decoration: InputDecoration(
-        //             fillColor: focusnodes[i * 4 + j].hasFocus
-        //                 ? Colors.green
-        //                 : Colors.transparent),
-        //         controller: controllers[i * 4 + j],
-        //         focusNode: focusnodes[i * 4 + j],
-        //       ),
-        //     ),
-        //   ),
-        // )
-        // );
+        cells.add(DataCell(
+          SizedBox.expand(
+            child: Container(
+              //padding: const EdgeInsets.symmetric(horizontal: 10),
+              color: widget.fillingInCells.contains(currentCellIndex)
+                  ? Colors.lightGreen
+                  : Colors.transparent,
+              child: TextFormField(
+                decoration: InputDecoration(
+                    fillColor: focusnodes[i * 4 + j].hasFocus
+                        ? Colors.green
+                        : Colors.transparent),
+                controller: controllers[i * 4 + j],
+                focusNode: focusnodes[i * 4 + j],
+              ),
+            ),
+          ),
+        )
+        );
       }
       rows.add(cells);
     }
@@ -133,17 +128,27 @@ class _DataTableOverlayState extends State<DataTableOverlay>
       "1",
       "2",
       "3",
+      "4",
+    ];
+
+    final _fixedRowCells = [
+      "Sample 1",
+      "Sample 2",
+      "Sample 3",
+      "Sample 4"
     ];
 
     // Build the DataTable
     return InteractiveViewer(
         transformationController: _transformationController,
         constrained: true,
-        child: AscensciaDataTable(
+        child: LiveDataTable(
+          
+          subTable: rows,
           fixedCornerCell: 'Samples',
-          // fixedColCells: _fixedColCells,
-          // fixedRowCells: headers,
-          rowsCells: rows,
+          fixedColCells: _fixedColCells,
+          fixedRowCells: _fixedRowCells,
+        
           cellBuilder: (data) {
             return Text('$data', style: TextStyle(color: Colors.red));
           },
@@ -157,7 +162,7 @@ class _DataTableOverlayState extends State<DataTableOverlay>
         //   columns: [
         //     DataColumn(label: Text('')),
         //     DataColumn(label: Text('')),
-        //     DataColumn(label: Text('')),
+        //     DataColumn(label: Text('x')),
         //     DataColumn(label: Text('')),
         //   ],
         //   rows: rows,
