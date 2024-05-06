@@ -9,41 +9,37 @@ class DataTableOverlay extends StatefulWidget {
       Get.find<ExperimentController>();
   final columnLength = 4;
   final tableData = [
-    // "Samples",
-    // "pH",
-    // "Weight",
-    // "Size",
-    // "Sample 1",
-    "1",
-    "2",
-    "7",
-    "0",
-    // "Sample 2",
-    "5",
+    "Samples",
+    "PH",
+    "Weight",
+    "Height",
+    "Sample 1",
     "4",
     "8",
     "2",
-    // "Sample 3",
-    "0",
+    "Sample 2",
     "3",
     "8",
     "5",
-
-    "0",
+    "Sample 3",
+    "3",
+    "8",
+    "5",
+    "Sample 4",
     "3",
     "8",
     "5",
   ];
-  final fillingInCells = [4, 5, 6, 7, 8, 9, 10];
+  final fillingInCells = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
   @override
   State<DataTableOverlay> createState() => _DataTableOverlayState();
 }
 
 class _DataTableOverlayState extends State<DataTableOverlay>
     with SingleTickerProviderStateMixin {
-  final controllers = List.generate(16, (i) => TextEditingController());
+  final controllers = List.generate(20, (i) => TextEditingController());
   final _transformationController = new TransformationController();
-  final focusnodes = List.generate(16, (i) => FocusNode());
+  final focusnodes = List.generate(20, (i) => FocusNode());
   int selectedIndex = 0;
 
   late AnimationController _animationController;
@@ -118,37 +114,30 @@ class _DataTableOverlayState extends State<DataTableOverlay>
               ),
             ),
           ),
-        )
-        );
+        ));
       }
       rows.add(cells);
     }
 
     final _fixedColCells = [
-      "1",
-      "2",
-      "3",
-      "4",
-    ];
-
-    final _fixedRowCells = [
       "Sample 1",
       "Sample 2",
       "Sample 3",
-      "Sample 4"
+      "Sample 4",
+      "Sample 5",
     ];
+
+    final _headers = ["PH", "Weight", "Volume", "Height"];
 
     // Build the DataTable
     return InteractiveViewer(
         transformationController: _transformationController,
         constrained: true,
         child: LiveDataTable(
-          
           subTable: rows,
-          fixedCornerCell: 'Samples',
-          fixedColCells: _fixedColCells,
-          fixedRowCells: _fixedRowCells,
-        
+          cornerCell: 'Samples',
+          headers: _headers,
+          rowHeaders: _fixedColCells,
           cellBuilder: (data) {
             return Text('$data', style: TextStyle(color: Colors.red));
           },
