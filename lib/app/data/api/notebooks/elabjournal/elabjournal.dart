@@ -391,10 +391,10 @@ class ElabJournal implements NotebookInterface {
   Future<List<TableModel>> getTables(ExperimentModel model) async {
     var experimentID = model.experimentID;
     List<TableModel> tableList = [];
-    try{
-    var response = await networkService.get(
-        sprintf(rootURL + ElabJournalAPI.sections, [experimentID]),
-        headers: {'Authorization': token});
+    try {
+      var response = await networkService.get(
+          sprintf(rootURL + ElabJournalAPI.sections, [experimentID]),
+          headers: {'Authorization': token});
       var sections = response.data["data"] as List;
       var tableSections = sections
           .where((section) => section["sectionType"] == "DATATABLE")
@@ -402,19 +402,29 @@ class ElabJournal implements NotebookInterface {
       if (tableSections.isEmpty) {
         return [];
       }
-      for(var section in tableSections){
+      for (var section in tableSections) {
         var expJournalID = section["expJournalID"];
         response = await networkService.get(
-        sprintf(rootURL + ElabJournalAPI.tables, [expJournalID]),
-        headers: {'Authorization': token});
+            sprintf(rootURL + ElabJournalAPI.tables, [expJournalID]),
+            headers: {'Authorization': token});
         if (response.data != null) {
           List<List> tableData = [];
           debugPrint('${response.data}');
+          List<List> rowedMatrix = response.data;
+          var numberOfColumns = rowedMatrix[0].length;
+          var numberOfRows = rowedMatrix.length;
+          List<dynamic> matrix = rowedMatrix.expand((row) => row).toList();
           response.data.forEach((row) => {tableData.add(row.toList())});
-          var table = TableModel(name: section['sectionHeader'], isReadOnly: false, cellData: tableData);
+          var table = TableModel(
+              name: section['sectionHeader'],
+              isReadOnly: false,
+              matrix: matrix,
+              numberOfColumns: numberOfColumns,
+              numberOfRows: numberOfRows);
           tableList.add(table);
+        }
       }
-    }} catch (e) {
+    } catch (e) {
       throw ELNTableLoadingException(e.toString());
     }
     return tableList;
