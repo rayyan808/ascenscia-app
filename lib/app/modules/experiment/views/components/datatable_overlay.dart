@@ -39,8 +39,6 @@ class DataTableOverlay extends StatefulWidget {
 
 class _DataTableOverlayState extends State<DataTableOverlay>
     with SingleTickerProviderStateMixin {
-  final controllers = List.generate(20, (i) => TextEditingController());
-  final focusnodes = List.generate(20, (i) => FocusNode());
   final _transformationController = new TransformationController();
   int selectedIndex = 0;
 
@@ -73,7 +71,6 @@ class _DataTableOverlayState extends State<DataTableOverlay>
         onIndexChanged: _handleIndexChange,
         columnLength: widget.columnLength,
         selectedIndexCallback: (value) {
-          print(value);
           selectedIndex = value;
         },
       ),
