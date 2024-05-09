@@ -37,8 +37,9 @@ class DataTableOverlay extends StatefulWidget {
 class _DataTableOverlayState extends State<DataTableOverlay>
     with SingleTickerProviderStateMixin {
   final controllers = List.generate(20, (i) => TextEditingController());
-  final _transformationController = new TransformationController();
   final focusnodes = List.generate(20, (i) => FocusNode());
+
+  final _transformationController = new TransformationController();
   int selectedIndex = 0;
 
   late AnimationController _animationController;
@@ -81,7 +82,7 @@ class _DataTableOverlayState extends State<DataTableOverlay>
 
     // Calculate the number of rows based on the number of elements in tableData
     int rowCount = widget.tableData.length ~/ 4;
-    print(widget.tableData.length);
+    // print(widget.tableData.length);
 
     // Build the DataRow widgets
     for (int i = 0; i < rowCount; i++) {
@@ -92,8 +93,8 @@ class _DataTableOverlayState extends State<DataTableOverlay>
         controllers[i * 4 + j].text = widget.tableData[i * 4 + j];
         int currentCellIndex = i * 4 + j;
         focusnodes[i * 4 + j].addListener(_onFocusChange);
-        print(currentCellIndex);
-        print(selectedIndex);
+        // print(currentCellIndex);
+        // print(selectedIndex);
         cells.add(widget.tableData[i * 4 + j]);
 
         // cells.add(DataCell(
@@ -135,6 +136,17 @@ class _DataTableOverlayState extends State<DataTableOverlay>
         child: LiveDataTable(
           table: rows,
           cornerCell: 'Samples',
+          selectedIndex: selectedIndex,
+          fillingInCells: widget.fillingInCells,
+          onIndexChanged: _handleIndexChange,
+          selectedIndexCallback: (value) {
+            selectedIndex = value;
+          },
+          // selectedIndexCallback: () {
+          //   print(selectedIndex);
+          //   return selectedIndex;
+
+          // },
           // headers: _headers,
           // rowHeaders: _fixedColCells,
           cellBuilder: (data) {
@@ -156,6 +168,10 @@ class _DataTableOverlayState extends State<DataTableOverlay>
         //   rows: rows,
         // )
         );
+  }
+
+  void _handleIndexChange(int newValue) {
+    selectedIndex = newValue;
   }
 
   @override
@@ -224,8 +240,13 @@ class _DataTableOverlayState extends State<DataTableOverlay>
                             onPressed: () {
                               //focusnodes[4].requestFocus();
                               // animateToOffset(Offset(-200, 0));
-                              selectedIndex = selectedIndex + 1;
-                              focusnodes[selectedIndex].requestFocus();
+                              setState(() {
+                                if (selectedIndex <
+                                    widget.fillingInCells.length) {
+                                  selectedIndex = selectedIndex + 1;
+                                  // focusnodes[selectedIndex].requestFocus();
+                                }
+                              });
                             },
                             child: Text(
                               "Test".toUpperCase(),

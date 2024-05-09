@@ -5,8 +5,9 @@ class LiveDataTable<T> extends StatefulWidget {
   final dynamic cornerCell;
   final List<List<String>> table;
   final List<int>? fillingInCells;
-  // final List<String>? headers;
-  // final List<String>? rowHeaders;
+  final Function(int int) selectedIndexCallback;
+  final int? selectedIndex;
+  final Function(int) onIndexChanged;
 
   final Widget Function(dynamic data) cellBuilder;
   final double fixedColWidth;
@@ -16,10 +17,14 @@ class LiveDataTable<T> extends StatefulWidget {
   final double cellSpacing;
 
   LiveDataTable({
+    // TODO check what is required here
+    this.selectedIndex,
     this.cornerCell,
     required this.table,
     required this.cellBuilder,
     this.fillingInCells,
+    required this.selectedIndexCallback,
+    required this.onIndexChanged,
     // this.headers,
     // this.rowHeaders,
     this.fixedColWidth = 100.0,
@@ -43,7 +48,9 @@ class LiveDataTableState<T> extends State<LiveDataTable<T>> {
   List<List<String>> _subtable = [];
   List<String> _fixedRowHeaders = [];
   List<String> _fixedHeaders = [];
+  // TODO: check if I used use String here
   late String _cornerCell;
+  late int _selectedIndex;
 
   @override
   void initState() {
@@ -56,12 +63,24 @@ class LiveDataTableState<T> extends State<LiveDataTable<T>> {
     _fixedRowHeaders = getFixedRowHeaders();
     _subtable = getSubtable();
 
+    // TODO check if selected indexShould be required
+    _selectedIndex = widget.selectedIndex ?? 0;
+
     _subTableXController.addListener(() {
       _rowController.jumpTo(_subTableXController.position.pixels);
     });
     _subTableYController.addListener(() {
       _columnController.jumpTo(_subTableYController.position.pixels);
     });
+  }
+
+  @override
+  void didUpdateWidget(covariant LiveDataTable<T> oldWidget) {
+    // TODO: implement didUpdateWidget
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.selectedIndex != widget.selectedIndex) {
+      _selectedIndex = widget.selectedIndex ?? 0;
+    }
   }
 
   @override
@@ -84,7 +103,11 @@ class LiveDataTableState<T> extends State<LiveDataTable<T>> {
                   controller: _subTableYController,
                   scrollDirection: Axis.vertical,
                   child: LiveSubTable(
-                      subTable: _subtable, rowCells: _fixedHeaders),
+                      subTable: _subtable,
+                      rowCells: _fixedHeaders,
+                      selectedIndex: _selectedIndex,
+                      selectedIndexCallback: (value) => widget.selectedIndexCallback(value),
+                      fillingInCells: widget.fillingInCells ?? []),
                 ),
               ),
             ),
@@ -112,7 +135,6 @@ class LiveDataTableState<T> extends State<LiveDataTable<T>> {
   }
 
   List<String> getFixedHeaders() {
-    final List<String> fixedHeaders = [];
     final List<List<String>> tableRows = [];
 
     for (int i = 0; i < 4; i++) {
@@ -222,13 +244,16 @@ class FixedRowHeaders extends StatelessWidget {
   }
 }
 
-class LiveSubTable extends StatelessWidget {
+class LiveSubTable extends StatefulWidget {
   final double cellWidth;
   final double cellHeight;
   final double cellMargin;
   final double cellSpacing;
+  final int? selectedIndex;
+  final List<dynamic> fillingInCells;
   final List<dynamic> rowCells;
   final List<List<String>> subTable;
+  final Function(int int) selectedIndexCallback;
 
   const LiveSubTable(
       {super.key,
@@ -236,24 +261,87 @@ class LiveSubTable extends StatelessWidget {
       this.cellWidth = 140.0,
       this.cellMargin = 20.0,
       this.cellSpacing = 20.0,
+      this.selectedIndex,
+      required this.selectedIndexCallback,
+      required this.fillingInCells,
       required this.rowCells,
       required this.subTable});
 
   @override
+  State<LiveSubTable> createState() => _LiveSubTableState();
+}
+
+class _LiveSubTableState extends State<LiveSubTable> {
+  late List<TextEditingController> _controllers;
+  late List<FocusNode> _focusnodes;
+  
+  @override
+  void initState() {
+    super.initState();
+      _controllers = List.generate(
+        widget.subTable.length * widget.subTable.first.length,
+        (i) => TextEditingController());
+     _focusnodes = List.generate(
+        widget.subTable.length * widget.subTable.first.length,
+        (i) => FocusNode());
+
+  }
+
+  @override
+  void didUpdateWidget(covariant LiveSubTable oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.selectedIndex != widget.selectedIndex) {
+      _focusnodes[widget.selectedIndex!].requestFocus();
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
+   
     return DataTable(
-        horizontalMargin: cellMargin,
-        columnSpacing: cellSpacing,
-        headingRowHeight: cellHeight,
-        dataRowMaxHeight: cellHeight,
-        columns: rowCells
-            .map((c) =>
-                DataColumn(label: SizedBox(width: cellWidth, child: Text(''))))
-            .toList(),
-        rows: subTable
-            .map((row) =>
-                DataRow(cells: row.map((c) => DataCell(Text(c))).toList()))
-            .toList());
+        horizontalMargin: widget.cellMargin,
+        columnSpacing: widget.cellSpacing,
+        headingRowHeight: widget.cellHeight,
+        dataRowMaxHeight: widget.cellHeight,
+        columns: widget.rowCells.map((c) {
+          return DataColumn(
+              label: SizedBox(width: widget.cellWidth, child: Text('')));
+        }).toList(),
+        rows: widget.subTable.asMap().entries.map((row) {
+          return DataRow(
+              cells: row.value.asMap().entries.map((c) {
+            // Based on i * 4 + j
+            int index = row.key * row.value.length + c.key;
+            int _selectedIndex = 0;
+            String value = c.value;
+
+            _controllers[index].text = c.value;
+
+            return DataCell(
+              SizedBox.expand(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  color: widget.fillingInCells.contains(index)
+                      ? Colors.lightGreen
+                      : Colors.transparent,
+                  child: TextFormField(
+                    decoration: InputDecoration(
+                        fillColor: _focusnodes[widget.selectedIndex ?? index].hasFocus
+                            ? Colors.blue
+                            : Colors.transparent),
+                    controller: _controllers[index],
+                    focusNode: _focusnodes[index],
+                    onTap: () {
+
+                      _focusnodes[widget.selectedIndex ?? index].requestFocus();
+                      widget.selectedIndexCallback(index); 
+                    },
+                  ),
+                ),
+              ),
+            );
+          }).toList());
+        }).toList());
   }
 }
 
@@ -290,91 +378,3 @@ class CornerCell extends StatelessWidget {
     );
   }
 }
-
-  // Widget _buildChild(double width, dynamic data) =>
-  //     SizedBox(width: width, child: widget.cellBuilder.call(data));
-
-
-  // Widget _buildFixedColumnWidget() => _fixedColCells.isEmpty
-  //     ? SizedBox.shrink()
-  //     : DataTable(
-  //         horizontalMargin: widget.cellMargin,
-  //         columnSpacing: widget.cellSpacing,
-  //         headingRowHeight: widget.cellHeight,
-  //         dataRowMaxHeight: widget.cellHeight,
-  //         columns: [DataColumn(label: _buildChild(widget.fixedColWidth, ''))],
-  //         rows: _fixedColCells
-  //             .map((c) => DataRow(
-  //                 cells: [DataCell(_buildChild(widget.fixedColWidth, c))]))
-  //             .toList());
-
-
-  // Widget _buildFixedRow() => _fixedRowCells.isEmpty
-  //     ? SizedBox.shrink()
-  //     : DataTable(
-  //         horizontalMargin: widget.cellMargin,
-  //         columnSpacing: widget.cellSpacing,
-  //         headingRowHeight: widget.cellHeight,
-  //         dataRowMaxHeight: widget.cellHeight,
-  //         columns: _fixedRowCells
-  //             .map((c) => DataColumn(label: _buildChild(widget.cellWidth, c)))
-  //             .toList(),
-  //         rows: []);
-
-
-
-  // List<dynamic> getFixedRowCells() {
-  //   final _newRowCells = [];
-  //   for (int i = 0; i < 4; i++) {
-  //     // var key = "$i";
-  //     _newRowCells.add(_rowsCells[i]);
-  //   }
-  //   return _newRowCells.first;
-  // }
-
-  // List<dynamic> getFixedColCells() {
-  //   final _newColCells = [];
-  //   for (var element in _rowsCells) {
-  //     _newColCells.add(element);
-  //   }
-  //   return _newColCells.first;
-  // }
-
-  // // TODO: get the current row cells
-  // List<dynamic> getRowCells() {
-  //   final _newRowCells = [];
-  //   for (var i = 0; i < _rowsCells.length; i++) {
-  //     if (i >= 4) {
-  //       _newRowCells.add(i);
-  //     }
-  //   }
-
-  //   return _newRowCells.removeAt(0);
-  // }
-
-    // Widget _buildSubTable() => DataTable(
-  //     horizontalMargin: widget.cellMargin,
-  //     columnSpacing: widget.cellSpacing,
-  //     headingRowHeight: widget.cellHeight,
-  //     dataRowMaxHeight: widget.cellHeight,
-  //     columns: _fixedRowCells
-  //         .map((e) => DataColumn(
-  //             label: Container(width: widget.cellWidth, child: Text(''))))
-  //         .toList(),
-  //     rows: widget.subTable
-  //         .map((row) => DataRow(cells: row.map((c) => c).toList()))
-  //         .toList());
-
-  // Widget _buildCornerCell() => _fixedColCells.isEmpty || _fixedRowCells.isEmpty
-  //     ? SizedBox.shrink()
-  //     : DataTable(
-  //         horizontalMargin: widget.cellMargin,
-  //         columnSpacing: widget.cellSpacing,
-  //         headingRowHeight: widget.cellHeight,
-  //         dataRowMaxHeight: widget.cellHeight,
-  //         columns: [
-  //             DataColumn(
-  //                 label:
-  //                     _buildChild(widget.fixedColWidth, widget.fixedCornerCell))
-  //           ],
-  //         rows: []);
