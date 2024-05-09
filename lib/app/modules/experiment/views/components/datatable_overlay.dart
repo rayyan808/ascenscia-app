@@ -57,8 +57,8 @@ class _DataTableOverlayState extends State<DataTableOverlay>
     // Build the DataRow widgets
     for (int i = 0; i < rowCount; i++) {
       List<String> cells = [];
-      for (int j = 0; j < 4; j++) {
-        cells.add(widget.tableData[i * 4 + j]);
+      for (int j = 0; j < widget.columnLength; j++) {
+        cells.add(widget.tableData[i * widget.columnLength + j]);
       }
       rows.add(cells);
     }
@@ -71,6 +71,7 @@ class _DataTableOverlayState extends State<DataTableOverlay>
         selectedIndex: selectedIndex,
         fillingInCells: widget.fillingInCells,
         onIndexChanged: _handleIndexChange,
+        columnLength: widget.columnLength,
         selectedIndexCallback: (value) {
           print(value);
           selectedIndex = value;

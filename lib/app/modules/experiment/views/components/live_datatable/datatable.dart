@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 class LiveDataTable<T> extends StatefulWidget {
   final List<List<String>> table;
   final List<int> fillingInCells;
+  final int columnLength;
   final Function(int int) selectedIndexCallback;
   final int selectedIndex;
   final Function(int) onIndexChanged;
@@ -23,6 +24,7 @@ class LiveDataTable<T> extends StatefulWidget {
     required this.onIndexChanged,
     required this.selectedIndex,
     required this.fillingInCells,
+    required this.columnLength,
     this.fixedColWidth = 100.0,
     this.cellHeight = 70.0,
     this.cellWidth = 140.0,
@@ -130,7 +132,7 @@ class LiveDataTableState<T> extends State<LiveDataTable<T>> {
   List<String> getFixedHeaders() {
     final List<List<String>> tableRows = [];
 
-    for (int i = 0; i < 4; i++) {
+    for (int i = 0; i < widget.columnLength; i++) {
       tableRows.add(_table[i]);
     }
 
