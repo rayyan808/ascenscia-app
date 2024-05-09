@@ -56,7 +56,9 @@ class LiveDataTableState<T> extends State<LiveDataTable<T>> {
     _selectedIndex = widget.selectedIndex;
 
     _cornerCell = getCornerCell();
+    // TODO: check if there are headers, else headers should be set to = []
     _fixedHeaders = getFixedHeaders();
+    // TODO: check if there are row headers, else row headers should be set to = []
     _fixedRowHeaders = getFixedRowHeaders();
     _subtable = getSubtable();
 
