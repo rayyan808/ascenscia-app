@@ -39,13 +39,12 @@ class _SubDataTableState extends State<SubDataTable> {
         widget.subTable.length * widget.subTable.first.length,
         (i) => TextEditingController());
 
-    // Map through values to set values
+    // Map through values to set values for controller
     widget.subTable.asMap().entries.map((row) {
       row.value.asMap().entries.map((c) {
         // Based on i * 4 + j
         int index = row.key * row.value.length + c.key;
-        // _controllers[index].text = c.value;
-        print(index);
+        _controllers[index].text = c.value;
       }).toList();
     }).toList();
 
@@ -84,7 +83,6 @@ class _SubDataTableState extends State<SubDataTable> {
               cells: row.value.asMap().entries.map((c) {
             // Based on i * 4 + j
             int index = row.key * row.value.length + c.key;
-                  _controllers[index].text = c.value;
 
             return DataCell(
               SizedBox.expand(
@@ -106,7 +104,6 @@ class _SubDataTableState extends State<SubDataTable> {
                     onTap: () {
                       setState(
                         () {
-                          print(index);
                           _selectedIndex = index;
                           widget.selectedIndexCallback(index);
                         },
