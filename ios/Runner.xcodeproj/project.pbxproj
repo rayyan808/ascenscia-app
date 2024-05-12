@@ -8,8 +8,17 @@
 
 /* Begin PBXBuildFile section */
 		1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */ = {isa = PBXBuildFile; fileRef = 1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */; };
+		222CC8412BECE63D001A7EEC /* VoiceSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 222CC8402BECE63D001A7EEC /* VoiceSystem.swift */; };
 		223919522B23266B007D0A8E /* stop_note_wakeword.table in Resources */ = {isa = PBXBuildFile; fileRef = 223919502B23266B007D0A8E /* stop_note_wakeword.table */; };
 		223919532B23266B007D0A8E /* stop_tts_wakeword.table in Resources */ = {isa = PBXBuildFile; fileRef = 223919512B23266B007D0A8E /* stop_tts_wakeword.table */; };
+		22D35FE02BECF49200E3A607 /* ProtocolMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22D35FDF2BECF49200E3A607 /* ProtocolMode.swift */; };
+		22D35FE22BECFCAF00E3A607 /* VoiceSystemImplementer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22D35FE12BECFCAF00E3A607 /* VoiceSystemImplementer.swift */; };
+		22D35FE62BED12C600E3A607 /* VoiceSystemConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22D35FE52BED12C600E3A607 /* VoiceSystemConfig.swift */; };
+		22D35FE82BED13A000E3A607 /* ProtocolModeConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22D35FE72BED13A000E3A607 /* ProtocolModeConfig.swift */; };
+		22D35FEA2BED179100E3A607 /* ProtocolMode_FlutterChannel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22D35FE92BED179100E3A607 /* ProtocolMode_FlutterChannel.swift */; };
+		22D35FEC2BF13E7100E3A607 /* VoiceSystemObservers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22D35FEB2BF13E7100E3A607 /* VoiceSystemObservers.swift */; };
+		22D35FEE2BF13F9800E3A607 /* VoiceSystemFlutterInterface.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22D35FED2BF13F9800E3A607 /* VoiceSystemFlutterInterface.swift */; };
+		22D35FF02BF144CC00E3A607 /* ProtocolModeObservers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22D35FEF2BF144CC00E3A607 /* ProtocolModeObservers.swift */; };
 		3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */ = {isa = PBXBuildFile; fileRef = 3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */; };
 		74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74858FAE1ED2DC5600515810 /* AppDelegate.swift */; };
 		97C146FC1CF9000F007C117D /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FA1CF9000F007C117D /* Main.storyboard */; };
@@ -23,7 +32,7 @@
 		FF4919432795E23400C4C8C2 /* VoiceActivityDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF4919422795E23400C4C8C2 /* VoiceActivityDetector.swift */; };
 		FF4919462795E5B400C4C8C2 /* libfvad in Frameworks */ = {isa = PBXBuildFile; productRef = FF4919452795E5B400C4C8C2 /* libfvad */; };
 		FF6B8DA626CFB54100FBB3FA /* Constants.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF6B8DA526CFB54100FBB3FA /* Constants.swift */; };
-		FF91706426DF88F700122064 /* BuildFile in Embed Frameworks */ = {isa = PBXBuildFile; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		FF91706426DF88F700122064 /* (null) in Embed Frameworks */ = {isa = PBXBuildFile; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		FF9CD5572865E448008F8E3C /* heyelly.table in Resources */ = {isa = PBXBuildFile; fileRef = FF9CD5562865E448008F8E3C /* heyelly.table */; };
 		FFB41A4F26FD3A2800372379 /* keyword.table in Resources */ = {isa = PBXBuildFile; fileRef = FFB41A4E26FD3A2800372379 /* keyword.table */; };
 		FFB41A5426FD7EBA00372379 /* negative-beep.wav in Resources */ = {isa = PBXBuildFile; fileRef = FFB41A5226FD7E4700372379 /* negative-beep.wav */; };
@@ -37,7 +46,7 @@
 			dstPath = "";
 			dstSubfolderSpec = 10;
 			files = (
-				FF91706426DF88F700122064 /* BuildFile in Embed Frameworks */,
+				FF91706426DF88F700122064 /* (null) in Embed Frameworks */,
 			);
 			name = "Embed Frameworks";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -47,8 +56,17 @@
 /* Begin PBXFileReference section */
 		1498D2321E8E86230040F4C2 /* GeneratedPluginRegistrant.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = GeneratedPluginRegistrant.h; sourceTree = "<group>"; };
 		1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = GeneratedPluginRegistrant.m; sourceTree = "<group>"; };
+		222CC8402BECE63D001A7EEC /* VoiceSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceSystem.swift; sourceTree = "<group>"; };
 		223919502B23266B007D0A8E /* stop_note_wakeword.table */ = {isa = PBXFileReference; lastKnownFileType = file; path = stop_note_wakeword.table; sourceTree = "<group>"; };
 		223919512B23266B007D0A8E /* stop_tts_wakeword.table */ = {isa = PBXFileReference; lastKnownFileType = file; path = stop_tts_wakeword.table; sourceTree = "<group>"; };
+		22D35FDF2BECF49200E3A607 /* ProtocolMode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProtocolMode.swift; sourceTree = "<group>"; };
+		22D35FE12BECFCAF00E3A607 /* VoiceSystemImplementer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceSystemImplementer.swift; sourceTree = "<group>"; };
+		22D35FE52BED12C600E3A607 /* VoiceSystemConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceSystemConfig.swift; sourceTree = "<group>"; };
+		22D35FE72BED13A000E3A607 /* ProtocolModeConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProtocolModeConfig.swift; sourceTree = "<group>"; };
+		22D35FE92BED179100E3A607 /* ProtocolMode_FlutterChannel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProtocolMode_FlutterChannel.swift; sourceTree = "<group>"; };
+		22D35FEB2BF13E7100E3A607 /* VoiceSystemObservers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceSystemObservers.swift; sourceTree = "<group>"; };
+		22D35FED2BF13F9800E3A607 /* VoiceSystemFlutterInterface.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceSystemFlutterInterface.swift; sourceTree = "<group>"; };
+		22D35FEF2BF144CC00E3A607 /* ProtocolModeObservers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProtocolModeObservers.swift; sourceTree = "<group>"; };
 		25EE2F08E467BDAFEB350B53 /* Pods-Runner.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.release.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.release.xcconfig"; sourceTree = "<group>"; };
 		3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = AppFrameworkInfo.plist; path = Flutter/AppFrameworkInfo.plist; sourceTree = "<group>"; };
 		7335A207A539ABE2821E4F29 /* Pods_Runner.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Runner.framework; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -158,6 +176,15 @@
 				FF3DA18826CBC85300DC9B26 /* MicrosoftCognitiveServicesSpeech-Bridging-Header.h */,
 				FF3109B7273027B100B98ECD /* VAD.swift */,
 				FF3109B9273041CC00B98ECD /* AudioQueueRecorder.swift */,
+				222CC8402BECE63D001A7EEC /* VoiceSystem.swift */,
+				22D35FDF2BECF49200E3A607 /* ProtocolMode.swift */,
+				22D35FE12BECFCAF00E3A607 /* VoiceSystemImplementer.swift */,
+				22D35FE72BED13A000E3A607 /* ProtocolModeConfig.swift */,
+				22D35FE52BED12C600E3A607 /* VoiceSystemConfig.swift */,
+				22D35FE92BED179100E3A607 /* ProtocolMode_FlutterChannel.swift */,
+				22D35FEB2BF13E7100E3A607 /* VoiceSystemObservers.swift */,
+				22D35FED2BF13F9800E3A607 /* VoiceSystemFlutterInterface.swift */,
+				22D35FEF2BF144CC00E3A607 /* ProtocolModeObservers.swift */,
 			);
 			path = Runner;
 			sourceTree = "<group>";
@@ -354,12 +381,21 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				22D35FE82BED13A000E3A607 /* ProtocolModeConfig.swift in Sources */,
+				22D35FE62BED12C600E3A607 /* VoiceSystemConfig.swift in Sources */,
 				FF3109BA273041CC00B98ECD /* AudioQueueRecorder.swift in Sources */,
 				FF4919432795E23400C4C8C2 /* VoiceActivityDetector.swift in Sources */,
 				FF6B8DA626CFB54100FBB3FA /* Constants.swift in Sources */,
+				222CC8412BECE63D001A7EEC /* VoiceSystem.swift in Sources */,
+				22D35FE22BECFCAF00E3A607 /* VoiceSystemImplementer.swift in Sources */,
+				22D35FE02BECF49200E3A607 /* ProtocolMode.swift in Sources */,
 				FF3109B8273027B100B98ECD /* VAD.swift in Sources */,
 				74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */,
+				22D35FEE2BF13F9800E3A607 /* VoiceSystemFlutterInterface.swift in Sources */,
+				22D35FF02BF144CC00E3A607 /* ProtocolModeObservers.swift in Sources */,
+				22D35FEC2BF13E7100E3A607 /* VoiceSystemObservers.swift in Sources */,
 				1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */,
+				22D35FEA2BED179100E3A607 /* ProtocolMode_FlutterChannel.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

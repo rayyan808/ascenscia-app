@@ -6,3 +6,7 @@
 //
 
 import Foundation
+protocol VoiceSystemImplementer {
+    func handleIntentRecognized(intentID: String, number: Int?, secondNumber: Int?)
+    func speakText(inputText: String)
+}
