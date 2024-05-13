@@ -51,13 +51,13 @@ class _FillingCellsDatatableState extends State<FillingCellsDatatable> {
                     ),
                     onTap: () {
                       setState(() {
-                        _selected = handleTap(index);
+                        handleTap(index);
                       });
                     },
                     onDoubleTap: () {},
                     onLongPress: () {
                       setState(() {
-                        _selected = handleLongPress(index);
+                        handleLongPress(index, c.key);
                       });
                     },
                   );
@@ -65,34 +65,73 @@ class _FillingCellsDatatableState extends State<FillingCellsDatatable> {
             .toList());
   }
 
-  List<int> handleTap(int index) {
+  void handleTap(int index) {
     if (_selected.contains(index)) {
       _selected.remove(index);
     } else {
       _selected.add(index);
     }
-    return _selected;
+
+    print(_selected);
+    // return _selected;
   }
 
-  List<int> handleLongPress(int index) {
-    if (TableDirection.leftToRight == widget.tableDirection) {
-      for (var i = 0; i < widget.columnLength - 1; i++) {
-        _selected.add(index + i);
-      }
-    } else if (TableDirection.topToBottom == widget.tableDirection) {
-      List<String> _iterableTable =
-          _table.expand((element) => element).toList();
-
-      _selected.addAll(_iterableTable
-          .asMap()
-          .entries
-          .toList()
-          .everyNth(4, index)
-          .map((e) => e.key)
-          .toList());
+  void handleLongPress(int index, int rowIndex) {
+    switch (widget.tableDirection) {
+      case TableDirection.leftToRight:
+        handleLeftToRight(index, rowIndex);
+        break;
+      case TableDirection.rightToLeft:
+        handleRightToLeft(index, rowIndex);
+        break;
+      case TableDirection.bottomToTop:
+        handleBottomToTop(index);
+      case TableDirection.topToBottom:
+        handleTopToBottom(index);
     }
 
-    return _selected;
+    print(_selected);
+    // return _selected;
+  }
+
+  void handleLeftToRight(int index, int rowIndex) {
+    for (var i = 0; i < widget.columnLength - rowIndex; i++) {
+      _selected.add(index + i);
+    }
+  }
+
+  void handleRightToLeft(int index, int rowKey) {
+    for (var i = index; i > index - rowKey - 1; i--) {
+      _selected.add(i);
+    }
+  }
+
+  void handleTopToBottom(int index) {
+    List<String> _iterableTable = expandTable();
+
+    _selected.addAll(_iterableTable
+        .asMap()
+        .entries
+        .toList()
+        .everyNth(widget.columnLength, index)
+        .map((e) => e.key)
+        .toList());
+  }
+
+  void handleBottomToTop(int index) {
+    List<String> _iterableTable = expandTable();
+
+    _selected.addAll(_iterableTable
+        .asMap()
+        .entries
+        .toList()
+        .everyNthReversed(widget.columnLength, index)
+        .map((e) => e.key)
+        .toList());
+  }
+
+  List<String> expandTable() {
+    return _table.expand((row) => row).toList();
   }
 
   List<List<String>> getSubtable() {
@@ -121,10 +160,14 @@ class _FillingCellsDatatableState extends State<FillingCellsDatatable> {
 
 enum TableDirection {
   leftToRight,
-  topToBottom;
+  rightToLeft,
+  topToBottom,
+  bottomToTop;
 }
 
 extension X<T> on List<T> {
   List<T> everyNth(int n, int index) =>
       [for (var i = index; i < this.length; i += n) this[i]];
+  List<T> everyNthReversed(int n, int index) =>
+      [for (var i = index; i >= 0; i -= n) this[i]];
 }
