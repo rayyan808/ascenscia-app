@@ -6,29 +6,11 @@ import 'package:get/get.dart';
 
 class TableFillingCellsTab extends StatefulWidget {
   // COPY of Datatable_Oververlay
-  final tableData = [
-    "Samples",
-    "PH",
-    "Height",
-    "Weight",
-    "Sample 1",
-    "4",
-    "8",
-    "2",
-    "Sample 2",
-    "3",
-    "8",
-    "5",
-    "Sample 3",
-    "3",
-    "8",
-    "5",
-    "Sample 4",
-    "3",
-    "8",
-    "5",
-  ];
-  final columnLength = 4;
+  final List<String>? tableData;
+  final int? columnLength;
+
+  const TableFillingCellsTab(
+      {super.key, this.tableData, this.columnLength});
 
   @override
   State<StatefulWidget> createState() {
@@ -39,16 +21,51 @@ class TableFillingCellsTab extends StatefulWidget {
 class _TableFillingCellsTabWithState extends State<TableFillingCellsTab> {
   TableController tableController = Get.find<TableController>();
 
+  List<String> tableData = [];
+  int columnLength = 0;
+  late TableDirection tableDirection;
+
+  @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+    tableData = widget.tableData ??
+        [
+          "Samples",
+          "PH",
+          "Height",
+          "Weight",
+          "Sample 1",
+          "4",
+          "8",
+          "2",
+          "Sample 2",
+          "3",
+          "8",
+          "5",
+          "Sample 3",
+          "3",
+          "8",
+          "5",
+          "Sample 4",
+          "3",
+          "8",
+          "5",
+        ];
+    columnLength = widget.columnLength ?? 4;
+    tableDirection = TableDirection.bottomToTop;    
+  }
+
   @override
   Widget build(BuildContext context) {
-    int rowCount = widget.tableData.length ~/ 4;
+    int rowCount = tableData.length ~/ columnLength;
 
     List<List<String>> rows = [];
     // Build the DataRow widgets
     for (int i = 0; i < rowCount; i++) {
       List<String> cells = [];
-      for (int j = 0; j < widget.columnLength; j++) {
-        cells.add(widget.tableData[i * widget.columnLength + j]);
+      for (int j = 0; j < columnLength; j++) {
+        cells.add(tableData[i * columnLength + j]);
       }
       rows.add(cells);
     }
@@ -73,15 +90,21 @@ class _TableFillingCellsTabWithState extends State<TableFillingCellsTab> {
                                 color:
                                     Theme.of(context).colorScheme.secondary)),
                     Expanded(
-                        child: Padding(
-                            padding: EdgeInsets.fromLTRB(0, 10, 0, 10),
-                            child: InteractiveViewer(
-                              constrained: false,
-                              child: FillingCellsDatatable(
-                                  table: rows,
-                                  columnLength: widget.columnLength,
-                                  tableDirection: TableDirection.leftToRight),
-                            ))),
+                      child: Padding(
+                        padding: EdgeInsets.fromLTRB(0, 10, 0, 10),
+                        child: InteractiveViewer(
+                          constrained: true,
+                          child: SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: FillingCellsDatatable(
+                                table: rows,
+                                columnLength: columnLength,
+                                // Mocking tableData
+                                tableDirection: tableDirection),
+                          ),
+                        ),
+                      ),
+                    ),
                     Text(
                       "Tap on a cell to select or deselect it ",
                       style: Theme.of(context).textTheme.displayLarge!.copyWith(
