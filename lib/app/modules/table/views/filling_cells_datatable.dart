@@ -24,7 +24,7 @@ class _FillingCellsDatatableState extends State<FillingCellsDatatable> {
   void initState() {
     super.initState();
     _headers = getHeaders();
-    _table = getSubtable();
+    _table = getTable();
     _selected = [];
   }
 
@@ -71,9 +71,6 @@ class _FillingCellsDatatableState extends State<FillingCellsDatatable> {
     } else {
       _selected.add(index);
     }
-
-    print(_selected);
-    // return _selected;
   }
 
   void handleLongPress(int index, int rowIndex) {
@@ -89,9 +86,6 @@ class _FillingCellsDatatableState extends State<FillingCellsDatatable> {
       case TableDirection.topToBottom:
         handleTopToBottom(index);
     }
-
-    print(_selected);
-    // return _selected;
   }
 
   void handleLeftToRight(int index, int rowIndex) {
@@ -99,7 +93,6 @@ class _FillingCellsDatatableState extends State<FillingCellsDatatable> {
       _selected.add(index + i);
     }
   }
-
   void handleRightToLeft(int index, int rowKey) {
     for (var i = index; i > index - rowKey - 1; i--) {
       _selected.add(i);
@@ -134,7 +127,7 @@ class _FillingCellsDatatableState extends State<FillingCellsDatatable> {
     return _table.expand((row) => row).toList();
   }
 
-  List<List<String>> getSubtable() {
+  List<List<String>> getTable() {
     final List<List<String>> _subtable = [];
     final List<dynamic> _rowList = [];
     for (var i = 1; i < widget.table.length; i++) {
