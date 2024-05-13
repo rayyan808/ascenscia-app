@@ -68,7 +68,8 @@ import Network
     "Número de muestra no válido", " Ungültige Musternummer", "Numéro d'échantillon non valide",
     "Ya hay un temporizador en marcha", "Es läuft bereits ein Timer", "Une minuterie est déjà en cours",
     "Désolé, je n'ai pas compris.", "Entschuldigung, das habe ich nicht verstanden.", "Perdón, no lo entendí", 
-    "Tu nota ha sido guardada", "Ihre Notiz wurde gespeichert", "Votre note a été enregistrée"]
+    "Tu nota ha sido guardada", "Ihre Notiz wurde gespeichert", "Votre note a été enregistrée",
+    "Stopped your timer", "Apagar el temporizador", "Ich stoppe deinen Timer.", "Arrêt du minuteur"]
     private var nuetralPhrases = ["Your timer has ended", "Su temporizador ha terminado", " Ihr Timer ist abgelaufen", "Votre minuterie est terminée"]
   
     private var make_a_step_note = "What is your step note?";
@@ -86,6 +87,7 @@ import Network
     private var seconds_left = "Seconds left";
     private var sorry_i_didnt_get_that = "Sorry, I didn't get that";
     private var and_text : String = "and ";
+    private var stopping_your_timer = "Stopping your timer";
 
     private var lastSpoken = "";
     /*=============== AVAudio Configs   ======================*/
@@ -204,6 +206,11 @@ private func loadTTSResponses() throws -> Void{
     seconds_text = text
   }else{
     throw RuntimeError("Error loading in SECONDS")
+  }
+   if let text = STOPPING_YOUR_TIMER[CURRENT_TTS_LANGUAGE]{
+    stopping_your_timer = text
+  }else{
+    throw RuntimeError("Error loading in STOPPING_YOUR_TIMER")
   }
 }
 
@@ -1092,7 +1099,7 @@ GeneratedPluginRegistrant.register(with: self)
         case "stopTimer":
             if(timerActive){
                stopTimer()
-               speakText(inputText: your_timer_has_ended)
+               speakText(inputText: stopping_your_timer)
             } else {
                 speakText(inputText: there_is_no_timer_running)
             }

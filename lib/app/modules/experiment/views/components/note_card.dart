@@ -1,5 +1,4 @@
 import 'dart:io';
-
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/models/note_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
@@ -80,8 +79,7 @@ class _NoteCardWithState extends State<NoteCard> {
                                       padding:
                                           const EdgeInsets.only(bottom: 10),
                                       child: Container(
-                                          height: 24,
-                                          // padding: EdgeInsets.all(5),
+                                          padding: EdgeInsets.all(5),
                                           decoration: BoxDecoration(
                                               color: UiConstants.secondaryColor,
                                               borderRadius:
@@ -89,10 +87,9 @@ class _NoteCardWithState extends State<NoteCard> {
                                           child: Center(
                                             widthFactor: 1.5,
                                             child: Text(
-                                              settingsService.getAPI() ==
-                                                      "LabOperator"
-                                                  ? "Note for step ${controller.currentStepLabOperator}.${controller.currentSubStep}"
-                                                  : "Note for step ${widget.note.stepNumber + 1}, ${controller.protocolNamesList[widget.note.protocolNumber]}",
+                                              settingsService.getAPI() == "LabOperator" ? "Note for step ${controller.currentStepLabOperator}.${controller.currentSubStep}" 
+                                            : settingsService.getAPI() == "SciNote" ? "Note for step: ${controller.protocolNamesList[widget.note.protocolNumber]}" 
+                                            : "Note for step ${widget.note.stepNumber + 1}, ${controller.protocolNamesList[widget.note.protocolNumber]}",
                                               style: Theme.of(context).textTheme.displayLarge!.copyWith(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.white),
                                             ),
                                           )),

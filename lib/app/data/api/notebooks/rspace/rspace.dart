@@ -430,7 +430,8 @@ class RSpace implements NotebookInterface {
         {'id': id, 'content': content}
       ]
     }, headers: {
-      'apiKey': token
+      'apiKey': token,
+      'Content-type' : 'application/json'
     });
     return true;
   }
@@ -446,7 +447,8 @@ class RSpace implements NotebookInterface {
         {'id': id, 'content': content}
       ]
     }, headers: {
-      'apiKey': token
+      'apiKey': token,
+      'Content-type' : 'application/json'
     });
     return true;
   }

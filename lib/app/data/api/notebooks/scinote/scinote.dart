@@ -487,7 +487,7 @@ class SciNote implements NotebookInterface {
     var resultTextData = '''{"data": {
               "type": "result_texts",
               "attributes": {
-                  "text": "${note.htmlFormatting("scinote")}"
+                  "text": "${note.htmlFormatting("scinote").replaceAll("\n", " ")}"
               }
           }}''';
     try {

@@ -50,10 +50,11 @@ class _ExperimentTabState extends State<ExperimentTab> {
         if (homeController.hasMoreExperiments) {
           if (homeController.loadingExperimentsForNewPage != true) {
             homeController.incrementCurrentPage();
-            if (settingsService.getAPI() == "ElabJournal" ||
-                settingsService.getAPI() == "RSpace" ||
-                settingsService.getAPI() == "Biovia" ||
-                settingsService.getAPI() == "SciNote") {
+            if (homeController.currentAPI == "ElabJournal" ||
+                homeController.currentAPI  == "RSpace" ||
+                homeController.currentAPI  == "Biovia" ||
+                homeController.currentAPI  == "ElabFTW" ||
+                homeController.currentAPI  == "SciNote") {
               debugPrint('Reached end of the list. LOADING MORE EXPERIMENTS');
               widget.getExperiments(null);
             }
@@ -76,118 +77,122 @@ class _ExperimentTabState extends State<ExperimentTab> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Container(
-                    color: Theme.of(context).colorScheme.background,
-                    width: MediaQuery.of(context).orientation ==
-                            Orientation.landscape
-                        ? MediaQuery.of(context).size.width * 0.87
-                        : MediaQuery.of(context).size.width * 0.72,
-                    child: TextFormField(
-                      controller: _textEditingController,
-                      onChanged: (value) {
-                        homeController.filter = value;
-                        if (value.length > 3) {
-                          if (settingsService.getAPI() == 'RSpace' ||
-                              settingsService.getAPI() == 'ElabJournal') {
-                            homeController.getExperiments(value);
-                          } else {
-                            homeController.filterExperiments();
+                  Expanded(
+                    child: Container(
+                      color: Theme.of(context).colorScheme.background,
+                      child: TextFormField(
+                        controller: _textEditingController,
+                        onChanged: (value) {
+                          homeController.filter = value;
+                          if (value.length > 3) {
+                            if (homeController.currentAPI == 'RSpace' ||
+                                homeController.currentAPI == 'ElabJournal') {
+                              homeController.getExperiments(value);
+                            } else {
+                              homeController.filterExperiments();
+                            }
                           }
-                        }
-                        if (value.length == 0) {
-                          homeController.resetPageData();
-                          homeController.getExperiments(null);
-                        }
-                      },
-                      decoration: InputDecoration(
-                          fillColor: Theme.of(context).colorScheme.surface,
-                          enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(10),
-                              borderSide: BorderSide(
-                                  color: Theme.of(context).colorScheme.shadow,
-                                  width: 0.1)),
-                          labelStyle: Theme.of(context)
-                              .textTheme
-                              .labelLarge!
-                              .copyWith(
-                                  color:
-                                      Theme.of(context).colorScheme.secondary),
-                          hintText: "Search name",
-                          suffixIcon: Padding(
-                              padding: EdgeInsetsDirectional.only(end: 12.0),
-                              child: Visibility(
-                                  visible: homeController.filter.length > 0
-                                      ? true
-                                      : false,
-                                  child: IconButton(
-                                      icon: Icon(Icons.close),
-                                      onPressed: () => {
-                                            homeController.filter.length > 0
-                                                ? {
-                                                    _textEditingController
-                                                        .clear(),
-                                                    homeController.filter = "",
-                                                    homeController
-                                                        .resetPageData(),
-                                                    homeController
-                                                        .getExperiments(null)
-                                                  }
-                                                : print('empty')
-                                          }))),
-                          prefixIcon: Container(
-                            padding: EdgeInsets.only(left: 10),
-                            height: 30,
-                            width: 70,
-                            child: Row(
-                              children: [
-                                Icon(
-                                  Icons.search,
-                                  color:
-                                      Theme.of(context).colorScheme.secondary,
-                                ),
-                                SizedBox(
-                                  width: 10,
-                                ),
-                                Container(
-                                  height: 20,
-                                  width: 2,
-                                  color:
-                                      Theme.of(context).colorScheme.secondary,
-                                ),
-                              ],
-                            ),
-                          )),
+                          if (value.length == 0) {
+                            homeController.resetPageData();
+                            homeController.getExperiments(null);
+                          }
+                        },
+                        decoration: InputDecoration(
+                            fillColor: Theme.of(context).colorScheme.surface,
+                            enabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(10),
+                                borderSide: BorderSide(
+                                    color: Theme.of(context).colorScheme.shadow,
+                                    width: 0.1)),
+                            labelStyle: Theme.of(context)
+                                .textTheme
+                                .labelLarge!
+                                .copyWith(
+                                    color:
+                                        Theme.of(context).colorScheme.secondary),
+                            hintText: "Search name",
+                            suffixIcon: Padding(
+                                padding: EdgeInsetsDirectional.only(end: 12.0),
+                                child: Visibility(
+                                    visible: homeController.filter.length > 0
+                                        ? true
+                                        : false,
+                                    child: IconButton(
+                                        icon: Icon(Icons.close),
+                                        onPressed: () => {
+                                              homeController.filter.length > 0
+                                                  ? {
+                                                      _textEditingController
+                                                          .clear(),
+                                                      homeController.filter = "",
+                                                      homeController
+                                                          .resetPageData(),
+                                                      homeController
+                                                          .getExperiments(null)
+                                                    }
+                                                  : ()
+                                            }))),
+                            prefixIcon: Container(
+                              padding: EdgeInsets.only(left: 10),
+                              height: 30,
+                              width: 70,
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    Icons.search,
+                                    color:
+                                        Theme.of(context).colorScheme.secondary,
+                                  ),
+                                  SizedBox(
+                                    width: 10,
+                                  ),
+                                  Container(
+                                    height: 20,
+                                    width: 2,
+                                    color:
+                                        Theme.of(context).colorScheme.secondary,
+                                  ),
+                                ],
+                              ),
+                            )),
+                      ),
                     ),
                   ),
-                  // SizedBox(
-                  //   width: 10,
-                  // ),
-                  Container(
-                    width: 50,
-                    height: 60,
-                    decoration: BoxDecoration(
-                        // boxShadow: [
-                        //   BoxShadow(
-                        //       color: Theme.of(context).colorScheme.shadow,
-                        //       blurRadius: 1,
-                        //       spreadRadius: 1,
-                        //       offset: Offset(1, 1))
-                        // ],
-                        color: Theme.of(context).colorScheme.surface,
-                        borderRadius: BorderRadius.circular(10)),
-                    child: IconButton(
-                        onPressed: () {
-                          settingsService.getAPI() == "ElabJournal"
-                              ? Get.dialog(FilterExperimentsOverlay())
-                              : settingsService.getAPI() == "SciNote" ?
-                              Get.dialog(FilterTeamsOverlay())
-                              : debugPrint(
-                                  'No filters available for this connection');
-                        },
-                        icon: Icon(
-                          Icons.filter_list,
-                          color: Theme.of(context).colorScheme.secondary,
-                        )),
+                  Visibility(
+                    visible: homeController.currentAPI == "ElabJournal" || homeController.currentAPI == "SciNote" ? true : false,
+                    child: SizedBox(
+                      width: 10,
+                    ),
+                  ),
+                  Visibility(
+                    visible: homeController.currentAPI == "ElabJournal" || homeController.currentAPI == "SciNote" ? true : false,
+                    child: Container(
+                      width: 50,
+                      height: 60,
+                      decoration: BoxDecoration(
+                          // boxShadow: [
+                          //   BoxShadow(
+                          //       color: Theme.of(context).colorScheme.shadow,
+                          //       blurRadius: 1,
+                          //       spreadRadius: 1,
+                          //       offset: Offset(1, 1))
+                          // ],
+                          color: Theme.of(context).colorScheme.surface,
+                          borderRadius: BorderRadius.circular(10)),
+                      child: IconButton(
+                          onPressed: () {
+                            homeController.currentAPI == "ElabJournal"
+                                ? Get.dialog(FilterExperimentsOverlay())
+                                : homeController.currentAPI == "SciNote" ?
+                                Get.dialog(FilterTeamsOverlay())
+                                : debugPrint(
+                                    'No filters available for this connection');
+                          },
+                          icon: Icon(
+                            Icons.filter_list,
+                            color: Theme.of(context).colorScheme.secondary,
+                          )),
+                    ),
                   ),
                 ],
               )),

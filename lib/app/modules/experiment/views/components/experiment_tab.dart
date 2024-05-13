@@ -4,6 +4,7 @@ import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/models/protocol_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/protocol_card.dart';
+import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:ascenscia/app/widgets/app_state_handler.dart';
 import 'package:flutter/material.dart';
@@ -15,12 +16,14 @@ class ExperimentTab extends StatefulWidget {
   final ProtocolModel protocol;
   final int selectedProtocolStep;
   final bool emptyProtocol;
+  final String api;
   final LoadingState loadingstate;
   final Function() getProtocols;
   final Function() overrideWakeword;
   final String experimentName;
   ExperimentTab(
       {required this.protocol,
+      required this.api,
       required this.selectedProtocolStep,
       required this.loadingstate,
       required this.getProtocols,
@@ -41,6 +44,7 @@ class _ExperimentTabWithState extends State<ExperimentTab>
   ExperimentController experimentController = Get.find<ExperimentController>();
   double dragposition = 0;
   int millis = 500;
+  
 
   @override
   void initState() {
@@ -55,6 +59,7 @@ class _ExperimentTabWithState extends State<ExperimentTab>
         experimentController.isMultiView = x;
       });
     });
+    
   }
 
   @override
@@ -93,7 +98,7 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                     height: 20,
                   ),
                   Text(
-                    "This experiment doesnt contain protocol steps",
+                    widget.api == "SciNote" ? "This protocol step does not contain checklists."  :"This experiment does not contain protocol steps.",
                     style: TextStyle(color: Theme.of(context).indicatorColor),
                   ),
                   SizedBox(

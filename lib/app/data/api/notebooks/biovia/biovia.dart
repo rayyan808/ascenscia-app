@@ -304,7 +304,7 @@ class Biovia implements NotebookInterface {
   Future<bool> createImageNote(NoteModel note, experimentID) async {
     List<int> postData = File(note.audioFile).readAsBytesSync();
     var xml = sprintf(
-        rootURL + BioviaAPI.xml, [note.imageCaption, base64.encode(postData)]);
+        BioviaAPI.xml, [note.imageCaption, base64.encode(postData)]);
     var response = await networkService.postImg(
         sprintf(rootURL + BioviaAPI.sections, [experimentID]),
         body: xml,

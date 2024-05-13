@@ -61,6 +61,7 @@ class ExperimentController extends GetxController {
   int timerTime = 0;
   String timerString = "";
   String experimentName = "";
+  String currentAPI = "";
   int protocolIndex = 0;
   bool isMultiView = true;
   bool available = false;
@@ -167,7 +168,7 @@ class ExperimentController extends GetxController {
     notesService.reset();
     // timelineService.reset()
     elementaService.incrementExperimentViews();
-
+    currentAPI = settingsService.getAPI();
     if (io.Platform.isAndroid) {
       bool serviceStarted = await platformService.startService();
       if (!serviceStarted) {

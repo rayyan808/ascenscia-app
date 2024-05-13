@@ -31,6 +31,7 @@ class HomeController extends GetxController {
 
   String version = "";
   String buildNumber = "";
+  String currentAPI = "";
 
   bool deviceSupported = true;
   bool isAdapterReady = false;
@@ -117,6 +118,7 @@ class HomeController extends GetxController {
   @override
   void onInit() async {
     super.onInit();
+    currentAPI = settingsService.getAPI();
     /*================== Internet Listener Stream =============================*/
     listener =
         InternetConnection().onStatusChange.listen((InternetStatus status) {

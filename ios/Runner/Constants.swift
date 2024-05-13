@@ -89,3 +89,4 @@ var YOUR_SAMPLE_WITH_NAME: [String: String] = ["en-US":"Your sample with name: "
 var IS_LOCATED_AT: [String: String] = ["en-US":" is located at ", "es-ES":" se encuentra en ", "de-DE":" befindet sich unter ", "fr-FR":" se trouve à "]
 var AND : [String: String] = ["en-US" : "and ", "es-ES" : "y ", "de-DE" : "und ", "fr-FR" : "et "]
 var SECONDS : [String: String] = ["en-US" : "seconds", "es-ES" : "segundos", "de-DE" : "Sekunden", "fr-FR" : "secondes"]
+var STOPPING_YOUR_TIMER : [String: String] = ["en-US":"Stopped your timer", "es-ES":"Apagar el temporizador", "de-DE":"Ich stoppe deinen Timer.", "fr-FR":"Arrêt du minuteur"]

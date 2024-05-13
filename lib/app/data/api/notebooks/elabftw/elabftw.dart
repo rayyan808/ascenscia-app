@@ -68,8 +68,9 @@ class ElabFTW implements NotebookInterface {
 
   @override
   Future<ExperimentCollection> getExperiments([String? identifier]) async {
+    var skip = currentPage * 20;
     var response = await networkService.get(
-        sprintf(rootURL + ElabFTWAPI.experiments, []),
+        sprintf(rootURL + ElabFTWAPI.experiments, [skip]),
         headers: {'Authorization': token});
     if (response.statusCode == 401) {
       return (await authenticate()
@@ -77,7 +78,12 @@ class ElabFTW implements NotebookInterface {
           : throw ELNSessionExpired());
     }
     List<dynamic> listOfProjects = response.data;
-    experimentCollection = ExperimentCollection.fromElabftwJson(listOfProjects);
+    if (experimentCollection == null) {
+       experimentCollection = ExperimentCollection.fromElabftwJson(listOfProjects);
+    } else {
+      experimentCollection!
+          .addPage(ExperimentCollection.fromElabftwJson(response.data).data);
+    }
     return experimentCollection!;
   }
 

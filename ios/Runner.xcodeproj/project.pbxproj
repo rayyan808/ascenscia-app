@@ -23,7 +23,7 @@
 		FF4919432795E23400C4C8C2 /* VoiceActivityDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF4919422795E23400C4C8C2 /* VoiceActivityDetector.swift */; };
 		FF4919462795E5B400C4C8C2 /* libfvad in Frameworks */ = {isa = PBXBuildFile; productRef = FF4919452795E5B400C4C8C2 /* libfvad */; };
 		FF6B8DA626CFB54100FBB3FA /* Constants.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF6B8DA526CFB54100FBB3FA /* Constants.swift */; };
-		FF91706426DF88F700122064 /* BuildFile in Embed Frameworks */ = {isa = PBXBuildFile; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		FF91706426DF88F700122064 /* (null) in Embed Frameworks */ = {isa = PBXBuildFile; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		FF9CD5572865E448008F8E3C /* heyelly.table in Resources */ = {isa = PBXBuildFile; fileRef = FF9CD5562865E448008F8E3C /* heyelly.table */; };
 		FFB41A4F26FD3A2800372379 /* keyword.table in Resources */ = {isa = PBXBuildFile; fileRef = FFB41A4E26FD3A2800372379 /* keyword.table */; };
 		FFB41A5426FD7EBA00372379 /* negative-beep.wav in Resources */ = {isa = PBXBuildFile; fileRef = FFB41A5226FD7E4700372379 /* negative-beep.wav */; };
@@ -37,7 +37,7 @@
 			dstPath = "";
 			dstSubfolderSpec = 10;
 			files = (
-				FF91706426DF88F700122064 /* BuildFile in Embed Frameworks */,
+				FF91706426DF88F700122064 /* (null) in Embed Frameworks */,
 			);
 			name = "Embed Frameworks";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -445,7 +445,7 @@
 				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 0.4.4;
+				CURRENT_PROJECT_VERSION = 0.4.6;
 				DEVELOPMENT_TEAM = SNV979YTJ4;
 				ENABLE_BITCODE = NO;
 				FRAMEWORK_SEARCH_PATHS = (
@@ -462,7 +462,7 @@
 					"$(inherited)",
 					"$(PROJECT_DIR)/Flutter",
 				);
-				MARKETING_VERSION = 6;
+				MARKETING_VERSION = 7;
 				NEW_SETTING = "";
 				PRODUCT_BUNDLE_IDENTIFIER = com.ascenscia.ascenscia;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -532,6 +532,7 @@
 		};
 		97C147041CF9000F007C117D /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 9740EEB31CF90195004384FC /* Generated.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ANALYZER_NONNULL = YES;
@@ -592,7 +593,7 @@
 				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 0.4.4;
+				CURRENT_PROJECT_VERSION = 0.4.6;
 				DEVELOPMENT_TEAM = SNV979YTJ4;
 				ENABLE_BITCODE = NO;
 				FRAMEWORK_SEARCH_PATHS = (
@@ -609,7 +610,7 @@
 					"$(inherited)",
 					"$(PROJECT_DIR)/Flutter",
 				);
-				MARKETING_VERSION = 6;
+				MARKETING_VERSION = 7;
 				NEW_SETTING = "";
 				PRODUCT_BUNDLE_IDENTIFIER = com.ascenscia.ascenscia;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -630,7 +631,7 @@
 				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 0.4.4;
+				CURRENT_PROJECT_VERSION = 0.4.6;
 				DEVELOPMENT_TEAM = SNV979YTJ4;
 				ENABLE_BITCODE = NO;
 				FRAMEWORK_SEARCH_PATHS = (
@@ -647,7 +648,7 @@
 					"$(inherited)",
 					"$(PROJECT_DIR)/Flutter",
 				);
-				MARKETING_VERSION = 6;
+				MARKETING_VERSION = 7;
 				NEW_SETTING = "";
 				PRODUCT_BUNDLE_IDENTIFIER = com.ascenscia.ascenscia;
 				PRODUCT_NAME = "$(TARGET_NAME)";

@@ -328,7 +328,7 @@ class ElabJournal implements NotebookInterface {
             try {
               var sampleResponse = await networkService.get(
                   sprintf(
-                      ElabJournalAPI.samplesFromBarcodes, [data['barcode']]),
+                      rootURL + ElabJournalAPI.samplesFromBarcodes, [data['barcode']]),
                   headers: {'Authorization': token});
               if (sampleResponse.data != null &&
                   sampleResponse.data['data'] != null &&
