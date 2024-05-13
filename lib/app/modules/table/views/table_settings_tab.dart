@@ -1,12 +1,11 @@
-import 'package:ascenscia/app/modules/experiment/views/components/datatable_overlay.dart';
 import 'package:ascenscia/app/modules/home/views/components/settings_dropdown_tile.dart';
 import 'package:ascenscia/app/modules/home/views/components/settings_group.dart';
 import 'package:ascenscia/app/modules/home/views/components/settings_screen.dart';
 import 'package:ascenscia/app/modules/home/views/components/settings_simple_tile.dart';
 import 'package:ascenscia/app/modules/home/views/components/settings_switch_tile.dart';
+import 'package:ascenscia/app/modules/table/views/table_view.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 
 class TableSettingsTab extends StatefulWidget {
   @override
@@ -61,7 +60,7 @@ class _SettingsTabWithState extends State<TableSettingsTab> {
             Row(mainAxisAlignment: MainAxisAlignment.center, children: [
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: UiConstants.shadowColor,
+                  backgroundColor:  Theme.of(context).colorScheme.shadow,
                 ),
                 onPressed: () {},
                 child: Text(
@@ -77,7 +76,8 @@ class _SettingsTabWithState extends State<TableSettingsTab> {
                   backgroundColor: UiConstants.redAccent,
                 ),
                 onPressed: () {
-                  Get.dialog(DataTableOverlay());
+                  tableController.navigate(1);
+                  //Get.dialog(DataTableOverlay());
                 },
                 child: Text(
                   ButtonActions.next.toUpperCase(),

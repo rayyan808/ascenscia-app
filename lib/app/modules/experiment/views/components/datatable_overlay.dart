@@ -6,7 +6,7 @@ import 'package:get/get.dart';
 class DataTableOverlay extends StatefulWidget {
   final ExperimentController experimentController = Get.find<ExperimentController>();
   final columnLength = 4;
-  final tableData = ["Test head1", "Test head2", "Test head 3", "Test head 4", " ", "1", "1", "1", "1", "1", "1", "1", "1", "1", "1", "1"];
+  final tableData = ["Samples", "pH", "Weight", "Size", "Sample 1", "1", "1", "1", "Sample 2", "1", "1", "1", "Sample 3", "1", "1", "1", "Sample 4", "1", "1", "1"];
   final fillingInCells = [4, 5, 6, 7, 8, 9, 10];
   @override
   State<DataTableOverlay> createState() => _DataTableOverlayState();
