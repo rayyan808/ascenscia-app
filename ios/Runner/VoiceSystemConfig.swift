@@ -7,8 +7,9 @@
 
 import Foundation
 class VoiceSystemConfig {
+    
+    var CURRENT_VOICE_SPEED : String = "+0"
     var CURRENT_TTS_LANGUAGE : String = "en-US"
-    var CURRENT_PROTOCOL_TTS_LANGUAGE : String = "en-US"
     var CURRENT_LANGUAGE : String = "en-US"
     var your_note_has_been_saved = "Your note has been saved";
     var errorMessages = ["Sorry I didn't get that", "You can't make a step note until you start the protocol.","I can't recognize this number.","I can't find a step with this number","This experiment doesn't have a protocol","There are no steps before this one.","There are no steps after this one.",

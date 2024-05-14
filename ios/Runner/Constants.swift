@@ -4,7 +4,10 @@
 //
 //  Created by Rayyan Jafri on 18/08/2021.
 //
+
+/*** THIS FILE SHOULD ONLY CONTAIN VARIABLES FOR APPDELEGATE AND THE CARE CASES THAT MUST BE  SHARED BY ALL COMPONENT CONFIG CLASSES */
 import Foundation
+
 extension Notification.Name {
 static let makingNoteNotification = Notification.Name("co.elementa.makingNote")
 static let ttsTranscriptNotification = Notification.Name("co.elementa.ttsTranscript")
@@ -36,7 +39,6 @@ struct RuntimeError: Error {
         return message;
     }
 }
-var activityChannel: FlutterMethodChannel? = nil;
 var playbackChannel: FlutterMethodChannel? = nil;
 var platformChannel: FlutterMethodChannel? = nil;
 /* Any class should be able to communicate with the user at a given instance. Hence,

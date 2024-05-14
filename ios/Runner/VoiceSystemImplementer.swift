@@ -7,7 +7,7 @@
 
 import Foundation
 import MicrosoftCognitiveServicesSpeech
-protocol VoiceSystemImplementer {
+protocol VoiceSystemImplementer : MethodChannelImplementor {
     func handleIntentSpeechRecognized(result: SPXSpeechRecognitionResult)
     func speakText(inputText: String)
     func callLuisAPI(query: String)

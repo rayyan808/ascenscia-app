@@ -26,15 +26,6 @@ extension VoiceSystem {
         case "catchWakeword":
             catchWakeword = call.arguments as! Bool
             break;
-        case "filterIntent":
-            intentFilter = call.arguments as? String
-            break;
-        case "setLabOperatorMode":
-            labOperatorMode = call.arguments as! Bool
-            break;
-        case "setNoProtocolMode":
-            noProtocolMode = call.arguments as! Bool
-            break;
         case "stopTTS":
             try! synthesizer?.stopSpeaking()
             break;
@@ -59,12 +50,6 @@ extension VoiceSystem {
             break;
         case "setSTTEndpoint":
             break;
-        case "setLanguage":
-            let str = call.arguments as! String
-            print("[iOS] Setting the language to \(str)")
-            CURRENT_LANGUAGE = str;
-            
-            break;
         case "setVoiceSpeed":
             let str = call.arguments as! String
             print("[iOS] Setting the voice speed to \(str)")
@@ -75,11 +60,6 @@ extension VoiceSystem {
             print("[iOS] Setting the tts language to \(str)")
             CURRENT_TTS_LANGUAGE = str
             try! loadTTSResponses()
-            break;
-        case "setProtocolLanguageTTS":
-            let str = call.arguments as! String
-            print("[iOS] Setting the protocol tts language to \(str)")
-            CURRENT_PROTOCOL_TTS_LANGUAGE = str
             break;
         case "stopNote":
             audioQueueRecorder?.stopRecord()
@@ -167,5 +147,27 @@ extension VoiceSystem {
             print("Method not implemented. ")
         }
         
+    }
+    /*===================== ACTIVITY-UI PATTERN ========================*/
+    func updateSpinner(value: Bool){
+     DispatchQueue.main.async {
+         self.activityChannel?.invokeMethod("toggleSpinner", arguments: value);
+            }
+    }
+    /*===================== ACTIVITY-UI PATTERN ========================*/
+    
+    /* Check if both assets have been sent to flutter, and call finalization "FinishNote" */
+    func checkProcess() -> Void {
+        if(noteTakingProcess == 2){
+            noteTakingProcess = 0;
+            
+            self.speakText(inputText: "Your note was added.", speaker: noteProcessSpeaker, currentLanguage: noteProcessLanguage);
+            print("Sending Transcript + Audio to Flutter...")
+            DispatchQueue.main.async {
+                self.activityChannel?.invokeMethod("finishNote", arguments: nil, result: {(result) -> () in
+                    print("Note has been sent to UI")
+                });
+            }
+        }
     }
 }

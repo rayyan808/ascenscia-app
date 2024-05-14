@@ -46,7 +46,7 @@ class ProtocolMode : VoiceSystemImplementer {
                 (result:Any?) ->  () in
                 
                 print("Got LUIS prediction response")
-                print(result);
+                print(result ?? "[PROTOCOL MODE][FATAL] LUIS RESPONSE IS EMPTY!");
                 
                 if let object = result as? Dictionary<String, Any>{
                     
@@ -54,7 +54,7 @@ class ProtocolMode : VoiceSystemImplementer {
                     let number = object["number"] as? Int
                     let secondNumber: Int? = object["secondNumber"] as? Int
                     
-                    handleLUISResponse(intentID: intent, number: number, secondNumber: secondNumber);
+                    self.handleLUISResponse(intentID: intent, number: number, secondNumber: secondNumber);
                 }
             });
         }

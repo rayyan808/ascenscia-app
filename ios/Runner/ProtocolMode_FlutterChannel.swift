@@ -23,7 +23,7 @@ extension ProtocolMode {
                 speakText(inputText: "This was not the intent you should speak.");
             } else {
                 DispatchQueue.main.async {
-                    activityChannel?.invokeMethod("intentCaught")
+                    activityChannel?.invokeMethod("intentCaught", arguments: nil)
                 }
                 //Filter is enabled and the intent is valid
                 if(intentFilter == "makeANote"){
@@ -36,7 +36,7 @@ extension ProtocolMode {
         switch intentID {
         case "startProtocol":
             DispatchQueue.main.async {
-                activityChannel?.invokeMethod("startProtocol", result: {(result:Any?) -> () in
+                activityChannel?.invokeMethod("startProtocol", arguments: <#Any?#>, result: {(result:Any?) -> () in
                     if let x = result as? String{
                         print("speaking started");
                         self.speakText(inputText: x);
@@ -200,10 +200,10 @@ extension ProtocolMode {
                     DispatchQueue.main.async {
                         activityChannel?.invokeMethod("sampleSearch", arguments: indexAdjustedResult, result: {(result:Any?) -> () in
                             if let x = result as? String{
-                                if(x != protocolModeConfig.invalid_sample_number){
+                                if(x != self.protocolModeConfig.invalid_sample_number){
                                     self.speakText(inputText: x);
                                 } else {
-                                    self.speakText(inputText: protocolModeConfig.invalid_sample_number);
+                                    self.speakText(inputText: self.protocolModeConfig.invalid_sample_number);
                                 }
                             }
                         });
@@ -232,11 +232,11 @@ extension ProtocolMode {
         case "makeAStepNote":
             voiceSystem.allocateVAD()
             DispatchQueue.main.async {
-            activityChannel?.invokeMethod("makeAStepNote", result: {(result:Any?) -> () in
+                activityChannel?.invokeMethod("makeAStepNote", arguments: nil, result: {(result:Any?) -> () in
                 if let x = result as? String{
-                    if(x == protocolModeConfig.make_a_step_note){
-                        voiceSystem.makingNote = true
-                        voiceSystem.updateStopNoteButton(value: true)
+                    if(x == self.protocolModeConfig.make_a_step_note){
+                        self.voiceSystem.makingNote = true
+                        self.voiceSystem.updateStopNoteButton(value: true)
                     }
                     self.speakText(inputText: x);
                     }
@@ -246,7 +246,7 @@ extension ProtocolMode {
     case "next":
         /*======== INTENT: NEXT STEP ===================*/
         DispatchQueue.main.async {
-            activityChannel?.invokeMethod("next",result: {
+            activityChannel?.invokeMethod("next", arguments: nil,result: {
                 (result:Any?) -> () in
                 if let x = result as? String{
                     self.speakText(inputText: x);
@@ -258,7 +258,7 @@ extension ProtocolMode {
     case "previous":
         /*======== INTENT: PREVIOUS STEP ===================*/
         DispatchQueue.main.async {
-            activityChannel?.invokeMethod("previous",result: {
+            activityChannel?.invokeMethod("previous", arguments: nil,result: {
                 (result:Any?) -> () in
                 if let x = result as? String{
                     self.speakText(inputText: x);
@@ -269,7 +269,7 @@ extension ProtocolMode {
     case "repeat":
         DispatchQueue.main.async {
         /*======== INTENT: NAVIGATE STEP ===================*/
-            activityChannel?.invokeMethod("repeat",result: {
+            activityChannel?.invokeMethod("repeat", arguments: nil,result: {
                 (result:Any?) -> () in
                 if let x = result as? String{
                     self.speakText(inputText: x);
@@ -314,6 +314,34 @@ extension ProtocolMode {
                 speakText(inputText: protocolModeConfig.sorry_i_didnt_get_that);
             }
         break;
+        }
+    }
+    
+    func methodChannelHandler(call: FlutterMethodCall, result: @escaping FlutterResult) {
+        switch call.method {
+        case "filterIntent":
+            intentFilter = call.arguments as? String
+            break;
+        case "setLabOperatorMode":
+            labOperatorMode = call.arguments as! Bool
+            break;
+        case "setNoProtocolMode":
+            noProtocolMode = call.arguments as! Bool
+            break;
+            
+        case "setProtocolLanguageTTS":
+            let str = call.arguments as! String
+            print("[iOS] Setting the protocol tts language to \(str)")
+            protocolModeConfig.CURRENT_PROTOCOL_TTS_LANGUAGE = str
+            break;
+        case "setLanguage":
+            let str = call.arguments as! String
+            print("[iOS] Setting the language to \(str)")
+            protocolModeConfig.CURRENT_LANGUAGE = str;
+            break;
+        default:
+            
+            break;
         }
     }
 }

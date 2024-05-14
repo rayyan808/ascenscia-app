@@ -11,6 +11,7 @@
 		222CC8412BECE63D001A7EEC /* VoiceSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 222CC8402BECE63D001A7EEC /* VoiceSystem.swift */; };
 		223919522B23266B007D0A8E /* stop_note_wakeword.table in Resources */ = {isa = PBXBuildFile; fileRef = 223919502B23266B007D0A8E /* stop_note_wakeword.table */; };
 		223919532B23266B007D0A8E /* stop_tts_wakeword.table in Resources */ = {isa = PBXBuildFile; fileRef = 223919512B23266B007D0A8E /* stop_tts_wakeword.table */; };
+		228914B02BF403E800E6693A /* MethodChannelProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 228914AF2BF403E800E6693A /* MethodChannelProtocol.swift */; };
 		22D35FE02BECF49200E3A607 /* ProtocolMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22D35FDF2BECF49200E3A607 /* ProtocolMode.swift */; };
 		22D35FE22BECFCAF00E3A607 /* VoiceSystemImplementer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22D35FE12BECFCAF00E3A607 /* VoiceSystemImplementer.swift */; };
 		22D35FE62BED12C600E3A607 /* VoiceSystemConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22D35FE52BED12C600E3A607 /* VoiceSystemConfig.swift */; };
@@ -61,6 +62,7 @@
 		222CC8402BECE63D001A7EEC /* VoiceSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceSystem.swift; sourceTree = "<group>"; };
 		223919502B23266B007D0A8E /* stop_note_wakeword.table */ = {isa = PBXFileReference; lastKnownFileType = file; path = stop_note_wakeword.table; sourceTree = "<group>"; };
 		223919512B23266B007D0A8E /* stop_tts_wakeword.table */ = {isa = PBXFileReference; lastKnownFileType = file; path = stop_tts_wakeword.table; sourceTree = "<group>"; };
+		228914AF2BF403E800E6693A /* MethodChannelProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MethodChannelProtocol.swift; sourceTree = "<group>"; };
 		22D35FDF2BECF49200E3A607 /* ProtocolMode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProtocolMode.swift; sourceTree = "<group>"; };
 		22D35FE12BECFCAF00E3A607 /* VoiceSystemImplementer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceSystemImplementer.swift; sourceTree = "<group>"; };
 		22D35FE52BED12C600E3A607 /* VoiceSystemConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceSystemConfig.swift; sourceTree = "<group>"; };
@@ -191,6 +193,7 @@
 				22D35FEF2BF144CC00E3A607 /* ProtocolModeObservers.swift */,
 				22D35FF12BF358CE00E3A607 /* ProtocolMode_Helper.swift */,
 				22D35FF32BF35CB900E3A607 /* VoiceSystem_Helper.swift */,
+				228914AF2BF403E800E6693A /* MethodChannelProtocol.swift */,
 			);
 			path = Runner;
 			sourceTree = "<group>";
@@ -403,6 +406,7 @@
 				22D35FF42BF35CB900E3A607 /* VoiceSystem_Helper.swift in Sources */,
 				22D35FEC2BF13E7100E3A607 /* VoiceSystemObservers.swift in Sources */,
 				1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */,
+				228914B02BF403E800E6693A /* MethodChannelProtocol.swift in Sources */,
 				22D35FEA2BED179100E3A607 /* ProtocolMode_FlutterChannel.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

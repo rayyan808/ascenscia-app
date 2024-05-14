@@ -7,21 +7,24 @@ import Network
 
 class VoiceSystem : NSObject, AVAudioPlayerDelegate {
     
-    var intentOverride : Bool = false
+    var voiceSystemChannel: FlutterMethodChannel? = nil;
     var intentHandler : (SPXSpeechRecognitionResult) -> ()
     var voiceActivityDetector : VoiceActivityDetector? = nil
     var voiceSystemConfig : VoiceSystemConfig =  VoiceSystemConfig()
+    var activityChannel: FlutterMethodChannel? = nil;
+    
     private var audioQueueRecorder : AudioQueueRecorder? = nil;
     private var isInternetAvailable: Bool = true
     var listeningForWakeword = false;
     var makingNote = false;
-    private var playingNote = false;
+    var playingNote = false;
     var noteProcessSpeaker: String;
     var noteProcessLanguage: String;
-    private var noteTakingProcess = 0;
+    var noteTakingProcess = 0;
     
-    private var ttsActive : Bool = false
+    var ttsActive : Bool = false
     var lastSpoken = "";
+    var intentOverride : Bool = false
     
     /*================= AZURE SDK ====================*/
     var stopTTSRecognizer: SPXKeywordRecognizer? = nil;
@@ -37,7 +40,6 @@ class VoiceSystem : NSObject, AVAudioPlayerDelegate {
     var luisAppID : String = "";
     
     //Voice System Interface Variables
-    private var CURRENT_VOICE_SPEED : String = "+0"
     var catchWakeword : Bool  = false
     var playBleep = 0;
     var healthyCancel = true
@@ -86,7 +88,7 @@ class VoiceSystem : NSObject, AVAudioPlayerDelegate {
             pipelineState = pipelineToggle
             if(pipelineToggle){
                 print("Loading Azure Resources....")
-                try! loadAzureResources(currentLanguage: currentLanguage)
+                try! _loadAzureResources(currentLanguage: currentLanguage)
                 //speechRecognitionConfig?.enableAudioLogging();
                 //speechRecognitionConfig?.endpointId = "abfa373528fe4205aaf3e60e8b1f8d16";
                 speechRecognitionConfig!.speechRecognitionLanguage = currentLanguage;
@@ -110,7 +112,7 @@ class VoiceSystem : NSObject, AVAudioPlayerDelegate {
     var noteTranscribed = "emptyAudioFilePath" {
         didSet {
             DispatchQueue.main.async {
-                activityChannel?.invokeMethod("updateTranscript", arguments: ["description":self.transcribeNote, "audioFile": self.noteTranscribed])
+                self.activityChannel?.invokeMethod("updateTranscript", arguments: ["description":self.transcribeNote, "audioFile": self.noteTranscribed])
             }
         }
     }
@@ -149,7 +151,7 @@ class VoiceSystem : NSObject, AVAudioPlayerDelegate {
     func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
         if(playingNote){
             playingNote = false;
-            playbackChannel?.invokeMethod("audioFinished")
+            playbackChannel?.invokeMethod("audioFinished", arguments: nil)
             print("Note finished playing.");
             return;
         } else {
@@ -208,28 +210,7 @@ class VoiceSystem : NSObject, AVAudioPlayerDelegate {
     func deallocateVAD() -> Void {
         voiceActivityDetector = nil
     }
-    /*===================== ACTIVITY-UI PATTERN ========================*/
-    private func updateSpinner(value: Bool){
-     DispatchQueue.main.async {
-                activityChannel?.invokeMethod("toggleSpinner", arguments: value);
-            }
-    }
-    /*===================== ACTIVITY-UI PATTERN ========================*/
     
-    /* Check if both assets have been sent to flutter, and call finalization "FinishNote" */
-    func checkProcess() -> Void {
-        if(noteTakingProcess == 2){
-            noteTakingProcess = 0;
-            
-            self.speakText(inputText: "Your note was added.", speaker: noteProcessSpeaker, currentLanguage: noteProcessLanguage);
-            print("Sending Transcript + Audio to Flutter...")
-            DispatchQueue.main.async {
-                activityChannel?.invokeMethod("finishNote", result: {(result) -> () in
-                    print("Note has been sent to UI")
-                });
-            }
-        }
-    }
     /* Callback function from WAV Azure ASR
      * Notifies all observers of Note Transcript Completion.*/
     private func handleNoteASRResult(result: SPXSpeechRecognitionResult) -> Void {
@@ -243,8 +224,8 @@ class VoiceSystem : NSObject, AVAudioPlayerDelegate {
             print("[AppDelegate (Thread: " + Thread.current.description + "] Note Transcription recieved: " + x);
             
             DispatchQueue.main.async {
-                activityChannel?.invokeMethod("getNoteText", arguments: x);
-                self.process+=1;
+                self.activityChannel?.invokeMethod("getNoteText", arguments: x);
+                self.noteTakingProcess+=1;
                 self.checkProcess();
             }
         } else {
@@ -315,6 +296,7 @@ class VoiceSystem : NSObject, AVAudioPlayerDelegate {
             throw RuntimeError("Error during release of Azure resources..: " + error.localizedDescription);
         }
     }
+    
     func speakText(inputText: String, speaker: String, currentLanguage: String) {
         
         toggleTTSActive(v: true)
@@ -332,6 +314,7 @@ class VoiceSystem : NSObject, AVAudioPlayerDelegate {
             print("cancelled, detail: \(cancellationDetails.errorDetails!) ")
         }
     }
+    
     func speakTextSSML(ssmlText: String, rawText: String, language: String){
         print("[VoiceSystem] Speaking: " + rawText);
         toggleTTSActive(v: true)
