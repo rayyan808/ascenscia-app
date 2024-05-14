@@ -6,7 +6,10 @@
 //
 
 import Foundation
+import MicrosoftCognitiveServicesSpeech
 protocol VoiceSystemImplementer {
-    func handleIntentRecognized(intentID: String, number: Int?, secondNumber: Int?)
+    func handleIntentSpeechRecognized(result: SPXSpeechRecognitionResult)
     func speakText(inputText: String)
+    func callLuisAPI(query: String)
+    func handleLUISResponse(intentID: String, number: Int?, secondNumber: Int?)
 }

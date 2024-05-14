@@ -5,13 +5,15 @@ import MicrosoftCognitiveServicesSpeech
 import Firebase ///Not sure if native implementation needed?
 import Network
 
-class VoiceSystem {
+class VoiceSystem : NSObject, AVAudioPlayerDelegate {
     
+    var intentOverride : Bool = false
+    var intentHandler : (SPXSpeechRecognitionResult) -> ()
     var voiceActivityDetector : VoiceActivityDetector? = nil
     var voiceSystemConfig : VoiceSystemConfig =  VoiceSystemConfig()
     private var audioQueueRecorder : AudioQueueRecorder? = nil;
     private var isInternetAvailable: Bool = true
-    private var listeningForWakeword = false;
+    var listeningForWakeword = false;
     var makingNote = false;
     private var playingNote = false;
     var noteProcessSpeaker: String;
@@ -20,64 +22,55 @@ class VoiceSystem {
     
     private var ttsActive : Bool = false
     var lastSpoken = "";
+    
     /*================= AZURE SDK ====================*/
-    private var stopTTSRecognizer: SPXKeywordRecognizer? = nil;
-    private var stopNoteRecognizer: SPXKeywordRecognizer? = nil;
-    private var stopNoteModel: SPXKeywordRecognitionModel? = nil;
-    private var stopTTSModel: SPXKeywordRecognitionModel? = nil;
+    var stopTTSRecognizer: SPXKeywordRecognizer? = nil;
+    var stopNoteRecognizer: SPXKeywordRecognizer? = nil;
+    var noteRecognizer : SPXSpeechRecognizer? = nil
+    var stopNoteModel: SPXKeywordRecognitionModel? = nil;
+    var stopTTSModel: SPXKeywordRecognitionModel? = nil;
     
     private var connectionStatus: Bool = true
     private var transcriptionResult : FlutterResult? = nil;
-    private var labOperatorMode : Bool = false
+    var labOperatorMode : Bool = false
     private var noProtocolMode : Bool = false
-    private var luisAppID : String = "";
+    var luisAppID : String = "";
     
     //Voice System Interface Variables
     private var CURRENT_VOICE_SPEED : String = "+0"
-    private var catchWakeword : Bool  = false
-    private var intentOverride : Bool = false
+    var catchWakeword : Bool  = false
     var playBleep = 0;
-    private var healthyCancel = true
+    var healthyCancel = true
     private var listeningForIntent = false
+    
     /*========= AZURE SDK CONFIG  =========*/
-    private var speechRecognitionConfig : SPXSpeechConfiguration?;
-    private var speechSynthesisConfig : SPXSpeechConfiguration?;
-    private var audioConfiguration: SPXAudioConfiguration? = nil;
+    var speechRecognitionConfig : SPXSpeechConfiguration?;
+    var speechSynthesisConfig : SPXSpeechConfiguration?;
+    var audioConfiguration: SPXAudioConfiguration? = nil;
+    
     /*========= AZURE PROCESSORS =========*/
-    private var wakewordRecognizer: SPXKeywordRecognizer? = nil;
-    private var intentRecognizer: SPXSpeechRecognizer? = nil;
+    var wakewordRecognizer: SPXKeywordRecognizer? = nil;
+    var intentRecognizer: SPXSpeechRecognizer? = nil;
     var synthesizer: SPXSpeechSynthesizer? = nil;
-    private var wakewordModel: SPXKeywordRecognitionModel? = nil;
+    var wakewordModel: SPXKeywordRecognitionModel? = nil;
+    
     /*========= AZURE CLOUD CONFIGURATIONS ========*/
-    private lazy var azureTTSEndpoint : String = "";
-    private lazy var azureSTTEndpoint : String = "";
-    private lazy var onPremiseMode : Bool = false;
-    private lazy var subscriptionKey : String = "";
-    private lazy var region : String = "";
+    var azureTTSEndpoint : String = "";
+    var azureSTTEndpoint : String = "";
+    var onPremiseMode : Bool = false;
+    var subscriptionKey : String = "";
+    var region : String = "";
+    
     /*=============== AVAudio Configs   ======================*/
-    private lazy var audioSession: AVAudioSession? = nil;
-    private lazy var positiveBeep: AVAudioPlayer? = nil;
-    private lazy var negativeBeep: AVAudioPlayer? = nil;
-    private lazy var notePlayer: AVAudioPlayer? = nil;
+    var positiveBeep: AVAudioPlayer? = nil;
+    var negativeBeep: AVAudioPlayer? = nil;
+    var notePlayer: AVAudioPlayer? = nil;
     
     var pipelineState: Bool = false
     
-    init() {
-        audioSession = AVAudioSession.sharedInstance()
-        do {
-            //try audioSession.automaticallyConfiguresApplicationAudioSession = false
-            try audioSession?.setCategory(AVAudioSession.Category.playAndRecord, mode: AVAudioSession.Mode.default,
-                                         options: [AVAudioSession.CategoryOptions.defaultToSpeaker,
-                                                   AVAudioSession.CategoryOptions.duckOthers,
-                                                   AVAudioSession.CategoryOptions.mixWithOthers,
-                                            AVAudioSession.CategoryOptions.allowBluetooth, AVAudioSession.CategoryOptions.allowAirPlay])
-            
-            try audioSession?.setActive(true, options: AVAudioSession.SetActiveOptions.notifyOthersOnDeactivation)
-            
-        } catch let error as NSError {
-            print("Error during AudioSession setup:" + error.localizedDescription)
-        }
-        
+    override init() {
+        super.init()
+        _initAudioSession()
         try! _loadAssets()
         print("Loading AudioQueueRecorder")
         try! loadAudioQueueRecorder()
@@ -85,6 +78,7 @@ class VoiceSystem {
         NotificationCenter.default.addObserver(self, selector: #selector(requestVADResponse(_:)), name: .audioBufferNotification, object: nil);        NotificationCenter.default.addObserver(self, selector: #selector(observeNoteAudio(_:)), name: .audioPathNotification, object: nil);
         NotificationCenter.default.addObserver(self, selector: #selector(observeNoteTranscribe(_:)), name: .audioRecordedNotification, object: nil);
     }
+    
     /* Recieve notifications when system wishes to pause*/
     @objc
     func togglePipeline(_ pipelineToggle: Bool, currentLanguage: String, luisAppID: String, intentHandler: () -> Void) -> Void {
@@ -110,81 +104,13 @@ class VoiceSystem {
             }
         }
     }
-    private func _loadAssets() throws -> Void {
-        do {
-            let pos = URL(fileURLWithPath:Bundle.main.path(forResource: "positive-beep", ofType: "wav")!);
-            let neg = URL(fileURLWithPath:Bundle.main.path(forResource: "negative-beep", ofType: "wav")!);
-            positiveBeep = try AVAudioPlayer(contentsOf: pos);
-            positiveBeep?.delegate = self;
-            positiveBeep?.enableRate = true;
-            positiveBeep?.rate = 2.0;
-            positiveBeep?.prepareToPlay();
-            negativeBeep = try AVAudioPlayer(contentsOf: neg);
-            negativeBeep?.delegate = self;
-            negativeBeep?.enableRate = true;
-            negativeBeep?.rate = 2.0;
-            negativeBeep?.prepareToPlay();
-        } catch let error {
-            throw RuntimeError("Elementa Beep assets failed to load from bundle: " + error.localizedDescription)
-        }
-    }
-    func loadWakeword() throws -> Void {
-        do {
-            let str = WAKEWORD_MODEL.components(separatedBy: ".")[0]
-            let model = URL(fileURLWithPath:Bundle.main.path(forResource: str, ofType: "table")!);
-            wakewordModel = try SPXKeywordRecognitionModel(fromFile: model.path);
-            _reloadWakewordRecognizer()
-        } catch let error{
-            throw RuntimeError("Error during Wakeword Load: " + error.localizedDescription)
-        }
-    }
     
-    func loadStopTTSRecognizer() throws -> Void {
-        do {
-            let str = STOP_TTS_MODEL.components(separatedBy: ".")[0]
-            let model = URL(fileURLWithPath:Bundle.main.path(forResource: str, ofType: "table")!);
-            stopTTSModel = try SPXKeywordRecognitionModel(fromFile: model.path);
-            stopTTSRecognizer = try SPXKeywordRecognizer(audioConfiguration!);
-        } catch let error{
-            throw RuntimeError("Error during Stop TTS Recognizer Load: " + error.localizedDescription)
-        }
-    }
-    func loadAzureResources(currentLanguage: String) throws -> Void {
-            do {
-                
-                        /*========== AZURE LOGGING ============*/
-                let documentsDirectoryPathString = NSSearchPathForDirectoriesInDomains(.documentDirectory, .userDomainMask, true).first!
-                let documentsDirectoryPath = NSURL(string: documentsDirectoryPathString)!
-                let sttLogFilePath = documentsDirectoryPath.appendingPathComponent("stt-log.log")
-                let ttsLogFilePath = documentsDirectoryPath.appendingPathComponent("tts-log.log")
-                let nluLogFilePath = documentsDirectoryPath.appendingPathComponent("nlu-log.log")
-                let model = URL(fileURLWithPath:Bundle.main.path(forResource: "ascenscia", ofType: "table")!);
-                wakewordModel = try SPXKeywordRecognitionModel(fromFile: model.path);
-                if(onPremiseMode){
-                    print("Spooling up Config with On Premise Configs")
-                    speechRecognitionConfig = try SPXSpeechConfiguration.init(host: azureSTTEndpoint);
-                    speechSynthesisConfig = try SPXSpeechConfiguration.init(host: azureTTSEndpoint);
-                } else {
-
-                    print("Spooling up Config with Cloud Config")
-                    speechRecognitionConfig = try SPXSpeechConfiguration(subscription: subscriptionKey, region: region)
-                    speechSynthesisConfig = try SPXSpeechConfiguration(subscription: subscriptionKey, region: region)
-                }
-                speechRecognitionConfig!.speechRecognitionLanguage = currentLanguage;
-                self.speechRecognitionConfig!.setPropertyTo(sttLogFilePath!.absoluteString, by: SPXPropertyId.speechLogFilename)
-                self.speechSynthesisConfig!.setPropertyTo(ttsLogFilePath!.absoluteString, by: SPXPropertyId.speechLogFilename)
-            } catch let error {
-                throw RuntimeError("Error during Azure Model and Configuration loading: " + error.localizedDescription)
-            }
-    }
-    func loadIntentRecognizer(appID: String) throws -> Void {
-        do {
-            intentRecognizer = try SPXSpeechRecognizer(speechConfiguration: speechRecognitionConfig!, audioConfiguration: audioConfiguration!);
-            if(labOperatorMode){
-                    luisAppID = "b2c76734-0400-4dba-a53f-a4268d3c97bb";
-            } else {
-                    luisAppID = appID;
-                    //luisAppID = LANGUAGE_APPIDS[CURRENT_LANGUAGE]!;
+    
+    
+    var noteTranscribed = "emptyAudioFilePath" {
+        didSet {
+            DispatchQueue.main.async {
+                activityChannel?.invokeMethod("updateTranscript", arguments: ["description":self.transcribeNote, "audioFile": self.noteTranscribed])
             }
         }
     }
@@ -217,10 +143,13 @@ class VoiceSystem {
             print("Attempting to Start Wakeword with no internet!");
         }
     }
+    func setIntentHandler(handler: @escaping (SPXSpeechRecognitionResult) -> ()) {
+        intentHandler = handler;
+    }
     func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
         if(playingNote){
             playingNote = false;
-            playbackChannel?.invokeMethod("audioFinished", arguments: nil)
+            playbackChannel?.invokeMethod("audioFinished")
             print("Note finished playing.");
             return;
         } else {
@@ -242,26 +171,19 @@ class VoiceSystem {
                     ///Assure that wakeword is not activated during our intent recog
                     listeningForWakeword = false
                     listeningForIntent = true
-                    try! startIntentRecognizer()
+                    try! startIntentRecognizer(intentHandler: intentHandler)
                 }
         }
     }
-    private func startIntentRecognizer() throws {
+    private func startIntentRecognizer(intentHandler: @escaping (SPXSpeechRecognitionResult) -> Void) throws {
         print("starting intent recognizer");
         do {
-            try intentRecognizer!.recognizeOnceAsync(handleIntentSpeechRecognized);
+            try intentRecognizer!.recognizeOnceAsync(intentHandler);
         } catch let error {
             throw RuntimeError(error.localizedDescription)
         }
     }
-    private func handleIntentSpeechRecognized(result: SPXSpeechRecognitionResult){
-        print("Calling LUIS for utterance: \(String(describing: result.text))")
-        if(result.text == ""){
-            handleIntentRecognized(intentID: "", number: nil, secondNumber: nil)
-        } else {
-            callLuisAPI(query: result.text!);
-        }
-    }
+    
     private func loadAudioQueueRecorder() throws -> Void {
         audioQueueRecorder = AudioQueueRecorder()
         print("Preparing Audio Queue...")
@@ -370,38 +292,9 @@ class VoiceSystem {
         }
         
     }
-    private func _reloadWakewordRecognizer() {
-        wakewordRecognizer = try! SPXKeywordRecognizer(self.audioConfiguration!);
-        wakewordRecognizer?.addCanceledEventHandler(wakewordCancelled)
-    }
     
-    private func wakewordCancelled(recog: SPXKeywordRecognizer, eventArg: SPXKeywordRecognitionCanceledEventArgs) {
-        
-        listeningForWakeword = false;
-        switch eventArg.reason {
-        case SPXCancellationReason.error:
-            print("Error during Wakeword Listen: " + eventArg.errorDetails!);
-            try! startWakeword();
-            break;
-        case SPXCancellationReason.cancelledByUser:
-            print("Wakeword Recognizer ended by User.");
-            try! startWakeword();
-            break;
-        case SPXCancellationReason.endOfStream:
-            print("Wakeword Recognizer read endOfStream.");
-            if(!self.healthyCancel) {
-                notifyClient(toast: "Error: Restarting Wakeword Engine..")
-                try! startWakeword();
-                healthyCancel = true;
-            }
-            break;
-        default:
-            print("wakewordCancelled default..restarting wakeword cycle")
-            notifyClient(toast: "Error: Restarting Wakeword Engine..")
-            try! startWakeword();
-            break;
-        }
-    }
+    
+   
     private func releaseAzure() throws -> Void {
         listeningForWakeword = false;
         print("Stopping All Recognizers and Synthesizers..");
@@ -496,7 +389,13 @@ class VoiceSystem {
        }
            
    }
-    
+    func overrideIntent(){
+        intentOverride = false
+        playBleep = -1;
+        print("Playing Negative Beep..");
+        playAudio(negativeBeep!);
+        lastSpoken = "";
+    }
     func synthesisCompletedEventHandler(recognizer: SPXSpeechSynthesizer, results: SPXSpeechSynthesisEventArgs){
         print("TTS Finished speaking.");
         try! synthesizer?.stopSpeaking();
@@ -527,6 +426,31 @@ class VoiceSystem {
             try! startWakeword();
         }
         
+    }
+    
+    func transcribeNote(audioPath: URL, flutterResult: @escaping FlutterResult) -> Void {
+        guard let audioConfig = SPXAudioConfiguration(wavFileInput: audioPath.path) else { print("Error during getText audioConfig ini"); return};
+        do {
+            var concatTranscription : String = ""
+            print("Transcribing Note Audio File..");
+            noteRecognizer = try SPXSpeechRecognizer(speechConfiguration: speechRecognitionConfig!, audioConfiguration: audioConfig);
+            
+            noteRecognizer?.addRecognizedEventHandler({(_,eventArgs) -> () in
+                concatTranscription += eventArgs.result.text!
+                print(concatTranscription)
+            })
+            noteRecognizer?.addSpeechEndDetectedEventHandler({(_,eventArgs) -> () in
+                print("Speech end detected. Total String accumulated: \(concatTranscription)")
+                    flutterResult(concatTranscription)
+            })
+          //DispatchQueue.global(qos: .background).async {
+              _ = try! noteRecognizer?.startContinuousRecognition()
+         // }
+        }
+        catch
+        {
+            print("[AzureManager:getText] Runtime Error: " + error.localizedDescription);
+        }
     }
     
 }

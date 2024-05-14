@@ -19,6 +19,8 @@
 		22D35FEC2BF13E7100E3A607 /* VoiceSystemObservers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22D35FEB2BF13E7100E3A607 /* VoiceSystemObservers.swift */; };
 		22D35FEE2BF13F9800E3A607 /* VoiceSystemFlutterInterface.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22D35FED2BF13F9800E3A607 /* VoiceSystemFlutterInterface.swift */; };
 		22D35FF02BF144CC00E3A607 /* ProtocolModeObservers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22D35FEF2BF144CC00E3A607 /* ProtocolModeObservers.swift */; };
+		22D35FF22BF358CE00E3A607 /* ProtocolMode_Helper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22D35FF12BF358CE00E3A607 /* ProtocolMode_Helper.swift */; };
+		22D35FF42BF35CB900E3A607 /* VoiceSystem_Helper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22D35FF32BF35CB900E3A607 /* VoiceSystem_Helper.swift */; };
 		3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */ = {isa = PBXBuildFile; fileRef = 3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */; };
 		74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74858FAE1ED2DC5600515810 /* AppDelegate.swift */; };
 		97C146FC1CF9000F007C117D /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FA1CF9000F007C117D /* Main.storyboard */; };
@@ -67,6 +69,8 @@
 		22D35FEB2BF13E7100E3A607 /* VoiceSystemObservers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceSystemObservers.swift; sourceTree = "<group>"; };
 		22D35FED2BF13F9800E3A607 /* VoiceSystemFlutterInterface.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceSystemFlutterInterface.swift; sourceTree = "<group>"; };
 		22D35FEF2BF144CC00E3A607 /* ProtocolModeObservers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProtocolModeObservers.swift; sourceTree = "<group>"; };
+		22D35FF12BF358CE00E3A607 /* ProtocolMode_Helper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProtocolMode_Helper.swift; sourceTree = "<group>"; };
+		22D35FF32BF35CB900E3A607 /* VoiceSystem_Helper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceSystem_Helper.swift; sourceTree = "<group>"; };
 		25EE2F08E467BDAFEB350B53 /* Pods-Runner.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.release.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.release.xcconfig"; sourceTree = "<group>"; };
 		3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = AppFrameworkInfo.plist; path = Flutter/AppFrameworkInfo.plist; sourceTree = "<group>"; };
 		7335A207A539ABE2821E4F29 /* Pods_Runner.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Runner.framework; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -185,6 +189,8 @@
 				22D35FEB2BF13E7100E3A607 /* VoiceSystemObservers.swift */,
 				22D35FED2BF13F9800E3A607 /* VoiceSystemFlutterInterface.swift */,
 				22D35FEF2BF144CC00E3A607 /* ProtocolModeObservers.swift */,
+				22D35FF12BF358CE00E3A607 /* ProtocolMode_Helper.swift */,
+				22D35FF32BF35CB900E3A607 /* VoiceSystem_Helper.swift */,
 			);
 			path = Runner;
 			sourceTree = "<group>";
@@ -391,8 +397,10 @@
 				22D35FE02BECF49200E3A607 /* ProtocolMode.swift in Sources */,
 				FF3109B8273027B100B98ECD /* VAD.swift in Sources */,
 				74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */,
+				22D35FF22BF358CE00E3A607 /* ProtocolMode_Helper.swift in Sources */,
 				22D35FEE2BF13F9800E3A607 /* VoiceSystemFlutterInterface.swift in Sources */,
 				22D35FF02BF144CC00E3A607 /* ProtocolModeObservers.swift in Sources */,
+				22D35FF42BF35CB900E3A607 /* VoiceSystem_Helper.swift in Sources */,
 				22D35FEC2BF13E7100E3A607 /* VoiceSystemObservers.swift in Sources */,
 				1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */,
 				22D35FEA2BED179100E3A607 /* ProtocolMode_FlutterChannel.swift in Sources */,

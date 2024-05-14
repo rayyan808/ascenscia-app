@@ -6,21 +6,65 @@
 //
 
 import Foundation
+import MicrosoftCognitiveServicesSpeech
 class ProtocolMode : VoiceSystemImplementer {
+    
+
+    
     var intentFilter : String? = nil
     var timer : Timer? = nil;
     var timerActive :  Bool = false
     var timerCount : Int = 0
     var protocolModeConfig : ProtocolModeConfig = ProtocolModeConfig()
     var voiceSystem : VoiceSystem;
-    func speakText(inputText: String) {
-        <#code#>
+    var speaker : String;
+    
+    init(voiceSystem: VoiceSystem) throws {
+        self.voiceSystem = voiceSystem
+        voiceSystem.setIntentHandler(handler: handleIntentSpeechRecognized)
+        NotificationCenter.default.addObserver(self, selector: #selector(observeNoteRecorded(_:)), name: .audioRecordedNotification, object: nil);
+        speaker = try! parseSpeaker()
     }
     
-    init(voiceSystem: VoiceSystem) {
-        self.voiceSystem = voiceSystem
+    func handleIntentSpeechRecognized(result: SPXSpeechRecognitionResult){
+        print("Calling LUIS for utterance: \(String(describing: result.text))")
+        if(result.text == ""){
+            handleLUISResponse(intentID: "", number: 1, secondNumber: 1)
+           
+        } else {
+            callLuisAPI(query: result.text!);
+        }
+    }
+    
+    func callLuisAPI(query: String) {
+        var input : Dictionary<String, Any> = [:]
+        input["query"] = query
+        input["luisAppID"] = protocolModeConfig.luisAppID
         
-        NotificationCenter.default.addObserver(self, selector: #selector(observeNoteRecorded(_:)), name: .audioRecordedNotification, object: nil);
+        DispatchQueue.main.async {
+            activityChannel?.invokeMethod("predictLUIS", arguments: input, result: {
+                (result:Any?) ->  () in
+                
+                print("Got LUIS prediction response")
+                print(result);
+                
+                if let object = result as? Dictionary<String, Any>{
+                    
+                    let intent = object["intent"] as! String
+                    let number = object["number"] as? Int
+                    let secondNumber: Int? = object["secondNumber"] as? Int
+                    
+                    handleLUISResponse(intentID: intent, number: number, secondNumber: secondNumber);
+                }
+            });
+        }
+    }
+    
+    func speakText(inputText: String) {
+        var cleanText = cleanUpTextForSSML(inputText: inputText)
+        var ssml = formatIntoSSML(text: inputText)
+        
+        voiceSystem.speakTextSSML(ssmlText: ssml, rawText: inputText, language: protocolModeConfig.CURRENT_PROTOCOL_TTS_LANGUAGE)
     }
     
     func stopTimer() {
@@ -34,25 +78,5 @@ class ProtocolMode : VoiceSystemImplementer {
         }
     }
     
-    func speakTextProtocol(inputText: String) {
-        if let speaker = protocolModeConfig.LANGUAGE_SPEAKER[protocolModeConfig.CURRENT_PROTOCOL_TTS_LANGUAGE] {
-        // Remove underscores, and special characters
-        var cleanText = inputText.replacingOccurrences(of: "_", with: " ").replacingOccurrences(of: "&", with: "&amp;").replacingOccurrences(of: "'", with: "&apos;").replacingOccurrences(of: ">", with: "&gt;").replacingOccurrences(of: "<", with: "&lt;").replacingOccurrences(of: "\"", with: "&quot;")
-        var ssml = """
-            <speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="\(protocolModeConfig.CURRENT_PROTOCOL_TTS_LANGUAGE)">
-                <voice name="\(speaker)">
-                    <lexicon uri="https://lexiconssml.blob.core.windows.net/lexicon/lexicon.xml"/>
-                    <prosody rate="\(protocolModeConfig.CURRENT_VOICE_SPEED).00%" pitch="+0Hz">
-                        \(cleanText)
-                    </prosody>
-                </voice>
-            </speak>
-            """;
-            
-            voiceSystem.speakTextSSML(ssmlText: ssml, rawText: inputText, language: protocolModeConfig.CURRENT_PROTOCOL_TTS_LANGUAGE)
-        }
-        else {
-            print("[ProtocolMode] LANGUAGE_SPEAKER not found!")
-        }
-    }
+   
 }

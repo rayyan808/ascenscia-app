@@ -44,7 +44,7 @@ extension VoiceSystem {
     
     /* Recieve notifications when the audio path has been assigned. */
     @objc
-    private func requestVADResponse(_ notification: Notification) -> Void {
+    func requestVADResponse(_ notification: Notification) -> Void {
         guard let userInfo = notification.userInfo else {return}
         print("requestVADResponse with count \(userInfo["count"])")
         if let frames = userInfo["frames"] as? UnsafeMutablePointer<Int16> {

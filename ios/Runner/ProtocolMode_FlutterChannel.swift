@@ -14,34 +14,32 @@ extension ProtocolMode {
                 activityChannel?.invokeMethod("updateTimer", arguments: timeLeft);
             }
     }
-    func handleIntentRecognized(intentID: String, number: Int?, secondNumber: Int?){
+    func handleLUISResponse(intentID: String, number: Int?, secondNumber: Int?){
         print("Intent Recognized: " + intentID);
         if(intentFilter != nil){
             if(intentID != intentFilter){
                 //Filter is enabled and the intent given was invalid
+               
                 speakText(inputText: "This was not the intent you should speak.");
             } else {
                 DispatchQueue.main.async {
-                    activityChannel?.invokeMethod("intentCaught", arguments: nil)
+                    activityChannel?.invokeMethod("intentCaught")
                 }
                 //Filter is enabled and the intent is valid
                 if(intentFilter == "makeANote"){
-                    makeANote();
+                    voiceSystem.makeANote(speechText: protocolModeConfig.make_a_note, speaker: speaker, language: protocolModeConfig.CURRENT_LANGUAGE);
                 }
                 intentFilter = nil;
             }
             return; //Exit routine
         }
         switch intentID {
-       case "None":
-            speakText(inputText: protocolModeConfig.sorry_i_didnt_get_that);
-            break;
         case "startProtocol":
             DispatchQueue.main.async {
-                activityChannel?.invokeMethod("startProtocol", arguments: nil, result: {(result:Any?) -> () in
+                activityChannel?.invokeMethod("startProtocol", result: {(result:Any?) -> () in
                     if let x = result as? String{
                         print("speaking started");
-                        self.speakTextProtocol(inputText: x);
+                        self.speakText(inputText: x);
                     }
                 });
             }
@@ -116,13 +114,13 @@ extension ProtocolMode {
                     if secondNumber != -1 {
                         print("Extracted value: \(number!)")
                         print("Extracted value: \(secondNumber!)")
-                        speakText(inputText: "\(starting_timer_for) \(number!) \(minutes_text) \(and_text) \(secondNumber!) \(seconds_text)")
+                        speakText(inputText: "\(protocolModeConfig.starting_timer_for) \(number!) \(protocolModeConfig.minutes_text) \(protocolModeConfig.and_text) \(secondNumber!) \(protocolModeConfig.seconds_text)")
                     } else {
                         print("Extracted value: \(number!)")
-                        speakText(inputText: "\(starting_timer_for) \(number!) \(minutes_text)")
+                        speakText(inputText: "\(protocolModeConfig.starting_timer_for) \(number!) \(protocolModeConfig.minutes_text)")
                     }
                 DispatchQueue.main.async {
-                    var timerhasended = protocolModeConfig.your_timer_has_ended
+                    var timerhasended = self.protocolModeConfig.your_timer_has_ended
                     var count = 60 * number!
                     if secondNumber != nil {
                         count = count + secondNumber!;
@@ -139,7 +137,7 @@ extension ProtocolMode {
                     })
                 }
             } else {
-                if let inputText = SORRY_I_DIDNT_GET_THAT[CURRENT_TTS_LANGUAGE] {
+                if let inputText = SORRY_I_DIDNT_GET_THAT[protocolModeConfig.CURRENT_TTS_LANGUAGE] {
                 speakText(inputText: inputText)
            }
             }
@@ -151,9 +149,9 @@ extension ProtocolMode {
             if(!timerActive){
                 if number != -1 {
                 print("Extracted value: \(number!)")
-                    speakText(inputText: "\(protocolModeConfig.starting_timer_for) \(number!) \(seconds_text)")
+                    speakText(inputText: "\(protocolModeConfig.starting_timer_for) \(number!) \(protocolModeConfig.seconds_text)")
                 DispatchQueue.main.async {
-                    var timerhasended = protocolModeConfig.your_timer_has_ended
+                    var timerhasended = self.protocolModeConfig.your_timer_has_ended
                     var count = number!
                     self.timerActive = true
                     self.timer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true, block: { [weak self] timer in
@@ -167,7 +165,7 @@ extension ProtocolMode {
                     })
                 }
             } else {
-                if let inputText = SORRY_I_DIDNT_GET_THAT[CURRENT_TTS_LANGUAGE] {
+                if let inputText = SORRY_I_DIDNT_GET_THAT[protocolModeConfig.CURRENT_TTS_LANGUAGE] {
                 speakText(inputText: inputText)
            }
             }
@@ -205,7 +203,7 @@ extension ProtocolMode {
                                 if(x != protocolModeConfig.invalid_sample_number){
                                     self.speakText(inputText: x);
                                 } else {
-                                    self.speakText(inputText: self.invalid_sample_number);
+                                    self.speakText(inputText: protocolModeConfig.invalid_sample_number);
                                 }
                             }
                         });
@@ -232,13 +230,13 @@ extension ProtocolMode {
             break;
         /* ============= INTENT: MAKE A (STEP) NOTE ==================*/
         case "makeAStepNote":
-            allocateVAD()
+            voiceSystem.allocateVAD()
             DispatchQueue.main.async {
-            activityChannel?.invokeMethod("makeAStepNote", arguments: nil, result: {(result:Any?) -> () in
+            activityChannel?.invokeMethod("makeAStepNote", result: {(result:Any?) -> () in
                 if let x = result as? String{
                     if(x == protocolModeConfig.make_a_step_note){
-                        self.makingNote = true;
-                        self.updateStopNoteButton(value: true)
+                        voiceSystem.makingNote = true
+                        voiceSystem.updateStopNoteButton(value: true)
                     }
                     self.speakText(inputText: x);
                     }
@@ -248,10 +246,10 @@ extension ProtocolMode {
     case "next":
         /*======== INTENT: NEXT STEP ===================*/
         DispatchQueue.main.async {
-            activityChannel?.invokeMethod("next", arguments: nil,result: {
+            activityChannel?.invokeMethod("next",result: {
                 (result:Any?) -> () in
                 if let x = result as? String{
-                    self.speakTextProtocol(inputText: x);
+                    self.speakText(inputText: x);
                     
                 }
             });
@@ -260,10 +258,10 @@ extension ProtocolMode {
     case "previous":
         /*======== INTENT: PREVIOUS STEP ===================*/
         DispatchQueue.main.async {
-            activityChannel?.invokeMethod("previous", arguments: nil,result: {
+            activityChannel?.invokeMethod("previous",result: {
                 (result:Any?) -> () in
                 if let x = result as? String{
-                    self.speakTextProtocol(inputText: x);
+                    self.speakText(inputText: x);
                 }
             });
         }
@@ -271,10 +269,10 @@ extension ProtocolMode {
     case "repeat":
         DispatchQueue.main.async {
         /*======== INTENT: NAVIGATE STEP ===================*/
-            activityChannel?.invokeMethod("repeat", arguments: nil,result: {
+            activityChannel?.invokeMethod("repeat",result: {
                 (result:Any?) -> () in
                 if let x = result as? String{
-                    self.speakTextProtocol(inputText: x);
+                    self.speakText(inputText: x);
                     
                 }
             });
@@ -287,38 +285,33 @@ extension ProtocolMode {
             activityChannel?.invokeMethod("jump", arguments: number, result: {
                 (result:Any?) -> () in
                 if let x = result as? String{
-                    self.speakTextProtocol(inputText: x);
+                    self.speakText(inputText: x);
                 }
             })
         }
         break;
         /* =============== INENT: MAKE A NOTE ===============*/
     case "makeANote":
-        makeANote();
+            voiceSystem.makeANote(speechText: protocolModeConfig.make_a_note, speaker: speaker, language: protocolModeConfig.CURRENT_LANGUAGE);
         break;
         /* ================ BASE CASE INTENT NOT RECOGNIZED =============*/
     case "None":
-            if(intentOverride){
-                intentOverride = false
-                playBleep = -1;
-                print("Playing Negative Beep..");
-                playAudio(negativeBeep!);
-                lastSpoken = "";
-            }else {
+            if(voiceSystem.intentOverride){
+                voiceSystem.overrideIntent()
+            } else {
                 speakText(inputText: protocolModeConfig.sorry_i_didnt_get_that);
             }
         break;
+            /*
+             I found two cases, I don't thnk we use this one so i removed
+           case "None":
+                speakText(inputText: protocolModeConfig.sorry_i_didnt_get_that);
+                break;*/
     default:
-            if(intentOverride){
-                intentOverride = false
-                playBleep = -1;
-                print("Playing Negative Beep..");
-                playAudio(negativeBeep!);
-                lastSpoken = "";
-            }else {
-                if let inputText = SORRY_I_DIDNT_GET_THAT[CURRENT_TTS_LANGUAGE] {
-                speakText(inputText: inputText)
-           }
+            if(voiceSystem.intentOverride){
+                voiceSystem.overrideIntent()
+            } else {
+                speakText(inputText: protocolModeConfig.sorry_i_didnt_get_that);
             }
         break;
         }
