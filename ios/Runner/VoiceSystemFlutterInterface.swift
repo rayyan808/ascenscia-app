@@ -7,19 +7,16 @@
 
 import Foundation
 import Flutter
+import MicrosoftCognitiveServicesSpeech
 extension VoiceSystem {
     
     func toggleTTSActive(v: Bool){
         ttsActive = v;
         DispatchQueue.main.async {
-         activityChannel?.invokeMethod("toggleSpeechActive", arguments: v)
+            self.activityChannel?.invokeMethod("toggleSpeechActive", arguments: v)
          }
     }
-    func updateStopNoteButton(value: Bool) {
-        DispatchQueue.main.async {
-            activityChannel?.invokeMethod("toggleStopButton", arguments: value);
-        }
-    }
+    
     
     func activityHandler(call: FlutterMethodCall, result: @escaping FlutterResult) {
         switch call.method {
@@ -53,13 +50,7 @@ extension VoiceSystem {
         case "setVoiceSpeed":
             let str = call.arguments as! String
             print("[iOS] Setting the voice speed to \(str)")
-            CURRENT_VOICE_SPEED = str;
-            break;
-        case "setLanguageTTS":
-            let str = call.arguments as! String
-            print("[iOS] Setting the tts language to \(str)")
-            CURRENT_TTS_LANGUAGE = str
-            try! loadTTSResponses()
+            voiceSystemConfig.CURRENT_VOICE_SPEED = str;
             break;
         case "stopNote":
             audioQueueRecorder?.stopRecord()
@@ -82,7 +73,6 @@ extension VoiceSystem {
                 result(false);
             }
             break;
-            //@TODO: Move both of these to ProtocolModeFlutterChannel
         case "startVoiceAssistant":
             if let args = call.arguments as? Dictionary<String, Any>,
             let speaker = args["speaker"] as? String,
@@ -98,7 +88,6 @@ extension VoiceSystem {
                 let luisAppID = args["luisAppID"] as? String,
             let currentLanguage = args["currentLanguage"] as? String {
                     togglePipeline(false, currentLanguage: currentLanguage, luisAppID: luisAppID, intentHandler: {})
-                    stopTimer();
                 }
             break;
         case "transcribeNote":
@@ -134,27 +123,26 @@ extension VoiceSystem {
                     triggerIntentRecognition()
                 }
             } else {
-                updateSpinner(value: false)
+                flutterUIChannel.updateSpinner(value: false)
             }
             break;
         case "TTS":
+            if let args = call.arguments as? Dictionary<String, Any>,
+            let speaker = args["speaker"] as? String,
+                let inputText = args["inputText"] as? String,
+               let currentLanguage = args["currentLanguage"] as? String {
+                speakText(inputText: inputText, speaker: speaker, currentLanguage: currentLanguage);
+            }
             print("[AppDelegate] TTS called from Flutter");
             ///Try to play audio for given string (if exists), else forward to TTS as last resort
             let x = call.arguments as! String;
-            speakText(inputText: x);
+            
             break;
         default:
             print("Method not implemented. ")
         }
         
     }
-    /*===================== ACTIVITY-UI PATTERN ========================*/
-    func updateSpinner(value: Bool){
-     DispatchQueue.main.async {
-         self.activityChannel?.invokeMethod("toggleSpinner", arguments: value);
-            }
-    }
-    /*===================== ACTIVITY-UI PATTERN ========================*/
     
     /* Check if both assets have been sent to flutter, and call finalization "FinishNote" */
     func checkProcess() -> Void {

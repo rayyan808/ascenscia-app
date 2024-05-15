@@ -10,8 +10,6 @@ import Network
     private var silenceWindowLimit : Float = 2.0;
     private var lowPassThreshold : Double = 0.05;
     private var transcriptionResult : FlutterResult? = nil;
-    private var labOperatorMode : Bool = false
-    private var noProtocolMode : Bool = false
     private var catchWakeword : Bool  = false
     private var noteQuery = false;    
   
@@ -137,7 +135,7 @@ import Network
                 // Present message to user indicating that recording
                 // can't be performed until they change their preference
                 // under Settings -> Privacy -> Microphone
-                notifyClient(toast: "Mic permissions needed.");
+                flutterUIChannel.notifyClient(toast: "Mic permissions needed.");
             }
         }
         AVCaptureDevice.requestAccess(for: .audio, completionHandler: handleReq)

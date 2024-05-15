@@ -8,12 +8,13 @@ import Network
 class VoiceSystem : NSObject, AVAudioPlayerDelegate {
     
     var voiceSystemChannel: FlutterMethodChannel? = nil;
+    var flutterUIChannel : UIFlutterChannel;
     var intentHandler : (SPXSpeechRecognitionResult) -> ()
     var voiceActivityDetector : VoiceActivityDetector? = nil
     var voiceSystemConfig : VoiceSystemConfig =  VoiceSystemConfig()
-    var activityChannel: FlutterMethodChannel? = nil;
+    var voiceChannel: FlutterMethodChannel;
     
-    private var audioQueueRecorder : AudioQueueRecorder? = nil;
+    var audioQueueRecorder : AudioQueueRecorder? = nil;
     private var isInternetAvailable: Bool = true
     var listeningForWakeword = false;
     var makingNote = false;
@@ -33,10 +34,8 @@ class VoiceSystem : NSObject, AVAudioPlayerDelegate {
     var stopNoteModel: SPXKeywordRecognitionModel? = nil;
     var stopTTSModel: SPXKeywordRecognitionModel? = nil;
     
-    private var connectionStatus: Bool = true
+    var connectionStatus: Bool = true
     private var transcriptionResult : FlutterResult? = nil;
-    var labOperatorMode : Bool = false
-    private var noProtocolMode : Bool = false
     var luisAppID : String = "";
     
     //Voice System Interface Variables
@@ -70,7 +69,10 @@ class VoiceSystem : NSObject, AVAudioPlayerDelegate {
     
     var pipelineState: Bool = false
     
-    override init() {
+    required init(methodChannel: FlutterMethodChannel, flutterUIChannel: UIFlutterChannel) {
+        print("[Voice System] INIT CALLED")
+        self.flutterUIChannel = flutterUIChannel
+        self.voiceChannel = methodChannel
         super.init()
         _initAudioSession()
         try! _loadAssets()
@@ -112,7 +114,7 @@ class VoiceSystem : NSObject, AVAudioPlayerDelegate {
     var noteTranscribed = "emptyAudioFilePath" {
         didSet {
             DispatchQueue.main.async {
-                self.activityChannel?.invokeMethod("updateTranscript", arguments: ["description":self.transcribeNote, "audioFile": self.noteTranscribed])
+                self.voiceChannel.invokeMethod("updateTranscript", arguments: ["description":self.transcribeNote, "audioFile": self.noteTranscribed])
             }
         }
     }
@@ -121,16 +123,15 @@ class VoiceSystem : NSObject, AVAudioPlayerDelegate {
         if(isInternetAvailable){
             if(playingNote == true){
                 ///We cannot activate recognizer during playback. Re-try in a bit
-                /////FIX THISSSS
-                //perform(#selector(startWakeword), with: nil, afterDelay: 5)
-                notifyClient(toast: "Please wait for Note Audio to finish playback.")
+                perform(#selector(startWakeword), with: nil, afterDelay: 5)
+                flutterUIChannel.notifyClient(toast: "Please wait for Note Audio to finish playback.")
             } else {
                 if(listeningForWakeword == false){
                     listeningForWakeword = true;
                     do {
                         print("Listening for Wakeword..");
                         try self.wakewordRecognizer?.recognizeOnceAsync(self.wakewordActivated, keywordModel: self.wakewordModel!)
-                        updateSpinner(value: false);
+                        flutterUIChannel.updateSpinner(value: false);
                         
                         
                     } catch let error {
@@ -224,12 +225,12 @@ class VoiceSystem : NSObject, AVAudioPlayerDelegate {
             print("[AppDelegate (Thread: " + Thread.current.description + "] Note Transcription recieved: " + x);
             
             DispatchQueue.main.async {
-                self.activityChannel?.invokeMethod("getNoteText", arguments: x);
+                self.voiceChannel.invokeMethod("getNoteText", arguments: x);
                 self.noteTakingProcess+=1;
                 self.checkProcess();
             }
         } else {
-            notifyClient(toast: "Error during transcription.");
+            flutterUIChannel.notifyClient(toast: "Error during transcription.");
             print("Error during Note Transcription: Recieved nil text from Azure ASR Services.");
         }
     }
@@ -245,11 +246,11 @@ class VoiceSystem : NSObject, AVAudioPlayerDelegate {
                 if(connectionStatus){
                     print("Wakeword Activated.");
                     listeningForWakeword = false;
-                    updateSpinner(value: true);
+                    flutterUIChannel.updateSpinner(value: true);
                     //speakText(inputText: "How can I help?");
                     triggerIntentRecognition();
                 } else {
-                    updateSpinner(value: false);
+                    flutterUIChannel.updateSpinner(value: false);
                 }
             }
             break;
@@ -274,8 +275,6 @@ class VoiceSystem : NSObject, AVAudioPlayerDelegate {
         
     }
     
-    
-   
     private func releaseAzure() throws -> Void {
         listeningForWakeword = false;
         print("Stopping All Recognizers and Synthesizers..");
@@ -349,7 +348,7 @@ class VoiceSystem : NSObject, AVAudioPlayerDelegate {
     func makeANote(speechText: String, speaker: String, language: String){
         print("[INTENT] Make a Note");
         allocateVAD()
-        self.updateStopNoteButton(value: true)
+        flutterUIChannel.updateStopNoteButton(value: true)
         makingNote = true;
         noteProcessSpeaker = speaker
         noteProcessLanguage = language

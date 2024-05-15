@@ -8,12 +8,6 @@
 import Foundation
 extension ProtocolMode {
     
-    private func updateTimerUI(timeLeft: Int){
-        self.timerCount = timeLeft
-     DispatchQueue.main.async {
-                activityChannel?.invokeMethod("updateTimer", arguments: timeLeft);
-            }
-    }
     func handleLUISResponse(intentID: String, number: Int?, secondNumber: Int?){
         print("Intent Recognized: " + intentID);
         if(intentFilter != nil){
@@ -23,7 +17,7 @@ extension ProtocolMode {
                 speakText(inputText: "This was not the intent you should speak.");
             } else {
                 DispatchQueue.main.async {
-                    activityChannel?.invokeMethod("intentCaught", arguments: nil)
+                    self.protocolChannel.invokeMethod("intentCaught", arguments: nil)
                 }
                 //Filter is enabled and the intent is valid
                 if(intentFilter == "makeANote"){
@@ -36,7 +30,7 @@ extension ProtocolMode {
         switch intentID {
         case "startProtocol":
             DispatchQueue.main.async {
-                activityChannel?.invokeMethod("startProtocol", arguments: <#Any?#>, result: {(result:Any?) -> () in
+                self.protocolChannel.invokeMethod("startProtocol", arguments: <#Any?#>, result: {(result:Any?) -> () in
                     if let x = result as? String{
                         print("speaking started");
                         self.speakText(inputText: x);
@@ -57,55 +51,55 @@ extension ProtocolMode {
         case "weiter":
             speakText(inputText: "Wir gehen jetzt weiter in das protokoll");
             DispatchQueue.main.async {
-                    activityChannel?.invokeMethod("labOperatorCommand", arguments: "print")
+                    self.protocolChannel.invokeMethod("labOperatorCommand", arguments: "print")
                 }
             break;
         case "uberspringen":
             speakText(inputText: "OK, ich überspringe diese sub-step");
             DispatchQueue.main.async {
-                    activityChannel?.invokeMethod("labOperatorCommand", arguments: "next")
+                    self.protocolChannel.invokeMethod("labOperatorCommand", arguments: "next")
                 }
             break;
         case "bestatigen":
             speakText(inputText: "Bestätigen");
             DispatchQueue.main.async {
-                    activityChannel?.invokeMethod("labOperatorCommand", arguments: "print")
+                    self.protocolChannel.invokeMethod("labOperatorCommand", arguments: "print")
                 }
             break;
         case "pause":
                 speakText(inputText: "Ich pausiere diese workflow");
                 DispatchQueue.main.async {
-                    activityChannel?.invokeMethod("labOperatorWorkflowRunStatePatch", arguments: false)
+                    self.protocolChannel.invokeMethod("labOperatorWorkflowRunStatePatch", arguments: false)
                 }
             break;
         case "start":
                 speakText(inputText: "Ich starte diese workflow");
                 DispatchQueue.main.async {
-                    activityChannel?.invokeMethod("labOperatorWorkflowRunStatePatch", arguments: true)
+                    self.protocolChannel.invokeMethod("labOperatorWorkflowRunStatePatch", arguments: true)
                 }
             break;
         case "done":
             speakText(inputText: "performing done command for this substep");
             DispatchQueue.main.async {
-                    activityChannel?.invokeMethod("labOperatorCommand", arguments: "done")
+                    self.protocolChannel.invokeMethod("labOperatorCommand", arguments: "done")
                 }
             break;
         case "eln":
             speakText(inputText: "sending to notebook");
             DispatchQueue.main.async {
-                    activityChannel?.invokeMethod("labOperatorCommand", arguments: "eln")
+                    self.protocolChannel.invokeMethod("labOperatorCommand", arguments: "eln")
                 }
             break;
         case "print":
             speakText(inputText: "performing print command for this substep");
             DispatchQueue.main.async {
-                    activityChannel?.invokeMethod("labOperatorCommand", arguments: "print")
+                    self.protocolChannel.invokeMethod("labOperatorCommand", arguments: "print")
                 }
             break;
         case "update":
             speakText(inputText: "syncing with laboperator");
             DispatchQueue.main.async {
-                    activityChannel?.invokeMethod("laboperatorSync", arguments: "print")
+                    self.protocolChannel.invokeMethod("laboperatorSync", arguments: "print")
                 }
             break;
         case "setTimer":
@@ -198,7 +192,7 @@ extension ProtocolMode {
                 let indexAdjustedResult = number! - 1
                 if(indexAdjustedResult > -1) {
                     DispatchQueue.main.async {
-                        activityChannel?.invokeMethod("sampleSearch", arguments: indexAdjustedResult, result: {(result:Any?) -> () in
+                        self.protocolChannel.invokeMethod("sampleSearch", arguments: indexAdjustedResult, result: {(result:Any?) -> () in
                             if let x = result as? String{
                                 if(x != self.protocolModeConfig.invalid_sample_number){
                                     self.speakText(inputText: x);
@@ -222,7 +216,7 @@ extension ProtocolMode {
                 let indexAdjustedResult = number! - 1
                 print(indexAdjustedResult)
                 DispatchQueue.main.async {
-                    activityChannel?.invokeMethod("switchProtocol", arguments: indexAdjustedResult);
+                    self.protocolChannel.invokeMethod("switchProtocol", arguments: indexAdjustedResult);
                 }
             } else {
                 speakText(inputText: protocolModeConfig.invalid_sample_number );
@@ -232,11 +226,11 @@ extension ProtocolMode {
         case "makeAStepNote":
             voiceSystem.allocateVAD()
             DispatchQueue.main.async {
-                activityChannel?.invokeMethod("makeAStepNote", arguments: nil, result: {(result:Any?) -> () in
+                self.protocolChannel.invokeMethod("makeAStepNote", arguments: nil, result: {(result:Any?) -> () in
                 if let x = result as? String{
                     if(x == self.protocolModeConfig.make_a_step_note){
                         self.voiceSystem.makingNote = true
-                        self.voiceSystem.updateStopNoteButton(value: true)
+                        self.flutterUIChannel.updateStopNoteButton(value: true)
                     }
                     self.speakText(inputText: x);
                     }
@@ -246,7 +240,7 @@ extension ProtocolMode {
     case "next":
         /*======== INTENT: NEXT STEP ===================*/
         DispatchQueue.main.async {
-            activityChannel?.invokeMethod("next", arguments: nil,result: {
+            self.protocolChannel.invokeMethod("next", arguments: nil,result: {
                 (result:Any?) -> () in
                 if let x = result as? String{
                     self.speakText(inputText: x);
@@ -258,7 +252,7 @@ extension ProtocolMode {
     case "previous":
         /*======== INTENT: PREVIOUS STEP ===================*/
         DispatchQueue.main.async {
-            activityChannel?.invokeMethod("previous", arguments: nil,result: {
+            self.protocolChannel.invokeMethod("previous", arguments: nil,result: {
                 (result:Any?) -> () in
                 if let x = result as? String{
                     self.speakText(inputText: x);
@@ -269,7 +263,7 @@ extension ProtocolMode {
     case "repeat":
         DispatchQueue.main.async {
         /*======== INTENT: NAVIGATE STEP ===================*/
-            activityChannel?.invokeMethod("repeat", arguments: nil,result: {
+            self.protocolChannel.invokeMethod("repeat", arguments: nil,result: {
                 (result:Any?) -> () in
                 if let x = result as? String{
                     self.speakText(inputText: x);
@@ -282,7 +276,7 @@ extension ProtocolMode {
     case "jump":
         print("in the jump intent");
         DispatchQueue.main.async {
-            activityChannel?.invokeMethod("jump", arguments: number, result: {
+            self.protocolChannel.invokeMethod("jump", arguments: number, result: {
                 (result:Any?) -> () in
                 if let x = result as? String{
                     self.speakText(inputText: x);
@@ -329,6 +323,12 @@ extension ProtocolMode {
             noProtocolMode = call.arguments as! Bool
             break;
             
+        case "setLanguageTTS":
+            let str = call.arguments as! String
+            print("[iOS] Setting the tts language to \(str)")
+            protocolModeConfig.CURRENT_TTS_LANGUAGE = str
+            try! protocolModeConfig.loadTTSResponses()
+            break;
         case "setProtocolLanguageTTS":
             let str = call.arguments as! String
             print("[iOS] Setting the protocol tts language to \(str)")

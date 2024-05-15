@@ -31,7 +31,7 @@ class ProtocolModeConfig {
     var CURRENT_VOICE_SPEED : String = "+0"
     var LANGUAGE_SPEAKER: [String: String] = ["en-US": "en-US-JennyNeural", "es-ES": "es-ES-ElviraNeural", "de-DE": "de-DE-ElkeNeural", "fr-FR": "fr-FR-DeniseNeural"]
     
-    private func loadTTSResponses() throws -> Void{
+    func loadTTSResponses() throws -> Void{
       if let text = WHAT_IS_YOUR_STEP_NOTE[CURRENT_TTS_LANGUAGE]{
           make_a_step_note = text
       } else{

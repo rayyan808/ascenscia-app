@@ -11,7 +11,7 @@ extension ProtocolMode {
     func observeNoteRecorded(_ notification: Notification) -> Void {
         guard let userInfo = notification.userInfo else {return}
         if let recorded = userInfo["recorded"] as? Bool {
-            voiceSystem.updateStopNoteButton(value: !recorded)
+            flutterUIChannel.updateStopNoteButton(value: !recorded)
             if(recorded){
                 
                 print("Processing your Note..");

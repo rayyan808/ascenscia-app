@@ -9,18 +9,22 @@ import Foundation
 import MicrosoftCognitiveServicesSpeech
 class ProtocolMode : VoiceSystemImplementer {
     
-
-    
     var intentFilter : String? = nil
     var timer : Timer? = nil;
     var timerActive :  Bool = false
     var timerCount : Int = 0
+    var labOperatorMode : Bool = false
+    var noProtocolMode : Bool = false
     var protocolModeConfig : ProtocolModeConfig = ProtocolModeConfig()
+    var protocolChannel : FlutterMethodChannel
+    var flutterUIChannel : UIFlutterChannel
     var voiceSystem : VoiceSystem;
     var speaker : String;
     
-    init(voiceSystem: VoiceSystem) throws {
+    init(voiceSystem: VoiceSystem, methodChannel: FlutterMethodChannel, flutterUIChannel: UIFlutterChannel) throws {
         self.voiceSystem = voiceSystem
+        self.flutterUIChannel = flutterUIChannel
+        self.protocolChannel = methodChannel
         voiceSystem.setIntentHandler(handler: handleIntentSpeechRecognized)
         NotificationCenter.default.addObserver(self, selector: #selector(observeNoteRecorded(_:)), name: .audioRecordedNotification, object: nil);
         speaker = try! parseSpeaker()
@@ -42,7 +46,7 @@ class ProtocolMode : VoiceSystemImplementer {
         input["luisAppID"] = protocolModeConfig.luisAppID
         
         DispatchQueue.main.async {
-            activityChannel?.invokeMethod("predictLUIS", arguments: input, result: {
+            self.protocolChannel.invokeMethod("predictLUIS", arguments: input, result: {
                 (result:Any?) ->  () in
                 
                 print("Got LUIS prediction response")
@@ -74,7 +78,7 @@ class ProtocolMode : VoiceSystemImplementer {
         timerCount = 0;
         timerActive = false;
         DispatchQueue.main.async {
-                activityChannel?.invokeMethod("updateTimer", arguments: 0);
+            self.protocolChannel.invokeMethod("updateTimer", arguments: 0);
         }
     }
     
