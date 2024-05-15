@@ -1,3 +1,4 @@
+import 'package:ascenscia/app/modules/table/controllers/table_controller.dart';
 import 'package:ascenscia/app/modules/table/views/table_view.dart';
 import 'package:flutter/material.dart';
 
@@ -62,11 +63,14 @@ class _StaticCellsDatatableState extends State<StaticCellsDatatable> {
                                   : Colors.transparent,
                           child: InkWell(
                               onTap: () {
-                                setState(() => handleTap(index));
+                                setState(() => tableController.handleTap(
+                                    index, CellType.staticCell));
                               },
                               onLongPress: () {
                                 setState(() {
-                                  handleTopToBottom(index);
+                                  tableController.handleLongPress(
+                                      index, c.key, CellType.staticCell,
+                                      expandedTable: expandTable());
                                 });
                               },
                               child: Text(c.value)),
@@ -87,65 +91,6 @@ class _StaticCellsDatatableState extends State<StaticCellsDatatable> {
                   }
                 }).toList()))
             .toList());
-  }
-
-  void handleTap(int index) {
-    if (tableController.staticCells.contains(index)) {
-      tableController.staticCells.remove(index);
-    } else {
-      tableController.staticCells.add(index);
-    }
-  }
-
-  void handleLongPress(int index, int rowIndex) {
-    switch (widget.tableDirection) {
-      case TableDirection.leftToRight:
-        handleLeftToRight(index, rowIndex);
-        break;
-      case TableDirection.rightToLeft:
-        handleRightToLeft(index, rowIndex);
-        break;
-      case TableDirection.bottomToTop:
-        handleBottomToTop(index);
-      case TableDirection.topToBottom:
-        handleTopToBottom(index);
-    }
-  }
-
-  void handleLeftToRight(int index, int rowIndex) {
-    for (var i = 0; i < widget.columnLength - rowIndex; i++) {
-      tableController.staticCells.add(index + i);
-    }
-  }
-
-  void handleRightToLeft(int index, int rowKey) {
-    for (var i = index; i > index - rowKey - 1; i--) {
-      tableController.staticCells.add(i);
-    }
-  }
-
-  void handleTopToBottom(int index) {
-    List<String> _iterableTable = expandTable();
-
-    tableController.staticCells.addAll(_iterableTable
-        .asMap()
-        .entries
-        .toList()
-        .everyNth(widget.columnLength, index)
-        .map((e) => e.key)
-        .toList());
-  }
-
-  void handleBottomToTop(int index) {
-    List<String> _iterableTable = expandTable();
-
-    tableController.staticCells.addAll(_iterableTable
-        .asMap()
-        .entries
-        .toList()
-        .everyNthReversed(widget.columnLength, index)
-        .map((e) => e.key)
-        .toList());
   }
 
   List<String> expandTable() {

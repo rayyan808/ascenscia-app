@@ -36,7 +36,7 @@ class _TableStaticCellsTabWithState extends State<TableStaticCellsTab> {
           "Weight",
           "Sample 1",
           "0",
-          "8",
+          "81",
           "2",
           "Sample 2",
           "3",
@@ -44,17 +44,17 @@ class _TableStaticCellsTabWithState extends State<TableStaticCellsTab> {
           "5",
           "Sample 3",
           "3",
-          "8",
+          "2",
           "5",
           "Sample 4",
           "3",
           "8",
           "5",
         ];
-    columnLength = widget.columnLength ?? 4;
-    // ophalen
-    fillingsCellsLength = 3;
 
+    // TODO: pick up these values
+    columnLength = widget.columnLength ?? 4;
+    fillingsCellsLength = 3;
     tableDirection = TableDirection.bottomToTop;
   }
 
