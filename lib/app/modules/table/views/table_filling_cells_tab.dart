@@ -9,17 +9,22 @@ class TableFillingCellsTab extends StatefulWidget {
   final List<String>? tableData;
   final int? columnLength;
 
-  const TableFillingCellsTab(
-      {super.key, this.tableData, this.columnLength});
+  const TableFillingCellsTab({super.key, this.tableData, this.columnLength});
 
   @override
   State<StatefulWidget> createState() {
     return _TableFillingCellsTabWithState();
   }
+
+   static _TableFillingCellsTabWithState? of(BuildContext context) =>
+      context.findAncestorStateOfType<_TableFillingCellsTabWithState>();
 }
 
 class _TableFillingCellsTabWithState extends State<TableFillingCellsTab> {
   TableController tableController = Get.find<TableController>();
+
+  // List<int> fillingCells = [];
+  // set setFillingCells(List<int> value) => setState(() => fillingCells = value);
 
   List<String> tableData = [];
   int columnLength = 0;
@@ -31,7 +36,7 @@ class _TableFillingCellsTabWithState extends State<TableFillingCellsTab> {
     super.initState();
     tableData = widget.tableData ??
         [
-          "Samples",
+          "Filling in",
           "PH",
           "Height",
           "Weight",
@@ -53,21 +58,21 @@ class _TableFillingCellsTabWithState extends State<TableFillingCellsTab> {
           "5",
         ];
     columnLength = widget.columnLength ?? 4;
-    tableDirection = TableDirection.bottomToTop;    
+    tableDirection = TableDirection.topToBottom;
   }
 
   @override
   Widget build(BuildContext context) {
     int rowCount = tableData.length ~/ columnLength;
 
-    List<List<String>> rows = [];
+    List<List<String>> tableRows = [];
     // Build the DataRow widgets
     for (int i = 0; i < rowCount; i++) {
       List<String> cells = [];
       for (int j = 0; j < columnLength; j++) {
         cells.add(tableData[i * columnLength + j]);
       }
-      rows.add(cells);
+      tableRows.add(cells);
     }
 
     return Scaffold(
@@ -97,8 +102,9 @@ class _TableFillingCellsTabWithState extends State<TableFillingCellsTab> {
                           child: SingleChildScrollView(
                             scrollDirection: Axis.horizontal,
                             child: FillingCellsDatatable(
-                                table: rows,
+                                table: tableRows,
                                 columnLength: columnLength,
+                                selected: [],
                                 // Mocking tableData
                                 tableDirection: tableDirection),
                           ),

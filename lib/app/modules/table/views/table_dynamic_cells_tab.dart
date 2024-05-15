@@ -108,7 +108,9 @@ class _TableDynamicCellsTabWithState extends State<TableDynamicCellsTab> {
                             child: DynamicCellsDatatable(
                                 table: tableRows,
                                 columnLength: 4,
-                                tableDirection: TableDirection.leftToRight),
+                                tableDirection: TableDirection.leftToRight,
+                                ),
+                                
                           ),
                         ),
                       ),
