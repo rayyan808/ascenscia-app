@@ -31,7 +31,31 @@ class _DynamicCellsDatatableState extends State<DynamicCellsDatatable> {
   @override
   Widget build(BuildContext context) {
     return DataTable(
-        columns: _headers.map((e) => DataColumn(label: Text(e))).toList(),
+        columns: _headers
+            .asMap()
+            .entries
+            .map((e) => DataColumn(
+                    // TODO: Check if I should use InkWell or gesture detector
+                    label: Container(
+                  color: _selected.contains(e.key)
+                      ? Colors.lightGreen
+                      : Colors.transparent,
+                  child: InkWell(
+                    onTap: () {
+                      setState(() => handleTap(e.key));
+                      print(_selected);
+                      print('tap');
+                    },
+                    onLongPress: () {
+                      setState(() {
+                        handleLongPress(e.key, 0);
+                      });
+                      print('longPress');
+                    },
+                    child: Text(e.value),
+                  ),
+                )))
+            .toList(),
         rows: _table
             .asMap()
             .entries
@@ -44,32 +68,21 @@ class _DynamicCellsDatatableState extends State<DynamicCellsDatatable> {
                     SizedBox.expand(
                       child: Container(
                         child: Text(c.value),
-                        color: _selected.contains(index)
-                            ? Colors.lightGreen
-                            : Colors.transparent,
                       ),
                     ),
-                    onTap: () {
-                      setState(() {
-                        handleTap(index);
-                      });
-                    },
-                    onDoubleTap: () {},
-                    onLongPress: () {
-                      setState(() {
-                        // handleLongPress(index, c.key);
-                      });
-                    },
                   );
                 }).toList()))
             .toList());
   }
 
   void handleTap(int index) {
-    if (_selected.contains(index)) {
-      _selected.remove(index);
-    } else {
-      _selected.add(index);
+    _selected.contains(index) ? _selected.remove(index) : _selected.add(index);
+  }
+
+  void handleLongPress(int index, int? rowIndex) {
+    print(index);
+    for (var i = 0; i < widget.columnLength - index; i++) {
+      _selected.add(index + i);
     }
   }
 
