@@ -66,11 +66,7 @@ class _FillingCellsDatatableState extends State<FillingCellsDatatable> {
   }
 
   void handleTap(int index) {
-    if (_selected.contains(index)) {
-      _selected.remove(index);
-    } else {
-      _selected.add(index);
-    }
+    _selected.contains(index) ? _selected.remove(index) : _selected.add(index);
   }
 
   void handleLongPress(int index, int rowIndex) {
@@ -93,6 +89,7 @@ class _FillingCellsDatatableState extends State<FillingCellsDatatable> {
       _selected.add(index + i);
     }
   }
+
   void handleRightToLeft(int index, int rowKey) {
     for (var i = index; i > index - rowKey - 1; i--) {
       _selected.add(i);
