@@ -1,3 +1,4 @@
+import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/modules/table/controllers/table_controller.dart';
 import 'package:ascenscia/app/modules/table/views/dynamic_cells_datatable.dart';
 import 'package:ascenscia/app/ui_constants.dart';
@@ -25,38 +26,16 @@ class _TableDynamicCellsTabWithState extends State<TableDynamicCellsTab> {
 
   @override
   void initState() {
-    // TODO: implement initState
     super.initState();
-    tableData = widget.tableData ??
-        [
-          "Dynamic",
-          "PH",
-          "Height",
-          "Weight",
-          "Sample 1",
-          "4",
-          "8",
-          "2",
-          "Sample 2",
-          "3",
-          "8",
-          "5",
-          "Sample 3",
-          "3",
-          "8",
-          "5",
-          "Sample 4",
-          "3",
-          "8",
-          "5",
-        ];
-    columnLength = widget.columnLength ?? 4;
-    tableDirection = TableDirection.bottomToTop; 
+
+    // TODO: Move this code
+    tableData = tableController.tableData;
+    columnLength = tableController.columnLength;
   }
 
   @override
   Widget build(BuildContext context) {
-
+    // TODO: write function and move this code
     int rowCount = tableData.length ~/ columnLength;
 
     List<List<String>> tableRows = [];
@@ -106,11 +85,9 @@ class _TableDynamicCellsTabWithState extends State<TableDynamicCellsTab> {
                           child: SingleChildScrollView(
                             scrollDirection: Axis.horizontal,
                             child: DynamicCellsDatatable(
-                                table: tableRows,
-                                columnLength: 4,
-                                tableDirection: TableDirection.leftToRight,
-                                ),
-                                
+                              table: tableRows,
+                              columnLength: columnLength,
+                            ),
                           ),
                         ),
                       ),

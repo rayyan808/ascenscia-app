@@ -1,16 +1,16 @@
+import 'package:ascenscia/app/modules/table/controllers/table_controller.dart';
 import 'package:ascenscia/app/modules/table/views/table_view.dart';
 import 'package:flutter/material.dart';
 
 class DynamicCellsDatatable extends StatefulWidget {
+  // TODO: see if these should be moved
   final List<List<String>> table;
   final int columnLength;
-  final TableDirection tableDirection;
 
   const DynamicCellsDatatable({
     super.key,
     required this.table,
     required this.columnLength,
-    required this.tableDirection,
   });
 
   @override
@@ -35,18 +35,19 @@ class _DynamicCellsDatatableState extends State<DynamicCellsDatatable> {
             .asMap()
             .entries
             .map((c) => DataColumn(
-                    // TODO: Check if I should use InkWell or gesture detector
                     label: Container(
                   color: tableController.dynamicCells.contains(c.key)
                       ? Colors.blue
                       : Colors.transparent,
                   child: InkWell(
                     onTap: () {
-                      setState(() => handleTap(c.key));
+                      setState(() => tableController.handleTap(
+                          c.key, CellType.dynamicCell));
                     },
                     onLongPress: () {
                       setState(() {
-                        handleLongPress(c.key, 0);
+                        tableController.handleLeftToRight(
+                            c.key, 0, tableController.dynamicCells);
                       });
                     },
                     child: Text(c.value),
@@ -58,10 +59,11 @@ class _DynamicCellsDatatableState extends State<DynamicCellsDatatable> {
             .entries
             .map((row) => DataRow(
                     cells: row.value.asMap().entries.map((c) {
+                  int index = row.key * row.value.length + c.key;
                   return DataCell(
                     SizedBox.expand(
                       child: Container(
-                        color: tableController.fillingCells.contains(c.key)
+                        color: tableController.fillingCells.contains(index)
                             ? Colors.lightGreen
                             : Colors.transparent,
                         child: Text(c.value),
@@ -109,13 +111,7 @@ class _DynamicCellsDatatableState extends State<DynamicCellsDatatable> {
   }
 }
 
-enum TableDirection {
-  leftToRight,
-  rightToLeft,
-  topToBottom,
-  bottomToTop;
-}
-
+// TODO: move this extention
 extension X<T> on List<T> {
   List<T> everyNth(int n, int index) =>
       [for (var i = index; i < this.length; i += n) this[i]];
