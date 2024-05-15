@@ -142,6 +142,7 @@ class _TableFillingCellsTabWithState extends State<TableFillingCellsTab> {
                                         borderRadius:
                                             BorderRadius.circular(12))),
                                 onPressed: () {
+                                  tableController.clearAllLists();
                                   tableController.navigate(-1);
                                 },
                                 child: Text(
