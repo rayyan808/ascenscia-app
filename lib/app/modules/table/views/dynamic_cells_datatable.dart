@@ -1,3 +1,4 @@
+import 'package:ascenscia/app/modules/table/views/table_view.dart';
 import 'package:flutter/material.dart';
 
 class DynamicCellsDatatable extends StatefulWidget {
@@ -5,11 +6,12 @@ class DynamicCellsDatatable extends StatefulWidget {
   final int columnLength;
   final TableDirection tableDirection;
 
-  const DynamicCellsDatatable(
-      {super.key,
-      required this.table,
-      required this.columnLength,
-      required this.tableDirection});
+  const DynamicCellsDatatable({
+    super.key,
+    required this.table,
+    required this.columnLength,
+    required this.tableDirection,
+  });
 
   @override
   State<DynamicCellsDatatable> createState() => _DynamicCellsDatatableState();
@@ -18,14 +20,12 @@ class DynamicCellsDatatable extends StatefulWidget {
 class _DynamicCellsDatatableState extends State<DynamicCellsDatatable> {
   List<String> _headers = [];
   List<List<String>> _table = [];
-  List<int> _selected = [];
 
   @override
   void initState() {
     super.initState();
     _headers = getHeaders();
     _table = getTable();
-    _selected = [];
   }
 
   @override
@@ -34,25 +34,22 @@ class _DynamicCellsDatatableState extends State<DynamicCellsDatatable> {
         columns: _headers
             .asMap()
             .entries
-            .map((e) => DataColumn(
+            .map((c) => DataColumn(
                     // TODO: Check if I should use InkWell or gesture detector
                     label: Container(
-                  color: _selected.contains(e.key)
-                      ? Colors.lightGreen
+                  color: tableController.dynamicCells.contains(c.key)
+                      ? Colors.blue
                       : Colors.transparent,
                   child: InkWell(
                     onTap: () {
-                      setState(() => handleTap(e.key));
-                      print(_selected);
-                      print('tap');
+                      setState(() => handleTap(c.key));
                     },
                     onLongPress: () {
                       setState(() {
-                        handleLongPress(e.key, 0);
+                        handleLongPress(c.key, 0);
                       });
-                      print('longPress');
                     },
-                    child: Text(e.value),
+                    child: Text(c.value),
                   ),
                 )))
             .toList(),
@@ -61,12 +58,12 @@ class _DynamicCellsDatatableState extends State<DynamicCellsDatatable> {
             .entries
             .map((row) => DataRow(
                     cells: row.value.asMap().entries.map((c) {
-                  // Based on i * 4 + j
-                  int index = row.key * row.value.length + c.key;
-
                   return DataCell(
                     SizedBox.expand(
                       child: Container(
+                        color: tableController.fillingCells.contains(c.key)
+                            ? Colors.lightGreen
+                            : Colors.transparent,
                         child: Text(c.value),
                       ),
                     ),
@@ -76,13 +73,15 @@ class _DynamicCellsDatatableState extends State<DynamicCellsDatatable> {
   }
 
   void handleTap(int index) {
-    _selected.contains(index) ? _selected.remove(index) : _selected.add(index);
+    tableController.dynamicCells.contains(index)
+        ? tableController.dynamicCells.remove(index)
+        : tableController.dynamicCells.add(index);
   }
 
   void handleLongPress(int index, int? rowIndex) {
     print(index);
     for (var i = 0; i < widget.columnLength - index; i++) {
-      _selected.add(index + i);
+      tableController.dynamicCells.add(index + i);
     }
   }
 

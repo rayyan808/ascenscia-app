@@ -1,31 +1,34 @@
+import 'package:ascenscia/app/modules/table/controllers/table_controller.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 class FillingCellsDatatable extends StatefulWidget {
   final List<List<String>> table;
   final int columnLength;
   final TableDirection tableDirection;
+  final List<int>? selected;
 
   const FillingCellsDatatable(
       {super.key,
       required this.table,
       required this.columnLength,
-      required this.tableDirection});
+      required this.tableDirection,
+      this.selected});
 
   @override
   State<FillingCellsDatatable> createState() => _FillingCellsDatatableState();
 }
 
 class _FillingCellsDatatableState extends State<FillingCellsDatatable> {
+  TableController tableController = Get.find<TableController>();
   List<String> _headers = [];
   List<List<String>> _table = [];
-  List<int> _selected = [];
 
   @override
   void initState() {
     super.initState();
     _headers = getHeaders();
     _table = getTable();
-    _selected = [];
   }
 
   @override
@@ -44,7 +47,7 @@ class _FillingCellsDatatableState extends State<FillingCellsDatatable> {
                     SizedBox.expand(
                       child: Container(
                         child: Text(c.value),
-                        color: _selected.contains(index)
+                        color: tableController.fillingCells.contains(index)
                             ? Colors.lightGreen
                             : Colors.transparent,
                       ),
@@ -66,7 +69,9 @@ class _FillingCellsDatatableState extends State<FillingCellsDatatable> {
   }
 
   void handleTap(int index) {
-    _selected.contains(index) ? _selected.remove(index) : _selected.add(index);
+    tableController.fillingCells.contains(index)
+        ? tableController.fillingCells.remove(index)
+        : tableController.fillingCells.add(index);
   }
 
   void handleLongPress(int index, int rowIndex) {
@@ -86,20 +91,20 @@ class _FillingCellsDatatableState extends State<FillingCellsDatatable> {
 
   void handleLeftToRight(int index, int rowIndex) {
     for (var i = 0; i < widget.columnLength - rowIndex; i++) {
-      _selected.add(index + i);
+      tableController.fillingCells.add(index + i);
     }
   }
 
   void handleRightToLeft(int index, int rowKey) {
     for (var i = index; i > index - rowKey - 1; i--) {
-      _selected.add(i);
+      tableController.fillingCells.add(i);
     }
   }
 
   void handleTopToBottom(int index) {
     List<String> _iterableTable = expandTable();
 
-    _selected.addAll(_iterableTable
+    tableController.fillingCells.addAll(_iterableTable
         .asMap()
         .entries
         .toList()
@@ -111,7 +116,7 @@ class _FillingCellsDatatableState extends State<FillingCellsDatatable> {
   void handleBottomToTop(int index) {
     List<String> _iterableTable = expandTable();
 
-    _selected.addAll(_iterableTable
+    tableController.fillingCells.addAll(_iterableTable
         .asMap()
         .entries
         .toList()
