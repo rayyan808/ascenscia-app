@@ -18,6 +18,13 @@ enum ChosenConnection { elab, rspace, drive }
 
 enum HelpType { experiment, table }
 
+enum TableDirection {
+  leftToRight,
+  rightToLeft,
+  topToBottom,
+  bottomToTop;
+}
+
 enum Eln {
   ElabJournal("ElabJournal"),
   RSpace("RSpace"),
