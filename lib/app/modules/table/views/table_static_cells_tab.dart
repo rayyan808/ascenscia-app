@@ -26,36 +26,9 @@ class _TableStaticCellsTabWithState extends State<TableStaticCellsTab> {
 
   @override
   void initState() {
-    // TODO: implement initState
     super.initState();
-    tableData = widget.tableData ??
-        [
-          "Static",
-          "PH",
-          "Height",
-          "Weight",
-          "Sample 1",
-          "0",
-          "81",
-          "2",
-          "Sample 2",
-          "3",
-          "8",
-          "5",
-          "Sample 3",
-          "3",
-          "2",
-          "5",
-          "Sample 4",
-          "3",
-          "8",
-          "5",
-        ];
-
-    // TODO: pick up these values
-    columnLength = widget.columnLength ?? 4;
-    fillingsCellsLength = 3;
-    tableDirection = TableDirection.bottomToTop;
+    tableData = tableController.tableData;
+    columnLength = tableController.columnLength;
   }
 
   @override
@@ -109,9 +82,9 @@ class _TableStaticCellsTabWithState extends State<TableStaticCellsTab> {
                           child: SingleChildScrollView(
                             scrollDirection: Axis.horizontal,
                             child: StaticCellsDatatable(
-                                table: tableRows,
-                                columnLength: columnLength,
-                                tableDirection: TableDirection.leftToRight),
+                              table: tableRows,
+                              columnLength: columnLength,
+                            ),
                           ),
                         ),
                       ),

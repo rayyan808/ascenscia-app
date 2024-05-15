@@ -5,13 +5,12 @@ import 'package:flutter/material.dart';
 class StaticCellsDatatable extends StatefulWidget {
   final List<List<String>> table;
   final int columnLength;
-  final TableDirection tableDirection;
 
-  const StaticCellsDatatable(
-      {super.key,
-      required this.table,
-      required this.columnLength,
-      required this.tableDirection});
+  const StaticCellsDatatable({
+    super.key,
+    required this.table,
+    required this.columnLength,
+  });
 
   @override
   State<StaticCellsDatatable> createState() => _StaticCellsDatatableState();
@@ -49,7 +48,7 @@ class _StaticCellsDatatableState extends State<StaticCellsDatatable> {
                   // Based on i * 4 + j
                   int index = row.key * row.value.length + c.key;
 
-                  // TODO mock this fillingCellsDepth
+                  // TODO: mock this fillingCellsDepth
                   final int fillingCellsDepth = 4;
 
                   if (row.key < fillingCellsDepth) {
