@@ -5,15 +5,12 @@ import 'package:get/get.dart';
 class FillingCellsDatatable extends StatefulWidget {
   final List<List<String>> table;
   final int columnLength;
-  final TableDirection tableDirection;
-  final List<int>? selected;
 
-  const FillingCellsDatatable(
-      {super.key,
-      required this.table,
-      required this.columnLength,
-      required this.tableDirection,
-      this.selected});
+  const FillingCellsDatatable({
+    super.key,
+    required this.table,
+    required this.columnLength,
+  });
 
   @override
   State<FillingCellsDatatable> createState() => _FillingCellsDatatableState();

@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class TableFillingCellsTab extends StatefulWidget {
-  // COPY of Datatable_Oververlay
   final List<String>? tableData;
   final int? columnLength;
 
@@ -16,7 +15,7 @@ class TableFillingCellsTab extends StatefulWidget {
     return _TableFillingCellsTabWithState();
   }
 
-   static _TableFillingCellsTabWithState? of(BuildContext context) =>
+  static _TableFillingCellsTabWithState? of(BuildContext context) =>
       context.findAncestorStateOfType<_TableFillingCellsTabWithState>();
 }
 
@@ -32,37 +31,14 @@ class _TableFillingCellsTabWithState extends State<TableFillingCellsTab> {
 
   @override
   void initState() {
-    // TODO: implement initState
     super.initState();
-    tableData = widget.tableData ??
-        [
-          "Filling in",
-          "PH",
-          "Height",
-          "Weight",
-          "Sample 1",
-          "4",
-          "8",
-          "2",
-          "Sample 2",
-          "3",
-          "8",
-          "5",
-          "Sample 3",
-          "3",
-          "8",
-          "5",
-          "Sample 4",
-          "3",
-          "8",
-          "5",
-        ];
-    columnLength = widget.columnLength ?? 4;
-    tableDirection = TableDirection.topToBottom;
+    tableData = tableController.tableData;
+    columnLength = tableController.columnLength;
   }
 
   @override
   Widget build(BuildContext context) {
+    // TODO: write function and move this code
     int rowCount = tableData.length ~/ columnLength;
 
     List<List<String>> tableRows = [];
@@ -102,11 +78,9 @@ class _TableFillingCellsTabWithState extends State<TableFillingCellsTab> {
                           child: SingleChildScrollView(
                             scrollDirection: Axis.horizontal,
                             child: FillingCellsDatatable(
-                                table: tableRows,
-                                columnLength: columnLength,
-                                selected: [],
-                                // Mocking tableData
-                                tableDirection: tableDirection),
+                              table: tableRows,
+                              columnLength: columnLength,
+                            ),
                           ),
                         ),
                       ),
