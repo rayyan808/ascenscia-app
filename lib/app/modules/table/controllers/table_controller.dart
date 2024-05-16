@@ -6,8 +6,8 @@ class TableController extends GetxController {
   int selectedIndex = 0;
 
   List<int> fillingCells = [];
-  List<int> dynamicCells = [];
   List<int> staticCells = [];
+  List<int> dynamicCells = [];
 
   // Hardcoded values
   int columnLength = 4;
@@ -68,8 +68,8 @@ class TableController extends GetxController {
 
   void clearAllLists() {
     fillingCells.clear();
-    dynamicCells.clear();
     staticCells.clear();
+    dynamicCells.clear();
   }
 
   void handleTap(int index, CellType cellType) {
@@ -100,6 +100,7 @@ class TableController extends GetxController {
     switch (cellType) {
       case CellType.fillingCell:
         return fillingCells;
+
       case CellType.dynamicCell:
         return dynamicCells;
       case CellType.staticCell:
@@ -111,13 +112,15 @@ class TableController extends GetxController {
     for (var i = 0; i < columnLength - rowIndex; i++) {
       list.add(index + i);
     }
+    list.toSet().toList();
   }
 
   void handleRightToLeft(int index, int rowKey, List<int> list) {
-    print(list);
     for (var i = index; i > index - rowKey - 1; i--) {
       list.add(i);
     }
+
+    list.toSet().toList();
   }
 
   void handleBottomToTop(
