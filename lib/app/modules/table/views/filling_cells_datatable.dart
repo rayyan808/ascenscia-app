@@ -31,7 +31,10 @@ class _FillingCellsDatatableState extends State<FillingCellsDatatable> {
   @override
   Widget build(BuildContext context) {
     return DataTable(
+        horizontalMargin: 0,
         headingRowHeight: 20,
+        columnSpacing: 0,
+        border: TableBorder.all(width: 1.0, color: Colors.black),
         columns: _headers
             .asMap()
             .entries
@@ -44,16 +47,7 @@ class _FillingCellsDatatableState extends State<FillingCellsDatatable> {
                     cells: row.value.asMap().entries.map((c) {
                   // Based on i * 4 + j
                   int index = row.key * row.value.length + c.key;
-
                   return DataCell(
-                    SizedBox.expand(
-                      child: Container(
-                        child: Text(c.value),
-                        color: tableController.fillingCells.contains(index)
-                            ? Colors.lightGreen
-                            : Colors.transparent,
-                      ),
-                    ),
                     onTap: () {
                       setState(() {
                         tableController.handleTap(index, CellType.fillingCell);
@@ -66,6 +60,16 @@ class _FillingCellsDatatableState extends State<FillingCellsDatatable> {
                             expandedTable: expandTable());
                       });
                     },
+                    SizedBox.expand(
+                      child: Container(
+                        padding: EdgeInsets.symmetric(
+                            horizontal: 20.0, vertical: 10.0),
+                        child: Text(c.value),
+                        color: tableController.fillingCells.contains(index)
+                            ? Colors.lightGreen
+                            : Colors.transparent,
+                      ),
+                    ),
                   );
                 }).toList()))
             .toList());

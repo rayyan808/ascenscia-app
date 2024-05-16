@@ -30,7 +30,10 @@ class _DynamicCellsDatatableState extends State<DynamicCellsDatatable> {
   @override
   Widget build(BuildContext context) {
     return DataTable(
+        horizontalMargin: 0,
         headingRowHeight: 20,
+        columnSpacing: 0,
+        border: TableBorder.all(width: 1.0, color: Colors.black),
         columns: _headers.map((e) => DataColumn(label: Container())).toList(),
         rows: _table
             .asMap()
@@ -42,26 +45,27 @@ class _DynamicCellsDatatableState extends State<DynamicCellsDatatable> {
                   int index = row.key * row.value.length + c.key;
 
                   return DataCell(
+                    onTap: () {
+                      setState(() => tableController.handleTap(
+                          index, CellType.dynamicCell));
+                    },
+                    onLongPress: () {
+                      setState(() {
+                        tableController.handleLongPress(
+                            index, c.key, CellType.dynamicCell,
+                            expandedTable: expandTable());
+                      });
+                    },
                     SizedBox.expand(
                       child: Container(
+                        padding: EdgeInsets.symmetric(
+                            horizontal: 20.0, vertical: 10.0),
                         color: tableController.fillingCells.contains(index)
                             ? Colors.lightGreen
                             : tableController.dynamicCells.contains(index)
                                 ? Colors.yellow
                                 : Colors.transparent,
-                        child: InkWell(
-                            onTap: () {
-                              setState(() => tableController.handleTap(
-                                  index, CellType.dynamicCell));
-                            },
-                            onLongPress: () {
-                              setState(() {
-                                tableController.handleLongPress(
-                                    index, c.key, CellType.dynamicCell,
-                                    expandedTable: expandTable());
-                              });
-                            },
-                            child: Text(c.value)),
+                        child: Text(c.value),
                       ),
                     ),
                   );

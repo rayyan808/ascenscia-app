@@ -30,7 +30,10 @@ class _StaticCellsDatatableState extends State<StaticCellsDatatable> {
   @override
   Widget build(BuildContext context) {
     return DataTable(
+        horizontalMargin: 0,
         headingRowHeight: 20,
+        columnSpacing: 0,
+        border: TableBorder.all(width: 1.0, color: Colors.black),
         columns: _headers
             .asMap()
             .entries
@@ -46,29 +49,29 @@ class _StaticCellsDatatableState extends State<StaticCellsDatatable> {
                   int index = row.key * row.value.length + c.key;
 
                   return DataCell(
+                    onTap: () {
+                      setState(() => tableController.handleTap(
+                          index, CellType.staticCell));
+                    },
+                    onLongPress: () {
+                      setState(() {
+                        tableController.handleLongPress(
+                            index, c.key, CellType.staticCell,
+                            expandedTable: expandTable());
+                      });
+                    },
                     SizedBox.expand(
                       child: Container(
-                        color: tableController.fillingCells.contains(index)
-                            ? Colors.lightGreen
-                            : tableController.dynamicCells.contains(index)
-                                ? Colors.yellow
-                                : tableController.staticCells.contains(index)
-                                    ? Colors.blue
-                                    : Colors.transparent,
-                        child: InkWell(
-                            onTap: () {
-                              setState(() => tableController.handleTap(
-                                  index, CellType.staticCell));
-                            },
-                            onLongPress: () {
-                              setState(() {
-                                tableController.handleLongPress(
-                                    index, c.key, CellType.staticCell,
-                                    expandedTable: expandTable());
-                              });
-                            },
-                            child: Text(c.value)),
-                      ),
+                          padding: EdgeInsets.symmetric(
+                              horizontal: 20.0, vertical: 10.0),
+                          color: tableController.fillingCells.contains(index)
+                              ? Colors.lightGreen
+                              : tableController.dynamicCells.contains(index)
+                                  ? Colors.yellow
+                                  : tableController.staticCells.contains(index)
+                                      ? Colors.blue
+                                      : Colors.transparent,
+                          child: Text(c.value)),
                     ),
                   );
                 }).toList(),
