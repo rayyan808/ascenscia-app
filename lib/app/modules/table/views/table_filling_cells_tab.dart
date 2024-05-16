@@ -27,7 +27,6 @@ class _TableFillingCellsTabWithState extends State<TableFillingCellsTab> {
 
   List<String> tableData = [];
   int columnLength = 0;
-  late TableDirection tableDirection;
 
   @override
   void initState() {
