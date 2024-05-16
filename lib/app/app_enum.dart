@@ -25,6 +25,12 @@ enum TableDirection {
   bottomToTop;
 }
 
+enum CellType {
+  fillingCell,
+  dynamicCell,
+  staticCell;
+}
+
 enum Eln {
   ElabJournal("ElabJournal"),
   RSpace("RSpace"),
