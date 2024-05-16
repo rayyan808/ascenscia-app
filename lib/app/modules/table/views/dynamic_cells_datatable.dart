@@ -75,6 +75,7 @@ class _DynamicCellsDatatableState extends State<DynamicCellsDatatable> {
     return _table.expand((row) => row).toList();
   }
 
+  // TODO: move this code
   List<List<String>> getTable() {
     final List<List<String>> _subtable = [];
     final List<dynamic> _rowList = [];

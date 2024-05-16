@@ -31,7 +31,12 @@ class _FillingCellsDatatableState extends State<FillingCellsDatatable> {
   @override
   Widget build(BuildContext context) {
     return DataTable(
-        columns: _headers.map((e) => DataColumn(label: Text(e))).toList(),
+        headingRowHeight: 20,
+        columns: _headers
+            .asMap()
+            .entries
+            .map((e) => DataColumn(label: Container()))
+            .toList(),
         rows: _table
             .asMap()
             .entries
@@ -54,7 +59,6 @@ class _FillingCellsDatatableState extends State<FillingCellsDatatable> {
                         tableController.handleTap(index, CellType.fillingCell);
                       });
                     },
-                    onDoubleTap: () {},
                     onLongPress: () {
                       setState(() {
                         tableController.handleLongPress(
@@ -75,7 +79,7 @@ class _FillingCellsDatatableState extends State<FillingCellsDatatable> {
   List<List<String>> getTable() {
     final List<List<String>> _subtable = [];
     final List<dynamic> _rowList = [];
-    for (var i = 1; i < widget.table.length; i++) {
+    for (var i = 0; i < widget.table.length; i++) {
       _rowList.add(widget.table[i]);
     }
 
@@ -96,15 +100,7 @@ class _FillingCellsDatatableState extends State<FillingCellsDatatable> {
   }
 }
 
-// TODO: move this code
-enum TableDirection {
-  leftToRight,
-  rightToLeft,
-  topToBottom,
-  bottomToTop;
-}
-
-// TODO: move this code
+// TODO: move this extension
 extension X<T> on List<T> {
   List<T> everyNth(int n, int index) =>
       [for (var i = index; i < this.length; i += n) this[i]];

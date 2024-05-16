@@ -30,65 +30,50 @@ class _StaticCellsDatatableState extends State<StaticCellsDatatable> {
   @override
   Widget build(BuildContext context) {
     return DataTable(
+        headingRowHeight: 20,
         columns: _headers
             .asMap()
             .entries
-            .map((e) => DataColumn(
-                label: Container(
-                    color: tableController.dynamicCells.contains(e.key)
-                        ? Colors.blue
-                        : Colors.transparent,
-                    child: Text(e.value))))
+            .map((e) => DataColumn(label: Container()))
             .toList(),
         rows: _table
             .asMap()
             .entries
-            .map((row) => DataRow(
-                    cells: row.value.asMap().entries.map((c) {
+            .map(
+              (row) => DataRow(
+                cells: row.value.asMap().entries.map((c) {
                   // Based on i * 4 + j
                   int index = row.key * row.value.length + c.key;
 
-                  // TODO: mock this fillingCellsDepth
-                  final int fillingCellsDepth = 4;
-
-                  if (row.key < fillingCellsDepth) {
-                    return DataCell(
-                      SizedBox.expand(
-                        child: Container(
-                          color: tableController.fillingCells.contains(index)
-                              ? Colors.lightGreen
-                              : tableController.staticCells.contains(index)
-                                  ? Colors.yellow
-                                  : Colors.transparent,
-                          child: InkWell(
-                              onTap: () {
-                                setState(() => tableController.handleTap(
-                                    index, CellType.staticCell));
-                              },
-                              onLongPress: () {
-                                setState(() {
-                                  tableController.handleLongPress(
-                                      index, c.key, CellType.staticCell,
-                                      expandedTable: expandTable());
-                                });
-                              },
-                              child: Text(c.value)),
-                        ),
+                  return DataCell(
+                    SizedBox.expand(
+                      child: Container(
+                        color: tableController.fillingCells.contains(index)
+                            ? Colors.lightGreen
+                            : tableController.dynamicCells.contains(index)
+                                ? Colors.yellow
+                                : tableController.staticCells.contains(index)
+                                    ? Colors.blue
+                                    : Colors.transparent,
+                        child: InkWell(
+                            onTap: () {
+                              setState(() => tableController.handleTap(
+                                  index, CellType.staticCell));
+                            },
+                            onLongPress: () {
+                              setState(() {
+                                tableController.handleLongPress(
+                                    index, c.key, CellType.staticCell,
+                                    expandedTable: expandTable());
+                              });
+                            },
+                            child: Text(c.value)),
                       ),
-                    );
-                  } else {
-                    return DataCell(
-                      SizedBox.expand(
-                        child: Container(
-                          color: tableController.fillingCells.contains(index)
-                              ? Colors.blue
-                              : Colors.transparent,
-                          child: Text(c.value),
-                        ),
-                      ),
-                    );
-                  }
-                }).toList()))
+                    ),
+                  );
+                }).toList(),
+              ),
+            )
             .toList());
   }
 
@@ -96,10 +81,11 @@ class _StaticCellsDatatableState extends State<StaticCellsDatatable> {
     return _table.expand((row) => row).toList();
   }
 
+  // TODO: move this code
   List<List<String>> getTable() {
     final List<List<String>> _subtable = [];
     final List<dynamic> _rowList = [];
-    for (var i = 1; i < widget.table.length; i++) {
+    for (var i = 0; i < widget.table.length; i++) {
       _rowList.add(widget.table[i]);
     }
 
@@ -120,13 +106,7 @@ class _StaticCellsDatatableState extends State<StaticCellsDatatable> {
   }
 }
 
-enum TableDirection {
-  leftToRight,
-  rightToLeft,
-  topToBottom,
-  bottomToTop;
-}
-
+// TODO: move this extention
 extension X<T> on List<T> {
   List<T> everyNth(int n, int index) =>
       [for (var i = index; i < this.length; i += n) this[i]];
