@@ -3,7 +3,6 @@ import 'package:ascenscia/app/modules/table/views/table_view.dart';
 import 'package:flutter/material.dart';
 
 class DynamicCellsDatatable extends StatefulWidget {
-  // TODO: see if these should be moved
   final List<List<String>> table;
   final int columnLength;
 
@@ -31,66 +30,55 @@ class _DynamicCellsDatatableState extends State<DynamicCellsDatatable> {
   @override
   Widget build(BuildContext context) {
     return DataTable(
-        columns: _headers
-            .asMap()
-            .entries
-            .map((c) => DataColumn(
-                    label: Container(
-                  color: tableController.dynamicCells.contains(c.key)
-                      ? Colors.blue
-                      : Colors.transparent,
-                  child: InkWell(
-                    onTap: () {
-                      setState(() => tableController.handleTap(
-                          c.key, CellType.dynamicCell));
-                    },
-                    onLongPress: () {
-                      setState(() {
-                        tableController.handleLeftToRight(
-                            c.key, 0, tableController.dynamicCells);
-                      });
-                    },
-                    child: Text(c.value),
-                  ),
-                )))
-            .toList(),
+        headingRowHeight: 20,
+        columns: _headers.map((e) => DataColumn(label: Container())).toList(),
         rows: _table
             .asMap()
             .entries
-            .map((row) => DataRow(
-                    cells: row.value.asMap().entries.map((c) {
+            .map(
+              (row) => DataRow(
+                cells: row.value.asMap().entries.map((c) {
+                  // Based on i * 4 + j
                   int index = row.key * row.value.length + c.key;
+
                   return DataCell(
                     SizedBox.expand(
                       child: Container(
                         color: tableController.fillingCells.contains(index)
                             ? Colors.lightGreen
-                            : Colors.transparent,
-                        child: Text(c.value),
+                            : tableController.dynamicCells.contains(index)
+                                ? Colors.yellow
+                                : Colors.transparent,
+                        child: InkWell(
+                            onTap: () {
+                              setState(() => tableController.handleTap(
+                                  index, CellType.dynamicCell));
+                            },
+                            onLongPress: () {
+                              setState(() {
+                                tableController.handleLongPress(
+                                    index, c.key, CellType.dynamicCell,
+                                    expandedTable: expandTable());
+                              });
+                            },
+                            child: Text(c.value)),
                       ),
                     ),
                   );
-                }).toList()))
+                }).toList(),
+              ),
+            )
             .toList());
   }
 
-  void handleTap(int index) {
-    tableController.dynamicCells.contains(index)
-        ? tableController.dynamicCells.remove(index)
-        : tableController.dynamicCells.add(index);
-  }
-
-  void handleLongPress(int index, int? rowIndex) {
-    print(index);
-    for (var i = 0; i < widget.columnLength - index; i++) {
-      tableController.dynamicCells.add(index + i);
-    }
+  List<String> expandTable() {
+    return _table.expand((row) => row).toList();
   }
 
   List<List<String>> getTable() {
     final List<List<String>> _subtable = [];
     final List<dynamic> _rowList = [];
-    for (var i = 1; i < widget.table.length; i++) {
+    for (var i = 0; i < widget.table.length; i++) {
       _rowList.add(widget.table[i]);
     }
 
@@ -111,7 +99,6 @@ class _DynamicCellsDatatableState extends State<DynamicCellsDatatable> {
   }
 }
 
-// TODO: move this extention
 extension X<T> on List<T> {
   List<T> everyNth(int n, int index) =>
       [for (var i = index; i < this.length; i += n) this[i]];
