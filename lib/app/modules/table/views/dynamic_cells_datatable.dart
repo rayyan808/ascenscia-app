@@ -79,7 +79,7 @@ class _DynamicCellsDatatableState extends State<DynamicCellsDatatable> {
     return _table.expand((row) => row).toList();
   }
 
-  // TODO: move this code
+  // TODO: refactor this code
   List<List<String>> getTable() {
     final List<List<String>> _subtable = [];
     final List<dynamic> _rowList = [];
@@ -93,13 +93,12 @@ class _DynamicCellsDatatableState extends State<DynamicCellsDatatable> {
     return _subtable;
   }
 
+  // TODO: refactor this code
   List<String> getHeaders() {
     final List<List<String>> tableRows = [];
-
-    for (int i = 0; i < widget.columnLength; i++) {
+    for (int i = 0; i < tableController.rowCount; i++) {
       tableRows.add(widget.table[i]);
     }
-
     return tableRows.first;
   }
 }
