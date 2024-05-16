@@ -4,14 +4,35 @@ import 'package:get/get.dart';
 
 class TableController extends GetxController {
   int selectedIndex = 0;
+  int rowCount = 0;
 
   List<int> fillingCells = [];
   List<int> staticCells = [];
   List<int> dynamicCells = [];
 
   // Hardcoded values
-  int columnLength = 4;
+  int columnCount = 8;
   List<String> tableData = [
+    "Dynamic",
+    "PH",
+    "Height",
+    "Weight",
+    "Sample 1",
+    "4",
+    "8",
+    "2",
+    "Sample 2",
+    "3",
+    "8",
+    "5",
+    "Sample 3",
+    "3",
+    "8",
+    "5",
+    "Sample 4",
+    "3",
+    "8",
+    "5",
     "Dynamic",
     "PH",
     "Height",
@@ -49,6 +70,7 @@ class TableController extends GetxController {
   void onInit() {
     super.onInit();
     selectedIndex = 0;
+    rowCount = tableData.length ~/ columnCount;
   }
 
   @override
@@ -59,6 +81,8 @@ class TableController extends GetxController {
   @override
   void onClose() {
     super.onClose();
+    columnCount = 0;
+    tableData = [];
   }
 
   void navigate(int step) {
@@ -114,20 +138,20 @@ class TableController extends GetxController {
     // TODO: refactor switch case
     switch (cellType) {
       case CellType.fillingCell:
-        for (var i = 0; i < columnLength - rowIndex; i++) {
+        for (var i = 0; i < columnCount - rowIndex; i++) {
           fillingCells.add(index + i);
         }
         fillingCells = deduplicateList(fillingCells);
         break;
       case CellType.dynamicCell:
-        for (var i = 0; i < columnLength - rowIndex; i++) {
+        for (var i = 0; i < columnCount - rowIndex; i++) {
           dynamicCells.add(index + i);
         }
         dynamicCells = deduplicateList(dynamicCells);
         break;
 
       case CellType.staticCell:
-        for (var i = 0; i < columnLength - rowIndex; i++) {
+        for (var i = 0; i < columnCount - rowIndex; i++) {
           staticCells.add(index + i);
         }
         staticCells = deduplicateList(staticCells);
@@ -169,7 +193,7 @@ class TableController extends GetxController {
             .asMap()
             .entries
             .toList()
-            .everyNthReversed(columnLength, index)
+            .everyNthReversed(columnCount, index)
             .map((e) => e.key)
             .toList());
         fillingCells = deduplicateList(fillingCells);
@@ -180,7 +204,7 @@ class TableController extends GetxController {
             .asMap()
             .entries
             .toList()
-            .everyNthReversed(columnLength, index)
+            .everyNthReversed(columnCount, index)
             .map((e) => e.key)
             .toList());
         dynamicCells = deduplicateList(dynamicCells);
@@ -190,10 +214,8 @@ class TableController extends GetxController {
             .asMap()
             .entries
             .toList()
-            .everyNthReversed(columnLength, index)
+            .everyNthReversed(columnCount, index)
             .map((e) => e.key)
-            // toSet is used to filter out duplicates
-            .toSet()
             .toList());
         staticCells = deduplicateList(staticCells);
         break;
@@ -209,7 +231,7 @@ class TableController extends GetxController {
             .asMap()
             .entries
             .toList()
-            .everyNth(columnLength, index)
+            .everyNth(columnCount, index)
             .map((e) => e.key)
             .toList());
         fillingCells = deduplicateList(fillingCells);
@@ -219,7 +241,7 @@ class TableController extends GetxController {
             .asMap()
             .entries
             .toList()
-            .everyNth(columnLength, index)
+            .everyNth(columnCount, index)
             .map((e) => e.key)
             .toList());
         dynamicCells = deduplicateList(dynamicCells);
@@ -229,7 +251,7 @@ class TableController extends GetxController {
             .asMap()
             .entries
             .toList()
-            .everyNth(columnLength, index)
+            .everyNth(columnCount, index)
             .map((e) => e.key)
             .toList());
         staticCells = deduplicateList(staticCells);
