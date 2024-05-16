@@ -43,7 +43,7 @@ class TableController extends GetxController {
   bool isOnlyNumbers = false;
 
   // TODO: Make this work based on the buildDirectionIndex
-  TableDirection buildDirection = TableDirection.leftToRight;
+  TableDirection buildDirection = TableDirection.topToBottom;
 
   @override
   void onInit() {
@@ -73,81 +73,173 @@ class TableController extends GetxController {
   }
 
   void handleTap(int index, CellType cellType) {
-    List<int> list = getListType(cellType);
-    list.contains(index) ? list.remove(index) : list.add(index);
+    switch (cellType) {
+      case CellType.fillingCell:
+        fillingCells.contains(index)
+            ? fillingCells.remove(index)
+            : fillingCells.add(index);
+        break;
+      case CellType.dynamicCell:
+        dynamicCells.contains(index)
+            ? dynamicCells.remove(index)
+            : dynamicCells.add(index);
+        break;
+      case CellType.staticCell:
+        staticCells.contains(index)
+            ? staticCells.remove(index)
+            : staticCells.add(index);
+        break;
+    }
   }
 
   void handleLongPress(int index, int rowIndex, CellType cellType,
       {List<String>? expandedTable}) {
-    List<int> list = getListType(cellType);
     switch (buildDirection) {
       case TableDirection.leftToRight:
-        handleLeftToRight(index, rowIndex, list);
+        handleLeftToRight(index, rowIndex, cellType);
         break;
       case TableDirection.rightToLeft:
-        handleRightToLeft(index, rowIndex, list);
+        handleRightToLeft(index, rowIndex, cellType);
         break;
       case TableDirection.bottomToTop:
-        handleBottomToTop(index, expandedTable!, list);
+        handleBottomToTop(index, expandedTable!, cellType);
         break;
       case TableDirection.topToBottom:
-        handleTopToBottom(index, expandedTable!, list);
+        handleTopToBottom(index, expandedTable!, cellType);
         break;
     }
   }
 
-  List<int> getListType(CellType cellType) {
+  void handleLeftToRight(int index, int rowIndex, CellType cellType) {
+    // TODO: refactor switch case
     switch (cellType) {
       case CellType.fillingCell:
-        return fillingCells;
-
+        for (var i = 0; i < columnLength - rowIndex; i++) {
+          fillingCells.add(index + i);
+        }
+        fillingCells = deduplicateList(fillingCells);
+        break;
       case CellType.dynamicCell:
-        return dynamicCells;
+        for (var i = 0; i < columnLength - rowIndex; i++) {
+          dynamicCells.add(index + i);
+        }
+        dynamicCells = deduplicateList(dynamicCells);
+        break;
+
       case CellType.staticCell:
-        return staticCells;
+        for (var i = 0; i < columnLength - rowIndex; i++) {
+          staticCells.add(index + i);
+        }
+        staticCells = deduplicateList(staticCells);
+        break;
     }
   }
 
-  void handleLeftToRight(int index, int rowIndex, List<int> list) {
-    for (var i = 0; i < columnLength - rowIndex; i++) {
-      list.add(index + i);
-    }
-    list.toSet().toList();
-  }
+  void handleRightToLeft(int index, int rowKey, CellType cellType) {
+    // TODO: refactor switch case
+    switch (cellType) {
+      case CellType.fillingCell:
+        for (var i = index; i > index - rowKey - 1; i--) {
+          fillingCells.add(i);
+        }
+        fillingCells = deduplicateList(fillingCells);
+        break;
+      case CellType.dynamicCell:
+        for (var i = index; i > index - rowKey - 1; i--) {
+          dynamicCells.add(i);
+        }
+        dynamicCells = deduplicateList(dynamicCells);
+        break;
 
-  void handleRightToLeft(int index, int rowKey, List<int> list) {
-    for (var i = index; i > index - rowKey - 1; i--) {
-      list.add(i);
+      case CellType.staticCell:
+        for (var i = index; i > index - rowKey - 1; i--) {
+          staticCells.add(i);
+        }
+        staticCells = deduplicateList(staticCells);
+        break;
     }
-
-    list.toSet().toList();
   }
 
   void handleBottomToTop(
-      int index, List<String> iterableTable, List<int> list) {
-    list.addAll(iterableTable
-        .asMap()
-        .entries
-        .toList()
-        .everyNthReversed(columnLength, index)
-        .map((e) => e.key)
-        // toSet is used to filter out duplicates
-        .toSet()
-        .toList());
+      int index, List<String> iterableTable, CellType cellType) {
+    // TODO: refactor switch case
+    switch (cellType) {
+      case CellType.fillingCell:
+        fillingCells.addAll(iterableTable
+            .asMap()
+            .entries
+            .toList()
+            .everyNthReversed(columnLength, index)
+            .map((e) => e.key)
+            .toList());
+        fillingCells = deduplicateList(fillingCells);
+
+        break;
+      case CellType.dynamicCell:
+        dynamicCells.addAll(iterableTable
+            .asMap()
+            .entries
+            .toList()
+            .everyNthReversed(columnLength, index)
+            .map((e) => e.key)
+            .toList());
+        dynamicCells = deduplicateList(dynamicCells);
+        break;
+      case CellType.staticCell:
+        staticCells.addAll(iterableTable
+            .asMap()
+            .entries
+            .toList()
+            .everyNthReversed(columnLength, index)
+            .map((e) => e.key)
+            // toSet is used to filter out duplicates
+            .toSet()
+            .toList());
+        staticCells = deduplicateList(staticCells);
+        break;
+    }
   }
 
   void handleTopToBottom(
-      int index, List<String> iterableTable, List<int> list) {
-    list.addAll(iterableTable
-        .asMap()
-        .entries
-        .toList()
-        .everyNth(columnLength, index)
-        .map((e) => e.key)
-        // toSet is used to filter out duplicates
-        .toSet()
-        .toList());
+      int index, List<String> iterableTable, CellType cellType) {
+    // TODO: refactor switch case
+    switch (cellType) {
+      case CellType.fillingCell:
+        fillingCells.addAll(iterableTable
+            .asMap()
+            .entries
+            .toList()
+            .everyNth(columnLength, index)
+            .map((e) => e.key)
+            .toList());
+        fillingCells = deduplicateList(fillingCells);
+        break;
+      case CellType.dynamicCell:
+        dynamicCells.addAll(iterableTable
+            .asMap()
+            .entries
+            .toList()
+            .everyNth(columnLength, index)
+            .map((e) => e.key)
+            .toList());
+        dynamicCells = deduplicateList(dynamicCells);
+        break;
+      case CellType.staticCell:
+        staticCells.addAll(iterableTable
+            .asMap()
+            .entries
+            .toList()
+            .everyNth(columnLength, index)
+            .map((e) => e.key)
+            .toList());
+        staticCells = deduplicateList(staticCells);
+        break;
+    }
   }
+}
+
+List<int> deduplicateList(List<int> list) {
+  return [...list].toSet().toList();
 }
 
 enum CellType {
