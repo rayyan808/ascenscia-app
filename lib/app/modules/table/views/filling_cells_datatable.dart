@@ -1,16 +1,11 @@
+import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/modules/table/controllers/table_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+// TODO: turn these Datatables into Single Widget
 class FillingCellsDatatable extends StatefulWidget {
-  final List<List<String>> table;
-  final int columnLength;
-
-  const FillingCellsDatatable({
-    super.key,
-    required this.table,
-    required this.columnLength,
-  });
+  const FillingCellsDatatable({super.key});
 
   @override
   State<FillingCellsDatatable> createState() => _FillingCellsDatatableState();
@@ -24,8 +19,8 @@ class _FillingCellsDatatableState extends State<FillingCellsDatatable> {
   @override
   void initState() {
     super.initState();
-    _headers = getHeaders();
-    _table = getTable();
+    _headers = tableController.getHeaders();
+    _table = tableController.getTable();
   }
 
   @override
@@ -56,8 +51,7 @@ class _FillingCellsDatatableState extends State<FillingCellsDatatable> {
                     onLongPress: () {
                       setState(() {
                         tableController.handleLongPress(
-                            index, c.key, CellType.fillingCell,
-                            expandedTable: expandTable());
+                            index, c.key, CellType.fillingCell);
                       });
                     },
                     SizedBox.expand(
@@ -74,39 +68,4 @@ class _FillingCellsDatatableState extends State<FillingCellsDatatable> {
                 }).toList()))
             .toList());
   }
-
-  List<String> expandTable() {
-    return _table.expand((row) => row).toList();
-  }
-
-  // TODO: refactor this code
-  List<List<String>> getTable() {
-    final List<List<String>> _subtable = [];
-    final List<dynamic> _rowList = [];
-    for (var i = 0; i < widget.table.length; i++) {
-      _rowList.add(widget.table[i]);
-    }
-
-    for (var i = 0; i < _rowList.length; i++) {
-      _subtable.add(_rowList[i]);
-    }
-    return _subtable;
-  }
-
-  // TODO: refactor this code
-  List<String> getHeaders() {
-    final List<List<String>> tableRows = [];
-    for (int i = 0; i < tableController.rowCount; i++) {
-      tableRows.add(widget.table[i]);
-    }
-    return tableRows.first;
-  }
-}
-
-// TODO: move this extension
-extension X<T> on List<T> {
-  List<T> everyNth(int n, int index) =>
-      [for (var i = index; i < this.length; i += n) this[i]];
-  List<T> everyNthReversed(int n, int index) =>
-      [for (var i = index; i >= 0; i -= n) this[i]];
 }

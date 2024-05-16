@@ -27,27 +27,10 @@ class _TableDynamicCellsTabWithState extends State<TableDynamicCellsTab> {
   @override
   void initState() {
     super.initState();
-
-    // TODO: Move this code
-    tableData = tableController.tableData;
-    columnLength = tableController.columnCount;
   }
 
   @override
   Widget build(BuildContext context) {
-    // TODO: write function and move this code
-    int rowCount = tableData.length ~/ columnLength;
-
-    List<List<String>> tableRows = [];
-    // Build the DataRow widgets
-    for (int i = 0; i < rowCount; i++) {
-      List<String> cells = [];
-      for (int j = 0; j < columnLength; j++) {
-        cells.add(tableData[i * columnLength + j]);
-      }
-      tableRows.add(cells);
-    }
-
     return Scaffold(
         body: Container(
             padding: EdgeInsets.all(20),
@@ -86,10 +69,7 @@ class _TableDynamicCellsTabWithState extends State<TableDynamicCellsTab> {
                             scrollDirection: Axis.horizontal,
                             child: SingleChildScrollView(
                               scrollDirection: Axis.vertical,
-                              child: DynamicCellsDatatable(
-                                table: tableRows,
-                                columnLength: columnLength,
-                              ),
+                              child: DynamicCellsDatatable(),
                             ),
                           ),
                         ),

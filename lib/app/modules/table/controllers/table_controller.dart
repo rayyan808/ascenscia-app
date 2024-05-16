@@ -1,11 +1,11 @@
 import 'package:ascenscia/app/app_enum.dart';
-import 'package:ascenscia/app/modules/table/views/dynamic_cells_datatable.dart';
 import 'package:get/get.dart';
 
 class TableController extends GetxController {
   int selectedIndex = 0;
   int rowCount = 0;
 
+  List<List<String>> table = [];
   List<int> fillingCells = [];
   List<int> staticCells = [];
   List<int> dynamicCells = [];
@@ -63,7 +63,7 @@ class TableController extends GetxController {
   bool isAutoMode = false;
   bool isOnlyNumbers = false;
 
-  // TODO: Make this work based on the buildDirectionIndex
+  // TODO: Make this work based on the buildDirectionIndex in Settings
   TableDirection buildDirection = TableDirection.topToBottom;
 
   @override
@@ -71,6 +71,7 @@ class TableController extends GetxController {
     super.onInit();
     selectedIndex = 0;
     rowCount = tableData.length ~/ columnCount;
+    table = getTable();
   }
 
   @override
@@ -96,6 +97,28 @@ class TableController extends GetxController {
     dynamicCells.clear();
   }
 
+  List<List<String>> getTable() {
+    List<List<String>> tableRows = [];
+    // Build the DataRow widgets
+    for (int i = 0; i < rowCount; i++) {
+      List<String> cells = [];
+      for (int j = 0; j < columnCount; j++) {
+        cells.add(tableData[i * columnCount + j]);
+      }
+      tableRows.add(cells);
+    }
+
+    return tableRows;
+  }
+
+  List<String> getHeaders() {
+    List<String> headers = [];
+    for (var i = 0; i < columnCount; i++) {
+      headers.add('value');
+    }
+    return headers;
+  }
+
   void handleTap(int index, CellType cellType) {
     switch (cellType) {
       case CellType.fillingCell:
@@ -116,8 +139,9 @@ class TableController extends GetxController {
     }
   }
 
-  void handleLongPress(int index, int rowIndex, CellType cellType,
-      {List<String>? expandedTable}) {
+  void handleLongPress(int index, int rowIndex, CellType cellType) {
+    List<String> expandedTable = expandTable();
+
     switch (buildDirection) {
       case TableDirection.leftToRight:
         handleLeftToRight(index, rowIndex, cellType);
@@ -126,10 +150,10 @@ class TableController extends GetxController {
         handleRightToLeft(index, rowIndex, cellType);
         break;
       case TableDirection.bottomToTop:
-        handleBottomToTop(index, expandedTable!, cellType);
+        handleBottomToTop(index, expandedTable, cellType);
         break;
       case TableDirection.topToBottom:
-        handleTopToBottom(index, expandedTable!, cellType);
+        handleTopToBottom(index, expandedTable, cellType);
         break;
     }
   }
@@ -149,7 +173,6 @@ class TableController extends GetxController {
         }
         dynamicCells = deduplicateList(dynamicCells);
         break;
-
       case CellType.staticCell:
         for (var i = 0; i < columnCount - rowIndex; i++) {
           staticCells.add(index + i);
@@ -174,7 +197,6 @@ class TableController extends GetxController {
         }
         dynamicCells = deduplicateList(dynamicCells);
         break;
-
       case CellType.staticCell:
         for (var i = index; i > index - rowKey - 1; i--) {
           staticCells.add(i);
@@ -197,7 +219,6 @@ class TableController extends GetxController {
             .map((e) => e.key)
             .toList());
         fillingCells = deduplicateList(fillingCells);
-
         break;
       case CellType.dynamicCell:
         dynamicCells.addAll(iterableTable
@@ -225,6 +246,8 @@ class TableController extends GetxController {
   void handleTopToBottom(
       int index, List<String> iterableTable, CellType cellType) {
     // TODO: refactor switch case
+
+    print(iterableTable);
     switch (cellType) {
       case CellType.fillingCell:
         fillingCells.addAll(iterableTable
@@ -258,14 +281,19 @@ class TableController extends GetxController {
         break;
     }
   }
+
+  List<String> expandTable() {
+    return table.expand((row) => row).toList();
+  }
+
+  List<int> deduplicateList(List<int> list) {
+    return [...list].toSet().toList();
+  }
 }
 
-List<int> deduplicateList(List<int> list) {
-  return [...list].toSet().toList();
-}
-
-enum CellType {
-  fillingCell,
-  dynamicCell,
-  staticCell;
+extension X<T> on List<T> {
+  List<T> everyNth(int n, int index) =>
+      [for (var i = index; i < this.length; i += n) this[i]];
+  List<T> everyNthReversed(int n, int index) =>
+      [for (var i = index; i >= 0; i -= n) this[i]];
 }

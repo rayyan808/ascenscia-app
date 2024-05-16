@@ -1,16 +1,10 @@
-import 'package:ascenscia/app/modules/table/controllers/table_controller.dart';
+import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/modules/table/views/table_view.dart';
 import 'package:flutter/material.dart';
 
+// TODO: turn these Datatables into Single Widget
 class StaticCellsDatatable extends StatefulWidget {
-  final List<List<String>> table;
-  final int columnLength;
-
-  const StaticCellsDatatable({
-    super.key,
-    required this.table,
-    required this.columnLength,
-  });
+  const StaticCellsDatatable({super.key});
 
   @override
   State<StaticCellsDatatable> createState() => _StaticCellsDatatableState();
@@ -23,8 +17,8 @@ class _StaticCellsDatatableState extends State<StaticCellsDatatable> {
   @override
   void initState() {
     super.initState();
-    _headers = getHeaders();
-    _table = getTable();
+    _headers = tableController.getHeaders();
+    _table = tableController.getTable();
   }
 
   @override
@@ -44,74 +38,35 @@ class _StaticCellsDatatableState extends State<StaticCellsDatatable> {
             .entries
             .map(
               (row) => DataRow(
-                cells: row.value.asMap().entries.map((c) {
-                  // Based on i * 4 + j
-                  int index = row.key * row.value.length + c.key;
+                cells: row.value.asMap().entries.map(
+                  (c) {
+                    // Based on i * 4 + j
+                    int index = row.key * row.value.length + c.key;
 
-                  return DataCell(
-                    onTap: () {
-                      setState(() => tableController.handleTap(
-                          index, CellType.staticCell));
-                    },
-                    onLongPress: () {
-                      setState(() {
-                        tableController.handleLongPress(
-                            index, c.key, CellType.staticCell,
-                            expandedTable: expandTable());
-                      });
-                    },
-                    SizedBox.expand(
-                      child: Container(
-                          padding: EdgeInsets.symmetric(
-                              horizontal: 20.0, vertical: 10.0),
-                          color: tableController.fillingCells.contains(index)
-                              ? Colors.lightGreen
-                              : tableController.dynamicCells.contains(index)
-                                  ? Colors.yellow
-                                  : tableController.staticCells.contains(index)
-                                      ? Colors.blue
-                                      : Colors.transparent,
-                          child: Text(c.value)),
-                    ),
-                  );
-                }).toList(),
+                    return DataCell(
+                      onTap: () {
+                        setState(() => tableController.handleTap(
+                            index, CellType.staticCell));
+                      },
+                      SizedBox.expand(
+                        child: Container(
+                            padding: EdgeInsets.symmetric(
+                                horizontal: 20.0, vertical: 10.0),
+                            color: tableController.fillingCells.contains(index)
+                                ? Colors.lightGreen
+                                : tableController.dynamicCells.contains(index)
+                                    ? Colors.yellow
+                                    : tableController.staticCells
+                                            .contains(index)
+                                        ? Colors.blue
+                                        : Colors.transparent,
+                            child: Text(c.value)),
+                      ),
+                    );
+                  },
+                ).toList(),
               ),
             )
             .toList());
   }
-
-  List<String> expandTable() {
-    return _table.expand((row) => row).toList();
-  }
-
-  // TODO: refactor this code
-  List<List<String>> getTable() {
-    final List<List<String>> _subtable = [];
-    final List<dynamic> _rowList = [];
-    for (var i = 0; i < widget.table.length; i++) {
-      _rowList.add(widget.table[i]);
-    }
-
-    for (var i = 0; i < _rowList.length; i++) {
-      _subtable.add(_rowList[i]);
-    }
-    return _subtable;
-  }
-
-  // TODO: refactor this code
-  List<String> getHeaders() {
-    final List<List<String>> tableRows = [];
-    for (int i = 0; i < tableController.rowCount; i++) {
-      tableRows.add(widget.table[i]);
-    }
-    return tableRows.first;
-  }
-}
-
-// TODO: move this extention
-extension X<T> on List<T> {
-  List<T> everyNth(int n, int index) =>
-      [for (var i = index; i < this.length; i += n) this[i]];
-  List<T> everyNthReversed(int n, int index) =>
-      [for (var i = index; i >= 0; i -= n) this[i]];
 }

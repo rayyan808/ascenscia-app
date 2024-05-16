@@ -34,18 +34,6 @@ class _TableStaticCellsTabWithState extends State<TableStaticCellsTab> {
 
   @override
   Widget build(BuildContext context) {
-    int rowCount = tableData.length ~/ columnLength;
-
-    List<List<String>> tableRows = [];
-    // Build the DataRow widgets
-    for (int i = 0; i < rowCount; i++) {
-      List<String> cells = [];
-      for (int j = 0; j < columnLength; j++) {
-        cells.add(tableData[i * columnLength + j]);
-      }
-      tableRows.add(cells);
-    }
-
     return Scaffold(
         body: Container(
             padding: EdgeInsets.all(20),
@@ -85,8 +73,6 @@ class _TableStaticCellsTabWithState extends State<TableStaticCellsTab> {
                             child: SingleChildScrollView(
                               scrollDirection: Axis.vertical,
                               child: StaticCellsDatatable(
-                                table: tableRows,
-                                columnLength: columnLength,
                               ),
                             ),
                           ),
