@@ -246,8 +246,6 @@ class TableController extends GetxController {
   void handleTopToBottom(
       int index, List<String> iterableTable, CellType cellType) {
     // TODO: refactor switch case
-
-    print(iterableTable);
     switch (cellType) {
       case CellType.fillingCell:
         fillingCells.addAll(iterableTable
