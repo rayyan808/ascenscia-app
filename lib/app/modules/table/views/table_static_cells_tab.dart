@@ -29,7 +29,7 @@ class _TableStaticCellsTabWithState extends State<TableStaticCellsTab> {
   void initState() {
     super.initState();
     tableData = tableController.tableData;
-    columnLength = tableController.columnLength;
+    columnLength = tableController.columnCount;
   }
 
   @override
@@ -82,9 +82,12 @@ class _TableStaticCellsTabWithState extends State<TableStaticCellsTab> {
                           constrained: true,
                           child: SingleChildScrollView(
                             scrollDirection: Axis.horizontal,
-                            child: StaticCellsDatatable(
-                              table: tableRows,
-                              columnLength: columnLength,
+                            child: SingleChildScrollView(
+                              scrollDirection: Axis.vertical,
+                              child: StaticCellsDatatable(
+                                table: tableRows,
+                                columnLength: columnLength,
+                              ),
                             ),
                           ),
                         ),

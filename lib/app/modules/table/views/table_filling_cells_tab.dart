@@ -32,7 +32,7 @@ class _TableFillingCellsTabWithState extends State<TableFillingCellsTab> {
   void initState() {
     super.initState();
     tableData = tableController.tableData;
-    columnLength = tableController.columnLength;
+    columnLength = tableController.columnCount;
   }
 
   @override
@@ -76,9 +76,12 @@ class _TableFillingCellsTabWithState extends State<TableFillingCellsTab> {
                           constrained: true,
                           child: SingleChildScrollView(
                             scrollDirection: Axis.horizontal,
-                            child: FillingCellsDatatable(
-                              table: tableRows,
-                              columnLength: columnLength,
+                            child: SingleChildScrollView(
+                              scrollDirection: Axis.vertical,
+                              child: FillingCellsDatatable(
+                                table: tableRows,
+                                columnLength: columnLength,
+                              ),
                             ),
                           ),
                         ),

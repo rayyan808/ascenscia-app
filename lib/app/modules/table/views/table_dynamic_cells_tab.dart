@@ -30,7 +30,7 @@ class _TableDynamicCellsTabWithState extends State<TableDynamicCellsTab> {
 
     // TODO: Move this code
     tableData = tableController.tableData;
-    columnLength = tableController.columnLength;
+    columnLength = tableController.columnCount;
   }
 
   @override
@@ -84,9 +84,12 @@ class _TableDynamicCellsTabWithState extends State<TableDynamicCellsTab> {
                           constrained: true,
                           child: SingleChildScrollView(
                             scrollDirection: Axis.horizontal,
-                            child: DynamicCellsDatatable(
-                              table: tableRows,
-                              columnLength: columnLength,
+                            child: SingleChildScrollView(
+                              scrollDirection: Axis.vertical,
+                              child: DynamicCellsDatatable(
+                                table: tableRows,
+                                columnLength: columnLength,
+                              ),
                             ),
                           ),
                         ),
