@@ -13,21 +13,20 @@ class ProtocolMode : VoiceSystemImplementer {
     var timer : Timer? = nil;
     var timerActive :  Bool = false
     var timerCount : Int = 0
-    var labOperatorMode : Bool = false
     var noProtocolMode : Bool = false
     var protocolModeConfig : ProtocolModeConfig = ProtocolModeConfig()
     var protocolChannel : FlutterMethodChannel
     var flutterUIChannel : UIFlutterChannel
     var voiceSystem : VoiceSystem;
-    var speaker : String;
+    var speaker : String = "";
     
     init(voiceSystem: VoiceSystem, methodChannel: FlutterMethodChannel, flutterUIChannel: UIFlutterChannel) throws {
         self.voiceSystem = voiceSystem
         self.flutterUIChannel = flutterUIChannel
         self.protocolChannel = methodChannel
+        speaker = try! parseSpeaker()
         voiceSystem.setIntentHandler(handler: handleIntentSpeechRecognized)
         NotificationCenter.default.addObserver(self, selector: #selector(observeNoteRecorded(_:)), name: .audioRecordedNotification, object: nil);
-        speaker = try! parseSpeaker()
     }
     
     func handleIntentSpeechRecognized(result: SPXSpeechRecognitionResult){
@@ -43,7 +42,7 @@ class ProtocolMode : VoiceSystemImplementer {
     func callLuisAPI(query: String) {
         var input : Dictionary<String, Any> = [:]
         input["query"] = query
-        input["luisAppID"] = protocolModeConfig.luisAppID
+        input["luisAppID"] = voiceSystem.luisAppID
         
         DispatchQueue.main.async {
             self.protocolChannel.invokeMethod("predictLUIS", arguments: input, result: {

@@ -32,9 +32,9 @@ class UIFlutterChannel {
         }
     }
     func updateTimerUI(timeLeft: Int){
-        self.timerCount = timeLeft
+       // self.timerCount = timeLeft
      DispatchQueue.main.async {
-                self.protocolChannel.invokeMethod("updateTimer", arguments: timeLeft);
+                self.UIChannel.invokeMethod("updateTimer", arguments: timeLeft);
             }
     }
 }

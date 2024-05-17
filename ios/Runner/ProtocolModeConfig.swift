@@ -22,8 +22,7 @@ class ProtocolModeConfig {
     var seconds_left = "Seconds left";
     var sorry_i_didnt_get_that = "Sorry, I didn't get that";
     var and_text : String = "and ";
-    
-    var luisAppID : String = "";
+
     
     var CURRENT_TTS_LANGUAGE : String = "en-US"
     var CURRENT_PROTOCOL_TTS_LANGUAGE : String = "en-US"

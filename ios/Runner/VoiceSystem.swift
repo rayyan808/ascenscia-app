@@ -5,22 +5,23 @@ import MicrosoftCognitiveServicesSpeech
 import Firebase ///Not sure if native implementation needed?
 import Network
 
-class VoiceSystem : NSObject, AVAudioPlayerDelegate {
+class VoiceSystem: NSObject {
     
     var voiceSystemChannel: FlutterMethodChannel? = nil;
     var flutterUIChannel : UIFlutterChannel;
-    var intentHandler : (SPXSpeechRecognitionResult) -> ()
+    var audioSystem: AudioSystem;
+    var intentHandler : ((SPXSpeechRecognitionResult) -> ())? = nil
     var voiceActivityDetector : VoiceActivityDetector? = nil
     var voiceSystemConfig : VoiceSystemConfig =  VoiceSystemConfig()
     var voiceChannel: FlutterMethodChannel;
     
     var audioQueueRecorder : AudioQueueRecorder? = nil;
-    private var isInternetAvailable: Bool = true
+    var isInternetAvailable: Bool = true
     var listeningForWakeword = false;
     var makingNote = false;
     var playingNote = false;
-    var noteProcessSpeaker: String;
-    var noteProcessLanguage: String;
+    var noteProcessSpeaker: String = "";
+    var noteProcessLanguage: String = "";
     var noteTakingProcess = 0;
     
     var ttsActive : Bool = false
@@ -61,26 +62,23 @@ class VoiceSystem : NSObject, AVAudioPlayerDelegate {
     var onPremiseMode : Bool = false;
     var subscriptionKey : String = "";
     var region : String = "";
-    
-    /*=============== AVAudio Configs   ======================*/
-    var positiveBeep: AVAudioPlayer? = nil;
-    var negativeBeep: AVAudioPlayer? = nil;
-    var notePlayer: AVAudioPlayer? = nil;
-    
     var pipelineState: Bool = false
     
-    required init(methodChannel: FlutterMethodChannel, flutterUIChannel: UIFlutterChannel) {
+    required init(methodChannel: FlutterMethodChannel, flutterUIChannel: UIFlutterChannel, audioSystem: AudioSystem) {
         print("[Voice System] INIT CALLED")
         self.flutterUIChannel = flutterUIChannel
         self.voiceChannel = methodChannel
+        self.audioSystem = audioSystem
         super.init()
+        self.voiceChannel.setMethodCallHandler(activityHandler)
+        
         _initAudioSession()
-        try! _loadAssets()
         print("Loading AudioQueueRecorder")
         try! loadAudioQueueRecorder()
-               /*============ OBSERVER INI ===========*/
+        
         NotificationCenter.default.addObserver(self, selector: #selector(requestVADResponse(_:)), name: .audioBufferNotification, object: nil);        NotificationCenter.default.addObserver(self, selector: #selector(observeNoteAudio(_:)), name: .audioPathNotification, object: nil);
         NotificationCenter.default.addObserver(self, selector: #selector(observeNoteTranscribe(_:)), name: .audioRecordedNotification, object: nil);
+        
     }
     
     /* Recieve notifications when system wishes to pause*/
@@ -149,7 +147,7 @@ class VoiceSystem : NSObject, AVAudioPlayerDelegate {
     func setIntentHandler(handler: @escaping (SPXSpeechRecognitionResult) -> ()) {
         intentHandler = handler;
     }
-    func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
+    func audioPlayerDidFinishPlaying(audioPlayer: AVAudioPlayer, successfully flag: Bool) {
         if(playingNote){
             playingNote = false;
             playbackChannel?.invokeMethod("audioFinished", arguments: nil)
@@ -174,7 +172,7 @@ class VoiceSystem : NSObject, AVAudioPlayerDelegate {
                     ///Assure that wakeword is not activated during our intent recog
                     listeningForWakeword = false
                     listeningForIntent = true
-                    try! startIntentRecognizer(intentHandler: intentHandler)
+                    try! startIntentRecognizer(intentHandler: intentHandler!)
                 }
         }
     }
@@ -262,18 +260,9 @@ class VoiceSystem : NSObject, AVAudioPlayerDelegate {
     //Triggers Intent Recognition Cycle
     func triggerIntentRecognition(){
         playBleep = 1; //Invoke intent listening after finish
-        playAudio(positiveBeep!);
+        audioSystem.playBleep(positive: true, callback: audioPlayerDidFinishPlaying)
     }
-    func playAudio(_ audioPlayer: AVAudioPlayer){
-        
-        audioPlayer.play();
-        if(playingNote){
-            print("[AudioManager (Thread: " + Thread.current.description + "] Playing Note.. ");
-        } else {
-            print("[AudioManager (Thread: " + Thread.current.description + "] Playing Bleep.. ");
-        }
-        
-    }
+    
     
     private func releaseAzure() throws -> Void {
         listeningForWakeword = false;
@@ -365,7 +354,7 @@ class VoiceSystem : NSObject, AVAudioPlayerDelegate {
            print("Recognized Stop Note");
            audioQueueRecorder!.stopRecord();
            print("Stopping Stop Note Recognizer..")
-           try! self.stopNoteRecognizer?.stopRecognitionAsync({(bool: Bool,err: Error?) -> Void in print(err?.localizedDescription)});
+           try! self.stopNoteRecognizer?.stopRecognitionAsync({(bool: Bool,err: Error?) -> Void in print(err?.localizedDescription ?? "Stop Note Recognition error has no localized description")});
        default:
            return;
        }
@@ -375,14 +364,15 @@ class VoiceSystem : NSObject, AVAudioPlayerDelegate {
         intentOverride = false
         playBleep = -1;
         print("Playing Negative Beep..");
-        playAudio(negativeBeep!);
+        
+        audioSystem.playBleep(positive: false, callback: audioPlayerDidFinishPlaying)
         lastSpoken = "";
     }
     func synthesisCompletedEventHandler(recognizer: SPXSpeechSynthesizer, results: SPXSpeechSynthesisEventArgs){
         print("TTS Finished speaking.");
         try! synthesizer?.stopSpeaking();
         print("Stopping Stop TTS Recognizer..")
-        try! self.stopTTSRecognizer?.stopRecognitionAsync({(bool: Bool,err: Error?) -> Void in print(err?.localizedDescription)});
+        try! self.stopTTSRecognizer?.stopRecognitionAsync({(bool: Bool,err: Error?) -> Void in print(err?.localizedDescription ?? "Stop TTS Recognition had no localized description")});
         
         if(makingNote == true){
             print("Starting Stop Note Recognizer..");
@@ -393,13 +383,13 @@ class VoiceSystem : NSObject, AVAudioPlayerDelegate {
             playBleep = 1;
             lastSpoken = "";
             print("Playing Positive Beep..");
-            playAudio(positiveBeep!);
+            audioSystem.playBleep(positive: true, callback: audioPlayerDidFinishPlaying)
             return;
         }
         else if(voiceSystemConfig.negativePhrases.contains(lastSpoken)){
             playBleep = -1;
             print("Playing Negative Beep..");
-            playAudio(negativeBeep!);
+            audioSystem.playBleep(positive: false, callback: audioPlayerDidFinishPlaying)
             lastSpoken = "";
             return;
         } else if(voiceSystemConfig.nuetralPhrases.contains(lastSpoken)){

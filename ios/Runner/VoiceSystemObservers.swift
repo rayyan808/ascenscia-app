@@ -14,7 +14,7 @@ extension VoiceSystem {
         if let transcribe = userInfo["transcribe"] as? String {
             print("Processing your Note..");
             DispatchQueue.main.async {
-                self.activityChannel?.invokeMethod("getNoteTranscript", arguments: transcribe);
+                self.voiceChannel.invokeMethod("getNoteTranscript", arguments: transcribe);
             }
         }
     }
@@ -30,7 +30,7 @@ extension VoiceSystem {
             makingNote = false; ///We can continue the system and async wait for the transcript text to come and checkProcess calls finishNote to finalize TODO: Add Confidence Interval to the checkProcess
             print("Sending Untranscribed Note to Flutter..")
             DispatchQueue.main.async {
-                self.activityChannel?.invokeMethod("makeNoteWithAudioPath", arguments: ["audioFile":audioPath.absoluteString]);
+                self.voiceChannel.invokeMethod("makeNoteWithAudioPath", arguments: ["audioFile":audioPath.absoluteString]);
             }
            /* //Notify Flutter of the new URL
             DispatchQueue.main.async {

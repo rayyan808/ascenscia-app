@@ -35,14 +35,14 @@ extension VoiceSystem {
         case SPXCancellationReason.endOfStream:
             print("Wakeword Recognizer read endOfStream.");
             if(!self.healthyCancel) {
-                notifyClient(toast: "Error: Restarting Wakeword Engine..")
+                flutterUIChannel.notifyClient(toast: "Error: Restarting Wakeword Engine..")
                 try! startWakeword();
                 healthyCancel = true;
             }
             break;
         default:
             print("wakewordCancelled default..restarting wakeword cycle")
-            notifyClient(toast: "Error: Restarting Wakeword Engine..")
+            flutterUIChannel.notifyClient(toast: "Error: Restarting Wakeword Engine..")
             try! startWakeword();
             break;
         }
@@ -65,12 +65,7 @@ extension VoiceSystem {
     func loadIntentRecognizer(appID: String) throws -> Void {
         do {
             intentRecognizer = try SPXSpeechRecognizer(speechConfiguration: speechRecognitionConfig!, audioConfiguration: audioConfiguration!);
-            if(labOperatorMode){
-                    luisAppID = "b2c76734-0400-4dba-a53f-a4268d3c97bb";
-            } else {
                     luisAppID = appID;
-                    //luisAppID = LANGUAGE_APPIDS[CURRENT_LANGUAGE]!;
-            }
         }
     }
     func _initAudioSession(){
@@ -88,25 +83,6 @@ extension VoiceSystem {
             print("Error during AudioSession setup:" + error.localizedDescription)
         }
         //audioSession = AVAudioSession.sharedInstance()
-    }
-    
-    func _loadAssets() throws -> Void {
-        do {
-            let pos = URL(fileURLWithPath:Bundle.main.path(forResource: "positive-beep", ofType: "wav")!);
-            let neg = URL(fileURLWithPath:Bundle.main.path(forResource: "negative-beep", ofType: "wav")!);
-            positiveBeep = try AVAudioPlayer(contentsOf: pos);
-            positiveBeep?.delegate = self;
-            positiveBeep?.enableRate = true;
-            positiveBeep?.rate = 2.0;
-            positiveBeep?.prepareToPlay();
-            negativeBeep = try AVAudioPlayer(contentsOf: neg);
-            negativeBeep?.delegate = self;
-            negativeBeep?.enableRate = true;
-            negativeBeep?.rate = 2.0;
-            negativeBeep?.prepareToPlay();
-        } catch let error {
-            throw RuntimeError("Elementa Beep assets failed to load from bundle: " + error.localizedDescription)
-        }
     }
     
     func _loadAzureResources(currentLanguage: String) throws -> Void {

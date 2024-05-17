@@ -11,41 +11,45 @@ import Network
     private var lowPassThreshold : Double = 0.05;
     private var transcriptionResult : FlutterResult? = nil;
     private var catchWakeword : Bool  = false
-    private var noteQuery = false;    
-  
-    var notePlayer : AVAudioPlayer?;
+    private var noteQuery = false;
+    private var voiceSystem : VoiceSystem? = nil
+    private var flutterUIChannel : UIFlutterChannel? = nil
+    
+    
     override func application(
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
     ) -> Bool {
         FirebaseApp.configure()
-          
+        
         /*=============================== API CHANNELS ==================================*/
         let controller : FlutterViewController = window?.rootViewController as! FlutterViewController
-        activityChannel = FlutterMethodChannel(name: "elementa.api/spokestack",
+        let uiChannel = FlutterMethodChannel(name: "ascenscia.api/UI",
                                                binaryMessenger: controller.binaryMessenger);
-        activityChannel?.setMethodCallHandler(activityHandler)
-        platformChannel = FlutterMethodChannel(name: "elementa.api/platform",
+        flutterUIChannel = UIFlutterChannel(channel: uiChannel)
+        
+        let voiceChannel = FlutterMethodChannel(name: "ascenscia.api/voice",
+                                               binaryMessenger: controller.binaryMessenger);
+        
+        
+        platformChannel = FlutterMethodChannel(name: "ascenscia.api/platform",
                                                binaryMessenger: controller.binaryMessenger);
         platformChannel?.setMethodCallHandler(platformHandler)
-        playbackChannel = FlutterMethodChannel(name: "elementa.api/exoplayer",
+        
+        let audioChannel = FlutterMethodChannel(name: "ascenscia.api/audio",
                                                binaryMessenger: controller.binaryMessenger);
-        playbackChannel?.setMethodCallHandler(playbackChannelHandler)
-          GeneratedPluginRegistrant.register(withRegistry: self)
+        let audioSystem = AudioSystem(audioChannel: audioChannel)
+        voiceSystem = VoiceSystem(methodChannel: voiceChannel, flutterUIChannel: flutterUIChannel!, audioSystem: audioSystem)
+        
+        GeneratedPluginRegistrant.register(with: self)
 
            
         super.application(application, didFinishLaunchingWithOptions: launchOptions)
         return true;
     }
-    /*============================== ACTIVITY CHANNEL API ==========================*/
  
-    /* Main Activity Communicator */
     func platformHandler(call: FlutterMethodCall, result: @escaping FlutterResult) {
         switch call.method {
-        case "isInternetAvailable":
-            let isInternetAvailable = call.arguments as! Bool;
-            voiceS
-            break;
         case "setNoteCutoff":
             NOTE_CUTOFF = call.arguments as! Int;
             break;
@@ -69,62 +73,7 @@ import Network
             break;
         }
     }
-    
-    /*========================= PLAYBACK CHANNEL API =========================*/
-    func playbackChannelHandler(call: FlutterMethodCall, result: @escaping FlutterResult) {
-        switch call.method {
-        case "loadAudio":
-            let x = call.arguments as! String;
-            print("Parsing URL from Flutter: " + x);
-            let url : URL = URL(fileURLWithPath: x, isDirectory: false);
-            print("Setting up AVPlayer with url: " + url.absoluteString)
-            do {
-                notePlayer = try AVAudioPlayer.init(contentsOf: url);
-                let duration = notePlayer!.duration;
-                notePlayer!.delegate = self;
-                notePlayer!.prepareToPlay();
-                result(Int(duration));
-            } catch let error {
-                print("Error during Play Note: " + error.localizedDescription);
-            }
-        case "playAudio":
-            playingNote = true;
-            playAudio(notePlayer!);
-            var time : Int = 0;
-                timer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { [weak self] timer in
-                    if(self?.notePlayer?.isPlaying != nil && self?.notePlayer?.isPlaying == true){
-                        time += 1;
-                        print("Sending \(time)");
-                        DispatchQueue.main.async {
-                            playbackChannel?.invokeMethod("noteTimestamp", arguments: time);
-                        }
-                    } else {
-                        if let timer = self?.timer {
-                                timer.invalidate()
-                                self?.timer = nil
-                            }
-                    }
-                }
-            break;
-        case "stopAudio":
-            if(notePlayer?.isPlaying != nil && notePlayer?.isPlaying == true){
-                notePlayer?.stop();
-                notePlayer?.currentTime = 0; //AVAudioPlayer doesn't reset seek on stop
-                playingNote = false
-            }
-            break;
-        case "pauseAudio":
-            if(notePlayer?.isPlaying != nil && notePlayer?.isPlaying == true){
-                notePlayer?.pause();
-                playingNote = false
-            }
-            break;
-        default:
-            print("Received invalid Call Method through Playback Channel")
-            break;
-        }
-    }
-    
+
     func permissionsCheck() -> Void {
         // Request permission to record.
         AVAudioSession.sharedInstance().requestRecordPermission { granted in
@@ -135,7 +84,7 @@ import Network
                 // Present message to user indicating that recording
                 // can't be performed until they change their preference
                 // under Settings -> Privacy -> Microphone
-                flutterUIChannel.notifyClient(toast: "Mic permissions needed.");
+                self.flutterUIChannel?.notifyClient(toast: "Mic permissions needed.");
             }
         }
         AVCaptureDevice.requestAccess(for: .audio, completionHandler: handleReq)
@@ -147,7 +96,7 @@ import Network
     
     func handleReq(bool: Bool) -> Void {
         if(!bool){
-            notifyClient(toast: "Cannot operate without permissions.")
+            self.flutterUIChannel?.notifyClient(toast: "Cannot operate without permissions.")
         }
     }
     

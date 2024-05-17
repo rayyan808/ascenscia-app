@@ -30,7 +30,7 @@ extension ProtocolMode {
         switch intentID {
         case "startProtocol":
             DispatchQueue.main.async {
-                self.protocolChannel.invokeMethod("startProtocol", arguments: <#Any?#>, result: {(result:Any?) -> () in
+                self.protocolChannel.invokeMethod("startProtocol", arguments: nil, result: {(result:Any?) -> () in
                     if let x = result as? String{
                         print("speaking started");
                         self.speakText(inputText: x);
@@ -122,7 +122,8 @@ extension ProtocolMode {
                     self.timerActive = true
                     self.timer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true, block: { [weak self] timer in
                         count -= 1
-                        self?.updateTimerUI(timeLeft: count)
+                        self?.flutterUIChannel.updateTimerUI(timeLeft: count)
+                        self?.timerCount = count
                         if(count == 0){
                             self?.timerActive = false
                             self?.speakText(inputText: timerhasended)
@@ -150,7 +151,8 @@ extension ProtocolMode {
                     self.timerActive = true
                     self.timer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true, block: { [weak self] timer in
                         count -= 1
-                        self?.updateTimerUI(timeLeft: count)
+                        self?.flutterUIChannel.updateTimerUI(timeLeft: count)
+                        self?.timerCount = count
                         if(count == 0){
                             self?.timerActive = false
                             self?.speakText(inputText: timerhasended)
@@ -315,9 +317,6 @@ extension ProtocolMode {
         switch call.method {
         case "filterIntent":
             intentFilter = call.arguments as? String
-            break;
-        case "setLabOperatorMode":
-            labOperatorMode = call.arguments as! Bool
             break;
         case "setNoProtocolMode":
             noProtocolMode = call.arguments as! Bool

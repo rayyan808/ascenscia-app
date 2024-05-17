@@ -13,13 +13,17 @@ extension VoiceSystem {
     func toggleTTSActive(v: Bool){
         ttsActive = v;
         DispatchQueue.main.async {
-            self.activityChannel?.invokeMethod("toggleSpeechActive", arguments: v)
+            self.voiceSystemChannel?.invokeMethod("toggleSpeechActive", arguments: v)
          }
     }
     
-    
     func activityHandler(call: FlutterMethodCall, result: @escaping FlutterResult) {
         switch call.method {
+            
+        case "isInternetAvailable":
+            let available = call.arguments as! Bool;
+            self.isInternetAvailable = available
+            break;
         case "catchWakeword":
             catchWakeword = call.arguments as! Bool
             break;
@@ -55,7 +59,7 @@ extension VoiceSystem {
         case "stopNote":
             audioQueueRecorder?.stopRecord()
             print("Stopping Stop Note Recognizer..")
-            try! self.stopNoteRecognizer?.stopRecognitionAsync({(bool: Bool,err: Error?) -> Void in print(err?.localizedDescription)});
+            try! self.stopNoteRecognizer?.stopRecognitionAsync({(bool: Bool,err: Error?) -> Void in print(err?.localizedDescription ?? "Stop Note Recognition had no localized description")});
             break;
         case "releaseResources":
             print("Release Resource function is empty..")
@@ -75,7 +79,6 @@ extension VoiceSystem {
             break;
         case "startVoiceAssistant":
             if let args = call.arguments as? Dictionary<String, Any>,
-            let speaker = args["speaker"] as? String,
                 let luisAppID = args["luisAppID"] as? String,
             let currentLanguage = args["currentLanguage"] as? String {
                     togglePipeline(true, currentLanguage: currentLanguage, luisAppID: luisAppID, intentHandler: {})
@@ -84,7 +87,6 @@ extension VoiceSystem {
         case "stopVoiceAssistant":
             print("Stop voice assistant called..")
             if let args = call.arguments as? Dictionary<String, Any>,
-            let speaker = args["speaker"] as? String,
                 let luisAppID = args["luisAppID"] as? String,
             let currentLanguage = args["currentLanguage"] as? String {
                     togglePipeline(false, currentLanguage: currentLanguage, luisAppID: luisAppID, intentHandler: {})
@@ -99,7 +101,6 @@ extension VoiceSystem {
         case "deleteFile":
             let path = call.arguments as! String
             print("Deleting File @ \(path)")
-            let audioURL : URL = URL.init(fileURLWithPath: path)
             do {
                     try FileManager.default.removeItem(atPath: path)
             } catch {
@@ -115,7 +116,7 @@ extension VoiceSystem {
                     print("Stopping wakeword...");
                     listeningForWakeword = false;
                     self.healthyCancel = true
-                    try! wakewordRecognizer?.stopRecognitionAsync({(bool: Bool,err: Error?) -> Void in print(err?.localizedDescription)})
+                     try! wakewordRecognizer?.stopRecognitionAsync({(bool: Bool,err: Error?) -> Void in print(err?.localizedDescription ?? "Stop Recognition Error had no localized description")})
                     //speakText(inputText: "How can I help?")
                     triggerIntentRecognition()
                 } else {
@@ -152,7 +153,7 @@ extension VoiceSystem {
             self.speakText(inputText: "Your note was added.", speaker: noteProcessSpeaker, currentLanguage: noteProcessLanguage);
             print("Sending Transcript + Audio to Flutter...")
             DispatchQueue.main.async {
-                self.activityChannel?.invokeMethod("finishNote", arguments: nil, result: {(result) -> () in
+                self.voiceChannel.invokeMethod("finishNote", arguments: nil, result: {(result) -> () in
                     print("Note has been sent to UI")
                 });
             }
