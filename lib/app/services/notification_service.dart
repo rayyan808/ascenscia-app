@@ -3,15 +3,15 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:audioplayers/audioplayers.dart';
 
-
 class NotificationService extends GetxService {
   BuildContext? context = Get.context;
+
   void notifyClient(String s) async {
-    debugPrint("Notfying client: " + s);
+    BuildContext? context = Get.context;
     Get.snackbar("Message: ", s,
         duration: Duration(seconds: 2),
         margin: EdgeInsets.all(10),
-        backgroundColor: UiConstants.primaryColor,
+        backgroundColor: Theme.of(context!).colorScheme.primary,
         colorText: Colors.white,
         forwardAnimationCurve: Curves.bounceIn,
         snackPosition: SnackPosition.TOP);
@@ -49,11 +49,11 @@ class NotificationService extends GetxService {
         snackPosition: SnackPosition.TOP);
   }
 
-  void playLocalAudio(String path) async{
+  void playLocalAudio(String path) async {
     var player = AudioPlayer();
     await player.play(AssetSource(path));
     player.onPlayerComplete.listen((_) {
-              player.dispose();
+      player.dispose();
     });
   }
 }

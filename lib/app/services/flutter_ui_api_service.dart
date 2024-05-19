@@ -1,0 +1,58 @@
+import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
+import 'package:ascenscia/app/services/network_service.dart';
+import 'package:ascenscia/app/services/notes_service.dart';
+import 'package:ascenscia/app/services/notification_service.dart';
+import 'package:ascenscia/app/services/platform_service.dart';
+import 'package:ascenscia/app/services/settings_service.dart';
+import 'package:ascenscia/app/services/timeline_service.dart';
+import 'package:ascenscia/app/services/user_stats_service.dart';
+import 'package:flutter/services.dart';
+import 'package:get/get.dart';
+import 'dart:io' as io;
+
+class ProtocolAPIService extends GetxService {
+  SettingsService settingsService = Get.find<SettingsService>();
+  PlatformService platformService = Get.find<PlatformService>();
+  NetworkService networkService = Get.find<NetworkService>();
+  NotificationService notificationService = Get.find<NotificationService>();
+  late UserStatsService userStatsService;
+  late TimelineService timelineService;
+  static const activityChannel = const MethodChannel('elementa.api/table');
+  late ExperimentController experimentController;
+
+  Future<dynamic> activityMethodCallHandler(
+    MethodCall methodCall,
+  ) async {
+    switch (methodCall.method) {
+      case "notifyClient":
+        notificationService.notifyClient(methodCall.arguments.toString());
+        break;
+      case "toggleSpinner":
+        var toggleVal = methodCall.arguments as bool;
+        experimentController.spinnerState = toggleVal;
+        experimentController.update();
+        break;
+      case "toggleStopButton":
+        var toggleVal = methodCall.arguments as bool;
+        experimentController.stopButton = toggleVal;
+        experimentController.update();
+        break;
+      case "updateTimer":
+        experimentController.timerTime = methodCall.arguments as int;
+        experimentController.timerString =
+            formatMinutesSeconds(experimentController.timerTime);
+        experimentController.update();
+        break;
+    }
+  }
+
+  String formatMinutesSeconds(int totalSeconds) {
+    final duration = Duration(seconds: totalSeconds);
+    final minutes = duration.inMinutes;
+    final seconds = totalSeconds % 60;
+
+    final minutesString = '$minutes'.padLeft(2, '0');
+    final secondsString = '$seconds'.padLeft(2, '0');
+    return '$minutesString:$secondsString';
+  }
+}

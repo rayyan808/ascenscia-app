@@ -1,6 +1,3 @@
-import 'dart:convert';
-
-import 'package:ascenscia/app/app_config.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
 import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
@@ -11,7 +8,6 @@ import 'package:ascenscia/app/services/user_stats_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
-import 'package:sprintf/sprintf.dart';
 
 import './service_helpers.dart/activity_helper.dart';
 
@@ -52,40 +48,6 @@ class ActivityService extends GetxService {
         .invokeMethod("deleteFile", audioPath);
   }
 
-  Future<Map<String, dynamic>> predictLUIS(String query, String appID) async {
-    var number = -1;
-    var secondNumber = -1;
-    var onPremiseMode = settingsService.getOnPremiseMode();
-    var url = sprintf(
-        onPremiseMode
-            ? AzureConfig.onPremiseLUISEndpoint
-            : AzureConfig.cloudLUISEndpoint,
-        [appID, query]);
-    print("URL: " + url);
-    var res = await networkService.get(url, headers: {
-      "Accept": "application/json",
-      "Content-Type": 'application/json'
-    });
-    var objEncoded = json.encode(res.data);
-    var obj2 = json.decode(objEncoded);
-    var intent = obj2!['prediction']['topIntent'];
-    var entities = obj2!['prediction']['entities'];
-
-    if(entities != null && entities.toString() != "{}"){
-      if(entities["number"].length == 1){
-       number =
-        entities == null || entities.isEmpty ? {} : entities["number"][0];
-      }
-      if(entities["number"].length == 2){
-        number =
-        entities == null || entities.isEmpty ? {} : entities["number"][0];
-        secondNumber =
-        entities == null || entities.isEmpty ? {} : entities["number"][1];
-      }     
-    }
-    return {"intent": intent, "number": number, "secondNumber" : secondNumber};
-  }
-
   /* Notifies Wakeword Recognizer to abort lifecycle trigger after Wakeword Recognition */
   void setWakewordCatcher(bool _val) {
     ActivityService.activityChannel.invokeMethod("catchWakeword", _val);
@@ -113,7 +75,6 @@ class ActivityService extends GetxService {
 
   @override
   void onClose() {
-    // TODO: implement onClose
     super.onClose();
   }
 }

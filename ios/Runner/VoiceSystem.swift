@@ -64,6 +64,15 @@ class VoiceSystem: NSObject {
     var region : String = "";
     var pipelineState: Bool = false
     
+    /** Observed Variables */
+    /*
+    var noteTranscribed = "emptyAudioFilePath" {
+        didSet {
+            DispatchQueue.main.async {
+                self.voiceChannel.invokeMethod("updateTranscript", arguments: ["description":self.transcribeNote, "audioFile": self.noteTranscribed])
+            }
+        }
+    }*/
     required init(methodChannel: FlutterMethodChannel, flutterUIChannel: UIFlutterChannel, audioSystem: AudioSystem) {
         print("[Voice System] INIT CALLED")
         self.flutterUIChannel = flutterUIChannel
@@ -107,15 +116,6 @@ class VoiceSystem: NSObject {
         }
     }
     
-    
-    
-    var noteTranscribed = "emptyAudioFilePath" {
-        didSet {
-            DispatchQueue.main.async {
-                self.voiceChannel.invokeMethod("updateTranscript", arguments: ["description":self.transcribeNote, "audioFile": self.noteTranscribed])
-            }
-        }
-    }
     @objc
     func startWakeword() throws -> Void {
         if(isInternetAvailable){
@@ -211,7 +211,7 @@ class VoiceSystem: NSObject {
     }
     
     /* Callback function from WAV Azure ASR
-     * Notifies all observers of Note Transcript Completion.*/
+     * Notifies all observers of Note Transcript Completion.
     private func handleNoteASRResult(result: SPXSpeechRecognitionResult) -> Void {
         if result.reason == SPXResultReason.canceled
         {
@@ -231,7 +231,7 @@ class VoiceSystem: NSObject {
             flutterUIChannel.notifyClient(toast: "Error during transcription.");
             print("Error during Note Transcription: Recieved nil text from Azure ASR Services.");
         }
-    }
+    }*/
     /*============== WAKEWORD MANAGEMENT ============ */
     private func wakewordActivated(wakewordResult: SPXKeywordRecognitionResult) -> Void {
         

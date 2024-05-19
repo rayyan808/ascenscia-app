@@ -18,7 +18,6 @@ extension VoiceSystem {
             }
         }
     }
-    /* Recieve notifications when the audio path has been assigned. */
     
     /* Recieve notifications when the audio path has been assigned. */
     @objc
@@ -56,7 +55,8 @@ extension VoiceSystem {
                     NotificationCenter.default.post(name: .voiceActivityNotification, object: nil, userInfo: ["vadResult":voiceActivity?.rawValue]);
                     
                     
-                }            }
+                }            
+            }
         }
         
     }

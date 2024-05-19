@@ -39,11 +39,14 @@ import Network
         let audioChannel = FlutterMethodChannel(name: "ascenscia.api/audio",
                                                binaryMessenger: controller.binaryMessenger);
         let audioSystem = AudioSystem(audioChannel: audioChannel)
+        
         voiceSystem = VoiceSystem(methodChannel: voiceChannel, flutterUIChannel: flutterUIChannel!, audioSystem: audioSystem)
         
-        GeneratedPluginRegistrant.register(with: self)
-
-           
+        let protocolChannel = FlutterMethodChannel(name: "ascenscia.api/protocol",
+                                               binaryMessenger: controller.binaryMessenger);        GeneratedPluginRegistrant.register(with: self)
+        let protocolMode = try! ProtocolMode(voiceSystem: voiceSystem!, methodChannel: protocolChannel, flutterUIChannel: flutterUIChannel!)
+        
+        
         super.application(application, didFinishLaunchingWithOptions: launchOptions)
         return true;
     }

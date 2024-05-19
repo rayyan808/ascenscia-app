@@ -769,18 +769,6 @@ class ExperimentController extends GetxController {
     ActivityService.activityChannel.invokeMethod("stopASR");
   }
 
-// THIS IS ONLY USED BY THE ACTIVITY SERVICE
-  void notifyClient(String s) async {
-    BuildContext? context = Get.context;
-    Get.snackbar("Message: ", s,
-        duration: Duration(seconds: 2),
-        margin: EdgeInsets.all(10),
-        backgroundColor: Theme.of(context!).colorScheme.primary,
-        colorText: Colors.white,
-        forwardAnimationCurve: Curves.bounceIn,
-        snackPosition: SnackPosition.TOP);
-  }
-
   void sendToEln() async {
     try {
       sendToElnState = LoadingState.waiting;
