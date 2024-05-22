@@ -167,9 +167,12 @@ extension ActivityHelper on ActivityService {
             .invokeMethod("releaseResources", null);
   }
 
-  void startVoiceAssisant() {
+  void startVoiceAssisant() async {
     //If android, the service should be started first
-    if (io.Platform.isAndroid) platformService.startService();
-    ActivityService.activityChannel.invokeMethod("startVoiceAssistant");
+    if (io.Platform.isAndroid) await platformService.startService();
+    ActivityService.activityChannel.invokeMethod("startVoiceAssistant", {
+      "currentLanguage": settingsService.getLanguage(),
+      "luisAppID": "e76c5d71-abeb-4968-ac13-f92471a2a127"
+    });
   }
 }

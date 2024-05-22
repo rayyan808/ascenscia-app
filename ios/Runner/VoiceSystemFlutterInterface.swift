@@ -17,7 +17,7 @@ extension VoiceSystem {
          }
     }
     
-    func activityHandler(call: FlutterMethodCall, result: @escaping FlutterResult) {
+    func methodChannelHandler(call: FlutterMethodCall, result: @escaping FlutterResult) {
         switch call.method {
             
         case "isInternetAvailable":

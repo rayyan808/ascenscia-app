@@ -6,21 +6,18 @@ import 'package:ascenscia/app/app_errors.dart';
 import 'package:ascenscia/app/data/api/notebooks/laboperator/constants.dart';
 import 'package:ascenscia/app/data/models/table_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/helpers/helper.dart';
+import 'package:ascenscia/app/services/protocol_service.dart';
 import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart';
-import 'package:ascenscia/app/app_api_url.dart';
 import 'package:ascenscia/app/app_config.dart';
 import 'package:ascenscia/app/app_constants.dart';
 import 'package:ascenscia/app/app_enum.dart';
-import 'package:ascenscia/app/app_errors.dart';
 import 'package:ascenscia/app/data/api/notebook_api.dart';
-import 'package:ascenscia/app/data/api/notebooks/laboperator/constants.dart';
 import 'package:ascenscia/app/data/models/experiment_model.dart';
 import 'package:ascenscia/app/data/models/note_model.dart';
 import 'package:ascenscia/app/data/models/protocol_model.dart';
 import 'package:ascenscia/app/data/models/sample_model.dart';
 import 'package:ascenscia/app/data/models/state_model.dart';
 import 'package:ascenscia/app/data/models/timeline_event_model.dart';
-import 'package:ascenscia/app/modules/experiment/controllers/helpers/helper.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/confirm_eln.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/confirm_go_back.dart';
 import 'package:ascenscia/app/routes/app_pages.dart';
@@ -38,12 +35,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 import 'package:sprintf/sprintf.dart';
 
 class ExperimentController extends GetxController {
-  ActivityService activityService = Get.find<ActivityService>();
+  ActivityService voiceService = Get.find<ActivityService>();
+  ProtocolAPIService protocolAPIService = Get.find<ProtocolAPIService>();
   UserStatsService userStatsService = Get.find<UserStatsService>();
   PlatformService platformService = Get.find<PlatformService>();
   NotesService notesService = Get.find<NotesService>();
@@ -111,8 +108,8 @@ class ExperimentController extends GetxController {
   SelectingState selectingState = SelectingState.single;
   /*===============================================*/
   var noteAudio;
-  static const bufferChannel = const BasicMessageChannel(
-      'elementa.api/audioBuffer', const BinaryCodec());
+  static const bufferChannel =
+      const BasicMessageChannel('ascenscia.api/audio', const BinaryCodec());
   @override
   void onInit() async {
     super.onInit();
@@ -148,7 +145,7 @@ class ExperimentController extends GetxController {
           notificationService
               .notifyClientError("Internet failed. Auto-saving progress!");
           saveExperiment();
-          activityService.stopVoiceAssistant();
+          voiceService.stopVoiceAssistant();
           update();
           if (selectedIndex == 0 || selectedIndex == 1) {
             notificationService.playLocalAudio('audio/nointernet.wav');
@@ -181,9 +178,11 @@ class ExperimentController extends GetxController {
           samples: samples);
       debugPrint("Platform service await complete.");
     }
+    print("setAzureConfig");
+    await voiceService.invokeMethod("setAzureConfig", packAzureConfig());
 
-    await activityService.invokeMethod("setAzureConfig", packAzureConfig());
-    await activityService
+    print("setWakeword");
+    await voiceService
         .invokeMethod("setWakeword", settingsService.getWakeword())
         .then((v) => {
               if (v == false)
@@ -193,25 +192,25 @@ class ExperimentController extends GetxController {
                 }
             });
     experimentName = experimentModel.name;
-    activityService.latchExperimentController();
+    voiceService.latchExperimentController();
 
-    activityService.invokeMethod("setLanguage", settingsService.getLanguage());
-    activityService.invokeMethod(
+    protocolAPIService.invokeMethod(
+        "setLanguage", settingsService.getLanguage());
+    protocolAPIService.invokeMethod(
         "setLanguageTTS", settingsService.getTTSLanguage());
-    activityService.invokeMethod(
+    protocolAPIService.invokeMethod(
         "setProtocolLanguageTTS", settingsService.getProtocolTTSLanguage());
 
     // Set the voice speed
-    activityService.invokeMethod(
-        "setVoiceSpeed", settingsService.getVoiceSpeed());
+    voiceService.invokeMethod("setVoiceSpeed", settingsService.getVoiceSpeed());
 
     // IF THERE IS NO PROTOCOL SECTION
     if (protocolModel.descriptions[0] == "NO PROTOCOL FOUND") {
       emptyProtocol = true;
-      activityService.invokeMethod("setNoProtocolMode", true);
+      protocolAPIService.invokeMethod("setNoProtocolMode", true);
     } else {
       emptyProtocol = false;
-      activityService.invokeMethod("setNoProtocolMode", false);
+      protocolAPIService.invokeMethod("setNoProtocolMode", false);
     }
 
     await initVoiceAssistant(await loadProtocol(protocolIndex));
@@ -229,7 +228,7 @@ class ExperimentController extends GetxController {
     // When we open the experiment it should sync with the step active in laboperator, and then make a call to the backend to get the laboperator intents
     if (settingsService.getAPI() == "LabOperator") {
       updateStepLabOperator();
-      await activityService.invokeMethod("setLabOperatorMode", true);
+      await voiceService.invokeMethod("setLabOperatorMode", true);
     }
     notesServiceStream = notesService.controller.stream.listen((event) {
       update();
@@ -356,7 +355,7 @@ class ExperimentController extends GetxController {
     update();
     if (io.Platform.isAndroid) {
       androidState.selectedStep = selectedStep;
-      await activityService.invokeMethod(
+      await voiceService.invokeMethod(
           "loadState", jsonEncode(androidState.toJson()));
     }
   }
@@ -433,7 +432,7 @@ class ExperimentController extends GetxController {
     androidState.selectedStep = selectedStep;
     androidState.pendingNotes = [];
     androidState.didModifyExperiment = didModifyExperiment;
-    await activityService.invokeMethod(
+    await voiceService.invokeMethod(
         "loadState", jsonEncode(androidState.toJson()));
   }
 
@@ -488,7 +487,7 @@ class ExperimentController extends GetxController {
                     protocolCount: experimentModel.protocols.length),
                 debugPrint(
                     "Loading State Model.."), //@todo this should await service start
-                activityService.invokeMethod(
+                voiceService.invokeMethod(
                     "loadState", jsonEncode(androidState.toJson())),
                 selectedStep = selectedStep,
                 protocolModel = procs,
@@ -496,7 +495,7 @@ class ExperimentController extends GetxController {
             else
               {protocolModel = procs, selectedStep = selectedStep},
             update(),
-            activityService.startVoiceAssisant(),
+            voiceService.startVoiceAssisant(),
             voiceModeActive = true,
           });
     } on PlatformException catch (err) {
@@ -515,7 +514,7 @@ class ExperimentController extends GetxController {
       update();
       if (io.Platform.isAndroid) {
         androidState.selectedStep = step;
-        await activityService.invokeMethod(
+        await voiceService.invokeMethod(
             "loadState", jsonEncode(androidState.toJson()));
       }
       // TODO: WHEN ITS ANDROID, LET THE STATEMODEL KNOW
@@ -540,13 +539,13 @@ class ExperimentController extends GetxController {
       if (result == true) {
         //Save & Exit
         await saveExperiment();
-        activityService.stopVoiceAssistant();
+        voiceService.stopVoiceAssistant();
         releaseExperimentResources();
         Get.offAndToNamed(Routes.HOME);
       } else if (result == false) {
         //Exit
 
-        activityService.stopVoiceAssistant();
+        voiceService.stopVoiceAssistant();
         releaseExperimentResources();
         Get.offAndToNamed(Routes.HOME);
       } else {
@@ -557,7 +556,7 @@ class ExperimentController extends GetxController {
       //@TODO:
     } else {
       //Exit
-      activityService.stopVoiceAssistant();
+      voiceService.stopVoiceAssistant();
       releaseExperimentResources();
       Get.offAndToNamed(Routes.HOME);
     }
@@ -571,19 +570,19 @@ class ExperimentController extends GetxController {
   void onMicTap() {
     spinnerState = true;
     update();
-    activityService.invokeMethod("overrideWakeword", null);
+    voiceService.invokeMethod("overrideWakeword", null);
     elementaService.createEvent('override_wakeword', {});
   }
 
   void onStopButtonTap() {
     stopButton = false;
     update();
-    activityService.invokeMethod("stopNote", null);
+    voiceService.invokeMethod("stopNote", null);
     elementaService.createEvent('stop_note_manually', {});
   }
 
   void onStopTTSTap() {
-    activityService.invokeMethod("stopTTS", null);
+    voiceService.invokeMethod("stopTTS", null);
     update();
   }
 
@@ -635,14 +634,14 @@ class ExperimentController extends GetxController {
     if (turnOn == true) {
       if (!voiceModeActive) {
         debugPrint("Starting Voice Assistant..");
-        activityService.startVoiceAssisant();
+        voiceService.startVoiceAssisant();
         notificationService.notifyClientSuccess("Voice mode turned on!");
         voiceModeActive = true;
       }
     } else {
       if (voiceModeActive) {
         debugPrint("Stopping Voice Assisant..");
-        activityService.stopVoiceAssistant();
+        voiceService.stopVoiceAssistant();
         notificationService.notifyClientError(
             "Voice mode turned off! Return to the protocol or samples tab to use your voice again.");
         voiceModeActive = false;
@@ -735,10 +734,10 @@ class ExperimentController extends GetxController {
     if (experimentModel.protocols[index].descriptions[0] ==
         "NO PROTOCOL FOUND") {
       emptyProtocol = true;
-      activityService.invokeMethod("setNoProtocolMode", true);
+      voiceService.invokeMethod("setNoProtocolMode", true);
     } else {
       emptyProtocol = false;
-      activityService.invokeMethod("setNoProtocolMode", false);
+      voiceService.invokeMethod("setNoProtocolMode", false);
     }
     update();
 

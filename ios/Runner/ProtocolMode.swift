@@ -24,6 +24,7 @@ class ProtocolMode : VoiceSystemImplementer {
         self.voiceSystem = voiceSystem
         self.flutterUIChannel = flutterUIChannel
         self.protocolChannel = methodChannel
+        self.protocolChannel.setMethodCallHandler(methodChannelHandler)
         speaker = try! parseSpeaker()
         voiceSystem.setIntentHandler(handler: handleIntentSpeechRecognized)
         NotificationCenter.default.addObserver(self, selector: #selector(observeNoteRecorded(_:)), name: .audioRecordedNotification, object: nil);

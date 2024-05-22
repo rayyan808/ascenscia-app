@@ -30,7 +30,7 @@ import Network
         
         let voiceChannel = FlutterMethodChannel(name: "ascenscia.api/voice",
                                                binaryMessenger: controller.binaryMessenger);
-        
+        voiceChannel.setMethodCallHandler(voiceSystem?.methodChannelHandler)
         
         platformChannel = FlutterMethodChannel(name: "ascenscia.api/platform",
                                                binaryMessenger: controller.binaryMessenger);
@@ -45,6 +45,8 @@ import Network
         let protocolChannel = FlutterMethodChannel(name: "ascenscia.api/protocol",
                                                binaryMessenger: controller.binaryMessenger);        GeneratedPluginRegistrant.register(with: self)
         let protocolMode = try! ProtocolMode(voiceSystem: voiceSystem!, methodChannel: protocolChannel, flutterUIChannel: flutterUIChannel!)
+        
+        protocolChannel.setMethodCallHandler(protocolMode.methodChannelHandler)
         
         
         super.application(application, didFinishLaunchingWithOptions: launchOptions)

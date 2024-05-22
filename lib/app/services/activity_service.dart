@@ -18,7 +18,7 @@ class ActivityService extends GetxService {
   late NotesService notesService;
   late UserStatsService userStatsService;
   late TimelineService timelineService;
-  static const activityChannel = const MethodChannel('elementa.api/spokestack');
+  static const activityChannel = const MethodChannel('ascenscia.api/voice');
   late ExperimentController experimentController;
 
   Future<T?> invokeMethod<T>(String method, [dynamic arguments]) {

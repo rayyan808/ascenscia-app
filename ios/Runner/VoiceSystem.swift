@@ -79,7 +79,7 @@ class VoiceSystem: NSObject {
         self.voiceChannel = methodChannel
         self.audioSystem = audioSystem
         super.init()
-        self.voiceChannel.setMethodCallHandler(activityHandler)
+        self.voiceChannel.setMethodCallHandler(methodChannelHandler)
         
         _initAudioSession()
         print("Loading AudioQueueRecorder")

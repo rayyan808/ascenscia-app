@@ -10,7 +10,7 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'dart:io' as io;
 
-class ProtocolAPIService extends GetxService {
+class FlutterUIService extends GetxService {
   SettingsService settingsService = Get.find<SettingsService>();
   PlatformService platformService = Get.find<PlatformService>();
   NetworkService networkService = Get.find<NetworkService>();

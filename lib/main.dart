@@ -9,7 +9,9 @@ import 'package:ascenscia/app/services/elementa_service.dart';
 import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notification_service.dart';
 import 'package:ascenscia/app/services/platform_service.dart';
+import 'package:ascenscia/app/services/protocol_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
+import 'package:ascenscia/app/services/table_service.dart';
 import 'package:ascenscia/app/services/user_stats_service.dart';
 import 'package:ascenscia/provider/theme_provider.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -45,7 +47,6 @@ void main() async {
       await AndroidInAppWebViewController.setWebContentsDebuggingEnabled(true);
     }
 
-
     // Check for DeviceType
     DeviceType deviceType = DeviceType.getDeviceType();
 
@@ -73,25 +74,6 @@ void main() async {
     // Set System UI mode
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.manual, overlays: []);
 
-    // Initialize and permanently assign NotificationService to state management
-    Get.put<NotificationService>(NotificationService(), permanent: true);
-    // Initialize and permanently assign ElementaService to state management
-    Get.put<SettingsService>(SettingsService(), permanent: true);
-    Get.put<ElementaService>(ElementaService(), permanent: true);
-    // Lazy initialization of NetworkService
-    Get.lazyPut(() => NetworkService());
-    // Lazy initialization of UserStatsService
-    Get.lazyPut(() => UserStatsService());
-    // Initialize and permanently assign SettingsService to state management
-    // Initialize and permanently assign PlatformService to state management
-    Get.put<PlatformService>(PlatformService(), permanent: true);
-    // Initialize and permanently assign ActivityService to state management
-    Get.put<ActivityService>(ActivityService(), permanent: true);
-    // Lazy initialization of BluetoothService
-    Get.lazyPut(() => BluetoothService());
-    // Lazy initialization of NotebookAPI
-    Get.lazyPut<NotebookAPI>(() => NotebookAPI());
-
     // Run the main Flutter application
     runApp(
       GetMaterialApp(
@@ -108,12 +90,18 @@ void main() async {
     /* Services are listed in ORDER-OF-DEPENDENCY least imported to most*/
     Get.lazyPut(() => UserStatsService());
     Get.put<NotificationService>(NotificationService(), permanent: true);
+
     Get.put<SettingsService>(SettingsService(), permanent: true);
     Get.put<ElementaService>(ElementaService(), permanent: true);
     Get.lazyPut(() => NetworkService());
     Get.put<PlatformService>(PlatformService(), permanent: true);
+
     Get.put<ActivityService>(ActivityService(), permanent: true);
+    Get.put<ProtocolAPIService>(ProtocolAPIService());
+    Get.put<TableService>(TableService());
+
     Get.lazyPut(() => BluetoothService());
+    Get.lazyPut<NotebookAPI>(() => NotebookAPI());
 
     return ChangeNotifierProvider(create: (context) => ThemeProvider());
   },
