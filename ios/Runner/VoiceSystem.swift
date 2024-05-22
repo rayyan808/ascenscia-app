@@ -81,7 +81,6 @@ class VoiceSystem: NSObject {
         super.init()
         self.voiceChannel.setMethodCallHandler(methodChannelHandler)
         
-        _initAudioSession()
         print("Loading AudioQueueRecorder")
         try! loadAudioQueueRecorder()
         
@@ -101,7 +100,7 @@ class VoiceSystem: NSObject {
                 //speechRecognitionConfig?.enableAudioLogging();
                 //speechRecognitionConfig?.endpointId = "abfa373528fe4205aaf3e60e8b1f8d16";
                 speechRecognitionConfig!.speechRecognitionLanguage = currentLanguage;
-                audioConfiguration = SPXAudioConfiguration(microphone: nil);
+                audioConfiguration = SPXAudioConfiguration(microphone: nil)
                 try! loadStopTTSRecognizer();
                 try! loadStopNoteRecognizer();
                 print("Turning on Wakeword, current val:" + listeningForWakeword.description);
@@ -144,9 +143,11 @@ class VoiceSystem: NSObject {
             print("Attempting to Start Wakeword with no internet!");
         }
     }
+    
     func setIntentHandler(handler: @escaping (SPXSpeechRecognitionResult) -> ()) {
         intentHandler = handler;
     }
+    
     func audioPlayerDidFinishPlaying(audioPlayer: AVAudioPlayer, successfully flag: Bool) {
         if(playingNote){
             playingNote = false;

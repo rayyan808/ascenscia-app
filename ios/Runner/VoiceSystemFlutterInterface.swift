@@ -81,6 +81,7 @@ extension VoiceSystem {
             if let args = call.arguments as? Dictionary<String, Any>,
                 let luisAppID = args["luisAppID"] as? String,
             let currentLanguage = args["currentLanguage"] as? String {
+                    print("[Voice System] Calling Pipeline with: " + currentLanguage + "and App ID: " + luisAppID)
                     togglePipeline(true, currentLanguage: currentLanguage, luisAppID: luisAppID, intentHandler: {})
                 }
             break;

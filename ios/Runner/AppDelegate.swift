@@ -21,7 +21,22 @@ import Network
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
     ) -> Bool {
         FirebaseApp.configure()
-        
+        func _initAudioSession(){
+            do {
+                //try audioSession.automaticallyConfiguresApplicationAudioSession = false
+                try AVAudioSession.sharedInstance().setCategory(AVAudioSession.Category.playAndRecord, mode: AVAudioSession.Mode.default,
+                                             options: [AVAudioSession.CategoryOptions.defaultToSpeaker,
+                                                       AVAudioSession.CategoryOptions.duckOthers,
+                                                       AVAudioSession.CategoryOptions.mixWithOthers,
+                                                AVAudioSession.CategoryOptions.allowBluetooth, AVAudioSession.CategoryOptions.allowAirPlay])
+                
+                try AVAudioSession.sharedInstance().setActive(true, options: AVAudioSession.SetActiveOptions.notifyOthersOnDeactivation)
+                
+            } catch let error as NSError {
+                print("Error during AudioSession setup:" + error.localizedDescription)
+            }
+            //audioSession = AVAudioSession.sharedInstance()
+        }
         /*=============================== API CHANNELS ==================================*/
         let controller : FlutterViewController = window?.rootViewController as! FlutterViewController
         let uiChannel = FlutterMethodChannel(name: "ascenscia.api/UI",
@@ -39,6 +54,7 @@ import Network
         let audioChannel = FlutterMethodChannel(name: "ascenscia.api/audio",
                                                binaryMessenger: controller.binaryMessenger);
         let audioSystem = AudioSystem(audioChannel: audioChannel)
+        audioChannel.setMethodCallHandler(audioSystem.audioChannelHandler)
         
         voiceSystem = VoiceSystem(methodChannel: voiceChannel, flutterUIChannel: flutterUIChannel!, audioSystem: audioSystem)
         

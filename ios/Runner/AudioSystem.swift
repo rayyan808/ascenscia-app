@@ -9,7 +9,7 @@ import UIKit
 import Flutter
 import AVFoundation
 import MicrosoftCognitiveServicesSpeech
-import Firebase ///Not sure if native implementation needed?
+import Firebase
 import Network
 
 class AudioSystem : NSObject, AVAudioPlayerDelegate {
@@ -27,6 +27,7 @@ class AudioSystem : NSObject, AVAudioPlayerDelegate {
         super.init()
         try! _loadAssets()
     }
+   
     func _loadAssets() throws -> Void {
         
         audioChannel.setMethodCallHandler(audioChannelHandler)
@@ -83,6 +84,7 @@ class AudioSystem : NSObject, AVAudioPlayerDelegate {
             } catch let error {
                 print("Error during Play Note: " + error.localizedDescription);
             }
+            break;
         case "playAudio":
             playingAudio = true;
             playAudio(audioPlayer!, callback: audioPlayerDidFinishPlaying);

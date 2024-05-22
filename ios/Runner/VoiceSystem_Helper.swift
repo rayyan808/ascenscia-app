@@ -68,22 +68,6 @@ extension VoiceSystem {
                     luisAppID = appID;
         }
     }
-    func _initAudioSession(){
-        do {
-            //try audioSession.automaticallyConfiguresApplicationAudioSession = false
-            try AVAudioSession.sharedInstance().setCategory(AVAudioSession.Category.playAndRecord, mode: AVAudioSession.Mode.default,
-                                         options: [AVAudioSession.CategoryOptions.defaultToSpeaker,
-                                                   AVAudioSession.CategoryOptions.duckOthers,
-                                                   AVAudioSession.CategoryOptions.mixWithOthers,
-                                            AVAudioSession.CategoryOptions.allowBluetooth, AVAudioSession.CategoryOptions.allowAirPlay])
-            
-            try AVAudioSession.sharedInstance().setActive(true, options: AVAudioSession.SetActiveOptions.notifyOthersOnDeactivation)
-            
-        } catch let error as NSError {
-            print("Error during AudioSession setup:" + error.localizedDescription)
-        }
-        //audioSession = AVAudioSession.sharedInstance()
-    }
     
     func _loadAzureResources(currentLanguage: String) throws -> Void {
             do {
