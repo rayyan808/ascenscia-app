@@ -21,7 +21,6 @@ import Network
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
     ) -> Bool {
         FirebaseApp.configure()
-        func _initAudioSession(){
             do {
                 //try audioSession.automaticallyConfiguresApplicationAudioSession = false
                 try AVAudioSession.sharedInstance().setCategory(AVAudioSession.Category.playAndRecord, mode: AVAudioSession.Mode.default,
@@ -36,7 +35,6 @@ import Network
                 print("Error during AudioSession setup:" + error.localizedDescription)
             }
             //audioSession = AVAudioSession.sharedInstance()
-        }
         /*=============================== API CHANNELS ==================================*/
         let controller : FlutterViewController = window?.rootViewController as! FlutterViewController
         let uiChannel = FlutterMethodChannel(name: "ascenscia.api/UI",
