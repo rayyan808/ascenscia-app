@@ -16,8 +16,8 @@ import 'package:ascenscia/app/modules/note/bindings/note_binding.dart';
 import 'package:ascenscia/app/modules/note/views/note_view.dart';
 import 'package:ascenscia/app/modules/splash/bindings/splash_binding.dart';
 import 'package:ascenscia/app/modules/splash/views/splash_view.dart';
-import 'package:ascenscia/app/modules/table/table_binding.dart';
-import 'package:ascenscia/app/modules/table/table_view.dart';
+import 'package:ascenscia/app/modules/table/bindings/table_binding.dart';
+import 'package:ascenscia/app/modules/table/views/table_view.dart';
 import 'package:get/get.dart';
 
 part 'app_routes.dart';
