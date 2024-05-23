@@ -277,13 +277,14 @@ class _ExperimentViewWithState extends State<ExperimentView> {
             ListTile(
               leading: Icon(Icons.exit_to_app),
               iconColor: Theme.of(context).colorScheme.secondary,
-              title: Text('Exit', style: Theme.of(context).textTheme.displaySmall!.copyWith(
+              title: Text('Leave Experiment', style: Theme.of(context).textTheme.displaySmall!.copyWith(
                 color: Theme.of(context).colorScheme.secondary)),
               onTap: () {
                 Navigator.pop(context); // Close the drawer
                  experimentController.willExitExperiment();
               },
             ),
+            Divider(),
           ],
         ),
       )),
