@@ -39,6 +39,10 @@ class _SubDataTableState extends State<SubDataTable> {
         widget.subTable.length * widget.subTable.first.length,
         (i) => TextEditingController());
 
+    _focusnodes = List.generate(
+        widget.subTable.length * widget.subTable.first.length,
+        (i) => FocusNode());
+
     // Map through values to set values for controller
     widget.subTable.asMap().entries.map((row) {
       row.value.asMap().entries.map((c) {
@@ -47,10 +51,6 @@ class _SubDataTableState extends State<SubDataTable> {
         _controllers[index].text = c.value;
       }).toList();
     }).toList();
-
-    _focusnodes = List.generate(
-        widget.subTable.length * widget.subTable.first.length,
-        (i) => FocusNode());
 
     for (var i = 0; i < _focusnodes.length; i++) {
       _focusnodes[i].addListener(_requestFocus);
@@ -74,7 +74,6 @@ class _SubDataTableState extends State<SubDataTable> {
         headingRowHeight: widget.cellHeight,
         dataRowMaxHeight: widget.cellHeight,
         columns: widget.rowCells.map((c) {
-
           return DataColumn(
               label: SizedBox(width: widget.cellWidth, child: Text('')));
         }).toList(),

@@ -1,5 +1,5 @@
-import 'package:ascenscia/app/modules/experiment/views/components/live_datatable/datatable.dart';
 import 'package:ascenscia/app/modules/table/controllers/table_controller.dart';
+import 'package:ascenscia/app/modules/table/views/live_cells_datatable.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -30,15 +30,19 @@ class _TableLiveTabWithState extends State<TableLiveTab> {
                 child: Padding(
                     padding: EdgeInsets.fromLTRB(0, 10, 0, 10),
                     child: Container(
-                      child: LiveDataTable(
-                        table: tableController.table,
-                        selectedIndex: tableController.selectedIndex,
-                        fillingInCells: tableController.fillingCells,
-                        onIndexChanged: _handleIndexChange,
-                        columnLength: tableController.rowCount,
-                        selectedIndexCallback: (value) {
-                          tableController.selectedIndex = value;
-                        },
+                      child: InteractiveViewer(
+                        constrained: true,
+                        child: SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: SingleChildScrollView(
+                            scrollDirection: Axis.vertical,
+                            child: LiveCellsDatatable(
+                              selectedIndexCallback: (value) {
+                                tableController.selectedIndex = value;
+                              },
+                            ),
+                          ),
+                        ),
                       ),
                     ))),
             Text(
@@ -87,7 +91,7 @@ class _TableLiveTabWithState extends State<TableLiveTab> {
                             shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(12))),
                         onPressed: () {
-                          tableController.navigate(1);
+                          // tableController.navigate(1);
                         },
                         child: Text(
                           "Continue".toUpperCase(),
@@ -104,8 +108,9 @@ class _TableLiveTabWithState extends State<TableLiveTab> {
       ),
     );
   }
-  // TODO: move to controller
-  void _handleIndexChange(int newValue) {
-    tableController.selectedIndex = newValue;
-  }
+
+  // // TODO: move to controller
+  // void _handleIndexChange(int newValue) {
+  //   tableController.selectedIndex = newValue;
+  // }
 }
