@@ -5,7 +5,7 @@ import MicrosoftCognitiveServicesSpeech
 import Firebase ///Not sure if native implementation needed?
 import Network
 
-class VoiceSystem: NSObject {
+class VoiceSystem {
     
     var voiceSystemChannel: FlutterMethodChannel? = nil;
     var flutterUIChannel : UIFlutterChannel;
@@ -78,7 +78,7 @@ class VoiceSystem: NSObject {
         self.flutterUIChannel = flutterUIChannel
         self.voiceChannel = methodChannel
         self.audioSystem = audioSystem
-        super.init()
+        
         self.voiceChannel.setMethodCallHandler(methodChannelHandler)
         
         print("Loading AudioQueueRecorder")
@@ -120,7 +120,7 @@ class VoiceSystem: NSObject {
         if(isInternetAvailable){
             if(playingNote == true){
                 ///We cannot activate recognizer during playback. Re-try in a bit
-                perform(#selector(startWakeword), with: nil, afterDelay: 5)
+               // perform(#selector(startWakeword), with: nil, afterDelay: 5)
                 flutterUIChannel.notifyClient(toast: "Please wait for Note Audio to finish playback.")
             } else {
                 if(listeningForWakeword == false){

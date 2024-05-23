@@ -41,12 +41,9 @@ class ProtocolMode : VoiceSystemImplementer {
     }
     
     func callLuisAPI(query: String) {
-        var input : Dictionary<String, Any> = [:]
-        input["query"] = query
-        input["luisAppID"] = voiceSystem.luisAppID
-        
+        print("Calling protocolChannel.predictLUIS")
         DispatchQueue.main.async {
-            self.protocolChannel.invokeMethod("predictLUIS", arguments: input, result: {
+            self.protocolChannel.invokeMethod("predictLUIS", arguments: query, result: {
                 (result:Any?) ->  () in
                 
                 print("Got LUIS prediction response")
