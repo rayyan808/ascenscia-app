@@ -1,10 +1,10 @@
+import 'package:ascenscia/app/modules/experiment/views/components/live_datatable/datatable.dart';
 import 'package:ascenscia/app/modules/table/controllers/table_controller.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class TableLiveTab extends StatefulWidget {
-
   @override
   State<StatefulWidget> createState() {
     return _TableLiveTabWithState();
@@ -16,92 +16,96 @@ class _TableLiveTabWithState extends State<TableLiveTab> {
 
   @override
   Widget build(BuildContext context) {
-
     return Scaffold(
-        body: Container(
-                    padding: EdgeInsets.all(20),
-                    width: double.infinity,
-                    height: double.infinity,
-                    decoration: BoxDecoration(
-                        color: Theme.of(context).colorScheme.background),
-                    child: SafeArea(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                        Expanded(
-                          child: Padding(
-                            padding: EdgeInsets.fromLTRB(0, 10, 0, 10),
-                            child: Container
-                            (color: Colors.red,))),
-                            Text(
-                            "Tap on a cell to select or deselect it ",
-                            style: Theme.of(context)
-                                .textTheme
-                                .displayLarge!
-                                .copyWith(
-                                    color: Theme.of(context).colorScheme.secondary,
-                                    fontSize: 12,
-                                    fontStyle: FontStyle.italic),
-                          ),
-                          SizedBox(height: 20),
-                        Column(
-                              children: [
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  children: [
-                                  Text("THE WAVE COMES HERE")
-                                ],)
-                              ],
-                            ),
-                             Column(
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            SizedBox(
-                              height: 45,
-                              child: ElevatedButton(
-                                style: ElevatedButton.styleFrom(
-                                    backgroundColor:
-                                        Theme.of(context).colorScheme.shadow,
-                                    shape: RoundedRectangleBorder(
-                                        borderRadius:
-                                            BorderRadius.circular(12))),
-                                onPressed: () {
-                                  tableController.navigate(-1);
-                                },
-                                child: Text(
-                                  "Back".toUpperCase(),
-                                  style: Theme.of(context).textTheme.labelLarge,
-                                ),
-                              ),
-                            ),
-                            SizedBox(
-                              height: 45,
-                              child: ElevatedButton(
-                                style: ElevatedButton.styleFrom(
-                                    backgroundColor: UiConstants.primaryColor,
-                                    shape: RoundedRectangleBorder(
-                                        borderRadius:
-                                            BorderRadius.circular(12))),
-                                onPressed: () {
-                                  tableController.navigate(1);
-                                },
-                                child: Text(
-                                  "Continue".toUpperCase(),
-                                  style: Theme.of(context).textTheme.labelLarge,
-                                ),
-                              ),
-                            ),
-                          ],
-                        )
-                      ],
+      body: Container(
+        padding: EdgeInsets.all(20),
+        width: double.infinity,
+        height: double.infinity,
+        decoration:
+            BoxDecoration(color: Theme.of(context).colorScheme.background),
+        child: SafeArea(
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(
+                child: Padding(
+                    padding: EdgeInsets.fromLTRB(0, 10, 0, 10),
+                    child: Container(
+                      child: LiveDataTable(
+                        table: tableController.table,
+                        selectedIndex: tableController.selectedIndex,
+                        fillingInCells: tableController.fillingCells,
+                        onIndexChanged: _handleIndexChange,
+                        columnLength: tableController.rowCount,
+                        selectedIndexCallback: (value) {
+                          tableController.selectedIndex = value;
+                        },
+                      ),
+                    ))),
+            Text(
+              "Tap on a cell to select or deselect it ",
+              style: Theme.of(context).textTheme.displayLarge!.copyWith(
+                  color: Theme.of(context).colorScheme.secondary,
+                  fontSize: 12,
+                  fontStyle: FontStyle.italic),
+            ),
+            SizedBox(height: 20),
+            Column(
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [Text("THE WAVE COMES HERE")],
+                )
+              ],
+            ),
+            Column(
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    SizedBox(
+                      height: 45,
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                            backgroundColor:
+                                Theme.of(context).colorScheme.shadow,
+                            shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12))),
+                        onPressed: () {
+                          tableController.navigate(-1);
+                        },
+                        child: Text(
+                          "Back".toUpperCase(),
+                          style: Theme.of(context).textTheme.labelLarge,
+                        ),
+                      ),
                     ),
-                      ]),
-                            
-                    )
-       
-      )
-      );
+                    SizedBox(
+                      height: 45,
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                            backgroundColor: UiConstants.primaryColor,
+                            shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12))),
+                        onPressed: () {
+                          tableController.navigate(1);
+                        },
+                        child: Text(
+                          "Continue".toUpperCase(),
+                          style: Theme.of(context).textTheme.labelLarge,
+                        ),
+                      ),
+                    ),
+                  ],
+                )
+              ],
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
+  // TODO: move to controller
+  void _handleIndexChange(int newValue) {
+    tableController.selectedIndex = newValue;
   }
 }

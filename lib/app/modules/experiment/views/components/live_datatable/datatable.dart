@@ -1,6 +1,7 @@
 import 'package:ascenscia/app/modules/experiment/views/components/live_datatable/corner_cell.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/live_datatable/fixed_row_headers.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/live_datatable/sub_datatable.dart';
+import 'package:ascenscia/app/modules/table/views/table_view.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 
@@ -133,16 +134,11 @@ class LiveDataTableState<T> extends State<LiveDataTable<T>> {
 
   List<String> getFixedHeaders() {
     final List<List<String>> tableRows = [];
-
     for (int i = 0; i < widget.columnLength; i++) {
       tableRows.add(_table[i]);
     }
 
-    for (var i = 0; i < tableRows.length; i++) {
-      _fixedHeaders.add(tableRows[i].first);
-    }
-    _fixedHeaders.removeAt(0);
-    return _fixedHeaders;
+    return tableRows.first.sublist(1);
   }
 
   dynamic getCornerCell() {
@@ -154,23 +150,22 @@ class LiveDataTableState<T> extends State<LiveDataTable<T>> {
     for (var row in _table) {
       _newRowCells.add(row.first);
     }
-    _newRowCells.removeAt(0);
 
-    return _newRowCells;
+    return _newRowCells.sublist(1);
   }
 
   List<List<String>> getSubtable() {
     final List<List<String>> _subtable = [];
     final List<dynamic> _rowList = [];
-    for (var i = 1; i < _table.length; i++) {
+    for (var i = 1; i < tableController.table.length; i++) {
       _rowList.add(_table[i]);
     }
 
     for (var i = 0; i < _rowList.length; i++) {
-      _rowList[i].removeAt(0);
       _subtable.add(_rowList[i]);
     }
-    return _subtable;
+
+    return _subtable.map((e) => e.sublist(1)).toList();
   }
 }
 
