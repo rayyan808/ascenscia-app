@@ -60,7 +60,7 @@ class _SettingsTabWithState extends State<TableSettingsTab> {
             Row(mainAxisAlignment: MainAxisAlignment.center, children: [
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor:  Theme.of(context).colorScheme.shadow,
+                  backgroundColor: Theme.of(context).colorScheme.shadow,
                 ),
                 onPressed: () {},
                 child: Text(
@@ -112,7 +112,11 @@ class _SettingsTabWithState extends State<TableSettingsTab> {
           4: 'Filling in mode'
         },
         selected: 2,
-        onChanged: (value) {},
+        onChanged: (value) {
+          setState(() {
+            tableController.selectMode = value;
+          });
+        },
       );
 
   Widget buildDirectionSettings() => SettingsSimpleTile(
@@ -138,8 +142,12 @@ class _SettingsTabWithState extends State<TableSettingsTab> {
           4: 'Right to left',
           5: 'Left to right',
         },
-        selected: 2,
-        onChanged: (value) {},
+        selected: tableController.buildDirectionIndex,
+        onChanged: (value) {
+          setState(() {
+            tableController.buildDirectionIndex = value;
+          });
+        },
       );
 
   Widget buildAutoSkipSettings() => SettingsSimpleTile(
@@ -160,10 +168,10 @@ class _SettingsTabWithState extends State<TableSettingsTab> {
     return SettingsSwitchTile(
       title: TableSettingsTitle.autoSkip,
       subtitle: TableSettingsSubtitle.autoSkip,
-      value: isAutoSkip,
+      value: tableController.isAutoSkip,
       onChanged: (bool value) async {
         setState(() {
-          isAutoSkip = value;
+          tableController.isAutoSkip = value;
         });
       },
     );
@@ -188,10 +196,10 @@ class _SettingsTabWithState extends State<TableSettingsTab> {
       title: TableSettingsTitle.autoMode,
       subtitle: TableSettingsSubtitle.autoMode,
       isThreeLine: true,
-      value: isAutoMode,
+      value: tableController.isAutoMode,
       onChanged: (bool value) {
         setState(() {
-          isAutoMode = value;
+          tableController.isAutoMode = value;
         });
       },
     );
@@ -216,10 +224,10 @@ class _SettingsTabWithState extends State<TableSettingsTab> {
       title: TableSettingsTitle.onlyNumbers,
       subtitle: TableSettingsSubtitle.onlyNumbers,
       isThreeLine: true,
-      value: isOnlyNumbers,
+      value: tableController.isOnlyNumbers,
       onChanged: (bool value) async {
         setState(() {
-          isOnlyNumbers = value;
+          tableController.isOnlyNumbers = value;
         });
       },
     );

@@ -1,9 +1,15 @@
+import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/modules/table/controllers/table_controller.dart';
+import 'package:ascenscia/app/modules/table/views/static_cells_datatable.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class TableStaticCellsTab extends StatefulWidget {
+  final List<String>? tableData;
+  final int? columnLength;
+
+  const TableStaticCellsTab({super.key, this.tableData, this.columnLength});
 
   @override
   State<StatefulWidget> createState() {
@@ -14,102 +20,118 @@ class TableStaticCellsTab extends StatefulWidget {
 class _TableStaticCellsTabWithState extends State<TableStaticCellsTab> {
   TableController tableController = Get.find<TableController>();
 
+  List<String> tableData = [];
+  int columnLength = 0;
+  int fillingsCellsLength = 0;
+  late TableDirection tableDirection;
+
+  @override
+  void initState() {
+    super.initState();
+    tableData = tableController.tableData;
+    columnLength = tableController.columnCount;
+  }
+
   @override
   Widget build(BuildContext context) {
-
     return Scaffold(
         body: Container(
-                    padding: EdgeInsets.all(20),
-                    width: double.infinity,
-                    height: double.infinity,
-                    decoration: BoxDecoration(
-                        color: Theme.of(context).colorScheme.background),
-                    child: SafeArea(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                        Text("Select the headers that should guide you through the table", style: Theme.of(context)
+            padding: EdgeInsets.all(20),
+            width: double.infinity,
+            height: double.infinity,
+            decoration:
+                BoxDecoration(color: Theme.of(context).colorScheme.background),
+            child: SafeArea(
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                        "Select the headers that should guide you through the table",
+                        style: Theme.of(context)
                             .textTheme
                             .displaySmall!
                             .copyWith(
                                 color:
                                     Theme.of(context).colorScheme.secondary)),
-                        SizedBox(height: 10,),
-                         Text("Current sentence for the first cell: [Selected]", style: Theme.of(context)
+                    SizedBox(
+                      height: 10,
+                    ),
+                    Text("Current sentence for the first cell: [Selected]",
+                        style: Theme.of(context)
                             .textTheme
                             .displaySmall!
                             .copyWith(
                                 color:
                                     Theme.of(context).colorScheme.secondary)),
-                        Expanded(
-                          child: Padding(
-                            padding: EdgeInsets.fromLTRB(0, 10, 0, 10),
-                            child: Container
-                            (color: Colors.red,))),
-                            Text(
-                            "Tap on a cell to select or deselect it ",
-                            style: Theme.of(context)
-                                .textTheme
-                                .displayLarge!
-                                .copyWith(
-                                    color: Theme.of(context).colorScheme.secondary,
-                                    fontSize: 12,
-                                    fontStyle: FontStyle.italic),
-                          ),
-                          SizedBox(height: 20),
-                        Column(
-                              children: [
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  children: [
-                                  SizedBox(
-                                  height: 45,
-                                  child: ElevatedButton(
-                                    style: ElevatedButton.styleFrom(
-                                        backgroundColor:
-                                            Theme.of(context).colorScheme.shadow,
-                                        shape: RoundedRectangleBorder(
-                                            borderRadius:
-                                                BorderRadius.circular(12))),
-                                    onPressed: () {
-                                      tableController.navigate(-1);
-                                    },
-                                    child: Text(
-                                      "Back".toUpperCase(),
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .labelLarge,
-                                    ),
-                                  ),
-                                ),
-                                SizedBox(
-                                  height: 45,
-                                  child: ElevatedButton(
-                                    style: ElevatedButton.styleFrom(
-                                        backgroundColor:
-                                            UiConstants.primaryColor,
-                                        shape: RoundedRectangleBorder(
-                                            borderRadius:
-                                                BorderRadius.circular(12))),
-                                    onPressed: () {
-                                      tableController.navigate(1);
-                                    },
-                                    child: Text(
-                                      "Continue".toUpperCase(),
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .labelLarge,
-                                    ),
-                                  ),
-                                ),
-                                ],)
-                              ],
+                    Expanded(
+                      child: Padding(
+                        padding: EdgeInsets.fromLTRB(0, 10, 0, 10),
+                        child: InteractiveViewer(
+                          constrained: true,
+                          child: SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: SingleChildScrollView(
+                              scrollDirection: Axis.vertical,
+                              child: StaticCellsDatatable(
+                              ),
                             ),
-                      ]),
-                            
-                    )
-       
-      )
-      );
+                          ),
+                        ),
+                      ),
+                    ),
+                    Text(
+                      "Tap on a cell to select or deselect it ",
+                      style: Theme.of(context).textTheme.displayLarge!.copyWith(
+                          color: Theme.of(context).colorScheme.secondary,
+                          fontSize: 12,
+                          fontStyle: FontStyle.italic),
+                    ),
+                    SizedBox(height: 20),
+                    Column(
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            SizedBox(
+                              height: 45,
+                              child: ElevatedButton(
+                                style: ElevatedButton.styleFrom(
+                                    backgroundColor:
+                                        Theme.of(context).colorScheme.shadow,
+                                    shape: RoundedRectangleBorder(
+                                        borderRadius:
+                                            BorderRadius.circular(12))),
+                                onPressed: () {
+                                  tableController.navigate(-1);
+                                },
+                                child: Text(
+                                  "Back".toUpperCase(),
+                                  style: Theme.of(context).textTheme.labelLarge,
+                                ),
+                              ),
+                            ),
+                            SizedBox(
+                              height: 45,
+                              child: ElevatedButton(
+                                style: ElevatedButton.styleFrom(
+                                    backgroundColor: UiConstants.primaryColor,
+                                    shape: RoundedRectangleBorder(
+                                        borderRadius:
+                                            BorderRadius.circular(12))),
+                                onPressed: () {
+                                  tableController.navigate(1);
+                                },
+                                child: Text(
+                                  "Continue".toUpperCase(),
+                                  style: Theme.of(context).textTheme.labelLarge,
+                                ),
+                              ),
+                            ),
+                          ],
+                        )
+                      ],
+                    ),
+                  ]),
+            )));
   }
 }

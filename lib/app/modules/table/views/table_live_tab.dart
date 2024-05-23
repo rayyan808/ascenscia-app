@@ -53,6 +53,50 @@ class _TableLiveTabWithState extends State<TableLiveTab> {
                                 ],)
                               ],
                             ),
+                             Column(
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            SizedBox(
+                              height: 45,
+                              child: ElevatedButton(
+                                style: ElevatedButton.styleFrom(
+                                    backgroundColor:
+                                        Theme.of(context).colorScheme.shadow,
+                                    shape: RoundedRectangleBorder(
+                                        borderRadius:
+                                            BorderRadius.circular(12))),
+                                onPressed: () {
+                                  tableController.navigate(-1);
+                                },
+                                child: Text(
+                                  "Back".toUpperCase(),
+                                  style: Theme.of(context).textTheme.labelLarge,
+                                ),
+                              ),
+                            ),
+                            SizedBox(
+                              height: 45,
+                              child: ElevatedButton(
+                                style: ElevatedButton.styleFrom(
+                                    backgroundColor: UiConstants.primaryColor,
+                                    shape: RoundedRectangleBorder(
+                                        borderRadius:
+                                            BorderRadius.circular(12))),
+                                onPressed: () {
+                                  tableController.navigate(1);
+                                },
+                                child: Text(
+                                  "Continue".toUpperCase(),
+                                  style: Theme.of(context).textTheme.labelLarge,
+                                ),
+                              ),
+                            ),
+                          ],
+                        )
+                      ],
+                    ),
                       ]),
                             
                     )

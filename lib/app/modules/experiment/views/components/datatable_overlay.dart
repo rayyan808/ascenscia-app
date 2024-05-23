@@ -1,6 +1,5 @@
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:get/get.dart';
 
 class DataTableOverlay extends StatefulWidget {
@@ -59,7 +58,6 @@ class  _DataTableOverlayState extends State<DataTableOverlay> with SingleTickerP
 
     // Calculate the number of rows based on the number of elements in tableData
     int rowCount = widget.tableData.length ~/ 4;
-    print(widget.tableData.length);
 
     
     // Build the DataRow widgets
@@ -70,8 +68,6 @@ class  _DataTableOverlayState extends State<DataTableOverlay> with SingleTickerP
         controllers[i * 4 + j].text =  widget.tableData[i * 4 + j];
         int currentCellIndex = i * 4 + j;
         focusnodes[i * 4 + j].addListener(_onFocusChange);
-        print(currentCellIndex);
-        print(selectedIndex);
 
         cells.add(DataCell(
             SizedBox.expand(
