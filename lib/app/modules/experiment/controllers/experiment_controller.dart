@@ -228,7 +228,7 @@ class ExperimentController extends GetxController {
     // When we open the experiment it should sync with the step active in laboperator, and then make a call to the backend to get the laboperator intents
     if (settingsService.getAPI() == "LabOperator") {
       updateStepLabOperator();
-      await voiceService.invokeMethod("setLabOperatorMode", true);
+      settingsService.setLuisAppID(LuisAppIDs().labOperatorAppID);
     }
     notesServiceStream = notesService.controller.stream.listen((event) {
       update();

@@ -38,9 +38,13 @@ class SettingsService extends GetxService {
       showLockscreenOverlay: false,
       onPremiseMode: false,
       elementaRefreshToken: "empty",
-      refreshToken: '');
+      refreshToken: '',
+      luisAppID: '');
 
   SettingsModel loadSettings() {
+    this.currentSettings.luisAppID = box.read('luisAppID') != null
+        ? box.read('luisAppID')
+        : "e76c5d71-abeb-4968-ac13-f92471a2a127";
     this.currentSettings.applicationID =
         box.read('applicationID') != null ? box.read('applicationID') : "empty";
     this.currentSettings.voiceSpeed =
@@ -297,8 +301,18 @@ class SettingsService extends GetxService {
     return this.currentSettings.currentAPI;
   }
 
+  String getLuisAppID() {
+    return this.currentSettings.luisAppID;
+  }
+
+  void setLuisAppID(String val) {
+    this.currentSettings.luisAppID = val;
+    box.write('luisAppID', val);
+  }
+
   Future<void> saveSettings() async {
     debugPrint("Writing Settings file..");
+    box.write('luisAppID', this.currentSettings.luisAppID);
     box.write('darkMode', this.currentSettings.darkMode);
     box.write('admin', this.currentSettings.admin);
     box.write('isDataPrivate', this.currentSettings.isDataPrivate);

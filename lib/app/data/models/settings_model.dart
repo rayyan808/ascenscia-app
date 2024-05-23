@@ -4,6 +4,7 @@ class SettingsModel {
   bool agreementSigned = false;
   bool showLockscreenOverlay = false;
   bool onPremiseMode = false;
+  String luisAppID = "";
   String accessToken = "empty";
   String refreshToken = "";
   String elementaUrl = "empty";
@@ -49,6 +50,7 @@ class SettingsModel {
       required this.ttsLanguage,
       required this.onPremiseMode,
       required this.onPremiseURL,
+      required this.luisAppID,
       required this.protocolTTSLanguage,
       required this.translationLanguage,
       required this.agreementSigned,

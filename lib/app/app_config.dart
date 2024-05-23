@@ -13,6 +13,17 @@ class HttpProtocols {
   static String websocket = "ws://";
 }
 
+class LuisAppIDs {
+  var languageAppIDs = {
+    "en-US": "e76c5d71-abeb-4968-ac13-f92471a2a127",
+    "es-ES": "6af0186a-41e4-4163-b14f-339058871941",
+    "fr-FR": "7b1fc786-75c9-499d-a196-177cab0500f1",
+    "de-DE": "946146cf-dfa3-4434-ac31-249b649c9a7e",
+    "fi-FI": "75e9d54d-a596-4fe1-aaf7-d0e239dde9fd"
+  };
+  var labOperatorAppID = "b2c76734-0400-4dba-a53f-a4268d3c97bb";
+}
+
 class ErrorConfig {
   static String errorMessage = "";
   static String requestOptions = "";

@@ -80,7 +80,6 @@ class HomeController extends GetxController {
   String bluetoothProfile = "Normal";
   bool bluetoothManagerBooted = false;
 
-
   // FILTERING (ELAB AND SCINOTE ONLY)
   String dropDownLayerOne = "";
   String dropDownLayerTwo = "";
@@ -365,6 +364,8 @@ class HomeController extends GetxController {
 
   void setLanguage(String encoding) {
     settingsService.setLanguage(encoding);
+    var luisAppID = LuisAppIDs().languageAppIDs[encoding]!;
+    settingsService.setLuisAppID(luisAppID);
     settingsService.saveSettings();
   }
 

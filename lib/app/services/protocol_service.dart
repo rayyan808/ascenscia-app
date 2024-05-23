@@ -61,13 +61,11 @@ class ProtocolAPIService extends GetxService {
         break;
       case "sampleSearch": //iOS only
         return _performSampleSearch(methodCall.arguments as int);
-
       case "predictLUIS":
-        var map = io.Platform.isIOS
-            ? methodCall.arguments
-            : (jsonDecode(methodCall.arguments)) as Map<String, dynamic>;
-        return await predictLUIS(
-            map["query"] as String, map["luisAppID"] as String);
+        print("predict luis on flutter");
+        var query = methodCall.arguments as String;
+        print("Got call from native");
+        return await predictLUIS(query);
       case "labOperatorCommand":
         String command = methodCall.arguments;
         return experimentController.performLabOperatorCommand(command);
@@ -99,7 +97,8 @@ class ProtocolAPIService extends GetxService {
     }
   }
 
-  Future<Map<String, dynamic>> predictLUIS(String query, String appID) async {
+  Future<Map<String, dynamic>> predictLUIS(String query) async {
+    String appID = settingsService.getLuisAppID();
     var number = -1;
     var secondNumber = -1;
     var onPremiseMode = settingsService.getOnPremiseMode();
