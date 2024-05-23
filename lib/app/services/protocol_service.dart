@@ -33,7 +33,7 @@ class ProtocolAPIService extends GetxService {
     return methodChannel.invokeMethod(method, arguments);
   }
 
-  Future<dynamic> activityMethodCallHandler(
+  Future<dynamic> methodCallHandler(
     MethodCall methodCall,
   ) async {
     switch (methodCall.method) {
@@ -82,6 +82,7 @@ class ProtocolAPIService extends GetxService {
       case "jump":
         return _performJump(methodCall.arguments as int);
       case "next":
+        print("Flutter next api call...");
         return _performNextStep();
       case "help":
         return _performHelp();
@@ -367,5 +368,12 @@ class ProtocolAPIService extends GetxService {
       debugPrint("[Protocol Service][Speak TTS] ERROR INVOKING TTS CHANNEL: " +
           e.message.toString());
     }
+  }
+
+  @override
+  void onReady() {
+    debugPrint("Protocol Service Spooling..");
+    methodChannel.setMethodCallHandler(methodCallHandler);
+    super.onReady();
   }
 }
