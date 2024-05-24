@@ -1,0 +1,98 @@
+import 'package:ascenscia/app/app_enum.dart';
+import 'package:ascenscia/app/modules/table/controllers/table_controller.dart';
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+
+class AscensciaDatatable extends StatefulWidget {
+  final CellType? cellType;
+  final Function(int index)? onTap;
+  final Function(int index, int rowIndex)? onLongPress;
+
+  const AscensciaDatatable({
+    super.key,
+    this.cellType,
+    this.onTap,
+    this.onLongPress,
+  });
+
+  @override
+  State<AscensciaDatatable> createState() => _AscensciaDatatableState();
+}
+
+class _AscensciaDatatableState extends State<AscensciaDatatable> {
+  TableController tableController = Get.find<TableController>();
+  List<String> _headers = [];
+  List<List<String>> _table = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _headers = tableController.getHeaders();
+    _table = tableController.getTable();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return DataTable(
+        horizontalMargin: 0,
+        headingRowHeight: 20,
+        columnSpacing: 0,
+        border: TableBorder.all(width: 1.0, color: Colors.black),
+        columns: _headers
+            .asMap()
+            .entries
+            .map((e) => DataColumn(label: Container()))
+            .toList(),
+        rows: _table
+            .asMap()
+            .entries
+            .map((row) => DataRow(
+                    cells: row.value.asMap().entries.map((c) {
+                  // Based on i * 4 + j
+                  int index = row.key * row.value.length + c.key;
+                  return DataCell(
+                    onTap: () => widget.onTap!(index),
+                    onLongPress: () => widget.onLongPress!(index, c.key),
+                    SizedBox.expand(
+                      child: Container(
+                          padding: EdgeInsets.symmetric(
+                              horizontal: 20.0, vertical: 10.0),
+                          child: Text(c.value),
+                          color: checkColors(widget.cellType, index)),
+                    ),
+                  );
+                }).toList()))
+            .toList());
+  }
+
+  Color checkColors(CellType? cellType, int index) {
+    switch (cellType) {
+      case CellType.fillingCell:
+        return tableController.fillingCells.contains(index) == true
+            ? Colors.lightGreen
+            : Colors.transparent;
+      case CellType.dynamicCell:
+        return tableController.fillingCells.contains(index)
+            ? Colors.lightGreen
+            : tableController.dynamicCells.contains(index)
+                ? Colors.yellow
+                : Colors.transparent;
+      case CellType.staticCell:
+        return tableController.fillingCells.contains(index)
+            ? Colors.lightGreen
+            : tableController.dynamicCells.contains(index)
+                ? Colors.yellow
+                : tableController.staticCells.contains(index)
+                    ? Colors.blue
+                    : Colors.transparent;
+      default:
+        return tableController.fillingCells.contains(index)
+            ? Colors.lightGreen
+            : tableController.dynamicCells.contains(index)
+                ? Colors.yellow
+                : tableController.staticCells.contains(index)
+                    ? Colors.blue
+                    : Colors.transparent;
+    }
+  }
+}

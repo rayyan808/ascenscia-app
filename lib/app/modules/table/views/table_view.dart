@@ -1,16 +1,9 @@
 import 'package:ascenscia/app/app_enum.dart';
-import 'package:ascenscia/app/modules/experiment/views/components/live_datatable/datatable.dart';
 import 'package:ascenscia/app/modules/table/controllers/table_controller.dart';
+import 'package:ascenscia/app/modules/table/views/datatable.dart';
 import 'package:ascenscia/app/modules/table/views/datatable_tab.dart';
-import 'package:ascenscia/app/modules/table/views/dynamic_cells_datatable.dart';
-import 'package:ascenscia/app/modules/table/views/filling_cells_datatable.dart';
 import 'package:ascenscia/app/modules/table/views/live_cells_datatable.dart';
-import 'package:ascenscia/app/modules/table/views/static_cells_datatable.dart';
-import 'package:ascenscia/app/modules/table/views/table_dynamic_cells_tab.dart';
-import 'package:ascenscia/app/modules/table/views/table_filling_cells_tab.dart';
-import 'package:ascenscia/app/modules/table/views/table_live_tab.dart';
 import 'package:ascenscia/app/modules/table/views/table_settings_tab.dart';
-import 'package:ascenscia/app/modules/table/views/table_static_cells_tab.dart';
 import 'package:ascenscia/app/routes/app_pages.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:ascenscia/app/widgets/main_app_bar.dart';
@@ -116,9 +109,26 @@ class _TableViewState extends State<TableView> {
           "Tap on a cell to select or deselect it ",
           "Press and hold a cell to select all cells based the flow direction"
         ],
-        onBack: () => tableController.navigate(-1),
+        onBack: () {
+          tableController.clearAllLists();
+          tableController.navigate(-1);
+        },
         onContinue: () => tableController.navigate(1),
-        datatable: FillingCellsDatatable(),
+        datatable: AscensciaDatatable(
+          cellType: CellType.fillingCell,
+          onTap: (index) {
+            setState(() {
+              tableController.handleTap(index, CellType.fillingCell);
+            });
+          },
+          onLongPress: (index, rowIndex) {
+            setState(() {
+              tableController.handleLongPress(
+                  index, rowIndex, CellType.fillingCell);
+            });
+          },
+         
+        ),
       );
     } else if (tableController.selectedIndex == 2) {
       debugPrint("[TABLE VIEW] displaying Table Dynamic Cells Tab");
@@ -133,7 +143,20 @@ class _TableViewState extends State<TableView> {
         ],
         onBack: () => tableController.navigate(-1),
         onContinue: () => tableController.navigate(1),
-        datatable: DynamicCellsDatatable(),
+        datatable: AscensciaDatatable(
+          cellType: CellType.dynamicCell,
+          onTap: (index) {
+            setState(() {
+              tableController.handleTap(index, CellType.dynamicCell);
+            });
+          },
+          onLongPress: (index, rowIndex) {
+            setState(() {
+              tableController.handleLongPress(
+                  index, rowIndex, CellType.dynamicCell);
+            });
+          },
+        ),
       );
     } else if (tableController.selectedIndex == 3) {
       debugPrint("[TABLE VIEW] displaying Table Static Cells Tab");
@@ -148,7 +171,20 @@ class _TableViewState extends State<TableView> {
         ],
         onBack: () => tableController.navigate(-1),
         onContinue: () => tableController.navigate(1),
-        datatable: StaticCellsDatatable(),
+        datatable: AscensciaDatatable(
+          cellType: CellType.staticCell,
+          onTap: (index) {
+            setState(() {
+              tableController.handleTap(index, CellType.staticCell);
+            });
+          },
+          onLongPress: (index, rowIndex) {
+            setState(() {
+              tableController.handleLongPress(
+                  index, rowIndex, CellType.staticCell);
+            });
+          },
+        ),
       );
     } else if (tableController.selectedIndex == 4) {
       debugPrint("[TABLE VIEW] displaying Live Table Tab");
