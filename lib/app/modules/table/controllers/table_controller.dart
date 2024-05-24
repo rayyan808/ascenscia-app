@@ -56,15 +56,15 @@ class TableController extends GetxController {
   ];
 
   // Settings
-  // TODO: Make settings work based on SettingsTab
   int selectMode = 2;
-  int buildDirectionIndex = 2;
+  // TODO: Make settings work based on SettingsTab
+  // TODO: Put in function GetSettings()
   bool isAutoSkip = false;
   bool isAutoMode = false;
   bool isOnlyNumbers = false;
 
-  // TODO: Make this work based on the buildDirectionIndex in Settings
-  TableDirection buildDirection = TableDirection.topToBottom;
+  int tableDirectionIndex = 2;
+  TableDirection tableDirection = TableDirection.topToBottom;
 
   @override
   void onInit() {
@@ -142,7 +142,7 @@ class TableController extends GetxController {
   void handleLongPress(int index, int rowIndex, CellType cellType) {
     List<String> expandedTable = expandTable();
 
-    switch (buildDirection) {
+    switch (tableDirection) {
       case TableDirection.leftToRight:
         handleLeftToRight(index, rowIndex, cellType);
         break;
@@ -286,6 +286,31 @@ class TableController extends GetxController {
 
   List<int> deduplicateList(List<int> list) {
     return [...list].toSet().toList();
+  }
+
+  // TODO: Move this logic to service
+  void setTableDirectionIndex(int tableDirection) {
+    this.tableDirectionIndex = tableDirection;
+    setTableDirection(tableDirection);
+  }
+
+  void setTableDirection(int tableDirection) {
+    switch (tableDirection) {
+      case 2:
+        this.tableDirection = TableDirection.topToBottom;
+      case 3:
+        this.tableDirection = TableDirection.bottomToTop;
+      case 4:
+        this.tableDirection = TableDirection.rightToLeft;
+      case 5:
+        this.tableDirection = TableDirection.leftToRight;
+      default:
+        this.tableDirection = TableDirection.topToBottom;
+    }
+  }
+
+  int getTableDirectionIndex() {
+    return this.tableDirectionIndex;
   }
 }
 

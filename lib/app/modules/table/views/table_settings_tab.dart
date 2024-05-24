@@ -48,7 +48,7 @@ class _SettingsTabWithState extends State<TableSettingsTab> {
                     child: Column(
                       children: [
                         buildSelectModeSettings(),
-                        buildDirectionSettings(),
+                        buildTableDirectionSettings(),
                         buildAutoSkipSettings(),
                         buildAutoModeSettings(),
                         buildOnlyNumbersSettings()
@@ -119,7 +119,7 @@ class _SettingsTabWithState extends State<TableSettingsTab> {
         },
       );
 
-  Widget buildDirectionSettings() => SettingsSimpleTile(
+  Widget buildTableDirectionSettings() => SettingsSimpleTile(
         title: TableSettingsTitle.direction,
         leading: Icon(
           Icons.directions,
@@ -128,12 +128,12 @@ class _SettingsTabWithState extends State<TableSettingsTab> {
         child: SettingsScreen(
           title: TableSettingsSubtitle.direction,
           children: <Widget>[
-            buildDirection(),
+            buildTableDirection(),
           ],
         ),
       );
 
-  Widget buildDirection() => SettingsDropDownTile<int>(
+  Widget buildTableDirection() => SettingsDropDownTile<int>(
         title: TableSettingsTitle.direction,
         subtitle: TableSettingsSubtitle.direction,
         values: <int, String>{
@@ -142,10 +142,10 @@ class _SettingsTabWithState extends State<TableSettingsTab> {
           4: 'Right to left',
           5: 'Left to right',
         },
-        selected: tableController.buildDirectionIndex,
+        selected: tableController.tableDirectionIndex,
         onChanged: (value) {
           setState(() {
-            tableController.buildDirectionIndex = value;
+            tableController.setTableDirectionIndex(value);
           });
         },
       );
