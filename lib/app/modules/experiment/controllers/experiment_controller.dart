@@ -193,6 +193,7 @@ class ExperimentController extends GetxController {
             });
     experimentName = experimentModel.name;
     voiceService.latchExperimentController();
+    protocolAPIService.latchExperimentController();
 
     protocolAPIService.invokeMethod(
         "setLanguage", settingsService.getLanguage());
@@ -734,10 +735,10 @@ class ExperimentController extends GetxController {
     if (experimentModel.protocols[index].descriptions[0] ==
         "NO PROTOCOL FOUND") {
       emptyProtocol = true;
-      voiceService.invokeMethod("setNoProtocolMode", true);
+      protocolAPIService.invokeMethod("setNoProtocolMode", true);
     } else {
       emptyProtocol = false;
-      voiceService.invokeMethod("setNoProtocolMode", false);
+      protocolAPIService.invokeMethod("setNoProtocolMode", false);
     }
     update();
 

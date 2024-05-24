@@ -6,6 +6,7 @@ import 'package:ascenscia/app/services/platform_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/services/timeline_service.dart';
 import 'package:ascenscia/app/services/user_stats_service.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'dart:io' as io;
@@ -17,10 +18,17 @@ class FlutterUIService extends GetxService {
   NotificationService notificationService = Get.find<NotificationService>();
   late UserStatsService userStatsService;
   late TimelineService timelineService;
-  static const activityChannel = const MethodChannel('elementa.api/table');
+  static const methodChannel = const MethodChannel('ascenscia.api/ui');
   late ExperimentController experimentController;
 
-  Future<dynamic> activityMethodCallHandler(
+  @override
+  void onReady() {
+    debugPrint("Flutter UI Service Spooling..");
+    methodChannel.setMethodCallHandler(methodCallHandler);
+    super.onReady();
+  }
+
+  Future<dynamic> methodCallHandler(
     MethodCall methodCall,
   ) async {
     switch (methodCall.method) {

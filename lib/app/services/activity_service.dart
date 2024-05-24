@@ -38,11 +38,6 @@ class ActivityService extends GetxService {
     }
   }
 
-  /* Notifies Intent Recognizer to only accept _intent */
-  void setIntentFilter(String _intent) {
-    ActivityService.activityChannel.invokeMethod("filterIntent", _intent);
-  }
-
   Future<dynamic> deleteFile(String audioPath) {
     return ActivityService.activityChannel
         .invokeMethod("deleteFile", audioPath);

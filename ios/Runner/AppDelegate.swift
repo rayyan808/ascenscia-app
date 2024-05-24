@@ -40,7 +40,7 @@ import Network
         let audioChannel = FlutterMethodChannel(name: "ascenscia.api/audio",
                                                binaryMessenger: controller.binaryMessenger);
         let audioSystem = AudioSystem(audioChannel: audioChannel)
-        audioChannel.setMethodCallHandler(audioSystem.audioChannelHandler)
+        audioChannel.setMethodCallHandler(audioSystem.methodChannelHandler)
         
         voiceSystem = VoiceSystem(methodChannel: voiceChannel, flutterUIChannel: flutterUIChannel!, audioSystem: audioSystem)
         

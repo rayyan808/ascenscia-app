@@ -54,9 +54,9 @@ var WAKEWORD_MODEL : String = "ascenscia.table"
 var STOP_NOTE_MODEL : String = "stop_note_wakeword.table";
 var STOP_TTS_MODEL : String = "stop_tts_wakeword.table";
 
-var INTENTS_PROTOCOLMODE : [String] = ["Test","makeANote", "makeAStepNote", "startProtocol", "next", "previous", "jump", "repeat", "setTimer", "setTimerSeconds", "help", "secretSalsa", "sampleSearch", "timerUpdate", "stopTimer", "switchProtocol", "None"]
+var INTENTS_PROTOCOLMODE : [String] = ["Test","makeANote", "makeAStepNote", "startProtocol", "next", "previous", "jump", "repeat", "setTimer", "setTimerSeconds", "help", "secretSalsa", "sampleSearch", "stopTimer", "switchProtocol", "None"]
 var INTENTS_LABOPERATORMODE : [String] = ["uberspringen", "weiter", "bestatigen", "start", "pause", "makeAStepNote"]
-var INTENTS_NOPROTOCOLMODE : [String] = ["makeANote", "setTimer", "setTimerSeconds", "help", "sampleSearch", "timerUpdate", "stopTimer", "None"]
+var INTENTS_NOPROTOCOLMODE : [String] = ["makeANote", "setTimer", "setTimerSeconds", "help", "sampleSearch", "stopTimer", "None"]
 
 
 

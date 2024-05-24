@@ -25,12 +25,13 @@ class AudioSystem : NSObject, AVAudioPlayerDelegate {
     init(audioChannel: FlutterMethodChannel) {
         self.audioChannel = audioChannel
         super.init()
+        
+        audioChannel.setMethodCallHandler(methodChannelHandler)
         try! _loadAssets()
     }
    
     func _loadAssets() throws -> Void {
         
-        audioChannel.setMethodCallHandler(audioChannelHandler)
         do {
             let pos = URL(fileURLWithPath:Bundle.main.path(forResource: "positive-beep", ofType: "wav")!);
             let neg = URL(fileURLWithPath:Bundle.main.path(forResource: "negative-beep", ofType: "wav")!);
@@ -68,7 +69,7 @@ class AudioSystem : NSObject, AVAudioPlayerDelegate {
     }
     
     /*========================= PLAYBACK CHANNEL API =========================*/
-    func audioChannelHandler(call: FlutterMethodCall, result: @escaping FlutterResult) {
+    func methodChannelHandler(call: FlutterMethodCall, result: @escaping FlutterResult) {
         switch call.method {
         case "loadAudio":
             let x = call.arguments as! String;

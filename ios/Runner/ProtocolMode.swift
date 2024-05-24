@@ -7,6 +7,7 @@
 
 import Foundation
 import MicrosoftCognitiveServicesSpeech
+import Flutter
 class ProtocolMode : VoiceSystemImplementer {
     
     var intentFilter : String? = nil
@@ -33,38 +34,31 @@ class ProtocolMode : VoiceSystemImplementer {
     func handleIntentSpeechRecognized(result: SPXSpeechRecognitionResult){
         print("Calling LUIS for utterance: \(String(describing: result.text))")
         if(result.text == ""){
-            handleLUISResponse(intentID: "", number: 1, secondNumber: 1)
-           
+            noIntentFound()
         } else {
             callLuisAPI(query: result.text!);
+        }
+    }
+    
+    func noIntentFound(){
+        if(voiceSystem.intentOverride){
+            voiceSystem.overrideIntent()
+        } else {
+            speakText(inputText: protocolModeConfig.sorry_i_didnt_get_that);
         }
     }
     
     func callLuisAPI(query: String) {
         print("Calling protocolChannel.predictLUIS")
         DispatchQueue.main.async {
-            self.protocolChannel.invokeMethod("predictLUIS", arguments: query, result: {
-                (result:Any?) ->  () in
-                
-                print("Got LUIS prediction response")
-                print(result ?? "[PROTOCOL MODE][FATAL] LUIS RESPONSE IS EMPTY!");
-                
-                if let object = result as? Dictionary<String, Any>{
-                    
-                    let intent = object["intent"] as! String
-                    let number = object["number"] as? Int
-                    let secondNumber: Int? = object["secondNumber"] as? Int
-                    
-                    self.handleLUISResponse(intentID: intent, number: number, secondNumber: secondNumber);
-                }
-            });
+            self.protocolChannel.invokeMethod("predictLUIS", arguments: query)
         }
     }
     
     func speakText(inputText: String) {
         var cleanText = cleanUpTextForSSML(inputText: inputText)
         var ssml = formatIntoSSML(text: inputText)
-        
+        print("Calling Voice System to Speak: " + inputText)
         voiceSystem.speakTextSSML(ssmlText: ssml, rawText: inputText, language: protocolModeConfig.CURRENT_PROTOCOL_TTS_LANGUAGE)
     }
     
@@ -79,5 +73,81 @@ class ProtocolMode : VoiceSystemImplementer {
         }
     }
     
+    func _setTimer(number: Int, secondNumber: Int){
+        if(!timerActive){
+            if number != -1 {
+                if secondNumber != -1 {
+                    print("Extracted value: \(number)")
+                    print("Extracted value: \(secondNumber)")
+                    speakText(inputText: "\(protocolModeConfig.starting_timer_for) \(number) \(protocolModeConfig.minutes_text) \(protocolModeConfig.and_text) \(secondNumber) \(protocolModeConfig.seconds_text)")
+                } else {
+                    print("Extracted value: \(number)")
+                    speakText(inputText: "\(protocolModeConfig.starting_timer_for) \(number) \(protocolModeConfig.minutes_text)")
+                }
+                var timerhasended = self.protocolModeConfig.your_timer_has_ended
+                var count = 60 * number
+                count = count + secondNumber;
+                self.timerActive = true
+                self.timer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true, block: { [weak self] timer in
+                    count -= 1
+                    self?.flutterUIChannel.updateTimerUI(timeLeft: count)
+                    self?.timerCount = count
+                    if(count == 0){
+                        self?.timerActive = false
+                        self?.speakText(inputText: timerhasended)
+                        timer.invalidate()
+                    }
+                })
+        } else {
+            if let inputText = SORRY_I_DIDNT_GET_THAT[protocolModeConfig.CURRENT_TTS_LANGUAGE] {
+            speakText(inputText: inputText)
+       }
+        }
+        } else {
+            speakText(inputText: protocolModeConfig.there_is_already_a_timer_running)
+        }
+    }
+    
+    func _setTimerInSeconds(number: Int){
+        if(!timerActive){
+            if number != -1 {
+            print("Extracted value: \(number)")
+                speakText(inputText: "\(protocolModeConfig.starting_timer_for) \(number) \(protocolModeConfig.seconds_text)")
+            DispatchQueue.main.async {
+                var timerhasended = self.protocolModeConfig.your_timer_has_ended
+                var count = number
+                self.timerActive = true
+                self.timer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true, block: { [weak self] timer in
+                    count -= 1
+                    self?.flutterUIChannel.updateTimerUI(timeLeft: count)
+                    self?.timerCount = count
+                    if(count == 0){
+                        self?.timerActive = false
+                        self?.speakText(inputText: timerhasended)
+                        timer.invalidate()
+                    }
+                })
+            }
+        } else {
+            if let inputText = SORRY_I_DIDNT_GET_THAT[protocolModeConfig.CURRENT_TTS_LANGUAGE] {
+            speakText(inputText: inputText)
+       }
+        }
+        } else {
+            speakText(inputText: protocolModeConfig.there_is_already_a_timer_running)
+        }
+    }
+    func _updateTimer(){
+        if(timerActive){
+            if(timerCount > 60){
+               var timeinMinutes = timerCount/60
+                speakText(inputText: "\(protocolModeConfig.there_are)\(timeinMinutes) \(protocolModeConfig.minutes_and) \(timerCount % 60) \(protocolModeConfig.seconds_left)")
+            } else {
+                speakText(inputText: "\(protocolModeConfig.there_are) \(timerCount) \(protocolModeConfig.seconds_left)")
+            }
+        } else {
+            speakText(inputText: protocolModeConfig.there_is_no_timer_running)
+        }
+    }
    
 }

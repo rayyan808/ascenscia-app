@@ -12,6 +12,8 @@ extension ActivityHelper on ActivityService {
     MethodCall methodCall,
   ) async {
     switch (methodCall.method) {
+      case "finishNote":
+        return experimentController.addNote();
       case "toggleSpeechActive":
         var toggleVal = methodCall.arguments as bool;
         experimentController.speechActive = toggleVal;

@@ -6,6 +6,7 @@ import 'package:ascenscia/app/app_theme.dart';
 import 'package:ascenscia/app/data/api/notebook_api.dart';
 import 'package:ascenscia/app/services/activity_service.dart';
 import 'package:ascenscia/app/services/elementa_service.dart';
+import 'package:ascenscia/app/services/flutter_ui_api_service.dart';
 import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notification_service.dart';
 import 'package:ascenscia/app/services/platform_service.dart';
@@ -95,10 +96,10 @@ void main() async {
     Get.put<ElementaService>(ElementaService(), permanent: true);
     Get.lazyPut(() => NetworkService());
     Get.put<PlatformService>(PlatformService(), permanent: true);
-
+    Get.put<FlutterUIService>(FlutterUIService(), permanent: true);
     Get.put<ActivityService>(ActivityService(), permanent: true);
     Get.put<ProtocolAPIService>(ProtocolAPIService());
-    Get.put<TableService>(TableService());
+    //Get.put<TableService>(TableService());
 
     Get.lazyPut(() => BluetoothService());
     Get.lazyPut<NotebookAPI>(() => NotebookAPI());

@@ -7,9 +7,10 @@
 
 import Foundation
 import MicrosoftCognitiveServicesSpeech
+import Flutter
 protocol VoiceSystemImplementer : MethodChannelImplementor {
     func handleIntentSpeechRecognized(result: SPXSpeechRecognitionResult)
     func speakText(inputText: String)
     func callLuisAPI(query: String)
-    func handleLUISResponse(intentID: String, number: Int?, secondNumber: Int?)
+    func methodChannelHandler(call: FlutterMethodCall, result: @escaping FlutterResult) 
 }
