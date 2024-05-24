@@ -54,6 +54,59 @@ class _TableViewState extends State<TableView> {
                         ),
                       ),
                     ),
+                    ListTile(
+                      leading: Icon(Icons.help),
+                      iconColor: Theme.of(context).colorScheme.secondary,
+                      title: Text('Next cell',
+                          style: Theme.of(context)
+                              .textTheme
+                              .displaySmall!
+                              .copyWith(
+                                color: Theme.of(context).colorScheme.secondary,
+                              )),
+                      onTap: () {
+                        Navigator.of(context).pop();
+                      },
+                    ),ListTile(
+                      leading: Icon(Icons.help),
+                      iconColor: Theme.of(context).colorScheme.secondary,
+                      title: Text('previous cell',
+                          style: Theme.of(context)
+                              .textTheme
+                              .displaySmall!
+                              .copyWith(
+                                color: Theme.of(context).colorScheme.secondary,
+                              )),
+                      onTap: () {
+                        Navigator.of(context).pop();
+                      },
+                    ),ListTile(
+                      leading: Icon(Icons.help),
+                      iconColor: Theme.of(context).colorScheme.secondary,
+                      title: Text('next column',
+                          style: Theme.of(context)
+                              .textTheme
+                              .displaySmall!
+                              .copyWith(
+                                color: Theme.of(context).colorScheme.secondary,
+                              )),
+                      onTap: () {
+                        Navigator.of(context).pop();
+                      },
+                    ),ListTile(
+                      leading: Icon(Icons.help),
+                      iconColor: Theme.of(context).colorScheme.secondary,
+                      title: Text('previous column',
+                          style: Theme.of(context)
+                              .textTheme
+                              .displaySmall!
+                              .copyWith(
+                                color: Theme.of(context).colorScheme.secondary,
+                              )),
+                      onTap: () {
+                        Navigator.of(context).pop();
+                      },
+                    ),
                     Divider(),
                     ListTile(
                       leading: Icon(Icons.help),
@@ -134,7 +187,7 @@ class _TableViewState extends State<TableView> {
       return DatatableTab(
         guidanceText: [
           "Select the cells that should guide you through the table",
-          "Current sentence for the first cell: [Selected]"
+          "Current sentence for the first cell: ${tableController.getCellValue(CellType.dynamicCell)}"
         ],
         instructionText: [
           "Tap on a cell to select or deselect it ",
@@ -162,7 +215,7 @@ class _TableViewState extends State<TableView> {
       return DatatableTab(
         guidanceText: [
           "Select the cells that should guide you through the table",
-          "Current sentence for the first cell: [Selected]"
+          "Current sentence for the first cell: ${tableController.getCellValue(CellType.staticCell)}"
         ],
         instructionText: [
           "Tap on a cell to select or deselect it ",

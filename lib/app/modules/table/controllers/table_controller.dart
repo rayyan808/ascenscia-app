@@ -97,6 +97,28 @@ class TableController extends GetxController {
     dynamicCells.clear();
   }
 
+  // TODO: Sort cells on selection 
+  String getCellValue(CellType cellType) {
+    switch (cellType) {
+      case CellType.fillingCell:
+        return '';
+      case CellType.dynamicCell:
+        var dynamicCell = (dynamicCells.isNotEmpty)
+            ? tableData[dynamicCells[0]]
+            : '...';
+        return '$dynamicCell, ...';
+      case CellType.staticCell:
+        var dynamicCell = (dynamicCells.isNotEmpty)
+            ? tableData[dynamicCells[0]]
+            : '...';
+        var staticCell = (staticCells.isNotEmpty)
+            ? tableData[staticCells[0]]
+            : '...';
+
+        return '$dynamicCell, $staticCell';
+    }
+  }
+
   List<List<String>> getTable() {
     List<List<String>> tableRows = [];
     // Build the DataRow widgets
