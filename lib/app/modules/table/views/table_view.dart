@@ -1,5 +1,11 @@
 import 'package:ascenscia/app/app_enum.dart';
+import 'package:ascenscia/app/modules/experiment/views/components/live_datatable/datatable.dart';
 import 'package:ascenscia/app/modules/table/controllers/table_controller.dart';
+import 'package:ascenscia/app/modules/table/views/datatable_tab.dart';
+import 'package:ascenscia/app/modules/table/views/dynamic_cells_datatable.dart';
+import 'package:ascenscia/app/modules/table/views/filling_cells_datatable.dart';
+import 'package:ascenscia/app/modules/table/views/live_cells_datatable.dart';
+import 'package:ascenscia/app/modules/table/views/static_cells_datatable.dart';
 import 'package:ascenscia/app/modules/table/views/table_dynamic_cells_tab.dart';
 import 'package:ascenscia/app/modules/table/views/table_filling_cells_tab.dart';
 import 'package:ascenscia/app/modules/table/views/table_live_tab.dart';
@@ -14,83 +20,86 @@ import 'package:get/get.dart';
 class TableView extends StatefulWidget {
   const TableView({super.key});
 
-
   @override
   State<TableView> createState() => _TableViewState();
 }
 
-  TableController tableController = Get.find<TableController>();
+TableController tableController = Get.find<TableController>();
 
 class _TableViewState extends State<TableView> {
- 
-
   @override
-  Widget build(BuildContext context) { return GetBuilder<TableController>(
-      builder: (tableController) {
-        return SafeArea(
-      top: false,
-      bottom: false,
-      child: Scaffold(
-        appBar: MainAppBAar(
-          title: Text(
-            'Table Mode',
-            style: Theme.of(context).textTheme.displayLarge,
-          ),
-          leading: Builder(
-              builder: (context) => Center(
-                  child: IconButton(
-                      icon: new Icon(Icons.menu),
-                      color: Theme.of(context).colorScheme.secondary,
-                      onPressed: () => Scaffold.of(context).openDrawer()))),
-          actions: [],
-        ),
-        drawer: Drawer(
-          backgroundColor: Theme.of(context).colorScheme.surface,
-          width: 230,
-          child: SafeArea(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                Container(
-                  child: DrawerHeader(
-                    child: Column(
-                      children: [],
-                    ),
-                  ),
-                ),
-                Divider(),
-                ListTile(
-                  leading: Icon(Icons.help),
-                  iconColor: Theme.of(context).colorScheme.secondary,
-                  title: Text('Help',
-                      style: Theme.of(context).textTheme.displaySmall!.copyWith(
-                            color: Theme.of(context).colorScheme.secondary,
-                          )),
-                  onTap: () {
-                    Get.toNamed(Routes.HELP, arguments: HelpType.table);
-                  },
-                ),
-                ListTile(
-                  leading: Icon(Icons.exit_to_app),
-                  iconColor: Theme.of(context).colorScheme.secondary,
-                  title: Text(ButtonActions.exit,
-                      style: Theme.of(context).textTheme.displaySmall!.copyWith(
-                          color: Theme.of(context).colorScheme.secondary)),
-                  onTap: () {
-                    Get.back(); // Close the drawer
-                    Navigator.of(context).pop();
-                  },
-                ),
-                Divider(),
-              ],
+  Widget build(BuildContext context) {
+    return GetBuilder<TableController>(builder: (tableController) {
+      return SafeArea(
+        top: false,
+        bottom: false,
+        child: Scaffold(
+            appBar: MainAppBAar(
+              title: Text(
+                'Table Mode',
+                style: Theme.of(context).textTheme.displayLarge,
+              ),
+              leading: Builder(
+                  builder: (context) => Center(
+                      child: IconButton(
+                          icon: new Icon(Icons.menu),
+                          color: Theme.of(context).colorScheme.secondary,
+                          onPressed: () => Scaffold.of(context).openDrawer()))),
+              actions: [],
             ),
-          ),
-        ),
-        body: _getChild()
-      ),
-    );
-  });
-}
+            drawer: Drawer(
+              backgroundColor: Theme.of(context).colorScheme.surface,
+              width: 230,
+              child: SafeArea(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    Container(
+                      child: DrawerHeader(
+                        child: Column(
+                          children: [],
+                        ),
+                      ),
+                    ),
+                    Divider(),
+                    ListTile(
+                      leading: Icon(Icons.help),
+                      iconColor: Theme.of(context).colorScheme.secondary,
+                      title: Text('Help',
+                          style: Theme.of(context)
+                              .textTheme
+                              .displaySmall!
+                              .copyWith(
+                                color: Theme.of(context).colorScheme.secondary,
+                              )),
+                      onTap: () {
+                        Get.toNamed(Routes.HELP, arguments: HelpType.table);
+                      },
+                    ),
+                    ListTile(
+                      leading: Icon(Icons.exit_to_app),
+                      iconColor: Theme.of(context).colorScheme.secondary,
+                      title: Text(ButtonActions.exit,
+                          style: Theme.of(context)
+                              .textTheme
+                              .displaySmall!
+                              .copyWith(
+                                  color:
+                                      Theme.of(context).colorScheme.secondary)),
+                      onTap: () {
+                        Get.back(); // Close the drawer
+                        Navigator.of(context).pop();
+                      },
+                    ),
+                    Divider(),
+                  ],
+                ),
+              ),
+            ),
+            body: _getChild()),
+      );
+    });
+  }
 
   _getChild() {
     //@TODO: Add lottie waiting symbol
@@ -99,16 +108,56 @@ class _TableViewState extends State<TableView> {
       return TableSettingsTab();
     } else if (tableController.selectedIndex == 1) {
       debugPrint("[TABLE VIEW] displaying Table Filling Cells Tab");
-      return TableFillingCellsTab();
+      return DatatableTab(
+        guidanceText: [
+          "Select the cells that you would like to fill in with voice."
+        ],
+        instructionText: [
+          "Tap on a cell to select or deselect it ",
+          "Press and hold a cell to select all cells based the flow direction"
+        ],
+        onBack: () => tableController.navigate(-1),
+        onContinue: () => tableController.navigate(1),
+        datatable: FillingCellsDatatable(),
+      );
     } else if (tableController.selectedIndex == 2) {
       debugPrint("[TABLE VIEW] displaying Table Dynamic Cells Tab");
-      return TableDynamicCellsTab();
+      return DatatableTab(
+        guidanceText: [
+          "Select the cells that should guide you through the table",
+          "Current sentence for the first cell: [Selected]"
+        ],
+        instructionText: [
+          "Tap on a cell to select or deselect it ",
+          "Press and hold a cell to select all cells based the flow direction"
+        ],
+        onBack: () => tableController.navigate(-1),
+        onContinue: () => tableController.navigate(1),
+        datatable: DynamicCellsDatatable(),
+      );
     } else if (tableController.selectedIndex == 3) {
       debugPrint("[TABLE VIEW] displaying Table Static Cells Tab");
-      return TableStaticCellsTab();
+      return DatatableTab(
+        guidanceText: [
+          "Select the cells that should guide you through the table",
+          "Current sentence for the first cell: [Selected]"
+        ],
+        instructionText: [
+          "Tap on a cell to select or deselect it ",
+          "Press and hold a cell to select all cells based the flow direction"
+        ],
+        onBack: () => tableController.navigate(-1),
+        onContinue: () => tableController.navigate(1),
+        datatable: StaticCellsDatatable(),
+      );
     } else if (tableController.selectedIndex == 4) {
       debugPrint("[TABLE VIEW] displaying Live Table Tab");
-      return TableLiveTab();
+      return DatatableTab(
+        instructionText: ["Tap on a cell to select or deselect it "],
+        onBack: () => tableController.navigate(-1),
+        onContinue: () => tableController.navigate(1),
+        datatable: LiveCellsDatatable(),
+      );
     }
   }
 }
