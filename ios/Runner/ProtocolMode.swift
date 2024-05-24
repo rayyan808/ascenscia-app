@@ -84,20 +84,22 @@ class ProtocolMode : VoiceSystemImplementer {
                     print("Extracted value: \(number)")
                     speakText(inputText: "\(protocolModeConfig.starting_timer_for) \(number) \(protocolModeConfig.minutes_text)")
                 }
-                var timerhasended = self.protocolModeConfig.your_timer_has_ended
-                var count = 60 * number
-                count = count + secondNumber;
-                self.timerActive = true
-                self.timer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true, block: { [weak self] timer in
-                    count -= 1
-                    self?.flutterUIChannel.updateTimerUI(timeLeft: count)
-                    self?.timerCount = count
-                    if(count == 0){
-                        self?.timerActive = false
-                        self?.speakText(inputText: timerhasended)
-                        timer.invalidate()
-                    }
-                })
+                DispatchQueue.main.async {
+                    var timerhasended = self.protocolModeConfig.your_timer_has_ended
+                    var count = 60 * number
+                    count = count + secondNumber;
+                    self.timerActive = true
+                    self.timer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true, block: { [weak self] timer in
+                        count -= 1
+                        self?.flutterUIChannel.updateTimerUI(timeLeft: count)
+                        self?.timerCount = count
+                        if(count == 0){
+                            self?.timerActive = false
+                            self?.speakText(inputText: timerhasended)
+                            timer.invalidate()
+                        }
+                    })
+                }
         } else {
             if let inputText = SORRY_I_DIDNT_GET_THAT[protocolModeConfig.CURRENT_TTS_LANGUAGE] {
             speakText(inputText: inputText)

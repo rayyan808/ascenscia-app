@@ -18,7 +18,7 @@ class FlutterUIService extends GetxService {
   NotificationService notificationService = Get.find<NotificationService>();
   late UserStatsService userStatsService;
   late TimelineService timelineService;
-  static const methodChannel = const MethodChannel('ascenscia.api/ui');
+  static const methodChannel = const MethodChannel('ascenscia.api/UI');
   late ExperimentController experimentController;
 
   @override
@@ -31,6 +31,7 @@ class FlutterUIService extends GetxService {
   Future<dynamic> methodCallHandler(
     MethodCall methodCall,
   ) async {
+    print("Flutter UI channel called.");
     switch (methodCall.method) {
       case "notifyClient":
         notificationService.notifyClient(methodCall.arguments.toString());
