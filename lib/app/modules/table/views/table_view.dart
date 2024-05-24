@@ -54,6 +54,59 @@ class _TableViewState extends State<TableView> {
                         ),
                       ),
                     ),
+                    ListTile(
+                      leading: Icon(Icons.help),
+                      iconColor: Theme.of(context).colorScheme.secondary,
+                      title: Text('Next cell',
+                          style: Theme.of(context)
+                              .textTheme
+                              .displaySmall!
+                              .copyWith(
+                                color: Theme.of(context).colorScheme.secondary,
+                              )),
+                      onTap: () {
+                        Navigator.of(context).pop();
+                      },
+                    ),ListTile(
+                      leading: Icon(Icons.help),
+                      iconColor: Theme.of(context).colorScheme.secondary,
+                      title: Text('previous cell',
+                          style: Theme.of(context)
+                              .textTheme
+                              .displaySmall!
+                              .copyWith(
+                                color: Theme.of(context).colorScheme.secondary,
+                              )),
+                      onTap: () {
+                        Navigator.of(context).pop();
+                      },
+                    ),ListTile(
+                      leading: Icon(Icons.help),
+                      iconColor: Theme.of(context).colorScheme.secondary,
+                      title: Text('next column',
+                          style: Theme.of(context)
+                              .textTheme
+                              .displaySmall!
+                              .copyWith(
+                                color: Theme.of(context).colorScheme.secondary,
+                              )),
+                      onTap: () {
+                        Navigator.of(context).pop();
+                      },
+                    ),ListTile(
+                      leading: Icon(Icons.help),
+                      iconColor: Theme.of(context).colorScheme.secondary,
+                      title: Text('previous column',
+                          style: Theme.of(context)
+                              .textTheme
+                              .displaySmall!
+                              .copyWith(
+                                color: Theme.of(context).colorScheme.secondary,
+                              )),
+                      onTap: () {
+                        Navigator.of(context).pop();
+                      },
+                    ),
                     Divider(),
                     ListTile(
                       leading: Icon(Icons.help),
