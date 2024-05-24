@@ -1,8 +1,8 @@
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/modules/table/controllers/table_controller.dart';
-import 'package:ascenscia/app/modules/table/views/datatable.dart';
+import 'package:ascenscia/app/modules/table/views/selection_datatable.dart';
 import 'package:ascenscia/app/modules/table/views/datatable_tab.dart';
-import 'package:ascenscia/app/modules/table/views/live_cells_datatable.dart';
+import 'package:ascenscia/app/modules/table/views/live_datatable.dart';
 import 'package:ascenscia/app/modules/table/views/table_settings_tab.dart';
 import 'package:ascenscia/app/routes/app_pages.dart';
 import 'package:ascenscia/app/ui_constants.dart';
@@ -114,7 +114,7 @@ class _TableViewState extends State<TableView> {
           tableController.navigate(-1);
         },
         onContinue: () => tableController.navigate(1),
-        datatable: AscensciaDatatable(
+        datatable: SelectionDatatable(
           cellType: CellType.fillingCell,
           onTap: (index) {
             setState(() {
@@ -127,7 +127,6 @@ class _TableViewState extends State<TableView> {
                   index, rowIndex, CellType.fillingCell);
             });
           },
-         
         ),
       );
     } else if (tableController.selectedIndex == 2) {
@@ -143,7 +142,7 @@ class _TableViewState extends State<TableView> {
         ],
         onBack: () => tableController.navigate(-1),
         onContinue: () => tableController.navigate(1),
-        datatable: AscensciaDatatable(
+        datatable: SelectionDatatable(
           cellType: CellType.dynamicCell,
           onTap: (index) {
             setState(() {
@@ -171,7 +170,7 @@ class _TableViewState extends State<TableView> {
         ],
         onBack: () => tableController.navigate(-1),
         onContinue: () => tableController.navigate(1),
-        datatable: AscensciaDatatable(
+        datatable: SelectionDatatable(
           cellType: CellType.staticCell,
           onTap: (index) {
             setState(() {
@@ -189,11 +188,10 @@ class _TableViewState extends State<TableView> {
     } else if (tableController.selectedIndex == 4) {
       debugPrint("[TABLE VIEW] displaying Live Table Tab");
       return DatatableTab(
-        instructionText: ["Tap on a cell to select or deselect it "],
-        onBack: () => tableController.navigate(-1),
-        onContinue: () => tableController.navigate(1),
-        datatable: LiveCellsDatatable(),
-      );
+          instructionText: ["Tap on a cell to select or deselect it "],
+          onBack: () => tableController.navigate(-1),
+          // onContinue: () => tableController.navigate(1),
+          datatable: LiveDatatable());
     }
   }
 }

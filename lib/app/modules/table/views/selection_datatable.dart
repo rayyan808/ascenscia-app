@@ -3,12 +3,12 @@ import 'package:ascenscia/app/modules/table/controllers/table_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-class AscensciaDatatable extends StatefulWidget {
+class SelectionDatatable extends StatefulWidget {
   final CellType? cellType;
   final Function(int index)? onTap;
   final Function(int index, int rowIndex)? onLongPress;
 
-  const AscensciaDatatable({
+  const SelectionDatatable({
     super.key,
     this.cellType,
     this.onTap,
@@ -16,10 +16,10 @@ class AscensciaDatatable extends StatefulWidget {
   });
 
   @override
-  State<AscensciaDatatable> createState() => _AscensciaDatatableState();
+  State<SelectionDatatable> createState() => _SelectionDatatableState();
 }
 
-class _AscensciaDatatableState extends State<AscensciaDatatable> {
+class _SelectionDatatableState extends State<SelectionDatatable> {
   TableController tableController = Get.find<TableController>();
   List<String> _headers = [];
   List<List<String>> _table = [];
