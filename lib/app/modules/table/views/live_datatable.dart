@@ -63,7 +63,7 @@ class _LiveDatatableState extends State<LiveDatatable> {
   @override
   Widget build(BuildContext context) {
     return DataTable(
-         horizontalMargin: 0,
+        horizontalMargin: 0,
         headingRowHeight: 0,
         columnSpacing: 0,
         border: TableBorder.all(width: 1.0, color: Colors.black),
