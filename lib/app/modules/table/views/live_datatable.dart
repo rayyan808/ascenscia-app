@@ -35,7 +35,6 @@ class _LiveDatatableState extends State<LiveDatatable> {
     _controllers = List.generate(
         _table.length * _table.first.length, (i) => TextEditingController());
 
-    // TODO: move to tableController
     tableController.table.asMap().entries.map((row) {
       row.value.asMap().entries.map((c) {
         // Based on i * 4 + j
@@ -43,10 +42,6 @@ class _LiveDatatableState extends State<LiveDatatable> {
         _controllers[index].text = c.value;
       }).toList();
     }).toList();
-
-    // for (var i = 0; i < _focusnodes.length; i++) {
-    //   _focusnodes[i].addListener(_requestFocus);
-    // }
   }
 
   @override
@@ -68,8 +63,8 @@ class _LiveDatatableState extends State<LiveDatatable> {
   @override
   Widget build(BuildContext context) {
     return DataTable(
-        horizontalMargin: 0,
-        headingRowHeight: 20,
+         horizontalMargin: 0,
+        headingRowHeight: 0,
         columnSpacing: 0,
         border: TableBorder.all(width: 1.0, color: Colors.black),
         columns: _headers
@@ -89,30 +84,23 @@ class _LiveDatatableState extends State<LiveDatatable> {
                     SizedBox.expand(
                       child: Container(
                         decoration: BoxDecoration(
-                          color: _focusnodes[index].hasFocus
-                              ? Colors.green
-                              : tableController.fillingCells.contains(index)
-                                  ? Colors.lightGreen
-                                  : tableController.dynamicCells.contains(index)
-                                      ? Colors.yellow
-                                      : tableController.staticCells
-                                              .contains(index)
-                                          ? Colors.blue
-                                          : Colors.transparent,
+                          color: checkColors(null, index),
                           border: null,
                         ),
-
                         padding: const EdgeInsets.symmetric(horizontal: 10),
                         child: Container(
                           child: TextFormField(
                             style: TextStyle(color: Colors.black),
                             decoration: InputDecoration(
-                               disabledBorder: null,
-                                fillColor: _focusnodes[index].hasFocus
-                                    ? Colors.green
-                                    : Colors.transparent),
+                                border: InputBorder.none,
+                                focusedBorder: InputBorder.none,
+                                enabledBorder: InputBorder.none,
+                                errorBorder: InputBorder.none,
+                                disabledBorder: InputBorder.none,
+                                fillColor: Colors.transparent),
                             controller: _controllers[index],
-                            enabled: tableController.fillingCells.contains(index),
+                            enabled:
+                                tableController.fillingCells.contains(index),
                             focusNode: _focusnodes[index],
                             onChanged: (value) {
                               _controllers[_selectedIndex].text = value;
@@ -134,7 +122,7 @@ class _LiveDatatableState extends State<LiveDatatable> {
             .toList());
   }
 
-    Color checkColors(CellType? cellType, int index) {
+  Color checkColors(CellType? cellType, int index) {
     switch (cellType) {
       case CellType.fillingCell:
         return tableController.fillingCells.contains(index) == true
@@ -155,13 +143,15 @@ class _LiveDatatableState extends State<LiveDatatable> {
                     ? Colors.blue
                     : Colors.transparent;
       default:
-        return tableController.fillingCells.contains(index)
-            ? Colors.lightGreen
-            : tableController.dynamicCells.contains(index)
-                ? Colors.yellow
-                : tableController.staticCells.contains(index)
-                    ? Colors.blue
-                    : Colors.transparent;
+        return _focusnodes[index].hasFocus
+            ? Colors.green
+            : tableController.fillingCells.contains(index)
+                ? Colors.lightGreen
+                : tableController.dynamicCells.contains(index)
+                    ? Colors.yellow
+                    : tableController.staticCells.contains(index)
+                        ? Colors.blue
+                        : Colors.transparent;
     }
   }
 }

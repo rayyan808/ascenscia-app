@@ -35,7 +35,7 @@ class _SelectionDatatableState extends State<SelectionDatatable> {
   Widget build(BuildContext context) {
     return DataTable(
         horizontalMargin: 0,
-        headingRowHeight: 20,
+        headingRowHeight: 0,
         columnSpacing: 0,
         border: TableBorder.all(width: 1.0, color: Colors.black),
         columns: _headers
@@ -55,9 +55,9 @@ class _SelectionDatatableState extends State<SelectionDatatable> {
                     onLongPress: () => widget.onLongPress!(index, c.key),
                     SizedBox.expand(
                       child: Container(
-                          padding: EdgeInsets.symmetric(
-                              horizontal: 20.0, vertical: 10.0),
-                          child: Text(c.value),
+                          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 20),
+                          child: Text(c.value,
+                              style: TextStyle(color: Colors.black)),
                           color: checkColors(widget.cellType, index)),
                     ),
                   );

@@ -177,12 +177,6 @@ class _TableViewState extends State<TableView> {
               tableController.handleTap(index, CellType.staticCell);
             });
           },
-          onLongPress: (index, rowIndex) {
-            setState(() {
-              tableController.handleLongPress(
-                  index, rowIndex, CellType.staticCell);
-            });
-          },
         ),
       );
     } else if (tableController.selectedIndex == 4) {
@@ -190,7 +184,6 @@ class _TableViewState extends State<TableView> {
       return DatatableTab(
           instructionText: ["Tap on a cell to select or deselect it "],
           onBack: () => tableController.navigate(-1),
-          // onContinue: () => tableController.navigate(1),
           datatable: LiveDatatable());
     }
   }
