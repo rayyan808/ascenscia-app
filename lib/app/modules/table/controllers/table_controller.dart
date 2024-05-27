@@ -1,4 +1,5 @@
 import 'package:ascenscia/app/app_enum.dart';
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class TableController extends GetxController {
@@ -10,6 +11,9 @@ class TableController extends GetxController {
   List<int> fillingCells = [];
   List<int> staticCells = [];
   List<int> dynamicCells = [];
+
+  List<FocusNode> focusNodes = [];
+  List<TextEditingController> controllers = [];
 
   // Hardcoded values
   int columnCount = 8;
@@ -73,6 +77,11 @@ class TableController extends GetxController {
     selectedIndex = 0;
     rowCount = tableData.length ~/ columnCount;
     table = getTable();
+
+    focusNodes =
+        List.generate(table.length * table.first.length, (i) => FocusNode());
+    controllers = List.generate(
+        table.length * table.first.length, (i) => TextEditingController());
   }
 
   @override
@@ -98,6 +107,19 @@ class TableController extends GetxController {
     dynamicCells.clear();
   }
 
+  void nextCell() {
+    currentCell = fillingCells.where((element) => element > currentCell).first;
+    print(currentCell);
+
+    focusNodes[currentCell].requestFocus();
+  }
+
+  void previousCell() {
+    currentCell = fillingCells.where((element) => element < currentCell).last;
+    print(currentCell);
+    focusNodes[currentCell].requestFocus();
+  }
+
   String getExampleCellValue(CellType cellType) {
     switch (cellType) {
       case CellType.fillingCell:
@@ -116,8 +138,6 @@ class TableController extends GetxController {
   }
 
   String currentCellLocation() {
-
-
     int currentRow = (currentCell / columnCount).floor();
     int currentColumn = currentCell % columnCount;
 
@@ -152,13 +172,13 @@ class TableController extends GetxController {
         fillingCells.contains(index)
             ? fillingCells.remove(index)
             : fillingCells.add(index);
+        fillingCells.sort((a, b) => a.compareTo(b));
         break;
       case CellType.dynamicCell:
         dynamicCells.contains(index)
             ? dynamicCells.remove(index)
             : dynamicCells.add(index);
         dynamicCells.sort((a, b) => a.compareTo(b));
-
         break;
       case CellType.staticCell:
         staticCells.contains(index)
@@ -195,18 +215,21 @@ class TableController extends GetxController {
         for (var i = 0; i < columnCount - rowIndex; i++) {
           fillingCells.add(index + i);
         }
+        fillingCells.sort((a, b) => a.compareTo(b));
         fillingCells = deduplicateList(fillingCells);
         break;
       case CellType.dynamicCell:
         for (var i = 0; i < columnCount - rowIndex; i++) {
           dynamicCells.add(index + i);
         }
+        dynamicCells.sort((a, b) => a.compareTo(b));
         dynamicCells = deduplicateList(dynamicCells);
         break;
       case CellType.staticCell:
         for (var i = 0; i < columnCount - rowIndex; i++) {
           staticCells.add(index + i);
         }
+        staticCells.sort((a, b) => a.compareTo(b));
         staticCells = deduplicateList(staticCells);
         break;
     }
@@ -219,18 +242,21 @@ class TableController extends GetxController {
         for (var i = index; i > index - rowKey - 1; i--) {
           fillingCells.add(i);
         }
+        fillingCells.sort((a, b) => a.compareTo(b));
         fillingCells = deduplicateList(fillingCells);
         break;
       case CellType.dynamicCell:
         for (var i = index; i > index - rowKey - 1; i--) {
           dynamicCells.add(i);
         }
+        dynamicCells.sort((a, b) => a.compareTo(b));
         dynamicCells = deduplicateList(dynamicCells);
         break;
       case CellType.staticCell:
         for (var i = index; i > index - rowKey - 1; i--) {
           staticCells.add(i);
         }
+        staticCells.sort((a, b) => a.compareTo(b));
         staticCells = deduplicateList(staticCells);
         break;
     }
@@ -248,6 +274,7 @@ class TableController extends GetxController {
             .everyNthReversed(columnCount, index)
             .map((e) => e.key)
             .toList());
+        fillingCells.sort((a, b) => a.compareTo(b));
         fillingCells = deduplicateList(fillingCells);
         break;
       case CellType.dynamicCell:
@@ -270,7 +297,6 @@ class TableController extends GetxController {
             .map((e) => e.key)
             .toList());
         staticCells.sort((a, b) => a.compareTo(b));
-
         staticCells = deduplicateList(staticCells);
         break;
     }
@@ -287,6 +313,7 @@ class TableController extends GetxController {
             .everyNth(columnCount, index)
             .map((e) => e.key)
             .toList());
+        fillingCells.sort((a, b) => a.compareTo(b));
         fillingCells = deduplicateList(fillingCells);
         break;
       case CellType.dynamicCell:
@@ -297,6 +324,7 @@ class TableController extends GetxController {
             .everyNth(columnCount, index)
             .map((e) => e.key)
             .toList());
+        dynamicCells.sort((a, b) => a.compareTo(b));
         dynamicCells = deduplicateList(dynamicCells);
         break;
       case CellType.staticCell:
@@ -307,6 +335,7 @@ class TableController extends GetxController {
             .everyNth(columnCount, index)
             .map((e) => e.key)
             .toList());
+        staticCells.sort((a, b) => a.compareTo(b));
         staticCells = deduplicateList(staticCells);
         break;
     }

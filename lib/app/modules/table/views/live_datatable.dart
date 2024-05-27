@@ -4,12 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class LiveDatatable extends StatefulWidget {
-  final int selectedIndex;
   final Function(int index)? onTap;
 
   const LiveDatatable({
     super.key,
-    this.selectedIndex = 0,
     this.onTap,
   });
 
@@ -21,48 +19,25 @@ class _LiveDatatableState extends State<LiveDatatable> {
   TableController tableController = Get.find<TableController>();
   List<String> _headers = [];
   List<List<String>> _table = [];
-  int _currentCell = 0;
-  late List<TextEditingController> _controllers;
-  late List<FocusNode> _focusnodes;
 
   @override
   void initState() {
     super.initState();
     _headers = tableController.getHeaders();
     _table = tableController.table;
-    _currentCell = tableController.fillingCells.isNotEmpty
+    tableController.currentCell = tableController.fillingCells.isNotEmpty
         ? tableController.fillingCells[0]
         : 0;
-
-    // Generate focusnodes & controllers
-    _focusnodes =
-        List.generate(_table.length * _table.first.length, (i) => FocusNode());
-    _controllers = List.generate(
-        _table.length * _table.first.length, (i) => TextEditingController());
 
     tableController.table.asMap().entries.map((row) {
       row.value.asMap().entries.map((c) {
         // Based on i * 4 + j
         int index = row.key * row.value.length + c.key;
-        _controllers[index].text = c.value;
+        tableController.controllers[index].text = c.value;
       }).toList();
     }).toList();
-  }
 
-  @override
-  void didUpdateWidget(covariant LiveDatatable oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.selectedIndex != widget.selectedIndex) {
-      _currentCell = widget.selectedIndex;
-      _focusnodes[_currentCell].requestFocus();
-    }
-  }
-
-  @override
-  void dispose() {
-    super.dispose();
-    _controllers.forEach((element) => element.dispose());
-    _focusnodes.forEach((element) => element.dispose());
+    tableController.focusNodes[tableController.currentCell].requestFocus();
   }
 
   @override
@@ -103,27 +78,18 @@ class _LiveDatatableState extends State<LiveDatatable> {
                                   errorBorder: InputBorder.none,
                                   disabledBorder: InputBorder.none,
                                   fillColor: Colors.transparent),
-                              controller: _controllers[index],
+                              controller: tableController.controllers[index],
                               enabled:
                                   tableController.fillingCells.contains(index),
-                              focusNode: _focusnodes[index],
+                              focusNode: tableController.focusNodes[index],
                               onChanged: (value) {
-                                _controllers[_currentCell].text = value;
+                                tableController
+                                    .controllers[tableController.currentCell]
+                                    .text = value;
                               },
                               onTap: () => widget.onTap != null
                                   ? widget.onTap!(index)
-                                  : null
-                              // () {
-                              //   setState(
-                              //     () {
-                              //       _currentCell = index;
-                              //       tableController.currentCell = index;
-                              //       tableController.getCoordinates();
-                              //       _focusnodes[index].requestFocus();
-                              //     },
-                              //   );
-                              // },
-                              ),
+                                  : null),
                         ),
                       ),
                     ),
@@ -153,7 +119,7 @@ class _LiveDatatableState extends State<LiveDatatable> {
                     ? Colors.blue
                     : Colors.transparent;
       default:
-        return _focusnodes[index].hasFocus
+        return tableController.focusNodes[index].hasFocus
             ? Colors.green
             : tableController.fillingCells.contains(index)
                 ? Colors.lightGreen
