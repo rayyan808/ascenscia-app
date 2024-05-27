@@ -5,9 +5,12 @@ import 'package:get/get.dart';
 
 class LiveDatatable extends StatefulWidget {
   final int selectedIndex;
+  final Function(int index)? onTap;
+
   const LiveDatatable({
     super.key,
     this.selectedIndex = 0,
+    this.onTap,
   });
 
   @override
@@ -92,31 +95,35 @@ class _LiveDatatableState extends State<LiveDatatable> {
                         padding: const EdgeInsets.symmetric(horizontal: 10),
                         child: Container(
                           child: TextFormField(
-                            style: TextStyle(color: Colors.black),
-                            decoration: InputDecoration(
-                                border: InputBorder.none,
-                                focusedBorder: InputBorder.none,
-                                enabledBorder: InputBorder.none,
-                                errorBorder: InputBorder.none,
-                                disabledBorder: InputBorder.none,
-                                fillColor: Colors.transparent),
-                            controller: _controllers[index],
-                            enabled:
-                                tableController.fillingCells.contains(index),
-                            focusNode: _focusnodes[index],
-                            onChanged: (value) {
-                              _controllers[_currentCell].text = value;
-                            },
-                            onTap: () {
-                              setState(
-                                () {
-                                  _currentCell = index;
-                                  tableController.currentCell = index;
-                                  _focusnodes[index].requestFocus();
-                                },
-                              );
-                            },
-                          ),
+                              style: TextStyle(color: Colors.black),
+                              decoration: InputDecoration(
+                                  border: InputBorder.none,
+                                  focusedBorder: InputBorder.none,
+                                  enabledBorder: InputBorder.none,
+                                  errorBorder: InputBorder.none,
+                                  disabledBorder: InputBorder.none,
+                                  fillColor: Colors.transparent),
+                              controller: _controllers[index],
+                              enabled:
+                                  tableController.fillingCells.contains(index),
+                              focusNode: _focusnodes[index],
+                              onChanged: (value) {
+                                _controllers[_currentCell].text = value;
+                              },
+                              onTap: () => widget.onTap != null
+                                  ? widget.onTap!(index)
+                                  : null
+                              // () {
+                              //   setState(
+                              //     () {
+                              //       _currentCell = index;
+                              //       tableController.currentCell = index;
+                              //       tableController.getCoordinates();
+                              //       _focusnodes[index].requestFocus();
+                              //     },
+                              //   );
+                              // },
+                              ),
                         ),
                       ),
                     ),

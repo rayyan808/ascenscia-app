@@ -98,8 +98,7 @@ class TableController extends GetxController {
     dynamicCells.clear();
   }
 
-  // TODO: Sort cells on selection
-  String getExampleCellValue(CellType? cellType) {
+  String getExampleCellValue(CellType cellType) {
     switch (cellType) {
       case CellType.fillingCell:
         return '';
@@ -113,25 +112,17 @@ class TableController extends GetxController {
         var staticCell =
             (staticCells.isNotEmpty) ? tableData[staticCells[0]] : '...';
         return '$dynamicCell, $staticCell';
-      default:
-        var coordinates = getCoordinates();
-        print(coordinates);
-
-        return '${coordinates.$1} & ${coordinates.$2}';
     }
   }
 
-  (String firstCo, String secondCo) getCoordinates() {
-    tableData[currentCell];
-
-    currentCell / 8;
-
-    
+  String currentCellLocation() {
 
 
-    return (tableData[0], tableData[2]);
+    int currentRow = (currentCell / columnCount).floor();
+    int currentColumn = currentCell % columnCount;
+
+    return '${table[currentRow][0]}, ${table[0][currentColumn]}';
   }
-  
 
   List<List<String>> getTable() {
     List<List<String>> tableRows = [];
@@ -329,7 +320,6 @@ class TableController extends GetxController {
     return [...list].toSet().toList();
   }
 
-  // TODO: Move to TableSettingsService, see SettingsService
   void setTableDirectionIndex(int tableDirection) {
     this.tableDirectionIndex = tableDirection;
     setTableDirection(tableDirection);

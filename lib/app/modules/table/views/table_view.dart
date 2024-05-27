@@ -241,11 +241,16 @@ class _TableViewState extends State<TableView> {
           instructionText: [
             "Tap on a cell to select or deselect it "
           ],
-          statusText: [
-            "Current cell value: ${tableController.getExampleCellValue(null)}"
+          guidanceText: [
+            "Status: ${tableController.currentCellLocation()}"
           ],
           onBack: () => tableController.navigate(-1),
-          datatable: LiveDatatable());
+          datatable: LiveDatatable(onTap: (int index) {
+            setState(() {
+              tableController.currentCell = index;
+              tableController.currentCellLocation();
+            });
+          }));
     }
   }
 }

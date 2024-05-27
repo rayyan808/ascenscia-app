@@ -51,11 +51,15 @@ class _SelectionDatatableState extends State<SelectionDatatable> {
                   // Based on i * 4 + j
                   int index = row.key * row.value.length + c.key;
                   return DataCell(
-                    onTap: () => widget.onTap!(index),
-                    onLongPress: () => widget.onLongPress!(index, c.key),
+                    onTap: () =>
+                        widget.onTap != null ? widget.onTap!(index) : null,
+                    onLongPress: () => widget.onLongPress != null
+                        ? widget.onLongPress!(index, c.key)
+                        : null,
                     SizedBox.expand(
                       child: Container(
-                          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 20),
+                          padding: const EdgeInsets.symmetric(
+                              vertical: 10, horizontal: 20),
                           child: Text(c.value,
                               style: TextStyle(color: Colors.black)),
                           color: checkColors(widget.cellType, index)),
