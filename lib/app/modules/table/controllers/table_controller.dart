@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 
 class TableController extends GetxController {
   int selectedIndex = 0;
+  int currentCell = 0;
   int rowCount = 0;
 
   List<List<String>> table = [];
@@ -97,27 +98,40 @@ class TableController extends GetxController {
     dynamicCells.clear();
   }
 
-  // TODO: Sort cells on selection 
-  String getCellValue(CellType cellType) {
+  // TODO: Sort cells on selection
+  String getExampleCellValue(CellType? cellType) {
     switch (cellType) {
       case CellType.fillingCell:
         return '';
       case CellType.dynamicCell:
-        var dynamicCell = (dynamicCells.isNotEmpty)
-            ? tableData[dynamicCells[0]]
-            : '...';
+        var dynamicCell =
+            (dynamicCells.isNotEmpty) ? tableData[dynamicCells[0]] : '...';
         return '$dynamicCell, ...';
       case CellType.staticCell:
-        var dynamicCell = (dynamicCells.isNotEmpty)
-            ? tableData[dynamicCells[0]]
-            : '...';
-        var staticCell = (staticCells.isNotEmpty)
-            ? tableData[staticCells[0]]
-            : '...';
-
+        var dynamicCell =
+            (dynamicCells.isNotEmpty) ? tableData[dynamicCells[0]] : '...';
+        var staticCell =
+            (staticCells.isNotEmpty) ? tableData[staticCells[0]] : '...';
         return '$dynamicCell, $staticCell';
+      default:
+        var coordinates = getCoordinates();
+        print(coordinates);
+
+        return '${coordinates.$1} & ${coordinates.$2}';
     }
   }
+
+  (String firstCo, String secondCo) getCoordinates() {
+    tableData[currentCell];
+
+    currentCell / 8;
+
+    
+
+
+    return (tableData[0], tableData[2]);
+  }
+  
 
   List<List<String>> getTable() {
     List<List<String>> tableRows = [];
@@ -152,11 +166,14 @@ class TableController extends GetxController {
         dynamicCells.contains(index)
             ? dynamicCells.remove(index)
             : dynamicCells.add(index);
+        dynamicCells.sort((a, b) => a.compareTo(b));
+
         break;
       case CellType.staticCell:
         staticCells.contains(index)
             ? staticCells.remove(index)
             : staticCells.add(index);
+        staticCells.sort((a, b) => a.compareTo(b));
         break;
     }
   }
@@ -250,6 +267,7 @@ class TableController extends GetxController {
             .everyNthReversed(columnCount, index)
             .map((e) => e.key)
             .toList());
+        dynamicCells.sort((a, b) => a.compareTo(b));
         dynamicCells = deduplicateList(dynamicCells);
         break;
       case CellType.staticCell:
@@ -260,6 +278,8 @@ class TableController extends GetxController {
             .everyNthReversed(columnCount, index)
             .map((e) => e.key)
             .toList());
+        staticCells.sort((a, b) => a.compareTo(b));
+
         staticCells = deduplicateList(staticCells);
         break;
     }
@@ -267,7 +287,6 @@ class TableController extends GetxController {
 
   void handleTopToBottom(
       int index, List<String> iterableTable, CellType cellType) {
-    // TODO: refactor switch case
     switch (cellType) {
       case CellType.fillingCell:
         fillingCells.addAll(iterableTable
@@ -310,7 +329,7 @@ class TableController extends GetxController {
     return [...list].toSet().toList();
   }
 
-  // TODO: Move this logic to service
+  // TODO: Move to TableSettingsService, see SettingsService
   void setTableDirectionIndex(int tableDirection) {
     this.tableDirectionIndex = tableDirection;
     setTableDirection(tableDirection);

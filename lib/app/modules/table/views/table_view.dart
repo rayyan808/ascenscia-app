@@ -67,7 +67,8 @@ class _TableViewState extends State<TableView> {
                       onTap: () {
                         Navigator.of(context).pop();
                       },
-                    ),ListTile(
+                    ),
+                    ListTile(
                       leading: Icon(Icons.help),
                       iconColor: Theme.of(context).colorScheme.secondary,
                       title: Text('previous cell',
@@ -80,7 +81,8 @@ class _TableViewState extends State<TableView> {
                       onTap: () {
                         Navigator.of(context).pop();
                       },
-                    ),ListTile(
+                    ),
+                    ListTile(
                       leading: Icon(Icons.help),
                       iconColor: Theme.of(context).colorScheme.secondary,
                       title: Text('next column',
@@ -93,7 +95,8 @@ class _TableViewState extends State<TableView> {
                       onTap: () {
                         Navigator.of(context).pop();
                       },
-                    ),ListTile(
+                    ),
+                    ListTile(
                       leading: Icon(Icons.help),
                       iconColor: Theme.of(context).colorScheme.secondary,
                       title: Text('previous column',
@@ -187,7 +190,7 @@ class _TableViewState extends State<TableView> {
       return DatatableTab(
         guidanceText: [
           "Select the cells that should guide you through the table",
-          "Current sentence for the first cell: ${tableController.getCellValue(CellType.dynamicCell)}"
+          "Current sentence for the first cell: ${tableController.getExampleCellValue(CellType.dynamicCell)}"
         ],
         instructionText: [
           "Tap on a cell to select or deselect it ",
@@ -215,7 +218,7 @@ class _TableViewState extends State<TableView> {
       return DatatableTab(
         guidanceText: [
           "Select the cells that should guide you through the table",
-          "Current sentence for the first cell: ${tableController.getCellValue(CellType.staticCell)}"
+          "Current sentence for the first cell: ${tableController.getExampleCellValue(CellType.staticCell)}"
         ],
         instructionText: [
           "Tap on a cell to select or deselect it ",
@@ -235,7 +238,12 @@ class _TableViewState extends State<TableView> {
     } else if (tableController.selectedIndex == 4) {
       debugPrint("[TABLE VIEW] displaying Live Table Tab");
       return DatatableTab(
-          instructionText: ["Tap on a cell to select or deselect it "],
+          instructionText: [
+            "Tap on a cell to select or deselect it "
+          ],
+          statusText: [
+            "Current cell value: ${tableController.getExampleCellValue(null)}"
+          ],
           onBack: () => tableController.navigate(-1),
           datatable: LiveDatatable());
     }

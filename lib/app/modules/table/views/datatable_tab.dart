@@ -1,6 +1,5 @@
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/modules/table/controllers/table_controller.dart';
-import 'package:ascenscia/app/modules/table/views/dynamic_cells_datatable.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -10,6 +9,7 @@ class DatatableTab extends StatefulWidget {
   final int? columnLength;
   final List<String>? guidanceText;
   final List<String>? instructionText;
+  final List<String>? statusText;
   final void Function()? onBack;
   final void Function()? onContinue;
   final Widget datatable;
@@ -20,6 +20,7 @@ class DatatableTab extends StatefulWidget {
       this.tableData,
       this.guidanceText,
       this.instructionText,
+      this.statusText,
       this.onBack,
       this.onContinue,
       required this.datatable});
@@ -92,6 +93,29 @@ class _TableDynamicCellsTabWithState extends State<DatatableTab> {
                     if (widget.instructionText != null &&
                         widget.instructionText!.isNotEmpty)
                       ...widget.instructionText!.map(
+                        (e) => Column(
+                          children: [
+                            Text(
+                              e,
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .displayLarge!
+                                  .copyWith(
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .secondary,
+                                      fontSize: 12,
+                                      fontStyle: FontStyle.italic),
+                            ),
+                            SizedBox(
+                              height: 10,
+                            )
+                          ],
+                        ),
+                      ),
+                       if (widget.statusText != null &&
+                        widget.statusText!.isNotEmpty)
+                      ...widget.statusText!.map(
                         (e) => Column(
                           children: [
                             Text(

@@ -18,7 +18,7 @@ class _LiveDatatableState extends State<LiveDatatable> {
   TableController tableController = Get.find<TableController>();
   List<String> _headers = [];
   List<List<String>> _table = [];
-  int _selectedIndex = 0;
+  int _currentCell = 0;
   late List<TextEditingController> _controllers;
   late List<FocusNode> _focusnodes;
 
@@ -27,7 +27,9 @@ class _LiveDatatableState extends State<LiveDatatable> {
     super.initState();
     _headers = tableController.getHeaders();
     _table = tableController.table;
-    _selectedIndex = tableController.fillingCells[0];
+    _currentCell = tableController.fillingCells.isNotEmpty
+        ? tableController.fillingCells[0]
+        : 0;
 
     // Generate focusnodes & controllers
     _focusnodes =
@@ -48,8 +50,8 @@ class _LiveDatatableState extends State<LiveDatatable> {
   void didUpdateWidget(covariant LiveDatatable oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.selectedIndex != widget.selectedIndex) {
-      _selectedIndex = widget.selectedIndex;
-      _focusnodes[_selectedIndex].requestFocus();
+      _currentCell = widget.selectedIndex;
+      _focusnodes[_currentCell].requestFocus();
     }
   }
 
@@ -103,12 +105,13 @@ class _LiveDatatableState extends State<LiveDatatable> {
                                 tableController.fillingCells.contains(index),
                             focusNode: _focusnodes[index],
                             onChanged: (value) {
-                              _controllers[_selectedIndex].text = value;
+                              _controllers[_currentCell].text = value;
                             },
                             onTap: () {
                               setState(
                                 () {
-                                  _selectedIndex = index;
+                                  _currentCell = index;
+                                  tableController.currentCell = index;
                                   _focusnodes[index].requestFocus();
                                 },
                               );
