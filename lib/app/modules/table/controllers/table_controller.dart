@@ -69,7 +69,7 @@ class TableController extends GetxController {
   bool isOnlyNumbers = false;
 
   int tableDirectionIndex = 2;
-  TableDirection tableDirection = TableDirection.topToBottom;
+  TableDirection tableDirection = TableDirection.leftToRight;
 
   @override
   void onInit() {
@@ -107,17 +107,157 @@ class TableController extends GetxController {
     dynamicCells.clear();
   }
 
+  // TODO: refactor nextCell & previousCells
   void nextCell() {
-    currentCell = fillingCells.where((element) => element > currentCell).first;
-    print(currentCell);
+    if (currentCell != fillingCells.last) {
+      currentCell =
+          fillingCells.where((cellIndex) => cellIndex > currentCell).first;
 
+      if (fillingCells.contains(currentCell)) {
+        focusNodes[currentCell].requestFocus();
+      }
+    }
     focusNodes[currentCell].requestFocus();
   }
 
   void previousCell() {
-    currentCell = fillingCells.where((element) => element < currentCell).last;
-    print(currentCell);
+    if (currentCell != fillingCells.first) {
+      currentCell =
+          fillingCells.where((cellIndex) => cellIndex < currentCell).last;
+      if (fillingCells.contains(currentCell)) {
+        focusNodes[currentCell].requestFocus();
+      }
+    }
     focusNodes[currentCell].requestFocus();
+  }
+
+  // nextRowOrColumn
+  void nextTuple() {
+    if (tableDirection == TableDirection.leftToRight ||
+        tableDirection == TableDirection.rightToLeft) {
+      nextColumn();
+    } else if (tableDirection == TableDirection.topToBottom ||
+        tableDirection == TableDirection.bottomToTop) {
+      // calculate first index that is free
+      nextRow();
+    }
+  }
+
+  void nextColumn() {
+    // // calculate first index that is free
+    var cellRow = getCurrentCellRow();
+    var nextCellColumn = getCurrentCellColumn() + 1;
+
+    // int index = cellRow * columnCount + nextCellColumn;
+    int index = 0;
+    // table[nextCellColumn].asMap().entries.forEach((e) => print(e.key));
+
+    print(table[cellRow]);
+    table[cellRow].forEach((element) {
+      print(element);
+    });
+   var test = table[cellRow].asMap().entries.map((e) => e).toList();
+   print(test);
+
+    int nextCell =
+    test.firstWhere((element) => fillingCells.contains(element)).key;
+
+    print('nc $nextCell');
+
+    if (fillingCells.contains(index)) {
+      currentCell = index;
+      focusNodes[currentCell].requestFocus();
+    } else {
+      // TODO: show message that this cell is not available
+      print('Row/column is not available, refocusing on current cell');
+      focusNodes[currentCell].requestFocus();
+    }
+  }
+
+  void nextRow() {
+    var nextCellRow = getCurrentCellRow() + 1;
+    var currentCellColumn = getCurrentCellColumn();
+    int index = nextCellRow * columnCount + currentCellColumn;
+
+    // TODO: make a function out of this to check
+    List<int> tableEveryNth = tableData
+        .asMap()
+        .entries
+        .toList()
+        .everyNth(columnCount, index)
+        .map((e) => e.key)
+        .toList();
+
+    int nextCell =
+        tableEveryNth.firstWhere((element) => fillingCells.contains(element));
+
+    if (fillingCells.contains(nextCell)) {
+      currentCell = nextCell;
+      focusNodes[currentCell].requestFocus();
+    } else {
+      // TODO: show message that this cell is not available
+      print('Row/column is not available, refocusing on current cell');
+      focusNodes[currentCell].requestFocus();
+    }
+  }
+
+  void previousColumn() {
+    var nextCellRow = getCurrentCellRow() - 1;
+    var currentCellColumn = getCurrentCellColumn();
+
+    int index = nextCellRow * columnCount + currentCellColumn;
+
+    table.asMap().entries.forEach((e) => print(e));
+  }
+
+  void previousRow() {
+    var nextCellRow = getCurrentCellRow() - 1;
+    var currentCellColumn = getCurrentCellColumn();
+
+    int index = nextCellRow * columnCount + currentCellColumn;
+
+    List<int> tableEveryNthRev = tableData
+        .asMap()
+        .entries
+        .toList()
+        .everyNthReversed(columnCount, index)
+        .map((e) => e.key)
+        .toList();
+
+    int nextCell = fillingCells
+        .firstWhere((element) => tableEveryNthRev.contains(element));
+
+    if (fillingCells.contains(nextCell)) {
+      currentCell = nextCell;
+      focusNodes[currentCell].requestFocus();
+    }
+  }
+
+  void previousTuple() {
+    if (tableDirection == TableDirection.leftToRight ||
+        tableDirection == TableDirection.rightToLeft) {
+      // calculate first index that is free
+
+      // print('leftToRight prev');
+      // var cellRow = getCurrentCellRow();
+      // var previousCellColumn = getCurrentCellColumn();
+
+      // TODO: get the right column
+
+      // int index = cellRow * columnCount + previousCellColumn;
+      // if (fillingCells.contains(index)) {
+      //   currentCell = index;
+      //   focusNodes[currentCell].requestFocus();
+      // } else {
+      //   // TODO: show message that this cell is not available
+      //   print('Row/column is not available, refocusing on current cell');
+      //   focusNodes[currentCell].requestFocus();
+      // }
+    } else if (tableDirection == TableDirection.topToBottom ||
+        tableDirection == TableDirection.bottomToTop) {
+      // previousRow
+      previousRow();
+    }
   }
 
   String getExampleCellValue(CellType cellType) {
@@ -138,10 +278,18 @@ class TableController extends GetxController {
   }
 
   String currentCellLocation() {
-    int currentRow = (currentCell / columnCount).floor();
-    int currentColumn = currentCell % columnCount;
+    int currentRow = getCurrentCellRow();
+    int currentColumn = getCurrentCellColumn();
 
     return '${table[currentRow][0]}, ${table[0][currentColumn]}';
+  }
+
+  int getCurrentCellRow() {
+    return currentCell ~/ columnCount;
+  }
+
+  int getCurrentCellColumn() {
+    return currentCell % columnCount;
   }
 
   List<List<String>> getTable() {

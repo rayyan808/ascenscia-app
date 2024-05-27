@@ -89,7 +89,11 @@ class _TableViewState extends State<TableView> {
                     ListTile(
                       leading: Icon(Icons.skip_next),
                       iconColor: Theme.of(context).colorScheme.secondary,
-                      title: Text('next column',
+                      title: Text(
+                          tableController.tableDirection ==
+                                  TableDirection.leftToRight
+                              ? 'next column'
+                              : 'next row',
                           style: Theme.of(context)
                               .textTheme
                               .displaySmall!
@@ -97,13 +101,19 @@ class _TableViewState extends State<TableView> {
                                 color: Theme.of(context).colorScheme.secondary,
                               )),
                       onTap: () {
-                        Navigator.of(context).pop();
+                        setState(() {
+                          tableController.nextTuple();
+                        });
                       },
                     ),
                     ListTile(
                       leading: Icon(Icons.skip_previous),
                       iconColor: Theme.of(context).colorScheme.secondary,
-                      title: Text('previous column',
+                      title: Text(
+                          tableController.tableDirection ==
+                                  TableDirection.leftToRight
+                              ? 'previous column'
+                              : 'previous row',
                           style: Theme.of(context)
                               .textTheme
                               .displaySmall!
@@ -111,7 +121,9 @@ class _TableViewState extends State<TableView> {
                                 color: Theme.of(context).colorScheme.secondary,
                               )),
                       onTap: () {
-                        Navigator.of(context).pop();
+                        setState(() {
+                          tableController.previousTuple();
+                        });
                       },
                     ),
                     Divider(),
