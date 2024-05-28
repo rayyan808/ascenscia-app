@@ -60,7 +60,7 @@ class UiConstants {
   static final Map<int, String> wakewordEncodings = {
     2: "ascenscia.table",
     3: "heyelly.table",
-    4: "keyword.table"
+    4: "jarvis.table"
   };
   static final Map<int, String> voiceSpeedEncodings = {
     2: "-30",
