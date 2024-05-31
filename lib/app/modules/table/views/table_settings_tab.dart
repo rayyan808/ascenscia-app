@@ -76,7 +76,7 @@ class _SettingsTabWithState extends State<TableSettingsTab> {
                   backgroundColor: UiConstants.redAccent,
                 ),
                 onPressed: () {
-                  tableController.navigate(1);
+                  tableController.navigateTabs(1);
                   //Get.dialog(DataTableOverlay());
                 },
                 child: Text(

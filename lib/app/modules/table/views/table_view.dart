@@ -89,11 +89,7 @@ class _TableViewState extends State<TableView> {
                     ListTile(
                       leading: Icon(Icons.skip_next),
                       iconColor: Theme.of(context).colorScheme.secondary,
-                      title: Text(
-                          tableController.tableDirection ==
-                                  TableDirection.leftToRight
-                              ? 'next column'
-                              : 'next row',
+                      title: Text('next column',
                           style: Theme.of(context)
                               .textTheme
                               .displaySmall!
@@ -102,18 +98,14 @@ class _TableViewState extends State<TableView> {
                               )),
                       onTap: () {
                         setState(() {
-                          tableController.nextTuple();
+                          tableController.nextColumn();
                         });
                       },
                     ),
                     ListTile(
                       leading: Icon(Icons.skip_previous),
                       iconColor: Theme.of(context).colorScheme.secondary,
-                      title: Text(
-                          tableController.tableDirection ==
-                                  TableDirection.leftToRight
-                              ? 'previous column'
-                              : 'previous row',
+                      title: Text('previous column',
                           style: Theme.of(context)
                               .textTheme
                               .displaySmall!
@@ -122,7 +114,39 @@ class _TableViewState extends State<TableView> {
                               )),
                       onTap: () {
                         setState(() {
-                          tableController.previousTuple();
+                          tableController.previousColumn();
+                        });
+                      },
+                    ),
+                    ListTile(
+                      leading: Icon(Icons.skip_next),
+                      iconColor: Theme.of(context).colorScheme.secondary,
+                      title: Text('next row',
+                          style: Theme.of(context)
+                              .textTheme
+                              .displaySmall!
+                              .copyWith(
+                                color: Theme.of(context).colorScheme.secondary,
+                              )),
+                      onTap: () {
+                        setState(() {
+                          tableController.nextRow();
+                        });
+                      },
+                    ),
+                    ListTile(
+                      leading: Icon(Icons.skip_previous),
+                      iconColor: Theme.of(context).colorScheme.secondary,
+                      title: Text('previous row',
+                          style: Theme.of(context)
+                              .textTheme
+                              .displaySmall!
+                              .copyWith(
+                                color: Theme.of(context).colorScheme.secondary,
+                              )),
+                      onTap: () {
+                        setState(() {
+                          tableController.previousRow();
                         });
                       },
                     ),
@@ -182,10 +206,10 @@ class _TableViewState extends State<TableView> {
           "Press and hold a cell to select all cells based the flow direction"
         ],
         onBack: () {
-          tableController.clearAllLists();
-          tableController.navigate(-1);
+          tableController.clearCellSelection();
+          tableController.navigateTabs(-1);
         },
-        onContinue: () => tableController.navigate(1),
+        onContinue: () => tableController.navigateTabs(1),
         datatable: SelectionDatatable(
           cellType: CellType.fillingCell,
           onTap: (index) {
@@ -212,8 +236,8 @@ class _TableViewState extends State<TableView> {
           "Tap on a cell to select or deselect it ",
           "Press and hold a cell to select all cells based the flow direction"
         ],
-        onBack: () => tableController.navigate(-1),
-        onContinue: () => tableController.navigate(1),
+        onBack: () => tableController.navigateTabs(-1),
+        onContinue: () => tableController.navigateTabs(1),
         datatable: SelectionDatatable(
           cellType: CellType.dynamicCell,
           onTap: (index) {
@@ -240,8 +264,8 @@ class _TableViewState extends State<TableView> {
           "Tap on a cell to select or deselect it ",
           "Press and hold a cell to select all cells based the flow direction"
         ],
-        onBack: () => tableController.navigate(-1),
-        onContinue: () => tableController.navigate(1),
+        onBack: () => tableController.navigateTabs(-1),
+        onContinue: () => tableController.navigateTabs(1),
         datatable: SelectionDatatable(
           cellType: CellType.staticCell,
           onTap: (index) {
@@ -255,12 +279,12 @@ class _TableViewState extends State<TableView> {
       debugPrint("[TABLE VIEW] displaying Live Table Tab");
       return DatatableTab(
           instructionText: ["Tap on a cell to select or deselect it "],
-          guidanceText: ["Status: ${tableController.currentCellLocation()}"],
-          onBack: () => tableController.navigate(-1),
+          guidanceText: ["Status: ${tableController.currentCellStatus()}"],
+          onBack: () => tableController.navigateTabs(-1),
           datatable: LiveDatatable(onTap: (int index) {
             setState(() {
               tableController.currentCell = index;
-              tableController.currentCellLocation();
+              tableController.currentCellStatus();
             });
           }));
     }

@@ -75,7 +75,7 @@ class _TableLiveTabWithState extends State<TableLiveTab> {
                             shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(12))),
                         onPressed: () {
-                          tableController.navigate(-1);
+                          tableController.navigateTabs(-1);
                         },
                         child: Text(
                           "Back".toUpperCase(),
