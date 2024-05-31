@@ -66,8 +66,9 @@ class LabFolder implements NotebookInterface {
 
   @override
   Future<ExperimentCollection> getExperiments([String? identifier]) async {
+    int offset = currentPage * 20;
     dynamic listOfProjects = await networkService.get(
-        sprintf(rootURL + LabFolderAPI.projects, []),
+        sprintf(rootURL + LabFolderAPI.entries, [offset]),
         headers: {'Authorization': 'Bearer ' + token});
     if (listOfProjects.statusCode == 401) {
       return (await authenticate()
@@ -75,8 +76,19 @@ class LabFolder implements NotebookInterface {
           : throw ELNSessionExpired());
     }
     List<dynamic> list = listOfProjects.data;
+    print(list);
     //Obtain a list of experiments and form an Experiment collection
-    experimentCollection = ExperimentCollection.fromLabFolderJson(list);
+    if (experimentCollection == null) {
+      //First Page = 0
+      experimentCollection =
+          ExperimentCollection.fromLabFolderJson(list);
+    } else {
+      debugPrint(
+          "Adding Page $currentPage to pre-existing Experiment Collection");
+      experimentCollection!.addPage(
+          ExperimentCollection.fromLabFolderJson(list).data);
+    }
+    //experimentCollection = ExperimentCollection.fromLabFolderJson(list);
     return experimentCollection!;
   }
 
@@ -217,6 +229,7 @@ class LabFolder implements NotebookInterface {
       return false;
     }
   }
+
 
   Future<bool> createNote(NoteModel note, entryID) async {
     //Utilize entryID to append a note

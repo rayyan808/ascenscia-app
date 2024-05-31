@@ -3,6 +3,7 @@ class LabFolderAPI {
   static final String login = "auth/login";
   static final String me = "me";
   static final String projects = "projects"; //Every project is an Experiment
+  static final String entries = "entries?limit=20&offset=%s";
   static String protocols =
       "entries?limit=50&project_ids=%s"; //Every project contains multiple entries
   static String protocol = "elements/data/%s";
