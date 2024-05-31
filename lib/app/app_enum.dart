@@ -25,6 +25,12 @@ enum TableDirection {
   bottomToTop;
 }
 
+enum TableMode {
+  checkMode,
+  readMode,
+  fillingMode
+}
+
 enum CellType {
   fillingCell,
   dynamicCell,
