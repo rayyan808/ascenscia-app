@@ -3,10 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class TableController extends GetxController {
-  int selectedIndex = 0;
-  int currentCell = 0;
-  int rowCount = 0;
-
   List<List<String>> table = [];
   List<int> fillingCells = [];
   List<int> staticCells = [];
@@ -15,8 +11,11 @@ class TableController extends GetxController {
   List<FocusNode> focusNodes = [];
   List<TextEditingController> controllers = [];
 
-  // Hardcoded values
-  int columnCount = 8;
+  int selectedIndex = 0;
+  int currentCell = 0;
+  int numberOfRows = 0; // Will be calculated onInit
+  // These are to be received from the backend
+  int numberOfColumns = 8;
   List<String> tableData = [
     "Dynamic",
     "PH",
@@ -62,25 +61,26 @@ class TableController extends GetxController {
 
   // Settings
   int selectMode = 2;
-  // TODO: Put in function GetSettings()
   bool isAutoSkip = false;
   bool isAutoMode = false;
   bool isOnlyNumbers = false;
 
   int tableDirectionIndex = 2;
-  TableDirection tableDirection = TableDirection.leftToRight;
+  TableDirection tableDirection = TableDirection.topToBottom;
 
   @override
   void onInit() {
     super.onInit();
     selectedIndex = 0;
-    rowCount = tableData.length ~/ columnCount;
+    numberOfRows = tableData.length ~/ numberOfColumns;
     table = getTable();
 
     focusNodes =
         List.generate(table.length * table.first.length, (i) => FocusNode());
     controllers = List.generate(
         table.length * table.first.length, (i) => TextEditingController());
+
+    currentCellStatus();
   }
 
   @override
@@ -91,46 +91,34 @@ class TableController extends GetxController {
   @override
   void onClose() {
     super.onClose();
-    columnCount = 0;
+    numberOfColumns = 0;
     tableData = [];
   }
 
-  void navigate(int step) {
+  void navigateTabs(int step) {
     this.selectedIndex = selectedIndex + step;
     update();
   }
 
-  void clearAllLists() {
+  void clearCellSelection() {
     fillingCells.clear();
     staticCells.clear();
     dynamicCells.clear();
   }
 
+  // LiveTable
   void nextCell() {
     if (tableDirection == TableDirection.leftToRight ||
         tableDirection == TableDirection.rightToLeft) {
-      if (currentCell != fillingCells.last) {
-        currentCell =
-            fillingCells.where((cellIndex) => cellIndex > currentCell).first;
-
-        if (fillingCells.contains(currentCell)) {
-          focusNodes[currentCell].requestFocus();
-        }
-      }
-      focusNodes[currentCell].requestFocus();
+      int nextCell =
+          fillingCells.where((cellIndex) => cellIndex > currentCell).first;
+      selectCell(nextCell);
     } else if (tableDirection == TableDirection.topToBottom ||
         tableDirection == TableDirection.bottomToTop) {
       List<int> tableColumns = getTableColumns();
       int currentIndex = tableColumns.indexOf(currentCell);
       int nextCell = tableColumns[currentIndex + 1];
-
-      if (fillingCells.contains(nextCell)) {
-        currentCell = nextCell;
-        focusNodes[currentCell].requestFocus();
-      } else {
-        print('Row/column is not available, refocusing on current cell');
-        focusNodes[currentCell].requestFocus();
-      }
+      selectCell(nextCell);
     }
   }
 
@@ -138,61 +126,18 @@ class TableController extends GetxController {
     if (tableDirection == TableDirection.leftToRight ||
         tableDirection == TableDirection.rightToLeft) {
       if (currentCell != fillingCells.first) {
-        currentCell =
+        int previousCell =
             fillingCells.where((cellIndex) => cellIndex < currentCell).last;
-        if (fillingCells.contains(currentCell)) {
-          focusNodes[currentCell].requestFocus();
-        }
+        selectCell(previousCell);
       }
       focusNodes[currentCell].requestFocus();
     } else if (tableDirection == TableDirection.topToBottom ||
         tableDirection == TableDirection.topToBottom) {
-      List<List<int>> tableColumns = [];
-      for (var i = 0; i < columnCount; i++) {
-        tableColumns.add(tableData
-            .asMap()
-            .entries
-            .toList()
-            .everyNth(columnCount, i)
-            .map((e) => e.key)
-            .toList());
-      }
+      List<int> tableColumns = getTableColumns();
+      int currentIndex = tableColumns.indexOf(currentCell);
+      int previousCell = tableColumns[currentIndex - 1];
 
-      List<int> expandedTableColumns = tableColumns
-          .expand((element) => element)
-          .where((element) => fillingCells.contains(element))
-          .toList();
-
-      int currentIndex = expandedTableColumns.indexOf(currentCell);
-      int previousCell = expandedTableColumns[currentIndex - 1];
-
-      if (fillingCells.contains(previousCell)) {
-        currentCell = previousCell;
-        focusNodes[currentCell].requestFocus();
-      } else {
-        print('Row/column is not available, refocusing on current cell');
-        focusNodes[currentCell].requestFocus();
-      }
-    }
-  }
-
-  void nextTuple() {
-    if (tableDirection == TableDirection.leftToRight ||
-        tableDirection == TableDirection.rightToLeft) {
-      nextColumn();
-    } else if (tableDirection == TableDirection.topToBottom ||
-        tableDirection == TableDirection.bottomToTop) {
-      nextRow();
-    }
-  }
-
-  void previousTuple() {
-    if (tableDirection == TableDirection.leftToRight ||
-        tableDirection == TableDirection.rightToLeft) {
-      previousColumn();
-    } else if (tableDirection == TableDirection.topToBottom ||
-        tableDirection == TableDirection.bottomToTop) {
-      previousRow();
+      selectCell(previousCell);
     }
   }
 
@@ -202,173 +147,87 @@ class TableController extends GetxController {
     var cellKeyTable = table[cellRow]
         .asMap()
         .entries
-        .map((index) => cellRow * columnCount + index.key);
+        .map((index) => cellRow * numberOfColumns + index.key);
 
-    int cellKey = cellKeyTable
+    int nextCell = cellKeyTable
         .map((cell) =>
             fillingCells.where((cellIndex) => cellIndex > currentCell).first)
         .first;
 
-    if (cellKeyTable.contains(cellKey)) {
-      currentCell = cellKey;
-      focusNodes[currentCell].requestFocus();
-    } else {
-      // TODO: show message that this cell is not available
-      print('Row/column is not available, refocusing on current cell');
-      focusNodes[currentCell].requestFocus();
-    }
+    selectCell(nextCell);
+  }
+
+  void previousColumn() {
+    var cellRow = getCurrentCellRow();
+    var cellKeyTable = table[cellRow]
+        .asMap()
+        .entries
+        .map((index) => cellRow * numberOfColumns + index.key);
+
+    int nextCell = cellKeyTable
+        .map((cell) =>
+            fillingCells.where((cellIndex) => cellIndex < currentCell).last)
+        .last;
+
+    selectCell(nextCell);
   }
 
   void nextRow() {
     var nextCellRow = getCurrentCellRow() + 1;
     var currentCellColumn = getCurrentCellColumn();
-    int index = nextCellRow * columnCount + currentCellColumn;
+    int index = nextCellRow * numberOfColumns + currentCellColumn;
 
     List<int> tableEveryNth = tableData
         .asMap()
         .entries
         .toList()
-        .everyNth(columnCount, index)
+        .everyNth(numberOfColumns, index)
         .map((e) => e.key)
         .toList();
 
     int nextCell =
         tableEveryNth.firstWhere((element) => fillingCells.contains(element));
 
-    if (fillingCells.contains(nextCell)) {
-      currentCell = nextCell;
-      focusNodes[currentCell].requestFocus();
-    } else {
-      // TODO: show message that this cell is not available
-      print('Row/column is not available, refocusing on current cell');
-      focusNodes[currentCell].requestFocus();
-    }
-  }
-
-  void previousColumn() {
-    var cellRow = getCurrentCellRow();
-
-    var cellKeyTable = table[cellRow]
-        .asMap()
-        .entries
-        .map((index) => cellRow * columnCount + index.key);
-
-    int cellKey = cellKeyTable
-        .map((cell) =>
-            fillingCells.where((cellIndex) => cellIndex < currentCell).last)
-        .last;
-
-    if (cellKeyTable.contains(cellKey)) {
-      currentCell = cellKey;
-      focusNodes[currentCell].requestFocus();
-    } else {
-      // TODO: show message that this cell is not available
-      print('Row/column is not available, refocusing on current cell');
-      focusNodes[currentCell].requestFocus();
-    }
+    selectCell(nextCell);
   }
 
   void previousRow() {
-    var nextCellRow = getCurrentCellRow() - 1;
+    var previousCellRow = getCurrentCellRow() - 1;
     var currentCellColumn = getCurrentCellColumn();
 
-    int index = nextCellRow * columnCount + currentCellColumn;
+    int index = previousCellRow * numberOfColumns + currentCellColumn;
 
     List<int> tableEveryNthRev = tableData
         .asMap()
         .entries
         .toList()
-        .everyNthReversed(columnCount, index)
+        .everyNthReversed(numberOfColumns, index)
         .map((e) => e.key)
         .toList();
 
-    int nextCell = fillingCells
-        .firstWhere((element) => tableEveryNthRev.contains(element));
+    int previousCell =
+        fillingCells.lastWhere((element) => tableEveryNthRev.contains(element));
 
+    selectCell(previousCell);
+  }
+
+  void selectCell(int nextCell) {
     if (fillingCells.contains(nextCell)) {
       currentCell = nextCell;
       focusNodes[currentCell].requestFocus();
     } else {
       print('Row/column is not available, refocusing on current cell');
-      focusNodes[currentCell].requestFocus();
     }
   }
 
-  String getExampleCellValue(CellType cellType) {
-    switch (cellType) {
-      case CellType.fillingCell:
-        return '';
-      case CellType.dynamicCell:
-        var dynamicCell =
-            (dynamicCells.isNotEmpty) ? tableData[dynamicCells[0]] : '...';
-        return '$dynamicCell, ...';
-      case CellType.staticCell:
-        var dynamicCell =
-            (dynamicCells.isNotEmpty) ? tableData[dynamicCells[0]] : '...';
-        var staticCell =
-            (staticCells.isNotEmpty) ? tableData[staticCells[0]] : '...';
-        return '$dynamicCell, $staticCell';
-    }
-  }
-
-  String currentCellLocation() {
+  String currentCellStatus() {
     int currentRow = getCurrentCellRow();
     int currentColumn = getCurrentCellColumn();
 
     return '${table[currentRow][0]}, ${table[0][currentColumn]}';
   }
 
-  int getCurrentCellRow() {
-    return currentCell ~/ columnCount;
-  }
-
-  int getCurrentCellColumn() {
-    return currentCell % columnCount;
-  }
-
-  List<List<String>> getTable() {
-    List<List<String>> tableRows = [];
-    // Build the DataRow widgets
-    for (int i = 0; i < rowCount; i++) {
-      List<String> cells = [];
-      for (int j = 0; j < columnCount; j++) {
-        cells.add(tableData[i * columnCount + j]);
-      }
-      tableRows.add(cells);
-    }
-
-    return tableRows;
-  }
-
-  List<String> getHeaders() {
-    List<String> headers = [];
-    for (var i = 0; i < columnCount; i++) {
-      headers.add('value');
-    }
-    return headers;
-  }
-
-  List<int> getTableColumns() {
-    // Todo: check if I can refactor this
-    List<List<int>> tableColumns = [];
-    for (var i = 0; i < columnCount; i++) {
-      tableColumns.add(tableData
-          .asMap()
-          .entries
-          .toList()
-          .everyNth(columnCount, i)
-          .map((e) => e.key)
-          .toList());
-    }
-
-    List<int> expandedTableColumns = tableColumns
-        .expand((element) => element)
-        .where((element) => fillingCells.contains(element))
-        .toList();
-
-    return expandedTableColumns;
-  }
-
+  // SelectionTable
   void handleTap(int index, CellType cellType) {
     switch (cellType) {
       case CellType.fillingCell:
@@ -394,7 +253,6 @@ class TableController extends GetxController {
 
   void handleLongPress(int index, int rowIndex, CellType cellType) {
     List<String> expandedTable = expandTable();
-
     switch (tableDirection) {
       case TableDirection.leftToRight:
         handleLeftToRight(index, rowIndex, cellType);
@@ -412,24 +270,23 @@ class TableController extends GetxController {
   }
 
   void handleLeftToRight(int index, int rowIndex, CellType cellType) {
-    // TODO: refactor switch case
     switch (cellType) {
       case CellType.fillingCell:
-        for (var i = 0; i < columnCount - rowIndex; i++) {
+        for (var i = 0; i < numberOfColumns - rowIndex; i++) {
           fillingCells.add(index + i);
         }
         fillingCells.sort((a, b) => a.compareTo(b));
         fillingCells = deduplicateList(fillingCells);
         break;
       case CellType.dynamicCell:
-        for (var i = 0; i < columnCount - rowIndex; i++) {
+        for (var i = 0; i < numberOfColumns - rowIndex; i++) {
           dynamicCells.add(index + i);
         }
         dynamicCells.sort((a, b) => a.compareTo(b));
         dynamicCells = deduplicateList(dynamicCells);
         break;
       case CellType.staticCell:
-        for (var i = 0; i < columnCount - rowIndex; i++) {
+        for (var i = 0; i < numberOfColumns - rowIndex; i++) {
           staticCells.add(index + i);
         }
         staticCells.sort((a, b) => a.compareTo(b));
@@ -439,7 +296,6 @@ class TableController extends GetxController {
   }
 
   void handleRightToLeft(int index, int rowKey, CellType cellType) {
-    // TODO: refactor switch case
     switch (cellType) {
       case CellType.fillingCell:
         for (var i = index; i > index - rowKey - 1; i--) {
@@ -467,14 +323,13 @@ class TableController extends GetxController {
 
   void handleBottomToTop(
       int index, List<String> iterableTable, CellType cellType) {
-    // TODO: refactor switch case
     switch (cellType) {
       case CellType.fillingCell:
         fillingCells.addAll(iterableTable
             .asMap()
             .entries
             .toList()
-            .everyNthReversed(columnCount, index)
+            .everyNthReversed(numberOfColumns, index)
             .map((e) => e.key)
             .toList());
         fillingCells.sort((a, b) => a.compareTo(b));
@@ -485,7 +340,7 @@ class TableController extends GetxController {
             .asMap()
             .entries
             .toList()
-            .everyNthReversed(columnCount, index)
+            .everyNthReversed(numberOfColumns, index)
             .map((e) => e.key)
             .toList());
         dynamicCells.sort((a, b) => a.compareTo(b));
@@ -496,7 +351,7 @@ class TableController extends GetxController {
             .asMap()
             .entries
             .toList()
-            .everyNthReversed(columnCount, index)
+            .everyNthReversed(numberOfColumns, index)
             .map((e) => e.key)
             .toList());
         staticCells.sort((a, b) => a.compareTo(b));
@@ -513,7 +368,7 @@ class TableController extends GetxController {
             .asMap()
             .entries
             .toList()
-            .everyNth(columnCount, index)
+            .everyNth(numberOfColumns, index)
             .map((e) => e.key)
             .toList());
         fillingCells.sort((a, b) => a.compareTo(b));
@@ -524,7 +379,7 @@ class TableController extends GetxController {
             .asMap()
             .entries
             .toList()
-            .everyNth(columnCount, index)
+            .everyNth(numberOfColumns, index)
             .map((e) => e.key)
             .toList());
         dynamicCells.sort((a, b) => a.compareTo(b));
@@ -535,7 +390,7 @@ class TableController extends GetxController {
             .asMap()
             .entries
             .toList()
-            .everyNth(columnCount, index)
+            .everyNth(numberOfColumns, index)
             .map((e) => e.key)
             .toList());
         staticCells.sort((a, b) => a.compareTo(b));
@@ -544,6 +399,24 @@ class TableController extends GetxController {
     }
   }
 
+  String getExampleCellValue(CellType cellType) {
+    switch (cellType) {
+      case CellType.fillingCell:
+        return '';
+      case CellType.dynamicCell:
+        var dynamicCell =
+            (dynamicCells.isNotEmpty) ? tableData[dynamicCells[0]] : '...';
+        return '$dynamicCell, ...';
+      case CellType.staticCell:
+        var dynamicCell =
+            (dynamicCells.isNotEmpty) ? tableData[dynamicCells[0]] : '...';
+        var staticCell =
+            (staticCells.isNotEmpty) ? tableData[staticCells[0]] : '...';
+        return '$dynamicCell, $staticCell';
+    }
+  }
+
+  // Helper functions
   List<String> expandTable() {
     return table.expand((row) => row).toList();
   }
@@ -552,6 +425,57 @@ class TableController extends GetxController {
     return [...list].toSet().toList();
   }
 
+  int getCurrentCellRow() {
+    return currentCell ~/ numberOfColumns;
+  }
+
+  int getCurrentCellColumn() {
+    return currentCell % numberOfColumns;
+  }
+
+  List<List<String>> getTable() {
+    List<List<String>> tableRows = [];
+    // Build the DataRow widgets
+    for (int i = 0; i < numberOfRows; i++) {
+      List<String> cells = [];
+      for (int j = 0; j < numberOfColumns; j++) {
+        cells.add(tableData[i * numberOfColumns + j]);
+      }
+      tableRows.add(cells);
+    }
+
+    return tableRows;
+  }
+
+  List<String> getHeaders() {
+    List<String> headers = [];
+    for (var i = 0; i < numberOfColumns; i++) {
+      headers.add('value');
+    }
+    return headers;
+  }
+
+  List<int> getTableColumns() {
+    List<List<int>> tableColumns = [];
+    for (var i = 0; i < numberOfColumns; i++) {
+      tableColumns.add(tableData
+          .asMap()
+          .entries
+          .toList()
+          .everyNth(numberOfColumns, i)
+          .map((e) => e.key)
+          .toList());
+    }
+
+    List<int> expandedTableColumns = tableColumns
+        .expand((element) => element)
+        .where((element) => fillingCells.contains(element))
+        .toList();
+
+    return expandedTableColumns;
+  }
+
+  // Settings
   void setTableDirectionIndex(int tableDirection) {
     this.tableDirectionIndex = tableDirection;
     setTableDirection(tableDirection);
@@ -578,8 +502,6 @@ class TableController extends GetxController {
 }
 
 extension X<T> on List<T> {
-  List<T> everyColumn(int n, int index, int length) =>
-      [for (var i = index; i > length; i += n) this[i]];
   List<T> everyNth(int n, int index) =>
       [for (var i = index; i < this.length; i += n) this[i]];
   List<T> everyNthReversed(int n, int index) =>
