@@ -59,15 +59,6 @@ class TableController extends GetxController {
     "5",
   ];
 
-  // Settings
-  int selectMode = 2;
-  bool isAutoSkip = false;
-  bool isAutoMode = false;
-  bool isOnlyNumbers = false;
-
-  int tableDirectionIndex = 2;
-  TableDirection tableDirection = TableDirection.topToBottom;
-
   @override
   void onInit() {
     super.onInit();
@@ -416,7 +407,7 @@ class TableController extends GetxController {
     }
   }
 
-  // Helper functions
+  // Generic functions
   List<String> expandTable() {
     return table.expand((row) => row).toList();
   }
@@ -476,12 +467,37 @@ class TableController extends GetxController {
   }
 
   // Settings
-  void setTableDirectionIndex(int tableDirection) {
-    this.tableDirectionIndex = tableDirection;
-    setTableDirection(tableDirection);
+  // TODO: Move this to SettingsService
+  int tableModeIndex = 2;
+  int tableDirectionIndex = 2;
+
+  // TableSettings
+  TableDirection tableDirection = TableDirection.topToBottom;
+  TableMode tableMode = TableMode.fillingMode;
+  bool isAutoSkip = false;
+  bool isAutoMode = false;
+  bool isOnlyNumbers = false;
+
+  void setTableMode(int tableMode) {
+    this.tableModeIndex = tableMode;
+    switch (tableMode) {
+      case 2:
+        this.tableMode = TableMode.checkMode;
+      case 3:
+        this.tableMode = TableMode.readMode;
+      case 4:
+        this.tableMode = TableMode.fillingMode;
+      default:
+        this.tableMode = TableMode.fillingMode;
+    }
+  }
+
+  int getTableMode() {
+    return this.tableModeIndex;
   }
 
   void setTableDirection(int tableDirection) {
+    this.tableDirectionIndex = tableDirection;
     switch (tableDirection) {
       case 2:
         this.tableDirection = TableDirection.topToBottom;
@@ -499,8 +515,33 @@ class TableController extends GetxController {
   int getTableDirectionIndex() {
     return this.tableDirectionIndex;
   }
+
+  void setAutoSkip(bool autoSkip) {
+    this.isAutoSkip = autoSkip;
+  }
+
+  bool getAutoSkip() {
+    return this.isAutoSkip;
+  }
+
+  void setAutoMode(bool autoMode) {
+    this.isAutoMode = autoMode;
+  }
+
+  bool getAutoMode() {
+    return this.isAutoMode;
+  }
+
+  void setOnlyNumbers(bool onlyNumbers) {
+    this.isOnlyNumbers = onlyNumbers;
+  }
+
+  bool getOnlyNumbers() {
+    return this.isOnlyNumbers;
+  }
 }
 
+// TODO: Move to extensions.dart
 extension X<T> on List<T> {
   List<T> everyNth(int n, int index) =>
       [for (var i = index; i < this.length; i += n) this[i]];
