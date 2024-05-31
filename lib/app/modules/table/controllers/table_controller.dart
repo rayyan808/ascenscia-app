@@ -62,7 +62,6 @@ class TableController extends GetxController {
 
   // Settings
   int selectMode = 2;
-  // TODO: Make settings work based on SettingsTab
   // TODO: Put in function GetSettings()
   bool isAutoSkip = false;
   bool isAutoMode = false;
@@ -107,7 +106,6 @@ class TableController extends GetxController {
     dynamicCells.clear();
   }
 
-  // TODO: refactor nextCell & previousCells
   void nextCell() {
     if (tableDirection == TableDirection.leftToRight ||
         tableDirection == TableDirection.rightToLeft) {
@@ -121,18 +119,61 @@ class TableController extends GetxController {
       }
       focusNodes[currentCell].requestFocus();
     } else if (tableDirection == TableDirection.topToBottom ||
-        tableDirection == TableDirection.bottomToTop) {}
-  }
+        tableDirection == TableDirection.bottomToTop) {
+      List<int> tableColumns = getTableColumns();
+      int currentIndex = tableColumns.indexOf(currentCell);
+      int nextCell = tableColumns[currentIndex + 1];
 
-  void previousCell() {
-    if (currentCell != fillingCells.first) {
-      currentCell =
-          fillingCells.where((cellIndex) => cellIndex < currentCell).last;
-      if (fillingCells.contains(currentCell)) {
+      if (fillingCells.contains(nextCell)) {
+        currentCell = nextCell;
+        focusNodes[currentCell].requestFocus();
+      } else {
+        print('Row/column is not available, refocusing on current cell');
         focusNodes[currentCell].requestFocus();
       }
     }
-    focusNodes[currentCell].requestFocus();
+  }
+
+  void previousCell() {
+    if (tableDirection == TableDirection.leftToRight ||
+        tableDirection == TableDirection.rightToLeft) {
+      if (currentCell != fillingCells.first) {
+        currentCell =
+            fillingCells.where((cellIndex) => cellIndex < currentCell).last;
+        if (fillingCells.contains(currentCell)) {
+          focusNodes[currentCell].requestFocus();
+        }
+      }
+      focusNodes[currentCell].requestFocus();
+    } else if (tableDirection == TableDirection.topToBottom ||
+        tableDirection == TableDirection.topToBottom) {
+      List<List<int>> tableColumns = [];
+      for (var i = 0; i < columnCount; i++) {
+        tableColumns.add(tableData
+            .asMap()
+            .entries
+            .toList()
+            .everyNth(columnCount, i)
+            .map((e) => e.key)
+            .toList());
+      }
+
+      List<int> expandedTableColumns = tableColumns
+          .expand((element) => element)
+          .where((element) => fillingCells.contains(element))
+          .toList();
+
+      int currentIndex = expandedTableColumns.indexOf(currentCell);
+      int previousCell = expandedTableColumns[currentIndex - 1];
+
+      if (fillingCells.contains(previousCell)) {
+        currentCell = previousCell;
+        focusNodes[currentCell].requestFocus();
+      } else {
+        print('Row/column is not available, refocusing on current cell');
+        focusNodes[currentCell].requestFocus();
+      }
+    }
   }
 
   void nextTuple() {
@@ -305,6 +346,27 @@ class TableController extends GetxController {
       headers.add('value');
     }
     return headers;
+  }
+
+  List<int> getTableColumns() {
+    // Todo: check if I can refactor this
+    List<List<int>> tableColumns = [];
+    for (var i = 0; i < columnCount; i++) {
+      tableColumns.add(tableData
+          .asMap()
+          .entries
+          .toList()
+          .everyNth(columnCount, i)
+          .map((e) => e.key)
+          .toList());
+    }
+
+    List<int> expandedTableColumns = tableColumns
+        .expand((element) => element)
+        .where((element) => fillingCells.contains(element))
+        .toList();
+
+    return expandedTableColumns;
   }
 
   void handleTap(int index, CellType cellType) {
@@ -516,6 +578,8 @@ class TableController extends GetxController {
 }
 
 extension X<T> on List<T> {
+  List<T> everyColumn(int n, int index, int length) =>
+      [for (var i = index; i > length; i += n) this[i]];
   List<T> everyNth(int n, int index) =>
       [for (var i = index; i < this.length; i += n) this[i]];
   List<T> everyNthReversed(int n, int index) =>
