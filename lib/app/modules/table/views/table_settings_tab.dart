@@ -114,7 +114,7 @@ class _SettingsTabWithState extends State<TableSettingsTab> {
         selected: 2,
         onChanged: (value) {
           setState(() {
-            tableController.selectMode = value;
+            tableController.setTableMode(value);
           });
         },
       );
@@ -145,7 +145,7 @@ class _SettingsTabWithState extends State<TableSettingsTab> {
         selected: tableController.tableDirectionIndex,
         onChanged: (value) {
           setState(() {
-            tableController.setTableDirectionIndex(value);
+            tableController.setTableDirection(value);
           });
         },
       );
@@ -168,10 +168,11 @@ class _SettingsTabWithState extends State<TableSettingsTab> {
     return SettingsSwitchTile(
       title: TableSettingsTitle.autoSkip,
       subtitle: TableSettingsSubtitle.autoSkip,
-      value: tableController.isAutoSkip,
+      value: tableController.getAutoSkip(),
       onChanged: (bool value) async {
         setState(() {
-          tableController.isAutoSkip = value;
+          print(value);
+          tableController.setAutoSkip(value);
         });
       },
     );
