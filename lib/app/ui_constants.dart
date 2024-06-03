@@ -842,6 +842,7 @@ class DialogActions {
 final class SnackBarMessage {
   static final String loginFailed = "Login failed.";
   static final String loginSucceeded = "Login succeeded.";
+  static final String noteProtocolized = "Note protocolized";
 }
 
 final class SettingsTitle {
