@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io' as io;
-import 'dart:math';
+
 import 'package:ascenscia/app/app_constants.dart';
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/models/note_model.dart';
@@ -195,7 +195,7 @@ class NotesService extends GetxService {
   }
 
   void deleteMultipleNotes() {
-    notes.forEach((note) => note.isMultiSelected ? deleteNote(note) : {});
+    notes.removeWhere((note) => note.isMultiSelected);
     experimentController.selectingState = SelectingState.single;
     experimentController.update();
   }
