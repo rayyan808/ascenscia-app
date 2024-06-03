@@ -176,6 +176,8 @@ class NoteController extends GetxController {
   }
 
   Future<void> protocolizeNote() async {
+    experimentController.protocolizingState = LoadingState.waiting;
+    experimentController.update();
     noteState = NoteState.loading;
     update();
     var data = {
@@ -191,16 +193,19 @@ class NoteController extends GetxController {
     try {
       var response = await networkService.postOpenAIRequest(data);
       var jsonResponse = json.decode(response.body);
-      print(jsonResponse.toString());
       var protocol = jsonResponse["choices"][0]["text"].toString().trim();
-      note.description = protocol;
-      noteState = NoteState.normal;
+      notesService.notes
+          .add(NoteModel.fromText("PROTOCOLIZED NOTE: $protocol"));
       experimentController.saveableQueryExecuted(true);
     } catch (e) {
       throw Exception("Failed to generate protocol");
     } finally {
-      noteState = NoteState.normal;
+      experimentController.protocolizingState = LoadingState.done;
+      experimentController.saveableQueryExecuted(true);
+      experimentController.update();
       update();
+      Get.back();
+      notificationService.notifyClientSuccess(SnackBarMessage.noteProtocolized);
     }
   }
 
