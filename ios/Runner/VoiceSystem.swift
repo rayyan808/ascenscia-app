@@ -10,7 +10,6 @@ class VoiceSystem {
     var voiceSystemChannel: FlutterMethodChannel? = nil;
     var flutterUIChannel : UIFlutterChannel;
     var audioSystem: AudioSystem;
-    var intentHandler : ((SPXSpeechRecognitionResult) -> ())? = nil
     var voiceActivityDetector : VoiceActivityDetector? = nil
     var voiceSystemConfig : VoiceSystemConfig =  VoiceSystemConfig()
     var voiceChannel: FlutterMethodChannel;
@@ -32,6 +31,7 @@ class VoiceSystem {
     var stopTTSRecognizer: SPXKeywordRecognizer? = nil;
     var stopNoteRecognizer: SPXKeywordRecognizer? = nil;
     var noteRecognizer : SPXSpeechRecognizer? = nil
+    var speechRecognizer : SPXSpeechRecognizer? = nil
     var stopNoteModel: SPXKeywordRecognitionModel? = nil;
     var stopTTSModel: SPXKeywordRecognitionModel? = nil;
     
@@ -91,7 +91,7 @@ class VoiceSystem {
     
     /* Recieve notifications when system wishes to pause*/
     @objc
-    func togglePipeline(_ pipelineToggle: Bool, currentLanguage: String, luisAppID: String, intentHandler: () -> Void) -> Void {
+    func togglePipeline(_ pipelineToggle: Bool, currentLanguage: String, luisAppID: String) -> Void {
         if(pipelineToggle != pipelineState){
             pipelineState = pipelineToggle
             if(pipelineToggle){
@@ -144,39 +144,32 @@ class VoiceSystem {
         }
     }
     
-    func setIntentHandler(handler: @escaping (SPXSpeechRecognitionResult) -> ()) {
-        intentHandler = handler;
+    func recordAudio() {
+        playBleep = 0;
+        if(makingNote){
+            print("Recording your note using the old Audio Queue Recorder system..");
+            try! loadAudioQueueRecorder()
+            try! audioQueueRecorder?.prepare()
+            audioQueueRecorder?.startRecord()
+        }
     }
     
-    func audioPlayerDidFinishPlaying(audioPlayer: AVAudioPlayer, successfully flag: Bool) {
-        if(playingNote){
-            playingNote = false;
-            playbackChannel?.invokeMethod("audioFinished", arguments: nil)
-            print("Note finished playing.");
-            return;
-        } else {
-            print("Beep finished.");
-        }
-        if(playBleep == -1) {
-                playBleep = 0;
-                try! startWakeword();
-        } else if(playBleep == 1) {
-                playBleep = 0;
-                if(makingNote){
-                    print("Recording your note using the old Audio Queue Recorder system..");
-                    try! loadAudioQueueRecorder()
-                    try! audioQueueRecorder?.prepare()
-                    audioQueueRecorder?.startRecord()
-
-                } else {
-                    print("Listening for Intents..");
-                    ///Assure that wakeword is not activated during our intent recog
-                    listeningForWakeword = false
-                    listeningForIntent = true
-                    try! startIntentRecognizer(intentHandler: intentHandler!)
-                }
-        }
+    func recordShortSpeech(handler: @escaping (SPXSpeechRecognizer, SPXSpeechRecognitionEventArgs) -> ()){
+        
+        playBleep = 0;
+        speechRecognizer = try! SPXSpeechRecognizer(speechConfiguration: speechRecognitionConfig!, audioConfiguration: audioConfiguration!)
+        speechRecognizer?.addRecognizedEventHandler(handler)
+        try! speechRecognizer?.recognizeOnce()
     }
+    
+    func listenForIntents(handler: @escaping (SPXSpeechRecognitionResult) -> ()){
+        print("Listening for Intents..");
+        ///Assure that wakeword is not activated during our intent recog
+        listeningForWakeword = false
+        listeningForIntent = true
+        try! startIntentRecognizer(intentHandler: handler)
+    }
+    
     private func startIntentRecognizer(intentHandler: @escaping (SPXSpeechRecognitionResult) -> Void) throws {
         print("starting intent recognizer");
         do {
@@ -361,45 +354,15 @@ class VoiceSystem {
        }
            
    }
-    func overrideIntent(){
+    func overrideIntent(callback: @escaping (AVAudioPlayer, Bool) -> ()){
         intentOverride = false
         playBleep = -1;
         print("Playing Negative Beep..");
         
-        audioSystem.playBleep(positive: false, callback: audioPlayerDidFinishPlaying)
+        audioSystem.playBleep(positive: false, callback: callback)
         lastSpoken = "";
     }
-    func synthesisCompletedEventHandler(recognizer: SPXSpeechSynthesizer, results: SPXSpeechSynthesisEventArgs){
-        print("TTS Finished speaking.");
-        try! synthesizer?.stopSpeaking();
-        print("Stopping Stop TTS Recognizer..")
-        try! self.stopTTSRecognizer?.stopRecognitionAsync({(bool: Bool,err: Error?) -> Void in print(err?.localizedDescription ?? "Stop TTS Recognition had no localized description")});
-        
-        if(makingNote == true){
-            print("Starting Stop Note Recognizer..");
-            try! self.stopNoteRecognizer!.recognizeOnceAsync(self.stopNoteInvoked, keywordModel: self.stopNoteModel!);
-        }
-        toggleTTSActive(v: false)
-        if(voiceSystemConfig.positivePhrases.contains(lastSpoken)){
-            playBleep = 1;
-            lastSpoken = "";
-            print("Playing Positive Beep..");
-            audioSystem.playBleep(positive: true, callback: audioPlayerDidFinishPlaying)
-            return;
-        }
-        else if(voiceSystemConfig.negativePhrases.contains(lastSpoken)){
-            playBleep = -1;
-            print("Playing Negative Beep..");
-            audioSystem.playBleep(positive: false, callback: audioPlayerDidFinishPlaying)
-            lastSpoken = "";
-            return;
-        } else if(voiceSystemConfig.nuetralPhrases.contains(lastSpoken)){
-            return
-        }else {
-            try! startWakeword();
-        }
-        
-    }
+    
     
     func transcribeNote(audioPath: URL, flutterResult: @escaping FlutterResult) -> Void {
         guard let audioConfig = SPXAudioConfiguration(wavFileInput: audioPath.path) else { print("Error during getText audioConfig ini"); return};

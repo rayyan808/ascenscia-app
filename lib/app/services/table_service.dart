@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:ascenscia/app/app_config.dart';
+import 'package:ascenscia/app/data/models/table_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
 import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
@@ -23,7 +24,8 @@ class TableService extends GetxService {
   late TimelineService timelineService;
   static const activityChannel = const MethodChannel('elementa.api/table');
   late ExperimentController experimentController;
-
+  bool tableStarted = false;
+  TableModel? currentTable;
   Future<T?> invokeMethod<T>(String method, [dynamic arguments]) {
     // activityChannel.invokeMap
     return TableService.activityChannel.invokeMethod(method, arguments);

@@ -11,6 +11,8 @@
 		222CC8412BECE63D001A7EEC /* VoiceSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 222CC8402BECE63D001A7EEC /* VoiceSystem.swift */; };
 		223919522B23266B007D0A8E /* stop_note_wakeword.table in Resources */ = {isa = PBXBuildFile; fileRef = 223919502B23266B007D0A8E /* stop_note_wakeword.table */; };
 		223919532B23266B007D0A8E /* stop_tts_wakeword.table in Resources */ = {isa = PBXBuildFile; fileRef = 223919512B23266B007D0A8E /* stop_tts_wakeword.table */; };
+		227967732C028D7A00A5697B /* TableMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = 227967722C028D7A00A5697B /* TableMode.swift */; };
+		227967752C02A17600A5697B /* TableMode_Config.swift in Sources */ = {isa = PBXBuildFile; fileRef = 227967742C02A17600A5697B /* TableMode_Config.swift */; };
 		227FE8E82BF78B6300167E67 /* AudioSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 227FE8E72BF78B6300167E67 /* AudioSystem.swift */; };
 		228914B02BF403E800E6693A /* MethodChannelProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 228914AF2BF403E800E6693A /* MethodChannelProtocol.swift */; };
 		228914B22BF4E3B100E6693A /* UIFlutterChannel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 228914B12BF4E3B100E6693A /* UIFlutterChannel.swift */; };
@@ -64,6 +66,8 @@
 		222CC8402BECE63D001A7EEC /* VoiceSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceSystem.swift; sourceTree = "<group>"; };
 		223919502B23266B007D0A8E /* stop_note_wakeword.table */ = {isa = PBXFileReference; lastKnownFileType = file; path = stop_note_wakeword.table; sourceTree = "<group>"; };
 		223919512B23266B007D0A8E /* stop_tts_wakeword.table */ = {isa = PBXFileReference; lastKnownFileType = file; path = stop_tts_wakeword.table; sourceTree = "<group>"; };
+		227967722C028D7A00A5697B /* TableMode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TableMode.swift; sourceTree = "<group>"; };
+		227967742C02A17600A5697B /* TableMode_Config.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TableMode_Config.swift; sourceTree = "<group>"; };
 		227FE8E72BF78B6300167E67 /* AudioSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioSystem.swift; sourceTree = "<group>"; };
 		228914AF2BF403E800E6693A /* MethodChannelProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MethodChannelProtocol.swift; sourceTree = "<group>"; };
 		228914B12BF4E3B100E6693A /* UIFlutterChannel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UIFlutterChannel.swift; sourceTree = "<group>"; };
@@ -200,6 +204,8 @@
 				228914AF2BF403E800E6693A /* MethodChannelProtocol.swift */,
 				228914B12BF4E3B100E6693A /* UIFlutterChannel.swift */,
 				227FE8E72BF78B6300167E67 /* AudioSystem.swift */,
+				227967722C028D7A00A5697B /* TableMode.swift */,
+				227967742C02A17600A5697B /* TableMode_Config.swift */,
 			);
 			path = Runner;
 			sourceTree = "<group>";
@@ -411,11 +417,13 @@
 				22D35FF22BF358CE00E3A607 /* ProtocolMode_Helper.swift in Sources */,
 				22D35FEE2BF13F9800E3A607 /* VoiceSystemFlutterInterface.swift in Sources */,
 				22D35FF02BF144CC00E3A607 /* ProtocolModeObservers.swift in Sources */,
+				227967732C028D7A00A5697B /* TableMode.swift in Sources */,
 				22D35FF42BF35CB900E3A607 /* VoiceSystem_Helper.swift in Sources */,
 				22D35FEC2BF13E7100E3A607 /* VoiceSystemObservers.swift in Sources */,
 				1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */,
 				228914B02BF403E800E6693A /* MethodChannelProtocol.swift in Sources */,
 				22D35FEA2BED179100E3A607 /* ProtocolMode_FlutterChannel.swift in Sources */,
+				227967752C02A17600A5697B /* TableMode_Config.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

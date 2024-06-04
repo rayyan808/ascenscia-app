@@ -47,11 +47,13 @@ import Network
         let protocolChannel = FlutterMethodChannel(name: "ascenscia.api/protocol",
                                                binaryMessenger: controller.binaryMessenger);
              GeneratedPluginRegistrant.register(with: self)
-        let protocolMode = try! ProtocolMode(voiceSystem: voiceSystem!, methodChannel: protocolChannel, flutterUIChannel: flutterUIChannel!)
+        let protocolMode = try! ProtocolMode(voiceSystem: voiceSystem!, audioSystem: audioSystem, methodChannel: protocolChannel, flutterUIChannel: flutterUIChannel!)
         protocolChannel.setMethodCallHandler(protocolMode.methodChannelHandler)
         
-        
-        
+        let tableChannel = FlutterMethodChannel(name: "ascenscia.api/table",
+                                               binaryMessenger: controller.binaryMessenger);
+             GeneratedPluginRegistrant.register(with: self)
+        let tableMode = try! TableMode(voiceSystem: voiceSystem!, audioSystem: audioSystem, methodChannel: tableChannel, flutterUIChannel: flutterUIChannel!)
         super.application(application, didFinishLaunchingWithOptions: launchOptions)
         do {
             //try audioSession.automaticallyConfiguresApplicationAudioSession = false

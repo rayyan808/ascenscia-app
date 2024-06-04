@@ -8,6 +8,7 @@
 import Foundation
 import MicrosoftCognitiveServicesSpeech
 import Flutter
+import AVFAudio
 class ProtocolMode : VoiceSystemImplementer {
     
     var intentFilter : String? = nil
@@ -19,15 +20,16 @@ class ProtocolMode : VoiceSystemImplementer {
     var protocolChannel : FlutterMethodChannel
     var flutterUIChannel : UIFlutterChannel
     var voiceSystem : VoiceSystem;
+    var audioSystem : AudioSystem;
     var speaker : String = "";
     
-    init(voiceSystem: VoiceSystem, methodChannel: FlutterMethodChannel, flutterUIChannel: UIFlutterChannel) throws {
+    init(voiceSystem: VoiceSystem, audioSystem: AudioSystem, methodChannel: FlutterMethodChannel, flutterUIChannel: UIFlutterChannel) throws {
         self.voiceSystem = voiceSystem
+        self.audioSystem = audioSystem
         self.flutterUIChannel = flutterUIChannel
         self.protocolChannel = methodChannel
         self.protocolChannel.setMethodCallHandler(methodChannelHandler)
         speaker = try! parseSpeaker()
-        voiceSystem.setIntentHandler(handler: handleIntentSpeechRecognized)
         NotificationCenter.default.addObserver(self, selector: #selector(observeNoteRecorded(_:)), name: .audioRecordedNotification, object: nil);
     }
     
@@ -42,7 +44,7 @@ class ProtocolMode : VoiceSystemImplementer {
     
     func noIntentFound(){
         if(voiceSystem.intentOverride){
-            voiceSystem.overrideIntent()
+            voiceSystem.overrideIntent(callback: audioPlayerDidFinishPlaying)
         } else {
             speakText(inputText: protocolModeConfig.sorry_i_didnt_get_that);
         }
@@ -60,6 +62,58 @@ class ProtocolMode : VoiceSystemImplementer {
         var ssml = formatIntoSSML(text: inputText)
         print("Calling Voice System to Speak: " + inputText)
         voiceSystem.speakTextSSML(ssmlText: ssml, rawText: inputText, language: protocolModeConfig.CURRENT_PROTOCOL_TTS_LANGUAGE)
+    }
+    
+    func synthesisCompletedEventHandler(recognizer: SPXSpeechSynthesizer, results: SPXSpeechSynthesisEventArgs){
+        print("TTS Finished speaking.");
+        try! voiceSystem.synthesizer?.stopSpeaking();
+        print("Stopping Stop TTS Recognizer..")
+        try! voiceSystem.stopTTSRecognizer?.stopRecognitionAsync({(bool: Bool,err: Error?) -> Void in print(err?.localizedDescription ?? "Stop TTS Recognition had no localized description")});
+        
+        if(voiceSystem.makingNote == true){
+            print("Starting Stop Note Recognizer..");
+            try! voiceSystem.stopNoteRecognizer!.recognizeOnceAsync(voiceSystem.stopNoteInvoked, keywordModel: voiceSystem.stopNoteModel!);
+        }
+        voiceSystem.toggleTTSActive(v: false)
+        if(protocolModeConfig.positivePhrases.contains(voiceSystem.lastSpoken)){
+            voiceSystem.playBleep = 1;
+            voiceSystem.lastSpoken = "";
+            print("Playing Positive Beep..");
+            audioSystem.playBleep(positive: true, callback: audioPlayerDidFinishPlaying)
+            return;
+        }
+        else if(protocolModeConfig.negativePhrases.contains(voiceSystem.lastSpoken)){
+            voiceSystem.playBleep = -1;
+            print("Playing Negative Beep..");
+            audioSystem.playBleep(positive: false, callback: audioPlayerDidFinishPlaying)
+            voiceSystem.lastSpoken = "";
+            return;
+        } else if(protocolModeConfig.nuetralPhrases.contains(voiceSystem.lastSpoken)){
+            return
+        }else {
+            try! voiceSystem.startWakeword();
+        }
+        
+    }
+    
+    func audioPlayerDidFinishPlaying(audioPlayer: AVAudioPlayer, successfully flag: Bool) 
+    {
+        if(voiceSystem.playingNote){
+            voiceSystem.playingNote = false;
+            playbackChannel?.invokeMethod("audioFinished", arguments: nil)
+            print("Note finished playing.");
+            return;
+        } else {
+            print("Beep finished.");
+        }
+        if(voiceSystem.playBleep == -1) {
+            voiceSystem.playBleep = 0;
+            try! voiceSystem.startWakeword();
+        } else if(voiceSystem.playBleep == 1) {
+            voiceSystem.recordAudio()
+        } else {
+            voiceSystem.listenForIntents(handler: handleIntentSpeechRecognized);
+        }
     }
     
     func stopTimer() {

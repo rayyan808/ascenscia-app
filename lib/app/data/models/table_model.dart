@@ -85,4 +85,34 @@ class TableModel {
     }
     matrixPointer = displacement;
   }
+
+  //Opposite of traverseMatrix
+  traverseBackMatrix() {
+    var displacement;
+    switch (movementDirection) {
+      case Direction.downwards:
+        displacement = matrixPointer - numberOfRows;
+        if (displacement < 0)
+          throw MatrixMovementException(
+              "No more cells in the upward direction");
+        break;
+      case Direction.upwards:
+        displacement = matrixPointer + numberOfRows;
+        if (displacement > numberOfColumns)
+          throw MatrixMovementException(
+              "No more cells in the downwards direction");
+        break;
+      case Direction.right:
+        displacement = matrixPointer + 1;
+        if (displacement > matrix.length - 1)
+          throw MatrixMovementException("No more cells in the left direction");
+        break;
+      case Direction.left:
+        displacement = (matrixPointer - 1);
+        if (displacement < 0)
+          throw MatrixMovementException("No more cells in the right direction");
+        break;
+    }
+    matrixPointer = displacement;
+  }
 }

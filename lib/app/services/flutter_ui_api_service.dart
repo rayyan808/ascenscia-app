@@ -31,7 +31,7 @@ class FlutterUIService extends GetxService {
   Future<dynamic> methodCallHandler(
     MethodCall methodCall,
   ) async {
-    print("Flutter UI channel called.");
+    print("Flutter UI channel called. ${methodCall.method}");
     switch (methodCall.method) {
       case "notifyClient":
         notificationService.notifyClient(methodCall.arguments.toString());
