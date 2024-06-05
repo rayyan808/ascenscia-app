@@ -77,22 +77,6 @@ extension VoiceSystem {
                 result(false);
             }
             break;
-        case "startVoiceAssistant":
-            if let args = call.arguments as? Dictionary<String, Any>,
-                let luisAppID = args["luisAppID"] as? String,
-            let currentLanguage = args["currentLanguage"] as? String {
-                    print("[Voice System] Calling Pipeline with: " + currentLanguage + "and App ID: " + luisAppID)
-                    togglePipeline(true, currentLanguage: currentLanguage, luisAppID: luisAppID, intentHandler: {})
-                }
-            break;
-        case "stopVoiceAssistant":
-            print("Stop voice assistant called..")
-            if let args = call.arguments as? Dictionary<String, Any>,
-                let luisAppID = args["luisAppID"] as? String,
-            let currentLanguage = args["currentLanguage"] as? String {
-                    togglePipeline(false, currentLanguage: currentLanguage, luisAppID: luisAppID, intentHandler: {})
-                }
-            break;
         case "transcribeNote":
             let str = call.arguments as! String
             print("Transcribing File @ \(str)")

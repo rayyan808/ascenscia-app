@@ -19,6 +19,11 @@ extension TableHelper on TableService {
         print("Assigning $currentCell value to $inputValue");
         currentTable?.matrix[currentTable!.matrixPointer] =
             methodCall.arguments as String;
+
+        //If auto-mode, invoke traverseMatrix
+        //traverseMatrix will automatically update currentRowName and currentColumnName
+        //Call speakTTS with currentRowName and currentColumnName
+        //until the end of table
         break;
     }
   }

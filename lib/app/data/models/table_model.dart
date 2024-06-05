@@ -11,6 +11,8 @@ class TableModel {
   List<dynamic> matrix;
   List<int> activeIndices = []; //used for selected cells i.e Fill in Mode
   int indexPointer = 0;
+  String currentRowName = "Unassigned Row";
+  String currentColumnName = "Unassigned Column";
   Direction movementDirection = Direction.downwards; //Default to downwards
 
   TableModel(
@@ -26,6 +28,8 @@ class TableModel {
     data['isReadOnly'] = this.isReadOnly;
     data['name'] = this.name;
     data['matrix'] = this.matrix;
+    data['currentRowName'] = this.currentRowName;
+    data['currentColumnName'] = this.currentColumnName;
     return data;
   }
 
@@ -56,9 +60,18 @@ class TableModel {
   }
 
   /* Moves the Pointer based off the directional settings.
-  If there are active indices,  */
+  If there are active indices */
   traverseMatrix() {
     var displacement;
+    //Update the Row name and Column Name after each movement
+    //M = Rows
+    //N = Columns
+    //(i * Rows) + j
+    /**
+     * If we want to move down a row in the matrix, we add M
+     * If we want to move UP a row in the matrix, we minus M
+     * If we want to move LEFT, we 
+     */
     switch (movementDirection) {
       case Direction.upwards:
         displacement = matrixPointer - numberOfRows;

@@ -108,13 +108,12 @@ class TableMode : VoiceSystemImplementer {
             voiceSystem.playBleep = 0;
             try! voiceSystem.startWakeword();
         } else if(voiceSystem.playBleep == 1) {
-            //Record cell input
-            voiceSystem.recordAudio()
             voiceSystem.recordShortSpeech(handler: speechRecognitionHandler)
         } else {
             voiceSystem.listenForIntents(handler: handleIntentSpeechRecognized);
         }
     }
+    
     func speechRecognitionHandler(recognizer: SPXSpeechRecognizer, result: SPXSpeechRecognitionEventArgs){
         var cellInput = result.result.text
         //Call Flutter with Cell input

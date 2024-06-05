@@ -13,6 +13,9 @@ import Network
     private var catchWakeword : Bool  = false
     private var noteQuery = false;
     private var voiceSystem : VoiceSystem? = nil
+    private var protocolMode: ProtocolMode? = nil
+    private var tableMode: TableMode? = nil
+    private var audioSystem: AudioSystem? = nil
     private var flutterUIChannel : UIFlutterChannel? = nil
     
     
@@ -47,13 +50,13 @@ import Network
         let protocolChannel = FlutterMethodChannel(name: "ascenscia.api/protocol",
                                                binaryMessenger: controller.binaryMessenger);
              GeneratedPluginRegistrant.register(with: self)
-        let protocolMode = try! ProtocolMode(voiceSystem: voiceSystem!, audioSystem: audioSystem, methodChannel: protocolChannel, flutterUIChannel: flutterUIChannel!)
-        protocolChannel.setMethodCallHandler(protocolMode.methodChannelHandler)
+        protocolMode = try! ProtocolMode(voiceSystem: voiceSystem!, audioSystem: audioSystem, methodChannel: protocolChannel, flutterUIChannel: flutterUIChannel!)
+        protocolChannel.setMethodCallHandler(protocolMode?.methodChannelHandler)
         
         let tableChannel = FlutterMethodChannel(name: "ascenscia.api/table",
                                                binaryMessenger: controller.binaryMessenger);
              GeneratedPluginRegistrant.register(with: self)
-        let tableMode = try! TableMode(voiceSystem: voiceSystem!, audioSystem: audioSystem, methodChannel: tableChannel, flutterUIChannel: flutterUIChannel!)
+        tableMode = TableMode(voiceSystem: voiceSystem!, audioSystem: audioSystem, methodChannel: tableChannel, flutterUIChannel: flutterUIChannel!)
         super.application(application, didFinishLaunchingWithOptions: launchOptions)
         do {
             //try audioSession.automaticallyConfiguresApplicationAudioSession = false
@@ -91,6 +94,40 @@ import Network
             let x = call.arguments as! Double;
            // print("Setting Low Pass Threshold to: \(x)")
             lowPassThreshold = x;
+            break;
+            
+        case "startProtocolMode":
+            print("Start Protocol Mode called")
+            if let args = call.arguments as? Dictionary<String, Any>,
+                let luisAppID = args["luisAppID"] as? String,
+            let currentLanguage = args["currentLanguage"] as? String {
+                    print("[Voice System] Calling Pipeline with: " + currentLanguage + "and App ID: " + luisAppID)
+                voiceSystem?.togglePipeline(true, currentLanguage: currentLanguage, luisAppID: luisAppID, audioCallback: protocolMode!.audioPlayerDidFinishPlaying, synthesisCallback: protocolMode!.synthesisCompletedEventHandler, speechCallback: protocolMode!.speechRecognitionHandler, intentCallback: protocolMode!.handleIntentSpeechRecognized)
+                }
+            break;
+        case "stopProtocolMode":
+            print("Stop Protocol Mode called..")
+            if let args = call.arguments as? Dictionary<String, Any>,
+                let luisAppID = args["luisAppID"] as? String,
+            let currentLanguage = args["currentLanguage"] as? String {
+                voiceSystem?.togglePipeline(false, currentLanguage: currentLanguage, luisAppID: luisAppID, audioCallback: protocolMode!.audioPlayerDidFinishPlaying, synthesisCallback: protocolMode!.synthesisCompletedEventHandler, speechCallback: protocolMode!.speechRecognitionHandler, intentCallback: protocolMode!.handleIntentSpeechRecognized)
+                }
+            break;
+        case "startTableMode":
+            print("Start Table Mode called..")
+            if let args = call.arguments as? Dictionary<String, Any>,
+                let luisAppID = args["luisAppID"] as? String,
+            let currentLanguage = args["currentLanguage"] as? String {
+                voiceSystem?.togglePipeline(true, currentLanguage: currentLanguage, luisAppID: luisAppID, audioCallback: tableMode!.audioPlayerDidFinishPlaying, synthesisCallback: tableMode!.synthesisCompletedEventHandler, speechCallback: tableMode!.speechRecognitionHandler, intentCallback: tableMode!.handleIntentSpeechRecognized)
+                }
+            break;
+        case "stopTableMode":
+            print("Stop Table Mode called..")
+            if let args = call.arguments as? Dictionary<String, Any>,
+                let luisAppID = args["luisAppID"] as? String,
+            let currentLanguage = args["currentLanguage"] as? String {
+                voiceSystem?.togglePipeline(false, currentLanguage: currentLanguage, luisAppID: luisAppID, audioCallback: tableMode!.audioPlayerDidFinishPlaying, synthesisCallback: tableMode!.synthesisCompletedEventHandler, speechCallback: tableMode!.speechRecognitionHandler, intentCallback: tableMode!.handleIntentSpeechRecognized)
+                }
             break;
         default:
             break;

@@ -91,7 +91,7 @@ class VoiceSystem {
     
     /* Recieve notifications when system wishes to pause*/
     @objc
-    func togglePipeline(_ pipelineToggle: Bool, currentLanguage: String, luisAppID: String) -> Void {
+    func togglePipeline(_ pipelineToggle: Bool, currentLanguage: String, luisAppID: String, audioCallback: (AVAudioPlayer, Bool) -> (), synthesisCallback: @escaping (SPXSpeechSynthesizer, SPXSpeechSynthesisEventArgs) -> (), speechCallback: @escaping (SPXSpeechRecognizer, SPXSpeechRecognitionEventArgs) -> (), intentCallback: @escaping (SPXSpeechRecognitionResult) -> ()) -> Void {
         if(pipelineToggle != pipelineState){
             pipelineState = pipelineToggle
             if(pipelineToggle){
@@ -155,7 +155,6 @@ class VoiceSystem {
     }
     
     func recordShortSpeech(handler: @escaping (SPXSpeechRecognizer, SPXSpeechRecognitionEventArgs) -> ()){
-        
         playBleep = 0;
         speechRecognizer = try! SPXSpeechRecognizer(speechConfiguration: speechRecognitionConfig!, audioConfiguration: audioConfiguration!)
         speechRecognizer?.addRecognizedEventHandler(handler)

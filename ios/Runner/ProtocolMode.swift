@@ -115,7 +115,10 @@ class ProtocolMode : VoiceSystemImplementer {
             voiceSystem.listenForIntents(handler: handleIntentSpeechRecognized);
         }
     }
-    
+    func speechRecognitionHandler(recognizer: SPXSpeechRecognizer, result: SPXSpeechRecognitionEventArgs){
+        print("Speech Recognized but not handled:")
+        print(result.result.text!)
+    }
     func stopTimer() {
         print("[IOS] Stopping timer..")
         timer?.invalidate()
