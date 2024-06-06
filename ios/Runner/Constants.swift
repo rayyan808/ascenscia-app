@@ -7,7 +7,12 @@
 
 /*** THIS FILE SHOULD ONLY CONTAIN VARIABLES FOR APPDELEGATE AND THE CARE CASES THAT MUST BE  SHARED BY ALL COMPONENT CONFIG CLASSES */
 import Foundation
-
+enum PipelineState {
+    case listenForWakeword; //0
+    case recordSpeech;
+    case recordAudio;
+    case listenForIntent;
+}
 extension Notification.Name {
 static let makingNoteNotification = Notification.Name("co.elementa.makingNote")
 static let ttsTranscriptNotification = Notification.Name("co.elementa.ttsTranscript")

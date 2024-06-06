@@ -5,7 +5,6 @@ import MicrosoftCognitiveServicesSpeech
 import Network
 
 class VoiceSystem {
-    
     var voiceSystemChannel: FlutterMethodChannel? = nil;
     var flutterUIChannel : UIFlutterChannel;
     var audioSystem: AudioSystem;
@@ -40,7 +39,7 @@ class VoiceSystem {
     
     //Voice System Interface Variables
     var catchWakeword : Bool  = false
-    var playBleep = 0;
+    var playBleep = PipelineState.listenForWakeword;
     var healthyCancel = true
     private var listeningForIntent = false
     
@@ -147,7 +146,7 @@ class VoiceSystem {
     }
     
     func recordAudio() {
-        playBleep = 0;
+        playBleep = PipelineState.recordAudio;
         if(makingNote){
             print("Recording your note using the old Audio Queue Recorder system..");
             try! loadAudioQueueRecorder()
@@ -157,7 +156,7 @@ class VoiceSystem {
     }
     
     func recordShortSpeech(handler: @escaping (SPXSpeechRecognizer, SPXSpeechRecognitionEventArgs) -> ()){
-        playBleep = 0;
+        playBleep = PipelineState.listenForWakeword;
         speechRecognizer = try! SPXSpeechRecognizer(speechConfiguration: speechRecognitionConfig!, audioConfiguration: audioConfiguration!)
         speechRecognizer?.addRecognizedEventHandler(handler)
         try! speechRecognizer?.recognizeOnce()
@@ -254,7 +253,7 @@ class VoiceSystem {
     }
     //Triggers Intent Recognition Cycle
     func triggerIntentRecognition(){
-        playBleep = 1; //Invoke intent listening after finish
+        playBleep = PipelineState.listenForIntent; //Invoke intent listening after finish
         audioSystem.playBleep(positive: true, callback: audioPlayerDidFinishPlaying!)
     }
     
@@ -357,7 +356,7 @@ class VoiceSystem {
    }
     func overrideIntent(callback: @escaping (AVAudioPlayer, Bool) -> ()){
         intentOverride = false
-        playBleep = -1;
+        playBleep = PipelineState.listenForWakeword;
         print("Playing Negative Beep..");
         
         audioSystem.playBleep(positive: false, callback: callback)

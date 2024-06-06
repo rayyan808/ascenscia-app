@@ -40,6 +40,7 @@ class ProtocolMode : VoiceSystemImplementer {
         } else {
             callLuisAPI(query: result.text!);
         }
+        voiceSystem.playBleep = PipelineState.listenForWakeword;
     }
     
     func noIntentFound(){
@@ -76,14 +77,14 @@ class ProtocolMode : VoiceSystemImplementer {
         }
         voiceSystem.toggleTTSActive(v: false)
         if(protocolModeConfig.positivePhrases.contains(voiceSystem.lastSpoken)){
-            voiceSystem.playBleep = 1;
+            voiceSystem.playBleep = PipelineState.listenForIntent;
             voiceSystem.lastSpoken = "";
             print("Playing Positive Beep..");
             audioSystem.playBleep(positive: true, callback: audioPlayerDidFinishPlaying)
             return;
         }
         else if(protocolModeConfig.negativePhrases.contains(voiceSystem.lastSpoken)){
-            voiceSystem.playBleep = -1;
+            voiceSystem.playBleep = PipelineState.listenForWakeword;
             print("Playing Negative Beep..");
             audioSystem.playBleep(positive: false, callback: audioPlayerDidFinishPlaying)
             voiceSystem.lastSpoken = "";
@@ -91,6 +92,7 @@ class ProtocolMode : VoiceSystemImplementer {
         } else if(protocolModeConfig.nuetralPhrases.contains(voiceSystem.lastSpoken)){
             return
         }else {
+            voiceSystem.playBleep = PipelineState.listenForWakeword;
             try! voiceSystem.startWakeword();
         }
         
@@ -104,14 +106,14 @@ class ProtocolMode : VoiceSystemImplementer {
             print("Note finished playing.");
             return;
         } else {
-            print("Beep finished.");
+            print("[Protocol Mode] Beep finished.");
+            print("Bleep Value \(voiceSystem.playBleep)")
         }
-        if(voiceSystem.playBleep == -1) {
-            voiceSystem.playBleep = 0;
+        if(voiceSystem.playBleep == PipelineState.listenForWakeword) {
             try! voiceSystem.startWakeword();
-        } else if(voiceSystem.playBleep == 1) {
+        } else if(voiceSystem.playBleep == PipelineState.recordAudio) {
             voiceSystem.recordAudio()
-        } else {
+        } else if(voiceSystem.playBleep == PipelineState.listenForIntent){
             voiceSystem.listenForIntents(handler: handleIntentSpeechRecognized);
         }
     }

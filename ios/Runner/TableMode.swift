@@ -83,19 +83,20 @@ class TableMode : VoiceSystemImplementer {
         }
         voiceSystem.toggleTTSActive(v: false)
         if((voiceSystem.lastSpoken.range(of: tableModeConfig.input_cell_phrase)) != nil){
-            voiceSystem.playBleep = 1;
+            voiceSystem.playBleep = PipelineState.recordSpeech;
             voiceSystem.lastSpoken = "";
             print("Playing Positive Beep..");
             audioSystem.playBleep(positive: true, callback: audioPlayerDidFinishPlaying)
             return;
         }
         else if(tableModeConfig.negativePhrases.contains(voiceSystem.lastSpoken)){
-            voiceSystem.playBleep = -1;
+            voiceSystem.playBleep = PipelineState.listenForWakeword;
             print("Playing Negative Beep..");
             audioSystem.playBleep(positive: false, callback: audioPlayerDidFinishPlaying)
             voiceSystem.lastSpoken = "";
             return;
         } else {
+            voiceSystem.playBleep = PipelineState.listenForWakeword;
             try! voiceSystem.startWakeword();
         }
         
@@ -103,13 +104,15 @@ class TableMode : VoiceSystemImplementer {
     
     func audioPlayerDidFinishPlaying(audioPlayer: AVAudioPlayer, successfully flag: Bool)
     {
-        print("Beep finished.");
-        if(voiceSystem.playBleep == -1) {
-            voiceSystem.playBleep = 0;
+        print("[Table Mode] Beep finished.");
+        print("Bleep Value \(voiceSystem.playBleep)")
+        if(voiceSystem.playBleep == PipelineState.listenForIntent) {
+            voiceSystem.playBleep = PipelineState.listenForWakeword;
             try! voiceSystem.startWakeword();
-        } else if(voiceSystem.playBleep == 1) {
+        } else if(voiceSystem.playBleep == PipelineState.recordSpeech) {
             voiceSystem.recordShortSpeech(handler: speechRecognitionHandler)
         } else {
+            voiceSystem.playBleep = PipelineState.listenForIntent
             voiceSystem.listenForIntents(handler: handleIntentSpeechRecognized);
         }
     }
