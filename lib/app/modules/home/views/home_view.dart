@@ -2,6 +2,7 @@ import 'package:ascenscia/app/modules/home/controllers/home_controller.dart';
 import 'package:ascenscia/app/modules/home/views/components/profile_tab.dart';
 import 'package:ascenscia/app/modules/home/views/components/settings_tab.dart';
 import 'package:ascenscia/app/routes/app_pages.dart';
+import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:ascenscia/app/widgets/confirm_dialog.dart';
 import 'package:ascenscia/app/widgets/main_app_bar.dart';
@@ -19,6 +20,7 @@ class HomeView extends StatefulWidget {
 
 class _HomeViewWithState extends State<HomeView> {
   HomeController homeController = Get.find<HomeController>();
+  SettingsService settingsService = Get.find<SettingsService>();
   int currentIndex = 1;
   List drawerIcons = [Icons.science, Icons.settings, Icons.account_circle];
   List drawerTitles = ["Experiments", "Settings", "Profile"];
@@ -93,12 +95,18 @@ class _HomeViewWithState extends State<HomeView> {
                         child: ListView.builder(
                           itemCount: drawerIcons.length,
                           itemBuilder: (context, index) {
+                            var titleText = "";
+                            if(settingsService.getAPI() == "SciNote"){
+                              titleText = "Tasks";
+                            } else {
+                              titleText = drawerTitles[0];
+                            }
                             return ListTile(
                               leading: Icon(drawerIcons[index],
                                   color: homeController.selectedIndex == index
                                       ? UiConstants.primaryColor
                                       : Theme.of(context).colorScheme.secondary),
-                              title: Text(drawerTitles[index],
+                              title: Text( index == 0 ? titleText : drawerTitles[index],
                                   style: Theme.of(context)
                                       .textTheme
                                       .displaySmall!

@@ -158,11 +158,11 @@ class NoteModel {
     if (isStepNote) {
       noteDescription += "<b>Step note taken for ";
       if(scinoteText != null){
-         noteDescription += "checklist item ";
+        noteDescription += "Step: $protocolName </b>";
       } else {
         noteDescription += "step ";
+        noteDescription += "${stepNumber + 1} in Protocol $protocolName </b>";
       }
-      noteDescription += "${stepNumber + 1} in Protocol $protocolName </b>";
       noteDescription += "$stepDescription<br>";
     }
     noteDescription +=

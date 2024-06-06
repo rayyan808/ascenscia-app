@@ -117,6 +117,7 @@ class NetworkService extends GetxService {
 
   Future<Response> postMultiPart(url, String img, String caption,
       {body, headers, query}) async {
+     _dio!.options.headers.addAll({'Content-Type': 'image/jpeg'});   
     var formData = FormData.fromMap({
       //@TODO: We don't need a switcher here, use the interfaces to pass the correct field name
       // RSpace and ElabFTW use different namings for the caption
@@ -128,7 +129,7 @@ class NetworkService extends GetxService {
     return await _dio!.post(url,
         data: formData,
         queryParameters: query,
-        options: Options(headers: {'Content-Type': 'image/jpeg'}));
+        options: Options(headers: headers));
   }
 
   Future<Response> put(url, {body, headers, query}) async {

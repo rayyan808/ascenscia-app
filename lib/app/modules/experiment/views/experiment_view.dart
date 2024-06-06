@@ -64,6 +64,15 @@ class _ExperimentViewWithState extends State<ExperimentView> {
     'Tables',
     'Custom'
   ];
+  var sciNoteTextList = [
+    'Steps',
+    'Samples',
+    'Notes',
+    'Timeline',
+    'Original Protocol',
+    'Tables',
+    'Custom'
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -156,7 +165,9 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                                             .colorScheme
                                             .secondary,
                                     title: Text(
-                                      textList[0],
+                                      settingsService.getAPI() == "SciNote"
+                                          ? "Steps"
+                                          : textList[0],
                                       style: Theme.of(context)
                                           .textTheme
                                           .displaySmall!
@@ -492,7 +503,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                           ListTile(
                             leading: Icon(Icons.exit_to_app),
                             iconColor: Theme.of(context).colorScheme.secondary,
-                            title: Text('Exit',
+                            title: Text('Leave Experiment',
                                 style: Theme.of(context)
                                     .textTheme
                                     .displaySmall!
@@ -505,6 +516,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                               experimentController.willExitExperiment();
                             },
                           ),
+                          Divider(),
                         ],
                       ),
                     )),
@@ -522,7 +534,9 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                 //bottomNavigationBar: _animatedNavBar(),
                 appBar: ExperimentAppBar(
                   title: Text(
-                    textList[_bottomNavIndex],
+                    settingsService.getAPI() == "SciNote"
+                        ? sciNoteTextList[_bottomNavIndex]
+                        : textList[_bottomNavIndex],
                     style: Theme.of(context).textTheme.displayMedium,
                   ),
                   actions: [
@@ -922,6 +936,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
   _getChild() {
     if (experimentController.selectedIndex == 0)
       return ExperimentTab(
+          api: experimentController.currentAPI,
           emptyProtocol: experimentController.emptyProtocol,
           experimentName: experimentController.experimentName,
           overrideWakeword: experimentController.onMicTap,

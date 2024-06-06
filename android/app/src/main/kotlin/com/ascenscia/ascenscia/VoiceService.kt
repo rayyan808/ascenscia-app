@@ -108,7 +108,7 @@ class VoiceService : Service(), Player.Listener {
     "Ya hay un temporizador en marcha", "Es läuft bereits ein Timer", "Une minuterie est déjà en cours",
     "Désolé, je n'ai pas compris.", "Entschuldigung, das habe ich nicht verstanden.", "Perdón, no lo entendí", 
     "Tu nota ha sido guardada", "Ihre Notiz wurde gespeichert", "Votre note a été enregistrée", 
-    "Stopping timer", "Apagar el temporizador", "Ich stoppe deinen Timer.", "Arrêt du minuteur")
+    "Stopped your timer", "Apagar el temporizador", "Ich stoppe deinen Timer.", "Arrêt du minuteur")
     private var nuetralPhrases: Set<String> = setOf("Your timer has ended", "Su temporizador ha terminado", " Ihr Timer ist abgelaufen", "Votre minuterie est terminée")
     private var lastSpoken = ""
     private val logTag = javaClass.simpleName
@@ -684,7 +684,7 @@ class VoiceService : Service(), Player.Listener {
         /*============================== TEXT-TO-SPEECH PROTOCOL ===========================*/
         private fun speakTextProtocolStep(s: String) {
             audioEngine?.requestAudioFocus()
-         val cleanText = s.replace("_", " ").replace("&", "&amp ").replace("'", "&apos ").replace(">", "&gt ").replace("<", "&lt ").replace("\"", "&quot ")
+         val cleanText = s.replace("_", " ").replace("&", "and ").replace("'", "&apos ").replace(">", "&gt ").replace("<", "&lt ").replace("\"", "&quot ")
          val ssml = """
             <speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="$CURRENT_PROTOCOL_TTS_LANGUAGE">
                 <voice name="${LANGUAGE_SPEAKER[CURRENT_PROTOCOL_TTS_LANGUAGE]!!}">
@@ -1004,9 +1004,9 @@ class VoiceService : Service(), Player.Listener {
                     speakText(YOU_DID_NOT_START_THE_PROTOCOL[CURRENT_TTS_LANGUAGE]!!)
                 } else {
                     if (number != null) {
-                        if(number > -1 && number < experimentObject.protocolStepCount) {
-                            experimentObject.timelineEvents = experimentObject.timelineEvents.plus(Pair(intent, "Jumped from ${experimentObject.selectedStep + 1} to ${number+1} | ${LocalDateTime.now()}"))
-                            experimentObject.selectedStep = number -1 
+                        if(number > -1 && number -1 < experimentObject.protocolStepCount) {
+                            experimentObject.timelineEvents = experimentObject.timelineEvents.plus(Pair(intent, "Jumped from ${experimentObject.selectedStep + 1} to ${number} | ${LocalDateTime.now()}"))
+                            experimentObject.selectedStep = number -1
                             experimentObject.didModifyExperiment = true
                             updateUI()
                             speakTextProtocolStep(experimentObject.protocolSteps[experimentObject.selectedStep])
@@ -1157,7 +1157,7 @@ class VoiceService : Service(), Player.Listener {
                     timerRunning = false
                     timer.cancel()
                     if(speechActive.value == true) { timerNotification = true  } else {
-                        speakText(YOUR_TIMER_HAS_ENDED[CURRENT_TTS_LANGUAGE]!!)
+                        speakText(STOPPING_YOUR_TIMER[CURRENT_TTS_LANGUAGE]!!)
                     }
                     updateTimerUI(true)
                 } else {

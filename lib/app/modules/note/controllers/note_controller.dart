@@ -163,7 +163,7 @@ class NoteController extends GetxController {
         notificationService.notifyClientError(
             "Error translating: Incorrect response from translation serivce");
       } else {
-        note.translation = "Translation :  \n" + translation.toString();
+        note.translation = "Translation : " + translation.toString();
         note.serverState = NoteModelServerState.editedNotSent;
         experimentController.saveableQueryExecuted(true);
         update();

@@ -181,12 +181,18 @@ class LabFolder implements NotebookInterface {
 
   Future<bool> sendNotesToServer(ExperimentModel experimentModel) async {
     try {
+      var response = await networkService.post(
+        sprintf(
+            rootURL + LabFolderAPI.newEntry, []),
+        body: {"project_id" : "${experimentModel.projectID}","title" : "Ascenscia Notes"},
+        headers: {'Authorization': 'Bearer ' + token, 'Content-type' : 'application/json'});
+      print(response.data);
       for (var note in notes) {
         if (note.serverState == NoteModelServerState.sent ||
             note.serverState == NoteModelServerState.editedSent) {
           debugPrint('note that was sent found!');
         } else {
-          var entryID = experimentModel.studyID;
+          var entryID = response.data['id'];
           await createNote(note, entryID).then((value) {
             if (note.serverState == NoteModelServerState.editedNotSent) {
               note.serverState = NoteModelServerState.editedSent;
@@ -226,11 +232,11 @@ class LabFolder implements NotebookInterface {
           LabFolderAPI.noteImage, [entryID.toString(), note.imageCaption]);
       print(requestUrl);
       List<int> fileData = File(note.audioFile).readAsBytesSync();
-      response = await networkService.postImg(requestUrl,
+      response = await networkService.postImg(rootURL + requestUrl,
           body: Stream.fromIterable(fileData.map((e) => [e])),
           //query: {"entry_id": entryID.toString()}, //create a Stream<List<int>>
           headers: {
-            "contentType": 'image/jpeg',
+            "Content-type": 'image/jpg',
             'Authorization': 'Bearer ' + token
           });
     }
