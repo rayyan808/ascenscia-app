@@ -327,8 +327,8 @@ class ElabJournal implements NotebookInterface {
           for (var data in sampleData) {
             try {
               var sampleResponse = await networkService.get(
-                  sprintf(
-                      rootURL + ElabJournalAPI.samplesFromBarcodes, [data['barcode']]),
+                  sprintf(rootURL + ElabJournalAPI.samplesFromBarcodes,
+                      [data['barcode']]),
                   headers: {'Authorization': token});
               if (sampleResponse.data != null &&
                   sampleResponse.data['data'] != null &&
@@ -408,9 +408,8 @@ class ElabJournal implements NotebookInterface {
             sprintf(rootURL + ElabJournalAPI.tables, [expJournalID]),
             headers: {'Authorization': token});
         if (response.data != null) {
-          List<List> tableData = [];
-          debugPrint('${response.data}');
-          List<List> rowedMatrix = response.data;
+          List<dynamic> tableData = [];
+          List<dynamic> rowedMatrix = List.from(response.data);
           var numberOfColumns = rowedMatrix[0].length;
           var numberOfRows = rowedMatrix.length;
           List<dynamic> matrix = rowedMatrix.expand((row) => row).toList();

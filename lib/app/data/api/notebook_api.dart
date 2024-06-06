@@ -182,7 +182,6 @@ class NotebookAPI extends GetxService {
       return notebookInterface.getTables(experimentModel);
     } catch (e) {
       debugPrint("[Notebook API] Error during getTables");
-      print(e);
       throw e;
     }
   }

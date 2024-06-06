@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:animated_bottom_navigation_bar/animated_bottom_navigation_bar.dart';
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
-import 'package:ascenscia/app/modules/experiment/views/components/datatable_overlay.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/excel_preview_overlay.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/experiment_tab.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/notes_tab.dart';
@@ -183,7 +182,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                                     ),
                                     children: [
                                       ListView.builder(
-                                          physics: ClampingScrollPhysics(),
+                                        physics: ClampingScrollPhysics(),
                                           shrinkWrap: true,
                                           itemCount: experimentController
                                               .protocolNamesList.length,
@@ -350,82 +349,28 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                                 } else if (index == 5) {
                                   return Visibility(
                                       visible: experimentController.hasTables,
-                                      child: Expanded(
-                                          flex: 5,
-                                          child: ExpansionTile(
-                                            leading: Icon(
-                                              iconList[5],
-                                              color: _bottomNavIndex == index
-                                                  ? Theme.of(context)
-                                                      .colorScheme
-                                                      .primary
-                                                  : Theme.of(context)
-                                                      .colorScheme
-                                                      .secondary,
-                                            ),
-                                            iconColor: _bottomNavIndex == index
-                                                ? Theme.of(context)
-                                                    .colorScheme
-                                                    .primary
-                                                : Theme.of(context)
-                                                    .colorScheme
-                                                    .secondary,
-                                            collapsedIconColor:
-                                                _bottomNavIndex == index
-                                                    ? Theme.of(context)
-                                                        .colorScheme
-                                                        .primary
-                                                    : Theme.of(context)
-                                                        .colorScheme
-                                                        .secondary,
-                                            title: Text(
-                                              textList[5],
-                                              style: Theme.of(context)
-                                                  .textTheme
-                                                  .displaySmall!
-                                                  .copyWith(
-                                                    color:
-                                                        _bottomNavIndex == index
-                                                            ? Theme.of(context)
-                                                                .colorScheme
-                                                                .primary
-                                                            : Theme.of(context)
-                                                                .colorScheme
-                                                                .secondary,
-                                                  ),
-                                            ),
-                                            children: [
-                                              ListView.builder(
-                                                  shrinkWrap: true,
-                                                  itemCount:
-                                                      experimentController
-                                                          .tablesNamesList
-                                                          .length,
-                                                  itemBuilder:
-                                                      (context, index) {
-                                                    return ListTile(
-                                                      title: Text(
-                                                        experimentController
-                                                                .tablesNamesList[
-                                                            index],
-                                                        style: Theme.of(context)
-                                                            .textTheme
-                                                            .displaySmall!
-                                                            .copyWith(
-                                                              color: Theme.of(
-                                                                      context)
-                                                                  .colorScheme
-                                                                  .secondary,
-                                                            ),
-                                                      ),
-                                                      onTap: () {
-                                                        Navigator.pop(context);
-                                                        refresh();
-                                                      },
-                                                    );
-                                                  })
-                                            ],
-                                          )));
+                                      child: ListTile(
+                                        leading: Icon(iconList[index]),
+                                        iconColor: Theme.of(context)
+                                            .colorScheme
+                                            .secondary,
+                                        title: Text(
+                                          textList[index],
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .displaySmall,
+                                        ),
+                                        onTap: () async {
+                                          final bool confirmTableMode =
+                                              await Get.dialog(ConfirmDialog(
+                                                  title: DialogTitle.areYouSure,
+                                                  content:
+                                                      DialogMessage.tableMode));
+                                          if (confirmTableMode) {
+                                            Get.toNamed(Routes.TABLE);
+                                          }
+                                        },
+                                      ));
                                 } else if (index == 6) {
                                   // EXCEL SECTIONS
                                   return Visibility(
@@ -497,7 +442,8 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                                           .secondary,
                                     )),
                             onTap: () {
-                              Get.toNamed(Routes.HELP);
+                              Get.toNamed(Routes.HELP,
+                                  arguments: HelpType.experiment);
                             },
                           ),
                           ListTile(
@@ -534,9 +480,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                 //bottomNavigationBar: _animatedNavBar(),
                 appBar: ExperimentAppBar(
                   title: Text(
-                    settingsService.getAPI() == "SciNote"
-                        ? sciNoteTextList[_bottomNavIndex]
-                        : textList[_bottomNavIndex],
+                    textList[_bottomNavIndex],
                     style: Theme.of(context).textTheme.displayMedium,
                   ),
                   actions: [
