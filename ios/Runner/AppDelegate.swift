@@ -2,7 +2,6 @@ import UIKit
 import Flutter
 import AVFoundation
 import MicrosoftCognitiveServicesSpeech
-import Firebase ///Not sure if native implementation needed?
 import Network
 @UIApplicationMain
 @objc class AppDelegate: FlutterAppDelegate {
@@ -23,7 +22,7 @@ import Network
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
     ) -> Bool {
-        FirebaseApp.configure()
+        GeneratedPluginRegistrant.register(with: self)
             
             //audioSession = AVAudioSession.sharedInstance()
         /*=============================== API CHANNELS ==================================*/
@@ -49,13 +48,12 @@ import Network
         
         let protocolChannel = FlutterMethodChannel(name: "ascenscia.api/protocol",
                                                binaryMessenger: controller.binaryMessenger);
-             GeneratedPluginRegistrant.register(with: self)
+            
         protocolMode = try! ProtocolMode(voiceSystem: voiceSystem!, audioSystem: audioSystem!, methodChannel: protocolChannel, flutterUIChannel: flutterUIChannel!)
         protocolChannel.setMethodCallHandler(protocolMode?.methodChannelHandler)
         
         let tableChannel = FlutterMethodChannel(name: "ascenscia.api/table",
                                                binaryMessenger: controller.binaryMessenger);
-             GeneratedPluginRegistrant.register(with: self)
         tableMode = TableMode(voiceSystem: voiceSystem!, audioSystem: audioSystem!, methodChannel: tableChannel, flutterUIChannel: flutterUIChannel!)
         super.application(application, didFinishLaunchingWithOptions: launchOptions)
         do {

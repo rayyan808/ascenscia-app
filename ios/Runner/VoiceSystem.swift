@@ -2,7 +2,6 @@ import UIKit
 import Flutter
 import AVFoundation
 import MicrosoftCognitiveServicesSpeech
-import Firebase ///Not sure if native implementation needed?
 import Network
 
 class VoiceSystem {

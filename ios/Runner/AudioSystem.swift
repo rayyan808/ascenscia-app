@@ -9,7 +9,6 @@ import UIKit
 import Flutter
 import AVFoundation
 import MicrosoftCognitiveServicesSpeech
-import Firebase
 import Network
 
 class AudioSystem : NSObject, AVAudioPlayerDelegate {
