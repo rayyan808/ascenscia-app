@@ -1,0 +1,236 @@
+import 'package:ascenscia/app/modules/home/views/components/settings_dropdown_tile.dart';
+import 'package:ascenscia/app/modules/home/views/components/settings_group.dart';
+import 'package:ascenscia/app/modules/home/views/components/settings_screen.dart';
+import 'package:ascenscia/app/modules/home/views/components/settings_simple_tile.dart';
+import 'package:ascenscia/app/modules/home/views/components/settings_switch_tile.dart';
+import 'package:ascenscia/app/modules/table/views/table_view.dart';
+import 'package:ascenscia/app/ui_constants.dart';
+import 'package:flutter/material.dart';
+
+class TableSettingsTab extends StatefulWidget {
+  @override
+  State<StatefulWidget> createState() {
+    return _SettingsTabWithState();
+  }
+}
+
+class _SettingsTabWithState extends State<TableSettingsTab> {
+  var isAutoMode = false;
+  var isOnlyNumbers = false;
+  var isAutoSkip = false;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+      backgroundColor: Theme.of(context).colorScheme.background,
+      body: SafeArea(
+        child: ListView(
+          padding: EdgeInsets.fromLTRB(20, 0, 20, 0),
+          children: [
+            SizedBox(
+              height: 5,
+            ),
+            SettingsGroup(
+              title: '',
+              children: <Widget>[
+                Container(
+                    padding: EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      boxShadow: [
+                        BoxShadow(
+                            color: Theme.of(context).colorScheme.background,
+                            blurRadius: 0.5,
+                            spreadRadius: 0.5,
+                            offset: Offset(1, 1))
+                      ],
+                      borderRadius: BorderRadius.circular(20),
+                      color: Theme.of(context).colorScheme.surface,
+                    ),
+                    child: Column(
+                      children: [
+                        buildSelectModeSettings(),
+                        buildTableDirectionSettings(),
+                        buildAutoSkipSettings(),
+                        buildAutoModeSettings(),
+                        buildOnlyNumbersSettings()
+                      ],
+                    ))
+              ],
+            ),
+            SizedBox(height: 30),
+            Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Theme.of(context).colorScheme.shadow,
+                ),
+                onPressed: () {},
+                child: Text(
+                  ButtonActions.back.toUpperCase(),
+                  style: Theme.of(context).textTheme.labelLarge,
+                ),
+              ),
+              SizedBox(
+                width: 30,
+              ),
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: UiConstants.redAccent,
+                ),
+                onPressed: () {
+                  tableController.navigateTabs(1);
+                  //Get.dialog(DataTableOverlay());
+                },
+                child: Text(
+                  ButtonActions.next.toUpperCase(),
+                  style: Theme.of(context).textTheme.labelLarge,
+                ),
+              ),
+            ])
+          ],
+        ),
+      ));
+
+  Widget buildSelectModeSettings() => SettingsSimpleTile(
+        title: TableSettingsTitle.selectMode,
+        leading: Icon(
+          Icons.mode_edit,
+          color: Theme.of(context).iconTheme.color,
+        ),
+        child: SettingsScreen(
+          title: TableSettingsTitle.selectMode,
+          children: <Widget>[
+            buildSelectMode(),
+          ],
+        ),
+      );
+
+  Widget buildSelectMode() => SettingsDropDownTile<int>(
+        title: TableSettingsTitle.selectMode,
+        subtitle: TableSettingsSubtitle.selectMode,
+        values: <int, String>{
+          2: 'Check mode',
+          3: 'Read mode',
+          4: 'Filling in mode'
+        },
+        selected: 2,
+        onChanged: (value) {
+          setState(() {
+            tableController.setTableMode(value);
+          });
+        },
+      );
+
+  Widget buildTableDirectionSettings() => SettingsSimpleTile(
+        title: TableSettingsTitle.direction,
+        leading: Icon(
+          Icons.directions,
+          color: Theme.of(context).iconTheme.color,
+        ),
+        child: SettingsScreen(
+          title: TableSettingsSubtitle.direction,
+          children: <Widget>[
+            buildTableDirection(),
+          ],
+        ),
+      );
+
+  Widget buildTableDirection() => SettingsDropDownTile<int>(
+        title: TableSettingsTitle.direction,
+        subtitle: TableSettingsSubtitle.direction,
+        values: <int, String>{
+          2: 'Top to bottom',
+          3: 'Bottom to top',
+          4: 'Right to left',
+          5: 'Left to right',
+        },
+        selected: tableController.tableDirectionIndex,
+        onChanged: (value) {
+          setState(() {
+            tableController.setTableDirection(value);
+          });
+        },
+      );
+
+  Widget buildAutoSkipSettings() => SettingsSimpleTile(
+        title: TableSettingsTitle.autoSkip,
+        leading: Icon(
+          Icons.skip_next,
+          color: Theme.of(context).iconTheme.color,
+        ),
+        child: SettingsScreen(
+          title: TableSettingsSubtitle.direction,
+          children: <Widget>[
+            buildAutoSkip(),
+          ],
+        ),
+      );
+
+  Widget buildAutoSkip() {
+    return SettingsSwitchTile(
+      title: TableSettingsTitle.autoSkip,
+      subtitle: TableSettingsSubtitle.autoSkip,
+      value: tableController.getAutoSkip(),
+      onChanged: (bool value) async {
+        setState(() {
+          print(value);
+          tableController.setAutoSkip(value);
+        });
+      },
+    );
+  }
+
+  Widget buildAutoModeSettings() => SettingsSimpleTile(
+        title: TableSettingsTitle.autoMode,
+        leading: Icon(
+          Icons.move_down,
+          color: Theme.of(context).iconTheme.color,
+        ),
+        child: SettingsScreen(
+          title: TableSettingsTitle.autoMode,
+          children: <Widget>[
+            buildAutoMode(),
+          ],
+        ),
+      );
+
+  Widget buildAutoMode() {
+    return SettingsSwitchTile(
+      title: TableSettingsTitle.autoMode,
+      subtitle: TableSettingsSubtitle.autoMode,
+      isThreeLine: true,
+      value: tableController.isAutoMode,
+      onChanged: (bool value) {
+        setState(() {
+          tableController.isAutoMode = value;
+        });
+      },
+    );
+  }
+
+  Widget buildOnlyNumbersSettings() => SettingsSimpleTile(
+        title: TableSettingsTitle.onlyNumbers,
+        leading: Icon(
+          Icons.numbers,
+          color: Theme.of(context).iconTheme.color,
+        ),
+        child: SettingsScreen(
+          title: TableSettingsTitle.onlyNumbers,
+          children: <Widget>[
+            buildOnlyNumbers(),
+          ],
+        ),
+      );
+
+  Widget buildOnlyNumbers() {
+    return SettingsSwitchTile(
+      title: TableSettingsTitle.onlyNumbers,
+      subtitle: TableSettingsSubtitle.onlyNumbers,
+      isThreeLine: true,
+      value: tableController.isOnlyNumbers,
+      onChanged: (bool value) async {
+        setState(() {
+          tableController.isOnlyNumbers = value;
+        });
+      },
+    );
+  }
+}

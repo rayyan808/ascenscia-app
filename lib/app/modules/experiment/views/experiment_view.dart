@@ -1,6 +1,8 @@
 import 'dart:io';
+
 import 'package:animated_bottom_navigation_bar/animated_bottom_navigation_bar.dart';
 import 'package:ascenscia/app/app_enum.dart';
+import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/datatable_overlay.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/excel_preview_overlay.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/experiment_tab.dart';
@@ -14,12 +16,12 @@ import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/services/timeline_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
+import 'package:ascenscia/app/widgets/confirm_dialog.dart';
 import 'package:ascenscia/app/widgets/experiment_app_bar.dart';
+import 'package:badges/badges.dart' as badges;
 import 'package:flutter/material.dart';
 import 'package:flutter_speed_dial/flutter_speed_dial.dart';
 import 'package:get/get.dart';
-import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
-import 'package:badges/badges.dart' as badges;
 import 'package:google_fonts/google_fonts.dart';
 import 'package:lottie/lottie.dart';
 import 'package:share_plus/share_plus.dart';
@@ -407,12 +409,6 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                                                       ),
                                                       onTap: () {
                                                         Navigator.pop(context);
-                                                        Get.dialog(DataTableOverlay(
-                                                            tableModel:
-                                                                experimentController
-                                                                        .experimentModel
-                                                                        .tables[
-                                                                    index]));
                                                         refresh();
                                                       },
                                                     );

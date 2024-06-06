@@ -42,7 +42,7 @@ class UiConstants {
     "LabOperator": 3,
     "Biovia": 4,
     "ElabFTW": 5,
-    "SciNote" : 6,
+    "SciNote": 6,
   };
   static final Map<int, String> languageEncodingsTranslation = {
     2: "EN",
@@ -831,6 +831,8 @@ class DialogMessage {
       "You will be signed out of your ELN and need to sign in again to access your ELN.";
   static final String deleteNote =
       "You are about to delete this note. After deleting you can't access it anymore?";
+  static final String tableMode =
+      "You are about to go to move to Table mode, which means that you will leave Experiment mode, do you still want to proceed?";
 }
 
 class DialogActions {
@@ -894,6 +896,34 @@ final class SettingsSubtitle {
   static final String notAvailable = "Not available";
   static final String enabled = "Enabled";
   static final String disabled = "Disabled";
+}
+
+final class TableSettingsTitle {
+  static final String selectMode = "Select mode";
+  static final String direction = "Direction";
+  static final String autoMode = "Auto mode";
+  static final String onlyNumbers = "Only numbers";
+  static final String autoSkip = "Auto skip";
+}
+
+final class TableSettingsSubtitle {
+  static final String selectMode = "Check mode, read mode, filling in mode";
+  static final String direction = "Select desired direction";
+  static final String autoMode = "Move to the next cell automatically";
+  static final String onlyNumbers =
+      "The cells to be filled should only contain numbers";
+  static final String autoSkip = "Skip already filled in cells automatically";
+}
+
+final class TableHelpTitle {
+  static final String startTable = '"Start table"';
+  static final String repeatCell = '"Repeat cell"';
+  static final String nextCell = '"Next cell"';
+  static final String previousCell = '"Previous cell"';
+  static final String skipCells = '"Skip X cells"';
+  static final String adjacentRow = '${'Next row'} or ${'Previous row'}';
+  static final String adjacentColumn =
+      '${'Next column'} or ${'Previous column'}';
 }
 
 final class ElnNames {
@@ -965,4 +995,11 @@ final class ElnHintText {
   static final String notAvailable = "Not available";
   static final String enabled = "Enabled";
   static final String disabled = "Disabled";
+}
+
+final class ButtonActions {
+  // Generic
+  static final String exit = "Exit";
+  static final String back = "Back";
+  static final String next = "Next";
 }

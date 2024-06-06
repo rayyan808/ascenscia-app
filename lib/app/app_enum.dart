@@ -16,6 +16,27 @@ enum FeedbackState { normal, edit }
 
 enum ChosenConnection { elab, rspace, drive }
 
+enum HelpType { experiment, table }
+
+enum TableDirection {
+  leftToRight,
+  rightToLeft,
+  topToBottom,
+  bottomToTop;
+}
+
+enum TableMode {
+  checkMode,
+  readMode,
+  fillingMode
+}
+
+enum CellType {
+  fillingCell,
+  dynamicCell,
+  staticCell;
+}
+
 enum Eln {
   ElabJournal("ElabJournal"),
   RSpace("RSpace"),

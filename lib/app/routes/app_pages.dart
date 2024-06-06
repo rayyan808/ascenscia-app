@@ -18,6 +18,8 @@ import 'package:ascenscia/app/modules/note/bindings/note_binding.dart';
 import 'package:ascenscia/app/modules/note/views/note_view.dart';
 import 'package:ascenscia/app/modules/splash/bindings/splash_binding.dart';
 import 'package:ascenscia/app/modules/splash/views/splash_view.dart';
+import 'package:ascenscia/app/modules/table/bindings/table_binding.dart';
+import 'package:ascenscia/app/modules/table/views/table_view.dart';
 
 part 'app_routes.dart';
 
@@ -66,6 +68,11 @@ class AppPages {
         binding: NoteBinding(),
         transition: Transition.fade,
         fullscreenDialog: true),
+    GetPage(
+      name: Routes.TABLE,
+      page: () => TableView(),
+      binding: TableBinding(),
+    ),
     GetPage(
       name: Routes.HELP,
       page: () => HelpView(),
