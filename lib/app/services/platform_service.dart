@@ -6,7 +6,7 @@ import 'package:get/get.dart';
 import 'dart:io' as io;
 
 class PlatformService extends GetxService {
-  static const platformChannel = const MethodChannel('elementa.api/platform');
+  static const platformChannel = const MethodChannel('ascenscia.api/platform');
 
   Future<bool> startService() async {
     debugPrint("Starting Android Service..");
