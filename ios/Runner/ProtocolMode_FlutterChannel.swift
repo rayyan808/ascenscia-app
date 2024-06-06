@@ -12,7 +12,11 @@ extension ProtocolMode {
     func methodChannelHandler(call: FlutterMethodCall, result: @escaping FlutterResult) {
         switch call.method {
         case "makeANote":
+            print("Flutter called makeANote")
+            voiceSystem.playBleep = PipelineState.recordAudio;
             voiceSystem.makeANote(speechText: protocolModeConfig.make_a_note, speaker: speaker, language: protocolModeConfig.CURRENT_LANGUAGE);
+            speakText(inputText: protocolModeConfig.make_a_note);
+            
             break;
         case "makeAStepNote":
             voiceSystem.allocateVAD()

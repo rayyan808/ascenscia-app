@@ -70,7 +70,10 @@ class ProtocolMode : VoiceSystemImplementer {
         try! voiceSystem.synthesizer?.stopSpeaking();
         print("Stopping Stop TTS Recognizer..")
         try! voiceSystem.stopTTSRecognizer?.stopRecognitionAsync({(bool: Bool,err: Error?) -> Void in print(err?.localizedDescription ?? "Stop TTS Recognition had no localized description")});
-        
+        if(voiceSystem.lastSpoken == protocolModeConfig.make_a_note){
+            voiceSystem.recordAudio()
+            voiceSystem.playBleep = PipelineState.recordAudio
+        }
         if(voiceSystem.makingNote == true){
             print("Starting Stop Note Recognizer..");
             try! voiceSystem.stopNoteRecognizer!.recognizeOnceAsync(voiceSystem.stopNoteInvoked, keywordModel: voiceSystem.stopNoteModel!);

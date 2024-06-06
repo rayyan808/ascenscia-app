@@ -147,12 +147,10 @@ class VoiceSystem {
     
     func recordAudio() {
         playBleep = PipelineState.recordAudio;
-        if(makingNote){
-            print("Recording your note using the old Audio Queue Recorder system..");
-            try! loadAudioQueueRecorder()
-            try! audioQueueRecorder?.prepare()
-            audioQueueRecorder?.startRecord()
-        }
+        print("Recording your note using the old Audio Queue Recorder system..");
+        try! loadAudioQueueRecorder()
+        try! audioQueueRecorder?.prepare()
+        audioQueueRecorder?.startRecord()
     }
     
     func recordShortSpeech(handler: @escaping (SPXSpeechRecognizer, SPXSpeechRecognitionEventArgs) -> ()){
@@ -332,10 +330,9 @@ class VoiceSystem {
         print("[INTENT] Make a Note");
         allocateVAD()
         flutterUIChannel.updateStopNoteButton(value: true)
-        makingNote = true;
+        makingNote = true
         noteProcessSpeaker = speaker
         noteProcessLanguage = language
-        speakText(inputText: speechText, speaker: speaker, currentLanguage: language)
     }
     
     func stopNoteInvoked(result: SPXKeywordRecognitionResult) -> Void {
