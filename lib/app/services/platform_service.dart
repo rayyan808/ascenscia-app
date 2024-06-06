@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'dart:io' as io;
 
 class PlatformService extends GetxService {
   static const platformChannel = const MethodChannel('elementa.api/platform');
@@ -10,6 +11,28 @@ class PlatformService extends GetxService {
   Future<bool> startService() async {
     debugPrint("Starting Android Service..");
     return await platformChannel.invokeMethod("startService");
+  }
+
+  void stopProtocolMode() {
+    platformChannel.invokeMethod("stopProtocolMode");
+  }
+
+  void startProtocolMode(String currentLanguage, String luisAppID) async {
+    //If android, the service should be started first
+    if (io.Platform.isAndroid) await startService();
+    platformChannel.invokeMethod("startProtocolMode",
+        {"currentLanguage": currentLanguage, "luisAppID": luisAppID});
+  }
+
+  void startTableMode(String currentLanguage, String luisAppID) async {
+    //If android, the service should be started first
+    if (io.Platform.isAndroid) await startService();
+    platformChannel.invokeMethod("startTableMode",
+        {"currentLanguage": currentLanguage, "luisAppID": luisAppID});
+  }
+
+  void stopTableMode() {
+    platformChannel.invokeMethod("stopTableMode");
   }
 
   Future<bool> checkAllPermissions() async {

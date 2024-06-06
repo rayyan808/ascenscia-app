@@ -42,21 +42,21 @@ import Network
         
         let audioChannel = FlutterMethodChannel(name: "ascenscia.api/audio",
                                                binaryMessenger: controller.binaryMessenger);
-        let audioSystem = AudioSystem(audioChannel: audioChannel)
-        audioChannel.setMethodCallHandler(audioSystem.methodChannelHandler)
+        audioSystem = AudioSystem(audioChannel: audioChannel)
+        audioChannel.setMethodCallHandler(audioSystem!.methodChannelHandler)
         
-        voiceSystem = VoiceSystem(methodChannel: voiceChannel, flutterUIChannel: flutterUIChannel!, audioSystem: audioSystem)
+        voiceSystem = VoiceSystem(methodChannel: voiceChannel, flutterUIChannel: flutterUIChannel!, audioSystem: audioSystem!)
         
         let protocolChannel = FlutterMethodChannel(name: "ascenscia.api/protocol",
                                                binaryMessenger: controller.binaryMessenger);
              GeneratedPluginRegistrant.register(with: self)
-        protocolMode = try! ProtocolMode(voiceSystem: voiceSystem!, audioSystem: audioSystem, methodChannel: protocolChannel, flutterUIChannel: flutterUIChannel!)
+        protocolMode = try! ProtocolMode(voiceSystem: voiceSystem!, audioSystem: audioSystem!, methodChannel: protocolChannel, flutterUIChannel: flutterUIChannel!)
         protocolChannel.setMethodCallHandler(protocolMode?.methodChannelHandler)
         
         let tableChannel = FlutterMethodChannel(name: "ascenscia.api/table",
                                                binaryMessenger: controller.binaryMessenger);
              GeneratedPluginRegistrant.register(with: self)
-        tableMode = TableMode(voiceSystem: voiceSystem!, audioSystem: audioSystem, methodChannel: tableChannel, flutterUIChannel: flutterUIChannel!)
+        tableMode = TableMode(voiceSystem: voiceSystem!, audioSystem: audioSystem!, methodChannel: tableChannel, flutterUIChannel: flutterUIChannel!)
         super.application(application, didFinishLaunchingWithOptions: launchOptions)
         do {
             //try audioSession.automaticallyConfiguresApplicationAudioSession = false
@@ -102,32 +102,24 @@ import Network
                 let luisAppID = args["luisAppID"] as? String,
             let currentLanguage = args["currentLanguage"] as? String {
                     print("[Voice System] Calling Pipeline with: " + currentLanguage + "and App ID: " + luisAppID)
-                voiceSystem?.togglePipeline(true, currentLanguage: currentLanguage, luisAppID: luisAppID, audioCallback: protocolMode!.audioPlayerDidFinishPlaying, synthesisCallback: protocolMode!.synthesisCompletedEventHandler, speechCallback: protocolMode!.speechRecognitionHandler, intentCallback: protocolMode!.handleIntentSpeechRecognized)
+                voiceSystem?.startPipeline(currentLanguage: currentLanguage, luisAppID: luisAppID, audioCallback: protocolMode!.audioPlayerDidFinishPlaying, synthesisCallback: protocolMode!.synthesisCompletedEventHandler, speechCallback: protocolMode!.speechRecognitionHandler, intentCallback: protocolMode!.handleIntentSpeechRecognized)
                 }
             break;
         case "stopProtocolMode":
             print("Stop Protocol Mode called..")
-            if let args = call.arguments as? Dictionary<String, Any>,
-                let luisAppID = args["luisAppID"] as? String,
-            let currentLanguage = args["currentLanguage"] as? String {
-                voiceSystem?.togglePipeline(false, currentLanguage: currentLanguage, luisAppID: luisAppID, audioCallback: protocolMode!.audioPlayerDidFinishPlaying, synthesisCallback: protocolMode!.synthesisCompletedEventHandler, speechCallback: protocolMode!.speechRecognitionHandler, intentCallback: protocolMode!.handleIntentSpeechRecognized)
-                }
+            voiceSystem?.stopPipeline()
             break;
         case "startTableMode":
             print("Start Table Mode called..")
             if let args = call.arguments as? Dictionary<String, Any>,
                 let luisAppID = args["luisAppID"] as? String,
             let currentLanguage = args["currentLanguage"] as? String {
-                voiceSystem?.togglePipeline(true, currentLanguage: currentLanguage, luisAppID: luisAppID, audioCallback: tableMode!.audioPlayerDidFinishPlaying, synthesisCallback: tableMode!.synthesisCompletedEventHandler, speechCallback: tableMode!.speechRecognitionHandler, intentCallback: tableMode!.handleIntentSpeechRecognized)
+                voiceSystem?.startPipeline(currentLanguage: currentLanguage, luisAppID: luisAppID, audioCallback: tableMode!.audioPlayerDidFinishPlaying, synthesisCallback: tableMode!.synthesisCompletedEventHandler, speechCallback: tableMode!.speechRecognitionHandler, intentCallback: tableMode!.handleIntentSpeechRecognized)
                 }
             break;
         case "stopTableMode":
             print("Stop Table Mode called..")
-            if let args = call.arguments as? Dictionary<String, Any>,
-                let luisAppID = args["luisAppID"] as? String,
-            let currentLanguage = args["currentLanguage"] as? String {
-                voiceSystem?.togglePipeline(false, currentLanguage: currentLanguage, luisAppID: luisAppID, audioCallback: tableMode!.audioPlayerDidFinishPlaying, synthesisCallback: tableMode!.synthesisCompletedEventHandler, speechCallback: tableMode!.speechRecognitionHandler, intentCallback: tableMode!.handleIntentSpeechRecognized)
-                }
+            voiceSystem?.stopPipeline()
             break;
         default:
             break;

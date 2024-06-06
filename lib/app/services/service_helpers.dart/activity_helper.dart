@@ -160,21 +160,4 @@ extension ActivityHelper on ActivityService {
         return "Nothing";
     }
   }
-
-  void stopVoiceAssistant() {
-    ActivityService.activityChannel.invokeMethod("stopVoiceAssistant");
-    io.Platform.isAndroid
-        ? ActivityService.activityChannel.invokeMethod("releaseAzure", null)
-        : ActivityService.activityChannel
-            .invokeMethod("releaseResources", null);
-  }
-
-  void startVoiceAssisant() async {
-    //If android, the service should be started first
-    if (io.Platform.isAndroid) await platformService.startService();
-    ActivityService.activityChannel.invokeMethod("startVoiceAssistant", {
-      "currentLanguage": settingsService.getLanguage(),
-      "luisAppID": "e76c5d71-abeb-4968-ac13-f92471a2a127"
-    });
-  }
 }

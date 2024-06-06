@@ -48,6 +48,8 @@ class VoiceSystem {
     /*========= AZURE SDK CONFIG  =========*/
     var speechRecognitionConfig : SPXSpeechConfiguration?;
     var speechSynthesisConfig : SPXSpeechConfiguration?;
+    var synthesisCompletedEventHandler: ((SPXSpeechSynthesizer, SPXSpeechSynthesisEventArgs) -> ())? = nil
+    var audioPlayerDidFinishPlaying: ((AVAudioPlayer, Bool) -> ())? = nil
     var audioConfiguration: SPXAudioConfiguration? = nil;
     
     /*========= AZURE PROCESSORS =========*/
@@ -62,17 +64,16 @@ class VoiceSystem {
     var onPremiseMode : Bool = false;
     var subscriptionKey : String = "";
     var region : String = "";
-    var pipelineState: Bool = false
     
     /** Observed Variables */
     /*
-    var noteTranscribed = "emptyAudioFilePath" {
-        didSet {
-            DispatchQueue.main.async {
-                self.voiceChannel.invokeMethod("updateTranscript", arguments: ["description":self.transcribeNote, "audioFile": self.noteTranscribed])
-            }
-        }
-    }*/
+     var noteTranscribed = "emptyAudioFilePath" {
+     didSet {
+     DispatchQueue.main.async {
+     self.voiceChannel.invokeMethod("updateTranscript", arguments: ["description":self.transcribeNote, "audioFile": self.noteTranscribed])
+     }
+     }
+     }*/
     required init(methodChannel: FlutterMethodChannel, flutterUIChannel: UIFlutterChannel, audioSystem: AudioSystem) {
         print("[Voice System] INIT CALLED")
         self.flutterUIChannel = flutterUIChannel
@@ -91,28 +92,30 @@ class VoiceSystem {
     
     /* Recieve notifications when system wishes to pause*/
     @objc
-    func togglePipeline(_ pipelineToggle: Bool, currentLanguage: String, luisAppID: String, audioCallback: (AVAudioPlayer, Bool) -> (), synthesisCallback: @escaping (SPXSpeechSynthesizer, SPXSpeechSynthesisEventArgs) -> (), speechCallback: @escaping (SPXSpeechRecognizer, SPXSpeechRecognitionEventArgs) -> (), intentCallback: @escaping (SPXSpeechRecognitionResult) -> ()) -> Void {
-        if(pipelineToggle != pipelineState){
-            pipelineState = pipelineToggle
-            if(pipelineToggle){
-                print("Loading Azure Resources....")
-                try! _loadAzureResources(currentLanguage: currentLanguage)
-                //speechRecognitionConfig?.enableAudioLogging();
-                //speechRecognitionConfig?.endpointId = "abfa373528fe4205aaf3e60e8b1f8d16";
-                speechRecognitionConfig!.speechRecognitionLanguage = currentLanguage;
-                audioConfiguration = SPXAudioConfiguration(microphone: nil)
-                try! loadStopTTSRecognizer();
-                try! loadStopNoteRecognizer();
-                print("Turning on Wakeword, current val:" + listeningForWakeword.description);
-                try! loadWakeword();
-                try! startWakeword();
-                try! loadIntentRecognizer(appID: luisAppID);
-            } else {
-            
-                print("Turning off Wakeword, current val: " + listeningForWakeword.description);
-                try! releaseAzure();
-            }
-        }
+    func startPipeline(currentLanguage: String, luisAppID: String, audioCallback: @escaping (AVAudioPlayer, Bool) -> (), synthesisCallback: @escaping (SPXSpeechSynthesizer, SPXSpeechSynthesisEventArgs) -> (), speechCallback: @escaping (SPXSpeechRecognizer, SPXSpeechRecognitionEventArgs) -> (), intentCallback: @escaping (SPXSpeechRecognitionResult) -> ()) -> Void {
+            print("Loading Azure Resources....")
+            synthesisCompletedEventHandler = synthesisCallback
+            audioPlayerDidFinishPlaying = audioCallback
+            try! _loadAzureResources(currentLanguage: currentLanguage)
+            //speechRecognitionConfig?.enableAudioLogging();
+            //speechRecognitionConfig?.endpointId = "abfa373528fe4205aaf3e60e8b1f8d16";
+            speechRecognitionConfig!.speechRecognitionLanguage = currentLanguage;
+            audioConfiguration = SPXAudioConfiguration(microphone: nil)
+            try! loadStopTTSRecognizer();
+            try! loadStopNoteRecognizer();
+            print("Turning on Wakeword, current val:" + listeningForWakeword.description);
+            try! loadWakeword();
+            try! startWakeword();
+            try! loadIntentRecognizer(appID: luisAppID);
+    }
+    
+    @objc
+    func stopPipeline(){
+        print("Turning off Wakeword, current val: " + listeningForWakeword.description);
+        try! releaseAzure();
+        synthesisCompletedEventHandler = nil;
+        audioPlayerDidFinishPlaying = nil;
+        
     }
     
     @objc
@@ -253,7 +256,7 @@ class VoiceSystem {
     //Triggers Intent Recognition Cycle
     func triggerIntentRecognition(){
         playBleep = 1; //Invoke intent listening after finish
-        audioSystem.playBleep(positive: true, callback: audioPlayerDidFinishPlaying)
+        audioSystem.playBleep(positive: true, callback: audioPlayerDidFinishPlaying!)
     }
     
     
@@ -286,7 +289,7 @@ class VoiceSystem {
         speechSynthesisConfig!.speechSynthesisLanguage = currentLanguage;
         speechSynthesisConfig!.speechSynthesisVoiceName = speaker;
         synthesizer = try! SPXSpeechSynthesizer(speechSynthesisConfig!);
-        synthesizer?.addSynthesisCompletedEventHandler(synthesisCompletedEventHandler);
+        synthesizer?.addSynthesisCompletedEventHandler(synthesisCompletedEventHandler!);
         try! self.stopTTSRecognizer?.recognizeOnceAsync(self.stopTTSInvoked, keywordModel: self.stopTTSModel!);
         let result = try! self.synthesizer?.startSpeakingText(inputText)
         if result!.reason == SPXResultReason.canceled
@@ -302,7 +305,7 @@ class VoiceSystem {
         lastSpoken = rawText;
         speechSynthesisConfig!.speechSynthesisLanguage = language
         synthesizer = try! SPXSpeechSynthesizer(speechSynthesisConfig!);
-        synthesizer?.addSynthesisCompletedEventHandler(synthesisCompletedEventHandler);
+        synthesizer?.addSynthesisCompletedEventHandler(synthesisCompletedEventHandler!);
         
         try! self.stopTTSRecognizer?.recognizeOnceAsync(self.stopTTSInvoked, keywordModel: self.stopTTSModel!);
         let result = try! self.synthesizer?.startSpeakingSsml(ssmlText)

@@ -145,7 +145,7 @@ class ExperimentController extends GetxController {
           notificationService
               .notifyClientError("Internet failed. Auto-saving progress!");
           saveExperiment();
-          voiceService.stopVoiceAssistant();
+          platformService.stopProtocolMode();
           update();
           if (selectedIndex == 0 || selectedIndex == 1) {
             notificationService.playLocalAudio('audio/nointernet.wav');
@@ -496,7 +496,8 @@ class ExperimentController extends GetxController {
             else
               {protocolModel = procs, selectedStep = selectedStep},
             update(),
-            voiceService.startVoiceAssisant(),
+            platformService.startProtocolMode(settingsService.getLanguage(),
+                "e76c5d71-abeb-4968-ac13-f92471a2a127"),
             voiceModeActive = true,
           });
     } on PlatformException catch (err) {
@@ -540,13 +541,13 @@ class ExperimentController extends GetxController {
       if (result == true) {
         //Save & Exit
         await saveExperiment();
-        voiceService.stopVoiceAssistant();
+        platformService.stopProtocolMode();
         releaseExperimentResources();
         Get.offAndToNamed(Routes.HOME);
       } else if (result == false) {
         //Exit
 
-        voiceService.stopVoiceAssistant();
+        platformService.stopProtocolMode();
         releaseExperimentResources();
         Get.offAndToNamed(Routes.HOME);
       } else {
@@ -557,7 +558,7 @@ class ExperimentController extends GetxController {
       //@TODO:
     } else {
       //Exit
-      voiceService.stopVoiceAssistant();
+      platformService.stopProtocolMode();
       releaseExperimentResources();
       Get.offAndToNamed(Routes.HOME);
     }
@@ -635,14 +636,15 @@ class ExperimentController extends GetxController {
     if (turnOn == true) {
       if (!voiceModeActive) {
         debugPrint("Starting Voice Assistant..");
-        voiceService.startVoiceAssisant();
+        platformService.startProtocolMode(settingsService.getLanguage(),
+            "e76c5d71-abeb-4968-ac13-f92471a2a127");
         notificationService.notifyClientSuccess("Voice mode turned on!");
         voiceModeActive = true;
       }
     } else {
       if (voiceModeActive) {
         debugPrint("Stopping Voice Assisant..");
-        voiceService.stopVoiceAssistant();
+        platformService.stopProtocolMode();
         notificationService.notifyClientError(
             "Voice mode turned off! Return to the protocol or samples tab to use your voice again.");
         voiceModeActive = false;
