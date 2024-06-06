@@ -22,7 +22,7 @@ class TableService extends GetxService {
   late NotesService notesService;
   late UserStatsService userStatsService;
   late TimelineService timelineService;
-  static const activityChannel = const MethodChannel('elementa.api/table');
+  static const activityChannel = const MethodChannel('ascenscia.api/table');
   late ExperimentController experimentController;
   bool tableStarted = false;
   TableModel? currentTable;
