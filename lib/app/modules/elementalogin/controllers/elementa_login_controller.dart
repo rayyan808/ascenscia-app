@@ -11,6 +11,7 @@ import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notification_service.dart';
 import 'package:ascenscia/app/services/platform_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 
 class ElementaLoginController extends GetxController {
@@ -36,12 +37,12 @@ class ElementaLoginController extends GetxController {
 
   @override
   void onInit() async {
+    super.onInit();
     loadingState = true;
     stateWatcher();
     if (io.Platform.isAndroid)
       platformService
           .checkAllPermissions(); //@TODO: Add confirmation callback for iOS
-    super.onInit();
   }
 
   flip() {
@@ -84,8 +85,8 @@ class ElementaLoginController extends GetxController {
     } else {
       loadingState = false;
       debugPrint("User didnt have saved accesstoken username org combo");
-      update();
     }
+    update();
   }
 
   Future<void> newLogin() async {
@@ -109,8 +110,9 @@ class ElementaLoginController extends GetxController {
         print("didnt get 201 FROM LOGIN.");
         throw "Failed to Login";
       } else {
+        TextInput.finishAutofillContext(shouldSave: true);
+
         spinnerStop = true;
-        update();
         if (response.data != null) {
           print("reading accessToken");
           var accessToken = response.data['accessToken']!;
@@ -141,6 +143,7 @@ class ElementaLoginController extends GetxController {
           break;
       }
     }
+    update();
   }
 
   Future<void> loadConfig(
