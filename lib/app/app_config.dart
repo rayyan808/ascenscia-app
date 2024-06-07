@@ -1,5 +1,5 @@
 class AppConfig {
-  static String ascensciaRootUrl = "https://ascenscia.app/";
+  static String ascensciaRootUrl = "https://dev.ascenscia.app/";
   static String researchField = "empty";
   static String cloudEndPoint = "elementaspeech.cognitiveservices.azure.com/";
   static String cloudLUISEndpoint =
