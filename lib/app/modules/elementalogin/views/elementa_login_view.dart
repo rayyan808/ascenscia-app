@@ -17,9 +17,9 @@ class ElementaLoginView extends StatefulWidget {
 }
 
 class _ElementaLoginViewWithState extends State<ElementaLoginView> {
-  // final ElementaLoginController controller =
-  //     Get.find<ElementaLoginController>();
-  // SettingsService settingsService = Get.find();
+  final ElementaLoginController controller =
+      Get.find<ElementaLoginController>();
+  SettingsService settingsService = Get.find();
 
   final _formKey = GlobalKey<FormState>();
 
@@ -62,6 +62,8 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
         }
       });
     });
+
+    controller.inputOrganization = settingsService.getOrganizationname() ?? '';
   }
 
   @override
@@ -214,10 +216,38 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                                         child: Column(
                                           children: [
                                             TextFormField(
+                                              focusNode: _focusNodes[2],
+                                              initialValue: settingsService
+                                                  .getOrganizationname(),
+                                              style: Theme.of(context)
+                                                  .textTheme
+                                                  .labelLarge!
+                                                  .copyWith(
+                                                      color: Theme.of(context)
+                                                          .colorScheme
+                                                          .secondary),
+                                              textInputAction:
+                                                  controller.switcherValue ==
+                                                          "Local"
+                                                      ? TextInputAction.next
+                                                      : TextInputAction.done,
+                                              decoration: InputDecoration(
+                                                  hintText: "Organization code",
+                                                  fillColor: Theme.of(context)
+                                                      .colorScheme
+                                                      .surface),
+                                              onChanged: (value) {
+                                                controller.inputOrganization =
+                                                    value;
+                                              },
+                                            ),
+                                            SizedBox(
+                                              height: 10,
+                                            ),
+                                            TextFormField(
                                               autofillHints: const [
-                                                AutofillHints.name
+                                                AutofillHints.username
                                               ],
-                                              keyboardType: TextInputType.name,
                                               focusNode: _focusNodes[0],
                                               initialValue: "",
                                               style: Theme.of(context)
@@ -246,7 +276,6 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                                               autofillHints: const [
                                                 AutofillHints.password
                                               ],
-                                              keyboardType: TextInputType.text,
                                               focusNode: _focusNodes[1],
                                               initialValue: "",
                                               style: Theme.of(context)
@@ -268,44 +297,17 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                                                 controller.inputPassword =
                                                     value;
                                               },
-                                            ),
-                                            SizedBox(
-                                              height: 10,
-                                            ),
-                                            TextFormField(
-                                              autofillHints: [
-                                                AutofillHints.organizationName
-                                              ],
-                                              keyboardType: TextInputType.name,
-                                              focusNode: _focusNodes[2],
-                                              initialValue: "",
-                                              style: Theme.of(context)
-                                                  .textTheme
-                                                  .labelLarge!
-                                                  .copyWith(
-                                                      color: Theme.of(context)
-                                                          .colorScheme
-                                                          .secondary),
-                                              textInputAction:
-                                                  controller.switcherValue ==
-                                                          "Local"
-                                                      ? TextInputAction.next
-                                                      : TextInputAction.done,
-                                              decoration: InputDecoration(
-                                                  hintText: "Organization code",
-                                                  fillColor: Theme.of(context)
-                                                      .colorScheme
-                                                      .surface),
-                                              onChanged: (value) {
-                                                controller.inputOrganization =
-                                                    value;
-                                              },
+                                              // onEditingComplete: () => TextInput
+                                              //     .finishAutofillContext(),
                                             ),
                                             SizedBox(
                                               height: 10,
                                             ),
                                           ],
                                         ),
+                                      ),
+                                      SizedBox(
+                                        height: 10,
                                       ),
                                       controller.switcherValue == "Local"
                                           ? TextFormField(
@@ -397,7 +399,6 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                                             borderRadius:
                                                 BorderRadius.circular(12))),
                                     onPressed: () async {
-                                      //  TextInput.finishAutofillContext();
                                       await controller.newLogin();
                                     },
                                     child: controller.loadingState
