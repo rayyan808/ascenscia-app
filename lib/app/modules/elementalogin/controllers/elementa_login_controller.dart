@@ -11,7 +11,6 @@ import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notification_service.dart';
 import 'package:ascenscia/app/services/platform_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
-import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 
 class ElementaLoginController extends GetxController {
@@ -110,8 +109,6 @@ class ElementaLoginController extends GetxController {
         print("didnt get 201 FROM LOGIN.");
         throw "Failed to Login";
       } else {
-        TextInput.finishAutofillContext(shouldSave: true);
-
         spinnerStop = true;
         if (response.data != null) {
           print("reading accessToken");
@@ -126,6 +123,8 @@ class ElementaLoginController extends GetxController {
               inputonPremiseMode,
               inputonPremiseURL);
           redirect();
+
+          settingsService.setOrganizationname(inputOrganization);
         } else {
           throw Exception("Server responded with null data");
         }
