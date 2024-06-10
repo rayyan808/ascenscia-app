@@ -84,8 +84,8 @@ class ElementaLoginController extends GetxController {
     } else {
       loadingState = false;
       debugPrint("User didnt have saved accesstoken username org combo");
+      update();
     }
-    update();
   }
 
   Future<void> newLogin() async {
@@ -110,6 +110,8 @@ class ElementaLoginController extends GetxController {
         throw "Failed to Login";
       } else {
         spinnerStop = true;
+        update();
+
         if (response.data != null) {
           print("reading accessToken");
           var accessToken = response.data['accessToken']!;
@@ -122,9 +124,8 @@ class ElementaLoginController extends GetxController {
               inputUrl,
               inputonPremiseMode,
               inputonPremiseURL);
-          redirect();
-
           settingsService.setOrganizationname(inputOrganization);
+          redirect();
         } else {
           throw Exception("Server responded with null data");
         }
@@ -142,7 +143,6 @@ class ElementaLoginController extends GetxController {
           break;
       }
     }
-    update();
   }
 
   Future<void> loadConfig(
