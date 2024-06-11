@@ -226,6 +226,11 @@ class TableController extends GetxController {
     return '${table[currentRow][0]}, ${table[0][currentColumn]}';
   }
 
+  void changeCellValue(String value){
+    controllers[currentCell].text = value;
+    update();
+  }
+
   // SelectionTable
   void handleTap(int index, CellType cellType) {
     switch (cellType) {
