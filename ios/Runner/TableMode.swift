@@ -13,7 +13,7 @@ import AVFAudio
 class TableMode : VoiceSystemImplementer {
     var voiceSystem : VoiceSystem
     var audioSystem : AudioSystem
-    var methodChannel : FlutterMethodChannel
+    var tableChannel : FlutterMethodChannel
     var currentLanguage : String = "en-US"
     var tableModeConfig : TableModeConfig = TableModeConfig()
     var speaker : String = ""
@@ -21,10 +21,12 @@ class TableMode : VoiceSystemImplementer {
     init(voiceSystem : VoiceSystem, audioSystem: AudioSystem, methodChannel: FlutterMethodChannel, flutterUIChannel: UIFlutterChannel){
         self.voiceSystem = voiceSystem
         self.audioSystem = audioSystem
-        self.methodChannel = methodChannel
+        self.tableChannel = methodChannel
         methodChannel.setMethodCallHandler(methodChannelHandler)
         
         speaker = try! parseSpeaker()
+        print("CALLING TEST CHANNEL FROM TABLE MODE INIT")
+        tableChannel.invokeMethod("test", arguments: true)
     }
     
     func handleIntentSpeechRecognized(result: SPXSpeechRecognitionResult) {
@@ -48,7 +50,11 @@ class TableMode : VoiceSystemImplementer {
     }
     
     func callLuisAPI(query: String) {
-        
+        print("Calling tableChannel.predictLUIS")
+        print(tableChannel.self.description)
+        DispatchQueue.main.async {
+            self.tableChannel.invokeMethod("predictLUISTable", arguments: query)
+        }
     }
     
     func methodChannelHandler(call: FlutterMethodCall, result: @escaping FlutterResult) {
@@ -59,8 +65,13 @@ class TableMode : VoiceSystemImplementer {
             tableModeConfig.CURRENT_TTS_LANGUAGE = str
             try! tableModeConfig.loadTTSResponses()
             break;
+        case "recordCellValue":
+            print("[Table Mode] Playing Positive Beep")
+            voiceSystem.playBleep = PipelineState.recordSpeech
+            audioSystem.playBleep(positive: true, callback: audioPlayerDidFinishPlaying)
+            break;
         case "startTable":
-            
+            print("START TABLE CALLED FROM FLUTTER TO NATIVE")
             break;
         case "nextCell":
             
@@ -107,29 +118,22 @@ class TableMode : VoiceSystemImplementer {
         print("[Table Mode] Beep finished.");
         print("Bleep Value \(voiceSystem.playBleep)")
         if(voiceSystem.playBleep == PipelineState.listenForIntent) {
-            voiceSystem.playBleep = PipelineState.listenForWakeword;
-            try! voiceSystem.startWakeword();
-        } else if(voiceSystem.playBleep == PipelineState.recordSpeech) {
-            voiceSystem.recordShortSpeech(handler: speechRecognitionHandler)
-        } else {
-            voiceSystem.playBleep = PipelineState.listenForIntent
             voiceSystem.listenForIntents(handler: handleIntentSpeechRecognized);
+        } else if(voiceSystem.playBleep == PipelineState.recordSpeech) {
+            print("[Table Mode] Calling Record Short Speech on Voice System")
+            voiceSystem.recordShortSpeech(handler: speechRecognitionHandler)
+        } else if(voiceSystem.playBleep == PipelineState.listenForWakeword){
+            try! voiceSystem.startWakeword()
         }
     }
     
     func speechRecognitionHandler(recognizer: SPXSpeechRecognizer, result: SPXSpeechRecognitionEventArgs){
         var cellInput = result.result.text
         //Call Flutter with Cell input
-        methodChannel.invokeMethod("inputCellValue", arguments: cellInput)
-        if(autoMode){
-            //Call Flutter 'nextCell'
-            //We can keep AutoMode knowldge on Flutter side? Better to keep VSI agonstic
-            methodChannel.invokeMethod("nextCell", arguments: nil)
-        } else {
-            //Call listen for intent
-            voiceSystem.listenForIntents(handler: handleIntentSpeechRecognized)
+        print("Detected cell value \(cellInput)")
+        DispatchQueue.main.async {
+            self.tableChannel.invokeMethod("inputCellValue", arguments: cellInput)
         }
-        
     }
     
     func parseSpeaker() throws -> String {

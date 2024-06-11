@@ -22,7 +22,6 @@ import Network
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
     ) -> Bool {
-        GeneratedPluginRegistrant.register(with: self)
             
             //audioSession = AVAudioSession.sharedInstance()
         /*=============================== API CHANNELS ==================================*/
@@ -48,14 +47,17 @@ import Network
         
         let protocolChannel = FlutterMethodChannel(name: "ascenscia.api/protocol",
                                                binaryMessenger: controller.binaryMessenger);
+        let tableChannel = FlutterMethodChannel(name: "ascenscia.api/table",
+                                               binaryMessenger: controller.binaryMessenger);
+        tableMode = TableMode(voiceSystem: voiceSystem!, audioSystem: audioSystem!, methodChannel: tableChannel, flutterUIChannel: flutterUIChannel!)
+        tableChannel.setMethodCallHandler(tableMode!.methodChannelHandler)
             
         protocolMode = try! ProtocolMode(voiceSystem: voiceSystem!, audioSystem: audioSystem!, methodChannel: protocolChannel, flutterUIChannel: flutterUIChannel!)
         protocolChannel.setMethodCallHandler(protocolMode?.methodChannelHandler)
         
-        let tableChannel = FlutterMethodChannel(name: "ascenscia.api/table",
-                                               binaryMessenger: controller.binaryMessenger);
-        tableMode = TableMode(voiceSystem: voiceSystem!, audioSystem: audioSystem!, methodChannel: tableChannel, flutterUIChannel: flutterUIChannel!)
-        super.application(application, didFinishLaunchingWithOptions: launchOptions)
+       
+        
+        GeneratedPluginRegistrant.register(with: self)
         do {
             //try audioSession.automaticallyConfiguresApplicationAudioSession = false
             try AVAudioSession.sharedInstance().setCategory(AVAudioSession.Category.playAndRecord, mode: AVAudioSession.Mode.default,
@@ -69,7 +71,7 @@ import Network
         } catch let error as NSError {
             print("Error during AudioSession setup:" + error.localizedDescription)
         }
-        return true;
+        return super.application(application, didFinishLaunchingWithOptions: launchOptions)
     }
  
     func platformHandler(call: FlutterMethodCall, result: @escaping FlutterResult) {
@@ -105,7 +107,7 @@ import Network
             break;
         case "stopProtocolMode":
             print("Stop Protocol Mode called..")
-            voiceSystem?.stopPipeline()
+            result(voiceSystem?.stopPipeline())
             break;
         case "startTableMode":
             print("Start Table Mode called..")
@@ -117,7 +119,7 @@ import Network
             break;
         case "stopTableMode":
             print("Stop Table Mode called..")
-            voiceSystem?.stopPipeline()
+            result(voiceSystem?.stopPipeline())
             break;
         default:
             break;

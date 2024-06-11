@@ -28,6 +28,7 @@ import 'package:ascenscia/app/services/notification_service.dart';
 import 'package:ascenscia/app/services/platform_service.dart';
 import 'package:ascenscia/app/services/protocol_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
+import 'package:ascenscia/app/services/table_service.dart';
 import 'package:ascenscia/app/services/timeline_service.dart';
 import 'package:ascenscia/app/services/user_stats_service.dart';
 import 'package:flutter/material.dart';
@@ -40,6 +41,7 @@ import 'package:sprintf/sprintf.dart';
 
 class ExperimentController extends GetxController {
   ActivityService voiceService = Get.find<ActivityService>();
+
   ProtocolAPIService protocolAPIService = Get.find<ProtocolAPIService>();
   UserStatsService userStatsService = Get.find<UserStatsService>();
   PlatformService platformService = Get.find<PlatformService>();
@@ -146,7 +148,7 @@ class ExperimentController extends GetxController {
           notificationService
               .notifyClientError("Internet failed. Auto-saving progress!");
           saveExperiment();
-          platformService.stopProtocolMode();
+          await platformService.stopProtocolMode();
           update();
           if (selectedIndex == 0 || selectedIndex == 1) {
             notificationService.playLocalAudio('audio/nointernet.wav');
@@ -541,13 +543,13 @@ class ExperimentController extends GetxController {
       if (result == true) {
         //Save & Exit
         await saveExperiment();
-        platformService.stopProtocolMode();
+        await platformService.stopProtocolMode();
         releaseExperimentResources();
         Get.offAndToNamed(Routes.HOME);
       } else if (result == false) {
         //Exit
 
-        platformService.stopProtocolMode();
+        await platformService.stopProtocolMode();
         releaseExperimentResources();
         Get.offAndToNamed(Routes.HOME);
       } else {
@@ -558,7 +560,7 @@ class ExperimentController extends GetxController {
       //@TODO:
     } else {
       //Exit
-      platformService.stopProtocolMode();
+      await platformService.stopProtocolMode();
       releaseExperimentResources();
       Get.offAndToNamed(Routes.HOME);
     }
@@ -601,7 +603,7 @@ class ExperimentController extends GetxController {
     selectedIndex = index;
     update();
     if (selectedIndex == 0) {
-      voiceAssistantSwitcher(true);
+      await voiceAssistantSwitcher(true);
       //@TODO: Add callback/result.succcess callbacks for confirmation + Throw
     } else if (selectedIndex == 2) {
       isMultiView = true;
@@ -609,7 +611,7 @@ class ExperimentController extends GetxController {
 
       notesService.untranscribedNotesAmount = untranscribedNotesBadge;
       untranscribedNotesBadge = 0;
-      voiceAssistantSwitcher(false);
+      await voiceAssistantSwitcher(false);
       notesAreTranscribed = await notesService.checkIfNotesAreTranscribed();
       if (notesAreTranscribed == false) {
         transcriptionState = LoadingState.waiting;
@@ -620,19 +622,19 @@ class ExperimentController extends GetxController {
       }
       //@TODO: Add callback/result.succcess callbacks for confirmation + Throw
     } else if (selectedIndex == 1) {
-      voiceAssistantSwitcher(true);
+      await voiceAssistantSwitcher(true);
       isMultiView = true;
       update();
       //willExitExperiment();
     } else if (selectedIndex == 3) {
-      voiceAssistantSwitcher(false);
+      await voiceAssistantSwitcher(false);
       isMultiView = true;
       update();
       //willExitExperiment();
     }
   }
 
-  void voiceAssistantSwitcher(bool turnOn) {
+  Future<void> voiceAssistantSwitcher(bool turnOn) async {
     if (turnOn == true) {
       if (!voiceModeActive) {
         debugPrint("Starting Voice Assistant..");
@@ -644,7 +646,7 @@ class ExperimentController extends GetxController {
     } else {
       if (voiceModeActive) {
         debugPrint("Stopping Voice Assisant..");
-        platformService.stopProtocolMode();
+        await platformService.stopProtocolMode();
         notificationService.notifyClientError(
             "Voice mode turned off! Return to the protocol or samples tab to use your voice again.");
         voiceModeActive = false;

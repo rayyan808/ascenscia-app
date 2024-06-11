@@ -13,8 +13,9 @@ class PlatformService extends GetxService {
     return await platformChannel.invokeMethod("startService");
   }
 
-  void stopProtocolMode() {
-    platformChannel.invokeMethod("stopProtocolMode");
+  Future<bool> stopProtocolMode() async {
+    var stopped = await platformChannel.invokeMethod("stopProtocolMode");
+    return stopped;
   }
 
   void startProtocolMode(String currentLanguage, String luisAppID) async {

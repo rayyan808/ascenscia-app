@@ -108,12 +108,12 @@ class VoiceSystem {
     }
     
     @objc
-    func stopPipeline(){
+    func stopPipeline() -> Bool {
         print("Turning off Wakeword, current val: " + listeningForWakeword.description);
         try! releaseAzure();
         synthesisCompletedEventHandler = nil;
         audioPlayerDidFinishPlaying = nil;
-        
+        return true;
     }
     
     @objc
@@ -124,7 +124,7 @@ class VoiceSystem {
                // perform(#selector(startWakeword), with: nil, afterDelay: 5)
                 flutterUIChannel.notifyClient(toast: "Please wait for Note Audio to finish playback.")
             } else {
-                if(listeningForWakeword == false){
+              if(listeningForWakeword == false){
                     listeningForWakeword = true;
                     do {
                         print("Listening for Wakeword..");
@@ -135,9 +135,9 @@ class VoiceSystem {
                     } catch let error {
                         throw RuntimeError(error.localizedDescription);
                     }
-                } else {
-                print("Error: Tried to activate wakeword when already listening..");
-                }
+            } else {
+            print("Error: Tried to activate wakeword when already listening..");
+            }
             }
         } else {
             //@TODO: Play some Audio file saying "You do not have internet access"
@@ -230,6 +230,7 @@ class VoiceSystem {
         switch wakewordResult.reason {
         case SPXResultReason.canceled:
             print("Wakeword was cancelled..");
+            try! startWakeword()
             break;
         case SPXResultReason.recognizedKeyword:
             if(listeningForWakeword == true && ttsActive == false){

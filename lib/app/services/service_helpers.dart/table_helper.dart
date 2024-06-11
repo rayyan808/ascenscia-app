@@ -1,34 +1,15 @@
 import 'dart:convert';
 
 import 'package:ascenscia/app/app_config.dart';
+import 'package:ascenscia/app/modules/table/controllers/table_controller.dart';
 import 'package:ascenscia/app/services/table_service.dart';
 import 'package:flutter/services.dart';
+import 'package:get/get.dart';
 import 'package:sprintf/sprintf.dart';
 
 extension TableHelper on TableService {
-  Future<dynamic> tableMethodCallHandler(
-    MethodCall methodCall,
-  ) async {
-    switch (methodCall.method) {
-      case "predictLUIS":
-        break;
-      case "inputCellValue":
-        var currentCell = currentTable?.matrix[currentTable!.matrixPointer];
-        var inputValue = methodCall.arguments as String;
-
-        print("Assigning $currentCell value to $inputValue");
-        currentTable?.matrix[currentTable!.matrixPointer] =
-            methodCall.arguments as String;
-
-        //If auto-mode, invoke traverseMatrix
-        //traverseMatrix will automatically update currentRowName and currentColumnName
-        //Call speakTTS with currentRowName and currentColumnName
-        //until the end of table
-        break;
-    }
-  }
-
   void predictLUIS(String query) async {
+    print("Predict Luis called for Table Mode");
     String appID = settingsService.getLuisAppID();
     var onPremiseMode = settingsService.getOnPremiseMode();
     var url = sprintf(
@@ -51,12 +32,19 @@ extension TableHelper on TableService {
   }
 
   void handleLUISResponse(String intent) async {
+    print("GOT INTENT $intent");
     String currentLanguage = settingsService.getLanguage();
     switch (intent) {
       case "startTable":
         tableStarted = true;
         break;
+      case "noteValue":
+        TableService.activityChannel.invokeMethod("recordCellValue");
+        break;
       case "nextCell":
+        print("[Flutter] Moving to next cell");
+        TableController controller = Get.find<TableController>();
+        controller.nextCell();
         currentTable?.traverseMatrix();
         //Speak "${selectedRowValue}, what is the ${selectedColumnValue}"
         break;

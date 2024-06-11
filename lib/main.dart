@@ -99,8 +99,7 @@ void main() async {
     Get.put<FlutterUIService>(FlutterUIService(), permanent: true);
     Get.put<ActivityService>(ActivityService(), permanent: true);
     Get.put<ProtocolAPIService>(ProtocolAPIService());
-    //Get.put<TableService>(TableService());
-
+    Get.put<TableService>(TableService());
     Get.lazyPut(() => BluetoothService());
     Get.lazyPut<NotebookAPI>(() => NotebookAPI());
 

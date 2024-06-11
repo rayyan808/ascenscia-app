@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:ascenscia/app/app_config.dart';
 import 'package:ascenscia/app/data/models/table_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
+import 'package:ascenscia/app/modules/table/controllers/table_controller.dart';
 import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/services/platform_service.dart';
@@ -19,6 +20,7 @@ class TableService extends GetxService {
   SettingsService settingsService = Get.find<SettingsService>();
   PlatformService platformService = Get.find<PlatformService>();
   NetworkService networkService = Get.find<NetworkService>();
+
   late NotesService notesService;
   late UserStatsService userStatsService;
   late TimelineService timelineService;
@@ -26,6 +28,36 @@ class TableService extends GetxService {
   late ExperimentController experimentController;
   bool tableStarted = false;
   TableModel? currentTable;
+  Future<dynamic> tableMethodCallHandler(
+    MethodCall methodCall,
+  ) async {
+    print("TABLE METHOD CALL HANDLER CALLED...");
+    print(methodCall.method);
+    switch (methodCall.method) {
+      case "test":
+        print("FLUTTER TEST CALLED \N FLUTTER TEST CALLED ");
+        break;
+      case "predictLUISTable":
+        predictLUIS(methodCall.arguments as String,
+            "519cf9a1-6394-40ae-aa20-a3ab11009b2d" /*settingsService.getLuisAppID()*/);
+        break;
+      case "inputCellValue":
+        print("Input cell value called");
+        var currentCell = currentTable?.matrix[currentTable!.matrixPointer];
+        var inputValue = methodCall.arguments as String;
+
+        print("Assigning $currentCell value to $inputValue");
+        currentTable?.matrix[currentTable!.matrixPointer] =
+            methodCall.arguments as String;
+
+        //If auto-mode, invoke traverseMatrix
+        //traverseMatrix will automatically update currentRowName and currentColumnName
+        //Call speakTTS with currentRowName and currentColumnName
+        //until the end of table
+        break;
+    }
+  }
+
   Future<T?> invokeMethod<T>(String method, [dynamic arguments]) {
     // activityChannel.invokeMap
     return TableService.activityChannel.invokeMethod(method, arguments);
@@ -52,7 +84,7 @@ class TableService extends GetxService {
     return TableService.activityChannel.invokeMethod("deleteFile", audioPath);
   }
 
-  Future<Map<String, dynamic>> predictLUIS(String query, String appID) async {
+  void predictLUIS(String query, String appID) async {
     var number = -1;
     var secondNumber = -1;
     var onPremiseMode = settingsService.getOnPremiseMode();
@@ -83,7 +115,7 @@ class TableService extends GetxService {
             entities == null || entities.isEmpty ? {} : entities["number"][1];
       }
     }
-    return {"intent": intent, "number": number, "secondNumber": secondNumber};
+    handleLUISResponse(intent);
   }
 
   void latchExperimentController() {
@@ -96,7 +128,7 @@ class TableService extends GetxService {
   @override
   void onReady() {
     debugPrint("Table Service Spooling..");
-    TableService.activityChannel.setMethodCallHandler(tableMethodCallHandler);
+    activityChannel.setMethodCallHandler(tableMethodCallHandler);
     super.onReady();
   }
 }
