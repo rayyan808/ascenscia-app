@@ -158,12 +158,7 @@ class ElabFTW implements NotebookInterface {
       // Extract text content
       for (Element element in sectionDocument.body!.children) {
         if (element.localName == 'table') {
-          String textContent = element.text.replaceAll('⇒', '').trim();
-          if (textContent.isNotEmpty) {
-          step.writeln("$textContent (step includes a table)");
-          } else {
-             step.writeln("step includes a table");
-          }
+          step.writeln("step includes a table");
         } else {
           String textContent = element.text.replaceAll('⇒', '').trim();
           if (textContent.isNotEmpty) {
