@@ -42,14 +42,31 @@ extension TableHelper on TableService {
       case "noteValue":
         TableService.activityChannel.invokeMethod("recordCellValue");
         break;
+      case "check":
+        print("Adding checklist value");
+        tableController.changeCellValue("X");
+        if (tableController.isAutoMode) {
+          print(tableController.fillingCells);
+          if (tableController.hasFillingTableEnded()) {
+            speakTTS("Table Complete");
+          } else {
+            tableController.nextCell();
+            speakTTS("§" + tableController.currentCellStatus());
+          }
+        } else {
+          await TableService.activityChannel.invokeMethod("startWakeword");
+        }
+        break;
       case "nextCell":
-        print("[Flutter] Moving to next cell");
+        print("[TableService] Moving to next cell");
         tableController.nextCell();
+        TableService.activityChannel.invokeMethod("startWakeword");
         //    currentTable?.traverseMatrix();
         //Speak "${selectedRowValue}, what is the ${selectedColumnValue}"
         break;
       case "previousCell":
-        currentTable?.traverseBackMatrix();
+        tableController.previousCell();
+        TableService.activityChannel.invokeMethod("startWakeword");
         //Speak "${selectedRowValue}, what is the ${selectedColumnValue}"
         break;
     }

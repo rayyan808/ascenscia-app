@@ -73,6 +73,11 @@ class TableMode : VoiceSystemImplementer {
         case "startTable":
             print("START TABLE CALLED FROM FLUTTER TO NATIVE")
             break;
+        case "TTS":
+            let inputSpeech = call.arguments as! String
+            print("[Table Mode] \(inputSpeech)")
+            speakText(inputText: inputSpeech)
+            break;
         case "nextCell":
             
             break;

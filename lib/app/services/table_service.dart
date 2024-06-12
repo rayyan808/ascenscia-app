@@ -43,17 +43,20 @@ class TableService extends GetxService {
         break;
       case "inputCellValue":
         print("Input cell value called");
-        var currentCell = currentTable?.matrix[currentTable!.matrixPointer];
+        // var currentCell = currentTable?.matrix[currentTable!.matrixPointer];
         var inputValue = methodCall.arguments as String;
 
-        print("Assigning $currentCell value to $inputValue");
-        // currentTable?.matrix[currentTable!.matrixPointer] =
-        //     methodCall.arguments as String;
+        print("Assigning current cell value to $inputValue");
 
         tableController.changeCellValue(inputValue);
         if (tableController.isAutoMode) {
-          tableController.nextCell();
-          speakTTS("±±" + tableController.currentCellStatus());
+          print(tableController.fillingCells);
+          if (tableController.hasFillingTableEnded()) {
+            speakTTS("Table Complete");
+          } else {
+            tableController.nextCell();
+            speakTTS("§" + tableController.currentCellStatus());
+          }
         } else {
           await activityChannel.invokeMethod("startWakeword");
         }
@@ -72,7 +75,7 @@ class TableService extends GetxService {
 
   void speakTTS(String s) async {
     try {
-      TableService.activityChannel.invokeMethod("TTS", s);
+      activityChannel.invokeMethod("TTS", s);
     } on PlatformException catch (e) {
       debugPrint("[TTS] ERROR INVOKING TTS CHANNEL: " + e.message.toString());
     }

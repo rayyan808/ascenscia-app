@@ -479,6 +479,10 @@ class TableController extends GetxController {
     return expandedTableColumns;
   }
 
+  bool hasFillingTableEnded() {
+    return fillingCells[fillingCells.length] == currentCell;
+  }
+
   // Settings
   // TODO: Move this to SettingsService
   int tableModeIndex = 2;
