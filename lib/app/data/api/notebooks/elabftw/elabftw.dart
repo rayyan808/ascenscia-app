@@ -158,7 +158,12 @@ class ElabFTW implements NotebookInterface {
       // Extract text content
       for (Element element in sectionDocument.body!.children) {
         if (element.localName == 'table') {
-          step.writeln("This step includes a table");
+          String textContent = element.text.replaceAll('⇒', '').trim();
+          if (textContent.isNotEmpty) {
+          step.writeln("$textContent (step includes a table)");
+          } else {
+             step.writeln("step includes a table");
+          }
         } else {
           String textContent = element.text.replaceAll('⇒', '').trim();
           if (textContent.isNotEmpty) {
@@ -187,7 +192,27 @@ class ElabFTW implements NotebookInterface {
   }
 
   @override
-  Future<List<TableModel>> getTables(ExperimentModel model) async {
+  Future<List<TableModel>> getTables(ExperimentModel experimentModel) async {
+    dynamic experimentID = experimentModel.experimentID;
+    List<TableModel> tableList = [];
+
+    var x = await networkService.get(
+        sprintf(rootURL + ElabFTWAPI.experiment, [experimentID]),
+        headers: {'Authorization': token});
+    Document document = parse(x.data['body']);
+    for (Element element in document.body!.children) {
+        if (element.localName == 'table') {
+          print("TABLE FOUND IN TABLE SECTION");
+          print(element);
+          final rows = element.querySelectorAll('tr');
+        var tableData = rows.map((row) {
+          final cells = row.querySelectorAll('th, td');
+          return cells.map((cell) => cell.text).toList();
+        }).toList();
+        print(tableData);
+        }
+        // TODO: HOOK THIS TO NEW TABLE SYSTEM
+    }
     return [];
   }
 
