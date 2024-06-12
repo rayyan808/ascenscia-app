@@ -76,6 +76,11 @@ class TableMode : VoiceSystemImplementer {
         case "nextCell":
             
             break;
+        case "startWakeword":
+            voiceSystem.playBleep = PipelineState.listenForWakeword;
+            try! voiceSystem.startWakeword();
+            result(true)
+            break;
         default:
             break;
             
@@ -118,11 +123,13 @@ class TableMode : VoiceSystemImplementer {
         print("[Table Mode] Beep finished.");
         print("Bleep Value \(voiceSystem.playBleep)")
         if(voiceSystem.playBleep == PipelineState.listenForIntent) {
+            print("[Table Mode] Listening for Intents")
             voiceSystem.listenForIntents(handler: handleIntentSpeechRecognized);
         } else if(voiceSystem.playBleep == PipelineState.recordSpeech) {
             print("[Table Mode] Calling Record Short Speech on Voice System")
             voiceSystem.recordShortSpeech(handler: speechRecognitionHandler)
         } else if(voiceSystem.playBleep == PipelineState.listenForWakeword){
+            print("[Table Mode] Listening for Wakeword")
             try! voiceSystem.startWakeword()
         }
     }

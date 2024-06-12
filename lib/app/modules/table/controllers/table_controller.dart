@@ -86,7 +86,7 @@ class TableController extends GetxController {
   @override
   void onClose() {
     super.onClose();
-    numberOfColumns = 0;
+    selectedIndex = 0;
     tableData = [];
   }
 
@@ -226,7 +226,7 @@ class TableController extends GetxController {
     return '${table[currentRow][0]}, ${table[0][currentColumn]}';
   }
 
-  void changeCellValue(String value){
+  void changeCellValue(String value) {
     controllers[currentCell].text = value;
     update();
   }

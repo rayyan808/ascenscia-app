@@ -12,7 +12,7 @@ class TableModeConfig {
     var sorry_i_didnt_get_that = "Sorry, I didn't get that"
     var positivePhrases = ["How can I help?", "what is the"]
     var negativePhrases = ["Sorry I didn't get that", "Table finished"]
-    var input_cell_phrase = "what is the"
+    var input_cell_phrase = "±±"
     func loadTTSResponses() throws -> Void{
      
     }

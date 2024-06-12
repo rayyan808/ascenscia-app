@@ -4,6 +4,7 @@ import 'package:ascenscia/app/app_config.dart';
 import 'package:ascenscia/app/data/models/table_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
 import 'package:ascenscia/app/modules/table/controllers/table_controller.dart';
+import 'package:ascenscia/app/modules/table/views/table_view.dart';
 import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/services/platform_service.dart';
@@ -34,8 +35,7 @@ class TableService extends GetxService {
     print("TABLE METHOD CALL HANDLER CALLED...");
     print(methodCall.method);
     switch (methodCall.method) {
-      case "test":
-        print("FLUTTER TEST CALLED \N FLUTTER TEST CALLED ");
+      case "None":
         break;
       case "predictLUISTable":
         predictLUIS(methodCall.arguments as String,
@@ -47,13 +47,16 @@ class TableService extends GetxService {
         var inputValue = methodCall.arguments as String;
 
         print("Assigning $currentCell value to $inputValue");
-        currentTable?.matrix[currentTable!.matrixPointer] =
-            methodCall.arguments as String;
+        // currentTable?.matrix[currentTable!.matrixPointer] =
+        //     methodCall.arguments as String;
 
-        //If auto-mode, invoke traverseMatrix
-        //traverseMatrix will automatically update currentRowName and currentColumnName
-        //Call speakTTS with currentRowName and currentColumnName
-        //until the end of table
+        tableController.changeCellValue(inputValue);
+        if (tableController.isAutoMode) {
+          tableController.nextCell();
+          speakTTS("±±" + tableController.currentCellStatus());
+        } else {
+          await activityChannel.invokeMethod("startWakeword");
+        }
         break;
     }
   }

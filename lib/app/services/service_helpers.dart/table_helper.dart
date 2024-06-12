@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:ascenscia/app/app_config.dart';
 import 'package:ascenscia/app/modules/table/controllers/table_controller.dart';
+import 'package:ascenscia/app/modules/table/views/table_view.dart';
 import 'package:ascenscia/app/services/table_service.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -43,9 +44,8 @@ extension TableHelper on TableService {
         break;
       case "nextCell":
         print("[Flutter] Moving to next cell");
-        TableController controller = Get.find<TableController>();
-        controller.nextCell();
-        currentTable?.traverseMatrix();
+        tableController.nextCell();
+        //    currentTable?.traverseMatrix();
         //Speak "${selectedRowValue}, what is the ${selectedColumnValue}"
         break;
       case "previousCell":
