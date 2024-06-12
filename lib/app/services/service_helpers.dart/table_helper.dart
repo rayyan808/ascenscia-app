@@ -1,11 +1,8 @@
 import 'dart:convert';
 
 import 'package:ascenscia/app/app_config.dart';
-import 'package:ascenscia/app/modules/table/controllers/table_controller.dart';
 import 'package:ascenscia/app/modules/table/views/table_view.dart';
 import 'package:ascenscia/app/services/table_service.dart';
-import 'package:flutter/services.dart';
-import 'package:get/get.dart';
 import 'package:sprintf/sprintf.dart';
 
 extension TableHelper on TableService {
@@ -46,7 +43,6 @@ extension TableHelper on TableService {
         print("Adding checklist value");
         tableController.changeCellValue("X");
         if (tableController.isAutoMode) {
-          print(tableController.fillingCells);
           if (tableController.hasFillingTableEnded()) {
             speakTTS("Table Complete");
           } else {

@@ -480,7 +480,7 @@ class TableController extends GetxController {
   }
 
   bool hasFillingTableEnded() {
-    return fillingCells[fillingCells.length] == currentCell;
+    return fillingCells[fillingCells.length - 1] == currentCell;
   }
 
   // Settings

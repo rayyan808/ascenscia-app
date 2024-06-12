@@ -50,14 +50,19 @@ class TableService extends GetxService {
 
         tableController.changeCellValue(inputValue);
         if (tableController.isAutoMode) {
+          print("INSIDE AUTOMODE");
           print(tableController.fillingCells);
-          if (tableController.hasFillingTableEnded()) {
+          var x = tableController.hasFillingTableEnded();
+          print(x);
+          if (x) {
             speakTTS("Table Complete");
           } else {
+            print("going to next cell");
             tableController.nextCell();
             speakTTS("§" + tableController.currentCellStatus());
           }
         } else {
+          print("NOT INSIDE AUTOMODE");
           await activityChannel.invokeMethod("startWakeword");
         }
         break;
@@ -75,7 +80,7 @@ class TableService extends GetxService {
 
   void speakTTS(String s) async {
     try {
-      activityChannel.invokeMethod("TTS", s);
+      TableService.activityChannel.invokeMethod("TTS", s);
     } on PlatformException catch (e) {
       debugPrint("[TTS] ERROR INVOKING TTS CHANNEL: " + e.message.toString());
     }
