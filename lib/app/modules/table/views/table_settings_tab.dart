@@ -3,9 +3,10 @@ import 'package:ascenscia/app/modules/home/views/components/settings_group.dart'
 import 'package:ascenscia/app/modules/home/views/components/settings_screen.dart';
 import 'package:ascenscia/app/modules/home/views/components/settings_simple_tile.dart';
 import 'package:ascenscia/app/modules/home/views/components/settings_switch_tile.dart';
-import 'package:ascenscia/app/modules/table/views/table_view.dart';
+import 'package:ascenscia/app/modules/table/controllers/table_controller.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 class TableSettingsTab extends StatefulWidget {
   @override
@@ -15,6 +16,7 @@ class TableSettingsTab extends StatefulWidget {
 }
 
 class _SettingsTabWithState extends State<TableSettingsTab> {
+  TableController tableController = Get.find<TableController>();
   var isAutoMode = false;
   var isOnlyNumbers = false;
   var isAutoSkip = false;

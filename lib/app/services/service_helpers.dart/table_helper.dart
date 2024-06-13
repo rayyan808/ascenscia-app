@@ -1,7 +1,6 @@
 import 'dart:convert';
 
 import 'package:ascenscia/app/app_config.dart';
-import 'package:ascenscia/app/modules/table/views/table_view.dart';
 import 'package:ascenscia/app/services/table_service.dart';
 import 'package:sprintf/sprintf.dart';
 
@@ -41,13 +40,13 @@ extension TableHelper on TableService {
         break;
       case "check":
         print("Adding checklist value");
-        tableController.changeCellValue("X");
-        if (tableController.isAutoMode) {
-          if (tableController.hasFillingTableEnded()) {
+        tableController!.changeCellValue("X");
+        if (tableController!.isAutoMode) {
+          if (tableController!.hasFillingTableEnded()) {
             speakTTS("Table Complete");
           } else {
-            tableController.nextCell();
-            speakTTS("§" + tableController.currentCellStatus());
+            tableController!.nextCell();
+            speakTTS("§" + tableController!.currentCellStatus());
           }
         } else {
           await TableService.activityChannel.invokeMethod("startWakeword");
@@ -55,13 +54,13 @@ extension TableHelper on TableService {
         break;
       case "nextCell":
         print("[TableService] Moving to next cell");
-        tableController.nextCell();
+        tableController!.nextCell();
         TableService.activityChannel.invokeMethod("startWakeword");
         //    currentTable?.traverseMatrix();
         //Speak "${selectedRowValue}, what is the ${selectedColumnValue}"
         break;
       case "previousCell":
-        tableController.previousCell();
+        tableController!.previousCell();
         TableService.activityChannel.invokeMethod("startWakeword");
         //Speak "${selectedRowValue}, what is the ${selectedColumnValue}"
         break;

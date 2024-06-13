@@ -1,12 +1,15 @@
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/services/platform_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
+import 'package:ascenscia/app/services/table_service.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class TableController extends GetxController {
   PlatformService platformService = Get.find<PlatformService>();
   SettingsService settingsService = Get.find<SettingsService>();
+  TableService tableService = Get.find<TableService>();
+
   List<List<String>> table = [];
   List<int> fillingCells = [];
   List<int> staticCells = [];
@@ -65,7 +68,10 @@ class TableController extends GetxController {
 
   @override
   void onInit() {
+      tableService.latchControllers(this);
     super.onInit();
+    // TODO: check updates()
+    update();
     selectedIndex = 0;
     numberOfRows = tableData.length ~/ numberOfColumns;
     table = getTable();
@@ -76,11 +82,14 @@ class TableController extends GetxController {
         table.length * table.first.length, (i) => TextEditingController());
 
     currentCellStatus();
+    update();
+
   }
 
   @override
   void onReady() {
     super.onReady();
+    update();
   }
 
   @override
@@ -88,10 +97,12 @@ class TableController extends GetxController {
     super.onClose();
     selectedIndex = 0;
     tableData = [];
+    controllers.clear();
   }
 
   void navigateTabs(int step) {
     this.selectedIndex = selectedIndex + step;
+    update();
     if (selectedIndex == 4) {
       platformService.startTableMode(settingsService.getLanguage(),
           "519cf9a1-6394-40ae-aa20-a3ab11009b2d");

@@ -4,7 +4,6 @@ import 'package:ascenscia/app/app_config.dart';
 import 'package:ascenscia/app/data/models/table_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
 import 'package:ascenscia/app/modules/table/controllers/table_controller.dart';
-import 'package:ascenscia/app/modules/table/views/table_view.dart';
 import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/services/platform_service.dart';
@@ -18,6 +17,7 @@ import 'package:get/get.dart';
 import 'package:sprintf/sprintf.dart';
 
 class TableService extends GetxService {
+  TableController? tableController;
   SettingsService settingsService = Get.find<SettingsService>();
   PlatformService platformService = Get.find<PlatformService>();
   NetworkService networkService = Get.find<NetworkService>();
@@ -48,18 +48,18 @@ class TableService extends GetxService {
 
         print("Assigning current cell value to $inputValue");
 
-        tableController.changeCellValue(inputValue);
-        if (tableController.isAutoMode) {
+        tableController!.changeCellValue(inputValue);
+        if (tableController!.isAutoMode) {
           print("INSIDE AUTOMODE");
-          print(tableController.fillingCells);
-          var x = tableController.hasFillingTableEnded();
+          print(tableController!.fillingCells);
+          var x = tableController!.hasFillingTableEnded();
           print(x);
           if (x) {
             speakTTS("Table Complete");
           } else {
             print("going to next cell");
-            tableController.nextCell();
-            speakTTS("§" + tableController.currentCellStatus());
+            tableController!.nextCell();
+            speakTTS("§" + tableController!.currentCellStatus());
           }
         } else {
           print("NOT INSIDE AUTOMODE");
@@ -129,12 +129,14 @@ class TableService extends GetxService {
     handleLUISResponse(intent);
   }
 
-  void latchExperimentController() {
+  void latchControllers(TableController tableController) {
     experimentController = Get.find<ExperimentController>();
     timelineService = Get.find<TimelineService>();
     userStatsService = Get.find<UserStatsService>();
     notesService = Get.find<NotesService>();
+    tableController = tableController;
   }
+
 
   @override
   void onReady() {

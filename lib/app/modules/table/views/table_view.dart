@@ -17,9 +17,11 @@ class TableView extends StatefulWidget {
   State<TableView> createState() => _TableViewState();
 }
 
-TableController tableController = Get.find<TableController>();
 
 class _TableViewState extends State<TableView> {
+
+
+
   @override
   Widget build(BuildContext context) {
     return GetBuilder<TableController>(builder: (tableController) {
@@ -185,12 +187,14 @@ class _TableViewState extends State<TableView> {
                 ),
               ),
             ),
-            body: _getChild()),
+            body: _getChild(tableController)),
       );
-    });
+    }
+    );
   }
 
-  _getChild() {
+  _getChild(TableController tableController) {
+
     //@TODO: Add lottie waiting symbol
     if (tableController.selectedIndex == 0) {
       debugPrint("[TABLE VIEW] displaying Table Settings Tab");
@@ -206,10 +210,14 @@ class _TableViewState extends State<TableView> {
           "Press and hold a cell to select all cells based the flow direction"
         ],
         onBack: () {
-          tableController.clearCellSelection();
-          tableController.navigateTabs(-1);
+          // tableController.clearCellSelection();
+          setState(() {
+            tableController.navigateTabs(-1);
+          });
         },
-        onContinue: () => tableController.navigateTabs(1),
+        onContinue: () => setState(() {
+          tableController.navigateTabs(1);
+        }),
         datatable: SelectionDatatable(
           cellType: CellType.fillingCell,
           onTap: (index) {
@@ -236,8 +244,12 @@ class _TableViewState extends State<TableView> {
           "Tap on a cell to select or deselect it ",
           "Press and hold a cell to select all cells based the flow direction"
         ],
-        onBack: () => tableController.navigateTabs(-1),
-        onContinue: () => tableController.navigateTabs(1),
+        onBack: () => setState(() {
+          tableController.navigateTabs(-1);
+        }),
+        onContinue: () => setState(() {
+          tableController.navigateTabs(1);
+        }),
         datatable: SelectionDatatable(
           cellType: CellType.dynamicCell,
           onTap: (index) {
@@ -264,8 +276,12 @@ class _TableViewState extends State<TableView> {
           "Tap on a cell to select or deselect it ",
           "Press and hold a cell to select all cells based the flow direction"
         ],
-        onBack: () => tableController.navigateTabs(-1),
-        onContinue: () => tableController.navigateTabs(1),
+        onBack: () => setState(() {
+          tableController.navigateTabs(-1);
+        }),
+        onContinue: () => setState(() {
+          tableController.navigateTabs(1);
+        }),
         datatable: SelectionDatatable(
           cellType: CellType.staticCell,
           onTap: (index) {

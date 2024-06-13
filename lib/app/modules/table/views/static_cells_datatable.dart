@@ -1,6 +1,7 @@
 import 'package:ascenscia/app/app_enum.dart';
-import 'package:ascenscia/app/modules/table/views/table_view.dart';
+import 'package:ascenscia/app/modules/table/controllers/table_controller.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 // TODO: turn these Datatables into Single Widget
 class StaticCellsDatatable extends StatefulWidget {
@@ -11,6 +12,9 @@ class StaticCellsDatatable extends StatefulWidget {
 }
 
 class _StaticCellsDatatableState extends State<StaticCellsDatatable> {
+  TableController tableController = Get.find<TableController>();
+
+
   List<String> _headers = [];
   List<List<String>> _table = [];
 

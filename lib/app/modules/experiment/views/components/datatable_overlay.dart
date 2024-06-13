@@ -1,6 +1,4 @@
-import 'package:ascenscia/app/data/models/table_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
-import 'package:ascenscia/app/modules/experiment/views/components/live_datatable/datatable.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -65,16 +63,7 @@ class _DataTableOverlayState extends State<DataTableOverlay>
     return InteractiveViewer(
       transformationController: _transformationController,
       constrained: true,
-      child: LiveDataTable(
-        table: rows,
-        selectedIndex: selectedIndex,
-        fillingInCells: widget.fillingInCells,
-        onIndexChanged: _handleIndexChange,
-        columnLength: widget.columnLength,
-        selectedIndexCallback: (value) {
-          selectedIndex = value;
-        },
-      ),
+      child: Text('')
     );
   }
 
