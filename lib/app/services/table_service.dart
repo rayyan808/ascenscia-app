@@ -55,10 +55,11 @@ class TableService extends GetxService {
           } else {
             print("going to next cell");
             tableController.nextCell();
-            speakTTS("§ " + tableController.currentCellStatus());
+            speakTTS("♕ " + tableController.currentCellStatus());
           }
         } else {
           print("NOT INSIDE AUTOMODE");
+          tableController.nextCell();
           await activityChannel.invokeMethod("startWakeword");
         }
         break;

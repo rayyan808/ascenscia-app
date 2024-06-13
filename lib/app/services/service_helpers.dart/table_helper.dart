@@ -10,7 +10,7 @@ extension TableHelper on TableService {
     print("GOT INTENT $intent");
     switch (intent) {
       case "startTable":
-        speakTTS("§ " + tableController.currentCellStatus());
+        speakTTS("♕ " + tableController.currentCellStatus());
         break;
       case "noteValue":
         TableService.activityChannel.invokeMethod("recordCellValue");
@@ -23,7 +23,7 @@ extension TableHelper on TableService {
             speakTTS("Table Complete");
           } else {
             tableController.nextCell();
-            speakTTS("§ " + tableController.currentCellStatus());
+            speakTTS("♕ " + tableController.currentCellStatus());
           }
         } else {
           await TableService.activityChannel.invokeMethod("startWakeword");
