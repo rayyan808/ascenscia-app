@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:ascenscia/app/app_config.dart';
+import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/modules/table/views/table_view.dart';
 import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
@@ -12,7 +13,6 @@ import 'package:ascenscia/app/services/user_stats_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
-import 'package:sprintf/sprintf.dart';
 
 class TableService extends GetxService {
   SettingsService settingsService = Get.find<SettingsService>();
@@ -43,8 +43,11 @@ class TableService extends GetxService {
         var inputValue = methodCall.arguments as String;
 
         print("Assigning current cell value to $inputValue");
-
-        tableController.changeCellValue(inputValue);
+        if (tableController.tableMode == TableMode.checkMode) {
+          tableController.changeCellValue("X");
+        } else {
+          tableController.changeCellValue(inputValue);
+        }
         if (tableController.isAutoMode) {
           print("INSIDE AUTOMODE");
           print(tableController.fillingCells);

@@ -1,5 +1,4 @@
 import 'package:ascenscia/app/app_enum.dart';
-import 'package:ascenscia/app/data/models/table_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
 import 'package:ascenscia/app/services/platform_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
@@ -28,15 +27,16 @@ class TableController extends GetxController {
   int numberOfColumns = 8;
   List<dynamic> tableData = [];
 
-  bool loadTable(){
-    try{
-       var _table = experimentController.experimentModel.tables[0];
+  bool loadTable() {
+    try {
+      var _table = experimentController.experimentModel.tables[0];
       tableData = _table.matrix;
       numberOfColumns = _table.numberOfColumns;
       numberOfRows = _table.numberOfRows;
       table = getTable();
-    } catch(e){
-      print("ERROR LOADING TABLE IN TABLE MODE" + e.toString()); // TODO MAKE A WARNING
+    } catch (e) {
+      print("ERROR LOADING TABLE IN TABLE MODE" +
+          e.toString()); // TODO MAKE A WARNING
       return false;
     }
     return true;
@@ -45,21 +45,20 @@ class TableController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    if(loadTable()){
-       // TODO: check updates()
-    update();
-    selectedIndex = 0;
-    //numberOfRows = tableData.length ~/ numberOfColumns;
-    //table = getTable();
+    if (loadTable()) {
+      // TODO: check updates()
+      update();
+      selectedIndex = 0;
+      //numberOfRows = tableData.length ~/ numberOfColumns;
+      //table = getTable();
 
-    focusNodes =
-        List.generate(table.length * table.first.length, (i) => FocusNode());
-    controllers = List.generate(
-        table.length * table.first.length, (i) => TextEditingController());
+      focusNodes =
+          List.generate(table.length * table.first.length, (i) => FocusNode());
+      controllers = List.generate(
+          table.length * table.first.length, (i) => TextEditingController());
 
-    currentCellStatus();
-    update();
-
+      currentCellStatus();
+      update();
     }
   }
 
