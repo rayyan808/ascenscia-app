@@ -223,7 +223,7 @@ class SciNote implements NotebookInterface {
     return experimentQuery;
   }
 
-  String buildProtocolQuery(bool useV2, bool getProtocolID, bool checklist, bool checklistItems,
+  String buildProtocolQuery(bool useV2, bool getProtocolID, bool stepText, bool checklistItems,
       ExperimentModel experimentModel,
       [dynamic protocolID, dynamic stepID, dynamic checklistID]) {
     // Build basic query
@@ -236,9 +236,9 @@ class SciNote implements NotebookInterface {
             SciNoteApi.protocols, [protocolID]);
     } 
 
-    if (checklist) {
+    if (stepText) {
       // RETURNS ALL CHECKLISTS
-      protocolStepsQuery += "/" + stepID + "/" + SciNoteApi.checklists;
+      protocolStepsQuery += "/" + stepID + "/" + SciNoteApi.stepText;
     }
     if (checklistItems) {
       // RETURNS ALL CHECKLIST ITEMS
@@ -281,6 +281,7 @@ class SciNote implements NotebookInterface {
     //Reset the experiment models protocols and make new list
     experimentModel.protocols = [];
     List<ProtocolModel> protocolList = [];
+    List<String> steps = [];
 
     // GET PROTOCOL ID URL
     var requestUrlProtocol = buildProtocolQuery(false, false, false, false, experimentModel);
@@ -297,32 +298,42 @@ class SciNote implements NotebookInterface {
     protocols.data['data'].sort((a, b) => (a['attributes']['position'] as int)
         .compareTo(b['attributes']['position'] as int));
     for (var p in protocols.data['data']) {
-      // CHECK HERE IF WE HAVE CHECKLISTS
-      if (p['relationships']['checklists']['data'].toString() != "[]") {
-        // IT HAS A CHECK LIST, WHICH IS OUR PROTOCOL STEPS
         var stepID = p['id'];
+        var protocolStepHeader = p['attributes']['name'];
         requestUrl =
-            buildProtocolQuery(true, true, true, false, experimentModel, protocolID, stepID);
-        var checkLists = await apiService
+            buildProtocolQuery(false, true, true, false, experimentModel, protocolID, stepID);
+        var stepTexts = await apiService
             .get(requestUrl, headers: {'Authorization': 'Bearer ' + token});
-        // FOR ALL CHECKLISTS GET THE STEPS AND ADD IN DESCRIPTIONS FOR PROTOCOL MODEL
-        for (var checklist in checkLists.data['data']) {
-          List<String> protSteps = [];
-          var checklistID = checklist['id'];
-          requestUrl = buildProtocolQuery(
-              true, true, true, true, experimentModel, protocolID, stepID, checklistID);
-          var checkListSteps = await apiService
-              .get(requestUrl, headers: {'Authorization': 'Bearer ' + token});
-          for (var step in checkListSteps.data['data']) {
-            // TODO ALSO ADD ID OF STEP SO WE CAN CHECK OFF THE STEPS IN THE FUTURE
-            protSteps.add(step['attributes']['text'].toString());
-          }
-          var prot = ProtocolModel(descriptions: protSteps);
-          prot.name = prot.name = p['attributes']['name'];
-          prot.id = p['id'];
-          protocolList.add(prot);
+        
+        print(stepTexts.data['data']);
+        
+        
+        if(stepTexts.data['data'] != []){
+          print(stepTexts.data['data'][0]['attributes']['text']);
+          var protocolStepContent = stepTexts.data['data'][0]['attributes']['text'];
+          String cleanedString = protocolStepContent.replaceAll(RegExp(r'<[^>]*>'), '');
+          steps.add("$protocolStepHeader: $cleanedString");
         }
-      } else {
+
+
+        // FOR ALL CHECKLISTS GET THE STEPS AND ADD IN DESCRIPTIONS FOR PROTOCOL MODEL
+        // for (var checklist in checkLists.data['data']) {
+        //   List<String> protSteps = [];
+        //   var checklistID = checklist['id'];
+        //   requestUrl = buildProtocolQuery(
+        //       true, true, true, true, experimentModel, protocolID, stepID, checklistID);
+        //   var checkListSteps = await apiService
+        //       .get(requestUrl, headers: {'Authorization': 'Bearer ' + token});
+        //   for (var step in checkListSteps.data['data']) {
+        //     // TODO ALSO ADD ID OF STEP SO WE CAN CHECK OFF THE STEPS IN THE FUTURE
+        //     protSteps.add(step['attributes']['text'].toString());
+        //   }
+        //   var prot = ProtocolModel(descriptions: protSteps);
+        //   prot.name = prot.name = p['attributes']['name'];
+        //   prot.id = p['id'];
+        //   protocolList.add(prot);
+        // }
+      else {
         var emptyProt = ProtocolModel(descriptions: ["NO PROTOCOL FOUND"]);
         emptyProt.name = p['attributes']['name'];
         emptyProt.id = p['id'];
@@ -330,6 +341,8 @@ class SciNote implements NotebookInterface {
       }
     }
     // FOR EACH PROTOCOL, TAKE THE ID AND GET THE CHECKLISTS OF THAT STEP ID
+    var prot = ProtocolModel(descriptions: steps);
+    protocolList.add(prot);
 
     return protocolList;
   }
