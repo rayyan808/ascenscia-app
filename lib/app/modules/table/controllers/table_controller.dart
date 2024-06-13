@@ -68,7 +68,6 @@ class TableController extends GetxController {
 
   @override
   void onInit() {
-      tableService.latchControllers(this);
     super.onInit();
     // TODO: check updates()
     update();
@@ -83,7 +82,6 @@ class TableController extends GetxController {
 
     currentCellStatus();
     update();
-
   }
 
   @override
@@ -100,10 +98,12 @@ class TableController extends GetxController {
     controllers.clear();
   }
 
-  void navigateTabs(int step) {
+  void navigateTabs(int step) async {
     this.selectedIndex = selectedIndex + step;
     update();
     if (selectedIndex == 4) {
+      var wakewordCancelled = await platformService.cancelWakeword();
+      print("[Table Controller] Wakeword Cancelled: $wakewordCancelled");
       platformService.startTableMode(settingsService.getLanguage(),
           "519cf9a1-6394-40ae-aa20-a3ab11009b2d");
     }

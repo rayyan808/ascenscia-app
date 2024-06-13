@@ -121,6 +121,9 @@ import Network
             print("Stop Table Mode called..")
             result(voiceSystem?.stopPipeline())
             break;
+        case "cancelWakeword":
+            print("[Platform Service] Cancelling Wakeword")
+            voiceSystem?.cancelWakeword(result: result)
         default:
             break;
         }

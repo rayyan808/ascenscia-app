@@ -115,7 +115,22 @@ class VoiceSystem {
         audioPlayerDidFinishPlaying = nil;
         return true;
     }
-    
+    @objc
+    func cancelWakeword(result: @escaping FlutterResult) -> Void {
+        if(isInternetAvailable){
+            try! wakewordRecognizer?.stopRecognitionAsync( {(bool: Bool,err: Error?) -> Void in
+                if(!bool){
+                    print("Error during release of Wakeword Recognizer: " + err!.localizedDescription);
+                } else {
+                    self.listeningForWakeword = false;
+                    self.healthyCancel = true;
+                    print("Stopped listening to WakeWord Recognizer.");
+                }
+                result(bool);
+            });
+        }
+    }
+        
     @objc
     func startWakeword() throws -> Void {
         if(isInternetAvailable){

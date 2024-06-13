@@ -78,9 +78,6 @@ class TableMode : VoiceSystemImplementer {
             print("[Table Mode] \(inputSpeech)")
             speakText(inputText: inputSpeech)
             break;
-        case "nextCell":
-            
-            break;
         case "startWakeword":
             voiceSystem.playBleep = PipelineState.listenForWakeword;
             try! voiceSystem.startWakeword();

@@ -12,16 +12,13 @@ import 'package:get/get.dart';
 
 class TableView extends StatefulWidget {
   const TableView({super.key});
-
   @override
   State<TableView> createState() => _TableViewState();
 }
 
+TableController tableController = Get.find<TableController>();
 
 class _TableViewState extends State<TableView> {
-
-
-
   @override
   Widget build(BuildContext context) {
     return GetBuilder<TableController>(builder: (tableController) {
@@ -189,12 +186,10 @@ class _TableViewState extends State<TableView> {
             ),
             body: _getChild(tableController)),
       );
-    }
-    );
+    });
   }
 
   _getChild(TableController tableController) {
-
     //@TODO: Add lottie waiting symbol
     if (tableController.selectedIndex == 0) {
       debugPrint("[TABLE VIEW] displaying Table Settings Tab");

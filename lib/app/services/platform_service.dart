@@ -13,6 +13,10 @@ class PlatformService extends GetxService {
     return await platformChannel.invokeMethod("startService");
   }
 
+  Future<bool> cancelWakeword() async {
+    return await platformChannel.invokeMethod("cancelWakeword");
+  }
+
   Future<bool> stopProtocolMode() async {
     var stopped = await platformChannel.invokeMethod("stopProtocolMode");
     return stopped;
