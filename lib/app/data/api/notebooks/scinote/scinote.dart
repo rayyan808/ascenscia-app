@@ -31,6 +31,7 @@ class SciNote implements NotebookInterface {
   dynamic currentProjectName;
   dynamic currentSciNoteExperiment;
   dynamic currentSciNoteExperimentName;
+  dynamic protocolID;
 
   @override
   late ElementaService elementaService;
@@ -224,16 +225,18 @@ class SciNote implements NotebookInterface {
     return experimentQuery;
   }
 
-  String buildProtocolQuery(bool useV2, bool checklist, bool checklistItems,
+  String buildProtocolQuery(bool useV2, bool getProtocolID, bool checklist, bool checklistItems,
       ExperimentModel experimentModel,
-      [dynamic stepID, dynamic checklistID]) {
+      [dynamic protocolID, dynamic stepID, dynamic checklistID]) {
     // Build basic query
     buildQuery(useV2);
     var protocolStepsQuery = experimentQuery;
-    protocolStepsQuery += experimentModel.experimentID.toString() +
-        "/" +
-        sprintf(
-            SciNoteApi.protocols, [experimentModel.experimentID.toString()]);
+    protocolStepsQuery += experimentModel.experimentID.toString() + "/";
+
+    if(getProtocolID){
+      protocolStepsQuery +=  sprintf(
+            SciNoteApi.protocols, [protocolID]);
+    } 
 
     if (checklist) {
       // RETURNS ALL CHECKLISTS
@@ -281,8 +284,15 @@ class SciNote implements NotebookInterface {
     experimentModel.protocols = [];
     List<ProtocolModel> protocolList = [];
 
+    // GET PROTOCOL ID URL
+    var requestUrlProtocol = buildProtocolQuery(false, false, false, false, experimentModel);
+    var response = await apiService
+        .get(requestUrlProtocol + SciNoteApi.protocolID, headers: {'Authorization': 'Bearer ' + token});
+    protocolID = response.data['data'][0]["id"];
+
     // TOP LEVEL, ASCENSCIA PROTOCOL (FOR SCINOTE CALLED STEPS)
-    var requestUrl = buildProtocolQuery(true, false, false, experimentModel);
+    var requestUrl = buildProtocolQuery(true, true, false, false, experimentModel, protocolID);
+
     var protocols = await apiService
         .get(requestUrl, headers: {'Authorization': 'Bearer ' + token});
     // Sort the list on position
@@ -294,7 +304,7 @@ class SciNote implements NotebookInterface {
         // IT HAS A CHECK LIST, WHICH IS OUR PROTOCOL STEPS
         var stepID = p['id'];
         requestUrl =
-            buildProtocolQuery(true, true, false, experimentModel, stepID);
+            buildProtocolQuery(true, true, true, false, experimentModel, protocolID, stepID);
         var checkLists = await apiService
             .get(requestUrl, headers: {'Authorization': 'Bearer ' + token});
         // FOR ALL CHECKLISTS GET THE STEPS AND ADD IN DESCRIPTIONS FOR PROTOCOL MODEL
@@ -302,7 +312,7 @@ class SciNote implements NotebookInterface {
           List<String> protSteps = [];
           var checklistID = checklist['id'];
           requestUrl = buildProtocolQuery(
-              true, true, true, experimentModel, stepID, checklistID);
+              true, true, true, true, experimentModel, protocolID, stepID, checklistID);
           var checkListSteps = await apiService
               .get(requestUrl, headers: {'Authorization': 'Bearer ' + token});
           for (var step in checkListSteps.data['data']) {
@@ -337,7 +347,7 @@ class SciNote implements NotebookInterface {
     List<TableModel> tableList = [];
     try {
       // TOP LEVEL, ASCENSCIA PROTOCOL (FOR SCINOTE CALLED STEPS)
-      var requestUrl = buildProtocolQuery(true, false, false, experimentModel);
+      var requestUrl = buildProtocolQuery(true, true, false, false, experimentModel, protocolID);
       var protocols = await apiService
           .get(requestUrl, headers: {'Authorization': 'Bearer ' + token});
       for (var p in protocols.data['data']) {
@@ -458,7 +468,7 @@ class SciNote implements NotebookInterface {
   Future<bool> createStepNote(
       NoteModel note, ExperimentModel experimentModel) async {
     var statusCode;
-    String postUrl = buildProtocolQuery(false, false, false, experimentModel,
+    String postUrl = buildProtocolQuery(false, true, false, false, experimentModel, protocolID,
         note.protocolID); // WE NEED TO QUERY TO A SPECIFIC STEP TO SEND THE STEPNOTE COMMENT
     String requestUrl =
         postUrl + "/" + note.protocolID + "/" + SciNoteApi.stepNote;
@@ -537,7 +547,7 @@ class SciNote implements NotebookInterface {
   Future<bool> createImageNote(
       NoteModel note, ExperimentModel experimentModel) async {
     var statusCode;
-    String postUrl = buildProtocolQuery(true, false, false, experimentModel,
+    String postUrl = buildProtocolQuery(true, true, false, false, experimentModel, protocolID,
         note.protocolID); // WE NEED TO QUERY TO A SPECIFIC STEP TO SEND THE IMAGE TO
     List<int> postData = File(note.audioFile).readAsBytesSync();
     debugPrint("POSTING AT " +

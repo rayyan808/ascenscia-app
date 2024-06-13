@@ -16,6 +16,7 @@ class SciNoteApi {
   static String teams = "teams";
   static String projects = "projects";
   static String experiments = "experiments";
+  static String protocolID = "protocols";
   static String protocols = "protocols/%s/steps";
   static String checklists = "checklists";
   static String tables = "tables";
