@@ -150,6 +150,10 @@ class TableMode : VoiceSystemImplementer {
                     }
                 }
                 return
+        } else if(cellInput?.lowercased().replacingOccurrences(of: ".", with: "") == "pause"){
+            DispatchQueue.main.async {
+                self.tableChannel.invokeMethod("pause", arguments: nil)
+            }
         } else {
             DispatchQueue.main.async {
                 self.tableChannel.invokeMethod("inputCellValue", arguments: cellInput)

@@ -1,9 +1,6 @@
 import 'dart:convert';
 
 import 'package:ascenscia/app/app_config.dart';
-import 'package:ascenscia/app/data/models/table_model.dart';
-import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
-import 'package:ascenscia/app/modules/table/controllers/table_controller.dart';
 import 'package:ascenscia/app/modules/table/views/table_view.dart';
 import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
@@ -19,16 +16,10 @@ import 'package:sprintf/sprintf.dart';
 
 class TableService extends GetxService {
   SettingsService settingsService = Get.find<SettingsService>();
-  PlatformService platformService = Get.find<PlatformService>();
   NetworkService networkService = Get.find<NetworkService>();
 
-  late NotesService notesService;
-  late UserStatsService userStatsService;
-  late TimelineService timelineService;
   static const activityChannel = const MethodChannel('ascenscia.api/table');
-  late ExperimentController experimentController;
-  bool tableStarted = false;
-  TableModel? currentTable;
+
   Future<dynamic> tableMethodCallHandler(
     MethodCall methodCall,
   ) async {
@@ -40,6 +31,11 @@ class TableService extends GetxService {
       case "predictLUISTable":
         predictLUIS(methodCall.arguments as String,
             "519cf9a1-6394-40ae-aa20-a3ab11009b2d" /*settingsService.getLuisAppID()*/);
+        break;
+      case "pause":
+        tableController.isAutoMode = false;
+        tableController.update(); //Is update needed?
+        speakTTS("Auto Mode Paused");
         break;
       case "inputCellValue":
         print("Input cell value called");
@@ -59,7 +55,7 @@ class TableService extends GetxService {
           } else {
             print("going to next cell");
             tableController.nextCell();
-            speakTTS("§" + tableController.currentCellStatus());
+            speakTTS("§ " + tableController.currentCellStatus());
           }
         } else {
           print("NOT INSIDE AUTOMODE");
@@ -93,47 +89,6 @@ class TableService extends GetxService {
 
   Future<dynamic> deleteFile(String audioPath) {
     return TableService.activityChannel.invokeMethod("deleteFile", audioPath);
-  }
-
-  void predictLUIS(String query, String appID) async {
-    var number = -1;
-    var secondNumber = -1;
-    var onPremiseMode = settingsService.getOnPremiseMode();
-    var url = sprintf(
-        onPremiseMode
-            ? AzureConfig.onPremiseLUISEndpoint
-            : AzureConfig.cloudLUISEndpoint,
-        [appID, query]);
-    print("URL: " + url);
-    var res = await networkService.get(url, headers: {
-      "Accept": "application/json",
-      "Content-Type": 'application/json'
-    });
-    var objEncoded = json.encode(res.data);
-    var obj2 = json.decode(objEncoded);
-    var intent = obj2!['prediction']['topIntent'];
-    var entities = obj2!['prediction']['entities'];
-
-    if (entities != null && entities.toString() != "{}") {
-      if (entities["number"].length == 1) {
-        number =
-            entities == null || entities.isEmpty ? {} : entities["number"][0];
-      }
-      if (entities["number"].length == 2) {
-        number =
-            entities == null || entities.isEmpty ? {} : entities["number"][0];
-        secondNumber =
-            entities == null || entities.isEmpty ? {} : entities["number"][1];
-      }
-    }
-    handleLUISResponse(intent);
-  }
-
-  void latchControllers() {
-    experimentController = Get.find<ExperimentController>();
-    timelineService = Get.find<TimelineService>();
-    userStatsService = Get.find<UserStatsService>();
-    notesService = Get.find<NotesService>();
   }
 
   @override
