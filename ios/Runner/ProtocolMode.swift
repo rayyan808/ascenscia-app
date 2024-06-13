@@ -59,9 +59,9 @@ class ProtocolMode : VoiceSystemImplementer {
     }
     
     func speakText(inputText: String) {
-        var cleanText = cleanUpTextForSSML(inputText: inputText)
-        var ssml = formatIntoSSML(text: inputText)
-        print("Calling Voice System to Speak: " + inputText)
+        var cleanText = cleanUpTextForSSML(inputText:inputText)
+        var ssml = formatIntoSSML(text: inputText, speaker: protocolModeConfig.LANGUAGE_SPEAKER[protocolModeConfig.CURRENT_LANGUAGE]! , currentTTSLanguage: protocolModeConfig.CURRENT_PROTOCOL_TTS_LANGUAGE, currentVoiceSpeed: protocolModeConfig.CURRENT_VOICE_SPEED)
+        print("[Protocol Mode] Calling Voice System to Speak: " + inputText)
         voiceSystem.speakTextSSML(ssmlText: ssml, rawText: inputText, language: protocolModeConfig.CURRENT_PROTOCOL_TTS_LANGUAGE)
     }
     

@@ -8,6 +8,7 @@
 import Foundation
 class TableModeConfig {
     var CURRENT_TTS_LANGUAGE : String = "en-US"
+    var CURRENT_VOICE_SPEED : String = "+0"
     var LANGUAGE_SPEAKER: [String: String] = ["en-US": "en-US-JennyNeural"]
     var sorry_i_didnt_get_that = "Sorry, I didn't get that"
     var positivePhrases = ["How can I help?"]
