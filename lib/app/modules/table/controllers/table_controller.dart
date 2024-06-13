@@ -1,4 +1,6 @@
 import 'package:ascenscia/app/app_enum.dart';
+import 'package:ascenscia/app/data/models/table_model.dart';
+import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
 import 'package:ascenscia/app/services/platform_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/services/table_service.dart';
@@ -9,6 +11,7 @@ class TableController extends GetxController {
   PlatformService platformService = Get.find<PlatformService>();
   SettingsService settingsService = Get.find<SettingsService>();
   TableService tableService = Get.find<TableService>();
+  ExperimentController experimentController = Get.find<ExperimentController>();
 
   List<List<String>> table = [];
   List<int> fillingCells = [];
@@ -23,57 +26,31 @@ class TableController extends GetxController {
   int numberOfRows = 0; // Will be calculated onInit
   // These are to be received from the backend
   int numberOfColumns = 8;
-  List<String> tableData = [
-    "Dynamic",
-    "PH",
-    "Height",
-    "Weight",
-    "Sample 1",
-    "4",
-    "8",
-    "2",
-    "Sample 2",
-    "3",
-    "8",
-    "5",
-    "Sample 3",
-    "3",
-    "8",
-    "5",
-    "Sample 4",
-    "3",
-    "8",
-    "5",
-    "Dynamic",
-    "PH",
-    "Height",
-    "Weight",
-    "Sample 1",
-    "4",
-    "8",
-    "2",
-    "Sample 2",
-    "3",
-    "8",
-    "5",
-    "Sample 3",
-    "3",
-    "8",
-    "5",
-    "Sample 4",
-    "3",
-    "8",
-    "5",
-  ];
+  List<dynamic> tableData = [];
+
+  bool loadTable(){
+    try{
+       var _table = experimentController.experimentModel.tables[0];
+      tableData = _table.matrix;
+      numberOfColumns = _table.numberOfColumns;
+      numberOfRows = _table.numberOfRows;
+      table = getTable();
+    } catch(e){
+      print("ERROR LOADING TABLE IN TABLE MODE" + e.toString()); // TODO MAKE A WARNING
+      return false;
+    }
+    return true;
+  }
 
   @override
   void onInit() {
     super.onInit();
-    // TODO: check updates()
+    if(loadTable()){
+       // TODO: check updates()
     update();
     selectedIndex = 0;
-    numberOfRows = tableData.length ~/ numberOfColumns;
-    table = getTable();
+    //numberOfRows = tableData.length ~/ numberOfColumns;
+    //table = getTable();
 
     focusNodes =
         List.generate(table.length * table.first.length, (i) => FocusNode());
@@ -82,6 +59,8 @@ class TableController extends GetxController {
 
     currentCellStatus();
     update();
+
+    }
   }
 
   @override
