@@ -28,7 +28,6 @@ class TableController extends GetxController {
   int numberOfColumns = 8;
   List<dynamic> tableData = [];
   TableModel? _table;
-  
 
   bool loadTable() {
     try {
@@ -52,9 +51,6 @@ class TableController extends GetxController {
       // TODO: check updates()
       update();
       selectedIndex = 0;
-      //numberOfRows = tableData.length ~/ numberOfColumns;
-      //table = getTable();
-
       focusNodes =
           List.generate(table.length * table.first.length, (i) => FocusNode());
       controllers = List.generate(
@@ -70,7 +66,9 @@ class TableController extends GetxController {
     for (var controller in controllers) {
       newTableData.add(controller.text);
     }
-    _table!.setMatrix(newTableData);
+    if (_table != null) {
+      _table!.setMatrix(newTableData);
+    }
   }
 
   @override

@@ -47,10 +47,6 @@ class TableModel {
     debugPrint("Selected Indices updated.");
   }
 
-  // setCurrentCellValue(dynamic value) {
-  //   matrix[matrixPointer] = value;
-  // }
-
   setMatrixValue(dynamic value) {
     matrix[matrixPointer] = value;
   }

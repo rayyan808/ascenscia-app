@@ -86,6 +86,8 @@ class _LiveDatatableState extends State<LiveDatatable> {
                                 tableController
                                     .controllers[tableController.currentCell]
                                     .text = value;
+
+                                    tableController.saveTable();
                               },
                               onTap: () => widget.onTap != null
                                   ? widget.onTap!(index)
