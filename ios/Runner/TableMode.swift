@@ -53,7 +53,7 @@ class TableMode : VoiceSystemImplementer {
     func speakText(inputText: String) {
         var cleanText = cleanUpTextForSSML(inputText:inputText)
         var ssml = formatIntoSSML(text: inputText, speaker: speaker , currentTTSLanguage: currentLanguage, currentVoiceSpeed: tableModeConfig.CURRENT_VOICE_SPEED)
-        print("Calling Voice System to Speak: " + inputText)
+        print("[Table Mode] Calling Voice System to Speak: " + inputText)
         voiceSystem.speakTextSSML(ssmlText: ssml, rawText: inputText, language: currentLanguage)
     }
     
