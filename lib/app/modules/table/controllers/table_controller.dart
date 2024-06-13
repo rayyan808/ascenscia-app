@@ -1,4 +1,5 @@
 import 'package:ascenscia/app/app_enum.dart';
+import 'package:ascenscia/app/data/models/table_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
 import 'package:ascenscia/app/services/platform_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
@@ -26,13 +27,15 @@ class TableController extends GetxController {
   // These are to be received from the backend
   int numberOfColumns = 8;
   List<dynamic> tableData = [];
+  TableModel? _table;
+  
 
   bool loadTable() {
     try {
-      var _table = experimentController.experimentModel.tables[0];
-      tableData = _table.matrix;
-      numberOfColumns = _table.numberOfColumns;
-      numberOfRows = _table.numberOfRows;
+      _table = experimentController.experimentModel.tables[0];
+      tableData = _table?.matrix ?? [];
+      numberOfColumns = _table?.numberOfColumns ?? 0;
+      numberOfRows = _table?.numberOfRows ?? 0;
       table = getTable();
     } catch (e) {
       print("ERROR LOADING TABLE IN TABLE MODE" +
@@ -60,6 +63,14 @@ class TableController extends GetxController {
       currentCellStatus();
       update();
     }
+  }
+
+  void saveTable() {
+    var newTableData = [];
+    for (var controller in controllers) {
+      newTableData.add(controller.text);
+    }
+    _table!.setMatrix(newTableData);
   }
 
   @override

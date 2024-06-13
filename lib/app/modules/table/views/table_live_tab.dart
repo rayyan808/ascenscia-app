@@ -94,7 +94,7 @@ class _TableLiveTabWithState extends State<TableLiveTab> {
                           // tableController.navigate(1);
                         },
                         child: Text(
-                          "Continue".toUpperCase(),
+                          "ConSavtinue".toUpperCase(),
                           style: Theme.of(context).textTheme.labelLarge,
                         ),
                       ),

@@ -1,15 +1,10 @@
-import 'dart:convert';
-
-import 'package:ascenscia/app/app_config.dart';
 import 'package:ascenscia/app/app_enum.dart';
+import 'package:ascenscia/app/data/models/table_model.dart';
+import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
 import 'package:ascenscia/app/modules/table/views/table_view.dart';
 import 'package:ascenscia/app/services/network_service.dart';
-import 'package:ascenscia/app/services/notes_service.dart';
-import 'package:ascenscia/app/services/platform_service.dart';
 import 'package:ascenscia/app/services/service_helpers.dart/table_helper.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
-import 'package:ascenscia/app/services/timeline_service.dart';
-import 'package:ascenscia/app/services/user_stats_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -19,7 +14,9 @@ class TableService extends GetxService {
   NetworkService networkService = Get.find<NetworkService>();
 
   static const activityChannel = const MethodChannel('ascenscia.api/table');
-
+  late ExperimentController experimentController;
+  bool tableStarted = false;
+  TableModel? currentTable;
   Future<dynamic> tableMethodCallHandler(
     MethodCall methodCall,
   ) async {

@@ -47,8 +47,16 @@ class TableModel {
     debugPrint("Selected Indices updated.");
   }
 
-  setCurrentCellValue(dynamic value) {
+  // setCurrentCellValue(dynamic value) {
+  //   matrix[matrixPointer] = value;
+  // }
+
+  setMatrixValue(dynamic value) {
     matrix[matrixPointer] = value;
+  }
+
+  setMatrix(List<dynamic> table) {
+    this.matrix = table;
   }
 
   traverseSelectedMatrix() {
