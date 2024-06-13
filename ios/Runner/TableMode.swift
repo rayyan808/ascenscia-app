@@ -18,6 +18,7 @@ class TableMode : VoiceSystemImplementer {
     var tableModeConfig : TableModeConfig = TableModeConfig()
     var speaker : String = ""
     var autoMode : Bool = false
+    var emptyVoiceInputCounter : Int = 0;
     init(voiceSystem : VoiceSystem, audioSystem: AudioSystem, methodChannel: FlutterMethodChannel, flutterUIChannel: UIFlutterChannel){
         self.voiceSystem = voiceSystem
         self.audioSystem = audioSystem
@@ -94,28 +95,25 @@ class TableMode : VoiceSystemImplementer {
         try! voiceSystem.synthesizer?.stopSpeaking();
         print("Stopping Stop TTS Recognizer..")
         try! voiceSystem.stopTTSRecognizer?.stopRecognitionAsync({(bool: Bool,err: Error?) -> Void in print(err?.localizedDescription ?? "Stop TTS Recognition had no localized description")});
-    
-        if(voiceSystem.makingNote == true){
-            print("Starting Stop Note Recognizer..");
-            try! voiceSystem.stopNoteRecognizer!.recognizeOnceAsync(voiceSystem.stopNoteInvoked, keywordModel: voiceSystem.stopNoteModel!);
-        }
+
         voiceSystem.toggleTTSActive(v: false)
         if((voiceSystem.lastSpoken.range(of: tableModeConfig.input_cell_phrase)) != nil){
-            voiceSystem.playBleep = PipelineState.recordSpeech;
-            voiceSystem.lastSpoken = "";
+            voiceSystem.playBleep = PipelineState.recordSpeech
+            voiceSystem.lastSpoken = ""
             print("Playing Positive Beep..");
             audioSystem.playBleep(positive: true, callback: audioPlayerDidFinishPlaying)
-            return;
+            return
         }
         else if(tableModeConfig.negativePhrases.contains(voiceSystem.lastSpoken)){
             voiceSystem.playBleep = PipelineState.listenForWakeword;
-            print("Playing Negative Beep..");
+            print("Playing Negative Beep..")
             audioSystem.playBleep(positive: false, callback: audioPlayerDidFinishPlaying)
-            voiceSystem.lastSpoken = "";
-            return;
-        } else {
-            voiceSystem.playBleep = PipelineState.listenForWakeword;
-            try! voiceSystem.startWakeword();
+            voiceSystem.lastSpoken = ""
+            return
+        }
+        else {
+            voiceSystem.playBleep = PipelineState.listenForWakeword
+            try! voiceSystem.startWakeword()
         }
         
     }
@@ -139,10 +137,25 @@ class TableMode : VoiceSystemImplementer {
     func speechRecognitionHandler(recognizer: SPXSpeechRecognizer, result: SPXSpeechRecognitionEventArgs){
         var cellInput = result.result.text
         //Call Flutter with Cell input
-        print("Detected cell value \(cellInput)")
-        DispatchQueue.main.async {
-            self.tableChannel.invokeMethod("inputCellValue", arguments: cellInput)
+        print("Detected cell value \(cellInput ?? "NO SPEECH INPUT RECOGNIZED")")
+        if(cellInput == nil || cellInput == ""){
+                if(emptyVoiceInputCounter == 0){
+                    emptyVoiceInputCounter += 1
+                    voiceSystem.playBleep = PipelineState.recordSpeech
+                    audioSystem.playBleep(positive: true, callback: audioPlayerDidFinishPlaying)
+                } else {
+                    emptyVoiceInputCounter = 0
+                    DispatchQueue.main.async {
+                        self.tableChannel.invokeMethod("inputCellValue", arguments: cellInput)
+                    }
+                }
+                return
+        } else {
+            DispatchQueue.main.async {
+                self.tableChannel.invokeMethod("inputCellValue", arguments: cellInput)
+            }
         }
+        
     }
     
     func parseSpeaker() throws -> String {
