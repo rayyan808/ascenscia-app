@@ -211,7 +211,6 @@ class TableController extends GetxController {
   void selectCell(int nextCell) {
     if (fillingCells.contains(nextCell)) {
       currentCell = nextCell;
-      focusNodes[currentCell].requestFocus();
     } else {
       print('Row/column is not available, refocusing on current cell');
     }
@@ -224,8 +223,15 @@ class TableController extends GetxController {
     return '${table[currentRow][0]}, ${table[0][currentColumn]}';
   }
 
+  String removeTrailingPeriod(String input) {
+  if (input.isNotEmpty && input.endsWith('.')) {
+    return input.substring(0, input.length - 1);
+  }
+  return input;
+  }
+
   void changeCellValue(String value) {
-    controllers[currentCell].text = value;
+    controllers[currentCell].text = removeTrailingPeriod(value);
     update();
   }
 
