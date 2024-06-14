@@ -290,7 +290,7 @@ class _TableViewState extends State<TableView> {
       debugPrint("[TABLE VIEW] displaying Live Table Tab");
       return DatatableTab(
           instructionText: ["Tap on a cell to select or deselect it "],
-          guidanceText: ["Status: ${tableController.currentCellStatus()}"],
+          guidanceText: ["Current cell: ${tableController.currentCellStatus()}"],
           onBack: () => tableController.navigateTabs(-1),
           onContinue: () => tableController.saveTable(),
           datatable: LiveDatatable(onTap: (int index) {
