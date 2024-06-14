@@ -216,11 +216,58 @@ class TableController extends GetxController {
     }
   }
 
-  String currentCellStatus() {
-    int currentRow = getCurrentCellRow();
-    int currentColumn = getCurrentCellColumn();
+  List<int> getRowIndices(List<dynamic> table, int columnCount, int target) {
+    for (int index = 0; index < table.length; index++) {
+      if (index == target) {
+        int row = index ~/ columnCount;
+        int startIndex = row * columnCount;
+        int endIndex = startIndex + columnCount;
+        List<int> rowIndices = [];
+        for (int i = startIndex; i < endIndex; i++) {
+          rowIndices.add(i);
+        }
+        return rowIndices;
+      }
+    }
+    return []; // Return an empty list if the value is not found
+  }
 
-    return '${table[currentRow][0]}, ${table[0][currentColumn]}';
+  List<int> getColumnIndices(List<dynamic> table, int columnCount, int target) {
+    for (int index = 0; index < table.length; index++) {
+      if (index == target) {
+        int column = index % columnCount;
+        List<int> columnIndices = [];
+        for (int i = column; i < table.length; i += columnCount) {
+          columnIndices.add(i);
+        }
+        return columnIndices;
+      }
+    }
+    return []; // Return an empty list if the value is not found
+  }
+
+  String currentCellStatus() {
+    String currentCellStatus = "";
+    var rowIndices = getRowIndices(tableData, numberOfColumns, currentCell); // Get the row indices for the selected cell
+    var columnIndices = getColumnIndices(tableData, numberOfColumns, currentCell); // Get the column indices for the selected cell
+    for(int index in rowIndices){
+      if(dynamicCells.contains(index)){
+        currentCellStatus += tableData[index];
+        currentCellStatus += " ,";
+      }
+    }
+    for(int index in columnIndices){
+      if(staticCells.contains(index)){
+        currentCellStatus += tableData[index];
+        currentCellStatus += " ,";
+      }
+    }
+    if(currentCellStatus.endsWith(" ,")){
+      currentCellStatus = currentCellStatus.substring(0, currentCellStatus.length - 2);
+    }
+    
+
+    return '$currentCellStatus';
   }
 
   String removeTrailingPeriod(String input) {
