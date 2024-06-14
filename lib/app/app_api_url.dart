@@ -19,5 +19,5 @@ class DeeplTranslateUrl {
 }
 
 class OpenAIUrl {
-  static final String openAIUrl = "https://api.openai.com/v1/completions";
+  static final String openAIUrl = "https://api.openai.com/v1/chat/completions";
 }
