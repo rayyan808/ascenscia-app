@@ -1,5 +1,6 @@
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/modules/table/controllers/table_controller.dart';
+import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -108,13 +109,13 @@ class _LiveDatatableState extends State<LiveDatatable> {
         return tableController.fillingCells.contains(index)
             ? Colors.lightGreen
             : tableController.dynamicCells.contains(index)
-                ? Colors.yellow
+                ? UiConstants.primaryColorFaded
                 : Colors.transparent;
       case CellType.staticCell:
         return tableController.fillingCells.contains(index)
             ? Colors.lightGreen
             : tableController.dynamicCells.contains(index)
-                ? Colors.yellow
+                ? UiConstants.primaryColorFaded
                 : tableController.staticCells.contains(index)
                     ? Colors.blue
                     : Colors.transparent;
@@ -124,7 +125,7 @@ class _LiveDatatableState extends State<LiveDatatable> {
             : tableController.fillingCells.contains(index)
                 ? Colors.lightGreen
                 : tableController.dynamicCells.contains(index)
-                    ? Colors.yellow
+                    ? UiConstants.primaryColorFaded
                     : tableController.staticCells.contains(index)
                         ? Colors.blue
                         : Colors.transparent;
