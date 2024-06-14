@@ -36,8 +36,6 @@ class _LiveDatatableState extends State<LiveDatatable> {
         tableController.controllers[index].text = c.value;
       }).toList();
     }).toList();
-
-    tableController.focusNodes[tableController.currentCell].requestFocus();
   }
 
   @override
@@ -121,7 +119,7 @@ class _LiveDatatableState extends State<LiveDatatable> {
                     ? Colors.blue
                     : Colors.transparent;
       default:
-        return tableController.focusNodes[index].hasFocus
+        return index == tableController.currentCell
             ? Colors.green
             : tableController.fillingCells.contains(index)
                 ? Colors.lightGreen
