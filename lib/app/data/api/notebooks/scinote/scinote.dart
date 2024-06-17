@@ -11,12 +11,14 @@ import 'package:ascenscia/app/data/models/note_model.dart';
 import 'package:ascenscia/app/data/models/protocol_model.dart';
 import 'package:ascenscia/app/data/models/sample_model.dart';
 import 'package:ascenscia/app/data/models/table_model.dart';
+import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
 import 'package:ascenscia/app/services/elementa_service.dart';
 import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/services/timeline_service.dart';
 import 'package:ascenscia/app/utilities/networking/SciNoteInterceptor.dart';
 import 'package:flutter/foundation.dart';
+import 'package:get/get.dart';
 import 'package:sprintf/sprintf.dart';
 
 class SciNote implements NotebookInterface {
@@ -538,6 +540,7 @@ class SciNote implements NotebookInterface {
 
   Future<bool> createImageNote(
       NoteModel note, ExperimentModel experimentModel) async {
+    ExperimentController experimentController = Get.find<ExperimentController>();
     var statusCode;
     String postUrl = buildProtocolQuery(true, true, false, false, false, experimentModel, protocolID,
         note.protocolID); // WE NEED TO QUERY TO A SPECIFIC STEP TO SEND THE IMAGE TO
@@ -545,7 +548,7 @@ class SciNote implements NotebookInterface {
     debugPrint("POSTING AT " +
         postUrl +
         "/" +
-        note.protocolID +
+        experimentModel.protocols[0].stepIDs[experimentController.selectedStep] +
         "/" +
         SciNoteApi.images);
     var encoded = base64.encode(postData);
@@ -559,7 +562,7 @@ class SciNote implements NotebookInterface {
           }}''';
     try {
       var uploadStatus = await apiService.post(
-          postUrl + "/" + note.protocolID + "/" + SciNoteApi.images,
+          postUrl + "/" + experimentModel.protocols[0].stepIDs[experimentController.selectedStep] + "/" + SciNoteApi.images,
           body: data,
           headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token});
       statusCode = uploadStatus.statusCode;
