@@ -5,6 +5,7 @@ import 'package:ascenscia/app/modules/home/views/components/settings_simple_tile
 import 'package:ascenscia/app/modules/home/views/components/settings_switch_tile.dart';
 import 'package:ascenscia/app/modules/table/controllers/table_controller.dart';
 import 'package:ascenscia/app/ui_constants.dart';
+import 'package:ascenscia/app/widgets/confirm_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -64,9 +65,20 @@ class _SettingsTabWithState extends State<TableSettingsTab> {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Theme.of(context).colorScheme.shadow,
                 ),
-                onPressed: () {},
+                onPressed: () async {
+                  var result = await Get.dialog(ConfirmDialog(
+                      title: DialogTitle.areYouSure,
+                      content: DialogMessage.exitTableMode,
+                      cancelAction: DialogActions.cancel,
+                      proceedAction: DialogActions.proceed));
+
+                  if (result) {
+                    Get.back(); // Close the drawer
+                    Navigator.of(context).pop();
+                  }
+                },
                 child: Text(
-                  ButtonActions.back.toUpperCase(),
+                  ButtonActions.exit.toUpperCase(),
                   style: Theme.of(context).textTheme.labelLarge,
                 ),
               ),
@@ -79,7 +91,6 @@ class _SettingsTabWithState extends State<TableSettingsTab> {
                 ),
                 onPressed: () {
                   tableController.navigateTabs(1);
-                  //Get.dialog(DataTableOverlay());
                 },
                 child: Text(
                   ButtonActions.next.toUpperCase(),

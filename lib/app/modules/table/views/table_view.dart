@@ -54,37 +54,40 @@ class _TableViewState extends State<TableView> {
                         ),
                       ),
                     ),
-                    ListTile(
-                      leading: Icon(Icons.skip_next),
-                      iconColor: Theme.of(context).colorScheme.secondary,
-                      title: Text('Back',
-                          style: Theme.of(context)
-                              .textTheme
-                              .displaySmall!
-                              .copyWith(
-                                color: Theme.of(context).colorScheme.secondary,
-                              )),
-                      onTap: () {
-                        setState(() {
-                          tableController.navigateTabs(-1);
-                        });
-                      },
-                    ),
-                    ListTile(
-                      leading: Icon(Icons.skip_previous),
-                      iconColor: Theme.of(context).colorScheme.secondary,
-                      title: Text('Save / Sync',
-                          style: Theme.of(context)
-                              .textTheme
-                              .displaySmall!
-                              .copyWith(
-                                color: Theme.of(context).colorScheme.secondary,
-                              )),
-                      onTap: () {
-                       tableController.saveTable();
-                        
-                      },
-                    ),
+                    if (tableController.selectedIndex == 3) ...[
+                      ListTile(
+                        leading: Icon(Icons.chevron_left),
+                        iconColor: Theme.of(context).colorScheme.secondary,
+                        title: Text(ButtonActions.back.toUpperCase(),
+                            style: Theme.of(context)
+                                .textTheme
+                                .displaySmall!
+                                .copyWith(
+                                  color:
+                                      Theme.of(context).colorScheme.secondary,
+                                )),
+                        onTap: () {
+                          setState(() {
+                            tableController.navigateTabs(-1);
+                          });
+                        },
+                      ),
+                      ListTile(
+                        leading: Icon(Icons.save),
+                        iconColor: Theme.of(context).colorScheme.secondary,
+                        title: Text('Save / Sync',
+                            style: Theme.of(context)
+                                .textTheme
+                                .displaySmall!
+                                .copyWith(
+                                  color:
+                                      Theme.of(context).colorScheme.secondary,
+                                )),
+                        onTap: () {
+                          tableController.saveTable();
+                        },
+                      ),
+                    ],
                     Divider(),
                     ListTile(
                       leading: Icon(Icons.help),
@@ -110,9 +113,17 @@ class _TableViewState extends State<TableView> {
                               .copyWith(
                                   color:
                                       Theme.of(context).colorScheme.secondary)),
-                      onTap: () {
-                        Get.back(); // Close the drawer
-                        Navigator.of(context).pop();
+                      onTap: () async {
+                        var result = await Get.dialog(ConfirmDialog(
+                            title: DialogTitle.areYouSure,
+                            content: DialogMessage.exitTableMode,
+                            cancelAction: DialogActions.cancel,
+                            proceedAction: DialogActions.proceed));
+
+                        if (result) {
+                          Get.back(); // Close the drawer
+                          Navigator.of(context).pop();
+                        }
                       },
                     ),
                     Divider(),
@@ -140,19 +151,10 @@ class _TableViewState extends State<TableView> {
           "Tap on a cell to select or deselect it ",
           "Press and hold a cell to select all cells based the flow direction"
         ],
-        backText: 'Close',
-        onBack: () async {
-          var result = await Get.dialog(ConfirmDialog(
-              title: DialogTitle.areYouSure,
-              content: DialogMessage.exitTableMode,
-              cancelAction: DialogActions.cancel,
-              proceedAction: DialogActions.proceed));
-
-          if (result) {
-            Get.back(); // Close the drawer
-            Navigator.of(context).pop();
-          }
-        },
+        onBack: () => setState(() {
+          tableController.clearCellSelection();
+          tableController.navigateTabs(-1);
+        }),
         onProceed: () => setState(() {
           tableController.navigateTabs(1);
         }),
