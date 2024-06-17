@@ -833,12 +833,16 @@ class DialogMessage {
       "You are about to delete this note. After deleting you can't access it anymore?";
   static final String tableMode =
       "You are about to go to move to Table mode, which means that you will leave Experiment mode, do you still want to proceed?";
+  static final String exitTableMode =
+      "You are about to go to exit Table mode, which means that you will go to Experiment mode, do you still want to proceed?";
+
 }
 
 class DialogActions {
   static final String cancel = "Cancel";
   static final String logout = "Logout";
   static final String delete = "Delete";
+  static final String proceed = "Continue";
 }
 
 final class SnackBarMessage {
