@@ -46,7 +46,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
   var textExperimentHeaders = ['Current experiment'];
   var iconList = [Icons.list, Icons.biotech, Icons.notes, Icons.timeline, Icons.inventory_sharp,  Icons.table_view_outlined, Icons.calculate];
   var textList = ['Protocols', 'Samples', 'Notes', 'Timeline', 'Original Protocol', 'Tables', 'Custom'];
-  var sciNoteTextList = ['Steps', 'Samples', 'Notes', 'Timeline', 'Original Protocol', 'Tables', 'Custom'];
+  var sciNoteTextList = ['Protocols', 'Samples', 'Notes', 'Timeline', 'Original Protocol', 'Tables', 'Custom'];
 
   @override
   Widget build(BuildContext context) {
@@ -116,7 +116,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                     leading: Icon(iconList[0], color: _bottomNavIndex == index ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.secondary,),
                     iconColor: _bottomNavIndex == index ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.secondary,
                     collapsedIconColor: _bottomNavIndex == index ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.secondary,
-                    title: Text(settingsService.getAPI() == "SciNote" ? "Steps" : textList[0], style: Theme.of(context).textTheme.displaySmall!.copyWith(
+                    title: Text(settingsService.getAPI() == "SciNote" ? "Protocols" : textList[0], style: Theme.of(context).textTheme.displaySmall!.copyWith(
                       color: _bottomNavIndex == index ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.secondary,
                     ),),
                     children: [
