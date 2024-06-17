@@ -52,11 +52,18 @@ class _SelectionDatatableState extends State<SelectionDatatable> {
                   // Based on i * 4 + j
                   int index = row.key * row.value.length + c.key;
                   return DataCell(
-                    onTap: () =>
-                        widget.onTap != null ? widget.onTap!(index) : null,
-                    onLongPress: () => widget.onLongPress != null
-                        ? widget.onLongPress!(index, c.key)
-                        : null,
+                    onTap: () {
+                      if (!tableController.fillingCells.contains(index)) {
+                        widget.onTap != null ? widget.onTap!(index) : null;
+                      }
+                    },
+                    onLongPress: () {
+                      if (!tableController.fillingCells.contains(index)) {
+                        widget.onLongPress != null
+                            ? widget.onLongPress!(index, c.key)
+                            : null;
+                      }
+                    },
                     SizedBox.expand(
                       child: Container(
                           padding: const EdgeInsets.symmetric(
@@ -79,25 +86,21 @@ class _SelectionDatatableState extends State<SelectionDatatable> {
       case CellType.dynamicCell:
         return tableController.fillingCells.contains(index)
             ? Colors.lightGreen
-            : tableController.dynamicCells.contains(index)
+            : tableController.guidanceCells.contains(index)
                 ? UiConstants.primaryColorFaded
                 : Colors.transparent;
       case CellType.staticCell:
         return tableController.fillingCells.contains(index)
             ? Colors.lightGreen
-            : tableController.dynamicCells.contains(index)
+            : tableController.guidanceCells.contains(index)
                 ? UiConstants.primaryColorFaded
-                : tableController.staticCells.contains(index)
-                    ? Colors.blue
-                    : Colors.transparent;
+                : Colors.transparent;
       default:
         return tableController.fillingCells.contains(index)
             ? Colors.lightGreen
-            : tableController.dynamicCells.contains(index)
+            : tableController.guidanceCells.contains(index)
                 ? UiConstants.primaryColorFaded
-                : tableController.staticCells.contains(index)
-                    ? Colors.blue
-                    : Colors.transparent;
+                : Colors.transparent;
     }
   }
 }
