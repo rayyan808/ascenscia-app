@@ -15,8 +15,8 @@ class TableController extends GetxController {
 
   List<List<String>> table = [];
   List<int> fillingCells = [];
-  List<int> staticCells = [];
-  List<int> dynamicCells = [];
+  // List<int> staticCells = [];
+  List<int> guidanceCells = [];
 
   List<FocusNode> focusNodes = [];
   List<TextEditingController> controllers = [];
@@ -28,6 +28,7 @@ class TableController extends GetxController {
   int numberOfColumns = 8;
   List<dynamic> tableData = [];
   TableModel? _table;
+  String title = '';
 
   bool loadTable() {
     try {
@@ -49,7 +50,6 @@ class TableController extends GetxController {
     super.onInit();
     if (loadTable()) {
       // TODO: check updates()
-      update();
       selectedIndex = 0;
       focusNodes =
           List.generate(table.length * table.first.length, (i) => FocusNode());
@@ -87,20 +87,34 @@ class TableController extends GetxController {
 
   void navigateTabs(int step) async {
     this.selectedIndex = selectedIndex + step;
-    update();
     if (selectedIndex == 4) {
       var wakewordCancelled = await platformService.cancelWakeword();
       print("[Table Controller] Wakeword Cancelled: $wakewordCancelled");
       platformService.startTableMode(settingsService.getLanguage(),
           "519cf9a1-6394-40ae-aa20-a3ab11009b2d");
     }
+    tabsTitle(selectedIndex);
+
     update();
+  }
+
+  void tabsTitle(int step) {
+    switch (step) {
+      case 0:
+        title = 'Settings Table';
+      case 1:
+        title = 'Filling cells';
+      case 2:
+        title = 'Guidance cells';
+      case 3:
+        title = 'Live table';
+    }
   }
 
   void clearCellSelection() {
     fillingCells.clear();
-    staticCells.clear();
-    dynamicCells.clear();
+    // staticCells.clear();
+    guidanceCells.clear();
   }
 
   // LiveTable
@@ -248,33 +262,35 @@ class TableController extends GetxController {
 
   String currentCellStatus() {
     String currentCellStatus = "";
-    var rowIndices = getRowIndices(tableData, numberOfColumns, currentCell); // Get the row indices for the selected cell
-    var columnIndices = getColumnIndices(tableData, numberOfColumns, currentCell); // Get the column indices for the selected cell
-    for(int index in rowIndices){
-      if(dynamicCells.contains(index)){
+    var rowIndices = getRowIndices(tableData, numberOfColumns,
+        currentCell); // Get the row indices for the selected cell
+    var columnIndices = getColumnIndices(tableData, numberOfColumns,
+        currentCell); // Get the column indices for the selected cell
+    for (int index in rowIndices) {
+      if (guidanceCells.contains(index)) {
         currentCellStatus += tableData[index];
         currentCellStatus += " ,";
       }
     }
-    for(int index in columnIndices){
-      if(staticCells.contains(index)){
+    for (int index in columnIndices) {
+      if (guidanceCells.contains(index)) {
         currentCellStatus += tableData[index];
         currentCellStatus += " ,";
       }
     }
-    if(currentCellStatus.endsWith(" ,")){
-      currentCellStatus = currentCellStatus.substring(0, currentCellStatus.length - 2);
+    if (currentCellStatus.endsWith(" ,")) {
+      currentCellStatus =
+          currentCellStatus.substring(0, currentCellStatus.length - 2);
     }
-    
 
     return '$currentCellStatus';
   }
 
   String removeTrailingPeriod(String input) {
-  if (input.isNotEmpty && input.endsWith('.')) {
-    return input.substring(0, input.length - 1);
-  }
-  return input;
+    if (input.isNotEmpty && input.endsWith('.')) {
+      return input.substring(0, input.length - 1);
+    }
+    return input;
   }
 
   void changeCellValue(String value) {
@@ -292,17 +308,19 @@ class TableController extends GetxController {
         fillingCells.sort((a, b) => a.compareTo(b));
         break;
       case CellType.dynamicCell:
-        dynamicCells.contains(index)
-            ? dynamicCells.remove(index)
-            : dynamicCells.add(index);
-        dynamicCells.sort((a, b) => a.compareTo(b));
+        guidanceCells.contains(index)
+            ? guidanceCells.remove(index)
+            : guidanceCells.add(index);
+        guidanceCells.sort((a, b) => a.compareTo(b));
         break;
-      case CellType.staticCell:
-        staticCells.contains(index)
-            ? staticCells.remove(index)
-            : staticCells.add(index);
-        staticCells.sort((a, b) => a.compareTo(b));
+      default:
         break;
+      // case CellType.staticCell:
+      //   staticCells.contains(index)
+      //       ? staticCells.remove(index)
+      //       : staticCells.add(index);
+      //   staticCells.sort((a, b) => a.compareTo(b));
+      //   break;
     }
   }
 
@@ -335,18 +353,14 @@ class TableController extends GetxController {
         break;
       case CellType.dynamicCell:
         for (var i = 0; i < numberOfColumns - rowIndex; i++) {
-          dynamicCells.add(index + i);
+            guidanceCells.add(index + i);
         }
-        dynamicCells.sort((a, b) => a.compareTo(b));
-        dynamicCells = deduplicateList(dynamicCells);
+        guidanceCells.sort((a, b) => a.compareTo(b));
+        guidanceCells = deduplicateList(guidanceCells);
         break;
-      case CellType.staticCell:
-        for (var i = 0; i < numberOfColumns - rowIndex; i++) {
-          staticCells.add(index + i);
-        }
-        staticCells.sort((a, b) => a.compareTo(b));
-        staticCells = deduplicateList(staticCells);
+      default:
         break;
+
     }
   }
 
@@ -361,18 +375,20 @@ class TableController extends GetxController {
         break;
       case CellType.dynamicCell:
         for (var i = index; i > index - rowKey - 1; i--) {
-          dynamicCells.add(i);
+          guidanceCells.add(i);
         }
-        dynamicCells.sort((a, b) => a.compareTo(b));
-        dynamicCells = deduplicateList(dynamicCells);
+        guidanceCells.sort((a, b) => a.compareTo(b));
+        guidanceCells = deduplicateList(guidanceCells);
         break;
-      case CellType.staticCell:
-        for (var i = index; i > index - rowKey - 1; i--) {
-          staticCells.add(i);
-        }
-        staticCells.sort((a, b) => a.compareTo(b));
-        staticCells = deduplicateList(staticCells);
+      default:
         break;
+      // case CellType.staticCell:
+      //   for (var i = index; i > index - rowKey - 1; i--) {
+      //     staticCells.add(i);
+      //   }
+      //   staticCells.sort((a, b) => a.compareTo(b));
+      //   staticCells = deduplicateList(staticCells);
+      //   break;
     }
   }
 
@@ -391,27 +407,29 @@ class TableController extends GetxController {
         fillingCells = deduplicateList(fillingCells);
         break;
       case CellType.dynamicCell:
-        dynamicCells.addAll(iterableTable
+        guidanceCells.addAll(iterableTable
             .asMap()
             .entries
             .toList()
             .everyNthReversed(numberOfColumns, index)
             .map((e) => e.key)
             .toList());
-        dynamicCells.sort((a, b) => a.compareTo(b));
-        dynamicCells = deduplicateList(dynamicCells);
+        guidanceCells.sort((a, b) => a.compareTo(b));
+        guidanceCells = deduplicateList(guidanceCells);
         break;
-      case CellType.staticCell:
-        staticCells.addAll(iterableTable
-            .asMap()
-            .entries
-            .toList()
-            .everyNthReversed(numberOfColumns, index)
-            .map((e) => e.key)
-            .toList());
-        staticCells.sort((a, b) => a.compareTo(b));
-        staticCells = deduplicateList(staticCells);
+      default:
         break;
+      // case CellType.staticCell:
+      //   staticCells.addAll(iterableTable
+      //       .asMap()
+      //       .entries
+      //       .toList()
+      //       .everyNthReversed(numberOfColumns, index)
+      //       .map((e) => e.key)
+      //       .toList());
+      //   staticCells.sort((a, b) => a.compareTo(b));
+      //   staticCells = deduplicateList(staticCells);
+      //   break;
     }
   }
 
@@ -430,27 +448,29 @@ class TableController extends GetxController {
         fillingCells = deduplicateList(fillingCells);
         break;
       case CellType.dynamicCell:
-        dynamicCells.addAll(iterableTable
+        guidanceCells.addAll(iterableTable
             .asMap()
             .entries
             .toList()
             .everyNth(numberOfColumns, index)
             .map((e) => e.key)
             .toList());
-        dynamicCells.sort((a, b) => a.compareTo(b));
-        dynamicCells = deduplicateList(dynamicCells);
+        guidanceCells.sort((a, b) => a.compareTo(b));
+        guidanceCells = deduplicateList(guidanceCells);
         break;
-      case CellType.staticCell:
-        staticCells.addAll(iterableTable
-            .asMap()
-            .entries
-            .toList()
-            .everyNth(numberOfColumns, index)
-            .map((e) => e.key)
-            .toList());
-        staticCells.sort((a, b) => a.compareTo(b));
-        staticCells = deduplicateList(staticCells);
+      default:
         break;
+      // case CellType.staticCell:
+      //   staticCells.addAll(iterableTable
+      //       .asMap()
+      //       .entries
+      //       .toList()
+      //       .everyNth(numberOfColumns, index)
+      //       .map((e) => e.key)
+      //       .toList());
+      //   staticCells.sort((a, b) => a.compareTo(b));
+      //   staticCells = deduplicateList(staticCells);
+      //   break;
     }
   }
 
@@ -460,15 +480,21 @@ class TableController extends GetxController {
         return '';
       case CellType.dynamicCell:
         var dynamicCell =
-            (dynamicCells.isNotEmpty) ? tableData[dynamicCells[0]] : '...';
+            (guidanceCells.isNotEmpty) ? tableData[guidanceCells[0]] : '...';
         return '$dynamicCell, ...';
-      case CellType.staticCell:
+      default:
         var dynamicCell =
-            (dynamicCells.isNotEmpty) ? tableData[dynamicCells[0]] : '...';
-        var staticCell =
-            (staticCells.isNotEmpty) ? tableData[staticCells[0]] : '...';
-        return '$dynamicCell, $staticCell';
+            (guidanceCells.isNotEmpty) ? tableData[guidanceCells[0]] : '...';
+        return '$dynamicCell';
     }
+
+    //   case CellType.staticCell:
+    //     var dynamicCell =
+    //         (guidanceCells.isNotEmpty) ? tableData[guidanceCells[0]] : '...';
+    //     var staticCell =
+    //         (staticCells.isNotEmpty) ? tableData[staticCells[0]] : '...';
+    //     return '$dynamicCell, $staticCell';
+    // }
   }
 
   // Generic functions
