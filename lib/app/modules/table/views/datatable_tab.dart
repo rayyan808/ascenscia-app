@@ -9,8 +9,12 @@ class DatatableTab extends StatefulWidget {
   final int? columnLength;
   final List<String>? guidanceText;
   final List<String>? instructionText;
+
+  final Widget? wave;
   final void Function()? onBack;
-  final void Function()? onContinue;
+  final void Function()? onProceed;
+  final String? backText;
+  final String? proceedText;
   final Widget datatable;
 
   const DatatableTab(
@@ -19,8 +23,11 @@ class DatatableTab extends StatefulWidget {
       this.tableData,
       this.guidanceText,
       this.instructionText,
+      this.wave,
       this.onBack,
-      this.onContinue,
+      this.onProceed,
+      this.backText = 'Back',
+      this.proceedText = 'Continue',
       required this.datatable});
 
   @override
@@ -44,115 +51,112 @@ class _TableDynamicCellsTabWithState extends State<DatatableTab> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-        body: Container(
-            padding: EdgeInsets.all(20),
-            width: double.infinity,
-            height: double.infinity,
-            decoration:
-                BoxDecoration(color: Theme.of(context).colorScheme.background),
-            child: SafeArea(
-              child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+      body: Container(
+        padding: EdgeInsets.all(20),
+        width: double.infinity,
+        height: double.infinity,
+        decoration:
+            BoxDecoration(color: Theme.of(context).colorScheme.background),
+        child: SafeArea(
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            if (widget.guidanceText != null && widget.guidanceText!.isNotEmpty)
+              ...widget.guidanceText!.map(
+                (e) => Column(
                   children: [
-                    if (widget.guidanceText != null &&
-                        widget.guidanceText!.isNotEmpty)
-                      ...widget.guidanceText!.map(
-                        (e) => Column(
-                          children: [
-                            Text(e,
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .displaySmall!
-                                    .copyWith(
-                                        color: Theme.of(context)
-                                            .colorScheme
-                                            .secondary)),
-                            SizedBox(
-                              height: 10,
-                            )
-                          ],
-                        ),
-                      ),
-                    Expanded(
-                      child: Padding(
-                        padding: EdgeInsets.fromLTRB(0, 10, 0, 10),
-                        child: InteractiveViewer(
-                          constrained: true,
-                          child: SingleChildScrollView(
-                            scrollDirection: Axis.horizontal,
-                            child: SingleChildScrollView(
-                              scrollDirection: Axis.vertical,
-                              child: widget.datatable,
-                            ),
+                    Text(e,
+                        style: Theme.of(context)
+                            .textTheme
+                            .displaySmall!
+                            .copyWith(
+                                color:
+                                    Theme.of(context).colorScheme.secondary)),
+                    SizedBox(
+                      height: 10,
+                    )
+                  ],
+                ),
+              ),
+            Expanded(
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(0, 10, 0, 10),
+                child: InteractiveViewer(
+                  constrained: true,
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.vertical,
+                      child: widget.datatable,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            if (widget.instructionText != null &&
+                widget.instructionText!.isNotEmpty)
+              ...widget.instructionText!.map(
+                (e) => Column(
+                  children: [
+                    Text(
+                      e,
+                      style: Theme.of(context).textTheme.displayLarge!.copyWith(
+                          color: Theme.of(context).colorScheme.secondary,
+                          fontSize: 12,
+                          fontStyle: FontStyle.italic),
+                    ),
+                    SizedBox(
+                      height: 10,
+                    )
+                  ],
+                ),
+              ),
+            if (widget.wave != null) ...[widget.wave!],
+            SizedBox(height: 20),
+            Column(
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    if (widget.onBack != null) ...[
+                      SizedBox(
+                        height: 45,
+                        child: ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                              backgroundColor:
+                                  Theme.of(context).colorScheme.shadow,
+                              shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12))),
+                          onPressed: widget.onBack,
+                          child: Text(
+                            widget.backText!.toUpperCase(),
+                            style: Theme.of(context).textTheme.labelLarge,
                           ),
                         ),
                       ),
-                    ),
-                    if (widget.instructionText != null &&
-                        widget.instructionText!.isNotEmpty)
-                      ...widget.instructionText!.map(
-                        (e) => Column(
-                          children: [
-                            Text(
-                              e,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .displayLarge!
-                                  .copyWith(
-                                      color: Theme.of(context)
-                                          .colorScheme
-                                          .secondary,
-                                      fontSize: 12,
-                                      fontStyle: FontStyle.italic),
-                            ),
-                            SizedBox(
-                              height: 10,
-                            )
-                          ],
+                    ],
+                    if (widget.onProceed != null) ...[
+                      SizedBox(
+                        height: 45,
+                        child: ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                              backgroundColor: UiConstants.primaryColor,
+                              shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12))),
+                          onPressed: widget.onProceed,
+                          child: Text(
+                            widget.proceedText!.toUpperCase(),
+                            style: Theme.of(context).textTheme.labelLarge,
+                          ),
                         ),
                       ),
-                    SizedBox(height: 20),
-                    Column(
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            SizedBox(
-                              height: 45,
-                              child: ElevatedButton(
-                                style: ElevatedButton.styleFrom(
-                                    backgroundColor:
-                                        Theme.of(context).colorScheme.shadow,
-                                    shape: RoundedRectangleBorder(
-                                        borderRadius:
-                                            BorderRadius.circular(12))),
-                                onPressed: widget.onBack,
-                                child: Text(
-                                  "Back".toUpperCase(),
-                                  style: Theme.of(context).textTheme.labelLarge,
-                                ),
-                              ),
-                            ),
-                            SizedBox(
-                              height: 45,
-                              child: ElevatedButton(
-                                style: ElevatedButton.styleFrom(
-                                    backgroundColor: UiConstants.primaryColor,
-                                    shape: RoundedRectangleBorder(
-                                        borderRadius:
-                                            BorderRadius.circular(12))),
-                                onPressed: widget.onContinue,
-                                child: Text(
-                                  "Continue".toUpperCase(),
-                                  style: Theme.of(context).textTheme.labelLarge,
-                                ),
-                              ),
-                            ),
-                          ],
-                        )
-                      ],
-                    ),
-                  ]),
-            )));
+                    ],
+                  ],
+                )
+              ],
+            ),
+          ]),
+        ),
+      ),
+    );
   }
 }
