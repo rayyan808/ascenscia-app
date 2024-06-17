@@ -297,7 +297,7 @@ class SciNote implements NotebookInterface {
     var response = await apiService
         .get(requestUrlProtocol + SciNoteApi.protocolID, headers: {'Authorization': 'Bearer ' + token});
     protocolID = response.data['data'][0]["id"];
-    protocolName = response.data['data'][0]["attributes"]["name"];
+    protocolName = response.data['data'][0]["attributes"]["name"] ?? "No protocol name";
 
     // TOP LEVEL, ASCENSCIA PROTOCOL (FOR SCINOTE CALLED STEPS)
     var requestUrl = buildProtocolQuery(true, true, false, false, true, experimentModel, protocolID);
@@ -307,8 +307,6 @@ class SciNote implements NotebookInterface {
     // Sort the list on position
     protocols.data['data'].sort((a, b) => (a['attributes']['position'] as int)
         .compareTo(b['attributes']['position'] as int));
-    print("STEPS LENGHT");
-    print(protocols.data);
     for (var p in protocols.data['data']) {
         var stepID = p['id'];
         var protocolStepHeader = p['attributes']['name'];
@@ -316,20 +314,23 @@ class SciNote implements NotebookInterface {
             buildProtocolQuery(false, true, true, false, false, experimentModel, protocolID, stepID);
         var stepTexts = await apiService
             .get(requestUrl, headers: {'Authorization': 'Bearer ' + token});
-        print("STEPTEXTDATA");
-        print(stepTexts.data['data']);
-        
-        
+             
         if(stepTexts.data['data'] != []){
-          var protocolStepContent = stepTexts.data['data'][stepTexts.data['data'].length-1]['attributes']['text']; // TAKE THE LAST ELEMENT SINCE THAT WAS THE FIRST IN SCINOTE AND WILL IGNORE THE NOTES
-          String cleanedString = protocolStepContent.replaceAll(RegExp(r'<[^>]*>'), '');
-          steps.add("$protocolStepHeader: $cleanedString");
-          stepIDs.add(stepID);
+          try{
+            var protocolStepContent = stepTexts.data['data'][stepTexts.data['data'].length-1]['attributes']['text']; // TAKE THE LAST ELEMENT SINCE THAT WAS THE FIRST IN SCINOTE AND WILL IGNORE THE NOTES
+            String cleanedString = protocolStepContent.replaceAll(RegExp(r'<[^>]*>'), '');
+            steps.add("$protocolStepHeader: $cleanedString");
+            stepIDs.add(stepID);
+          } catch(e){
+            steps.add("error loading step");
+            stepIDs.add(stepID);
+          }
+
         }
       else {
         var emptyProt = ProtocolModel(descriptions: ["NO PROTOCOL FOUND"]);
-        emptyProt.name = p['attributes']['name'];
-        emptyProt.id = p['id'];
+        emptyProt.name = p['attributes']['name'] ?? "empty";
+        emptyProt.id = p['id'] ?? "empty";
         protocolList.add(emptyProt);
       }
     }
@@ -360,7 +361,6 @@ class SciNote implements NotebookInterface {
       for (var p in protocols.data['data']) {
        if (p['relationships']['tables']['data'].toString() != "[]") {
         // IT HAS A TABLE
-        print("TABLE DETECTED");
         var stepID = p['id'];
         requestUrl =
             buildTablesQuery(true, true, experimentModel, stepID);
@@ -469,12 +469,8 @@ class SciNote implements NotebookInterface {
     var statusCode;
     String postUrl = buildProtocolQuery(false, true, false, false, false, experimentModel, protocolID,
         note.protocolID); // WE NEED TO QUERY TO A SPECIFIC STEP TO SEND THE STEPNOTE COMMENT
-    print(note.stepNumber);
-    print(experimentModel.protocols[0].stepIDs);
     String requestUrl =
         postUrl + "/" + experimentModel.protocols[0].stepIDs[note.stepNumber] + "/" + SciNoteApi.stepNote;
-    print("REQUEST URL");
-    print(requestUrl);
     var data = '''{"data": {
             "type": "step_texts",
               "attributes": {
@@ -484,7 +480,6 @@ class SciNote implements NotebookInterface {
     try {
       var uploadStatus = await apiService.post(requestUrl,
           body: data, headers: {'Content-Type': 'application/vnd.api+json', 'Authorization': 'Bearer ' + token});
-      print(uploadStatus);
       statusCode = uploadStatus.statusCode;
     } catch (e) {
       debugPrint(e.toString());
