@@ -53,12 +53,14 @@ class _SelectionDatatableState extends State<SelectionDatatable> {
                   int index = row.key * row.value.length + c.key;
                   return DataCell(
                     onTap: () {
-                      if (!tableController.fillingCells.contains(index)) {
+                      if (!tableController.fillingCells.contains(index) ||
+                          tableController.selectedIndex == 1) {
                         widget.onTap != null ? widget.onTap!(index) : null;
                       }
                     },
                     onLongPress: () {
-                      if (!tableController.fillingCells.contains(index)) {
+                      if (!tableController.fillingCells.contains(index) ||
+                          tableController.selectedIndex == 1) {
                         widget.onLongPress != null
                             ? widget.onLongPress!(index, c.key)
                             : null;
