@@ -15,7 +15,6 @@ class TableController extends GetxController {
 
   List<List<String>> table = [];
   List<int> fillingCells = [];
-  // List<int> staticCells = [];
   List<int> guidanceCells = [];
 
   List<FocusNode> focusNodes = [];
@@ -62,13 +61,29 @@ class TableController extends GetxController {
   }
 
   void saveTable() {
-    var newTableData = [];
+    var newTable = [];
     for (var controller in controllers) {
-      newTableData.add(controller.text);
+      newTable.add(controller.text);
     }
     if (_table != null) {
-      _table!.setMatrix(newTableData);
+      // this.tableData = newTableData;
+      tableToTabledata(newTable);
+      _table!.setMatrix(newTable);
     }
+  }
+
+  void tableToTabledata(List<dynamic> table) {
+    List<List<dynamic>> newDataTable = [];
+
+    for (var i = 0; i < (tableData.length / numberOfRows); i++) {
+      
+      newDataTable.add([]);
+
+      for (var j = 0; j < numberOfColumns; j++) {
+        newDataTable.add(table[(i * (tableData.length / numberOfColumns) + j).toInt()]);
+      }
+    }
+    print(newDataTable);
   }
 
   @override
@@ -315,12 +330,6 @@ class TableController extends GetxController {
         break;
       default:
         break;
-      // case CellType.staticCell:
-      //   staticCells.contains(index)
-      //       ? staticCells.remove(index)
-      //       : staticCells.add(index);
-      //   staticCells.sort((a, b) => a.compareTo(b));
-      //   break;
     }
   }
 
@@ -353,14 +362,13 @@ class TableController extends GetxController {
         break;
       case CellType.dynamicCell:
         for (var i = 0; i < numberOfColumns - rowIndex; i++) {
-            guidanceCells.add(index + i);
+          guidanceCells.add(index + i);
         }
         guidanceCells.sort((a, b) => a.compareTo(b));
         guidanceCells = deduplicateList(guidanceCells);
         break;
       default:
         break;
-
     }
   }
 
@@ -382,13 +390,6 @@ class TableController extends GetxController {
         break;
       default:
         break;
-      // case CellType.staticCell:
-      //   for (var i = index; i > index - rowKey - 1; i--) {
-      //     staticCells.add(i);
-      //   }
-      //   staticCells.sort((a, b) => a.compareTo(b));
-      //   staticCells = deduplicateList(staticCells);
-      //   break;
     }
   }
 
@@ -419,17 +420,6 @@ class TableController extends GetxController {
         break;
       default:
         break;
-      // case CellType.staticCell:
-      //   staticCells.addAll(iterableTable
-      //       .asMap()
-      //       .entries
-      //       .toList()
-      //       .everyNthReversed(numberOfColumns, index)
-      //       .map((e) => e.key)
-      //       .toList());
-      //   staticCells.sort((a, b) => a.compareTo(b));
-      //   staticCells = deduplicateList(staticCells);
-      //   break;
     }
   }
 
@@ -460,17 +450,6 @@ class TableController extends GetxController {
         break;
       default:
         break;
-      // case CellType.staticCell:
-      //   staticCells.addAll(iterableTable
-      //       .asMap()
-      //       .entries
-      //       .toList()
-      //       .everyNth(numberOfColumns, index)
-      //       .map((e) => e.key)
-      //       .toList());
-      //   staticCells.sort((a, b) => a.compareTo(b));
-      //   staticCells = deduplicateList(staticCells);
-      //   break;
     }
   }
 
@@ -487,14 +466,6 @@ class TableController extends GetxController {
             (guidanceCells.isNotEmpty) ? tableData[guidanceCells[0]] : '...';
         return '$dynamicCell';
     }
-
-    //   case CellType.staticCell:
-    //     var dynamicCell =
-    //         (guidanceCells.isNotEmpty) ? tableData[guidanceCells[0]] : '...';
-    //     var staticCell =
-    //         (staticCells.isNotEmpty) ? tableData[staticCells[0]] : '...';
-    //     return '$dynamicCell, $staticCell';
-    // }
   }
 
   // Generic functions
