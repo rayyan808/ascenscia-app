@@ -108,26 +108,22 @@ class _LiveDatatableState extends State<LiveDatatable> {
       case CellType.dynamicCell:
         return tableController.fillingCells.contains(index)
             ? Colors.lightGreen
-            : tableController.dynamicCells.contains(index)
+            : tableController.guidanceCells.contains(index)
                 ? UiConstants.primaryColorFaded
                 : Colors.transparent;
       case CellType.staticCell:
         return tableController.fillingCells.contains(index)
             ? Colors.lightGreen
-            : tableController.dynamicCells.contains(index)
+            : tableController.guidanceCells.contains(index)
                 ? UiConstants.primaryColorFaded
-                : tableController.staticCells.contains(index)
-                    ? Colors.blue
                     : Colors.transparent;
       default:
         return index == tableController.currentCell
             ? Colors.green
             : tableController.fillingCells.contains(index)
                 ? Colors.lightGreen
-                : tableController.dynamicCells.contains(index)
+                : tableController.guidanceCells.contains(index)
                     ? UiConstants.primaryColorFaded
-                    : tableController.staticCells.contains(index)
-                        ? Colors.blue
                         : Colors.transparent;
     }
   }

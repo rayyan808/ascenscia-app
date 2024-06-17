@@ -1,11 +1,12 @@
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/modules/table/controllers/table_controller.dart';
-import 'package:ascenscia/app/modules/table/views/selection_datatable.dart';
 import 'package:ascenscia/app/modules/table/views/datatable_tab.dart';
 import 'package:ascenscia/app/modules/table/views/live_datatable.dart';
+import 'package:ascenscia/app/modules/table/views/selection_datatable.dart';
 import 'package:ascenscia/app/modules/table/views/table_settings_tab.dart';
 import 'package:ascenscia/app/routes/app_pages.dart';
 import 'package:ascenscia/app/ui_constants.dart';
+import 'package:ascenscia/app/widgets/confirm_dialog.dart';
 import 'package:ascenscia/app/widgets/main_app_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -28,7 +29,7 @@ class _TableViewState extends State<TableView> {
         child: Scaffold(
             appBar: MainAppBAar(
               title: Text(
-                'Table Mode',
+                tableController.title,
                 style: Theme.of(context).textTheme.displayLarge,
               ),
               leading: Builder(
@@ -56,7 +57,7 @@ class _TableViewState extends State<TableView> {
                     ListTile(
                       leading: Icon(Icons.skip_next),
                       iconColor: Theme.of(context).colorScheme.secondary,
-                      title: Text('Next cell',
+                      title: Text('Back',
                           style: Theme.of(context)
                               .textTheme
                               .displaySmall!
@@ -65,14 +66,14 @@ class _TableViewState extends State<TableView> {
                               )),
                       onTap: () {
                         setState(() {
-                          tableController.nextCell();
+                          tableController.navigateTabs(-1);
                         });
                       },
                     ),
                     ListTile(
                       leading: Icon(Icons.skip_previous),
                       iconColor: Theme.of(context).colorScheme.secondary,
-                      title: Text('previous cell',
+                      title: Text('Save / Sync',
                           style: Theme.of(context)
                               .textTheme
                               .displaySmall!
@@ -80,73 +81,8 @@ class _TableViewState extends State<TableView> {
                                 color: Theme.of(context).colorScheme.secondary,
                               )),
                       onTap: () {
-                        setState(() {
-                          tableController.previousCell();
-                        });
-                      },
-                    ),
-                    ListTile(
-                      leading: Icon(Icons.skip_next),
-                      iconColor: Theme.of(context).colorScheme.secondary,
-                      title: Text('next column',
-                          style: Theme.of(context)
-                              .textTheme
-                              .displaySmall!
-                              .copyWith(
-                                color: Theme.of(context).colorScheme.secondary,
-                              )),
-                      onTap: () {
-                        setState(() {
-                          tableController.nextColumn();
-                        });
-                      },
-                    ),
-                    ListTile(
-                      leading: Icon(Icons.skip_previous),
-                      iconColor: Theme.of(context).colorScheme.secondary,
-                      title: Text('previous column',
-                          style: Theme.of(context)
-                              .textTheme
-                              .displaySmall!
-                              .copyWith(
-                                color: Theme.of(context).colorScheme.secondary,
-                              )),
-                      onTap: () {
-                        setState(() {
-                          tableController.previousColumn();
-                        });
-                      },
-                    ),
-                    ListTile(
-                      leading: Icon(Icons.skip_next),
-                      iconColor: Theme.of(context).colorScheme.secondary,
-                      title: Text('next row',
-                          style: Theme.of(context)
-                              .textTheme
-                              .displaySmall!
-                              .copyWith(
-                                color: Theme.of(context).colorScheme.secondary,
-                              )),
-                      onTap: () {
-                        setState(() {
-                          tableController.nextRow();
-                        });
-                      },
-                    ),
-                    ListTile(
-                      leading: Icon(Icons.skip_previous),
-                      iconColor: Theme.of(context).colorScheme.secondary,
-                      title: Text('previous row',
-                          style: Theme.of(context)
-                              .textTheme
-                              .displaySmall!
-                              .copyWith(
-                                color: Theme.of(context).colorScheme.secondary,
-                              )),
-                      onTap: () {
-                        setState(() {
-                          tableController.previousRow();
-                        });
+                       tableController.saveTable();
+                        
                       },
                     ),
                     Divider(),
@@ -204,13 +140,20 @@ class _TableViewState extends State<TableView> {
           "Tap on a cell to select or deselect it ",
           "Press and hold a cell to select all cells based the flow direction"
         ],
-        onBack: () {
-          // tableController.clearCellSelection();
-          setState(() {
-            tableController.navigateTabs(-1);
-          });
+        backText: 'Close',
+        onBack: () async {
+          var result = await Get.dialog(ConfirmDialog(
+              title: DialogTitle.areYouSure,
+              content: DialogMessage.exitTableMode,
+              cancelAction: DialogActions.cancel,
+              proceedAction: DialogActions.proceed));
+
+          if (result) {
+            Get.back(); // Close the drawer
+            Navigator.of(context).pop();
+          }
         },
-        onContinue: () => setState(() {
+        onProceed: () => setState(() {
           tableController.navigateTabs(1);
         }),
         datatable: SelectionDatatable(
@@ -242,7 +185,7 @@ class _TableViewState extends State<TableView> {
         onBack: () => setState(() {
           tableController.navigateTabs(-1);
         }),
-        onContinue: () => setState(() {
+        onProceed: () => setState(() {
           tableController.navigateTabs(1);
         }),
         datatable: SelectionDatatable(
@@ -261,38 +204,20 @@ class _TableViewState extends State<TableView> {
         ),
       );
     } else if (tableController.selectedIndex == 3) {
-      debugPrint("[TABLE VIEW] displaying Table Static Cells Tab");
-      return DatatableTab(
-        guidanceText: [
-          "Select the cells that should guide you through the table",
-          "Current sentence for the first cell: ${tableController.getExampleCellValue(CellType.staticCell)}"
-        ],
-        instructionText: [
-          "Tap on a cell to select or deselect it ",
-          "Press and hold a cell to select all cells based the flow direction"
-        ],
-        onBack: () => setState(() {
-          tableController.navigateTabs(-1);
-        }),
-        onContinue: () => setState(() {
-          tableController.navigateTabs(1);
-        }),
-        datatable: SelectionDatatable(
-          cellType: CellType.staticCell,
-          onTap: (index) {
-            setState(() {
-              tableController.handleTap(index, CellType.staticCell);
-            });
-          },
-        ),
-      );
-    } else if (tableController.selectedIndex == 4) {
       debugPrint("[TABLE VIEW] displaying Live Table Tab");
       return DatatableTab(
-          instructionText: ["Tap on a cell to select or deselect it "],
-          guidanceText: ["Current cell: ${tableController.currentCellStatus()}"],
-          onBack: () => tableController.navigateTabs(-1),
-          onContinue: () => tableController.saveTable(),
+          instructionText: [
+            "Tap on a cell to select or deselect it "
+          ],
+          guidanceText: [
+            "Current cell: ${tableController.currentCellStatus()}"
+          ],
+          wave: Center(
+            child: Container(
+              color: Colors.red,
+              child: Text('WAVE'),
+            ),
+          ),
           datatable: LiveDatatable(onTap: (int index) {
             setState(() {
               tableController.currentCell = index;
