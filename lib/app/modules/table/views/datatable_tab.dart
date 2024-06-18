@@ -59,7 +59,7 @@ class _TableDynamicCellsTabWithState extends State<DatatableTab> {
             BoxDecoration(color: Theme.of(context).colorScheme.background),
         child: SafeArea(
           child:
-              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Column(crossAxisAlignment: CrossAxisAlignment.center, children: [
             if (widget.guidanceText != null && widget.guidanceText!.isNotEmpty)
               ...widget.guidanceText!.map(
                 (e) => Column(

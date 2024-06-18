@@ -1,4 +1,6 @@
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
+import 'package:ascenscia/app/modules/table/controllers/table_controller.dart';
+import 'package:ascenscia/app/modules/table/views/table_view.dart';
 import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/services/notification_service.dart';
@@ -20,6 +22,7 @@ class FlutterUIService extends GetxService {
   late TimelineService timelineService;
   static const methodChannel = const MethodChannel('ascenscia.api/UI');
   late ExperimentController experimentController;
+  late TableController tableController;
 
   @override
   void onReady() {
@@ -28,9 +31,13 @@ class FlutterUIService extends GetxService {
     super.onReady();
   }
 
+  void latchExperimentController(ExperimentController controller) { this.experimentController = controller; }
+  void latchTableController(TableController controller) { this.tableController = controller; }
+
   Future<dynamic> methodCallHandler(
     MethodCall methodCall,
   ) async {
+    
     print("Flutter UI channel called. ${methodCall.method}");
     switch (methodCall.method) {
       case "notifyClient":
@@ -40,6 +47,8 @@ class FlutterUIService extends GetxService {
         var toggleVal = methodCall.arguments as bool;
         experimentController.spinnerState = toggleVal;
         experimentController.update();
+        tableController.spinnerState = toggleVal;
+        tableController.update();
         break;
       case "toggleStopButton":
         var toggleVal = methodCall.arguments as bool;

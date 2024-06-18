@@ -1,6 +1,8 @@
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/models/table_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
+import 'package:ascenscia/app/services/activity_service.dart';
+import 'package:ascenscia/app/services/flutter_ui_api_service.dart';
 import 'package:ascenscia/app/services/platform_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/services/table_service.dart';
@@ -12,6 +14,9 @@ class TableController extends GetxController {
   SettingsService settingsService = Get.find<SettingsService>();
   TableService tableService = Get.find<TableService>();
   ExperimentController experimentController = Get.find<ExperimentController>();
+  ActivityService voiceService = Get.find<ActivityService>();
+  FlutterUIService flutterUIService = Get.find<FlutterUIService>();
+
 
   List<List<String>> table = [];
   List<int> fillingCells = [];
@@ -28,6 +33,11 @@ class TableController extends GetxController {
   List<dynamic> tableData = [];
   TableModel? _table;
   String title = '';
+
+  // Voice related
+  bool spinnerState = false;
+  bool stopButton = false;
+  bool speechActive = false;
 
   bool loadTable() {
     try {
@@ -89,6 +99,7 @@ class TableController extends GetxController {
   @override
   void onReady() {
     super.onReady();
+    flutterUIService.latchTableController(this);
     update();
   }
 
@@ -102,7 +113,7 @@ class TableController extends GetxController {
 
   void navigateTabs(int step) async {
     this.selectedIndex = selectedIndex + step;
-    if (selectedIndex == 4) {
+    if (selectedIndex == 3) {
       var wakewordCancelled = await platformService.cancelWakeword();
       print("[Table Controller] Wakeword Cancelled: $wakewordCancelled");
       platformService.startTableMode(settingsService.getLanguage(),
@@ -275,12 +286,18 @@ class TableController extends GetxController {
     return []; // Return an empty list if the value is not found
   }
 
-  String currentCellStatus() {
+  String currentCellStatus([bool? example]) {
     String currentCellStatus = "";
+    var cellToCheck = -1;
+    if(example != null){
+      cellToCheck = 0;
+    } else {
+      cellToCheck = currentCell;
+    }
     var rowIndices = getRowIndices(tableData, numberOfColumns,
-        currentCell); // Get the row indices for the selected cell
+        cellToCheck); // Get the row indices for the selected cell
     var columnIndices = getColumnIndices(tableData, numberOfColumns,
-        currentCell); // Get the column indices for the selected cell
+        cellToCheck); // Get the column indices for the selected cell
     for (int index in rowIndices) {
       if (guidanceCells.contains(index)) {
         currentCellStatus += tableData[index];
@@ -604,6 +621,37 @@ class TableController extends GetxController {
   bool getOnlyNumbers() {
     return this.isOnlyNumbers;
   }
+
+  void spinnerStateSwitch(bool val){
+    print("SPINNER STATE SWITCH CALLED!");
+    spinnerState = val;
+    update();
+  }
+
+  void onMicTap() {
+    spinnerState = true;
+    update();
+    voiceService.invokeMethod("overrideWakeword", null); // Add to service
+  }
+
+  void onStopButtonTap() {
+    stopButton = false;
+    update();
+    voiceService.invokeMethod("stopNote", null); // Add to service
+  }
+
+  void onStopTTSTap() {
+    voiceService.invokeMethod("stopTTS", null); // Add to service
+    update();
+  }
+
+  void manuallyStopIntentRecognizer() {
+    spinnerState = false;
+    update();
+    voiceService.invokeMethod("stopASR", null); // Add to service
+  }
+
+
 }
 
 // TODO: Move to extensions.dart

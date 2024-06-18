@@ -22,6 +22,7 @@ import 'package:ascenscia/app/modules/experiment/views/components/confirm_go_bac
 import 'package:ascenscia/app/routes/app_pages.dart';
 import 'package:ascenscia/app/services/activity_service.dart';
 import 'package:ascenscia/app/services/elementa_service.dart';
+import 'package:ascenscia/app/services/flutter_ui_api_service.dart';
 import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/services/notification_service.dart';
@@ -51,6 +52,8 @@ class ExperimentController extends GetxController {
   SettingsService settingsService = Get.find<SettingsService>();
   TimelineService timelineService = Get.find<TimelineService>();
   ElementaService elementaService = Get.find<ElementaService>();
+  FlutterUIService flutterUIService = Get.find<FlutterUIService>();
+
   NotebookAPI notebookAPI = Get.find<NotebookAPI>();
   late StreamSubscription<InternetStatus> listener;
   int selectedIndex = 0;
@@ -197,6 +200,7 @@ class ExperimentController extends GetxController {
     experimentName = experimentModel.name;
     voiceService.latchExperimentController();
     protocolAPIService.latchExperimentController();
+    flutterUIService.latchExperimentController(this);
 
     protocolAPIService.invokeMethod(
         "setLanguage", settingsService.getLanguage());
