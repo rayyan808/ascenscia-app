@@ -18,6 +18,8 @@ extension ActivityHelper on ActivityService {
         var toggleVal = methodCall.arguments as bool;
         experimentController.speechActive = toggleVal;
         experimentController.update();
+        tableController.speechActive = toggleVal;
+        tableController.update();
         break;
       //Android only
       case "updateState":
