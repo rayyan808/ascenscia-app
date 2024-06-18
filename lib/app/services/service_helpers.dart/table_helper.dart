@@ -38,6 +38,12 @@ extension TableHelper on TableService {
         tableController.previousCell();
         TableService.activityChannel.invokeMethod("startWakeword");
         break;
+      case "resume":
+        if(tableController.isAutoMode == false){
+          tableController.isAutoMode = true;
+          speakTTS("Resuming table");
+        }
+        break;
       default:
         speakTTS("Sorry, I didn't get that");
         break;
