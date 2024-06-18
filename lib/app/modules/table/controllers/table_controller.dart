@@ -100,6 +100,7 @@ class TableController extends GetxController {
   void onReady() {
     super.onReady();
     flutterUIService.latchTableController(this);
+    voiceService.latchTableController(this);
     update();
   }
 
@@ -290,7 +291,7 @@ class TableController extends GetxController {
     String currentCellStatus = "";
     var cellToCheck = -1;
     if(example != null){
-      cellToCheck = 0;
+      cellToCheck = fillingCells[0];
     } else {
       cellToCheck = currentCell;
     }
@@ -314,7 +315,6 @@ class TableController extends GetxController {
       currentCellStatus =
           currentCellStatus.substring(0, currentCellStatus.length - 2);
     }
-
     return '$currentCellStatus';
   }
 
@@ -620,12 +620,6 @@ class TableController extends GetxController {
 
   bool getOnlyNumbers() {
     return this.isOnlyNumbers;
-  }
-
-  void spinnerStateSwitch(bool val){
-    print("SPINNER STATE SWITCH CALLED!");
-    spinnerState = val;
-    update();
   }
 
   void onMicTap() {

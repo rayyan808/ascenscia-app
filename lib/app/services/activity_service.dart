@@ -1,4 +1,5 @@
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
+import 'package:ascenscia/app/modules/table/controllers/table_controller.dart';
 import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/services/platform_service.dart';
@@ -20,6 +21,7 @@ class ActivityService extends GetxService {
   late TimelineService timelineService;
   static const activityChannel = const MethodChannel('ascenscia.api/voice');
   late ExperimentController experimentController;
+  late TableController tableController;
 
   Future<T?> invokeMethod<T>(String method, [dynamic arguments]) {
     // activityChannel.invokeMap
@@ -53,6 +55,10 @@ class ActivityService extends GetxService {
     timelineService = Get.find<TimelineService>();
     userStatsService = Get.find<UserStatsService>();
     notesService = Get.find<NotesService>();
+  }
+  
+  void latchTableController(TableController tableController) { 
+    this.tableController = tableController; 
   }
 
   @override
