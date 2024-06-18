@@ -13,7 +13,7 @@ extension VoiceSystem {
     func toggleTTSActive(v: Bool){
         ttsActive = v;
         DispatchQueue.main.async {
-            self.voiceSystemChannel?.invokeMethod("toggleSpeechActive", arguments: v)
+            self.voiceChannel.invokeMethod("toggleSpeechActive", arguments: v)
          }
     }
     
