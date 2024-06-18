@@ -66,6 +66,7 @@ class _SettingsTabWithState extends State<TableSettingsTab> {
                   backgroundColor: Theme.of(context).colorScheme.shadow,
                 ),
                 onPressed: () async {
+                  Navigator.pop(context); // CLOSE THE DRAWER
                   var result = await Get.dialog(ConfirmDialog(
                       title: DialogTitle.areYouSure,
                       content: DialogMessage.exitTableMode,
@@ -74,7 +75,6 @@ class _SettingsTabWithState extends State<TableSettingsTab> {
 
                   if (result) {
                     Get.back(); // Close the drawer
-                    Navigator.of(context).pop();
                   }
                 },
                 child: Text(

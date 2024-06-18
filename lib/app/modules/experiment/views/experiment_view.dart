@@ -361,6 +361,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                                               .displaySmall,
                                         ),
                                         onTap: () async {
+                                          Navigator.pop(context); // CLOSE THE DRAWER
                                           final bool confirmTableMode =
                                               await Get.dialog(ConfirmDialog(
                                                   title: DialogTitle.areYouSure,
