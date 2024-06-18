@@ -115,6 +115,7 @@ class _TableViewState extends State<TableView> {
                                   color:
                                       Theme.of(context).colorScheme.secondary)),
                       onTap: () async {
+                        Navigator.pop(context); // CLOSE THE DRAWER
                         var result = await Get.dialog(ConfirmDialog(
                             title: DialogTitle.areYouSure,
                             content: DialogMessage.exitTableMode,
@@ -123,7 +124,7 @@ class _TableViewState extends State<TableView> {
 
                         if (result) {
                           Get.back(); // Close the drawer
-                          Navigator.of(context).pop();
+                          //Navigator.of(context).pop();
                         }
                       },
                     ),
