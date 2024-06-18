@@ -39,7 +39,7 @@ extension TableHelper on TableService {
         TableService.activityChannel.invokeMethod("startWakeword");
         break;
       default:
-        speakTTS("Sorry I didn't get that");
+        speakTTS("Sorry, I didn't get that");
         break;
     }
   }
