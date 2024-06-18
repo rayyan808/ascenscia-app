@@ -31,8 +31,8 @@ class FlutterUIService extends GetxService {
     super.onReady();
   }
 
-  void latchExperimentController(ExperimentController controller) { this.experimentController = controller; }
-  void latchTableController(TableController controller) { this.tableController = controller; }
+  void latchExperimentController(ExperimentController experimentController) { this.experimentController = experimentController; }
+  void latchTableController(TableController tableController) { this.tableController = tableController; }
 
   Future<dynamic> methodCallHandler(
     MethodCall methodCall,
