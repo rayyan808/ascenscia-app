@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io' as io;
-import 'dart:math';
+
 import 'package:ascenscia/app/app_constants.dart';
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/models/note_model.dart';
@@ -76,7 +76,7 @@ class NotesService extends GetxService {
     // var untranscribedNotes = notes
     //     .where((note) => note.transcriptState != NoteModelTranscriptState.done);
     // untranscribedNotesCount = untranscribedNotes.length;
-    
+
     for (var i = 0; i < notes.length; i++) {
       if (notes[i].isImage == false) {
         if (notes[i].transcriptState != NoteModelTranscriptState.done) {
@@ -87,8 +87,6 @@ class NotesService extends GetxService {
         }
       }
     }
-
-
 
     transcribedNotesCount = 0;
     // untranscribedNotes.forEach((element) async {
@@ -134,9 +132,10 @@ class NotesService extends GetxService {
       debugPrint("Picture captured.");
       experimentController.saveableQueryExecuted(true);
       var imageNote = NoteModel.fromImage(response);
-      if(settingsService.getAPI() == "SciNote"){
-         imageNote.protocolID = experimentController.protocolModel.id;
-        debugPrint("CURRENT PROTOCOL ID! ${experimentController.protocolModel.id};");
+      if (settingsService.getAPI() == "SciNote") {
+        imageNote.protocolID = experimentController.protocolModel.id;
+        debugPrint(
+            "CURRENT PROTOCOL ID! ${experimentController.protocolModel.id};");
       }
       notes.add(imageNote);
     }
@@ -195,12 +194,14 @@ class NotesService extends GetxService {
   }
 
   void deleteMultipleNotes() {
-    notes.forEach((note) => note.isMultiSelected ? deleteNote(note) : {});
+    List<NoteModel> deleteNotes =
+        notes.where((note) => note.isMultiSelected).toList();
+    deleteNotes.forEach((note) => deleteNote(note));
     experimentController.selectingState = SelectingState.single;
     experimentController.update();
   }
 
-    double getTranscribingNotesProgress() {
+  double getTranscribingNotesProgress() {
     return (transcribedNotesCount / untranscribedNotesAmount).toDouble();
   }
 }
