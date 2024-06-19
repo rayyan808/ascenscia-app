@@ -99,26 +99,15 @@ class _LiveDatatableState extends State<LiveDatatable> {
             .toList());
   }
 
-  Color checkColors(CellType? cellType, int index) {
-    switch (cellType) {
-      case CellType.fillingCell:
-        return tableController.fillingCells.contains(index) == true
+  Color checkColors(int index) {
+    return index == tableController.currentCell
+        ? Colors.green
+        : tableController.fillingCells.contains(index)
             ? Colors.lightGreen
-            : Colors.transparent;
-      case CellType.guidanceCells:
-        return tableController.fillingCells.contains(index)
-            ? Colors.lightGreen
-            : tableController.guidanceCells.contains(index)
-                ? UiConstants.primaryColorFaded
-                : Colors.transparent;
-      default:
-        return index == tableController.currentCell
-            ? Colors.green
-            : tableController.fillingCells.contains(index)
-                ? Colors.lightGreen
+            : tableController.currentGuidanceCells.contains(index)
+                ? UiConstants.primaryColor
                 : tableController.guidanceCells.contains(index)
                     ? UiConstants.primaryColorFaded
-                        : Colors.transparent;
-    }
+                    : Colors.transparent;
   }
 }

@@ -21,6 +21,8 @@ class TableController extends GetxController {
   List<int> fillingCells = [];
   List<int> guidanceCells = [];
 
+  List<int> currentGuidanceCells = [];
+
   List<FocusNode> focusNodes = [];
   List<TextEditingController> controllers = [];
 
@@ -288,6 +290,7 @@ class TableController extends GetxController {
 
   List<String> currentCellStatus([bool? example]) {
     List<String> currentCellStatus = [];
+    List<int> _currentGuidanceCells = [];
     var cellToCheck = -1;
     if (example != null) {
       cellToCheck = fillingCells[0];
@@ -301,16 +304,19 @@ class TableController extends GetxController {
     for (int index in rowIndices) {
       if (guidanceCells.contains(index)) {
         currentCellStatus.add(tableData[index]);
+        _currentGuidanceCells.add(index);
         //currentCellStatus.add(" ,");
       }
     }
     for (int index in columnIndices) {
       if (guidanceCells.contains(index)) {
         currentCellStatus.add(tableData[index]);
+        _currentGuidanceCells.add(index);
         //currentCellStatus += " ,";
       }
     }
-    
+
+    currentGuidanceCells = _currentGuidanceCells;
     return currentCellStatus;
   }
 
