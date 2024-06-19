@@ -33,8 +33,7 @@ enum TableMode {
 
 enum CellType {
   fillingCell,
-  dynamicCell,
-  staticCell;
+  guidanceCells
 }
 
 enum Eln {
