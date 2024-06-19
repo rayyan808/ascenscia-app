@@ -257,16 +257,16 @@ class _TableViewState extends State<TableView> {
           ),
         ),
         datatable: SelectionDatatable(
-          cellType: CellType.dynamicCell,
+          cellType: CellType.guidanceCells,
           onTap: (index) {
             setState(() {
-              tableController.handleTap(index, CellType.dynamicCell);
+              tableController.handleTap(index, CellType.guidanceCells);
             });
           },
           onLongPress: (index, rowIndex) {
             setState(() {
               tableController.handleLongPress(
-                  index, rowIndex, CellType.dynamicCell);
+                  index, rowIndex, CellType.guidanceCells);
             });
           },
         ),

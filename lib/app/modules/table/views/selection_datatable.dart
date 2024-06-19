@@ -85,13 +85,7 @@ class _SelectionDatatableState extends State<SelectionDatatable> {
         return tableController.fillingCells.contains(index) == true
             ? Colors.lightGreen
             : Colors.transparent;
-      case CellType.dynamicCell:
-        return tableController.fillingCells.contains(index)
-            ? Colors.lightGreen
-            : tableController.guidanceCells.contains(index)
-                ? UiConstants.primaryColorFaded
-                : Colors.transparent;
-      case CellType.staticCell:
+      case CellType.guidanceCells:
         return tableController.fillingCells.contains(index)
             ? Colors.lightGreen
             : tableController.guidanceCells.contains(index)
