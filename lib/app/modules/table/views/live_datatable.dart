@@ -63,16 +63,18 @@ class _LiveDatatableState extends State<LiveDatatable> {
                       child: Container(
                         decoration: BoxDecoration(
                           color: checkColors(index),
-                          border: null,
+                          border: null 
                         ),
                         padding: const EdgeInsets.symmetric(horizontal: 10),
                         child: Container(
                           child: TextFormField(
                               style: TextStyle(
-                                  color: tableController.currentGuidanceCells
+                                  color: 
+                                  tableController.currentGuidanceCells
                                           .contains(index)
                                       ? Colors.white
-                                      : Colors.black),
+                                      : 
+                                      Colors.black),
                               decoration: InputDecoration(
                                   border: InputBorder.none,
                                   focusedBorder: InputBorder.none,
@@ -104,13 +106,14 @@ class _LiveDatatableState extends State<LiveDatatable> {
 
   Color checkColors(int index) {
     return index == tableController.currentCell
-        ? Colors.green
+        ? Color.fromARGB(255, 97, 212, 178)
         : tableController.fillingCells.contains(index)
-            ? Colors.lightGreen
-            : tableController.currentGuidanceCells.contains(index)
+            ? Color.fromARGB(100, 97, 212, 178) :
+            tableController.currentGuidanceCells.contains(index)
                 ? UiConstants.primaryColor
                 : tableController.guidanceCells.contains(index)
-                    ? UiConstants.primaryColorFaded
+                    ? UiConstants.primaryColor.withOpacity(0.4)
                     : Colors.transparent;
   }
 }
+

@@ -81,9 +81,9 @@ class _SelectionDatatableState extends State<SelectionDatatable> {
 
   Color checkColors(CellType? cellType, int index) {
     return tableController.fillingCells.contains(index)
-        ? Colors.lightGreen
+        ? Color.fromARGB(100, 97, 212, 178) 
         : tableController.guidanceCells.contains(index)
-            ? UiConstants.primaryColorFaded
+            ? UiConstants.primaryColor.withOpacity(0.4)
             : Colors.transparent;
   }
 }
