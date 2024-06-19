@@ -49,8 +49,6 @@ extension VoiceSystem {
             }
             result(true);
             break;
-        case "setSTTEndpoint":
-            break;
         case "setVoiceSpeed":
             let str = call.arguments as! String
             print("[iOS] Setting the voice speed to \(str)")
@@ -60,10 +58,6 @@ extension VoiceSystem {
             audioQueueRecorder?.stopRecord()
             print("Stopping Stop Note Recognizer..")
             try! self.stopNoteRecognizer?.stopRecognitionAsync({(bool: Bool,err: Error?) -> Void in print(err?.localizedDescription ?? "Stop Note Recognition had no localized description")});
-            break;
-        case "releaseResources":
-            print("Release Resource function is empty..")
-            //try! synthesizer?.stopSpeaking()
             break;
         case "setWakeword":
             do {

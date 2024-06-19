@@ -19,7 +19,7 @@ extension ProtocolMode {
                     
                     voiceSystem.speakText(inputText: protocolModeConfig.your_note_has_been_saved, speaker: speaker, currentLanguage: protocolModeConfig.CURRENT_LANGUAGE)
                 } else {
-                    print("[ProtocolMode]a")
+                    print("[ProtocolMode] ObserveNoteRecorded called but speaker was null")
                 }
                 
             }
