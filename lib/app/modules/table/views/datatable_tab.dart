@@ -53,70 +53,76 @@ class _TableDynamicCellsTabWithState extends State<DatatableTab> {
         decoration:
             BoxDecoration(color: Theme.of(context).colorScheme.background),
         child: SafeArea(
-          child:
-              Column(crossAxisAlignment: CrossAxisAlignment.center, children: [
-            if (widget.guidanceText != null && widget.guidanceText!.isNotEmpty)
-              ...widget.guidanceText!.map(
-                (e) => Column(
-                  children: [
-                    e,
-                    SizedBox(
-                      height: 10,
-                    )
-                  ],
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              if (widget.guidanceText != null &&
+                  widget.guidanceText!.isNotEmpty)
+                ...widget.guidanceText!.map(
+                  (e) => Column(
+                    children: [
+                      e,
+                      SizedBox(
+                        height: 10,
+                      )
+                    ],
+                  ),
                 ),
-              ),
-            Expanded(
-              child: Padding(
-                padding: EdgeInsets.fromLTRB(0, 10, 0, 10),
-                child: InteractiveViewer(
-                  constrained: true,
-                  child: SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
+              Expanded(
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(0, 10, 0, 10),
+                  child: InteractiveViewer(
+                    constrained: true,
                     child: SingleChildScrollView(
-                      scrollDirection: Axis.vertical,
-                      child: widget.datatable,
+                      scrollDirection: Axis.horizontal,
+                      child: SingleChildScrollView(
+                        scrollDirection: Axis.vertical,
+                        child: widget.datatable,
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-            if (widget.instructionText != null &&
-                widget.instructionText!.isNotEmpty)
-              ...widget.instructionText!.map(
-                (e) => Column(
-                  children: [
-                    Text(
-                      e,
-                      style: Theme.of(context).textTheme.displayLarge!.copyWith(
-                          color: Theme.of(context).colorScheme.secondary,
-                          fontSize: 12,
-                          fontStyle: FontStyle.italic),
-                    ),
-                    SizedBox(
-                      height: 10,
-                    )
-                  ],
+              if (widget.instructionText != null &&
+                  widget.instructionText!.isNotEmpty)
+                ...widget.instructionText!.map(
+                  (e) => Column(
+                    children: [
+                      Text(
+                        e,
+                        style: Theme.of(context)
+                            .textTheme
+                            .displayLarge!
+                            .copyWith(
+                                color: Theme.of(context).colorScheme.secondary,
+                                fontSize: 12,
+                                fontStyle: FontStyle.italic),
+                      ),
+                      SizedBox(
+                        height: 10,
+                      )
+                    ],
+                  ),
                 ),
+              if (widget.wave != null) ...[widget.wave!],
+              SizedBox(height: 20),
+              Column(
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      if (widget.onBack != null) ...[
+                        SizedBox(height: 45, child: widget.onBack),
+                      ],
+                      if (widget.onProceed != null) ...[
+                        SizedBox(height: 45, child: widget.onProceed),
+                      ],
+                    ],
+                  )
+                ],
               ),
-            if (widget.wave != null) ...[widget.wave!],
-            SizedBox(height: 20),
-            Column(
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    if (widget.onBack != null) ...[
-                      SizedBox(height: 45, child: widget.onBack),
-                    ],
-                    if (widget.onProceed != null) ...[
-                      SizedBox(height: 45, child: widget.onProceed),
-                    ],
-                  ],
-                )
-              ],
-            ),
-          ]),
+            ],
+          ),
         ),
       ),
     );
