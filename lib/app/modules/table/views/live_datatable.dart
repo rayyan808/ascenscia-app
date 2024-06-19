@@ -1,4 +1,3 @@
-import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/modules/table/controllers/table_controller.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
@@ -63,13 +62,17 @@ class _LiveDatatableState extends State<LiveDatatable> {
                     SizedBox.expand(
                       child: Container(
                         decoration: BoxDecoration(
-                          color: checkColors(null, index),
+                          color: checkColors(index),
                           border: null,
                         ),
                         padding: const EdgeInsets.symmetric(horizontal: 10),
                         child: Container(
                           child: TextFormField(
-                              style: TextStyle(color: Colors.black),
+                              style: TextStyle(
+                                  color: tableController.currentGuidanceCells
+                                          .contains(index)
+                                      ? Colors.white
+                                      : Colors.black),
                               decoration: InputDecoration(
                                   border: InputBorder.none,
                                   focusedBorder: InputBorder.none,
@@ -86,7 +89,7 @@ class _LiveDatatableState extends State<LiveDatatable> {
                                     .controllers[tableController.currentCell]
                                     .text = value;
 
-                                    tableController.saveTable();
+                                tableController.saveTable();
                               },
                               onTap: () => widget.onTap != null
                                   ? widget.onTap!(index)
