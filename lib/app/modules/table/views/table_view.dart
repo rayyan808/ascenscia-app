@@ -31,6 +31,7 @@ class _TableViewState extends State<TableView> {
         top: false,
         bottom: false,
         child: Scaffold(
+          resizeToAvoidBottomInset: false,
             appBar: MainAppBAar(
               title: Text(
                 tableController.title,
@@ -259,7 +260,12 @@ class _TableViewState extends State<TableView> {
             style: Theme.of(context).textTheme.labelLarge,
           ),
         ),
+        // TODO: centrally style & use button
         onProceed: ElevatedButton(
+          style: ElevatedButton.styleFrom(
+              backgroundColor: Theme.of(context).colorScheme.primary,
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12))),
           onPressed: () => setState(() {
             tableController.navigateTabs(1);
           }),
