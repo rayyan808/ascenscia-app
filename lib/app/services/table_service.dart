@@ -55,7 +55,7 @@ class TableService extends GetxService {
           } else {
             print("going to next cell");
             tableController.nextCell();
-            speakTTS("♕ " + tableController.currentCellStatus());
+            speakTTS("♕ " + tableController.currentCellStatus().toString());
           }
         } else {
           print("NOT INSIDE AUTOMODE");

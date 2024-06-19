@@ -203,9 +203,32 @@ class _TableViewState extends State<TableView> {
       return DatatableTab(
         guidanceText: [
           Text(
-              "Select the cells that guide you. When you reach a filling cell (green), the corresponding guidance cell (purple) will be spoken out to assist you."),
-          Text(
-              "Current sentence for the first cell: ${tableController.currentCellStatus(true)}")
+              "Select the cells that guide you. When you reach a filling cell, the corresponding guidance cell will be spoken out to assist you."), 
+                            Text(
+              "Example for the first cell: "),    
+            tableController.currentCellStatus(true).isNotEmpty ?
+            Wrap(
+                spacing: 2,
+                runSpacing: 4,
+                children: <Widget>[
+                   for(var item in tableController.currentCellStatus(true))
+                      exampleCell(context, item),
+                ],
+              ) : Container(
+                  padding: EdgeInsets.all(8.0),
+                  decoration: BoxDecoration(
+                    color: UiConstants.primaryColor,
+                    border: Border.all(color: Colors.black, width: 1.0),
+                    borderRadius: BorderRadius.circular(2.0),
+                  ),
+                  child: Text(
+                    "Select a cell",
+                    style: Theme.of(context)
+                                            .textTheme
+                                            .displaySmall!
+                                            .copyWith(fontSize: 12, color: Colors.white)
+                  ),
+                )
         ],
         instructionText: [
           "Tap on a cell to select or deselect it ",
@@ -255,9 +278,31 @@ class _TableViewState extends State<TableView> {
             // "Tap on a cell to select or deselect it "
           ],
           guidanceText: [
-            Text(
-              "Current cell: ${tableController.currentCellStatus()}",
-            )
+             Text(
+              "Current cell: "),    
+            tableController.currentCellStatus().isNotEmpty ?
+            Wrap(
+                spacing: 2,
+                runSpacing: 4,
+                children: <Widget>[
+                   for(var item in tableController.currentCellStatus())
+                      exampleCell(context, item),
+                ],
+              ) : Container(
+                  padding: EdgeInsets.all(8.0),
+                  decoration: BoxDecoration(
+                    color: UiConstants.primaryColor,
+                    border: Border.all(color: Colors.black, width: 1.0),
+                    borderRadius: BorderRadius.circular(2.0),
+                  ),
+                  child: Text(
+                    "Select a cell",
+                    style: Theme.of(context)
+                                            .textTheme
+                                            .displaySmall!
+                                            .copyWith(fontSize: 12, color: Colors.white)
+                  ),
+                )
           ],
           wave: _micButton(context),
           datatable: LiveDatatable(onTap: (int index) {
@@ -271,57 +316,91 @@ class _TableViewState extends State<TableView> {
 }
 
 _micButton(BuildContext context) {
-  return GetBuilder<TableController>(
-    builder: (controller) => controller.spinnerState
-        ? Column(children: [
-            Center(
-                child: Text(
-                    controller.speechActive
-                        ? "Speaking.."
-                        : controller.stopButton
-                            ? "Recording your note.."
-                            : "Listening for commands..",
+    return GetBuilder<TableController>(
+        builder: (controller) =>
+          controller.spinnerState
+                            ? Column(children: [
+                                Center(
+                                    child: Text(
+                                        controller.speechActive
+                                            ? "Speaking.."
+                                            : controller.stopButton
+                                                ? "Recording your note.."
+                                                : "Listening for commands..",
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .displaySmall!
+                                            .copyWith(fontSize: 12))),
+                                Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      GestureDetector(
+                                          onLongPress: () => {
+                                                // LOGIC FOR CANCELING HERE
+                                                if (controller
+                                                    .stopButton)
+                                                  {
+                                                   controller
+                                                        .onStopButtonTap()
+                                                  }
+                                                else if (controller
+                                                    .speechActive)
+                                                  {
+                                                    controller
+                                                        .onStopTTSTap()
+                                                  }
+                                                else
+                                                  {
+                                                    controller
+                                                        .manuallyStopIntentRecognizer(),
+                                                  }
+                                              },
+                                          child: SizedBox(
+                                              height: 100,
+                                              child: Lottie.asset(
+                                                  'assets/lottie/sound_wave_2.json',
+                                                  fit: BoxFit.fitWidth,
+                                                  frameRate: FrameRate.max)))
+                                    ]),
+                                Center(
+                                    child: Text(
+                                        "Tap and hold the wave to cancel",
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .displaySmall!
+                                            .copyWith(fontSize: 10))),
+                              ])
+                            : FloatingActionButton(
+                              backgroundColor:
+                                  Theme.of(context).colorScheme.surface,
+                              elevation: 5,
+                              child: Icon(
+                                Icons.mic,
+                                color: Theme.of(context).colorScheme.secondary,
+                                size: 30,
+                              ),
+                              onPressed: () {
+                                controller.onMicTap();
+                              },
+                              //params
+                            ),
+    );
+  }
+
+  Widget exampleCell(BuildContext context, String text){
+  return Container(
+                  padding: EdgeInsets.all(8.0),
+                  decoration: BoxDecoration(
+                    color: UiConstants.primaryColor,
+                    border: Border.all(color: Colors.black, width: 1.0),
+                    borderRadius: BorderRadius.circular(2.0),
+                  ),
+                  child: Text(
+                    text,
                     style: Theme.of(context)
-                        .textTheme
-                        .displaySmall!
-                        .copyWith(fontSize: 12))),
-            Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              GestureDetector(
-                  onLongPress: () => {
-                        // LOGIC FOR CANCELING HERE
-                        if (controller.stopButton)
-                          {controller.onStopButtonTap()}
-                        else if (controller.speechActive)
-                          {controller.onStopTTSTap()}
-                        else
-                          {
-                            controller.manuallyStopIntentRecognizer(),
-                          }
-                      },
-                  child: SizedBox(
-                      height: 100,
-                      child: Lottie.asset('assets/lottie/sound_wave_2.json',
-                          fit: BoxFit.fitWidth, frameRate: FrameRate.max)))
-            ]),
-            Center(
-                child: Text("Tap and hold the wave to cancel",
-                    style: Theme.of(context)
-                        .textTheme
-                        .displaySmall!
-                        .copyWith(fontSize: 10))),
-          ])
-        : FloatingActionButton(
-            backgroundColor: Theme.of(context).colorScheme.surface,
-            elevation: 5,
-            child: Icon(
-              Icons.mic,
-              color: Theme.of(context).colorScheme.secondary,
-              size: 30,
-            ),
-            onPressed: () {
-              controller.onMicTap();
-            },
-            //params
-          ),
-  );
+                                            .textTheme
+                                            .displaySmall!
+                                            .copyWith(fontSize: 16, color: Colors.white)
+                  ),
+                );
 }

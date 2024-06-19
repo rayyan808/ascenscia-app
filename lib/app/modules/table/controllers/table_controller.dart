@@ -287,8 +287,8 @@ class TableController extends GetxController {
     return []; // Return an empty list if the value is not found
   }
 
-  String currentCellStatus([bool? example]) {
-    String currentCellStatus = "";
+  List<String> currentCellStatus([bool? example]) {
+    List<String> currentCellStatus = [];
     var cellToCheck = -1;
     if(example != null){
       cellToCheck = fillingCells[0];
@@ -301,21 +301,18 @@ class TableController extends GetxController {
         cellToCheck); // Get the column indices for the selected cell
     for (int index in rowIndices) {
       if (guidanceCells.contains(index)) {
-        currentCellStatus += tableData[index];
-        currentCellStatus += " ,";
+        currentCellStatus.add(tableData[index]);
+        //currentCellStatus.add(" ,");
       }
     }
     for (int index in columnIndices) {
       if (guidanceCells.contains(index)) {
-        currentCellStatus += tableData[index];
-        currentCellStatus += " ,";
+        currentCellStatus.add(tableData[index]);
+        //currentCellStatus += " ,";
       }
     }
-    if (currentCellStatus.endsWith(" ,")) {
-      currentCellStatus =
-          currentCellStatus.substring(0, currentCellStatus.length - 2);
-    }
-    return '$currentCellStatus';
+    
+    return currentCellStatus;
   }
 
   String removeTrailingPeriod(String input) {
