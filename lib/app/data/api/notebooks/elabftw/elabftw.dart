@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'package:html/parser.dart' show parse;
+import 'package:html/dom.dart';
 
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/app_errors.dart';
@@ -15,6 +17,7 @@ import 'package:ascenscia/app/services/timeline_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'package:html/parser.dart';
 import 'package:sprintf/sprintf.dart';
 
 import '/app/app_api_url.dart';
@@ -97,39 +100,75 @@ class ElabFTW implements NotebookInterface {
       ExperimentModel experimentModel) async {
     dynamic experimentID = experimentModel.experimentID;
     List<ProtocolModel> protocolList = [];
-    List<String> steps = [];
+
     var x = await networkService.get(
         sprintf(rootURL + ElabFTWAPI.experiment, [experimentID]),
         headers: {'Authorization': token});
-    var sections = x.data;
-    var protocolSections = sections['steps'];
-    print(protocolSections);
-    // debugPrint('protocol sections are: ' + protocolSections.toString());
-    var listedProcs = protocolSections.toList();
-    if (listedProcs.length == 0) {
-      debugPrint('no protocol found');
-      ProtocolModel y = new ProtocolModel(descriptions: ["NO PROTOCOL FOUND"]);
-      protocolList.add(y);
-      notificationService.notifyClientError(
-          'No protcol steps found, you can still make notes!');
-      return protocolList;
+    //print(x.data['body']);
+
+     // Parse the HTML content
+  Document document = parse(x.data['body']);
+
+  List<String> sections = [];
+  StringBuffer currentSection = StringBuffer();
+  bool collecting = false;
+
+  // Function to add the current section to the list if it's not empty
+  void addCurrentSection() {
+    if (currentSection.isNotEmpty) {
+      sections.add(currentSection.toString());
+      currentSection = StringBuffer();
     }
-    // Convert the protocol steps, add to list of protocol steps.
-    for (int i = 0; i < listedProcs.length; i++) {
-      var element = listedProcs[i];
-      if (element['body'] != "") {
-        steps.add(element['body']);
+  }
+
+  // Traverse the document and process elements
+  for (Element element in document.body!.children) {
+    if (element.text.contains('⇒')) {
+      if (collecting) {
+        addCurrentSection();  // Start a new section
       }
-      ;
+      collecting = true;  // Start collecting elements
     }
-    if (steps.length == 0) {
-      var y = new ProtocolModel(descriptions: ["NO PROTOCOL FOUND"]);
-      protocolList.add(y);
-      return protocolList;
+    if (element.text.contains('⊗')) {
+      addCurrentSection();  // End the current section
+      collecting = false;  // Stop collecting elements
     }
+    if (collecting) {
+      currentSection.write(element.outerHtml);  // Add element to the current section
+    }
+  }
+
+  print(sections.length);
+
+  List<String> steps = analyzeSections(sections);
+  print(steps);
+
+
+    
     var z = new ProtocolModel(descriptions: steps);
     protocolList.add(z);
     return protocolList;
+  }
+
+  List<String> analyzeSections(List<String> sections) {
+    List<String> steps = [];
+    for (String section in sections) {
+      Document sectionDocument = parse(section);
+      StringBuffer step = StringBuffer();
+      // Extract text content
+      for (Element element in sectionDocument.body!.children) {
+        if (element.localName == 'table') {
+          step.writeln("step includes a table");
+        } else {
+          String textContent = element.text.replaceAll('⇒', '').trim();
+          if (textContent.isNotEmpty) {
+          step.writeln(textContent);
+          }
+        }
+      }
+      steps.add(step.toString().trim());
+    }
+    return steps;
   }
 
   @override
@@ -148,7 +187,27 @@ class ElabFTW implements NotebookInterface {
   }
 
   @override
-  Future<List<TableModel>> getTables(ExperimentModel model) async {
+  Future<List<TableModel>> getTables(ExperimentModel experimentModel) async {
+    dynamic experimentID = experimentModel.experimentID;
+    List<TableModel> tableList = [];
+
+    var x = await networkService.get(
+        sprintf(rootURL + ElabFTWAPI.experiment, [experimentID]),
+        headers: {'Authorization': token});
+    Document document = parse(x.data['body']);
+    for (Element element in document.body!.children) {
+        if (element.localName == 'table') {
+          print("TABLE FOUND IN TABLE SECTION");
+          print(element);
+          final rows = element.querySelectorAll('tr');
+        var tableData = rows.map((row) {
+          final cells = row.querySelectorAll('th, td');
+          return cells.map((cell) => cell.text).toList();
+        }).toList();
+        print(tableData);
+        }
+        // TODO: HOOK THIS TO NEW TABLE SYSTEM
+    }
     return [];
   }
 
