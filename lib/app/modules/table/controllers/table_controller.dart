@@ -33,6 +33,7 @@ class TableController extends GetxController {
   List<dynamic> tableData = [];
   TableModel? _table;
   String title = '';
+  int selectedTableIndex = 0;
 
   // Voice related
   bool spinnerState = false;
@@ -42,6 +43,7 @@ class TableController extends GetxController {
   @override
   void onInit() {
     super.onInit();
+    tabsTitle(selectedIndex);
     selectedTableIndex = Get.arguments;
 
     if (loadTable()) {
