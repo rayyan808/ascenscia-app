@@ -12,6 +12,7 @@ import 'package:ascenscia/app/modules/experiment/views/components/samples_tab.da
 import 'package:ascenscia/app/modules/experiment/views/components/timeline_tab.dart';
 import 'package:ascenscia/app/routes/app_pages.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
+import 'package:ascenscia/app/services/platform_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/services/timeline_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
@@ -41,6 +42,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
   ExperimentController experimentController = Get.find<ExperimentController>();
   TimelineService timelineService = Get.find<TimelineService>();
   NotesService notesService = Get.find<NotesService>();
+  PlatformService platformService = Get.find<PlatformService>();
   final settingsService = Get.find<SettingsService>();
   int _bottomNavIndex = 0;
   var iconsExperimentHeaders = [Icons.info];
@@ -368,6 +370,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                                                   content:
                                                       DialogMessage.tableMode));
                                           if (confirmTableMode) {
+                                            await platformService.stopProtocolMode();
                                             Get.toNamed(Routes.TABLE);
                                           }
                                         },
