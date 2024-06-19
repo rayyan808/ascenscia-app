@@ -184,7 +184,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                                     ),
                                     children: [
                                       ListView.builder(
-                                        physics: ClampingScrollPhysics(),
+                                          physics: ClampingScrollPhysics(),
                                           shrinkWrap: true,
                                           itemCount: experimentController
                                               .protocolNamesList.length,
@@ -350,31 +350,92 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                                       ));
                                 } else if (index == 5) {
                                   return Visibility(
-                                      visible: experimentController.hasTables,
-                                      child: ListTile(
-                                        leading: Icon(iconList[index]),
-                                        iconColor: Theme.of(context)
-                                            .colorScheme
-                                            .secondary,
-                                        title: Text(
-                                          textList[index],
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .displaySmall,
-                                        ),
-                                        onTap: () async {
-                                          Navigator.pop(context); // CLOSE THE DRAWER
-                                          final bool confirmTableMode =
-                                              await Get.dialog(ConfirmDialog(
-                                                  title: DialogTitle.areYouSure,
-                                                  content:
-                                                      DialogMessage.tableMode));
-                                          if (confirmTableMode) {
-                                            await platformService.stopProtocolMode();
-                                            Get.toNamed(Routes.TABLE);
-                                          }
-                                        },
-                                      ));
+                                    visible: experimentController.hasTables,
+                                    child: ExpansionTile(
+                                      leading: Icon(
+                                        iconList[5],
+                                        color: _bottomNavIndex == index
+                                            ? Theme.of(context)
+                                                .colorScheme
+                                                .primary
+                                            : Theme.of(context)
+                                                .colorScheme
+                                                .secondary,
+                                      ),
+                                      iconColor: _bottomNavIndex == index
+                                          ? Theme.of(context)
+                                              .colorScheme
+                                              .primary
+                                          : Theme.of(context)
+                                              .colorScheme
+                                              .secondary,
+                                      collapsedIconColor:
+                                          _bottomNavIndex == index
+                                              ? Theme.of(context)
+                                                  .colorScheme
+                                                  .primary
+                                              : Theme.of(context)
+                                                  .colorScheme
+                                                  .secondary,
+                                      title: Text(
+                                        textList[5],
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .displaySmall!
+                                            .copyWith(
+                                              color: _bottomNavIndex == index
+                                                  ? Theme.of(context)
+                                                      .colorScheme
+                                                      .primary
+                                                  : Theme.of(context)
+                                                      .colorScheme
+                                                      .secondary,
+                                            ),
+                                      ),
+                                      children: [
+                                        ListView.builder(
+                                            shrinkWrap: true,
+                                            itemCount: experimentController
+                                                .tablesNamesList.length,
+                                            itemBuilder: (context, index) {
+                                              return ListTile(
+                                                title: Text(
+                                                  experimentController
+                                                      .tablesNamesList[index],
+                                                  style: Theme.of(context)
+                                                      .textTheme
+                                                      .displaySmall!
+                                                      .copyWith(
+                                                        color: Theme.of(context)
+                                                            .colorScheme
+                                                            .secondary,
+                                                      ),
+                                                ),
+                                                onTap: () async {
+                                                  Navigator.pop(
+                                                      context); // CLOSE THE DRAWER
+                                                  final bool confirmTableMode =
+                                                      await Get.dialog(
+                                                          ConfirmDialog(
+                                                              title: DialogTitle
+                                                                  .areYouSure,
+                                                              content:
+                                                                  DialogMessage
+                                                                      .tableMode));
+                                                  if (confirmTableMode) {
+                                                    await platformService
+                                                        .stopProtocolMode();
+
+                                                    // Passing the value
+                                                    Get.toNamed(Routes.TABLE,
+                                                        arguments: index);
+                                                  }
+                                                },
+                                              );
+                                            })
+                                      ],
+                                    ),
+                                  );
                                 } else if (index == 6) {
                                   // EXCEL SECTIONS
                                   return Visibility(

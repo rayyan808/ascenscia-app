@@ -39,9 +39,26 @@ class TableController extends GetxController {
   bool stopButton = false;
   bool speechActive = false;
 
+  @override
+  void onInit() {
+    super.onInit();
+    selectedTableIndex = Get.arguments;
+
+    if (loadTable()) {
+      selectedIndex = 0;
+      focusNodes =
+          List.generate(table.length * table.first.length, (i) => FocusNode());
+      controllers = List.generate(
+          table.length * table.first.length, (i) => TextEditingController());
+
+      currentCellStatus();
+      update();
+    }
+  }
+
   bool loadTable() {
     try {
-      _table = experimentController.experimentModel.tables[0];
+      _table = experimentController.experimentModel.tables[selectedTableIndex];
       tableData = _table?.matrix ?? [];
       numberOfColumns = _table?.numberOfColumns ?? 0;
       numberOfRows = _table?.numberOfRows ?? 0;
@@ -52,22 +69,6 @@ class TableController extends GetxController {
       return false;
     }
     return true;
-  }
-
-  @override
-  void onInit() {
-    super.onInit();
-    if (loadTable()) {
-      // TODO: check updates()
-      selectedIndex = 0;
-      focusNodes =
-          List.generate(table.length * table.first.length, (i) => FocusNode());
-      controllers = List.generate(
-          table.length * table.first.length, (i) => TextEditingController());
-
-      currentCellStatus();
-      update();
-    }
   }
 
   void saveTable() {
