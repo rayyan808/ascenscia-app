@@ -53,18 +53,18 @@ class _SelectionDatatableState extends State<SelectionDatatable> {
                   int index = row.key * row.value.length + c.key;
                   return DataCell(
                     onTap: () {
-                      if (!tableController.fillingCells.contains(index) ||
-                          tableController.selectedIndex == 1) {
+                      // if (!tableController.fillingCells.contains(index) ||
+                      //     tableController.selectedIndex == 1) {
                         widget.onTap != null ? widget.onTap!(index) : null;
-                      }
+                      // }
                     },
                     onLongPress: () {
-                      if (!tableController.fillingCells.contains(index) ||
-                          tableController.selectedIndex == 1) {
-                        widget.onLongPress != null
-                            ? widget.onLongPress!(index, c.key)
-                            : null;
-                      }
+                      // if (!tableController.fillingCells.contains(index) ||
+                      //     tableController.selectedIndex == 1) {
+                      widget.onLongPress != null
+                          ? widget.onLongPress!(index, c.key)
+                          : null;
+                      // }
                     },
                     SizedBox.expand(
                       child: Container(
@@ -80,23 +80,10 @@ class _SelectionDatatableState extends State<SelectionDatatable> {
   }
 
   Color checkColors(CellType? cellType, int index) {
-    switch (cellType) {
-      case CellType.fillingCell:
-        return tableController.fillingCells.contains(index) == true
-            ? Colors.lightGreen
+    return tableController.fillingCells.contains(index)
+        ? Colors.lightGreen
+        : tableController.guidanceCells.contains(index)
+            ? UiConstants.primaryColorFaded
             : Colors.transparent;
-      case CellType.guidanceCells:
-        return tableController.fillingCells.contains(index)
-            ? Colors.lightGreen
-            : tableController.guidanceCells.contains(index)
-                ? UiConstants.primaryColorFaded
-                : Colors.transparent;
-      default:
-        return tableController.fillingCells.contains(index)
-            ? Colors.lightGreen
-            : tableController.guidanceCells.contains(index)
-                ? UiConstants.primaryColorFaded
-                : Colors.transparent;
-    }
   }
 }

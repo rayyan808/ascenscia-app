@@ -20,7 +20,6 @@ class TableController extends GetxController {
   List<List<String>> table = [];
   List<int> fillingCells = [];
   List<int> guidanceCells = [];
-
   List<int> currentGuidanceCells = [];
 
   List<FocusNode> focusNodes = [];
@@ -141,7 +140,6 @@ class TableController extends GetxController {
 
   void clearCellSelection() {
     fillingCells.clear();
-    // staticCells.clear();
     guidanceCells.clear();
   }
 
@@ -180,9 +178,9 @@ class TableController extends GetxController {
     }
   }
 
+  // TODO: Check whether this should be used
   void nextColumn() {
     var cellRow = getCurrentCellRow();
-
     var cellKeyTable = table[cellRow]
         .asMap()
         .entries
@@ -332,20 +330,16 @@ class TableController extends GetxController {
     update();
   }
 
-  // SelectionTable
   void handleTap(int index, CellType cellType) {
+    List<dynamic> checkCells = [];
+    checkCells.add(index);
+
     switch (cellType) {
       case CellType.fillingCell:
-        fillingCells.contains(index)
-            ? fillingCells.remove(index)
-            : fillingCells.add(index);
-        fillingCells.sort((a, b) => a.compareTo(b));
+        selectFillingCells(checkCells);
         break;
       case CellType.guidanceCells:
-        guidanceCells.contains(index)
-            ? guidanceCells.remove(index)
-            : guidanceCells.add(index);
-        guidanceCells.sort((a, b) => a.compareTo(b));
+        selectGuidanceCells(checkCells);
         break;
     }
   }
@@ -376,14 +370,14 @@ class TableController extends GetxController {
           checkCells.add(index + i);
         }
 
-        handleFillingCells(checkCells);
+        selectFillingCells(checkCells);
         break;
       case CellType.guidanceCells:
         for (var i = 0; i < numberOfColumns - rowIndex; i++) {
           checkCells.add(index + i);
         }
 
-        handleGuidanceCells(checkCells);
+        selectGuidanceCells(checkCells);
         break;
     }
   }
@@ -397,14 +391,14 @@ class TableController extends GetxController {
           checkCells.add(i);
         }
 
-        handleFillingCells(checkCells);
+        selectFillingCells(checkCells);
         break;
       case CellType.guidanceCells:
         for (var i = index; i > index - rowKey - 1; i--) {
           checkCells.add(i);
         }
 
-        handleGuidanceCells(checkCells);
+        selectGuidanceCells(checkCells);
         break;
     }
   }
@@ -422,7 +416,7 @@ class TableController extends GetxController {
             .map((e) => e.key)
             .toList());
 
-        handleFillingCells(checkCells);
+        selectFillingCells(checkCells);
         break;
       case CellType.guidanceCells:
         checkCells.addAll(iterableTable
@@ -433,7 +427,7 @@ class TableController extends GetxController {
             .map((e) => e.key)
             .toList());
 
-        handleGuidanceCells(checkCells);
+        selectGuidanceCells(checkCells);
         break;
     }
   }
@@ -452,7 +446,7 @@ class TableController extends GetxController {
             .map((e) => e.key)
             .toList());
 
-        handleFillingCells(checkCells);
+        selectFillingCells(checkCells);
         break;
       case CellType.guidanceCells:
         checkCells.addAll(iterableTable
@@ -463,31 +457,35 @@ class TableController extends GetxController {
             .map((e) => e.key)
             .toList());
 
-        handleGuidanceCells(checkCells);
+        selectGuidanceCells(checkCells);
         break;
     }
   }
 
-  void handleFillingCells(List<dynamic> checkCells) {
+  void selectFillingCells(List<dynamic> checkCells) {
     fillingCells.contains(checkCells[0])
         ? checkCells.forEach((element) {
             fillingCells.remove(element);
           })
         : checkCells.forEach((element) {
-            fillingCells.add(element);
+            if (!guidanceCells.contains(element)) {
+              fillingCells.add(element);
+            }
           });
 
     fillingCells.sort((a, b) => a.compareTo(b));
     fillingCells = deduplicateList(fillingCells);
   }
 
-  void handleGuidanceCells(List<dynamic> checkCells) {
+  void selectGuidanceCells(List<dynamic> checkCells) {
     guidanceCells.contains(checkCells[0])
         ? checkCells.forEach((element) {
             guidanceCells.remove(element);
           })
         : checkCells.forEach((element) {
-            guidanceCells.add(element);
+            if (!fillingCells.contains(element)) {
+              guidanceCells.add(element);
+            }
           });
 
     guidanceCells.sort((a, b) => a.compareTo(b));
@@ -502,7 +500,6 @@ class TableController extends GetxController {
         var dynamicCell =
             (guidanceCells.isNotEmpty) ? tableData[guidanceCells[0]] : '...';
         return '$dynamicCell, ...';
-    
     }
   }
 
