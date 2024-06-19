@@ -17,7 +17,6 @@ class TableController extends GetxController {
   ActivityService voiceService = Get.find<ActivityService>();
   FlutterUIService flutterUIService = Get.find<FlutterUIService>();
 
-
   List<List<String>> table = [];
   List<int> fillingCells = [];
   List<int> guidanceCells = [];
@@ -86,11 +85,11 @@ class TableController extends GetxController {
     List<List<dynamic>> newDataTable = [];
 
     for (var i = 0; i < (tableData.length / numberOfRows); i++) {
-      
       newDataTable.add([]);
 
       for (var j = 0; j < numberOfColumns; j++) {
-        newDataTable.add(table[(i * (tableData.length / numberOfColumns) + j).toInt()]);
+        newDataTable
+            .add(table[(i * (tableData.length / numberOfColumns) + j).toInt()]);
       }
     }
     print(newDataTable);
@@ -290,7 +289,7 @@ class TableController extends GetxController {
   List<String> currentCellStatus([bool? example]) {
     List<String> currentCellStatus = [];
     var cellToCheck = -1;
-    if(example != null){
+    if (example != null) {
       cellToCheck = fillingCells[0];
     } else {
       cellToCheck = currentCell;
@@ -336,13 +335,11 @@ class TableController extends GetxController {
             : fillingCells.add(index);
         fillingCells.sort((a, b) => a.compareTo(b));
         break;
-      case CellType.dynamicCell:
+      case CellType.guidanceCells:
         guidanceCells.contains(index)
             ? guidanceCells.remove(index)
             : guidanceCells.add(index);
         guidanceCells.sort((a, b) => a.compareTo(b));
-        break;
-      default:
         break;
     }
   }
@@ -366,119 +363,140 @@ class TableController extends GetxController {
   }
 
   void handleLeftToRight(int index, int rowIndex, CellType cellType) {
+    List<dynamic> checkCells = [];
     switch (cellType) {
       case CellType.fillingCell:
         for (var i = 0; i < numberOfColumns - rowIndex; i++) {
-          fillingCells.add(index + i);
+          checkCells.add(index + i);
         }
-        fillingCells.sort((a, b) => a.compareTo(b));
-        fillingCells = deduplicateList(fillingCells);
+
+        handleFillingCells(checkCells);
         break;
-      case CellType.dynamicCell:
+      case CellType.guidanceCells:
         for (var i = 0; i < numberOfColumns - rowIndex; i++) {
-          guidanceCells.add(index + i);
+          checkCells.add(index + i);
         }
-        guidanceCells.sort((a, b) => a.compareTo(b));
-        guidanceCells = deduplicateList(guidanceCells);
-        break;
-      default:
+
+        handleGuidanceCells(checkCells);
         break;
     }
   }
 
   void handleRightToLeft(int index, int rowKey, CellType cellType) {
+    List<dynamic> checkCells = [];
+
     switch (cellType) {
       case CellType.fillingCell:
         for (var i = index; i > index - rowKey - 1; i--) {
-          fillingCells.add(i);
+          checkCells.add(i);
         }
-        fillingCells.sort((a, b) => a.compareTo(b));
-        fillingCells = deduplicateList(fillingCells);
+
+        handleFillingCells(checkCells);
         break;
-      case CellType.dynamicCell:
+      case CellType.guidanceCells:
         for (var i = index; i > index - rowKey - 1; i--) {
-          guidanceCells.add(i);
+          checkCells.add(i);
         }
-        guidanceCells.sort((a, b) => a.compareTo(b));
-        guidanceCells = deduplicateList(guidanceCells);
-        break;
-      default:
+
+        handleGuidanceCells(checkCells);
         break;
     }
   }
 
   void handleBottomToTop(
       int index, List<String> iterableTable, CellType cellType) {
+    List<dynamic> checkCells = [];
     switch (cellType) {
       case CellType.fillingCell:
-        fillingCells.addAll(iterableTable
+        checkCells.addAll(iterableTable
             .asMap()
             .entries
             .toList()
             .everyNthReversed(numberOfColumns, index)
             .map((e) => e.key)
             .toList());
-        fillingCells.sort((a, b) => a.compareTo(b));
-        fillingCells = deduplicateList(fillingCells);
+
+        handleFillingCells(checkCells);
         break;
-      case CellType.dynamicCell:
-        guidanceCells.addAll(iterableTable
+      case CellType.guidanceCells:
+        checkCells.addAll(iterableTable
             .asMap()
             .entries
             .toList()
             .everyNthReversed(numberOfColumns, index)
             .map((e) => e.key)
             .toList());
-        guidanceCells.sort((a, b) => a.compareTo(b));
-        guidanceCells = deduplicateList(guidanceCells);
-        break;
-      default:
+
+        handleGuidanceCells(checkCells);
         break;
     }
   }
 
   void handleTopToBottom(
       int index, List<String> iterableTable, CellType cellType) {
+    List<dynamic> checkCells = [];
+
     switch (cellType) {
       case CellType.fillingCell:
-        fillingCells.addAll(iterableTable
+        checkCells.addAll(iterableTable
             .asMap()
             .entries
             .toList()
             .everyNth(numberOfColumns, index)
             .map((e) => e.key)
             .toList());
-        fillingCells.sort((a, b) => a.compareTo(b));
-        fillingCells = deduplicateList(fillingCells);
+
+        handleFillingCells(checkCells);
         break;
-      case CellType.dynamicCell:
-        guidanceCells.addAll(iterableTable
+      case CellType.guidanceCells:
+        checkCells.addAll(iterableTable
             .asMap()
             .entries
             .toList()
             .everyNth(numberOfColumns, index)
             .map((e) => e.key)
             .toList());
-        guidanceCells.sort((a, b) => a.compareTo(b));
-        guidanceCells = deduplicateList(guidanceCells);
-        break;
-      default:
+
+        handleGuidanceCells(checkCells);
         break;
     }
+  }
+
+  void handleFillingCells(List<dynamic> checkCells) {
+    fillingCells.contains(checkCells[0])
+        ? checkCells.forEach((element) {
+            fillingCells.remove(element);
+          })
+        : checkCells.forEach((element) {
+            fillingCells.add(element);
+          });
+
+    fillingCells.sort((a, b) => a.compareTo(b));
+    fillingCells = deduplicateList(fillingCells);
+  }
+
+  void handleGuidanceCells(List<dynamic> checkCells) {
+    guidanceCells.contains(checkCells[0])
+        ? checkCells.forEach((element) {
+            guidanceCells.remove(element);
+          })
+        : checkCells.forEach((element) {
+            guidanceCells.add(element);
+          });
+
+    guidanceCells.sort((a, b) => a.compareTo(b));
+    guidanceCells = deduplicateList(guidanceCells);
   }
 
   String getExampleCellValue(CellType cellType) {
     switch (cellType) {
       case CellType.fillingCell:
         return '';
-      case CellType.dynamicCell:
+      case CellType.guidanceCells:
         var dynamicCell =
             (guidanceCells.isNotEmpty) ? tableData[guidanceCells[0]] : '...';
         return '$dynamicCell, ...';
-      default:
-        var dynamicCell =
-            (guidanceCells.isNotEmpty) ? tableData[guidanceCells[0]] : '...';
-        return '$dynamicCell';
+    
     }
   }
 
@@ -641,8 +659,6 @@ class TableController extends GetxController {
     update();
     voiceService.invokeMethod("stopASR", null); // Add to service
   }
-
-
 }
 
 // TODO: Move to extensions.dart
