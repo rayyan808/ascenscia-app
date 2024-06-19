@@ -1006,4 +1006,5 @@ final class ButtonActions {
   static final String exit = "Exit";
   static final String back = "Back";
   static final String next = "Next";
+  static final String cont = "Continue";
 }

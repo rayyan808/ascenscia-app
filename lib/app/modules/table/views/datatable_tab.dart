@@ -1,20 +1,17 @@
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/modules/table/controllers/table_controller.dart';
-import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class DatatableTab extends StatefulWidget {
   final List<String>? tableData;
   final int? columnLength;
-  final List<String>? guidanceText;
+  final List<Widget>? guidanceText;
   final List<String>? instructionText;
 
   final Widget? wave;
-  final void Function()? onBack;
-  final void Function()? onProceed;
-  final String? backText;
-  final String? proceedText;
+  final Widget? onBack;
+  final Widget? onProceed;
   final Widget datatable;
 
   const DatatableTab(
@@ -26,8 +23,6 @@ class DatatableTab extends StatefulWidget {
       this.wave,
       this.onBack,
       this.onProceed,
-      this.backText = 'Back',
-      this.proceedText = 'Continue',
       required this.datatable});
 
   @override
@@ -112,37 +107,10 @@ class _TableDynamicCellsTabWithState extends State<DatatableTab> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     if (widget.onBack != null) ...[
-                      SizedBox(
-                        height: 45,
-                        child: ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                              backgroundColor:
-                                  Theme.of(context).colorScheme.shadow,
-                              shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12))),
-                          onPressed: widget.onBack,
-                          child: Text(
-                            widget.backText!.toUpperCase(),
-                            style: Theme.of(context).textTheme.labelLarge,
-                          ),
-                        ),
-                      ),
+                      SizedBox(height: 45, child: widget.onBack),
                     ],
                     if (widget.onProceed != null) ...[
-                      SizedBox(
-                        height: 45,
-                        child: ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                              backgroundColor: UiConstants.primaryColor,
-                              shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12))),
-                          onPressed: widget.onProceed,
-                          child: Text(
-                            widget.proceedText!.toUpperCase(),
-                            style: Theme.of(context).textTheme.labelLarge,
-                          ),
-                        ),
-                      ),
+                      SizedBox(height: 45, child: widget.onProceed),
                     ],
                   ],
                 )
