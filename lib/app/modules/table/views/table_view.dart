@@ -209,8 +209,16 @@ class _TableViewState extends State<TableView> {
       return DatatableTab(
         guidanceText: [
           Text(
-              "Select the cells that guide you. When you reach a filling cell, the corresponding guidance cell will be spoken out to assist you."),
-          Text("Example for the first cell: "),
+              "Select the cells that guide you. When you reach a filling cell (green), the corresponding guidance cell(s) will be spoken out to assist you.",
+              style: Theme.of(context)
+            .textTheme
+            .displaySmall!
+            .copyWith(fontSize: 15, color: UiConstants.secondaryColor)
+              ),
+          Text("Example for the first cell " ,style: Theme.of(context)
+            .textTheme
+            .displaySmall!
+            .copyWith(fontSize: 14, color: UiConstants.secondaryColor, decoration: TextDecoration.underline)),
           tableController.currentCellStatus(true).isNotEmpty
               ? Wrap(
                   spacing: 2,
@@ -231,7 +239,7 @@ class _TableViewState extends State<TableView> {
                       style: Theme.of(context)
                           .textTheme
                           .displaySmall!
-                          .copyWith(fontSize: 12, color: Colors.white)),
+                          .copyWith(fontSize: 14, color: Colors.white)),
                 )
         ],
         instructionText: [

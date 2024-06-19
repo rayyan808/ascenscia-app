@@ -60,6 +60,8 @@ class _TableDynamicCellsTabWithState extends State<DatatableTab> {
                   widget.guidanceText!.isNotEmpty)
                 ...widget.guidanceText!.map(
                   (e) => Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       e,
                       SizedBox(
