@@ -39,7 +39,6 @@ class _ExperimentTabState extends State<ExperimentTab> {
   @override
   Widget build(BuildContext context) {
     final ScrollController _scrollController = ScrollController();
-    SettingsService settingsService = Get.find<SettingsService>();
     ExperimentCollection experimentCollection =
         homeController.finalExperimentCollection;
     _scrollController.addListener(() {
