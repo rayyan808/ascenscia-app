@@ -64,13 +64,7 @@ class _TableDynamicCellsTabWithState extends State<DatatableTab> {
               ...widget.guidanceText!.map(
                 (e) => Column(
                   children: [
-                    Text(e,
-                        style: Theme.of(context)
-                            .textTheme
-                            .displaySmall!
-                            .copyWith(
-                                color:
-                                    Theme.of(context).colorScheme.secondary)),
+                    e,
                     SizedBox(
                       height: 10,
                     )

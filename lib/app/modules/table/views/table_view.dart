@@ -147,7 +147,7 @@ class _TableViewState extends State<TableView> {
       debugPrint("[TABLE VIEW] displaying Table Filling Cells Tab");
       return DatatableTab(
         guidanceText: [
-          "Select the cells that you would like to fill in with voice."
+          Text("Select the cells that you would like to fill in with voice.")
         ],
         instructionText: [
           "Tap on a cell to select or deselect it ",
@@ -179,8 +179,10 @@ class _TableViewState extends State<TableView> {
       debugPrint("[TABLE VIEW] displaying Table Dynamic Cells Tab");
       return DatatableTab(
         guidanceText: [
-          "Select the cells that guide you. When you reach a filling cell (green), the corresponding guidance cell (purple) will be spoken out to assist you.",
-          "Current sentence for the first cell: ${tableController.currentCellStatus(true)}"
+          Text(
+              "Select the cells that guide you. When you reach a filling cell (green), the corresponding guidance cell (purple) will be spoken out to assist you."),
+          Text(
+              "Current sentence for the first cell: ${tableController.currentCellStatus(true)}")
         ],
         instructionText: [
           "Tap on a cell to select or deselect it ",
@@ -214,7 +216,7 @@ class _TableViewState extends State<TableView> {
             //"Tap on a cell to select or deselect it "
           ],
           guidanceText: [
-            "Current cell: ${tableController.currentCellStatus()}"
+            Text("Current cell: ${tableController.currentCellStatus()}",)
           ],
           wave: _micButton(context),
           datatable: LiveDatatable(onTap: (int index) {
