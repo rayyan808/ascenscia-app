@@ -25,80 +25,104 @@ class _SettingsTabWithState extends State<TableSettingsTab> {
   @override
   Widget build(BuildContext context) => Scaffold(
       backgroundColor: Theme.of(context).colorScheme.background,
-      body: SafeArea(
-        child: ListView(
-          padding: EdgeInsets.fromLTRB(20, 0, 20, 0),
-          children: [
-            SizedBox(
-              height: 5,
-            ),
-            SettingsGroup(
-              title: '',
-              children: <Widget>[
-                Container(
-                    padding: EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      boxShadow: [
-                        BoxShadow(
-                            color: Theme.of(context).colorScheme.background,
-                            blurRadius: 0.5,
-                            spreadRadius: 0.5,
-                            offset: Offset(1, 1))
-                      ],
-                      borderRadius: BorderRadius.circular(20),
-                      color: Theme.of(context).colorScheme.surface,
-                    ),
-                    child: Column(
-                      children: [
-                        buildSelectModeSettings(),
-                        buildTableDirectionSettings(),
-                        buildAutoSkipSettings(),
-                        buildAutoModeSettings(),
-                        buildOnlyNumbersSettings()
-                      ],
-                    ))
-              ],
-            ),
-            SizedBox(height: 30),
-            Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Theme.of(context).colorScheme.shadow,
+      body: Container(
+        padding: EdgeInsets.all(20),
+        width: double.infinity,
+        height: double.infinity,
+        decoration:
+            BoxDecoration(color: Theme.of(context).colorScheme.background),
+        child: SafeArea(
+          child: Column(
+            children: [
+              Expanded(
+                child: Container(
+                  child: ListView(
+                    padding: EdgeInsets.fromLTRB(20, 0, 20, 0),
+                    children: [
+                      SizedBox(
+                        height: 5,
+                      ),
+                      SettingsGroup(
+                        title: '',
+                        children: <Widget>[
+                          Container(
+                              padding: EdgeInsets.all(10),
+                              decoration: BoxDecoration(
+                                boxShadow: [
+                                  BoxShadow(
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .background,
+                                      blurRadius: 0.5,
+                                      spreadRadius: 0.5,
+                                      offset: Offset(1, 1))
+                                ],
+                                borderRadius: BorderRadius.circular(20),
+                                color: Theme.of(context).colorScheme.surface,
+                              ),
+                              child: Column(
+                                children: [
+                                  buildSelectModeSettings(),
+                                  buildTableDirectionSettings(),
+                                  buildAutoSkipSettings(),
+                                  buildAutoModeSettings(),
+                                  buildOnlyNumbersSettings()
+                                ],
+                              ))
+                        ],
+                      ),
+                      SizedBox(height: 200),
+                    ],
+                  ),
                 ),
-                onPressed: () async {
-                  Navigator.pop(context); // CLOSE THE DRAWER
-                  var result = await Get.dialog(ConfirmDialog(
-                      title: DialogTitle.areYouSure,
-                      content: DialogMessage.exitTableMode,
-                      cancelAction: DialogActions.cancel,
-                      proceedAction: DialogActions.proceed));
+              ),
+              Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                SizedBox(
+                  height: 45,
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                        backgroundColor: Theme.of(context).colorScheme.shadow,
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12))),
+                    onPressed: () async {
+                     var result = await Get.dialog(ConfirmDialog(
+                          title: DialogTitle.areYouSure,
+                          content: DialogMessage.exitTableMode,
+                          cancelAction: DialogActions.cancel,
+                          proceedAction: DialogActions.proceed));
 
-                  if (result) {
-                    Get.back(); // Close the drawer
-                  }
-                },
-                child: Text(
-                  ButtonActions.exit.toUpperCase(),
-                  style: Theme.of(context).textTheme.labelLarge,
+                      if (result) {
+                        Navigator.pop(context); // CLOSE THE DRAWER
+                        Get.back(); // Close the drawer
+                      }
+                    },
+                    child: Text(
+                      ButtonActions.exit.toUpperCase(),
+                      style: Theme.of(context).textTheme.labelLarge,
+                    ),
+                  ),
                 ),
-              ),
-              SizedBox(
-                width: 30,
-              ),
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: UiConstants.redAccent,
+                SizedBox(
+                  width: 30,
                 ),
-                onPressed: () {
-                  tableController.navigateTabs(1);
-                },
-                child: Text(
-                  ButtonActions.next.toUpperCase(),
-                  style: Theme.of(context).textTheme.labelLarge,
+                SizedBox(
+                  height: 45,
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12))),
+                    onPressed: () {
+                      tableController.navigateTabs(1);
+                    },
+                    child: Text(
+                      ButtonActions.cont.toUpperCase(),
+                      style: Theme.of(context).textTheme.labelLarge,
+                    ),
+                  ),
                 ),
-              ),
-            ])
-          ],
+              ])
+            ],
+          ),
         ),
       ));
 
