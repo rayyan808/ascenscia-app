@@ -174,7 +174,7 @@ class _TableViewState extends State<TableView> {
           height: 45,
           child: ElevatedButton(
             style: ElevatedButton.styleFrom(
-                backgroundColor: Theme.of(context).colorScheme.shadow,
+                backgroundColor: Theme.of(context).colorScheme.primary,
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12))),
             onPressed: (tableController.fillingCells.isNotEmpty &&
