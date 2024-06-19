@@ -26,7 +26,8 @@ import 'package:internet_connection_checker_plus/internet_connection_checker_plu
 import '/app/app_config.dart';
 
 class HomeController extends GetxController {
-  static const bluetoothChannel = const MethodChannel('elementa.api/bluetooth');
+  static const bluetoothChannel =
+      const MethodChannel('ascenscia.api/bluetooth');
   NotificationService notificationService = Get.find();
 
   String version = "";

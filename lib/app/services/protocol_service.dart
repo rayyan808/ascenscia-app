@@ -296,7 +296,6 @@ class ProtocolAPIService extends GetxService {
     experimentController.selectedStep = 0;
     if (experimentController.protocolModel.descriptions.isNotEmpty) {
       timelineService.protocolStarted();
-      methodChannel.invokeMethod("protocolStarted");
       return experimentController
           .protocolModel.descriptions[experimentController.selectedStep];
     } else {
