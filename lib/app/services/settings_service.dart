@@ -38,7 +38,8 @@ class SettingsService extends GetxService {
       showLockscreenOverlay: false,
       onPremiseMode: false,
       elementaRefreshToken: "empty",
-      refreshToken: '');
+      refreshToken: '',
+      organizationName: '');
 
   SettingsModel loadSettings() {
     this.currentSettings.applicationID =
@@ -95,6 +96,10 @@ class SettingsService extends GetxService {
     this.currentSettings.onPremiseMode = box.read('onPremiseMode') ?? false;
     this.currentSettings.onPremiseURL =
         box.read('onPremiseURL') != null ? box.read('onPremiseURL') : "";
+    this.currentSettings.organizationName = box.read('organizationName') != null
+        ? box.read('organizationName')
+        : "";
+
     return this.currentSettings;
   }
 
@@ -291,6 +296,15 @@ class SettingsService extends GetxService {
 
   String getWakeword() {
     return this.currentSettings.wakeword;
+  }
+
+  void setOrganizationname(String name) {
+    this.currentSettings.organizationName = name;
+    box.write('organizationName', this.currentSettings.organizationName);
+  }
+
+  String? getOrganizationname() {
+    return this.currentSettings.organizationName;
   }
 
   String getAPI() {

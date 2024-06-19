@@ -36,12 +36,12 @@ class ElementaLoginController extends GetxController {
 
   @override
   void onInit() async {
+    super.onInit();
     loadingState = true;
     stateWatcher();
     if (io.Platform.isAndroid)
       platformService
           .checkAllPermissions(); //@TODO: Add confirmation callback for iOS
-    super.onInit();
   }
 
   flip() {
@@ -111,6 +111,7 @@ class ElementaLoginController extends GetxController {
       } else {
         spinnerStop = true;
         update();
+
         if (response.data != null) {
           print("reading accessToken");
           var accessToken = response.data['accessToken']!;
@@ -123,6 +124,7 @@ class ElementaLoginController extends GetxController {
               inputUrl,
               inputonPremiseMode,
               inputonPremiseURL);
+          settingsService.setOrganizationname(inputOrganization);
           redirect();
         } else {
           throw Exception("Server responded with null data");
