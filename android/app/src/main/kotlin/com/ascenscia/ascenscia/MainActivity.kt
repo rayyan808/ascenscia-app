@@ -33,9 +33,9 @@ class MainActivity: FlutterActivity() {
     /* Passes string value directly to the Flutter notfiyClient function */
     fun notifyClient(message: String) {
         logger.i(logTag, "[MAIN ACTIVITY] NotifyClient($message)")
-        this@MainActivity.runOnUiThread( {
+        this@MainActivity.runOnUiThread {
             activityChannel.invokeMethod("notifyClient", message)
-        })
+        }
     }
 
 
@@ -104,11 +104,13 @@ class MainActivity: FlutterActivity() {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         EasyPermissions.onRequestPermissionsResult(requestCode,permissions,grantResults)
     }
-    override fun configureFlutterEngine(@NonNull flutterEngine: FlutterEngine) {
+    override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         /*================= INITIALIZATION ===============*/
         activityChannel =
             MethodChannel(flutterEngine.dartExecutor.binaryMessenger, ACTIVITY_CHANNEL)
+        protocolChannel =
+            MethodChannel(flutterEngine.dartExecutor.binaryMessenger, PROTOCOL_CHANNEL)
         platformChannel =
             MethodChannel(flutterEngine.dartExecutor.binaryMessenger, PLATFORM_CHANNEL)
         bluetoothChannel =
@@ -218,7 +220,16 @@ class MainActivity: FlutterActivity() {
                     logger.e(logTag, e.toString())
                     result.success(false)
                 }
-            } else if(call.method == "startBluetoothManager"){
+            } else if(call.method == "startProtocolMode") {
+                val args = call.arguments as? Map<String, Any>
+                val luisAppID = args?.get("luisAppID") as? String
+                val currentLanguage = args?.get("currentLanguage") as? String
+                voiceService!!.togglePipeline(true)
+            }
+            else if(call.method == "stopProtocolMode"){
+                voiceService!!.togglePipeline(false)
+            }
+            else if(call.method == "startBluetoothManager"){
                 logger.i(logTag, "Flutter invoked startBluetoothManager")
                 result.success(bluetoothManager.configureAdapter(applicationContext))
             }
