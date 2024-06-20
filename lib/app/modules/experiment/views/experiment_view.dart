@@ -325,13 +325,9 @@ class _ExperimentViewWithState extends State<ExperimentView> {
             child: SafeArea(
               child: Column(
                 children: [
-                  experimentController.timerTime != 0
-                      ? SizedBox(
-                          height: 5,
-                        )
-                      : Container(),
-                  experimentController.timerTime != 0
+                  experimentController.timerTime != 0 
                       ? Container(
+                        margin: EdgeInsets.fromLTRB(0, 5, 0, 0),
                           alignment: Alignment.center,
                           padding: EdgeInsets.fromLTRB(10, 5, 10, 5),
                           decoration: BoxDecoration(
@@ -352,12 +348,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                               SizedBox(
                                 width: 5,
                               ),
-                              experimentController.timerTime == 0
-                                  ? Text("Inactive",
-                                      style: GoogleFonts.openSans(
-                                          color: Colors.white,
-                                          fontWeight: FontWeight.w600))
-                                  : Text("${experimentController.timerString}",
+                                  Text("${experimentController.timerString}",
                                       style: GoogleFonts.openSans(
                                           color: Colors.white,
                                           fontSize: 20,
