@@ -96,8 +96,14 @@ class VoiceService : Service(), Player.Listener {
     private var labOperatorMode : Boolean = false
     private var noProtocolMode : Boolean = false
     private lateinit var timer: CountDownTimer
+    private lateinit var timerTwo: CountDownTimer
+    private lateinit var timerThree: CountDownTimer
     private var timeLeft : Int = 0
+    private var timeLeftTwo : Int = 0
+    private var timeLeftThree : Int = 0
     private var timerRunning : Boolean = false
+    private var timerTwoRunning : Boolean = false
+    private var timerThreeRunning : Boolean = false
     private var intentOverride : Boolean = false
     //private var abbreviationsList : List<String> = listOf("A1", "A2", "A3", "A4", "A5", "A6", "A6", "A7", "A8", "A9", "A10", "A11", "A12", "B1", "B2", " B3", "B4", "B5", "B6", "B7", "B8", "B9", "B10", "B11", "B12", "C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9", "C10", "C11", "C12", "D1", "D2", "D3", "D4", "D5", "D6", "D7", "D8", "D9", "D10", "D11", "D12", "E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8", "E9", "E10", "E11", "E12", "F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "F12", "G1", "G2", "G3", "G4", "G5", "G6", "G7", "G8", "G9", "G10", "G11", "G12", "H1", "H2", "H3", "H4", "H5", "H6", "H7", "H8", "H9", "H10", "H11", "H12")
     //private var errorMessages = setOf<String>("Sorry I didn't get that", "You can't make a step note until you start the protocol.", "I can't recognize this number.", "I can't find a step with this number", "This experiment doesn't have a protocol", "There are no steps before this one.", "There are no steps after this one.", "Sorry I didn't get that")
@@ -1047,98 +1053,34 @@ class VoiceService : Service(), Player.Listener {
             }
             else if (intent == "setTimer") {
                 if(!timerRunning){
-                    if (number != -1) {
-                        var timeInMs = number!! * 60 * 1000
-                        if(secondNumber != -1 ) {
-                            timeInMs = timeInMs + (secondNumber!! * 1000)
-                            speakText("${STARTING_TIMER_FOR[CURRENT_TTS_LANGUAGE]!!} $number ${MINUTES[CURRENT_TTS_LANGUAGE]!!} ${AND[CURRENT_TTS_LANGUAGE]!!} $secondNumber ${SECONDS[CURRENT_TTS_LANGUAGE]!!} ")
+                    setTimer(number, secondNumber, 1, false)
+                } else{
+                    if(!timerTwoRunning){
+                            setTimer(number, secondNumber, 2, false)   
                         } else{
-                            speakText("${STARTING_TIMER_FOR[CURRENT_TTS_LANGUAGE]!!} $number ${MINUTES[CURRENT_TTS_LANGUAGE]!!}")
-                        }
-                        logger.i(
-                            logTag,
-                            "[Set Timer Intent] Setting timer for ${timeInMs.toLong()} (ms)"
-                        )
-                        experimentObject.timelineEvents = experimentObject.timelineEvents.plus(
-                            Pair(
-                                intent,
-                                "Timer set for $number minute(s) | ${LocalDateTime.now()} "
-                            )
-                        )
-                        updateUI()
-                        timerRunning = true
-                        runOnUiThread {
-                            timer = object : CountDownTimer(timeInMs.toLong(), 1000) {
-
-                                override fun onTick(millisUntilFinished: Long) {
-                                    timeLeft = millisUntilFinished.toInt()
-                                    updateTimerUI(false)
-                                }
-
-
-                                override fun onFinish() {
-                                    timeLeft = 0
-                                    timerRunning = false
-                                    logger.i(logTag, "[Set Timer Intent] Time ended.")
-                                    if (speechActive.value == true) {
-                                        timerNotification = true
-                                    } else {
-                                        speakText(YOUR_TIMER_HAS_ENDED[CURRENT_TTS_LANGUAGE]!!)
-                                    }
-                                }
-                            }.start()
-                        }
-                    } else {
-                        speakText(SORRY_I_DIDNT_GET_THE_NUMBER_OF_MINUTES[CURRENT_TTS_LANGUAGE]!!)
-                    }
-                } else {
-                    speakText(THERE_IS_ALREADY_A_TIMER_RUNNING[CURRENT_TTS_LANGUAGE]!!)
-                }
-                } else if (intent == "setTimerSeconds") {
-                    if(!timerRunning){
-                        if (number != -1) {
-                            val timeInMs = number!! * 1000
-                            speakText("${STARTING_TIMER_FOR[CURRENT_TTS_LANGUAGE]!!} $number ${SECONDS[CURRENT_TTS_LANGUAGE]!!}")
-                            logger.i(
-                                logTag,
-                                "[Set Timer Intent] Setting timer for ${timeInMs.toLong()} (ms)"
-                            )
-                            experimentObject.timelineEvents = experimentObject.timelineEvents.plus(
-                                Pair(
-                                    intent,
-                                    "Timer set for $number second(s) | ${LocalDateTime.now()} "
-                                )
-                            )
-                            updateUI()
-                            timerRunning = true
-                            runOnUiThread {
-                                timer = object : CountDownTimer(timeInMs.toLong(), 1000) {
-    
-                                    override fun onTick(millisUntilFinished: Long) {
-                                        timeLeft = millisUntilFinished.toInt()
-                                        updateTimerUI(false)
-                                    }
-    
-    
-                                    override fun onFinish() {
-                                        timeLeft = 0
-                                        timerRunning = false
-                                        logger.i(logTag, "[Set Timer Intent] Time ended.")
-                                        if (speechActive.value == true) {
-                                            timerNotification = true
-                                        } else {
-                                            speakText(YOUR_TIMER_HAS_ENDED[CURRENT_TTS_LANGUAGE]!!)
-                                        }
-                                    }
-                                }.start()
+                            if(!timerThreeRunning){
+                                    setTimer(number, secondNumber, 3, false)
+                            } else {
+                                    speakText(THERE_IS_ALREADY_A_TIMER_RUNNING[CURRENT_TTS_LANGUAGE]!!)
                             }
-                        } else {
-                            speakText(SORRY_I_DIDNT_GET_THE_NUMBER_OF_MINUTES[CURRENT_TTS_LANGUAGE]!!)
                         }
-                    } else {
-                        speakText(THERE_IS_ALREADY_A_TIMER_RUNNING[CURRENT_TTS_LANGUAGE]!!)
+                    }  
+            } else if (intent == "setTimerSeconds") {
+                    if(!timerRunning){
+                        setTimer(number, secondNumber, 1, true)
+                        } else{
+                        if(!timerTwoRunning){
+                            setTimer(number, secondNumber, 2, true)   
+                        } else{
+                            if(!timerThreeRunning){
+                                    setTimer(number, secondNumber, 3, true)
+                            } else {
+                                    speakText(THERE_IS_ALREADY_A_TIMER_RUNNING[CURRENT_TTS_LANGUAGE]!!)
+                            }
+                        }
                     }
-                    } else if (intent == "timerUpdate") {
+            } 
+            else if (intent == "timerUpdate") {
                 if(timerRunning){
                     val timeLeftinMinutes = (timeLeft / 1000) / 60
                     val timeLeftinSeconds = (timeLeft / 1000) % 60
@@ -1181,6 +1123,111 @@ class VoiceService : Service(), Player.Listener {
             }
         //}) //End of UI Thread
     } //End of Classify
+     /*======================== TIMER CODE =========================*/
+    private fun setTimer(number: Int, secondNumber: Int, timerNumber: Int, inSeconds: Boolean){
+        if (number != -1) {
+            var timeInMs = 0;
+            if(inSeconds){
+                timeInMs = number!! * 1000
+            } else {
+                timeInMs = number!! * 60 * 1000
+            }
+            if(inSeconds){
+                speakText("${STARTING_TIMER_FOR[CURRENT_TTS_LANGUAGE]!!} $number ${SECONDS[CURRENT_TTS_LANGUAGE]!!}")
+            } else{
+                if(secondNumber != -1 ) {
+                    timeInMs = timeInMs + (secondNumber!! * 1000)
+                    speakText("${STARTING_TIMER_FOR[CURRENT_TTS_LANGUAGE]!!} $number ${MINUTES[CURRENT_TTS_LANGUAGE]!!} ${AND[CURRENT_TTS_LANGUAGE]!!} $secondNumber ${SECONDS[CURRENT_TTS_LANGUAGE]!!} ")
+                } else{
+                    speakText("${STARTING_TIMER_FOR[CURRENT_TTS_LANGUAGE]!!} $number ${MINUTES[CURRENT_TTS_LANGUAGE]!!}")
+                }
+            } 
+            logger.i(
+                logTag,
+                "[Set Timer Intent] Setting timer for ${timeInMs.toLong()} (ms)"
+            )
+            experimentObject.timelineEvents = experimentObject.timelineEvents.plus(
+                Pair(
+                    intent,
+                    "Timer set for $number minute(s) | ${LocalDateTime.now()} "
+                )
+            )
+            updateUI()
+            if(timerNumber == 1){
+                timerRunning = true
+            } else if(timerNumber == 2){
+                timerTwoRunning = true
+            } else if(timerNumber == 3){
+                timerThreeRunning = true
+            }
+            
+            runOnUiThread {
+                if(timerNumber == 1){
+                timer = object : CountDownTimer(timeInMs.toLong(), 1000) {
+                    override fun onTick(millisUntilFinished: Long) {
+                        timeLeft = millisUntilFinished.toInt()
+                        updateTimerUI(false)
+                    }
+
+
+                    override fun onFinish() {
+                        timeLeft = 0
+                        timerRunning = false
+                        logger.i(logTag, "[Set Timer Intent] Time ended.")
+                        if (speechActive.value == true) {
+                            timerNotification = true
+                        } else {
+                            speakText(YOUR_TIMER_HAS_ENDED[CURRENT_TTS_LANGUAGE]!!)
+                        }
+                    }
+                }.start()
+                } else if(timerNumber == 2){
+                    timerTwo = object : CountDownTimer(timeInMs.toLong(), 1000) {
+                        override fun onTick(millisUntilFinished: Long) {
+                            timeLeftTwo = millisUntilFinished.toInt()
+                            updateTimerUI(false)
+                        }
+    
+    
+                        override fun onFinish() {
+                            timeLeftTwo = 0
+                            timerTwoRunning = false
+                            logger.i(logTag, "[Set Timer Intent] Time ended.")
+                            if (speechActive.value == true) {
+                                timerNotification = true
+                            } else {
+                                speakText(YOUR_TIMER_HAS_ENDED[CURRENT_TTS_LANGUAGE]!!)
+                            }
+                        }
+                    }.start()
+                } else if(timerNumber == 3){
+                    timerThree = object : CountDownTimer(timeInMs.toLong(), 1000) {
+                        override fun onTick(millisUntilFinished: Long) {
+                            timeLeftThree = millisUntilFinished.toInt()
+                            updateTimerUI(false)
+                        }
+    
+    
+                        override fun onFinish() {
+                            timeLeftThree = 0
+                            timerThreeRunning = false
+                            logger.i(logTag, "[Set Timer Intent] Time ended.")
+                            if (speechActive.value == true) {
+                                timerNotification = true
+                            } else {
+                                speakText(YOUR_TIMER_HAS_ENDED[CURRENT_TTS_LANGUAGE]!!)
+                            }
+                        }
+                    }.start()
+            }
+        } else {
+            speakText(SORRY_I_DIDNT_GET_THE_NUMBER_OF_MINUTES[CURRENT_TTS_LANGUAGE]!!)
+        }
+    }
+
+
+
+
     /*======================== ACTIVITY-SERVICE UI COMMUNICATION =========================*/
     private fun updateStopButtonUI(value: Boolean) {
         if(attachedToUI) {
