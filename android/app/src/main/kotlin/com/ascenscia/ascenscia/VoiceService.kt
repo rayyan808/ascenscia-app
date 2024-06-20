@@ -1268,15 +1268,27 @@ class VoiceService : Service(), Player.Listener {
         }
     }
 
-    private fun updateTimerUI(stopTimer : Boolean){
+    private fun updateTimerUI(stopTimer : Boolean, timerNumber: Int){
         if(attachedToUI){
             if(stopTimer){
                 runOnUiThread{
                     activityChannel.invokeMethod("updateTimer", 0)
                 }
             } else {
-                runOnUiThread{
-                    activityChannel.invokeMethod("updateTimer", timeLeft/1000)
+                if(timerNumber == 1){
+                    runOnUiThread{
+                        activityChannel.invokeMethod("updateTimer", timeLeft/1000)
+                    }
+
+                } else if(timerNumber == 2){
+                    runOnUiThread{
+                        activityChannel.invokeMethod("updateTimerTwo", timeLeftTwo/1000)
+                    }
+
+                } else if(timerNumber == 3){
+                    runOnUiThread{
+                        activityChannel.invokeMethod("updateTimerThree", timeLeftThree/1000)
+                    }
                 }
             }
         }
