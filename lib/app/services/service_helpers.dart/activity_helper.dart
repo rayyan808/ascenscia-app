@@ -45,6 +45,18 @@ extension ActivityHelper on ActivityService {
             formatMinutesSeconds(experimentController.timerTime);
         experimentController.update();
         break;
+      case "updateTimerTwo":
+        experimentController.timerTimeTwo = methodCall.arguments as int;
+        experimentController.timerStringTwo =
+            formatMinutesSeconds(experimentController.timerTimeTwo);
+        experimentController.update();
+        break;
+      case "updateTimerThree":
+        experimentController.timerTimeThree = methodCall.arguments as int;
+        experimentController.timerStringThree =
+            formatMinutesSeconds(experimentController.timerTimeThree);
+        experimentController.update();
+        break;
       case "getNoteText":
         var data = methodCall.arguments as String;
         experimentController.currentNote.description = data;
