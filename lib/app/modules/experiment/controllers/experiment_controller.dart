@@ -55,7 +55,11 @@ class ExperimentController extends GetxController {
   int untranscribedNotesBadge = 0;
   bool singleView = false;
   int timerTime = 0;
+  int timerTimeTwo = 0;
+  int timerTimeThree = 0;
   String timerString = "";
+  String timerStringTwo = "";
+  String timerStringThree = "";
   String experimentName = "";
   String currentAPI = "";
   int protocolIndex = 0;
