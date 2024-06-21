@@ -1,3 +1,4 @@
+import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/modules/home/views/components/settings_dropdown_tile.dart';
 import 'package:ascenscia/app/modules/home/views/components/settings_group.dart';
 import 'package:ascenscia/app/modules/home/views/components/settings_screen.dart';
@@ -26,7 +27,7 @@ class _SettingsTabWithState extends State<TableSettingsTab> {
   Widget build(BuildContext context) => Scaffold(
       backgroundColor: Theme.of(context).colorScheme.background,
       body: Container(
-        padding: EdgeInsets.all(20),
+        padding: EdgeInsets.fromLTRB(20, 0, 20, 0),
         width: double.infinity,
         height: double.infinity,
         decoration:
@@ -37,7 +38,6 @@ class _SettingsTabWithState extends State<TableSettingsTab> {
               Expanded(
                 child: Container(
                   child: ListView(
-                    padding: EdgeInsets.fromLTRB(20, 0, 20, 0),
                     children: [
                       SizedBox(
                         height: 5,
@@ -62,11 +62,12 @@ class _SettingsTabWithState extends State<TableSettingsTab> {
                               ),
                               child: Column(
                                 children: [
-                                  buildSelectModeSettings(),
+                                  buildSelectTableModeSettings(),
                                   buildTableDirectionSettings(),
                                   buildAutoSkipSettings(),
                                   buildAutoModeSettings(),
-                                  buildOnlyNumbersSettings()
+                                  // TODO: discuss if this function is still necessary
+                                  // buildOnlyNumbersSettings()
                                 ],
                               ))
                         ],
@@ -85,7 +86,7 @@ class _SettingsTabWithState extends State<TableSettingsTab> {
                         shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12))),
                     onPressed: () async {
-                     var result = await Get.dialog(ConfirmDialog(
+                      var result = await Get.dialog(ConfirmDialog(
                           title: DialogTitle.areYouSure,
                           content: DialogMessage.exitTableMode,
                           cancelAction: DialogActions.cancel,
@@ -133,7 +134,7 @@ class _SettingsTabWithState extends State<TableSettingsTab> {
         ),
       ));
 
-  Widget buildSelectModeSettings() => SettingsSimpleTile(
+  Widget buildSelectTableModeSettings() => SettingsSimpleTile(
         title: TableSettingsTitle.selectMode,
         leading: Icon(
           Icons.mode_edit,
@@ -142,12 +143,12 @@ class _SettingsTabWithState extends State<TableSettingsTab> {
         child: SettingsScreen(
           title: TableSettingsTitle.selectMode,
           children: <Widget>[
-            buildSelectMode(),
+            buildSelectTableMode(),
           ],
         ),
       );
 
-  Widget buildSelectMode() => SettingsDropDownTile<int>(
+  Widget buildSelectTableMode() => SettingsDropDownTile<int>(
         title: TableSettingsTitle.selectMode,
         subtitle: TableSettingsSubtitle.selectMode,
         values: <int, String>{
@@ -155,7 +156,7 @@ class _SettingsTabWithState extends State<TableSettingsTab> {
           3: 'Read mode',
           4: 'Filling in mode'
         },
-        selected: 2,
+        selected: tableController.getTableModeIndex(),
         onChanged: (value) {
           setState(() {
             tableController.setTableMode(value);
@@ -186,7 +187,7 @@ class _SettingsTabWithState extends State<TableSettingsTab> {
           4: 'Right to left',
           5: 'Left to right',
         },
-        selected: tableController.tableDirectionIndex,
+        selected: tableController.getTableDirectionIndex(),
         onChanged: (value) {
           setState(() {
             tableController.setTableDirection(value);
@@ -215,7 +216,6 @@ class _SettingsTabWithState extends State<TableSettingsTab> {
       value: tableController.getAutoSkip(),
       onChanged: (bool value) async {
         setState(() {
-          print(value);
           tableController.setAutoSkip(value);
         });
       },
@@ -241,10 +241,10 @@ class _SettingsTabWithState extends State<TableSettingsTab> {
       title: TableSettingsTitle.autoMode,
       subtitle: TableSettingsSubtitle.autoMode,
       isThreeLine: true,
-      value: tableController.isAutoMode,
+      value: tableController.getAutoMode(),
       onChanged: (bool value) {
         setState(() {
-          tableController.isAutoMode = value;
+          tableController.setAutoMode(value);
         });
       },
     );

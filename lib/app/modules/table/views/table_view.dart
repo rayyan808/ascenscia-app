@@ -31,7 +31,7 @@ class _TableViewState extends State<TableView> {
         top: false,
         bottom: false,
         child: Scaffold(
-          resizeToAvoidBottomInset: false,
+            resizeToAvoidBottomInset: false,
             appBar: MainAppBAar(
               title: Text(
                 tableController.title,
@@ -218,14 +218,14 @@ class _TableViewState extends State<TableView> {
           Text(
               "Select the cells that guide you. When you reach a filling cell (green), the corresponding guidance cell(s) will be spoken out to assist you.",
               style: Theme.of(context)
-            .textTheme
-            .displaySmall!
-            .copyWith(fontSize: 15, color: UiConstants.secondaryColor)
-              ),
-          Text("Example for the first cell " ,style: Theme.of(context)
-            .textTheme
-            .displaySmall!
-            .copyWith(fontSize: 14, color: UiConstants.secondaryColor, decoration: TextDecoration.underline)),
+                  .textTheme
+                  .displaySmall!
+                  .copyWith(fontSize: 15, color: UiConstants.secondaryColor)),
+          Text("Example for the first cell ",
+              style: Theme.of(context).textTheme.displaySmall!.copyWith(
+                  fontSize: 14,
+                  color: UiConstants.secondaryColor,
+                  decoration: TextDecoration.underline)),
           tableController.currentCellStatus(true).isNotEmpty
               ? Wrap(
                   spacing: 2,
@@ -266,7 +266,6 @@ class _TableViewState extends State<TableView> {
             style: Theme.of(context).textTheme.labelLarge,
           ),
         ),
-        // TODO: centrally style & use button
         onProceed: ElevatedButton(
           style: ElevatedButton.styleFrom(
               backgroundColor: Theme.of(context).colorScheme.primary,

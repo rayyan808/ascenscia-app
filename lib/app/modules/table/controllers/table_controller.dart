@@ -8,6 +8,7 @@ import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/services/table_service.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
 
 class TableController extends GetxController {
   PlatformService platformService = Get.find<PlatformService>();
@@ -45,6 +46,7 @@ class TableController extends GetxController {
     super.onInit();
     tabsTitle(selectedIndex);
     selectedTableIndex = Get.arguments;
+    loadSettings();
 
     if (loadTable()) {
       selectedIndex = 0;
@@ -130,6 +132,7 @@ class TableController extends GetxController {
       platformService.startTableMode(settingsService.getLanguage(),
           "519cf9a1-6394-40ae-aa20-a3ab11009b2d");
     }
+
     tabsTitle(selectedIndex);
 
     update();
@@ -188,7 +191,6 @@ class TableController extends GetxController {
     }
   }
 
-  // TODO: Check whether this should be used
   void nextColumn() {
     var cellRow = getCurrentCellRow();
     var cellKeyTable = table[cellRow]
@@ -582,6 +584,8 @@ class TableController extends GetxController {
   int tableDirectionIndex = 2;
 
   // TableSettings
+  final box = GetStorage();
+
   TableDirection tableDirection = TableDirection.topToBottom;
   TableMode tableMode = TableMode.fillingMode;
   bool isAutoSkip = false;
@@ -589,26 +593,29 @@ class TableController extends GetxController {
   bool isOnlyNumbers = false;
 
   void setTableMode(int tableMode) {
-    this.tableModeIndex = tableMode;
+    box.write('tableModeIndex', tableMode);
+
     switch (tableMode) {
       case 2:
+        this.tableModeIndex = 2;
         this.tableMode = TableMode.checkMode;
       case 3:
+        this.tableModeIndex = 3;
         this.tableMode = TableMode.readMode;
       case 4:
-        this.tableMode = TableMode.fillingMode;
-      default:
+        this.tableModeIndex = 4;
         this.tableMode = TableMode.fillingMode;
     }
   }
 
-  int getTableMode() {
+  int getTableModeIndex() {
     return this.tableModeIndex;
   }
 
-  void setTableDirection(int tableDirection) {
-    this.tableDirectionIndex = tableDirection;
-    switch (tableDirection) {
+  void setTableDirection(int tableDirectionIndex) {
+    box.write('tableDirectionIndex', tableDirectionIndex);
+
+    switch (tableDirectionIndex) {
       case 2:
         this.tableDirection = TableDirection.topToBottom;
       case 3:
@@ -617,8 +624,6 @@ class TableController extends GetxController {
         this.tableDirection = TableDirection.rightToLeft;
       case 5:
         this.tableDirection = TableDirection.leftToRight;
-      default:
-        this.tableDirection = TableDirection.topToBottom;
     }
   }
 
@@ -628,6 +633,7 @@ class TableController extends GetxController {
 
   void setAutoSkip(bool autoSkip) {
     this.isAutoSkip = autoSkip;
+    box.write('autoSkip', autoSkip);
   }
 
   bool getAutoSkip() {
@@ -636,6 +642,7 @@ class TableController extends GetxController {
 
   void setAutoMode(bool autoMode) {
     this.isAutoMode = autoMode;
+    box.write('autoMode', autoMode);
   }
 
   bool getAutoMode() {
@@ -650,6 +657,21 @@ class TableController extends GetxController {
     return this.isOnlyNumbers;
   }
 
+  void loadSettings() {
+    tableModeIndex = box.read('tableModeIndex') ?? 2;
+    tableDirectionIndex = box.read('tableDirectionIndex') ?? 2;
+    isAutoSkip = box.read('autoSkip') ?? false;
+    isAutoMode = box.read('autoMode') ?? false;
+  }
+
+  Future<void> saveSettings() async {
+    box.write('tableModeIndex', this.tableModeIndex);
+    box.write('tableDirectionIndex', this.tableDirectionIndex);
+    box.write('autoSkip', this.isAutoSkip);
+    box.write('autoMode', this.isAutoMode);
+  }
+
+  // Voice recogniction
   void onMicTap() {
     spinnerState = true;
     update();
