@@ -73,7 +73,13 @@ class _TableViewState extends State<TableView> {
                                 )),
                         onTap: () {
                           setState(() {
-                            tableController.navigateTabs(-1);
+                            // Refactor this later on
+                            if (TableMode.readMode ==
+                                tableController.tableMode) {
+                              tableController.navigateTabs(-3);
+                            } else {
+                              tableController.navigateTabs(-1);
+                            }
                           });
                         },
                       ),

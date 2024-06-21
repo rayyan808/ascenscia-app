@@ -112,7 +112,14 @@ class _SettingsTabWithState extends State<TableSettingsTab> {
                         shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12))),
                     onPressed: () {
-                      tableController.navigateTabs(1);
+                      tableController.saveSettings();
+                      if (TableMode.readMode == tableController.tableMode) {
+                        // TODO: refactor later on
+                        tableController.navigateTabs(3);
+                      } else {
+                        tableController.navigateTabs(1);
+                      }
+                      tableController.saveSettings();
                     },
                     child: Text(
                       ButtonActions.cont.toUpperCase(),
