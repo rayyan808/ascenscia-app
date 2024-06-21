@@ -79,24 +79,31 @@ class TableController extends GetxController {
       newTable.add(controller.text);
     }
     if (_table != null) {
-      // this.tableData = newTableData;
-      tableToTabledata(newTable);
+      tableData = newTable;
+      table = createListOfLists(newTable, numberOfColumns);
       _table!.setMatrix(newTable);
     }
   }
 
-  void tableToTabledata(List<dynamic> table) {
-    List<List<dynamic>> newDataTable = [];
-
-    for (var i = 0; i < (tableData.length / numberOfRows); i++) {
-      newDataTable.add([]);
-
-      for (var j = 0; j < numberOfColumns; j++) {
-        newDataTable
-            .add(table[(i * (tableData.length / numberOfColumns) + j).toInt()]);
-      }
+  List<List<String>> createListOfLists(List<dynamic> singleList, int columns) {
+    if (columns <= 0) {
+      throw ArgumentError("Number of columns must be greater than zero");
     }
-    print(newDataTable);
+
+    List<List<String>> listOfLists = [];
+    int rows = (singleList.length ~/ columns);
+
+    for (int i = 0; i < rows; i++) {
+      List<String> row = [];
+      for (int j = 0; j < columns; j++) {
+        int index = i * columns + j;
+        if (index < singleList.length) {
+          row.add(singleList[index]);
+        }
+      }
+      listOfLists.add(row);
+    }
+    return listOfLists;
   }
 
   @override
