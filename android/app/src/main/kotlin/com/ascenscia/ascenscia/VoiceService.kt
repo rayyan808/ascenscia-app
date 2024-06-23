@@ -69,6 +69,7 @@ class VoiceService : Service(), Player.Listener {
     /*================= AZURE SDK ====================*/
     private var synthesizer: SpeechSynthesizer? = null
     private var intentRecognizer: SpeechRecognizer? = null
+    private var speechRecognizer: SpeechRecognizer? = null
     private var keywordRecognizer: KeywordRecognizer? = null
     private var intentModel: LanguageUnderstandingModel? = LanguageUnderstandingModel.fromAppId("e76c5d71-abeb-4968-ac13-f92471a2a127")
     private var listeningForIntents: Boolean = false
@@ -218,6 +219,28 @@ class VoiceService : Service(), Player.Listener {
         microphoneStream!!.initMic()*/
     }
     private var dir: File? = null
+    fun tableChannelHandler(): MethodChannel.MethodCallHandler {
+        return MethodChannel.MethodCallHandler { call, result ->
+            val intent = call.method;
+            logger.i(logTag, intent)
+            if(intent == "setTableLanguageTTS") {
+                val str = call.arguments as String
+                logger.i(logTag, "[Table Mode] Setting the TTS Language to $str")
+                CURRENT_TTS_LANGUAGE = str
+            } else if(intent == "recordCellValue") {
+                logger.i(logTag, "[Table Mode] Recording Cell Value")
+                playBleep = PipelineState.recordSpeech
+                playBleep(true)
+            } else if(intent == "TTS"){
+                val speechText = call.arguments as String
+                speakText(speechText)
+
+            } else if(intent == "startWakeword"){
+                playBleep = PipelineState.listenForWakeword
+                keywordRecognizer!!.recognizeOnceAsync(wakewordModel)
+            }
+        }
+    }
     fun protocolChannelHandler(): MethodChannel.MethodCallHandler {
         return MethodChannel.MethodCallHandler { call, result ->
             val intent = call.method;
@@ -531,6 +554,7 @@ class VoiceService : Service(), Player.Listener {
             noteManager!!.onCreate(this.applicationContext, microphoneStream!!)
         }*/
         protocolChannel.setMethodCallHandler(protocolChannelHandler())
+        tableChannel.setMethodCallHandler(tableChannelHandler())
         activityChannel.setMethodCallHandler(voiceChannelHandler())
 
         /*============================== EXOPLAYER  API ==========================*/
@@ -1084,9 +1108,37 @@ class VoiceService : Service(), Player.Listener {
                     //@TODO: confirm getApplicationContext usage when app is closed
                     noteManager!!.start("${applicationContext.getExternalFilesDir(null)?.absolutePath}${File.separator}recording_${randomName}")
                 }
+            } else if(this.playBleep == PipelineState.recordSpeech) {
+                recordShortSpeech()
             }
+
     }
 
+    fun recordShortSpeech() {
+        speechRecognizer = SpeechRecognizer(speechRecognitionConfig)
+        speechRecognizer!!.recognized.addEventListener { _, e -> handleShortSpeechRecognized(e)}
+    }
+    var emptyVoiceInputCounter = 0
+
+    fun handleShortSpeechRecognized(speechRecognitionEventArgs: SpeechRecognitionEventArgs){
+        val cellInput = speechRecognitionEventArgs.result.text
+        if(cellInput == null || cellInput == ""){
+            if(emptyVoiceInputCounter == 0){
+                emptyVoiceInputCounter++
+                playBleep = PipelineState.recordSpeech
+                playBleep(true)
+            }
+        } else if(cellInput.lowercase().replace(".", "") == "pause"){
+            runOnUiThread {
+                tableChannel.invokeMethod("pause", null)
+            }
+        }
+        else {
+            runOnUiThread {
+                tableChannel.invokeMethod("inputCellValue", cellInput)
+            }
+        }
+    }
 
     override fun onPlaybackStateChanged(playbackState: Int) {
         logger.i(logTag, "Playback State changed:..")

@@ -111,6 +111,8 @@ class MainActivity: FlutterActivity() {
             MethodChannel(flutterEngine.dartExecutor.binaryMessenger, ACTIVITY_CHANNEL)
         protocolChannel =
             MethodChannel(flutterEngine.dartExecutor.binaryMessenger, PROTOCOL_CHANNEL)
+        tableChannel =
+            MethodChannel(flutterEngine.dartExecutor.binaryMessenger, TABLE_CHANNEL)
         platformChannel =
             MethodChannel(flutterEngine.dartExecutor.binaryMessenger, PLATFORM_CHANNEL)
         bluetoothChannel =
