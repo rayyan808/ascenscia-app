@@ -154,11 +154,7 @@ class MainActivity: FlutterActivity() {
         super.onResume()
         //voiceService?.awaitingMicrophoneStreamReboot = false
         if(voiceServiceBound) {
-            voiceService!!.toggleUIAttachement(true)
-            if (voiceService!!.didModifyExperiment() == true) {
-                logger.i(logTag, "[MAIN ACTIVITY] onResume() called: UPDATING UI STATE")
-                voiceService!!.updateUI()
-            }
+            logger.i(logTag, "[MAIN ACTIVITY] onResume() called. This is where we should reload bundle?")
         } else {
            logger.i(logTag, "[MAIN ACTIVITY] onResume() called")
        }

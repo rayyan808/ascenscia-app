@@ -59,7 +59,6 @@ class VoiceService : Service(), Player.Listener {
     private lateinit var makingNote_Observer : Observer<Boolean?>
     /*============ OBJECTS AND SYSTEM MANAGERS ===========*/
     private var currentNote: NoteObject = NoteObject()
-    private var experimentObject: ExperimentObject = ExperimentObject()
     private var jsonTokenizer: JSONTokener? = null
     private var mWakeLock: PowerManager.WakeLock? = null
     private var wifiLock: WifiManager.WifiLock? = null
@@ -242,8 +241,6 @@ class VoiceService : Service(), Player.Listener {
             } else if (intent == "makeAStepNote") {
                     currentNote = NoteObject()
                     currentNote.isStepNote = true
-                    currentNote.stepNumber = experimentObject.selectedStep
-                    experimentObject.pendingNoteCount++
                     speakText(WHAT_IS_YOUR_STEP_NOTE[CURRENT_TTS_LANGUAGE]!!)
                     NoteState.makingNote.postValue(true)
                     NoteState.startRecording = true
@@ -281,12 +278,6 @@ class VoiceService : Service(), Player.Listener {
                         logger.i(
                             logTag,
                             "[Set Timer Intent] Setting timer for ${timeInMs.toLong()} (ms)"
-                        )
-                        experimentObject.timelineEvents = experimentObject.timelineEvents.plus(
-                            Pair(
-                                intent,
-                                "Timer set for $number minute(s) | ${LocalDateTime.now()} "
-                            )
                         )
                         updateUI()
                         timerRunning = true
@@ -327,12 +318,6 @@ class VoiceService : Service(), Player.Listener {
                         logger.i(
                             logTag,
                             "[Set Timer Intent] Setting timer for ${timeInMs.toLong()} (ms)"
-                        )
-                        experimentObject.timelineEvents = experimentObject.timelineEvents.plus(
-                            Pair(
-                                intent,
-                                "Timer set for $number second(s) | ${LocalDateTime.now()} "
-                            )
                         )
                         updateUI()
                         timerRunning = true
@@ -399,39 +384,6 @@ class VoiceService : Service(), Player.Listener {
             if(call.method == "catchWakeword"){
                 catchWakeword = call.arguments as Boolean
                 logger.i(logTag, "catch wakeword $catchWakeword")
-            }
-            else if (call.method == "loadState") {
-                jsonTokenizer = JSONTokener(call.arguments as String?)
-                experimentJSON = jsonTokenizer?.nextValue() as JSONObject
-                experimentObject.selectedStep = experimentJSON!!.getInt("selectedStep")
-                experimentObject.didModifyExperiment = experimentJSON!!.getBoolean("didModifyExperiment")
-                val protocolArray = experimentJSON!!.getJSONArray("protocolSteps")
-                val sampleArray = experimentJSON!!.getJSONArray("samples")
-                experimentObject.protocolCount = experimentJSON!!.getInt("protocolCount")
-
-                var str : String
-                //Overwrite existing samples
-                experimentObject.samples = arrayOf()
-                for(i in 0 until sampleArray.length()){
-                    val sample = sampleArray.getJSONObject(i)
-                    val sampleObj = SampleObject(sample.getString("name"),sample.getString("location"),sample.getString("locationDrawer"),sample.getString("locationBox"),sample.getInt("locationPosition"))
-                    experimentObject.samples = experimentObject.samples.plusElement(sampleObj)
-                }
-                experimentObject.sampleCount = sampleArray.length()
-                //Reset Notes List
-                experimentObject.pendingNotes = arrayOf()
-                //Reset Protocol List
-                experimentObject.protocolSteps = arrayOf()
-                experimentObject.protocolStepCount = protocolArray.length()
-                for (i in 0 until protocolArray.length()) {
-                    str = protocolArray[i] as String
-                    // val x = protocolArray.getJSONObject(i)
-                    //  str = x.getString("")
-                    experimentObject.protocolSteps = experimentObject.protocolSteps.plusElement(str)
-                }
-
-                //logger.i(logTag, "index: ${experimentObject.selectedStep} protocols = ${experimentObject.protocols} notes = ${experimentObject.protocolStepCount} samples= ${experimentObject.samples}")
-
             }
             else if(call.method == "setWakeword"){
                 val str = call.arguments as String
@@ -538,6 +490,7 @@ class VoiceService : Service(), Player.Listener {
         startObservers()
         logger.i(logTag, "SERVICE CREATED")
     }
+
     fun toggleUIAttachement(bool : Boolean){
         attachedToUI = bool
         if(pendingSpinnerUpdateValue != null){
@@ -545,16 +498,6 @@ class VoiceService : Service(), Player.Listener {
             updateSpinnerUI(pendingSpinnerUpdateValue!!)
             pendingSpinnerUpdateValue = null
         }
-    }
-    private fun updateState(){
-        logger.i(logTag, "Updating UI with backend state model...")
-        activityChannel.invokeMethod("updateState", Gson().toJson(experimentObject))
-        experimentObject.pendingNoteCount = 0
-        experimentObject.pendingNotes = arrayOf()
-        experimentObject.timelineEvents = hashMapOf()
-    }
-    fun didModifyExperiment() : Boolean {
-        return experimentObject.didModifyExperiment
     }
     //@TODO: Future memory management improvement ==> Remove wakeword recognizer and use intent recognizer to retrieve keyword functions
     private fun refreshAudioSetup(){
@@ -720,11 +663,10 @@ class VoiceService : Service(), Player.Listener {
     /* Once the note object has been constructed with audio file path, it can be added to the notes stream (UI or Background Object) */
     private fun addNote() {
             NoteState.makingNote.postValue(false)
-            experimentObject.didModifyExperiment = true
             currentNote.timeStamp = LocalDateTime.now().toString()
         if(currentNote.isStepNote) {
-            currentNote.id = experimentObject.selectedStep
-            currentNote.stepNumber = experimentObject.selectedStep
+    //        currentNote.id = experimentObject.selectedStep
+    //        currentNote.stepNumber = experimentObject.selectedStep
         } else {
             currentNote.stepNumber = -1
         }
@@ -988,7 +930,7 @@ class VoiceService : Service(), Player.Listener {
             logger.i(logTag, "[VOICE SERVICE] Updating UI..")
             try {
                 runOnUiThread {
-                    updateState()
+                    logger.e(logTag, "Called updateUI but no methodchannel is being called")
                 }
             } catch (e: FlutterException) {
                 logger.e(logTag, e.toString())
@@ -1015,8 +957,6 @@ class VoiceService : Service(), Player.Listener {
         currentNote = NoteObject()
         currentNote.isStepNote = false
         currentNote.stepNumber = -1
-        experimentObject.pendingNoteCount++
-        experimentObject.didModifyExperiment = true
         speakText(WHAT_IS_YOUR_NOTE[CURRENT_TTS_LANGUAGE]!!)
         updateStopButtonUI(true)
         updateUI()
@@ -1039,13 +979,13 @@ class VoiceService : Service(), Player.Listener {
                 logger.e(logTag, e.toString())
             }
         } else {
-            //Store Note and it's relevant Timeline Event for future pushing when UI attaches
+            /* Store Note and it's relevant Timeline Event for future pushing when UI attaches
             experimentObject.pendingNotes = experimentObject.pendingNotes.plus(currentNote)
             if(currentNote.stepNumber == -1){
                 experimentObject.timelineEvents = experimentObject.timelineEvents.plus(Pair("makeANote", "-1 | ${LocalDateTime.now()}"))
             } else {
                 experimentObject.timelineEvents = experimentObject.timelineEvents.plus(Pair("makeAStepNote", "${experimentObject.selectedStep +1} | ${LocalDateTime.now()}"))
-            }
+            }*/
         }
     }
 

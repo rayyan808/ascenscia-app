@@ -49,17 +49,6 @@ class ProtocolAPIService extends GetxService {
         debugPrint('sendingnotes');
         experimentController.sendToEln();
         break;
-
-      ///SELECTED STEP IS UNUSED, REMOVE AFTER REFACTOR
-      case "selectedStep":
-        experimentController.selectedStep = methodCall.arguments;
-        if (io.Platform.isAndroid)
-          experimentController.androidState.selectedStep =
-              experimentController.selectedStep;
-        experimentController.saveableQueryExecuted(true);
-        userStatsService.addProtocolStepCount();
-        experimentController.update();
-        break;
     }
   }
 

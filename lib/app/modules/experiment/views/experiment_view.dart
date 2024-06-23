@@ -949,18 +949,13 @@ class _ExperimentViewWithState extends State<ExperimentView> {
           emptyProtocol: experimentController.emptyProtocol,
           experimentName: experimentController.experimentName,
           overrideWakeword: experimentController.onMicTap,
-          protocol: Platform.isAndroid
-              ? experimentController.androidState.protocol
-              : experimentController.protocolModel,
+          protocol: experimentController.protocolModel,
           loadingstate: experimentController.loadingState,
           getProtocols: experimentController
               .loadProtocol, //@TODO: confirm application still works after moving to state model
           selectedProtocolStep: experimentController.selectedStep);
     else if (experimentController.selectedIndex == 1) {
-      return SamplesTab(
-        samples: experimentController.samples,
-        stateModel: experimentController.androidState,
-      );
+      return SamplesTab(samples: experimentController.samples);
     } else if (experimentController.selectedIndex == 2) {
       return NotesTab(
         notes: notesService.notes,

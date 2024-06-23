@@ -21,10 +21,6 @@ extension ActivityHelper on ActivityService {
         tableController.speechActive = toggleVal;
         tableController.update();
         break;
-      //Android only
-      case "updateState":
-        experimentController.updateState(methodCall.arguments);
-        break;
       //REFACTOR THIS TO GENERAL PURPOSE USAGE, NOT NOTE SPECIFIC
       case "makeNoteWithAudioPath":
         var filePath = methodCall.arguments["audioFile"] as String;

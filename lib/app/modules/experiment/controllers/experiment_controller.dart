@@ -13,7 +13,6 @@ import 'package:ascenscia/app/data/models/experiment_model.dart';
 import 'package:ascenscia/app/data/models/note_model.dart';
 import 'package:ascenscia/app/data/models/protocol_model.dart';
 import 'package:ascenscia/app/data/models/sample_model.dart';
-import 'package:ascenscia/app/data/models/state_model.dart';
 import 'package:ascenscia/app/data/models/table_model.dart';
 import 'package:ascenscia/app/data/models/timeline_event_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/helpers/helper.dart';
@@ -87,12 +86,7 @@ class ExperimentController extends GetxController {
   List<SampleModel> samples = [];
   late NoteModel currentNote =
       new NoteModel(audioFile: "initial", description: "initial");
-  late StateModel androidState = new StateModel(
-      selectedStep: -1,
-      didModifyExperiment: false,
-      protocol: new ProtocolModel(descriptions: []),
-      protocolCount: 0,
-      samples: []);
+
   late ExperimentModel experimentModel;
   final ItemScrollController itemScrollController = ItemScrollController();
   /*=============== STATE VARIABLES ===========*/
@@ -176,12 +170,6 @@ class ExperimentController extends GetxController {
       if (!serviceStarted) {
         throw "Service failed to start.";
       }
-      androidState = StateModel(
-          selectedStep: -1,
-          didModifyExperiment: false,
-          protocol: experimentModel.protocols[0],
-          protocolCount: experimentModel.protocols.length,
-          samples: samples);
       debugPrint("Platform service await complete.");
     }
     print("setAzureConfig");
@@ -360,11 +348,6 @@ class ExperimentController extends GetxController {
     selectedStep = newStep;
     loadingState = LoadingState.done;
     update();
-    if (io.Platform.isAndroid) {
-      androidState.selectedStep = selectedStep;
-      await voiceService.invokeMethod(
-          "loadState", jsonEncode(androidState.toJson()));
-    }
   }
 
   // @TODO: Rayyan if you want to refactor this is where i places the code
@@ -430,51 +413,8 @@ class ExperimentController extends GetxController {
   }
 
   void saveableQueryExecuted(bool value) async {
-    if (io.Platform.isAndroid) androidState.didModifyExperiment = true;
     this.didModifyExperiment = true;
     await saveExperiment();
-  }
-
-  void resetBackend() async {
-    androidState.selectedStep = selectedStep;
-    androidState.pendingNotes = [];
-    androidState.didModifyExperiment = didModifyExperiment;
-    await voiceService.invokeMethod(
-        "loadState", jsonEncode(androidState.toJson()));
-  }
-
-  /* State Management Front-End Updater ANDROID ONLY
-  Recieves the current state model from the back-end and updates the UI state accordingly. */
-  void updateState(state) {
-    var oldStep = selectedStep;
-    var decode = jsonDecode(state);
-    didModifyExperiment = decode['didModifyExperiment'];
-    selectedStep = decode['selectedStep'];
-    var newStep = selectedStep;
-    if (oldStep != newStep) {
-      userStatsService.addProtocolStepCount();
-    }
-    debugPrint("DECODING BACKEND TIMELINE EVENTS..");
-    dynamic backendTimelineEvents = decode['timelineEvents'];
-    timelineService.updateTimeline(backendTimelineEvents);
-    // Also update the state for saving
-    androidState.selectedStep = selectedStep;
-    if (selectedStep > 0) {
-      scrollToStep();
-    }
-    update();
-    List<dynamic> pendingNotes = decode['pendingNotes'];
-    var len = pendingNotes.length;
-    debugPrint("New untranscribed count: $len PENDINGNOTES: $pendingNotes");
-    untranscribedNotesBadge += pendingNotes.length;
-    for (var i = 0; i < len; i++) {
-      var x = decode['pendingNotes'][i];
-      NoteModel newNote = NoteModel.fromNativeJson(x);
-      notesService.addNote(newNote);
-      update();
-    }
-    update();
-    resetBackend();
   }
 
   /*=============================================================================================================================================*/
@@ -486,16 +426,6 @@ class ExperimentController extends GetxController {
       await getSamples().then((_) => {
             if (io.Platform.isAndroid)
               {
-                androidState = StateModel(
-                    didModifyExperiment: false,
-                    protocol: procs,
-                    selectedStep: selectedStep,
-                    samples: samples,
-                    protocolCount: experimentModel.protocols.length),
-                debugPrint(
-                    "Loading State Model.."), //@todo this should await service start
-                voiceService.invokeMethod(
-                    "loadState", jsonEncode(androidState.toJson())),
                 selectedStep = selectedStep,
                 protocolModel = procs,
               }
@@ -520,13 +450,6 @@ class ExperimentController extends GetxController {
         saveableQueryExecuted(true);
       }
       update();
-      if (io.Platform.isAndroid) {
-        androidState.selectedStep = step;
-        await voiceService.invokeMethod(
-            "loadState", jsonEncode(androidState.toJson()));
-      }
-      // TODO: WHEN ITS ANDROID, LET THE STATEMODEL KNOW
-      update();
     }
   }
 
@@ -541,7 +464,7 @@ class ExperimentController extends GetxController {
       print("Failed to Upload Activity. Saving locally..");
       //@TODO: Local Storage system
     }
-    if (androidState.didModifyExperiment || didModifyExperiment) {
+    if (didModifyExperiment) {
       var result = await Get.dialog(
           ConfirmGoBack()); //Confirm Return value syntax of getm.dialog
       if (result == true) {
@@ -658,10 +581,9 @@ class ExperimentController extends GetxController {
     }
   }
 
-  /* Append the current note into list of notes iOS ONLY */
+  /* Append the current note into list of notes */
   Future<String> addNote() async {
     currentNote.isStepNote = wasStepNote;
-    //currentNote.stepNumber = androidState.selectedStep;
     notesService.addNote(currentNote);
     //networkService.uploadFile(currentNote.audioFile, currentNote.description);
     update();
@@ -686,8 +608,7 @@ class ExperimentController extends GetxController {
       return e.toJson();
     }).toList();
     await box.write("${AppConstants.expirementStorage}-$experimentReference", {
-      "protocolStep":
-          io.Platform.isAndroid ? androidState.selectedStep : selectedStep,
+      "protocolStep": selectedStep,
       "notes": notesJson,
       "timeline": timelineJson,
       "uploaded": experimentUploaded
@@ -703,9 +624,6 @@ class ExperimentController extends GetxController {
         box.read("${AppConstants.expirementStorage}-$experimentReference");
     if (experiment != null) {
       selectedStep = experiment["protocolStep"];
-      if (io.Platform.isAndroid) {
-        androidState.selectedStep = selectedStep;
-      }
       notesService.notes = (experiment["notes"] as List)
           .map((e) => NoteModel.fromJson(e))
           .toList();
