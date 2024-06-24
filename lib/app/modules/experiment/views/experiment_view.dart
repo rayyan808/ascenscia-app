@@ -423,12 +423,12 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                                                                   DialogMessage
                                                                       .tableMode));
                                                   if (confirmTableMode) {
-                                                    await platformService
-                                                        .stopProtocolMode();
-
                                                     // Passing the value
                                                     Get.toNamed(Routes.TABLE,
                                                         arguments: index);
+                                                        
+                                                    await platformService
+                                                        .stopProtocolMode();
                                                   }
                                                 },
                                               );
