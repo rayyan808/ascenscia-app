@@ -151,7 +151,7 @@ class ExperimentController extends GetxController {
           notificationService
               .notifyClientError("Internet failed. Auto-saving progress!");
           saveExperiment();
-          await platformService.stopProtocolMode();
+          platformService.stopProtocolMode();
           update();
           if (selectedIndex == 0 || selectedIndex == 1) {
             notificationService.playLocalAudio('audio/nointernet.wav');
@@ -547,13 +547,13 @@ class ExperimentController extends GetxController {
       if (result == true) {
         //Save & Exit
         await saveExperiment();
-        await platformService.stopProtocolMode();
+        platformService.stopProtocolMode();
         releaseExperimentResources();
         Get.offAndToNamed(Routes.HOME);
       } else if (result == false) {
         //Exit
 
-        await platformService.stopProtocolMode();
+        platformService.stopProtocolMode();
         releaseExperimentResources();
         Get.offAndToNamed(Routes.HOME);
       } else {
@@ -564,7 +564,7 @@ class ExperimentController extends GetxController {
       //@TODO:
     } else {
       //Exit
-      await platformService.stopProtocolMode();
+      platformService.stopProtocolMode();
       releaseExperimentResources();
       Get.offAndToNamed(Routes.HOME);
     }
@@ -650,7 +650,7 @@ class ExperimentController extends GetxController {
     } else {
       if (voiceModeActive) {
         debugPrint("Stopping Voice Assisant..");
-        await platformService.stopProtocolMode();
+        platformService.stopProtocolMode();
         notificationService.notifyClientError(
             "Voice mode turned off! Return to the protocol or samples tab to use your voice again.");
         voiceModeActive = false;
