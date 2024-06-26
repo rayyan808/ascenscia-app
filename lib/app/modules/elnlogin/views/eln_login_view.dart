@@ -147,29 +147,15 @@ class ElnLoginView extends GetView<ElnLoginController> {
                 imageUrl: ElnImages.sciNote,
                 formItems: [
                   FormItem(
-                      button: Padding(
-                        padding: EdgeInsets.only(left: 10), 
-                        child: SizedBox(
-                          height: 50,
-                          child: ElevatedButton(
-                            child: Text("GET CODE"), 
-                            onPressed: () { controller.getSciNoteAuthorizationCode(); },
-                            style: ElevatedButton.styleFrom(
-                                backgroundColor: UiConstants.primaryColor,
-                                shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12)
-                                    ))
-                                ),
-                              )
-                            ),
-                      hintText: "Server name",
+                  hintText: "Server name",
                       onChanged: (value) {
                         controller.domainPrefix = value.removeAllWhitespace;
+                        controller.inputURL = controller.inputURL = "https://" + controller.domainPrefix + ".scinote.net/api/";
                       }),
-                  FormItem(
-                      hintText: "Authorization code (copy from browser)",
+                    FormItem(
+                      hintText: 'SciNote API key',
                       onChanged: (value) {
-                        controller.authCode = value.removeAllWhitespace;
+                        controller.token = value.removeAllWhitespace;
                       }),
                 ],
               );
