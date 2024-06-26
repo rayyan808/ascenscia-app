@@ -176,31 +176,44 @@ class NoteController extends GetxController {
   }
 
   Future<void> protocolizeNote() async {
+    experimentController.protocolizingState = LoadingState.waiting;
+    experimentController.update();
     noteState = NoteState.loading;
     update();
     var data = {
-      "prompt":
-          'You will now act as a protocol generator for lab research. I will give you some raw text, and you will split it up in bulletpoints to make a step by step protocol. The text is : ${note.description}. Do not hallucinate extra steps. Keep the steps to a minimum.',
-      "temperature": 0.5,
-      "max_tokens": 1000,
-      "top_p": 1,
-      "n": 1,
-      "stop": ["Protocol:"],
-      "model": "gpt-3.5-turbo-instruct"
+      "model": "gpt-4-turbo",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You will now act as a protocol generator for lab research. I will give you some raw text, and you will split it up in steps to make a step-by-step protocol. When you split up the protocol steps, do NOT make incubation of something a seperate step. The text is: ${note.description}. Do not hallucinate extra steps. Keep the steps to a minimum. Give the steps numbers and the word step. Start the response with 'Protocol from Ascenscia Note:'"
+    },
+    {
+      "role": "user",
+      "content": "${note.description}"
+    }
+  ],
+  "temperature": 0.5,
+  "max_tokens": 1000,
+  "top_p": 1,
+  "n": 1,
+  "stop": ["Protocol:"]
     };
     try {
       var response = await networkService.postOpenAIRequest(data);
       var jsonResponse = json.decode(response.body);
-      print(jsonResponse.toString());
-      var protocol = jsonResponse["choices"][0]["text"].toString().trim();
-      note.description = protocol;
-      noteState = NoteState.normal;
+      var protocol = jsonResponse["choices"][0]["message"]["content"].toString().trim();
+      notesService.notes
+          .add(NoteModel.fromText("PROTOCOLIZED NOTE: $protocol"));
       experimentController.saveableQueryExecuted(true);
     } catch (e) {
       throw Exception("Failed to generate protocol");
     } finally {
-      noteState = NoteState.normal;
+      experimentController.protocolizingState = LoadingState.done;
+      experimentController.saveableQueryExecuted(true);
+      experimentController.update();
       update();
+      Get.back();
+      notificationService.notifyClientSuccess(SnackBarMessage.noteProtocolized);
     }
   }
 

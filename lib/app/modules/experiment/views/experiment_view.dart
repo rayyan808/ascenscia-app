@@ -666,6 +666,7 @@ child : SpeedDial(
         transcriptionState: experimentController.transcriptionState,
         selectingState: experimentController.selectingState,
         summarizingState: experimentController.summarizingState,
+        protocolizingState: experimentController.protocolizingState,
         cancelMultiSelect: experimentController.cancelMultiSelect,
       );
     }
