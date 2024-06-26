@@ -13,7 +13,6 @@ import androidx.core.app.NotificationCompat
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.Observer
 import com.ascenscia.ascenscia.NoteState.audioPath
-import com.ascenscia.ascenscia.NoteState.makingNote
 import com.ascenscia.ascenscia.NoteState.recorded
 import com.google.android.exoplayer2.MediaItem
 import com.google.android.exoplayer2.PlaybackException
@@ -50,7 +49,9 @@ class VoiceService : Service(), Player.Listener {
     }
     private val mBinder: IBinder = MyBinder()
 
-
+    private var synthesisCompletedEventHandler : (() -> Unit)? = null
+    private var beepAudioFinishedPlaying : (() -> Unit)? = null
+    private var intentCallback : ((SpeechRecognitionEventArgs) -> Unit)? = null
     /*================== LIVE DATA OBSERVERS ==============*/
     private lateinit var microphoneObserver : Observer<Boolean>
     private lateinit var speechActive_Observer : Observer<Boolean>
@@ -507,10 +508,7 @@ class VoiceService : Service(), Player.Listener {
             }
             else if (call.method == "stopNote") {
                 manuallyStopNote()
-            }
-            else if (call.method == "stopVoiceAssistant") {
-                togglePipeline(false)
-            } else if(call.method == "stopASR") {
+            }else if(call.method == "stopASR") {
                 intentOverride = true
                 logger.i(logTag, "Stop ASR called")
                 intentRecognizer!!.stopContinuousRecognitionAsync()
@@ -580,6 +578,10 @@ class VoiceService : Service(), Player.Listener {
     fun didModifyExperiment() : Boolean {
         return experimentObject.didModifyExperiment
     }
+    fun cancelWakeword(result: MethodChannel.Result){
+        keywordRecognizer?.close()
+        result.success(true)
+    }
     //@TODO: Future memory management improvement ==> Remove wakeword recognizer and use intent recognizer to retrieve keyword functions
     private fun refreshAudioSetup(){
         initializeAudioConfig()
@@ -604,7 +606,7 @@ class VoiceService : Service(), Player.Listener {
     private fun initializeIntentRecognizer(){
         speechRecognitionConfig?.speechRecognitionLanguage = CURRENT_LANGUAGE
         intentRecognizer = SpeechRecognizer(speechRecognitionConfig!!, audioConfiguration)
-        intentRecognizer!!.recognized.addEventListener { _, e -> handleIntentSpeechRecognized(e) }
+        intentRecognizer!!.recognized.addEventListener { _, e -> intentCallback!!(e)}
         intentRecognizer!!.canceled.addEventListener { _, e -> handleIntentCancelled(e) }
 
         luisAppID = if(labOperatorMode){
@@ -644,30 +646,30 @@ class VoiceService : Service(), Player.Listener {
     private var pipelineState = false
     /*==================== OBSERVER PATTERN   ================================*/
     /* Recieve notifications when system wishes to pause*/
-    fun togglePipeline(pipelineToggle: Boolean) {
-        if(pipelineToggle != pipelineState ) {
-            pipelineState = pipelineToggle
-            if (pipelineToggle) {
-                logger.i(logTag, "Loading Azure Resources..") 
-                sourceLanguageConfig = SourceLanguageConfig.fromLanguage("en-US")
-                if(onPremiseMode){
-                    speechRecognitionConfig = SpeechConfig.fromHost(URI(azureSTTEndpoint))
-                    speechSynthesisConfig = SpeechConfig.fromHost(URI(azureTTSEndpoint))
-                } else {
-                    speechRecognitionConfig = SpeechConfig.fromSubscription(subscriptionKey, region)
-                    speechSynthesisConfig = SpeechConfig.fromSubscription(subscriptionKey, region)
-                }
-                speechSynthesisConfig?.speechSynthesisVoiceName = "en-US-JennyNeural"
-                val logFile = File(dir, "logfile_speech.txt")
-                speechSynthesisConfig?.setProperty(PropertyId.Speech_LogFilename, logFile.absolutePath)
-                wakewordModel = KeywordRecognitionModel.fromFile(copyAssetToCacheAndGetFilePath("ascenscia.table")!!.path)
-                speechRecognitionConfig!!.enableAudioLogging()
-                wakewordWaiting = true
-                verifyMicrophoneStream()
-            } else {
-                releaseAzure()
-            }
+    fun startPipeline(currentLanguage: String, luisAppID: String, audioCallback: () -> Unit, synthesisCallback: () -> Unit, intentCallback: ((SpeechRecognitionEventArgs) -> Unit)) {
+        logger.i(logTag, "Loading Azure Resources..")
+        synthesisCompletedEventHandler = synthesisCallback
+        beepAudioFinishedPlaying = audioCallback
+        this.intentCallback = intentCallback
+        sourceLanguageConfig = SourceLanguageConfig.fromLanguage("en-US")
+        if(onPremiseMode){
+            speechRecognitionConfig = SpeechConfig.fromHost(URI(azureSTTEndpoint))
+            speechSynthesisConfig = SpeechConfig.fromHost(URI(azureTTSEndpoint))
+        } else {
+            speechRecognitionConfig = SpeechConfig.fromSubscription(subscriptionKey, region)
+            speechSynthesisConfig = SpeechConfig.fromSubscription(subscriptionKey, region)
         }
+        speechSynthesisConfig?.speechSynthesisVoiceName = "en-US-JennyNeural"
+        val logFile = File(dir, "logfile_speech.txt")
+        speechSynthesisConfig?.setProperty(PropertyId.Speech_LogFilename, logFile.absolutePath)
+        wakewordModel = KeywordRecognitionModel.fromFile(copyAssetToCacheAndGetFilePath("ascenscia.table")!!.path)
+        speechRecognitionConfig!!.enableAudioLogging()
+        wakewordWaiting = true
+        verifyMicrophoneStream()
+    }
+    fun stopPipeline(): Boolean {
+        logger.i(logTag, "[Voice Service] Stopping Pipeline...")
+        return releaseAzure()
     }
     /*===================== OBSERVER PATTERNS ===========================*/
 
@@ -757,7 +759,7 @@ class VoiceService : Service(), Player.Listener {
 
     /*==================================  WAKEWORD HANDLER   ======================================*/
     private var incorrectClosure : Boolean = false
-    private fun releaseAzure() {
+    private fun releaseAzure() : Boolean {
         try {
             keywordRecognizer?.stopRecognitionAsync()
             keywordRecognizer?.close()
@@ -766,10 +768,13 @@ class VoiceService : Service(), Player.Listener {
             synthesizer?.close()
         } catch (error: Error) {
             logger.i(logTag, "Error during release of Azure resources..: " + error.localizedMessage!!)
+            return false
         } catch (e : Throwable){
             incorrectClosure = true
             logger.i(logTag, "Error during Azure Resource disposal: " + e.localizedMessage!!)
+            return false
         }
+        return true
     }
 
     private fun keywordActivated() {
@@ -837,11 +842,9 @@ class VoiceService : Service(), Player.Listener {
         speechSynthesisConfig?.speechSynthesisLanguage = CURRENT_TTS_LANGUAGE
         speechSynthesisConfig?.speechSynthesisVoiceName = LANGUAGE_SPEAKER[CURRENT_TTS_LANGUAGE]!!
             synthesizer = SpeechSynthesizer(speechSynthesisConfig)
-            
-           // val fut = synthesizer?.getVoicesAsync().await()
-               // logger.i(logTag, fut.toString())
+
             synthesizer!!.SynthesisCompleted.addEventListener { _, _ ->
-                synthesisCompletedEventHandler()
+                this.synthesisCompletedEventHandler!!.invoke();
             }
             //android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_AUDIO) 
             synthesizer?.SpeakTextAsync(s)
@@ -868,10 +871,8 @@ class VoiceService : Service(), Player.Listener {
             speechSynthesisConfig?.speechSynthesisVoiceName = LANGUAGE_SPEAKER[CURRENT_PROTOCOL_TTS_LANGUAGE]!!
             synthesizer = SpeechSynthesizer(speechSynthesisConfig)
 
-           // val fut = synthesizer?.getVoicesAsync().await()
-            // logger.i(logTag, fut.toString())
             synthesizer!!.SynthesisCompleted.addEventListener { _, _ ->
-                synthesisCompletedEventHandler()
+                synthesisCompletedEventHandler!!.invoke()
             }
             //android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_AUDIO) 
             synthesizer?.SpeakSsmlAsync(ssml)
@@ -879,7 +880,47 @@ class VoiceService : Service(), Player.Listener {
 
     private var playBleep : PipelineState = PipelineState.listenForWakeword
     private var currentSpeech = ""
-    private fun synthesisCompletedEventHandler() {
+    fun synthesisCompletedEventHandler_ProtocolMode() {
+        lastSpoken = currentSpeech
+        logger.i(logTag, lastSpoken)
+        logger.i(logTag, this.playBleep.toString())
+        synthesizer?.close()
+        audioEngine?.releaseAudioFocus()
+        speechActive.postValue(false)
+        //synthesizer?.StopSpeakingAsync()
+        when {
+
+            playBleep == PipelineState.recordAudio -> {
+                playBleep(true)
+                lastSpoken = ""
+                return
+            }
+            positivePhrases.contains(lastSpoken) -> {
+                this.playBleep = PipelineState.listenForIntent
+                lastSpoken = ""
+                playBleep(true)
+                return
+            }
+            negativePhrases.contains(lastSpoken) -> {
+                this.playBleep = PipelineState.listenForWakeword
+                lastSpoken = ""
+                playBleep(false)
+                return
+            }
+            nuetralPhrases.contains(lastSpoken) -> {
+                lastSpoken = ""
+                return
+            }
+            else -> {
+                logger.i(logTag, "[VOICE SERVICE] Voice Command lifecycle ended. Restarting..")
+                playBleep = PipelineState.listenForWakeword
+                wakewordWaiting = true
+                verifyMicrophoneStream()
+            }
+        }
+
+    }
+    fun synthesisCompletedEventHandler_TableMode() {
         lastSpoken = currentSpeech
         logger.i(logTag, lastSpoken)
         logger.i(logTag, this.playBleep.toString())
@@ -933,13 +974,23 @@ class VoiceService : Service(), Player.Listener {
             intentRecognizer?.close()
         }
     }
-    private fun handleIntentSpeechRecognized(event: SpeechRecognitionEventArgs){
+    fun handleIntentSpeechRecognized_ProtocolMode(event: SpeechRecognitionEventArgs){
         val result = event.result
         if(result.text == ""){
             logger.e(logTag, "[HandleIntentSpeechRecognized] Result text was empty, calling noIntentFound")
             noIntentFound()
         } else {
-            callLuisAPI(result.text)
+            callLuisAPI_ProtocolMode(result.text)
+        }
+    }
+    fun handleIntentSpeechRecognized_TableMode(event: SpeechRecognitionEventArgs){
+        val result = event.result
+        if(result.text == ""){
+            logger.e(logTag, "[HandleIntentSpeechRecognized] Result text was empty, calling noIntentFound")
+            noIntentFound()
+        } else {
+            logger.i(logTag, "[Table Mode] Intent Speech Recognized: $result , sending to Flutter")
+            callLuisAPI_TableMode(result.text)
         }
     }
     private fun noIntentFound(){
@@ -950,7 +1001,8 @@ class VoiceService : Service(), Player.Listener {
             speakText(SORRY_I_DIDNT_GET_THAT[CURRENT_TTS_LANGUAGE]!!)
         }
     }
-    fun overrideIntent(){
+
+    private fun overrideIntent(){
         intentOverride = false
         playBleep(true)
     }
@@ -969,15 +1021,23 @@ class VoiceService : Service(), Player.Listener {
         runBlocking {
             launch {
                 delay(250)
-                onIsBeepFinished()
+                beepAudioFinishedPlaying!!.invoke()
+               // onIsBeepFinished()
             }
         }
     }
-    private fun callLuisAPI(query: String){
+    private fun callLuisAPI_ProtocolMode(query: String){
 
-        logger.i(logTag, "Calling LUIS for utterance ${query} ...")
+        logger.i(logTag, "[Protocol Mode] Calling LUIS for utterance $query ...")
         runOnUiThread {
             protocolChannel.invokeMethod("predictLUIS", query)
+        }
+    }
+    private fun callLuisAPI_TableMode(query: String){
+
+        logger.i(logTag, "[Table Mode] Calling LUIS for utterance $query ...")
+        runOnUiThread {
+            tableChannel.invokeMethod("predictLUIS", query)
         }
     }
     /*======================== ACTIVITY-SERVICE UI COMMUNICATION =========================*/
@@ -1088,8 +1148,26 @@ class VoiceService : Service(), Player.Listener {
             Player.STATE_BUFFERING -> { logger.i(logTag, "[${Thread.currentThread().name}] Buffering..") }
         }
     }
-    private fun onIsBeepFinished() {
-        logger.i(logTag, "BEEP FINISHED WITH $playBleep")
+    fun beepFinishedPlaying_TableMode() {
+        logger.i(logTag, "BEEP FINISHED WITH $playBleep on Table Mode")
+        synthesizer = null
+        if(this.playBleep == PipelineState.listenForWakeword) {
+            listeningForIntents = false
+            logger.i(logTag, "${this.playBleep}")
+            wakewordWaiting = true
+            verifyMicrophoneStream()
+        } else if(this.playBleep == PipelineState.listenForIntent) {
+            listeningForIntents = true
+            verifyMicrophoneStream()
+        } else if(this.playBleep == PipelineState.recordSpeech) {
+            recordShortSpeech()
+        } else {
+            logger.e(logTag, "[TABLE MODE] Invalid Pipeline State inside beepFinishedPlaying $playBleep")
+        }
+
+    }
+    fun beepFinishedPlaying_ProtocolMode() {
+        logger.i(logTag, "BEEP FINISHED WITH $playBleep on Table Mode")
             synthesizer = null
             if(this.playBleep == PipelineState.listenForWakeword) {
                 listeningForIntents = false

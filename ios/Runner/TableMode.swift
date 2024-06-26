@@ -61,7 +61,7 @@ class TableMode : VoiceSystemImplementer {
         print("Calling tableChannel.predictLUIS")
         print(tableChannel.self.description)
         DispatchQueue.main.async {
-            self.tableChannel.invokeMethod("predictLUISTable", arguments: query)
+            self.tableChannel.invokeMethod("predictLUIS", arguments: query)
         }
     }
     

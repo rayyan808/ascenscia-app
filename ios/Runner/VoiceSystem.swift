@@ -90,7 +90,7 @@ class VoiceSystem {
     
     /* Recieve notifications when system wishes to pause*/
     @objc
-    func startPipeline(currentLanguage: String, luisAppID: String, audioCallback: @escaping (AVAudioPlayer, Bool) -> (), synthesisCallback: @escaping (SPXSpeechSynthesizer, SPXSpeechSynthesisEventArgs) -> (), speechCallback: @escaping (SPXSpeechRecognizer, SPXSpeechRecognitionEventArgs) -> (), intentCallback: @escaping (SPXSpeechRecognitionResult) -> ()) -> Void {
+    func startPipeline(currentLanguage: String, luisAppID: String, audioCallback: @escaping (AVAudioPlayer, Bool) -> (), synthesisCallback: @escaping (SPXSpeechSynthesizer, SPXSpeechSynthesisEventArgs) -> ()) -> Void {
             print("Loading Azure Resources....")
             synthesisCompletedEventHandler = synthesisCallback
             audioPlayerDidFinishPlaying = audioCallback

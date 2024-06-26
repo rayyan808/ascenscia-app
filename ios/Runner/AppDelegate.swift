@@ -102,7 +102,7 @@ import Network
                 let luisAppID = args["luisAppID"] as? String,
             let currentLanguage = args["currentLanguage"] as? String {
                     print("[Voice System] Calling Pipeline with: " + currentLanguage + "and App ID: " + luisAppID)
-                voiceSystem?.startPipeline(currentLanguage: currentLanguage, luisAppID: luisAppID, audioCallback: protocolMode!.audioPlayerDidFinishPlaying, synthesisCallback: protocolMode!.synthesisCompletedEventHandler, speechCallback: protocolMode!.speechRecognitionHandler, intentCallback: protocolMode!.handleIntentSpeechRecognized)
+                voiceSystem?.startPipeline(currentLanguage: currentLanguage, luisAppID: luisAppID, audioCallback: protocolMode!.audioPlayerDidFinishPlaying, synthesisCallback: protocolMode!.synthesisCompletedEventHandler)
                 }
             break;
         case "stopProtocolMode":
@@ -114,7 +114,7 @@ import Network
             if let args = call.arguments as? Dictionary<String, Any>,
                 let luisAppID = args["luisAppID"] as? String,
             let currentLanguage = args["currentLanguage"] as? String {
-                voiceSystem?.startPipeline(currentLanguage: currentLanguage, luisAppID: luisAppID, audioCallback: tableMode!.audioPlayerDidFinishPlaying, synthesisCallback: tableMode!.synthesisCompletedEventHandler, speechCallback: tableMode!.speechRecognitionHandler, intentCallback: tableMode!.handleIntentSpeechRecognized)
+                voiceSystem?.startPipeline(currentLanguage: currentLanguage, luisAppID: luisAppID, audioCallback: tableMode!.audioPlayerDidFinishPlaying, synthesisCallback: tableMode!.synthesisCompletedEventHandler)
                 }
             break;
         case "stopTableMode":

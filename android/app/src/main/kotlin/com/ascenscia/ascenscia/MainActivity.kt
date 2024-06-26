@@ -8,13 +8,10 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.IBinder
 import android.provider.Settings
-import android.text.TextUtils
-import androidx.annotation.NonNull
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import pub.devrel.easypermissions.EasyPermissions
-import java.lang.reflect.Method
 
 class MainActivity: FlutterActivity() {
 
@@ -222,18 +219,41 @@ class MainActivity: FlutterActivity() {
                     logger.e(logTag, e.toString())
                     result.success(false)
                 }
+            } else if(call.method == "startTableMode"){
+                val args = call.arguments as? Map<String, Any>
+                val luisAppID = args?.get("luisAppID") as? String
+                val currentLanguage = args?.get("currentLanguage") as? String
+                logger.i(logTag, "[Platform Method Handler] Calling Start Pipeline with $luisAppID $currentLanguage")
+                voiceService!!.startPipeline(
+                    currentLanguage!!,
+                    luisAppID!!,
+                    voiceService!!::beepFinishedPlaying_TableMode,
+                    voiceService!!::synthesisCompletedEventHandler_TableMode,
+                    voiceService!!::handleIntentSpeechRecognized_TableMode
+                )
+            } else if(call.method == "stopTableMode"){
+                voiceService!!.stopPipeline()
             } else if(call.method == "startProtocolMode") {
                 val args = call.arguments as? Map<String, Any>
                 val luisAppID = args?.get("luisAppID") as? String
                 val currentLanguage = args?.get("currentLanguage") as? String
-                voiceService!!.togglePipeline(true)
+                voiceService!!.startPipeline(
+                    currentLanguage!!,
+                    luisAppID!!,
+                    voiceService!!::beepFinishedPlaying_ProtocolMode ,
+                    voiceService!!::synthesisCompletedEventHandler_ProtocolMode,
+                    voiceService!!::handleIntentSpeechRecognized_ProtocolMode
+                )
             }
             else if(call.method == "stopProtocolMode"){
-                voiceService!!.togglePipeline(false)
+                result.success(voiceService!!.stopPipeline())
             }
             else if(call.method == "startBluetoothManager"){
                 logger.i(logTag, "Flutter invoked startBluetoothManager")
                 result.success(bluetoothManager.configureAdapter(applicationContext))
+            }
+            else if(call.method == "cancelWakeword"){
+                voiceService!!.cancelWakeword(result)
             }
             else if(call.method == "redirectToBluetoothSettings"){
                 startActivity( Intent(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS));

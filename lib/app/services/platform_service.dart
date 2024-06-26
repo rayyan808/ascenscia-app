@@ -32,6 +32,7 @@ class PlatformService extends GetxService {
   void startTableMode(String currentLanguage, String luisAppID) async {
     //If android, the service should be started first
     if (io.Platform.isAndroid) await startService();
+    print("[Platform Service] Calling Start Table Mode..");
     platformChannel.invokeMethod("startTableMode",
         {"currentLanguage": currentLanguage, "luisAppID": luisAppID});
   }

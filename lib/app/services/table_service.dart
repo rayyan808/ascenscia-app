@@ -25,7 +25,7 @@ class TableService extends GetxService {
     switch (methodCall.method) {
       case "None":
         break;
-      case "predictLUISTable":
+      case "predictLUIS":
         predictLUIS(methodCall.arguments as String,
             "519cf9a1-6394-40ae-aa20-a3ab11009b2d" /*settingsService.getLuisAppID()*/);
         break;
