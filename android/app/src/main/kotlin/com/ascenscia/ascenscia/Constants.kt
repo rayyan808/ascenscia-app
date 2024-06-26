@@ -159,7 +159,15 @@ var VAD_AGGRESSION : String = "veryAggressive"
 var VAD_AGGRESSION_MAP : Map<String, VadConfig.Mode> = mapOf("quality" to VadConfig.Mode.NORMAL, "aggressive" to VadConfig.Mode.AGGRESSIVE,"veryAggressive" to VadConfig.Mode.VERY_AGGRESSIVE,"lowBitRate" to VadConfig.Mode.LOW_BITRATE)
 
 
-
+class TableModeConfig {
+    var CURRENT_TTS_LANGUAGE : String = "en-US"
+    var CURRENT_VOICE_SPEED : String = "+0"
+    var LANGUAGE_SPEAKER: Map<String, String> = mapOf("en-US" to "en-US-JennyNeural")
+    var sorry_i_didnt_get_that = "Sorry, I didn't get that"
+    var positivePhrases = listOf("How can I help?")
+    var negativePhrases = listOf("Sorry, I didn't get that", "Table Complete", "Auto Mode Paused")
+    var input_cell_phrase = "♕"
+}
 
 var INTENTS_PROTOCOLMODE : List<String> = listOf("Test","makeANote", "makeAStepNote", "startProtocol", "next", "previous", "jump", "repeat", "setTimer", "setTimerSeconds", "help", "secretSalsa", "sampleSearch", "timerUpdate", "stopTimer", "switchProtocol", "None")
 var INTENTS_LABOPERATORMODE : List<String> = listOf("uberspringen", "weiter", "bestatigen", "start", "pause", "makeAStepNote", "sendNote")

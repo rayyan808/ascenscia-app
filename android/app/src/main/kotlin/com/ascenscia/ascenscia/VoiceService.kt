@@ -920,6 +920,7 @@ class VoiceService : Service(), Player.Listener {
         }
 
     }
+    val tableModeConfig = TableModeConfig()
     fun synthesisCompletedEventHandler_TableMode() {
         lastSpoken = currentSpeech
         logger.i(logTag, lastSpoken)
@@ -929,30 +930,21 @@ class VoiceService : Service(), Player.Listener {
         speechActive.postValue(false)
         //synthesizer?.StopSpeakingAsync()
         when {
-
-            playBleep == PipelineState.recordAudio -> {
-                playBleep(true)
+            lastSpoken.contains(tableModeConfig.input_cell_phrase) -> {
+                playBleep = PipelineState.recordSpeech
                 lastSpoken = ""
+                logger.i(logTag, "[Table Mode] Input Cell Phrase detected!")
                 return
             }
-            positivePhrases.contains(lastSpoken) -> {
-                this.playBleep = PipelineState.listenForIntent
-                lastSpoken = ""
-                playBleep(true)
-                return
-            }
-            negativePhrases.contains(lastSpoken) -> {
+            tableModeConfig.negativePhrases.contains(lastSpoken) -> {
                 this.playBleep = PipelineState.listenForWakeword
                 lastSpoken = ""
+                logger.i(logTag, "[Table Mode] Negative Phrase detected! Invocating listen for Wakeword..")
                 playBleep(false)
                 return
             }
-            nuetralPhrases.contains(lastSpoken) -> {
-                lastSpoken = ""
-                return
-            }
             else -> {
-                logger.i(logTag, "[VOICE SERVICE] Voice Command lifecycle ended. Restarting..")
+                logger.i(logTag, "[Table Mode] Voice Command lifecycle ended. Restarting..")
                 playBleep = PipelineState.listenForWakeword
                 wakewordWaiting = true
                 verifyMicrophoneStream()
@@ -1167,7 +1159,7 @@ class VoiceService : Service(), Player.Listener {
 
     }
     fun beepFinishedPlaying_ProtocolMode() {
-        logger.i(logTag, "BEEP FINISHED WITH $playBleep on Table Mode")
+        logger.i(logTag, "BEEP FINISHED WITH $playBleep on Protocol Mode")
             synthesizer = null
             if(this.playBleep == PipelineState.listenForWakeword) {
                 listeningForIntents = false
@@ -1186,8 +1178,8 @@ class VoiceService : Service(), Player.Listener {
                     //@TODO: confirm getApplicationContext usage when app is closed
                     noteManager!!.start("${applicationContext.getExternalFilesDir(null)?.absolutePath}${File.separator}recording_${randomName}")
                 }
-            } else if(this.playBleep == PipelineState.recordSpeech) {
-                recordShortSpeech()
+            } else {
+                logger.e(logTag, "[PROTOCOL MODE] Invalid Pipeline State inside beepFinishedPlaying $playBleep")
             }
 
     }
