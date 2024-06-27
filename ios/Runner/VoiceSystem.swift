@@ -144,7 +144,6 @@ class VoiceSystem {
                     do {
                         print("Listening for Wakeword..");
                         try self.wakewordRecognizer?.recognizeOnceAsync(self.wakewordActivated, keywordModel: self.wakewordModel!)
-                        flutterUIChannel.updateSpinner(value: false);
                         
                         
                     } catch let error {

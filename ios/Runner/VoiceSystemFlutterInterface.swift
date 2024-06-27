@@ -34,6 +34,7 @@ extension VoiceSystem {
             print("Stop ASR called")
             intentOverride = true
             try! intentRecognizer?.stopContinuousRecognition()
+            flutterUIChannel.updateSpinner(value: false)
             break;
         case "setAzureConfig":
             if let args = call.arguments as? Dictionary<String, Any> {
