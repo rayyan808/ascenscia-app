@@ -325,38 +325,13 @@ class _ExperimentViewWithState extends State<ExperimentView> {
             child: SafeArea(
               child: Column(
                 children: [
-                  experimentController.timerTime != 0 
-                      ? Container(
-                        margin: EdgeInsets.fromLTRB(0, 5, 0, 0),
-                          alignment: Alignment.center,
-                          padding: EdgeInsets.fromLTRB(10, 5, 10, 5),
-                          decoration: BoxDecoration(
-                              color: experimentController.timerTime == 0
-                                  ? Theme.of(context).disabledColor
-                                  : Theme.of(context).colorScheme.primary,
-                              borderRadius: BorderRadius.circular(10)),
-                          width: 110,
-                          height: 40,
-                          child: Row(
-                            children: [
-                              Container(
-                                child: Icon(
-                                  Icons.timer,
-                                  color: Theme.of(context).colorScheme.background,
-                                ),
-                              ),
-                              SizedBox(
-                                width: 5,
-                              ),
-                                  Text("${experimentController.timerString}",
-                                      style: GoogleFonts.openSans(
-                                          color: Colors.white,
-                                          fontSize: 20,
-                                          fontWeight: FontWeight.w600)),
-                            ],
-                          ),
-                        )
-                      : Container(),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      experimentController.timerTime != 0 ? _timer("Timer 1", experimentController.timerString, context) : Container(),
+                      experimentController.timerTimeTwo != 0 ? _timer("Timer 2", experimentController.timerStringTwo, context) : Container(),
+                      experimentController.timerTimeThree != 0 ? _timer("Timer 3", experimentController.timerStringThree, context) : Container(),
+                  ],),
                   Expanded(
                       child: AnimatedSwitcher(
                     duration: Duration(milliseconds: 300),
@@ -664,6 +639,30 @@ child : SpeedDial(
     return TimelineTab(
       events: timelineService.events,
       transcriptionState: experimentController.transcriptionState,
+    );
+  }
+
+  _timer(String timerTitle, String timerTimeString, BuildContext context){
+    return Container(
+       padding: EdgeInsets.fromLTRB(10, 5, 10, 5),
+       margin: EdgeInsets.fromLTRB(5, 0, 5, 0),
+       alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                               color: Theme.of(context).colorScheme.primary,
+                                borderRadius: BorderRadius.circular(10)),
+                            // width: 110,
+                            // height: 40,
+      child: Column(
+        children: 
+          [
+            Container(child: Text(timerTitle, style: Theme.of(context).textTheme.bodyMedium!.copyWith(color: Colors.white),)),
+            Container( child:
+                                    Text(timerTimeString,
+                                        style: GoogleFonts.openSans(
+                                            color: Colors.white,
+                                            fontSize: 20,
+                                            fontWeight: FontWeight.w600)),
+                          )]),
     );
   }
 }
