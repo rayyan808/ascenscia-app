@@ -10,14 +10,15 @@ import 'package:get/get.dart';
 
 class ElnLoginView extends GetView<ElnLoginController> {
   final SettingsService settingsService = Get.find<SettingsService>();
+  final ElnController elnController = Get.find<ElnController>();
   @override
   Widget build(BuildContext context) {
     return PopScope(
       canPop: false,
       child: GetBuilder<ElnLoginController>(
         builder: (loginController) {
-          Eln elnType = Eln.getTypeByTitle(settingsService.getAPI());
-          
+          Eln elnType = Eln.getTypeByTitle(elnController.selectedAPI);
+
           switch (elnType) {
             case Eln.ElabJournal:
               return ElnLogin(
