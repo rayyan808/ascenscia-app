@@ -143,6 +143,10 @@ class SettingsService extends GetxService {
         .then((_) => {debugPrint("New API value saved: $apiName")});
   }
 
+  String getAPI() {
+    return this.currentSettings.currentAPI;
+  }
+
   void setDataPrivacy(bool val) {
     this.currentSettings.isDataPrivate = val;
     box.write('isDataPrivate', val);
@@ -305,10 +309,6 @@ class SettingsService extends GetxService {
 
   String? getOrganizationname() {
     return this.currentSettings.organizationName;
-  }
-
-  String getAPI() {
-    return this.currentSettings.currentAPI;
   }
 
   Future<void> saveSettings() async {
