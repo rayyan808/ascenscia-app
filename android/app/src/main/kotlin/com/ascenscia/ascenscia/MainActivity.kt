@@ -106,6 +106,8 @@ class MainActivity: FlutterActivity() {
         /*================= INITIALIZATION ===============*/
         activityChannel =
             MethodChannel(flutterEngine.dartExecutor.binaryMessenger, ACTIVITY_CHANNEL)
+        uiChannel =
+            MethodChannel(flutterEngine.dartExecutor.binaryMessenger, UI_CHANNEL)
         protocolChannel =
             MethodChannel(flutterEngine.dartExecutor.binaryMessenger, PROTOCOL_CHANNEL)
         tableChannel =
@@ -154,10 +156,6 @@ class MainActivity: FlutterActivity() {
         //voiceService?.awaitingMicrophoneStreamReboot = false
         if(voiceServiceBound) {
             voiceService!!.toggleUIAttachement(true)
-            if (voiceService!!.didModifyExperiment() == true) {
-                logger.i(logTag, "[MAIN ACTIVITY] onResume() called: UPDATING UI STATE")
-                voiceService!!.updateUI()
-            }
         } else {
            logger.i(logTag, "[MAIN ACTIVITY] onResume() called")
        }

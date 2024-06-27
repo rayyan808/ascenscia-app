@@ -271,7 +271,6 @@ class VoiceService : Service(), Player.Listener {
                     NoteState.makingNote.postValue(true)
                     NoteState.startRecording = true
                     updateStopButtonUI(true)
-                    updateUI()
             }
             else if(call.method == "setLanguageTTS"){
                 val str = call.arguments as String
@@ -311,7 +310,6 @@ class VoiceService : Service(), Player.Listener {
                                 "Timer set for $number minute(s) | ${LocalDateTime.now()} "
                             )
                         )
-                        updateUI()
                         timerRunning = true
                         runOnUiThread {
                             timer = object : CountDownTimer(timeInMs.toLong(), 1000) {
@@ -357,7 +355,6 @@ class VoiceService : Service(), Player.Listener {
                                 "Timer set for $number second(s) | ${LocalDateTime.now()} "
                             )
                         )
-                        updateUI()
                         timerRunning = true
                         runOnUiThread {
                             timer = object : CountDownTimer(timeInMs.toLong(), 1000) {
@@ -421,6 +418,8 @@ class VoiceService : Service(), Player.Listener {
             if(call.method == "catchWakeword"){
                 catchWakeword = call.arguments as Boolean
                 logger.i(logTag, "catch wakeword $catchWakeword")
+            } else if(call.method == "stopTTS"){
+                synthesizer!!.StopSpeakingAsync()
             }
             else if (call.method == "loadState") {
                 jsonTokenizer = JSONTokener(call.arguments as String?)
@@ -505,10 +504,11 @@ class VoiceService : Service(), Player.Listener {
                 keywordActivated()
             }
             else if (call.method == "stopNote") {
+                logger.i(logTag, "[Voice Service] Stopping Note..")
                 manuallyStopNote()
             }else if(call.method == "stopASR") {
+                logger.i(logTag, "[Voice Service] Stop ASR called. (intentOverride = true)")
                 intentOverride = true
-                logger.i(logTag, "Stop ASR called")
                 intentRecognizer!!.stopContinuousRecognitionAsync()
             } else {
                 result.notImplemented()
@@ -566,16 +566,7 @@ class VoiceService : Service(), Player.Listener {
             pendingSpinnerUpdateValue = null
         }
     }
-    private fun updateState(){
-        logger.i(logTag, "Updating UI with backend state model...")
-        activityChannel.invokeMethod("updateState", Gson().toJson(experimentObject))
-        experimentObject.pendingNoteCount = 0
-        experimentObject.pendingNotes = arrayOf()
-        experimentObject.timelineEvents = hashMapOf()
-    }
-    fun didModifyExperiment() : Boolean {
-        return experimentObject.didModifyExperiment
-    }
+
     fun cancelWakeword(result: MethodChannel.Result){
         keywordRecognizer?.close()
         result.success(true)
@@ -1026,7 +1017,7 @@ class VoiceService : Service(), Player.Listener {
         if(attachedToUI) {
             try {
                 runOnUiThread {
-                    activityChannel.invokeMethod("toggleStopButton", value)
+                    uiChannel.invokeMethod("toggleStopButton", value)
                 }
             } catch (e: FlutterException) {
                 logger.e(logTag, e.toString())
@@ -1039,7 +1030,7 @@ class VoiceService : Service(), Player.Listener {
         if(attachedToUI) {
             try {
                 runOnUiThread {
-                    activityChannel.invokeMethod("toggleSpinner", value)
+                    uiChannel.invokeMethod("toggleSpinner", value)
                 }
             } catch (e: FlutterException) {
                 logger.e(logTag, e.toString())
@@ -1048,28 +1039,16 @@ class VoiceService : Service(), Player.Listener {
             pendingSpinnerUpdateValue = value
         }
     }
-    fun updateUI() {
-        if(attachedToUI) {
-            logger.i(logTag, "[VOICE SERVICE] Updating UI..")
-            try {
-                runOnUiThread {
-                    updateState()
-                }
-            } catch (e: FlutterException) {
-                logger.e(logTag, e.toString())
-            }
-        }
-    }
 
     private fun updateTimerUI(stopTimer : Boolean){
         if(attachedToUI){
             if(stopTimer){
                 runOnUiThread{
-                    activityChannel.invokeMethod("updateTimer", 0)
+                    uiChannel.invokeMethod("updateTimer", 0)
                 }
             } else {
                 runOnUiThread{
-                    activityChannel.invokeMethod("updateTimer", timeLeft/1000)
+                    uiChannel.invokeMethod("updateTimer", timeLeft/1000)
                 }
             }
         }
@@ -1085,7 +1064,6 @@ class VoiceService : Service(), Player.Listener {
         playBleep = PipelineState.recordAudio
         speakText(WHAT_IS_YOUR_NOTE[CURRENT_TTS_LANGUAGE]!!)
         updateStopButtonUI(true)
-        updateUI()
     }
     /* If user is currently attached to the UI, we simply push all data through the activity channel*/
     private fun updateNotesUI() {

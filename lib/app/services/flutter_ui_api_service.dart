@@ -1,8 +1,6 @@
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
 import 'package:ascenscia/app/modules/table/controllers/table_controller.dart';
-import 'package:ascenscia/app/modules/table/views/table_view.dart';
 import 'package:ascenscia/app/services/network_service.dart';
-import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/services/notification_service.dart';
 import 'package:ascenscia/app/services/platform_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
@@ -11,7 +9,6 @@ import 'package:ascenscia/app/services/user_stats_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
-import 'dart:io' as io;
 
 class FlutterUIService extends GetxService {
   SettingsService settingsService = Get.find<SettingsService>();
@@ -31,13 +28,17 @@ class FlutterUIService extends GetxService {
     super.onReady();
   }
 
-  void latchExperimentController(ExperimentController experimentController) { this.experimentController = experimentController; }
-  void latchTableController(TableController tableController) { this.tableController = tableController; }
+  void latchExperimentController(ExperimentController experimentController) {
+    this.experimentController = experimentController;
+  }
+
+  void latchTableController(TableController tableController) {
+    this.tableController = tableController;
+  }
 
   Future<dynamic> methodCallHandler(
     MethodCall methodCall,
   ) async {
-    
     print("Flutter UI channel called. ${methodCall.method}");
     switch (methodCall.method) {
       case "notifyClient":

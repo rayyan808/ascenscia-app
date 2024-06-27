@@ -7,6 +7,7 @@ import androidx.lifecycle.MutableLiveData
 import com.konovalov.vad.VadConfig
 import io.flutter.plugin.common.MethodChannel
 import org.json.JSONObject
+import java.lang.reflect.Method
 
 const val DEBUG_MODE = true
 val logger : Log = Log()
@@ -15,6 +16,7 @@ fun runOnUiThread(runnable: Runnable) {
 }
 /*================== FLUTTER API CHANNELS =====================*/
 lateinit var activityChannel: MethodChannel
+lateinit var uiChannel: MethodChannel
 lateinit var protocolChannel: MethodChannel
 lateinit var tableChannel: MethodChannel
 lateinit var bluetoothChannel : MethodChannel
@@ -22,6 +24,7 @@ lateinit var exoPlayerChannel: MethodChannel
 lateinit var platformChannel: MethodChannel
 lateinit var mainChannel: MethodChannel
 const val ACTIVITY_CHANNEL = "ascenscia.api/voice"
+const val UI_CHANNEL = "ascenscia.api/UI"
 const val PROTOCOL_CHANNEL = "ascenscia.api/protocol"
 const val TABLE_CHANNEL = "ascenscia.api/table"
 const val EXOPLAYER_CHANNEL = "ascenscia.api/exoplayer"
