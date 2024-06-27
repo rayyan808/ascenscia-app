@@ -104,21 +104,17 @@ class ElabFTW implements NotebookInterface {
     var x = await networkService.get(
         sprintf(rootURL + ElabFTWAPI.experiment, [experimentID]),
         headers: {'Authorization': token});
-    //print(x.data['body']);
+    Document document = parse(x.data['body']);
 
-     // Parse the HTML content
-  Document document = parse(x.data['body']);
+    List<String> sections = [];
+    StringBuffer currentSection = StringBuffer();
+    bool collecting = false;
 
-  List<String> sections = [];
-  StringBuffer currentSection = StringBuffer();
-  bool collecting = false;
-
-  // Function to add the current section to the list if it's not empty
-  void addCurrentSection() {
-    if (currentSection.isNotEmpty) {
-      sections.add(currentSection.toString());
-      currentSection = StringBuffer();
-    }
+    void addCurrentSection() {
+      if (currentSection.isNotEmpty) {
+        sections.add(currentSection.toString());
+        currentSection = StringBuffer();
+      }
   }
 
   // Traverse the document and process elements
@@ -206,7 +202,7 @@ class ElabFTW implements NotebookInterface {
         }).toList();
         print(tableData);
         }
-        // TODO: HOOK THIS TO NEW TABLE SYSTEM
+        //@todo: HOOK THIS TO NEW TABLE SYSTEM
     }
     return [];
   }
