@@ -206,7 +206,7 @@ class NetworkService extends GetxService {
         "Content-Type": "application/json",
         "Authorization": dotenv.env['OPEN_AI_TOKEN'].toString(),
       };
-      return await http.post(Uri.parse(OpenAIUrl.openAIUrl),
+      return await http.post(Uri.parse(OpenAIUrl.url),
           headers: headers, body: json.encode(body));
     } catch (e) {
       if (e is DioException) {
