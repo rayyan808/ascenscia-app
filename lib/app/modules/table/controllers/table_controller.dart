@@ -266,6 +266,7 @@ class TableController extends GetxController {
     } else {
       print('Row/column is not available, refocusing on current cell');
     }
+    update();
   }
 
   List<int> getRowIndices(List<dynamic> table, int columnCount, int target) {

@@ -118,7 +118,6 @@ class VoiceService : Service(), Player.Listener {
     private var positiveBeep: MediaItem? = null
     private var negativeBeep: MediaItem? = null
     private var isWakewordActive: Boolean = false
-    private var wakewordWaiting : Boolean = false
     private var wakewordOverride : Boolean = false
     private var pendingSpinnerUpdateValue : Boolean? = null
     private var pendingStopButtonUpdateValue : Boolean = false
@@ -413,8 +412,7 @@ class VoiceService : Service(), Player.Listener {
                     speakText(THERE_IS_NO_TIMER_RUNNING[CURRENT_TTS_LANGUAGE]!!)
                 }
             } else if(intentOverride){ //Manual override deems lifecycle restart
-                    intentOverride = false
-                    playBleep(false)
+                    overrideIntent()
             }
         }
     }
@@ -648,6 +646,7 @@ class VoiceService : Service(), Player.Listener {
     /* Recieve notifications when system wishes to pause*/
     fun startPipeline(currentLanguage: String, luisAppID: String, audioCallback: () -> Unit, synthesisCallback: () -> Unit, intentCallback: ((SpeechRecognitionEventArgs) -> Unit)) {
         logger.i(logTag, "Loading Azure Resources..")
+        playBleep = PipelineState.listenForWakeword
         synthesisCompletedEventHandler = synthesisCallback
         beepAudioFinishedPlaying = audioCallback
         this.intentCallback = intentCallback
@@ -664,7 +663,6 @@ class VoiceService : Service(), Player.Listener {
         speechSynthesisConfig?.setProperty(PropertyId.Speech_LogFilename, logFile.absolutePath)
         wakewordModel = KeywordRecognitionModel.fromFile(copyAssetToCacheAndGetFilePath("ascenscia.table")!!.path)
         speechRecognitionConfig!!.enableAudioLogging()
-        wakewordWaiting = true
         verifyMicrophoneStream()
     }
     fun stopPipeline(): Boolean {
@@ -692,7 +690,6 @@ class VoiceService : Service(), Player.Listener {
                         } else if(playBleep == PipelineState.listenForWakeword) {
                             intentRecognizer!!.stopContinuousRecognitionAsync()
                             updateSpinnerUI(false)
-                            wakewordWaiting = false
                             logger.i(logTag, "Listening for Wakeword..")
                             keywordRecognizer!!.recognizeOnceAsync(wakewordModel)
                         }
@@ -779,8 +776,8 @@ class VoiceService : Service(), Player.Listener {
 
     private fun keywordActivated() {
             isWakewordActive = false
-            wakewordWaiting = false
             updateSpinnerUI(true)
+            playBleep = PipelineState.listenForIntent
             playBleep(true)
     }
         
@@ -802,7 +799,6 @@ class VoiceService : Service(), Player.Listener {
                     verifyMicrophoneStream()
                 }
                 else -> {
-                    wakewordWaiting = true
                     verifyMicrophoneStream()
                 }
             }
@@ -914,7 +910,6 @@ class VoiceService : Service(), Player.Listener {
             else -> {
                 logger.i(logTag, "[VOICE SERVICE] Voice Command lifecycle ended. Restarting..")
                 playBleep = PipelineState.listenForWakeword
-                wakewordWaiting = true
                 verifyMicrophoneStream()
             }
         }
@@ -934,6 +929,7 @@ class VoiceService : Service(), Player.Listener {
                 playBleep = PipelineState.recordSpeech
                 lastSpoken = ""
                 logger.i(logTag, "[Table Mode] Input Cell Phrase detected!")
+                playBleep(true)
                 return
             }
             tableModeConfig.negativePhrases.contains(lastSpoken) -> {
@@ -946,7 +942,6 @@ class VoiceService : Service(), Player.Listener {
             else -> {
                 logger.i(logTag, "[Table Mode] Voice Command lifecycle ended. Restarting..")
                 playBleep = PipelineState.listenForWakeword
-                wakewordWaiting = true
                 verifyMicrophoneStream()
             }
         }
@@ -996,25 +991,19 @@ class VoiceService : Service(), Player.Listener {
 
     private fun overrideIntent(){
         intentOverride = false
-        playBleep(true)
+        playBleep = PipelineState.listenForWakeword
+        playBleep(false)
     }
     private fun playBleep(positive: Boolean){
         if(positive){
-            playBleep = if(NoteState.makingNote.value!!){
-                PipelineState.recordAudio
-            } else {
-                PipelineState.listenForIntent
-            }
             positiveTone.startTone(ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD, 200)
         } else {
-            playBleep = PipelineState.listenForWakeword
             negativeTone.startTone(ToneGenerator.TONE_CDMA_NETWORK_BUSY_ONE_SHOT, 200)
         }
         runBlocking {
             launch {
                 delay(250)
                 beepAudioFinishedPlaying!!.invoke()
-               // onIsBeepFinished()
             }
         }
     }
@@ -1093,6 +1082,7 @@ class VoiceService : Service(), Player.Listener {
         currentNote.stepNumber = -1
         experimentObject.pendingNoteCount++
         experimentObject.didModifyExperiment = true
+        playBleep = PipelineState.recordAudio
         speakText(WHAT_IS_YOUR_NOTE[CURRENT_TTS_LANGUAGE]!!)
         updateStopButtonUI(true)
         updateUI()
@@ -1146,7 +1136,6 @@ class VoiceService : Service(), Player.Listener {
         if(this.playBleep == PipelineState.listenForWakeword) {
             listeningForIntents = false
             logger.i(logTag, "${this.playBleep}")
-            wakewordWaiting = true
             verifyMicrophoneStream()
         } else if(this.playBleep == PipelineState.listenForIntent) {
             listeningForIntents = true
@@ -1164,7 +1153,6 @@ class VoiceService : Service(), Player.Listener {
             if(this.playBleep == PipelineState.listenForWakeword) {
                 listeningForIntents = false
                 logger.i(logTag, "${this.playBleep}")
-                wakewordWaiting = true
                 verifyMicrophoneStream()
             } else if(this.playBleep == PipelineState.listenForIntent) {
                 listeningForIntents = true
@@ -1185,8 +1173,11 @@ class VoiceService : Service(), Player.Listener {
     }
 
     fun recordShortSpeech() {
+        logger.i(logTag, "[Speech Recognizer] Recording Short Speech..")
         speechRecognizer = SpeechRecognizer(speechRecognitionConfig)
         speechRecognizer!!.recognized.addEventListener { _, e -> handleShortSpeechRecognized(e)}
+        speechRecognizer!!.recognizeOnceAsync()
+        playBleep = PipelineState.listenForWakeword
     }
     var emptyVoiceInputCounter = 0
 
@@ -1194,9 +1185,15 @@ class VoiceService : Service(), Player.Listener {
         val cellInput = speechRecognitionEventArgs.result.text
         if(cellInput == null || cellInput == ""){
             if(emptyVoiceInputCounter == 0){
+                logger.i(logTag, "[Short Speech Recognizer] No speech detected, retrying...")
                 emptyVoiceInputCounter++
                 playBleep = PipelineState.recordSpeech
                 playBleep(true)
+            } else {
+                emptyVoiceInputCounter = 0
+                runOnUiThread {
+                    tableChannel.invokeMethod("inputCellValue", cellInput)
+                }
             }
         } else if(cellInput.lowercase().replace(".", "") == "pause"){
             runOnUiThread {
