@@ -186,7 +186,7 @@ class SciNote implements NotebookInterface {
   @override
   Future<ExperimentCollection> getExperiments() async {
     debugPrint("Getting Experiments (tasks) from SCINOTE");
-    buildQuery(false);
+    buildExperimentQuery(false);
     var res = await apiService
         .get(experimentQuery + "?page[number]=$currentPage&page[size]=10", headers: {'Authorization': 'Bearer ' + token});
     if (experimentCollection == null) {
@@ -202,7 +202,7 @@ class SciNote implements NotebookInterface {
     return experimentCollection!;
   }
 
-  String buildQuery(bool useV2) {
+  String buildExperimentQuery(bool useV2) {
     if (useV2) {
       experimentQuery = rootURL + SciNoteApi.v2;
     } else {
@@ -226,41 +226,51 @@ class SciNote implements NotebookInterface {
     return experimentQuery;
   }
 
-  String buildProtocolQuery(bool useV2, bool getProtocolID, bool stepText, bool checklistItems, bool usePage,
-      ExperimentModel experimentModel,
-      [dynamic protocolID, dynamic stepID, dynamic checklistID]) {
-    // Build basic query
-    buildQuery(useV2);
-    var protocolStepsQuery = experimentQuery;
-    protocolStepsQuery += experimentModel.experimentID.toString() + "/";
-
-    if(getProtocolID){
-      if(usePage){
-        protocolStepsQuery +=  sprintf(
-            SciNoteApi.protocolsPaged, [protocolID]);
-      } else {
-         protocolStepsQuery +=  sprintf(
-            SciNoteApi.protocols, [protocolID]);
-      }
-    } 
+  String buildProtocolQuery(bool useV2, bool getProtocolID, bool stepText, bool checklistItems, bool usePage, ExperimentModel experimentModel,
+  [dynamic protocolID, dynamic stepID, dynamic checklistID]) {
+    buildExperimentQuery(useV2);
+    
+    String protocolStepsQuery = _buildBaseQuery(experimentModel);
+    
+    if (getProtocolID) {
+      protocolStepsQuery += _buildProtocolQuery(usePage, protocolID);
+    }
 
     if (stepText) {
-      // RETURNS ALL CHECKLISTS
-      protocolStepsQuery += "/" + stepID + "/" + SciNoteApi.stepText;
+      protocolStepsQuery += _buildStepTextQuery(stepID);
     }
+
     if (checklistItems) {
-      // RETURNS ALL CHECKLIST ITEMS
-      protocolStepsQuery += "/" + checklistID + "/" + SciNoteApi.checklistItems;
+      protocolStepsQuery += _buildChecklistItemsQuery(checklistID);
     }
+    
     debugPrint("Using query: $protocolStepsQuery");
     return protocolStepsQuery;
   }
+
+  String _buildBaseQuery(ExperimentModel experimentModel) {
+    return experimentQuery + experimentModel.experimentID.toString() + "/";
+  }
+
+  String _buildProtocolQuery(bool usePage, dynamic protocolID) {
+    return sprintf(usePage ? SciNoteApi.protocolsPaged : SciNoteApi.protocols, [protocolID]);
+  }
+
+  String _buildStepTextQuery(dynamic stepID) {
+    return "/$stepID/${SciNoteApi.stepText}";
+  }
+
+  String _buildChecklistItemsQuery(dynamic checklistID) {
+    return "/$checklistID/${SciNoteApi.checklistItems}";
+  }
+
+
 
    String buildTablesQuery(bool useV2, bool table,
       ExperimentModel experimentModel,
       [dynamic stepID]) {
     // Build basic query
-    buildQuery(useV2);
+    buildExperimentQuery(useV2);
     var tablesQuery = experimentQuery;
     tablesQuery += experimentModel.experimentID.toString() +
         "/" +
@@ -490,7 +500,7 @@ class SciNote implements NotebookInterface {
   Future<bool> createNote(
       NoteModel note, ExperimentModel experimentModel) async {
     var statusCode;
-    String postUrl = buildQuery(true);
+    String postUrl = buildExperimentQuery(true);
     String requestUrl = postUrl +
         experimentModel.experimentID.toString() +
         "/" +
