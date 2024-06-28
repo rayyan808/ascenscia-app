@@ -89,7 +89,7 @@ class SciNote implements NotebookInterface {
   Future<bool> getTeams() async {
     debugPrint('GETTING TEAMS');
     var teams = await apiService.get(rootURL + SciNoteApi.v1 + SciNoteApi.teams,
-        headers: {'Authorization': 'Bearer ' + token});
+        headers: {'Api-key' : token});
 
     if (teams.statusCode != 200) {
       debugPrint("[SCINOTE INTERFACE] FAILED TO GET TEAMS");
@@ -139,7 +139,7 @@ class SciNote implements NotebookInterface {
     var requestUrl = query + SciNoteApi.projects;
     try {
       var projects = await apiService
-          .get(requestUrl, headers: {'Authorization': 'Bearer ' + token});
+          .get(requestUrl, headers: {'Api-key' : token});
       for (var p in projects.data['data']) {
         projectRegister.addAll({p['id']: p['attributes']['name']});
       }
@@ -164,7 +164,7 @@ class SciNote implements NotebookInterface {
         query += "teams/$currentTeam/projects/$currentProject/";
       }
       var res = await apiService.get(query + SciNoteApi.experiments,
-          headers: {'Authorization': 'Bearer ' + token});
+          headers: {'Api-key' : token});
       var sciNoteExperiments = res.data;
       for (var p in sciNoteExperiments['data']) {
         sciNoteExperimentRegister.addAll({p['id']: p['attributes']['name']});
@@ -188,7 +188,7 @@ class SciNote implements NotebookInterface {
     debugPrint("Getting Experiments (tasks) from SCINOTE");
     buildExperimentQuery(false);
     var res = await apiService
-        .get(experimentQuery + "?page[number]=$currentPage&page[size]=10", headers: {'Authorization': 'Bearer ' + token});
+        .get(experimentQuery + "?page[number]=$currentPage&page[size]=10", headers: {'Api-key' : token});
     if (experimentCollection == null) {
       experimentCollection = ExperimentCollection.fromSciNoteJson(
         res.data['data'], currentProjectName, currentSciNoteExperimentName);
@@ -305,7 +305,7 @@ class SciNote implements NotebookInterface {
     // GET PROTOCOL ID URL
     var requestUrlProtocol = buildProtocolQuery(false, false, false, false, false, experimentModel);
     var response = await apiService
-        .get(requestUrlProtocol + SciNoteApi.protocolID, headers: {'Authorization': 'Bearer ' + token});
+        .get(requestUrlProtocol + SciNoteApi.protocolID, headers: {'Api-key' : token});
     protocolID = response.data['data'][0]["id"];
     protocolName = response.data['data'][0]["attributes"]["name"] ?? "No protocol name";
 
@@ -313,7 +313,7 @@ class SciNote implements NotebookInterface {
     var requestUrl = buildProtocolQuery(true, true, false, false, true, experimentModel, protocolID);
 
     var protocols = await apiService
-        .get(requestUrl, headers: {'Authorization': 'Bearer ' + token});
+        .get(requestUrl, headers: {'Api-key' : token});
     // Sort the list on position
     protocols.data['data'].sort((a, b) => (a['attributes']['position'] as int)
         .compareTo(b['attributes']['position'] as int));
@@ -323,7 +323,7 @@ class SciNote implements NotebookInterface {
         requestUrl =
             buildProtocolQuery(false, true, true, false, false, experimentModel, protocolID, stepID);
         var stepTexts = await apiService
-            .get(requestUrl, headers: {'Authorization': 'Bearer ' + token});
+            .get(requestUrl, headers: {'Api-key' : token});
              
         if(stepTexts.data['data'] != []){
           try{
@@ -367,7 +367,7 @@ class SciNote implements NotebookInterface {
       // TOP LEVEL, ASCENSCIA PROTOCOL (FOR SCINOTE CALLED STEPS)
       var requestUrl = buildProtocolQuery(true, true, false, false, false, experimentModel, protocolID);
       var protocols = await apiService
-          .get(requestUrl, headers: {'Authorization': 'Bearer ' + token});
+          .get(requestUrl, headers: {'Api-key' : token});
       for (var p in protocols.data['data']) {
        if (p['relationships']['tables']['data'].toString() != "[]") {
         // IT HAS A TABLE
@@ -375,7 +375,7 @@ class SciNote implements NotebookInterface {
         requestUrl =
             buildTablesQuery(true, true, experimentModel, stepID);
         var tables = await apiService
-            .get(requestUrl, headers: {'Authorization': 'Bearer ' + token});
+            .get(requestUrl, headers: {'Api-key' : token});
         for(var table in tables.data['data']){
           List<List> tableData = [];
           var tableJson = json.decode(table['attributes']['contents']);
@@ -489,7 +489,7 @@ class SciNote implements NotebookInterface {
           }}''';
     try {
       var uploadStatus = await apiService.post(requestUrl,
-          body: data, headers: {'Content-Type': 'application/vnd.api+json', 'Authorization': 'Bearer ' + token});
+          body: data, headers: {'Content-Type': 'application/vnd.api+json', 'Api-key' : token});
       statusCode = uploadStatus.statusCode;
     } catch (e) {
       debugPrint(e.toString());
@@ -522,7 +522,7 @@ class SciNote implements NotebookInterface {
     try {
       var response = await apiService.post(requestUrl,
           body: resultData,
-          headers: {'Content-Type': 'application/vnd.api+json', 'Authorization': 'Bearer ' + token});
+          headers: {'Content-Type': 'application/vnd.api+json', 'Api-key' : token});
       var resultID = response.data['data']['id'];
       // TAKE RESULT ID AND USE IT TO POST THE NOTE
       var uploadStatus = await apiService.post(
@@ -535,7 +535,7 @@ class SciNote implements NotebookInterface {
               "/" + 
               SciNoteApi.resultText,
           body: resultTextData,
-          headers: {'Content-Type': 'application/vnd.api+json', 'Authorization': 'Bearer ' + token});
+          headers: {'Content-Type': 'application/vnd.api+json', 'Api-key' : token});
       statusCode = uploadStatus.statusCode;
     } catch (e) {
       debugPrint(e.toString());
@@ -569,7 +569,7 @@ class SciNote implements NotebookInterface {
       var uploadStatus = await apiService.post(
           postUrl + "/" + experimentModel.protocols[0].stepIDs[experimentController.selectedStep] + "/" + SciNoteApi.images,
           body: data,
-          headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token});
+          headers: {'Content-Type': 'application/json', 'Api-key' : token});
       statusCode = uploadStatus.statusCode;
     } catch (e) {
       debugPrint(e.toString());
