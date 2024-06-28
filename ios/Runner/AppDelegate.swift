@@ -31,11 +31,12 @@ import Network
     /*==================== ELEMENTA =======================*/
     private var transcriptionResult : FlutterResult? = nil;
     private var voiceActivityDetector : VoiceActivityDetector? = nil;
-    private var timerActive :  Bool = false
+    
+   
     private var labOperatorMode : Bool = false
     private var noProtocolMode : Bool = false
     private var luisAppID : String = "";
-    private var timerCount : Int = 0
+   
     private var ttsActive : Bool = false
     private var intentFilter : String? = nil
     private var CURRENT_TTS_LANGUAGE : String = "en-US"
@@ -44,6 +45,19 @@ import Network
     private var CURRENT_VOICE_SPEED : String = "+0"
     private var catchWakeword : Bool  = false
     private var intentOverride : Bool = false
+    /*====================== TIMER ========================*/
+    private var timer : Timer? = nil;
+    private var timerTwo : Timer? = nil;
+    private var timerThree : Timer? = nil;
+
+    private var timerRunning :  Bool = false
+    private var timerTwoRunning :  Bool = false
+    private var timerThreeRunning :  Bool = false
+
+    private var timeLeft : Int = 0
+    private var timeLeftTwo : Int = 0
+    private var timeLeftThree : Int = 0
+
     /*=====================================================*/
     private var isInternetAvailable: Bool = true
     //Updates Flutter UI with the note transcription
@@ -56,7 +70,7 @@ import Network
     }
     private var audioQueueRecorder : AudioQueueRecorder? = nil;
     private var listeningForWakeword = false;
-    private var timer : Timer? = nil;
+    
     private var noteQuery = false;
     private var makingNote = false;
     private var playingNote = false;
@@ -1021,7 +1035,7 @@ GeneratedPluginRegistrant.register(with: self)
                 }
             break;
         case "setTimer":
-            if(!timerActive){
+            if(!timerRunning){
                 if number != -1{
                     if secondNumber != -1 {
                         print("Extracted value: \(number!)")
@@ -1037,12 +1051,12 @@ GeneratedPluginRegistrant.register(with: self)
                     if secondNumber != nil {
                         count = count + secondNumber!;
                     }
-                    self.timerActive = true
+                    self.timerRunning = true
                     self.timer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true, block: { [weak self] timer in
                         count -= 1
                         self?.updateTimerUI(timeLeft: count)
                         if(count == 0){
-                            self?.timerActive = false
+                            self?.timerRunning = false
                             self?.speakText(inputText: timerhasended)
                             timer.invalidate()
                         }
@@ -1058,19 +1072,19 @@ GeneratedPluginRegistrant.register(with: self)
             }
             break;
             case "setTimerSeconds":
-            if(!timerActive){
+            if(!timerRunning){
                 if number != -1 {
                 print("Extracted value: \(number!)")
                 speakText(inputText: "\(starting_timer_for) \(number!) \(seconds_text)")
                 DispatchQueue.main.async {
                     var timerhasended = self.your_timer_has_ended
                     var count = number!
-                    self.timerActive = true
+                    self.timerRunning = true
                     self.timer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true, block: { [weak self] timer in
                         count -= 1
                         self?.updateTimerUI(timeLeft: count)
                         if(count == 0){
-                            self?.timerActive = false
+                            self?.timerRunning = false
                             self?.speakText(inputText: timerhasended)
                             timer.invalidate()
                         }
@@ -1086,18 +1100,18 @@ GeneratedPluginRegistrant.register(with: self)
             }
             break;
         case "timerUpdate":
-            if(timerActive){
-                if(timerCount > 60){
-                   var timeinMinutes = timerCount/60
-                   speakText(inputText: "\(there_are)\(timeinMinutes) \(minutes_and) \(timerCount % 60) \(seconds_left)")
+            if(timerRunning){
+                if(timeLeft > 60){
+                   var timeinMinutes = timeLeft/60
+                   speakText(inputText: "\(there_are)\(timeinMinutes) \(minutes_and) \(timeLeft % 60) \(seconds_left)")
                 } else {
-                speakText(inputText: "\(there_are) \(timerCount) \(seconds_left)")
+                speakText(inputText: "\(there_are) \(timeLeft) \(seconds_left)")
                 }
             } else {
                 speakText(inputText: there_is_no_timer_running)
             }
         case "stopTimer":
-            if(timerActive){
+            if(timerRunning){
                stopTimer()
                speakText(inputText: stopping_your_timer)
             } else {
@@ -1269,7 +1283,7 @@ GeneratedPluginRegistrant.register(with: self)
     }
     /*===================== ACTIVITY-UI PATTERN ========================*/
     private func updateTimerUI(timeLeft: Int){
-        self.timerCount = timeLeft
+        self.timeLeft = timeLeft
      DispatchQueue.main.async {
                 activityChannel?.invokeMethod("updateTimer", arguments: timeLeft);
             }
@@ -1435,8 +1449,8 @@ GeneratedPluginRegistrant.register(with: self)
         print("[IOS] Stopping timer..")
         timer?.invalidate()
         timer = Timer()
-        timerCount = 0;
-        timerActive = false;
+        timeLeft = 0;
+        timerRunning = false;
         DispatchQueue.main.async {
                 activityChannel?.invokeMethod("updateTimer", arguments: 0);
         }
