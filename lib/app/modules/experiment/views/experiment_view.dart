@@ -48,6 +48,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
   var textList = ['Protocols', 'Samples', 'Notes', 'Timeline', 'Original Protocol', 'Tables', 'Custom'];
   var sciNoteTextList = ['Steps', 'Samples', 'Notes', 'Timeline', 'Original Protocol', 'Tables', 'Custom'];
 
+
   @override
   Widget build(BuildContext context) {
     return PopScope(
@@ -328,9 +329,9 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      experimentController.timerTime != 0 ? _timer("Timer 1", experimentController.timerString, context) : Container(),
-                      experimentController.timerTimeTwo != 0 ? _timer("Timer 2", experimentController.timerStringTwo, context) : Container(),
-                      experimentController.timerTimeThree != 0 ? _timer("Timer 3", experimentController.timerStringThree, context) : Container(),
+                      experimentController.timerTime != 0 ? _timer("Timer 1", experimentController.timerString, 1, experimentController.timerOneExpanded) : Container(),
+                      experimentController.timerTimeTwo != 0 ? _timer("Timer 2", experimentController.timerStringTwo, 2, experimentController.timerTwoExpanded) : Container(),
+                      experimentController.timerTimeThree != 0 ? _timer("Timer 3", experimentController.timerStringThree, 3, experimentController.timerThreeExpanded) : Container(),
                   ],),
                   Expanded(
                       child: AnimatedSwitcher(
@@ -642,19 +643,56 @@ child : SpeedDial(
     );
   }
 
-  _timer(String timerTitle, String timerTimeString, BuildContext context){
-    return Container(
-       padding: EdgeInsets.fromLTRB(10, 5, 10, 5),
-       margin: EdgeInsets.fromLTRB(5, 0, 5, 0),
-       alignment: Alignment.center,
+  // _timer(String timerTitle, String timerTimeString, BuildContext context){
+  //   return Container(
+  //      padding: EdgeInsets.fromLTRB(10, 5, 10, 5),
+  //      margin: EdgeInsets.fromLTRB(5, 0, 5, 0),
+  //      alignment: Alignment.center,
+  //                           decoration: BoxDecoration(
+  //                              color: Theme.of(context).colorScheme.primary,
+  //                               borderRadius: BorderRadius.circular(10)),
+  //                           // width: 110,
+  //                           // height: 40,
+  //     child: Column(
+  //       children: 
+  //         [
+  //           Container(child: Text(timerTitle, style: Theme.of(context).textTheme.bodyMedium!.copyWith(color: Colors.white),)),
+  //           Container( child:
+  //                                   Text(timerTimeString,
+  //                                       style: GoogleFonts.openSans(
+  //                                           color: Colors.white,
+  //                                           fontSize: 20,
+  //                                           fontWeight: FontWeight.w600)),
+  //                         )]),
+  //   );
+  // }
+
+_timer(String timerTitle, String timerTimeString, int index, bool _isExpanded){
+   return GetBuilder<ExperimentController>(
+      builder: (controller) => Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        GestureDetector(
+          onLongPress: () {
+            controller.setTimerExpansion(index);
+          },
+          child: AnimatedContainer(
+            duration: Duration(milliseconds: 200),
+          padding: EdgeInsets.fromLTRB(10, 5, 10, 5),
+          margin: EdgeInsets.fromLTRB(0, 0, 5, 0),
                             decoration: BoxDecoration(
-                               color: Theme.of(context).colorScheme.primary,
+                               color: _isExpanded ? UiConstants.redAccent :Theme.of(context).colorScheme.primary,
                                 borderRadius: BorderRadius.circular(10)),
-                            // width: 110,
-                            // height: 40,
-      child: Column(
-        children: 
-          [
+      child: Row(
+        children: [
+        _isExpanded ? GestureDetector(onTap: () => {
+          _isExpanded = false,
+          controller.cancelTimer(index),
+        }, 
+        child: Icon(Icons.cancel, color: Colors.white,)) : Container(),
+        _isExpanded ? SizedBox(width: 5,) : Container(),
+        Column(
+        children: [
             Container(child: Text(timerTitle, style: Theme.of(context).textTheme.bodyMedium!.copyWith(color: Colors.white),)),
             Container( child:
                                     Text(timerTimeString,
@@ -663,6 +701,9 @@ child : SpeedDial(
                                             fontSize: 20,
                                             fontWeight: FontWeight.w600)),
                           )]),
-    );
-  }
+      ]),
+        ),
+       ) ],
+    ));
+}
 }

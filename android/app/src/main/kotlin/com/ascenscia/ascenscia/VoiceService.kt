@@ -109,13 +109,19 @@ class VoiceService : Service(), Player.Listener {
     //private var errorMessages = setOf<String>("Sorry I didn't get that", "You can't make a step note until you start the protocol.", "I can't recognize this number.", "I can't find a step with this number", "This experiment doesn't have a protocol", "There are no steps before this one.", "There are no steps after this one.", "Sorry I didn't get that")
     private var positivePhrases : Set<String> =
         setOf("How can I help?", "What is your note?", "What is your step note?", "¿Cuál es su nota?", "Wie lautet Ihre Notiz?", "Quelle est votre note?", "¿Cuál es su nota de paso?", "Wie lautet Ihre Schrittnotiz", "Quelle est votre note d'étape ?")
-    private var negativePhrases : Set<String> = setOf("Sorry I didn't get that", "This was not the intent you should speak.", "Starting timer", "Your note has been saved", "Invalid sample number", "There is already a timer running",
+    private var negativePhrases : Set<String> = setOf("Sorry I didn't get that", "This was not the intent you should speak.", "Starting timer", "Your note has been saved", "Invalid sample number", "Maximum number of timers reached",
     "Número de muestra no válido", " Ungültige Musternummer", "Numéro d'échantillon non valide",
-    "Ya hay un temporizador en marcha", "Es läuft bereits ein Timer", "Une minuterie est déjà en cours",
+    "Invalid timer number", "Número de temporizador no válido"," Ungültige timer nummer", "Numéro de minuterie non valide",
+    "Número máximo de temporizadores alcanzado", "Maximale Anzahl von Timern erreicht", "Nombre maximum de temporisations atteint",
     "Désolé, je n'ai pas compris.", "Entschuldigung, das habe ich nicht verstanden.", "Perdón, no lo entendí", 
     "Tu nota ha sido guardada", "Ihre Notiz wurde gespeichert", "Votre note a été enregistrée", 
-    "Stopped your timer", "Apagar el temporizador", "Ich stoppe deinen Timer.", "Arrêt du minuteur")
-    private var nuetralPhrases: Set<String> = setOf("Timer 1 has ended", "Timer 2 has ended", "Timer 3 has ended", "Su temporizador ha terminado", " Ihr Timer ist abgelaufen", "Votre minuterie est terminée") // TODO ADD OTHER LANGS FOR TIMER 1 2 and 3
+    "Timer 1 cancelled", "temporizador 1 cancelado", "Timer 1 abgebrochen", "Minuterie 1 annulée",
+    "Timer 2 cancelled", "temporizador 2 cancelado", "Timer 2 abgebrochen", "Minuterie 2 annulée",
+    "Timer 3 cancelled", "temporizador 3 cancelado", "Timer 3 abgebrochen", "Minuterie 3 annulée",)
+    private var nuetralPhrases: Set<String> = setOf("Timer 1 has ended", "Timer 2 has ended", "Timer 3 has ended", 
+    "Temporizador 1 ha terminado", "Temporizador 2 ha terminado", "Temporizador 3 ha terminado",
+     "Timer 1 ist abgelaufen",  "Timer 2 ist abgelaufen",  "Timer 3 ist abgelaufen",
+      "Minuterie 1 est terminée", "Minuterie 2 est terminée", "Minuterie 3 est terminée", )
     private var lastSpoken = ""
     private val logTag = javaClass.simpleName
     private var positiveBeep: MediaItem? = null
@@ -385,6 +391,9 @@ class VoiceService : Service(), Player.Listener {
             }
             else if (call.method == "stopNote") {
                 manuallyStopNote()
+            } else if (call.method == "cancelTimer") {
+                val index = call.arguments as Int
+                stopTimer(index)
             }
              else if (call.method == "stopVoiceAssistant") {
                 togglePipeline(false)
@@ -1062,7 +1071,7 @@ class VoiceService : Service(), Player.Listener {
                             if(!timerThreeRunning){
                                     setTimer(number!!, secondNumber!!, 3, false)
                             } else {
-                                    speakText(THERE_IS_ALREADY_A_TIMER_RUNNING[CURRENT_TTS_LANGUAGE]!!)
+                                    speakText(MAXIMUM_TIMERS_REACHED[CURRENT_TTS_LANGUAGE]!!)
                             }
                         }
                     }  
@@ -1076,7 +1085,7 @@ class VoiceService : Service(), Player.Listener {
                             if(!timerThreeRunning){
                                     setTimer(number!!, secondNumber!!, 3, true)
                             } else {
-                                    speakText(THERE_IS_ALREADY_A_TIMER_RUNNING[CURRENT_TTS_LANGUAGE]!!)
+                                    speakText(MAXIMUM_TIMERS_REACHED[CURRENT_TTS_LANGUAGE]!!)
                             }
                         }
                     }
@@ -1092,6 +1101,7 @@ class VoiceService : Service(), Player.Listener {
                         timerUpdate += "Timer 1: ${THERE_ARE[CURRENT_TTS_LANGUAGE]!!} $timeLeftinMinutes ${MINUTES_AND[CURRENT_TTS_LANGUAGE]!!} $timeLeftinSeconds ${SECONDS_LEFT[CURRENT_TTS_LANGUAGE]!!}. "
                     }
                 }
+
                 if(timerTwoRunning){
                     val timeLeftinMinutes = (timeLeftTwo / 1000) / 60
                     val timeLeftinSeconds = (timeLeftTwo / 1000) % 60
@@ -1101,6 +1111,7 @@ class VoiceService : Service(), Player.Listener {
                         timerUpdate += "Timer 2: ${THERE_ARE[CURRENT_TTS_LANGUAGE]!!} $timeLeftinMinutes ${MINUTES_AND[CURRENT_TTS_LANGUAGE]!!} $timeLeftinSeconds ${SECONDS_LEFT[CURRENT_TTS_LANGUAGE]!!}. "
                     }
                 } 
+
                 if(timerThreeRunning){
                     val timeLeftinMinutes = (timeLeftThree / 1000) / 60
                     val timeLeftinSeconds = (timeLeftThree / 1000) % 60
@@ -1109,23 +1120,23 @@ class VoiceService : Service(), Player.Listener {
                     } else {
                         timerUpdate += "Timer 3: ${THERE_ARE[CURRENT_TTS_LANGUAGE]!!} $timeLeftinMinutes ${MINUTES_AND[CURRENT_TTS_LANGUAGE]!!} $timeLeftinSeconds ${SECONDS_LEFT[CURRENT_TTS_LANGUAGE]!!}"
                     }
+                }
                 
+                if (timerUpdate != "") {
                     speakText(timerUpdate)
                 } else {
                     speakText(THERE_IS_NO_TIMER_RUNNING[CURRENT_TTS_LANGUAGE]!!)
                 }
             } else if (intent == "stopTimer") {
-                if(timerRunning){
-                    logger.i(logTag, "Stop timer called")
-                    timeLeft = 0
-                    timerRunning = false
-                    timer.cancel()
-                    if(speechActive.value == true) { timerNotification = true  } else {
-                        speakText(STOPPING_YOUR_TIMER[CURRENT_TTS_LANGUAGE]!!)
+                if ( number != null  && number > 0 && number < 4){
+                    if(timerRunning || timerTwoRunning || timerThreeRunning){
+                        stopTimer(number)
+                    } else {
+                        speakText(THERE_IS_NO_TIMER_RUNNING[CURRENT_TTS_LANGUAGE]!!)
                     }
-                    updateTimerUI(true, 1)
-                } else {
-                    speakText(THERE_IS_NO_TIMER_RUNNING[CURRENT_TTS_LANGUAGE]!!)
+                } else{
+                    // SOMETHING WITH NO NUMBER
+                    speakText(INVALID_TIMER_NUMBER[CURRENT_TTS_LANGUAGE]!!);
                 }
             } else {
                 if(intentOverride){ //Manual override deems lifecycle restart
@@ -1191,7 +1202,7 @@ class VoiceService : Service(), Player.Listener {
                         if (speechActive.value == true) {
                             timerNotification = true
                         } else {
-                            speakText(YOUR_FIRST_TIMER_HAS_ENDED[CURRENT_TTS_LANGUAGE]!!)
+                            speakText(TIMER_ONE_HAS_ENDED[CURRENT_TTS_LANGUAGE]!!)
                         }
                     }
                 }.start()
@@ -1210,7 +1221,7 @@ class VoiceService : Service(), Player.Listener {
                             if (speechActive.value == true) {
                                 timerNotification = true
                             } else {
-                                speakText(YOUR_SECOND_TIMER_HAS_ENDED[CURRENT_TTS_LANGUAGE]!!)
+                                speakText(TIMER_TWO_HAS_ENDED[CURRENT_TTS_LANGUAGE]!!)
                             }
                         }
                     }.start()
@@ -1229,7 +1240,7 @@ class VoiceService : Service(), Player.Listener {
                             if (speechActive.value == true) {
                                 timerNotification = true
                             } else {
-                                speakText(YOUR_THIRD_TIMER_HAS_ENDED[CURRENT_TTS_LANGUAGE]!!)
+                                speakText(TIMER_THREE_HAS_ENDED[CURRENT_TTS_LANGUAGE]!!)
                             }
                         }
                     }.start()
@@ -1239,6 +1250,45 @@ class VoiceService : Service(), Player.Listener {
         }
         }
     }
+    }
+
+    private fun stopTimer(number: Int){
+        logger.i(logTag, "Stop timer called")
+        when (number) {
+            1 -> if (timerRunning) {
+                timeLeft = 0
+                timerRunning = false
+                timer.cancel()
+                updateTimerUI(true, 1)
+                if(speechActive.value == true) { 
+                    timerNotification = true  } 
+                    else {
+                    speakText(TIMER_ONE_CANCELLED[CURRENT_TTS_LANGUAGE]!!)
+                }
+            }
+            2 -> if (timerTwoRunning) {
+                timeLeftTwo = 0
+                timerTwoRunning = false
+                timerTwo.cancel()
+                updateTimerUI(true, 2)
+                if(speechActive.value == true) { 
+                    timerNotification = true  } 
+                    else {
+                    speakText(TIMER_TWO_CANCELLED[CURRENT_TTS_LANGUAGE]!!)
+                }
+            }
+            3 -> if (timerThreeRunning) {
+                timeLeftThree = 0
+                timerThreeRunning = false
+                timerThree.cancel()
+                updateTimerUI(true, 3)
+                if(speechActive.value == true) { 
+                    timerNotification = true  } 
+                    else {
+                    speakText(TIMER_THREE_CANCELLED[CURRENT_TTS_LANGUAGE]!!)
+                }
+            }
+        }     
     }
 
 
@@ -1287,8 +1337,20 @@ class VoiceService : Service(), Player.Listener {
     private fun updateTimerUI(stopTimer : Boolean, timerNumber: Int){
         if(attachedToUI){
             if(stopTimer){
-                runOnUiThread{
-                    activityChannel.invokeMethod("updateTimer", 0)
+                if(timerNumber == 1){
+                    runOnUiThread{
+                        activityChannel.invokeMethod("updateTimer", 0)
+                    }
+
+                } else if(timerNumber == 2){
+                    runOnUiThread{
+                        activityChannel.invokeMethod("updateTimerTwo", 0)
+                    }
+
+                } else if(timerNumber == 3){
+                    runOnUiThread{
+                        activityChannel.invokeMethod("updateTimerThree", 0)
+                    }
                 }
             } else {
                 if(timerNumber == 1){

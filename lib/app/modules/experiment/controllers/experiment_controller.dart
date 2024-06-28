@@ -102,6 +102,10 @@ class ExperimentController extends GetxController {
   bool stopButton = false;
   int untranscribedNotesCount = 0;
 
+  bool timerOneExpanded = false;
+  bool timerTwoExpanded = false;
+  bool timerThreeExpanded = false;
+
   /*==============================================*/
   /*================= LOADING STAES =============*/
 
@@ -658,6 +662,34 @@ class ExperimentController extends GetxController {
     update();
     resetNote();
     return ("Your note was added.");
+  }
+
+  void cancelTimer(int index){
+    activityService.invokeMethod("cancelTimer", index);
+  }
+
+  void setTimerExpansion(int index){
+    switch (index) {
+      case 1:
+        timerOneExpanded = !timerOneExpanded;
+        timerTwoExpanded = false;
+        timerThreeExpanded = false;
+        update();
+        break;
+      case 2:
+        timerOneExpanded = false;
+        timerTwoExpanded = !timerTwoExpanded;
+        timerThreeExpanded = false;
+        update();
+        break;
+      case 3:
+        timerOneExpanded = false;
+        timerTwoExpanded = false;
+        timerThreeExpanded = !timerThreeExpanded;
+        update();
+        break;
+      default:
+    }
   }
 
   resetNote() {
