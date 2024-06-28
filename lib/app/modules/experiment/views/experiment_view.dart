@@ -686,7 +686,6 @@ _timer(String timerTitle, String timerTimeString, int index, bool _isExpanded){
       child: Row(
         children: [
         _isExpanded ? GestureDetector(onTap: () => {
-          _isExpanded = false,
           controller.cancelTimer(index),
         }, 
         child: Icon(Icons.cancel, color: Colors.white,)) : Container(),

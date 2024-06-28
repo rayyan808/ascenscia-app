@@ -666,6 +666,19 @@ class ExperimentController extends GetxController {
 
   void cancelTimer(int index){
     activityService.invokeMethod("cancelTimer", index);
+    switch (index) {
+      case 1:
+        timerOneExpanded = false;
+        break;
+      case 2:
+        timerTwoExpanded = false;
+        break;
+      case 3:
+        timerThreeExpanded = false;
+        break;
+      default:
+    }
+    update();
   }
 
   void setTimerExpansion(int index){
