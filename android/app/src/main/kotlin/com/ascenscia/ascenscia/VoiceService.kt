@@ -392,8 +392,10 @@ class VoiceService : Service(), Player.Listener {
             else if (call.method == "stopNote") {
                 manuallyStopNote()
             } else if (call.method == "cancelTimer") {
-                val index = call.arguments as Int
-                stopTimer(index)
+                val args = call.arguments as? HashMap<String, Any>
+                val index = args?.get("index") as? Int 
+                val silentKill = args?.get("silentKill") as? Boolean
+                stopTimer(index!!, silentKill!!)
             }
              else if (call.method == "stopVoiceAssistant") {
                 togglePipeline(false)
@@ -1130,7 +1132,7 @@ class VoiceService : Service(), Player.Listener {
             } else if (intent == "stopTimer") {
                 if ( number != null  && number > 0 && number < 4){
                     if(timerRunning || timerTwoRunning || timerThreeRunning){
-                        stopTimer(number)
+                        stopTimer(number, false)
                     } else {
                         speakText(THERE_IS_NO_TIMER_RUNNING[CURRENT_TTS_LANGUAGE]!!)
                     }
@@ -1252,18 +1254,20 @@ class VoiceService : Service(), Player.Listener {
     }
     }
 
-    private fun stopTimer(number: Int){
+    private fun stopTimer(number: Int, silentKill : Boolean){
         logger.i(logTag, "Stop timer called")
-        when (number) {
+        when (number!!) {
             1 -> if (timerRunning) {
                 timeLeft = 0
                 timerRunning = false
                 timer.cancel()
                 updateTimerUI(true, 1)
-                if(speechActive.value == true) { 
-                    timerNotification = true  } 
-                    else {
-                    speakText(TIMER_ONE_CANCELLED[CURRENT_TTS_LANGUAGE]!!)
+                if(!silentKill){
+                    if(speechActive.value == true) { 
+                        timerNotification = true  } 
+                        else {
+                        speakText(TIMER_ONE_CANCELLED[CURRENT_TTS_LANGUAGE]!!)
+                    }
                 }
             }
             2 -> if (timerTwoRunning) {

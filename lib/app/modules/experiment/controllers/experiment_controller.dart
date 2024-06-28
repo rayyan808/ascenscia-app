@@ -542,13 +542,14 @@ class ExperimentController extends GetxController {
           ConfirmGoBack()); //Confirm Return value syntax of getm.dialog
       if (result == true) {
         //Save & Exit
+        cancelAllTimers();
         await saveExperiment();
         activityService.stopVoiceAssistant();
         releaseExperimentResources();
         Get.offAndToNamed(Routes.HOME);
       } else if (result == false) {
         //Exit
-
+        cancelAllTimers();
         activityService.stopVoiceAssistant();
         releaseExperimentResources();
         Get.offAndToNamed(Routes.HOME);
@@ -560,6 +561,7 @@ class ExperimentController extends GetxController {
       //@TODO:
     } else {
       //Exit
+      cancelAllTimers();
       activityService.stopVoiceAssistant();
       releaseExperimentResources();
       Get.offAndToNamed(Routes.HOME);
@@ -665,7 +667,7 @@ class ExperimentController extends GetxController {
   }
 
   void cancelTimer(int index){
-    activityService.invokeMethod("cancelTimer", index);
+    activityService.invokeMethod("cancelTimer", {"index" : index, "silentKill" :false});
     switch (index) {
       case 1:
         timerOneExpanded = false;
@@ -679,6 +681,22 @@ class ExperimentController extends GetxController {
       default:
     }
     update();
+  }
+
+  void cancelAllTimers(){
+    debugPrint("CANCELLING ALL TIMERS..");
+    if(timerTime != 0){
+      timerOneExpanded = false;
+      activityService.invokeMethod("cancelTimer", {"index" : 1, "silentKill" :true});
+    }
+    if(timerTimeTwo != 0){
+      timerOneExpanded = false;
+      activityService.invokeMethod("cancelTimer", {"index" : 2, "silentKill" :true});
+    }
+    if(timerTimeThree != 0){
+      timerOneExpanded = false;
+      activityService.invokeMethod("cancelTimer", {"index" : 3, "silentKill" :true});
+    }
   }
 
   void setTimerExpansion(int index){
