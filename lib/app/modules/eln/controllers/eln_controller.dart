@@ -36,10 +36,6 @@ class ElnController extends GetxController {
   }
 
   Future<void> callAPILogin() async {
-    var isAPIValid = settingsService.getAPI() != "empty";
-    if (!isAPIValid) {
-      settingsService.setAPI(selectedAPI);
-    }
     var isTokenValid = settingsService.getAccessToken() != "empty";
     if (!isTokenValid) {
       Get.offAndToNamed(Routes.ELNLOGIN);
