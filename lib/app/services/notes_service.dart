@@ -157,26 +157,30 @@ class NotesService extends GetxService {
   }
 
   Future<void> summarizeNotes() async {
-    // experimentController.summarizingState = LoadingState.waiting;
-    // experimentController.update();
+    experimentController.summarizingState = LoadingState.waiting;
+    experimentController.update();
     var notedescriptions = "";
     for (var note in notes) {
       notedescriptions = notedescriptions + note.description;
     }
     var data = {
-      "prompt":
-          'You are a summarizer of text for lab researchers notes. The text is : $notedescriptions. Do not hallucinate and come up with extra text. Keep the text to a minimum.',
-      "temperature": 0.5,
-      "max_tokens": 1000,
-      "top_p": 1,
-      "n": 1,
-      "stop": ["Summary:"],
-      "model": "gpt-3.5-turbo-instruct"
+      "model": "gpt-4-turbo",
+      "messages": [
+    {
+      "role": "system",
+      "content": "'You are a summarizer of text for lab researchers notes. The text is : $notedescriptions. Do not hallucinate and come up with extra text. Keep the text to a minimum.",
+    },
+  ],
+  "temperature": 0.5,
+  "max_tokens": 1000,
+  "top_p": 1,
+  "n": 1,
+  "stop": ["Summary:"]
     };
     try {
       var response = await networkService.postOpenAIRequest(data);
       var jsonResponse = json.decode(response.body);
-      var summary = jsonResponse["choices"][0]["text"].toString().trim();
+      var summary = jsonResponse["choices"][0]["message"]["content"].toString().trim();
       notes.add(NoteModel.fromText("SUMMARY OF NOTES: $summary"));
     } catch (e) {
       throw Exception("Failed to summarize");
