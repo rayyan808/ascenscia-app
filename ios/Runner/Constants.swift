@@ -90,3 +90,13 @@ var IS_LOCATED_AT: [String: String] = ["en-US":" is located at ", "es-ES":" se e
 var AND : [String: String] = ["en-US" : "and ", "es-ES" : "y ", "de-DE" : "und ", "fr-FR" : "et "]
 var SECONDS : [String: String] = ["en-US" : "seconds", "es-ES" : "segundos", "de-DE" : "Sekunden", "fr-FR" : "secondes"]
 var STOPPING_YOUR_TIMER : [String: String] = ["en-US":"Stopped your timer", "es-ES":"Apagar el temporizador", "de-DE":"Ich stoppe deinen Timer.", "fr-FR":"Arrêt du minuteur"]
+
+var TIMER_ONE_HAS_ENDED: [String: String] = ["en-US": "Timer 1 has ended", "es-ES": "Temporizador 1 ha terminado", "de-DE": "Timer 1 ist abgelaufen", "fr-FR": "Minuterie 1 est terminée"]
+var TIMER_TWO_HAS_ENDED: [String: String] = ["en-US": "Timer 2 has ended", "es-ES": "Temporizador 2 ha terminado", "de-DE": "Timer 2 ist abgelaufen", "fr-FR": "Minuterie 2 est terminée"]
+var TIMER_THREE_HAS_ENDED: [String: String] = ["en-US": "Timer 3 has ended", "es-ES": "Temporizador 3 ha terminado", "de-DE": "Timer 3 ist abgelaufen", "fr-FR": "Minuterie 3 est terminée"]
+
+var TIMER_ONE_CANCELLED: [String: String] = ["en-US": "Timer 1 cancelled", "es-ES": "Temporizador 1 cancelado", "de-DE": "Timer 1 abgebrochen", "fr-FR": "Minuterie 1 annulée"]
+var TIMER_TWO_CANCELLED: [String: String] = ["en-US": "Timer 2 cancelled", "es-ES": "Temporizador 2 cancelado", "de-DE": "Timer 2 abgebrochen", "fr-FR": "Minuterie 2 annulée"]
+var TIMER_THREE_CANCELLED: [String: String] = ["en-US": "Timer 3 cancelled", "es-ES": "Temporizador 3 cancelado", "de-DE": "Timer 3 abgebrochen", "fr-FR": "Minuterie 3 annulée"]
+
+var INVALID_TIMER_NUMBER: [String: String] = ["en-US": "Invalid timer number", "es-ES": "Número de temporizador no válido", "de-DE": "Ungültige timer nummer", "fr-FR": "Numéro de minuterie non valide"]

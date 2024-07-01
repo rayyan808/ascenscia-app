@@ -83,8 +83,14 @@ import Network
     "Ya hay un temporizador en marcha", "Es läuft bereits ein Timer", "Une minuterie est déjà en cours",
     "Désolé, je n'ai pas compris.", "Entschuldigung, das habe ich nicht verstanden.", "Perdón, no lo entendí", 
     "Tu nota ha sido guardada", "Ihre Notiz wurde gespeichert", "Votre note a été enregistrée",
-    "Stopped your timer", "Apagar el temporizador", "Ich stoppe deinen Timer.", "Arrêt du minuteur"]
-    private var nuetralPhrases = ["Your timer has ended", "Su temporizador ha terminado", " Ihr Timer ist abgelaufen", "Votre minuterie est terminée"]
+     "Invalid timer number", "Número de temporizador no válido"," Ungültige timer nummer", "Numéro de minuterie non valide",
+    "Timer 1 cancelled", "temporizador 1 cancelado", "Timer 1 abgebrochen", "Minuterie 1 annulée",
+    "Timer 2 cancelled", "temporizador 2 cancelado", "Timer 2 abgebrochen", "Minuterie 2 annulée",
+    "Timer 3 cancelled", "temporizador 3 cancelado", "Timer 3 abgebrochen", "Minuterie 3 annulée",]
+    private var nuetralPhrases = ["Timer 1 has ended", "Timer 2 has ended", "Timer 3 has ended", 
+    "Temporizador 1 ha termina o", "Temporizador 2 ha terminado", "Temporizador 3 ha terminado",
+     "Timer 1 ist abgelaufen",  "Timer 2 ist abgelaufen",  "Timer 3 ist abgelaufen",
+      "Minuterie 1 est terminée", "Minuterie 2 est terminée", "Minuterie 3 est terminée", ]
   
     private var make_a_step_note = "What is your step note?";
     private var make_a_note = "What is your note?";
@@ -94,7 +100,14 @@ import Network
     private var your_note_has_been_saved = "Your note has been saved";
     private var invalid_sample_number = "Invalid sample number";
     private var there_is_no_timer_running = "There is no timer running";
+    private var invalid_timer_number = "Invalid timer number";
     private var your_timer_has_ended = "Your timer has ended";
+    private var timer_one_has_ended: String = "Timer 1 has ended";
+    private var timer_two_has_ended: String = "Timer 2 has ended";
+    private var timer_three_has_ended: String = "Timer 3 has ended";
+    private var timer_one_cancelled: String = "Timer 1 cancelled";
+    private var timer_two_cancelled: String = "Timer 2 cancelled";
+    private var timer_three_cancelled: String = "Timer 3 cancelled";
     private var there_is_already_a_timer_running = "There is already a timer running";
     private var there_are = "There are ";
     private var minutes_and = "minutes & ";
@@ -225,6 +238,41 @@ private func loadTTSResponses() throws -> Void{
     stopping_your_timer = text
   }else{
     throw RuntimeError("Error loading in STOPPING_YOUR_TIMER")
+  }
+  if let text = TIMER_ONE_HAS_ENDED[CURRENT_TTS_LANGUAGE]{
+    timer_one_has_ended = text
+  }else{
+    throw RuntimeError("Error loading in TIMER_ONE_HAS_ENDED")
+  }
+  if let text = TIMER_TWO_HAS_ENDED[CURRENT_TTS_LANGUAGE]{
+    timer_two_has_ended = text
+  }else{
+    throw RuntimeError("Error loading in TIMER_TWO_HAS_ENDED")
+  }
+  if let text = TIMER_THREE_HAS_ENDED[CURRENT_TTS_LANGUAGE]{
+    timer_three_has_ended = text
+  }else{
+    throw RuntimeError("Error loading in TIMER_THREE_HAS_ENDED")
+  }
+  if let text = TIMER_ONE_CANCELLED[CURRENT_TTS_LANGUAGE]{
+    timer_one_cancelled = text
+  }else{
+    throw RuntimeError("Error loading in TIMER_ONE_CANCELLED")
+  }
+  if let text = TIMER_ONE_CANCELLED[CURRENT_TTS_LANGUAGE]{
+    timer_two_cancelled = text
+  }else{
+    throw RuntimeError("Error loading in TIMER_TWO_CANCELLED")
+  }
+  if let text = TIMER_ONE_CANCELLED[CURRENT_TTS_LANGUAGE]{
+    timer_three_cancelled = text
+  }else{
+    throw RuntimeError("Error loading in TIMER_THREE_CANCELLED")
+  }
+  if let text = INVALID_TIMER_NUMBER[CURRENT_TTS_LANGUAGE]{
+    invalid_timer_number = text
+  }else{
+    throw RuntimeError("Error loading in INVALID_TIMER_NUMBER")
   }
 }
 
@@ -435,6 +483,14 @@ GeneratedPluginRegistrant.register(with: self)
             print("Stopping Stop Note Recognizer..")
             try! self.stopNoteRecognizer?.stopRecognitionAsync({(bool: Bool,err: Error?) -> Void in print(err?.localizedDescription)});
             break;
+        case "cancelTimer":
+        if let args = call.arguments as? Dictionary<String, Any> {
+                print(args);
+                let index = args["index"] as! Int 
+                let silentKill = args["silentKill"] as! Bool
+            try! stopTimer(number: index, silentKill: silentKill)
+            }
+        break;
         case "releaseResources":
             print("Release Resource function is empty..")
             //try! synthesizer?.stopSpeaking()
@@ -457,7 +513,7 @@ GeneratedPluginRegistrant.register(with: self)
         case "stopVoiceAssistant":
             print("Stop voice assistant called..")
             togglePipeline(false);
-            stopTimer();
+            //stopTimer();
             break;
         case "transcribeNote":
             let str = call.arguments as! String
@@ -1035,88 +1091,84 @@ GeneratedPluginRegistrant.register(with: self)
                 }
             break;
         case "setTimer":
-            if(!timerRunning){
-                if number != -1{
-                    if secondNumber != -1 {
-                        print("Extracted value: \(number!)")
-                        print("Extracted value: \(secondNumber!)")
-                        speakText(inputText: "\(starting_timer_for) \(number!) \(minutes_text) \(and_text) \(secondNumber!) \(seconds_text)")
-                    } else {
-                        print("Extracted value: \(number!)")
-                        speakText(inputText: "\(starting_timer_for) \(number!) \(minutes_text)")
-                    }
-                DispatchQueue.main.async {
-                    var timerhasended = self.your_timer_has_ended
-                    var count = 60 * number!
-                    if secondNumber != nil {
-                        count = count + secondNumber!;
-                    }
-                    self.timerRunning = true
-                    self.timer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true, block: { [weak self] timer in
-                        count -= 1
-                        self?.updateTimerUI(timeLeft: count)
-                        if(count == 0){
-                            self?.timerRunning = false
-                            self?.speakText(inputText: timerhasended)
-                            timer.invalidate()
+                if(!timerRunning){
+                    setTimer(number: number!, secondNumber: secondNumber!, timerNumber: 1, inSeconds: false)
+                } else{
+                    if(!timerTwoRunning){
+                            setTimer(number: number!, secondNumber: secondNumber!, timerNumber: 2, inSeconds: false)   
+                        } else{
+                            if(!timerThreeRunning){
+                                    setTimer(number: number!, secondNumber: secondNumber!, timerNumber: 3, inSeconds: false)
+                            } else {
+                                    speakText(inputText: "MAXIMUM")
+                            }
                         }
-                    })
-                }
-            } else {
-                if let inputText = SORRY_I_DIDNT_GET_THAT[CURRENT_TTS_LANGUAGE] {
-                speakText(inputText: inputText)
-           }
-            }
-            } else {
-                speakText(inputText: there_is_already_a_timer_running)
-            }
+                    } 
             break;
             case "setTimerSeconds":
             if(!timerRunning){
-                if number != -1 {
-                print("Extracted value: \(number!)")
-                speakText(inputText: "\(starting_timer_for) \(number!) \(seconds_text)")
-                DispatchQueue.main.async {
-                    var timerhasended = self.your_timer_has_ended
-                    var count = number!
-                    self.timerRunning = true
-                    self.timer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true, block: { [weak self] timer in
-                        count -= 1
-                        self?.updateTimerUI(timeLeft: count)
-                        if(count == 0){
-                            self?.timerRunning = false
-                            self?.speakText(inputText: timerhasended)
-                            timer.invalidate()
+                    setTimer(number: number!, secondNumber: secondNumber!, timerNumber: 1, inSeconds: true)
+                } else{
+                    if(!timerTwoRunning){
+                            setTimer(number: number!, secondNumber: secondNumber!, timerNumber: 2, inSeconds: true)   
+                        } else{
+                            if(!timerThreeRunning){
+                                    setTimer(number: number!, secondNumber: secondNumber!, timerNumber: 3, inSeconds: true)
+                            } else {
+                                    speakText(inputText: "MAXIMUM")
+                            }
                         }
-                    })
-                }
-            } else {
-                if let inputText = SORRY_I_DIDNT_GET_THAT[CURRENT_TTS_LANGUAGE] {
-                speakText(inputText: inputText)
-           }
-            }
-            } else {
-                speakText(inputText: there_is_already_a_timer_running)
-            }
+                    } 
             break;
         case "timerUpdate":
-            if(timerRunning){
-                if(timeLeft > 60){
-                   var timeinMinutes = timeLeft/60
-                   speakText(inputText: "\(there_are)\(timeinMinutes) \(minutes_and) \(timeLeft % 60) \(seconds_left)")
-                } else {
-                speakText(inputText: "\(there_are) \(timeLeft) \(seconds_left)")
+            var timerUpdate = ""
+            print("\(timerRunning), \(timerTwoRunning)")
+            if timerRunning {
+                var timeLeftInMinutes = timeLeft/60
+                var timeLeftInSeconds = timeLeft % 60
+                if timeLeftInMinutes > 0 {
+                    timerUpdate += "Timer 1: \(there_are) \(timeLeftInMinutes) \(minutes_and) \(timeLeftInSeconds) \(seconds_left). "
+                } else{
+                    timerUpdate += "Timer 1: \(there_are) \(timeLeftInSeconds) \(seconds_left). "
                 }
+            }
+        
+            if timerTwoRunning {
+                var timeLeftInMinutes = timeLeftTwo/60
+                var timeLeftInSeconds = timeLeftTwo % 60
+                if timeLeftInMinutes > 0 {
+                    timerUpdate += "Timer 2: \(there_are) \(timeLeftInMinutes) \(minutes_and) \(timeLeftInSeconds) \(seconds_left). "
+                } else{
+                    timerUpdate += "Timer 2: \(there_are) \(timeLeftInSeconds) \(seconds_left). "
+                }
+            }
+            
+            if timerThreeRunning {
+                var timeLeftInMinutes = timeLeftThree/60
+                var timeLeftInSeconds = timeLeftThree % 60
+                if timeLeftInMinutes > 0 {
+                    timerUpdate += "Timer 3: \(there_are) \(timeLeftInMinutes) \(minutes_and) \(timeLeftInSeconds) \(seconds_left). "
+                } else{
+                    timerUpdate += "Timer 3: \(there_are) \(timeLeftInSeconds) \(seconds_left). "
+                }
+            }
+            
+            if !timerUpdate.isEmpty {
+                speakText(inputText: timerUpdate)
             } else {
                 speakText(inputText: there_is_no_timer_running)
             }
         case "stopTimer":
-            if(timerRunning){
-               stopTimer()
-               speakText(inputText: stopping_your_timer)
-            } else {
-                speakText(inputText: there_is_no_timer_running)
-            }
+            if number! > 0 && number! < 4{
+                    if(timerRunning || timerTwoRunning || timerThreeRunning){
+                        stopTimer(number: number!, silentKill: false)
+                    } else {
+                        speakText(inputText: there_is_no_timer_running)
+                    }
+                } else{
+                    speakText(inputText: invalid_timer_number);
+                }
+        break;
         /*============== INTENT: SAMPLE SEARCH      ==================*/
         case "sampleSearch":
             if number != -1 {
@@ -1282,11 +1334,23 @@ GeneratedPluginRegistrant.register(with: self)
             }
     }
     /*===================== ACTIVITY-UI PATTERN ========================*/
-    private func updateTimerUI(timeLeft: Int){
-        self.timeLeft = timeLeft
-     DispatchQueue.main.async {
+    private func updateTimerUI(timeLeft: Int, timerNumber: Int){
+        if(timerNumber == 1){
+            DispatchQueue.main.async {
                 activityChannel?.invokeMethod("updateTimer", arguments: timeLeft);
             }
+        }
+        if (timerNumber == 2){
+            DispatchQueue.main.async {
+                activityChannel?.invokeMethod("updateTimerTwo", arguments: timeLeft);
+            }
+        }
+        if (timerNumber == 3){
+            DispatchQueue.main.async {
+                activityChannel?.invokeMethod("updateTimerThree", arguments: timeLeft);
+            }
+        }
+       
     }
     /*====================== NOTE LIFECYCYLE UI PATTERNS ======================*/
     private func updateStopNoteButton(value: Bool) {
@@ -1444,17 +1508,164 @@ GeneratedPluginRegistrant.register(with: self)
         }
     }
 
-    
-    func stopTimer() {
-        print("[IOS] Stopping timer..")
-        timer?.invalidate()
-        timer = Timer()
-        timeLeft = 0;
-        timerRunning = false;
-        DispatchQueue.main.async {
-                activityChannel?.invokeMethod("updateTimer", arguments: 0);
+    func setTimer(number: Int, secondNumber: Int, timerNumber: Int, inSeconds: Bool) {
+        if number != -1{
+            if secondNumber != -1 {
+                print("Extracted value: \(number)")
+                print("Extracted value: \(secondNumber)")
+                speakText(inputText: "Timer \(timerNumber) : \(starting_timer_for) \(number) \(minutes_text) \(and_text) \(secondNumber) \(seconds_text)")
+            } else {
+                print("Extracted value: \(number)")
+                if(inSeconds){
+                    speakText(inputText: "Timer \(timerNumber) : \(starting_timer_for) \(number) \(seconds_text)")
+                } else {
+                    speakText(inputText: "Timer \(timerNumber) : \(starting_timer_for) \(number) \(minutes_text)")
+                }  
+            }
+
+            DispatchQueue.main.async {
+                if(timerNumber == 1){
+                    var timerhasended = self.timer_one_has_ended
+                    var count = 0
+                    if(inSeconds){
+                        count = number
+                    } else {
+                        count = 60 * number
+                        // ONLY ADD SECOND NUMBER IF ITS MINUTES AND SECONDS
+                        if secondNumber != nil {
+                        count = count + secondNumber;
+                        }
+                    }
+
+                    self.timerRunning = true
+                    self.timer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true, block: { [weak self] timer in
+                        count -= 1
+                        self?.timeLeft = count
+                        self?.updateTimerUI(timeLeft: count, timerNumber: 1)
+                        if(count == 0){
+                            self?.timerRunning = false
+                            self?.speakText(inputText: timerhasended)
+                            timer.invalidate()
+                        }
+                    })
+                } 
+                if(timerNumber == 2){
+                    var timerhasended = self.timer_two_has_ended
+                    var count = 0
+                    if(inSeconds){
+                        count = number
+                    } else {
+                        count = 60 * number
+                        // ONLY ADD SECOND NUMBER IF ITS MINUTES AND SECONDS
+                        if secondNumber != nil {
+                        count = count + secondNumber;
+                        }
+                    }
+                    self.timerTwoRunning = true
+                    self.timerTwo = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true, block: { [weak self] timerTwo in
+                        count -= 1
+                        self?.timeLeftTwo = count
+                        self?.updateTimerUI(timeLeft: count, timerNumber: 2)
+                        if(count == 0){
+                            self?.timerTwoRunning = false
+                            self?.speakText(inputText: timerhasended)
+                            timerTwo.invalidate()
+                        }
+                    })
+                }
+                if(timerNumber == 3){
+                    var count = 0
+                    var timerhasended = self.timer_three_has_ended
+                    if(inSeconds){
+                        count = number
+                    } else {
+                        count = 60 * number
+                        // ONLY ADD SECOND NUMBER IF ITS MINUTES AND SECONDS
+                        if secondNumber != nil {
+                        count = count + secondNumber;
+                        }
+                    }
+                    self.timerThreeRunning = true
+                    self.timerThree = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true, block: { [weak self] timerThree in
+                        count -= 1
+                        self?.timeLeftThree = count
+                        self?.updateTimerUI(timeLeft: count, timerNumber: 3)
+                        if(count == 0){
+                            self?.timerThreeRunning = false
+                            self?.speakText(inputText: timerhasended)
+                            timerThree.invalidate()
+                        }
+                    })
+                } 
+                }
+        } else {
+                    if let inputText = SORRY_I_DIDNT_GET_THAT[CURRENT_TTS_LANGUAGE] {
+                    speakText(inputText: inputText)
+            }
         }
     }
+
+     func stopTimer(number: Int, silentKill: Bool) {
+         print("Stop timer called");
+        DispatchQueue.main.async {
+            switch number {
+            case 1:
+                if self.timerRunning {
+                    self.timeLeft = 0
+                    self.timerRunning = false
+                    self.timer?.invalidate()
+                    self.updateTimerUI(timeLeft: 0, timerNumber: 1)
+                    if !silentKill {
+                        self.speakText(inputText: self.timer_one_cancelled)
+                        }
+                }
+                else{
+                    self.speakText(inputText: self.invalid_timer_number)
+                }
+            case 2:
+                if self.timerTwoRunning {
+                    self.timeLeftTwo = 0
+                    self.timerTwoRunning = false
+                    self.timerTwo?.invalidate()
+                    self.updateTimerUI(timeLeft: 0, timerNumber: 2)
+                    if !silentKill {
+                        self.speakText(inputText: self.timer_two_cancelled)
+                        }
+                }
+                else{
+                    self.speakText(inputText: self.invalid_timer_number)
+                }
+            case 3:
+                if self.timerThreeRunning {
+                    self.timeLeftThree = 0
+                    self.timerThreeRunning = false
+                    self.timerThree?.invalidate()
+                    self.updateTimerUI(timeLeft: 0, timerNumber: 3)
+                    if !silentKill {
+                        self.speakText(inputText: self.timer_three_cancelled)
+                        }
+                }
+                else{
+                    self.speakText(inputText: self.invalid_timer_number)
+                }
+            default:
+                break
+            }
+        }
+    }
+
+    
+    // func stopTimer(number: Int, silentKill : Bool) {
+    //     print("[IOS] Stopping timer..")
+        
+    //     timer?.invalidate()
+    //     timer = Timer()
+    //     timeLeft = 0;
+    //     timerRunning = false;
+    //     DispatchQueue.main.async {
+    //             activityChannel?.invokeMethod("updateTimer", arguments: 0);
+    //     }
+    // }
 
     
     public func audioPlayerDecodeErrorDidOccur(_ player: AVAudioPlayer, error: Error?) {
