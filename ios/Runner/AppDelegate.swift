@@ -108,6 +108,7 @@ import Network
     private var timer_one_cancelled: String = "Timer 1 cancelled";
     private var timer_two_cancelled: String = "Timer 2 cancelled";
     private var timer_three_cancelled: String = "Timer 3 cancelled";
+    private var maximum_timers_reached: String = "Maximum number of timers reached";
     private var there_is_already_a_timer_running = "There is already a timer running";
     private var there_are = "There are ";
     private var minutes_and = "minutes & ";
@@ -259,18 +260,23 @@ private func loadTTSResponses() throws -> Void{
   }else{
     throw RuntimeError("Error loading in TIMER_ONE_CANCELLED")
   }
-  if let text = TIMER_ONE_CANCELLED[CURRENT_TTS_LANGUAGE]{
+  if let text = TIMER_TWO_CANCELLED[CURRENT_TTS_LANGUAGE]{
     timer_two_cancelled = text
   }else{
     throw RuntimeError("Error loading in TIMER_TWO_CANCELLED")
   }
-  if let text = TIMER_ONE_CANCELLED[CURRENT_TTS_LANGUAGE]{
+  if let text = TIMER_THREE_CANCELLED[CURRENT_TTS_LANGUAGE]{
     timer_three_cancelled = text
   }else{
     throw RuntimeError("Error loading in TIMER_THREE_CANCELLED")
   }
   if let text = INVALID_TIMER_NUMBER[CURRENT_TTS_LANGUAGE]{
     invalid_timer_number = text
+  }else{
+    throw RuntimeError("Error loading in INVALID_TIMER_NUMBER")
+  }
+  if let text = MAXIMUM_TIMERS_REACHED[CURRENT_TTS_LANGUAGE]{
+    maximum_timers_reached = text
   }else{
     throw RuntimeError("Error loading in INVALID_TIMER_NUMBER")
   }
@@ -1100,7 +1106,7 @@ GeneratedPluginRegistrant.register(with: self)
                             if(!timerThreeRunning){
                                     setTimer(number: number!, secondNumber: secondNumber!, timerNumber: 3, inSeconds: false)
                             } else {
-                                    speakText(inputText: "MAXIMUM")
+                                    speakText(inputText: maximum_timers_reached)
                             }
                         }
                     } 
@@ -1115,7 +1121,7 @@ GeneratedPluginRegistrant.register(with: self)
                             if(!timerThreeRunning){
                                     setTimer(number: number!, secondNumber: secondNumber!, timerNumber: 3, inSeconds: true)
                             } else {
-                                    speakText(inputText: "MAXIMUM")
+                                    speakText(inputText: maximum_timers_reached)
                             }
                         }
                     } 
