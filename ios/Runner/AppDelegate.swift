@@ -54,6 +54,10 @@ import Network
     private var timerTwoRunning :  Bool = false
     private var timerThreeRunning :  Bool = false
 
+    private var timerNotification :  Bool = false
+    private var timerNotificationTwo :  Bool = false
+    private var timerNotificationThree :  Bool = false
+
     private var timeLeft : Int = 0
     private var timeLeftTwo : Int = 0
     private var timeLeftThree : Int = 0
@@ -1550,7 +1554,11 @@ GeneratedPluginRegistrant.register(with: self)
                         self?.updateTimerUI(timeLeft: count, timerNumber: 1)
                         if(count == 0){
                             self?.timerRunning = false
-                            self?.speakText(inputText: timerhasended)
+                            if(self?.ttsActive == true){
+                                self?.timerNotification = true;
+                            }else{
+                                self?.speakText(inputText: timerhasended)
+                            }
                             timer.invalidate()
                         }
                     })
@@ -1574,7 +1582,11 @@ GeneratedPluginRegistrant.register(with: self)
                         self?.updateTimerUI(timeLeft: count, timerNumber: 2)
                         if(count == 0){
                             self?.timerTwoRunning = false
-                            self?.speakText(inputText: timerhasended)
+                             if(self?.ttsActive == true){
+                                self?.timerNotificationTwo = true;
+                            } else {
+                                self?.speakText(inputText: timerhasended)
+                            }
                             timerTwo.invalidate()
                         }
                     })
@@ -1598,7 +1610,11 @@ GeneratedPluginRegistrant.register(with: self)
                         self?.updateTimerUI(timeLeft: count, timerNumber: 3)
                         if(count == 0){
                             self?.timerThreeRunning = false
-                            self?.speakText(inputText: timerhasended)
+                            if(self?.ttsActive == true){
+                                self?.timerNotificationThree = true
+                            }else{
+                                self?.speakText(inputText: timerhasended)
+                            }
                             timerThree.invalidate()
                         }
                     })
