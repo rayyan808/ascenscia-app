@@ -93,6 +93,8 @@ class VoiceService : Service(), Player.Listener {
     private var makingNote = false
     private var speechActive : MutableLiveData<Boolean> = MutableLiveData(false)
     private var timerNotification : Boolean = false
+    private var timerNotificationTwo : Boolean = false
+    private var timerNotificationThree : Boolean = false
     private var labOperatorMode : Boolean = false
     private var noProtocolMode : Boolean = false
     private lateinit var timer: CountDownTimer
@@ -584,8 +586,13 @@ class VoiceService : Service(), Player.Listener {
                 //Check if timer notification is waiting
                 if(timerNotification){
                     timerNotification = false
-                    // TODO FIND A SOLUTION FOR MULTIPLE TIMERS
-                    //speakText(YOUR_TIMER_HAS_ENDED[CURRENT_TTS_LANGUAGE]!!)
+                    speakText(TIMER_ONE_HAS_ENDED[CURRENT_TTS_LANGUAGE]!!)
+                } else if(timerNotificationTwo){
+                    timerNotificationTwo = false
+                    speakText(TIMER_TWO_HAS_ENDED[CURRENT_TTS_LANGUAGE]!!)
+                } else if(timerNotificationThree){
+                    timerNotificationThree = false
+                    speakText(TIMER_THREE_HAS_ENDED[CURRENT_TTS_LANGUAGE]!!)
                 }
             }
         }
@@ -1221,7 +1228,7 @@ class VoiceService : Service(), Player.Listener {
                             timerTwoRunning = false
                             logger.i(logTag, "[Set Timer Intent] Time ended.")
                             if (speechActive.value == true) {
-                                timerNotification = true
+                                timerNotificationTwo = true
                             } else {
                                 speakText(TIMER_TWO_HAS_ENDED[CURRENT_TTS_LANGUAGE]!!)
                             }
@@ -1240,7 +1247,7 @@ class VoiceService : Service(), Player.Listener {
                             timerThreeRunning = false
                             logger.i(logTag, "[Set Timer Intent] Time ended.")
                             if (speechActive.value == true) {
-                                timerNotification = true
+                                timerNotificationThree = true
                             } else {
                                 speakText(TIMER_THREE_HAS_ENDED[CURRENT_TTS_LANGUAGE]!!)
                             }
