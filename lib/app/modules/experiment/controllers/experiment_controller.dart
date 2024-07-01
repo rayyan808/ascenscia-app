@@ -55,7 +55,11 @@ class ExperimentController extends GetxController {
   int untranscribedNotesBadge = 0;
   bool singleView = false;
   int timerTime = 0;
+  int timerTimeTwo = 0;
+  int timerTimeThree = 0;
   String timerString = "";
+  String timerStringTwo = "";
+  String timerStringThree = "";
   String experimentName = "";
   String currentAPI = "";
   int protocolIndex = 0;
@@ -97,6 +101,10 @@ class ExperimentController extends GetxController {
   bool notesAreTranscribed = true;
   bool stopButton = false;
   int untranscribedNotesCount = 0;
+
+  bool timerOneExpanded = false;
+  bool timerTwoExpanded = false;
+  bool timerThreeExpanded = false;
 
   /*==============================================*/
   /*================= LOADING STAES =============*/
@@ -534,13 +542,14 @@ class ExperimentController extends GetxController {
           ConfirmGoBack()); //Confirm Return value syntax of getm.dialog
       if (result == true) {
         //Save & Exit
+        cancelAllTimers();
         await saveExperiment();
         activityService.stopVoiceAssistant();
         releaseExperimentResources();
         Get.offAndToNamed(Routes.HOME);
       } else if (result == false) {
         //Exit
-
+        cancelAllTimers();
         activityService.stopVoiceAssistant();
         releaseExperimentResources();
         Get.offAndToNamed(Routes.HOME);
@@ -552,6 +561,7 @@ class ExperimentController extends GetxController {
       //@TODO:
     } else {
       //Exit
+      cancelAllTimers();
       activityService.stopVoiceAssistant();
       releaseExperimentResources();
       Get.offAndToNamed(Routes.HOME);
@@ -654,6 +664,63 @@ class ExperimentController extends GetxController {
     update();
     resetNote();
     return ("Your note was added.");
+  }
+
+  void cancelTimer(int index){
+    activityService.invokeMethod("cancelTimer", {"index" : index, "silentKill" :false});
+    switch (index) {
+      case 1:
+        timerOneExpanded = false;
+        break;
+      case 2:
+        timerTwoExpanded = false;
+        break;
+      case 3:
+        timerThreeExpanded = false;
+        break;
+      default:
+    }
+    update();
+  }
+
+  void cancelAllTimers(){
+    debugPrint("CANCELLING ALL TIMERS..");
+    if(timerTime != 0){
+      timerOneExpanded = false;
+      activityService.invokeMethod("cancelTimer", {"index" : 1, "silentKill" :true});
+    }
+    if(timerTimeTwo != 0){
+      timerOneExpanded = false;
+      activityService.invokeMethod("cancelTimer", {"index" : 2, "silentKill" :true});
+    }
+    if(timerTimeThree != 0){
+      timerOneExpanded = false;
+      activityService.invokeMethod("cancelTimer", {"index" : 3, "silentKill" :true});
+    }
+  }
+
+  void setTimerExpansion(int index){
+    switch (index) {
+      case 1:
+        timerOneExpanded = !timerOneExpanded;
+        timerTwoExpanded = false;
+        timerThreeExpanded = false;
+        update();
+        break;
+      case 2:
+        timerOneExpanded = false;
+        timerTwoExpanded = !timerTwoExpanded;
+        timerThreeExpanded = false;
+        update();
+        break;
+      case 3:
+        timerOneExpanded = false;
+        timerTwoExpanded = false;
+        timerThreeExpanded = !timerThreeExpanded;
+        update();
+        break;
+      default:
+    }
   }
 
   resetNote() {
