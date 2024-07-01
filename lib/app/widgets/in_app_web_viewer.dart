@@ -114,6 +114,17 @@ class _InAppWebViewerState extends State<InAppWebViewer> {
                     this.url = url.toString();
                     urlController.text = this.url;
                   });
+                  if (await webViewController?.getUrl() == null &&
+                      await webViewController?.getProgress() == 100) {
+                    setState(() {
+                      webViewController?.loadUrl(
+                        urlRequest: URLRequest(
+                            url: Uri.parse(widget.url),
+                            headers:
+                                widget.headers != null ? widget.headers : null),
+                      );
+                    });
+                  }
                 },
                 onLoadError: (controller, url, code, message) {
                   pullToRefreshController.endRefreshing();
