@@ -1,0 +1,105 @@
+import 'package:ascenscia/app/app_enum.dart';
+import 'package:ascenscia/app/modules/table/controllers/table_controller.dart';
+import 'package:ascenscia/app/ui_constants.dart';
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+
+class ReadDatatable extends StatefulWidget {
+  final Function(int index)? onTap;
+
+  const ReadDatatable({
+    super.key,
+    this.onTap,
+  });
+
+  @override
+  State<ReadDatatable> createState() => _ReadDatatableState();
+}
+
+class _ReadDatatableState extends State<ReadDatatable> {
+  TableController tableController = Get.find<TableController>();
+  List<String> _headers = [];
+  List<List<String>> _table = [];
+
+  @override
+  void initState() {
+    super.initState();
+
+    _headers = tableController.getHeaders();
+    _table = tableController.table;
+
+    tableController.table.asMap().entries.map((row) {
+      row.value.asMap().entries.map((c) {
+        // Based on i * 4 + j
+        int index = row.key * row.value.length + c.key;
+        tableController.controllers[index].text = c.value;
+      }).toList();
+    }).toList();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return DataTable(
+        horizontalMargin: 0,
+        headingRowHeight: 0,
+        columnSpacing: 0,
+        border: TableBorder.all(width: 1.0, color: Colors.black),
+        columns: _headers
+            .asMap()
+            .entries
+            .map((e) => DataColumn(label: Container()))
+            .toList(),
+        rows: _table
+            .asMap()
+            .entries
+            .map((row) => DataRow(
+                    cells: row.value.asMap().entries.map((c) {
+                  // Based on i * 4 + j
+                  int index = row.key * row.value.length + c.key;
+
+                  return DataCell(
+                    SizedBox.expand(
+                      child: Container(
+                        decoration: BoxDecoration(
+                            color: checkColors(index), border: null),
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        child: Container(
+                          child: TextFormField(
+                              readOnly: true,
+                              style: TextStyle(
+                                  color: tableController.currentCell == index
+                                      ? Colors.white
+                                      : Colors.black),
+                              decoration: InputDecoration(
+                                  border: InputBorder.none,
+                                  focusedBorder: InputBorder.none,
+                                  enabledBorder: InputBorder.none,
+                                  errorBorder: InputBorder.none,
+                                  disabledBorder: InputBorder.none,
+                                  fillColor: Colors.transparent),
+                              controller: tableController.controllers[index],
+                              enabled: tableController.tableMode !=
+                                      TableMode.readMode
+                                  ? tableController.fillingCells.contains(index)
+                                  : tableController.guidanceCells
+                                      .contains(index),
+                              focusNode: tableController.focusNodes[index],
+                              onTap: () => widget.onTap != null
+                                  ? widget.onTap!(index)
+                                  : null),
+                        ),
+                      ),
+                    ),
+                  );
+                }).toList()))
+            .toList());
+  }
+
+  Color checkColors(int index) {
+    return index == tableController.currentCell
+        ? UiConstants.primaryColor
+        : tableController.guidanceCells.contains(index)
+            ? UiConstants.primaryColor.withOpacity(0.4)
+            : Colors.transparent;
+  }
+}
