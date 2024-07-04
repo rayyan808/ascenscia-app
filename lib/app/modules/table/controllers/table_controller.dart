@@ -588,21 +588,29 @@ class TableController extends GetxController {
   bool isAutoMode = false;
   bool isOnlyNumbers = false;
 
-  void setTableMode(int tableMode) {
-    box.write('tableModeIndex', tableMode);
-    switch (tableMode) {
+  void setTableMode(int tableModeIndex) {
+    box.write('tableModeIndex', tableModeIndex);
+
+    switch (tableModeIndex) {
       case 2:
         this.tableModeIndex = 2;
         this.tableMode = TableMode.checkMode;
+        break;
       case 3:
         this.tableModeIndex = 3;
         this.tableMode = TableMode.readMode;
         setAutoMode(false);
         setAutoSkip(false);
+        break;
       case 4:
         this.tableModeIndex = 4;
         this.tableMode = TableMode.fillingMode;
+        break;
+      default: 
+      this.tableModeIndex = 2;
+        this.tableMode = TableMode.checkMode;
     }
+    update();
   }
 
   int getTableModeIndex() {
