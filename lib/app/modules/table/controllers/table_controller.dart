@@ -286,17 +286,19 @@ class TableController extends GetxController {
 
       for (int index in rowIndices) {
         if (guidanceCells.contains(index)) {
-          currentCellStatus.add(tableData[index]);
-          _currentGuidanceCells.add(index);
-          //currentCellStatus.add(" ,");
+          if (index != currentCell) {
+            currentCellStatus.add(tableData[index]);
+            _currentGuidanceCells.add(index);
+          }
         }
       }
 
       for (int index in columnIndices) {
         if (guidanceCells.contains(index)) {
-          currentCellStatus.add(tableData[index]);
-          _currentGuidanceCells.add(index);
-          //currentCellStatus += " ,";
+          if (index != currentCell) {
+            currentCellStatus.add(tableData[index]);
+            _currentGuidanceCells.add(index);
+          }
         }
       }
     }
