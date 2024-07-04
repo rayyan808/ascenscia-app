@@ -27,10 +27,9 @@ class TableController extends GetxController {
   List<TextEditingController> controllers = [];
 
   int selectedIndex = 0;
-  int currentCell = 0;
+  int? currentCell;
   int numberOfRows = 0; // Will be calculated onInit
-  // These are to be received from the backend
-  int numberOfColumns = 8;
+  int numberOfColumns = 0; // Get this at onInit
   List<dynamic> tableData = [];
   TableModel? _table;
   String title = '';
@@ -58,6 +57,17 @@ class TableController extends GetxController {
       currentCellStatus();
       update();
     }
+  }
+
+  int? selectCurrentCell() {
+    var selectedCurrentCell;
+    if (tableMode == TableMode.readMode) {
+      selectedCurrentCell = guidanceCells.isNotEmpty ? guidanceCells[0] : null;
+    } else {
+      selectedCurrentCell = fillingCells.isNotEmpty ? fillingCells[0] : null;
+    }
+
+    return selectedCurrentCell;
   }
 
   bool loadTable() {
@@ -160,112 +170,67 @@ class TableController extends GetxController {
   void nextCell() {
     if (tableDirection == TableDirection.leftToRight ||
         tableDirection == TableDirection.rightToLeft) {
-      int nextCell =
-          fillingCells.where((cellIndex) => cellIndex > currentCell).first;
-      selectCell(nextCell);
+      nextColumn();
     } else if (tableDirection == TableDirection.topToBottom ||
         tableDirection == TableDirection.bottomToTop) {
-      List<int> tableColumns = getTableColumns();
-      int currentIndex = tableColumns.indexOf(currentCell);
-      int nextCell = tableColumns[currentIndex + 1];
-      selectCell(nextCell);
+      nextRow();
     }
   }
 
   void previousCell() {
-    if (tableDirection == TableDirection.leftToRight ||
-        tableDirection == TableDirection.rightToLeft) {
-      if (currentCell != fillingCells.first) {
-        int previousCell =
-            fillingCells.where((cellIndex) => cellIndex < currentCell).last;
-        selectCell(previousCell);
+    if (currentCell != null) {
+      if (tableDirection == TableDirection.leftToRight ||
+          tableDirection == TableDirection.rightToLeft) {
+        previousColumn();
+      } else if (tableDirection == TableDirection.topToBottom ||
+          tableDirection == TableDirection.topToBottom) {
+        previousRow();
       }
-      focusNodes[currentCell].requestFocus();
-    } else if (tableDirection == TableDirection.topToBottom ||
-        tableDirection == TableDirection.topToBottom) {
-      List<int> tableColumns = getTableColumns();
-      int currentIndex = tableColumns.indexOf(currentCell);
-      int previousCell = tableColumns[currentIndex - 1];
-
-      selectCell(previousCell);
     }
   }
 
   void nextColumn() {
-    var cellRow = getCurrentCellRow();
-    var cellKeyTable = table[cellRow]
-        .asMap()
-        .entries
-        .map((index) => cellRow * numberOfColumns + index.key);
-
-    int nextCell = cellKeyTable
-        .map((cell) =>
-            fillingCells.where((cellIndex) => cellIndex > currentCell).first)
-        .first;
-
-    selectCell(nextCell);
+    if (currentCell != null) {
+      int nextCell = TableMode.readMode == tableMode
+          ? guidanceCells.where((cellIndex) => cellIndex > currentCell!).first
+          : fillingCells.where((cellIndex) => cellIndex > currentCell!).first;
+      selectCell(nextCell);
+    }
   }
 
   void previousColumn() {
-    var cellRow = getCurrentCellRow();
-    var cellKeyTable = table[cellRow]
-        .asMap()
-        .entries
-        .map((index) => cellRow * numberOfColumns + index.key);
-
-    int nextCell = cellKeyTable
-        .map((cell) =>
-            fillingCells.where((cellIndex) => cellIndex < currentCell).last)
-        .last;
-
-    selectCell(nextCell);
+    if (currentCell != null) {
+      int previousCell = TableMode.readMode == tableMode
+          ? guidanceCells.where((cellIndex) => cellIndex < currentCell!).last
+          : fillingCells.where((cellIndex) => cellIndex < currentCell!).last;
+      selectCell(previousCell);
+    }
   }
 
   void nextRow() {
-    var nextCellRow = getCurrentCellRow() + 1;
-    var currentCellColumn = getCurrentCellColumn();
-    int index = nextCellRow * numberOfColumns + currentCellColumn;
-
-    List<int> tableEveryNth = tableData
-        .asMap()
-        .entries
-        .toList()
-        .everyNth(numberOfColumns, index)
-        .map((e) => e.key)
-        .toList();
-
-    int nextCell =
-        tableEveryNth.firstWhere((element) => fillingCells.contains(element));
-
+    List<int> tableColumns = getTableColumns();
+    int currentIndex = tableColumns.indexOf(currentCell!);
+    int nextCell = tableColumns[currentIndex + 1];
     selectCell(nextCell);
   }
 
   void previousRow() {
-    var previousCellRow = getCurrentCellRow() - 1;
-    var currentCellColumn = getCurrentCellColumn();
-
-    int index = previousCellRow * numberOfColumns + currentCellColumn;
-
-    List<int> tableEveryNthRev = tableData
-        .asMap()
-        .entries
-        .toList()
-        .everyNthReversed(numberOfColumns, index)
-        .map((e) => e.key)
-        .toList();
-
-    int previousCell =
-        fillingCells.lastWhere((element) => tableEveryNthRev.contains(element));
-
-    selectCell(previousCell);
+    List<int> tableColumns = getTableColumns();
+    int currentIndex = tableColumns.indexOf(currentCell!);
+    int previousColumn = tableColumns[currentIndex - 1];
+    selectCell(previousColumn);
   }
 
   void selectCell(int nextCell) {
-    if (fillingCells.contains(nextCell)) {
+    if (tableMode != TableMode.readMode && fillingCells.contains(nextCell)) {
+      currentCell = nextCell;
+    } else if (tableMode == TableMode.readMode &&
+        guidanceCells.contains(nextCell)) {
       currentCell = nextCell;
     } else {
       print('Row/column is not available, refocusing on current cell');
     }
+    focusNodes[currentCell!].requestFocus();
     update();
   }
 
@@ -302,31 +267,39 @@ class TableController extends GetxController {
   List<String> currentCellStatus([bool? example]) {
     List<String> currentCellStatus = [];
     List<int> _currentGuidanceCells = [];
-    var cellToCheck = -1;
+    int? cellToCheck = -1;
     if (example != null) {
-      cellToCheck = fillingCells[0];
+      if (TableMode.readMode != tableMode && fillingCells.isNotEmpty) {
+        cellToCheck = fillingCells[0];
+      } else if (TableMode.readMode == tableMode && guidanceCells.isNotEmpty) {
+        cellToCheck = guidanceCells[0];
+      }
     } else {
       cellToCheck = currentCell;
     }
-    var rowIndices = getRowIndices(tableData, numberOfColumns,
-        cellToCheck); // Get the row indices for the selected cell
-    var columnIndices = getColumnIndices(tableData, numberOfColumns,
-        cellToCheck); // Get the column indices for the selected cell
-    for (int index in rowIndices) {
-      if (guidanceCells.contains(index)) {
-        currentCellStatus.add(tableData[index]);
-        _currentGuidanceCells.add(index);
-        //currentCellStatus.add(" ,");
-      }
-    }
-    for (int index in columnIndices) {
-      if (guidanceCells.contains(index)) {
-        currentCellStatus.add(tableData[index]);
-        _currentGuidanceCells.add(index);
-        //currentCellStatus += " ,";
-      }
-    }
 
+    if (cellToCheck != null) {
+      var rowIndices = getRowIndices(tableData, numberOfColumns,
+          cellToCheck); // Get the row indices for the selected cell
+      var columnIndices = getColumnIndices(tableData, numberOfColumns,
+          cellToCheck); // Get the column indices for the selected cell
+
+      for (int index in rowIndices) {
+        if (guidanceCells.contains(index)) {
+          currentCellStatus.add(tableData[index]);
+          _currentGuidanceCells.add(index);
+          //currentCellStatus.add(" ,");
+        }
+      }
+
+      for (int index in columnIndices) {
+        if (guidanceCells.contains(index)) {
+          currentCellStatus.add(tableData[index]);
+          _currentGuidanceCells.add(index);
+          //currentCellStatus += " ,";
+        }
+      }
+    }
     currentGuidanceCells = _currentGuidanceCells;
     return currentCellStatus;
   }
@@ -339,7 +312,9 @@ class TableController extends GetxController {
   }
 
   void changeCellValue(String value) {
-    controllers[currentCell].text = removeTrailingPeriod(value);
+    if (currentCell != null) {
+      controllers[currentCell!].text = removeTrailingPeriod(value);
+    }
     update();
   }
 
@@ -526,11 +501,21 @@ class TableController extends GetxController {
   }
 
   int getCurrentCellRow() {
-    return currentCell ~/ numberOfColumns;
+    if (currentCell != null) {
+      return currentCell! ~/ numberOfColumns;
+    } else {
+      // TODO: rewrite to null, refactor this
+      return 0;
+    }
   }
 
   int getCurrentCellColumn() {
-    return currentCell % numberOfColumns;
+    if (currentCell != null) {
+      return currentCell! % numberOfColumns;
+    } else {
+      // TODO: rewrite to null, refactor this
+      return 0;
+    }
   }
 
   List<List<String>> getTable() {
@@ -567,10 +552,18 @@ class TableController extends GetxController {
           .toList());
     }
 
-    List<int> expandedTableColumns = tableColumns
-        .expand((element) => element)
-        .where((element) => fillingCells.contains(element))
-        .toList();
+    List<int> expandedTableColumns;
+    if (TableMode.readMode != tableMode) {
+      expandedTableColumns = tableColumns
+          .expand((element) => element)
+          .where((element) => fillingCells.contains(element))
+          .toList();
+    } else {
+      expandedTableColumns = tableColumns
+          .expand((element) => element)
+          .where((element) => guidanceCells.contains(element))
+          .toList();
+    }
 
     return expandedTableColumns;
   }
@@ -595,7 +588,6 @@ class TableController extends GetxController {
 
   void setTableMode(int tableMode) {
     box.write('tableModeIndex', tableMode);
-
     switch (tableMode) {
       case 2:
         this.tableModeIndex = 2;
@@ -603,6 +595,8 @@ class TableController extends GetxController {
       case 3:
         this.tableModeIndex = 3;
         this.tableMode = TableMode.readMode;
+        setAutoMode(false);
+        setAutoSkip(false);
       case 4:
         this.tableModeIndex = 4;
         this.tableMode = TableMode.fillingMode;
