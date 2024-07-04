@@ -131,6 +131,7 @@ class _SettingsTabWithState extends State<TableSettingsTab> {
                         }
                         tableController.navigateTabs(2);
                       } else {
+                        tableController.guidanceCells.clear();
                         tableController.navigateTabs(1);
                       }
                       tableController.saveSettings();
