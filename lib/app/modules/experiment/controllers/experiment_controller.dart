@@ -17,6 +17,7 @@ import 'package:ascenscia/app/data/models/state_model.dart';
 import 'package:ascenscia/app/data/models/table_model.dart';
 import 'package:ascenscia/app/data/models/timeline_event_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/helpers/helper.dart';
+import 'package:ascenscia/app/modules/experiment/states/controller_state.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/confirm_eln.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/confirm_go_back.dart';
 import 'package:ascenscia/app/routes/app_pages.dart';
@@ -42,7 +43,7 @@ import 'package:sprintf/sprintf.dart';
 
 class ExperimentController extends GetxController {
   ActivityService voiceService = Get.find<ActivityService>();
-
+  ExperimentControllerState state = ExperimentControllerState();
   ProtocolAPIService protocolAPIService = Get.find<ProtocolAPIService>();
   UserStatsService userStatsService = Get.find<UserStatsService>();
   PlatformService platformService = Get.find<PlatformService>();
@@ -56,8 +57,6 @@ class ExperimentController extends GetxController {
 
   NotebookAPI notebookAPI = Get.find<NotebookAPI>();
   late StreamSubscription<InternetStatus> listener;
-  int selectedIndex = 0;
-  int selectedStep = -1;
   int untranscribedNotesBadge = 0;
   bool singleView = false;
   int timerTime = 0;
@@ -87,12 +86,6 @@ class ExperimentController extends GetxController {
   List<SampleModel> samples = [];
   late NoteModel currentNote =
       new NoteModel(audioFile: "initial", description: "initial");
-  late StateModel androidState = new StateModel(
-      selectedStep: -1,
-      didModifyExperiment: false,
-      protocol: new ProtocolModel(descriptions: []),
-      protocolCount: 0,
-      samples: []);
   late ExperimentModel experimentModel;
   final ItemScrollController itemScrollController = ItemScrollController();
   /*=============== STATE VARIABLES ===========*/
@@ -138,7 +131,7 @@ class ExperimentController extends GetxController {
             initVoiceAssistant(await loadProtocol(protocolIndex));
             notificationService.notifyClientSuccess("Internet connected!");
             platformService.setIsInternetAvailable(true);
-            if (selectedIndex == 0 || selectedIndex == 1) {
+            if (state.selectedIndex == 0 || state.selectedIndex == 1) {
               notificationService.playLocalAudio('audio/internetrestored.wav');
             }
             loadingState = LoadingState.done;
@@ -153,7 +146,7 @@ class ExperimentController extends GetxController {
           saveExperiment();
           platformService.stopProtocolMode();
           update();
-          if (selectedIndex == 0 || selectedIndex == 1) {
+          if (state.selectedIndex == 0 || state.selectedIndex == 1) {
             notificationService.playLocalAudio('audio/nointernet.wav');
           }
           break;
@@ -176,12 +169,6 @@ class ExperimentController extends GetxController {
       if (!serviceStarted) {
         throw "Service failed to start.";
       }
-      androidState = StateModel(
-          selectedStep: -1,
-          didModifyExperiment: false,
-          protocol: experimentModel.protocols[0],
-          protocolCount: experimentModel.protocols.length,
-          samples: samples);
       debugPrint("Platform service await complete.");
     }
     print("setAzureConfig");
@@ -357,14 +344,9 @@ class ExperimentController extends GetxController {
     // FIND INDEX THAT MATCHES THE SUBSTEP ON LABOPERATOR, UPDATE UI AND ANDROID STATE
     var newStep = protocolModel.descriptions
         .indexWhere((item) => item.contains(currentStepLabOperator));
-    selectedStep = newStep;
+    state.selectedStep = newStep;
     loadingState = LoadingState.done;
     update();
-    if (io.Platform.isAndroid) {
-      androidState.selectedStep = selectedStep;
-      await voiceService.invokeMethod(
-          "loadState", jsonEncode(androidState.toJson()));
-    }
   }
 
   // @TODO: Rayyan if you want to refactor this is where i places the code
@@ -430,36 +412,26 @@ class ExperimentController extends GetxController {
   }
 
   void saveableQueryExecuted(bool value) async {
-    if (io.Platform.isAndroid) androidState.didModifyExperiment = true;
     this.didModifyExperiment = true;
     await saveExperiment();
-  }
-
-  void resetBackend() async {
-    androidState.selectedStep = selectedStep;
-    androidState.pendingNotes = [];
-    androidState.didModifyExperiment = didModifyExperiment;
-    await voiceService.invokeMethod(
-        "loadState", jsonEncode(androidState.toJson()));
   }
 
   /* State Management Front-End Updater ANDROID ONLY
   Recieves the current state model from the back-end and updates the UI state accordingly. */
   void updateState(state) {
-    var oldStep = selectedStep;
+    var oldStep = state.selectedStep;
     var decode = jsonDecode(state);
     didModifyExperiment = decode['didModifyExperiment'];
-    selectedStep = decode['selectedStep'];
-    var newStep = selectedStep;
+    state.selectedStep = decode['state.selectedStep'];
+    var newStep = state.selectedStep;
     if (oldStep != newStep) {
       userStatsService.addProtocolStepCount();
     }
     debugPrint("DECODING BACKEND TIMELINE EVENTS..");
     dynamic backendTimelineEvents = decode['timelineEvents'];
     timelineService.updateTimeline(backendTimelineEvents);
-    // Also update the state for saving
-    androidState.selectedStep = selectedStep;
-    if (selectedStep > 0) {
+
+    if (state.selectedStep > 0) {
       scrollToStep();
     }
     update();
@@ -481,26 +453,10 @@ class ExperimentController extends GetxController {
   /*  Start up assisant */
   Future<void> initVoiceAssistant(ProtocolModel procs) async {
     print("initVoiceAssisant");
-    print(selectedStep);
+    print(state.selectedStep);
     try {
       await getSamples().then((_) => {
-            if (io.Platform.isAndroid)
-              {
-                androidState = StateModel(
-                    didModifyExperiment: false,
-                    protocol: procs,
-                    selectedStep: selectedStep,
-                    samples: samples,
-                    protocolCount: experimentModel.protocols.length),
-                debugPrint(
-                    "Loading State Model.."), //@todo this should await service start
-                voiceService.invokeMethod(
-                    "loadState", jsonEncode(androidState.toJson())),
-                selectedStep = selectedStep,
-                protocolModel = procs,
-              }
-            else
-              {protocolModel = procs, selectedStep = selectedStep},
+            {protocolModel = procs, state.selectedStep = state.selectedStep},
             update(),
             platformService.startProtocolMode(settingsService.getLanguage(),
                 "e76c5d71-abeb-4968-ac13-f92471a2a127"),
@@ -514,18 +470,11 @@ class ExperimentController extends GetxController {
 
   void onLongPressProtocolStep(int step) async {
     if (settingsService.getAPI() != "LabOperator") {
-      selectedStep = step;
+      state.selectedStep = step;
       if (isMultiView == true) {
         scrollToStep();
         saveableQueryExecuted(true);
       }
-      update();
-      if (io.Platform.isAndroid) {
-        androidState.selectedStep = step;
-        await voiceService.invokeMethod(
-            "loadState", jsonEncode(androidState.toJson()));
-      }
-      // TODO: WHEN ITS ANDROID, LET THE STATEMODEL KNOW
       update();
     }
   }
@@ -541,7 +490,7 @@ class ExperimentController extends GetxController {
       print("Failed to Upload Activity. Saving locally..");
       //@TODO: Local Storage system
     }
-    if (androidState.didModifyExperiment || didModifyExperiment) {
+    if (didModifyExperiment) {
       var result = await Get.dialog(
           ConfirmGoBack()); //Confirm Return value syntax of getm.dialog
       if (result == true) {
@@ -591,6 +540,7 @@ class ExperimentController extends GetxController {
 
   void onStopTTSTap() {
     voiceService.invokeMethod("stopTTS", null);
+    speechActive = false;
     update();
   }
 
@@ -600,16 +550,16 @@ class ExperimentController extends GetxController {
   * Index 2 => Notes
   * Index 3 => Timeline */
   Future<void> changeTab(int index) async {
-    if (selectedIndex == 2 && index != selectedIndex) {
+    if (state.selectedIndex == 2 && index != state.selectedIndex) {
       //Exiting notes
       AppConstants.exoPlayerChannel.invokeMethod("stopAudio");
     }
-    selectedIndex = index;
+    state.selectedIndex = index;
     update();
-    if (selectedIndex == 0) {
+    if (state.selectedIndex == 0) {
       await voiceAssistantSwitcher(true);
       //@TODO: Add callback/result.succcess callbacks for confirmation + Throw
-    } else if (selectedIndex == 2) {
+    } else if (state.selectedIndex == 2) {
       isMultiView = true;
       update();
 
@@ -625,12 +575,12 @@ class ExperimentController extends GetxController {
         transcriptionState = LoadingState.done;
       }
       //@TODO: Add callback/result.succcess callbacks for confirmation + Throw
-    } else if (selectedIndex == 1) {
+    } else if (state.selectedIndex == 1) {
       await voiceAssistantSwitcher(true);
       isMultiView = true;
       update();
       //willExitExperiment();
-    } else if (selectedIndex == 3) {
+    } else if (state.selectedIndex == 3) {
       await voiceAssistantSwitcher(false);
       isMultiView = true;
       update();
@@ -661,7 +611,6 @@ class ExperimentController extends GetxController {
   /* Append the current note into list of notes iOS ONLY */
   Future<String> addNote() async {
     currentNote.isStepNote = wasStepNote;
-    //currentNote.stepNumber = androidState.selectedStep;
     notesService.addNote(currentNote);
     //networkService.uploadFile(currentNote.audioFile, currentNote.description);
     update();
@@ -686,8 +635,7 @@ class ExperimentController extends GetxController {
       return e.toJson();
     }).toList();
     await box.write("${AppConstants.expirementStorage}-$experimentReference", {
-      "protocolStep":
-          io.Platform.isAndroid ? androidState.selectedStep : selectedStep,
+      "protocolStep": state.selectedStep,
       "notes": notesJson,
       "timeline": timelineJson,
       "uploaded": experimentUploaded
@@ -702,10 +650,7 @@ class ExperimentController extends GetxController {
     Map<String, dynamic>? experiment =
         box.read("${AppConstants.expirementStorage}-$experimentReference");
     if (experiment != null) {
-      selectedStep = experiment["protocolStep"];
-      if (io.Platform.isAndroid) {
-        androidState.selectedStep = selectedStep;
-      }
+      state.selectedStep = experiment["protocolStep"];
       notesService.notes = (experiment["notes"] as List)
           .map((e) => NoteModel.fromJson(e))
           .toList();
@@ -733,7 +678,7 @@ class ExperimentController extends GetxController {
     loadingState = LoadingState.waiting;
     // Save old selected step in protocol model
     experimentModel.protocols[protocolIndex].selectedProtocolStep =
-        selectedStep;
+        state.selectedStep;
     print(experimentModel.protocols[protocolIndex].selectedProtocolStep);
 
     // Switch to new protocol
@@ -751,7 +696,7 @@ class ExperimentController extends GetxController {
     update();
 
     //Switch selected step to new protocol step for code clarity
-    selectedStep = experimentModel.protocols[index].selectedProtocolStep;
+    state.selectedStep = experimentModel.protocols[index].selectedProtocolStep;
     initVoiceAssistant(experimentModel.protocols[index]);
     loadingState = LoadingState.done;
     update();
@@ -770,7 +715,7 @@ class ExperimentController extends GetxController {
 
   void scrollToStep() {
     itemScrollController.scrollTo(
-        index: selectedStep, duration: Duration(milliseconds: 400));
+        index: state.selectedStep, duration: Duration(milliseconds: 400));
   }
 
   void manuallyStopIntentRecognizer() {
