@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/modules/home/views/components/settings_dropdown_tile.dart';
 import 'package:ascenscia/app/modules/home/views/components/settings_group.dart';
@@ -27,7 +29,9 @@ class _SettingsTabWithState extends State<TableSettingsTab> {
   Widget build(BuildContext context) => Scaffold(
       backgroundColor: Theme.of(context).colorScheme.background,
       body: Container(
-        padding: EdgeInsets.fromLTRB(20, 0, 20, 0),
+        padding: Platform.isAndroid
+            ? EdgeInsets.fromLTRB(20, 20, 20, 20)
+            : EdgeInsets.fromLTRB(20, 0, 20, 0),
         width: double.infinity,
         height: double.infinity,
         decoration:
@@ -64,9 +68,14 @@ class _SettingsTabWithState extends State<TableSettingsTab> {
                                 children: [
                                   buildSelectTableModeSettings(),
                                   buildTableDirectionSettings(),
-                                  buildAutoSkipSettings(),
-                                  buildAutoModeSettings(),
-                                  // TODO: discuss if this function is still necessary
+                                  tableController.tableMode !=
+                                          TableMode.readMode
+                                      ? buildAutoSkipSettings()
+                                      : Container(),
+                                  tableController.tableMode !=
+                                          TableMode.readMode
+                                      ? buildAutoModeSettings()
+                                      : Container(),
                                   // buildOnlyNumbersSettings()
                                 ],
                               ))
@@ -115,8 +124,12 @@ class _SettingsTabWithState extends State<TableSettingsTab> {
                     onPressed: () {
                       tableController.saveSettings();
                       if (TableMode.readMode == tableController.tableMode) {
-                        // TODO: refactor later on
-                        tableController.navigateTabs(3);
+                        for (var i = 0;
+                            i < tableController.tableData.length;
+                            i++) {
+                          tableController.guidanceCells.add(i);
+                        }
+                        tableController.navigateTabs(2);
                       } else {
                         tableController.navigateTabs(1);
                       }
