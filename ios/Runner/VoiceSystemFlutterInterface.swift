@@ -29,6 +29,7 @@ extension VoiceSystem {
             break;
         case "stopTTS":
             try! synthesizer?.stopSpeaking()
+            flutterUIChannel.updateSpinner(value: false)
             break;
         case "stopASR":
             print("Stop ASR called")
