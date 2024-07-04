@@ -23,11 +23,10 @@ class _LiveDatatableState extends State<LiveDatatable> {
   @override
   void initState() {
     super.initState();
+
     _headers = tableController.getHeaders();
     _table = tableController.table;
-    tableController.currentCell = tableController.fillingCells.isNotEmpty
-        ? tableController.fillingCells[0]
-        : 0;
+    
 
     tableController.table.asMap().entries.map((row) {
       row.value.asMap().entries.map((c) {
@@ -87,9 +86,11 @@ class _LiveDatatableState extends State<LiveDatatable> {
                                   tableController.fillingCells.contains(index),
                               focusNode: tableController.focusNodes[index],
                               onChanged: (value) {
-                                tableController
-                                    .controllers[tableController.currentCell]
-                                    .text = value;
+                                if (tableController.currentCell != null) {
+                                  tableController
+                                      .controllers[tableController.currentCell!]
+                                      .text = value;
+                                }
 
                                 tableController.saveTable();
                               },
