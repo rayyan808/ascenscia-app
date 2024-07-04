@@ -38,8 +38,24 @@ extension TableHelper on TableService {
         tableController.previousCell();
         TableService.activityChannel.invokeMethod("startWakeword");
         break;
+      case "nextColumn":
+        tableController.nextColumn();
+        TableService.activityChannel.invokeMethod("startWakeword");
+        break;
+      case "previousColumn":
+        tableController.previousColumn();
+        TableService.activityChannel.invokeMethod("startWakeword");
+        break;
+      case "nextRow":
+        tableController.nextRow();
+        TableService.activityChannel.invokeMethod("startWakeword");
+        break;
+      case "previousRow":
+        tableController.previousRow();
+        TableService.activityChannel.invokeMethod("startWakeword");
+        break;
       case "resume":
-        if(tableController.isAutoMode == false){
+        if (tableController.isAutoMode == false) {
           tableController.isAutoMode = true;
           speakTTS("Resuming table");
         }
