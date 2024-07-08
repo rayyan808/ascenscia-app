@@ -52,6 +52,7 @@ class TableService extends GetxService {
           print(x);
           if (x) {
             speakTTS("Table Complete");
+            tableController.spinnerState = false; // stop spinner on complete
           } else {
             print("going to next cell");
             tableController.nextCell();
