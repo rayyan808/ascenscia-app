@@ -21,6 +21,7 @@ extension TableHelper on TableService {
         if (tableController.isAutoMode) {
           if (tableController.hasFillingTableEnded()) {
             speakTTS("Table Complete");
+            tableController.spinnerState = false; // stop spinner on complete
           } else {
             tableController.nextCell();
             speakTTS("♕ " + tableController.currentCellStatus().toString());
@@ -57,7 +58,9 @@ extension TableHelper on TableService {
       case "resume":
         if (tableController.isAutoMode == false) {
           tableController.isAutoMode = true;
-          speakTTS("Resuming table");
+          speakTTS("Resuming table" +
+              "♕ " +
+              tableController.currentCellStatus().toString());
         }
         break;
       default:
