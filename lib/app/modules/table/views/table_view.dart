@@ -126,8 +126,9 @@ class _TableViewState extends State<TableView> {
                             proceedAction: DialogActions.proceed));
 
                         if (result) {
+                          tableController.spinnerState = false;
+                          tableController.platformService.stopTableMode();
                           Get.back(); // Close the drawer
-                          //Navigator.of(context).pop();
                         }
                       },
                     ),
