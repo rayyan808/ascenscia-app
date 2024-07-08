@@ -39,6 +39,10 @@ class TableController extends GetxController {
   bool spinnerState = false;
   bool stopButton = false;
   bool speechActive = false;
+  // TableSettings
+  final box = GetStorage();
+  late TableDirection tableDirection;
+  late TableMode tableMode;
 
   @override
   void onInit() {
@@ -579,11 +583,6 @@ class TableController extends GetxController {
   int tableModeIndex = 2;
   int tableDirectionIndex = 2;
 
-  // TableSettings
-  final box = GetStorage();
-
-  TableDirection tableDirection = TableDirection.topToBottom;
-  TableMode tableMode = TableMode.fillingMode;
   bool isAutoSkip = false;
   bool isAutoMode = false;
   bool isOnlyNumbers = false;
@@ -606,8 +605,8 @@ class TableController extends GetxController {
         this.tableModeIndex = 4;
         this.tableMode = TableMode.fillingMode;
         break;
-      default: 
-      this.tableModeIndex = 2;
+      default:
+        this.tableModeIndex = 2;
         this.tableMode = TableMode.checkMode;
     }
     update();
@@ -622,12 +621,16 @@ class TableController extends GetxController {
 
     switch (tableDirectionIndex) {
       case 2:
+        this.tableDirectionIndex = 2;
         this.tableDirection = TableDirection.topToBottom;
       case 3:
+        this.tableDirectionIndex = 3;
         this.tableDirection = TableDirection.bottomToTop;
       case 4:
+        this.tableDirectionIndex = 4;
         this.tableDirection = TableDirection.rightToLeft;
       case 5:
+        this.tableDirectionIndex = 5;
         this.tableDirection = TableDirection.leftToRight;
     }
   }
@@ -663,10 +666,14 @@ class TableController extends GetxController {
   }
 
   void loadSettings() {
-    tableModeIndex = box.read('tableModeIndex') ?? 2;
-    tableDirectionIndex = box.read('tableDirectionIndex') ?? 2;
-    isAutoSkip = box.read('autoSkip') ?? false;
-    isAutoMode = box.read('autoMode') ?? false;
+    tableModeIndex = box.read('tableModeIndex');
+    setTableMode(tableModeIndex);
+    tableDirectionIndex = box.read('tableDirectionIndex');
+    setTableDirection(tableDirectionIndex);
+    isAutoSkip = box.read('autoSkip');
+    setAutoSkip(isAutoSkip);
+    isAutoMode = box.read('autoMode');
+    setAutoMode(isAutoMode);
   }
 
   Future<void> saveSettings() async {
