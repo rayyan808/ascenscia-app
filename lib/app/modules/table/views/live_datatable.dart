@@ -74,6 +74,7 @@ class _LiveDatatableState extends State<LiveDatatable> {
                                       ? Colors.white
                                       : 
                                       Colors.black),
+                              keyboardType: tableController.isAutoMode ? TextInputType.none : TextInputType.text,
                               decoration: InputDecoration(
                                   border: InputBorder.none,
                                   focusedBorder: InputBorder.none,
