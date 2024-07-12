@@ -63,15 +63,35 @@ class TableController extends GetxController {
     }
   }
 
-  int? selectCurrentCell() {
-    var selectedCurrentCell;
-    if (tableMode == TableMode.readMode) {
-      selectedCurrentCell = guidanceCells.isNotEmpty ? guidanceCells[0] : null;
-    } else {
-      selectedCurrentCell = fillingCells.isNotEmpty ? fillingCells[0] : null;
-    }
+  @override
+  void onReady() {
+    super.onReady();
+    flutterUIService.latchTableController(this);
+    voiceService.latchTableController(this);
+    tableService.latchTableController(this);
+    update();
+  }
 
-    return selectedCurrentCell;
+  @override
+  void onClose() {
+    super.onClose();
+    selectedIndex = 0;
+    tableData = [];
+    controllers.clear();
+  }
+
+  bool isReadMode() {
+    return tableMode == TableMode.readMode;
+  }
+
+  int selectCurrentCell() {
+    return isReadMode()
+        ? guidanceCells.isNotEmpty
+            ? guidanceCells[0]
+            : 0
+        : fillingCells.isNotEmpty
+            ? fillingCells[0]
+            : 0;
   }
 
   bool loadTable() {

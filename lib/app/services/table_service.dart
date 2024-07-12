@@ -1,7 +1,6 @@
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/models/table_model.dart';
-import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
-import 'package:ascenscia/app/modules/table/views/table_view.dart';
+import 'package:ascenscia/app/modules/table/controllers/table_controller.dart';
 import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/service_helpers.dart/table_helper.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
@@ -12,9 +11,10 @@ import 'package:get/get.dart';
 class TableService extends GetxService {
   SettingsService settingsService = Get.find<SettingsService>();
   NetworkService networkService = Get.find<NetworkService>();
+  
 
   static const activityChannel = const MethodChannel('ascenscia.api/table');
-  late ExperimentController experimentController;
+  late TableController tableController;
   bool tableStarted = false;
   TableModel? currentTable;
   Future<dynamic> tableMethodCallHandler(
@@ -47,7 +47,6 @@ class TableService extends GetxService {
         }
         if (tableController.isAutoMode) {
           print("INSIDE AUTOMODE");
-          print(tableController.fillingCells);
           var x = tableController.hasFillingTableEnded();
           print(x);
           if (x) {
@@ -91,6 +90,10 @@ class TableService extends GetxService {
 
   Future<dynamic> deleteFile(String audioPath) {
     return TableService.activityChannel.invokeMethod("deleteFile", audioPath);
+  }
+
+  void latchTableController(TableController tableController) { 
+    this.tableController = tableController; 
   }
 
   @override
