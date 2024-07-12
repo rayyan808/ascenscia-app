@@ -268,7 +268,7 @@ class TableController extends GetxController {
         checkCells = handleLeftToRight(rowIndex, index);
         break;
       case TableDirection.rightToLeft:
-        checkCells = handleLeftToRight(rowIndex, index);
+        checkCells = handleRightToLeft(rowIndex, index);
         break;
       case TableDirection.bottomToTop:
         checkCells = handleBottomToTop(expandedTable, index);
