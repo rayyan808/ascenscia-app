@@ -54,44 +54,13 @@ class ExperimentController extends GetxController {
   FlutterUIService flutterUIService = Get.find<FlutterUIService>();
   NotebookAPI notebookAPI = Get.find<NotebookAPI>();
   late StreamSubscription<InternetStatus> listener;
-  int untranscribedNotesBadge = 0;
-  bool singleView = false;
-  int timerTime = 0;
-  String timerString = "";
-  String experimentName = "";
-  String currentAPI = "";
-  int protocolIndex = 0;
-  bool available = false;
-  bool hasTables = false;
-  bool hasCustomSections = false;
-  bool emptyProtocol = false;
-  bool voiceModeActive = false;
-  bool hasCalculatedValues = false;
-  bool experimentUploaded = false;
-  String originalProtocolUrl = "";
-  List<TableModel> tables = [];
-  List<String> excelExpJournalID = [];
-  List<String> protocolNamesList = [];
-  List<String> tablesNamesList = [];
-  String currentStepID = "";
-  String currentStepLabOperator = "";
-  int currentSubStep = 0;
   late StreamSubscription<NoteModel> notesServiceStream;
   late String targetAudioFilePath;
-  late ProtocolModel protocolModel;
-  List<SampleModel> samples = [];
   late NoteModel currentNote =
       new NoteModel(audioFile: "initial", description: "initial");
   late ExperimentModel experimentModel;
   final ItemScrollController itemScrollController = ItemScrollController();
   /*=============== STATE VARIABLES ===========*/
-  bool wasStepNote = false;
-  bool speechActive = false;
-  bool didModifyExperiment = false;
-  bool spinnerState = false;
-  bool notesAreTranscribed = true;
-  bool stopButton = false;
-  int untranscribedNotesCount = 0;
 
   /*==============================================*/
   /*===============================================*/
@@ -109,7 +78,7 @@ class ExperimentController extends GetxController {
       update();
       return;
     }
-    protocolModel = experimentModel.protocols[protocolIndex];
+    state.protocolModel = experimentModel.protocols[state.protocolIndex];
     /*================== Internet Listener Stream =============================*/
     listener = InternetConnection()
         .onStatusChange
@@ -117,7 +86,7 @@ class ExperimentController extends GetxController {
       switch (status) {
         case InternetStatus.connected:
           if (state.loadingState == LoadingState.noInternet) {
-            initVoiceAssistant(await loadProtocol(protocolIndex));
+            initVoiceAssistant(await loadProtocol(state.protocolIndex));
             notificationService.notifyClientSuccess("Internet connected!");
             platformService.setIsInternetAvailable(true);
             if (state.selectedIndex == 0 || state.selectedIndex == 1) {
@@ -152,7 +121,7 @@ class ExperimentController extends GetxController {
     notesService.reset();
     // timelineService.reset()
     elementaService.incrementExperimentViews();
-    currentAPI = settingsService.getAPI();
+    state.currentAPI = settingsService.getAPI();
     if (io.Platform.isAndroid) {
       bool serviceStarted = await platformService.startService();
       if (!serviceStarted) {
@@ -173,7 +142,7 @@ class ExperimentController extends GetxController {
                       'Error loading wakeword, trigger with button only')
                 }
             });
-    experimentName = experimentModel.name;
+    state.experimentName = experimentModel.name;
     voiceService.latchExperimentController();
     protocolAPIService.latchExperimentController();
     flutterUIService.latchExperimentController(this);
@@ -189,15 +158,15 @@ class ExperimentController extends GetxController {
     voiceService.invokeMethod("setVoiceSpeed", settingsService.getVoiceSpeed());
 
     // IF THERE IS NO PROTOCOL SECTION
-    if (protocolModel.descriptions[0] == "NO PROTOCOL FOUND") {
-      emptyProtocol = true;
+    if (state.protocolModel.descriptions[0] == "NO PROTOCOL FOUND") {
+      state.emptyProtocol = true;
       protocolAPIService.invokeMethod("setNoProtocolMode", true);
     } else {
-      emptyProtocol = false;
+      state.emptyProtocol = false;
       protocolAPIService.invokeMethod("setNoProtocolMode", false);
     }
 
-    await initVoiceAssistant(await loadProtocol(protocolIndex));
+    await initVoiceAssistant(await loadProtocol(state.protocolIndex));
     notificationService.notifyClientSuccess("Voice mode turned on!");
     await getTables();
 
@@ -230,20 +199,20 @@ class ExperimentController extends GetxController {
 
   createProtocolNamesList() {
     experimentModel.protocols.forEach((element) {
-      protocolNamesList.add(element.name.toString());
+      state.protocolNamesList.add(element.name.toString());
     });
   }
 
   createTableNamesList() {
     experimentModel.tables.forEach((element) {
-      tablesNamesList.add(element.name.toString());
+      state.tablesNamesList.add(element.name.toString());
     });
   }
 
   getSamples() async {
     try {
       debugPrint("Loading samples from Notebook API");
-      samples = await notebookAPI.getSamples(experimentModel);
+      state.samples = await notebookAPI.getSamples(experimentModel);
     } on ELNInvalidPermissions catch (e) {
       notificationService.notifyClient("${e.action}:${e.message}");
     } on FormatException catch (e) {
@@ -280,14 +249,14 @@ class ExperimentController extends GetxController {
     }
     if (experimentModel.tables.length > 0) {
       debugPrint("tables loaded!");
-      hasTables = true;
+      state.hasTables = true;
     }
     update();
   }
 
   getCustomSections() async {
     try {
-      excelExpJournalID = await notebookAPI.notebookInterface!
+      state.excelExpJournalID = await notebookAPI.notebookInterface!
           .getCustomSections(experimentModel);
     } on FormatException catch (e) {
       state.loadingState = LoadingState.error;
@@ -301,9 +270,9 @@ class ExperimentController extends GetxController {
       ErrorConfig.errorMessage = e.toString();
       notificationService.notifyClient(e.toString());
     }
-    if (excelExpJournalID.length > 0) {
+    if (state.excelExpJournalID.length > 0) {
       debugPrint("custom excel loaded!");
-      hasCustomSections = true;
+      state.hasCustomSections = true;
       update();
     }
   }
@@ -319,20 +288,21 @@ class ExperimentController extends GetxController {
     rawResponse.data['data']['relationships']['workflow_steps']['data']
         .forEach((element) => idList.add(element['id']));
     idList.sort((b, a) => a.compareTo(b));
-    currentStepID = idList[0];
+    state.currentStepID = idList[0];
     debugPrint('THE CURRENTSTEP ID');
-    print(currentStepID);
+    print(state.currentStepID);
 
     // USE THE WORKFLOW STEP ID TO GET THE CURRENT SUBSTEP
     dynamic response = await networkService
-        .get(sprintf(LabOperatorAPI.workflowStep, ["${currentStepID}"]));
-    currentSubStep = response.data['data']['attributes']['current_substep'];
-    currentStepLabOperator =
+        .get(sprintf(LabOperatorAPI.workflowStep, ["${state.currentStepID}"]));
+    state.currentSubStep =
+        response.data['data']['attributes']['current_substep'];
+    state.currentStepLabOperator =
         '${idList.length}.${response.data['data']['attributes']['current_substep'] + 1}';
 
     // FIND INDEX THAT MATCHES THE SUBSTEP ON LABOPERATOR, UPDATE UI AND ANDROID STATE
-    var newStep = protocolModel.descriptions
-        .indexWhere((item) => item.contains(currentStepLabOperator));
+    var newStep = state.protocolModel.descriptions
+        .indexWhere((item) => item.contains(state.currentStepLabOperator));
     state.selectedStep = newStep;
     state.loadingState = LoadingState.done;
     update();
@@ -343,9 +313,13 @@ class ExperimentController extends GetxController {
   performLabOperatorCommand(String command) async {
     // SEND API REQUEST WITH THE COMMAND
     await networkService.post(
-        sprintf(LabOperatorAPI.workflowStepTrigger, [currentStepID]),
+        sprintf(LabOperatorAPI.workflowStepTrigger, [state.currentStepID]),
         body: {
-          "data": {"type": "manual", "substep": currentSubStep, "key": command}
+          "data": {
+            "type": "manual",
+            "substep": state.currentSubStep,
+            "key": command
+          }
         });
     // UPDATE STEP ON ELEMENTA SIDE
     updateStepLabOperator();
@@ -375,7 +349,7 @@ class ExperimentController extends GetxController {
 
   getOriginalUrl() async {
     try {
-      originalProtocolUrl = await notebookAPI.notebookInterface!
+      state.originalProtocolUrl = await notebookAPI.notebookInterface!
           .getOriginalProtocol(experimentModel);
     } on FormatException catch (e) {
       state.loadingState = LoadingState.error;
@@ -389,20 +363,20 @@ class ExperimentController extends GetxController {
       ErrorConfig.errorMessage = e.toString();
       notificationService.notifyClient(e.toString());
     }
-    if (originalProtocolUrl != "") {
-      hasCalculatedValues = true;
+    if (state.originalProtocolUrl != "") {
+      state.hasCalculatedValues = true;
       update();
     }
   }
 
   /* Traverse through the ExperimentModel to obtain the correct Protocol, either the first (and only) element or at the index provided*/
   Future<ProtocolModel> loadProtocol([int? index]) async {
-    protocolModel = experimentModel.protocols[protocolIndex];
-    return protocolModel;
+    state.protocolModel = experimentModel.protocols[state.protocolIndex];
+    return state.protocolModel;
   }
 
   void saveableQueryExecuted(bool value) async {
-    this.didModifyExperiment = true;
+    state.didModifyExperiment = true;
     await saveExperiment();
   }
 
@@ -411,7 +385,7 @@ class ExperimentController extends GetxController {
   void updateState(state) {
     var oldStep = state.selectedStep;
     var decode = jsonDecode(state);
-    didModifyExperiment = decode['didModifyExperiment'];
+    state.didModifyExperiment = decode['didModifyExperiment'];
     state.selectedStep = decode['state.selectedStep'];
     var newStep = state.selectedStep;
     if (oldStep != newStep) {
@@ -428,7 +402,7 @@ class ExperimentController extends GetxController {
     List<dynamic> pendingNotes = decode['pendingNotes'];
     var len = pendingNotes.length;
     debugPrint("New untranscribed count: $len PENDINGNOTES: $pendingNotes");
-    untranscribedNotesBadge += pendingNotes.length;
+    state.untranscribedNotesBadge += pendingNotes.length;
     for (var i = 0; i < len; i++) {
       var x = decode['pendingNotes'][i];
       NoteModel newNote = NoteModel.fromNativeJson(x);
@@ -445,11 +419,14 @@ class ExperimentController extends GetxController {
     print(state.selectedStep);
     try {
       await getSamples().then((_) => {
-            {protocolModel = procs, state.selectedStep = state.selectedStep},
+            {
+              state.protocolModel = procs,
+              state.selectedStep = state.selectedStep
+            },
             update(),
             platformService.startProtocolMode(settingsService.getLanguage(),
                 "e76c5d71-abeb-4968-ac13-f92471a2a127"),
-            voiceModeActive = true,
+            state.voiceModeActive = true,
           });
     } on PlatformException catch (err) {
       print(err.message);
@@ -474,12 +451,12 @@ class ExperimentController extends GetxController {
     elementaService.addTimelineToActivity(timelineService.events);
     try {
       var response = await elementaService.uploadActivity();
-      experimentUploaded = response.statusCode == 201 ? true : false;
+      state.experimentUploaded = response.statusCode == 201 ? true : false;
     } catch (e) {
       print("Failed to Upload Activity. Saving locally..");
       //@TODO: Local Storage system
     }
-    if (didModifyExperiment) {
+    if (state.didModifyExperiment) {
       var result = await Get.dialog(
           ConfirmGoBack()); //Confirm Return value syntax of getm.dialog
       if (result == true) {
@@ -514,14 +491,14 @@ class ExperimentController extends GetxController {
   }
 
   void onMicTap() {
-    spinnerState = true;
+    state.spinnerState = true;
     update();
     voiceService.invokeMethod("overrideWakeword", null);
     elementaService.createEvent('override_wakeword', {});
   }
 
   void onStopButtonTap() {
-    stopButton = false;
+    state.stopButton = false;
     update();
     voiceService.invokeMethod("stopNote", null);
     elementaService.createEvent('stop_note_manually', {});
@@ -529,7 +506,7 @@ class ExperimentController extends GetxController {
 
   void onStopTTSTap() {
     voiceService.invokeMethod("stopTTS", null);
-    speechActive = false;
+    state.speechActive = false;
     update();
   }
 
@@ -552,14 +529,15 @@ class ExperimentController extends GetxController {
       state.isMultiView = true;
       update();
 
-      notesService.untranscribedNotesAmount = untranscribedNotesBadge;
-      untranscribedNotesBadge = 0;
+      notesService.untranscribedNotesAmount = state.untranscribedNotesBadge;
+      state.untranscribedNotesBadge = 0;
       await voiceAssistantSwitcher(false);
-      notesAreTranscribed = await notesService.checkIfNotesAreTranscribed();
-      if (notesAreTranscribed == false) {
+      state.notesAreTranscribed =
+          await notesService.checkIfNotesAreTranscribed();
+      if (state.notesAreTranscribed == false) {
         state.transcriptionState = LoadingState.waiting;
         await notesService.transcribeAllNotes();
-        notesAreTranscribed = true;
+        state.notesAreTranscribed = true;
       } else {
         state.transcriptionState = LoadingState.done;
       }
@@ -579,27 +557,27 @@ class ExperimentController extends GetxController {
 
   Future<void> voiceAssistantSwitcher(bool turnOn) async {
     if (turnOn == true) {
-      if (!voiceModeActive) {
+      if (!state.voiceModeActive) {
         debugPrint("Starting Voice Assistant..");
         platformService.startProtocolMode(settingsService.getLanguage(),
             "e76c5d71-abeb-4968-ac13-f92471a2a127");
         notificationService.notifyClientSuccess("Voice mode turned on!");
-        voiceModeActive = true;
+        state.voiceModeActive = true;
       }
     } else {
-      if (voiceModeActive) {
+      if (state.voiceModeActive) {
         debugPrint("Stopping Voice Assisant..");
         platformService.stopProtocolMode();
         notificationService.notifyClientError(
             "Voice mode turned off! Return to the protocol or samples tab to use your voice again.");
-        voiceModeActive = false;
+        state.voiceModeActive = false;
       }
     }
   }
 
   /* Append the current note into list of notes iOS ONLY */
   Future<String> addNote() async {
-    currentNote.isStepNote = wasStepNote;
+    currentNote.isStepNote = state.wasStepNote;
     notesService.addNote(currentNote);
     //networkService.uploadFile(currentNote.audioFile, currentNote.description);
     update();
@@ -609,7 +587,7 @@ class ExperimentController extends GetxController {
 
   resetNote() {
     currentNote = new NoteModel(audioFile: "initial", description: "initial");
-    wasStepNote = false;
+    state.wasStepNote = false;
   }
 
   Future<void> saveExperiment() async {
@@ -627,7 +605,7 @@ class ExperimentController extends GetxController {
       "protocolStep": state.selectedStep,
       "notes": notesJson,
       "timeline": timelineJson,
-      "uploaded": experimentUploaded
+      "uploaded": state.experimentUploaded
     });
   }
 
@@ -646,9 +624,9 @@ class ExperimentController extends GetxController {
       timelineService.events = (experiment["timeline"] as List)
           .map((e) => TimelineEventModel.fromJson(e))
           .toList();
-      experimentUploaded = (experiment["uploaded"] as bool);
+      state.experimentUploaded = (experiment["uploaded"] as bool);
       update();
-      if (!experimentUploaded) {
+      if (!state.experimentUploaded) {
         debugPrint("Previous experiment failed to upload, Retrying Upload...");
         await elementaService.uploadActivity();
       }
@@ -666,20 +644,20 @@ class ExperimentController extends GetxController {
   void switchProtocols(int index) async {
     state.loadingState = LoadingState.waiting;
     // Save old selected step in protocol model
-    experimentModel.protocols[protocolIndex].selectedProtocolStep =
+    experimentModel.protocols[state.protocolIndex].selectedProtocolStep =
         state.selectedStep;
-    print(experimentModel.protocols[protocolIndex].selectedProtocolStep);
+    print(experimentModel.protocols[state.protocolIndex].selectedProtocolStep);
 
     // Switch to new protocol
-    protocolIndex = index;
+    state.protocolIndex = index;
 
     // IF THERE IS NO PROTOCOL SECTION
     if (experimentModel.protocols[index].descriptions[0] ==
         "NO PROTOCOL FOUND") {
-      emptyProtocol = true;
+      state.emptyProtocol = true;
       protocolAPIService.invokeMethod("setNoProtocolMode", true);
     } else {
-      emptyProtocol = false;
+      state.emptyProtocol = false;
       protocolAPIService.invokeMethod("setNoProtocolMode", false);
     }
     update();
@@ -698,7 +676,7 @@ class ExperimentController extends GetxController {
   }
 
   void flipView() {
-    singleView = !singleView;
+    state.singleView = !state.singleView;
     update();
   }
 

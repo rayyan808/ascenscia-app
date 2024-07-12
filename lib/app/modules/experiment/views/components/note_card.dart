@@ -23,18 +23,19 @@ class NoteCard extends StatefulWidget {
 class _NoteCardWithState extends State<NoteCard> {
   bool _trancribingLoadingState = false;
   ExperimentController controller = Get.find<ExperimentController>();
+  late ExperimentControllerState experimentState;
   SettingsService settingsService = Get.find<SettingsService>();
   NotesService notesService = Get.find<NotesService>();
   @override
   Widget build(BuildContext context) {
-    ExperimentControllerState state = controller.state;
+    ExperimentControllerState experimentState = controller.state;
     return InkWell(
         onLongPress: () {
           controller.multiSelectedNote(widget.note);
         },
         onTap: () {
-          print(state.selectingState);
-          if (state.selectingState == SelectingState.multi) {
+          print(experimentState.selectingState);
+          if (experimentState.selectingState == SelectingState.multi) {
             controller.multiSelectedNote(widget.note);
           } else {
             if (!widget.note.isImage) {
@@ -91,11 +92,11 @@ class _NoteCardWithState extends State<NoteCard> {
                                             child: Text(
                                               settingsService.getAPI() ==
                                                       "LabOperator"
-                                                  ? "Note for step ${controller.currentStepLabOperator}.${controller.currentSubStep}"
+                                                  ? "Note for step ${experimentState.currentStepLabOperator}.${experimentState.currentSubStep}"
                                                   : settingsService.getAPI() ==
                                                           "SciNote"
-                                                      ? "Note for step: ${controller.protocolNamesList[widget.note.protocolNumber]}"
-                                                      : "Note for step ${widget.note.stepNumber + 1}, ${controller.protocolNamesList[widget.note.protocolNumber]}",
+                                                      ? "Note for step: ${experimentState.protocolNamesList[widget.note.protocolNumber]}"
+                                                      : "Note for step ${widget.note.stepNumber + 1}, ${experimentState.protocolNamesList[widget.note.protocolNumber]}",
                                               style: Theme.of(context)
                                                   .textTheme
                                                   .displayLarge!

@@ -15,8 +15,8 @@ class LockedScreenOverlay extends StatefulWidget {
 }
 
 class _LockedScreenOverlayWithState extends State<LockedScreenOverlay> {
-  ExperimentControllerState controllerState =
-      Get.find<ExperimentController>().state;
+  late ExperimentControllerState controllerState;
+
   @override
   Widget build(BuildContext context) {
     return GetBuilder<ExperimentController>(
@@ -39,12 +39,12 @@ class _LockedScreenOverlayWithState extends State<LockedScreenOverlay> {
                           SizedBox(
                             height: 20,
                           ),
-                          controller.timerTime != 0
+                          controller.state.timerTime != 0
                               ? Container(
                                   alignment: Alignment.center,
                                   padding: EdgeInsets.fromLTRB(10, 5, 10, 5),
                                   decoration: BoxDecoration(
-                                      color: controller.timerTime == 0
+                                      color: controller.state.timerTime == 0
                                           ? Theme.of(context).disabledColor
                                           : Theme.of(context)
                                               .colorScheme
@@ -65,7 +65,7 @@ class _LockedScreenOverlayWithState extends State<LockedScreenOverlay> {
                                       SizedBox(
                                         width: 5,
                                       ),
-                                      Text("${controller.timerString}",
+                                      Text("${controller.state.timerString}",
                                           style: Theme.of(context)
                                               .textTheme
                                               .labelLarge!
@@ -83,7 +83,7 @@ class _LockedScreenOverlayWithState extends State<LockedScreenOverlay> {
                           ),
                           controllerState.selectedStep != -1
                               ? Text(
-                                  'Current step: ${controller.protocolModel.descriptions[controllerState.selectedStep]}',
+                                  'Current step: ${controller.state.protocolModel.descriptions[controllerState.selectedStep]}',
                                   style: Theme.of(context)
                                       .textTheme
                                       .displayLarge!

@@ -101,7 +101,7 @@ class NotesService extends GetxService {
     var result =
         await activityService.invokeMethod("transcribeNote", audioPath);
     debugPrint("Note Transcription Response.");
-    experimentController.untranscribedNotesCount--;
+    experimentControllerState.untranscribedNotesCount--;
     var x = result as String;
     // CLEAN UP
     var stopNoteVariants = AppConstants.stopNoteVariants;
@@ -127,9 +127,9 @@ class NotesService extends GetxService {
       experimentController.saveableQueryExecuted(true);
       var imageNote = NoteModel.fromImage(response);
       if (settingsService.getAPI() == "SciNote") {
-        imageNote.protocolID = experimentController.protocolModel.id;
+        imageNote.protocolID = experimentControllerState.protocolModel.id;
         debugPrint(
-            "CURRENT PROTOCOL ID! ${experimentController.protocolModel.id};");
+            "CURRENT PROTOCOL ID! ${experimentControllerState.protocolModel.id};");
       }
       notes.add(imageNote);
     }

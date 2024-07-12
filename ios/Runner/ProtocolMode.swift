@@ -11,7 +11,6 @@ import Flutter
 import AVFAudio
 class ProtocolMode : VoiceSystemImplementer {
     
-    var intentFilter : String? = nil
     var timer : Timer? = nil;
     var timerActive :  Bool = false
     var timerCount : Int = 0

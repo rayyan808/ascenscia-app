@@ -1,4 +1,5 @@
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
+import 'package:ascenscia/app/modules/experiment/states/controller_state.dart';
 import 'package:ascenscia/app/modules/table/controllers/table_controller.dart';
 import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notification_service.dart';
@@ -19,6 +20,7 @@ class FlutterUIService extends GetxService {
   late TimelineService timelineService;
   static const methodChannel = const MethodChannel('ascenscia.api/UI');
   late ExperimentController experimentController;
+  late ExperimentControllerState experimentControllerState;
   late TableController tableController;
 
   @override
@@ -46,20 +48,20 @@ class FlutterUIService extends GetxService {
         break;
       case "toggleSpinner":
         var toggleVal = methodCall.arguments as bool;
-        experimentController.spinnerState = toggleVal;
+        experimentControllerState.spinnerState = toggleVal;
         experimentController.update();
         tableController.spinnerState = toggleVal;
         tableController.update();
         break;
       case "toggleStopButton":
         var toggleVal = methodCall.arguments as bool;
-        experimentController.stopButton = toggleVal;
+        experimentControllerState.stopButton = toggleVal;
         experimentController.update();
         break;
       case "updateTimer":
-        experimentController.timerTime = methodCall.arguments as int;
-        experimentController.timerString =
-            formatMinutesSeconds(experimentController.timerTime);
+        experimentControllerState.timerTime = methodCall.arguments as int;
+        experimentControllerState.timerString =
+            formatMinutesSeconds(experimentControllerState.timerTime);
         experimentController.update();
         break;
     }

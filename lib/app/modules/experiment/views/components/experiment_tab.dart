@@ -43,6 +43,7 @@ class _ExperimentTabWithState extends State<ExperimentTab>
   late Animation<double> animation;
   late ExperimentControllerState state;
   ExperimentController experimentController = Get.find<ExperimentController>();
+  late ExperimentControllerState experimentState;
   double dragposition = 0;
   int millis = 500;
 
@@ -52,7 +53,7 @@ class _ExperimentTabWithState extends State<ExperimentTab>
     state = experimentController.state;
     controller = AnimationController(
         duration: const Duration(milliseconds: 200), vsync: this);
-
+    experimentState = experimentController.state;
     controller.addListener(() {
       var x = setSide();
       setState(() {
@@ -246,9 +247,8 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                                     ),
                                   ),
                                 ),
-                                (!experimentController.hasTables &&
-                                        !experimentController
-                                            .hasCalculatedValues)
+                                (!experimentState.hasTables &&
+                                        !experimentState.hasCalculatedValues)
                                     ? SizedBox(
                                         height: 20,
                                       )

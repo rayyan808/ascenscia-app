@@ -89,7 +89,6 @@ class VoiceService : Service(), Player.Listener {
     /*================= GOOGLE ===================== */
     private lateinit var firebaseAnalytics: FirebaseAnalytics
     /*=============== ELEMENTA =======================*/
-    private var intentFilter : String? = null
     private var catchWakeword : Boolean = false
     var awaitingMicrophoneStreamReboot : Boolean = false
     private var noteManager : NoteManager? = null

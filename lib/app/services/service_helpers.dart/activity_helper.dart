@@ -16,7 +16,7 @@ extension ActivityHelper on ActivityService {
         return experimentController.addNote();
       case "toggleSpeechActive":
         var toggleVal = methodCall.arguments as bool;
-        experimentController.speechActive = toggleVal;
+        experimentControllerState.speechActive = toggleVal;
         experimentController.update();
         tableController.speechActive = toggleVal;
         tableController.update();
@@ -48,21 +48,22 @@ extension ActivityHelper on ActivityService {
           // Add add current protocol ID for SciNote
           if (settingsService.getAPI() == "SciNote") {
             experimentController.currentNote.protocolID =
-                experimentController.protocolModel.id;
+                experimentControllerState.protocolModel.id;
           }
           if (isStepVal != null && isStepVal == true) {
             experimentController.currentNote.isStepNote = isStepVal;
             experimentController.currentNote.stepNumber =
                 methodCall.arguments["stepNumber"];
             experimentController.currentNote.protocolNumber =
-                experimentController.protocolIndex;
-            experimentController.currentNote.protocolName = experimentController
-                .protocolNamesList[experimentController.protocolIndex];
+                experimentControllerState.protocolIndex;
+            experimentController.currentNote.protocolName =
+                experimentControllerState
+                    .protocolNamesList[experimentControllerState.protocolIndex];
 
             // Add currentStepID to note for laboperator
             if (settingsService.getAPI() == "LabOperator") {
               experimentController.currentNote.labOperatorStepID =
-                  int.parse(experimentController.currentStepID);
+                  int.parse(experimentControllerState.currentStepID);
               experimentController.saveableQueryExecuted(
                   true); //Incase of failure during transcript
               notesService.getNoteTranscript(experimentController.currentNote);
@@ -71,7 +72,7 @@ extension ActivityHelper on ActivityService {
             // Add add current protocol ID for SciNote
             if (settingsService.getAPI() == "SciNote") {
               experimentController.currentNote.protocolID =
-                  experimentController.protocolModel.id;
+                  experimentControllerState.protocolModel.id;
             }
           } else {
             experimentController.currentNote.stepNumber = -2;
@@ -81,26 +82,27 @@ extension ActivityHelper on ActivityService {
           experimentController.currentNote.timeStamp =
               DateTime.now().toString();
           experimentController.currentNote.stepNumber =
-              experimentController.wasStepNote
+              experimentControllerState.wasStepNote
                   ? experimentControllerState.selectedStep
                   : -2;
           experimentController.currentNote.protocolNumber =
-              experimentController.protocolIndex;
-          experimentController.currentNote.protocolName = experimentController
-              .protocolNamesList[experimentController.protocolIndex];
+              experimentControllerState.protocolIndex;
+          experimentController.currentNote.protocolName =
+              experimentControllerState
+                  .protocolNamesList[experimentControllerState.protocolIndex];
           experimentController.currentNote.isStepNote =
-              experimentController.wasStepNote;
+              experimentControllerState.wasStepNote;
           // Add add current protocol ID for SciNote
           if (settingsService.getAPI() == "SciNote") {
             experimentController.currentNote.protocolID =
-                experimentController.protocolModel.id;
+                experimentControllerState.protocolModel.id;
           }
         }
         debugPrint("GOT STEP NR: \n");
         debugPrint(" ${experimentController.currentNote.stepNumber}");
         if (settingsService.getAPI() == "LabOperator") {
           experimentController.currentNote.labOperatorStepID =
-              int.parse(experimentController.currentStepID);
+              int.parse(experimentControllerState.currentStepID);
           notesService.getNoteTranscript(experimentController.currentNote);
           experimentController.update();
         }
@@ -109,7 +111,7 @@ extension ActivityHelper on ActivityService {
         experimentController.currentNote.transcriptState =
             NoteModelTranscriptState.waiting;
         notesService.addNote(experimentController.currentNote);
-        experimentController.untranscribedNotesBadge++;
+        experimentControllerState.untranscribedNotesBadge++;
         io.Platform.isIOS
             ? timelineService
                 .noteComplete(experimentController.currentNote.stepNumber + 1)

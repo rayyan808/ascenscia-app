@@ -4,7 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class ExcelPreviewOverlay extends StatefulWidget {
-  final ExperimentController experimentController = Get.find<ExperimentController>();
+  final ExperimentController experimentController =
+      Get.find<ExperimentController>();
   final SettingsService settingsService = Get.find<SettingsService>();
 
   @override
@@ -39,7 +40,7 @@ class _ExcelPreviewOverlayState extends State<ExcelPreviewOverlay> {
                         child: Container(
                             child: Image(
                                 image: NetworkImage(
-                          "https://sandbox.elabjournal.com/api/v1/experiments/sections/${widget.experimentController.excelExpJournalID[0]}/excel/preview",
+                          "https://sandbox.elabjournal.com/api/v1/experiments/sections/${widget.experimentController.state.excelExpJournalID[0]}/excel/preview",
                           scale: 1,
                           headers: {
                             "Authorization":
@@ -55,7 +56,8 @@ class _ExcelPreviewOverlayState extends State<ExcelPreviewOverlay> {
                           Expanded(
                               child: ElevatedButton(
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: Theme.of(context).colorScheme.shadow,
+                              backgroundColor:
+                                  Theme.of(context).colorScheme.shadow,
                             ),
                             onPressed: () {
                               Get.back();

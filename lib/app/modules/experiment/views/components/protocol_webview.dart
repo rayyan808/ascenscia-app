@@ -32,7 +32,8 @@ class _WebViewerState extends State<WebViewer> {
               child: Stack(
                 children: [
                   InAppWebViewer(
-                      url: widget.experimentController.originalProtocolUrl,
+                      url:
+                          widget.experimentController.state.originalProtocolUrl,
                       headers: {
                         "Authorization":
                             widget.settingsService.currentSettings.accessToken

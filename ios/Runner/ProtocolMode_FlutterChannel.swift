@@ -47,9 +47,6 @@ extension ProtocolMode {
                 speakText(inputText: protocolModeConfig.there_is_no_timer_running)
             }
             break;
-        case "filterIntent":
-            intentFilter = call.arguments as? String
-            break;
         case "setNoProtocolMode":
             noProtocolMode = call.arguments as! Bool
             break;
