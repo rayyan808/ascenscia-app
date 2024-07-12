@@ -5,7 +5,7 @@ abstract class Routes {
   static const SPLASH = '/splash';
   static const AGREEMENT = '/agreement';
   static const ELEMENTALOGIN = '/elementalogin';
-  static const ELN = '/eln';
+  static const ELNSELECTION = '/elnselection';
   static const ELNLOGIN = '/elnlogin';
   static const HOME = '/home';
   static const PROTOCOLS = '/protocols';

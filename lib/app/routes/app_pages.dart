@@ -43,7 +43,7 @@ class AppPages {
       binding: ElementaLoginBinding(),
     ),
     GetPage(
-      name: Routes.ELN,
+      name: Routes.ELNSELECTION,
       page: () => ElnView(),
       binding: ElnBinding(),
     ),

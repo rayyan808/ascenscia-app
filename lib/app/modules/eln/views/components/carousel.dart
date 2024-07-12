@@ -15,7 +15,7 @@ class Carousel extends StatefulWidget {
 }
 
 class _CarouselWithIndicatorState extends State<Carousel> {
-  ElnController controller = Get.find<ElnController>();
+  ElnSelectionController controller = Get.find<ElnSelectionController>();
   SettingsService settingsService = Get.find();
   int activeIndex = 0;
 

@@ -43,13 +43,15 @@ class _HomeViewWithState extends State<HomeView> {
                       "Active workflow runs",
                       style: Theme.of(context).textTheme.displayLarge,
                     )
-                  : homeController.settingsService.getAPI() == "SciNote" ? Text(
-                      "My tasks",
-                      style: Theme.of(context).textTheme.displayLarge,
-                    )  : Text(
-                      homeController.appbarTitle,
-                      style: Theme.of(context).textTheme.displayLarge,
-                    ),
+                  : homeController.settingsService.getAPI() == "SciNote"
+                      ? Text(
+                          "My tasks",
+                          style: Theme.of(context).textTheme.displayLarge,
+                        )
+                      : Text(
+                          homeController.appbarTitle,
+                          style: Theme.of(context).textTheme.displayLarge,
+                        ),
               leading: Builder(
                   builder: (context) => Center(
                       child: IconButton(
@@ -96,7 +98,7 @@ class _HomeViewWithState extends State<HomeView> {
                           itemCount: drawerIcons.length,
                           itemBuilder: (context, index) {
                             var titleText = "";
-                            if(settingsService.getAPI() == "SciNote"){
+                            if (settingsService.getAPI() == "SciNote") {
                               titleText = "Tasks";
                             } else {
                               titleText = drawerTitles[0];
@@ -105,8 +107,11 @@ class _HomeViewWithState extends State<HomeView> {
                               leading: Icon(drawerIcons[index],
                                   color: homeController.selectedIndex == index
                                       ? UiConstants.primaryColor
-                                      : Theme.of(context).colorScheme.secondary),
-                              title: Text( index == 0 ? titleText : drawerTitles[index],
+                                      : Theme.of(context)
+                                          .colorScheme
+                                          .secondary),
+                              title: Text(
+                                  index == 0 ? titleText : drawerTitles[index],
                                   style: Theme.of(context)
                                       .textTheme
                                       .displaySmall!
@@ -139,8 +144,9 @@ class _HomeViewWithState extends State<HomeView> {
                                 .textTheme
                                 .displaySmall!
                                 .copyWith(
-                                    color:
-                                        Theme.of(context).colorScheme.secondary)),
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .secondary)),
                         onTap: () async {
                           var confirmLogout = await Get.dialog(ConfirmDialog(
                               title: DialogTitle.areYouSure,
@@ -149,7 +155,8 @@ class _HomeViewWithState extends State<HomeView> {
                               proceedAction: DialogActions.logout));
                           if (confirmLogout) {
                             homeController.logoutFromELN();
-                            homeController.disposeAndRouteTo(Routes.ELN);
+                            homeController
+                                .disposeAndRouteTo(Routes.ELNSELECTION);
                           }
                         },
                       ),
@@ -183,8 +190,8 @@ class _HomeViewWithState extends State<HomeView> {
               padding: EdgeInsets.fromLTRB(0, 0, 0, 10),
               width: double.infinity,
               height: double.infinity,
-              decoration:
-                  BoxDecoration(color: Theme.of(context).colorScheme.background),
+              decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.background),
               child: Column(
                 children: [
                   GetBuilder<HomeController>(

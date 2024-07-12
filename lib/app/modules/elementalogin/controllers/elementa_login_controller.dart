@@ -174,7 +174,7 @@ class ElementaLoginController extends GetxController {
   }
 
   void redirect() {
-    Get.offAndToNamed(Routes.ELN);
+    Get.offAndToNamed(Routes.ELNSELECTION);
     Get.delete<ElementaLoginController>();
   }
 

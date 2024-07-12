@@ -13,7 +13,6 @@ import 'package:ascenscia/app/data/models/experiment_model.dart';
 import 'package:ascenscia/app/data/models/note_model.dart';
 import 'package:ascenscia/app/data/models/protocol_model.dart';
 import 'package:ascenscia/app/data/models/sample_model.dart';
-import 'package:ascenscia/app/data/models/state_model.dart';
 import 'package:ascenscia/app/data/models/table_model.dart';
 import 'package:ascenscia/app/data/models/timeline_event_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/helpers/helper.dart';
@@ -30,7 +29,6 @@ import 'package:ascenscia/app/services/notification_service.dart';
 import 'package:ascenscia/app/services/platform_service.dart';
 import 'package:ascenscia/app/services/protocol_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
-import 'package:ascenscia/app/services/table_service.dart';
 import 'package:ascenscia/app/services/timeline_service.dart';
 import 'package:ascenscia/app/services/user_stats_service.dart';
 import 'package:flutter/material.dart';
@@ -54,7 +52,6 @@ class ExperimentController extends GetxController {
   TimelineService timelineService = Get.find<TimelineService>();
   ElementaService elementaService = Get.find<ElementaService>();
   FlutterUIService flutterUIService = Get.find<FlutterUIService>();
-
   NotebookAPI notebookAPI = Get.find<NotebookAPI>();
   late StreamSubscription<InternetStatus> listener;
   int untranscribedNotesBadge = 0;
@@ -64,7 +61,6 @@ class ExperimentController extends GetxController {
   String experimentName = "";
   String currentAPI = "";
   int protocolIndex = 0;
-  bool isMultiView = true;
   bool available = false;
   bool hasTables = false;
   bool hasCustomSections = false;
@@ -446,7 +442,6 @@ class ExperimentController extends GetxController {
       update();
     }
     update();
-    resetBackend();
   }
 
   /*=============================================================================================================================================*/
@@ -471,7 +466,7 @@ class ExperimentController extends GetxController {
   void onLongPressProtocolStep(int step) async {
     if (settingsService.getAPI() != "LabOperator") {
       state.selectedStep = step;
-      if (isMultiView == true) {
+      if (state.isMultiView == true) {
         scrollToStep();
         saveableQueryExecuted(true);
       }
@@ -560,7 +555,7 @@ class ExperimentController extends GetxController {
       await voiceAssistantSwitcher(true);
       //@TODO: Add callback/result.succcess callbacks for confirmation + Throw
     } else if (state.selectedIndex == 2) {
-      isMultiView = true;
+      state.isMultiView = true;
       update();
 
       notesService.untranscribedNotesAmount = untranscribedNotesBadge;
@@ -577,12 +572,12 @@ class ExperimentController extends GetxController {
       //@TODO: Add callback/result.succcess callbacks for confirmation + Throw
     } else if (state.selectedIndex == 1) {
       await voiceAssistantSwitcher(true);
-      isMultiView = true;
+      state.isMultiView = true;
       update();
       //willExitExperiment();
     } else if (state.selectedIndex == 3) {
       await voiceAssistantSwitcher(false);
-      isMultiView = true;
+      state.isMultiView = true;
       update();
       //willExitExperiment();
     }

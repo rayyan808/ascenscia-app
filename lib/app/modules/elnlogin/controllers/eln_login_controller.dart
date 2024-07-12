@@ -202,6 +202,6 @@ class ElnLoginController extends GetxController {
     settingsService.setAPI("empty");
     settingsService.saveSettings();
     Get.delete<ElnLoginController>();
-    Get.offAndToNamed(Routes.ELN);
+    Get.offAndToNamed(Routes.ELNSELECTION);
   }
 }

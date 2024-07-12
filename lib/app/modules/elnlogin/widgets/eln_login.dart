@@ -69,7 +69,7 @@ class _ElnLoginState extends State<ElnLogin> {
             ), //BACK BUTTON
             onPressed: () async {
               controller.settingsService.setAPI("empty");
-              Get.offAndToNamed(Routes.ELN);
+              Get.offAndToNamed(Routes.ELNSELECTION);
               Get.delete<ElnLoginView>();
             },
           ),
@@ -141,11 +141,10 @@ class _ElnLoginState extends State<ElnLogin> {
                                       Padding(
                                         padding:
                                             const EdgeInsets.only(top: 20.0),
-                                        child: Row(
-                                          children: [
-                                            Expanded(
-                                              flex: 5,
-                                              child: TextFormField(
+                                        child: Row(children: [
+                                          Expanded(
+                                            flex: 5,
+                                            child: TextFormField(
                                                 initialValue: _shownFormItems[index]
                                                         .initialValue ??
                                                     '',
@@ -162,21 +161,23 @@ class _ElnLoginState extends State<ElnLogin> {
                                                         .obscureText ==
                                                     true,
                                                 decoration: InputDecoration(
-                                                    hintText: _shownFormItems[index]
-                                                        .hintText,
+                                                    hintText:
+                                                        _shownFormItems[index]
+                                                            .hintText,
                                                     fillColor: Theme.of(context)
                                                         .colorScheme
                                                         .surface),
-                                                onChanged: _shownFormItems[index]
-                                                    .onChanged),
-                                            ),
-                                                  // IF button != null
-                                            _shownFormItems[index].button != null ?  Expanded(
-                                                flex: 2,
-                                                child:  _shownFormItems[index].button!,
-                                              ): 
-                                              Container()
-                                          ]),
+                                                onChanged: _shownFormItems[index].onChanged),
+                                          ),
+                                          // IF button != null
+                                          _shownFormItems[index].button != null
+                                              ? Expanded(
+                                                  flex: 2,
+                                                  child: _shownFormItems[index]
+                                                      .button!,
+                                                )
+                                              : Container()
+                                        ]),
                                       ),
                                     ],
                                   );

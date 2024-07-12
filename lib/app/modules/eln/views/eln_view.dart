@@ -6,13 +6,13 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:lottie/lottie.dart';
 
-class ElnView extends GetView<ElnController> {
-  final ElnController controller = Get.find<ElnController>();
+class ElnView extends GetView<ElnSelectionController> {
+  final ElnSelectionController controller = Get.find<ElnSelectionController>();
   @override
   Widget build(BuildContext context) {
     return PopScope(
       canPop: false,
-      child: GetBuilder<ElnController>(
+      child: GetBuilder<ElnSelectionController>(
           builder: (controller) => Scaffold(
                 backgroundColor: Theme.of(context).colorScheme.background,
                 body: SafeArea(
@@ -31,8 +31,8 @@ class ElnView extends GetView<ElnController> {
                                 children: [
                                   ElevatedButton(
                                     style: ElevatedButton.styleFrom(
-                                      backgroundColor:
-                                          Theme.of(context).unselectedWidgetColor,
+                                      backgroundColor: Theme.of(context)
+                                          .unselectedWidgetColor,
                                     ),
                                     onPressed: () {
                                       controller.logOut();
@@ -52,8 +52,9 @@ class ElnView extends GetView<ElnController> {
                               ),
                               Text(
                                 "Choose Connection",
-                                style:
-                                    Theme.of(Get.context!).textTheme.displayLarge,
+                                style: Theme.of(Get.context!)
+                                    .textTheme
+                                    .displayLarge,
                               ),
                               SizedBox(
                                 height: 20,
@@ -104,8 +105,8 @@ class ElnView extends GetView<ElnController> {
                                 Container(
                                   height: 250,
                                   width: 250,
-                                  child:
-                                      Lottie.asset('assets/lottie/loading.json'),
+                                  child: Lottie.asset(
+                                      'assets/lottie/loading.json'),
                                 ),
                                 ElevatedButton(
                                   style: ElevatedButton.styleFrom(

@@ -11,7 +11,7 @@ import 'package:get_storage/get_storage.dart';
 import 'package:flutter/foundation.dart';
 import 'package:sprintf/sprintf.dart';
 
-class ElnController extends GetxController {
+class ElnSelectionController extends GetxController {
   String selectedAPI = "empty";
   final count = 0.obs;
   final box = GetStorage();
@@ -169,7 +169,7 @@ class ElnController extends GetxController {
 
   void disposeAndTransfer() {
     Get.offAndToNamed(Routes.HOME);
-    Get.delete<ElnController>();
+    Get.delete<ElnSelectionController>();
   }
 
   void logOut() async {
@@ -182,7 +182,7 @@ class ElnController extends GetxController {
     settingsService.saveCredentials();
     settingsService.saveSettings();
     Get.offAndToNamed(Routes.ELEMENTALOGIN);
-    await Get.delete<ElnController>();
+    await Get.delete<ElnSelectionController>();
   }
 
   @override

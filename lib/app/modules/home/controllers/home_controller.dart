@@ -28,7 +28,8 @@ import '/app/app_config.dart';
 class HomeController extends GetxController {
   static const bluetoothChannel =
       const MethodChannel('ascenscia.api/bluetooth');
-  NotificationService notificationService = Get.find();
+  NotebookAPI notebookAPI = Get.find<NotebookAPI>();
+  NotificationService notificationService = Get.find<NotificationService>();
 
   String version = "";
   String buildNumber = "";
@@ -42,10 +43,8 @@ class HomeController extends GetxController {
   String imgUrl = "";
 
   SettingsService settingsService = Get.find();
-  BluetoothService bluetoothService = Get.find();
   PlatformService platformService = Get.find();
   ElementaService elementaService = Get.find();
-  NotebookAPI notebookAPI = Get.find<NotebookAPI>();
   ExperimentCollection finalExperimentCollection =
       ExperimentCollection.fromExperimentList([]);
 
@@ -70,7 +69,6 @@ class HomeController extends GetxController {
   bool lockStudy = true;
   late StreamSubscription<InternetStatus> listener;
 
-  //Future<bool?> bluetoothToggleStatus() => bluetoothService.attemptSwitch();
   String filter = "";
   String language = "English";
   String translationLanguage = "French";
@@ -479,7 +477,7 @@ class HomeController extends GetxController {
     } on ELNRequestSyntax catch (e) {
       loadingState = LoadingState.error;
       ErrorConfig.errorMessage = " ${e.message} : ${e.urlRequest}";
-      disposeAndRouteTo(Routes.ELN);
+      disposeAndRouteTo(Routes.ELNSELECTION);
     } on Exception catch (e) {
       debugPrint("Error during Experiment Collection retrieval. $e");
       loadingState = LoadingState.error;
