@@ -1,4 +1,5 @@
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
+import 'package:ascenscia/app/modules/experiment/states/controller_state.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -6,6 +7,7 @@ import 'package:slide_to_act/slide_to_act.dart';
 import 'package:wakelock/wakelock.dart';
 
 class LockedScreenOverlay extends StatefulWidget {
+  const LockedScreenOverlay();
   @override
   State<StatefulWidget> createState() {
     return _LockedScreenOverlayWithState();
@@ -13,8 +15,8 @@ class LockedScreenOverlay extends StatefulWidget {
 }
 
 class _LockedScreenOverlayWithState extends State<LockedScreenOverlay> {
-  ExperimentController controller = Get.find<ExperimentController>();
-
+  ExperimentControllerState controllerState =
+      Get.find<ExperimentController>().state;
   @override
   Widget build(BuildContext context) {
     return GetBuilder<ExperimentController>(
@@ -38,53 +40,65 @@ class _LockedScreenOverlayWithState extends State<LockedScreenOverlay> {
                             height: 20,
                           ),
                           controller.timerTime != 0
-                          ? Container(
-                              alignment: Alignment.center,
-                              padding: EdgeInsets.fromLTRB(10, 5, 10, 5),
-                              decoration: BoxDecoration(
-                                  color: controller.timerTime == 0
-                                      ? Theme.of(context).disabledColor
-                                      : Theme.of(context).colorScheme.primary,
-                                  borderRadius: BorderRadius.circular(10)),
-                              width: 110,
-                              height: 40,
-                              child: Row(
-                                children: [
-                                  Container(
-                                    child: Icon(
-                                      Icons.timer,
-                                      color: Theme.of(context).colorScheme.background,
-                                    ),
+                              ? Container(
+                                  alignment: Alignment.center,
+                                  padding: EdgeInsets.fromLTRB(10, 5, 10, 5),
+                                  decoration: BoxDecoration(
+                                      color: controller.timerTime == 0
+                                          ? Theme.of(context).disabledColor
+                                          : Theme.of(context)
+                                              .colorScheme
+                                              .primary,
+                                      borderRadius: BorderRadius.circular(10)),
+                                  width: 110,
+                                  height: 40,
+                                  child: Row(
+                                    children: [
+                                      Container(
+                                        child: Icon(
+                                          Icons.timer,
+                                          color: Theme.of(context)
+                                              .colorScheme
+                                              .background,
+                                        ),
+                                      ),
+                                      SizedBox(
+                                        width: 5,
+                                      ),
+                                      Text("${controller.timerString}",
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .labelLarge!
+                                              .copyWith(
+                                                  color: Colors.white,
+                                                  fontSize: 20,
+                                                  fontWeight: FontWeight.w600)),
+                                    ],
                                   ),
-                                  SizedBox(
-                                    width: 5,
-                                  ),
-                                  Text("${controller.timerString}",
-                                          style: Theme.of(context).textTheme.labelLarge!.copyWith(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w600)),
-                                ],
-                              ),
-                            ) : Container(),
+                                )
+                              : Container(),
                           Container(),
-                                SizedBox(
-                                  height: 20,
-                                ),
-                                controller.selectedStep != -1
-                                    ? Text(
-                                        'Current step: ${controller.protocolModel.descriptions[controller.selectedStep]}',
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .displayLarge!
-                                            .copyWith(
-                                                color: Colors.grey, fontSize: 22),
-                                      )
-                                    : Container(),
+                          SizedBox(
+                            height: 20,
+                          ),
+                          controllerState.selectedStep != -1
+                              ? Text(
+                                  'Current step: ${controller.protocolModel.descriptions[controllerState.selectedStep]}',
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .displayLarge!
+                                      .copyWith(
+                                          color: Colors.grey, fontSize: 22),
+                                )
+                              : Container(),
                           SizedBox(
                             height: 20,
                           ),
                           SlideAction(
                             onSubmit: () async {
                               Wakelock.disable();
-                              Get.back();},
+                              Get.back();
+                            },
                             elevation: 0,
                             textStyle: Theme.of(context)
                                 .textTheme

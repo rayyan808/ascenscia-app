@@ -1,11 +1,11 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io' as io;
-import 'dart:math';
 import 'package:ascenscia/app/app_constants.dart';
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/models/note_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
+import 'package:ascenscia/app/modules/experiment/states/controller_state.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/photo_note_overlay.dart';
 import 'package:ascenscia/app/routes/app_pages.dart';
 import 'package:ascenscia/app/services/activity_service.dart';
@@ -25,6 +25,7 @@ class NotesService extends GetxService {
   NetworkService networkService = Get.find<NetworkService>();
   TimelineService timelineService = Get.find<TimelineService>();
   late ExperimentController experimentController;
+  late ExperimentControllerState experimentControllerState;
   List<NoteModel> notes = [];
   StreamController<NoteModel> controller =
       StreamController<NoteModel>.broadcast();
@@ -59,8 +60,9 @@ class NotesService extends GetxService {
     experimentController.saveableQueryExecuted(true);
   }
 
-  void assignExperimentController(ExperimentController controller) {
+  void latchExperimentController(ExperimentController controller) {
     this.experimentController = controller;
+    this.experimentControllerState = controller.state;
   }
 
   Future<void> sendToElementa(filePath, transcript) async {
@@ -72,11 +74,6 @@ class NotesService extends GetxService {
   }
 
   transcribeAllNotes() async {
-    // transcribeCount = 1;
-    // var untranscribedNotes = notes
-    //     .where((note) => note.transcriptState != NoteModelTranscriptState.done);
-    // untranscribedNotesCount = untranscribedNotes.length;
-    
     for (var i = 0; i < notes.length; i++) {
       if (notes[i].isImage == false) {
         if (notes[i].transcriptState != NoteModelTranscriptState.done) {
@@ -88,12 +85,7 @@ class NotesService extends GetxService {
       }
     }
 
-
-
     transcribedNotesCount = 0;
-    // untranscribedNotes.forEach((element) async {
-    //   await getNoteTranscript(element);
-    // });
   }
 
   Future<void> getNoteTranscript(NoteModel noteModel) async {
@@ -120,7 +112,7 @@ class NotesService extends GetxService {
     noteModel.transcriptState = NoteModelTranscriptState.done;
     //notesService.sendToElementa(noteModel.audioFile, noteModel.description);
     if (notes.last.transcriptState == NoteModelTranscriptState.done) {
-      experimentController.transcriptionState = LoadingState.done;
+      experimentControllerState.transcriptionState = LoadingState.done;
     }
     transcribeCount++;
     experimentController.saveableQueryExecuted(true);
@@ -134,9 +126,10 @@ class NotesService extends GetxService {
       debugPrint("Picture captured.");
       experimentController.saveableQueryExecuted(true);
       var imageNote = NoteModel.fromImage(response);
-      if(settingsService.getAPI() == "SciNote"){
-         imageNote.protocolID = experimentController.protocolModel.id;
-        debugPrint("CURRENT PROTOCOL ID! ${experimentController.protocolModel.id};");
+      if (settingsService.getAPI() == "SciNote") {
+        imageNote.protocolID = experimentController.protocolModel.id;
+        debugPrint(
+            "CURRENT PROTOCOL ID! ${experimentController.protocolModel.id};");
       }
       notes.add(imageNote);
     }
@@ -182,7 +175,7 @@ class NotesService extends GetxService {
     } catch (e) {
       throw Exception("Failed to summarize");
     } finally {
-      experimentController.summarizingState = LoadingState.done;
+      experimentControllerState.summarizingState = LoadingState.done;
       experimentController.saveableQueryExecuted(true);
       experimentController.update();
     }
@@ -196,11 +189,11 @@ class NotesService extends GetxService {
 
   void deleteMultipleNotes() {
     notes.forEach((note) => note.isMultiSelected ? deleteNote(note) : {});
-    experimentController.selectingState = SelectingState.single;
+    experimentControllerState.selectingState = SelectingState.single;
     experimentController.update();
   }
 
-    double getTranscribingNotesProgress() {
+  double getTranscribingNotesProgress() {
     return (transcribedNotesCount / untranscribedNotesAmount).toDouble();
   }
 }

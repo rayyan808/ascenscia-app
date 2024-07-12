@@ -82,7 +82,7 @@ extension ActivityHelper on ActivityService {
               DateTime.now().toString();
           experimentController.currentNote.stepNumber =
               experimentController.wasStepNote
-                  ? experimentController.selectedStep
+                  ? experimentControllerState.selectedStep
                   : -2;
           experimentController.currentNote.protocolNumber =
               experimentController.protocolIndex;
@@ -118,44 +118,6 @@ extension ActivityHelper on ActivityService {
         experimentController.update();
         experimentController.resetNote();
         break;
-      /*
-      UNUSED ENDPOINT, REMOVE IN REFACTOR
-      case "updateTranscript":
-        var x = methodCall.arguments["description"] as String;
-        var path = methodCall.arguments["audioFile"] as String;
-        debugPrint("Updating transcript of $path with $x");
-        NoteModel y = notesService.notes
-            .firstWhere((element) => element.audioFile == path);
-        y.description = x;
-        y.transcriptState = NoteModelTranscriptState.done;
-        notesService.sendToElementa(y.audioFile, y.description);
-        if (notesService.notes.last.transcriptState ==
-            NoteModelTranscriptState.done) {
-          experimentController.transcriptionState = LoadingState.done;
-        }
-        experimentController.update();
-        break;*/
-      /*
-        UNUSED, REMOVE IN REFACTOR
-      case "getNoteAudioPath":
-        var audioPath = methodCall.arguments;
-        if (io.Platform.isIOS) {
-          final io.Directory? directory =
-              await getApplicationDocumentsDirectory();
-          var filename = audioPath
-              .substring(audioPath.lastIndexOf(io.Platform.pathSeparator));
-          audioPath = directory!.path + io.Platform.pathSeparator + filename;
-          audioPath = audioPath.substring(1);
-        }
-        experimentController.currentNote.audioFile = audioPath;
-        experimentController.saveableQueryExecuted(true);
-        break;*/
-
-      /* NO LONGER USED, REMOVE IN REFACTOR
-      case "getNoteText":
-        var data = methodCall.arguments as String;
-        experimentController.currentNote.description = data;
-        break;*/
       case "fallback":
         return "Nothing";
       default:

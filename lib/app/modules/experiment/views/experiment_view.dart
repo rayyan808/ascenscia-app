@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:animated_bottom_navigation_bar/animated_bottom_navigation_bar.dart';
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
+import 'package:ascenscia/app/modules/experiment/states/controller_state.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/excel_preview_overlay.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/experiment_tab.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/notes_tab.dart';
@@ -40,6 +41,8 @@ class _ExperimentViewWithState extends State<ExperimentView> {
   }
 
   ExperimentController experimentController = Get.find<ExperimentController>();
+  ExperimentControllerState controllerState =
+      Get.find<ExperimentController>().state;
   TimelineService timelineService = Get.find<TimelineService>();
   NotesService notesService = Get.find<NotesService>();
   PlatformService platformService = Get.find<PlatformService>();
@@ -426,7 +429,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                                                     // Passing the value
                                                     Get.toNamed(Routes.TABLE,
                                                         arguments: index);
-                                                        
+
                                                     await platformService
                                                         .stopProtocolMode();
                                                   }
@@ -532,7 +535,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                       ),
                     )),
                 floatingActionButton:
-                    experimentController.loadingState == LoadingState.noInternet
+                    controllerState.loadingState == LoadingState.noInternet
                         ? Container()
                         : _bottomNavIndex == 2
                             ? _fab()
@@ -687,10 +690,9 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                 animatedIcon: AnimatedIcons.menu_close,
                 foregroundColor: Theme.of(context).colorScheme.secondary,
                 backgroundColor: Theme.of(context).colorScheme.surface,
-                visible:
-                    experimentController.selectingState == SelectingState.single
-                        ? true
-                        : false,
+                visible: controllerState.selectingState == SelectingState.single
+                    ? true
+                    : false,
                 children: [
                   ...[
                     if (notesService.notes.isNotEmpty)
@@ -701,7 +703,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                               Theme.of(context).colorScheme.secondary,
                           onTap: () => {
                                 if (notesService.notes.length != 0 &&
-                                    experimentController.selectingState !=
+                                    controllerState.selectingState !=
                                         SelectingState.multi)
                                   {experimentController.sendToEln()}
                               }),
@@ -774,7 +776,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                       child: Icon(
                         Icons.cloud_upload_outlined,
                         color: notesService.notes.length == 0 ||
-                                experimentController.selectingState ==
+                                controllerState.selectingState ==
                                     SelectingState.multi
                             ? Colors.grey
                             : Theme.of(context).colorScheme.secondary,
@@ -782,7 +784,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                       ),
                       onPressed: () {
                         if (notesService.notes.length == 0 ||
-                            experimentController.selectingState ==
+                            controllerState.selectingState ==
                                 SelectingState.multi) {
                           return null;
                         } else {
@@ -857,7 +859,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
 
   _animatedNavBar() {
     return GetBuilder<ExperimentController>(
-      builder: (controller) => experimentController.loadingState ==
+      builder: (controller) => controllerState.loadingState ==
               LoadingState.noInternet
           ? Container(
               height: 5,
@@ -943,40 +945,35 @@ class _ExperimentViewWithState extends State<ExperimentView> {
   }
 
   _getChild() {
-    if (experimentController.selectedIndex == 0)
+    if (controllerState.selectedIndex == 0)
       return ExperimentTab(
           api: experimentController.currentAPI,
           emptyProtocol: experimentController.emptyProtocol,
           experimentName: experimentController.experimentName,
           overrideWakeword: experimentController.onMicTap,
-          protocol: Platform.isAndroid
-              ? experimentController.androidState.protocol
-              : experimentController.protocolModel,
-          loadingstate: experimentController.loadingState,
+          protocol: experimentController.protocolModel,
+          loadingstate: controllerState.loadingState,
           getProtocols: experimentController
               .loadProtocol, //@TODO: confirm application still works after moving to state model
-          selectedProtocolStep: experimentController.selectedStep);
-    else if (experimentController.selectedIndex == 1) {
-      return SamplesTab(
-        samples: experimentController.samples,
-        stateModel: experimentController.androidState,
-      );
-    } else if (experimentController.selectedIndex == 2) {
+          selectedProtocolStep: controllerState.selectedStep);
+    else if (controllerState.selectedIndex == 1) {
+      return SamplesTab(samples: experimentController.samples);
+    } else if (controllerState.selectedIndex == 2) {
       return NotesTab(
         notes: notesService.notes,
         onTap: notesService.onNoteTap,
         onSendToEln: experimentController.sendToEln,
         onTranscribeAllNotes: notesService.transcribeAllNotes,
-        sendToElnState: experimentController.sendToElnState,
-        transcriptionState: experimentController.transcriptionState,
-        selectingState: experimentController.selectingState,
-        summarizingState: experimentController.summarizingState,
+        sendToElnState: controllerState.sendToElnState,
+        transcriptionState: controllerState.transcriptionState,
+        selectingState: controllerState.selectingState,
+        summarizingState: controllerState.summarizingState,
         cancelMultiSelect: experimentController.cancelMultiSelect,
       );
     }
     return TimelineTab(
       events: timelineService.events,
-      transcriptionState: experimentController.transcriptionState,
+      transcriptionState: controllerState.transcriptionState,
     );
   }
 }

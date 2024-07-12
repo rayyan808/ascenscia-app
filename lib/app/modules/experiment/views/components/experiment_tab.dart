@@ -3,8 +3,8 @@ import 'dart:math';
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/models/protocol_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
+import 'package:ascenscia/app/modules/experiment/states/controller_state.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/protocol_card.dart';
-import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:ascenscia/app/widgets/app_state_handler.dart';
 import 'package:flutter/material.dart';
@@ -41,14 +41,15 @@ class _ExperimentTabWithState extends State<ExperimentTab>
     with SingleTickerProviderStateMixin {
   late AnimationController controller;
   late Animation<double> animation;
+  late ExperimentControllerState state;
   ExperimentController experimentController = Get.find<ExperimentController>();
   double dragposition = 0;
   int millis = 500;
-  
 
   @override
   void initState() {
     super.initState();
+    state = experimentController.state;
     controller = AnimationController(
         duration: const Duration(milliseconds: 200), vsync: this);
 
@@ -56,10 +57,9 @@ class _ExperimentTabWithState extends State<ExperimentTab>
       var x = setSide();
       setState(() {
         dragposition = animation.value;
-        experimentController.isMultiView = x;
+        state.isMultiView = x;
       });
     });
-    
   }
 
   @override
@@ -98,7 +98,9 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                     height: 20,
                   ),
                   Text(
-                    widget.api == "SciNote" ? "This protocol step does not contain checklists."  :"This experiment does not contain protocol steps.",
+                    widget.api == "SciNote"
+                        ? "This protocol step does not contain checklists."
+                        : "This experiment does not contain protocol steps.",
                     style: TextStyle(color: Theme.of(context).indicatorColor),
                   ),
                   SizedBox(
@@ -118,12 +120,12 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                           () {
                             dragposition -= details.delta.dx;
                             dragposition %= 360;
-                            experimentController.isMultiView = setSide();
+                            state.isMultiView = setSide();
                           },
                         )
                       },
                   onHorizontalDragEnd: (details) {
-                    double end = experimentController.isMultiView
+                    double end = state.isMultiView
                         ? (dragposition > 180 ? 360 : 0)
                         : 180;
                     animation = Tween<double>(
@@ -136,7 +138,7 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                   child: Transform(
                       transform: transform,
                       alignment: Alignment.center,
-                      child: experimentController.isMultiView
+                      child: state.isMultiView
                           ? Column(
                               children: [
                                 Expanded(
@@ -144,49 +146,60 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                                     padding: EdgeInsets.all(20),
                                     child: Column(
                                       children: [
-                                        experimentController.loadingState != LoadingState.noInternet ? Container(
-                                            child: Container(
-                                                width: double.infinity,
-                                                padding: EdgeInsets.all(10),
-                                                decoration: BoxDecoration(
-                                                    // boxShadow: [
-                                                    //   BoxShadow(
-                                                    //       color: Theme.of(context).colorScheme.shadow,
-                                                    //       spreadRadius: 1,
-                                                    //       blurRadius: 5)
-                                                    // ],
-                                                    color: Theme.of(context).unselectedWidgetColor,
-                                                    borderRadius:
-                                                        BorderRadius.only(
-                                                            topRight: Radius
-                                                                .circular(10),
-                                                            topLeft:
-                                                                Radius.circular(
-                                                                    10))),
-                                                child: Row(
-                                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                                  children: [
-                                                    Flexible(
-                                                      child:
-                                                    Text(
-                                                  '${widget.experimentName} (${widget.protocol.name})',
-                                                  softWrap: true,
-                                                  style: GoogleFonts.openSans(
-                                                      color: Colors.white,
-                                                      fontSize: 16,
-                                                      fontWeight:
-                                                          FontWeight.w500),
-                                                )), 
-                                                  ],
-                                                ))): Container(),
+                                        state.loadingState !=
+                                                LoadingState.noInternet
+                                            ? Container(
+                                                child: Container(
+                                                    width: double.infinity,
+                                                    padding: EdgeInsets.all(10),
+                                                    decoration: BoxDecoration(
+                                                        // boxShadow: [
+                                                        //   BoxShadow(
+                                                        //       color: Theme.of(context).colorScheme.shadow,
+                                                        //       spreadRadius: 1,
+                                                        //       blurRadius: 5)
+                                                        // ],
+                                                        color: Theme.of(context)
+                                                            .unselectedWidgetColor,
+                                                        borderRadius:
+                                                            BorderRadius.only(
+                                                                topRight: Radius
+                                                                    .circular(
+                                                                        10),
+                                                                topLeft: Radius
+                                                                    .circular(
+                                                                        10))),
+                                                    child: Row(
+                                                      mainAxisAlignment:
+                                                          MainAxisAlignment
+                                                              .spaceBetween,
+                                                      children: [
+                                                        Flexible(
+                                                            child: Text(
+                                                          '${widget.experimentName} (${widget.protocol.name})',
+                                                          softWrap: true,
+                                                          style: GoogleFonts
+                                                              .openSans(
+                                                                  color: Colors
+                                                                      .white,
+                                                                  fontSize: 16,
+                                                                  fontWeight:
+                                                                      FontWeight
+                                                                          .w500),
+                                                        )),
+                                                      ],
+                                                    )))
+                                            : Container(),
                                         Expanded(
-                                          child: AppStateHandler(
+                                            child: AppStateHandler(
                                           state: widget.loadingstate,
                                           onRetry: widget.getProtocols,
                                           child: Container(
                                               padding: EdgeInsets.all(20),
-                                              decoration: BoxDecoration(                                                  
-                                                  color: Theme.of(context).colorScheme.surface,
+                                              decoration: BoxDecoration(
+                                                  color: Theme.of(context)
+                                                      .colorScheme
+                                                      .surface,
                                                   borderRadius:
                                                       BorderRadius.only(
                                                           bottomLeft:
@@ -201,7 +214,8 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                                                 children: [
                                                   Icon(
                                                     Icons.swipe_left,
-                                                    color: UiConstants.primaryColor
+                                                    color: UiConstants
+                                                        .primaryColor
                                                         .withOpacity(0.2),
                                                   ),
                                                   ScrollablePositionedList
@@ -258,35 +272,28 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                                               child: Container(
                                                   padding: EdgeInsets.all(20),
                                                   decoration: BoxDecoration(
-                                                      color: Theme.of(context).colorScheme.surface,
+                                                      color: Theme.of(context)
+                                                          .colorScheme
+                                                          .surface,
                                                       borderRadius:
                                                           BorderRadius.circular(
                                                               10)),
                                                   child: Stack(
-                                                alignment: AlignmentDirectional
-                                                    .bottomEnd,
-                                                children: [
-                                                  Icon(
-                                                    Icons.swipe_left,
-                                                    color: UiConstants.primaryColor
-                                                        .withOpacity(0.2),
-                                                  ),
-                                                      widget.selectedProtocolStep >=
-                                                              0
-                                                          ? Center(
-                                                              child: Text(
-                                                              '${widget.protocol.descriptions[widget.selectedProtocolStep]}',
-                                                              style: Theme.of(
-                                                                      context)
-                                                                  .textTheme
-                                                                  .displayLarge!
-                                                                  .copyWith(
-                                                                      fontSize:
-                                                                          20),
-                                                            ))
-                                                          : Center(
-                                                              child: Text(
-                                                                "Please start your protocol first",
+                                                      alignment:
+                                                          AlignmentDirectional
+                                                              .bottomEnd,
+                                                      children: [
+                                                        Icon(
+                                                          Icons.swipe_left,
+                                                          color: UiConstants
+                                                              .primaryColor
+                                                              .withOpacity(0.2),
+                                                        ),
+                                                        widget.selectedProtocolStep >=
+                                                                0
+                                                            ? Center(
+                                                                child: Text(
+                                                                '${widget.protocol.descriptions[widget.selectedProtocolStep]}',
                                                                 style: Theme.of(
                                                                         context)
                                                                     .textTheme
@@ -294,19 +301,32 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                                                                     .copyWith(
                                                                         fontSize:
                                                                             20),
-                                                              ),
-                                                            )])),
+                                                              ))
+                                                            : Center(
+                                                                child: Text(
+                                                                  "Please start your protocol first",
+                                                                  style: Theme.of(
+                                                                          context)
+                                                                      .textTheme
+                                                                      .displayLarge!
+                                                                      .copyWith(
+                                                                          fontSize:
+                                                                              20),
+                                                                ),
+                                                              )
+                                                      ])),
                                             ),
                                           ),
                                         ],
                                       ),
                                     ),
                                   ),
-                                
                                 ],
                               ),
                             )))),
-                            SizedBox(height: 40,),              
+      SizedBox(
+        height: 40,
+      ),
     ]);
   }
 

@@ -27,7 +27,6 @@ import 'package:get_storage/get_storage.dart';
 import 'package:provider/provider.dart';
 
 import 'app/routes/app_pages.dart';
-import 'app/services/bluetooth_service.dart';
 import 'firebase_options.dart';
 
 //@todo: Make all services go to elenta server then forward the to the correct intergation
@@ -100,7 +99,6 @@ void main() async {
     Get.put<ActivityService>(ActivityService(), permanent: true);
     Get.put<ProtocolAPIService>(ProtocolAPIService());
     Get.put<TableService>(TableService());
-    Get.lazyPut(() => BluetoothService());
     Get.lazyPut<NotebookAPI>(() => NotebookAPI());
 
     return ChangeNotifierProvider(create: (context) => ThemeProvider());

@@ -94,13 +94,6 @@ class ExperimentController extends GetxController {
   int untranscribedNotesCount = 0;
 
   /*==============================================*/
-  /*================= LOADING STAES =============*/
-
-  LoadingState loadingState = LoadingState.waiting;
-  LoadingState sendToElnState = LoadingState.done;
-  LoadingState transcriptionState = LoadingState.waiting;
-  LoadingState summarizingState = LoadingState.done;
-  SelectingState selectingState = SelectingState.single;
   /*===============================================*/
   var noteAudio;
   static const bufferChannel =
@@ -108,11 +101,11 @@ class ExperimentController extends GetxController {
   @override
   void onInit() async {
     super.onInit();
-    loadingState = LoadingState.waiting;
+    state.loadingState = LoadingState.waiting;
     update();
     experimentModel = Get.arguments as ExperimentModel;
     if (experimentModel.protocols.isEmpty) {
-      loadingState = LoadingState.empty;
+      state.loadingState = LoadingState.empty;
       update();
       return;
     }
@@ -123,20 +116,20 @@ class ExperimentController extends GetxController {
         .listen((InternetStatus status) async {
       switch (status) {
         case InternetStatus.connected:
-          if (loadingState == LoadingState.noInternet) {
+          if (state.loadingState == LoadingState.noInternet) {
             initVoiceAssistant(await loadProtocol(protocolIndex));
             notificationService.notifyClientSuccess("Internet connected!");
             platformService.setIsInternetAvailable(true);
             if (state.selectedIndex == 0 || state.selectedIndex == 1) {
               notificationService.playLocalAudio('audio/internetrestored.wav');
             }
-            loadingState = LoadingState.done;
+            state.loadingState = LoadingState.done;
             update();
           }
           break;
         case InternetStatus.disconnected:
           platformService.setIsInternetAvailable(false);
-          loadingState = LoadingState.noInternet;
+          state.loadingState = LoadingState.noInternet;
           notificationService
               .notifyClientError("Internet failed. Auto-saving progress!");
           saveExperiment();
@@ -153,9 +146,9 @@ class ExperimentController extends GetxController {
 
   @override
   void onReady() async {
-    loadingState = LoadingState.waiting;
+    state.loadingState = LoadingState.waiting;
     update();
-    notesService.assignExperimentController(this);
+    notesService.latchExperimentController(this);
     notesService.reset();
     // timelineService.reset()
     elementaService.incrementExperimentViews();
@@ -224,7 +217,7 @@ class ExperimentController extends GetxController {
     notesServiceStream = notesService.controller.stream.listen((event) {
       update();
     });
-    loadingState = LoadingState.done;
+    state.loadingState = LoadingState.done;
     update();
   }
 
@@ -254,14 +247,14 @@ class ExperimentController extends GetxController {
     } on ELNInvalidPermissions catch (e) {
       notificationService.notifyClient("${e.action}:${e.message}");
     } on FormatException catch (e) {
-      loadingState = LoadingState.error;
+      state.loadingState = LoadingState.error;
       ErrorConfig.errorMessage = e.message;
     } on Exception catch (e) {
-      //loadingState = LoadingState.empty;
+      //state.loadingState = LoadingState.empty;
       ErrorConfig.errorMessage = e.toString();
       notificationService.notifyClient(e.toString());
     } catch (_) {
-      loadingState = LoadingState.empty;
+      state.loadingState = LoadingState.empty;
       ErrorConfig.errorMessage = e.toString();
       notificationService.notifyClient(e.toString());
     }
@@ -271,17 +264,17 @@ class ExperimentController extends GetxController {
     try {
       experimentModel.tables = await notebookAPI.getTables(experimentModel);
     } on ELNTableLoadingException catch (e) {
-      loadingState = LoadingState.error;
+      state.loadingState = LoadingState.error;
       ErrorConfig.errorMessage = e.message;
     } on FormatException catch (e) {
-      loadingState = LoadingState.error;
+      state.loadingState = LoadingState.error;
       ErrorConfig.errorMessage = e.message;
     } on Exception catch (e) {
-      loadingState = LoadingState.empty;
+      state.loadingState = LoadingState.empty;
       ErrorConfig.errorMessage = e.toString();
       notificationService.notifyClient(e.toString());
     } catch (e) {
-      //loadingState = LoadingState.empty;
+      //state.loadingState = LoadingState.empty;
       ErrorConfig.errorMessage = e.toString();
       notificationService.notifyClient(e.toString());
     }
@@ -297,14 +290,14 @@ class ExperimentController extends GetxController {
       excelExpJournalID = await notebookAPI.notebookInterface!
           .getCustomSections(experimentModel);
     } on FormatException catch (e) {
-      loadingState = LoadingState.error;
+      state.loadingState = LoadingState.error;
       ErrorConfig.errorMessage = e.message;
     } on Exception catch (e) {
-      loadingState = LoadingState.empty;
+      state.loadingState = LoadingState.empty;
       ErrorConfig.errorMessage = e.toString();
       notificationService.notifyClient(e.toString());
     } catch (_) {
-      //loadingState = LoadingState.empty;
+      //state.loadingState = LoadingState.empty;
       ErrorConfig.errorMessage = e.toString();
       notificationService.notifyClient(e.toString());
     }
@@ -341,7 +334,7 @@ class ExperimentController extends GetxController {
     var newStep = protocolModel.descriptions
         .indexWhere((item) => item.contains(currentStepLabOperator));
     state.selectedStep = newStep;
-    loadingState = LoadingState.done;
+    state.loadingState = LoadingState.done;
     update();
   }
 
@@ -359,14 +352,15 @@ class ExperimentController extends GetxController {
   }
 
   // USED FOR PAUSING AND STARTING WORKFLOW RUNS ON LABOPERATOR
-  Future<bool> setWorkflowStatus(bool state) async {
+  Future<bool> setWorkflowStatus(bool workflowState) async {
     try {
-      state
-          ? loadingState = LoadingState.done
-          : loadingState = LoadingState.paused;
+      workflowState
+          ? state.loadingState = LoadingState.done
+          : state.loadingState = LoadingState.paused;
       update();
       Map<String, Map<String, dynamic>> params = LabOperatorAPI.statusObject;
-      params['data']!['attributes']['state'] = state ? "active" : "paused";
+      params['data']!['attributes']['state'] =
+          workflowState ? "active" : "paused";
 
       await networkService.patch(
           sprintf(
@@ -384,14 +378,14 @@ class ExperimentController extends GetxController {
       originalProtocolUrl = await notebookAPI.notebookInterface!
           .getOriginalProtocol(experimentModel);
     } on FormatException catch (e) {
-      loadingState = LoadingState.error;
+      state.loadingState = LoadingState.error;
       ErrorConfig.errorMessage = e.message;
     } on Exception catch (e) {
-      //loadingState = LoadingState.empty;
+      //state.loadingState = LoadingState.empty;
       ErrorConfig.errorMessage = e.toString();
       notificationService.notifyClient(e.toString());
     } catch (_) {
-      loadingState = LoadingState.empty;
+      state.loadingState = LoadingState.empty;
       ErrorConfig.errorMessage = e.toString();
       notificationService.notifyClient(e.toString());
     }
@@ -475,7 +469,7 @@ class ExperimentController extends GetxController {
   }
 
   Future<void> willExitExperiment() async {
-    loadingState = LoadingState.waiting;
+    state.loadingState = LoadingState.waiting;
     update();
     elementaService.addTimelineToActivity(timelineService.events);
     try {
@@ -502,7 +496,7 @@ class ExperimentController extends GetxController {
         Get.offAndToNamed(Routes.HOME);
       } else {
         //Cancel
-        loadingState = LoadingState.done;
+        state.loadingState = LoadingState.done;
         update();
       }
       //@TODO:
@@ -563,11 +557,11 @@ class ExperimentController extends GetxController {
       await voiceAssistantSwitcher(false);
       notesAreTranscribed = await notesService.checkIfNotesAreTranscribed();
       if (notesAreTranscribed == false) {
-        transcriptionState = LoadingState.waiting;
+        state.transcriptionState = LoadingState.waiting;
         await notesService.transcribeAllNotes();
         notesAreTranscribed = true;
       } else {
-        transcriptionState = LoadingState.done;
+        state.transcriptionState = LoadingState.done;
       }
       //@TODO: Add callback/result.succcess callbacks for confirmation + Throw
     } else if (state.selectedIndex == 1) {
@@ -665,12 +659,12 @@ class ExperimentController extends GetxController {
 
   void multiSelectedNote(NoteModel note) {
     note.isMultiSelected = !note.isMultiSelected;
-    selectingState = SelectingState.multi;
+    state.selectingState = SelectingState.multi;
     update();
   }
 
   void switchProtocols(int index) async {
-    loadingState = LoadingState.waiting;
+    state.loadingState = LoadingState.waiting;
     // Save old selected step in protocol model
     experimentModel.protocols[protocolIndex].selectedProtocolStep =
         state.selectedStep;
@@ -693,13 +687,13 @@ class ExperimentController extends GetxController {
     //Switch selected step to new protocol step for code clarity
     state.selectedStep = experimentModel.protocols[index].selectedProtocolStep;
     initVoiceAssistant(experimentModel.protocols[index]);
-    loadingState = LoadingState.done;
+    state.loadingState = LoadingState.done;
     update();
   }
 
   void cancelMultiSelect() {
     notesService.notes.forEach((n) => n.isMultiSelected = false);
-    selectingState = SelectingState.single;
+    state.selectingState = SelectingState.single;
     update();
   }
 
@@ -719,7 +713,7 @@ class ExperimentController extends GetxController {
 
   void sendToEln() async {
     try {
-      sendToElnState = LoadingState.waiting;
+      state.sendToElnState = LoadingState.waiting;
       update();
       bool jobDone = await notebookAPI.sendNotesToServer(experimentModel);
       if (jobDone == true) {
@@ -732,7 +726,7 @@ class ExperimentController extends GetxController {
     } on PlatformException catch (ex) {
       print(ex.message);
     } finally {
-      sendToElnState = LoadingState.done;
+      state.sendToElnState = LoadingState.done;
       update();
     }
   }

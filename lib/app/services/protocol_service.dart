@@ -4,6 +4,7 @@ import 'package:ascenscia/app/app_config.dart';
 import 'package:ascenscia/app/app_constants.dart';
 import 'package:ascenscia/app/config/protocol_config.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
+import 'package:ascenscia/app/modules/experiment/states/controller_state.dart';
 import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/services/notification_service.dart';
@@ -29,7 +30,7 @@ class ProtocolAPIService extends GetxService {
   late TimelineService timelineService;
   static const methodChannel = const MethodChannel('ascenscia.api/protocol');
   late ExperimentController experimentController;
-
+  late ExperimentControllerState experimentControllerState;
   Future<T?> invokeMethod<T>(String method, [dynamic arguments]) {
     // activityChannel.invokeMap
     return methodChannel.invokeMethod(method, arguments);
@@ -52,10 +53,7 @@ class ProtocolAPIService extends GetxService {
 
       ///SELECTED STEP IS UNUSED, REMOVE AFTER REFACTOR
       case "selectedStep":
-        experimentController.selectedStep = methodCall.arguments;
-        if (io.Platform.isAndroid)
-          experimentController.androidState.selectedStep =
-              experimentController.selectedStep;
+        experimentControllerState.selectedStep = methodCall.arguments;
         experimentController.saveableQueryExecuted(true);
         userStatsService.addProtocolStepCount();
         experimentController.update();
@@ -293,11 +291,11 @@ class ProtocolAPIService extends GetxService {
   // This is for the startProtocol intent (so basically starting the experiment)
   Future<String> _performProtocolCommand() async {
     experimentController.saveableQueryExecuted(true);
-    experimentController.selectedStep = 0;
+    experimentControllerState.selectedStep = 0;
     if (experimentController.protocolModel.descriptions.isNotEmpty) {
       timelineService.protocolStarted();
       return experimentController
-          .protocolModel.descriptions[experimentController.selectedStep];
+          .protocolModel.descriptions[experimentControllerState.selectedStep];
     } else {
       notificationService
           .notifyClient("This experiment doesn't have a protocol.");
@@ -308,7 +306,7 @@ class ProtocolAPIService extends GetxService {
   Future<String> _performJump(int? slotValue) async {
     String currentTTSLanguage = settingsService.getTTSLanguage();
     experimentController.saveableQueryExecuted(true);
-    var old = experimentController.selectedStep;
+    var old = experimentControllerState.selectedStep;
     int len = experimentController.protocolModel.descriptions.length;
     if (slotValue == null) {
       debugPrint("SLOT VALUE WAS NULL");
@@ -316,91 +314,89 @@ class ProtocolAPIService extends GetxService {
     } else {
       if (slotValue > len || slotValue - 1 < 0) {
         return AppConstants.invalid_step_number[currentTTSLanguage]!.toString();
-      } else if (experimentController.selectedStep < 0) {
+      } else if (experimentControllerState.selectedStep < 0) {
         return AppConstants.you_did_not_start_the_protocol[currentTTSLanguage]!
             .toString();
       }
-      experimentController.selectedStep = slotValue - 1;
+      experimentControllerState.selectedStep = slotValue - 1;
       userStatsService.addProtocolStepCount();
       io.Platform.isIOS
           ? timelineService.stepComplete(
-              old + 1, experimentController.selectedStep + 1)
+              old + 1, experimentControllerState.selectedStep + 1)
           : timelineService.stepComplete(
-              old, experimentController.selectedStep);
-      if (experimentController.isMultiView == true) {
+              old, experimentControllerState.selectedStep);
+      if (experimentControllerState.isMultiView == true) {
         experimentController.scrollToStep();
       }
       experimentController.update();
       return experimentController
-          .protocolModel.descriptions[experimentController.selectedStep];
+          .protocolModel.descriptions[experimentControllerState.selectedStep];
     }
   }
 
   /*======= NAVIGATE TO NEXT STEP IN PROTOCOL iOS ONLY =============*/
   Future<String> _performNextStep() async {
     String currentTTSLanguage = settingsService.getTTSLanguage();
-    if (experimentController.selectedStep < 0) {
+    if (experimentControllerState.selectedStep < 0) {
       print("Returning you did not start protocol");
       return AppConstants.you_did_not_start_the_protocol[currentTTSLanguage]!
           .toString();
     }
     experimentController.saveableQueryExecuted(true);
-    experimentController.selectedStep++;
+    experimentControllerState.selectedStep++;
     experimentController.userStatsService.addProtocolStepCount();
     experimentController.update();
-    if (experimentController.selectedStep >=
+    if (experimentControllerState.selectedStep >=
         experimentController.protocolModel.descriptions.length) {
-      experimentController.selectedStep =
+      experimentControllerState.selectedStep =
           experimentController.protocolModel.descriptions.length - 1;
       print(AppConstants.there_are_no_steps_after[currentTTSLanguage]!
           .toString());
       return AppConstants.there_are_no_steps_after[currentTTSLanguage]!
           .toString();
     } else {
-      io.Platform.isIOS
-          ? timelineService.stepComplete(
-              (experimentController.selectedStep + 1) - 1,
-              experimentController.selectedStep + 1)
-          : timelineService.stepComplete(experimentController.selectedStep - 1,
-              experimentController.selectedStep);
-      if (experimentController.isMultiView == true) {
+      timelineService.stepComplete(
+          (experimentControllerState.selectedStep + 1) - 1,
+          experimentControllerState.selectedStep + 1);
+      if (experimentControllerState.isMultiView == true) {
         experimentController.scrollToStep();
       }
       experimentController.update();
       print(experimentController
-          .protocolModel.descriptions[experimentController.selectedStep]);
+          .protocolModel.descriptions[experimentControllerState.selectedStep]);
       return experimentController
-          .protocolModel.descriptions[experimentController.selectedStep];
+          .protocolModel.descriptions[experimentControllerState.selectedStep];
     }
   }
 
   /*======= NAVIGATE TO PREVIOUS STEP IN PROTOCOL iOS ONLY =============*/
   Future<String> _performPreviousStep() async {
     String currentTTSLanguage = settingsService.getTTSLanguage();
-    if (experimentController.selectedStep < 0) {
+    if (experimentControllerState.selectedStep < 0) {
       return AppConstants.you_did_not_start_the_protocol[currentTTSLanguage]!
           .toString();
     }
     experimentController.saveableQueryExecuted(true);
     var returnVal = "";
-    if (experimentController.selectedStep == 0) {
+    if (experimentControllerState.selectedStep == 0) {
       returnVal = AppConstants.there_are_no_steps_before[currentTTSLanguage]!
           .toString();
     } else {
-      experimentController.selectedStep--;
+      experimentControllerState.selectedStep--;
       userStatsService.addProtocolStepCount();
       io.Platform.isIOS
           ? timelineService.stepComplete(
-              (experimentController.selectedStep + 1) + 1,
-              experimentController.selectedStep + 1)
-          : timelineService.stepComplete(experimentController.selectedStep + 1,
-              experimentController.selectedStep);
-      if (experimentController.isMultiView == true) {
+              (experimentControllerState.selectedStep + 1) + 1,
+              experimentControllerState.selectedStep + 1)
+          : timelineService.stepComplete(
+              experimentControllerState.selectedStep + 1,
+              experimentControllerState.selectedStep);
+      if (experimentControllerState.isMultiView == true) {
         experimentController.scrollToStep();
       }
       experimentController.update();
       returnVal = experimentController
-          .protocolModel.descriptions[experimentController.selectedStep];
+          .protocolModel.descriptions[experimentControllerState.selectedStep];
     }
     return returnVal;
   }
@@ -408,12 +404,12 @@ class ProtocolAPIService extends GetxService {
   /*======= REPEAT STEP IN PROTOCOL =============*/
   Future<String> _performRepeatStep() async {
     String currentTTSLanguage = settingsService.getTTSLanguage();
-    if (experimentController.selectedStep < 0) {
+    if (experimentControllerState.selectedStep < 0) {
       return AppConstants.you_did_not_start_the_protocol[currentTTSLanguage]!
           .toString();
     }
     return experimentController
-        .protocolModel.descriptions[experimentController.selectedStep];
+        .protocolModel.descriptions[experimentControllerState.selectedStep];
   }
 
   /*======= HELP COMMAND =============*/
@@ -423,7 +419,7 @@ class ProtocolAPIService extends GetxService {
 
   Future<String> _performMakeAStepNote() async {
     String currentTTSLanguage = settingsService.getTTSLanguage();
-    if (experimentController.selectedStep < 0) {
+    if (experimentControllerState.selectedStep < 0) {
       return AppConstants.you_cant_make_a_step_note[currentTTSLanguage]
           .toString();
     }
@@ -449,6 +445,7 @@ class ProtocolAPIService extends GetxService {
 
   void latchExperimentController() {
     experimentController = Get.find<ExperimentController>();
+    experimentControllerState = experimentController.state;
     timelineService = Get.find<TimelineService>();
     userStatsService = Get.find<UserStatsService>();
     notesService = Get.find<NotesService>();
