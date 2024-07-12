@@ -142,22 +142,6 @@ class TableController extends GetxController {
     return listOfLists;
   }
 
-  @override
-  void onReady() {
-    super.onReady();
-    flutterUIService.latchTableController(this);
-    voiceService.latchTableController(this);
-    update();
-  }
-
-  @override
-  void onClose() {
-    super.onClose();
-    selectedIndex = 0;
-    tableData = [];
-    controllers.clear();
-  }
-
   void navigateTabs(int step) async {
     this.selectedIndex = selectedIndex + step;
     if (selectedIndex == 3) {
