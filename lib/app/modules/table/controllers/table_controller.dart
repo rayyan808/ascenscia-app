@@ -195,8 +195,6 @@ class TableController extends GetxController {
     (fillingCellsCheck(selectCell) || guidanceCellsCheck(selectCell))
         ? currentCell = selectCell
         : print('Row/column is not available, refocusing on current cell');
-
-    focusNodes[currentCell].requestFocus();
     update();
   }
 
