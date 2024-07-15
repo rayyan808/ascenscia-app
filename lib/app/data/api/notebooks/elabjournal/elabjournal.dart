@@ -8,6 +8,7 @@ import 'package:ascenscia/app/data/api/notebooks/notebook_interface.dart';
 import 'package:ascenscia/app/data/models/experiment_collection.dart';
 import 'package:ascenscia/app/data/models/experiment_model.dart';
 import 'package:ascenscia/app/data/models/note_model.dart';
+import 'package:ascenscia/app/data/models/protocol_step_model.dart';
 import 'package:ascenscia/app/data/models/table_model.dart';
 import 'package:ascenscia/app/services/elementa_service.dart';
 import 'package:ascenscia/app/services/network_service.dart';
@@ -268,7 +269,7 @@ class ElabJournal implements NotebookInterface {
     // IF THERE ARE NO PROCEDURE SECTIONS
 
     if (listedProcs.length == 0) {
-      ProtocolModel y = ProtocolModel(descriptions: ["NO PROTOCOL FOUND"]);
+      ProtocolModel y = ProtocolModel(descriptions: [ProtocolStepModel(textContent: "NO PROTOCOL FOUND")]);
       protocolList.add(y);
       return protocolList;
     }
@@ -291,7 +292,12 @@ class ElabJournal implements NotebookInterface {
 
       if (response.data["contents"] != null) {
         List<String> steps = await convert(response.data["contents"]);
-        ProtocolModel y = ProtocolModel(descriptions: steps);
+        List<ProtocolStepModel> protocolStepList = steps.map((step) {
+          return ProtocolStepModel(
+            textContent: step,
+          );
+        }).toList();
+        ProtocolModel y = ProtocolModel(descriptions: protocolStepList);
         y.name = element['sectionHeader'];
         y.expJournalID = element['expJournalID'].toString();
         protocolList.add(y);

@@ -8,6 +8,7 @@ import 'package:ascenscia/app/data/api/notebooks/biovia/constants.dart';
 import 'package:ascenscia/app/data/api/notebooks/notebook_interface.dart';
 import 'package:ascenscia/app/data/models/experiment_collection.dart';
 import 'package:ascenscia/app/data/models/note_model.dart';
+import 'package:ascenscia/app/data/models/protocol_step_model.dart';
 import 'package:ascenscia/app/data/models/table_model.dart';
 import 'package:ascenscia/app/services/elementa_service.dart';
 import 'package:ascenscia/app/services/network_service.dart';
@@ -133,7 +134,7 @@ class Biovia implements NotebookInterface {
         headers: {'Authorization': 'Basic $token'});
     var sections = x.data;
     if (sections[0]['name'] == 'Data') {
-      protocolList.add(new ProtocolModel(descriptions: ['NO PROTOCOL FOUND']));
+      protocolList.add(new ProtocolModel(descriptions: [new ProtocolStepModel(textContent : "NO PROTOCOL FOUND")]));
       return protocolList;
     }
 
@@ -144,12 +145,13 @@ class Biovia implements NotebookInterface {
     if (listedProcs.length == 0) {
       notificationService
           .notifyClientError('This experiment is not formatted for Ascenscia');
-      protocolList.add(new ProtocolModel(descriptions: ['NO PROTOCOL FOUND']));
+      protocolList.add(new ProtocolModel(descriptions: [new ProtocolStepModel(textContent : "NO PROTOCOL FOUND")]));
       return protocolList;
     }
 
     // Convert the protocol steps, add to list of protocol steps.
     for (int i = 0; i < listedProcs.length; i++) {
+      List<ProtocolStepModel> protocolSteps = [];
       steps = [];
       var element = listedProcs[i];
       if (element['sectiondata'] != "") {
@@ -158,15 +160,16 @@ class Biovia implements NotebookInterface {
         var rawSteps = element['sectiondata'][0]['Formats'][0]['Content'];
         var splitted = rawSteps.split(RegExp(r'~(\d+):'));
         splitted.forEach((step) => {
-              if (step != "") {steps.add(step)}
+              if (step != "") {protocolSteps.add(ProtocolStepModel(textContent: step))}
             });
       }
-      if (steps.length == 0) {
+      if (protocolSteps.length == 0) {
         protocolList
-            .add(new ProtocolModel(descriptions: ['NO PROTOCOL FOUND']));
+            .add(new ProtocolModel(descriptions: [new ProtocolStepModel(textContent : "NO PROTOCOL FOUND")]));
         return protocolList;
       }
-      ProtocolModel y = new ProtocolModel(descriptions: steps);
+      
+      ProtocolModel y = new ProtocolModel(descriptions: protocolSteps);
       try {
         String name = element['title'].split('- ')[1];
         y.name = name;

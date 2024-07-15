@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:ascenscia/app/data/models/protocol_step_model.dart';
 import 'package:html/parser.dart' show parse;
 import 'package:html/dom.dart';
 
@@ -140,35 +141,35 @@ class ElabFTW implements NotebookInterface {
 
   print(sections.length);
 
-  List<String> steps = analyzeSections(sections);
-  print(steps);
-
-
-    
-    var z = new ProtocolModel(descriptions: steps);
+  List<ProtocolStepModel> protocolSteps = analyzeSections(sections);
+    var z = new ProtocolModel(descriptions: protocolSteps);
     protocolList.add(z);
     return protocolList;
   }
 
-  List<String> analyzeSections(List<String> sections) {
-    List<String> steps = [];
+  List<ProtocolStepModel> analyzeSections(List<String> sections) {
+    List<ProtocolStepModel> protocolSteps = [];
     for (String section in sections) {
       Document sectionDocument = parse(section);
       StringBuffer step = StringBuffer();
+      ProtocolStepModel protocolStep = new ProtocolStepModel(textContent: "");
       // Extract text content
       for (Element element in sectionDocument.body!.children) {
         if (element.localName == 'table') {
           step.writeln("step includes a table");
+          var rawTableMatrix = getTableData(element);
+          protocolStep.tableData = new TableModel(matrix: rawTableMatrix, name: 'Table', isReadOnly: false, numberOfColumns: rawTableMatrix[0].length, numberOfRows: rawTableMatrix.length);
+          print("CURRENT TABLE ${protocolStep.tableData}");
         } else {
           String textContent = element.text.replaceAll('⇒', '').trim();
           if (textContent.isNotEmpty) {
-          step.writeln(textContent);
+            protocolStep.textContent = textContent.toString().trim();
           }
         }
       }
-      steps.add(step.toString().trim());
+      protocolSteps.add(protocolStep);
     }
-    return steps;
+    return protocolSteps;
   }
 
   @override
@@ -196,19 +197,26 @@ class ElabFTW implements NotebookInterface {
         headers: {'Authorization': token});
     Document document = parse(x.data['body']);
     for (Element element in document.body!.children) {
-        if (element.localName == 'table') {
-          print("TABLE FOUND IN TABLE SECTION");
-          print(element);
-          final rows = element.querySelectorAll('tr');
-        var tableData = rows.map((row) {
-          final cells = row.querySelectorAll('th, td');
-          return cells.map((cell) => cell.text).toList();
-        }).toList();
+        var tableData = getTableData(element);
         print(tableData);
         }
         // TODO: HOOK THIS TO NEW TABLE SYSTEM
-    }
     return [];
+  }
+
+  List<List<String>> getTableData(Element element){
+     if (element.localName == 'table') {
+          print("TABLE FOUND IN TABLE SECTION");
+          print(element);
+          final rows = element.querySelectorAll('tr');
+          var tableData = rows.map((row) {
+          final cells = row.querySelectorAll('th, td');
+          return cells.map((cell) => cell.text).toList();
+        }).toList();
+        return tableData;
+     } else {
+        return [];
+     }
   }
 
   int checkLengthNotesElabftw() {

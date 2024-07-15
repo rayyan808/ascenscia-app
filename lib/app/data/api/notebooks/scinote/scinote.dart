@@ -9,6 +9,7 @@ import 'package:ascenscia/app/data/models/experiment_collection.dart';
 import 'package:ascenscia/app/data/models/experiment_model.dart';
 import 'package:ascenscia/app/data/models/note_model.dart';
 import 'package:ascenscia/app/data/models/protocol_model.dart';
+import 'package:ascenscia/app/data/models/protocol_step_model.dart';
 import 'package:ascenscia/app/data/models/sample_model.dart';
 import 'package:ascenscia/app/data/models/table_model.dart';
 import 'package:ascenscia/app/services/elementa_service.dart';
@@ -299,7 +300,7 @@ class SciNote implements NotebookInterface {
             .get(requestUrl, headers: {'Authorization': 'Bearer ' + token});
         // FOR ALL CHECKLISTS GET THE STEPS AND ADD IN DESCRIPTIONS FOR PROTOCOL MODEL
         for (var checklist in checkLists.data['data']) {
-          List<String> protSteps = [];
+          List<ProtocolStepModel> protocolSteps = [];
           var checklistID = checklist['id'];
           requestUrl = buildProtocolQuery(
               true, true, true, experimentModel, stepID, checklistID);
@@ -307,15 +308,15 @@ class SciNote implements NotebookInterface {
               .get(requestUrl, headers: {'Authorization': 'Bearer ' + token});
           for (var step in checkListSteps.data['data']) {
             // TODO ALSO ADD ID OF STEP SO WE CAN CHECK OFF THE STEPS IN THE FUTURE
-            protSteps.add(step['attributes']['text'].toString());
+            protocolSteps.add(ProtocolStepModel(textContent: step['attributes']['text'].toString()));
           }
-          var prot = ProtocolModel(descriptions: protSteps);
+          var prot = ProtocolModel(descriptions: protocolSteps);
           prot.name = prot.name = p['attributes']['name'];
           prot.id = p['id'];
           protocolList.add(prot);
         }
       } else {
-        var emptyProt = ProtocolModel(descriptions: ["NO PROTOCOL FOUND"]);
+        var emptyProt = ProtocolModel(descriptions: []);
         emptyProt.name = p['attributes']['name'];
         emptyProt.id = p['id'];
         protocolList.add(emptyProt);

@@ -4,6 +4,7 @@ import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/models/protocol_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/protocol_card.dart';
+import 'package:ascenscia/app/routes/app_pages.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:ascenscia/app/widgets/app_state_handler.dart';
@@ -274,16 +275,22 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                                                       widget.selectedProtocolStep >=
                                                               0
                                                           ? Center(
-                                                              child: Text(
-                                                              '${widget.protocol.descriptions[widget.selectedProtocolStep]}',
-                                                              style: Theme.of(
-                                                                      context)
-                                                                  .textTheme
-                                                                  .displayLarge!
-                                                                  .copyWith(
-                                                                      fontSize:
-                                                                          20),
-                                                            ))
+                                                              child: Column(
+                                                                mainAxisAlignment: MainAxisAlignment.center,
+                                                                children: [
+                                                                  Text(
+                                                                  '${widget.protocol.descriptions[widget.selectedProtocolStep].textContent}',
+                                                                  style: Theme.of(
+                                                                          context)
+                                                                      .textTheme
+                                                                      .displayLarge!
+                                                                      .copyWith(
+                                                                          fontSize:
+                                                                              20),
+                                                                  ),
+                                                                  widget.protocol.descriptions[widget.selectedProtocolStep].tableData != [] ? table(widget.protocol.descriptions[widget.selectedProtocolStep].tableData.matrix) : Container()                                                    
+                                                                ],
+                                                              ))
                                                           : Center(
                                                               child: Text(
                                                                 "Please start your protocol first",
@@ -313,4 +320,36 @@ class _ExperimentTabWithState extends State<ExperimentTab>
   bool setSide() {
     return dragposition <= 90 || dragposition >= 270;
   }
+
+  Widget table(List<dynamic> tableData){
+    final List<String> headers = List<String>.from(tableData[0]);
+    final List<List<String>> rows = tableData.sublist(1).map((row) => List<String>.from(row)).toList();
+    
+    return  SingleChildScrollView(
+        scrollDirection: Axis.horizontal, // Horizontal scrolling
+          child: 
+          GestureDetector(
+            onLongPress: () =>  {
+                Get.toNamed(Routes.TABLE, arguments: 0),
+            },
+            child: Container(
+              constraints: BoxConstraints(maxHeight: 200),
+              child:  SingleChildScrollView(
+            scrollDirection: Axis.vertical, // Vertical scrolling
+                child: DataTable(
+                      columns: headers
+                .map((header) => DataColumn(label: Text(header)))
+                .toList(),
+                      rows: rows
+                .map(
+                  (row) => DataRow(
+                    cells: row.map((cell) => DataCell(Text(cell))).toList(),
+                  ),
+                )
+                .toList(),
+                    ),
+              ),
+            ),
+          ));
+}
 }

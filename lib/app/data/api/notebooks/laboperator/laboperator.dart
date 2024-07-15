@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:ascenscia/app/app_errors.dart';
 import 'package:ascenscia/app/data/api/notebooks/laboperator/constants.dart';
+import 'package:ascenscia/app/data/models/protocol_step_model.dart';
 import 'package:ascenscia/app/data/models/table_model.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/utilities/networking/LabOperatorInterceptor.dart';
@@ -105,7 +106,7 @@ class LabOperator implements NotebookInterface {
       ExperimentModel experimentModel) async {
     List<ProtocolModel> protocolList = [];
     ProtocolModel protocolModel;
-    List<String> stepsList = [];
+    List<ProtocolStepModel> protocolSteps = [];
     //Query all entries with studyID and add all protocols inside the project
     debugPrint("Getting protocols inside project ${experimentModel.projectID}");
     print(sprintf(
@@ -136,11 +137,11 @@ class LabOperator implements NotebookInterface {
                       {
                         substeps = substeps + 1,
                         //debugPrint('$steps $substeps') (leaving for later debugging)
-                        stepsList.add('$title: $steps.$substeps')
+                        protocolSteps.add(ProtocolStepModel(textContent: '$title: $steps.$substeps'))
                       }
                   }),
             });
-    protocolModel = new ProtocolModel(descriptions: stepsList);
+    protocolModel = new ProtocolModel(descriptions: protocolSteps);
     protocolModel.expJournalID = 'test';
     protocolModel.containerID = 'test';
     protocolModel.name = 'test';

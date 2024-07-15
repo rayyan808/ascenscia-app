@@ -48,13 +48,11 @@ class TableController extends GetxController {
     selectedTableIndex = Get.arguments;
     loadSettings();
 
+
     if (loadTable()) {
       selectedIndex = 0;
-      focusNodes =
-          List.generate(table.length * table.first.length, (i) => FocusNode());
-      controllers = List.generate(
-          table.length * table.first.length, (i) => TextEditingController());
-
+      focusNodes = List.generate(table.length * table.first.length, (i) => FocusNode());
+      controllers = List.generate( table.length * table.first.length, (i) => TextEditingController());
       currentCellStatus();
       update();
     }

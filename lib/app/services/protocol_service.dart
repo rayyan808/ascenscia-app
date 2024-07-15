@@ -297,7 +297,7 @@ class ProtocolAPIService extends GetxService {
     if (experimentController.protocolModel.descriptions.isNotEmpty) {
       timelineService.protocolStarted();
       return experimentController
-          .protocolModel.descriptions[experimentController.selectedStep];
+          .protocolModel.descriptions[experimentController.selectedStep].textContent;
     } else {
       notificationService
           .notifyClient("This experiment doesn't have a protocol.");
@@ -332,7 +332,7 @@ class ProtocolAPIService extends GetxService {
       }
       experimentController.update();
       return experimentController
-          .protocolModel.descriptions[experimentController.selectedStep];
+          .protocolModel.descriptions[experimentController.selectedStep].textContent;
     }
   }
 
@@ -370,7 +370,7 @@ class ProtocolAPIService extends GetxService {
       print(experimentController
           .protocolModel.descriptions[experimentController.selectedStep]);
       return experimentController
-          .protocolModel.descriptions[experimentController.selectedStep];
+          .protocolModel.descriptions[experimentController.selectedStep].textContent;
     }
   }
 
@@ -400,7 +400,7 @@ class ProtocolAPIService extends GetxService {
       }
       experimentController.update();
       returnVal = experimentController
-          .protocolModel.descriptions[experimentController.selectedStep];
+          .protocolModel.descriptions[experimentController.selectedStep].textContent;
     }
     return returnVal;
   }
@@ -413,7 +413,7 @@ class ProtocolAPIService extends GetxService {
           .toString();
     }
     return experimentController
-        .protocolModel.descriptions[experimentController.selectedStep];
+        .protocolModel.descriptions[experimentController.selectedStep].textContent;
   }
 
   /*======= HELP COMMAND =============*/

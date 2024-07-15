@@ -12,6 +12,7 @@ import 'package:ascenscia/app/data/api/notebooks/laboperator/constants.dart';
 import 'package:ascenscia/app/data/models/experiment_model.dart';
 import 'package:ascenscia/app/data/models/note_model.dart';
 import 'package:ascenscia/app/data/models/protocol_model.dart';
+import 'package:ascenscia/app/data/models/protocol_step_model.dart';
 import 'package:ascenscia/app/data/models/sample_model.dart';
 import 'package:ascenscia/app/data/models/state_model.dart';
 import 'package:ascenscia/app/data/models/table_model.dart';
@@ -213,7 +214,7 @@ class ExperimentController extends GetxController {
     voiceService.invokeMethod("setVoiceSpeed", settingsService.getVoiceSpeed());
 
     // IF THERE IS NO PROTOCOL SECTION
-    if (protocolModel.descriptions[0] == "NO PROTOCOL FOUND") {
+    if (protocolModel.descriptions  [0].textContent == "NO PROTOCOL FOUND") {
       emptyProtocol = true;
       protocolAPIService.invokeMethod("setNoProtocolMode", true);
     } else {
@@ -356,7 +357,7 @@ class ExperimentController extends GetxController {
 
     // FIND INDEX THAT MATCHES THE SUBSTEP ON LABOPERATOR, UPDATE UI AND ANDROID STATE
     var newStep = protocolModel.descriptions
-        .indexWhere((item) => item.contains(currentStepLabOperator));
+        .indexWhere((item) => item.textContent.contains(currentStepLabOperator));
     selectedStep = newStep;
     loadingState = LoadingState.done;
     update();
