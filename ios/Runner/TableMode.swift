@@ -75,8 +75,7 @@ class TableMode : VoiceSystemImplementer {
             break;
         case "recordCellValue":
             print("[Table Mode] Playing Positive Beep")
-            voiceSystem.playBleep = PipelineState.recordSpeech
-            audioSystem.playBleep(positive: true, callback: audioPlayerDidFinishPlaying)
+            speakText(inputText: "What is the value?")
             break;
         case "startTable":
             print("START TABLE CALLED FROM FLUTTER TO NATIVE")
@@ -117,6 +116,13 @@ class TableMode : VoiceSystemImplementer {
             audioSystem.playBleep(positive: false, callback: audioPlayerDidFinishPlaying)
             voiceSystem.lastSpoken = ""
             return
+        }
+        else if(tableModeConfig.positivePhrases.contains(voiceSystem.lastSpoken)){
+            voiceSystem.playBleep = PipelineState.recordSpeech
+            voiceSystem.lastSpoken = ""
+            print("Playing Positive Beep..");
+            audioSystem.playBleep(positive: true, callback: audioPlayerDidFinishPlaying)
+            return;
         }
         else {
             voiceSystem.playBleep = PipelineState.listenForWakeword

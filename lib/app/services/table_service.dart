@@ -60,6 +60,7 @@ class TableService extends GetxService {
         } else {
           print("NOT INSIDE AUTOMODE");
           tableController.nextCell();
+          speakTTS("I got $inputValue, moving to next cell ${tableController.currentCellStatus()}");
           await activityChannel.invokeMethod("startWakeword");
         }
         break;

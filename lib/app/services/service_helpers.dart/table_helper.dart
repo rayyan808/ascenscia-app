@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:ascenscia/app/app_config.dart';
+import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/modules/table/views/table_view.dart';
 import 'package:ascenscia/app/services/table_service.dart';
 import 'package:sprintf/sprintf.dart';
@@ -13,7 +14,7 @@ extension TableHelper on TableService {
         if (tableController.isPaused) {
           resumeTable();
         } else {
-          speakTTS("♕ " + tableController.currentCellStatus().toString());
+          speakTTS(tableController.currentCellStatus().toString());
         }
         break;
       case "noteValue":
@@ -28,7 +29,7 @@ extension TableHelper on TableService {
             tableController.spinnerState = false; // stop spinner on complete
           } else {
             tableController.nextCell();
-            speakTTS("♕ " + tableController.currentCellStatus().toString());
+            speakTTS(tableController.currentCellStatus().toString());
           }
         } else {
           await TableService.activityChannel.invokeMethod("startWakeword");
@@ -37,27 +38,30 @@ extension TableHelper on TableService {
       case "nextCell":
         print("[TableService] Moving to next cell");
         tableController.nextCell();
-        TableService.activityChannel.invokeMethod("startWakeword");
+        speakTTS(tableController.currentCellStatus().toString());
         break;
       case "previousCell":
         tableController.previousCell();
-        TableService.activityChannel.invokeMethod("startWakeword");
+        speakTTS(tableController.currentCellStatus().toString());
         break;
       case "nextColumn":
         tableController.nextColumn();
-        TableService.activityChannel.invokeMethod("startWakeword");
+        speakTTS(tableController.currentCellStatus().toString());
         break;
       case "previousColumn":
         tableController.previousColumn();
-        TableService.activityChannel.invokeMethod("startWakeword");
+        speakTTS(tableController.currentCellStatus().toString());
         break;
       case "nextRow":
         tableController.nextRow();
-        TableService.activityChannel.invokeMethod("startWakeword");
+        speakTTS(tableController.currentCellStatus().toString());
         break;
       case "previousRow":
         tableController.previousRow();
-        TableService.activityChannel.invokeMethod("startWakeword");
+        speakTTS(tableController.currentCellStatus().toString());
+        break;
+      case "repeat":
+        speakTTS(tableController.currentCellStatus().toString());
         break;
       case "resume":
         if (tableController.isPaused) {
