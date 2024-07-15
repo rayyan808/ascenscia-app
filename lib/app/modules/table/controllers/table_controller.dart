@@ -213,7 +213,6 @@ class TableController extends GetxController {
     return []; // Return an empty list if the value is not found
   }
 
-  // TODO: refactor this
   List<String> currentCellStatus([bool? example]) {
     List<String> currentCellStatus = [];
     List<int> _currentGuidanceCells = [];
@@ -234,7 +233,21 @@ class TableController extends GetxController {
     var columnIndices = getColumnIndices(tableData, numberOfColumns,
         cellToCheck); // Get the column indices for the selected cell
 
-    for (int index in rowIndices) {
+    var (rowCellStatus, rowGuidanceCells) = getCellStatus(rowIndices);
+    var (columnCellStatus, columnGuidanceCells) = getCellStatus(columnIndices);
+
+    currentCellStatus.addAll([...rowCellStatus, ...columnCellStatus]);
+    _currentGuidanceCells.addAll([...rowGuidanceCells, ...columnGuidanceCells]);
+
+    currentGuidanceCells = _currentGuidanceCells;
+    return currentCellStatus;
+  }
+
+  (List<String>, List<int>) getCellStatus(List<int> indices) {
+    List<String> currentCellStatus = [];
+    List<int> _currentGuidanceCells = [];
+
+    for (int index in indices) {
       if (guidanceCells.contains(index)) {
         if (index != currentCell) {
           currentCellStatus.add(tableData[index]);
@@ -243,16 +256,7 @@ class TableController extends GetxController {
       }
     }
 
-    for (int index in columnIndices) {
-      if (guidanceCells.contains(index)) {
-        if (index != currentCell) {
-          currentCellStatus.add(tableData[index]);
-          _currentGuidanceCells.add(index);
-        }
-      }
-    }
-    currentGuidanceCells = _currentGuidanceCells;
-    return currentCellStatus;
+    return (currentCellStatus, _currentGuidanceCells);
   }
 
   void handleTap(int index, CellType cellType) {
@@ -487,7 +491,6 @@ class TableController extends GetxController {
     return headers;
   }
 
-  // TODO: Refactor this function
   List<int> getTableColumns() {
     List<List<int>> tableColumns = [];
     for (var i = 0; i < numberOfColumns; i++) {
