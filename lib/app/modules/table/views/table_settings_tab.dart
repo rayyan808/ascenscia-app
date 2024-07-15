@@ -75,6 +75,14 @@ class _SettingsTabWithState extends State<TableSettingsTab> {
                                           TableMode.readMode
                                       ? buildAutoMode()
                                       : Container(),
+                                  tableController.tableMode ==
+                                          TableMode.readMode
+                                      ? buildShowRow()
+                                      : Container(),
+                                  tableController.tableMode ==
+                                          TableMode.readMode
+                                      ? buildShowColumn()
+                                      : Container(),
                                   // buildOnlyNumbersSettings()
                                 ],
                               ))
@@ -230,6 +238,32 @@ class _SettingsTabWithState extends State<TableSettingsTab> {
       onChanged: (bool value) async {
         setState(() {
           tableController.setAutoSkip(value);
+        });
+      },
+    );
+  }
+
+  Widget buildShowColumn() {
+    return SettingsSwitchTile(
+      title: 'Use columns',
+      subtitle: 'Speak out column of selected cells',
+      value: tableController.getShowColumnGuidanceCells(),
+      onChanged: (bool value) async {
+        setState(() {
+          tableController.setShowColumnGuidanceCells(value);
+        });
+      },
+    );
+  }
+
+  Widget buildShowRow() {
+    return SettingsSwitchTile(
+      title: 'Use rows',
+      subtitle: 'Speak out row of selected cells',
+      value: tableController.getShowRowGuidanceCells(),
+      onChanged: (bool value) async {
+        setState(() {
+          tableController.setShowRowGuidanceCells(value);
         });
       },
     );

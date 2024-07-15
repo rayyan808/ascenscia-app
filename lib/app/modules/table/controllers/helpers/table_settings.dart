@@ -1,10 +1,7 @@
-
-
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/modules/table/controllers/table_controller.dart';
 
 extension TableSettings on TableController {
-
   // TODO: make ticket, discuss with Lirry & Rayyan if this should be generic or table specific
   void setTableMode(int tableModeIndex) {
     box.write('tableModeIndex', tableModeIndex);
@@ -19,6 +16,8 @@ extension TableSettings on TableController {
         this.tableMode = TableMode.readMode;
         setAutoMode(false);
         setAutoSkip(false);
+        setShowRowGuidanceCells(true);
+        setShowColumnGuidanceCells(false);
         break;
       case 4:
         this.tableModeIndex = 4;
@@ -84,15 +83,37 @@ extension TableSettings on TableController {
     return this.isOnlyNumbers;
   }
 
+  void setShowRowGuidanceCells(bool showRow) {
+    this.showRowGuidanceCells = showRow;
+    box.write('showRow', showRow);
+  }
+
+  bool getShowRowGuidanceCells() {
+    return this.showRowGuidanceCells;
+  }
+
+  void setShowColumnGuidanceCells(bool showColumn) {
+    this.showColumnGuidanceCells = showColumn;
+    box.write('showColumn', showColumn);
+  }
+
+  bool getShowColumnGuidanceCells() {
+    return this.showColumnGuidanceCells;
+  }
+
   void loadSettings() {
-    tableModeIndex = box.read('tableModeIndex');
+    tableModeIndex = box.read('tableModeIndex') ?? 2;
     setTableMode(tableModeIndex);
-    tableDirectionIndex = box.read('tableDirectionIndex');
+    tableDirectionIndex = box.read('tableDirectionIndex') ?? 2;
     setTableDirection(tableDirectionIndex);
-    isAutoSkip = box.read('autoSkip');
+    isAutoSkip = box.read('autoSkip') ?? false;
     setAutoSkip(isAutoSkip);
-    isAutoMode = box.read('autoMode');
+    isAutoMode = box.read('autoMode') ?? false;
     setAutoMode(isAutoMode);
+    showColumnGuidanceCells = box.read('showColumn') ?? false;
+    setShowColumnGuidanceCells(showColumnGuidanceCells);
+    showRowGuidanceCells = box.read('showRow') ?? false;
+    setShowColumnGuidanceCells(showRowGuidanceCells);
   }
 
   Future<void> saveSettings() async {

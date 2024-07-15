@@ -97,7 +97,9 @@ class _ReadDatatableState extends State<ReadDatatable> {
 
   Color checkColors(int index) {
     return index == tableController.currentCell
-        ? UiConstants.primaryColor
+        ? UiConstants.primaryColor :
+        tableController.currentGuidanceCells.contains(index) ?
+        UiConstants.primaryColor.withOpacity(0.7)
         : tableController.guidanceCells.contains(index)
             ? UiConstants.primaryColor.withOpacity(0.4)
             : Colors.transparent;

@@ -43,19 +43,21 @@ class TableController extends GetxController {
   bool spinnerState = false;
   bool stopButton = false;
   bool speechActive = false;
+  // Automode
+  bool isPaused = false;
 
   // Settings related
   final box = GetStorage();
   late TableDirection tableDirection;
   late TableMode tableMode;
-  int tableModeIndex = 2;
+  int tableModeIndex = 2; // 2:'Check mode', 3:'Read mode', 4:'Filling in mode'
   int tableDirectionIndex = 2;
   bool isAutoSkip = false;
   bool isAutoMode = false;
   bool isOnlyNumbers = false;
-
-
-  bool isPaused = false;
+  // Read-only mode
+  bool showColumnGuidanceCells = false;
+  bool showRowGuidanceCells = false;
 
   @override
   void onInit() {
@@ -230,11 +232,23 @@ class TableController extends GetxController {
     } else {
       cellToCheck = currentCell;
     }
-
-    var rowIndices = getRowIndices(tableData, numberOfColumns,
-        cellToCheck); // Get the row indices for the selected cell
-    var columnIndices = getColumnIndices(tableData, numberOfColumns,
-        cellToCheck); // Get the column indices for the selected cell
+    List<int> columnIndices = [];
+    List<int> rowIndices = [];
+    if (tableMode == TableMode.readMode) {
+      if (showColumnGuidanceCells) {
+        columnIndices = getColumnIndices(tableData, numberOfColumns,
+            cellToCheck); // Get the column indices for the selected cell
+      }
+      if (showRowGuidanceCells) {
+        rowIndices = getRowIndices(tableData, numberOfColumns,
+            cellToCheck); // Get the row indices for the selected cell
+      }
+    } else {
+      columnIndices = getColumnIndices(tableData, numberOfColumns,
+          cellToCheck); // Get the column indices for the selected cell
+      rowIndices = getRowIndices(tableData, numberOfColumns,
+          cellToCheck); // Get the row indices for the selected cell
+    }
 
     var (rowCellStatus, rowGuidanceCells) = getCellStatus(rowIndices);
     var (columnCellStatus, columnGuidanceCells) = getCellStatus(columnIndices);

@@ -307,7 +307,7 @@ class _TableViewState extends State<TableView> {
                     runSpacing: 4,
                     children: <Widget>[
                       for (var item in tableController.currentCellStatus())
-                        exampleCell(context, item),
+                        if (item.isNotEmpty) exampleCell(context, item),
                     ],
                   )
                 : Container(
