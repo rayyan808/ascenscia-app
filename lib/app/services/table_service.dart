@@ -11,7 +11,7 @@ import 'package:get/get.dart';
 class TableService extends GetxService {
   SettingsService settingsService = Get.find<SettingsService>();
   NetworkService networkService = Get.find<NetworkService>();
-  
+
 
   static const activityChannel = const MethodChannel('ascenscia.api/table');
   late TableController tableController;
@@ -30,9 +30,9 @@ class TableService extends GetxService {
             "519cf9a1-6394-40ae-aa20-a3ab11009b2d" /*settingsService.getLuisAppID()*/);
         break;
       case "pause":
-        tableController.isAutoMode = false;
-        tableController.update(); //Is update needed?
-        speakTTS("Auto Mode Paused");
+        if (tableController.isAutoMode && !tableController.isPaused) {
+          pauseTable();
+        }
         break;
       case "inputCellValue":
         print("Input cell value called");
@@ -64,6 +64,13 @@ class TableService extends GetxService {
         }
         break;
     }
+  }
+
+  void pauseTable() {
+    tableController.isPaused = true;
+    tableController.isAutoMode = false;
+    tableController.update(); //Is update needed?
+    speakTTS("Auto Mode Paused");
   }
 
   Future<T?> invokeMethod<T>(String method, [dynamic arguments]) {

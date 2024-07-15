@@ -10,7 +10,11 @@ extension TableHelper on TableService {
     print("GOT INTENT $intent");
     switch (intent) {
       case "startTable":
-        speakTTS("♕ " + tableController.currentCellStatus().toString());
+        if (tableController.isPaused) {
+          resumeTable();
+        } else {
+          speakTTS("♕ " + tableController.currentCellStatus().toString());
+        }
         break;
       case "noteValue":
         TableService.activityChannel.invokeMethod("recordCellValue");
@@ -56,17 +60,22 @@ extension TableHelper on TableService {
         TableService.activityChannel.invokeMethod("startWakeword");
         break;
       case "resume":
-        if (tableController.isAutoMode == false) {
-          tableController.isAutoMode = true;
-          speakTTS("Resuming table" +
-              "♕ " +
-              tableController.currentCellStatus().toString());
+        if (tableController.isPaused) {
+          resumeTable();
         }
         break;
       default:
         speakTTS("Sorry, I didn't get that");
         break;
     }
+  }
+
+  void resumeTable() {
+    tableController.isPaused = false;
+    tableController.isAutoMode = true;
+    speakTTS("Resuming table" +
+        "♕ " +
+        tableController.currentCellStatus().toString());
   }
 
   void predictLUIS(String query, String appID) async {

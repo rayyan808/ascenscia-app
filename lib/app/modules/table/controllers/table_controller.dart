@@ -54,6 +54,9 @@ class TableController extends GetxController {
   bool isAutoMode = false;
   bool isOnlyNumbers = false;
 
+
+  bool isPaused = false;
+
   @override
   void onInit() {
     super.onInit();
