@@ -67,13 +67,15 @@ class _SettingsTabWithState extends State<TableSettingsTab> {
                               ),
                               child: Column(
                                 children: [
-                                  buildSelectTableModeSettings(),
-                                  buildTableDirectionSettings(),
-                                  tableController.tableMode != TableMode.readMode
-                                      ? buildAutoSkipSettings()
+                                  buildSelectTableMode(),
+                                  buildTableDirection(),
+                                  tableController.tableMode !=
+                                          TableMode.readMode
+                                      ? buildAutoSkip()
                                       : Container(),
-                                  tableController.tableMode != TableMode.readMode
-                                      ? buildAutoModeSettings()
+                                  tableController.tableMode !=
+                                          TableMode.readMode
+                                      ? buildAutoMode()
                                       : Container(),
                                   // buildOnlyNumbersSettings()
                                 ],
