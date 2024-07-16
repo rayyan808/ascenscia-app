@@ -155,6 +155,36 @@ class TableController extends GetxController {
     isColumnBased() ? nextColumn() : nextRow();
   }
 
+  int? skipXCells(int number) {
+    var validNumber =
+        isColumnBased() ? skipXColumnsCells(number) : skipXRowCells(number);
+    return validNumber;
+  }
+
+  int skipXRowCells(int number) {
+    List<int> tableColumns = getTableColumns();
+    int currentIndex = tableColumns.indexOf(currentCell);
+    int nextCellIndex = currentIndex + number;
+
+    if (nextCellIndex >= tableColumns.length) {
+      return -99;
+    } else {
+      return tableColumns[nextCellIndex];
+    }
+  }
+
+  int skipXColumnsCells(int number) {
+    List<int> cellList = getCellListByTableMode();
+    int old = cellList.indexOf(currentCell);
+    int nextCellIndex = old + number;
+
+    if (nextCellIndex >= cellList.length) {
+      return  -99;
+    } else {
+      return cellList[nextCellIndex];
+    }
+  }
+
   void previousCell() {
     isColumnBased() ? previousColumn() : previousRow();
   }

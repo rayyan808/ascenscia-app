@@ -1,8 +1,6 @@
 import 'dart:convert';
 
 import 'package:ascenscia/app/app_config.dart';
-import 'package:ascenscia/app/app_constants.dart';
-import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/modules/table/views/table_view.dart';
 import 'package:ascenscia/app/services/table_service.dart';
 import 'package:flutter/material.dart';
@@ -80,12 +78,9 @@ extension TableHelper on TableService {
     }
   }
 
-
-  // TODO: edit to keep tableDirection in mind
   Future<String> _performJump(int? slotValue) async {
-    // experimentController.saveableQueryExecuted(true);
-    var old = tableController.fillingCells.indexOf(tableController.currentCell);
     int len = tableController.getCellListByTableMode().length;
+    int? skipCells;
     if (slotValue == null) {
       debugPrint("SLOT VALUE WAS NULL");
       return 'No value';
@@ -93,17 +88,17 @@ extension TableHelper on TableService {
       if (slotValue > len || slotValue - 1 < 0) {
         return 'Invalid value';
       }
-      print(tableController.fillingCells);
-      print(old);
-      print(slotValue);
 
-      tableController.currentCell =
-          tableController.fillingCells[old + slotValue];
-      // tableController.currentCell = slotValue - 1;
+      skipCells = tableController.skipXCells(slotValue);
     }
 
-    tableController.update();
-    return 'Moving to cell ${tableController.currentCellStatus()}';
+    if (skipCells == null) {
+      return 'I can\'t find that cell';
+    } else {
+      tableController.currentCell = skipCells;
+      tableController.update();
+      return 'Moving to cell ${tableController.currentCellStatus()}';
+    }
   }
 
   void resumeTable() {
