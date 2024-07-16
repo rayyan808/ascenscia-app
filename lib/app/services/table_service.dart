@@ -1,7 +1,6 @@
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/models/table_model.dart';
-import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
-import 'package:ascenscia/app/modules/table/views/table_view.dart';
+import 'package:ascenscia/app/modules/table/controllers/table_controller.dart';
 import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/service_helpers.dart/table_helper.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
@@ -13,8 +12,9 @@ class TableService extends GetxService {
   SettingsService settingsService = Get.find<SettingsService>();
   NetworkService networkService = Get.find<NetworkService>();
 
+
   static const activityChannel = const MethodChannel('ascenscia.api/table');
-  late ExperimentController experimentController;
+  late TableController tableController;
   bool tableStarted = false;
   TableModel? currentTable;
   Future<dynamic> tableMethodCallHandler(
@@ -30,9 +30,9 @@ class TableService extends GetxService {
             "519cf9a1-6394-40ae-aa20-a3ab11009b2d" /*settingsService.getLuisAppID()*/);
         break;
       case "pause":
-        tableController.isAutoMode = false;
-        tableController.update(); //Is update needed?
-        speakTTS("Auto Mode Paused");
+        if (tableController.isAutoMode && !tableController.isPaused) {
+          pauseTable();
+        }
         break;
       case "inputCellValue":
         print("Input cell value called");
@@ -47,11 +47,11 @@ class TableService extends GetxService {
         }
         if (tableController.isAutoMode) {
           print("INSIDE AUTOMODE");
-          print(tableController.fillingCells);
           var x = tableController.hasFillingTableEnded();
           print(x);
           if (x) {
             speakTTS("Table Complete");
+            tableController.spinnerState = false; // stop spinner on complete
           } else {
             print("going to next cell");
             tableController.nextCell();
@@ -60,10 +60,18 @@ class TableService extends GetxService {
         } else {
           print("NOT INSIDE AUTOMODE");
           tableController.nextCell();
+          speakTTS("I got $inputValue, moving to next cell ${tableController.currentCellStatus()}");
           await activityChannel.invokeMethod("startWakeword");
         }
         break;
     }
+  }
+
+  void pauseTable() {
+    tableController.isPaused = true;
+    tableController.isAutoMode = false;
+    tableController.update(); //Is update needed?
+    speakTTS("Auto Mode Paused");
   }
 
   Future<T?> invokeMethod<T>(String method, [dynamic arguments]) {
@@ -90,6 +98,10 @@ class TableService extends GetxService {
 
   Future<dynamic> deleteFile(String audioPath) {
     return TableService.activityChannel.invokeMethod("deleteFile", audioPath);
+  }
+
+  void latchTableController(TableController tableController) { 
+    this.tableController = tableController; 
   }
 
   @override

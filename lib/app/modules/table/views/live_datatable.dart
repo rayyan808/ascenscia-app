@@ -23,11 +23,9 @@ class _LiveDatatableState extends State<LiveDatatable> {
   @override
   void initState() {
     super.initState();
+
     _headers = tableController.getHeaders();
     _table = tableController.table;
-    tableController.currentCell = tableController.fillingCells.isNotEmpty
-        ? tableController.fillingCells[0]
-        : 0;
 
     tableController.table.asMap().entries.map((row) {
       row.value.asMap().entries.map((c) {
@@ -62,19 +60,18 @@ class _LiveDatatableState extends State<LiveDatatable> {
                     SizedBox.expand(
                       child: Container(
                         decoration: BoxDecoration(
-                          color: checkColors(index),
-                          border: null 
-                        ),
+                            color: checkColors(index), border: null),
                         padding: const EdgeInsets.symmetric(horizontal: 10),
                         child: Container(
                           child: TextFormField(
                               style: TextStyle(
-                                  color: 
-                                  tableController.currentGuidanceCells
+                                  color: tableController.currentGuidanceCells
                                           .contains(index)
                                       ? Colors.white
-                                      : 
-                                      Colors.black),
+                                      : Colors.black),
+                              keyboardType: tableController.isAutoMode
+                                  ? TextInputType.none
+                                  : TextInputType.text,
                               decoration: InputDecoration(
                                   border: InputBorder.none,
                                   focusedBorder: InputBorder.none,
@@ -90,8 +87,6 @@ class _LiveDatatableState extends State<LiveDatatable> {
                                 tableController
                                     .controllers[tableController.currentCell]
                                     .text = value;
-
-                                tableController.saveTable();
                               },
                               onTap: () => widget.onTap != null
                                   ? widget.onTap!(index)
@@ -108,12 +103,11 @@ class _LiveDatatableState extends State<LiveDatatable> {
     return index == tableController.currentCell
         ? Color.fromARGB(255, 97, 212, 178)
         : tableController.fillingCells.contains(index)
-            ? Color.fromARGB(100, 97, 212, 178) :
-            tableController.currentGuidanceCells.contains(index)
+            ? Color.fromARGB(100, 97, 212, 178)
+            : tableController.currentGuidanceCells.contains(index)
                 ? UiConstants.primaryColor
                 : tableController.guidanceCells.contains(index)
                     ? UiConstants.primaryColor.withOpacity(0.4)
                     : Colors.transparent;
   }
 }
-

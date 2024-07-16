@@ -57,14 +57,6 @@ class _TableLiveTabWithState extends State<TableLiveTab> {
               children: [
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [Text("THE WAVE COMES HERE")],
-                )
-              ],
-            ),
-            Column(
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     SizedBox(
                       height: 45,
@@ -94,7 +86,7 @@ class _TableLiveTabWithState extends State<TableLiveTab> {
                           // tableController.navigate(1);
                         },
                         child: Text(
-                          "ConSavtinue".toUpperCase(),
+                          "Continue".toUpperCase(),
                           style: Theme.of(context).textTheme.labelLarge,
                         ),
                       ),
@@ -109,3 +101,4 @@ class _TableLiveTabWithState extends State<TableLiveTab> {
     );
   }
 }
+

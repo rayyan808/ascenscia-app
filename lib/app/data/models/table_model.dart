@@ -33,6 +33,15 @@ class TableModel {
     return data;
   }
 
+  fromJson(Map<String, dynamic> json) {
+    this.matrixPointer = json['matrixPointer'];
+    this.isReadOnly = json['isReadOnly'];
+    this.name = json['name'];
+    this.matrix = json['matrix'];
+    this.currentRowName = json['currentRowName'];
+    this.currentColumnName = json['currentColumnName'];
+  }
+
   List<List<dynamic>> getRows() {
     List<List<dynamic>> rows = [];
     for (int i = 0; i < numberOfRows; i++) {

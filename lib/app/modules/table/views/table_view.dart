@@ -2,6 +2,7 @@ import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/modules/table/controllers/table_controller.dart';
 import 'package:ascenscia/app/modules/table/views/datatable_tab.dart';
 import 'package:ascenscia/app/modules/table/views/live_datatable.dart';
+import 'package:ascenscia/app/modules/table/views/read_datatable.dart';
 import 'package:ascenscia/app/modules/table/views/selection_datatable.dart';
 import 'package:ascenscia/app/modules/table/views/table_settings_tab.dart';
 import 'package:ascenscia/app/routes/app_pages.dart';
@@ -21,9 +22,6 @@ class TableView extends StatefulWidget {
 TableController tableController = Get.find<TableController>();
 
 class _TableViewState extends State<TableView> {
-  var fillingCellsCheck = (tableController.fillingCells.isNotEmpty &&
-      tableController.tableMode != TableMode.readMode);
-
   @override
   Widget build(BuildContext context) {
     return GetBuilder<TableController>(builder: (tableController) {
@@ -74,12 +72,7 @@ class _TableViewState extends State<TableView> {
                         onTap: () {
                           setState(() {
                             // Refactor this later on
-                            if (TableMode.readMode ==
-                                tableController.tableMode) {
-                              tableController.navigateTabs(-3);
-                            } else {
-                              tableController.navigateTabs(-1);
-                            }
+                            tableController.navigateTabs(-1);
                           });
                         },
                       ),
@@ -133,8 +126,9 @@ class _TableViewState extends State<TableView> {
                             proceedAction: DialogActions.proceed));
 
                         if (result) {
+                          tableController.spinnerState = false;
+                          tableController.platformService.stopTableMode();
                           Get.back(); // Close the drawer
-                          //Navigator.of(context).pop();
                         }
                       },
                     ),
@@ -184,8 +178,8 @@ class _TableViewState extends State<TableView> {
                 backgroundColor: Theme.of(context).colorScheme.primary,
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12))),
-            onPressed: (tableController.fillingCells.isNotEmpty &&
-                    tableController.tableMode != TableMode.readMode)
+            onPressed: (tableController.fillingCells.isNotEmpty ||
+                    tableController.tableMode == TableMode.readMode)
                 ? () => setState(() {
                       tableController.navigateTabs(1);
                     })
@@ -259,7 +253,11 @@ class _TableViewState extends State<TableView> {
               shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12))),
           onPressed: () => setState(() {
-            tableController.navigateTabs(-1);
+            if (TableMode.readMode == tableController.tableMode) {
+              tableController.navigateTabs(-2);
+            } else {
+              tableController.navigateTabs(-1);
+            }
           }),
           child: Text(
             ButtonActions.back.toUpperCase(),
@@ -272,6 +270,7 @@ class _TableViewState extends State<TableView> {
               shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12))),
           onPressed: () => setState(() {
+            tableController.currentCell = tableController.selectCurrentCell();
             tableController.navigateTabs(1);
           }),
           child: Text(
@@ -308,7 +307,7 @@ class _TableViewState extends State<TableView> {
                     runSpacing: 4,
                     children: <Widget>[
                       for (var item in tableController.currentCellStatus())
-                        exampleCell(context, item),
+                        if (item.isNotEmpty) exampleCell(context, item),
                     ],
                   )
                 : Container(
@@ -326,12 +325,19 @@ class _TableViewState extends State<TableView> {
                   )
           ],
           wave: _micButton(context),
-          datatable: LiveDatatable(onTap: (int index) {
-            setState(() {
-              tableController.currentCell = index;
-              tableController.currentCellStatus();
-            });
-          }));
+          datatable: tableController.tableMode == TableMode.readMode
+              ? ReadDatatable(onTap: (int index) {
+                  setState(() {
+                    tableController.currentCell = index;
+                    tableController.currentCellStatus();
+                  });
+                })
+              : LiveDatatable(onTap: (int index) {
+                  setState(() {
+                    tableController.currentCell = index;
+                    tableController.currentCellStatus();
+                  });
+                }));
     }
   }
 }

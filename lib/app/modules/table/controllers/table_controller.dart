@@ -1,11 +1,13 @@
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/models/table_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
+import 'package:ascenscia/app/modules/table/controllers/helpers/table_settings.dart';
 import 'package:ascenscia/app/services/activity_service.dart';
 import 'package:ascenscia/app/services/flutter_ui_api_service.dart';
 import 'package:ascenscia/app/services/platform_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/services/table_service.dart';
+import 'package:ascenscia/app/utilities/type_extensions.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
@@ -18,6 +20,13 @@ class TableController extends GetxController {
   ActivityService voiceService = Get.find<ActivityService>();
   FlutterUIService flutterUIService = Get.find<FlutterUIService>();
 
+  // Table related
+  int currentCell = 0;
+  int numberOfRows = 0;
+  int numberOfColumns = 0;
+  List<dynamic> tableData = [];
+  TableModel? _table;
+  int selectedTableIndex = 0;
   List<List<String>> table = [];
   List<int> fillingCells = [];
   List<int> guidanceCells = [];
@@ -26,20 +35,29 @@ class TableController extends GetxController {
   List<FocusNode> focusNodes = [];
   List<TextEditingController> controllers = [];
 
+  // Tab related
   int selectedIndex = 0;
-  int currentCell = 0;
-  int numberOfRows = 0; // Will be calculated onInit
-  // These are to be received from the backend
-  int numberOfColumns = 8;
-  List<dynamic> tableData = [];
-  TableModel? _table;
   String title = '';
-  int selectedTableIndex = 0;
 
   // Voice related
   bool spinnerState = false;
   bool stopButton = false;
   bool speechActive = false;
+  // Automode
+  bool isPaused = false;
+
+  // Settings related
+  final box = GetStorage();
+  late TableDirection tableDirection;
+  late TableMode tableMode;
+  int tableModeIndex = 2; // 2:'Check mode', 3:'Read mode', 4:'Filling in mode'
+  int tableDirectionIndex = 2;
+  bool isAutoSkip = false;
+  bool isAutoMode = false;
+  bool isOnlyNumbers = false;
+  // Read-only mode
+  bool showColumnGuidanceCells = false;
+  bool showRowGuidanceCells = false;
 
   @override
   void onInit() {
@@ -58,6 +76,24 @@ class TableController extends GetxController {
     }
   }
 
+  @override
+  void onReady() {
+    super.onReady();
+    flutterUIService.latchTableController(this);
+    voiceService.latchTableController(this);
+    tableService.latchTableController(this);
+    update();
+  }
+
+  @override
+  void onClose() {
+    super.onClose();
+    selectedIndex = 0;
+    tableData = [];
+    controllers.clear();
+  }
+
+  // Table save & load
   bool loadTable() {
     try {
       _table = experimentController.experimentModel.tables[selectedTableIndex];
@@ -85,6 +121,347 @@ class TableController extends GetxController {
     }
   }
 
+  // Tabs navigation
+  void navigateTabs(int step) async {
+    this.selectedIndex = selectedIndex + step;
+    if (selectedIndex == 3) {
+      var wakewordCancelled = await platformService.cancelWakeword();
+      print("[Table Controller] Wakeword Cancelled: $wakewordCancelled");
+      platformService.startTableMode(settingsService.getLanguage(),
+          "519cf9a1-6394-40ae-aa20-a3ab11009b2d");
+    }
+
+    tabsTitle(selectedIndex);
+    update();
+  }
+
+  void tabsTitle(int step) {
+    switch (step) {
+      case 0:
+        title = 'Settings Table';
+      case 1:
+        title = 'Filling cells';
+      case 2:
+        title = 'Guidance cells';
+      case 3:
+        title = 'Live table';
+    }
+  }
+
+  // Table navigation
+  void nextCell() {
+    isColumnBased() ? nextColumn() : nextRow();
+  }
+
+  int? skipXCells(int number) {
+    var validNumber =
+        isColumnBased() ? skipXColumnsCells(number) : skipXRowCells(number);
+    return validNumber;
+  }
+
+  int skipXRowCells(int number) {
+    List<int> tableColumns = getTableColumns();
+    int currentIndex = tableColumns.indexOf(currentCell);
+    int nextCellIndex = currentIndex + number;
+
+    if (nextCellIndex >= tableColumns.length) {
+      return -99;
+    } else {
+      return tableColumns[nextCellIndex];
+    }
+  }
+
+  int skipXColumnsCells(int number) {
+    List<int> cellList = getCellListByTableMode();
+    int old = cellList.indexOf(currentCell);
+    int nextCellIndex = old + number;
+
+    if (nextCellIndex >= cellList.length) {
+      return  -99;
+    } else {
+      return cellList[nextCellIndex];
+    }
+  }
+
+  void previousCell() {
+    isColumnBased() ? previousColumn() : previousRow();
+  }
+
+  void nextColumn() {
+    List<int> cellList = getCellListByTableMode();
+    int nextCell = cellList.where((cellIndex) => cellIndex > currentCell).first;
+    selectCell(nextCell);
+  }
+
+  void previousColumn() {
+    List<int> cellList = getCellListByTableMode();
+    int previousCell =
+        cellList.where((cellIndex) => cellIndex < currentCell).last;
+    selectCell(previousCell);
+  }
+
+  void nextRow() {
+    List<int> tableColumns = getTableColumns();
+    int currentIndex = tableColumns.indexOf(currentCell);
+    int? nextCell = tableColumns[currentIndex + 1];
+    selectCell(nextCell);
+  }
+
+  void previousRow() {
+    List<int> tableColumns = getTableColumns();
+    int currentIndex = tableColumns.indexOf(currentCell);
+    int previousColumn = tableColumns[currentIndex - 1];
+    selectCell(previousColumn);
+  }
+
+  int selectCurrentCell() {
+    var cellList = getCellListByTableMode();
+    return cellList.isNotEmpty ? cellList[0] : 0;
+  }
+
+  void selectCell(int selectCell) {
+    (fillingCellsCheck(selectCell) || guidanceCellsCheck(selectCell))
+        ? currentCell = selectCell
+        : print('Row/column is not available, refocusing on current cell');
+    update();
+  }
+
+  List<int> getColumnIndices(List<dynamic> table, int columnCount, int target) {
+    if (columnCount <= 0) {
+      throw ArgumentError("Number of columns must be greater than zero");
+    }
+
+    for (int index = 0; index < table.length; index++) {
+      if (index == target) {
+        int column = index % columnCount;
+        List<int> columnIndices = [];
+        for (int i = column; i < table.length; i += columnCount) {
+          columnIndices.add(i);
+        }
+        return columnIndices;
+      }
+    }
+    return []; // Return an empty list if the value is not found
+  }
+
+  List<String> currentCellStatus([bool? example]) {
+    List<String> currentCellStatus = [];
+    List<int> _currentGuidanceCells = [];
+
+    int cellToCheck = -1;
+    if (example != null) {
+      if (TableMode.readMode != tableMode && fillingCells.isNotEmpty) {
+        cellToCheck = fillingCells[0];
+      } else if (TableMode.readMode == tableMode && guidanceCells.isNotEmpty) {
+        cellToCheck = guidanceCells[0];
+      }
+    } else {
+      cellToCheck = currentCell;
+    }
+    List<int> columnIndices = [];
+    List<int> rowIndices = [];
+    if (tableMode == TableMode.readMode) {
+      if (showColumnGuidanceCells) {
+        columnIndices = getColumnIndices(tableData, numberOfColumns,
+            cellToCheck); // Get the column indices for the selected cell
+      }
+      if (showRowGuidanceCells) {
+        rowIndices = getRowIndices(tableData, numberOfColumns,
+            cellToCheck); // Get the row indices for the selected cell
+      }
+    } else {
+      columnIndices = getColumnIndices(tableData, numberOfColumns,
+          cellToCheck); // Get the column indices for the selected cell
+      rowIndices = getRowIndices(tableData, numberOfColumns,
+          cellToCheck); // Get the row indices for the selected cell
+    }
+
+    var (rowCellStatus, rowGuidanceCells) = getCellStatus(rowIndices);
+    var (columnCellStatus, columnGuidanceCells) = getCellStatus(columnIndices);
+
+    currentCellStatus.addAll([...rowCellStatus, ...columnCellStatus]);
+    _currentGuidanceCells.addAll([...rowGuidanceCells, ...columnGuidanceCells]);
+
+    currentGuidanceCells = _currentGuidanceCells;
+    return currentCellStatus;
+  }
+
+  (List<String>, List<int>) getCellStatus(List<int> indices) {
+    List<String> currentCellStatus = [];
+    List<int> _currentGuidanceCells = [];
+
+    for (int index in indices) {
+      if (guidanceCells.contains(index)) {
+        if (index != currentCell) {
+          currentCellStatus.add(tableData[index]);
+          _currentGuidanceCells.add(index);
+        }
+      }
+    }
+
+    return (currentCellStatus, _currentGuidanceCells);
+  }
+
+  void handleTap(int index, CellType cellType) {
+    selectCells(cellType, [index]);
+  }
+
+  void handleLongPress(int index, int rowIndex, CellType cellType) {
+    List<String> expandedTable = expandTable();
+    List<dynamic> checkCells = [];
+
+    switch (tableDirection) {
+      case TableDirection.leftToRight:
+        checkCells = handleLeftToRight(rowIndex, index);
+        break;
+      case TableDirection.rightToLeft:
+        checkCells = handleRightToLeft(rowIndex, index);
+        break;
+      case TableDirection.bottomToTop:
+        checkCells = handleBottomToTop(expandedTable, index);
+        break;
+      case TableDirection.topToBottom:
+        checkCells = handleTopToBottom(expandedTable, index);
+        break;
+    }
+    selectCells(cellType, checkCells);
+  }
+
+  List<dynamic> handleLeftToRight(int rowIndex, int index) {
+    var checkCells = [];
+    for (var i = 0; i < numberOfColumns - rowIndex; i++) {
+      checkCells.add(index + i);
+    }
+    return checkCells;
+  }
+
+  List<dynamic> handleRightToLeft(int rowIndex, int index) {
+    var checkCells = [];
+    for (var i = index; i > index - rowIndex - 1; i--) {
+      checkCells.add(i);
+    }
+    return checkCells;
+  }
+
+  List<dynamic> handleBottomToTop(List<String> expandedTable, int index) {
+    var checkCells = [];
+    checkCells.addAll(expandedTable
+        .asMap()
+        .entries
+        .toList()
+        .everyNthReversed(numberOfColumns, index)
+        .map((e) => e.key)
+        .toList());
+    return checkCells;
+  }
+
+  List<dynamic> handleTopToBottom(List<String> expandedTable, int index) {
+    var checkCells = [];
+    checkCells.addAll(expandedTable
+        .asMap()
+        .entries
+        .toList()
+        .everyNth(numberOfColumns, index)
+        .map((e) => e.key)
+        .toList());
+    return checkCells;
+  }
+
+  void selectCells(
+    CellType cellType,
+    List<dynamic> checkCells,
+  ) {
+    // currentCellList is the list that you are currently selecting for
+    var currentCellList = getCurrentCellList(cellType);
+    // oppositeCellList is the list that you are NOT currently selecting for
+    var oppositeCellList = getOppositeCellList(cellType);
+
+    currentCellList.contains(checkCells[0])
+        ? checkCells.forEach((element) {
+            currentCellList.remove(element);
+          })
+        : checkCells.forEach((element) {
+            if (!oppositeCellList.contains(element)) {
+              currentCellList.add(element);
+            }
+          });
+
+    currentCellList.sort((a, b) => a.compareTo(b));
+    currentCellList = deduplicateList(currentCellList);
+  }
+
+  String getExampleCellValue(CellType cellType) {
+    switch (cellType) {
+      case CellType.fillingCell:
+        return '';
+      case CellType.guidanceCells:
+        var dynamicCell =
+            (guidanceCells.isNotEmpty) ? tableData[guidanceCells[0]] : '...';
+        return '$dynamicCell, ...';
+    }
+  }
+
+  // Editing table
+  void changeCellValue(String value) {
+    controllers[currentCell].text = removeTrailingPeriod(value);
+    saveTable();
+    update();
+  }
+
+  void clearCellSelection() {
+    fillingCells.clear();
+    guidanceCells.clear();
+  }
+
+  // Helper functions
+  bool isColumnBased() {
+    return tableDirection == TableDirection.leftToRight ||
+        tableDirection == TableDirection.rightToLeft;
+  }
+
+  String removeTrailingPeriod(String input) {
+    if (input.isNotEmpty && input.endsWith('.')) {
+      return input.substring(0, input.length - 1);
+    }
+    return input;
+  }
+
+  List<int> getCellListByTableMode() {
+    return TableMode.readMode == tableMode ? guidanceCells : fillingCells;
+  }
+
+  List<int> getCurrentCellList(CellType cellType) {
+    return cellType == CellType.fillingCell ? fillingCells : guidanceCells;
+  }
+
+  List<int> getOppositeCellList(CellType cellType) {
+    return cellType == CellType.fillingCell ? guidanceCells : fillingCells;
+  }
+
+  List<String> expandTable() {
+    return table.expand((row) => row).toList();
+  }
+
+  List<int> deduplicateList(List<int> list) {
+    return [...list].toSet().toList();
+  }
+
+  int getCurrentCellRow() {
+    return currentCell ~/ numberOfColumns;
+  }
+
+  int getCurrentCellColumn() {
+    return currentCell % numberOfColumns;
+  }
+
+  bool isReadMode() {
+    return tableMode == TableMode.readMode;
+  }
+
+  bool hasFillingTableEnded() {
+    return fillingCells[fillingCells.length - 1] == currentCell;
+  }
+
   List<List<String>> createListOfLists(List<dynamic> singleList, int columns) {
     if (columns <= 0) {
       throw ArgumentError("Number of columns must be greater than zero");
@@ -106,168 +483,19 @@ class TableController extends GetxController {
     return listOfLists;
   }
 
-  @override
-  void onReady() {
-    super.onReady();
-    flutterUIService.latchTableController(this);
-    voiceService.latchTableController(this);
-    update();
+  bool fillingCellsCheck(int nextCell) {
+    return tableMode != TableMode.readMode && fillingCells.contains(nextCell);
   }
 
-  @override
-  void onClose() {
-    super.onClose();
-    selectedIndex = 0;
-    tableData = [];
-    controllers.clear();
-  }
-
-  void navigateTabs(int step) async {
-    this.selectedIndex = selectedIndex + step;
-    if (selectedIndex == 3) {
-      var wakewordCancelled = await platformService.cancelWakeword();
-      print("[Table Controller] Wakeword Cancelled: $wakewordCancelled");
-      platformService.startTableMode(settingsService.getLanguage(),
-          "519cf9a1-6394-40ae-aa20-a3ab11009b2d");
-    }
-
-    tabsTitle(selectedIndex);
-
-    update();
-  }
-
-  void tabsTitle(int step) {
-    switch (step) {
-      case 0:
-        title = 'Settings Table';
-      case 1:
-        title = 'Filling cells';
-      case 2:
-        title = 'Guidance cells';
-      case 3:
-        title = 'Live table';
-    }
-  }
-
-  void clearCellSelection() {
-    fillingCells.clear();
-    guidanceCells.clear();
-  }
-
-  // LiveTable
-  void nextCell() {
-    if (tableDirection == TableDirection.leftToRight ||
-        tableDirection == TableDirection.rightToLeft) {
-      int nextCell =
-          fillingCells.where((cellIndex) => cellIndex > currentCell).first;
-      selectCell(nextCell);
-    } else if (tableDirection == TableDirection.topToBottom ||
-        tableDirection == TableDirection.bottomToTop) {
-      List<int> tableColumns = getTableColumns();
-      int currentIndex = tableColumns.indexOf(currentCell);
-      int nextCell = tableColumns[currentIndex + 1];
-      selectCell(nextCell);
-    }
-  }
-
-  void previousCell() {
-    if (tableDirection == TableDirection.leftToRight ||
-        tableDirection == TableDirection.rightToLeft) {
-      if (currentCell != fillingCells.first) {
-        int previousCell =
-            fillingCells.where((cellIndex) => cellIndex < currentCell).last;
-        selectCell(previousCell);
-      }
-      focusNodes[currentCell].requestFocus();
-    } else if (tableDirection == TableDirection.topToBottom ||
-        tableDirection == TableDirection.topToBottom) {
-      List<int> tableColumns = getTableColumns();
-      int currentIndex = tableColumns.indexOf(currentCell);
-      int previousCell = tableColumns[currentIndex - 1];
-
-      selectCell(previousCell);
-    }
-  }
-
-  void nextColumn() {
-    var cellRow = getCurrentCellRow();
-    var cellKeyTable = table[cellRow]
-        .asMap()
-        .entries
-        .map((index) => cellRow * numberOfColumns + index.key);
-
-    int nextCell = cellKeyTable
-        .map((cell) =>
-            fillingCells.where((cellIndex) => cellIndex > currentCell).first)
-        .first;
-
-    selectCell(nextCell);
-  }
-
-  void previousColumn() {
-    var cellRow = getCurrentCellRow();
-    var cellKeyTable = table[cellRow]
-        .asMap()
-        .entries
-        .map((index) => cellRow * numberOfColumns + index.key);
-
-    int nextCell = cellKeyTable
-        .map((cell) =>
-            fillingCells.where((cellIndex) => cellIndex < currentCell).last)
-        .last;
-
-    selectCell(nextCell);
-  }
-
-  void nextRow() {
-    var nextCellRow = getCurrentCellRow() + 1;
-    var currentCellColumn = getCurrentCellColumn();
-    int index = nextCellRow * numberOfColumns + currentCellColumn;
-
-    List<int> tableEveryNth = tableData
-        .asMap()
-        .entries
-        .toList()
-        .everyNth(numberOfColumns, index)
-        .map((e) => e.key)
-        .toList();
-
-    int nextCell =
-        tableEveryNth.firstWhere((element) => fillingCells.contains(element));
-
-    selectCell(nextCell);
-  }
-
-  void previousRow() {
-    var previousCellRow = getCurrentCellRow() - 1;
-    var currentCellColumn = getCurrentCellColumn();
-
-    int index = previousCellRow * numberOfColumns + currentCellColumn;
-
-    List<int> tableEveryNthRev = tableData
-        .asMap()
-        .entries
-        .toList()
-        .everyNthReversed(numberOfColumns, index)
-        .map((e) => e.key)
-        .toList();
-
-    int previousCell =
-        fillingCells.lastWhere((element) => tableEveryNthRev.contains(element));
-
-    selectCell(previousCell);
-  }
-
-  void selectCell(int nextCell) {
-    if (fillingCells.contains(nextCell)) {
-      currentCell = nextCell;
-    } else {
-      print('Row/column is not available, refocusing on current cell');
-    }
-    update();
+  bool guidanceCellsCheck(int nextCell) {
+    return tableMode == TableMode.readMode && guidanceCells.contains(nextCell);
   }
 
   List<int> getRowIndices(List<dynamic> table, int columnCount, int target) {
+    if (columnCount <= 0) {
+      throw ArgumentError("Number of columns must be greater than zero");
+    }
+
     for (int index = 0; index < table.length; index++) {
       if (index == target) {
         int row = index ~/ columnCount;
@@ -283,254 +511,7 @@ class TableController extends GetxController {
     return []; // Return an empty list if the value is not found
   }
 
-  List<int> getColumnIndices(List<dynamic> table, int columnCount, int target) {
-    for (int index = 0; index < table.length; index++) {
-      if (index == target) {
-        int column = index % columnCount;
-        List<int> columnIndices = [];
-        for (int i = column; i < table.length; i += columnCount) {
-          columnIndices.add(i);
-        }
-        return columnIndices;
-      }
-    }
-    return []; // Return an empty list if the value is not found
-  }
-
-  List<String> currentCellStatus([bool? example]) {
-    List<String> currentCellStatus = [];
-    List<int> _currentGuidanceCells = [];
-    var cellToCheck = -1;
-    if (example != null) {
-      cellToCheck = fillingCells[0];
-    } else {
-      cellToCheck = currentCell;
-    }
-    var rowIndices = getRowIndices(tableData, numberOfColumns,
-        cellToCheck); // Get the row indices for the selected cell
-    var columnIndices = getColumnIndices(tableData, numberOfColumns,
-        cellToCheck); // Get the column indices for the selected cell
-    for (int index in rowIndices) {
-      if (guidanceCells.contains(index)) {
-        currentCellStatus.add(tableData[index]);
-        _currentGuidanceCells.add(index);
-        //currentCellStatus.add(" ,");
-      }
-    }
-    for (int index in columnIndices) {
-      if (guidanceCells.contains(index)) {
-        currentCellStatus.add(tableData[index]);
-        _currentGuidanceCells.add(index);
-        //currentCellStatus += " ,";
-      }
-    }
-
-    currentGuidanceCells = _currentGuidanceCells;
-    return currentCellStatus;
-  }
-
-  String removeTrailingPeriod(String input) {
-    if (input.isNotEmpty && input.endsWith('.')) {
-      return input.substring(0, input.length - 1);
-    }
-    return input;
-  }
-
-  void changeCellValue(String value) {
-    controllers[currentCell].text = removeTrailingPeriod(value);
-    update();
-  }
-
-  void handleTap(int index, CellType cellType) {
-    List<dynamic> checkCells = [];
-    checkCells.add(index);
-
-    switch (cellType) {
-      case CellType.fillingCell:
-        selectFillingCells(checkCells);
-        break;
-      case CellType.guidanceCells:
-        selectGuidanceCells(checkCells);
-        break;
-    }
-  }
-
-  void handleLongPress(int index, int rowIndex, CellType cellType) {
-    List<String> expandedTable = expandTable();
-    switch (tableDirection) {
-      case TableDirection.leftToRight:
-        handleLeftToRight(index, rowIndex, cellType);
-        break;
-      case TableDirection.rightToLeft:
-        handleRightToLeft(index, rowIndex, cellType);
-        break;
-      case TableDirection.bottomToTop:
-        handleBottomToTop(index, expandedTable, cellType);
-        break;
-      case TableDirection.topToBottom:
-        handleTopToBottom(index, expandedTable, cellType);
-        break;
-    }
-  }
-
-  void handleLeftToRight(int index, int rowIndex, CellType cellType) {
-    List<dynamic> checkCells = [];
-    switch (cellType) {
-      case CellType.fillingCell:
-        for (var i = 0; i < numberOfColumns - rowIndex; i++) {
-          checkCells.add(index + i);
-        }
-
-        selectFillingCells(checkCells);
-        break;
-      case CellType.guidanceCells:
-        for (var i = 0; i < numberOfColumns - rowIndex; i++) {
-          checkCells.add(index + i);
-        }
-
-        selectGuidanceCells(checkCells);
-        break;
-    }
-  }
-
-  void handleRightToLeft(int index, int rowKey, CellType cellType) {
-    List<dynamic> checkCells = [];
-
-    switch (cellType) {
-      case CellType.fillingCell:
-        for (var i = index; i > index - rowKey - 1; i--) {
-          checkCells.add(i);
-        }
-
-        selectFillingCells(checkCells);
-        break;
-      case CellType.guidanceCells:
-        for (var i = index; i > index - rowKey - 1; i--) {
-          checkCells.add(i);
-        }
-
-        selectGuidanceCells(checkCells);
-        break;
-    }
-  }
-
-  void handleBottomToTop(
-      int index, List<String> iterableTable, CellType cellType) {
-    List<dynamic> checkCells = [];
-    switch (cellType) {
-      case CellType.fillingCell:
-        checkCells.addAll(iterableTable
-            .asMap()
-            .entries
-            .toList()
-            .everyNthReversed(numberOfColumns, index)
-            .map((e) => e.key)
-            .toList());
-
-        selectFillingCells(checkCells);
-        break;
-      case CellType.guidanceCells:
-        checkCells.addAll(iterableTable
-            .asMap()
-            .entries
-            .toList()
-            .everyNthReversed(numberOfColumns, index)
-            .map((e) => e.key)
-            .toList());
-
-        selectGuidanceCells(checkCells);
-        break;
-    }
-  }
-
-  void handleTopToBottom(
-      int index, List<String> iterableTable, CellType cellType) {
-    List<dynamic> checkCells = [];
-
-    switch (cellType) {
-      case CellType.fillingCell:
-        checkCells.addAll(iterableTable
-            .asMap()
-            .entries
-            .toList()
-            .everyNth(numberOfColumns, index)
-            .map((e) => e.key)
-            .toList());
-
-        selectFillingCells(checkCells);
-        break;
-      case CellType.guidanceCells:
-        checkCells.addAll(iterableTable
-            .asMap()
-            .entries
-            .toList()
-            .everyNth(numberOfColumns, index)
-            .map((e) => e.key)
-            .toList());
-
-        selectGuidanceCells(checkCells);
-        break;
-    }
-  }
-
-  void selectFillingCells(List<dynamic> checkCells) {
-    fillingCells.contains(checkCells[0])
-        ? checkCells.forEach((element) {
-            fillingCells.remove(element);
-          })
-        : checkCells.forEach((element) {
-            if (!guidanceCells.contains(element)) {
-              fillingCells.add(element);
-            }
-          });
-
-    fillingCells.sort((a, b) => a.compareTo(b));
-    fillingCells = deduplicateList(fillingCells);
-  }
-
-  void selectGuidanceCells(List<dynamic> checkCells) {
-    guidanceCells.contains(checkCells[0])
-        ? checkCells.forEach((element) {
-            guidanceCells.remove(element);
-          })
-        : checkCells.forEach((element) {
-            if (!fillingCells.contains(element)) {
-              guidanceCells.add(element);
-            }
-          });
-
-    guidanceCells.sort((a, b) => a.compareTo(b));
-    guidanceCells = deduplicateList(guidanceCells);
-  }
-
-  String getExampleCellValue(CellType cellType) {
-    switch (cellType) {
-      case CellType.fillingCell:
-        return '';
-      case CellType.guidanceCells:
-        var dynamicCell =
-            (guidanceCells.isNotEmpty) ? tableData[guidanceCells[0]] : '...';
-        return '$dynamicCell, ...';
-    }
-  }
-
-  // Generic functions
-  List<String> expandTable() {
-    return table.expand((row) => row).toList();
-  }
-
-  List<int> deduplicateList(List<int> list) {
-    return [...list].toSet().toList();
-  }
-
-  int getCurrentCellRow() {
-    return currentCell ~/ numberOfColumns;
-  }
-
-  int getCurrentCellColumn() {
-    return currentCell % numberOfColumns;
-  }
-
+  // Get table values
   List<List<String>> getTable() {
     List<List<String>> tableRows = [];
     // Build the DataRow widgets
@@ -565,109 +546,11 @@ class TableController extends GetxController {
           .toList());
     }
 
-    List<int> expandedTableColumns = tableColumns
+    List<int> cellList = getCellListByTableMode();
+    return tableColumns
         .expand((element) => element)
-        .where((element) => fillingCells.contains(element))
+        .where((element) => cellList.contains(element))
         .toList();
-
-    return expandedTableColumns;
-  }
-
-  bool hasFillingTableEnded() {
-    return fillingCells[fillingCells.length - 1] == currentCell;
-  }
-
-  // Settings
-  // TODO: Move this to SettingsService
-  int tableModeIndex = 2;
-  int tableDirectionIndex = 2;
-
-  // TableSettings
-  final box = GetStorage();
-
-  TableDirection tableDirection = TableDirection.topToBottom;
-  TableMode tableMode = TableMode.fillingMode;
-  bool isAutoSkip = false;
-  bool isAutoMode = false;
-  bool isOnlyNumbers = false;
-
-  void setTableMode(int tableMode) {
-    box.write('tableModeIndex', tableMode);
-
-    switch (tableMode) {
-      case 2:
-        this.tableModeIndex = 2;
-        this.tableMode = TableMode.checkMode;
-      case 3:
-        this.tableModeIndex = 3;
-        this.tableMode = TableMode.readMode;
-      case 4:
-        this.tableModeIndex = 4;
-        this.tableMode = TableMode.fillingMode;
-    }
-  }
-
-  int getTableModeIndex() {
-    return this.tableModeIndex;
-  }
-
-  void setTableDirection(int tableDirectionIndex) {
-    box.write('tableDirectionIndex', tableDirectionIndex);
-
-    switch (tableDirectionIndex) {
-      case 2:
-        this.tableDirection = TableDirection.topToBottom;
-      case 3:
-        this.tableDirection = TableDirection.bottomToTop;
-      case 4:
-        this.tableDirection = TableDirection.rightToLeft;
-      case 5:
-        this.tableDirection = TableDirection.leftToRight;
-    }
-  }
-
-  int getTableDirectionIndex() {
-    return this.tableDirectionIndex;
-  }
-
-  void setAutoSkip(bool autoSkip) {
-    this.isAutoSkip = autoSkip;
-    box.write('autoSkip', autoSkip);
-  }
-
-  bool getAutoSkip() {
-    return this.isAutoSkip;
-  }
-
-  void setAutoMode(bool autoMode) {
-    this.isAutoMode = autoMode;
-    box.write('autoMode', autoMode);
-  }
-
-  bool getAutoMode() {
-    return this.isAutoMode;
-  }
-
-  void setOnlyNumbers(bool onlyNumbers) {
-    this.isOnlyNumbers = onlyNumbers;
-  }
-
-  bool getOnlyNumbers() {
-    return this.isOnlyNumbers;
-  }
-
-  void loadSettings() {
-    tableModeIndex = box.read('tableModeIndex') ?? 2;
-    tableDirectionIndex = box.read('tableDirectionIndex') ?? 2;
-    isAutoSkip = box.read('autoSkip') ?? false;
-    isAutoMode = box.read('autoMode') ?? false;
-  }
-
-  Future<void> saveSettings() async {
-    box.write('tableModeIndex', this.tableModeIndex);
-    box.write('tableDirectionIndex', this.tableDirectionIndex);
-    box.write('autoSkip', this.isAutoSkip);
-    box.write('autoMode', this.isAutoMode);
   }
 
   // Voice recogniction
@@ -693,12 +576,4 @@ class TableController extends GetxController {
     update();
     voiceService.invokeMethod("stopASR", null); // Add to service
   }
-}
-
-// TODO: Move to extensions.dart
-extension X<T> on List<T> {
-  List<T> everyNth(int n, int index) =>
-      [for (var i = index; i < this.length; i += n) this[i]];
-  List<T> everyNthReversed(int n, int index) =>
-      [for (var i = index; i >= 0; i -= n) this[i]];
 }

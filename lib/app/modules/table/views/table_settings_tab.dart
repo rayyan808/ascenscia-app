@@ -1,9 +1,12 @@
+import 'dart:io';
+
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/modules/home/views/components/settings_dropdown_tile.dart';
 import 'package:ascenscia/app/modules/home/views/components/settings_group.dart';
 import 'package:ascenscia/app/modules/home/views/components/settings_screen.dart';
 import 'package:ascenscia/app/modules/home/views/components/settings_simple_tile.dart';
 import 'package:ascenscia/app/modules/home/views/components/settings_switch_tile.dart';
+import 'package:ascenscia/app/modules/table/controllers/helpers/table_settings.dart';
 import 'package:ascenscia/app/modules/table/controllers/table_controller.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:ascenscia/app/widgets/confirm_dialog.dart';
@@ -27,7 +30,7 @@ class _SettingsTabWithState extends State<TableSettingsTab> {
   Widget build(BuildContext context) => Scaffold(
       backgroundColor: Theme.of(context).colorScheme.background,
       body: Container(
-        padding: EdgeInsets.fromLTRB(20, 0, 20, 0),
+        padding: EdgeInsets.fromLTRB(20, 20, 20, 20),
         width: double.infinity,
         height: double.infinity,
         decoration:
@@ -62,11 +65,24 @@ class _SettingsTabWithState extends State<TableSettingsTab> {
                               ),
                               child: Column(
                                 children: [
-                                  buildSelectTableModeSettings(),
-                                  buildTableDirectionSettings(),
-                                  buildAutoSkipSettings(),
-                                  buildAutoModeSettings(),
-                                  // TODO: discuss if this function is still necessary
+                                  buildSelectTableMode(),
+                                  buildTableDirection(),
+                                  tableController.tableMode !=
+                                          TableMode.readMode
+                                      ? buildAutoSkip()
+                                      : Container(),
+                                  tableController.tableMode !=
+                                          TableMode.readMode
+                                      ? buildAutoMode()
+                                      : Container(),
+                                  tableController.tableMode ==
+                                          TableMode.readMode
+                                      ? buildShowRow()
+                                      : Container(),
+                                  tableController.tableMode ==
+                                          TableMode.readMode
+                                      ? buildShowColumn()
+                                      : Container(),
                                   // buildOnlyNumbersSettings()
                                 ],
                               ))
@@ -115,9 +131,14 @@ class _SettingsTabWithState extends State<TableSettingsTab> {
                     onPressed: () {
                       tableController.saveSettings();
                       if (TableMode.readMode == tableController.tableMode) {
-                        // TODO: refactor later on
-                        tableController.navigateTabs(3);
+                        for (var i = 0;
+                            i < tableController.tableData.length;
+                            i++) {
+                          tableController.guidanceCells.add(i);
+                        }
+                        tableController.navigateTabs(2);
                       } else {
+                        tableController.guidanceCells.clear();
                         tableController.navigateTabs(1);
                       }
                       tableController.saveSettings();
@@ -217,6 +238,32 @@ class _SettingsTabWithState extends State<TableSettingsTab> {
       onChanged: (bool value) async {
         setState(() {
           tableController.setAutoSkip(value);
+        });
+      },
+    );
+  }
+
+  Widget buildShowColumn() {
+    return SettingsSwitchTile(
+      title: 'Use columns',
+      subtitle: 'Speak out column of selected cells',
+      value: tableController.getShowColumnGuidanceCells(),
+      onChanged: (bool value) async {
+        setState(() {
+          tableController.setShowColumnGuidanceCells(value);
+        });
+      },
+    );
+  }
+
+  Widget buildShowRow() {
+    return SettingsSwitchTile(
+      title: 'Use rows',
+      subtitle: 'Speak out row of selected cells',
+      value: tableController.getShowRowGuidanceCells(),
+      onChanged: (bool value) async {
+        setState(() {
+          tableController.setShowRowGuidanceCells(value);
         });
       },
     );

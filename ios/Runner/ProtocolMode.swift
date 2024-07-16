@@ -91,11 +91,13 @@ class ProtocolMode : VoiceSystemImplementer {
             print("Playing Negative Beep..");
             audioSystem.playBleep(positive: false, callback: audioPlayerDidFinishPlaying)
             voiceSystem.lastSpoken = "";
+            flutterUIChannel.updateSpinner(value: false)
             return;
         } else if(protocolModeConfig.nuetralPhrases.contains(voiceSystem.lastSpoken)){
             return
         }else {
             voiceSystem.playBleep = PipelineState.listenForWakeword;
+            flutterUIChannel.updateSpinner(value: false)
             try! voiceSystem.startWakeword();
         }
         

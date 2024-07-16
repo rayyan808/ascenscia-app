@@ -11,8 +11,8 @@ class TableModeConfig {
     var CURRENT_VOICE_SPEED : String = "+0"
     var LANGUAGE_SPEAKER: [String: String] = ["en-US": "en-US-JennyNeural"]
     var sorry_i_didnt_get_that = "Sorry, I didn't get that"
-    var positivePhrases = ["How can I help?"]
-    var negativePhrases = ["Sorry, I didn't get that", "Table Complete", "Auto Mode Paused"]
+    var positivePhrases = ["How can I help?", "What is the value?"]
+    var negativePhrases = ["Sorry, I didn't get that", "Table Complete", "Auto Mode Paused", "Invalid value", "I can\'t find that cell"]
     var input_cell_phrase = "♕"
     func loadTTSResponses() throws -> Void{
      
