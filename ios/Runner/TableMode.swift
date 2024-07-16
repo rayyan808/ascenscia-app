@@ -14,6 +14,7 @@ class TableMode : VoiceSystemImplementer {
     var voiceSystem : VoiceSystem
     var audioSystem : AudioSystem
     var tableChannel : FlutterMethodChannel
+    var flutterUIChannel : UIFlutterChannel
     var currentLanguage : String = "en-US"
     var tableModeConfig : TableModeConfig = TableModeConfig()
     var speaker : String = ""
@@ -23,6 +24,7 @@ class TableMode : VoiceSystemImplementer {
         self.voiceSystem = voiceSystem
         self.audioSystem = audioSystem
         self.tableChannel = methodChannel
+        self.flutterUIChannel = flutterUIChannel
         methodChannel.setMethodCallHandler(methodChannelHandler)
         
         speaker = try! parseSpeaker()
@@ -115,6 +117,7 @@ class TableMode : VoiceSystemImplementer {
             print("Playing Negative Beep..")
             audioSystem.playBleep(positive: false, callback: audioPlayerDidFinishPlaying)
             voiceSystem.lastSpoken = ""
+            flutterUIChannel.updateSpinner(value: false)
             return
         }
         else if(tableModeConfig.positivePhrases.contains(voiceSystem.lastSpoken)){
@@ -126,6 +129,7 @@ class TableMode : VoiceSystemImplementer {
         }
         else {
             voiceSystem.playBleep = PipelineState.listenForWakeword
+            flutterUIChannel.updateSpinner(value: false)
             try! voiceSystem.startWakeword()
         }
         
