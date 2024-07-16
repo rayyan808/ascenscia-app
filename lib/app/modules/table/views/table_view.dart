@@ -88,7 +88,8 @@ class _TableViewState extends State<TableView> {
                                       Theme.of(context).colorScheme.secondary,
                                 )),
                         onTap: () {
-                          tableController.saveTable();
+                          tableController.syncTableWithELN();
+                          //tableController.saveTable();
                         },
                       ),
                     ],

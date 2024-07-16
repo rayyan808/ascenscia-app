@@ -308,6 +308,10 @@ class RSpace implements NotebookInterface {
     return [];
   }
 
+  Future<bool> sendTableToServer(ExperimentModel experimentModel,TableModel tableModel) async{
+    return false;
+  }
+
   Future<bool> sendNotesToServer(ExperimentModel experimentModel) async {
     dynamic experimentID = experimentModel.experimentID;
     // Current ids and their contents are retrieved, index of normal notes is 0

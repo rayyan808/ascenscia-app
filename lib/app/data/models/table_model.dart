@@ -8,6 +8,7 @@ class TableModel {
   int matrixPointer = 0;
   int numberOfColumns;
   int numberOfRows;
+  dynamic elnReference;
   List<dynamic> matrix;
   List<int> activeIndices = []; //used for selected cells i.e Fill in Mode
   int indexPointer = 0;
@@ -20,7 +21,8 @@ class TableModel {
       required this.isReadOnly,
       required this.matrix,
       required this.numberOfColumns,
-      required this.numberOfRows});
+      required this.numberOfRows,
+      this.elnReference});
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();

@@ -405,6 +405,10 @@ class SciNote implements NotebookInterface {
     throw UnimplementedError();
   }
 
+  Future<bool> sendTableToServer(ExperimentModel experimentModel, TableModel tableModel) async{
+    return false;
+  }
+
   @override
   Future<void> sendNotesToServer(ExperimentModel experimentModel) async {
     // SORT ALL THE NOTES BY PROTOCOL STEP ID (SO PROTOCOL NAME + ID FOR US)

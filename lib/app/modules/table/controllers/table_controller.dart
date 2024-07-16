@@ -1,4 +1,5 @@
 import 'package:ascenscia/app/app_enum.dart';
+import 'package:ascenscia/app/data/api/notebook_api.dart';
 import 'package:ascenscia/app/data/models/table_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
 import 'package:ascenscia/app/modules/table/controllers/helpers/table_settings.dart';
@@ -19,6 +20,7 @@ class TableController extends GetxController {
   ExperimentController experimentController = Get.find<ExperimentController>();
   ActivityService voiceService = Get.find<ActivityService>();
   FlutterUIService flutterUIService = Get.find<FlutterUIService>();
+  NotebookAPI notebookAPI = Get.find<NotebookAPI>();
 
   // Table related
   int currentCell = 0;
@@ -107,6 +109,15 @@ class TableController extends GetxController {
       return false;
     }
     return true;
+  }
+
+  void syncTableWithELN(){
+    saveTable();
+    try {
+      notebookAPI.notebookInterface.sendTableToServer(experimentController.experimentModel, experimentController.experimentModel.tables[selectedTableIndex]);
+    } catch (e) {
+      print(e.toString());
+    }
   }
 
   void saveTable() {

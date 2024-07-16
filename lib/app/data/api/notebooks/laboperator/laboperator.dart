@@ -169,6 +169,10 @@ class LabOperator implements NotebookInterface {
     return [];
   }
 
+  Future<bool> sendTableToServer(ExperimentModel experimentModel, TableModel tableModel) async{
+    return false;
+  }
+
   Future<bool> sendNotesToServer(ExperimentModel experimentModel) async {
     try {
       for (var note in notes) {

@@ -213,6 +213,10 @@ class Biovia implements NotebookInterface {
     return count;
   }
 
+  Future<bool> sendTableToServer(ExperimentModel experimentModel, TableModel tableModel) async{
+    return false;
+  }
+
   Future<bool> sendNotesToServer(ExperimentModel experimentModel) async {
     dynamic experimentID = experimentModel.experimentID;
     // Sending notes count is used to check if it is the last note

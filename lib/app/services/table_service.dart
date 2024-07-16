@@ -59,8 +59,15 @@ class TableService extends GetxService {
           }
         } else {
           print("NOT INSIDE AUTOMODE");
-          tableController.nextCell();
-          speakTTS("I got $inputValue, moving to next cell ${tableController.currentCellStatus()}");
+          var x = tableController.hasFillingTableEnded();
+          if (x) {
+            speakTTS("Table Complete");
+            tableController.spinnerState = false; // stop spinner on complete
+          } else {
+            tableController.nextCell();
+            speakTTS("I got $inputValue, moving to next cell ${tableController.currentCellStatus()}");
+          }
+          
           await activityChannel.invokeMethod("startWakeword");
         }
         break;

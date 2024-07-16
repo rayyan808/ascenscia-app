@@ -179,6 +179,10 @@ class LabFolder implements NotebookInterface {
     return await [];
   }
 
+    Future<bool> sendTableToServer(ExperimentModel experimentModel, TableModel tableModel) async{
+    return false;
+  }
+
   Future<bool> sendNotesToServer(ExperimentModel experimentModel) async {
     try {
       var response = await networkService.post(

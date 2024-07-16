@@ -81,6 +81,7 @@ extension TableHelper on TableService {
   Future<String> _performJump(int? slotValue) async {
     int len = tableController.getCellListByTableMode().length;
     int? skipCells;
+    print(slotValue);
     if (slotValue == null) {
       debugPrint("SLOT VALUE WAS NULL");
       return 'No value';
@@ -92,10 +93,10 @@ extension TableHelper on TableService {
       skipCells = tableController.skipXCells(slotValue);
     }
 
-    if (skipCells == null) {
+    if (skipCells == -99) {
       return 'I can\'t find that cell';
     } else {
-      tableController.currentCell = skipCells;
+      tableController.currentCell = skipCells!;
       tableController.update();
       return 'Moving to cell ${tableController.currentCellStatus()}';
     }

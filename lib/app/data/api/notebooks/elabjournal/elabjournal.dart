@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:ascenscia/app/app_enum.dart';
@@ -15,6 +16,7 @@ import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/services/timeline_service.dart';
 import 'package:flutter/foundation.dart';
+import 'package:html/dom.dart';
 import 'package:html/parser.dart';
 import 'package:sprintf/sprintf.dart';
 
@@ -291,12 +293,9 @@ class ElabJournal implements NotebookInterface {
       // PARSING TEXT PROTOCOL FOR VOICE ASSISTANT
 
       if (response.data["contents"] != null) {
-        List<String> steps = await convert(response.data["contents"]);
-        List<ProtocolStepModel> protocolStepList = steps.map((step) {
-          return ProtocolStepModel(
-            textContent: step,
-          );
-        }).toList();
+        print("LETS GO");
+
+        List<ProtocolStepModel> protocolStepList = await convert(response.data["contents"]);
         ProtocolModel y = ProtocolModel(descriptions: protocolStepList);
         y.name = element['sectionHeader'];
         y.expJournalID = element['expJournalID'].toString();
@@ -304,6 +303,21 @@ class ElabJournal implements NotebookInterface {
       }
     }
     return protocolList;
+  }
+
+  List<List<String>> getTableData(Element element){
+     if (element.localName == 'table') {
+          print("TABLE FOUND IN TABLE SECTION");
+          print(element);
+          final rows = element.querySelectorAll('tr');
+          var tableData = rows.map((row) {
+          final cells = row.querySelectorAll('th, td');
+          return cells.map((cell) => cell.text).toList();
+        }).toList();
+        return tableData;
+     } else {
+        return [];
+     }
   }
 
   @override
@@ -421,6 +435,7 @@ class ElabJournal implements NotebookInterface {
           List<dynamic> matrix = rowedMatrix.expand((row) => row).toList();
           response.data.forEach((row) => {tableData.add(row.toList())});
           var table = TableModel(
+              elnReference : expJournalID,
               name: section['sectionHeader'],
               isReadOnly: false,
               matrix: matrix,
@@ -455,6 +470,45 @@ class ElabJournal implements NotebookInterface {
     }
     print(customSections);
     return expJournalIDList;
+  }
+
+  Future<bool> sendTableToServer(ExperimentModel experimentModel, TableModel tableModel) async { 
+    try {
+      var table = createListOfLists(tableModel.matrix, tableModel.numberOfColumns);
+      var response = await networkService.put(
+        sprintf(rootURL + ElabJournalAPI.tables, [tableModel.elnReference]),
+        body: json.encode(table),
+        headers: {"contentType": 'application/json', 'Authorization': token});
+      print(response.statusMessage);
+      if(response.statusCode == 204){
+        return true;
+      } else {
+        return false;
+      }
+    } catch (e) {
+      print(e.toString());
+    }
+    return false;
+  }
+
+  List<List<String>> createListOfLists(List<dynamic> singleList, int columns) {
+    if (columns <= 0) {
+      throw ArgumentError("Number of columns must be greater than zero");
+    }
+    List<List<String>> listOfLists = [];
+    int rows = (singleList.length ~/ columns);
+
+    for (int i = 0; i < rows; i++) {
+      List<String> row = [];
+      for (int j = 0; j < columns; j++) {
+        int index = i * columns + j;
+        if (index < singleList.length) {
+          row.add(singleList[index].toString());
+        }
+      }
+      listOfLists.add(row);
+    }
+    return listOfLists;
   }
 
   Future<void> sendNotesToServer(ExperimentModel experimentModel) async {
@@ -594,6 +648,12 @@ class ElabJournal implements NotebookInterface {
     //   sprintf(experimentQuery, [currentPage, currentProject, currentStudy]);
   }
 
+
+  Future<bool> updateTable() async {
+
+    return false;
+  }
+
   void buildQuery() {
     experimentQuery =
         sprintf(rootURL + ElabJournalAPI.experiments, [currentPage]);
@@ -613,11 +673,25 @@ class ElabJournal implements NotebookInterface {
     experimentCollection!.data = [];
   }
 
-  Future<List<String>> convert(contents) async {
+  Future<List<ProtocolStepModel>> convert(contents) async {
     var document = parse(contents);
     var steps = document.getElementsByClassName("step");
-    List<String> protocols = [];
+    List<ProtocolStepModel> protocolSteps = [];
     steps.forEach((element) {
+      ProtocolStepModel protocolStep = new ProtocolStepModel(textContent: "");
+      // Find the table
+      Element? table = document.querySelector('table');
+      // Initialize the list to store table data
+      List<List<String>> tableData = [];
+      if (table != null) {
+        // Extract rows
+        List<Element> rows = table.querySelectorAll('tr');
+
+        for (Element row in rows) {
+          List<Element> cells = row.querySelectorAll('td');
+          List<String> rowData = cells.map((cell) => cell.text.trim()).toList();
+          tableData.add(rowData);
+        }
       // IF THE STEP IS AN ATTACHMENT, IT DOES NOT HAVE A STEP TITLE
       var checkIfNotAttachement =
           element.getElementsByClassName('stepTitle').length > 0;
@@ -632,11 +706,13 @@ class ElabJournal implements NotebookInterface {
         string = string.replaceAll("&amp;", "&");
         string = string.replaceAll("&gt;", ">");
         string = string.replaceAll("&lt;", "<");
-        protocols.add(string);
+        protocolStep.textContent = string;
+        protocolStep.tableData = new TableModel(name: "Table", isReadOnly: false, matrix: tableData, numberOfColumns: tableData[0].length, numberOfRows: tableData.length);
+        protocolSteps.add(protocolStep);
         // }
-      }
+      }}
     });
-    return protocols;
+    return protocolSteps;
   }
 
   Future<String> getCalculatedValuesProtocol(protVersion) async {
