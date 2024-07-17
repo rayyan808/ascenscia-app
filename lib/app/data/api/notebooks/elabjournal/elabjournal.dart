@@ -679,7 +679,9 @@ class ElabJournal implements NotebookInterface {
     List<ProtocolStepModel> protocolSteps = [];
     steps.forEach((element) {
       ProtocolStepModel protocolStep = new ProtocolStepModel(textContent: "");
-      // Find the table
+      
+      try{
+              // Find the table
       Element? table = document.querySelector('table');
       // Initialize the list to store table data
       List<List<String>> tableData = [];
@@ -692,6 +694,12 @@ class ElabJournal implements NotebookInterface {
           List<String> rowData = cells.map((cell) => cell.text.trim()).toList();
           tableData.add(rowData);
         }
+        protocolStep.tableData = new TableModel(name: "Table", isReadOnly: false, matrix: tableData, numberOfColumns: tableData[0].length, numberOfRows: tableData.length);
+        }
+        }catch(e){
+          print(e);
+        }
+
       // IF THE STEP IS AN ATTACHMENT, IT DOES NOT HAVE A STEP TITLE
       var checkIfNotAttachement =
           element.getElementsByClassName('stepTitle').length > 0;
@@ -707,10 +715,9 @@ class ElabJournal implements NotebookInterface {
         string = string.replaceAll("&gt;", ">");
         string = string.replaceAll("&lt;", "<");
         protocolStep.textContent = string;
-        protocolStep.tableData = new TableModel(name: "Table", isReadOnly: false, matrix: tableData, numberOfColumns: tableData[0].length, numberOfRows: tableData.length);
         protocolSteps.add(protocolStep);
         // }
-      }}
+      }
     });
     return protocolSteps;
   }
