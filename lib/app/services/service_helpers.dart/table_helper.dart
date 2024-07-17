@@ -28,7 +28,8 @@ extension TableHelper on TableService {
             speakTTS("Table Complete");
             tableController.spinnerState = false; // stop spinner on complete
           } else {
-            tableController.nextCell();
+            int nextCell = await tableController.nextCell();
+            tableController.selectCell(nextCell);
             speakTTS(tableController.currentCellStatus().toString());
           }
         } else {
@@ -36,29 +37,28 @@ extension TableHelper on TableService {
         }
         break;
       case "nextCell":
-        print("[TableService] Moving to next cell");
-        tableController.nextCell();
-        speakTTS(tableController.currentCellStatus().toString());
+        int nextCell = await tableController.nextCell();
+        _handleNavigate(nextCell, 'I can\'t find that cell');
         break;
       case "previousCell":
-        tableController.previousCell();
-        speakTTS(tableController.currentCellStatus().toString());
+        int previousCell = tableController.previousCell();
+        _handleNavigate(previousCell, 'I can\'t find that cell');
         break;
       case "nextColumn":
-        tableController.nextColumn();
-        speakTTS(tableController.currentCellStatus().toString());
+        int nextColumn = tableController.nextColumn();
+        _handleNavigate(nextColumn, 'I can\'t find that column');
         break;
       case "previousColumn":
-        tableController.previousColumn();
-        speakTTS(tableController.currentCellStatus().toString());
+        int previousColumn = tableController.previousColumn();
+        _handleNavigate(previousColumn, 'I can\'t find that column');
         break;
       case "nextRow":
-        tableController.nextRow();
-        speakTTS(tableController.currentCellStatus().toString());
+        int nextRow = tableController.nextRow();
+        _handleNavigate(nextRow, 'I can\'t find that row');
         break;
       case "previousRow":
-        tableController.previousRow();
-        speakTTS(tableController.currentCellStatus().toString());
+        int previousRow = tableController.previousRow();
+        _handleNavigate(previousRow, 'I can\'t find that row');
         break;
       case "repeat":
         speakTTS(tableController.currentCellStatus().toString());
@@ -75,6 +75,15 @@ extension TableHelper on TableService {
       default:
         speakTTS("Sorry, I didn't get that");
         break;
+    }
+  }
+
+  void _handleNavigate(int requestedCell, String message) async {
+    if (requestedCell == -99) {
+      speakTTS(message);
+    } else {
+      tableController.selectCell(requestedCell);
+      speakTTS(tableController.currentCellStatus().toString());
     }
   }
 

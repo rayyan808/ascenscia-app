@@ -160,69 +160,82 @@ class TableController extends GetxController {
   }
 
   // Table navigation
-  void nextCell() {
-    isColumnBased() ? nextColumn() : nextRow();
+  Future<int> nextCell() async {
+    return isColumnBased() ? nextColumn() : nextRow();
   }
 
+  int previousCell() {
+    return isColumnBased() ? previousColumn() : previousRow();
+  }
+
+  int nextColumn() {
+    List<int> cellList = getCellListByTableMode();
+    int old = cellList.indexOf(currentCell);
+    int newIndex = old + 1;
+
+    return checkIndexOfListAddition(newIndex, cellList);
+  }
+
+  int previousColumn() {
+// int// List<int> cellList = getCellListByTableMode();
+    // int previousCell =
+    //     cellList.where((cellIndex) => cellIndex < currentCell).last;
+    // selectCell(previousCell);
+    List<int> cellList = getCellListByTableMode();
+    int old = cellList.indexOf(currentCell);
+    int newIndex = old - 1;
+
+    return checkIndexOfListSubtraction(newIndex, cellList);
+  }
+
+  int nextRow() {
+    List<int> tableColumns = getTableColumns();
+    int currentIndex = tableColumns.indexOf(currentCell);
+    int newIndex = currentIndex + 1;
+
+    return checkIndexOfListAddition(newIndex, tableColumns);
+  }
+
+  int previousRow() {
+    // List<int> tableColumns = getTableColumns();
+    // int currentIndex = tableColumns.indexOf(currentCell);
+    // int previousColumn = tableColumns[currentIndex - 1];
+    // selectCell(previousColumn);
+
+    List<int> tableColumns = getTableColumns();
+    int currentIndex = tableColumns.indexOf(currentCell);
+    int newIndex = currentIndex - 1;
+
+    return checkIndexOfListSubtraction(newIndex, tableColumns);
+  }
+
+  // Skip X Cells
   int? skipXCells(int number) {
-    var validNumber =
-        isColumnBased() ? skipXColumnsCells(number) : skipXRowCells(number);
-    return validNumber;
+    return isColumnBased() ? skipXColumnsCells(number) : skipXRowCells(number);
   }
 
   int skipXRowCells(int number) {
     List<int> tableColumns = getTableColumns();
     int currentIndex = tableColumns.indexOf(currentCell);
-    int nextCellIndex = currentIndex + number;
+    int newIndex = currentIndex + number;
 
-    if (nextCellIndex >= tableColumns.length) {
-      return -99;
-    } else {
-      return tableColumns[nextCellIndex];
-    }
+    return checkIndexOfListAddition(newIndex, tableColumns);
   }
 
   int skipXColumnsCells(int number) {
     List<int> cellList = getCellListByTableMode();
     int old = cellList.indexOf(currentCell);
-    int nextCellIndex = old + number;
+    int newIndex = old + number;
 
-    if (nextCellIndex >= cellList.length) {
-      return  -99;
-    } else {
-      return cellList[nextCellIndex];
-    }
+    return checkIndexOfListAddition(newIndex, cellList);
   }
 
-  void previousCell() {
-    isColumnBased() ? previousColumn() : previousRow();
+  int checkIndexOfListAddition(int newIndex, List<dynamic> list) {
+    return newIndex >= list.length ? -99 : list[newIndex];
   }
 
-  void nextColumn() {
-    List<int> cellList = getCellListByTableMode();
-    int nextCell = cellList.where((cellIndex) => cellIndex > currentCell).first;
-    selectCell(nextCell);
-  }
-
-  void previousColumn() {
-    List<int> cellList = getCellListByTableMode();
-    int previousCell =
-        cellList.where((cellIndex) => cellIndex < currentCell).last;
-    selectCell(previousCell);
-  }
-
-  void nextRow() {
-    List<int> tableColumns = getTableColumns();
-    int currentIndex = tableColumns.indexOf(currentCell);
-    int? nextCell = tableColumns[currentIndex + 1];
-    selectCell(nextCell);
-  }
-
-  void previousRow() {
-    List<int> tableColumns = getTableColumns();
-    int currentIndex = tableColumns.indexOf(currentCell);
-    int previousColumn = tableColumns[currentIndex - 1];
-    selectCell(previousColumn);
+  int checkIndexOfListSubtraction(int newIndex, List<dynamic> list) {
+    return newIndex < 0 ? -99 : list[newIndex];
   }
 
   int selectCurrentCell() {

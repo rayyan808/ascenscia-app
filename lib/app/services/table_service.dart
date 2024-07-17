@@ -12,7 +12,6 @@ class TableService extends GetxService {
   SettingsService settingsService = Get.find<SettingsService>();
   NetworkService networkService = Get.find<NetworkService>();
 
-
   static const activityChannel = const MethodChannel('ascenscia.api/table');
   late TableController tableController;
   bool tableStarted = false;
@@ -36,7 +35,6 @@ class TableService extends GetxService {
         break;
       case "inputCellValue":
         print("Input cell value called");
-        // var currentCell = currentTable?.matrix[currentTable!.matrixPointer];
         var inputValue = methodCall.arguments as String;
 
         print("Assigning current cell value to $inputValue");
@@ -54,7 +52,8 @@ class TableService extends GetxService {
             tableController.spinnerState = false; // stop spinner on complete
           } else {
             print("going to next cell");
-            tableController.nextCell();
+            int nextCell = await tableController.nextCell();
+            tableController.selectCell(nextCell);
             speakTTS("♕ " + tableController.currentCellStatus().toString());
           }
         } else {
@@ -64,10 +63,12 @@ class TableService extends GetxService {
             speakTTS("Table Complete");
             tableController.spinnerState = false; // stop spinner on complete
           } else {
-            tableController.nextCell();
-            speakTTS("I got $inputValue, moving to next cell ${tableController.currentCellStatus()}");
+            int nextCell = await tableController.nextCell();
+            tableController.selectCell(nextCell);
+            speakTTS(
+                "I got $inputValue, moving to next cell ${tableController.currentCellStatus()}");
           }
-          
+
           await activityChannel.invokeMethod("startWakeword");
         }
         break;
@@ -107,8 +108,8 @@ class TableService extends GetxService {
     return TableService.activityChannel.invokeMethod("deleteFile", audioPath);
   }
 
-  void latchTableController(TableController tableController) { 
-    this.tableController = tableController; 
+  void latchTableController(TableController tableController) {
+    this.tableController = tableController;
   }
 
   @override
