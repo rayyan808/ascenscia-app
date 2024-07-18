@@ -486,9 +486,8 @@ class ElabJournal implements NotebookInterface {
         return false;
       }
     } catch (e) {
-      print(e.toString());
+      throw ELNTableSendingFailed(e.toString());
     }
-    return false;
   }
 
   List<List<String>> createListOfLists(List<dynamic> singleList, int columns) {

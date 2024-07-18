@@ -44,6 +44,11 @@ class ELNNoteSendingFailed implements Exception {
   ELNNoteSendingFailed(this.message);
 }
 
+class ELNTableSendingFailed implements Exception {
+  String message = "Failed to sync table";
+  ELNTableSendingFailed(this.message);
+}
+
 class ELNInvalidPermissions implements Exception {
   String message = "You do not have permissions for action: ";
   String action;

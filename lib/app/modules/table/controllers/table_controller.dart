@@ -5,6 +5,7 @@ import 'package:ascenscia/app/modules/experiment/controllers/experiment_controll
 import 'package:ascenscia/app/modules/table/controllers/helpers/table_settings.dart';
 import 'package:ascenscia/app/services/activity_service.dart';
 import 'package:ascenscia/app/services/flutter_ui_api_service.dart';
+import 'package:ascenscia/app/services/notification_service.dart';
 import 'package:ascenscia/app/services/platform_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/services/table_service.dart';
@@ -21,6 +22,7 @@ class TableController extends GetxController {
   ActivityService voiceService = Get.find<ActivityService>();
   FlutterUIService flutterUIService = Get.find<FlutterUIService>();
   NotebookAPI notebookAPI = Get.find<NotebookAPI>();
+  NotificationService notificationService = Get.find<NotificationService>();
 
   // Table related
   int currentCell = 0;
@@ -60,6 +62,10 @@ class TableController extends GetxController {
   // Read-only mode
   bool showColumnGuidanceCells = false;
   bool showRowGuidanceCells = false;
+
+  // Loading screens
+  LoadingState sendToElnState = LoadingState.done;
+  LoadingState loadingTable = LoadingState.done;
 
   @override
   void onInit() {
@@ -111,12 +117,25 @@ class TableController extends GetxController {
     return true;
   }
 
-  void syncTableWithELN(){
+  void syncTableWithELN() async{
     saveTable();
     try {
-      notebookAPI.notebookInterface.sendTableToServer(experimentController.experimentModel, experimentController.experimentModel.tables[selectedTableIndex]);
+      sendToElnState = LoadingState.waiting;
+      update();
+      bool jobDone = await notebookAPI.sendTableToServer(experimentController.experimentModel, experimentController.experimentModel.tables[selectedTableIndex]);
+      if (jobDone == true) {
+        notificationService
+          .notifyClientSuccess('Table Synced!');
+      } else {
+        notificationService
+          .notifyClientError('Failed to upload');
+      }
     } catch (e) {
-      print(e.toString());
+      notificationService
+          .notifyClientError('Failed to upload: $e');
+    } finally {
+      sendToElnState = LoadingState.done;
+      update();
     }
   }
 

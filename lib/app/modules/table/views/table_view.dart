@@ -25,6 +25,15 @@ class _TableViewState extends State<TableView> {
   @override
   Widget build(BuildContext context) {
     return GetBuilder<TableController>(builder: (tableController) {
+    if (tableController.sendToElnState == LoadingState.waiting) {
+      return Container(
+        color: Theme.of(context).colorScheme.background,
+        child: Center(child: 
+        CircularProgressIndicator(
+              color: Theme.of(context).colorScheme.primary),
+        )
+      );
+    } else
       return SafeArea(
         top: false,
         bottom: false,

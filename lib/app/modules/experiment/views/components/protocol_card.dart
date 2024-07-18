@@ -76,8 +76,6 @@ class ProtocolCard extends StatelessWidget {
 }
 
 Widget table(List<dynamic> tableData){
-    print("TABLEDATA");
-    print(tableData);
   // Extract column headers and row data
     final List<String> headers = List<String>.from(tableData[0]);
     final List<List<String>> rows = tableData.sublist(1).map((row) => List<String>.from(row)).toList();

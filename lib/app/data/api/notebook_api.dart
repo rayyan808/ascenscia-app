@@ -167,6 +167,16 @@ class NotebookAPI extends GetxService {
     }
   }
 
+  Future<bool> sendTableToServer(ExperimentModel experimentModel, TableModel tableModel) async {
+    try {
+      await notebookInterface.sendTableToServer(experimentModel, tableModel);
+      return true;
+    } on ELNTableSendingFailed catch (e) {
+      print(e.message);
+      return false;
+    }
+  }
+
   ExperimentCollection getCollection() {
     try {
       return notebookInterface.experimentCollection!;
