@@ -381,7 +381,7 @@ _micButton(BuildContext context) {
                           }
                       },
                   child: SizedBox(
-                      height: 100,
+                      height: 90,
                       child: Lottie.asset('assets/lottie/sound_wave_2.json',
                           fit: BoxFit.fitWidth, frameRate: FrameRate.max)))
             ]),
