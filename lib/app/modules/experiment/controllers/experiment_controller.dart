@@ -38,6 +38,7 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 import 'package:sprintf/sprintf.dart';
 
@@ -104,13 +105,15 @@ class ExperimentController extends GetxController {
   bool notesAreTranscribed = true;
   bool stopButton = false;
   int untranscribedNotesCount = 0;
-
+  String intermediateNoteText = "";
+  bool showTranscriptionCheckMark = false;
   /*==============================================*/
   /*================= LOADING STAES =============*/
 
   LoadingState loadingState = LoadingState.waiting;
   LoadingState sendToElnState = LoadingState.done;
   LoadingState transcriptionState = LoadingState.waiting;
+  LoadingState singleTranscriptionState  = LoadingState.done;
   LoadingState summarizingState = LoadingState.done;
   SelectingState selectingState = SelectingState.single;
   /*===============================================*/
@@ -214,7 +217,7 @@ class ExperimentController extends GetxController {
     voiceService.invokeMethod("setVoiceSpeed", settingsService.getVoiceSpeed());
 
     // IF THERE IS NO PROTOCOL SECTION
-    if (protocolModel.descriptions  [0].textContent == "NO PROTOCOL FOUND") {
+    if (protocolModel.descriptions[0].textContent == "NO PROTOCOL FOUND") {
       emptyProtocol = true;
       protocolAPIService.invokeMethod("setNoProtocolMode", true);
     } else {
@@ -637,6 +640,24 @@ class ExperimentController extends GetxController {
       update();
       //willExitExperiment();
     }
+  }
+
+  void transcribeSingleNote(NoteModel noteModel) async {
+    showTranscriptionCheckMark = false;
+    singleTranscriptionState = LoadingState.waiting; // FOR SHOWING DARK SCREEN
+    update();
+        var audioPath = noteModel.audioFile;
+    if (io.Platform.isIOS) {
+      final io.Directory? directory = await getApplicationDocumentsDirectory();
+      var filename = noteModel.audioFile.substring(
+          noteModel.audioFile.lastIndexOf(io.Platform.pathSeparator));
+      audioPath = directory!.path + io.Platform.pathSeparator + filename;
+      audioPath = audioPath.substring(1);
+    }
+    var result =
+        await ActivityService.activityChannel.invokeMethod("transcribeNote", audioPath);
+    //singleTranscriptionState = LoadingState.done; // FOR SHOWING DARK SCREEN
+    update();
   }
 
   Future<void> voiceAssistantSwitcher(bool turnOn) async {

@@ -110,6 +110,7 @@ flutter:
     - assets/lottie/error.json
     - assets/lottie/empty.json
     - assets/lottie/nointernet.json
+    - assets/lottie/success_note.json
     - assets/images/connection_logos/drive.png
     - assets/images/connection_logos/elab.jpg
     - assets/images/connection_logos/elabnext.png

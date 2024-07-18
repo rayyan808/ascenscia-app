@@ -110,6 +110,8 @@ extension ActivityHelper on ActivityService {
             NoteModelTranscriptState.waiting;
         notesService.addNote(experimentController.currentNote);
         experimentController.untranscribedNotesBadge++;
+        // SET BOOL TO TRUE SO THERE IS AN OVERLAY
+        experimentController.transcribeSingleNote(experimentController.currentNote);
         io.Platform.isIOS
             ? timelineService
                 .noteComplete(experimentController.currentNote.stepNumber + 1)
@@ -117,6 +119,20 @@ extension ActivityHelper on ActivityService {
                 .noteComplete(experimentController.currentNote.stepNumber + 1);
         experimentController.update();
         experimentController.resetNote();
+        break;
+      case "intermediateNoteText":
+        var intermediateNoteText = methodCall.arguments as String;
+        print("GOT TEXT $intermediateNoteText");
+        experimentController.intermediateNoteText = intermediateNoteText;
+        experimentController.update();
+        break;
+      case "toggleLiveNoteView":
+        await Future.delayed(Duration(seconds: 3));
+        experimentController.showTranscriptionCheckMark = true;
+        experimentController.update();
+        await Future.delayed(Duration(seconds: 3));
+        experimentController.singleTranscriptionState = LoadingState.done;
+        experimentController.update();
         break;
       /*
       UNUSED ENDPOINT, REMOVE IN REFACTOR

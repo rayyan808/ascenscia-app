@@ -125,7 +125,12 @@ var IS_INTERNET_AVAILABLE : Boolean = true
 var SORRY_I_DIDNT_GET_THAT : Map<String, String> = mapOf("en-US" to "Sorry, I didn't get that", "es-ES" to "Perdón, no lo entendí", "de-DE" to "Entschuldigung, das habe ich nicht verstanden.", "fr-FR" to "Désolé, je n'ai pas compris.")
 var WHAT_IS_YOUR_NOTE : Map<String, String> = mapOf("en-US" to "What is your note?", "es-ES" to "¿Cuál es su nota?", "de-DE" to "Wie lautet Ihre Notiz?", "fr-FR" to "Quelle est votre note?")
 var WHAT_IS_YOUR_STEP_NOTE : Map<String, String> = mapOf("en-US" to "What is your step note?", "es-ES" to "¿Cuál es su nota de paso?", "de-DE" to "Wie lautet Ihre Schrittnotiz", "fr-FR" to "Quelle est votre note d'étape ?")
-var YOUR_NOTE_HAS_BEEN_SAVED : Map<String, String> = mapOf("en-US" to "Your note has been saved", "es-ES" to "Tu nota ha sido guardada", "de-DE" to "Ihre Notiz wurde gespeichert", "fr-FR" to "Votre note a été enregistrée")
+var YOUR_NOTE_IS_RECORDED : Map<String, String> = mapOf(
+    "en-US" to "Your note is recorded, transcribing now",
+    "es-ES" to "Tu nota está grabada, transcribiendo ahora",
+    "de-DE" to "Ihre Notiz ist aufgenommen, wird jetzt transkribiert",
+    "fr-FR" to "Votre note est enregistrée, transcription en cours"
+)
 var THERE_IS_ALREADY_A_TIMER_RUNNING : Map<String, String> = mapOf("en-US" to "There is already a timer running", "es-ES" to "Ya hay un temporizador en marcha", "de-DE" to "Es läuft bereits ein Timer", "fr-FR" to "Une minuterie est déjà en cours")
 var THERE_IS_NO_TIMER_RUNNING : Map<String, String> = mapOf("en-US" to "There is no timer running", "es-ES" to "No hay temporizador en marcha", "de-DE" to "Es ist kein Timer aktiv", "fr-FR" to "Il n'y a pas de minuterie en marche")
 var THERE_ARE : Map<String, String> = mapOf("en-US" to "There are ", "es-ES" to "Quedan ", "de-DE" to "Es sind noch ", "fr-FR" to "Il reste ")

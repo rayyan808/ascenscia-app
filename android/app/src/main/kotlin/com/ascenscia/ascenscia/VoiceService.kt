@@ -106,7 +106,7 @@ class VoiceService : Service(), Player.Listener {
     //private var errorMessages = setOf<String>("Sorry I didn't get that", "You can't make a step note until you start the protocol.", "I can't recognize this number.", "I can't find a step with this number", "This experiment doesn't have a protocol", "There are no steps before this one.", "There are no steps after this one.", "Sorry I didn't get that")
     private var positivePhrases : Set<String> =
         setOf("How can I help?", "What is your note?", "What is your step note?", "¿Cuál es su nota?", "Wie lautet Ihre Notiz?", "Quelle est votre note?", "¿Cuál es su nota de paso?", "Wie lautet Ihre Schrittnotiz", "Quelle est votre note d'étape ?")
-    private var negativePhrases : Set<String> = setOf("Sorry I didn't get that", "This was not the intent you should speak.", "Starting timer", "Your note has been saved", "Invalid sample number", "There is already a timer running",
+    private var negativePhrases : Set<String> = setOf("Sorry I didn't get that", "This was not the intent you should speak.", "Starting timer", "Your note is recorded, transcribing now", "Tu nota está grabada, transcribiendo ahora","Ihre Notiz ist aufgenommen, wird jetzt transkribiert", "Votre note est enregistrée, transcription en cours", "Invalid sample number", "There is already a timer running",
     "Número de muestra no válido", " Ungültige Musternummer", "Numéro d'échantillon non valide",
     "Ya hay un temporizador en marcha", "Es läuft bereits ein Timer", "Une minuterie est déjà en cours",
     "Désolé, je n'ai pas compris.", "Entschuldigung, das habe ich nicht verstanden.", "Perdón, no lo entendí", 
@@ -486,7 +486,6 @@ class VoiceService : Service(), Player.Listener {
                 val str = call.arguments as String
                 CURRENT_VOICE_SPEED = str
             }
-
             else if(call.method == "transcribeNote"){
                 val str = call.arguments as String
                 logger.i(logTag, "Flutter wants to transcribe $str")
@@ -694,8 +693,7 @@ class VoiceService : Service(), Player.Listener {
          noteRecorded_Observer = Observer<Boolean> { noteRecorded ->
             if (noteRecorded == true) {
                 playBleep = PipelineState.listenForWakeword
-
-                speakText(YOUR_NOTE_HAS_BEEN_SAVED[CURRENT_TTS_LANGUAGE]!!)
+                speakText(YOUR_NOTE_IS_RECORDED[CURRENT_TTS_LANGUAGE]!!)
                 recorded.postValue(false)
                 updateStopButtonUI(false)
             }
@@ -808,11 +806,22 @@ class VoiceService : Service(), Player.Listener {
             // }
             noteRecognizer.recognized.addEventListener { _, e ->
                 currentNoteTranscriptConcat += e.result.text
+                activityChannel.invokeMethod("intermediateNoteText", currentNoteTranscriptConcat)
             }
+            // Event listener for recognizing intermediate results
+            noteRecognizer.recognizing.addEventListener { _, e ->
+                val intermediateText = e.result.text
+                logger.i(logTag, "Intermediate result: $intermediateText")
+                runOnUiThread {
+                    activityChannel.invokeMethod("intermediateNoteText", intermediateText)
+                }
+        }
+
             noteRecognizer.speechEndDetected.addEventListener { _, _ ->
                 logger.i(logTag, "Speech end has been detected. Total concat: $currentNoteTranscriptConcat")
                 runOnUiThread {
                    result.success(currentNoteTranscriptConcat)
+                   activityChannel.invokeMethod("toggleLiveNoteView", false)
                 }
              }
             noteRecognizer.startContinuousRecognitionAsync()
