@@ -12,7 +12,6 @@ import 'package:ascenscia/app/data/api/notebooks/laboperator/constants.dart';
 import 'package:ascenscia/app/data/models/experiment_model.dart';
 import 'package:ascenscia/app/data/models/note_model.dart';
 import 'package:ascenscia/app/data/models/protocol_model.dart';
-import 'package:ascenscia/app/data/models/protocol_step_model.dart';
 import 'package:ascenscia/app/data/models/sample_model.dart';
 import 'package:ascenscia/app/data/models/state_model.dart';
 import 'package:ascenscia/app/data/models/table_model.dart';
@@ -30,7 +29,6 @@ import 'package:ascenscia/app/services/notification_service.dart';
 import 'package:ascenscia/app/services/platform_service.dart';
 import 'package:ascenscia/app/services/protocol_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
-import 'package:ascenscia/app/services/table_service.dart';
 import 'package:ascenscia/app/services/timeline_service.dart';
 import 'package:ascenscia/app/services/user_stats_service.dart';
 import 'package:flutter/material.dart';
@@ -214,7 +212,7 @@ class ExperimentController extends GetxController {
     voiceService.invokeMethod("setVoiceSpeed", settingsService.getVoiceSpeed());
 
     // IF THERE IS NO PROTOCOL SECTION
-    if (protocolModel.descriptions  [0].textContent == "NO PROTOCOL FOUND") {
+    if (protocolModel.descriptions[0].textContent == "NO PROTOCOL FOUND") {
       emptyProtocol = true;
       protocolAPIService.invokeMethod("setNoProtocolMode", true);
     } else {
@@ -265,6 +263,10 @@ class ExperimentController extends GetxController {
     });
   }
 
+  TableModel getTableModel(int index) {
+    return experimentModel.tables[index];
+  }
+
   getSamples() async {
     try {
       debugPrint("Loading samples from Notebook API");
@@ -312,7 +314,7 @@ class ExperimentController extends GetxController {
 
   getCustomSections() async {
     try {
-      excelExpJournalID = await notebookAPI.notebookInterface!
+      excelExpJournalID = await notebookAPI.notebookInterface
           .getCustomSections(experimentModel);
     } on FormatException catch (e) {
       loadingState = LoadingState.error;
@@ -356,8 +358,8 @@ class ExperimentController extends GetxController {
         '${idList.length}.${response.data['data']['attributes']['current_substep'] + 1}';
 
     // FIND INDEX THAT MATCHES THE SUBSTEP ON LABOPERATOR, UPDATE UI AND ANDROID STATE
-    var newStep = protocolModel.descriptions
-        .indexWhere((item) => item.textContent.contains(currentStepLabOperator));
+    var newStep = protocolModel.descriptions.indexWhere(
+        (item) => item.textContent.contains(currentStepLabOperator));
     selectedStep = newStep;
     loadingState = LoadingState.done;
     update();
@@ -404,7 +406,7 @@ class ExperimentController extends GetxController {
 
   getOriginalUrl() async {
     try {
-      originalProtocolUrl = await notebookAPI.notebookInterface!
+      originalProtocolUrl = await notebookAPI.notebookInterface
           .getOriginalProtocol(experimentModel);
     } on FormatException catch (e) {
       loadingState = LoadingState.error;

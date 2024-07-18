@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:animated_bottom_navigation_bar/animated_bottom_navigation_bar.dart';
 import 'package:ascenscia/app/app_enum.dart';
+import 'package:ascenscia/app/data/models/table_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/excel_preview_overlay.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/experiment_tab.dart';
@@ -424,8 +425,10 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                                                                       .tableMode));
                                                   if (confirmTableMode) {
                                                     // Passing the value
+
+                                                   TableModel tableModel = experimentController.getTableModel(index);
                                                     Get.toNamed(Routes.TABLE,
-                                                        arguments: index);
+                                                        arguments: [tableModel, true]);
                                                         
                                                     await platformService
                                                         .stopProtocolMode();

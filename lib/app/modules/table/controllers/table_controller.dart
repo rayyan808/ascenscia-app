@@ -29,8 +29,7 @@ class TableController extends GetxController {
   int numberOfRows = 0;
   int numberOfColumns = 0;
   List<dynamic> tableData = [];
-  TableModel? _table;
-  int selectedTableIndex = 0;
+  TableModel? _tableModel;
   List<List<String>> table = [];
   List<int> fillingCells = [];
   List<int> guidanceCells = [];
@@ -71,14 +70,14 @@ class TableController extends GetxController {
   void onInit() {
     super.onInit();
     tabsTitle(selectedIndex);
-    selectedTableIndex = Get.arguments;
     loadSettings();
-
 
     if (loadTable()) {
       selectedIndex = 0;
-      focusNodes = List.generate(table.length * table.first.length, (i) => FocusNode());
-      controllers = List.generate( table.length * table.first.length, (i) => TextEditingController());
+      focusNodes =
+          List.generate(table.length * table.first.length, (i) => FocusNode());
+      controllers = List.generate(
+          table.length * table.first.length, (i) => TextEditingController());
       currentCellStatus();
       update();
     }
@@ -104,11 +103,14 @@ class TableController extends GetxController {
   // Table save & load
   bool loadTable() {
     try {
-      _table = experimentController.experimentModel.tables[selectedTableIndex];
-      tableData = _table?.matrix ?? [];
-      numberOfColumns = _table?.numberOfColumns ?? 0;
-      numberOfRows = _table?.numberOfRows ?? 0;
-      table = getTable();
+      _tableModel = Get.arguments[0] ?? [];
+      tableData = (Get.arguments[1]
+              ? _tableModel?.matrix
+              : _tableModel?.matrix.expand((element) => element).toList()) ??
+          [];
+      numberOfColumns = _tableModel?.numberOfColumns ?? 0;
+      numberOfRows = _tableModel?.numberOfRows ?? 0;
+      table = getTable(tableData);
     } catch (e) {
       print("ERROR LOADING TABLE IN TABLE MODE" +
           e.toString()); // TODO MAKE A WARNING
@@ -117,12 +119,14 @@ class TableController extends GetxController {
     return true;
   }
 
+  
   void syncTableWithELN() async{
     saveTable();
     try {
       sendToElnState = LoadingState.waiting;
       update();
-      bool jobDone = await notebookAPI.sendTableToServer(experimentController.experimentModel, experimentController.experimentModel.tables[selectedTableIndex]);
+         
+      bool jobDone = await notebookAPI.sendTableToServer(experimentController.experimentModel, _tableModel!);
       if (jobDone == true) {
         notificationService
           .notifyClientSuccess('Table Synced!');
@@ -139,15 +143,19 @@ class TableController extends GetxController {
     }
   }
 
+  void setTableModel(TableModel tableModel) {
+    _tableModel = tableModel;
+  }
+
   void saveTable() {
     var newTable = [];
     for (var controller in controllers) {
       newTable.add(controller.text);
     }
-    if (_table != null) {
+    if (_tableModel != null) {
       tableData = newTable;
       table = createListOfLists(newTable, numberOfColumns);
-      _table!.setMatrix(newTable);
+      _tableModel!.setMatrix(newTable);
     }
   }
 
@@ -196,10 +204,6 @@ class TableController extends GetxController {
   }
 
   int previousColumn() {
-// int// List<int> cellList = getCellListByTableMode();
-    // int previousCell =
-    //     cellList.where((cellIndex) => cellIndex < currentCell).last;
-    // selectCell(previousCell);
     List<int> cellList = getCellListByTableMode();
     int old = cellList.indexOf(currentCell);
     int newIndex = old - 1;
@@ -216,11 +220,6 @@ class TableController extends GetxController {
   }
 
   int previousRow() {
-    // List<int> tableColumns = getTableColumns();
-    // int currentIndex = tableColumns.indexOf(currentCell);
-    // int previousColumn = tableColumns[currentIndex - 1];
-    // selectCell(previousColumn);
-
     List<int> tableColumns = getTableColumns();
     int currentIndex = tableColumns.indexOf(currentCell);
     int newIndex = currentIndex - 1;
@@ -554,14 +553,13 @@ class TableController extends GetxController {
     return []; // Return an empty list if the value is not found
   }
 
-  // Get table values
-  List<List<String>> getTable() {
+  List<List<String>> getTable(List<dynamic> table) {
     List<List<String>> tableRows = [];
     // Build the DataRow widgets
     for (int i = 0; i < numberOfRows; i++) {
       List<String> cells = [];
       for (int j = 0; j < numberOfColumns; j++) {
-        cells.add(tableData[i * numberOfColumns + j]);
+        cells.add(table[i * numberOfColumns + j]);
       }
       tableRows.add(cells);
     }

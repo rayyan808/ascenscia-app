@@ -29,7 +29,7 @@ class _SelectionDatatableState extends State<SelectionDatatable> {
   void initState() {
     super.initState();
     _headers = tableController.getHeaders();
-    _table = tableController.getTable();
+    _table = tableController.table;
   }
 
   @override

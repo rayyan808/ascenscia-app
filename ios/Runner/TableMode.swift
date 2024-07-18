@@ -34,7 +34,7 @@ class TableMode : VoiceSystemImplementer {
     
     func handleIntentSpeechRecognized(result: SPXSpeechRecognitionResult) {
         print("Calling LUIS for utterance: \(String(describing: result.text))")
-        if(result.text == ""){
+        if(result.text == "" || result.text == nil){
             noIntentFound()
         } else {
             callLuisAPI(query: result.text!);
