@@ -85,13 +85,11 @@ class ElabJournal implements NotebookInterface {
       query += sprintf("?projectID=%s", [currentProject]);
     }
 
-    debugPrint(query);
     var res =
         (await networkService.get(query, headers: {'Authorization': token}));
-    print(res.statusCode);
+
     var studies = res.data;
-    debugPrint("Refreshing studies using projectID $currentProject");
-    print(query);
+
     studyRegister = {};
     for (var p in studies['data']) {
       studyRegister.addAll({p['studyID']: p['name']});
@@ -151,14 +149,11 @@ class ElabJournal implements NotebookInterface {
 
   Future<bool> setActiveGroup(dynamic groupID) async {
     MapEntry<dynamic, String> group = groupID;
-    debugPrint("ASSIGNING NEW ACTIVE GROUP AS ${group.key}");
     var activationResponse = (await networkService.put(
         sprintf(rootURL + ElabJournalAPI.activeGroups, []),
         body: group.key,
         headers: {'Authorization': token}));
     if (activationResponse.statusCode == 204) {
-      print(
-          "Assigned new group ID $groupID with response ${activationResponse.statusCode}");
       experimentCollection!.data = []; //Empty the previous search results
       await getProjects();
       await getStudies();
@@ -197,8 +192,6 @@ class ElabJournal implements NotebookInterface {
       experimentCollection =
           ExperimentCollection.fromExperimentList(experimentList);
     } else {
-      debugPrint(
-          "Adding Page $currentPage to pre-existing Experiment Collection");
       experimentCollection!.addPage(
           ExperimentCollection.fromExperimentList(experimentList).data);
     }
@@ -222,7 +215,6 @@ class ElabJournal implements NotebookInterface {
           : throw ELNSessionExpired());
     }
     collectionResponse = res1.data;
-    print(collectionResponse);
     for (var v in collectionResponse['data']) {
       if (!experimentList
           .any((element) => element.experimentID == v['experimentID'])) {
@@ -248,8 +240,6 @@ class ElabJournal implements NotebookInterface {
   @override
   Future<List<ProtocolModel>> getProtocols(
       ExperimentModel experimentModel) async {
-    print(
-        "[ELABJOURNAL] Getting all protocols for experiment ${experimentModel.experimentID}");
     //Reset the experiment models protocols and make new list
     experimentModel.protocols = [];
     List<ProtocolModel> protocolList = [];
@@ -352,8 +342,6 @@ class ElabJournal implements NotebookInterface {
 
   @override
   Future<String> getOriginalProtocol(ExperimentModel model) async {
-    print(
-        "[ELAB JOURNAL] Getting original protocol for experiment ${model.experimentID}");
     //Reset the experiment models protocols
     String url = "";
     var response = await networkService.get(
@@ -375,10 +363,7 @@ class ElabJournal implements NotebookInterface {
       var checkIfContainsCalculatedValues = true;
       //response.data.toString().contains('protVar');
       if (checkIfContainsCalculatedValues) {
-        print(
-            'THIS EXPERIMENT HAS CALCULATED VALUES ${checkIfContainsCalculatedValues}');
         var protVersionID = response.data["meta"][0]['val'];
-        debugPrint('prot version ID = $protVersionID');
         url = await getCalculatedValuesProtocol(protVersionID);
         return url;
       }
@@ -447,7 +432,6 @@ class ElabJournal implements NotebookInterface {
       var expID = list[i]["expJournalID"].toString();
       expJournalIDList.add(expID);
     }
-    print(customSections);
     return expJournalIDList;
   }
 
@@ -517,7 +501,6 @@ class ElabJournal implements NotebookInterface {
 
   Future<bool> createNote(
       experimentID, descriptions, String sectionHeader) async {
-    debugPrint('the descriptions are' + descriptions);
     var response = await networkService.post(
         sprintf(rootURL + ElabJournalAPI.sections, [experimentID]),
         body: {"sectionType": "PARAGRAPH", "sectionHeader": sectionHeader},

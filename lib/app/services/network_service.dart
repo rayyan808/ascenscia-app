@@ -63,7 +63,6 @@ class NetworkService extends GetxService {
       options.headers.addAll(await userAgentClientHintsHeader());
       handler.next(options);
     }));
-    print(_dio?.interceptors.length);
   }
 
   String getRandString(int len) {
@@ -117,7 +116,7 @@ class NetworkService extends GetxService {
 
   Future<Response> postMultiPart(url, String img, String caption,
       {body, headers, query}) async {
-     _dio!.options.headers.addAll({'Content-Type': 'image/jpeg'});   
+    _dio!.options.headers.addAll({'Content-Type': 'image/jpeg'});
     var formData = FormData.fromMap({
       //@TODO: We don't need a switcher here, use the interfaces to pass the correct field name
       // RSpace and ElabFTW use different namings for the caption
@@ -143,10 +142,7 @@ class NetworkService extends GetxService {
   }
 
   Future<Response> get(url, {headers, query}) async {
-    debugPrint("URL $url");
-    debugPrint("HEADERS $headers");
     try {
-      debugPrint(url);
       return await _dio!
           .get(url, queryParameters: query, options: Options(headers: headers));
     } catch (e) {

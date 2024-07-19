@@ -12,9 +12,8 @@ import 'package:ascenscia/app/data/api/notebooks/laboperator/constants.dart';
 import 'package:ascenscia/app/data/models/experiment_model.dart';
 import 'package:ascenscia/app/data/models/note_model.dart';
 import 'package:ascenscia/app/data/models/protocol_model.dart';
-import 'package:ascenscia/app/data/models/sample_model.dart';
-import 'package:ascenscia/app/data/models/table_model.dart';
 import 'package:ascenscia/app/data/models/timeline_event_model.dart';
+import 'package:ascenscia/app/interfaces/managed_state.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/helpers/helper.dart';
 import 'package:ascenscia/app/modules/experiment/states/controller_state.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/confirm_eln.dart';
@@ -39,7 +38,7 @@ import 'package:internet_connection_checker_plus/internet_connection_checker_plu
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 import 'package:sprintf/sprintf.dart';
 
-class ExperimentController extends GetxController {
+class ExperimentController extends GetxController implements ManagedState {
   ActivityService voiceService = Get.find<ActivityService>();
   ExperimentControllerState state = ExperimentControllerState();
   ProtocolAPIService protocolAPIService = Get.find<ProtocolAPIService>();
@@ -69,10 +68,10 @@ class ExperimentController extends GetxController {
       const BasicMessageChannel('ascenscia.api/audio', const BinaryCodec());
   @override
   void onInit() async {
-    super.onInit();
     state.loadingState = LoadingState.waiting;
     update();
-    experimentModel = Get.arguments as ExperimentModel;
+    experimentModel = Get.arguments['experimentModel'] as ExperimentModel;
+
     if (experimentModel.protocols.isEmpty) {
       state.loadingState = LoadingState.empty;
       update();
@@ -110,14 +109,21 @@ class ExperimentController extends GetxController {
           break;
       }
     });
+    super.onInit();
     /*===============================================*/
   }
 
   @override
   void onReady() async {
+    var improperExit = Get.arguments['improperExit'];
+    print("[Experiment Controller] Improper Exit: $improperExit");
+    if (improperExit) {
+      loadState();
+    }
     state.loadingState = LoadingState.waiting;
     update();
     notesService.latchExperimentController(this);
+    platformService.latchExperimentController(this);
     notesService.reset();
     // timelineService.reset()
     elementaService.incrementExperimentViews();
@@ -127,7 +133,7 @@ class ExperimentController extends GetxController {
       if (!serviceStarted) {
         throw "Service failed to start.";
       }
-      debugPrint("Platform service await complete.");
+      debugPrint("PlatformService.startService() await complete.");
     }
     print("setAzureConfig");
     await voiceService.invokeMethod("setAzureConfig", packAzureConfig());
@@ -188,6 +194,7 @@ class ExperimentController extends GetxController {
     });
     state.loadingState = LoadingState.done;
     update();
+    super.onReady();
   }
 
   @override
@@ -707,5 +714,19 @@ class ExperimentController extends GetxController {
       state.sendToElnState = LoadingState.done;
       update();
     }
+  }
+
+  @override
+  void loadState() {
+    print("[Home Controller] Loading State...");
+    final box = GetStorage();
+    var stateJSON = box.read(AppConstants.experimentControllerState);
+    this.state = ExperimentControllerState.fromJson(stateJSON);
+  }
+
+  @override
+  void saveState() {
+    final box = GetStorage();
+    box.write(AppConstants.experimentControllerState, this.state.toJson());
   }
 }

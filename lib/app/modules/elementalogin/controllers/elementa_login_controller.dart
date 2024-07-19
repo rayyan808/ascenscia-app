@@ -106,7 +106,7 @@ class ElementaLoginController extends GetxController {
           inputPassword,
           AppConfig.ascensciaRootUrl); //Throwable
       if (response.statusCode != 201) {
-        print("didnt get 201 FROM LOGIN.");
+        print("didnt get 201 FROM LOGIN. ${response.statusCode}");
         throw "Failed to Login";
       } else {
         spinnerStop = true;

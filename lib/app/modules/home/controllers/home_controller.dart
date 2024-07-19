@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:ascenscia/app/app_constants.dart';
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/app_errors.dart';
 import 'package:ascenscia/app/app_theme.dart';
@@ -8,30 +9,36 @@ import 'package:ascenscia/app/data/api/notebook_api.dart';
 import 'package:ascenscia/app/data/models/experiment_collection.dart';
 import 'package:ascenscia/app/data/models/experiment_model.dart';
 import 'package:ascenscia/app/data/models/protocol_model.dart';
+import 'package:ascenscia/app/interfaces/managed_state.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
+import 'package:ascenscia/app/modules/home/states/controller_state.dart';
 import 'package:ascenscia/app/routes/app_pages.dart';
 import 'package:ascenscia/app/services/elementa_service.dart';
 import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notification_service.dart';
 import 'package:ascenscia/app/services/platform_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
+import 'package:ascenscia/app/services/state_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart';
 
 import '/app/app_config.dart';
 
-class HomeController extends GetxController {
+class HomeController extends GetxController implements ManagedState {
   static const bluetoothChannel =
       const MethodChannel('ascenscia.api/bluetooth');
   NotebookAPI notebookAPI = Get.find<NotebookAPI>();
   NotificationService notificationService = Get.find<NotificationService>();
-
+  HomeControllerState state = HomeControllerState();
   String version = "";
   String buildNumber = "";
   String currentAPI = "";
+
+  bool improperExitState = false;
 
   bool deviceSupported = true;
   bool isAdapterReady = false;
@@ -113,7 +120,7 @@ class HomeController extends GetxController {
 
   @override
   void onInit() async {
-    super.onInit();
+    Get.put(StateService(this));
     currentAPI = settingsService.getAPI();
     /*================== Internet Listener Stream =============================*/
     listener =
@@ -131,6 +138,7 @@ class HomeController extends GetxController {
       }
     });
     /*===============================================*/
+    super.onInit();
   }
 
   void handleStatusChange(String value) {
@@ -194,8 +202,10 @@ class HomeController extends GetxController {
 
   @override
   void onReady() async {
-    super.onReady();
+    platformService.latchHomeController(this);
+    platformService.lifecycle();
     setupEnvironment();
+    super.onReady();
   }
 
   void setupEnvironment() async {
@@ -483,6 +493,7 @@ class HomeController extends GetxController {
     } finally {
       loadingExperimentsForNewPage = false;
       debugPrint("[Home Controller] UPDATING..");
+      platformService.lifecycle();
       update();
     }
   }
@@ -518,6 +529,7 @@ class HomeController extends GetxController {
 
   onExperimentTap(ExperimentModel experimentModel) async {
     loadingState = LoadingState.waiting;
+    state.experimentModel = experimentModel;
     update();
     experimentModel.removeProtocols();
     try {
@@ -527,8 +539,9 @@ class HomeController extends GetxController {
       loadingState = LoadingState.done;
       update();
 
-      Get.delete<ExperimentController>().whenComplete(() =>
-          Get.offAndToNamed(Routes.EXPERIMENT, arguments: experimentModel));
+      Get.delete<ExperimentController>().whenComplete(() => Get.offAndToNamed(
+          Routes.EXPERIMENT,
+          arguments: {'experimentModel': experimentModel}));
       return;
     } catch (e) {
       if (e is ELNProtocolException) {
@@ -608,5 +621,27 @@ class HomeController extends GetxController {
     finalExperimentCollection = ExperimentCollection.fromExperimentList([]);
     await Get.delete<HomeController>();
     await Get.offAndToNamed(route);
+  }
+
+  @override
+  void loadState() {
+    print("[Home Controller] Loading State..");
+    improperExitState = true;
+    final box = GetStorage();
+    var stateJSON = box.read(AppConstants.homeControllerState);
+    this.state = HomeControllerState.fromJson(stateJSON);
+    print(
+        '[Home Controller] Improper Exit State, Manually Entering Experiment...');
+
+    Get.offAndToNamed(Routes.EXPERIMENT, arguments: {
+      "experimentModel": this.state.experimentModel!,
+      "improperExit": true
+    });
+  }
+
+  @override
+  void saveState() {
+    final box = GetStorage();
+    box.write(AppConstants.homeControllerState, this.state.toJson());
   }
 }

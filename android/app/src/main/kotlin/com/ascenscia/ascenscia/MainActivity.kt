@@ -153,6 +153,7 @@ class MainActivity: FlutterActivity() {
 
     override fun onResume() {
         super.onResume()
+        platformChannel.invokeMethod("OS_LIFECYCLE_RESUME", null)
         //voiceService?.awaitingMicrophoneStreamReboot = false
         if(voiceServiceBound) {
             voiceService!!.toggleUIAttachement(true)
@@ -169,7 +170,18 @@ class MainActivity: FlutterActivity() {
             voiceService!!.awaitingMicrophoneStreamReboot = true
         }
     }
+
+    override fun onStart() {
+        platformChannel.invokeMethod("OS_LIFECYCLE_START", null)
+        super.onStart()
+    }
+    override fun onStop() {
+        platformChannel.invokeMethod("OS_LIFECYCLE_STOP", null)
+        super.onStop()
+    }
     override fun onDestroy() {
+        logger.i(logTag, "[MAIN ACTIVITY] onDestroy() called")
+        platformChannel.invokeMethod("OS_LIFECYCLE_DESTROYED", null)
         unregisterReceiver(bluetoothManager)
         bluetoothManager.onStop()
         if(voiceServiceBound) {
@@ -186,6 +198,8 @@ class MainActivity: FlutterActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         logger.i(logTag, "[MAIN ACTIVITY] onCreate() called")
+        platformChannel.invokeMethod("OS_LIFECYCLE_CREATED", null)
+
         NoteState.makingNote.postValue(false)
         logger.i(logTag, "Creating and Instantiating Bluetooth Manager..")
     }
