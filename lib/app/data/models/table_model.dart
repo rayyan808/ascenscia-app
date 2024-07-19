@@ -23,22 +23,35 @@ class TableModel {
       required this.numberOfRows});
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-    data['matrixPointer'] = this.matrixPointer;
-    data['isReadOnly'] = this.isReadOnly;
-    data['name'] = this.name;
-    data['matrix'] = this.matrix;
-    data['currentRowName'] = this.currentRowName;
-    data['currentColumnName'] = this.currentColumnName;
-    return data;
+    return {
+      'name': name,
+      'isReadOnly': isReadOnly,
+      'matrixPointer': matrixPointer,
+      'numberOfColumns': numberOfColumns,
+      'numberOfRows': numberOfRows,
+      'matrix': matrix,
+      'activeIndices': activeIndices,
+      'indexPointer': indexPointer,
+      'currentRowName': currentRowName,
+      'currentColumnName': currentColumnName,
+      'movementDirection': movementDirection.index,
+    };
   }
 
-  List<List<dynamic>> getRows() {
-    List<List<dynamic>> rows = [];
-    for (int i = 0; i < numberOfRows; i++) {
-      rows.add(matrix.take(numberOfColumns).toList());
-    }
-    return rows;
+  static TableModel fromJson(Map<String, dynamic> json) {
+    return TableModel(
+      name: json['name'],
+      isReadOnly: json['isReadOnly'],
+      matrix: List<dynamic>.from(json['matrix']),
+      numberOfColumns: json['numberOfColumns'],
+      numberOfRows: json['numberOfRows'],
+    )
+      ..matrixPointer = json['matrixPointer']
+      ..activeIndices = List<int>.from(json['activeIndices'])
+      ..indexPointer = json['indexPointer']
+      ..currentRowName = json['currentRowName']
+      ..currentColumnName = json['currentColumnName']
+      ..movementDirection = Direction.values[json['movementDirection']];
   }
 
   selectCells(List<Coordinate> coordinates) {
