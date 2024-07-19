@@ -53,13 +53,11 @@ class PlatformService extends GetxService {
   }
 
   void lifecycle() {
-    print("[Platform Service] App Process Created");
     var improperExitState = getExitState();
     print(
-        "[Platform Service] App Process Created...Checking previous Exit State: $improperExitState");
+        "[Platform Service] App Process Created [Previous Exit State: $improperExitState]");
     if (improperExitState) {
-      print("[Platform Service] App Exited with Improper Exit State...");
-      Get.put(ExperimentController()).loadState();
+      Get.put<ExperimentController>(ExperimentController()).loadState();
       homeController?.loadState();
     }
   }

@@ -70,6 +70,19 @@ class ExperimentController extends GetxController implements ManagedState {
   void onInit() async {
     state.loadingState = LoadingState.waiting;
     update();
+    super.onInit();
+    /*===============================================*/
+  }
+
+  @override
+  void onReady() async {
+    listenForInternet();
+    listenForNotes();
+    var improperExit = Get.arguments['improperExit'];
+    print("[Experiment Controller] Improper Exit: $improperExit");
+    if (improperExit) {
+      loadState();
+    }
     experimentModel = Get.arguments['experimentModel'] as ExperimentModel;
 
     if (experimentModel.protocols.isEmpty) {
@@ -78,48 +91,6 @@ class ExperimentController extends GetxController implements ManagedState {
       return;
     }
     state.protocolModel = experimentModel.protocols[state.protocolIndex];
-    /*================== Internet Listener Stream =============================*/
-    listener = InternetConnection()
-        .onStatusChange
-        .listen((InternetStatus status) async {
-      switch (status) {
-        case InternetStatus.connected:
-          if (state.loadingState == LoadingState.noInternet) {
-            initVoiceAssistant(await loadProtocol(state.protocolIndex));
-            notificationService.notifyClientSuccess("Internet connected!");
-            platformService.setIsInternetAvailable(true);
-            if (state.selectedIndex == 0 || state.selectedIndex == 1) {
-              notificationService.playLocalAudio('audio/internetrestored.wav');
-            }
-            state.loadingState = LoadingState.done;
-            update();
-          }
-          break;
-        case InternetStatus.disconnected:
-          platformService.setIsInternetAvailable(false);
-          state.loadingState = LoadingState.noInternet;
-          notificationService
-              .notifyClientError("Internet failed. Auto-saving progress!");
-          saveExperiment();
-          platformService.stopProtocolMode();
-          update();
-          if (state.selectedIndex == 0 || state.selectedIndex == 1) {
-            notificationService.playLocalAudio('audio/nointernet.wav');
-          }
-          break;
-      }
-    });
-    super.onInit();
-    /*===============================================*/
-  }
-
-  @override
-  void onReady() async {
-    var improperExit = Get.arguments['improperExit'];
-    print("[Experiment Controller] Improper Exit: $improperExit");
-    if (improperExit) {
-      loadState();
-    }
     state.loadingState = LoadingState.waiting;
     update();
     notesService.latchExperimentController(this);
@@ -189,9 +160,6 @@ class ExperimentController extends GetxController implements ManagedState {
       updateStepLabOperator();
       settingsService.setLuisAppID(LuisAppIDs().labOperatorAppID);
     }
-    notesServiceStream = notesService.controller.stream.listen((event) {
-      update();
-    });
     state.loadingState = LoadingState.done;
     update();
     super.onReady();
@@ -202,6 +170,46 @@ class ExperimentController extends GetxController implements ManagedState {
     super.onClose();
     listener.cancel();
     notesServiceStream.cancel();
+  }
+
+  void listenForNotes() {
+    notesServiceStream = notesService.controller.stream.listen((event) {
+      update();
+    });
+  }
+
+  void listenForInternet() {
+    /*================== Internet Listener Stream =============================*/
+    listener = InternetConnection()
+        .onStatusChange
+        .listen((InternetStatus status) async {
+      switch (status) {
+        case InternetStatus.connected:
+          if (state.loadingState == LoadingState.noInternet) {
+            initVoiceAssistant(await loadProtocol(state.protocolIndex));
+            notificationService.notifyClientSuccess("Internet connected!");
+            platformService.setIsInternetAvailable(true);
+            if (state.selectedIndex == 0 || state.selectedIndex == 1) {
+              notificationService.playLocalAudio('audio/internetrestored.wav');
+            }
+            state.loadingState = LoadingState.done;
+            update();
+          }
+          break;
+        case InternetStatus.disconnected:
+          platformService.setIsInternetAvailable(false);
+          state.loadingState = LoadingState.noInternet;
+          notificationService
+              .notifyClientError("Internet failed. Auto-saving progress!");
+          saveExperiment();
+          platformService.stopProtocolMode();
+          update();
+          if (state.selectedIndex == 0 || state.selectedIndex == 1) {
+            notificationService.playLocalAudio('audio/nointernet.wav');
+          }
+          break;
+      }
+    });
   }
 
   createProtocolNamesList() {
@@ -718,7 +726,7 @@ class ExperimentController extends GetxController implements ManagedState {
 
   @override
   void loadState() {
-    print("[Home Controller] Loading State...");
+    print("[Experiment Controller] Loading State..");
     final box = GetStorage();
     var stateJSON = box.read(AppConstants.experimentControllerState);
     this.state = ExperimentControllerState.fromJson(stateJSON);

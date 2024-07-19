@@ -18,7 +18,6 @@ import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notification_service.dart';
 import 'package:ascenscia/app/services/platform_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
-import 'package:ascenscia/app/services/state_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -120,7 +119,6 @@ class HomeController extends GetxController implements ManagedState {
 
   @override
   void onInit() async {
-    Get.put(StateService(this));
     currentAPI = settingsService.getAPI();
     /*================== Internet Listener Stream =============================*/
     listener =
@@ -493,7 +491,6 @@ class HomeController extends GetxController implements ManagedState {
     } finally {
       loadingExperimentsForNewPage = false;
       debugPrint("[Home Controller] UPDATING..");
-      platformService.lifecycle();
       update();
     }
   }
@@ -630,8 +627,7 @@ class HomeController extends GetxController implements ManagedState {
     final box = GetStorage();
     var stateJSON = box.read(AppConstants.homeControllerState);
     this.state = HomeControllerState.fromJson(stateJSON);
-    print(
-        '[Home Controller] Improper Exit State, Manually Entering Experiment...');
+    print('[Home Controller] Manually Entering Experiment...');
 
     Get.offAndToNamed(Routes.EXPERIMENT, arguments: {
       "experimentModel": this.state.experimentModel!,
