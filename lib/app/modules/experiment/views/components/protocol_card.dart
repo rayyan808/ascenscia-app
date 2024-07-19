@@ -94,7 +94,7 @@ Widget table(TableModel tableModel) {
       scrollDirection: Axis.horizontal, // Horizontal scrolling
       child: GestureDetector(
         onLongPress: () {
-          Get.toNamed(Routes.TABLE, arguments: [tableModel, false]);
+          Get.toNamed(Routes.TABLE, arguments: [tableModel, false, true]);
         },
         child: Container(
           constraints: BoxConstraints(maxHeight: 200),

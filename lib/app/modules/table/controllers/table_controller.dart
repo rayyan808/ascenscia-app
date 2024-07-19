@@ -38,6 +38,8 @@ class TableController extends GetxController {
   List<FocusNode> focusNodes = [];
   List<TextEditingController> controllers = [];
 
+  bool autoLoadTable = false;
+
   // Tab related
   int selectedIndex = 0;
   String title = '';
@@ -78,6 +80,39 @@ class TableController extends GetxController {
           List.generate(table.length * table.first.length, (i) => FocusNode());
       controllers = List.generate(
           table.length * table.first.length, (i) => TextEditingController());
+      if(autoLoadTable){
+        print("AUTOLOAD TABLE");
+        // SET DIRECTION, AND MODE
+        tableDirection = TableDirection.topToBottom;
+        // Find all cells containing '{changeData}' using `where`
+        List<int> foundIndices = tableData.asMap().entries
+              .where((entry) => entry.value.contains('{changeData}'))
+              .map((entry) => entry.key)
+              .toList();
+        List<int> foundGuidanceIndices = tableData.asMap().entries
+              .where((entry) => !entry.value.contains('{changeData}'))
+              .map((entry) => entry.key)
+              .toList();
+
+        if (foundIndices.isNotEmpty) {
+          print('Filling cells speficied, loading in FillingMode');
+          foundIndices.forEach((index) {
+            handleLongPress(index, -1, CellType.fillingCell);
+          });
+          selectCells(CellType.guidanceCells, foundGuidanceIndices);
+          print(fillingCells);
+          print(guidanceCells);
+          tableMode = TableMode.fillingMode;
+          currentCell = fillingCells[0];
+        } else {
+          print('No filling cells specified, loading with all guidance cells');        
+        }
+        print(tableData);
+       
+        // SET MODE
+        navigateTabs(3);
+        
+      }
       currentCellStatus();
       update();
     }
@@ -108,6 +143,7 @@ class TableController extends GetxController {
               ? _tableModel?.matrix
               : _tableModel?.matrix.expand((element) => element).toList()) ??
           [];
+      autoLoadTable = Get.arguments[2] ?? false;
       numberOfColumns = _tableModel?.numberOfColumns ?? 0;
       numberOfRows = _tableModel?.numberOfRows ?? 0;
       table = getTable(tableData);
@@ -334,13 +370,17 @@ class TableController extends GetxController {
 
     for (int index in indices) {
       if (guidanceCells.contains(index)) {
-        if (index != currentCell) {
+        if(isReadMode()){
+            currentCellStatus.add(tableData[index]);
+          _currentGuidanceCells.add(index);
+        } else{
+          if (index != currentCell) {
           currentCellStatus.add(tableData[index]);
           _currentGuidanceCells.add(index);
         }
+        }
       }
     }
-
     return (currentCellStatus, _currentGuidanceCells);
   }
 

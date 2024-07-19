@@ -72,6 +72,10 @@ extension TableHelper on TableService {
           resumeTable();
         }
         break;
+      case "syncTable":
+        speakTTS("Allright, updating the ELN with your new table");
+        tableController.syncTableWithELN();
+        break;
       default:
         speakTTS("Sorry, I didn't get that");
         break;

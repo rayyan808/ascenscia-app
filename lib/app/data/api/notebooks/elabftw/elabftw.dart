@@ -158,7 +158,7 @@ class ElabFTW implements NotebookInterface {
         if (element.localName == 'table') {
           step.writeln("step includes a table");
           var rawTableMatrix = getTableData(element);
-          protocolStep.tableData = new TableModel(matrix: rawTableMatrix, name: 'Table', isReadOnly: false, numberOfColumns: rawTableMatrix[0].length, numberOfRows: rawTableMatrix.length);
+          protocolStep.tableData = new TableModel(matrix: rawTableMatrix, name: 'Protocol step table', isReadOnly: false, numberOfColumns: rawTableMatrix[0].length, numberOfRows: rawTableMatrix.length);
           print("CURRENT TABLE ${protocolStep.tableData}");
         } else {
           String textContent = element.text.replaceAll('⇒', '').trim();
@@ -167,6 +167,7 @@ class ElabFTW implements NotebookInterface {
           }
         }
       }
+      print(protocolStep.tableData.name);
       protocolSteps.add(protocolStep);
     }
     return protocolSteps;
