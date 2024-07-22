@@ -318,8 +318,13 @@ class ProtocolAPIService extends GetxService {
     experimentController.selectedStep = 0;
     if (experimentController.protocolModel.descriptions.isNotEmpty) {
       timelineService.protocolStarted();
-      return experimentController
-          .protocolModel.descriptions[experimentController.selectedStep].textContent;
+      var speakText = experimentController
+        .protocolModel.descriptions[experimentController.selectedStep].textContent;
+    if(experimentController
+          .protocolModel.descriptions[experimentController.selectedStep].tableData.name == "Protocol step table"){
+            speakText += ("... This step contains a table, do you want to open it in table mode?");
+      }
+      return speakText;
     } else {
       notificationService
           .notifyClient("This experiment doesn't have a protocol.");
@@ -353,8 +358,13 @@ class ProtocolAPIService extends GetxService {
         experimentController.scrollToStep();
       }
       experimentController.update();
-      return experimentController
-          .protocolModel.descriptions[experimentController.selectedStep].textContent;
+      var speakText = experimentController
+        .protocolModel.descriptions[experimentController.selectedStep].textContent;
+      if(experimentController
+            .protocolModel.descriptions[experimentController.selectedStep].tableData.name == "Protocol step table"){
+              speakText += ("... This step contains a table, do you want to open it in table mode?");
+        }
+      return speakText;
     }
   }
 
@@ -428,7 +438,11 @@ class ProtocolAPIService extends GetxService {
       }
       experimentController.update();
       returnVal = experimentController
-          .protocolModel.descriptions[experimentController.selectedStep].textContent;
+        .protocolModel.descriptions[experimentController.selectedStep].textContent;
+    if(experimentController
+          .protocolModel.descriptions[experimentController.selectedStep].tableData.name == "Protocol step table"){
+            returnVal += ("... This step contains a table, do you want to open it in table mode?");
+      }
     }
     return returnVal;
   }
@@ -440,8 +454,13 @@ class ProtocolAPIService extends GetxService {
       return AppConstants.you_did_not_start_the_protocol[currentTTSLanguage]!
           .toString();
     }
-    return experimentController
+    var speakText = experimentController
         .protocolModel.descriptions[experimentController.selectedStep].textContent;
+    if(experimentController
+          .protocolModel.descriptions[experimentController.selectedStep].tableData.name == "Protocol step table"){
+            speakText += ("... This step contains a table, do you want to open it in table mode?");
+      }
+    return speakText;
   }
 
   /*======= HELP COMMAND =============*/
