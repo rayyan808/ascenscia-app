@@ -191,7 +191,7 @@ class TableController extends GetxController {
     if (_tableModel != null) {
       tableData = newTable;
       table = createListOfLists(newTable, numberOfColumns);
-      _tableModel!.setMatrix(newTable);
+      _tableModel!.setMatrix(table);
     }
   }
 
@@ -359,6 +359,11 @@ class TableController extends GetxController {
 
     currentCellStatus.addAll([...rowCellStatus, ...columnCellStatus]);
     _currentGuidanceCells.addAll([...rowGuidanceCells, ...columnGuidanceCells]);
+
+    if (autoLoadTable) {
+      _currentGuidanceCells.add(currentCell);
+      currentCellStatus.add(tableData[currentCell]);
+    }
 
     currentGuidanceCells = _currentGuidanceCells;
     return currentCellStatus;
