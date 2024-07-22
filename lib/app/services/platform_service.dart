@@ -9,7 +9,6 @@ import 'package:get/get.dart';
 import 'dart:io' as io;
 
 import 'package:get_storage/get_storage.dart';
-import 'package:googleapis/analytics/v3.dart';
 
 class PlatformService extends GetxService {
   static const platformChannel = const MethodChannel('ascenscia.api/platform');
@@ -48,6 +47,7 @@ class PlatformService extends GetxService {
         saveManagedStates();
         break;
       case "OS_LIFECYCLE_CREATED":
+        print("[Platform Service] OS Process CREATED");
         lifecycle(); //Realistically, this endpoint is never called because the Service is created much later
     }
   }
@@ -59,6 +59,7 @@ class PlatformService extends GetxService {
     if (improperExitState) {
       Get.put<ExperimentController>(ExperimentController()).loadState();
       homeController?.loadState();
+      box.write(AppConstants.improperExitState, false);
     }
   }
 

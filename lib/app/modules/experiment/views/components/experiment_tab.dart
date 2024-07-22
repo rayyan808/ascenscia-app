@@ -231,6 +231,8 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                                                           itemBuilder:
                                                               (context, index) {
                                                             return ProtocolCard(
+                                                                controller:
+                                                                    experimentController,
                                                                 isActive: index ==
                                                                     widget
                                                                         .selectedProtocolStep,

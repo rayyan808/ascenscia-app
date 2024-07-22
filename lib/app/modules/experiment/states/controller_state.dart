@@ -120,7 +120,7 @@ class ExperimentControllerState {
           .toList()
       ..protocolModel = ProtocolModel.fromJson(json['protocolModel'])
       ..samples = (json['samples'] as List)
-          .map((sample) => SampleModel.fromJson(sample))
+          .map((sample) => SampleModel.fromJSON(sample))
           .toList()
       ..excelExpJournalID = List<String>.from(json['excelExpJournalID'])
       ..protocolNamesList = List<String>.from(json['protocolNamesList'])

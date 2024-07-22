@@ -536,9 +536,11 @@ class HomeController extends GetxController implements ManagedState {
       loadingState = LoadingState.done;
       update();
 
-      Get.delete<ExperimentController>().whenComplete(() => Get.offAndToNamed(
-          Routes.EXPERIMENT,
-          arguments: {'experimentModel': experimentModel}));
+      Get.delete<ExperimentController>().whenComplete(() =>
+          Get.offAndToNamed(Routes.EXPERIMENT, arguments: {
+            'experimentModel': experimentModel,
+            'improperExit': false
+          }));
       return;
     } catch (e) {
       if (e is ELNProtocolException) {

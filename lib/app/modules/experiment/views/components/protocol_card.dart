@@ -8,12 +8,15 @@ class ProtocolCard extends StatelessWidget {
   final int index;
   final String protocolStep;
   final bool isActive;
+  final ExperimentController controller;
   ProtocolCard(
-      {required this.index, required this.protocolStep, required this.isActive});
+      {required this.index,
+      required this.protocolStep,
+      required this.isActive,
+      required this.controller});
+  SettingsService settingsService = Get.find<SettingsService>();
   @override
   Widget build(BuildContext context) {
-    ExperimentController controller = Get.find<ExperimentController>();
-    SettingsService settingsService = Get.find<SettingsService>();
     return GestureDetector(
       onLongPress: () => {
         controller.onLongPressProtocolStep(index),
@@ -23,8 +26,9 @@ class ProtocolCard extends StatelessWidget {
         child: Container(
           padding: EdgeInsets.all(10),
           decoration: BoxDecoration(
-              color:
-              isActive ? Theme.of(context).disabledColor : Colors.transparent,
+              color: isActive
+                  ? Theme.of(context).disabledColor
+                  : Colors.transparent,
               borderRadius: BorderRadius.circular(10)),
           child: Row(
             children: [
@@ -33,27 +37,33 @@ class ProtocolCard extends StatelessWidget {
                 width: 28,
                 decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(13),
-                    color: isActive? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.secondary),
+                    color: isActive
+                        ? Theme.of(context).colorScheme.primary
+                        : Theme.of(context).colorScheme.secondary),
                 child: Center(
                     child: Text(
-                      settingsService.getAPI() == "LabOperator" ? protocolStep.split(":")[1] : "${index + 1}",
-                      style:  GoogleFonts.openSans(
-                                        color: isActive? Colors.white : Theme.of(context).colorScheme.background,
-                                        fontWeight: FontWeight.w400,
-                                        fontSize: 16)
-                    )),
+                        settingsService.getAPI() == "LabOperator"
+                            ? protocolStep.split(":")[1]
+                            : "${index + 1}",
+                        style: GoogleFonts.openSans(
+                            color: isActive
+                                ? Colors.white
+                                : Theme.of(context).colorScheme.background,
+                            fontWeight: FontWeight.w400,
+                            fontSize: 16))),
               ),
               SizedBox(
                 width: 10,
               ),
               Expanded(
                 child: Text(
-                  settingsService.getAPI() == "LabOperator" ? protocolStep.split(":")[0] : protocolStep,
-                  style: Theme.of(context)
-                      .textTheme
-                      .displayLarge!
-                      .copyWith(fontSize: 16)
-                ),
+                    settingsService.getAPI() == "LabOperator"
+                        ? protocolStep.split(":")[0]
+                        : protocolStep,
+                    style: Theme.of(context)
+                        .textTheme
+                        .displayLarge!
+                        .copyWith(fontSize: 16)),
               )
             ],
           ),
