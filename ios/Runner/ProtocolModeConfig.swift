@@ -22,7 +22,7 @@ class ProtocolModeConfig {
     var seconds_left = "Seconds left";
     var sorry_i_didnt_get_that = "Sorry, I didn't get that";
     var and_text : String = "and ";
-
+    var questionPhrases: [String] = ["... This step contains a table, do you want to open it in table mode?"];
     var errorMessages = ["Sorry, I didn't get that", "You can't make a step note until you start the protocol.","I can't recognize this number.","I can't find a step with this number","This experiment doesn't have a protocol","There are no steps before this one.","There are no steps after this one.",
                                  "This was not the intent you should speak.", "You did not start the protocol yet.","You did not start a timer.","You already have a timer active"];
     var positivePhrases = ["How can I help?", "What is your note?", "What is your step note?", "¿Cuál es su nota?", "Wie lautet Ihre Notiz?", "Quelle est votre note?", "¿Cuál es su nota de paso?", "Wie lautet Ihre Schrittnotiz", "Quelle est votre note d'étape ?"]
