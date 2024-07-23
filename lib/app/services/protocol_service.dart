@@ -132,13 +132,16 @@ class ProtocolAPIService extends GetxService {
         break;
       case "switchProtocol":
         if (number != null) {
-          io.Platform.isIOS
-              ? _performSwitchProtocol(number)
-              : experimentController.switchProtocols(number);
+          if(number != -1){
+            io.Platform.isIOS
+              ? _performSwitchProtocol(number!)
+              : experimentController.switchProtocols(number!);
+          } else {
+            speakTTS(protocolModeConfig.INVALID_SAMPLE_NUMBER[currentLanguage]!);
+          }  
         } else {
           speakTTS(protocolModeConfig.INVALID_SAMPLE_NUMBER[currentLanguage]!);
         }
-
         break;
       case "help":
         speakTTS("I can help you in a lot of ways.. First you have to start your experiment by saying Start Protocol" +
@@ -321,7 +324,7 @@ class ProtocolAPIService extends GetxService {
       var speakText = experimentController
         .protocolModel.descriptions[experimentController.selectedStep].textContent;
     if(experimentController
-          .protocolModel.descriptions[experimentController.selectedStep].tableData.name == "Protocol step table"){
+          .protocolModel.descriptions[experimentController.selectedStep].tableData.name.contains("Protocol step table")){
             speakText += ("... This step contains a table, do you want to open it in table mode?");
       }
       return speakText;
@@ -361,7 +364,7 @@ class ProtocolAPIService extends GetxService {
       var speakText = experimentController
         .protocolModel.descriptions[experimentController.selectedStep].textContent;
       if(experimentController
-            .protocolModel.descriptions[experimentController.selectedStep].tableData.name == "Protocol step table"){
+            .protocolModel.descriptions[experimentController.selectedStep].tableData.name.contains("Protocol step table")){
               speakText += ("... This step contains a table, do you want to open it in table mode?");
         }
       return speakText;
@@ -405,7 +408,7 @@ class ProtocolAPIService extends GetxService {
       var speakText = experimentController
           .protocolModel.descriptions[experimentController.selectedStep].textContent;
       if(experimentController
-          .protocolModel.descriptions[experimentController.selectedStep].tableData.name == "Protocol step table"){
+          .protocolModel.descriptions[experimentController.selectedStep].tableData.name.contains("Protocol step table")){
             speakText += ("... This step contains a table, do you want to open it in table mode?");
       }
       return speakText;
@@ -440,7 +443,7 @@ class ProtocolAPIService extends GetxService {
       returnVal = experimentController
         .protocolModel.descriptions[experimentController.selectedStep].textContent;
     if(experimentController
-          .protocolModel.descriptions[experimentController.selectedStep].tableData.name == "Protocol step table"){
+          .protocolModel.descriptions[experimentController.selectedStep].tableData.name.contains("Protocol step table")){
             returnVal += ("... This step contains a table, do you want to open it in table mode?");
       }
     }
@@ -457,7 +460,7 @@ class ProtocolAPIService extends GetxService {
     var speakText = experimentController
         .protocolModel.descriptions[experimentController.selectedStep].textContent;
     if(experimentController
-          .protocolModel.descriptions[experimentController.selectedStep].tableData.name == "Protocol step table"){
+          .protocolModel.descriptions[experimentController.selectedStep].tableData.name.contains("Protocol step table")){
             speakText += ("... This step contains a table, do you want to open it in table mode?");
       }
     return speakText;

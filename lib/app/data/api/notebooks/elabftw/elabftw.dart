@@ -53,6 +53,7 @@ class ElabFTW implements NotebookInterface {
   /*============= ELN Specific Parameters ==========*/
   @override
   late String rootURL;
+  int tableCount = 0;
   @override
   Future<bool> authenticate() async {
     try {
@@ -105,7 +106,6 @@ class ElabFTW implements NotebookInterface {
     var x = await networkService.get(
         sprintf(rootURL + ElabFTWAPI.experiment, [experimentID]),
         headers: {'Authorization': token});
-    //print(x.data['body']);
 
      // Parse the HTML content
   Document document = parse(x.data['body']);
@@ -156,10 +156,11 @@ class ElabFTW implements NotebookInterface {
       // Extract text content
       for (Element element in sectionDocument.body!.children) {
         if (element.localName == 'table') {
+          tableCount++;
           step.writeln("step includes a table");
           var rawTableMatrix = getTableData(element);
-          protocolStep.tableData = new TableModel(matrix: rawTableMatrix, name: 'Protocol step table', isReadOnly: false, numberOfColumns: rawTableMatrix[0].length, numberOfRows: rawTableMatrix.length);
-          print("CURRENT TABLE ${protocolStep.tableData}");
+          protocolStep.tableData = new TableModel(matrix: rawTableMatrix, name: 'Protocol step table $tableCount', isReadOnly: false, numberOfColumns: rawTableMatrix[0].length, numberOfRows: rawTableMatrix.length);
+          print("CURRENT TABLE ${protocolStep.tableData.name}");
         } else {
           String textContent = element.text.replaceAll('⇒', '').trim();
           if (textContent.isNotEmpty) {
@@ -190,18 +191,6 @@ class ElabFTW implements NotebookInterface {
 
   @override
   Future<List<TableModel>> getTables(ExperimentModel experimentModel) async {
-    dynamic experimentID = experimentModel.experimentID;
-    List<TableModel> tableList = [];
-
-    var x = await networkService.get(
-        sprintf(rootURL + ElabFTWAPI.experiment, [experimentID]),
-        headers: {'Authorization': token});
-    Document document = parse(x.data['body']);
-    for (Element element in document.body!.children) {
-        var tableData = getTableData(element);
-        print(tableData);
-        }
-        // TODO: HOOK THIS TO NEW TABLE SYSTEM
     return [];
   }
 
@@ -233,8 +222,9 @@ class ElabFTW implements NotebookInterface {
   }
 
     Future<bool> sendTableToServer(ExperimentModel experimentModel, TableModel tableModel) async{
-    return false;
-  }
+      return true;
+    }
+  
 
   Future<bool> sendNotesToServer(ExperimentModel experimentModel) async {
     dynamic experimentID = experimentModel.experimentID;

@@ -693,7 +693,7 @@ class ElabJournal implements NotebookInterface {
           List<String> rowData = cells.map((cell) => cell.text.trim()).toList();
           tableData.add(rowData);
         }
-        protocolStep.tableData = new TableModel(name: "Table", isReadOnly: false, matrix: tableData, numberOfColumns: tableData[0].length, numberOfRows: tableData.length);
+        protocolStep.tableData = new TableModel(name: "Protocol step table", isReadOnly: false, matrix: tableData, numberOfColumns: tableData[0].length, numberOfRows: tableData.length);
         }
         }catch(e){
           print(e);
