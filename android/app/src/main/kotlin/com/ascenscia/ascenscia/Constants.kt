@@ -170,6 +170,7 @@ class TableModeConfig {
     var positivePhrases = listOf("How can I help?")
     var negativePhrases = listOf("Sorry, I didn't get that", "Table Complete", "Auto Mode Paused")
     var input_cell_phrase = "♕"
+    var what_is_the_value = "What is the value?"
 }
 
 var INTENTS_PROTOCOLMODE : List<String> = listOf("Test","makeANote", "makeAStepNote", "startProtocol", "next", "previous", "jump", "repeat", "setTimer", "setTimerSeconds", "help", "secretSalsa", "sampleSearch", "timerUpdate", "stopTimer", "switchProtocol", "None")

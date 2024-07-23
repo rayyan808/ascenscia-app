@@ -230,7 +230,7 @@ class MainActivity: FlutterActivity() {
                     voiceService!!::handleIntentSpeechRecognized_TableMode
                 )
             } else if(call.method == "stopTableMode"){
-                voiceService!!.stopPipeline()
+                result.success(voiceService!!.stopPipeline())
             } else if(call.method == "startProtocolMode") {
                 val args = call.arguments as? Map<String, Any>
                 val luisAppID = args?.get("luisAppID") as? String
