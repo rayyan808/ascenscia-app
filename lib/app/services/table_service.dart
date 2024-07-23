@@ -2,6 +2,7 @@ import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/models/table_model.dart';
 import 'package:ascenscia/app/modules/table/controllers/table_controller.dart';
 import 'package:ascenscia/app/services/network_service.dart';
+import 'package:ascenscia/app/services/platform_service.dart';
 import 'package:ascenscia/app/services/service_helpers.dart/table_helper.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:flutter/foundation.dart';
@@ -11,6 +12,7 @@ import 'package:get/get.dart';
 class TableService extends GetxService {
   SettingsService settingsService = Get.find<SettingsService>();
   NetworkService networkService = Get.find<NetworkService>();
+  PlatformService platformService = Get.find<PlatformService>();
 
   static const activityChannel = const MethodChannel('ascenscia.api/table');
   late TableController tableController;
@@ -33,6 +35,11 @@ class TableService extends GetxService {
           pauseTable();
         }
         break;
+      case "intentFilter":
+        debugPrint("intent filter triggered table mode");
+        tableController.lastIntent = methodCall.arguments['lastIntent'];
+        tableController.intentFilter = methodCall.arguments['intentFilter'];
+      break;
       case "inputCellValue":
         print("Input cell value called");
         var inputValue = methodCall.arguments as String;
