@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/modules/home/views/components/settings_dropdown_tile.dart';
 import 'package:ascenscia/app/modules/home/views/components/settings_group.dart';
@@ -132,7 +130,7 @@ class _SettingsTabWithState extends State<TableSettingsTab> {
                       tableController.saveSettings();
                       if (TableMode.readMode == tableController.tableMode) {
                         for (var i = 0;
-                            i < tableController.tableData.length;
+                            i < tableController.tableList.length;
                             i++) {
                           tableController.guidanceCells.add(i);
                         }
