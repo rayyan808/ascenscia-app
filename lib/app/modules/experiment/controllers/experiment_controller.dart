@@ -739,6 +739,10 @@ class ExperimentController extends GetxController {
   }
 
   void switchProtocols(int index) async {
+    if(index == -1){
+      print("NO PROTOCOL NUMBER");
+      return;
+    } else {
     loadingState = LoadingState.waiting;
     // Save old selected step in protocol model
     experimentModel.protocols[protocolIndex].selectedProtocolStep =
@@ -764,6 +768,7 @@ class ExperimentController extends GetxController {
     initVoiceAssistant(experimentModel.protocols[index]);
     loadingState = LoadingState.done;
     update();
+    }
   }
 
   void cancelMultiSelect() {

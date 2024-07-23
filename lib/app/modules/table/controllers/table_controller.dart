@@ -52,6 +52,9 @@ class TableController extends GetxController {
   bool spinnerState = false;
   bool stopButton = false;
   bool speechActive = false;
+  String intentFilter = "";
+  String lastIntent = "";
+
   // Automode
   bool isPaused = false;
 
@@ -114,7 +117,7 @@ class TableController extends GetxController {
             handleLongPress(index, -1, CellType.fillingCell);
           });
           selectCells(CellType.guidanceCells, foundGuidanceIndices);
-          currentCell = fillingCells[0];
+          currentCell = fillingCells[1];
         } else {
           print('No filling cells specified, loading with all guidance cells');
         }
