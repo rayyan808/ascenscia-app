@@ -19,8 +19,6 @@ class TableView extends StatefulWidget {
   State<TableView> createState() => _TableViewState();
 }
 
-TableController tableController = Get.find<TableController>();
-
 class _TableViewState extends State<TableView> {
   @override
   Widget build(BuildContext context) {
