@@ -281,14 +281,6 @@ class ElabFTW implements NotebookInterface {
       }
     }
 
-    Future<dynamic> _updateExperiment(ExperimentModel experimentModel, String updatedHtml) async {
-      return await networkService.patch(
-        sprintf(rootURL + ElabFTWAPI.experiment, [experimentModel.experimentID]),
-        body: {"body": updatedHtml},
-        headers: {'Authorization': token},
-      );
-    }
-
     Element generateHtmlTable(List<List<String>> data) {
       Element table = Element.tag('table');
       for (int i = 0; i < data.length; i++) {
