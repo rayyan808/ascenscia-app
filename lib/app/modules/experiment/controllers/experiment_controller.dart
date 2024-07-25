@@ -271,7 +271,7 @@ class ExperimentController extends GetxController {
 
   openTable(TableModel tableModel) async {
     await platformService.stopProtocolMode();
-    Get.toNamed(Routes.TABLE, arguments: [tableModel, false, true]);
+    Get.toNamed(Routes.TABLE, arguments: [tableModel, true]);
   }
 
   getSamples() async {

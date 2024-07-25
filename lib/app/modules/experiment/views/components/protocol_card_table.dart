@@ -36,7 +36,7 @@ class _ProtocolCardTableState extends State<ProtocolCardTable> {
         child: GestureDetector(
           onLongPress: () {
             Get.toNamed(Routes.TABLE,
-                arguments: [widget.tableModel, false, true]);
+                arguments: [widget.tableModel, true]);
           },
           child: Container(
             constraints: BoxConstraints(maxHeight: 200),

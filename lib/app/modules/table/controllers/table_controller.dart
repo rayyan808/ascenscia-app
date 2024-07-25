@@ -149,17 +149,10 @@ class TableController extends GetxController {
   bool loadTable() {
     try {
       _tableModel = Get.arguments[0] ?? [];
-
-      tableList = (Get.arguments[1]
-              ? _tableModel?.matrix
-              : _tableModel?.matrix.expand((element) => element).toList()) ??
-          [];
-
-      autoLoadTable = Get.arguments[2] ?? false;
-
+      tableList = _tableModel!.matrix.expand((element) => element).toList();
+      autoLoadTable = Get.arguments[1] ?? false;
       numberOfColumns = _tableModel?.numberOfColumns ?? 0;
       numberOfRows = _tableModel?.numberOfRows ?? 0;
-
       tableMatrix = getTable(tableList);
       return true;
     } catch (e) {
@@ -169,9 +162,9 @@ class TableController extends GetxController {
     }
   }
 
-  Future<bool>syncTableWithELN() async {
-    saveTable();
+  Future<bool>syncTableWithELN() async {   
     try {
+      saveTable();
       sendToElnState = LoadingState.waiting;
       update();
       bool jobDone = await notebookAPI.sendTableToServer(
@@ -193,7 +186,6 @@ class TableController extends GetxController {
   }
 
   void exitTableMode() async {
-    await platformService.cancelWakeword();
     spinnerState = false;
     await platformService.stopTableMode();
     Get.back();

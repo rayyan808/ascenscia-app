@@ -305,21 +305,6 @@ class ElabJournal implements NotebookInterface {
     return protocolList;
   }
 
-  List<List<String>> getTableData(Element element){
-     if (element.localName == 'table') {
-          print("TABLE FOUND IN TABLE SECTION");
-          print(element);
-          final rows = element.querySelectorAll('tr');
-          var tableData = rows.map((row) {
-          final cells = row.querySelectorAll('th, td');
-          return cells.map((cell) => cell.text).toList();
-        }).toList();
-        return tableData;
-     } else {
-        return [];
-     }
-  }
-
   @override
   Future<List<SampleModel>> getSamples(ExperimentModel model) async {
     List<SampleModel> samples = [];
@@ -432,13 +417,12 @@ class ElabJournal implements NotebookInterface {
           List<dynamic> rowedMatrix = List.from(response.data);
           var numberOfColumns = rowedMatrix[0].length;
           var numberOfRows = rowedMatrix.length;
-          List<dynamic> matrix = rowedMatrix.expand((row) => row).toList();
           response.data.forEach((row) => {tableData.add(row.toList())});
           var table = TableModel(
               elnReference : expJournalID,
               name: section['sectionHeader'],
               isReadOnly: false,
-              matrix: matrix,
+              matrix: rowedMatrix,
               numberOfColumns: numberOfColumns,
               numberOfRows: numberOfRows);
           tableList.add(table);
