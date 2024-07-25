@@ -55,7 +55,7 @@ class TableService extends GetxService {
           var x = tableController.hasFillingTableEnded();
           print(x);
           if (x) {
-            speakTTS("Table Complete, do you want to sync this table with the ELN and exit to protocolmode?");
+            speakTTS("Table Complete, do you want to sync this table with the ELN and go back to the protocol?");
             tableController.spinnerState = false; // stop spinner on complete
           } else {
             print("going to next cell");
@@ -67,7 +67,7 @@ class TableService extends GetxService {
           print("NOT INSIDE AUTOMODE");
           var x = tableController.hasFillingTableEnded();
           if (x) {
-            speakTTS("Table Complete, do you want to sync this table with the ELN and exit to protocolmode?");
+            speakTTS("Table Complete, do you want to sync this table with the ELN and go back to the protocol?");
             tableController.spinnerState = false; // stop spinner on complete
           } else {
             int nextCell = await tableController.nextCell();
