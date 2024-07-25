@@ -12,12 +12,12 @@ extension TableHelper on TableService {
   void handleLUISResponse(String intent, int? number, int? secondNumber, dynamic? customEntity) async {
       if(tableController.intentFilter != ""){
         if(tableController.intentFilter != intent){
+          debugPrint("INTENT WAS NOT RECOGNIZED");
           speakTTS("Sorry, I didn't get that");
           tableController.intentFilter = "";
           return;
         } else{
         if(intent == "confirmYesNo"){
-          print("confirm yes no intent filter");
           _perfomConfirmYesNo(customEntity);
           tableController.intentFilter = "";
           return;
@@ -34,15 +34,10 @@ extension TableHelper on TableService {
         }
         break;
       case "exitTable":
-        //speakTTS("Allright, leaving table mode and returning to your protocol");
-        var wakewordCancelled = await platformService.cancelWakeword();
-        print("[Table Controller] Wakeword Cancelled: $wakewordCancelled");
-  
-        Get.back();
+        tableController.exitTableMode();
         break;
       case "noteValue":
         if(tableController.tableMode == TableMode.readMode){
-          print('Something should read');
           speakTTS("You can not change a table in read mode");
         } else{
           TableService.activityChannel.invokeMethod("recordCellValue");
@@ -110,10 +105,11 @@ extension TableHelper on TableService {
     }
   }
 
-   void _perfomConfirmYesNo(String customEntity){
+   void _perfomConfirmYesNo(String customEntity) async {
       if(customEntity == "Yes"){
           if(tableController.lastIntent == "syncTable"){
-            print("SYNCING NOW");
+            await tableController.syncTableWithELN();
+            tableController.exitTableMode();
           }
       } else{
         speakTTS("Sorry, I didn't get that");
