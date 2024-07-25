@@ -221,9 +221,111 @@ class ElabFTW implements NotebookInterface {
     return count;
   }
 
-    Future<bool> sendTableToServer(ExperimentModel experimentModel, TableModel tableModel) async{
-      return true;
+   Future<bool> sendTableToServer(ExperimentModel experimentModel, TableModel tableModel) async {
+      try {
+        // Get the complete HTML
+        var response = await networkService.get(
+          sprintf(rootURL + ElabFTWAPI.experiment, [experimentModel.experimentID]),
+          headers: {'Authorization': token},
+        );
+        if(response.statusCode != 200){
+          debugPrint("Could not get experiment");
+          return false;
+        }
+
+        // Extract and print table number
+        int tableNumber = _getTableNumber(tableModel);
+
+        // Parse the document and update the table
+        Document document = parse(response.data['body']);
+        _updateTableInDocument(document, tableModel, tableNumber);
+
+        // Convert the updated document back to HTML
+        String updatedHtml = document.outerHtml;
+
+        // Send the updated HTML back to the server
+        var updateResponse = await networkService.patch(
+        sprintf(rootURL + ElabFTWAPI.experiment, [experimentModel.experimentID]),
+        body: {"body": updatedHtml},
+        headers: {'Authorization': token},
+        );
+        
+        if(updateResponse.statusCode != 200){
+          debugPrint("Something went wrong with syncing");
+          return false;
+        }
+
+        return true;
+      } catch (e) {
+        print('Error: $e');
+        return false;
+      }
     }
+
+    int _getTableNumber(TableModel tableModel) { 
+      return int.parse(tableModel.name[tableModel.name.length - 1]);
+    }
+
+    void _updateTableInDocument(Document document, TableModel tableModel, int tableNumber) {
+      int tableIndex = 0;
+      for (Element element in document.body!.children) {
+        if (element.localName == 'table') {
+          if (tableIndex == tableNumber - 1) {
+            print("Updating table number $tableIndex");
+            // Update the table as needed
+            Element newTable = generateHtmlTable(createListOfLists(tableModel.matrix, tableModel.numberOfColumns));
+            element.replaceWith(newTable);
+          }
+          tableIndex++;
+        }
+      }
+    }
+
+    Future<dynamic> _updateExperiment(ExperimentModel experimentModel, String updatedHtml) async {
+      return await networkService.patch(
+        sprintf(rootURL + ElabFTWAPI.experiment, [experimentModel.experimentID]),
+        body: {"body": updatedHtml},
+        headers: {'Authorization': token},
+      );
+    }
+
+    Element generateHtmlTable(List<List<String>> data) {
+      Element table = Element.tag('table');
+      for (int i = 0; i < data.length; i++) {
+        Element row = Element.tag('tr');
+        for (int j = 0; j < data[i].length; j++) {
+          Element cell;
+          if (i == 0) {
+            cell = Element.tag('th')..text = data[i][j];
+          } else {
+            cell = Element.tag('td')..text = data[i][j];
+          }
+          row.append(cell);
+        }
+        table.append(row);
+      }
+      return table;
+    }
+
+  List<List<String>> createListOfLists(List<dynamic> singleList, int columns) {
+    if (columns <= 0) {
+      throw ArgumentError("Number of columns must be greater than zero");
+    }
+    List<List<String>> listOfLists = [];
+    int rows = (singleList.length ~/ columns);
+
+    for (int i = 0; i < rows; i++) {
+      List<String> row = [];
+      for (int j = 0; j < columns; j++) {
+        int index = i * columns + j;
+        if (index < singleList.length) {
+          row.add(singleList[index].toString());
+        }
+      }
+      listOfLists.add(row);
+    }
+    return listOfLists;
+  }
   
 
   Future<bool> sendNotesToServer(ExperimentModel experimentModel) async {
