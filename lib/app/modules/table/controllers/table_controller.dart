@@ -169,18 +169,19 @@ class TableController extends GetxController {
     }
   }
 
-  void syncTableWithELN() async {
+  Future<bool>syncTableWithELN() async {
     saveTable();
     try {
       sendToElnState = LoadingState.waiting;
       update();
-
       bool jobDone = await notebookAPI.sendTableToServer(
           experimentController.experimentModel, _tableModel!);
       if (jobDone == true) {
         notificationService.notifyClientSuccess('Table Synced!');
+        return true;
       } else {
         notificationService.notifyClientError('Failed to upload');
+        return false;
       }
     } catch (e) {
       notificationService.notifyClientError('Failed to upload: $e');
@@ -188,6 +189,15 @@ class TableController extends GetxController {
       sendToElnState = LoadingState.done;
       update();
     }
+    return true;
+  }
+
+  void exitTableMode() async {
+    await platformService.cancelWakeword();
+    spinnerState = false;
+    await platformService.stopTableMode();
+    Get.back();
+    experimentController.voiceAssistantSwitcher(true);
   }
 
   void setTableModel(TableModel tableModel) {
@@ -203,6 +213,7 @@ class TableController extends GetxController {
       tableList = newTable;
       _tableModel!.setMatrix(tableList);
     }
+    update();
   }
 
   // Tabs navigation
