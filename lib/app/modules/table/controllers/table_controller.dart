@@ -203,6 +203,7 @@ class TableController extends GetxController {
     }
     if (_tableModel != null) {
       tableList = newTable;
+      tableMatrix = getTable(tableList); // deze wordt namelijk weergegeven in de table
       _tableModel!.setMatrix(tableList);
     }
     update();
