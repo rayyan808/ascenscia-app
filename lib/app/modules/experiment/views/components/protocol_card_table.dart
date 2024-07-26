@@ -1,11 +1,15 @@
+import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/models/table_model.dart';
+import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
 import 'package:ascenscia/app/routes/app_pages.dart';
+import 'package:ascenscia/app/ui_constants.dart';
+import 'package:ascenscia/app/utilities/hex_color.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class ProtocolCardTable extends StatefulWidget {
-  const ProtocolCardTable({super.key, this.tableModel});
-
+  const ProtocolCardTable({super.key, this.tableModel, this.isActive});
+  final bool? isActive;
   final TableModel? tableModel;
 
   @override
@@ -13,6 +17,7 @@ class ProtocolCardTable extends StatefulWidget {
 }
 
 class _ProtocolCardTableState extends State<ProtocolCardTable> {
+  ExperimentController experimentController = Get.find<ExperimentController>();
   TableModel? tableModel;
   List<String> headers = [];
   List<List<String>> rows = [];
@@ -21,41 +26,104 @@ class _ProtocolCardTableState extends State<ProtocolCardTable> {
   void initState() {
     super.initState();
     tableModel = widget.tableModel!;
-    headers = tableModel?.matrix.first;
-    rows = tableModel?.matrix
-            .sublist(1)
-            .map((row) => List<String>.from(row))
-            .toList() ??
-        [];
+    print(tableModel!.matrix);
+    headers = List<String>.from(widget.tableModel!.matrix[0]);
+    rows = tableModel!.matrix
+        .sublist(1)
+        .map((row) => List<String>.from(row))
+        .toList();
   }
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
+    return GetBuilder<ExperimentController>(
+          builder: (controller) => SingleChildScrollView(
         scrollDirection: Axis.horizontal, // Horizontal scrolling
         child: GestureDetector(
           onLongPress: () {
-            Get.toNamed(Routes.TABLE,
+            if(widget.isActive == true){
+              Get.toNamed(Routes.TABLE,
                 arguments: [widget.tableModel, true]);
+            } else{
+              debugPrint("only open tables that are in the active protocol step");
+            }
           },
           child: Container(
             constraints: BoxConstraints(maxHeight: 200),
             child: SingleChildScrollView(
               scrollDirection: Axis.vertical, // Vertical scrolling
-              child: DataTable(
-                columns: headers
-                    .map((header) => DataColumn(label: Text(header)))
-                    .toList(),
-                rows: rows
-                    .map(
-                      (row) => DataRow(
-                        cells: row.map((cell) => DataCell(Text(cell))).toList(),
-                      ),
-                    )
-                    .toList(),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(height: 10,),
+                  DataTable(
+                   border: TableBorder.all(color: Colors.black),
+                   headingRowColor: MaterialStateProperty.all(HexColor("#f7f7f7")),
+                   dataRowColor: MaterialStateProperty.all(Colors.white),
+                    columns: headers
+                        .map((header) => DataColumn(label: Text(header)))
+                        .toList(),
+                    rows: rows
+                        .map(
+                          (row) => DataRow(
+                            cells: row.map((cell) => DataCell(Text(cell))).toList(),
+                          ),
+                        )
+                        .toList(),
+                  ),
+                  Padding(
+                            padding: const EdgeInsets.only(top: 10),
+                              child: Container(
+                                  height: 24,
+                                  // padding: EdgeInsets.all(5),
+                                  decoration: BoxDecoration(
+                                      color: widget.tableModel!.serverState ==
+                                                          TableModelServerState
+                                                              .sent
+                                          ? Colors.green
+                                          : widget.tableModel!.serverState ==
+                                                          TableModelServerState
+                                                              .failed
+                                              ? UiConstants.redAccent
+                                              : widget.tableModel!.serverState ==
+                                                          TableModelServerState
+                                                              .editedNotSent
+                                                  ? UiConstants.redAccent
+                                                  : widget.tableModel!.serverState ==
+                                                          TableModelServerState
+                                                              .editedSent
+                                                      ? Colors.green
+                                                      : UiConstants
+                                                          .informationTextColor,
+                                      borderRadius: BorderRadius.circular(5)),
+                                  child: Center(
+                                    widthFactor: 1.2,
+                                    child: Text(
+                                      widget.tableModel!.serverState ==
+                                                          TableModelServerState
+                                                              .sent
+                                          ? "Table synced"
+                                          : widget.tableModel!.serverState ==
+                                                          TableModelServerState
+                                                              .failed
+                                              ? "Table syncing failed"
+                                              : widget.tableModel!.serverState ==
+                                                          TableModelServerState
+                                                              .editedNotSent
+                                                  ? "Table edited, not synced"
+                                                  : widget.tableModel!.serverState ==
+                                                          TableModelServerState
+                                                              .editedSent
+                                                      ? "Table edited, synced"
+                                                      : "Table in sync with ELN",
+                                      style: Theme.of(context).textTheme.displayLarge!.copyWith(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.white),
+                                    ),
+                                  )),
+                            ),
+                ],
               ),
             ),
           ),
-        ));
+        )));
   }
 }

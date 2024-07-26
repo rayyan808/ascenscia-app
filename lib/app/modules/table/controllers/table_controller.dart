@@ -77,6 +77,9 @@ class TableController extends GetxController {
   LoadingState sendToElnState = LoadingState.done;
   LoadingState loadingTable = LoadingState.done;
 
+  // Sync
+  TableModelServerState tableServerState = TableModelServerState.unsent;
+
   @override
   void onInit() {
     super.onInit();
@@ -123,6 +126,7 @@ class TableController extends GetxController {
         }
         // SET MODE
         navigateTabs(3);
+        tableService.speakTTS("First row" + currentCellStatus().toString());
       }
       currentCellStatus();
       update();
@@ -170,7 +174,13 @@ class TableController extends GetxController {
       bool jobDone = await notebookAPI.sendTableToServer(
           experimentController.experimentModel, _tableModel!);
       if (jobDone == true) {
-        notificationService.notifyClientSuccess('Table Synced!');
+        tableServerState = TableModelServerState.editedSent;
+        try{
+          experimentController.protocolModel.descriptions[experimentController.selectedStep].tableData.serverState = tableServerState;
+        } catch(e){
+          print("no table found");
+        }
+        
         return true;
       } else {
         notificationService.notifyClientError('Failed to upload');
@@ -205,6 +215,15 @@ class TableController extends GetxController {
       tableList = newTable;
       tableMatrix = getTable(tableList); // deze wordt namelijk weergegeven in de table
       _tableModel!.setMatrix(tableList);
+      print("TABLE MODEL IN SAVE TABLE ${_tableModel!.matrix}");
+      try{
+        experimentController.protocolModel.descriptions[experimentController.selectedStep].tableData.matrix = getTable(tableList);
+        experimentController.update();
+        print('SAVED');
+        print( experimentController.protocolModel.descriptions[experimentController.selectedStep].tableData.matrix);
+      } catch(e){
+        print(e);
+      }
     }
     update();
   }
@@ -276,6 +295,12 @@ class TableController extends GetxController {
     int newIndex = currentIndex - 1;
 
     return checkIndexOfListSubtraction(newIndex, tableColumns);
+  }
+
+  void setTableHasBeenChanged(){
+    _tableModel!.serverState = TableModelServerState.editedNotSent;
+    tableServerState = TableModelServerState.editedNotSent;
+    update();
   }
 
   // Skip X Cells
@@ -506,6 +531,7 @@ class TableController extends GetxController {
   // Editing table
   void changeCellValue(String value) {
     controllers[currentCell].text = removeTrailingPeriod(value);
+    setTableHasBeenChanged();
     saveTable();
     update();
   }

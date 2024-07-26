@@ -1,3 +1,4 @@
+import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/app_errors.dart';
 import 'package:ascenscia/app/data/converters/Matrix.dart';
 import 'package:flutter/foundation.dart';
@@ -15,6 +16,7 @@ class TableModel {
   String currentRowName = "Unassigned Row";
   String currentColumnName = "Unassigned Column";
   Direction movementDirection = Direction.downwards; //Default to downwards
+  TableModelServerState serverState = TableModelServerState.unsent;
 
   TableModel(
       {required this.name,
@@ -22,6 +24,7 @@ class TableModel {
       required this.matrix,
       required this.numberOfColumns,
       required this.numberOfRows,
+      required this.serverState,
       this.elnReference});
 
   Map<String, dynamic> toJson() {

@@ -108,11 +108,14 @@ extension TableHelper on TableService {
    void _perfomConfirmYesNo(String customEntity) async {
       if(customEntity == "Yes"){
           if(tableController.lastIntent == "syncTable"){
-            await tableController.syncTableWithELN();
-            tableController.exitTableMode();
+            bool complete = await tableController.syncTableWithELN();
+            if(complete){
+              print("exiting..");
+              tableController.exitTableMode();
+            }    
           }
       } else{
-        speakTTS("Sorry, I didn't get that");
+        speakTTS("Allright, staying here");
       }
   }
 

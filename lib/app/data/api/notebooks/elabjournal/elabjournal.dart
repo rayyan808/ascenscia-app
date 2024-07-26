@@ -424,7 +424,8 @@ class ElabJournal implements NotebookInterface {
               isReadOnly: false,
               matrix: rowedMatrix,
               numberOfColumns: numberOfColumns,
-              numberOfRows: numberOfRows);
+              numberOfRows: numberOfRows,
+              serverState: TableModelServerState.unsent);
           tableList.add(table);
         }
       }
@@ -677,7 +678,7 @@ class ElabJournal implements NotebookInterface {
           List<String> rowData = cells.map((cell) => cell.text.trim()).toList();
           tableData.add(rowData);
         }
-        protocolStep.tableData = new TableModel(name: "Protocol step table", isReadOnly: false, matrix: tableData, numberOfColumns: tableData[0].length, numberOfRows: tableData.length);
+        protocolStep.tableData = new TableModel(name: "Protocol step table", isReadOnly: false, matrix: tableData, numberOfColumns: tableData[0].length, numberOfRows: tableData.length, serverState: TableModelServerState.unsent);
         }
         }catch(e){
           print(e);

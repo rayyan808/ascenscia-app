@@ -102,6 +102,7 @@ class ElabFTW implements NotebookInterface {
       ExperimentModel experimentModel) async {
     dynamic experimentID = experimentModel.experimentID;
     List<ProtocolModel> protocolList = [];
+    tableCount = 0;
 
     var x = await networkService.get(
         sprintf(rootURL + ElabFTWAPI.experiment, [experimentID]),
@@ -159,7 +160,7 @@ class ElabFTW implements NotebookInterface {
           tableCount++;
           step.writeln("step includes a table");
           var rawTableMatrix = getTableData(element);
-          protocolStep.tableData = new TableModel(matrix: rawTableMatrix, name: 'Protocol step table $tableCount', isReadOnly: false, numberOfColumns: rawTableMatrix[0].length, numberOfRows: rawTableMatrix.length);
+          protocolStep.tableData = new TableModel(matrix: rawTableMatrix, name: 'Protocol step table $tableCount', isReadOnly: false, numberOfColumns: rawTableMatrix[0].length, numberOfRows: rawTableMatrix.length, serverState: TableModelServerState.unsent);
           print("CURRENT TABLE ${protocolStep.tableData.name}");
         } else {
           String textContent = element.text.replaceAll('⇒', '').trim();
@@ -222,6 +223,8 @@ class ElabFTW implements NotebookInterface {
   }
 
    Future<bool> sendTableToServer(ExperimentModel experimentModel, TableModel tableModel) async {
+    print("lets go");
+    print(tableModel.matrix);
       try {
         // Get the complete HTML
         var response = await networkService.get(
@@ -263,6 +266,7 @@ class ElabFTW implements NotebookInterface {
     }
 
     int _getTableNumber(TableModel tableModel) { 
+      print(tableModel.name);
       return int.parse(tableModel.name[tableModel.name.length - 1]);
     }
 
@@ -273,7 +277,7 @@ class ElabFTW implements NotebookInterface {
           if (tableIndex == tableNumber - 1) {
             print("Updating table number $tableIndex");
             // Update the table as needed
-            Element newTable = generateHtmlTable(createListOfLists(tableModel.matrix, tableModel.numberOfColumns));
+            Element newTable = generateHtmlTable(tableModel.matrix.expand((element) => element).toList(), tableModel.numberOfColumns);
             element.replaceWith(newTable);
           }
           tableIndex++;
@@ -281,23 +285,31 @@ class ElabFTW implements NotebookInterface {
       }
     }
 
-    Element generateHtmlTable(List<List<String>> data) {
-      Element table = Element.tag('table');
-      for (int i = 0; i < data.length; i++) {
-        Element row = Element.tag('tr');
-        for (int j = 0; j < data[i].length; j++) {
-          Element cell;
-          if (i == 0) {
-            cell = Element.tag('th')..text = data[i][j];
-          } else {
-            cell = Element.tag('td')..text = data[i][j];
-          }
-          row.append(cell);
-        }
-        table.append(row);
+  Element generateHtmlTable(List<dynamic> data, int columns) {
+    Element table = Element.tag('table');
+    Element row = Element.tag('tr');
+    for (int i = 0; i < data.length; i++) {
+      Element cell;
+      // Determine if the element is in the header row or data row
+      if (i < columns) {
+        cell = Element.tag('th')..text = data[i].toString();
+      } else {
+        cell = Element.tag('td')..text = data[i].toString();
       }
-      return table;
+      row.append(cell);
+      // If the current row is complete, append it to the table and start a new row
+      if ((i + 1) % columns == 0) {
+        table.append(row);
+        row = Element.tag('tr');
+      }
     }
+    // Append the last row if it's not already appended
+    if (row.children.isNotEmpty) {
+      table.append(row);
+    }
+    return table;
+}
+
 
   List<List<String>> createListOfLists(List<dynamic> singleList, int columns) {
     if (columns <= 0) {

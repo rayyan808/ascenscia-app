@@ -1,3 +1,4 @@
+import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/modules/table/controllers/table_controller.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
@@ -38,7 +39,11 @@ class _LiveDatatableState extends State<LiveDatatable> {
 
   @override
   Widget build(BuildContext context) {
-    return DataTable(
+    return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                 
+        DataTable(
         horizontalMargin: 0,
         headingRowHeight: 0,
         columnSpacing: 0,
@@ -96,7 +101,59 @@ class _LiveDatatableState extends State<LiveDatatable> {
                     ),
                   );
                 }).toList()))
-            .toList());
+            .toList()),
+             SizedBox(height: 10,),
+                  Padding(
+                            padding: const EdgeInsets.only(bottom: 0),
+                              child: Container(
+                                  height: 24,
+                                  // padding: EdgeInsets.all(5),
+                                  decoration: BoxDecoration(
+                                      color: tableController.tableServerState ==
+                                                          TableModelServerState
+                                                              .sent
+                                          ? Colors.green
+                                          : tableController.tableServerState ==
+                                                          TableModelServerState
+                                                              .failed
+                                              ? UiConstants.redAccent
+                                              : tableController.tableServerState ==
+                                                          TableModelServerState
+                                                              .editedNotSent
+                                                  ? UiConstants.redAccent
+                                                  : tableController.tableServerState ==
+                                                          TableModelServerState
+                                                              .editedSent
+                                                      ? Colors.green
+                                                      : UiConstants
+                                                          .informationTextColor,
+                                      borderRadius: BorderRadius.circular(5)),
+                                  child: Center(
+                                    widthFactor: 1.2,
+                                    child: Text(
+                                     tableController.tableServerState ==
+                                                          TableModelServerState
+                                                              .sent
+                                          ? "Table synced"
+                                          : tableController.tableServerState ==
+                                                          TableModelServerState
+                                                              .failed
+                                              ? "Table syncing failed"
+                                              :tableController.tableServerState ==
+                                                          TableModelServerState
+                                                              .editedNotSent
+                                                  ? "Table edited, not synced"
+                                                  : tableController.tableServerState ==
+                                                          TableModelServerState
+                                                              .editedSent
+                                                      ? "Table edited, synced"
+                                                      : "Table in sync with ELN",
+                                      style: Theme.of(context).textTheme.displayLarge!.copyWith(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.white),
+                                    ),
+                                  )),
+                            ),
+            
+            ]);
   }
 
   Color checkColors(int index) {

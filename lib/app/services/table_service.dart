@@ -56,7 +56,6 @@ class TableService extends GetxService {
           print(x);
           if (x) {
             speakTTS("Table Complete, do you want to sync this table with the ELN and go back to the protocol?");
-            tableController.spinnerState = false; // stop spinner on complete
           } else {
             print("going to next cell");
             int nextCell = await tableController.nextCell();
